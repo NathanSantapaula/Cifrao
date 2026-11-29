@@ -758,15 +758,15 @@ function basCifOlha(el, corpo) { const h = basCifHost(); if (!h || !el) return; 
 const basCifFaz = (nome) => { const h = basCifHost(); if (h && h.cifrao) h.cifrao.tocar(nome); };
 // lê a resposta como uma pessoa leria: boa notícia, alerta, falta de dados ou neutra; cada tipo tem reações que se alternam
 const BAS_CIF_HUMOR = [
-  ['aperto', /nao tem sobra|falta[mr]? |atras|sem sobra|apertad/, ['frio', 'timido', 'nao']],
-  ['alerta', /passou|acima do limite|a mais do que|estour|negativ|cuidado|gastou mais|fora do padrao|acima da sua media/, ['susto', 'nao', 'surpreso']],
-  ['duvida', /nao ha|nao encontrei|registre|sem dados|nao entendi|ainda nao|nao sei/, ['espiada', 'confuso', 'calculando']],
-  ['festa', /parab|bateu|batida|recorde|em dia|tudo investido|otim|excelente|cresceu|acima da meta|saudavel|alcanc|conquist/, ['festa', 'orgulho', 'plim', 'comemorando', 'brilha']],
-  ['dinheiro', /sobrou r|sobra de|da para investir|disponivel|aport|investi|rendeu|proventos|dividend/, ['plim', 'sim', 'orgulho']],
-  ['compra', /compra|objetivo|planejar|sonho/, ['calculando', 'pensando', 'sim']],
+  ['aperto', /nao tem sobra|falta[mr]? |atras|sem sobra|apertad/, ['frio', 'triste', 'timido', 'determinado', 'nao']],
+  ['alerta', /passou|acima do limite|a mais do que|estour|negativ|cuidado|gastou mais|fora do padrao|acima da sua media/, ['chat-alerta', 'susto', 'nervoso', 'nao', 'surpreso']],
+  ['duvida', /nao ha|nao encontrei|registre|sem dados|nao entendi|ainda nao|nao sei/, ['chat-duvida', 'espiada', 'confuso', 'investiga', 'calculando']],
+  ['festa', /parab|bateu|batida|recorde|em dia|tudo investido|otim|excelente|cresceu|acima da meta|saudavel|alcanc|conquist/, ['chat-boa-noticia', 'festa', 'orgulho', 'campeao', 'plim', 'comemorando', 'uau', 'brilha']],
+  ['dinheiro', /sobrou r|sobra de|da para investir|disponivel|aport|investi|rendeu|proventos|dividend/, ['chat-dinheiro', 'plim', 'sim', 'chuva-de-dinheiro', 'orgulho']],
+  ['compra', /compra|objetivo|planejar|sonho/, ['analisa', 'calculando', 'pensando', 'ideia', 'sim']],
 ];
 // o que a pessoa escreve também mexe com ele: agradecer dá carinho, um oi dá pulinhos
-const BAS_CIF_PERG = [[/obrigad|valeu|brigad|amei|gostei/, 'carinho'], [/^(oi|ola|bom dia|boa tarde|boa noite)\b/, 'festa']];
+const BAS_CIF_PERG = [[/obrigad|valeu|brigad|amei|gostei/, 'chat-obrigado'], [/^(oi|ola|bom dia|boa tarde|boa noite)\b/, 'chat-oi']];
 let basCifN = 0; let basCifPend = false; let basCifVez = 0;
 // a frase ao lado do selo mostra o que ele está fazendo; parado, alterna sugestões curtas
 const BAS_CIF_FALA = { aperto: 'Vamos com calma', alerta: 'Opa, olha isso', duvida: 'Hmm, faltou um dado', festa: 'Que notícia boa!', dinheiro: 'Plim! Falando de dinheiro', compra: 'Fazendo as contas' };
@@ -782,20 +782,21 @@ function basCifConversa() {
   if (st.pend && !basCifPend) { basCifPend = true; const eu = [...document.querySelectorAll('.bas-iax-log .ia-m.eu')].pop(); basCifOlha(eu, .5);
     const q = basSemAcento((st.msgs[n - 1] && st.msgs[n - 1].txt) || ''); const pq = BAS_CIF_PERG.find(([re]) => re.test(q));
     // enquanto espera: reage ao que foi dito ou faz conta de olho, alternando com o pensar
-    setTimeout(() => basCifFaz(pq ? pq[1] : basCifVez++ % 2 ? 'calculando' : 'pensando'), 380); basCifFala(pq && pq[1] === 'carinho' ? 'Eu que agradeço' : 'Pensando…'); }
+    setTimeout(() => basCifFaz(pq ? pq[1] : ['chat-pensando', 'calculando', 'carregando', 'pensando'][basCifVez++ % 4]), 380); basCifFala(pq && pq[1] === 'chat-obrigado' ? 'Eu que agradeço' : 'Pensando…'); }
   if (!st.pend && basCifPend && n > basCifN) {
     basCifPend = false; const m = st.msgs[n - 1]; const resp = [...document.querySelectorAll('.bas-iax-log .ia-m.ia')].pop();
     const t = basSemAcento(m.ai || (m.r ? voz(m.r.chave, iaVars(m.r.vars)) : m.t || ''));
-    const h = BAS_CIF_HUMOR.find(([, re]) => re.test(t)); const ops = h ? h[2] : ['piscadela', 'animado', 'curioso'];
+    const h = BAS_CIF_HUMOR.find(([, re]) => re.test(t)); const ops = h ? h[2] : ['chat-responde', 'piscadela', 'feliz', 'animado', 'curioso'];
     basCifOlha(resp, .8); setTimeout(() => basCifFaz(ops[basCifVez++ % ops.length]), 260); basCifFala(h ? BAS_CIF_FALA[h[0]] : 'Pronto');
   }
   basCifN = n;
 }
 /* O Cifrão da bolinha lê a tela que abriu e reage ao que vê (olhando para o que chamou a atenção):
    limite estourado em Gastos, patrimônio subindo ou caindo, recorde, valores escondidos. Cada situação tem várias reações, que se alternam. */
-const BAS_CIF_VE = { estourou: ['susto', 'nao', 'frio', 'surpreso'], perto: ['calculando', 'espiada', 'pensando'], tranquilo: ['sim', 'plim', 'piscadela'],
-  recorde: ['festa', 'orgulho', 'brilha', 'comemorando'], subiu: ['plim', 'orgulho', 'sim', 'festa'], caiu: ['frio', 'timido', 'nao', 'calculando'],
-  escondeu: ['timido', 'piscadela'], mostrou: ['espiada', 'curioso'], olhar: ['curioso', 'espiada', 'calculando'] };
+const BAS_CIF_VE = { estourou: ['susto', 'panico', 'nao', 'bravo', 'frio', 'surpreso'], perto: ['calculando', 'nervoso', 'espiada', 'analisa', 'pensando'], tranquilo: ['sim', 'feliz', 'plim', 'convencido', 'piscadela'],
+  recorde: ['festa', 'campeao', 'orgulho', 'chuva-de-dinheiro', 'brilha', 'comemorando'], subiu: ['plim', 'retro-cresceu', 'orgulho', 'sim', 'festa'], caiu: ['frio', 'decepcionado', 'timido', 'retro-caiu', 'nao', 'calculando'],
+  escondeu: ['privado-on', 'timido', 'esconde'], mostrou: ['privado-off', 'espiada', 'curioso'], olhar: ['curioso', 'espiada', 'calculando', 'analisa', 'lendo'],
+  saudeOtima: ['saude-otima'], saudeBoa: ['saude-boa'], saudeAtencao: ['saude-atencao'], saudeBaixa: ['saude-baixa'], saudeSem: ['saude-scan'] };
 let basCifVeSig = ''; let basCifVeN = 0; let basCifVeT = 0;
 function basCifVe() {
   const fab = document.querySelector('.bas-ia-fab:not(.vazia)'); const h = fab && fab.querySelector('.cifrao'); if (!h) return; if (!h.cifrao) { setTimeout(basCifVe, 150); return; }
@@ -837,14 +838,14 @@ function basCifSob(w, cx, cy) {
 }
 function basIaxLigar() {
   const tela = document.querySelector('.bas-iax'); if (!tela || tela.dataset.cif) return; tela.dataset.cif = '1'; basCifN = iaEstado().msgs.length; basCifPend = false;
-  let parado = 0; const acorda = () => { clearTimeout(parado); parado = setTimeout(() => { basCifFaz('sonolento'); basCifFala('Zzz… me chame quando quiser'); }, 25000); }; acorda();
+  let parado = 0; const acorda = () => { clearTimeout(parado); parado = setTimeout(() => { basCifFaz('dormindo'); basCifFala('Zzz… me chame quando quiser'); }, 25000); }; acorda();
   basCifStI = 0; basCifStT = setTimeout(() => basCifFala(basCifDicas()[basCifStI++], true), 3500);
   const selo = tela.querySelector('.bas-iax-orb'); if (selo) selo.addEventListener('click', () => { acorda(); basCifFala(['Oi!', 'Hehe', 'Faz cócegas', 'Estou aqui'][basCifVez++ % 4]); });
   const inp = tela.querySelector('.bas-iax-f input'); let ult = 0;
   if (inp) {
-    inp.addEventListener('focus', () => { basCifOlha(inp, .6); basCifFaz('curioso'); acorda(); basCifFala('Estou ouvindo'); });
+    inp.addEventListener('focus', () => { basCifOlha(inp, .6); basCifFaz('chat-escuta'); acorda(); basCifFala('Estou ouvindo'); });
     // enquanto digita, os olhos acompanham o fim do texto
-    inp.addEventListener('input', () => { const agora = Date.now(); acorda(); if (agora - ult < 250) return; ult = agora; if (inp.value.length > 2) basCifFala('Lendo o que você escreve…'); const r = inp.getBoundingClientRect();
+    inp.addEventListener('input', () => { const agora = Date.now(); acorda(); if (agora - ult < 250) return; ult = agora; if (inp.value.length > 2) basCifFala('Lendo o que você escreve…'); if (inp.value.length > 2 && !inp._dig) { inp._dig = 1; basCifFaz('chat-digitando'); } if (!inp.value) inp._dig = 0; const r = inp.getBoundingClientRect();
       basCifOlha({ left: r.left + Math.min(r.width - 10, 10 + inp.value.length * 8.5), top: r.top + r.height / 2, width: 0, height: 0 }, .35); });
   }
   tela.addEventListener('pointerdown', (e) => { acorda(); const alvo = e.target.closest('.ia-ficha, .bas-iax-c, .bas-iax-b, .bas-iax-env, .btn'); if (alvo) basCifOlha(alvo, .7); }, true);
@@ -2096,8 +2097,8 @@ function basRtAto(w, s, em) {
     em(1600, () => { basRtForma(w, 'moeda'); basRtOlha(w, alvo[0] - 60, alvo[1] - 120); });
     ch.forEach((c, j) => em(1800 + j * 650, () => { const e = 0.6 + (j + 1) * (0.3 / ch.length); vai([[alvo[0], alvo[1], e]], 260, { passos: 0 }); basRtExp(w, 'plim'); basRtFaisca(w, alvo[0], alvo[1] - 40, '#FFD66B'); c.classList.add('chegou'); }));
     const t = 1800 + ch.length * 650;
-    em(t + 300, () => basRtExp(w, ruim ? 'pensando' : 'orgulho'));
-    em(t + 1600, () => { basRtForma(w, 'cifrao'); basRtOlhaEl(w, q('.bas-rt-n')); }); em(t + 2300, () => basRtExp(w, ruim ? 'confuso' : 'sim'));
+    em(t + 300, () => basRtExp(w, ruim ? 'decepcionado' : 'orgulho'));
+    em(t + 1600, () => { basRtForma(w, 'cifrao'); basRtOlhaEl(w, q('.bas-rt-n')); }); em(t + 2300, () => basRtExp(w, ruim ? 'determinado' : 'feliz'));
   } else if (k === 'bolhas') {
     // calmo: ele fica embaixo vendo as bolhas subirem (os olhos seguem uma por uma) e conta os pagamentos;
     // depois a bolha do maior gasto sobe até ele, ele pula em cima e pega carona até o alto, olhando o total
@@ -2108,11 +2109,11 @@ function basRtAto(w, s, em) {
     vai([[W * 0.3, H * 0.9, 0.55]], 700, { passos: 2 });
     const segue = () => { const b = w.getBoundingClientRect(); const v = [...s.querySelectorAll('.rt-bolhas > i')].map((el) => el.getBoundingClientRect()).filter((r) => r.top - b.top > H * 0.3 && r.top - b.top < H * 0.75 && r.width); if (v.length) { const r = v[(Math.random() * v.length) | 0]; basRtOlha(w, r.left - b.left + r.width / 2, r.top - b.top + r.height / 2); } };
     for (let t = 900; t < 3000; t += 420) em(t, segue);
-    em(1000, () => { basRtExp(w, 'calculando'); if (!cn) return; const alvo = +cn.dataset.n; if (basRtQuieto()) { cn.textContent = alvo; return; } const t0 = performance.now(); const passo = (t) => { const k = Math.min(1, (t - t0) / 1800); cn.textContent = Math.round(alvo * k); if (k < 1 && cn.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); });
+    em(1000, () => { basRtExp(w, 'analisa'); if (!cn) return; const alvo = +cn.dataset.n; if (basRtQuieto()) { cn.textContent = alvo; return; } const t0 = performance.now(); const passo = (t) => { const k = Math.min(1, (t - t0) / 1800); cn.textContent = Math.round(alvo * k); if (k < 1 && cn.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); });
     em(2900, () => { voaB([[W * 0.62, H * 0.8]], 1000, 'cubic-bezier(.2,.8,.3,1)'); basRtOlha(w, W * 0.62, H * 0.8); basRtExp(w, 'surpreso'); });
     em(3950, () => vai(basRtArco(eu(), pe([W * 0.62, H * 0.8]), 70), 520, { passos: 0 }));
     em(4500, () => { const P = [[W * 0.7, H * 0.7], [W * 0.66, H * 0.61], [W * 0.72, H * 0.53]]; voaB(P, 2400, 'cubic-bezier(.45,0,.4,1)'); vai(P.map(pe), 2400, { passos: 0, ease: 'cubic-bezier(.45,0,.4,1)' }); basRtExp(w, 'carinho'); });
-    em(6000, () => { basRtOlhaEl(w, q('.bas-rt-lead')); basRtExp(w, ruim ? 'susto' : 'piscadela'); });
+    em(6000, () => { basRtOlhaEl(w, q('.bas-rt-lead')); basRtExp(w, ruim ? 'nervoso' : 'piscada-dupla'); });
   } else if (k === 'dias') {
     const cel = (d) => q(`.rt-cal i[data-d="${d}"]`); const top = q('.rt-cal i.top'); if (!top) return; const sobre = (el) => { const c = cx(el); return [c[0], c[2][1] - 18, 0.45]; };
     const dTop = +top.dataset.d; const via = [1, 8, 15, 22].filter((d) => d < dTop - 3).slice(-2).map((d) => sobre(cel(d)));
@@ -2139,7 +2140,7 @@ function basRtAto(w, s, em) {
         basRtForma(w, 'cadeado'); basRtExp(w, neg ? 'frio' : 'sim'); basRtFaisca(w, c[0], c[1], neg ? '#FF8A7A' : '#8CF7B8');
         em(560, () => { an.classList.add('tranca'); s.classList.add('conta'); const b = q('.bas-rt-n'); if (b && b.dataset.cont) basRtConta(b); }); // ...depois o anel enche e o número conta...
         em(1900, () => { s.classList.add('mostra'); basRtOlhaEl(w, q('.bas-rt-n')); }); // ...e por fim o texto e a dica
-        if (neg) { em(2900, () => { basRtForma(w, 'cifrao'); basRtExp(w, 'timido'); }); em(4000, () => { basRtOlhaEl(w, q('.rt-dica2')); basRtExp(w, 'sim'); }); } else em(2500, () => basRtExp(w, 'orgulho'));
+        if (neg) { em(2900, () => { basRtForma(w, 'cifrao'); basRtExp(w, 'decepcionado'); }); em(4000, () => { basRtOlhaEl(w, q('.rt-dica2')); basRtExp(w, 'sim'); }); } else em(2500, () => basRtExp(w, 'cad-escudo'));
       });
       if (a) a.finished.then(chegou, () => {}); else chegou(); });
   } else if (k === 'invest') {
@@ -2149,13 +2150,13 @@ function basRtAto(w, s, em) {
     if (ult.classList.contains('on')) { // sobe pelas barras até o mês atual e vira seta
       em(1200, () => { let a = eu(); const p = []; bs.forEach((b) => { const d = topo(b); p.push(...basRtArco(a, d, 34)); a = d; }); vai(p, 330 * bs.length, { passos: 0, ease: 'linear' }); });
       const t = 1200 + 330 * bs.length;
-      em(t, () => { basRtForma(w, 'seta'); basRtExp(w, 'animado'); const d = topo(ult); basRtFaisca(w, d[0], d[1]); });
+      em(t, () => { basRtForma(w, 'seta'); basRtExp(w, 'seta-recorde'); const d = topo(ult); basRtFaisca(w, d[0], d[1]); });
       em(t + 500, () => { const d = topo(ult); vai([[d[0] - 10, d[1] - 60, 0.6]], 1200, { passos: 0, ease: 'cubic-bezier(.2,.8,.3,1)' }); });
       em(t + 2200, () => { basRtForma(w, 'cifrao'); basRtOlhaEl(w, q('.bas-rt-n')); basRtExp(w, 'confiante'); });
     } else { // resgate ou nada: anda pela linha do zero até o mês, olha a barra que desceu e se preocupa
       em(1200, () => vai([topo(ult)], 1300, { passos: 5 }));
       em(2600, () => { basRtOlhaEl(w, ult); basRtExp(w, ult.classList.contains('neg') ? 'susto' : 'pensando'); });
-      em(3800, () => basRtExp(w, 'frio'));
+      em(3800, () => basRtExp(w, 'decepcionado'));
       em(5000, () => { basRtOlhaEl(w, q('.rt-dica2')); basRtExp(w, 'sim'); });
     }
   } else if (k === 'patri') {
@@ -2164,21 +2165,21 @@ function basRtAto(w, s, em) {
     vai([[P[0][0], P[0][1] - 140, 0.45]], 600, { passos: 2 });
     em(650, () => { vai([P[0]], 350, { passos: 0, ease: 'cubic-bezier(.5,0,.9,.6)' }); });
     em(1000, () => vai(P.slice(1), 1700, { passos: Math.max(1, P.length - 1), alto: 10, ease: 'linear' }));
-    em(2750, () => { basRtForma(w, sobe ? 'mais' : 'cifrao'); basRtExp(w, sobe ? 'confiante' : 'frio'); const e = P[P.length - 1]; basRtFaisca(w, e[0], e[1] + 26, sobe ? null : '#FF8A9A'); });
+    em(2750, () => { basRtForma(w, sobe ? 'mais' : 'cifrao'); basRtExp(w, sobe ? 'mais-estrela' : 'decepcionado'); const e = P[P.length - 1]; basRtFaisca(w, e[0], e[1] + 26, sobe ? null : '#FF8A9A'); });
     em(4300, () => { basRtOlhaEl(w, q(sobe ? '.bas-rt-n' : '.rt-dica2')); }); em(5300, () => basRtExp(w, sobe ? 'piscadela' : 'sim'));
   } else if (k === 'sonho') {
     const so = q('.rt-sonho'); if (!so) return; const c = cx(so); const bx = c[2];
     vai([[W - 40, bx[1] + bx[3] * 0.8, 0.6]], 650, { passos: 2 });
     em(700, () => vai([[bx[0] + bx[2] * 0.86, bx[1] + bx[3] * 0.8, 0.6]], 800, { passos: 3 }));
     em(1600, () => { basRtOlha(w, c[0], bx[1]); basRtExp(w, 'surpreso'); });
-    em(2700, () => basRtExp(w, 'carinho'));
+    em(2700, () => basRtExp(w, 'esperancoso'));
     em(3700, () => vai(basRtArco(eu(), [bx[0] + bx[2] * 0.14, bx[1] + bx[3] * 0.8, 0.6], 120), 900, { passos: 0 }));
     em(4700, () => { basRtOlha(w, c[0], c[1]); basRtExp(w, 'brilha'); });
   } else if (k === 'fim') {
     vai([[W * 0.5, H * 0.16, 1.05]], 800, { passos: 0, ease: 'cubic-bezier(.3,1.35,.5,1)' });
-    if (ruim) { em(900, () => basRtExp(w, 'carinho')); em(2600, () => basRtExp(w, 'sim')); em(4600, () => basRtOlhaEl(w, q('.bas-rt-res'))); em(6200, () => basRtExp(w, 'piscadela')); em(9000, () => basRtExp(w, 'confiante')); return; }
+    if (ruim) { em(900, () => basRtExp(w, 'carinho')); em(2600, () => basRtExp(w, 'sim')); em(4600, () => basRtOlhaEl(w, q('.bas-rt-res'))); em(6200, () => basRtExp(w, 'piscadela')); em(9000, () => basRtExp(w, 'determinado')); return; }
     em(900, () => basRtExp(w, 'comemorando')); em(2800, () => basRtExp(w, 'cambalhota')); em(5000, () => basRtExp(w, 'danca'));
-    em(7200, () => basRtOlhaEl(w, q('.bas-rt-bts'))); em(8200, () => basRtExp(w, 'piscadela')); em(11000, () => basRtExp(w, 'festa'));
+    em(7200, () => basRtOlhaEl(w, q('.bas-rt-bts'))); em(8200, () => basRtExp(w, 'piscadela')); em(11000, () => basRtExp(w, 'campeao'));
   }
 }
 // bolhas da tela de gastos: uma por pagamento (as maiores primeiro), subindo devagar como na referência
@@ -2915,15 +2916,15 @@ function basIaxPulo() {
   };
   // reage ao que respondeu: comemora o que é bom, estranha o que passou do ponto, concorda no resto
   const reage = (m) => { const t = (m && m.textContent || '').toLowerCase(); const C = window.Cifrao; if (!C) return;
-    const nome = /passou|além|estour|caiu|negativ|ainda não tem|cuidado|atenção|acima do/.test(t) ? (Math.random() < .5 ? 'confuso' : 'susto') : /sobr|parabéns|conclu|subiu|bateu|ótimo|dá para|disponíveis|livres|cresceu/.test(t) ? (Math.random() < .5 ? 'festa' : 'comemorando') : (Math.random() < .5 ? 'sim' : 'piscadela');
+    const nome = /passou|além|estour|caiu|negativ|ainda não tem|cuidado|atenção|acima do/.test(t) ? ['confuso', 'susto', 'nervoso', 'uau'][Math.floor(Math.random() * 4)] : /sobr|parabéns|conclu|subiu|bateu|ótimo|dá para|disponíveis|livres|cresceu/.test(t) ? ['festa', 'comemorando', 'campeao', 'chuva-de-dinheiro'][Math.floor(Math.random() * 4)] : ['sim', 'piscadela', 'feliz', 'piscada-dupla'][Math.floor(Math.random() * 4)];
     try { C.expressao(cif, nome); } catch (e) { /* ignora */ } };
   // pensando enquanto a resposta não chega
-  new MutationObserver(() => { if (log.querySelector('.ia-m.dig')) try { window.Cifrao && window.Cifrao.expressao(cif, 'calculando'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
+  new MutationObserver(() => { if (log.querySelector('.ia-m.dig')) try { window.Cifrao && window.Cifrao.expressao(cif, Math.random() < .5 ? 'carregando' : 'analisa'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
   // no toque, às vezes vira uma das outras formas (moeda, cadeado, mais, seta) e volta sozinho
-  cif.addEventListener('click', () => { if (Math.random() < .45) try { const F = ['moeda', 'cadeado', 'mais', 'seta']; window.Cifrao.forma(cif, F[Math.floor(Math.random() * F.length)]); } catch (e) { /* ignora */ } });
+  cif.addEventListener('click', () => { if (Math.random() < .45) try { const F = ['moeda', 'cadeado', 'mais', 'seta', 'coracao', 'balao', 'ampulheta']; window.Cifrao.forma(cif, F[Math.floor(Math.random() * F.length)]); } catch (e) { /* ignora */ } });
   // parado, de tempos em tempos ele faz um gesto pequeno para parecer vivo
   const vivo = setInterval(() => { if (!cif.isConnected) { clearInterval(vivo); return; } if (quieto || document.hidden || (cif.cifrao && cif.cifrao.seq)) return;
-    const G = ['espiada', 'curioso', 'piscadela', 'animado', 'espiando', 'carinho', 'sim']; try { window.Cifrao.expressao(cif, G[Math.floor(Math.random() * G.length)]); } catch (e) { /* ignora */ } }, 3800);
+    const G = ['espiada', 'curioso', 'piscadela', 'animado', 'espiando', 'carinho', 'sim', 'feliz', 'cantarola', 'piscada-dupla', 'ideia', 'desconfiado', 'convencido']; try { window.Cifrao.expressao(cif, G[Math.floor(Math.random() * G.length)]); } catch (e) { /* ignora */ } }, 3800);
   new MutationObserver(() => requestAnimationFrame(ajeita)).observe(log, { childList: true });
   ajeita();
 }

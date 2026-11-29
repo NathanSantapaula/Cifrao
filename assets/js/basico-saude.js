@@ -77,7 +77,10 @@ function basWidgetSaude() {
     const C = (f) => { try { f(window.Cifrao); } catch (e) { /* Cifrão ainda não montado */ } };
     const olha = (el) => { const r = el.getBoundingClientRect(); h && h.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: { x: r.left + r.width / 2, y: r.top + r.height / 2 } })); };
     const fim = () => { pg.classList.remove('analisa'); w.classList.add('pronto'); w.classList.remove('lendo'); cards.forEach((c) => c.classList.add('lido')); segs.forEach((s) => s.classList.add('on')); st.textContent = w.dataset.frase; if (nEl && nota != null) nEl.textContent = nota; };
-    const reage = () => C((K) => { if (!(nota >= 80)) K.forma(h, 'cifrao'); if (nota == null) K.expressao(h, 'confuso'); else if (nota >= 80) { K.expressao(h, 'comemorando'); setTimeout(() => K.forma(h, 'mais'), 900); } else if (nota >= 60) K.expressao(h, 'confiante'); else K.expressao(h, 'carinho'); });
+    // resultado: vira coração e reage à nota (forte e campeão, batida tranquila, ou respira fundo e se determina)
+    const depois = (ms, n) => setTimeout(() => C((K) => K.expressao(h, n)), ms);
+    const reage = () => C((K) => { if (nota == null) { K.forma(h, 'cifrao'); K.expressao(h, 'investiga'); return; } K.forma(h, 'coracao');
+      if (nota >= 80) { K.expressao(h, 'coracao-forte'); depois(1900, 'campeao'); } else if (nota >= 60) { K.expressao(h, 'bate'); depois(2200, 'feliz'); } else { K.expressao(h, 'coracao-respira'); depois(2600, 'determinado'); } });
     const sig = `${w.dataset.nota}|${cards.map((c) => c.className).join()}`;
     // re-render da mesma tela (ex.: olho) não repete a análise; tocar no holograma repete
     if (matchMedia('(prefers-reduced-motion: reduce)').matches || (!forcar && sig === visto && Date.now() - vistoEm < 60000)) { fim(); setTimeout(reage, 400); return; }
@@ -85,7 +88,7 @@ function basWidgetSaude() {
     pg.classList.add('analisa'); w.classList.remove('pronto'); w.classList.add('lendo'); cards.forEach((c) => c.classList.remove('lido', 'lendo')); segs.forEach((s) => s.classList.remove('on'));
     if (nEl && nota != null) nEl.textContent = '··';
     const vivo = () => w.isConnected && w.classList.contains('lendo');
-    st.textContent = 'Ligando o scanner…'; setTimeout(() => C((K) => K.expressao(h, 'pensando')), 350);
+    st.textContent = 'Ligando o scanner…'; setTimeout(() => C((K) => K.expressao(h, 'analisa')), 350);
     let k = 0;
     const passo = () => {
       if (!vivo()) return; const c = cards[k]; cards.forEach((o) => o.classList.remove('lendo'));
