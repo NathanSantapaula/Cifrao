@@ -748,22 +748,15 @@ const polar = (cx, cy, rx, ry, fn, n = 72) => Array.from({ length: n }, (_, i) =
 const bump = (t, c, w, h) => { const d = Math.atan2(Math.sin(t - c), Math.cos(t - c)); return h * Math.exp(-((d / w) ** 2)); };
 const FORMAS = {
   cifrao: { d: CORPO.slice(9, -3), olho: [402.4, 433.4, 554.3, 392.6, -18.6, 1] },
-  moeda: { d: suave(polar(465, 520, 295, 330, (t) => 1 + .022 * Math.sin(3 * t + .6) + .016 * Math.sin(5 * t + 1.3) + bump(t, 1.18, .13, .3) + bump(t, 1.72, .08, .11))), olho: [355, 505, 565, 505, -4, 1.3], moe: 1,
+  moeda: { d: 'M170 520A295 330 0 1 1 760 520A295 330 0 1 1 170 520Z', olho: [360, 505, 570, 505, 0, 1.3], moe: 1,
     gestos: ['lanca', 'moeda-gira', 'moeda-rola', 'moeda-morde', 'moeda-cofrinho', 'moeda-pilha', 'moeda-reluz', 'moeda-cara-coroa'] },
-  cadeado: { d: suave([[250, 455], [380, 432], [520, 442], [655, 428], [768, 460], [806, 565], [800, 705], [788, 832], [735, 905], [612, 930], [528, 918], [482, 962], [440, 990], [404, 958], [410, 918], [292, 906], [218, 850], [198, 720], [206, 575]]),
-    olho: [395, 655, 605, 650, 3, 1.3], cad: 1, gestos: ['destranca', 'cad-tranca', 'cad-sacode', 'cad-espia', 'cad-escudo', 'cad-segredo', 'cad-cochila', 'cad-chave'] },
-  mais: { d: suave([[395, 405], [392, 300], [372, 205], [412, 140], [505, 112], [602, 138], [630, 212], [610, 308], [612, 402], [700, 398], [790, 390], [862, 348], [918, 410], [914, 540], [862, 615], [780, 602], [700, 630],
-    [612, 662], [600, 772], [640, 860], [592, 926], [488, 940], [390, 902], [398, 790], [388, 662], [300, 652], [215, 664], [140, 642], [92, 562], [100, 455], [160, 388], [240, 404], [310, 400]]),
-    olho: [420, 522, 592, 512, -5, 1.1], gestos: ['soma', 'mais-gira', 'mais-estrela', 'mais-vezes', 'mais-abraco', 'mais-pulsa', 'mais-cata-vento', 'mais-acena'] },
-  seta: { d: suave([[545, 95], [640, 170], [760, 290], [860, 400], [882, 480], [822, 522], [722, 492], [658, 472], [650, 600], [628, 730], [662, 850], [632, 922], [520, 942], [404, 916], [372, 840], [400, 720], [382, 590], [362, 482],
-    [270, 522], [170, 538], [116, 482], [170, 380], [290, 250], [430, 140]]), olho: [425, 445, 588, 432, -7, 1.05],
+  cadeado: { d: redondo([[230, 440, 130], [770, 440, 130], [770, 880, 130], [230, 880, 130]]), olho: [395, 660, 605, 660, 0, 1.3], cad: 1, gestos: ['destranca', 'cad-tranca', 'cad-sacode', 'cad-espia', 'cad-escudo', 'cad-segredo', 'cad-cochila', 'cad-chave'] },
+  mais: { d: redondo([[375, 160, 95], [625, 160, 95], [625, 395, 40], [860, 395, 95], [860, 645, 95], [625, 645, 40], [625, 880, 95], [375, 880, 95], [375, 645, 40], [140, 645, 95], [140, 395, 95], [375, 395, 40]]), olho: [395, 520, 605, 520, 0, 1.15], gestos: ['soma', 'mais-gira', 'mais-estrela', 'mais-vezes', 'mais-abraco', 'mais-pulsa', 'mais-cata-vento', 'mais-acena'] },
+  seta: { d: redondo([[500, 120, 85], [890, 560, 70], [635, 560, 40], [635, 895, 80], [365, 895, 80], [365, 560, 40], [110, 560, 70]]), olho: [418, 470, 582, 470, 0, 1.1],
     gestos: ['sobe', 'seta-foguete', 'seta-aponta', 'seta-mira', 'seta-zigue', 'seta-mola', 'seta-recorde', 'seta-cai'] },
-  coracao: { d: suave([[505, 300], [560, 215], [650, 165], [760, 170], [850, 240], [882, 360], [852, 490], [772, 612], [662, 728], [562, 832], [512, 905], [472, 952], [432, 948], [436, 896], [440, 850], [330, 760], [220, 650], [150, 520], [140, 380], [190, 250], [290, 180], [400, 190], [462, 236]]),
-    olho: [392, 440, 610, 430, 4, 1.2], gestos: ['bate', 'coracao-apaixonado', 'coracao-checkup', 'coracao-acelera', 'coracao-forte', 'coracao-partido', 'coracao-respira', 'coracao-abraco'] },
-  ampulheta: { d: suave([[255, 150], [380, 116], [520, 110], [660, 122], [762, 158], [772, 232], [722, 332], [642, 422], [566, 494], [560, 546], [642, 616], [762, 706], [832, 812], [816, 906], [680, 946], [500, 956], [320, 946], [194, 904], [180, 800], [246, 700], [362, 610], [440, 546], [440, 494], [350, 420], [270, 330], [230, 232]]),
-    olho: [412, 262, 594, 254, 3, 1], gestos: ['ampulheta-vira', 'ampulheta-areia', 'ampulheta-relembra', 'ampulheta-pressa', 'ampulheta-espera', 'ampulheta-rebobina', 'ampulheta-fim', 'ampulheta-pendulo'] },
-  balao: { d: suave([[520, 165], [680, 178], [802, 245], [864, 350], [860, 482], [800, 592], [690, 666], [540, 700], [432, 700], [382, 762], [302, 852], [232, 884], [250, 830], [290, 740], [300, 672], [225, 612], [174, 500], [180, 368], [250, 255], [370, 185]]),
-    olho: [432, 432, 612, 428, 2, 1.15], gestos: ['digitando', 'balao-fala', 'balao-grita', 'balao-sussurra', 'balao-pergunta', 'balao-ri', 'balao-pensa', 'balao-ouve'] },
+  coracao: { d: 'M500 860C340 745 150 615 150 420C150 280 250 190 365 190C430 190 478 225 500 275C522 225 570 190 635 190C750 190 850 280 850 420C850 615 660 745 500 860Z', olho: [395, 440, 605, 440, 0, 1.2], gestos: ['bate', 'coracao-apaixonado', 'coracao-checkup', 'coracao-acelera', 'coracao-forte', 'coracao-partido', 'coracao-respira', 'coracao-abraco'] },
+  ampulheta: { d: redondo([[250, 150, 90], [750, 150, 90], [565, 520, 70], [750, 890, 90], [250, 890, 90], [435, 520, 70]]), olho: [410, 295, 590, 295, 0, .95], gestos: ['ampulheta-vira', 'ampulheta-areia', 'ampulheta-relembra', 'ampulheta-pressa', 'ampulheta-espera', 'ampulheta-rebobina', 'ampulheta-fim', 'ampulheta-pendulo'] },
+  balao: { d: 'M500 170C720 170 870 300 870 470C870 640 720 770 500 770C455 770 415 764 380 754L255 860L290 718C190 662 130 572 130 470C130 300 280 170 500 170Z', olho: [405, 465, 595, 465, 0, 1.15], gestos: ['digitando', 'balao-fala', 'balao-grita', 'balao-sussurra', 'balao-pergunta', 'balao-ri', 'balao-pensa', 'balao-ouve'] },
 };
 const NP = 160;
 function amostra(medidor, d) {
@@ -820,7 +813,7 @@ function criar(host) {
       <feComposite in="lus" in2="escuro" operator="in"/><feComponentTransfer result="fosco"><feFuncA type="linear" slope=".3"/></feComponentTransfer>
       <feMerge result="t4"><feMergeNode in="t3"/><feMergeNode in="fosco"/><feMergeNode in="lilas"/><feMergeNode in="azul"/></feMerge>
       <feComposite in="t4" in2="SourceAlpha" operator="in"/></filter>
-    <linearGradient id="${id}-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F66"/><stop offset=".5" stop-color="#0B0C16"/><stop offset=".86" stop-color="#05060E"/><stop offset="1" stop-color="#1B2A6E"/></linearGradient>` : '';
+    <linearGradient id="${id}-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34385A"/><stop offset=".55" stop-color="#0B0C16"/><stop offset="1" stop-color="#020208"/></linearGradient>` : '';
   const F = vol ? ` filter="url(#${id}-v)"` : '';
   svg.innerHTML = `<defs><clipPath id="${id}-c">${CORPO}</clipPath>${FILTRO}</defs>
   <g data-ator>
@@ -834,7 +827,7 @@ function criar(host) {
       <circle data-dot cx="500" cy="520" r="330" fill="var(--cif-body)" opacity="0"/>
       <circle data-aro cx="500" cy="520" r="250" fill="none" stroke="var(--cif-eyes)" stroke-width="26" opacity="0"/>
       <g clip-path="url(#${id}-c)"><g data-anel opacity="0" fill="none"><ellipse cx="472" cy="524" rx="238" ry="268" stroke="#000" stroke-opacity=".18" stroke-width="18"/><ellipse cx="465" cy="517" rx="238" ry="268" stroke="#fff" stroke-opacity=".7" stroke-width="12"/></g>
-        <g data-face fill="var(--cif-eyes)"><g data-left><path data-le${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-lb rx="21" ry="27" fill="#fff"/><ellipse data-lb2 rx="9" ry="10" fill="#CFE6FF"/>' : ''}</g><g data-right><path data-re${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-rb rx="21" ry="27" fill="#fff"/><ellipse data-rb2 rx="9" ry="10" fill="#CFE6FF"/>' : ''}</g>
+        <g data-face fill="var(--cif-eyes)"><g data-left><path data-le${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-lb rx="21" ry="27" fill="#fff"/>' : ''}</g><g data-right><path data-re${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-rb rx="21" ry="27" fill="#fff"/>' : ''}</g>
           <g data-pontos display="none">${'<circle r="24"/>'.repeat(3)}</g></g>
         <g data-areia fill="var(--cif-eyes)" display="none">${'<circle r="11"/>'.repeat(7)}</g></g>
       <g data-fxface><g data-lagrimas display="none">${'<g><path d="M0 -46C14 -22 34 2 34 24A34 34 0 0 1 -34 24C-34 2 -14 -22 0 -46Z" fill="#8FD8FF"/><ellipse cx="-11" cy="16" rx="8" ry="12" fill="#fff" opacity=".8"/></g>'.repeat(2)}</g></g>
@@ -853,7 +846,7 @@ function criar(host) {
     atual: { ...REPOUSO }, origem: { ...REPOUSO }, grupo: q('[data-ator]'), volume: q('[data-volume]'), cifrao: q('[data-cifrao]'), dot: q('[data-dot]'), face: q('[data-face]'),
     marcas: q('[data-marcas]'), aro: q('[data-aro]'), brilhos: q('[data-brilhos]'), duvida: q('[data-duvida]'), left: q('[data-left]'), right: q('[data-right]'), le: q('[data-le]'), re: q('[data-re]'), lb: q('[data-lb]'), rb: q('[data-rb]'),
     corpo: q('[data-cifrao] path'), clip: q('clipPath path'), alca: q('[data-alca]'), borda: q('[data-borda]'), anel: q('[data-anel]'), forma: 'cifrao', mt: 1, dFeito: '',
-    id, lb2: q('[data-lb2]'), rb2: q('[data-rb2]'), pontos: q('[data-pontos]'), areia: q('[data-areia]'), fxface: q('[data-fxface]'), lagr: q('[data-lagrimas]'),
+    id, pontos: q('[data-pontos]'), areia: q('[data-areia]'), fxface: q('[data-fxface]'), lagr: q('[data-lagrimas]'),
     suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), rotT: [] };
   if (FORMAS[host.dataset.forma]) ator.forma = host.dataset.forma;
   ator.de = snap(ator.forma); ator.pedido = ator.forma; ator.tForma = 0;
@@ -934,8 +927,6 @@ function desenhar(a, act) {
     const sp2 = (side === 'left' ? -70 : 70) * (act.eyeSpacing - 1);
     a[side].setAttribute('transform', `translate(${sp2 + act.gazeX * 1000} ${act.gazeY * 1000}) rotate(${tilt + act.eyeTilt * 180 / Math.PI} ${cx} ${oy})`);
     a[side === 'left' ? 'le' : 're'].setAttribute('d', olhoD(cx, oy, w, h, smile, act.lid || 0, side === 'left' ? 1 : -1));
-    const b2 = a[side === 'left' ? 'lb2' : 'rb2']; if (b2) { b2.setAttribute('transform', `translate(${cx + 24 * k} ${oy + 40 * k}) scale(${k})`);
-      b2.setAttribute('opacity', a.semReflexo ? '0' : String(.5 * Math.max(0, (1 - wink * 1.6) * (1 - smile * 1.6) * Math.min(1, ey) * (1 - Math.min(1, Math.abs(act.lid || 0)))))); }
     const bri = a[side === 'left' ? 'lb' : 'rb']; if (bri) { bri.setAttribute('transform', `translate(${cx - 20 * k} ${oy - 43 * k}) scale(${k})`);
       bri.setAttribute('opacity', a.semReflexo ? '0' : String(Math.max(0, (1 - wink * 1.6) * (1 - smile * 1.4) * Math.min(1, ey)))); }
   }
