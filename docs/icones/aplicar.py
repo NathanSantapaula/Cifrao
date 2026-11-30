@@ -10,12 +10,12 @@ N = lambda v: ('%g' % v).replace('0.', '.') if 0 < v < 1 else '%g' % v
 def el(s):
     t = s['type']; a = {'path': ['d'], 'circle': ['cx', 'cy', 'r'], 'rect': ['x', 'y', 'width', 'height', 'rx']}[t]
     at = ' '.join('%s="%s"' % (k, s[k] if k == 'd' else N(s[k])) for k in a if k in s)
-    if s.get('tone') == 'glass': at += ' fill="currentColor" stroke="none" mask="url(#cf-vidro)"'  # máscara definida em VIDRO_DEFS
+    if s.get('tone') == 'glass': return ''  # o vidro saiu a pedido do dono (2026-11-30): só o traço do desenho Inflado
     elif s.get('paint') == 'fill': at += ' fill="currentColor" stroke="none"'
     return '<%s %s/>' % (t, at)
 # vidro esculpido: gradiente como máscara (e não como fill) para seguir o currentColor de cada lugar do app
 VIDRO_DEFS = ('<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="cf-vidro-g" x1="0" y1="0" x2="0" y2="1">'
-              '<stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient>'
+              '<stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>'
               '<mask id="cf-vidro" maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24"><rect width="24" height="24" fill="url(#cf-vidro-g)"/></mask></defs></svg>')  # no grid 24 inteiro: objectBoundingBox não pegou no Chrome
 svgd = lambda k: ''.join(el(s) for s in ICONS[k][2])
 
