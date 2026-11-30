@@ -366,9 +366,9 @@ function basFolha(tit, html, cls) {
 // Adicione widgets: a prévia real de cada widget, no tamanho em que ele entra, separados por grupo
 function basGaleria() {
   const secs = basSecsInicio(); const nomes = Object.fromEntries(BAS_SECS.inicio.map((x) => [x[0], x[1]]));
-  const grupos = BAS_GRUPOS.map(([g, t]) => { const ids = BAS_SECS.inicio.map((x) => x[0]).filter((id) => (BAS_WG[id] || ['mais'])[0] === g && secs[id]).sort((a, b) => basOculto('inicio', b) - basOculto('inicio', a)); if (!ids.length) return '';
+  const grupos = BAS_GRUPOS.map(([g, t]) => { const ids = BAS_SECS.inicio.map((x) => x[0]).filter((id) => (BAS_WG[id] || ['mais'])[0] === g).sort((a, b) => basOculto('inicio', b) - basOculto('inicio', a)); if (!ids.length) return '';
     return `<h3 class="bas-gal-h">${t}</h3><div class="bas-gal-g">${ids.map((id) => { const na = !basOculto('inicio', id); const tm = basTamDe('inicio', id);
-      return `<div class="bas-gal-i t-${tm}${na ? ' na' : ''}"><div class="bas-gal-pv" inert aria-hidden="true"><div class="bas-sec t-${tm}" data-pv="${id}">${secs[id]}</div></div>
+      return `<div class="bas-gal-i t-${tm}${na ? ' na' : ''}"><div class="bas-gal-pv" inert aria-hidden="true"><div class="bas-sec t-${tm}" data-pv="${id}">${secs[id] || `<div class="card bas-gal-vz"><small>Aparece aqui com os seus dados</small></div>`}</div></div>
         <button class="bas-gal-b" data-act="bas-wg-add" data-id="${id}" aria-label="${na ? `${esc(nomes[id])}: já está na tela` : `Adicionar ${esc(nomes[id])}`}"${na ? ' disabled' : ''}><i aria-hidden="true">${na ? I.check : I.plus}</i></button><span class="bas-gal-n">${esc(nomes[id])}${(BAS_WG[id] || [, 'm'])[1].length > 1 ? `<small>${[...BAS_WG[id][1]].map((x) => BAS_TAM_N[x]).join(' · ')}</small>` : ''}</span></div>`; }).join('')}</div>`; }).join('');
   basFolha('Adicione widgets', `<div class="bas-gal-arte"><span><b>Animações nos widgets</b><small>Os desenhos que saem dos cartões</small></span>${basCfSw('bas-arte', S.profile.basArte !== false, 'Animações nos widgets')}</div><div class="bas-gal">${grupos}</div>`, 'bas-gal-f');
 }
