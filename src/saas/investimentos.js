@@ -403,7 +403,7 @@ function cartCampoGravar(t) {
 }
 /* expandir "Onde investir" e "Composição" na tela: o cartão vai para uma camada por cima da página (#cart-exp),
    fora da grade de widgets (que tem contenção de layout). Cada desenho recoloca o cartão novo lá; fechar volta ao normal. */
-const CART_I_EXP = ic('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>');
+const CART_I_EXP = ic('<path d="M14 3.5h6.5V10z"/><path d="M10 20.5H3.5V14z"/><path d="M18.5 5.5l-5 5M5.5 18.5l5-5"/>');
 const cartExpBtn = (id) => { const on = S.cartExp === id;
   return `<button type="button" class="icon-btn cart-exp" data-act="cart-expandir" data-w="${id}" aria-label="${on ? 'Fechar' : 'Expandir na tela'}" title="${on ? 'Fechar' : 'Expandir na tela'}">${on ? I.x : CART_I_EXP}</button>`; };
 function cartExpandir(id) { S.cartExp = S.cartExp === id ? null : id; render(); const b = document.querySelector(`.cart-exp[data-w="${id}"]`); if (b) b.focus({ preventScroll: true }); }

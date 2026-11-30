@@ -27,14 +27,14 @@ const I = {
   clientes: ic('<circle cx="16" cy="7.5" r="3"/><path d="M15 13.3c3-.4 5.5 1.6 6 5.2"/><circle cx="9" cy="8.5" r="3.8"/><path d="M3 20.5a6 6 0 0 1 12 0z"/>'),
   relatorio: ic('<rect x="5" y="3" width="14" height="18" rx="4"/><path d="M8.5 7.5h5M9 17v-3M12 17v-6M15 17v-4.5"/>'),
   mais: ic('<circle cx="5.5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="18.5" cy="12" r="1.7" fill="currentColor" stroke="none"/>'),
-  chev: ic('<path d="m9 6 6 6-6 6"/>'),
-  down: ic('<path d="m6 9 6 6 6-6"/>'),
-  plus: ic('<path d="M12 5v14M5 12h14"/>'),
+  chev: ic('<path d="M9.5 6.5 15.5 12l-6 5.5z"/>'),
+  down: ic('<path d="M6.5 9.5h11L12 15.5z"/>'),
+  plus: ic('<path d="M10.2 6.2a1.8 1.8 0 0 1 3.6 0v4h4a1.8 1.8 0 0 1 0 3.6h-4v4a1.8 1.8 0 0 1-3.6 0v-4h-4a1.8 1.8 0 0 1 0-3.6h4z"/>'),
   x: ic('<path d="M6 6l12 12M18 6 6 18"/>'),
   chat: ic('<path d="M12 3.5c4.7 0 8.5 3.2 8.5 7.3s-3.8 7.2-8.5 7.2c-1 0-2-.1-2.9-.4L5 19.5l.9-3.6c-1.5-1.3-2.4-3.1-2.4-5.1C3.5 6.7 7.3 3.5 12 3.5z"/><circle cx="8.5" cy="10.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="10.8" r="1.1" fill="currentColor" stroke="none"/><circle cx="15.5" cy="10.8" r="1.1" fill="currentColor" stroke="none"/>'),
   lock: ic('<path d="M8 10V7.5a4 4 0 0 1 8 0V10"/><rect x="4.5" y="10" width="15" height="11" rx="4"/><circle cx="12" cy="14.4" r="1.5" fill="currentColor" stroke="none"/><path d="M12 15v2.5"/>'),
   user: ic('<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3"/><path d="M6.6 18.4c1.2-2 3-3 5.4-3s4.2 1 5.4 3"/>'),
-  up: ic('<path d="m6 15 6-6 6 6"/>'),
+  up: ic('<path d="M6.5 14.5h11L12 8.5z"/>'),
   edit: ic('<path d="M4 20v-3.5L15.5 5a2 2 0 0 1 2.8 0l.7.7a2 2 0 0 1 0 2.8L7.5 20z"/><path d="M13.5 7l3.5 3.5"/>'),
   check: ic('<path d="m5 12.5 4.5 4.5L19 7.5"/>'),
   mail: ic('<rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="M6 9l6 4 6-4"/>'),
@@ -160,8 +160,8 @@ const addBtn = (act, label, extra) => `<button class="btn primary" data-act="${a
 
 /* ---------- cabeçalho de página e seletor de ano (em todas as telas) ---------- */
 // Botão do olho: alterna a exibição dos valores (aria-pressed = valores ocultos)
-const I_OLHO = ic('<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>');
-const I_OLHO_OFF = ic('<path d="M3 3l18 18"/><path d="M10.6 5.6A9.6 9.6 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3.2 3.9M6.3 7.4C3.9 9.2 2.5 12 2.5 12S6 18.5 12 18.5c1.6 0 3-.4 4.2-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>');
+const I_OLHO = ic('<path d="M3 12s3.3-6.5 9-6.5 9 6.5 9 6.5-3.3 6.5-9 6.5S3 12 3 12z"/><circle cx="12" cy="12" r="3"/>');
+const I_OLHO_OFF = ic('<path d="M3.5 10.5c2.3 3.2 5.2 4.8 8.5 4.8s6.2-1.6 8.5-4.8"/><path d="M12 15.3V18M7.2 14l-1.4 2.3M16.8 14l1.4 2.3"/>');
 function olhoHtml() {
   const on = !!S.privado; const r = on ? 'Mostrar valores' : 'Ocultar valores';
   return `<button class="olho" data-act="privado" aria-pressed="${on}" aria-label="${r}" title="${r}">${on ? I_OLHO_OFF : I_OLHO}</button>`;

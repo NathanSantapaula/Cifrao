@@ -115,10 +115,10 @@ const NOTIF_VOZ = {
 Object.keys(NOTIF_VOZ).forEach((t) => { if (VOZ[t]) Object.assign(VOZ[t], NOTIF_VOZ[t]); });
 
 const NOTIF_GRUPOS = {
-  orcamento: { nome: 'Orçamento', ic: ic('<path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3"/><rect x="4" y="8" width="16" height="11" rx="2.5"/><path d="M16 13.5h.01"/>') },
-  lembrete: { nome: 'Lembrete', ic: ic('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M8 3v4M16 3v4M4 10h16M9 14h2"/>') },
-  oportunidade: { nome: 'Oportunidade', ic: ic('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.2"/><circle cx="12" cy="12" r=".6"/>') },
-  conquista: { nome: 'Conquista', ic: ic('<path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4L12 16.3l-4.8 2.6.9-5.4-3.9-3.8 5.4-.8z"/>') },
+  orcamento: { nome: 'Orçamento', ic: ic('<rect x="3.5" y="7" width="17" height="13.5" rx="4"/><rect x="13.5" y="11.5" width="7" height="5" rx="2.5"/><path d="M6.5 7l8-3a1.5 1.5 0 0 1 2 1.4V7"/>') },
+  lembrete: { nome: 'Lembrete', ic: ic('<circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5M4.5 6.5 7 4M19.5 6.5 17 4"/>') },
+  oportunidade: { nome: 'Oportunidade', ic: ic('<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/>') },
+  conquista: { nome: 'Conquista', ic: ic('<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z"/>') },
 };
 const NOTIF_FILTROS = [['todas', 'Todas'], ['orcamento', 'Orçamento'], ['lembrete', 'Lembretes'], ['oportunidade', 'Carteira']];
 const NOTIF_MOEDA = ['limite', 'valor', 'restante', 'projecao', 'excesso', 'media', 'meta', 'falta', 'sobra', 'porDia', 'aporte'];

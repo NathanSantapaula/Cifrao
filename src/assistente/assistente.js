@@ -336,7 +336,7 @@ const IA_PCT = ['pct', 'pctArea'];
 // selo do assistente: a onda da tela inicial em miniatura (6 camadas, mais larga no meio, como a grande)
 const IA_ICONE = '<span class="cifrao ia-cif" data-volume aria-hidden="true"></span>'; // o orbe antigo saiu: o assistente é o próprio Cifrão (desenhado por src/mascote/cifrao.js)
 const iaOrb = (cls) => `<span class="ia-orb ia-selo${cls ? ' ' + cls : ''}" aria-hidden="true">${IA_ICONE}</span>`; // o mesmo selo do botão do topo
-const IA_ENVIAR = ic('<path d="M12 19V5M6 11l6-6 6 6"/>');
+const IA_ENVIAR = ic('<path d="M12 20.5V10"/><path d="M6.5 11 12 4.5l5.5 6.5z"/>');
 
 const iaEstado = () => { if (!S.ia) S.ia = { msgs: [], pend: false }; return S.ia; };
 function iaVars(v) {
