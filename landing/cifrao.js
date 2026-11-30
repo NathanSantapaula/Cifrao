@@ -884,7 +884,9 @@ function criar(host) {
 // Olho claro (Cifrão preto): o reflexo branco viraria uma segunda bolinha, então some. A cor pode mudar com o tema, por isso relê de tempos em tempos.
 const claro = (c) => { const h = c.trim().match(/^#([0-9a-f]{6})$/i), v = h ? [0, 8, 16].map((k) => (parseInt(h[1], 16) >> (16 - k)) & 255) : (c.match(/\d+(\.\d+)?/g) || []).map(Number); return v.length >= 3 && v[0] * .3 + v[1] * .59 + v[2] * .11 > 140; };
 function desenhar(a, act) {
-  if ((a.nq = (a.nq || 0) + 1) % 20 === 1) a.semReflexo = claro(getComputedStyle(a.host).getPropertyValue('--cif-eyes'));
+  if ((a.nq = (a.nq || 0) + 1) % 20 === 1) { a.semReflexo = claro(getComputedStyle(a.host).getPropertyValue('--cif-eyes'));
+    // olho claro: o gradiente escuro do volume deixaria o olho preto no corpo preto, então usa a cor do olho
+    if (a.lb) for (const o of [a.le, a.re]) o.setAttribute('fill', a.semReflexo ? 'var(--cif-eyes)' : `url(#${a.lb.closest('svg').querySelector('linearGradient').id})`); }
   // de pé (data-sem-giro): sem inclinar nem virar de lado; só os olhos, pulos e expressões
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
