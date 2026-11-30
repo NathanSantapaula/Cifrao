@@ -136,7 +136,7 @@ function voz(chave, vars) {
   return t.replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
 }
 // Seu Cifrão: os acessórios (iguais em toda personalidade) viram html[data-cif-*], que o cifrao.js lê
-const CIF_PADRAO = { chapeu: '', gravata: '' };
+const CIF_PADRAO = { chapeu: '', gravata: '', orbita: '' };
 const cifOpcoes = () => Object.assign({}, CIF_PADRAO, (typeof S !== 'undefined' && S.profile && S.profile.prefs && S.profile.prefs.cif) || {});
 function cifAplicar() {
   const d = document.documentElement.dataset, o = cifOpcoes();
