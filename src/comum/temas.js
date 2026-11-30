@@ -58,6 +58,7 @@ function aplicarTema(pref, animar) {
   }
   h.dataset.theme = r; h.dataset.themePref = pref;
   const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.setAttribute('content', COR_BARRA[r]);
+  const barraIos = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (barraIos) barraIos.setAttribute('content', r === 'oled' ? 'black' : 'default');
   try { localStorage.setItem('fp:tema', pref); } catch (e) { /* ignora */ }
 }
 if (mqEscuro && mqEscuro.addEventListener) mqEscuro.addEventListener('change', () => { if ((document.documentElement.dataset.themePref || 'auto') === 'auto') aplicarTema('auto', true); });
