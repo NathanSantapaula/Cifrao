@@ -20,7 +20,7 @@ const BAS_NOMES = { basico: 'App', completo: 'SaaS' }; // nomes das duas versõe
 // seletor dos dois modos: Perfil do Simples, página inicial do painel e o Mais do celular no Completo (só para quem pode escolher)
 const basTrocaHtml = () => { const v = basInterface();
   return `<div class="seg bas-troca" role="group" aria-label="Versão do Cifrão">${['basico', 'completo'].map((k) => `<button${v === k ? ' class="on"' : ''} data-act="bas-ui" data-v="${k}" aria-pressed="${v === k}">${BAS_NOMES[k]}</button>`).join('')}</div>`; };
-const BAS_ABAS = [['inicio', 'Início', I.geral], ['gastos', 'Gastos', I.despesas], ['investir', 'Patrimônio', I.inv]]; // o Perfil abre pelo botão do topo (`basEuBtn`)
+const BAS_ABAS = [['inicio', 'Início', I.geral], ['gastos', 'Gastos', '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="3" y="5.5" width="18" height="13" rx="3.2"/><path d="M3 10.2h18M7 14.8h3.5"/></svg>'], ['investir', 'Patrimônio', I.inv]]; // o Perfil abre pelo botão do topo (`basEuBtn`)
 const BAS_FORMS = new Set(['gasto', 'conta', 'conta-f', 'entrada', 'aporte', 'ativo-ed', 'meta', 'objetivo', 'perfil', 'provento', 'limite', 'alvos', 'ponto', 'excluir', 'retro', 'importar', 'sonho-novo', 'sonho-ed', 'voz']); // telas de formulário (e a retrospectiva, em tela cheia) escondem as abas
 const BAS_AREAS = ['Alimentação', 'Moradia', 'Transporte', 'Saúde', 'Lazer', 'Compras', 'Contas', 'Educação'];
 const I_VOLTA = ic('<path d="m15 6-6 6 6 6"/>');
@@ -79,11 +79,15 @@ function basInsHtml(a) {
 // em Gastos e Patrimônio a barra fica resumida: o ícone da aba, a caixa de inserir e o Cifrão.
 // Tocar no ícone abre as abas para trocar; rolar a tela resume de novo
 function basNavMiniLigar() {
+  const a0 = () => (document.querySelector('#tabbar .bas-tabs button[aria-current]') || {}).dataset?.v || '';
   const b = document.body; const tb = document.querySelector('#tabbar'); if (!tb) return;
   const re = () => requestAnimationFrame(() => { const bar = tb.querySelector('.bas-tabs'); if (bar) { delete bar.dataset.lig; basTabLigar(); } });
-  b.classList.toggle('bas-nav-mini', !!tb.querySelector('.bas-ins'));
+  const mini = !!tb.querySelector('.bas-ins'); const chave = `${mini}|${a0()}`;
+  // anima só quando a barra muda de jeito ou de aba (ela é redesenhada a cada render)
+  if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }
+  b.classList.toggle('bas-nav-mini', mini);
   if (!tb.dataset.mini) { tb.dataset.mini = '1';
-    tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); re(); }, true);
+    tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); re(); }, true);
     addEventListener('scroll', () => { if (!b.classList.contains('bas-nav-mini') && tb.querySelector('.bas-ins')) b.classList.add('bas-nav-mini'); }, { passive: true }); }
 }
 // barra de abas no jeito do iPhone: uma lente de vidro marca a aba e desliza até a nova; segurar e arrastar leva a lente
@@ -389,7 +393,7 @@ const BAS_FRASES = [
   ['', [[['joia'], ' Dinheiro'], ['bem cuidado'], ['vale mais ', ['brilho']]]],
   ['', [['Planeje ', ['aviao']], ['a viagem'], ['dos sonhos ', ['globo']]]],
   ['', [['Você tem a ', ['chave']], ['do seu'], [['trofeu'], ' futuro']]],
-  ['', [['Gaste com ', ['cerebro']], ['e sobra para'], [['praia'], ' o que importa']]],
+  ['', [['Gaste com ', ['cerebro']], ['e sobra para'], [['praia'], ' o que vale']]],
   ['', [['Seu dinheiro'], ['trabalhando ', ['fogo']], ['por você ', ['coroa']]]],
   ['', [[['lampada'], ' Uma ideia:'], ['investir todo'], ['mês ', ['calendario']]]],
   ['', [['Menos ', ['dinheiro-asas']], ['mais ', ['trevo']], ['tranquilidade']]],
@@ -430,11 +434,12 @@ function basFraseSobe() {
   const vai = (y) => scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   const al = document.querySelector('.bas-alca'); if (al && !al.dataset.on) { al.dataset.on = '1'; al.addEventListener('click', () => vai(scrollY > 20 ? 0 : alvo())); }
   if (!document.querySelector('.bas-fr') || S.basFraseVista) return; S.basFraseVista = 1; // a tela redesenha depois de carregar: no fim, procura a frase de novo
-  setTimeout(() => { if (document.querySelector('.bas-fr') && scrollY <= 40) vai(alvo()); }, 1600); // até 40px é folga do próprio app; passou disso, a pessoa já rolou
 }
 // o Cifrão grande, na diagonal, no topo do Início; quando a folha fecha a frase ele volta pulando para a bolinha dele, e sai dela de novo ao voltar ao topo
 function basCifTopo() {
   let c = document.querySelector('body > .bas-fr-cif'); if (!c) { c = document.createElement('span'); c.className = 'bas-fr-cif'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<span class="cifrao"></span>'; document.body.appendChild(c); }
+  if (!c.dataset.toque) { c.dataset.toque = '1'; c.addEventListener('click', () => { const E = ['festa', 'piscadela', 'giro', 'cambalhota', 'gelatina', 'cocegas', 'danca', 'animado', 'carinho', 'feliz'];
+    try { window.Cifrao.expressao(c.firstChild, E[Math.floor(Math.random() * E.length)]); basSom('toque'); } catch (e) { /* ignora */ } }); }
   const sync = (anima) => { const fab = document.querySelector('.bas-ia-fab'); if (!fab) return;
     if (!document.querySelector('.bas-fr')) { c.style.display = 'none'; c.dataset.fora = ''; return; } c.style.display = '';
     const fora = scrollY < 90; if (c.dataset.fora === String(fora)) return; c.dataset.fora = fora;
@@ -3712,20 +3717,22 @@ document.addEventListener('focusout', (e) => { if (!e.target.matches || !e.targe
   const h = w.firstChild; const app = document.getElementById('app'); const PONTO = 80; let y0 = null, d = 0, indo = false;
   const forma = () => { try { window.Cifrao && window.Cifrao.forma(h, 'moeda', true); } catch (e) { /* ignora */ } };
   const desce = (t) => Math.min(t * 0.55, 96); // a tela desce menos que o dedo, como uma mola
-  const poe = (t, op) => { app.style.transform = t ? `translateY(${desce(t)}px)` : ''; w.style.transform = `translate(-50%, ${desce(t) / 2 - 13}px)`; w.style.opacity = op; h.style.rotate = `x ${t * 3}deg`; };
-  addEventListener('touchstart', (e) => { if (indo || scrollY > 8 || e.touches.length > 1 || document.body.dataset.basFolha === '1' || e.target.closest('.bas-tabs, .bas-ia-fab, .tabbar, input, textarea, [data-desl]')) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; app.style.transition = 'none'; forma(); }, { passive: true });
+  const cg = () => document.querySelector('body > .bas-fr-cif');
+  const poe = (t, op) => { app.style.transform = t ? `translateY(${desce(t)}px)` : ''; app.classList.toggle('bas-puxa', !!t); const k = cg(); if (k) k.style.translate = t ? `0 ${desce(t)}px` : ''; w.style.transform = `translate(-50%, ${desce(t) / 2 - 17}px)`; w.style.opacity = op; h.style.rotate = `x ${t * 3}deg`; };
+  addEventListener('touchstart', (e) => { if (indo || scrollY > 8 || e.touches.length > 1 || document.body.dataset.basFolha === '1' || e.target.closest('.bas-tabs, .bas-ia-fab, .tabbar, input, textarea, [data-desl]')) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; app.style.transition = 'none'; app.style.willChange = 'transform'; const k = cg(); if (k) k.style.transition = 'none'; forma(); }, { passive: true });
   addEventListener('touchmove', (e) => { if (y0 == null || indo) return; d = Math.max(0, e.touches[0].clientY - y0); if (scrollY > 8) d = 0; // o app pode parar uns px abaixo do topo
     poe(d, Math.min(1, d / PONTO)); w.classList.toggle('pronto', d >= PONTO); }, { passive: true });
   addEventListener('touchend', () => { if (y0 == null || indo) return; y0 = null; app.style.transition = 'transform 260ms cubic-bezier(.2, .8, .3, 1)';
+    { const k = cg(); if (k) k.style.transition = 'translate 260ms cubic-bezier(.2, .8, .3, 1)'; }
     if (d < PONTO) { poe(0, 0); return; }
     indo = true; w.classList.remove('pronto'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ignora */ }
-    const y = desce(d) / 2 - 13, g = d * 3; const vira = (de, ate, ms, ease) => h.animate([{ rotate: `x ${de}deg` }, { rotate: `x ${ate}deg` }], { duration: ms, easing: ease, fill: 'forwards' });
+    const y = desce(d) / 2 - 17, g = d * 3; const vira = (de, ate, ms, ease) => h.animate([{ rotate: `x ${de}deg` }, { rotate: `x ${ate}deg` }], { duration: ms, easing: ease, fill: 'forwards' });
     const g1 = Math.ceil((g + 1080) / 360) * 360; // para de frente depois de umas três viradas
-    app.style.transform = 'translateY(120px)'; // o espaço abre para a moeda ter onde subir
+    app.style.transform = 'translateY(120px)'; { const k = cg(); if (k) k.style.translate = '0 120px'; } // o espaço abre para a moeda ter onde subir
     vira(g, g1, 820, 'cubic-bezier(.2, .5, .35, 1)');
     w.animate([{ transform: `translate(-50%, ${y}px)` }, { transform: 'translate(-50%, 84px)', offset: .25, easing: 'cubic-bezier(.15, .7, .35, 1)' }, { transform: 'translate(-50%, 14px)' }], { duration: 820, fill: 'forwards' }).finished
       .then(() => { try { window.Cifrao.expressao(h, 'piscadela'); } catch (e) { /* ignora */ } return new Promise((r) => setTimeout(r, 650)); })
-      .then(() => { vira(g1, g1 + 900, 480, 'cubic-bezier(.55, 0, .85, .45)'); app.style.transition = 'transform 480ms cubic-bezier(.55, 0, .85, .45)'; app.style.transform = '';
+      .then(() => { vira(g1, g1 + 900, 480, 'cubic-bezier(.55, 0, .85, .45)'); app.style.transition = 'transform 480ms cubic-bezier(.55, 0, .85, .45)'; app.style.transform = ''; { const k = cg(); if (k) { k.style.transition = 'translate 480ms cubic-bezier(.55, 0, .85, .45)'; k.style.translate = ''; } }
         return w.animate([{ transform: 'translate(-50%, 14px)', opacity: 1 }, { transform: 'translate(-50%, 90px)', opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.55, 0, .85, .45)', fill: 'forwards' }).finished; })
       .then(() => location.reload());
   });
