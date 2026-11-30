@@ -62,7 +62,7 @@ window.FP_CONFIG = {
   // Open Finance pela Pluggy (Edge Function supabase/functions/pluggy). Ligue só depois de publicar a função e cadastrar os segredos.
   // conectores [200] = só o MeuPluggy (gratuito: o cliente conecta os bancos em meu.pluggy.ai e autoriza o Cifrão); [] = todos (plano pago da Pluggy).
   // sandbox: true mostra o banco de teste da Pluggy (desligue em produção).
-  openFinance: { ativo: false, funcao: 'pluggy', conectores: [200], sandbox: true },
+  openFinance: { ativo: true, funcao: 'pluggy', conectores: [200], sandbox: false },
   // assistente do App com IA (Edge Function supabase/functions/assistente, Gemini Flash gratuito); desligado, ele responde só no aparelho
   assistente: { iaAtiva: true, funcao: 'assistente' },
 
