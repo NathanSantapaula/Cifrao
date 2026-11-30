@@ -4351,6 +4351,6 @@ html, body { overscroll-behavior-y: contain; }
 .bas-ptr.pronto .cifrao { scale: 1.15; }
 .bas-fr-b { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Cifrão grande, na diagonal, no espaço à direita da frase do Início */
-.bas-fr-cif { position: fixed; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 84px); z-index: 61; width: 120px; height: 120px; pointer-events: none; transform: rotate(-18deg); }
-.bas-fr-cif .cifrao { display: block; width: 120px; height: 120px; --cif-size: 120px; --cif-body: #fff; --cif-eyes: #06122A; filter: drop-shadow(-4px 10px 16px rgba(0, 10, 80, .45)); }
+.bas-fr-cif { position: fixed; right: -6px; top: calc(env(safe-area-inset-top, 0px) + 150px); z-index: 1; width: 150px; height: 150px; pointer-events: none; transform: rotate(-8deg); }
+.bas-fr-cif .cifrao { display: block; width: 150px; height: 150px; --cif-size: 150px; --cif-body: #fff; --cif-eyes: #06122A; filter: drop-shadow(-4px 10px 16px rgba(0, 10, 80, .45)); }
 .bas-fr { position: relative; z-index: 2; }

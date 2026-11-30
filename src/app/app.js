@@ -439,9 +439,9 @@ function basCifTopo() {
     if (!document.querySelector('.bas-fr')) { c.style.display = 'none'; c.dataset.fora = ''; return; } c.style.display = '';
     const fora = scrollY < 90; if (c.dataset.fora === String(fora)) return; c.dataset.fora = fora;
     const a = c.getBoundingClientRect(), f = fab.getBoundingClientRect(); const dx = f.left + f.width / 2 - (a.left + a.width / 2), dy = f.top + f.height / 2 - (a.top + a.height / 2), k = f.width / a.width;
-    const casa = `translate(${dx}px, ${dy}px) rotate(0deg) scale(${k})`, aqui = 'translate(0, 0) rotate(-18deg) scale(1)';
-    const anda = [0, 1, 2, 3].map((i) => ({ transform: `translate(${dx * i / 3}px, ${dy * i / 3 - (i % 3 ? 0 : 0)}px) rotate(${-18 + 6 * i}deg) scale(${1 + (k - 1) * i / 3})`, offset: i / 3 }));
-    const pulos = anda.flatMap((q, i) => (i < 3 ? [q, { transform: `translate(${dx * (i + .5) / 3}px, ${dy * (i + .5) / 3 - 22}px) rotate(${-15 + 6 * i}deg) scale(${1 + (k - 1) * (i + .5) / 3})`, offset: (i + .5) / 3 }] : [q]));
+    const casa = `translate(${dx}px, ${dy}px) rotate(0deg) scale(${k})`, aqui = 'translate(0, 0) rotate(-8deg) scale(1)';
+    const anda = [0, 1, 2, 3].map((i) => ({ transform: `translate(${dx * i / 3}px, ${dy * i / 3 - (i % 3 ? 0 : 0)}px) rotate(${-8 + 3 * i}deg) scale(${1 + (k - 1) * i / 3})`, offset: i / 3 }));
+    const pulos = anda.flatMap((q, i) => (i < 3 ? [q, { transform: `translate(${dx * (i + .5) / 3}px, ${dy * (i + .5) / 3 - 22}px) rotate(${-6 + 3 * i}deg) scale(${1 + (k - 1) * (i + .5) / 3})`, offset: (i + .5) / 3 }] : [q]));
     if (!anima || matchMedia('(prefers-reduced-motion: reduce)').matches) { c.style.opacity = fora ? 1 : 0; fab.classList.toggle('vazia', fora); return; }
     if (fora) { fab.classList.add('vazia'); c.style.opacity = 1; c.animate(pulos.slice().reverse().map((q) => ({ ...q, offset: 1 - q.offset })), { duration: 700, easing: 'ease-in-out' }); }
     else c.animate(pulos, { duration: 700, easing: 'ease-in-out' }).finished.then(() => { if (c.dataset.fora === 'false') { c.style.opacity = 0; fab.classList.remove('vazia'); } }); };
