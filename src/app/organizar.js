@@ -1,48 +1,88 @@
-// Organizar as abas como na tela de início do iPhone: segura um bloco até ele tremer, arrasta para mudar a posição,
-// "−" tira da tela, "Adicionar" coloca os que não estão, "OK" termina. Sem ir para outra página.
+// Editar os widgets como no iPhone: segura um widget até os cartões balançarem; cada um ganha "−" (tirar) e, se tiver,
+// o botão de tamanho; arrastar reordena com os outros deslizando para o lugar; "Pronto" termina. Nada redesenha a tela
+// inteira enquanto edita: a rolagem fica onde está e, ao tirar um widget, os outros fecham o espaço.
 (() => {
   const ABAS = () => (typeof BAS_SECS === 'object' ? BAS_SECS : {});
   const aba = () => (S && S.basAba) || 'inicio';
   const editando = () => S.basEdita && S.basEdita === aba() && ABAS()[aba()];
+  const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vibra = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração */ } };
+  const som = () => { try { basSom('toque'); } catch (e) { /* sem som */ } };
   const lista = () => { const s = document.querySelector('.bas-sec[data-sec]'); return s ? s.parentElement : null; };
-  const salva = () => { const L = lista(); if (!L) return; const a = aba(); const vis = [...L.querySelectorAll(':scope > .bas-sec[data-sec]')].map((x) => x.dataset.sec);
-    const resto = basOrdemDe(a).filter((id) => !vis.includes(id)); const p = S.profile; p.basOrdem = p.basOrdem || {}; p.basOrdem[a] = vis.concat(resto); touch('profile'); };
+  const secs = () => { const L = lista(); return L ? [...L.querySelectorAll(':scope > .bas-sec[data-sec]')] : []; };
+  const salva = () => { const a = aba(); const vis = secs().map((x) => x.dataset.sec); const resto = basOrdemDe(a).filter((id) => !vis.includes(id));
+    const p = S.profile; p.basOrdem = p.basOrdem || {}; p.basOrdem[a] = vis.concat(resto); touch('profile'); };
   const nomeDe = (a, id) => ((ABAS()[a] || []).find((x) => x[0] === id) || [, id])[1];
+  const tams = (id) => (aba() === 'inicio' && typeof BAS_WG === 'object' && BAS_WG[id] ? BAS_WG[id][1] : 'm');
+
+  // FLIP: guarda onde cada irmão estava, muda o DOM e anima cada um da posição antiga para a nova
+  function flip(muda, fora) {
+    const L = lista(); const els = L ? [...L.children].filter((x) => x !== fora) : []; const r0 = new Map(els.map((e) => [e, e.getBoundingClientRect()]));
+    muda(); if (quieto()) return;
+    els.forEach((e) => { if (!e.isConnected) return; const a = r0.get(e); const b = e.getBoundingClientRect(); const dx = a.left - b.left; const dy = a.top - b.top;
+      if (Math.abs(dx) > 0.5 || Math.abs(dy) > 0.5) e.animate([{ translate: `${dx}px ${dy}px` }, { translate: '0 0' }], { duration: 300, easing: 'cubic-bezier(.2, .9, .25, 1)' }); });
+  }
 
   function entra() { if (!ABAS()[aba()]) return; S.basEdita = aba(); vibra(12); decora(); }
-  function sai() { S.basEdita = null; fechaFolha(); document.documentElement.classList.remove('bas-edita'); document.querySelectorAll('.bas-ed-x, .bas-ed-bar').forEach((x) => x.remove()); }
+  function sai() { S.basEdita = null; fechaFolha(); document.documentElement.classList.remove('bas-edita'); document.querySelectorAll('.bas-ed-x, .bas-ed-t, .bas-ed-pe').forEach((x) => x.remove()); }
 
   // pinta o modo de edição depois de cada desenho da tela
+  // número ímpar de pequenos: o último estica para a largura toda, para não sobrar buraco do lado
+  function solo() { const ps = secs().filter((x) => x.classList.contains('t-p')); ps.forEach((x, i) => x.classList.toggle('so', ps.length % 2 === 1 && i === ps.length - 1)); }
   function decora() {
-    const on = editando(); document.documentElement.classList.toggle('bas-edita', !!on);
-    if (!on) { document.querySelectorAll('.bas-ed-x, .bas-ed-bar').forEach((x) => x.remove()); return; }
+    solo(); const on = editando(); document.documentElement.classList.toggle('bas-edita', !!on);
+    if (!on) { document.querySelectorAll('.bas-ed-x, .bas-ed-t, .bas-ed-pe').forEach((x) => x.remove()); return; }
     const a = aba();
-    document.querySelectorAll('.bas-sec[data-sec]').forEach((s, i) => { s.style.setProperty('--k', i % 4);
-      if (!s.querySelector(':scope > .bas-ed-x')) s.insertAdjacentHTML('afterbegin', `<button type="button" class="bas-ed-x" data-act="bas-ord-vis" data-aba="${a}" data-id="${s.dataset.sec}" aria-label="Tirar ${esc(nomeDe(a, s.dataset.sec))} da tela"></button>`); });
-    if (!document.querySelector('.bas-ed-bar')) {
-      const fora = basOrdemDe(a).filter((id) => basOculto(a, id));
-      document.body.insertAdjacentHTML('beforeend', `<div class="bas-ed-bar" role="toolbar" aria-label="Organizar a tela"><button type="button" class="bas-ed-add" data-ed="add"${fora.length ? '' : ' disabled'}><span aria-hidden="true">+</span>Adicionar</button><span class="bas-ed-dica">Segure e arraste</span><button type="button" class="bas-ed-ok" data-ed="ok">OK</button></div>`);
-    }
+    secs().forEach((s, i) => { s.style.setProperty('--k', i % 4); const id = s.dataset.sec;
+      if (!(typeof basIndFixo === 'function' && basIndFixo(id)) && !s.querySelector(':scope > .bas-ed-x')) s.insertAdjacentHTML('afterbegin', `<button type="button" class="bas-ed-x" data-ed="tira" aria-label="Tirar ${esc(nomeDe(a, id))} da tela"></button>`);
+      const t = tams(id); const b = s.querySelector(':scope > .bas-ed-t'); const atual = (s.className.match(/\bt-([pmg])\b/) || [, 'm'])[1];
+      if (t.length > 1 && !b) s.insertAdjacentHTML('afterbegin', `<button type="button" class="bas-ed-t" data-ed="tam" aria-label="Tamanho de ${esc(nomeDe(a, id))}: ${BAS_TAM_N[atual]}. Arraste a alça ou toque para trocar"></button>`); });
+    if (!document.querySelector('.bas-ed-pe')) document.body.insertAdjacentHTML('beforeend', '<div class="bas-ed-pe" role="toolbar" aria-label="Editar widgets"><button type="button" class="bas-ed-add" data-ed="add"><span aria-hidden="true">+</span>Adicionar</button><button type="button" class="bas-ed-ok" data-ed="ok">Pronto</button></div>');
   }
-  function fechaFolha() { document.querySelector('.bas-ed-folha')?.remove(); }
+  function fechaFolha() { if (document.querySelector('.bas-pp')) basPeriodoFechar(); }
   function abreFolha() {
-    const a = aba(); const fora = basOrdemDe(a).filter((id) => basOculto(a, id)); fechaFolha(); if (!fora.length) return;
-    document.body.insertAdjacentHTML('beforeend', `<div class="bas-ed-folha" role="dialog" aria-label="Adicionar widget"><div class="bas-ed-fundo" data-ed="fecha"></div><div class="bas-ed-cx"><span class="bas-ed-alca" aria-hidden="true"></span><h3>Adicionar à tela</h3>
-      <ul>${fora.map((id) => `<li><span>${esc(nomeDe(a, id))}</span><button type="button" class="bas-ed-mais" data-act="bas-ord-vis" data-aba="${a}" data-id="${id}" aria-label="Colocar ${esc(nomeDe(a, id))} na tela">+</button></li>`).join('')}</ul></div></div>`);
+    const a = aba(); if (a === 'inicio') { basGaleria(); return; } const fora = basOrdemDe(a).filter((id) => basOculto(a, id));
+    basFolha('Adicione widgets', fora.length ? `<ul class="bas-ed-l">${fora.map((id) => `<li><span>${esc(nomeDe(a, id))}</span><button type="button" class="bas-ed-mais" data-ed-add="${id}" aria-label="Colocar ${esc(nomeDe(a, id))} na tela">+</button></li>`).join('')}</ul>` : '<p class="bas-p">Todos os widgets desta tela já estão nela.</p>');
+  }
+  // tirar: o widget encolhe e some; os outros deslizam e fecham o espaço
+  function tira(s) {
+    const id = s.dataset.sec; basWgVis(aba(), id, false); som(); vibra(6);
+    const vai = () => flip(() => { s.remove(); solo(); }, s);
+    if (quieto()) { vai(); return; } s.style.pointerEvents = 'none'; s.animate([{ transform: 'scale(1)', opacity: 1 }, { transform: 'scale(.6)', opacity: 0 }], { duration: 180, easing: 'ease-in', fill: 'forwards' }).finished.then(vai, vai);
+  }
+  // tamanho: pequeno → médio → grande (só os que o widget tem); o conteúdo é desenhado de novo no tamanho novo
+  // d: 0 troca para o próximo; +1 aumenta; -1 diminui (pela ordem pequeno < médio < grande)
+  function tamanho(s, d) {
+    const id = s.dataset.sec; const t = tams(id); const atual = (s.className.match(/\bt-([pmg])\b/) || [, t[0]])[1]; const ord = 'pmg'.split('').filter((x) => t.includes(x)); const i = ord.indexOf(atual);
+    const nv = d ? ord[Math.max(0, Math.min(ord.length - 1, i + d))] : ord[(i + 1) % ord.length]; if (nv === atual) { s.animate([{ transform: 'scale(1)' }, { transform: `scale(${d > 0 ? 1.02 : 0.98})` }, { transform: 'scale(1)' }], { duration: 220 }); return; }
+    basWgTam(aba(), id, nv); som(); vibra(6);
+    const html = aba() === 'inicio' ? basSecsInicio()[id] : null;
+    flip(() => { s.classList.remove(`t-${atual}`); s.classList.add(`t-${nv}`); if (html) s.innerHTML = html; decora(); });
+    s.animate([{ transform: 'scale(.94)' }, { transform: 'scale(1)' }], { duration: 260, easing: 'cubic-bezier(.3, 1.5, .5, 1)' });
   }
 
-  // segurar para entrar no modo e já arrastar; no modo, segurar um instante e arrastar
+  // segurar para entrar no modo e já arrastar; no modo, segurar um instante e arrastar (um deslize rápido rola a página)
   let toque = null; let arr = null; let engoleClique = false;
-  const ESPERA_FORA = 520; const ESPERA_DENTRO = 160;
+  const ESPERA_FORA = 480; const ESPERA_DENTRO = 140;
+  // alça de canto (como no iPhone): puxar para fora aumenta, para dentro diminui; um toque troca
+  let puxa = false;
   document.addEventListener('pointerdown', (e) => {
-    if (e.button > 0 || arr) return; engoleClique = false; const s = e.target.closest('.bas-sec[data-sec]'); if (!s || !ABAS()[aba()] || e.target.closest('.bas-ed-x')) return;
-    if (!lista() || !lista().contains(s)) return;
-    const dentro = editando(); const x0 = e.clientX, y0 = e.clientY;
-    toque = { s, x0, y0, id: e.pointerId, t: setTimeout(() => { if (!toque) return; if (!dentro) entra(); comeca(toque.s, toque.y0); }, dentro ? ESPERA_DENTRO : ESPERA_FORA) };
+    const h = e.target.closest('.bas-ed-t'); if (!h || e.button > 0) return; e.preventDefault(); const s = h.closest('.bas-sec[data-sec]'); const x0 = e.clientX; const y0 = e.clientY; puxa = true;
+    try { h.setPointerCapture(e.pointerId); } catch (er) { /* sem captura */ }
+    const mv = (ev) => { h.style.translate = `${Math.max(-24, Math.min(24, ev.clientX - x0))}px ${Math.max(-24, Math.min(24, ev.clientY - y0))}px`; };
+    const up = (ev) => { h.removeEventListener('pointermove', mv); h.style.translate = ''; puxa = false; const dx = ev.clientX - x0; const dy = ev.clientY - y0; const m = Math.abs(dx) > Math.abs(dy) ? dx : dy;
+      if (ev.type === 'pointerup' && s) tamanho(s, Math.abs(m) < 14 ? 0 : m > 0 ? 1 : -1); };
+    h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up, { once: true }); h.addEventListener('pointercancel', up, { once: true });
+  }, true);
+  document.addEventListener('touchmove', (e) => { if (puxa) e.preventDefault(); }, { passive: false });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.button > 0 || arr) return; engoleClique = false; const s = e.target.closest('.bas-sec[data-sec]'); if (!s || !ABAS()[aba()] || e.target.closest('.bas-ed-x, .bas-ed-t')) return;
+    if (!lista() || !lista().contains(s) || basPilha().length) return;
+    const dentro = editando(); const x0 = e.clientX; const y0 = e.clientY;
+    toque = { s, x0, y0, t: setTimeout(() => { if (!toque) return; if (!dentro) entra(); comeca(toque.s, toque.x0, toque.y0); }, dentro ? ESPERA_DENTRO : ESPERA_FORA) };
   }, true);
   document.addEventListener('pointermove', (e) => {
-    if (arr) { move(e.clientY); return; }
+    if (arr) { arr.px = e.clientX; arr.py = e.clientY; move(); return; }
     if (toque && (Math.abs(e.clientX - toque.x0) > 9 || Math.abs(e.clientY - toque.y0) > 9)) { clearTimeout(toque.t); toque = null; }
   }, true);
   const fim = () => { if (toque) { clearTimeout(toque.t); toque = null; } if (arr) solta(); };
@@ -51,35 +91,42 @@
   document.addEventListener('touchmove', (e) => { if (arr) e.preventDefault(); }, { passive: false });
   document.addEventListener('contextmenu', (e) => { if (toque || arr) e.preventDefault(); }, true);
 
-  function comeca(s, y) { toque = null; engoleClique = true; vibra(8); const r = s.getBoundingClientRect(); arr = { s, y0: y, dy: 0, h: r.height, rolar: 0 }; s.classList.add('bas-ed-pega'); }
-  function move(y) {
-    const L = lista(); if (!L || !arr) return; const s = arr.s; arr.ultY = y; let dy = y - arr.y0;
-    const irmas = [...L.querySelectorAll(':scope > .bas-sec[data-sec]')].filter((x) => x !== s);
-    for (const o of irmas) { const r = o.getBoundingClientRect(); const meio = r.top + r.height / 2;
-      const antes = o.compareDocumentPosition(s) & Node.DOCUMENT_POSITION_FOLLOWING; // o está antes de s
-      if (dy < 0 && antes && y < meio) { const t0 = s.getBoundingClientRect().top; L.insertBefore(s, o); const t1 = s.getBoundingClientRect().top - dy; arr.y0 += t1 - t0; dy = y - arr.y0; vibra(4); break; }
-      if (dy > 0 && !antes && y > meio) { const t0 = s.getBoundingClientRect().top; L.insertBefore(s, o.nextSibling); const t1 = s.getBoundingClientRect().top - dy; arr.y0 += t1 - t0; dy = y - arr.y0; vibra(4); break; } }
-    s.style.translate = `0 ${dy}px`;
-    // perto da borda, a página rola sozinha
-    const borda = 90; const v = y < borda ? -(borda - y) / 6 : y > innerHeight - borda - 40 ? (y - (innerHeight - borda - 40)) / 6 : 0;
-    if (v && !arr.rolar) { const passo = () => { if (!arr || !arr.vel) { if (arr) arr.rolar = 0; return; } scrollBy(0, arr.vel); arr.y0 -= arr.vel; move(arr.ultY); arr.rolar = requestAnimationFrame(passo); }; arr.vel = v; arr.rolar = requestAnimationFrame(passo); }
-    arr.vel = v;
+  // a posição do widget sem o deslocamento do dedo (na página, para não errar quando a tela rola)
+  const casa = (s) => { const tr = s.style.translate; s.style.translate = ''; const r = s.getBoundingClientRect(); s.style.translate = tr; return { x: r.left + scrollX, y: r.top + scrollY }; };
+  function comeca(s, x, y) {
+    toque = null; engoleClique = true; vibra(8); const r = s.getBoundingClientRect();
+    arr = { s, ox: x - r.left, oy: y - r.top, px: x, py: y, h: casa(s), trava: 0, rolar: 0, vel: 0 }; s.classList.add('bas-ed-pega');
   }
-  function solta() { const s = arr.s; arr.vel = 0; cancelAnimationFrame(arr.rolar); arr = null; s.classList.remove('bas-ed-pega'); s.classList.add('bas-ed-cai'); s.style.translate = '';
-    setTimeout(() => s.classList.remove('bas-ed-cai'), 320); setTimeout(() => { engoleClique = false; }, 350); salva(); try { basSom('toque'); } catch (er) { /* sem som */ } }
+  function move() {
+    const s = arr.s; const agora = performance.now();
+    if (agora > arr.trava) {
+      const o = secs().find((x) => { if (x === s) return false; const r = x.getBoundingClientRect(); return arr.px > r.left && arr.px < r.right && arr.py > r.top && arr.py < r.bottom; });
+      if (o) { const depois = secs().indexOf(s) < secs().indexOf(o); flip(() => { if (depois) o.after(s); else o.before(s); solo(); }, s); arr.h = casa(s); arr.trava = agora + 220; vibra(4); }
+    }
+    s.style.translate = `${arr.px - arr.ox - (arr.h.x - scrollX)}px ${arr.py - arr.oy - (arr.h.y - scrollY)}px`;
+    // perto da borda, a página rola sozinha
+    const borda = 90; const y = arr.py; const v = y < borda ? -(borda - y) / 6 : y > innerHeight - borda - 40 ? (y - (innerHeight - borda - 40)) / 6 : 0; arr.vel = v;
+    if (v && !arr.rolar) { const passo = () => { if (!arr || !arr.vel) { if (arr) arr.rolar = 0; return; } scrollBy(0, arr.vel); move(); arr.rolar = requestAnimationFrame(passo); }; arr.rolar = requestAnimationFrame(passo); }
+  }
+  function solta() {
+    const s = arr.s; cancelAnimationFrame(arr.rolar); arr = null; s.classList.remove('bas-ed-pega'); s.classList.add('bas-ed-cai'); s.style.translate = '';
+    solo(); setTimeout(() => s.classList.remove('bas-ed-cai'), 320); setTimeout(() => { engoleClique = false; }, 350); salva(); som();
+  }
 
-  // no modo de edição os blocos não abrem nada; o "Organizar esta tela" entra no modo aqui mesmo
   document.addEventListener('click', (e) => {
     const t = e.target;
-    if (t.closest('.bas-org')) { e.preventDefault(); e.stopImmediatePropagation(); if (editando()) sai(); else { entra(); scrollTo({ top: 0, behavior: 'smooth' }); } return; }
-    const ed = t.closest('[data-ed]'); if (ed) { e.preventDefault(); e.stopImmediatePropagation(); if (ed.dataset.ed === 'ok') sai(); else if (ed.dataset.ed === 'add') abreFolha(); else fechaFolha(); return; }
+    const ed = t.closest('[data-ed]'); if (ed) { e.preventDefault(); e.stopImmediatePropagation(); const k = ed.dataset.ed; const s = ed.closest('.bas-sec[data-sec]');
+      if (k === 'ok') { sai(); som(); } else if (k === 'add') abreFolha(); else if (k === 'tira' && s) tira(s); else if (k === 'tam' && s && !e.detail) tamanho(s, 0); return; }
+    const add = t.closest('[data-ed-add]'); if (add) { e.preventDefault(); e.stopImmediatePropagation(); basWgVis(aba(), add.dataset.edAdd, true); fechaFolha(); render(); return; }
+    if (t.closest('.bas-addp-b')) setTimeout(fechaFolha, 0); // atalho Adicionar: escolheu, a folha fecha
     if (engoleClique) { engoleClique = false; if (t.closest('.bas-sec')) { e.preventDefault(); e.stopImmediatePropagation(); return; } }
-    if (editando() && t.closest('.bas-sec[data-sec]') && !t.closest('.bas-ed-x')) { e.preventDefault(); e.stopImmediatePropagation(); }
+    // no modo de edição os widgets não abrem nada; tocar fora deles (no fundo da folha) termina
+    if (editando() && t.closest('.bas-sec[data-sec]')) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    if (editando() && t.closest('.bas-secs') && !t.closest('button, a')) sai();
   }, true);
-  // ao colocar um widget pela folha, a folha fecha
-  document.addEventListener('click', (e) => { if (e.target.closest('.bas-ed-mais')) setTimeout(fechaFolha, 0); });
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && editando() && !document.querySelector('.bas-pp')) sai(); });
   // trocou de aba ou de tela: sai do modo
-  let pend = 0; new MutationObserver(() => { if (pend) return; pend = setTimeout(() => { pend = 0; if (S.basEdita && S.basEdita !== aba()) sai(); else decora(); }, 30); }).observe(document.body, { childList: true, subtree: true });
+  let pend = 0; new MutationObserver(() => { if (pend) return; pend = setTimeout(() => { pend = 0; if (S.basEdita && (S.basEdita !== aba() || basPilha().length)) sai(); else decora(); }, 30); }).observe(document.body, { childList: true, subtree: true });
 })();
 
 // Saúde financeira: o Cifrão lê a "ficha" das suas finanças (os olhos correm as linhas), termina e reage à nota

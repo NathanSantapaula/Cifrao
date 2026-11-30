@@ -65,10 +65,11 @@ function basCat(fixa) {
 function basicoBarra() {
   $('#topo').innerHTML = ''; $('#side').innerHTML = ''; const a = basAba(); const t = basTopoPilha();
   document.body.dataset.basFolha = t && BAS_FORMS.has(t.t) ? '1' : ''; document.body.dataset.basPerfil = a === 'perfil' && !t ? '1' : ''; document.body.dataset.basIa = t && (t.t === 'duvidas' || t.t === 'avisos-tela' || t.t === 'gasto-ver' || t.t === 'cartao-estilo' || t.t === 'cartao-novo' || t.t === 'cartao' || t.t === 'ativo' || t.t === 'cartoes' || (t.t === 'ia' && (S.basIaAba || 'conversa') === 'conversa')) ? '1' : '';
-  document.body.dataset.basSonhos = t && (t.t === 'sonhos' || t.t === 'objetivos') ? '1' : ''; // em sonhos a tela é toda dele, sem a barra
+  document.body.dataset.basSonhos = t && basPilha().some((p) => /^(sonho|objetivo)/.test(p.t)) ? '1' : ''; // em sonhos (e no que abre a partir deles) a tela é toda dele, sem a barra
   const av = basAvisosNovos();
   // botão da IA separado, à esquerda da barra: fundo em degradê neon que se move, vidro por cima e o Cifrão dentro
-  $('#tabbar').innerHTML = `<button class="bas-ia-fab${av ? ' alerta' : ''}${document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${basInsHtml(a)}<div class="bas-tabs"><span class="bas-tab-lente" aria-hidden="true"></span>${basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}</button>`).join('')}</div>`;
+  const tbH = `<button class="bas-ia-fab${av ? ' alerta' : ''}${document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${basInsHtml(a)}<div class="bas-tabs"><span class="bas-tab-lente" aria-hidden="true"></span>${basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}</button>`).join('')}</div>`;
+  { const tb = $('#tabbar'); if (tb._h !== tbH || !tb.querySelector(':scope > .bas-tabs')) { tb.innerHTML = tbH; tb._h = tbH; } } // só redesenha a barra quando ela muda de verdade
   basTabLigar(); basIaFabLigar(); basNavMiniLigar();
 }
 // caixa de inserir da aba (Gastos e Patrimônio); o Início fica só com as abas
@@ -82,13 +83,12 @@ function basInsHtml(a) {
 function basNavMiniLigar() {
   const a0 = () => (document.querySelector('#tabbar .bas-tabs button[aria-current]') || {}).dataset?.v || '';
   const b = document.body; const tb = document.querySelector('#tabbar'); if (!tb) return;
-  const re = () => requestAnimationFrame(() => { const bar = tb.querySelector('.bas-tabs'); if (bar) { delete bar.dataset.lig; basTabLigar(); } });
   const mini = !!tb.querySelector('.bas-ins'); const chave = `${mini}|${a0()}`;
   // anima só quando a barra muda de jeito ou de aba (ela é redesenhada a cada render)
   if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }
   b.classList.toggle('bas-nav-mini', mini);
   if (!tb.dataset.mini) { tb.dataset.mini = '1';
-    tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); re(); }, true);
+    tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }, true);
     addEventListener('scroll', () => { if (!b.classList.contains('bas-nav-mini') && tb.querySelector('.bas-ins')) b.classList.add('bas-nav-mini'); }, { passive: true }); }
 }
 // barra de abas no jeito do iPhone: uma lente de vidro marca a aba e desliza até a nova; segurar e arrastar leva a lente
@@ -192,25 +192,25 @@ function basCifSolta(fab, px, py, alvo) {
   // o toque que solta o toque longo não abre o assistente (S.basCifEm)
 }
 function basTabLigar() {
-  { const b = document.querySelector('#tabbar .bas-tabs'); if (b && b.dataset.lig) return; }
-  const bar = document.querySelector('#tabbar .bas-tabs'); if (!bar) return; const lente = bar.querySelector('.bas-tab-lente'); const bts = [...bar.querySelectorAll('button')];
-  const pos = (b) => ({ x: b.offsetLeft, w: b.offsetWidth });
-  const por = (x, w, anima) => { lente.style.transition = anima ? '' : 'none'; lente.style.width = `${w}px`; lente.style.transform = `translateX(${x}px)`; };
-  const atual = bts.find((b) => b.hasAttribute('aria-current')) || bts[0]; const p = pos(atual);
-  if (!p.w) { S.basTabX = null; return; } // barra escondida (formulário ou globo): mede no próximo desenho
-  // a lente sai de onde estava antes do desenho e desliza até a aba nova
-  if (S.basTabX != null && S.basTabX !== p.x) { por(S.basTabX, S.basTabW || p.w, false); bar.classList.add('voa'); requestAnimationFrame(() => requestAnimationFrame(() => por(p.x, p.w, true))); setTimeout(() => bar.classList.remove('voa'), 380); } else por(p.x, p.w, false);
-  S.basTabX = p.x; S.basTabW = p.w; bar.dataset.lig = '1';
-  let x0 = null, ox = 0, arr = false;
-  const perto = (cx) => bts.reduce((m, b) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - cx) < Math.abs(m.offsetLeft + m.offsetWidth / 2 - cx) ? b : m));
-  bar.addEventListener('pointerdown', (e) => { x0 = e.clientX; ox = bar.getBoundingClientRect().left; arr = false; bar.classList.add('aperta'); });
+  const bar = document.querySelector('#tabbar .bas-tabs'); if (!bar || bar.dataset.lig) return; bar.dataset.lig = '1';
+  const lente = bar.querySelector('.bas-tab-lente'); const bts = [...bar.querySelectorAll('button')]; const n = bts.length;
+  const i0 = Math.max(0, bts.findIndex((b) => b.hasAttribute('aria-current')));
+  // a lente anda por índice (--i, só transform no CSS): não mede nada, então nunca para no lugar errado se a barra ainda está mudando de largura
+  const vai = (i) => bar.style.setProperty('--i', i); bar.style.setProperty('--n', n);
+  // sai da aba de antes e desliza até a nova
+  if (S.basTabI != null && S.basTabI !== i0 && S.basTabI < n) { bar.style.setProperty('--de', S.basTabI); bar.classList.add('voa'); setTimeout(() => bar.classList.remove('voa'), 400); }
+  vai(i0);
+  S.basTabI = i0;
+  let x0 = null, ox = 0, w = 0, arr = false;
+  const idx = (cx) => Math.max(0, Math.min(n - 1, Math.floor(cx / (w / n))));
+  bar.addEventListener('pointerdown', (e) => { x0 = e.clientX; const r = bar.getBoundingClientRect(); ox = r.left + 5; w = r.width - 10; arr = false; bar.classList.add('aperta'); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => bar.addEventListener(t, () => bar.classList.remove('aperta')));
-  bar.addEventListener('pointermove', (e) => { if (x0 == null) return; if (!arr && Math.abs(e.clientX - x0) > 6) { arr = true; bar.classList.add('arrasta'); bar.setPointerCapture(e.pointerId); }
-    if (!arr) return; const cx = Math.max(p.w / 2, Math.min(bar.clientWidth - p.w / 2, e.clientX - ox)); por(cx - p.w / 2, p.w, false);
-    const b = perto(cx); bts.forEach((x) => x.classList.toggle('sob', x === b)); });
+  bar.addEventListener('pointermove', (e) => { if (x0 == null) return; if (!arr && Math.abs(e.clientX - x0) > 6) { arr = true; bar.classList.add('arrasta'); bar.setPointerCapture(e.pointerId); lente.style.transition = 'none'; }
+    if (!arr) return; const m = w / n / 2, cx = Math.max(m, Math.min(w - m, e.clientX - ox)); lente.style.transform = `translateX(${cx - m}px)`;
+    const i = idx(cx); bts.forEach((x, k) => x.classList.toggle('sob', k === i)); });
   const solta = (e) => { if (x0 == null) return; x0 = null; if (!arr) return; bar.classList.remove('arrasta'); bts.forEach((x) => x.classList.remove('sob'));
-    const b = perto(e.clientX - ox); const q = pos(b); S.basTabX = parseFloat(lente.style.transform.slice(11)) || q.x; por(q.x, q.w, true);
-    if (b !== atual) { S.basTabX = q.x; b.click(); } };
+    const i = idx(e.clientX - ox); lente.style.transition = ''; lente.style.transform = ''; vai(i);
+    if (i !== i0) { S.basTabI = i; bts[i].click(); } };
   bar.addEventListener('pointerup', solta); bar.addEventListener('pointercancel', solta);
   bar.addEventListener('click', (e) => { if (arr) { arr = false; if (!e.isTrusted) return; e.stopPropagation(); e.preventDefault(); } }, true);
 }
@@ -319,7 +319,7 @@ function basPeriodoCorpo() {
 
 /* ---- blocos que o cliente organiza (ordem e quais aparecem), salvos no perfil ---- */
 const BAS_SECS = {
-  inicio: [['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['semana', 'Dia que mais gasta', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Limite do mês', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
+  inicio: [['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Indique e ganhe', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['adicionar', 'Adicionar', 0], ['patrimonio', 'Patrimônio total', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['semana', 'Dia que mais gasta', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Limite do mês', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
   gastos: [['onde', 'Para onde foi o dinheiro'], ['ultimos', 'Últimos gastos']],
   investir: [['patr', 'Evolução do patrimônio'], ['meta', 'Meta e disponível'], ['comp', 'Como está dividido'], ['feitos', 'Investido no período']],
 };
@@ -328,31 +328,55 @@ function basOrdemDe(aba) {
   return o.concat(ids.filter((id) => !o.includes(id)));
 }
 // widget com padrão 0 começa fora da tela (catálogo); o cliente adiciona em Organizar
-const basOculto = (aba, id) => { if (((S.profile.basOcultos || {})[aba] || []).includes(id)) return true; const d = BAS_SECS[aba].find((x) => x[0] === id); return !!d && d[2] === 0 && !((S.profile.basMostrados || {})[aba] || []).includes(id); };
-function basOrdenar(aba, html) { return basOrdemDe(aba).filter((id) => html[id] && !basOculto(aba, id)).map((id) => `<div class="bas-sec" data-sec="${id}">${html[id]}</div>`).join(''); }
-const basOrganizarBtn = (aba) => `<button class="bas-org" ${basIr('organizar', { area: aba })}>${I_ORDEM}Organizar esta tela</button>`;
-function basTelaOrganizar(o) {
-  const aba = BAS_SECS[o.area] ? o.area : 'inicio'; const nomes = Object.fromEntries(BAS_SECS[aba].map((x) => [x[0], x[1]])); const ord = basOrdemDe(aba); const vis = ord.filter((id) => !basOculto(aba, id)); const fora = ord.filter((id) => basOculto(aba, id));
-  const I_ALCA = ic('<path d="M5 9h14M5 15h14"/>');
-  return basDet('Organizar a tela', `<p class="bas-p">Arraste pela alça para mudar a ordem. Toque em + para colocar um widget na tela de ${esc({ inicio: 'Início', gastos: 'Gastos', investir: 'Patrimônio' }[aba])}.</p>
-    ${basSecao('Na tela', '', `<ul class="bas-org-l" data-aba="${aba}">${vis.map((id, i) => `<li data-id="${id}"><span class="bas-org-h" aria-hidden="true">${I_ALCA}</span><span class="bas-org-n">${esc(nomes[id])}</span>
-      <button class="bas-org-b" data-act="bas-ord" data-aba="${aba}" data-id="${id}" data-d="-1" aria-label="Subir ${esc(nomes[id])}"${i ? '' : ' disabled'}>${I.up}</button><button class="bas-org-b" data-act="bas-ord" data-aba="${aba}" data-id="${id}" data-d="1" aria-label="Descer ${esc(nomes[id])}"${i < vis.length - 1 ? '' : ' disabled'}>${I.down}</button>
-      <button class="bas-org-b menos" data-act="bas-ord-vis" data-aba="${aba}" data-id="${id}" aria-label="Tirar ${esc(nomes[id])} da tela">${ic('<path d="M6 12h12"/>')}</button></li>`).join('')}</ul>`)}
-    ${fora.length ? basSecao('Para adicionar', '', `<ul class="bas-org-l bas-org-fora">${fora.map((id) => `<li><span class="bas-org-n">${esc(nomes[id])}</span><button class="bas-org-b mais" data-act="bas-ord-vis" data-aba="${aba}" data-id="${id}" aria-label="Colocar ${esc(nomes[id])} na tela">${I.plus}</button></li>`).join('')}</ul>`) : ''}
-    <button class="btn lg bas-cta bas-add" data-act="bas-ord-pad" data-aba="${aba}">Voltar ao padrão</button>`);
+const basIndFixo = (id) => id === 'indique' && planoAtual() === 'gratis'; // gratuito: a indicação fica sempre na tela (só muda o tamanho)
+const basOculto = (aba, id) => { if (basIndFixo(id)) return false; if (((S.profile.basOcultos || {})[aba] || []).includes(id)) return true; const d = BAS_SECS[aba].find((x) => x[0] === id); return !!d && d[2] === 0 && !(id === 'indique' && planoAtual() === 'gratis') && !((S.profile.basMostrados || {})[aba] || []).includes(id); };
+// grupo e tamanhos de cada widget do Início (p: meia largura e quadrado; m: largura toda; g: grande); o 1º tamanho é o padrão
+const BAS_GRUPOS = [['mes', 'Dinheiro do mês'], ['sonhos', 'Sonhos'], ['inv', 'Investimentos'], ['cart', 'Cartões'], ['atalho', 'Atalhos'], ['cifrao', 'Do Cifrão'], ['mais', 'Para acompanhar']];
+const BAS_WG = { gastomes: ['mes', 'pmg'], entrou: ['mes', 'pm'], proximas: ['mes', 'mp'], resumo: ['mes', 'm'], calendario: ['mes', 'm'], limite: ['mes', 'm'], contas: ['mes', 'm'], semana: ['mes', 'm'], maior: ['mes', 'm'],
+  sonho: ['sonhos', 'mp'], disp: ['inv', 'mp'], patrimonio: ['inv', 'pmg'], meta: ['inv', 'm'], historico: ['inv', 'm'], proventos: ['inv', 'm'], cartao: ['cart', 'pm'], cartoes: ['cart', 'm'], adicionar: ['atalho', 'pm'], indique: ['cifrao', 'mg'],
+  saude: ['mais', 'm'], aviso: ['mais', 'm'], globo: ['mais', 'm'], seqinv: ['inv', 'pm'], poupanca: ['mes', 'pm'], limiteuso: ['mes', 'pm'], fluxo: ['mes', 'mp'], categorias: ['mes', 'mp'] };
+const BAS_TAM_N = { p: 'Pequeno', m: 'Médio', g: 'Grande' };
+const basTamDe = (aba, id) => { if (aba !== 'inicio') return 'm'; const t = (BAS_WG[id] || [, 'm'])[1]; const v = ((S.profile.basTam || {})[aba] || {})[id]; return v && t.includes(v) ? v : t[0]; };
+function basOrdenar(aba, html) {
+  const ids = basOrdemDe(aba).filter((id) => html[id] && !basOculto(aba, id)); const ps = ids.filter((id) => basTamDe(aba, id) === 'p'); const so = ps.length % 2 ? ps[ps.length - 1] : null; // pequeno sozinho estica
+  return ids.map((id) => `<div class="bas-sec t-${basTamDe(aba, id)}${id === so ? ' so' : ''}" data-sec="${id}">${html[id]}</div>`).join('');
 }
-function basOrdAcao(act, ds) {
-  const aba = ds.aba; if (!BAS_SECS[aba]) return; const p = S.profile; p.basOrdem = p.basOrdem || {}; p.basOcultos = p.basOcultos || {};
-  if (act === 'bas-ord') { const o = basOrdemDe(aba); const vis = o.filter((id) => !basOculto(aba, id)); const i = vis.indexOf(ds.id); const k = i + +ds.d; if (i < 0 || k < 0 || k >= vis.length) return; [vis[i], vis[k]] = [vis[k], vis[i]]; p.basOrdem[aba] = vis.concat(o.filter((id) => basOculto(aba, id))); }
-  else if (act === 'bas-ord-vis') { p.basMostrados = p.basMostrados || {}; const oc = new Set(p.basOcultos[aba] || []); const mo = new Set(p.basMostrados[aba] || []); if (basOculto(aba, ds.id)) { oc.delete(ds.id); mo.add(ds.id); } else { oc.add(ds.id); mo.delete(ds.id); } p.basOcultos[aba] = [...oc]; p.basMostrados[aba] = [...mo]; }
-  else { delete p.basOrdem[aba]; delete p.basOcultos[aba]; if (p.basMostrados) delete p.basMostrados[aba]; }
-  touch('profile'); basSom('toque'); render();
+// põe ou tira um widget da tela, só no perfil (quem chama cuida da tela); ao pôr, ele vai para o fim dos que estão na tela
+function basWgVis(aba, id, mostrar) {
+  if (!BAS_SECS[aba] || !BAS_SECS[aba].some((x) => x[0] === id) || (!mostrar && basIndFixo(id))) return; const p = S.profile; p.basOcultos = p.basOcultos || {}; p.basMostrados = p.basMostrados || {}; p.basOrdem = p.basOrdem || {};
+  const oc = new Set(p.basOcultos[aba] || []); const mo = new Set(p.basMostrados[aba] || []);
+  if (mostrar) { const o = basOrdemDe(aba).filter((x) => x !== id); p.basOrdem[aba] = o.filter((x) => !basOculto(aba, x)).concat(id, o.filter((x) => basOculto(aba, x))); oc.delete(id); mo.add(id); } else { oc.add(id); mo.delete(id); }
+  p.basOcultos[aba] = [...oc]; p.basMostrados[aba] = [...mo]; touch('profile');
 }
+function basWgTam(aba, id, t) { const p = S.profile; p.basTam = p.basTam || {}; p.basTam[aba] = Object.assign({}, p.basTam[aba], { [id]: t }); touch('profile'); }
+// folha que sobe de baixo (o mesmo pop-up do período): título, X e o conteúdo
+function basFolha(tit, html, cls) {
+  document.querySelector('.bas-pp')?.remove();
+  const w = document.createElement('div'); w.className = `bas-pp${cls ? ` ${cls}` : ''}`; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', tit);
+  w.innerHTML = `<button class="bas-pp-fundo" data-act="bas-pp-fechar" aria-label="Fechar"></button><div class="bas-pp-f"><i class="bas-pp-alca" aria-hidden="true"></i><header class="bas-pp-h"><b>${esc(tit)}</b><button class="bas-pp-x" data-act="bas-pp-fechar" aria-label="Fechar">${I.x}</button></header><div class="bas-pp-c">${html}</div></div>`;
+  document.body.appendChild(w); basSom('toque'); w._esc = (e) => { if (e.key === 'Escape') basPeriodoFechar(); }; addEventListener('keydown', w._esc); requestAnimationFrame(() => w.classList.add('on'));
+}
+// Adicione widgets: a prévia real de cada widget, no tamanho em que ele entra, separados por grupo
+function basGaleria() {
+  const secs = basSecsInicio(); const nomes = Object.fromEntries(BAS_SECS.inicio.map((x) => [x[0], x[1]]));
+  const grupos = BAS_GRUPOS.map(([g, t]) => { const ids = BAS_SECS.inicio.map((x) => x[0]).filter((id) => (BAS_WG[id] || ['mais'])[0] === g && secs[id]).sort((a, b) => basOculto('inicio', b) - basOculto('inicio', a)); if (!ids.length) return '';
+    return `<h3 class="bas-gal-h">${t}</h3><div class="bas-gal-g">${ids.map((id) => { const na = !basOculto('inicio', id); const tm = basTamDe('inicio', id);
+      return `<div class="bas-gal-i t-${tm}${na ? ' na' : ''}"><div class="bas-gal-pv" inert aria-hidden="true"><div class="bas-sec t-${tm}" data-pv="${id}">${secs[id]}</div></div>
+        <button class="bas-gal-b" data-act="bas-wg-add" data-id="${id}" aria-label="${na ? `${esc(nomes[id])}: já está na tela` : `Adicionar ${esc(nomes[id])}`}"${na ? ' disabled' : ''}><i aria-hidden="true">${na ? I.check : I.plus}</i></button><span class="bas-gal-n">${esc(nomes[id])}${(BAS_WG[id] || [, 'm'])[1].length > 1 ? `<small>${[...BAS_WG[id][1]].map((x) => BAS_TAM_N[x]).join(' · ')}</small>` : ''}</span></div>`; }).join('')}</div>`; }).join('');
+  basFolha('Adicione widgets', `<div class="bas-gal-arte"><span><b>Animações nos widgets</b><small>Os desenhos que saem dos cartões</small></span>${basCfSw('bas-arte', S.profile.basArte !== false, 'Animações nos widgets')}</div><div class="bas-gal">${grupos}</div>`, 'bas-gal-f');
+}
+function basWgAdd(id) {
+  basWgVis('inicio', id, true); basPeriodoFechar(); basSom('toque');
+  if ((S.basAba || 'inicio') !== 'inicio' || basPilha().length) return; render();
+  requestAnimationFrame(() => { const el = document.querySelector(`.bas-secs > .bas-sec[data-sec="${id}"]`); if (!el) return; el.scrollIntoView({ block: 'center', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); el.classList.add('bas-wg-novo'); setTimeout(() => el.classList.remove('bas-wg-novo'), 1400); });
+}
+// atalho Adicionar: escolhe entre um gasto e uma entrada
+const basAddPop = () => basFolha('Adicionar', `<div class="bas-addp"><button class="bas-addp-b" ${basIr('gasto')}><i aria-hidden="true">${I.plus}</i><b>Gasto</b><small>Algo que você pagou</small></button><button class="bas-addp-b ent" ${basIr('entrada')}><i aria-hidden="true">${I_ENTRADA}</i><b>Entrada</b><small>Salário, freela, rendas</small></button></div>`);
 
 /* ---- Início: o patrimônio total, o período, as ações do dia a dia e os blocos do cliente ---- */
 const basAvisoNivel = () => { const n = (typeof notifLista === 'function' ? notifLista() : []).filter((x) => !x.lida); return n.some((x) => x.nivel === 'critico') ? ' vivo-critico' : n.some((x) => x.nivel === 'alerta') ? ' vivo-alerta' : ''; };
 const basAvisosNovos = () => (typeof notifLista === 'function' ? notifLista().filter((n) => !n.lida).length : 0);
-function basInicio() {
+function basSecsInicio() {
   const C = S.C; const p = S.plan; const pr = S.profile; const j = basJan(); const ent = basSomaJ(C.receita); const sai = basSomaJ(C.despesas); const sob = basSomaJ(C.investAlocado);
   const D = E.disponivelAporte({ C, mes: j.de, ate: j.ate, metaMes: C.metaAporteMes }); const V = basVarPatr(C); const av = basAvisosNovos();
   const nome = (pr.apelido || pr.nome || '').split(/\s+/)[0];
@@ -363,10 +387,6 @@ function basInicio() {
   // fundo do painel pela hora do dia: manhã, tarde ou noite
   const hr = new Date().getHours(); const fase = hr >= 5 && hr < 12 ? 'manha' : hr >= 12 && hr < 18 ? 'tarde' : 'noite';
   const metaM = C.metaAporteMes[j.ate] || 0; const humor = basAvisoNivel() ? 'atento' : rec || (metaM > 0 && D.aportado >= metaM) ? 'festa' : 'calmo';
-  const hero = `<section class="bas-noite" data-fase="${fase}">
-    ${basTopo()}
-    ${basFraseHtml()}
-    </section>`;
   const g = objFoco(objAnalise());
   secs.sonho = `<button class="card bas-sonho" ${basIr(g ? 'sonhos' : 'sonho-novo')}>${g ? `<span class="bas-sonho-l">${objIcone(g, 0)}${basNome(esc(objNomeDe(g)), `${brl0(g.saldo)} de ${brl0(g.valor)}`)}<b class="bas-pct">${pct(g.progresso)}</b></span>${basBarra(g.progresso)}`
     : `<span class="bas-sonho-l"><span class="obj-ic" aria-hidden="true">${I.plus}</span>${basNome('Qual é o seu sonho?', 'Dê um nome e acompanhe quanto falta')}${I.chev}</span>`}</button>`;
@@ -379,9 +399,18 @@ function basInicio() {
   const ents = j.n === 1 ? p.rendas.filter((r) => +r.valores[j.de] > 0.005).map((r) => basRow(basIr('entrada', { id: r.id }), I_ENTRADA, esc(r.nome), `Entrada · ${MES_LONGO[j.de]}`, `<b class="pos">+${basCent(r.valores[j.de])}</b>`)) : [];
   const ativ = ents.concat(basLancJan().slice(0, 6).map(basLancLinha)).slice(0, 7);
   secs.atividade = basSecao(j.n === 1 ? 'Atividade do mês' : 'Atividade do período', '<button class="lnk strong" data-act="bas-aba" data-v="gastos">Ver tudo</button>', ativ.length ? `<ul class="bas-ativ">${ativ.join('')}</ul>` : basCard(basVazio(voz('bas_vazio'))));
-  basExtrasInicio(secs); basWidgetsInicio(secs);
+  basExtrasInicio(secs); basWidgetsInicio(secs); basWidgetsNovos(secs);
+  return secs;
+}
+function basInicio() {
+  document.documentElement.classList.toggle('bas-sem-arte', S.profile.basArte === false);
+  const secs = basSecsInicio(); const hr = new Date().getHours(); const fase = hr >= 5 && hr < 12 ? 'manha' : hr >= 12 && hr < 18 ? 'tarde' : 'noite';
+  const hero = `<section class="bas-noite" data-fase="${fase}">
+    ${basTopo()}
+    ${basFraseHtml()}
+    </section>`;
   const sobe = ['sonho', 'disp', 'sequencia', 'saude', 'globo', 'limite', 'meta', 'historico', 'aviso', 'ritmo', 'maior', 'resumo'].includes(basOrdemDe('inicio').find((id) => !basOculto('inicio', id)));
-  return `${hero.replace('class="bas-noite"', `class="bas-noite${sobe ? ' sobe' : ''}"`)}<div class="bas-secs${sobe ? ' sobe' : ''}"><button class="bas-alca" aria-label="Mostrar ou esconder a frase"></button>${basOrdenar('inicio', secs)}<button class="bas-addw" ${basIr('organizar', { area: 'inicio' })}>${I.plus}<span>Adicionar widgets</span></button></div>`;
+  return `${hero.replace('class="bas-noite"', `class="bas-noite${sobe ? ' sobe' : ''}"`)}<div class="bas-secs${sobe ? ' sobe' : ''}"><button class="bas-alca" aria-label="Mostrar ou esconder a frase"></button>${basOrdenar('inicio', secs)}<button class="bas-addw" data-act="bas-galeria">${I.plus}<span>Adicionar widgets</span></button></div>`;
 }
 // frases do Início: uma sorteada a cada vez que o app abre. Cada linha mistura texto e balões ([emojis]); todas alinhadas à esquerda
 const BAS_FRASES = [
@@ -436,24 +465,17 @@ function basFraseSobe() {
   const al = document.querySelector('.bas-alca'); if (al && !al.dataset.on) { al.dataset.on = '1'; al.addEventListener('click', () => vai(scrollY > 20 ? 0 : alvo())); }
   if (!document.querySelector('.bas-fr') || S.basFraseVista) return; S.basFraseVista = 1; // a tela redesenha depois de carregar: no fim, procura a frase de novo
 }
-// o Cifrão grande, na diagonal, no topo do Início; quando a folha fecha a frase ele volta pulando para a bolinha dele, e sai dela de novo ao voltar ao topo
+// o Cifrão grande, na diagonal, no topo do Início. Mora dentro do topo azul (e não no body): assim a folha dos widgets e a barra
+// sempre passam por cima dele, mesmo quando o #app ganha transform (puxar para atualizar). Enquanto ele está no topo, a bolinha fica vazia
 function basCifTopo() {
-  let c = document.querySelector('body > .bas-fr-cif'); if (!c) { c = document.createElement('span'); c.className = 'bas-fr-cif'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<span class="cifrao"></span>'; document.body.appendChild(c); }
-  if (!c.dataset.toque) { c.dataset.toque = '1'; c.addEventListener('click', () => { const E = ['festa', 'piscadela', 'giro', 'cambalhota', 'gelatina', 'cocegas', 'danca', 'animado', 'carinho', 'feliz'];
-    try { window.Cifrao.expressao(c.firstChild, E[Math.floor(Math.random() * E.length)]); basSom('toque'); } catch (e) { /* ignora */ } }); }
-  const sync = (anima) => { const fab = document.querySelector('.bas-ia-fab'); if (!fab) return;
-    if (!document.querySelector('.bas-fr')) { c.style.display = 'none'; c.dataset.fora = ''; return; } c.style.display = '';
-    const fora = scrollY < 90; if (c.dataset.fora === String(fora)) return; c.dataset.fora = fora;
-    const a = c.getBoundingClientRect(), f = fab.getBoundingClientRect(); const dx = f.left + f.width / 2 - (a.left + a.width / 2), dy = f.top + f.height / 2 - (a.top + a.height / 2), k = f.width / a.width;
-    const casa = `translate(${dx}px, ${dy}px) rotate(0deg) scale(${k})`, aqui = 'translate(0, 0) rotate(-8deg) scale(1)';
-    const anda = [0, 1, 2, 3].map((i) => ({ transform: `translate(${dx * i / 3}px, ${dy * i / 3 - (i % 3 ? 0 : 0)}px) rotate(${-8 + 3 * i}deg) scale(${1 + (k - 1) * i / 3})`, offset: i / 3 }));
-    const pulos = anda.flatMap((q, i) => (i < 3 ? [q, { transform: `translate(${dx * (i + .5) / 3}px, ${dy * (i + .5) / 3 - 22}px) rotate(${-6 + 3 * i}deg) scale(${1 + (k - 1) * (i + .5) / 3})`, offset: (i + .5) / 3 }] : [q]));
-    if (!anima || matchMedia('(prefers-reduced-motion: reduce)').matches) { c.style.opacity = fora ? 1 : 0; fab.classList.toggle('vazia', fora); return; }
-    if (fora) { fab.classList.add('vazia'); c.style.opacity = 1; c.animate(pulos.slice().reverse().map((q) => ({ ...q, offset: 1 - q.offset })), { duration: 700, easing: 'ease-in-out' }); }
-    else c.animate(pulos, { duration: 700, easing: 'ease-in-out' }).finished.then(() => { if (c.dataset.fora === 'false') { c.style.opacity = 0; fab.classList.remove('vazia'); } }); };
-  requestAnimationFrame(() => sync(false));
-  if (!window.basCifTopoOn) { window.basCifTopoOn = 1; addEventListener('scroll', () => sync(true), { passive: true }); }
+  const n = document.querySelector('.bas-noite'); if (!n || !n.querySelector('.bas-fr')) return;
+  let c = n.querySelector(':scope > .bas-fr-cif'); if (!c) { c = document.createElement('span'); c.className = 'bas-fr-cif'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<span class="cifrao"></span>'; n.appendChild(c);
+    c.addEventListener('click', () => { const E = ['festa', 'piscadela', 'giro', 'cambalhota', 'gelatina', 'cocegas', 'danca', 'animado', 'carinho', 'feliz'];
+      try { window.Cifrao.expressao(c.firstChild, E[Math.floor(Math.random() * E.length)]); basSom('toque'); } catch (e) { /* ignora */ } }); }
+  basCifVazia();
+  if (!window.basCifTopoOn) { window.basCifTopoOn = 1; addEventListener('scroll', basCifVazia, { passive: true }); }
 }
+function basCifVazia() { const f = document.querySelector('.bas-ia-fab'); if (f && document.querySelector('.bas-noite > .bas-fr-cif') && !document.querySelector('.bas-cif-solto')) f.classList.toggle('vazia', scrollY < 90); }
 // entradas do período: lista e a nova entrada (o botão Entrou do Início abre aqui)
 // Entradas: o total do período, o mês a mês, o que é previsível, a renda passiva, cada fonte com a sua parte e leituras automáticas
 // (E.analiseRenda, a mesma análise da aba Rendas do SaaS); tocar numa fonte edita, e o + cria
@@ -698,7 +720,7 @@ const BAS_GUIAS = [
     { s: '.bas-gx-h', t: 'Sua galáxia', d: 'Cada mês acende uma estrela de uma constelação real. Completa, ela entra na galáxia.' },
     { s: '.bas-esc', t: 'Medalhas', d: 'Uma a cada marco. Toque numa conquistada para ver de perto, girar e virar.' }] },
   { id: 'organizar', t: 'Como organizo a tela inicial?', k: ['organizar', 'widget', 'ordem', 'tirar bloco', 'personalizar', 'mudar o inicio', 'adicionar bloco'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-org', t: 'Organizar esta tela', d: 'No fim de cada aba. Arraste pela alça para mudar a ordem, tire o que não usa e coloque blocos novos.' }] },
+    { ir: basGuiaIr('inicio'), s: '.bas-addw', t: 'Widgets do Início', d: 'Segure um widget até ele balançar: arraste para mudar a ordem, toque no − para tirar e no tamanho para trocar. Adicionar widgets, no fim da tela, mostra todos.' }] },
   { id: 'cor', t: 'Como mudo a cor ou o tema?', k: ['cor', 'tema', 'modo escuro', 'modo claro', 'aparencia', 'jeito de falar', 'voz'], passos: [
     { ir: basGuiaIr('perfil'), s: '.bas-pf-cfg', t: 'Configurações', d: 'A engrenagem no alto do Perfil.' },
     { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-ap-seg', t: 'Aparência', d: 'O tema, a cor do topo, o tamanho do texto e o estilo dos cantos.' },
@@ -937,7 +959,7 @@ function basIaxLigar() {
 function basDesenhar() {
   const st = document.getElementById('bas-o3');
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }
-  basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basOrgLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar(); basDvLigar();
+  basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar(); basDvLigar();
   const wr = document.querySelector('.bas-wr'); if (wr && !wr.dataset.lig) { wr.dataset.lig = '1'; basWrIr(wr, 0); }
   const sq = document.querySelector('[data-sq-conta]'); if (sq && !sq.dataset.lig && !matchMedia('(prefers-reduced-motion: reduce)').matches) { sq.dataset.lig = '1'; const alvo = +sq.dataset.sqConta; const t0 = performance.now();
     const passo = (t) => { const k = Math.min(1, (t - t0) / 900); sq.textContent = Math.round(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1 && sq.isConnected) requestAnimationFrame(passo); }; if (alvo > 0) requestAnimationFrame(passo); }
@@ -1922,23 +1944,6 @@ function basExtrasInicio(secs) {
   secs.cartoes = basCartoesHtml();
   if (temRecurso('proventos')) secs.proventos = `<ul class="bas-ativ">${basRow(basIr('proventos'), I_PROV, 'Proventos', `${esc(cap(basJanFrase()))} · ${brl(C.T.faturamento)} no ano`, `<b class="pos">${basCent(basSomaJ(C.faturamento))}</b>`)}</ul>`;
 }
-// organizar: arrastar pela alça (manipulação direta, 1:1 com o dedo); a ordem é lida da tela ao soltar
-function basOrgLigar() {
-  const lista = document.querySelector('.bas-org-l[data-aba]'); if (!lista || lista.dataset.on) return; lista.dataset.on = '1'; const aba = lista.dataset.aba;
-  lista.addEventListener('pointerdown', (e) => {
-    const h = e.target.closest('.bas-org-h'); if (!h) return; const li = h.closest('li'); e.preventDefault(); try { h.setPointerCapture(e.pointerId); } catch (er) { /* sem captura: segue pelos eventos da alça */ }
-    let y0 = e.clientY; li.classList.add('arrasta'); basSom('toque');
-    const mover = (ev) => { let dy = ev.clientY - y0; const irmas = [...lista.children].filter((x) => x !== li);
-      for (const o of irmas) { const r = o.getBoundingClientRect(); const meio = r.top + r.height / 2; const rl = li.getBoundingClientRect();
-        if (dy < 0 && o.compareDocumentPosition(li) & Node.DOCUMENT_POSITION_FOLLOWING && ev.clientY < meio) { lista.insertBefore(li, o); y0 -= r.height + 8; dy = ev.clientY - y0; break; }
-        if (dy > 0 && o.compareDocumentPosition(li) & Node.DOCUMENT_POSITION_PRECEDING && ev.clientY > meio && rl.bottom < r.bottom) { lista.insertBefore(li, o.nextSibling); y0 += r.height + 8; dy = ev.clientY - y0; break; } }
-      li.style.translate = `0 ${dy}px`; };
-    const soltar = () => { h.removeEventListener('pointermove', mover); li.style.translate = ''; li.classList.remove('arrasta');
-      const vis = [...lista.querySelectorAll('li[data-id]')].map((x) => x.dataset.id); const resto = basOrdemDe(aba).filter((id) => !vis.includes(id));
-      const p = S.profile; p.basOrdem = p.basOrdem || {}; p.basOrdem[aba] = vis.concat(resto); touch('profile'); basRetorno('ok'); render(); };
-    h.addEventListener('pointermove', mover); h.addEventListener('pointerup', soltar, { once: true }); h.addEventListener('pointercancel', soltar, { once: true });
-  });
-}
 // resumo do mês como imagem (canvas 1080 x 1350), para compartilhar a foto e não o texto; com o olho oculto, sem os valores
 function basStoryPng(m) {
   const R = basRsDados(m); const cs = getComputedStyle(document.documentElement); const acc = cs.getPropertyValue('--accent').trim() || '#0A84FF'; const acc2 = cs.getPropertyValue('--accent-2').trim() || '#5E5CE6';
@@ -2481,6 +2486,136 @@ function basTelaSequencia() {
       return on ? `<button class="bas-esc-c bas-br on ${nv}" ${basIr('conquista', { id: q })} style="--i:${k}">${basBrasao(q, nv, true)}<b>${esc(nm)}</b><small>${cap(nv)}</small></button>`
         : `<span class="bas-esc-c bas-br ${nv}" style="--i:${k}">${basBrasao(q, nv, false)}<b>${esc(nm)}</b><small>${Math.max(0, q - n)} ${q - n === 1 ? 'mês' : 'meses'} para chegar</small></span>`; }).join('')}</div>`)}
     ${basSecao('Todos os seus meses', `<span class="bas-gx-h"><small class="bas-raio-t">${com} de ${tot}</small>${basRecolhe('bas-meses', 'todos os meses')}</span>`, basRecolheW('bas-meses', basMapaMeses(meses, ult)))}`);
+}
+// linha fina (sparkline) dos widgets: a curva com uma área suave embaixo
+function basSpark(vs) {
+  const W = 160; const H = 56; const v = vs.length > 1 ? vs : [0].concat(vs.length ? vs : [0]); const mn = Math.min(...v); const fo = (Math.max(...v) - mn) || 1;
+  const d = basCurva(v.map((x, i) => [(i / (v.length - 1)) * W, H - 4 - ((x - mn) / fo) * (H - 12)]));
+  const g = `bas-spk-${++basSpark.n}`;
+  return `<svg class="bas-spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="s0"/><stop offset="1" class="s1"/></linearGradient></defs><path class="a" d="${d} L${W} ${H} L0 ${H} Z" fill="url(#${g})"/><path class="l" d="${d}"/></svg>`;
+}
+// ilustrações próprias que saem dos cartões (SVG desenhado aqui, animado no CSS): cada uma com o seu movimento
+let basArteN = 0;
+const BAS_ARTE = {
+  // presente: a caixa pula, a tampa abre e uma moeda do Cifrão sobe brilhando
+  presente: (n) => `<svg viewBox="0 0 100 100"><defs>
+    <linearGradient id="ap${n}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7E97FF"/><stop offset="1" stop-color="#1F35E0"/></linearGradient>
+    <linearGradient id="ap${n}b" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#A9BBFF"/><stop offset="1" stop-color="#4560FF"/></linearGradient>
+    <linearGradient id="ap${n}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE9A3"/><stop offset="1" stop-color="#FFAE1A"/></linearGradient></defs>
+    <ellipse class="sb" cx="50" cy="94" rx="25" ry="3.5"/>
+    <g class="moeda"><circle cx="50" cy="44" r="10" fill="url(#ap${n}c)"/><circle cx="50" cy="44" r="7" fill="none" stroke="rgba(150,90,0,.35)" stroke-width="1.5"/><text x="50" y="48.5" text-anchor="middle" font-size="12" font-weight="800" fill="#B26A00">$</text></g>
+    <g class="cx"><rect x="22" y="50" width="56" height="40" rx="8" fill="url(#ap${n}a)"/><rect x="45" y="50" width="10" height="40" fill="url(#ap${n}c)"/><rect x="22" y="50" width="56" height="6" fill="rgba(0,0,40,.22)"/><rect x="27" y="58" width="5" height="26" rx="2.5" fill="rgba(255,255,255,.28)"/></g>
+    <g class="tp"><rect x="17" y="38" width="66" height="15" rx="6" fill="url(#ap${n}b)"/><rect x="45" y="38" width="10" height="15" fill="url(#ap${n}c)"/><rect x="21" y="40" width="58" height="3" rx="1.5" fill="rgba(255,255,255,.4)"/>
+      <path d="M50 38 C40 22 25 27 34 38 Z" fill="url(#ap${n}c)"/><path d="M50 38 C60 22 75 27 66 38 Z" fill="url(#ap${n}c)"/><circle cx="50" cy="37" r="4.5" fill="#FFC23A"/></g>
+    <path class="ft f1" d="M18 26 l2 5 5 2 -5 2 -2 5 -2 -5 -5 -2 5 -2 z" fill="#fff"/><path class="ft f2" d="M82 20 l1.5 4 4 1.5 -4 1.5 -1.5 4 -1.5 -4 -4 -1.5 4 -1.5 z" fill="#FFE08A"/></svg>`,
+  // notas com asas: as asas batem rápido, as notas sobem e descem como num voo, com um rastro de brilho
+  'dinheiro-asas': (n) => `<svg viewBox="0 0 100 100"><defs>
+    <linearGradient id="aw${n}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C9D3FF"/></linearGradient>
+    <linearGradient id="aw${n}b" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7BE3A6"/><stop offset="1" stop-color="#1E9E5A"/></linearGradient></defs>
+    <ellipse class="sb" cx="50" cy="94" rx="20" ry="3"/>
+    <g class="voa"><g class="asa e"><path d="M32 50 C18 34 4 36 6 46 C9 47 8 52 13 53 C14 57 22 58 32 58 Z" fill="url(#aw${n}a)"/><path d="M28 51 C20 46 14 45 10 46 M28 55 C22 53 17 53 14 53" stroke="#AEB9F0" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
+      <g class="asa d"><path d="M68 50 C82 34 96 36 94 46 C91 47 92 52 87 53 C86 57 78 58 68 58 Z" fill="url(#aw${n}a)"/><path d="M72 51 C80 46 86 45 90 46 M72 55 C78 53 83 53 86 53" stroke="#AEB9F0" stroke-width="1.6" fill="none" stroke-linecap="round"/></g>
+      <g class="nt"><rect x="29" y="44" width="44" height="26" rx="4" fill="#178048"/><rect x="27" y="40" width="44" height="26" rx="4" fill="#1E9E5A"/><rect x="25" y="36" width="48" height="28" rx="5" fill="url(#aw${n}b)"/>
+        <rect x="28" y="39" width="42" height="22" rx="3" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/><rect x="44" y="36" width="10" height="28" fill="#1F45FF"/><text x="49" y="55" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">$</text></g></g>
+    <circle class="ft f1" cx="20" cy="74" r="2.2" fill="#fff"/><circle class="ft f2" cx="12" cy="66" r="1.6" fill="#B9C7FF"/><circle class="ft f3" cx="28" cy="82" r="1.4" fill="#fff"/></svg>`,
+  // saco de dinheiro: moedas caem dentro, o saco amassa ao receber e sobe um "+" verde
+  saco: (n) => `<svg viewBox="0 0 100 100"><defs>
+    <linearGradient id="as${n}a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFE2A8"/><stop offset="1" stop-color="#E59A2E"/></linearGradient>
+    <linearGradient id="as${n}c" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFF1B8"/><stop offset="1" stop-color="#FFB21C"/></linearGradient></defs>
+    <ellipse class="sb" cx="50" cy="94" rx="27" ry="3.5"/>
+    <g class="mo m1"><circle cx="50" cy="8" r="7" fill="url(#as${n}c)"/><circle cx="50" cy="8" r="4.5" fill="none" stroke="rgba(160,95,0,.35)" stroke-width="1.3"/></g>
+    <g class="mo m2"><circle cx="50" cy="8" r="6" fill="url(#as${n}c)"/></g>
+    <g class="sc"><path d="M50 36 C33 36 18 55 20 72 C21 86 34 92 50 92 C66 92 79 86 80 72 C82 55 67 36 50 36 Z" fill="url(#as${n}a)"/><path d="M41 26 L59 26 L55 37 L45 37 Z" fill="#E9A84A"/>
+      <rect x="39" y="34" width="22" height="6" rx="3" fill="#1F45FF"/><path d="M29 60 C27 68 28 78 34 84" stroke="rgba(255,255,255,.5)" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <text x="51" y="77" text-anchor="middle" font-size="24" font-weight="800" fill="#9A5A06">$</text></g>
+    <text class="mais" x="80" y="40" text-anchor="middle" font-size="16" font-weight="800" fill="#34D399">+</text></svg>`,
+};
+BAS_ARTE.fogo = (n) => `<svg viewBox="0 0 100 100"><defs>
+    <radialGradient id="af${n}a" cx="50%" cy="80%" r="70%"><stop offset="0" stop-color="#FFE27A"/><stop offset=".5" stop-color="#FF8A2B"/><stop offset="1" stop-color="#E6392B"/></radialGradient>
+    <radialGradient id="af${n}b" cx="50%" cy="85%" r="60%"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".6" stop-color="#FFF0A8"/><stop offset="1" stop-color="#FFC03A"/></radialGradient>
+    <radialGradient id="af${n}c" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#FF9B3D" stop-opacity=".55"/><stop offset="1" stop-color="#FF9B3D" stop-opacity="0"/></radialGradient></defs>
+    <circle class="bri" cx="50" cy="66" r="34" fill="url(#af${n}c)"/><ellipse class="sb" cx="50" cy="94" rx="18" ry="3"/>
+    <path class="ch1" d="M50 10 C58 26 76 36 74 60 C72 80 60 90 50 90 C40 90 27 81 26 62 C25 48 33 42 37 32 C40 44 44 46 47 46 C44 34 44 22 50 10 Z" fill="url(#af${n}a)"/>
+    <path class="ch2" d="M50 44 C55 54 63 60 62 72 C61 82 56 88 50 88 C44 88 38 83 38 74 C38 66 43 62 45 56 C47 62 49 63 51 62 C49 56 48 50 50 44 Z" fill="url(#af${n}b)"/>
+    <circle class="ft f1" cx="30" cy="22" r="2" fill="#FFC03A"/><circle class="ft f2" cx="72" cy="16" r="1.6" fill="#FF8A2B"/><circle class="ft f3" cx="64" cy="30" r="1.3" fill="#FFE27A"/></svg>`;
+const basSai = (k) => `<span class="bas-wg-sai sai-${k}" aria-hidden="true">${BAS_ARTE[k](++basArteN)}</span>`;
+// código de convite: fixo por conta (sai do id), curto e fácil de ditar
+const basIndCodigo = () => { const b = String((S.user && (S.user.id || S.user.email)) || S.profile.nome || 'cifrao'); let h = 7; for (const c of b) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `CIF${h.toString(36).toUpperCase().slice(-5).padStart(5, '0')}`; };
+function basIndicar() {
+  const cod = basIndCodigo(); const url = `${location.origin}${location.pathname}?convite=${cod}`; const txt = `Organizo meu dinheiro no ${CFG.marca || 'Cifrão'}. Assine com o meu código ${cod}:`;
+  if (navigator.share) { navigator.share({ title: CFG.marca || 'Cifrão', text: txt, url }).catch(() => {}); return; }
+  (navigator.clipboard ? navigator.clipboard.writeText(`${txt} ${url}`) : Promise.reject()).then(() => toast('Convite copiado. Agora é só colar para os amigos.'), () => toast(`Seu código: ${cod}`));
+}
+basSpark.n = 0;
+// widgets da galeria (inspirados no Revolut): cada um sabe se desenhar pequeno (meia largura), médio ou grande
+function basWidgetsNovos(secs) {
+  const C = S.C; const j = basJan(); const m = j.ate; const tam = (id) => basTamDe('inicio', id); const agora = S.year === NOW_Y && m === NOW_M;
+  const topo = (k, v, sub) => `<span class="bas-wg-t"><small>${k}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</span>`;
+  // Gasto este mês: o valor grande e o acumulado dia a dia
+  const R = basAnalise(m).ritmo; const acum = R ? (R.diaAtual ? R.acum.slice(0, R.diaAtual) : R.acum) : []; const gm = +C.despesas[m] || 0; const orc = +C.orcamento[m] || 0;
+  const subG = tam('gastomes') === 'p' ? '' : orc > 0 ? (gm <= orc ? `Cabem ${brl0(orc - gm)} até o limite` : `<span class="neg">${brl0(gm - orc)} acima do limite</span>`) : m > 0 ? `${MES_LONGO[m - 1]}: ${brl0(C.despesas[m - 1] || 0)}` : '';
+  secs.gastomes = `<button class="card bas-wg bas-wg-gm" data-act="bas-aba" data-v="gastos">${topo(agora ? 'Gasto este mês' : `Gasto em ${MES_LONGO[m]}`, basCent(gm), subG)}${basSpark(acum)}${tam('gastomes') === 'g' && R && R.projecao != null ? `<span class="bas-wg-r">No ritmo de hoje, fecha em <b>${brl0(R.projecao)}</b></span>` : ''}</button>`;
+  // Entrou este mês: o valor e as entradas mês a mês
+  const en = +C.receita[m] || 0; const vaE = m > 0 ? E.variacao(en, C.receita[m - 1]) : null;
+  secs.entrou = `<button class="card bas-wg bas-wg-en" ${basIr('entradas')}>${topo(agora ? 'Entrou este mês' : `Entrou em ${MES_LONGO[m]}`, basCent(en), vaE == null ? '' : `<i class="${vaE >= 0 ? 'pos' : 'neg'}">${vaE >= 0 ? '↑' : '↓'} ${pct(Math.abs(vaE))}</i>${tam('entrou') === 'p' ? '' : ` que em ${MES_LONGO[m - 1]}`}`)}${basSpark(C.receita.slice(0, m + 1))}</button>`;
+  // Patrimônio total com o mini gráfico do ano
+  const V = basVarPatr(C);
+  secs.patrimonio = `<button class="card bas-wg bas-wg-pt" data-act="bas-aba" data-v="investir">${topo('Patrimônio total', basCent(C.patrimonio[m]), V.va == null ? '' : `<i class="${V.dif >= 0 ? 'pos' : 'neg'}">${V.dif >= 0 ? '↑' : '↓'} ${pct(Math.abs(V.va))}</i>${tam('patrimonio') === 'p' ? '' : ` ${esc(basJanFrase())}`}`)}${basSpark([+C.patrimonioBase || 0].concat(C.patrimonio.slice(0, m + 1)))}</button>`;
+  // Próximas contas: o que falta pagar no mês
+  const K = basContas(m); const falta = K.itens.filter((x) => !x.pago);
+  secs.proximas = tam('proximas') === 'p'
+    ? `<button class="card bas-wg bas-wg-px" data-act="bas-aba" data-v="gastos">${topo('Próximas contas', basCent(K.falta), falta.length ? `${falta.length} ${falta.length === 1 ? 'conta falta' : 'contas faltam'}` : K.itens.length ? 'Tudo pago' : 'Nenhuma conta')}${falta[0] ? `<span class="bas-wg-px1">${esc(falta[0].nome)}</span>` : ''}</button>`
+    : basSecao('Próximas contas', `<small class="bas-raio-t">${falta.length ? `Faltam ${brl0(K.falta)}` : ''}</small>`, falta.length ? `<ul class="bas-ativ">${falta.slice(0, 3).map(basContaLinha).join('')}</ul>` : basCard(basVazio(K.itens.length ? 'Tudo pago neste mês.' : 'Nenhuma conta do mês anotada.')));
+  // Cartão: a face do cartão de verdade, o banco e o final
+  const ci = basGastoInsts()[0];
+  if (ci) { const i = instDe(ci.k); const f = ((S.profile.cartaoEstilo || {})[ci.k] || {}).f; const tot = basSomaJ(C.despesas); const face = `<span class="bas-wg-cf" aria-hidden="true">${basCartaoFace(ci.k)}</span>`;
+    const txt = `<span class="bas-wg-t"><small>${esc(i[1])}${f ? ` ·· ${esc(f)}` : ''}</small><b>${basCent(ci.v)}</b>${tam('cartao') === 'p' ? '' : `<em>${tot > 0 ? `${pct(ci.v / tot)} dos gastos ` : ''}${esc(basJanFrase())}</em>`}</span>`;
+    // médio: o cartão deitado sai inclinado por cima do widget; pequeno: o cartão deitado no alto, o valor embaixo
+    secs.cartao = tam('cartao') === 'p' ? `<button class="card bas-wg bas-wg-ct" ${basIr('cartao', { id: ci.k })} aria-label="${esc(i[1])}: ver os gastos">${face}${txt}</button>`
+      : `<button class="card bas-wg bas-wg-ct" ${basIr('cartao', { id: ci.k })} aria-label="${esc(i[1])}: ver os gastos">${txt}</button>${face.replace('bas-wg-cf', 'bas-wg-cf sai')}`; }
+  else secs.cartao = `<button class="card bas-wg bas-wg-ct" ${basIr('cartao-novo')}><span class="bas-wg-add-i" aria-hidden="true">${I.plus}</span><span class="bas-wg-t"><small>Cartão</small><b>Adicionar</b></span></button>`;
+  // Adicionar: um + redondo grande (pequeno) ou os dois atalhos lado a lado (médio)
+  secs.adicionar = tam('adicionar') === 'p' ? `<button class="card bas-wg bas-wg-add" data-act="bas-add-pop"><span class="bas-wg-add-i" aria-hidden="true">${I.plus}</span><b>Adicionar</b></button>`
+    : `<div class="card bas-wg bas-wg-add2"><button ${basIr('gasto')}><span class="bas-wg-add-i" aria-hidden="true">${I.plus}</span><b>Gasto</b></button><button class="ent" ${basIr('entrada')}><span class="bas-wg-add-i" aria-hidden="true">${I_ENTRADA}</span><b>Entrada</b></button></div>`;
+  // Meses seguidos investindo: o número grande e os últimos 12 meses acesos ou apagados (com a chama animada)
+  const SQ = basSeqDados(); const ult12 = SQ.vals.slice(-12);
+  secs.seqinv = `<button class="card bas-wg bas-wg-sq" ${basIr('sequencia')}>${topo(tam('seqinv') === 'p' ? 'Sequência' : 'Investindo sem parar', `${SQ.Q.atual} ${SQ.Q.atual === 1 ? 'mês' : 'meses'}`, tam('seqinv') === 'p' ? `recorde: ${SQ.Q.maior}` : `seguidos · seu recorde é ${SQ.Q.maior}`)}
+    <span class="bas-sq-m" aria-hidden="true">${ult12.map((v) => `<i class="${v > 0 ? 'on' : ''}"></i>`).join('')}</span></button>${basSai('fogo')}`;
+  // Guardou do que entrou: o anel com a parte da renda que sobrou no mês
+  const gu = en > 0 ? (en - gm) / en : null; const guC = gu == null ? '' : gu >= 0.2 ? 'ok' : gu >= 0 ? 'atencao' : 'baixo';
+  secs.poupanca = `<button class="card bas-wg bas-wg-gu" data-act="bas-aba" data-v="gastos">${basAnel(gu == null ? 0 : Math.max(0, Math.min(1, gu)), tam('poupanca') === 'p' ? 64 : 78, `<b>${gu == null ? '–' : `${Math.round(gu * 100)}%`}</b>`, guC)}
+    ${topo(agora ? 'Guardou este mês' : `Guardou em ${MES_LONGO[m]}`, basCent(Math.max(0, en - gm)), gu == null ? 'Sem entradas no mês' : gu >= 0.2 ? 'Ótimo ritmo' : gu >= 0 ? 'Dá para guardar mais' : 'Gastou mais do que entrou')}</button>`;
+  // Limite usado: o anel do limite do mês e quanto ainda cabe
+  secs.limiteuso = orc > 0 ? `<button class="card bas-wg bas-wg-lu" ${basIr('limite')}>${basAnel(Math.min(1, gm / orc), tam('limiteuso') === 'p' ? 64 : 78, `<b>${Math.round((gm / orc) * 100)}%</b>`, gm > orc ? 'baixo' : gm / orc > 0.85 ? 'atencao' : 'ok')}
+      ${topo('Limite usado', basCent(gm), gm <= orc ? `Cabem ${brl0(orc - gm)}` : `<span class="neg">${brl0(gm - orc)} acima</span>`)}</button>`
+    : `<button class="card bas-wg bas-wg-lu" ${basIr('limite')}><span class="bas-wg-add-i" aria-hidden="true">${I.plus}</span>${topo('Limite do mês', 'Definir', 'Quanto gastar no máximo')}</button>`;
+  // Fluxo do mês: entrou e saiu em barras, e o saldo
+  const mx = Math.max(1, en, gm); const sd = en - gm;
+  secs.fluxo = `<button class="card bas-wg bas-wg-fx" data-act="bas-aba" data-v="gastos">${topo(agora ? 'Fluxo do mês' : `Fluxo de ${MES_LONGO[m]}`, `<span class="${sd >= 0 ? 'pos' : 'neg'}">${sd >= 0 ? '+' : '−'}${basCent(Math.abs(sd))}</span>`)}
+    <span class="bas-fx-b"><span><small>Entrou</small><i class="e" style="--w:${((en / mx) * 100).toFixed(1)}%"></i><b>${brl0(en)}</b></span><span><small>Saiu</small><i class="s" style="--w:${((gm / mx) * 100).toFixed(1)}%"></i><b>${brl0(gm)}</b></span></span></button>`;
+  // Onde mais gastou: a barra dividida pelas categorias do mês e as maiores
+  const cats = (basAnalise(m).porCat || []).slice(0, 4); const CORES = ['#5B8CFF', '#FF7A59', '#F5B83D', '#B57BFF'];
+  secs.categorias = cats.length ? `<button class="card bas-wg bas-wg-ca" data-act="bas-aba" data-v="gastos">${topo('Onde mais gastou', esc(cats[0].nome), `${pct(cats[0].pct)} dos gastos`)}
+      <span class="bas-ca-b" aria-hidden="true">${cats.map((c, i) => `<i style="--w:${(c.pct * 100).toFixed(1)}%;--c:${CORES[i]}"></i>`).join('')}</span>
+      ${tam('categorias') === 'p' ? '' : `<span class="bas-ca-l">${cats.map((c, i) => `<span><i style="--c:${CORES[i]}"></i>${esc(c.nome)}<b>${brl0(c.total)}</b></span>`).join('')}</span>`}</button>` : '';
+  // Indique e ganhe: um ingresso do Cifrão com 5 moedas para acender; 5 amigos assinando com o código = 6 meses grátis
+  // shortcut: a contagem vem de S.profile.indicados (ainda sem servidor contando assinaturas pelo código), trocar quando o backend existir
+  const nI = Math.max(0, Math.min(5, Math.floor(+S.profile.indicados || 0))); const cod = basIndCodigo();
+  // médio (padrão): uma faixa baixa na largura toda; grande: o ingresso completo
+  secs.indique = tam('indique') === 'm' ? `<div class="card bas-wg bas-ind bas-ind-f${nI >= 5 ? ' ok' : ''}"><div class="bas-ind-c"><div class="bas-ind-l"><small>Indique e ganhe</small><b>6 meses grátis</b>
+      <span class="bas-ind-m" aria-label="${nI} de 5 amigos">${[0, 1, 2, 3, 4].map((k) => `<i class="${k < nI ? 'on' : ''}"></i>`).join('')}<em>${nI >= 5 ? 'Ganhou!' : `${nI}/5 amigos`}</em></span></div>
+    <div class="bas-ind-r"><button class="bas-ind-bt" data-act="bas-indicar">Convidar</button></div></div></div>${basSai('presente')}` : `<div class="card bas-wg bas-ind${nI >= 5 ? ' ok' : ''}"><div class="bas-ind-c"><div class="bas-ind-l"><small>Indique e ganhe</small><b>6 meses grátis</b>
+      <span class="bas-ind-s">${nI >= 5 ? 'Você conseguiu! Os 6 meses já são seus.' : `Faltam <b>${5 - nI}</b> ${5 - nI === 1 ? 'amigo assinando' : 'amigos assinando'} com o seu código`}</span>
+      <span class="bas-ind-m" aria-label="${nI} de 5 amigos">${[0, 1, 2, 3, 4].map((k) => (k < nI ? '<i class="on"><img src="assets/img/emoji/moeda.png" alt="" width="40" height="40"></i>' : `<i>${k + 1}</i>`)).join('')}</span></div>
+    <div class="bas-ind-r"><b>${nI}<small>/5</small></b><span>amigos</span></div></div>
+    <div class="bas-ind-b"><span class="bas-ind-cod" aria-label="Seu código: ${cod}">${cod}</span><button class="bas-ind-bt" data-act="bas-indicar">Convidar amigos</button></div></div>${basSai('presente')}`;
+  secs.patrimonio += basSai('dinheiro-asas'); secs.entrou += basSai('saco');
+  // versões pequenas do sonho e do Dá para investir
+  if (tam('sonho') === 'p') { const g = objFoco(objAnalise());
+    secs.sonho = g ? `<button class="card bas-wg bas-wg-sn" ${basIr('sonhos')}>${basAnel(g.progresso, 58, `<b>${Math.round(g.progresso * 100)}%</b>`)}<span class="bas-wg-t"><small>${esc(objNomeDe(g))}</small><b>${brl0(g.saldo)}</b><em>de ${brl0(g.valor)}</em></span></button>`
+      : `<button class="card bas-wg bas-wg-sn" ${basIr('sonho-novo')}><span class="bas-wg-add-i" aria-hidden="true">${I.plus}</span><span class="bas-wg-t"><small>Meu sonho</small><b>Criar</b></span></button>`; }
+  if (tam('disp') === 'p') { const D = E.disponivelAporte({ C, mes: j.de, ate: j.ate, metaMes: C.metaAporteMes }); const fm = D.meta > 0 ? Math.min(1, (D.aportado || 0) / D.meta) : null;
+    secs.disp = `<button class="card bas-wg bas-wg-dp" ${basIrInv()}>${topo('Dá para investir', basCent(D.disponivel), fm == null ? '' : `Meta · ${Math.round(fm * 100)}%`)}${fm == null ? '' : `<span class="bas-dp3-m"><i style="width:${(fm * 100).toFixed(1)}%"></i></span>`}</button>`; }
 }
 function basWidgetsInicio(secs) {
   const C = S.C; const j = basJan();
@@ -3331,7 +3466,7 @@ function basPlanoCard() {
 }
 
 const BAS_TELAS = { importar: basTelaImportar, gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
-  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, organizar: basTelaOrganizar, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: basTelaRetro, conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, privacidade: () => basDet('Privacidade e termos', `<div class="card bas-pol">${politicaHtml(CFG, Store.mode === 'cloud')}</div>`), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes };
+  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: basTelaRetro, conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, privacidade: () => basDet('Privacidade e termos', `<div class="card bas-pol">${politicaHtml(CFG, Store.mode === 'cloud')}</div>`), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes };
 
 /* ================= gravação (no mesmo formato do Completo) ================= */
 function basErro(f, msg) { const e = f.querySelector('.bas-err'); e.textContent = msg; e.hidden = false; return false; }
@@ -3453,7 +3588,7 @@ function basObHtml() { return basEscolhe() ? `<div class="bas-ob"><p class="qn">
 function basAcao(act, ds, el) {
   switch (act) {
     case 'bas-aba': if (!modoBasico()) { basLimpar(); S.basAba = ds.v; S.view = { inicio: 'geral', gastos: 'despesas', investir: 'inv', perfil: 'perfil' }[ds.v] || 'geral'; render(); window.scrollTo(0, 0); return true; } // SaaS: a aba do App vira a aba do topo
-    { if (ds.v === 'perfil' && S.basAba !== 'perfil') S.basAbaAntes = S.basAba; const l = document.querySelector('.bas-tab-lente'); if (l && l.style.transform) S.basTabX = parseFloat(l.style.transform.slice(11)) || S.basTabX; }
+    { if (ds.v === 'perfil' && S.basAba !== 'perfil') S.basAbaAntes = S.basAba; }
       if (S.basAba !== ds.v || basPilha().length) basSom('toque'); basTransicao('aba', () => { basLimpar(); S.basAba = ds.v; render(); window.scrollTo(0, 0); }); return true;
     case 'bas-mes': S.mes = Math.max(0, Math.min(11, S.mes + +ds.d)); render(); return true;
     case 'bas-oi-reg': basOiRegistrar(); return true;
@@ -3518,7 +3653,11 @@ function basAcao(act, ds, el) {
     case 'bas-per-mes': { const m = +ds.m; const pop = !!document.querySelector('.bas-pp'); if (S.basPerIni == null) { S.basPerIni = m; basSom('toque'); if (pop) basPeriodoRepinta(); else render(); return true; }
       const de = Math.min(S.basPerIni, m); const ate = Math.max(S.basPerIni, m); S.basPerIni = null; S.basPer = de === ate ? null : { de, ate }; S.mes = ate; if (pop) { basPeriodoFechar(); render(); } else basFechar(); return true; }
     case 'bas-pp-fechar': basPeriodoFechar(); return true;
-    case 'bas-ord': case 'bas-ord-vis': case 'bas-ord-pad': basOrdAcao(act, ds); return true;
+    case 'bas-galeria': basGaleria(); return true;
+    case 'bas-wg-add': basWgAdd(ds.id); return true;
+    case 'bas-add-pop': basAddPop(); return true;
+    case 'bas-arte': { S.profile.basArte = S.profile.basArte === false; touch('profile'); document.documentElement.classList.toggle('bas-sem-arte', S.profile.basArte === false); document.querySelectorAll('[data-act="bas-arte"]').forEach((b) => b.setAttribute('aria-checked', S.profile.basArte !== false)); basSom('toque'); return true; }
+    case 'bas-indicar': basIndicar(); basSom('toque'); return true;
     case 'bas-arco': basArco(el); return true;
     case 'bas-ccv': basCcVer(); return true;
     case 'bas-ult-todos': basUltPop(); return true;
@@ -3715,7 +3854,7 @@ document.addEventListener('focusout', (e) => { if (!e.target.matches || !e.targe
   const desce = (t) => Math.min(t * 0.55, 96); // a tela desce menos que o dedo, como uma mola
   const cg = () => document.querySelector('body > .bas-fr-cif');
   const poe = (t, op) => { app.style.transform = t ? `translateY(${desce(t)}px)` : ''; app.classList.toggle('bas-puxa', !!t); const k = cg(); if (k) k.style.translate = t ? `0 ${desce(t)}px` : ''; w.style.transform = `translate(-50%, ${desce(t) / 2 - 17}px)`; w.style.opacity = op; h.style.rotate = `x ${t * 3}deg`; };
-  addEventListener('touchstart', (e) => { if (indo || scrollY > 8 || e.touches.length > 1 || document.body.dataset.basFolha === '1' || e.target.closest('.bas-tabs, .bas-ia-fab, .tabbar, input, textarea, [data-desl]')) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; app.style.transition = 'none'; app.style.willChange = 'transform'; const k = cg(); if (k) k.style.transition = 'none'; forma(); }, { passive: true });
+  addEventListener('touchstart', (e) => { if (indo || scrollY > 8 || S.basEdita || e.touches.length > 1 || document.body.dataset.basFolha === '1' || e.target.closest('.bas-tabs, .bas-ia-fab, .tabbar, input, textarea, [data-desl]')) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; app.style.transition = 'none'; app.style.willChange = 'transform'; const k = cg(); if (k) k.style.transition = 'none'; forma(); }, { passive: true });
   addEventListener('touchmove', (e) => { if (y0 == null || indo) return; d = Math.max(0, e.touches[0].clientY - y0); if (scrollY > 8) d = 0; // o app pode parar uns px abaixo do topo
     poe(d, Math.min(1, d / PONTO)); w.classList.toggle('pronto', d >= PONTO); }, { passive: true });
   addEventListener('touchend', () => { if (y0 == null || indo) return; y0 = null; app.style.transition = 'transform 260ms cubic-bezier(.2, .8, .3, 1)';

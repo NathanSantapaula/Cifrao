@@ -392,8 +392,6 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 260ms cubic-bezier(.
 .bas-sec .card.bas-sonho { width: 100%; margin: 14px 0 0; }
 .bas-secs.sobe > .bas-sec:first-child { position: relative; z-index: 2; margin: -46px 12px 0; }
 .bas-secs.sobe > .bas-sec:first-child > .card { margin-top: 0; box-shadow: var(--spec), var(--shadow-lg); }
-.bas-org { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 22px; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 600; }
-.bas-org svg { width: 18px; height: 18px; }
 /* tela do período */
 .seg.bas-per-at { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .bas-per-at button { padding: 8px 4px; white-space: nowrap; min-height: 40px; }
 .bas-per-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
@@ -402,13 +400,6 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 260ms cubic-bezier(.
 .bas-per-m.fut { color: var(--ink-3); } .bas-per-m.in { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
 .bas-per-m.ponta { background: var(--accent); color: var(--on-accent); box-shadow: 0 8px 18px -10px var(--accent); }
 /* organizar a tela */
-.bas-org-l { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
-.bas-org-l li { display: flex; align-items: center; gap: 6px; padding: 8px 12px 8px 16px; border-radius: 18px; background: var(--surface); box-shadow: var(--shadow); }
-.bas-org-l li.off .bas-org-n { color: var(--ink-3); }
-.bas-org-n { flex: 1; min-width: 0; font-weight: 600; }
-.bas-org-b { width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink); }
-.bas-org-b:disabled { opacity: .3; } .bas-org-b svg { width: 18px; height: 18px; }
-.bas-org-l .wg-sw { margin-left: 6px; }
 /* Gastos: anel interativo */
 .bas-roda .bas-anel-f { stroke-width: 22; stroke: color-mix(in srgb, var(--ink) 6%, transparent); }
 .bas-arco { stroke-width: 22; stroke-dasharray: var(--len) var(--cc); animation: bas-arco-v 900ms cubic-bezier(.22, .9, .25, 1) both; animation-delay: calc(var(--i) * 70ms); transition: stroke-width 220ms var(--ease-out), opacity 220ms ease, filter 220ms ease; }
@@ -488,13 +479,6 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 260ms cubic-bezier(.
 @keyframes bas-orbita { to { transform: rotateX(70deg) rotateZ(360deg); } }
 .bas-w-saude .bas-anel-c b { font-size: 20px; font-weight: 750; } .bas-w-saude .bas-n small { white-space: normal; }
 /* organizar: alça para arrastar, tirar (−) e colocar (+) */
-.bas-org-h { width: 36px; height: 40px; flex: none; display: grid; place-items: center; color: var(--ink-3); cursor: grab; touch-action: none; }
-.bas-org-h svg { width: 20px; height: 20px; }
-.bas-org-l li { transition: box-shadow 160ms ease, scale 160ms var(--ease-out); padding-left: 6px; }
-.bas-org-l li.arrasta { position: relative; z-index: 3; scale: 1.03; box-shadow: var(--shadow-lg); transition: none; }
-.bas-org-l li.arrasta .bas-org-h { cursor: grabbing; color: var(--accent); }
-.bas-org-b.menos { color: var(--neg); } .bas-org-b.mais { color: var(--on-accent); background: var(--accent); }
-.bas-org-fora li { padding-left: 16px; }
 @media (prefers-reduced-motion: reduce) { .bas-noite-v.brilha, .bas-w-orb::after { animation: none; } .bas-bt { transition: none; } }
 
 /* ---------- rodada 5: widgets inteligentes, sonhos e a tela do cartão ---------- */
@@ -4344,6 +4328,18 @@ body.bas-nav-mini .tabbar .bas-tabs button { flex: none; width: 46px; border-rad
 .bas-ins-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bas-ins-b svg { width: 18px; height: 18px; flex: none; fill: none; stroke: #7FA6FF; stroke-width: 2.2; stroke-linecap: round; }
 .bas-ins-b:active { background: rgba(255, 255, 255, .12); }
+/* caixa de inserir em destaque, sem exagero: contorno em degradê azul da marca, o + num círculo azul e um brilho que passa devagar (só transform) */
+.bas-ins-b { position: relative; overflow: hidden; isolation: isolate; gap: 10px; padding: 0 16px 0 6px; border: 1px solid transparent; color: rgba(255, 255, 255, .88); font-weight: 600;
+  background: linear-gradient(rgb(30, 31, 38), rgb(30, 31, 38)) padding-box, linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(255, 255, 255, .08)) border-box;
+  transition: transform 160ms var(--ease-out); }
+.bas-ins-b svg { width: 34px; height: 34px; padding: 9px; border-radius: 50%; stroke: #fff; stroke-width: 2.4; box-sizing: border-box;
+  background: linear-gradient(140deg, var(--bas-ciano), var(--bas-azul-1)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 4px 12px -4px color-mix(in srgb, var(--bas-azul-1) 80%, transparent); }
+.bas-ins-b::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; transform: translateX(-110%);
+  background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, .09) 45%, rgba(140, 200, 255, .14) 50%, transparent 70%); animation: bas-ins-brilho 6s ease-in-out 1.2s infinite; }
+body[data-ui="basico"] .bas-gt-folha .bas-gt-acoes > .bas-en-bt:only-child { grid-column: 1 / -1; width: 100% !important; } /* Entradas, sozinho em Gastos: largura completa */
+@keyframes bas-ins-brilho { 0%, 62% { transform: translateX(-110%); } 100% { transform: translateX(110%); } }
+.bas-ins-b:active { transform: scale(.97); background: linear-gradient(rgb(38, 40, 50), rgb(38, 40, 50)) padding-box, linear-gradient(115deg, var(--bas-azul-1), var(--bas-ciano) 50%, rgba(255, 255, 255, .1)) border-box; }
+@media (prefers-reduced-motion: reduce) { .bas-ins-b::after { animation: none; opacity: 0; } .bas-ins-b:active { transform: none; } }
 /* puxar para atualizar: o Cifrão moeda, bem pequeno, no topo */
 html, body { overscroll-behavior-y: contain; }
 .bas-ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 4px); z-index: 200; width: 34px; height: 34px; opacity: 0; pointer-events: none; transform: translate(-50%, 0); perspective: 200px; }
@@ -4351,9 +4347,10 @@ html, body { overscroll-behavior-y: contain; }
 .bas-ptr.pronto .cifrao { scale: 1.15; }
 .bas-fr-b { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Cifrão grande, na diagonal, no espaço à direita da frase do Início */
-.bas-fr-cif { position: fixed; right: -4px; top: calc(env(safe-area-inset-top, 0px) + 140px); z-index: 1; width: 124px; height: 124px; cursor: pointer; -webkit-tap-highlight-color: transparent; transform: rotate(-8deg); }
-.bas-fr-cif .cifrao { display: block; width: 124px; height: 124px; --cif-size: 124px; --cif-body: #fff; --cif-eyes: #06122A; filter: drop-shadow(-4px 10px 16px rgba(0, 10, 80, .45)); }
-.bas-fr { position: relative; z-index: 2; }
+.bas-fr-cif { position: absolute; right: -14px; top: calc(env(safe-area-inset-top, 0px) + 112px); z-index: 1; width: 160px; height: 160px; cursor: pointer; -webkit-tap-highlight-color: transparent; transform: rotate(-8deg); }
+.bas-fr-cif .cifrao { display: block; width: 160px; height: 160px; --cif-size: 160px; --cif-body: #fff; --cif-eyes: #06122A; filter: drop-shadow(-4px 10px 16px rgba(0, 10, 80, .45)); }
+.bas-fr-cif .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; fill: initial; stroke: initial; stroke-width: initial; } /* fora do .bas svg dos ícones */
+.bas-fr { position: relative; z-index: 2; padding-right: 128px; } /* espaço do Cifrão: a frase nunca encosta nele */
 
 /* puxar para atualizar: a tela desce com os cantos de cima arredondados */
 #app.bas-puxa { clip-path: inset(0 round 30px 30px 0 0); }
@@ -4363,7 +4360,7 @@ html, body { overscroll-behavior-y: contain; }
    largura com mola, a caixa de inserir entra girando em 3D, as abas surgem uma a uma; a página troca com um giro leve em 3D */
 body[data-ui="basico"] .tabbar { view-transition-name: none; }
 body[data-ui="basico"][data-screen="app"] .tabbar { bottom: max(12px, calc(env(safe-area-inset-bottom, 0px) - 10px)) !important; perspective: 600px;
-  transition: width 420ms cubic-bezier(.3, 1.25, .45, 1), left 420ms cubic-bezier(.3, 1.25, .45, 1), padding 300ms ease !important; }
+  transition: none !important; } /* largura e posição mudam na hora: animar width/left redesenhava o layout a cada quadro e travava no iPhone */
 body.bas-nav-mini .tabbar.troca .bas-ins { animation: bas-ins-entra 460ms cubic-bezier(.25, 1.2, .4, 1) both; transform-origin: left center; }
 @keyframes bas-ins-entra { from { opacity: 0; transform: translateX(-18px) rotateY(-55deg) scale(.86); } }
 body.bas-nav-mini .tabbar.troca .bas-tabs button[aria-current] { animation: bas-tab-pulo 420ms cubic-bezier(.3, 1.4, .5, 1) both; }
@@ -4371,11 +4368,22 @@ body.bas-nav-mini .tabbar.troca .bas-tabs button[aria-current] { animation: bas-
 body:not(.bas-nav-mini) .tabbar.troca .bas-tabs button { animation: bas-tab-entra 380ms cubic-bezier(.25, 1.3, .45, 1) both; }
 body:not(.bas-nav-mini) .tabbar.troca .bas-tabs button:nth-of-type(2) { animation-delay: 40ms; } body:not(.bas-nav-mini) .tabbar.troca .bas-tabs button:nth-of-type(3) { animation-delay: 80ms; }
 @keyframes bas-tab-entra { from { opacity: 0; transform: translateY(8px) rotateX(-60deg) scale(.8); } }
+/* a troca de jeito da barra (resumida <-> abas) ganha uma mola só em scale e opacity */
+body[data-ui="basico"][data-screen="app"] .tabbar.troca { animation: bas-tb-mola 360ms cubic-bezier(.3, 1.3, .5, 1); }
+@keyframes bas-tb-mola { from { scale: .94 1; opacity: .7; } }
+/* a lente anda por índice (--i e --n vêm do JS): sem medir, sempre em cima da aba certa */
+body[data-ui="basico"] .bas-tab-lente { left: 5px; width: calc((100% - 10px - (var(--n, 3) - 1) * 2px) / var(--n, 3)); transform: translateX(calc(var(--i, 0) * (100% + 2px)));
+  transition: transform 380ms cubic-bezier(.3, 1.35, .45, 1), scale 260ms cubic-bezier(.3, 1.5, .5, 1); }
+body[data-ui="basico"] .bas-tabs.voa .bas-tab-lente { animation: bas-lente-voa 380ms cubic-bezier(.3, 1.35, .45, 1) both; }
+@keyframes bas-lente-voa { from { transform: translateX(calc(var(--de, 0) * (100% + 2px))); } }
+@media (prefers-reduced-motion: reduce) { body[data-ui="basico"] .bas-tabs.voa .bas-tab-lente { animation: none; } }
+/* resumida: da margem até 10px antes do botão do Cifrão (50px), nunca por baixo dele */
+body.bas-nav-mini[data-ui="basico"][data-screen="app"] .tabbar { left: 16px; transform: none; width: calc(100% - 92px); }
 html[data-vt="aba"]::view-transition-old(root) { animation: 200ms cubic-bezier(.4, 0, 1, 1) both bas-vt-aba-sai; }
 html[data-vt="aba"]::view-transition-new(root) { animation: 340ms cubic-bezier(.2, .9, .25, 1) both bas-vt-aba-entra; }
 @keyframes bas-vt-aba-sai { to { opacity: 0; transform: perspective(1200px) rotateY(6deg) scale(.95); } }
 @keyframes bas-vt-aba-entra { from { opacity: 0; transform: perspective(1200px) rotateY(-8deg) translateX(24px) scale(.96); } }
-@media (prefers-reduced-motion: reduce) { body.bas-nav-mini .tabbar .bas-ins, .tabbar .bas-tabs button { animation: none !important; } body[data-ui="basico"][data-screen="app"] .tabbar { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { body.bas-nav-mini .tabbar .bas-ins, .tabbar .bas-tabs button { animation: none !important; } body[data-ui="basico"][data-screen="app"] .tabbar { transition: none !important; animation: none !important; } }
 
 /* ===== Meus sonhos (também é a tela de objetivos): sem a barra de baixo; principal só no topo, tocável; blocos novos ===== */
 body[data-bas-sonhos="1"] .tabbar, body[data-bas-sonhos="1"] .bas-ia-fab { display: none !important; }
