@@ -2062,9 +2062,6 @@ html[data-vt="ia-sai"]::view-transition-new(root) { animation: none; }
 /* a trava de rolagem vale só para a tela da conversa (Dúvidas e Avisos usam a mesma marca para esconder as abas, mas rolam) */
 html:has(body[data-bas-ia="1"]), body[data-bas-ia="1"] { overflow: visible; height: auto; overscroll-behavior: auto; }
 html:has(.bas-iax), body:has(.bas-iax) { overflow: hidden; height: 100%; overscroll-behavior: none; }
-/* Dúvidas e Avisos: faixa de vidro sob o relógio, para o conteúdo não passar por baixo dele ao rolar; respiro embaixo */
-body[data-bas-ia="1"]:not(:has(.bas-iax))::before { content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: env(safe-area-inset-top, 0px); pointer-events: none;
-  background: color-mix(in srgb, var(--bg) 78%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.4); backdrop-filter: blur(16px) saturate(1.4); }
 body[data-bas-ia="1"]:not(:has(.bas-iax)) #view { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 /* ===== Dúvidas, refeita: busca em pílula, lista agrupada com ícone colorido por assunto ===== */
 .bas-dv-b { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-radius: 999px; background: var(--surface); color: var(--ink-3);
@@ -4282,8 +4279,6 @@ html[data-topo="tema"][data-theme="light"] .bas-rs :is(b, span, small, p) { colo
 /* sonhos: a arte vem de uma imagem pronta (sem esperar o 3D desenhar no aparelho); escolha de modelo no editar */
 .bas-sn2-arte > img.o3p { position: relative; z-index: 1; width: 82%; height: 82%; object-fit: contain; }
 .bas-sne-mods { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 4px 16px 14px; scrollbar-width: none; } .bas-sne-mods::-webkit-scrollbar { display: none; }
-/* iPhone (iOS 26): sem algo fixo no topo, o sistema pinta um degradê claro sob o relógio; nas telas de topo azul, uma faixa azul fixa tira essa luz */
-body[data-ui="basico"]:not([data-bas-ia="1"]):has(.bas-pg > .bas-gt-bg)::after { content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: env(safe-area-inset-top, 0px); pointer-events: none; background: var(--bas-azul-1); }
 
 /* ===== Início: frase com balões de emoji 3D, fundo azul que respira e o botão de widgets ===== */
 .bas-fr { margin: 30px 2px 6px; padding-right: 96px; font-size: clamp(28px, 8.1vw, 44px); font-weight: 600; letter-spacing: -.035em; line-height: 1.16; text-align: left; color: #fff; }
