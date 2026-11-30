@@ -76,9 +76,11 @@ def rendas():
 def importar():
     bandeja = rr(3.5, 11.5, 17, 9.5, 3.4).difference(rr(7.3, 8, 9.4, 9.4, 1.6))
     return arrow((12, 2.8), (12, 15.6), 3, 6, 9), bandeja
-def moeda():
-    aro = circ(12, 12, 9.6).difference(circ(12, 12, 7.9))
-    return circ(12, 12, 6.8).difference(dollar(12, 12, .92)), aro
+def moeda():  # proventos: pilha de moedas (corpo) e uma moeda caindo (clara)
+    m = circ(16.4, 8.2, 5.6)
+    pilha = U(rr(2.6, 17.8, 13, 3.8, 1.9), rr(2.6, 13.6, 13, 3.8, 1.9), rr(3.6, 9.4, 11, 3.8, 1.9))
+    pilha = cut(pilha, m).difference(U(box(0, 17.1, 24, 17.8), box(0, 12.9, 24, 13.6)))
+    return pilha, m
 def pizza():
     fatia = affinity.translate(soft(sector(11, 13, 8.3, 270, 360), .7), 1.9, -1.9)
     return soft(sector(11, 13, 8.3, 0, 270), .7), fatia
@@ -277,10 +279,11 @@ def prancheta():
     clipe = rr(8.4, 1.8, 7.2, 4.4, 1.9)
     f = U(cap([(7.8, 10.8), (9.2, 12.2), (11.6, 9.8)], 1.7), cap([(7.8, 16.2), (9.2, 17.6), (11.6, 15.2)], 1.7), cap([(14, 11.2), (16.2, 11.2)], 1.7), cap([(14, 16.6), (16.2, 16.6)], 1.7))
     return cut(rr(4.2, 3.6, 15.6, 18.6, 3.6), clipe).difference(f), clipe
-def paleta():
-    pos = [(7.4, 10.6), (10.4, 6.8), (14.8, 6.8), (17.6, 10.6)]
-    p = circ(12, 12, 9.6).difference(U(*[circ(x, y, 2.35) for x, y in pos], circ(14.8, 16.6, 2.4)))
-    return p, U(*[circ(x, y, 1.25) for x, y in pos])
+def paleta():  # aparência: leque de amostras de cor
+    frente = rr(3.4, 2.4, 8.4, 19.2, 3.4).difference(circ(7.6, 17.4, 1.6))
+    tras = affinity.rotate(rr(3.4, 2.4, 8.4, 19.2, 3.4), 30, origin=(7.6, 17.4))
+    tras2 = affinity.rotate(rr(3.4, 2.4, 8.4, 19.2, 3.4), 60, origin=(7.6, 17.4))
+    return frente, cut(U(tras, cut(tras2, tras, .9)).intersection(box(0, 0, 24, 24)), frente)
 def pino():
     p = fill_in(U(circ(12, 9.4, 7), poly([(6.2, 13.2), (17.8, 13.2), (12, 21.8)])), 1).buffer(-.3).buffer(.3)
     return p.difference(circ(12, 9.4, 2.9)), circ(12, 9.4, 1.8)
