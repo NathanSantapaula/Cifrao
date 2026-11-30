@@ -47,7 +47,9 @@ Deno.serve(async (req) => {
     const p = await req.json().catch(() => ({}));
     // desconectar vale para qualquer plano: quem deixou de pagar também precisa poder apagar a conexão (LGPD)
     const { data: ass } = await sb.from('assinaturas').select('plano,status').eq('user_id', user.id).maybeSingle();
-    if (p.acao !== 'remover' && (!ass || !['investidor', 'completo'].includes(ass.plano) || ass.status !== 'ativo')) return json({ erro: 'Conectar banco é recurso dos planos pagos.' }, 403);
+    const pago = !!ass && ['investidor', 'completo'].includes(ass.plano) && ass.status === 'ativo';
+    const consultor = pago ? false : !!(await sb.rpc('is_consultor')).data; // o consultor vê tudo no app; aqui também
+    if (p.acao !== 'remover' && !pago && !consultor) return json({ erro: 'Conectar banco é recurso dos planos pagos.' }, 403);
 
     const key = await apiKey();
     const itemId = typeof p.itemId === 'string' && UUID.test(p.itemId) ? p.itemId : '';

@@ -153,7 +153,9 @@ const Store = (() => {
     },
     async pluggy(body) { // Open Finance: acao 'token' (abre o widget) ou 'dados' (lê uma conexão do próprio usuário)
       const r = await sb.functions.invoke((CFG.openFinance && CFG.openFinance.funcao) || 'pluggy', { body });
-      if (r.error || !r.data || r.data.erro) throw erro((r.data && r.data.erro) || 'O Open Finance não respondeu agora. Tente de novo em instantes.'); return r.data;
+      let msg = r.data && r.data.erro; // erro HTTP: a mensagem da função vem no corpo da resposta
+      if (r.error && !msg) { try { msg = (await r.error.context.json()).erro; } catch (e) { /* sem corpo legível */ } }
+      if (r.error || !r.data || msg) throw erro(msg || 'O Open Finance não respondeu agora. Tente de novo em instantes.'); return r.data;
     },
     async ingestIA(payload) {
       const r = await sb.functions.invoke((CFG.ingestao && CFG.ingestao.funcao) || 'ingest-statement', { body: payload });
