@@ -833,7 +833,6 @@ function criar(host) {
       <g${F}><path data-alca d="M350 470V340A150 150 0 0 1 650 340V620" fill="none" stroke="var(--cif-body)" stroke-width="95" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" opacity="0"/>
       <g data-cifrao fill="var(--cif-body)">${CORPO}</g></g>
       <g data-cartola display="none" transform="translate(10 40) rotate(-8 520 200)"><g${F}><ellipse cx="525" cy="214" rx="190" ry="36" fill="#14151D"/><path d="M415 210V64Q415 46 433 46H617Q635 46 635 64V210Z" fill="#1C1E29"/><path d="M415 160H635V192H415Z" fill="#3B5BFF"/><path d="M440 66V180" stroke="#fff" stroke-opacity=".14" stroke-width="20" stroke-linecap="round"/></g></g>
-      <g data-coroa display="none" transform="rotate(-6 565 190)"><g${F}><path d="M418 262L398 120Q448 168 490 156L565 62L640 156Q682 168 732 120L712 262Z" fill="url(#${id}-ou)"/><rect x="408" y="214" width="314" height="58" rx="24" fill="#E0A100"/><circle cx="398" cy="114" r="20" fill="#FFF4D0"/><circle cx="565" cy="56" r="22" fill="#FFF4D0"/><circle cx="732" cy="114" r="20" fill="#FFF4D0"/><circle cx="565" cy="243" r="20" fill="#3B5BFF"/><circle cx="480" cy="243" r="13" fill="#E5485F"/><circle cx="650" cy="243" r="13" fill="#22B573"/><path d="M450 200Q520 176 600 182" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="12" stroke-linecap="round"/></g></g>
       <g data-boina display="none" transform="translate(-6 40) rotate(12 560 150)"><g${F}><path d="M392 182C380 120 452 76 556 74C664 72 736 112 742 168C746 196 724 212 690 214L430 218C406 218 394 204 392 182Z" fill="url(#${id}-bo)"/><path d="M412 196Q560 224 724 192" fill="none" stroke="#5E1426" stroke-opacity=".55" stroke-width="12" stroke-linecap="round"/><path d="M440 128Q500 96 576 96" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="14" stroke-linecap="round"/><path d="M560 76q-4-24 14-36" fill="none" stroke="#7C1C33" stroke-width="16" stroke-linecap="round"/></g></g>
       <circle data-dot cx="500" cy="520" r="330" fill="var(--cif-body)" opacity="0"/>
       <circle data-aro cx="500" cy="520" r="250" fill="none" stroke="var(--cif-eyes)" stroke-width="26" opacity="0"/>
@@ -863,7 +862,7 @@ function criar(host) {
     marcas: q('[data-marcas]'), aro: q('[data-aro]'), brilhos: q('[data-brilhos]'), duvida: q('[data-duvida]'), left: q('[data-left]'), right: q('[data-right]'), le: q('[data-le]'), re: q('[data-re]'), lb: q('[data-lb]'), rb: q('[data-rb]'),
     corpo: q('[data-cifrao] path'), clip: q('clipPath path'), alca: q('[data-alca]'), borda: q('[data-borda]'), anel: q('[data-anel]'), forma: 'cifrao', mt: 1, dFeito: '',
     id, pontos: q('[data-pontos]'), areia: q('[data-areia]'), fxface: q('[data-fxface]'), lagr: q('[data-lagrimas]'),
-    suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), bl: q('[data-bl]'), br: q('[data-br]'), luaTras: q('[data-lua-tras]'), luaFrente: q('[data-lua-frente]'), boina: q('[data-boina]'), cartola: q('[data-cartola]'), coroa: q('[data-coroa]'), gravata: q('[data-gravata]'), gvIn: q('[data-gv-in]'), pesc: { borboleta: q('[data-pc-borboleta]'), gravata: q('[data-pc-gravata]') }, svg, op: {}, rotT: [] };
+    suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), bl: q('[data-bl]'), br: q('[data-br]'), luaTras: q('[data-lua-tras]'), luaFrente: q('[data-lua-frente]'), boina: q('[data-boina]'), cartola: q('[data-cartola]'), gravata: q('[data-gravata]'), gvIn: q('[data-gv-in]'), pesc: { borboleta: q('[data-pc-borboleta]'), gravata: q('[data-pc-gravata]') }, svg, op: {}, rotT: [] };
   if (FORMAS[host.dataset.forma]) ator.forma = host.dataset.forma;
   ator.de = snap(ator.forma); ator.pedido = ator.forma; ator.tForma = 0;
   const TOQUE = ['feliz', 'apaixonado', 'risada', 'aceno', 'piscada-dupla', 'uau', 'cantarola', 'pirueta', 'esconde', 'convencido', 'ideia', 'moeda', 'pulinhos', 'carinho', 'olhada', 'estica', 'sim', 'nao', 'tremor', 'susto', 'conta', 'gelatina', 'wink', 'hop', 'brilha', 'spin', 'timido', 'milestone', 'flip', 'proud', 'confuso', 'danca', 'espirro', 'soluco', 'derrete', 'segue', 'notice', 'glance-right'];
@@ -961,8 +960,8 @@ function desenhar(a, act) {
 function itens(a, act, f, dot) {
   const op = a.op || {}, [lx, ly, rx, ry, , k] = f.olho;
   const noCifrao = a.forma === 'cifrao' && a.mt >= 1 && dot < .5;
-  // cabeça (boina, cartola ou coroa) e pescoço (borboleta ou gravata): uma peça de cada lugar
-  for (const c of ['boina', 'cartola', 'coroa']) mostraEl(a[c], noCifrao && op.chapeu === c);
+  // cabeça (boina ou cartola) e pescoço (borboleta ou gravata): uma peça de cada lugar
+  for (const c of ['boina', 'cartola']) mostraEl(a[c], noCifrao && op.chapeu === c);
   // lua em órbita inclinada (uma volta a cada 6 s): atrás do corpo na metade de cima da elipse, na frente na de baixo
   const lua = noCifrao && op.orbita === 'lua';
   if (lua) { const t = RELOGIO / 6000 * Math.PI * 2, cx = 500 + Math.cos(t) * 420, cy = 520 + Math.sin(t) * 110 - Math.cos(t) * 100, fr = Math.sin(t) > 0, e = .8 + .25 * Math.sin(t);
@@ -973,7 +972,8 @@ function itens(a, act, f, dot) {
     for (const [n, el] of Object.entries(a.pesc)) mostraEl(el, n === op.gravata);
     a.gravata.setAttribute('transform', a.face.getAttribute('transform'));
     const ang = Math.atan2(ry - ly, rx - lx), dn = 285 * k, gx = (lx + rx) / 2 - Math.sin(ang) * dn, gy = (ly + ry) / 2 + Math.cos(ang) * dn, u = 1.15 * k;
-    a.gvIn.setAttribute('transform', `translate(${gx} ${gy}) rotate(${ang * 180 / Math.PI}) scale(${u})`);
+    const longa = op.gravata === 'gravata'; // a comprida fica mais alta, puxada para o meio do corpo e quase em pé
+    a.gvIn.setAttribute('transform', longa ? `translate(${gx + 70 * k} ${gy - 60 * k}) rotate(${ang * 60 / Math.PI}) scale(${u})` : `translate(${gx} ${gy}) rotate(${ang * 180 / Math.PI}) scale(${u})`);
   }
 }
 function mostraEl(el, on) { const v = on ? 'inline' : 'none'; if (el.getAttribute('display') !== v) el.setAttribute('display', v); }
