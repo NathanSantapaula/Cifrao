@@ -24,7 +24,7 @@ const basTrocaHtml = () => { const v = basInterface();
 const basIcF = (id, forma, corte, peca) => `<svg class="bas-ic-f" viewBox="0 0 24 24" aria-hidden="true"><mask id="${id}"><g fill="#fff" stroke="#fff" stroke-linejoin="round" stroke-linecap="round">${forma}</g><g fill="#000" stroke="#000" stroke-linejoin="round" stroke-linecap="round">${corte}</g></mask><rect width="24" height="24" fill="currentColor" stroke="none" mask="url(#${id})"/><g class="s" stroke="none">${peca}</g></svg>`;
 // dois tons como os do iOS: o corpo e uma peça mais clara, separada por um vão (a moeda do Cifrão em cada um)
 const BAS_IC = {
-  inicio: basIcF('bas-mi', '<path d="M12 5 19.2 10.2 17.9 18.9H6.1L4.8 10.2Z" stroke-width="4"/>', '', '<rect x="8.6" y="14.4" width="6.8" height="2.5" rx="1.25"/>'),
+  inicio: basIcF('bas-mi', '<path d="M12 5 19.2 10.2 17.9 18.9H6.1L4.8 10.2Z" stroke-width="4"/>', '<rect x="8.6" y="14.4" width="6.8" height="2.5" rx="1.25" stroke-width="2.2"/>', '<rect x="8.6" y="14.4" width="6.8" height="2.5" rx="1.25"/>'),
   gastos: basIcF('bas-mg', '<rect x="3.6" y="6.4" width="14.8" height="10.4" rx="2" stroke-width="3"/>', '<rect x="6.2" y="9.2" width="4.2" height="1.9" rx=".95" stroke-width="0"/><circle cx="18.4" cy="17" r="5.5" stroke-width="0"/>', '<circle cx="18.4" cy="17" r="3.9"/>'),
   investir: basIcF('bas-mp', '<rect x="3.2" y="13" width="4.8" height="8" rx="2.4" stroke-width="0"/><rect x="9.6" y="8.6" width="4.8" height="12.4" rx="2.4" stroke-width="0"/>', '', '<rect x="16" y="3.6" width="4.8" height="17.4" rx="2.4"/>') };
 const BAS_ABAS = [['inicio', 'Início', BAS_IC.inicio], ['gastos', 'Gastos', BAS_IC.gastos], ['investir', 'Patrimônio', BAS_IC.investir]]; // o Perfil abre pelo botão do topo (`basEuBtn`)
@@ -72,7 +72,7 @@ function basCat(fixa) {
 function basicoBarra() {
   $('#topo').innerHTML = ''; $('#side').innerHTML = ''; const a = basAba(); const t = basTopoPilha();
   document.body.dataset.basFolha = t && BAS_FORMS.has(t.t) ? '1' : ''; document.body.dataset.basPerfil = a === 'perfil' && !t ? '1' : ''; document.body.dataset.basIa = t && (t.t === 'duvidas' || t.t === 'avisos-tela' || t.t === 'gasto-ver' || t.t === 'cartao-estilo' || t.t === 'cartao-novo' || t.t === 'cartao' || t.t === 'ativo' || t.t === 'cartoes' || (t.t === 'ia' && (S.basIaAba || 'conversa') === 'conversa')) ? '1' : '';
-  document.body.dataset.basSonhos = t && basPilha().some((p) => /^(sonho|objetivo)/.test(p.t)) ? '1' : ''; // em sonhos (e no que abre a partir deles) a tela é toda dele, sem a barra
+  document.body.dataset.basSonhos = a === 'perfil' || (t && basPilha().some((p) => /^(sonho|objetivo)/.test(p.t))) ? '1' : ''; // no perfil e em sonhos (e no que abre a partir deles) a tela é toda dele, sem a barra
   const av = basAvisosNovos();
   // botão da IA separado, à esquerda da barra: fundo em degradê neon que se move, vidro por cima e o Cifrão dentro
   const tbH = `<button class="bas-ia-fab${av ? ' alerta' : ''}${document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${basInsHtml(a)}<div class="bas-tabs"><span class="bas-tab-lente" aria-hidden="true"></span>${basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}</button>`).join('')}</div>`;
@@ -3418,6 +3418,35 @@ function basTelaConfig() {
       ${basCfLi(basIr('config-seg'), '#5B8CFF', I_CF.seg, 'Segurança', 'Sessão e conta')}</ul>`;
   return basCfPg('', 'Configurações', 'Deixe o Cifrão com a sua cara.', hero, folha);
 }
+// cores: uma fileira de mini telas (todas, cada aba e cada tela) com a cor que cada uma vai ter; toca numa e escolhe a cor embaixo
+const BAS_TELA_ABA = { carteira: 'investir', proventos: 'investir', entradas: 'inicio', cartoes: 'gastos', sonhos: 'inicio', resumo: 'inicio' };
+// mini prévia de cada tela, desenhada com blocos: o bastante para reconhecer qual é
+const basApPrev = (k) => {
+  const P = (c, x, y, w, h) => `<i class="${c}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"></i>`;
+  const linhas = (y0, n) => Array.from({ length: n }, (_, i) => P('d', 6, y0 + i * 13, 88, 11) + P('o', 11, y0 + 3 + i * 13, 9, 5.5) + P('w2', 25, y0 + 3.5 + i * 13, 40, 2.4) + P('a', 25, y0 + 7.4 + i * 13, 55 - i * 12, 1.4)).join('');
+  const topo = (h) => `<i class="t" style="height:${h}%"></i><i class="f" style="top:${h - 4}%"></i>`;
+  const v = { inicio: () => topo(38) + P('w', 7, 11, 48, 4) + P('w', 7, 18, 38, 4) + P('w', 7, 25, 44, 4) + P('cif', 64, 9, 28, 24) + P('d', 6, 39, 88, 11) + P('a', 11, 46, 60, 2) + P('d', 6, 53, 88, 10) + Array.from({ length: 10 }, (_, i) => P(i === 4 ? 'a q' : 'q', 9 + (i % 5) * 17.5, 67 + Math.floor(i / 5) * 9, 13, 7)).join(''),
+    gastos: () => topo(44) + P('w2', 32, 7, 36, 2.4) + P('w', 18, 12, 64, 7) + P('w2', 30, 22, 40, 4) + P('card', 16, 29, 68, 14) + P('card', 10, 32, 80, 14) + linhas(46, 3),
+    investir: () => topo(44) + P('w2', 30, 7, 40, 2.4) + P('w', 20, 12, 60, 7) + `<svg class="lin" viewBox="0 0 100 40" preserveAspectRatio="none" style="top:22%;height:16%"><path d="M4 34 20 26 34 30 52 16 68 20 84 8 96 10"/></svg>` + linhas(46, 3),
+    'carteira': () => topo(46) + P('rosca', 30, 6, 40, 25) + P('w2', 32, 34, 36, 3) + P('d', 6, 47, 88, 7) + linhas(57, 2),
+    'proventos': () => topo(44) + P('w', 22, 8, 56, 6) + [16, 24, 12, 30, 20, 34].map((h, i) => P('w3', 12 + i * 13, 38 - h * .6, 8, h * .6)).join('') + linhas(46, 3),
+    'entradas': () => topo(34) + P('w2', 30, 8, 40, 2.4) + P('w', 18, 13, 64, 7) + P('ok', 30, 24, 40, 4) + linhas(37, 4).replace(/class="o"/g, 'class="o v"'),
+    'cartoes': () => topo(40) + P('card g', 12, 9, 76, 25) + P('chip', 18, 15, 12, 6) + P('w2', 18, 28, 30, 2.4) + linhas(42, 3),
+    'sonhos': () => topo(52) + P('sq', 26, 6, 48, 27) + P('w2', 30, 36, 40, 2.4) + P('w', 18, 40, 64, 4.5) + P('bar', 14, 47, 72, 2) + P('d', 6, 54, 42, 26) + P('d', 52, 54, 42, 26),
+    'resumo': () => topo(30) + P('w', 18, 10, 64, 6) + P('w2', 30, 19, 40, 3) + P('d', 6, 32, 88, 30) + [30, 52, 40, 70, 46, 58].map((h, i) => P('a', 14 + i * 12.5, 58 - h * .22, 7, h * .22)).join('') + linhas(65, 1) };
+  return (v[k.replace(/^t:/, '')] || (() => topo(40) + P('w', 18, 12, 64, 6) + P('w2', 30, 22, 40, 3) + linhas(42, 3)))();
+};
+function basApCores(c) {
+  const ta = c.topoAba || {}; const nome = (v) => (BAS_TOPOS.find((x) => x[0] === v) || BAS_TOPOS[0])[1];
+  const itens = [['', 'Todas', c.topo, '']].concat(BAS_ABAS.map(([a, an]) => [a, an, ta[a] || c.topo, ta[a] ? nome(ta[a]) : 'Padrão']),
+    BAS_TELAS_COR.map(([a, an]) => { const k = 't:' + a; const herda = ta[BAS_TELA_ABA[a]] || c.topo; return [k, an, ta[k] || herda, ta[k] ? nome(ta[k]) : 'Da aba']; }));
+  const sel = itens.some((x) => x[0] === S.basApSel) ? S.basApSel : ''; const it = itens.find((x) => x[0] === sel);
+  const tiles = itens.map(([k, n, cor, sub], i) => `${i === 1 ? '<i class="bas-ap-div" aria-hidden="true"></i>' : i === 1 + BAS_ABAS.length ? '<i class="bas-ap-div" aria-hidden="true"></i>' : ''}<button class="bas-ap-tl" data-act="bas-ap-sel" data-v="${k}" aria-pressed="${k === sel}" aria-label="${n}: ${k ? sub : nome(cor)}"><span class="bas-ap-mini" data-c="${cor}" aria-hidden="true">${basApPrev(k)}<i class="n"></i></span><b>${n}</b><small>${k ? sub : nome(cor)}</small></button>`).join('');
+  const op = sel ? [['', sel.startsWith('t:') ? 'Igual à aba' : 'Igual à padrão']].concat(BAS_TOPOS) : BAS_TOPOS;
+  const at = sel ? ta[sel] || '' : c.topo;
+  const cores = op.map(([v, n]) => `<button ${sel ? `data-act="bas-cf" data-k="topoAba" data-a="${sel}"` : 'data-act="bas-cf" data-k="topo"'} data-v="${v}" aria-label="${n}" aria-pressed="${at === v}"><i class="bas-ap-cor${v ? '' : ' pad'}" data-c="${v || (sel.startsWith('t:') ? ta[BAS_TELA_ABA[sel.slice(2)]] || c.topo : c.topo)}"></i>${v ? '' : '<span>Padrão</span>'}</button>`).join('');
+  return `${basCfH('Cores', sel ? `${it[1]}: ${it[3]}` : `Todas: ${nome(c.topo)}`)}<div class="bas-ap-tls" role="group" aria-label="Escolha a tela">${tiles}</div><p class="bas-ap-dica">${sel ? `Cor de <b>${it[1]}</b>. “Padrão” segue ${sel.startsWith('t:') ? 'a aba' : 'a cor de todas'}.` : 'Cor de <b>todas</b> as telas. Toque numa tela acima para dar uma cor só dela.'}</p><div class="bas-ap-cores grande" role="group" aria-label="Cor">${cores}</div>`;
+}
 function basTelaConfigAp() {
   const p = S.profile.prefs; const c = basCf(); const t = p.tema || 'auto'; const k = typeof temaCustom === 'function' ? temaCustom() : { cor: '' }; const custom = t === 'custom' || (t === 'auto' && p.manual === 'custom');
   const tm = (v) => (t === 'custom' ? (p.custom && p.custom.base === 'oled' ? 'oled' : 'light') : t) === v;
@@ -3425,9 +3454,7 @@ function basTelaConfigAp() {
   const ti = Math.max(0, ['auto', 'light', 'oled'].findIndex(tm));
   // tema: uma pílula com a marca que desliza até a opção; cor do topo: o degradê azul ou a cor do tema (um tom acima do fundo)
   const folha = `${basCfH('Tema', t === 'auto' ? 'Automático' : basEscuro() ? 'Escuro' : 'Claro')}<div class="bas-ap-seg" role="radiogroup" aria-label="Tema" style="--i:${ti}"><span class="bas-ap-th" aria-hidden="true"></span>${[['auto', 'Automático', '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'], ['light', 'Claro', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M16.9 12l-.1-.8-.1-.7-.3-.7-.4-.7-.5-.6-.6-.5-.7-.4-.7-.3-.7-.1-.8-.1-.8 .1-.7 .1-.7 .3-.7 .4-.6 .5-.5 .6-.4 .7-.3 .7-.1 .7-.1 .8 .1 .8 .1 .7 .3 .7 .4 .7 .5 .6 .6 .5 .7 .4 .7 .3 .7 .1 .8 .1 .8-.1 .7-.1 .7-.3 .7-.4 .6-.5 .5-.6 .4-.7 .3-.7 .1-.7z"/><path fill-opacity=".42" d="M13.1 1.8l-.2-.3-.3-.2-.6-.1-.4 0-.3 .2-.3 .3-.2 .3-.1 .4 .1 2.4 .2 .5 .3 .3 .3 .2 .4 0 .6-.1 .3-.2 .3-.5 0-.4 0-2.2zM20 5.6l0-.4 0-.4-.2-.3-.3-.3-.5-.2-.4 0-.4 .1-.3 .2-1.7 1.7-.2 .4 0 .4 .1 .5 .4 .5 .3 .2 .4 0 .6-.1 .3-.2 1.6-1.6zM5.6 4l-.4 0-.4 0-.3 .2-.3 .3-.2 .5 0 .4 .1 .4 .2 .3 1.7 1.7 .6 .2 .4 0 .3-.1 .4-.2 .3-.5 0-.4-.1-.6-.2-.3-1.6-1.6zM22.2 13.1l.3-.2 .2-.3 .1-.4 0-.4-.2-.5-.3-.3-.3-.2-.4 0-2.4 0-.5 .2-.3 .3-.2 .3 0 .6 .1 .4 .4 .4 .3 .2 .4 0 2.2 0zM1.8 10.9l-.3 .2-.2 .3-.1 .6 0 .4 .2 .3 .3 .3 .3 .2 .4 .1 2.4-.1 .5-.2 .3-.3 .2-.3 0-.4-.1-.6-.2-.3-.5-.3-.4 0-2.2 0zM4 18.4l0 .4 0 .4 .2 .3 .3 .3 .5 .2 .4 0 .4-.1 .3-.2 1.7-1.7 .2-.6 0-.4-.1-.3-.4-.5-.3-.2-.4 0-.6 .1-.3 .2-1.6 1.6zM18.4 20l.4 0 .4 0 .3-.2 .3-.3 .2-.5 0-.4-.1-.4-.2-.3-1.7-1.7-.4-.2-.4 0-.5 .1-.5 .4-.2 .3 0 .4 .1 .6 .2 .3 1.6 1.6zM10.9 22.2l.2 .3 .3 .2 .4 .1 .4 0 .5-.2 .3-.3 .2-.3 0-.4 0-2.4-.2-.5-.3-.3-.3-.2-.6 0-.4 .1-.4 .4-.2 .3 0 .4 0 2.2z"/></g>'], ['oled', 'Escuro', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M9.5 4.3l-1.4 .3-1.2 .5-1.2 .7-1 .9-.9 1-.7 1.2-.5 1.2-.3 1.4-.1 1.3 .1 1.3 .3 1.4 .5 1.2 .7 1.2 .9 1 1 .9 1.2 .7 1.2 .5 1.4 .3 1.3 .1 1.3-.1 1.4-.3 1.2-.5 1.2-.7 1-.9 .9-1 .7-1.2 .5-1.2 .3-1.3-.7 .3-1 .2-1 .1-1-.1-1-.2-1-.4-.9-.6-.8-.6-.6-.8-.6-.9-.4-1-.2-1-.1-1 .1-1 .2-1 .4-1 .6-1-.5 0z"/><path fill-opacity=".42" d="M15.1 6.4l.1 .2 1.4 .4 .3 .2 .1 .4 .3 1.2 .1 .1 .2 0 .2 0 .1-.1 .3-1.2 .1-.4 .3-.2 1.4-.4 .1-.2-.1-.2-1.4-.4-.3-.2-.1-.4-.3-1.2-.1-.1-.2 0-.2 0-.1 .1-.3 1.2-.1 .4-.3 .2-1.4 .4z"/></g>']].map(([v, n, d], i) => `<button role="radio" data-act="bas-ap-tema" data-v="${v}" data-i="${i}" aria-checked="${i === ti}">${ic(d)}<span>${n}</span></button>`).join('')}</div>
-    ${basCfH('Cor do topo', (BAS_TOPOS.find((x) => x[0] === c.topo) || BAS_TOPOS[0])[1])}<div class="bas-ap-cores" role="group" aria-label="Cor do topo de todas as abas">${BAS_TOPOS.map(([v, n]) => `<button data-act="bas-cf" data-k="topo" data-v="${v}" aria-label="${n}" aria-pressed="${c.topo === v}"><i class="bas-ap-cor" data-c="${v}"></i></button>`).join('')}</div>
-    ${basCfH('Cor de cada aba', 'Padrão ou uma cor só dela')}${BAS_ABAS.map(([a, an]) => basApLinha(c, a, an)).join('')}
-    ${basCfH('Cor de cada tela', 'Ao abrir a tela; padrão = a cor da aba')}${BAS_TELAS_COR.map(([a, an]) => basApLinha(c, 't:' + a, an)).join('')}
+    ${basApCores(c)}
     ${basCfH('Tamanho do texto', BAS_TEXTO.find((x) => x[0] === c.texto)[1])}<div class="bas-ap-tx" role="group" aria-label="Tamanho do texto">${BAS_TEXTO.map(([v, n, px]) => `<button data-act="bas-cf" data-k="texto" data-v="${v}" aria-label="${n}" aria-pressed="${c.texto === v}"><span style="font-size:${px}px">Aa</span></button>`).join('')}</div>
     ${basCfH('Estilo', BAS_CANTOS.find((x) => x[0] === c.cantos)[1])}<div class="bas-ap-op" role="group" aria-label="Estilo dos cantos">${BAS_CANTOS.map(([v, n]) => `<button data-act="bas-cf" data-k="cantos" data-v="${v}" aria-pressed="${c.cantos === v}"><span class="bas-ap-mk st ${v}" aria-hidden="true"><i class="ac"></i></span>${n}</button>`).join('')}</div>`;
   return basCfPg('bas-pg-ap', 'Aparência', 'O app muda na hora, enquanto você escolhe.', hero, folha);
@@ -3711,6 +3738,7 @@ function basAcao(act, ds, el) {
     case 'bas-ap-tema': { const g = el.parentElement; g.style.setProperty('--i', ds.i); g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === el)));
       setTimeout(() => { if (ds.v !== 'auto') S.profile.prefs.tema = ds.v; definirTema(ds.v === 'auto' ? 'auto-on' : ds.v); render(); }, 140); return true; }
     case 'bas-idioma': trocarIdioma(ds.v); return true;
+    case 'bas-ap-sel': S.basApSel = ds.v; render(); return true;
     case 'bas-cf': { const c = basCf(); if (['texto', 'cantos', 'topo'].includes(ds.k)) c[ds.k] = ds.v; if (ds.k === 'topoAba') c.topoAba = Object.assign({}, c.topoAba, { [ds.a]: ds.v }); touch('profile'); basAplicarAp(); render(); return true; }
     // chaves: a bolinha corre antes, e a tela se redesenha depois (a animação aparece)
     case 'bas-cf-sw': { const c = basCf(); const [a, b] = String(ds.k).split('.'); const o = b ? c[a] : c; const kk = b || a; o[kk] = !o[kk]; touch('profile'); el.setAttribute('aria-checked', String(o[kk])); setTimeout(render, 260); return true; }
@@ -3720,7 +3748,11 @@ function basAcao(act, ds, el) {
       Notification.requestPermission().then((r) => { if (r === 'granted') liga(); else { toast('O celular não deixou. Libere as notificações do Cifrão nos ajustes dele.'); render(); } }, () => render()); return true; }
     case 'bas-cf-priv': el.setAttribute('aria-checked', String(!S.privado)); setTimeout(alternarPrivado, 260); return true;
     case 'bas-cf-modo': { const noite = !basEscuro(); el.setAttribute('aria-checked', String(noite)); const ceu = el.querySelector('.bas-cf-ceu'); if (ceu) ceu.classList.toggle('noite', noite);
-      setTimeout(() => { const p = S.profile.prefs; if (p.tema === 'custom' || (p.tema === 'auto' && p.manual === 'custom')) { p.tema = 'custom'; definirCor('base', noite ? 'oled' : 'light'); } else definirTema(noite ? 'oled' : 'light'); render(); }, 0); return true; }
+      const aplica = () => { const p = S.profile.prefs; if (p.tema === 'custom' || (p.tema === 'auto' && p.manual === 'custom')) { p.tema = 'custom'; definirCor('base', noite ? 'oled' : 'light'); } else definirTema(noite ? 'oled' : 'light'); render(); };
+      // primeiro o céu da chave vira (dia -> noite), depois o app inteiro troca num círculo que abre a partir da chave
+      const r = (ceu || el).getBoundingClientRect(); const h = document.documentElement; h.style.setProperty('--vt-x', `${r.left + r.width / 2}px`); h.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
+      setTimeout(() => { if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { aplica(); return; }
+        h.dataset.vt = 'tema'; const vt = document.startViewTransition(aplica); vt.ready.catch(() => {}); vt.finished.finally(() => { if (h.dataset.vt === 'tema') delete h.dataset.vt; }); }, 650); return true; }
     case 'bas-sair': if (!el.dataset.ok) { el.dataset.ok = '1'; el.querySelector('b').textContent = 'Toque de novo para sair'; return true; } basLimpar(); sair(); return true;
     case 'bas-tema': if (ds.v !== 'auto') S.profile.prefs.tema = ds.v; definirTema(ds.v === 'auto' ? 'auto-on' : ds.v); render(); return true;
     case 'bas-ui': try { localStorage.setItem('fp:interface', ds.v === 'basico' ? 'basico' : 'completo'); } catch (e) { S.profile.interface = ds.v === 'basico' ? 'basico' : 'completo'; touch('profile'); } basLimpar(); if (S.screen === 'app') { closeAdmin(); S.basAba = 'inicio'; window.scrollTo(0, 0); } render(); toast(`${BAS_NOMES[ds.v === 'basico' ? 'basico' : 'completo']} ligado.`); return true;
