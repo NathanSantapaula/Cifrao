@@ -1,0 +1,85 @@
+{
+ "name": "cifrao-inflado",
+ "grid": 24,
+ "live": 20,
+ "paint": "stroke",
+ "prefix": "cf",
+ "stroke": {
+  "width": 1.8,
+  "linecap": "round",
+  "linejoin": "round"
+ },
+ "radius": {
+  "outer": 4,
+  "inner": 2
+ },
+ "tones": {
+  "line": {
+   "fallbackOpacity": 1
+  },
+  "glass": {
+   "fallbackOpacity": 0.45
+  }
+ },
+ "palette": {
+  "light": {
+   "default": {
+    "line": "#0B1A66",
+    "glass": "#C9D1FF"
+   },
+   "active": {
+    "line": {
+     "hex": "#1F3BFF",
+     "token": "--accent"
+    },
+    "glass": "#C9D1FF"
+   }
+  },
+  "dark": {
+   "default": {
+    "line": "#FFFFFF",
+    "glass": "#3A4FCC"
+   }
+  }
+ },
+ "sizes": [
+  16,
+  20,
+  24
+ ],
+ "darkMode": "both",
+ "darkSelector": [
+  "[data-theme=\"dark\"]"
+ ],
+ "context": {
+  "font": "-apple-system, Inter, sans-serif",
+  "radius": 14,
+  "brand": "#1F3BFF",
+  "onBrand": "#FFFFFF",
+  "surface": "#FFFFFF",
+  "sidebar": "#F4F6FF",
+  "text": "#0B1A66",
+  "border": "#E3E7F7",
+  "surfaceDark": "#0A1450",
+  "sidebarDark": "#0E1C6E",
+  "textDark": "#FFFFFF",
+  "borderDark": "#22308A"
+ },
+ "rationale": [
+  {
+   "decision": "linguagem Inflado",
+   "because": "escolha do dono entre 4 desenhos",
+   "source": "docs/icones/desenhos.html"
+  },
+  {
+   "decision": "acabamento vidro esculpido (máscara em gradiente sobre currentColor)",
+   "because": "escolha do dono entre 5 estilos; vidro é marca",
+   "source": "docs/icones/estilos.html"
+  },
+  {
+   "decision": "traço 1.8, pontas redondas",
+   "because": "igual ao app hoje",
+   "source": "src/app/app.css:15"
+  }
+ ]
+}
