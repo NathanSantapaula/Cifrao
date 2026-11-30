@@ -822,7 +822,7 @@ function criar(host) {
       <feComposite in="t4" in2="SourceAlpha" operator="in"/></filter>
     <linearGradient id="${id}-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34385A"/><stop offset=".55" stop-color="#0B0C16"/><stop offset="1" stop-color="#020208"/></linearGradient>` : '';
   const F = vol ? ` filter="url(#${id}-v)"` : '';
-  svg.innerHTML = `<defs><clipPath id="${id}-c">${CORPO}</clipPath><radialGradient id="${id}-bo" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#D9475F"/><stop offset=".65" stop-color="#A42B44"/><stop offset="1" stop-color="#7C1C33"/></radialGradient><linearGradient id="${id}-gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F55"/><stop offset=".55" stop-color="#23263A"/><stop offset="1" stop-color="#15172A"/></linearGradient>${FILTRO}</defs>
+  svg.innerHTML = `<defs><clipPath id="${id}-c">${CORPO}</clipPath><radialGradient id="${id}-ou" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#FFE58A"/><stop offset=".6" stop-color="#F2B705"/><stop offset="1" stop-color="#C98A00"/></radialGradient><radialGradient id="${id}-bo" cx=".38" cy=".3" r=".85"><stop offset="0" stop-color="#D9475F"/><stop offset=".65" stop-color="#A42B44"/><stop offset="1" stop-color="#7C1C33"/></radialGradient><linearGradient id="${id}-gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F55"/><stop offset=".55" stop-color="#23263A"/><stop offset="1" stop-color="#15172A"/></linearGradient>${FILTRO}</defs>
   <g data-ator>
     <g data-marcas fill="none" stroke="var(--cif-body)" stroke-width="34" stroke-linecap="round" opacity="0"><path d="M760 215 815 150M815 275 890 245M700 165 712 95"/></g>
     <text data-duvida x="850" y="230" font-size="300" font-weight="800" font-family="-apple-system, Inter, sans-serif" fill="var(--cif-body)" text-anchor="middle" opacity="0">?</text>
@@ -831,6 +831,8 @@ function criar(host) {
       <g data-borda opacity="0"><g${F}><path d="M230 520A295 330 0 1 1 820 520A295 330 0 1 1 230 520Z" fill="var(--cif-body)"/></g>        <path d="M230 520A295 330 0 1 1 820 520A295 330 0 1 1 230 520Z" fill="#2B3FD0" opacity=".35" style="mix-blend-mode:multiply"/><path d="M632 234H664M681 275H713M723 326H755M753 386H785M773 451H805M779 520H811M773 589H805M753 654H785M723 714H755M681 765H713M632 806H664" stroke="#14206E" stroke-opacity=".35" stroke-width="13" stroke-linecap="round"/><path d="M632 234H664M681 275H713M723 326H755M753 386H785M773 451H805M779 520H811M773 589H805M753 654H785M723 714H755M681 765H713M632 806H664" transform="translate(0 -9)" stroke="#fff" stroke-opacity=".38" stroke-width="9" stroke-linecap="round"/></g>
       <g${F}><path data-alca d="M350 470V340A150 150 0 0 1 650 340V620" fill="none" stroke="var(--cif-body)" stroke-width="95" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1" opacity="0"/>
       <g data-cifrao fill="var(--cif-body)">${CORPO}</g></g>
+      <g data-cartola display="none" transform="translate(10 40) rotate(-8 520 200)"><ellipse cx="525" cy="214" rx="190" ry="36" fill="#14151D"/><path d="M415 210V64Q415 46 433 46H617Q635 46 635 64V210Z" fill="#1C1E29"/><path d="M415 160H635V192H415Z" fill="#3B5BFF"/><path d="M440 66V180" stroke="#fff" stroke-opacity=".14" stroke-width="20" stroke-linecap="round"/></g>
+      <g data-coroa display="none" transform="translate(6 34) rotate(-8 520 180)"><path d="M392 224L372 92L452 150L520 64L588 150L668 92L648 224Z" fill="url(#${id}-ou)" stroke="#C98A00" stroke-width="10" stroke-linejoin="round"/><path d="M392 224H648" stroke="#C98A00" stroke-width="16" stroke-linecap="round"/><circle cx="520" cy="182" r="18" fill="#3B5BFF"/><circle cx="440" cy="190" r="12" fill="#E5485F"/><circle cx="600" cy="190" r="12" fill="#22B573"/><circle cx="372" cy="92" r="12" fill="#FFE58A"/><circle cx="520" cy="64" r="12" fill="#FFE58A"/><circle cx="668" cy="92" r="12" fill="#FFE58A"/></g>
       <g data-boina display="none" transform="translate(-6 40) rotate(12 560 150)"><path d="M392 182C380 120 452 76 556 74C664 72 736 112 742 168C746 196 724 212 690 214L430 218C406 218 394 204 392 182Z" fill="url(#${id}-bo)"/><path d="M412 196Q560 224 724 192" fill="none" stroke="#5E1426" stroke-opacity=".55" stroke-width="12" stroke-linecap="round"/><path d="M440 128Q500 96 576 96" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="14" stroke-linecap="round"/><path d="M560 76q-4-24 14-36" fill="none" stroke="#7C1C33" stroke-width="16" stroke-linecap="round"/></g>
       <circle data-dot cx="500" cy="520" r="330" fill="var(--cif-body)" opacity="0"/>
       <circle data-aro cx="500" cy="520" r="250" fill="none" stroke="var(--cif-eyes)" stroke-width="26" opacity="0"/>
@@ -838,7 +840,11 @@ function criar(host) {
         <g data-face fill="var(--cif-eyes)"><ellipse data-bl rx="62" ry="36" fill="#FF8FB1" opacity="0"/><ellipse data-br rx="62" ry="36" fill="#FF8FB1" opacity="0"/><g data-left><path data-le${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-lb rx="21" ry="27" fill="#fff"/>' : ''}</g><g data-right><path data-re${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-rb rx="21" ry="27" fill="#fff"/>' : ''}</g>
           <g data-pontos display="none">${'<circle r="24"/>'.repeat(3)}</g></g>
         <g data-areia fill="var(--cif-eyes)" display="none">${'<circle r="11"/>'.repeat(7)}</g></g>
-      <g data-gravata display="none"><g data-gv-in><path data-gv-asa fill="url(#${id}-gv)"/><path data-gv-dob fill="none" stroke="#000" stroke-opacity=".28" stroke-linecap="round"/><path data-gv-luz fill="none" stroke="#fff" stroke-opacity=".22" stroke-linecap="round"/><rect data-gv-no fill="#1F2231"/></g></g>
+      <g data-gravata display="none"><g data-gv-in>
+        <g data-pc-borboleta><path d="M-14 -6C-40 -34 -82 -50 -100 -40C-114 -30 -114 30 -100 40C-82 50 -40 34 -14 6ZM14 -6C40 -34 82 -50 100 -40C114 -30 114 30 100 40C82 50 40 34 14 6Z" fill="url(#${id}-gv)"/><path d="M-30 -4Q-62 -8 -84 -22M-30 4Q-62 8 -84 22M30 -4Q62 -8 84 -22M30 4Q62 8 84 22" fill="none" stroke="#000" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/><path d="M-40 -24Q-70 -36 -94 -30M40 -24Q70 -36 94 -30" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="8" stroke-linecap="round"/><rect x="-20" y="-24" width="40" height="48" rx="14" fill="#1F2231"/></g>
+        <g data-pc-gravata><path d="M-30 -34H30L20 8H-20Z" fill="#1F2231"/><path d="M-20 8H20L36 150L0 196L-36 150Z" fill="url(#${id}-gv)"/><path d="M-12 30L-22 140" stroke="#fff" stroke-opacity=".18" stroke-width="9" stroke-linecap="round"/><path d="M-26 70L26 46M-30 118L30 94" stroke="#3B5BFF" stroke-opacity=".7" stroke-width="10"/></g>
+        <g data-pc-medalha><path d="M-120 -90Q-60 30 0 40Q60 30 120 -90" fill="none" stroke="#C8962A" stroke-width="10" stroke-linecap="round"/><circle cy="96" r="60" fill="#D99A06"/><circle cy="96" r="48" fill="url(#${id}-ou)"/><path d="M0 66V126M18 80Q0 70 -14 80Q-24 92 0 97Q24 102 14 114Q0 124 -18 112" fill="none" stroke="#A86F00" stroke-width="9" stroke-linecap="round"/><ellipse cx="-18" cy="76" rx="12" ry="8" fill="#fff" opacity=".55"/></g>
+      </g></g>
       <g data-fxface><g data-lagrimas display="none">${'<g><path d="M0 -46C14 -22 34 2 34 24A34 34 0 0 1 -34 24C-34 2 -14 -22 0 -46Z" fill="#8FD8FF"/><ellipse cx="-11" cy="16" rx="8" ry="12" fill="#fff" opacity=".8"/></g>'.repeat(2)}</g></g>
     </g>
     <g data-suor display="none"><path d="M0 -46C14 -22 34 2 34 24A34 34 0 0 1 -34 24C-34 2 -14 -22 0 -46Z" fill="#8FD8FF"/><ellipse cx="-11" cy="16" rx="8" ry="12" fill="#fff" opacity=".8"/></g>
@@ -856,7 +862,7 @@ function criar(host) {
     marcas: q('[data-marcas]'), aro: q('[data-aro]'), brilhos: q('[data-brilhos]'), duvida: q('[data-duvida]'), left: q('[data-left]'), right: q('[data-right]'), le: q('[data-le]'), re: q('[data-re]'), lb: q('[data-lb]'), rb: q('[data-rb]'),
     corpo: q('[data-cifrao] path'), clip: q('clipPath path'), alca: q('[data-alca]'), borda: q('[data-borda]'), anel: q('[data-anel]'), forma: 'cifrao', mt: 1, dFeito: '',
     id, pontos: q('[data-pontos]'), areia: q('[data-areia]'), fxface: q('[data-fxface]'), lagr: q('[data-lagrimas]'),
-    suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), bl: q('[data-bl]'), br: q('[data-br]'), boina: q('[data-boina]'), gravata: q('[data-gravata]'), gvIn: q('[data-gv-in]'), gvAsa: q('[data-gv-asa]'), gvDob: q('[data-gv-dob]'), gvLuz: q('[data-gv-luz]'), gvNo: q('[data-gv-no]'), svg, op: {}, rotT: [] };
+    suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), bl: q('[data-bl]'), br: q('[data-br]'), boina: q('[data-boina]'), cartola: q('[data-cartola]'), coroa: q('[data-coroa]'), gravata: q('[data-gravata]'), gvIn: q('[data-gv-in]'), pesc: { borboleta: q('[data-pc-borboleta]'), gravata: q('[data-pc-gravata]'), medalha: q('[data-pc-medalha]') }, svg, op: {}, rotT: [] };
   if (FORMAS[host.dataset.forma]) ator.forma = host.dataset.forma;
   ator.de = snap(ator.forma); ator.pedido = ator.forma; ator.tForma = 0;
   const TOQUE = ['feliz', 'apaixonado', 'risada', 'aceno', 'piscada-dupla', 'uau', 'cantarola', 'pirueta', 'esconde', 'convencido', 'ideia', 'moeda', 'pulinhos', 'carinho', 'olhada', 'estica', 'sim', 'nao', 'tremor', 'susto', 'conta', 'gelatina', 'wink', 'hop', 'brilha', 'spin', 'timido', 'milestone', 'flip', 'proud', 'confuso', 'danca', 'espirro', 'soluco', 'derrete', 'segue', 'notice', 'glance-right'];
@@ -950,20 +956,18 @@ function desenhar(a, act) {
       bri.setAttribute('opacity', a.semReflexo ? '0' : String(Math.max(0, (1 - wink * 1.6) * (1 - smile * 1.4) * Math.min(1, ey)))); }
   }
 }
-// acessórios: boina no alto do corpo e gravata borboleta logo abaixo do rosto (só na forma de cifrão)
+// acessórios: um na cabeça (no alto do corpo) e um no pescoço (logo abaixo do rosto), só na forma de cifrão
 function itens(a, act, f, dot) {
   const op = a.op || {}, [lx, ly, rx, ry, , k] = f.olho;
   const noCifrao = a.forma === 'cifrao' && a.mt >= 1 && dot < .5;
-  mostraEl(a.boina, noCifrao && op.chapeu === 'boina');
-  const gv = noCifrao && op.gravata === 'borboleta'; mostraEl(a.gravata, gv);
-  if (gv) { // gravata borboleta logo abaixo da boca, reta na linha dos olhos
+  // cabeça (boina, cartola ou coroa) e pescoço (borboleta, gravata ou medalha): uma peça de cada lugar
+  for (const c of ['boina', 'cartola', 'coroa']) mostraEl(a[c], noCifrao && op.chapeu === c);
+  const gv = noCifrao && !!a.pesc[op.gravata]; mostraEl(a.gravata, gv);
+  if (gv) { // logo abaixo do rosto, reto na linha dos olhos
+    for (const [n, el] of Object.entries(a.pesc)) mostraEl(el, n === op.gravata);
     a.gravata.setAttribute('transform', a.face.getAttribute('transform'));
     const ang = Math.atan2(ry - ly, rx - lx), dn = 285 * k, gx = (lx + rx) / 2 - Math.sin(ang) * dn, gy = (ly + ry) / 2 + Math.cos(ang) * dn, u = 1.15 * k;
     a.gvIn.setAttribute('transform', `translate(${gx} ${gy}) rotate(${ang * 180 / Math.PI}) scale(${u})`);
-    a.gvAsa.setAttribute('d', 'M-14 -6C-40 -34 -82 -50 -100 -40C-114 -30 -114 30 -100 40C-82 50 -40 34 -14 6ZM14 -6C40 -34 82 -50 100 -40C114 -30 114 30 100 40C82 50 40 34 14 6Z');
-    a.gvDob.setAttribute('d', 'M-30 -4Q-62 -8 -84 -22M-30 4Q-62 8 -84 22M30 -4Q62 -8 84 -22M30 4Q62 8 84 22'); a.gvDob.setAttribute('stroke-width', '7');
-    a.gvLuz.setAttribute('d', 'M-40 -24Q-70 -36 -94 -30M40 -24Q70 -36 94 -30'); a.gvLuz.setAttribute('stroke-width', '8');
-    for (const [k2, v] of [['x', -20], ['y', -24], ['width', 40], ['height', 48], ['rx', 14]]) a.gvNo.setAttribute(k2, String(v));
   }
 }
 function mostraEl(el, on) { const v = on ? 'inline' : 'none'; if (el.getAttribute('display') !== v) el.setAttribute('display', v); }

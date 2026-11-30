@@ -1,5 +1,14 @@
 /* Seu Cifrão: página no padrão dos Ajustes. No topo azul, o carrossel das personalidades sob um halo de luz e o balão de vidro;
    na folha, quem é e os acessórios, em vidro líquido (o mesmo --sheen/--glass do app) */
+/* o fundo do topo muda com a personalidade (degradê animado): Assessor azul, Objetivo grafite, Amigo lilás, Parceiro coral */
+@property --pc1 { syntax: '<color>'; inherits: true; initial-value: #5B7BFF; }
+@property --pc2 { syntax: '<color>'; inherits: true; initial-value: #2B45E0; }
+@property --pc3 { syntax: '<color>'; inherits: true; initial-value: #101A66; }
+.bas-pc { --pc1: var(--bas-azul-1); --pc2: var(--bas-azul-2); --pc3: var(--bas-azul-3); transition: --pc1 600ms ease, --pc2 600ms ease, --pc3 600ms ease; }
+.bas-pc[data-pc="direto"] { --pc1: #8E9BB5; --pc2: #46536E; --pc3: #161C2B; }
+.bas-pc[data-pc="acolhedor"] { --pc1: #D9B6FF; --pc2: #9B5CF0; --pc3: #3E1F7A; }
+.bas-pc[data-pc="parceiro"] { --pc1: #FFB27A; --pc2: #F2683A; --pc3: #7A2410; }
+.bas-pc .bas-gt-bg { background: linear-gradient(180deg, var(--pc1) 0%, var(--pc2) 42%, var(--pc3) 100%); }
 .bas-pc-palco { position: relative; }
 .bas-pc-luz { position: absolute; left: 50%; top: 0; width: 340px; height: 230px; translate: -50% 0; pointer-events: none; }
 .bas-pc-luz .halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .55), rgba(140, 200, 255, .28) 45%, transparent 75%); filter: blur(6px); animation: bas-pc-respira 4.5s ease-in-out infinite; }
@@ -42,14 +51,14 @@
 .bas-pc-tags span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: var(--sheen), var(--glass-strong); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px var(--glass-edge); font-size: 13px; font-weight: 600; }
 .bas-pc-tags em { font-style: normal; }
 
-.bas-pc-itens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.bas-pc-it { position: relative; display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border: 0; color: var(--ink); font-size: 15px; font-weight: 600; text-align: left;
+.bas-pc-itens { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.bas-pc-it { position: relative; display: grid; justify-items: center; gap: 8px; margin: 0; padding: 14px 6px 12px; border: 0; color: var(--ink); font-size: 14px; font-weight: 600; text-align: center;
   background: var(--sheen), var(--glass-strong); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
   box-shadow: var(--shadow), inset 0 1.5px 0 rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px var(--glass-edge);
   transition: transform 180ms cubic-bezier(.3, 1.6, .5, 1), box-shadow 200ms; -webkit-tap-highlight-color: transparent; cursor: pointer; }
 .bas-pc-it:active { transform: scale(.95); }
-.bas-pc-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(180deg, var(--surface), var(--surface-2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 0, 40, .08); }
-.bas-pc-ic svg { width: 32px; height: 32px; }
+.bas-pc-ic { width: 46px; height: 46px; flex: none; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(180deg, var(--surface), var(--surface-2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 0, 40, .08); }
+.bas-pc-ic svg { width: 36px; height: 36px; }
 .bas-pc-it[aria-pressed="true"] { box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, .8), inset 0 0 0 2px var(--accent); }
 .bas-pc-it i { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); scale: 0; transition: scale 220ms cubic-bezier(.3, 1.6, .5, 1); }
 .bas-pc-it i::after { content: ''; position: absolute; left: 6px; top: 3.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg; }
