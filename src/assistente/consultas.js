@@ -358,7 +358,7 @@ function iaVisLocal(r) {
   return itens.length ? { componentes: [{ tipo: 'iv_lista', titulo: '', frase: '', unidade: 'reais', itens }], referencias: [] } : null;
 }
 /* ---------- visuais especializados da resposta local: cada tipo de pergunta tem o seu desenho (sem o bloco azul padrão) ---------- */
-const IV_COR = ['#3B6CFF', '#19B7A5', '#F08A3C', '#8B6CFF', '#F0598A', '#9AA3B2'];
+const IV_COR = ['#3B6CFF', '#19B7A5', '#8B6CFF', '#F2A93B', '#F06A8A', '#7C8799'];
 const IV_MES = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 // valor que cabe na tela: de 100 mil para cima vira "R$ 78,6 mil" / "R$ 1,2 mi"
 const ivR = (v, curto) => { v = +v || 0; const a = Math.abs(v); if (typeof S !== 'undefined' && S.privado) return brl(v);

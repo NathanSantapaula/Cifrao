@@ -190,7 +190,7 @@ button.iav-ref { cursor: pointer; } button.iav-ref:active { transform: scale(.96
 .iv-fl-r b, .iv-cb-r b { font-size: 15px; font-weight: 700; }
 .iv-fl-r i, .iv-cb-r i { grid-column: 1 / -1; height: 10px; border-radius: 10px; transform-origin: left; transform: scaleX(var(--f)); animation: iv-cresce .8s cubic-bezier(.2, .8, .2, 1) both; }
 .iv-fl-r i.ent, .iv-cb-r i.tem { background: linear-gradient(90deg, #19B7A5, #5FE0CF); }
-.iv-fl-r i.sai { background: linear-gradient(90deg, #F08A3C, #FFB27A); animation-delay: .12s; }
+.iv-fl-r i.sai { background: linear-gradient(90deg, #F06A8A, #FFA3BA); animation-delay: .12s; }
 .iv-fl-t { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 10px; padding: 10px 12px; border-radius: 14px; background: rgba(25, 183, 165, .12); }
 .iv-fl-t.neg { background: rgba(240, 89, 138, .12); }
 .iv-fl-t span { font-weight: 600; }
@@ -217,8 +217,8 @@ button.iav-ref { cursor: pointer; } button.iav-ref:active { transform: scale(.96
 .iv-md-n span { font-size: 13px; color: var(--ink-3, #5E646F); }
 .iv-md-b { position: relative; height: 14px; margin: 10px 0 12px; border-radius: 14px; background: rgba(20, 30, 80, .08); }
 .iv-md-b i { position: absolute; inset: 0; border-radius: inherit; transform-origin: left; transform: scaleX(var(--f)); background: linear-gradient(90deg, #19B7A5, #3B6CFF); animation: iv-cresce .9s cubic-bezier(.2, .8, .2, 1) both; }
-.iv-md.alerta .iv-md-b i { background: linear-gradient(90deg, #F5A623, #F08A3C); }
-.iv-md.neg .iv-md-b i { background: linear-gradient(90deg, #F08A3C, #F0598A); }
+.iv-md.alerta .iv-md-b i { background: linear-gradient(90deg, #F2A93B, #F7C66B); }
+.iv-md.neg .iv-md-b i { background: linear-gradient(90deg, #F06A8A, #D63A6A); }
 .iv-md.neg .iv-md-n b { color: #D63A6A; }
 .iv-md-b em { position: absolute; top: -4px; bottom: -4px; left: calc(var(--e) * 100%); width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--ink, #111318); }
 .iv-md-l { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 8px; }
@@ -233,7 +233,7 @@ button.iav-ref { cursor: pointer; } button.iav-ref:active { transform: scale(.96
 .iv-dia-p i { width: 12px; height: 12px; border-radius: 4px; background: linear-gradient(160deg, #5FE0CF, #19B7A5); animation: iv-surge .3s calc(var(--k) * 25ms) both; }
 /* cabe: o que você tem contra o que custa */
 .iv-cb-r i.custa { background: linear-gradient(90deg, #3B6CFF, #8B6CFF); animation-delay: .12s; }
-.iv-cb.neg .iv-cb-r i.custa { background: linear-gradient(90deg, #F08A3C, #F0598A); }
+.iv-cb.neg .iv-cb-r i.custa { background: linear-gradient(90deg, #F06A8A, #D63A6A); }
 .iv-cb-v { display: inline-block; max-width: 100%; padding: 7px 12px; border-radius: 99px; font-size: 13.5px; font-weight: 700; color: #0E9384; background: rgba(25, 183, 165, .12); }
 .iv-cb.neg .iv-cb-v { color: #D63A6A; background: rgba(240, 89, 138, .12); }
 /* anel: progresso de objetivo e meta */
@@ -290,3 +290,19 @@ button.iav-ref { cursor: pointer; } button.iav-ref:active { transform: scale(.96
 .ia-m.ia.ia-pensa { color: var(--ink, #111318); }
 :root[data-theme="oled"] .ia-m.ia.ia-pensa { color: #F5F5F7; }
 @media (prefers-reduced-motion: reduce) { .ia-pensa-c *, .ia-pensa-t { animation: none !important; } .ia-pensa-t { color: var(--ink-3, #5E646F); } }
+
+/* visuais e pensando no tema escuro: caixas e trilhos escuros, verdes e rosas mais claros para ler no preto */
+:root[data-theme="oled"] .bas-iax-log .ia-m.ia.ia-pensa { margin: 6px 0 0 4px; padding: 4px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+:root[data-theme="oled"] .ia-pensa-t { background-image: linear-gradient(100deg, #85858B 30%, #F5F5F7 50%, #85858B 70%); }
+:root[data-theme="oled"] .iv-md-l span, :root[data-theme="oled"] .iv-an-t span { background: rgba(255, 255, 255, .07); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }
+:root[data-theme="oled"] .iv-md-b, :root[data-theme="oled"] .iv-an-g .tr { background: rgba(255, 255, 255, .1); stroke: rgba(255, 255, 255, .12); }
+:root[data-theme="oled"] .iv-cat li, :root[data-theme="oled"] .iv-ls li { border-top-color: rgba(255, 255, 255, .08); }
+:root[data-theme="oled"] .iv-fl-t b, :root[data-theme="oled"] .iv-dia-n b, :root[data-theme="oled"] .iv-cb-v { color: #4FE3CF; }
+:root[data-theme="oled"] .iv-fl-t.neg b, :root[data-theme="oled"] .iv-md.neg .iv-md-n b, :root[data-theme="oled"] .iv-cb.neg .iv-cb-v { color: #FF8DB0; }
+:root[data-theme="oled"] .iv-dg i { background: linear-gradient(180deg, rgba(110, 150, 255, .55), rgba(110, 150, 255, .22)); }
+:root[data-theme="oled"] .iv-dg .meta i { background: linear-gradient(180deg, #7FA2FF, #3B6CFF); }
+:root[data-theme="oled"] .iv-cat-b i, :root[data-theme="oled"] .iv-cat li em, :root[data-theme="oled"] .iv-fl-r i, :root[data-theme="oled"] .iv-cb-r i, :root[data-theme="oled"] .iv-md-b i, :root[data-theme="oled"] .iv-dia-p i { filter: brightness(1.12) saturate(1.1); }
+:root[data-theme="oled"] .iv-an-g .fi { stroke: #6F93FF; } :root[data-theme="oled"] .iv-an.ok .iv-an-g .fi { stroke: #4FE3CF; } :root[data-theme="oled"] .iv-an.perto .iv-an-g .fi { stroke: #A68CFF; }
+:root[data-theme="oled"] .iv-sr-g i { background: rgba(94, 139, 255, .28); }
+:root[data-theme="oled"] .iv-sr-g .on small { color: #8FB0FF; }
+:root[data-theme="oled"] .iv-ls span { color: #A9A9AE; }
