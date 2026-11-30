@@ -276,12 +276,12 @@ button.iav-ref { cursor: pointer; } button.iav-ref:active { transform: scale(.96
 @media (prefers-reduced-motion: reduce) { .iv * { animation: none !important; } }
 
 /* ===== pensando: Cifrão em contorno se desenhando + frase com brilho correndo (sem balão) ===== */
-.ia-m.ia.ia-pensa, .bas-iax-log .ia-m.ia.ia-pensa, :root[data-theme="light"] .bas-iax-log .ia-m.ia.ia-pensa { display: flex; align-items: center; gap: 10px; max-width: 100%; margin: 6px 0 0 4px; padding: 4px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
-.ia-pensa-c { flex: none; width: 26px; height: 26px; overflow: visible; }
+.ia-m.ia.ia-pensa, .bas-iax-log .ia-m.ia.ia-pensa, :root[data-theme="light"] .bas-iax-log .ia-m.ia.ia-pensa { display: flex; align-items: center; gap: 9px; max-width: 100%; margin: 6px 0 0 4px; padding: 4px 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.ia-pensa-c { flex: none; width: 19px; height: 19px; overflow: visible; color: var(--ink-2, #4A4F59); }
 .ia-pensa-c path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.ia-pensa-c .b { stroke: currentColor; stroke-width: 34; opacity: .14; }
-.ia-pensa-c .l1 { stroke: currentColor; stroke-width: 46; stroke-dasharray: 58 42; animation: ia-pensa-traco 1.8s linear infinite; }
-.ia-pensa-c .l2 { stroke: #3B6CFF; stroke-width: 46; stroke-dasharray: 16 84; animation: ia-pensa-traco 1.8s linear infinite reverse; }
+.ia-pensa-c .b { stroke: currentColor; stroke-width: 58; opacity: .35; }
+.ia-pensa-c .l1 { stroke: currentColor; stroke-width: 58; stroke-dasharray: 58 42; animation: ia-pensa-traco 1.8s linear infinite; }
+.ia-pensa-c .l2 { stroke: currentColor; stroke-width: 58; stroke-dasharray: 14 86; animation: ia-pensa-traco 1.8s linear infinite reverse; }
 .ia-pensa-c .o ellipse { fill: currentColor; transform-box: fill-box; transform-origin: center; animation: ia-pensa-pisca 3.2s ease-in-out infinite; }
 @keyframes ia-pensa-traco { to { stroke-dashoffset: -100; } }
 @keyframes ia-pensa-pisca { 0%, 44%, 52%, 100% { transform: scaleY(1); } 48% { transform: scaleY(.1); } }
