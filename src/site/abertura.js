@@ -138,7 +138,7 @@ function abAbrir(capa) { // capa: primeiro nível (globo grande embaixo, título
   const intro = capa && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
   el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><i class="ab-i-onda"></i><i class="ab-i-onda"></i>
       <div class="ab-i-cif"><span class="cifrao" data-sem-giro></span></div>
-      <div class="ab-i-logo">${logoMarca('', true)}</div></div>` : ''}
+      <div class="ab-i-logo">${logoMarca()}</div></div>` : ''}
     <div class="ab-marca">${logoMarca()}</div>
     <div class="ab-esq"><p class="ab-saud">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}.</p>
       <h1 class="ab-tit" aria-live="polite"><span class="ab-tt"></span><span class="ab-cur" aria-hidden="true"></span></h1>
@@ -223,7 +223,7 @@ function abOlho() {
 function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 - 2 * A.kc); ['cx', 'cy', 'R'].forEach((p) => { A[p] = A.gd[p] + (A.gc[p] - A.gd[p]) * k; }); if (A.ent < 1) A.cy += Math.pow(1 - A.ent, 3) * A.H; } // ent: o globo subindo na abertura
 // abertura do app: o mascote pula e dá uma piscadinha, a escrita se traça e o globo sobe; um toque pula
 function abIntro() { const A = AB; const ov = A.el.querySelector('.ab-intro');
-  ov.querySelectorAll('.ab-i-logo mask path').forEach((p, i) => { p.setAttribute('pathLength', '1'); p.style.animationDelay = 2050 + i * 70 + 'ms'; });
+  ov.querySelectorAll('.ab-i-logo path').forEach((p, i) => { p.setAttribute('pathLength', '1'); p.style.animationDelay = 2050 + i * 70 + 'ms'; });
   const cif = ov.querySelector('.cifrao'); const gesto = (n) => { try { if (window.Cifrao && AB === A) window.Cifrao.expressao(cif, n); } catch (e) { /* ignora */ } };
   A.tI0 = [setTimeout(() => gesto('piscadela'), 1000)]; // o pulo de baixo é o CSS (abIcifEntra); ao pousar, a piscadinha
   const globo = () => { if (AB === A && !A.tEnt) A.tEnt = performance.now(); };
