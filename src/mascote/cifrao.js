@@ -576,6 +576,24 @@ for (const k of Object.keys(K)) if (DURACAO[k] == null) DURACAO[k] = K[k][K[k].l
 // Nomes da cartilha → sequências.
 const EXPRESSOES = { neutro: null, plim: 'moeda', calculando: 'conta', susto: 'susto', festa: 'pulinhos', sim: 'sim', nao: 'nao', carinho: 'carinho', espiada: 'olhada', orgulho: 'estica', frio: 'tremor', curioso: 'glance-right', animado: 'hop', sonolento: 'sonolento', confuso: 'confuso', irritado: 'irritado', surpreso: 'notice', confiante: 'proud', comemorando: 'milestone', pensando: 'focus', espiando: 'glance-left', desorientado: 'erro', piscadela: 'wink', giro: 'spin', cambalhota: 'flip', gelatina: 'gelatina', cocegas: 'cocegas', timido: 'timido', espreguica: 'espreguica', danca: 'danca', espirro: 'espirro', soluco: 'soluco', derrete: 'derrete', segue: 'segue', brilha: 'brilha', tonto: 'tonto' };
 const CHAVES = Object.keys(REPOUSO);
+/* Personalidades (Ajustes > Personalidade): o mesmo Cifrão com um jeito próprio. pose = quanto o rosto e o corpo saem do repouso
+   (somado; escalas multiplicam), ritmo = intervalo entre gestos sozinho (maior = mais quieto), gestos/toque = repertório preferido,
+   bochecha = rubor. Vale o data-perso do próprio Cifrão ou o da página (html[data-cif-perso]). */
+const PERSO = {
+  consultivo: { pose: {}, ritmo: 1 },
+  direto: { pose: { lid: .3, eyeScaleX: .9, leftEyeScaleY: .8, rightEyeScaleY: .8, eyeTilt: -.04 }, ritmo: 1.9,
+    gestos: ['conta', 'focus', 'glance-left', 'proud', 'glance-right', 'sim'], toque: ['sim', 'conta', 'proud', 'notice', 'focus', 'wink', 'nao', 'glance-right'] },
+  acolhedor: { pose: { leftEyeSmile: .4, rightEyeSmile: .4, eyeScaleX: 1.1, scaleX: 1.03, scaleY: .97, lid: -.15 }, ritmo: .8, bochecha: 1,
+    gestos: ['carinho', 'feliz', 'cantarola', 'hop', 'timido', 'brilha', 'olhada'], toque: ['feliz', 'carinho', 'apaixonado', 'pulinhos', 'timido', 'aceno', 'cantarola', 'hop', 'brilha', 'estica'] },
+  parceiro: { pose: { rotation: .08, rightEyeScaleY: .72, rightEyeSmile: .25, eyeTilt: .07, gazeX: .012 }, ritmo: .6,
+    gestos: ['danca', 'wink', 'gelatina', 'spin', 'convencido', 'hop', 'cantarola'], toque: ['danca', 'risada', 'wink', 'pirueta', 'convencido', 'gelatina', 'spin', 'flip', 'uau', 'pulinhos'] },
+};
+const MULT = new Set(['scaleX', 'scaleY', 'eyeScaleX', 'leftEyeScaleY', 'rightEyeScaleY']);
+// opções do Cifrão (Ajustes > Seu Cifrão): o data-* do próprio Cifrão manda; senão vale o html[data-cif-*] da página
+const opcao = (a, k) => a.host.dataset[k] ?? document.documentElement.dataset['cif' + k[0].toUpperCase() + k.slice(1)] ?? '';
+const persoDe = (a) => PERSO[opcao(a, 'perso')] || PERSO.consultivo;
+if (!document.getElementById('cifrao-css')) { const st = document.createElement('style'); st.id = 'cifrao-css'; st.textContent = '.cifrao svg.chapado [filter]{filter:none!important}.cifrao svg.chapado [data-gv-asa],.cifrao svg.chapado [data-gv-no]{fill:var(--cif-eyes)}.cifrao svg.chapado [data-gv-dob],.cifrao svg.chapado [data-gv-luz]{display:none}'; document.head.appendChild(st); }
+const comPerso = (act, P) => { if (!P.pose) return act; const r = { ...act }; for (const [k, v] of Object.entries(P.pose)) r[k] = MULT.has(k) ? r[k] * v : r[k] + v; return r; };
 const ANG = (k) => k === 'yaw' || k === 'pitch' || k === 'rotation';
 function seq(nome, t) {
   const frames = K[nome], total = DURACAO[nome];
@@ -746,6 +764,8 @@ const redondo = (p) => p.map(([x, y, r], i) => {
 // ampulheta (retrospectiva) e balão (conversa).
 const FORMAS = {
   cifrao: { d: CORPO.slice(9, -3), olho: [402.4, 433.4, 554.3, 392.6, -18.6, 1] },
+  // estilo Original (Ajustes > Seu Cifrão): o cifrão chapado da arte original, hastes retas e olhos em pílula lado a lado
+  classico: { d: 'M490.1 60.0C496.2 59.8 504.0 59.6 511.0 60.0C518.0 60.4 525.0 61.3 531.9 62.6C538.9 63.9 545.9 65.2 552.9 67.8C559.8 70.5 567.4 73.6 573.8 78.7C580.1 83.7 586.8 91.4 591.0 98.1C595.1 104.8 596.9 112.0 598.8 119.0C600.7 126.0 601.7 133.0 602.2 139.9C602.6 146.9 600.5 154.5 601.4 160.8C602.3 167.2 603.2 174.4 607.8 178.0C612.3 181.6 621.7 181.0 628.7 182.5C635.6 184.0 642.6 185.3 649.6 187.0C656.6 188.7 663.5 190.8 670.5 193.0C677.5 195.1 684.5 197.3 691.4 200.1C698.4 202.9 705.4 206.3 712.3 209.8C719.3 213.3 726.3 216.4 733.3 221.0C740.2 225.5 747.5 230.9 754.2 237.0C760.8 243.1 768.1 250.7 773.2 257.6C778.3 264.5 781.7 271.5 784.8 278.5C787.9 285.5 790.5 292.5 791.9 299.4C793.3 306.4 793.7 313.4 793.4 320.3C793.1 327.3 792.2 334.3 790.0 341.3C787.9 348.2 784.9 355.2 780.7 362.2C776.5 369.1 770.8 377.1 764.6 383.1C758.5 389.1 750.7 394.0 743.7 398.0C736.7 402.1 729.8 404.8 722.8 407.4C715.8 409.9 708.8 411.2 701.9 413.3C695.0 415.5 684.3 416.0 681.3 420.4C678.4 424.9 680.1 434.8 684.0 439.9C687.8 444.9 697.6 447.1 704.5 450.7C711.4 454.2 718.4 457.2 725.4 461.2C732.4 465.1 739.4 469.6 746.3 474.6C753.3 479.6 760.8 484.9 767.2 491.0C773.7 497.1 779.5 504.4 784.8 511.2C790.2 518.1 795.1 525.1 799.4 532.1C803.6 539.1 807.2 546.1 810.2 553.0C813.2 560.0 815.4 567.0 817.3 574.0C819.2 580.9 820.6 587.9 821.4 594.9C822.2 601.8 822.0 608.8 822.2 615.8C822.3 622.8 822.6 629.7 822.2 636.7C821.7 643.7 820.9 650.7 819.5 657.6C818.2 664.6 816.3 671.6 813.9 678.5C811.6 685.5 808.8 692.5 805.3 699.5C801.9 706.4 798.1 713.4 793.4 720.4C788.7 727.3 783.4 734.6 777.3 741.3C771.2 748.0 763.7 755.0 756.8 760.7C749.9 766.4 742.8 771.2 735.9 775.7C728.9 780.1 721.9 784.0 715.0 787.6C708.0 791.2 701.0 794.5 694.0 797.3C687.1 800.2 680.1 802.4 673.1 804.8C666.2 807.2 659.2 809.5 652.2 811.5C645.2 813.5 638.3 815.2 631.3 816.7C624.3 818.3 616.0 818.2 610.4 820.8C604.7 823.5 599.0 827.3 597.3 832.8C595.6 838.3 600.0 846.7 599.9 853.7C599.9 860.7 598.4 867.7 596.9 874.6C595.5 881.6 594.7 888.6 591.3 895.6C587.9 902.5 582.4 910.7 576.4 916.5C570.4 922.3 562.4 926.8 555.5 930.3C548.5 933.8 541.5 935.8 534.6 937.4C527.6 939.0 520.6 939.6 513.6 940.0C506.7 940.4 499.7 940.2 492.7 940.0C485.7 939.8 478.8 939.7 471.8 938.5C464.8 937.3 457.9 935.6 450.9 932.9C443.9 930.2 436.1 927.0 430.0 922.1C423.8 917.2 418.0 910.0 413.9 903.4C409.8 896.8 407.0 889.5 405.3 882.5C403.6 875.5 404.1 868.5 403.8 861.6C403.6 854.6 406.0 846.2 403.8 840.6C401.6 835.1 396.4 830.7 390.7 828.3C385.1 825.9 376.8 827.1 369.8 826.1C362.9 825.1 355.9 823.8 348.9 822.3C341.9 820.9 335.0 819.3 328.0 817.5C321.0 815.7 314.1 813.8 307.1 811.5C300.1 809.3 293.1 806.9 286.2 804.0C279.2 801.2 272.2 797.9 265.2 794.3C258.3 790.7 251.3 787.0 244.3 782.4C237.4 777.7 230.0 772.3 223.4 766.3C216.8 760.3 210.2 753.3 204.7 746.5C199.3 739.7 194.3 732.6 190.5 725.6C186.7 718.6 184.1 711.7 182.0 704.7C179.8 697.7 178.5 690.7 177.8 683.8C177.2 676.8 177.0 669.8 177.8 662.9C178.7 655.9 180.3 648.9 182.7 641.9C185.1 635.0 187.8 628.0 192.4 621.0C197.0 614.0 203.9 606.1 210.3 600.1C216.8 594.1 224.3 589.1 231.3 585.2C238.2 581.2 245.2 578.4 252.2 576.6C259.1 574.7 266.1 574.4 273.1 574.0C280.1 573.5 287.0 573.2 294.0 574.0C301.0 574.7 308.0 576.3 314.9 578.4C321.9 580.6 328.9 583.5 335.8 587.0C342.8 590.5 349.8 594.9 356.8 599.4C363.7 603.8 370.7 609.0 377.7 613.9C384.6 618.8 391.6 624.1 398.6 628.9C405.6 633.6 412.5 638.2 419.5 642.3C426.5 646.4 433.5 650.2 440.4 653.5C447.4 656.8 454.4 659.7 461.3 662.1C468.3 664.5 475.3 666.6 482.3 668.1C489.2 669.5 496.2 669.8 503.2 670.7C510.1 671.6 517.1 673.4 524.1 673.3C531.1 673.2 538.0 671.8 545.0 670.3C552.0 668.9 559.1 668.1 565.9 664.7C572.8 661.3 581.8 655.8 586.1 649.8C590.4 643.8 592.5 635.8 591.7 628.9C590.9 622.0 586.4 614.0 581.2 608.3C576.1 602.6 567.6 598.0 560.7 594.5C553.8 591.0 546.8 589.3 539.8 587.0C532.8 584.7 525.8 582.5 518.9 580.7C511.9 578.8 504.9 577.3 497.9 575.8C491.0 574.4 484.0 573.3 477.0 572.1C470.1 570.8 463.1 569.5 456.1 568.4C449.1 567.2 442.2 566.2 435.2 565.0C428.2 563.7 421.3 562.3 414.3 560.9C407.3 559.5 400.3 558.3 393.4 556.8C386.4 555.2 379.4 553.4 372.4 551.5C365.5 549.7 358.5 547.7 351.5 545.6C344.6 543.4 337.6 541.0 330.6 538.5C323.6 535.9 316.7 533.4 309.7 530.3C302.7 527.1 295.7 523.7 288.8 519.8C281.8 515.9 274.8 511.6 267.9 506.7C260.9 501.8 253.7 496.5 246.9 490.3C240.2 484.1 232.8 476.3 227.1 469.4C221.5 462.4 217.0 455.4 213.0 448.5C208.9 441.5 205.7 434.5 202.9 427.5C200.1 420.6 197.9 413.6 196.1 406.6C194.4 399.6 193.1 392.7 192.4 385.7C191.7 378.7 191.9 371.8 192.0 364.8C192.2 357.8 192.2 350.8 193.2 343.9C194.1 336.9 195.6 329.9 197.6 323.0C199.6 316.0 202.1 309.0 205.1 302.0C208.1 295.1 211.4 288.1 215.6 281.1C219.7 274.1 224.5 267.2 230.1 260.2C235.8 253.2 242.8 245.6 249.6 239.3C256.3 232.9 263.5 227.1 270.5 222.1C277.4 217.1 284.4 212.9 291.4 209.0C298.4 205.2 305.3 202.0 312.3 198.9C319.3 195.9 326.3 193.1 333.2 190.7C340.2 188.4 347.2 186.6 354.1 184.8C361.1 182.9 368.3 181.6 375.1 179.9C381.8 178.2 390.9 178.3 394.9 174.3C398.8 170.2 398.0 162.2 398.6 155.6C399.2 149.0 397.8 141.7 398.6 134.7C399.3 127.7 400.6 120.8 403.1 113.8C405.5 106.8 408.2 99.3 413.2 92.9C418.1 86.4 425.9 79.4 432.6 74.9C439.3 70.5 446.5 68.2 453.5 66.0C460.5 63.7 468.3 62.5 474.4 61.5C480.5 60.5 484.0 60.2 490.1 60.0Z', olho: [431, 386, 578, 386, 0, 1.02] },
   moeda: { d: 'M170 520A295 330 0 1 1 760 520A295 330 0 1 1 170 520Z', olho: [360, 505, 570, 505, 0, 1.3], moe: 1,
     gestos: ['lanca', 'moeda-gira', 'moeda-rola', 'moeda-morde', 'moeda-cofrinho', 'moeda-pilha', 'moeda-reluz', 'moeda-cara-coroa'] },
   cadeado: { d: redondo([[230, 440, 130], [770, 440, 130], [770, 880, 130], [230, 880, 130]]), olho: [395, 660, 605, 660, 0, 1.3], cad: 1, gestos: ['destranca', 'cad-tranca', 'cad-sacode', 'cad-espia', 'cad-escudo', 'cad-segredo', 'cad-cochila', 'cad-chave'] },
@@ -780,8 +800,10 @@ function estadoForma(a) {
   return { pts: D.pts.map((p, i) => [M(p[0], F.pts[i][0], w), M(p[1], F.pts[i][1], w)]), olho: D.olho.map((v, i) => M(v, F.olho[i], l)),
     cad: M(D.cad, F.cad, l), moe: M(D.moe, F.moe, l) };
 }
-const pedir = (a, nome) => { if (nome === a.pedido) return; a.pedido = nome; virar(a, nome); };
+const pedir = (a, nome) => { if (nome === 'cifrao') nome = casa(a); if (nome === a.pedido) return; a.pedido = nome; virar(a, nome); };
+const casa = (a) => (a.op && a.op.estilo === 'original' ? 'classico' : 'cifrao');
 function virar(a, nome) {
+  if (nome === 'cifrao' || nome === 'classico') nome = casa(a);
   if (!FORMAS[nome] || nome === a.forma) return;
   a.tForma = 0; a.de = a.vis || snap(a.forma); a.forma = nome; a.pedido = nome; a.mt = menos.matches ? 1 : 0; a.dFeito = '';
   desenhar(a, a.atual);
@@ -813,7 +835,7 @@ function criar(host) {
       <feComposite in="t4" in2="SourceAlpha" operator="in"/></filter>
     <linearGradient id="${id}-o" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34385A"/><stop offset=".55" stop-color="#0B0C16"/><stop offset="1" stop-color="#020208"/></linearGradient>` : '';
   const F = vol ? ` filter="url(#${id}-v)"` : '';
-  svg.innerHTML = `<defs><clipPath id="${id}-c">${CORPO}</clipPath>${FILTRO}</defs>
+  svg.innerHTML = `<defs><clipPath id="${id}-c">${CORPO}</clipPath><linearGradient id="${id}-gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3F55"/><stop offset=".55" stop-color="#23263A"/><stop offset="1" stop-color="#15172A"/></linearGradient>${FILTRO}</defs>
   <g data-ator>
     <g data-marcas fill="none" stroke="var(--cif-body)" stroke-width="34" stroke-linecap="round" opacity="0"><path d="M760 215 815 150M815 275 890 245M700 165 712 95"/></g>
     <text data-duvida x="850" y="230" font-size="300" font-weight="800" font-family="-apple-system, Inter, sans-serif" fill="var(--cif-body)" text-anchor="middle" opacity="0">?</text>
@@ -825,9 +847,10 @@ function criar(host) {
       <circle data-dot cx="500" cy="520" r="330" fill="var(--cif-body)" opacity="0"/>
       <circle data-aro cx="500" cy="520" r="250" fill="none" stroke="var(--cif-eyes)" stroke-width="26" opacity="0"/>
       <g clip-path="url(#${id}-c)"><g data-anel opacity="0" fill="none"><ellipse cx="472" cy="524" rx="238" ry="268" stroke="#000" stroke-opacity=".18" stroke-width="18"/><ellipse cx="465" cy="517" rx="238" ry="268" stroke="#fff" stroke-opacity=".7" stroke-width="12"/></g>
-        <g data-face fill="var(--cif-eyes)"><g data-left><path data-le${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-lb rx="21" ry="27" fill="#fff"/>' : ''}</g><g data-right><path data-re${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-rb rx="21" ry="27" fill="#fff"/>' : ''}</g>
+        <g data-face fill="var(--cif-eyes)"><ellipse data-bl rx="62" ry="36" fill="#FF8FB1" opacity="0"/><ellipse data-br rx="62" ry="36" fill="#FF8FB1" opacity="0"/><g data-left><path data-le${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-lb rx="21" ry="27" fill="#fff"/>' : ''}</g><g data-right><path data-re${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-rb rx="21" ry="27" fill="#fff"/>' : ''}</g>
           <g data-pontos display="none">${'<circle r="24"/>'.repeat(3)}</g></g>
         <g data-areia fill="var(--cif-eyes)" display="none">${'<circle r="11"/>'.repeat(7)}</g></g>
+      <g data-gravata display="none"><g data-gv-in><path data-gv-asa fill="url(#${id}-gv)"/><path data-gv-dob fill="none" stroke="#000" stroke-opacity=".28" stroke-linecap="round"/><path data-gv-luz fill="none" stroke="#fff" stroke-opacity=".22" stroke-linecap="round"/><rect data-gv-no fill="#1F2231"/></g></g>
       <g data-fxface><g data-lagrimas display="none">${'<g><path d="M0 -46C14 -22 34 2 34 24A34 34 0 0 1 -34 24C-34 2 -14 -22 0 -46Z" fill="#8FD8FF"/><ellipse cx="-11" cy="16" rx="8" ry="12" fill="#fff" opacity=".8"/></g>'.repeat(2)}</g></g>
     </g>
     <g data-suor display="none"><path d="M0 -46C14 -22 34 2 34 24A34 34 0 0 1 -34 24C-34 2 -14 -22 0 -46Z" fill="#8FD8FF"/><ellipse cx="-11" cy="16" rx="8" ry="12" fill="#fff" opacity=".8"/></g>
@@ -845,13 +868,13 @@ function criar(host) {
     marcas: q('[data-marcas]'), aro: q('[data-aro]'), brilhos: q('[data-brilhos]'), duvida: q('[data-duvida]'), left: q('[data-left]'), right: q('[data-right]'), le: q('[data-le]'), re: q('[data-re]'), lb: q('[data-lb]'), rb: q('[data-rb]'),
     corpo: q('[data-cifrao] path'), clip: q('clipPath path'), alca: q('[data-alca]'), borda: q('[data-borda]'), anel: q('[data-anel]'), forma: 'cifrao', mt: 1, dFeito: '',
     id, pontos: q('[data-pontos]'), areia: q('[data-areia]'), fxface: q('[data-fxface]'), lagr: q('[data-lagrimas]'),
-    suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), rotT: [] };
+    suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), bl: q('[data-bl]'), br: q('[data-br]'), gravata: q('[data-gravata]'), gvIn: q('[data-gv-in]'), gvAsa: q('[data-gv-asa]'), gvDob: q('[data-gv-dob]'), gvLuz: q('[data-gv-luz]'), gvNo: q('[data-gv-no]'), svg, op: {}, rotT: [] };
   if (FORMAS[host.dataset.forma]) ator.forma = host.dataset.forma;
   ator.de = snap(ator.forma); ator.pedido = ator.forma; ator.tForma = 0;
   const TOQUE = ['feliz', 'apaixonado', 'risada', 'aceno', 'piscada-dupla', 'uau', 'cantarola', 'pirueta', 'esconde', 'convencido', 'ideia', 'moeda', 'pulinhos', 'carinho', 'olhada', 'estica', 'sim', 'nao', 'tremor', 'susto', 'conta', 'gelatina', 'wink', 'hop', 'brilha', 'spin', 'timido', 'milestone', 'flip', 'proud', 'confuso', 'danca', 'espirro', 'soluco', 'derrete', 'segue', 'notice', 'glance-right'];
   let ultimo = 0, serie = 0, saco = [], antes = '';
   // Cada toque tira uma reação de um saco embaralhado: todas aparecem antes de repetir. Séries rápidas e o toque depois de muito tempo parado têm reação própria.
-  const sorteia = () => { if (!saco.length) { saco = TOQUE.filter((n) => !(host.hasAttribute('data-sem-giro') && GIROS.has(n))).sort(() => Math.random() - .5); if (saco[0] === antes) saco.push(saco.shift()); } return (antes = saco.shift()); };
+  const sorteia = () => { if (!saco.length) { const pt = persoDe(ator).toque; saco = (pt || TOQUE).filter((n) => !(host.hasAttribute('data-sem-giro') && GIROS.has(n))).sort(() => Math.random() - .5); if (saco[0] === antes) saco.push(saco.shift()); } return (antes = saco.shift()); };
   host.addEventListener('click', () => {
     const agora = performance.now(), parado = ultimo > 0 && agora - ultimo > 20000;
     serie = agora - ultimo < 450 ? serie + 1 : 1; ultimo = agora;
@@ -882,9 +905,14 @@ function criar(host) {
 // Olho claro (Cifrão preto): o reflexo branco viraria uma segunda bolinha, então some. A cor pode mudar com o tema, por isso relê de tempos em tempos.
 const claro = (c) => { const h = c.trim().match(/^#([0-9a-f]{6})$/i), v = h ? [0, 8, 16].map((k) => (parseInt(h[1], 16) >> (16 - k)) & 255) : (c.match(/\d+(\.\d+)?/g) || []).map(Number); return v.length >= 3 && v[0] * .3 + v[1] * .59 + v[2] * .11 > 140; };
 function desenhar(a, act) {
-  if ((a.nq = (a.nq || 0) + 1) % 20 === 1) { a.semReflexo = claro(getComputedStyle(a.host).getPropertyValue('--cif-eyes'));
+  if ((a.nq = (a.nq || 0) + 1) % 20 === 1 || a.reler) { a.reler = false;
+    a.op = { gravata: opcao(a, 'gravata'), olhos: opcao(a, 'olhos'), estilo: opcao(a, 'estilo'), volume: opcao(a, 'volume') };
+    a.svg.classList.toggle('chapado', a.op.volume === 'sem');
+    if ((a.forma === 'cifrao' || a.forma === 'classico') && a.forma !== casa(a)) virar(a, 'cifrao');
+    // sem reflexo: olho chapado; sem sombra (sem volume) também é sempre sem reflexo
+    a.semReflexo = claro(getComputedStyle(a.host).getPropertyValue('--cif-eyes')) || a.op.olhos === 'liso' || a.op.volume === 'sem';
     // olho claro: o gradiente escuro do volume deixaria o olho preto no corpo preto, então usa a cor do olho
-    if (a.lb) for (const o of [a.le, a.re]) o.setAttribute('fill', a.semReflexo ? 'var(--cif-eyes)' : `url(#${a.lb.closest('svg').querySelector('linearGradient').id})`); }
+    if (a.lb) for (const o of [a.le, a.re]) o.setAttribute('fill', a.semReflexo ? 'var(--cif-eyes)' : `url(#${a.id}-o)`); }
   // de pé (data-sem-giro): sem inclinar nem virar de lado; só os olhos, pulos e expressões
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
@@ -922,6 +950,9 @@ function desenhar(a, act) {
   a.duvida.setAttribute('opacity', String(act.duvida * (1 - dot)));
   // Olhos ovais e inclinados, como no desenho.
   const [lx, ly, rx, ry, tilt, k] = f.olho;
+  const bo = (persoDe(a).bochecha || 0) * (1 - (act.leftWink + act.rightWink) * .2); mostraEl(a.bl, bo > .01); mostraEl(a.br, bo > .01);
+  if (bo > .01) { a.bl.setAttribute('transform', `translate(${lx - 40 * k} ${ly + 120 * k}) rotate(${tilt})`); a.br.setAttribute('transform', `translate(${rx + 40 * k} ${ry + 120 * k}) rotate(${tilt})`); a.bl.setAttribute('opacity', String(.5 * bo)); a.br.setAttribute('opacity', String(.5 * bo)); }
+  itens(a, act, f, dot);
   for (const [side, cx, oy, wink, smile, ey] of [['left', lx, ly, act.leftWink, act.leftEyeSmile, act.leftEyeScaleY], ['right', rx, ry, act.rightWink, act.rightEyeSmile, act.rightEyeScaleY]]) {
     const w = Math.max(.5, 90 * k * act.eyeScaleX), h = Math.max(.5, 154 * k * ey * Math.max(.06, 1 - wink * .94));
     const sp2 = (side === 'left' ? -70 : 70) * (act.eyeSpacing - 1);
@@ -929,6 +960,22 @@ function desenhar(a, act) {
     a[side === 'left' ? 'le' : 're'].setAttribute('d', olhoD(cx, oy, w, h, smile, act.lid || 0, side === 'left' ? 1 : -1));
     const bri = a[side === 'left' ? 'lb' : 'rb']; if (bri) { bri.setAttribute('transform', `translate(${cx - 20 * k} ${oy - 43 * k}) scale(${k})`);
       bri.setAttribute('opacity', a.semReflexo ? '0' : String(Math.max(0, (1 - wink * 1.6) * (1 - smile * 1.4) * Math.min(1, ey)))); }
+  }
+}
+// item: gravata borboleta logo abaixo do rosto, só na forma estática (a modular não usa acessório)
+function itens(a, act, f, dot) {
+  const op = a.op || {}, [lx, ly, rx, ry, , k] = f.olho;
+  const noCifrao = a.forma === casa(a) && a.mt >= 1 && dot < .5;
+  // acessório só na forma estática
+  const gv = noCifrao && a.forma === 'classico' && op.gravata === 'borboleta'; mostraEl(a.gravata, gv);
+  if (gv) { // gravata borboleta logo abaixo da boca, reta na linha dos olhos
+    a.gravata.setAttribute('transform', a.face.getAttribute('transform'));
+    const ang = Math.atan2(ry - ly, rx - lx), dn = 285 * k, gx = (lx + rx) / 2 - Math.sin(ang) * dn, gy = (ly + ry) / 2 + Math.cos(ang) * dn, u = 1.15 * k;
+    a.gvIn.setAttribute('transform', `translate(${gx} ${gy}) rotate(${ang * 180 / Math.PI}) scale(${u})`);
+    a.gvAsa.setAttribute('d', 'M-14 -6C-40 -34 -82 -50 -100 -40C-114 -30 -114 30 -100 40C-82 50 -40 34 -14 6ZM14 -6C40 -34 82 -50 100 -40C114 -30 114 30 100 40C82 50 40 34 14 6Z');
+    a.gvDob.setAttribute('d', 'M-30 -4Q-62 -8 -84 -22M-30 4Q-62 8 -84 22M30 -4Q62 -8 84 -22M30 4Q62 8 84 22'); a.gvDob.setAttribute('stroke-width', '7');
+    a.gvLuz.setAttribute('d', 'M-40 -24Q-70 -36 -94 -30M40 -24Q70 -36 94 -30'); a.gvLuz.setAttribute('stroke-width', '8');
+    for (const [k2, v] of [['x', -20], ['y', -24], ['width', 40], ['height', 48], ['rx', 14]]) a.gvNo.setAttribute(k2, String(v));
   }
 }
 function mostraEl(el, on) { const v = on ? 'inline' : 'none'; if (el.getAttribute('display') !== v) el.setAttribute('display', v); }
@@ -1003,7 +1050,7 @@ function quadro(t) {
     if (!a.visivel) continue;
     // A troca de forma corre no relógio, mesmo quando a rolagem dirige a pose.
     if (a.mt < 1) { a.mt = Math.min(1, a.mt + dt / 520); if (a.host.hasAttribute('data-scroll-suspended')) desenhar(a, a.atual); }
-    else if (a.forma !== 'cifrao' && !a.seq && !a.fixa && !a.rot && (a.tForma += dt) > 1800) virar(a, 'cifrao');
+    else if (a.forma !== casa(a) && !a.seq && !a.fixa && !a.rot && (a.tForma += dt) > 1800) virar(a, 'cifrao');
     if (a.host.hasAttribute('data-scroll-suspended')) continue;
     if (menos.matches) { if (!a.reduzido) desenhar(a, REPOUSO); a.reduzido = true; continue; }
     a.reduzido = false; a.elapsed += dt;
@@ -1012,7 +1059,7 @@ function quadro(t) {
     // muito tempo sem ninguém mexer: cochila (e acorda num susto quando alguém volta)
     if (!a.seq && !a.rot && a.gestoEm < 1e14 && performance.now() - ultimaAcao > 45000) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
     const gs = FORMAS[a.forma].gestos;
-    if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = gs && a.gestoI % 2 ? gs[(a.gestoI >> 1) % gs.length] : GESTOS[a.gestoI % GESTOS.length]; a.gestoI++;
+    if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; const PG = persoDe(a).gestos || GESTOS; let g = gs && a.gestoI % 2 ? gs[(a.gestoI >> 1) % gs.length] : PG[a.gestoI % PG.length]; a.gestoI++;
       // data-sem-giro: o Cifrão fica de pé (sem giros, cambalhota ou derreter), como no selo do assistente
       if (a.host.hasAttribute('data-sem-giro')) while (GIROS.has(g)) g = GESTOS[a.gestoI++ % GESTOS.length];
       a.seq = g; a.seqT = 0; }
@@ -1027,8 +1074,9 @@ function quadro(t) {
       act.leftWink = Math.max(act.leftWink, e.leftWink); act.rightWink = Math.max(act.rightWink, e.rightWink);
       act.leftEyeSmile = Math.max(act.leftEyeSmile, e.leftEyeSmile); act.rightEyeSmile = Math.max(act.rightEyeSmile, e.rightEyeSmile);
       act.eyeScaleX *= .75 + e.eyeScaleX * .25;
-      if (l >= dur) { if (laco) a.seqT = 400; else { a.seq = null; a.gestoEm = a.elapsed + 4300 + (a.gestoI % 4) * 1300; } }
+      if (l >= dur) { if (laco) a.seqT = 400; else { a.seq = null; a.gestoEm = a.elapsed + (4300 + (a.gestoI % 4) * 1300) * persoDe(a).ritmo; } }
     }
+    if (!a.seq || !a.seq.startsWith('celebra')) act = comPerso(act, persoDe(a));
     // apertar e segurar: ele afunda no dedo e fecha os olhos; ao soltar, o clique faz a reação
     if (a.aperto) act = { ...act, scaleX: act.scaleX * 1.1, scaleY: act.scaleY * .86, y: act.y + .025, leftEyeScaleY: act.leftEyeScaleY * .55, rightEyeScaleY: act.rightEyeScaleY * .55, leftEyeSmile: Math.max(act.leftEyeSmile, .5), rightEyeSmile: Math.max(act.rightEyeSmile, .5) };
     const next = { ...act };
@@ -1048,5 +1096,5 @@ window.Cifrao = Object.freeze({ REPOUSO, EXPRESSOES, HUMORES, TELAS: Object.keys
   FORMAS: Object.fromEntries(Object.entries(FORMAS).map(([k, v]) => [k, { gestos: v.gestos || [] }])),
   expressao: (host, nome) => host?.cifrao?.tocar(nome),
   forma: (host, nome, fixa) => { const a = host?.cifrao; if (!a) return; a.fixa = !!fixa; pedir(a, nome); },
-  setLento: (v) => { LENTO = v || 1; } });
+  setLento: (v) => { LENTO = v || 1; }, reler: () => { for (const a of atores) a.reler = true; }, silhueta: (nome) => (FORMAS[nome] || {}).d || '' });
 })();

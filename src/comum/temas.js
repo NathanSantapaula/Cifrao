@@ -64,11 +64,17 @@ function aplicarTema(pref, animar) {
 if (mqEscuro && mqEscuro.addEventListener) mqEscuro.addEventListener('change', () => { if ((document.documentElement.dataset.themePref || 'auto') === 'auto') aplicarTema('auto', true); });
 
 /* ---------------- voz ---------------- */
-// três vozes; cada uma também define o visual do card do objetivo na Visão geral (VISUAL_VOZ)
+// quatro personalidades do Cifrão (Ajustes > Personalidade): cada uma muda o jeito de falar no app e no chat, o jeito do mascote
+// (cifrao.js, PERSO) e o visual do card do objetivo na Visão geral (VISUAL_VOZ). Texto que falta numa voz cai no Consultivo.
 const VOZES = {
-  consultivo: { nome: 'Consultivo', desc: 'Equilibrado, como o seu assessor. Objetivo com foto.' },
-  direto: { nome: 'Direto', desc: 'Curto e objetivo. Visual limpo, sem fotos.' },
-  acolhedor: { nome: 'Acolhedor', desc: 'Caloroso e encorajador. Objetivo em 3D.' },
+  consultivo: { nome: 'Assessor', desc: 'Equilibrado, como o seu assessor. Objetivo com foto.', tags: [['🧭', 'Equilibrado'], ['📊', 'Analítico'], ['🤝', 'Confiável']],
+    fala: 'Você usou 78% do orçamento. Ainda restam R$ 1.320.', sobre: 'Calmo e claro, como um assessor.' },
+  direto: { nome: 'Objetivo', desc: 'Curto e objetivo. Visual limpo, sem fotos.', tags: [['🎯', 'Direto'], ['⚡', 'Rápido'], ['🧊', 'Sereno']],
+    fala: '78% do orçamento usado. Restam R$ 1.320.', sobre: 'Frases curtas, só o que importa.' },
+  acolhedor: { nome: 'Amigo', desc: 'Caloroso e encorajador. Objetivo em 3D.', tags: [['❤️', 'Carinhoso'], ['✨', 'Positivo'], ['😊', 'Paciente']],
+    fala: 'Tudo certo! Você ainda tem R$ 1.320 no mês.', sobre: 'Carinhoso, comemora cada passo.' },
+  parceiro: { nome: 'Parceiro', desc: 'Descontraído, com gírias. Objetivo em 3D.', tags: [['😎', 'Descontraído'], ['🔥', 'Animado'], ['🤙', 'Brincalhão']],
+    fala: 'Tá suave! Ainda tem R$ 1.320 pra torrar com juízo.', sobre: 'Gírias, piadas e muita energia.' },
 };
 const VOZ = {
   consultivo: {
@@ -93,6 +99,19 @@ const VOZ = {
     sem_dados: 'Sem dados. Importe um extrato ou lance rendas e gastos.', ingest_ok: 'Importado: {resumo}.', mes_vazio: 'Mês vazio. Importe ou lance.',
     exemplo: '78% do orçamento de março usado. Restam R$ 1.320.',
   },
+  parceiro: {
+    deficit: 'Em {ano}, os gastos passaram das entradas em {valor}. Faltou lançar alguma renda?',
+    saudacao: '{saud}, {nome}! Bora?', titulo: 'Bora ver como tá o seu {ano}?',
+    orc_ok: 'Tá suave: {pct} do orçamento de {mes} usado e ainda sobram {restante}.',
+    orc_estourou: 'Opa, o orçamento de {mes} estourou {valor}. Bora segurar a onda até o fim do mês?',
+    orc_definir: 'Define um orçamento pra {mes} que eu te aviso quanto ainda cabe.',
+    poupanca: 'Mandou bem: {pct} da sua renda de {ano} sobrou pra investir ({valor}).',
+    aporte_mes: 'Em {mes} você aportou {valor}, {pct} da meta de {meta}. Tá voando!',
+    carteira_desvio: '{ativo} tá {pp} p.p. abaixo do alvo. No próximo aporte, ele é a bola da vez.',
+    sem_dados: 'Bora começar? Lança suas rendas e gastos ou importa um extrato que eu te mostro pra onde vai o dinheiro.',
+    ingest_ok: 'Pronto, tá na mão! {resumo}.', mes_vazio: 'Esse mês tá zerado. Importa um extrato ou lança o primeiro gasto.',
+    exemplo: 'Tá suave: 78% do orçamento de março usado e ainda sobram R$ 1.320.',
+  },
   acolhedor: {
     deficit: 'Em {ano}, os gastos passaram das entradas registradas em {valor}. Será que falta lançar alguma renda?',
     saudacao: '{saud}, {nome}! Que bom ter você aqui.', titulo: 'Vamos ver como está o seu {ano}?',
@@ -110,11 +129,20 @@ const VOZ = {
 // a antiga voz Executivo ('formal') passou a ser Direto
 const tomAtual = () => { const v = typeof S !== 'undefined' && S.profile && S.profile.prefs ? S.profile.prefs.voz : null; return v === 'formal' ? 'direto' : VOZ[v] ? v : 'consultivo'; };
 // card do objetivo: Consultivo com a foto, Direto sem foto (vidro azul-noite limpo), Acolhedor com o objeto 3D (obj3d.js)
-const VISUAL_VOZ = { consultivo: 'foto', direto: 'limpo', acolhedor: '3d' };
+const VISUAL_VOZ = { consultivo: 'foto', direto: 'limpo', acolhedor: '3d', parceiro: '3d' };
 const visualAtual = () => VISUAL_VOZ[tomAtual()] || 'foto';
 function voz(chave, vars) {
   const t = VOZ[tomAtual()][chave] != null ? VOZ[tomAtual()][chave] : VOZ.consultivo[chave] || '';
   return t.replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
+}
+// Seu Cifrão: itens, olhos e estilo (iguais em toda personalidade) viram html[data-cif-*], que o cifrao.js lê
+const CIF_PADRAO = { olhos: 'reflexo', estilo: 'massinha', volume: '', gravata: '' };
+const cifOpcoes = () => Object.assign({}, CIF_PADRAO, (typeof S !== 'undefined' && S.profile && S.profile.prefs && S.profile.prefs.cif) || {});
+function cifAplicar() {
+  const d = document.documentElement.dataset, o = cifOpcoes();
+  d.cifPerso = typeof S !== 'undefined' && S.profile ? tomAtual() : 'consultivo';
+  for (const k of Object.keys(CIF_PADRAO)) d['cif' + k[0].toUpperCase() + k.slice(1)] = o[k];
+  if (window.Cifrao && window.Cifrao.reler) window.Cifrao.reler();
 }
 const saudacaoHora = () => { const h = new Date().getHours(); return h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'; };
 
@@ -158,7 +186,7 @@ function aparenciaTroca(fn) {
   t.ready.then(() => { h.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 780, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' }); }).catch(() => {});
   t.finished.finally(() => h.classList.remove('vt-ap'));
 }
-function definirVoz(v) { if (!S.profile || !VOZ[v]) return; S.profile.prefs.voz = v; touch('profile'); render(); if (S.adminOpen) renderAdmin(); toast('Voz alterada: ' + VOZES[v].nome + '.'); }
+function definirVoz(v) { if (!S.profile || !VOZ[v]) return; S.profile.prefs.voz = v; touch('profile'); cifAplicar(); render(); if (S.adminOpen) renderAdmin(); toast('Personalidade: ' + VOZES[v].nome + '.'); }
 function prefsHtml() {
   const p = S.profile.prefs; const auto = p.tema === 'auto'; const escolhido = auto ? p.manual || null : p.tema; const k = temaCustom();
   const amostra = (id) => `<span class="ap-sw" aria-hidden="true">${(id === 'custom' ? [k.base === 'oled' ? '#000000' : '#F5F6F9', k.cor] : TEMAS[id].sw).map((c) => `<i style="background:${c}"></i>`).join('')}</span>`;
