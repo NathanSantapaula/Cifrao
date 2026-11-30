@@ -344,6 +344,19 @@ const IA_PENSA_T = { gastos: 'Olhando seus gastos…', fixos: 'Olhando seus gast
   investir: 'Olhando seus investimentos…', aporte: 'Olhando seus investimentos…', meta: 'Olhando seus investimentos…', carteira: 'Olhando sua carteira…', patrimonio: 'Olhando seu patrimônio…', proventos: 'Olhando seus proventos…', reserva: 'Calculando sua reserva…', produto: 'Olhando seus investimentos…',
   objetivos: 'Conferindo seus objetivos…', resumo: 'Fazendo as contas do mês…', sobra: 'Fazendo as contas do mês…', renda: 'Olhando suas entradas…', mes_passado: 'Relembrando o mês passado…', ano: 'Juntando o ano todo…', guardar: 'Fazendo as contas do mês…' };
 const iaPensaHtml = (t) => `<div class="ia-m ia dig ia-pensa" role="status" aria-label="${esc(t)}"><svg class="ia-pensa-c" viewBox="80 60 840 880" aria-hidden="true"><path class="b" d="${IA_PENSA_D}"/><path class="l1" pathLength="100" d="${IA_PENSA_D}"/><path class="l2" pathLength="100" d="${IA_PENSA_D}"/><g class="o"><ellipse cx="402" cy="433" rx="40" ry="62" transform="rotate(-18.6 402 433)"/><ellipse cx="554" cy="393" rx="40" ry="62" transform="rotate(-18.6 554 393)"/></g></svg><span class="ia-pensa-t">${esc(t)}</span></div>`;
+// histórico de conversas: fica só neste aparelho, por usuário (até 30); o título é a primeira pergunta
+const iaHistK = () => 'fp:iaHist:' + ((typeof S !== 'undefined' && S.user && S.user.id) || 'demo');
+function iaHistLer() { try { const l = JSON.parse(localStorage.getItem(iaHistK()) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function iaHistGuardar() {
+  const st = iaEstado(); const eu = st.msgs.find((m) => m.de === 'eu'); if (!eu) return;
+  if (!st.id) st.id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const t = String(eu.txt || '').trim(); const titulo = t.length > 44 ? t.slice(0, 43).trim() + '…' : t;
+  const todas = iaHistLer(); const ant = todas.find((c) => c.id === st.id); const l = todas.filter((c) => c.id !== st.id);
+  l.push({ id: st.id, titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1), quando: ant && ant.msgs && ant.msgs.length === st.msgs.length ? ant.quando : Date.now(), msgs: st.msgs.slice(-40) }); l.sort((a, b) => b.quando - a.quando);
+  try { localStorage.setItem(iaHistK(), JSON.stringify(l.slice(0, 30))); } catch (e) { /* sem espaço: segue sem guardar */ }
+}
+function iaNovoChat() { iaHistGuardar(); S.ia = { msgs: [], pend: false }; }
+function iaHistAbrir(id) { const c = iaHistLer().find((x) => x.id === id); if (!c) return false; iaHistGuardar(); S.ia = { id: c.id, msgs: c.msgs.slice(), pend: false }; return true; }
 const iaEstado = () => { if (!S.ia) S.ia = { msgs: [], pend: false }; return S.ia; };
 function iaVars(v) {
   const o = { nome: iaNome(), consultor: CFG.consultor, saud: saudacaoHora() };
@@ -399,7 +412,7 @@ function iaEnviar(q) {
     if (g) { st.pend = false; st.msgs.push({ de: 'ia', guia: g.id, t: g.t }); iaRefresh(); return; }
     const dd = iaDados(); const id = E.iaIntencao(q); const r = E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
     if (id === 'avisos') r.avisos = (S.notifs || []).filter((n) => !n.lida).slice(0, 3).map((n) => n.id);
-    const fim = (m) => { st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaRefresh(); };
+    const fim = (m) => { st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
     // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (src/assistente/acoes.js)
     const local = () => { const ac = typeof iaxLocal === 'function' ? iaxLocal(q) : null; fim(ac ? { de: 'ia', r, ai: ac.texto, acoes: [ac.acao] } : { de: 'ia', r }); };
     // pergunta que o app já sabe responder fica local (instantânea); a complexa (período, comparação, relatório...) vai para a IA

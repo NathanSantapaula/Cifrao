@@ -4555,3 +4555,24 @@ html[data-topo]:not([data-topo="azul"]):not([data-topo="tema"]) .bas-at-logo { b
 :root[data-theme="oled"] .bas-iax-av .cifrao { width: 110px; height: 110px; }
 :root[data-theme="oled"] .bas-iax-av .cifrao > svg { filter: drop-shadow(0 6px 12px rgba(60, 100, 255, .4)); }
 :root[data-theme="oled"] .bas-iax-log .ia-m.ia .btn { color: #fff !important; background: rgba(255, 255, 255, .1) !important; -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 18px -10px rgba(0, 0, 0, .6) !important; }
+
+/* topo da IA: antes da primeira pergunta, ? e sino; na conversa, a pílula (nova conversa + dúvidas) e o histórico */
+.bas-iax-hc { display: none; }
+.bas-iax:has(.bas-iax-log .ia-m.eu) .bas-iax-hc { display: flex; align-items: center; gap: 10px; }
+.bas-iax:has(.bas-iax-log .ia-m.eu) .bas-iax-h0 { display: none; }
+.bas-iax-pl { display: flex; align-items: center; height: 42px; padding: 0 4px; border-radius: 999px; color: #fff; background: rgba(255, 255, 255, .12); -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(255, 255, 255, .1), inset 0 0 0 .5px rgba(255, 255, 255, .14), 0 8px 22px -10px rgba(0, 0, 0, .45); }
+:root[data-theme="light"] .bas-iax-pl { color: var(--ink); background: rgba(255, 255, 255, .42);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(255, 255, 255, .28), inset 0 0 0 .5px rgba(255, 255, 255, .28), 0 1px 1.5px rgba(0, 0, 0, .06), 0 8px 22px -10px rgba(0, 0, 0, .22); }
+:root[data-theme] .bas-iax-pl .bas-iax-b { width: 48px; background: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bas-iax-pl .bas-iax-b svg, .bas-iax-hc > .bas-iax-b svg { width: 21px; height: 21px; }
+/* tela Histórico: lista limpa, grupos em maiúsculas, título e hora/data */
+.bas-ih-h { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; padding-top: 6px; }
+.bas-ih-h > b { text-align: center; font-size: 18px; font-weight: 700; }
+.bas-ih-h .bas-circ svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bas-ih-g { margin: 26px 0 6px; font-size: 13px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.bas-ih-l { list-style: none; margin: 0; padding: 0; }
+.bas-ih-i { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 13px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.bas-ih-i b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 500; }
+.bas-ih-i small { font-size: 15px; color: var(--ink-3); }
+.bas-ih-i:active { opacity: .6; }
