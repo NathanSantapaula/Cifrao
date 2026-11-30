@@ -3541,7 +3541,7 @@ function basIgHtml(passo) {
   if (ok) return `<div class="bas-ig-fim"><span class="bas-ig-ok" aria-hidden="true">${I.check}</span><b>Pronto!</b><p>${esc(ok)}</p><button class="btn primary lg bas-cta" data-act="bas-voltar">Concluir</button></div>`;
   if (g.estado === 'inicio') return `<div class="bas-ig-hero"><span class="bas-ig-ic" aria-hidden="true">${I_DOC}<i></i><i></i></span>
       <b>Traga seu extrato</b><p>Gastos, entradas e investimentos entram sozinhos, já com categoria. Você confere antes.</p></div>
-    <label class="btn primary lg bas-cta bas-ig-esc" for="bas-ig-f">Escolher arquivo</label>
+    <label class="btn primary lg bas-cta bas-ig-esc" for="bas-ig-f">Escolher arquivo</label>${basOfHtml()}
     <ol class="bas-ig-como"><li><i>1</i><span>No app do banco, exporte o extrato em <b>OFX</b> ou <b>CSV</b>. Da B3, o relatório em Excel.</span></li><li><i>2</i><span>Escolha o arquivo aqui.</span></li><li><i>3</i><span>Confira a lista e importe.</span></li></ol>
     <p class="bas-ig-priv">${I_CADEADO}O arquivo é lido só no seu aparelho.</p>`;
   if (g.estado === 'lendo' || passo != null) { const n = passo || 0; const fim = n >= BAS_IG_PASSOS.length && g.resumo;
@@ -3566,10 +3566,19 @@ function basIgHtml(passo) {
   return `<div class="card bas-ig-res"><div class="bas-ig-arq"><span aria-hidden="true">${I_DOC}</span><b>${esc(g.nome)}</b><label for="bas-ig-f">Trocar</label></div>
       <p class="bas-ig-n"><b>${rows.length}</b> ${rows.length === 1 ? 'lançamento novo' : 'lançamentos novos'}</p>
       ${st.length ? `<div class="bas-ig-st">${st.map(([d, l, c]) => `<span><small>${l}</small><b class="${c}">${basCent(Math.abs(tot(d).valor))}</b></span>`).join('')}</div>` : ''}
-      ${dup ? `<p class="bas-ig-dup">${dup} ${dup === 1 ? 'já estava' : 'já estavam'} no app e ${dup === 1 ? 'fica' : 'ficam'} de fora.</p>` : ''}</div>
+      ${dup ? `<p class="bas-ig-dup">${dup} ${dup === 1 ? 'já estava' : 'já estavam'} no app e ${dup === 1 ? 'fica' : 'ficam'} de fora.</p>` : ''}
+      ${ingPosUsar(g) ? `<p class="bas-ig-dup">${g.parsed.posicoes.length} ${g.parsed.posicoes.length === 1 ? 'investimento tem' : 'investimentos têm'} o saldo de hoje (${basCent(g.parsed.posicoes.reduce((s, p) => s + p.valor, 0))}) atualizado na carteira.</p>` : ''}</div>
     ${rows.length ? `<div class="bas-ch bas-ch-f"><h2 class="bas-h2">Confira</h2><button class="bas-ult-ver" data-act="bas-ig-todos">${rows.every((t) => t.incluir || t.bloqueado) ? 'Tirar todos' : 'Incluir todos'}</button></div>
     <p class="bas-ig-dica">Toque no círculo para tirar ou incluir. Na pílula, troque a categoria.</p><ul class="card bas-ig-ls">${rows.slice().sort((a, b) => (b.data > a.data ? 1 : -1)).map(linha).join('')}</ul>` : ''}
-    <div class="bas-ig-bar"><button class="btn primary lg bas-cta" data-act="bas-ig-ok" ${n ? '' : 'disabled'}>${n ? `Importar ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}` : 'Nada para importar'}</button></div>`;
+    <div class="bas-ig-bar"><button class="btn primary lg bas-cta" data-act="bas-ig-ok" ${n || ingPosUsar(g) ? '' : 'disabled'}>${n ? `Importar ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}` : ingPosUsar(g) ? 'Atualizar carteira' : 'Nada para importar'}</button></div>`;
+}
+// Open Finance no App: conectar banco (ou atualizar um já conectado) em vez de escolher arquivo; mesma prévia depois
+function basOfHtml() {
+  if (!podeOF() || !temRecurso('open_finance')) return '';
+  const itens = S.profile.pluggyItens || [];
+  return `${itens.map((it) => `<button class="btn lg bas-cta" style="margin-top:10px;width:100%;justify-content:center" data-act="of-ler" data-id="${esc(it.id)}">Atualizar ${esc(it.nome)}</button>`).join('')}
+    <button class="btn lg bas-cta" style="margin-top:10px;width:100%;justify-content:center" data-act="of-conectar">Conectar banco (Open Finance)</button>
+    ${itens.map((it) => `<button class="bas-ig-lnk" data-act="of-remover" data-id="${esc(it.id)}">Desconectar ${esc(it.nome)}</button>`).join('')}`;
 }
 // redesenha só a tela de importar; a análise animada roda uma vez por arquivo (sem ela com "reduzir movimento")
 function basIgRepinta() {
@@ -3593,8 +3602,8 @@ function basIgAcao(act, ds) {
   const g = S.ing;
   if (act === 'bas-ig-t') { const t = g && g.rows[+ds.igT]; if (!t || t.bloqueado) return; ingDefinir(t, 'incluir', null, !t.incluir); g.resumo = FPIngest.resumir(g.rows); basIgRepinta(); if (typeof basVibra === 'function') basVibra(6); return; }
   if (act === 'bas-ig-todos') { const rows = g.rows.filter((t) => !t.duplicado && !t.bloqueado); const liga = !rows.every((t) => t.incluir); rows.forEach((t) => { t.incluir = liga && t.destino !== 'ignorar'; }); g.resumo = FPIngest.resumir(g.rows); basIgRepinta(); return; }
-  if (act === 'bas-ig-ok') { if (!g || !g.resumo || !g.resumo.incluidas) return; const R = g.resumo; const n = R.incluidas;
-    aplicarIngestao(); S.basIngOk = `${n} ${n === 1 ? 'lançamento entrou' : 'lançamentos entraram'} no seu ${S.year}. Se algo não ficou certo, toque em Desfazer no aviso.`; basRetorno('pago'); basIgRepinta(); return; }
+  if (act === 'bas-ig-ok') { if (!g || !g.resumo || !(g.resumo.incluidas || ingPosUsar(g))) return; const R = g.resumo; const n = R.incluidas;
+    aplicarIngestao(); S.basIngOk = n ? `${n} ${n === 1 ? 'lançamento entrou' : 'lançamentos entraram'} no seu ${S.year}. Se algo não ficou certo, toque em Desfazer no aviso.` : 'Saldos dos investimentos atualizados na carteira.'; basRetorno('pago'); basIgRepinta(); return; }
   if (act === 'bas-ig-avancado') { openModal({ title: 'Ajustar o arquivo', ok: 'Importar', wide: true, body: '<div id="ing-root" class="ing"></div>', onOk: () => { if (!S.ing || !S.ing.resumo || !S.ing.resumo.incluidas) return false; aplicarIngestao(); return true; } }); basIngOrig(); }
 }
 
