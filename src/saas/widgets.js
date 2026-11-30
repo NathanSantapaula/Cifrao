@@ -244,7 +244,7 @@ function tamMedio(sp) {
   sp.forEach((t) => { linha.push(t); soma += t; if (soma >= 6) fecha(); }); if (linha.length) fecha();
   return out;
 }
-const I_AJUSTE = ic('<rect x="3.5" y="3.5" width="7" height="7" rx="3"/><rect x="13.5" y="3.5" width="7" height="7" rx="3"/><rect x="3.5" y="13.5" width="7" height="7" rx="3"/><path d="M17 14v6M14 17h6"/>');
+const I_AJUSTE = ic('<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><path d="M17 14v6M14 17h6"/>');
 // gráficos dos widgets novos (os antigos continuam em drawDashboard)
 /* ícone próprio de cada widget, à esquerda do título: tocar leva à aba de origem (ou abre o que o widget resume) */
 const WG_IC = {
@@ -252,7 +252,7 @@ const WG_IC = {
   orcmes: '<path d="M3.5 16a9 9 0 1 1 17 0"/><path d="m12 13 4-4"/>',
   fluxo: '<path d="M6 20V11M12 20V5M18 20v-6M3 20h18"/>',
   contas: '<rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 8h8M8 12h8M8 16h5"/>',
-  constancia: '<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/><path d="M9.5 15l1.8 1.8 3.5-3.5"/>',
+  constancia: '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/><path d="M9.5 15l1.8 1.8 3.5-3.5"/>',
   carteira: '<path d="M21 12a9 9 0 1 1-9-9v9z"/><path d="M15 3.6A9 9 0 0 1 20.4 9H15z"/>',
   areas: '<path d="M4 6h16M4 12h11M4 18h6"/>',
   destaques: '<path d="M4 18.5 9.5 12.8 13.2 15.6 18.6 8.2"/><circle cx="4" cy="18.5" r="1.6"/><circle cx="9.5" cy="12.8" r="1.6"/><circle cx="13.2" cy="15.6" r="1.6"/><path d="M19 2.2c.4 2.5 1.4 3.6 3.6 4-2.2.4-3.2 1.5-3.6 4-.4-2.5-1.4-3.6-3.6-4 2.2-.4 3.2-1.5 3.6-4z"/>',
@@ -312,7 +312,7 @@ function painelEditorHtml() {
     ${off.length ? `<section class="dr-sec"><h3>Disponíveis para adicionar (${off.length})</h3><ul class="wg-lista">${off.map(extra).join('')}</ul></section>` : ''}
     <div class="btn-row"><button class="btn sm" data-act="painel-padrao">Restaurar o padrão</button></div>`;
 }
-const I_ALCA = ic('<circle cx="9" cy="7" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="7" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="9" cy="17" r="1.5" fill="currentColor" stroke="none"/><circle cx="15" cy="17" r="1.5" fill="currentColor" stroke="none"/>');
+const I_ALCA = ic('<path d="M5 9h14M5 15h14"/>');
 function painelRender(foco, reserva) {
   renderAdmin();
   const el = (foco && document.querySelector('#admin ' + foco)) || (reserva && document.querySelector('#admin ' + reserva)); if (el) el.focus();

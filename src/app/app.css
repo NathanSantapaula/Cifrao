@@ -3929,7 +3929,7 @@ html.tema-anim body[data-ui="basico"], html.tema-anim body[data-ui="basico"] *, 
 .bas-gg { position: relative; margin: 14px -4px 0; cursor: pointer; -webkit-tap-highlight-color: transparent; outline: none; }
 .bas-gg.vazio { cursor: default; }
 .bas-gg .bas-gg-svg { display: block; width: 100% !important; height: auto !important; max-width: none; overflow: visible; }
-.bas-gg-sg { transition: opacity 220ms ease; } .bas-gg-sg.apaga { opacity: .4; }
+.bas-gg-sg { transition: opacity 220ms ease; filter: drop-shadow(0 0 10px rgba(255, 255, 255, .35)); } .bas-gg-sg.apaga { opacity: .4; }
 .bas-gg-tx { position: absolute; left: 9%; right: 9%; top: 56.4%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; pointer-events: none; }
 .bas-gg-k { font-size: 17px; font-weight: 500; color: rgba(255, 255, 255, .55); }
 .bas-gg-v { font-size: min(42px, 10.6vw); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -4300,3 +4300,57 @@ html[data-topo="tema"][data-theme="light"] .bas-rs :is(b, span, small, p) { colo
 .bas-sne-mods { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 4px 16px 14px; scrollbar-width: none; } .bas-sne-mods::-webkit-scrollbar { display: none; }
 /* iPhone (iOS 26): sem algo fixo no topo, o sistema pinta um degradê claro sob o relógio; nas telas de topo azul, uma faixa azul fixa tira essa luz */
 body[data-ui="basico"]:not([data-bas-ia="1"]):has(.bas-pg > .bas-gt-bg)::after { content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: env(safe-area-inset-top, 0px); pointer-events: none; background: var(--bas-azul-1); }
+
+/* ===== Início: frase com balões de emoji 3D, fundo azul que respira e o botão de widgets ===== */
+.bas-fr { margin: 30px 2px 6px; font-size: clamp(32px, 10.2vw, 50px); font-weight: 600; letter-spacing: -.035em; line-height: 1.16; text-align: left; color: #fff; }
+.bas-fr-b { display: inline-flex; align-items: center; gap: 2px; height: .92em; padding: 0 .2em; vertical-align: -.1em; border-radius: 999px;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), inset 0 1px 0 rgba(255, 255, 255, .55), 0 10px 24px -12px rgba(0, 0, 40, .6);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); animation: bas-fr-boia 4.8s ease-in-out infinite; }
+.bas-fr br + .bas-fr-b { animation-delay: -1.6s; } .bas-fr-b:last-child { animation-delay: -3.2s; }
+.bas-fr-b img { width: .74em; height: .74em; filter: drop-shadow(0 4px 6px rgba(0, 0, 40, .35)); }
+@keyframes bas-fr-boia { 50% { transform: translateY(-4px) rotate(-2deg); } }
+/* todo fundo azul respira: uma luz forte acende e apaga devagar (Início e todas as telas de topo azul) */
+.bas-gt-bg { isolation: isolate; }
+:is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: linear-gradient(180deg, #9DBEFF 0%, #6585FF 28%, #3550FF 52%, rgba(30, 55, 230, .55) 76%, transparent 100%); animation: bas-fundo-luz 6s ease-in-out infinite; }
+/* o azul inteiro clareia e volta, mais forte em cima */
+@keyframes bas-fundo-luz { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+.bas-addw { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 24px auto 8px; padding: 11px 20px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; }
+.bas-addw svg { width: 18px; height: 18px; } .bas-addw:active { transform: scale(.97); }
+@media (prefers-reduced-motion: reduce) { .bas-fr-b, :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { animation: none; } }
+/* Início: o topo azul fica parado atrás e a folha dos widgets desliza por cima, escondendo a frase; puxar a folha para baixo mostra de novo */
+.bas[data-aba="inicio"] .bas-noite { position: sticky; top: 0; z-index: 0; }
+/* alça da folha do Início: tocar ou puxar abre e fecha a frase */
+.bas-alca { display: block; width: 64px; height: 22px; margin: -14px auto 2px; padding: 0; border: 0; background: none; cursor: grab; }
+.bas-alca::before { content: ""; display: block; width: 40px; height: 5px; margin: 0 auto; border-radius: 99px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+
+/* ===== Barra de baixo: menor, só ícones, mais baixa, escura e sólida (no jeito da referência) =====
+   Início: só as abas. Gastos e Patrimônio: resumida, com o ícone da aba, a caixa de inserir e o Cifrão; tocar no ícone abre as abas */
+body[data-ui="basico"][data-screen="app"] .tabbar { bottom: max(6px, calc(env(safe-area-inset-bottom, 0px) - 16px)) !important; width: min(250px, calc(100% - 90px)); left: calc(50% - 27px);
+  background: rgba(24, 24, 28, .94) !important; border: 1px solid rgba(255, 255, 255, .08) !important; box-shadow: 0 14px 34px -14px rgba(0, 0, 0, .6) !important; }
+body[data-ui="basico"] .bas-tabs { padding: 5px; }
+body[data-ui="basico"] .bas-tabs button { min-height: 46px; color: rgba(255, 255, 255, .55) !important; }
+body[data-ui="basico"] .bas-tabs button[aria-current="page"], body[data-ui="basico"] .bas-tabs button.sob { color: #fff !important; }
+body[data-ui="basico"] .bas-tabs svg { width: 22px; height: 22px; }
+body[data-ui="basico"] .bas-tab-lente { top: 5px; bottom: 5px; background: rgba(255, 255, 255, .13) !important; box-shadow: none !important; border: 0 !important; }
+.bas-ia-fab { width: 50px; height: 50px; --cif-size: 66px; }
+body:not(.bas-nav-mini) .tabbar .bas-ins { display: none; }
+body.bas-nav-mini[data-ui="basico"][data-screen="app"] .tabbar { display: flex; align-items: center; gap: 6px; padding: 5px; width: calc(100% - 92px); }
+body.bas-nav-mini .tabbar .bas-tabs { order: 1; flex: none; padding: 0; }
+body.bas-nav-mini .tabbar .bas-tabs button:not([aria-current]), body.bas-nav-mini .tabbar .bas-tab-lente { display: none; }
+body.bas-nav-mini .tabbar .bas-tabs button { flex: none; width: 46px; border-radius: 50%; background: rgba(255, 255, 255, .13) !important; }
+.bas-ins { order: 2; flex: 1; min-width: 0; }
+.bas-ins-b { display: flex; align-items: center; gap: 9px; width: 100%; height: 46px; padding: 0 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .07); color: rgba(255, 255, 255, .62); font: inherit; font-size: 15px; font-weight: 500; -webkit-tap-highlight-color: transparent; }
+.bas-ins-b span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bas-ins-b svg { width: 18px; height: 18px; flex: none; fill: none; stroke: #7FA6FF; stroke-width: 2.2; stroke-linecap: round; }
+.bas-ins-b:active { background: rgba(255, 255, 255, .12); }
+/* puxar para atualizar: o Cifrão moeda, bem pequeno, no topo */
+html, body { overscroll-behavior-y: contain; }
+.bas-ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 8px); z-index: 200; width: 26px; height: 26px; opacity: 0; pointer-events: none; transform: translate(-50%, 0); perspective: 200px; }
+.bas-ptr .cifrao { display: block; width: 26px; height: 26px; --cif-size: 26px; --cif-body: #fff; --cif-eyes: #06122A; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); transition: scale 160ms var(--ease-out); }
+.bas-ptr.pronto .cifrao { scale: 1.15; }
+.bas-fr-b { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* Cifrão grande, na diagonal, no espaço à direita da frase do Início */
+.bas-fr-cif { position: fixed; right: 8px; top: calc(env(safe-area-inset-top, 0px) + 84px); z-index: 61; width: 120px; height: 120px; pointer-events: none; transform: rotate(-18deg); }
+.bas-fr-cif .cifrao { display: block; width: 120px; height: 120px; --cif-size: 120px; --cif-body: #fff; --cif-eyes: #06122A; filter: drop-shadow(-4px 10px 16px rgba(0, 10, 80, .45)); }
+.bas-fr { position: relative; z-index: 2; }

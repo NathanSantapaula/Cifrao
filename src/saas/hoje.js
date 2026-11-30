@@ -87,7 +87,7 @@ function perRotulo(curto) {
 }
 // "nos últimos 3 meses", "de março a maio", "em abril" ou "em 2026"
 function perFrase() { const n = perAtalho(); if (n === 12) return 'em ' + S.year; if (n) return 'nos ' + PER_ATALHOS.find((a) => a[0] === n)[1].toLowerCase(); const [de, ate] = perIntervalo(); return de === ate ? 'em ' + MES_LONGO[de] : 'de ' + MES_LONGO[de] + ' a ' + MES_LONGO[ate]; }
-const I_CAL = ic('<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/><circle cx="8" cy="14.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="14.5" r="1.1" fill="currentColor" stroke="none"/>');
+const I_CAL = ic('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01"/>');
 function periodoHtml(anos) { // anos: lista de anos do plano; com ela, o mesmo botão escolhe o ano e o período
   const [de, ate] = perIntervalo(); const ini = S.perIni; const at = perAtalho(); const ref = perRef();
   const meses = MES.map((m, i) => {
@@ -274,7 +274,7 @@ function simCalc(b, st) {
 }
 
 // ícone do "E se?": o botão fica no card do objetivo (objetivos.js), ao lado da seta para Meus objetivos
-const I_SIM = ic('<path d="M4 7h9M19 7h1M4 17h3M13 17h7"/><circle cx="16" cy="7" r="2.6"/><circle cx="10" cy="17" r="2.6"/>');
+const I_SIM = ic('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>');
 const simFechar = `<button class="icon-btn" data-act="sim-toggle" aria-label="Fechar o simulador">${I.x}</button>`;
 function simHtml() {
   if (!temRecurso('patrimonio') || !S.simAberto) return '';
@@ -385,7 +385,7 @@ function simAcao(act, ds) {
 /* ---------- Linha do tempo multi-anos ("Evolução histórica") ----------
    Discreta: só aparece quando o cliente toca em "Histórico" no card principal. Estado da sessão em S.hist = { aberto, aba }.
    Os números vêm de E.historico (engine.js), que encadeia todos os anos de S.plans. */
-const I_HIST = ic('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M3.5 4.5v4h4z"/><path d="M12 8v4l3 2"/>');
+const I_HIST = ic('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.5V12l3 2"/>');
 const histEstado = () => S.hist || (S.hist = { aberto: false, aba: temRecurso('patrimonio') ? 'patrimonio' : 'fluxo' });
 const histBtn = () => `<button class="hist-btn" data-act="hist-toggle" aria-label="Histórico de todos os anos" title="Histórico de todos os anos" aria-expanded="${!!histEstado().aberto}" aria-controls="hist">${I_HIST}<span>Histórico</span></button>`;
 // a consolidação de todos os anos é o cálculo mais caro da Visão geral: guardado durante cada desenho da tela

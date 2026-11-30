@@ -2,7 +2,7 @@
    uma folha de cantos arredondados por cima e, nela, uma grade de cartões própria de cada aba (Início, Gastos, Patrimônio).
    Mesmos dados e cálculos do App (S.C, E.*); ações abrem as telas do App na folha lateral (basIr). Sem render() nos gráficos. */
 'use strict';
-const SA_SETA = ic('<path d="M6.5 17.5 15 9"/><path d="M10.5 6.5h7v7z"/>');
+const SA_SETA = ic('<path d="M7 17 17 7M9 7h8v8"/>');
 const SA_CORES = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
 const saMes = () => S.mes;
 const saMesNome = () => MES_LONGO[saMes()];
@@ -42,7 +42,7 @@ function saRosca(partes, centro, sub) {
 const saAnel = (f, txt) => `<div class="sa-an" style="--f:${Math.max(0, Math.min(1, f || 0))}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle r="42" cx="50" cy="50" class="sa-an-f"/><circle r="42" cx="50" cy="50" class="sa-an-v" pathLength="100"/></svg><b>${txt}</b></div>`;
 
 /* ---------- peças de SaaS: indicadores com tendência e tabela com busca e ordenação (sem render) ---------- */
-const SA_LUPA = ic('<circle cx="10.5" cy="10.5" r="7"/><path d="M15.6 15.6 20 20"/><path d="M7.5 8.5a3.5 3.5 0 0 1 2.5-1.8"/>');
+const SA_LUPA = ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>');
 // variação em % com a cor pelo sentido bom (gasto subindo é ruim)
 const saDelta = (d, bomSobe = true) => (d == null || !isFinite(d) ? '' : `<span class="sa-var ${(d >= 0) === bomSobe ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${Math.abs(d * 100).toFixed(1).replace('.', ',')}%</span>`);
 const saVarMes = (a, m) => (m > 0 && a[m - 1] ? (a[m] - a[m - 1]) / Math.abs(a[m - 1]) : null);

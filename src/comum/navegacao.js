@@ -311,7 +311,7 @@ function onInput(e) {
 }
 
 /* ---------- busca rápida (Ctrl+K ou a lupa do topo, só em Gastos, Investimentos e Proventos): lançamentos, gastos previstos, ativos e proventos do ano aberto ---------- */
-const I_LUPA = ic('<circle cx="10.5" cy="10.5" r="7"/><path d="M15.6 15.6 20 20"/><path d="M7.5 8.5a3.5 3.5 0 0 1 2.5-1.8"/>');
+const I_LUPA = ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>');
 // a busca só existe em Gastos, Investimentos e Proventos
 const BUSCA_ABAS = ['despesas', 'inv', 'pro'];
 // SaaS no computador: troca de aba e de período com View Transitions (a tela sai e a nova entra; o destaque do menu e dos segmentos desliza entre os botões)

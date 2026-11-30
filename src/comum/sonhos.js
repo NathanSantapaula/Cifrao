@@ -4,16 +4,16 @@
 'use strict';
 
 const OBJ_ICONES = {
-  independencia: ic('<path d="M4.5 16.5a7.5 7.5 0 0 1 15 0z"/><path d="M3 19.5h18"/><circle cx="12" cy="5" r="1.3" fill="currentColor" stroke="none"/><circle cx="5.6" cy="9" r="1.3" fill="currentColor" stroke="none"/><circle cx="18.4" cy="9" r="1.3" fill="currentColor" stroke="none"/>'),
+  independencia: ic('<path d="M4.5 16.5a7.5 7.5 0 0 1 15 0"/><path d="M3 19.5h18"/><path d="M12 4v2M5.6 7.6l1.4 1.4M18.4 7.6 17 9"/>'),
   aposentadoria: ic('<path d="M6.5 3.5h11M6.5 20.5h11"/><path d="M7.5 3.5V6c0 2.3 4.5 4 4.5 6s-4.5 3.7-4.5 6v2.5M16.5 3.5V6c0 2.3-4.5 4-4.5 6s4.5 3.7 4.5 6v2.5"/><path d="M9.5 18.5h5"/>'),
-  imovel: ic('<rect x="5" y="3.5" width="14" height="17" rx="3"/><circle cx="9" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="8" r="1.1" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.1" fill="currentColor" stroke="none"/><path d="M10.5 20.5V17h3v3.5"/>'),
-  carro: ic('<path d="M3.5 16v-2.5a3 3 0 0 1 3-3h.4l2-3.3A2.5 2.5 0 0 1 11 6h2.8a2.5 2.5 0 0 1 2.1 1.2l2 3.3h.6a2 2 0 0 1 2 2V16z"/><circle cx="7.5" cy="17" r="2.6"/><circle cx="16.5" cy="17" r="2.6"/>'),
-  viagem: ic('<path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.5"/>'),
-  filhos: ic('<circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="10.5" r="2.4"/><path d="M3.5 20.5a5.5 5.5 0 0 1 11 0z"/><path d="M13.5 20.5a3.5 3.5 0 0 1 7 0z"/>'),
-  educacao: ic('<path d="M3 8.5 12 4l9 4.5-9 4.5z"/><path d="M7 10.5V15c0 1.5 2.2 3 5 3s5-1.5 5-3v-4.5M21 8.5V14"/>'),
+  imovel: ic('<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 8h.01M15 8h.01M9 12h.01M15 12h.01"/><path d="M10.5 20.5V17h3v3.5"/>'),
+  carro: ic('<path d="M3.5 16.5V13l2.5-1 2.2-3.7A2 2 0 0 1 10 7.5h4.2a2 2 0 0 1 1.7 1L18 12l2.5 1v3.5"/><path d="M3.5 16.5h1.5M9.5 16.5h5M19 16.5h1.5"/><circle cx="7.25" cy="16.5" r="2.2"/><circle cx="16.75" cy="16.5" r="2.2"/>'),
+  viagem: ic('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/>'),
+  filhos: ic('<circle cx="9" cy="8" r="3.2"/><circle cx="16.5" cy="10.5" r="2.4"/><path d="M3.5 20.5a5.5 5.5 0 0 1 11 0M13.5 20.5a3.5 3.5 0 0 1 7 0"/>'),
+  educacao: ic('<path d="M2.5 9 12 4.5 21.5 9 12 13.5z"/><path d="M6.5 11v4.6c1.5 1.4 3.4 2.1 5.5 2.1s4-.7 5.5-2.1V11M21.5 9v5"/>'),
   reserva: ic('<path d="M3.5 12.5a8.5 8.5 0 0 1 17 0z"/><path d="M12 12.5V18a2 2 0 0 1-4 0"/><path d="M12 4v-.5"/>'),
   casamento: ic('<circle cx="9" cy="15" r="4.5"/><circle cx="15" cy="15" r="4.5"/><path d="M12 3.5l2 2.5-2 2.5-2-2.5z"/>'),
-  negocio: ic('<rect x="3.5" y="7.5" width="17" height="12.5" rx="4"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 13h17"/><rect x="10.5" y="11.5" width="3" height="3" rx="1"/>'),
+  negocio: ic('<rect x="3.5" y="7.5" width="17" height="12" rx="2.5"/><path d="M9 7.5V6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1.5M3.5 12.5h17"/>'),
   outro: ic('<path d="M5.5 21V4"/><path d="M5.5 4.5c2-1 4-1 6 0s4 1 7 0v8c-3 1-5 1-7 0s-4-1-6 0z"/>'),
 };
 const OBJ_CORES = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
@@ -69,8 +69,8 @@ const OBJ_SONHO = {
   casamento: 'O grande dia.', negocio: 'O seu próprio negócio.', outro: 'O seu próximo objetivo.',
 };
 const OBJ_SONHO_ST = { concluido: 'Objetivo alcançado', 'no-prazo': 'Você está no caminho certo', atrasado: 'Precisa de um empurrão', fora: 'Fora de alcance no ritmo atual' };
-const OBJ_I_SETA = ic('<path d="M6.5 17.5 15 9"/><path d="M10.5 6.5h7v7z"/>');
-const OBJ_I_CAL = ic('<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/><circle cx="8" cy="14.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="14.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="16" cy="14.5" r="1.1" fill="currentColor" stroke="none"/>');
+const OBJ_I_SETA = ic('<path d="M7 17 17 7M9 7h8v8"/>');
+const OBJ_I_CAL = ic('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01"/>');
 const objFoto = (t) => `assets/img/objetivos/${OBJ_SONHO[t] ? t : 'outro'}.jpg`;
 function objTitulo(g) {
   const nome = (g.nome || '').trim().replace(/[.!]+$/, '');
