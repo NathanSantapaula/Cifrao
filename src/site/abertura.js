@@ -134,7 +134,7 @@ function abAbrir(capa) { // capa: primeiro nível (globo grande embaixo, título
   const intro = capa && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
   el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><i class="ab-i-onda"></i><i class="ab-i-onda"></i>
       <div class="ab-i-cif"><span class="cifrao" data-sem-giro></span></div>
-      <div class="ab-i-logo">${logoMarca()}</div><p class="ab-i-ola">Olá${D.nome ? ', ' + esc(D.nome) : ''}!</p></div>` : ''}
+      <div class="ab-i-logo">${logoMarca()}</div></div>` : ''}
     <div class="ab-marca">${logoMarca()}</div>
     <div class="ab-esq"><p class="ab-saud">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}.</p>
       <h1 class="ab-tit" aria-live="polite"><span class="ab-tt"></span><span class="ab-cur" aria-hidden="true"></span></h1>
@@ -217,14 +217,14 @@ function abOlho() {
 }
 // posição do globo entre a capa (kc = 1) e os detalhes (kc = 0), com suavização nas pontas
 function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 - 2 * A.kc); ['cx', 'cy', 'R'].forEach((p) => { A[p] = A.gd[p] + (A.gc[p] - A.gd[p]) * k; }); if (A.ent < 1) A.cy += Math.pow(1 - A.ent, 3) * A.H; } // ent: o globo subindo na abertura
-// abertura do app: o mascote pula e dá uma piscadinha, a escrita se traça, o "Olá" com o nome, e o globo sobe; um toque pula
+// abertura do app: o mascote pula e dá uma piscadinha, a escrita se traça e o globo sobe; um toque pula
 function abIntro() { const A = AB; const ov = A.el.querySelector('.ab-intro');
   ov.querySelectorAll('.ab-i-logo path').forEach((p, i) => { p.setAttribute('pathLength', '1'); p.style.animationDelay = 2050 + i * 70 + 'ms'; });
   const cif = ov.querySelector('.cifrao'); const gesto = (n) => { try { if (window.Cifrao && AB === A) window.Cifrao.expressao(cif, n); } catch (e) { /* ignora */ } };
   A.tI0 = [setTimeout(() => gesto('piscadela'), 1000)]; // o pulo de baixo é o CSS (abIcifEntra); ao pousar, a piscadinha
   const globo = () => { if (AB === A && !A.tEnt) A.tEnt = performance.now(); };
   const fim = () => { if (AB !== A || !ov.isConnected) return; globo(); clearTimeout(A.tI1); clearTimeout(A.tI2); A.tI0.forEach(clearTimeout); ov.remove(); A.el.classList.remove('ab-intro-on'); abCapaTxt(); const b = A.el.querySelector('.ab-capa-entrar'); if (b) b.focus({ preventScroll: true }); };
-  A.tI1 = setTimeout(globo, 4150); A.tI2 = setTimeout(fim, 4900); ov.addEventListener('click', fim); }
+  A.tI1 = setTimeout(globo, 3300); A.tI2 = setTimeout(fim, 4000); ov.addEventListener('click', fim); }
 // da capa para os detalhes: o globo sobe para o lugar dele e a tela de detalhes aparece
 function abDetalhes() { const A = AB; if (!A) return; A.kcA = 0; if (A.calmo || A.leve) { A.kc = 0; abGeo(); } A.el.classList.remove('ab-capa'); setTimeout(() => { const b = A.el.querySelector('.ab-entrar'); if (b) b.focus({ preventScroll: true }); }, 60); }
 // frase da capa: o patrimônio e quanto cresceu, respeitando o olho do globo

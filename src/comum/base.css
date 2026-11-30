@@ -2619,7 +2619,6 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 .ab-i-logo .marca { display: block; color: inherit; } .ab-i-logo .marca-w { display: block; height: clamp(52px, 14vw, 88px); overflow: visible; }
 .ab-i-logo path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: abItraco .55s cubic-bezier(.65,0,.35,1) forwards; }
 .ab-i-logo circle { opacity: 0; animation: abIpinga .35s var(--ease-out) 2650ms forwards; }
-.ab-i-ola { margin: 0; font-size: clamp(34px, 8vw, 56px); font-weight: 700; letter-spacing: -.035em; color: var(--ab-ink); opacity: 0; animation: abIola 1.15s var(--ease-out) 3450ms both; }
 @keyframes abItraco { to { stroke-dashoffset: 0; } }
 @keyframes abIcifEntra { /* pulo de baixo da tela: sobe esticado, passa do ponto, cai e amassa ao pousar */
   0% { transform: translateY(60vh) scale(.92, 1.12); animation-timing-function: cubic-bezier(.2,.7,.4,1); }
@@ -2630,7 +2629,6 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 @keyframes abIonda { 0% { opacity: .9; transform: scale(.6); } 100% { opacity: 0; transform: scale(2.4); } }
 @keyframes abIsai { to { opacity: 0; transform: scale(.96); filter: blur(8px); } }
 @keyframes abIpinga { from { opacity: 0; transform: translateY(-30px); } to { opacity: 1; transform: none; } }
-@keyframes abIola { 0% { opacity: 0; transform: translateY(14px); filter: blur(10px); } 35%, 75% { opacity: 1; transform: none; filter: blur(0); } 100% { opacity: 0; transform: translateY(-18px); filter: blur(6px); } }
 
 /* ---------- cadastro em cartão dividido (auth.js, S.authMode === 'signup'): a arte cobre o cartão inteiro e o formulário é sólido por cima ---------- */
 .auth.as { max-width: 1120px; }
