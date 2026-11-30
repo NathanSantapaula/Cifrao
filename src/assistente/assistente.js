@@ -406,13 +406,13 @@ const iaRealca = (h) => h.replace(/R\$\s?(?:-?\d+(?:\.\d{3})*(?:,\d+)?(?:\s?(?:m
 const iaRapido = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 function iaEnviar(q) {
   const st = iaEstado(); q = String(q || '').trim().slice(0, 600); if (!q || st.pend) return;
-  st.msgs.push({ de: 'eu', txt: q }); st.pend = true; try { st.pendTxt = IA_PENSA_T[E.iaIntencao(q)] || 'Pensando…'; } catch (e) { st.pendTxt = 'Pensando…'; } iaRefresh();
+  st.msgs.push({ de: 'eu', txt: q }); st.pend = true; const t0 = Date.now(); try { st.pendTxt = IA_PENSA_T[E.iaIntencao(q)] || 'Pensando…'; } catch (e) { st.pendTxt = 'Pensando…'; } iaRefresh();
   setTimeout(() => {
     const g = modoBasico() && typeof basGuiaAchar === 'function' && basGuiaAchar(q);
     if (g) { st.pend = false; st.msgs.push({ de: 'ia', guia: g.id, t: g.t }); iaRefresh(); return; }
     const dd = iaDados(); const id = E.iaIntencao(q); const r = E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
     if (id === 'avisos') r.avisos = (S.notifs || []).filter((n) => !n.lida).slice(0, 3).map((n) => n.id);
-    const fim = (m) => { st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
+    const fim = (m) => { const falta = 4000 - (Date.now() - t0); if (falta > 0 && !iaRapido()) { setTimeout(() => fim(m), falta); return; } st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
     // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (src/assistente/acoes.js)
     const local = () => { const ac = typeof iaxLocal === 'function' ? iaxLocal(q) : null; fim(ac ? { de: 'ia', r, ai: ac.texto, acoes: [ac.acao] } : { de: 'ia', r }); };
     // pergunta que o app já sabe responder fica local (instantânea); a complexa (período, comparação, relatório...) vai para a IA
@@ -430,7 +430,7 @@ function iaEnviar(q) {
     const aviso = () => { st.pendTxt = 'Consultando seus dados…'; iaRefresh(); const dc = document.querySelector('.bas-voz[data-est="pensando"] [data-voz-dica]'); if (dc) dc.textContent = st.pendTxt; };
     const limite = new Promise((_, falha) => setTimeout(() => falha(new Error('demorou')), 55000));
     Promise.race([iaNuvemPerguntar({ pergunta: q, resumo: iaBase(dd), historico: hist }, aviso), limite]).then((o) => { const ac = typeof iaxValidar === 'function' ? iaxValidar(o.acoes) : []; fim(Object.assign({ de: 'ia', r, ai: o.texto }, ac.length ? { acoes: ac } : {}, o.relatorio ? { rel: o.relatorio } : {}, o.visual ? { vis: o.visual } : {})); }).catch(local);
-  }, iaRapido() ? 0 : 1300 + Math.min(600, q.length * 8));
+  }, iaRapido() ? 0 : 300);
 }
 function iaCta(c, i) {
   if (!c) return '';
