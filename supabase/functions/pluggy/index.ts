@@ -91,6 +91,7 @@ Deno.serve(async (req) => {
       }
       // investimentos já vêm com as movimentações embutidas (transactions[])
       const investimentos = await todas(key, '/investments?itemId=' + itemId, 'page').catch(() => []);
+      console.log('pluggy dados', JSON.stringify({ status: item.status, exec: item.executionStatus, produtos: item.products, coletado: item.resourcesCollectedAt, contas: contas.length, tipos: contas.map((c) => c.type), transacoes: transacoes.length, investimentos: (investimentos as unknown[]).length }));
       return json({ banco: item.connector?.name ?? '', desde, contas: contas.map((c) => ({ id: c.id, tipo: c.type, subtipo: c.subtype, nome: c.name })), transacoes, investimentos });
     }
     if (p.acao === 'remover') { // LGPD: desconectar apaga a conexão na Pluggy, não só no Cifrão

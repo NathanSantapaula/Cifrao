@@ -5,3 +5,4 @@ node_modules/
 .impeccable/
 .claude/launch.json
 supabase/.temp/
+__pycache__/
