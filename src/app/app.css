@@ -4376,3 +4376,19 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 340ms cubic-bezier(.
 @keyframes bas-vt-aba-sai { to { opacity: 0; transform: perspective(1200px) rotateY(6deg) scale(.95); } }
 @keyframes bas-vt-aba-entra { from { opacity: 0; transform: perspective(1200px) rotateY(-8deg) translateX(24px) scale(.96); } }
 @media (prefers-reduced-motion: reduce) { body.bas-nav-mini .tabbar .bas-ins, .tabbar .bas-tabs button { animation: none !important; } body[data-ui="basico"][data-screen="app"] .tabbar { transition: none !important; } }
+
+/* ===== Meus sonhos (também é a tela de objetivos): sem a barra de baixo; principal só no topo, tocável; blocos novos ===== */
+body[data-bas-sonhos="1"] .tabbar, body[data-bas-sonhos="1"] .bas-ia-fab { display: none !important; }
+button.bas-sn2-hero { width: 100%; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 220ms cubic-bezier(.3, 1.5, .5, 1); }
+button.bas-sn2-hero:active { transform: scale(.97); }
+.bas-sn2-g { gap: 14px; }
+.bas-sn2-g .bas-sn2-t:not(.novo) { gap: 2px; padding: 10px 10px 14px; border-radius: 32px;
+  background: linear-gradient(165deg, color-mix(in srgb, var(--ink) 9%, transparent), color-mix(in srgb, var(--ink) 3%, transparent));
+  box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent), 0 18px 34px -22px rgba(0, 0, 0, .55); }
+:root:not([data-x]) .bas-sn2-g .bas-sn2-t .bas-sn2-arte:not(.novo):not(.hero) { overflow: visible; border-radius: 24px !important;
+  background: radial-gradient(70% 60% at 50% 38%, rgba(140, 175, 255, .55), transparent 70%), linear-gradient(160deg, #3B6CFF 0%, #1E36F0 60%, #0E1BB8 100%) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 -10px 24px rgba(5, 10, 80, .35), 0 14px 28px -16px rgba(20, 40, 245, .9) !important; }
+:root:not([data-x]) .bas-sn2-g .bas-sn2-t .bas-sn2-arte img { width: 118%; height: 118%; max-width: none; filter: drop-shadow(0 16px 16px rgba(3, 6, 40, .5)) saturate(1.1); }
+.bas-sn2-g .bas-sn2-t b { margin-top: 4px; font-size: 15px; }
+.bas-sn2-g .bas-sn2-pb { margin: 6px 8px 0; }
+.bas-sn2-g .bas-sn2-t.novo .bas-sn2-arte { border-radius: 32px; }
