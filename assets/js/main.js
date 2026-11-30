@@ -157,6 +157,9 @@ function onClick(e) {
       case 'ing-edit': S.ing.editando = S.ing.editando === +ds.i ? null : +ds.i; renderIng(); break;
       case 'ing-filtro': S.ing.filtro = ds.f; renderIng(); break;
       case 'ing-ia': ingRefinar(); break;
+      case 'of-conectar': ofConectar(); break;
+      case 'of-ler': ofLer(ds.id); break;
+      case 'of-remover': ofRemover(ds.id); break;
       case 'tema': aparenciaTroca(() => definirTema(ds.tema)); break;
       case 'fundo': aparenciaTroca(() => definirFundo(ds.v || '')); break;
       case 'cc-abrir': ccAbrir(ds.id); break;
@@ -276,6 +279,7 @@ function onChange(e) {
   if (t.id === 'av-file') { const f = t.files && t.files[0]; t.value = ''; if (f) enviarFoto(f); return; }
   if (t.matches('[data-ing]')) { ingCampo(+t.dataset.i, t.dataset.ing, t.value, t.checked); return; }
   if (t.matches('[data-ing-conta]')) { ingConta(t.value); return; }
+  if (t.matches('[data-ing-pos]')) { S.ing.usarPos = t.checked; renderIng(); return; }
   if (t.matches('[data-ing-todos]')) { ingMassa('todos', '', t.checked); return; }
   if (t.matches('[data-ing-massa]')) { ingMassa(t.dataset.ingMassa, t.value); return; }
   if (t.matches('[data-ing-col]')) { ingMapa(t.dataset.ingCol, t.value); return; }

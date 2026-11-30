@@ -265,6 +265,45 @@
     if (!out.length) avisos.push('Nenhuma movimentação com valor encontrada no relatório da B3.');
     return { formato: 'b3', relatorio: cab.tipo, tipoConta: 'corretora', confianca: 1, transacoes: out, avisos, mapeamento: null };
   }
+  /* Open Finance (Pluggy): resposta da Edge Function "pluggy" (acao "dados") no mesmo formato dos outros leitores.
+     Conta corrente: valor com sinal (negativo = saída). Cartão: positivo = compra, como na fatura em CSV.
+     shortcut: a doc da Pluggy mostra os dois sinais em cartão; conferir com dados reais e trocar se vier invertido. */
+  // mesmo ativo para movimentação e posição (a chave da carteira precisa bater); fundos e previdência ganham classe própria
+  function ativoPluggy(inv) {
+    const a = ativoDeProduto(inv.code || inv.name); if (a.classe !== 'Aplicações') return a;
+    if (/RETIREMENT|PGBL|VGBL/.test(String(inv.subtype || ''))) return Object.assign(a, { tipo: 'PREVIDÊNCIA', classe: 'Previdência' });
+    if (inv.type === 'MUTUAL_FUND') return Object.assign(a, { tipo: 'FUNDOS', classe: 'Fundos de investimento' });
+    if (inv.type === 'COE') return Object.assign(a, { classe: 'COE' });
+    return a;
+  }
+  /* Posição de hoje de cada investimento ativo (saldo informado pela instituição), para o "Tenho hoje" da carteira. */
+  function posicoesPluggy(d) {
+    return ((d && d.investimentos) || []).filter((i) => i.status !== 'TOTAL_WITHDRAWAL' && +i.balance > 0)
+      .map((i) => ({ ativo: ativoPluggy(i), valor: r2(+i.balance), data: String(i.date || '').slice(0, 10) }));
+  }
+  function parsePluggy(d) {
+    d = d || {}; const out = []; const avisos = [];
+    (d.transacoes || []).forEach((t) => {
+      const data = String(t.date || '').slice(0, 10); const v = +t.amount; if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !isFinite(v)) return;
+      const cartao = t.contaTipo === 'CREDIT';
+      const valor = cartao ? -v : t.type === 'DEBIT' ? -Math.abs(v) : t.type === 'CREDIT' ? Math.abs(v) : v;
+      out.push({ data, descricao: String(t.description || t.descriptionRaw || '(sem descrição)').trim(), valor: r2(valor), fitid: 'pluggy:' + t.id, origem: 'pluggy' });
+    });
+    (d.investimentos || []).forEach((inv) => {
+      const ativo = ativoPluggy(inv);
+      (inv.transactions || []).forEach((m) => {
+        const data = String(m.date || m.tradeDate || '').slice(0, 10); const v = Math.abs(+m.amount || +m.netAmount || (+m.value * +m.quantity) || 0);
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !v) return;
+        const tipo = String(m.type || '').toUpperCase(); const compra = tipo === 'BUY'; const venda = tipo === 'SELL';
+        const valor = compra ? -v : venda ? v : m.movementType === 'DEBIT' ? -v : v;
+        out.push({ data, descricao: `${compra ? 'Aplicação' : venda ? 'Resgate' : m.description || 'Movimentação'} · ${ativo.nome}`, valor: r2(valor), fitid: 'pluggy:' + m.id, origem: 'pluggy', preclassificado: true, ativo, quantidade: isFinite(+m.quantity) ? +m.quantity : null,
+          catTipo: 'variavel', area: '', sub: '', destino: compra || venda ? 'investimento' : 'ignorar', confianca: compra || venda ? 0.9 : 0.5, motivo: compra ? 'Aplicação informada pelo Open Finance' : venda ? 'Resgate informado pelo Open Finance' : 'Movimentação de investimento não reconhecida: confira' });
+      });
+    });
+    const posicoes = posicoesPluggy(d);
+    if (!out.length && !posicoes.length) avisos.push('O banco ainda não enviou lançamentos nesse período. Se acabou de conectar, tente atualizar em alguns minutos.');
+    return { formato: 'pluggy', tipoConta: 'extrato', banco: d.banco || '', transacoes: out, posicoes, avisos, mapeamento: null };
+  }
   /* Planilha (.xlsx) já convertida em linhas: B3 primeiro; senão, o mesmo caminho do CSV. */
   function parseTabela(linhas, opt) {
     opt = opt || {}; linhas = (linhas || []).map((r) => (r || []).map((c) => (c == null ? '' : c))).filter((r) => r.some((c) => c !== ''));
@@ -478,6 +517,6 @@
     return n;
   }
 
-  const api = { parseB3, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
+  const api = { parseB3, parsePluggy, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPIngest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

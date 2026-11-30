@@ -8,7 +8,7 @@ function abrirIngestao(modo) {
   const corretora = modo === 'corretora'; S.ingModo = corretora ? 'corretora' : 'banco';
   S.ing = { estado: 'inicio', filtro: 'todos' };
   openModal({ title: corretora ? 'Importar da corretora' : 'Importar extrato', ok: 'Importar', wide: true, body: '<div id="ing-root" class="ing"></div>',
-    onOk: () => { if (!S.ing || S.ing.estado !== 'pronto' || !S.ing.resumo || !S.ing.resumo.incluidas) { toast('Escolha um arquivo e marque ao menos um lançamento.'); return false; } aplicarIngestao(); return true; } });
+    onOk: () => { if (!S.ing || S.ing.estado !== 'pronto' || !S.ing.resumo || !(S.ing.resumo.incluidas || ingPosUsar(S.ing))) { toast('Escolha um arquivo e marque ao menos um lançamento.'); return false; } aplicarIngestao(); return true; } });
   renderIng();
 }
 
@@ -55,6 +55,57 @@ async function ingPDF(file) {
   } catch (e) { S.ing = { estado: 'erro', nome: file.name, msg: e && e.amigavel ? e.message : 'Não foi possível ler o PDF agora.' }; }
 }
 
+/* Open Finance (Pluggy): conectar banco uma vez e trazer os lançamentos para a mesma prévia (nada é gravado sem conferir) */
+const OF_SDK = { src: 'https://cdn.pluggy.ai/pluggy-connect/v2.11.0/pluggy-connect.js', sri: 'sha384-rDtJqPxBmZdyFCZ0p2es0NV3LAJtP1T7bhxJEKTYrz1QNNQVeOjf1AJX46jG6GDh' };
+const podeOF = () => Store.mode === 'cloud' && !!(CFG.openFinance && CFG.openFinance.ativo);
+function ofSdk() {
+  if (window.PluggyConnect) return Promise.resolve(); if (ofSdk.p) return ofSdk.p;
+  ofSdk.p = new Promise((res, rej) => { const s = document.createElement('script'); s.src = OF_SDK.src; s.integrity = OF_SDK.sri; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer'; s.onload = res; s.onerror = () => { ofSdk.p = null; rej(new Error('sdk')); }; document.head.appendChild(s); });
+  return ofSdk.p;
+}
+function ofHtml() {
+  if (!podeOF()) return '';
+  if (!temRecurso('open_finance')) return `<p class="cap">Conectar banco direto (Open Finance) faz parte do plano ${esc(nomePlano(planoMinimoDe('open_finance')))}.</p>`;
+  const itens = S.profile.pluggyItens || [];
+  return `<div class="ing-of"><p class="cap"><b>Open Finance:</b> conecte banco, cartão ou corretora uma vez e traga os lançamentos sem baixar extrato.</p>
+    ${itens.map((it) => `<p class="ing-opts"><b>${esc(it.nome)}</b><button class="btn sm" data-act="of-ler" data-id="${esc(it.id)}">Atualizar</button><button class="lnk" data-act="of-remover" data-id="${esc(it.id)}">Desconectar</button></p>`).join('')}
+    <button class="btn" data-act="of-conectar">Conectar banco</button></div>`;
+}
+async function ofConectar() {
+  try {
+    const [t] = await Promise.all([Store.pluggy({ acao: 'token' }), ofSdk()]); const cf = CFG.openFinance;
+    // o modal de importação é um <dialog> (camada do topo): o widget vai num segundo <dialog> em tela cheia, acima dele
+    let h = $('#of-host'); if (!h) { h = document.createElement('dialog'); h.id = 'of-host'; h.style.cssText = 'width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none'; document.body.appendChild(h); }
+    h.innerHTML = ''; h.showModal(); const fecha = () => { if (h.open) h.close(); };
+    new window.PluggyConnect({ connectToken: t.accessToken, includeSandbox: !!cf.sandbox, language: 'pt', ...(cf.conectores && cf.conectores.length ? { connectorIds: cf.conectores } : {}),
+      onSuccess: ({ item }) => { fecha(); const l = (S.profile.pluggyItens || []).filter((x) => x.id !== item.id); l.push({ id: item.id, nome: (item.connector && item.connector.name) || 'Banco' }); S.profile.pluggyItens = l; touch('profile'); ofLer(item.id); },
+      onClose: fecha,
+      onError: () => { fecha(); toast('A conexão com o banco não foi concluída. Tente de novo.'); } }).init(h);
+  } catch (e) { toast(e && e.amigavel ? e.message : 'Não foi possível abrir o Open Finance agora.'); }
+}
+// posição de hoje dos investimentos (Open Finance): vai para o "Tenho hoje" da carteira se o cliente deixar marcado
+const ingPosUsar = (g) => !!(g && g.parsed && g.parsed.posicoes && g.parsed.posicoes.length && g.usarPos !== false);
+function ingPosHtml(g) {
+  const ps = (g.parsed && g.parsed.posicoes) || []; if (!ps.length) return '';
+  const tot = ps.reduce((s, p) => s + p.valor, 0);
+  return `<div class="ing-pos"><label><input type="checkbox" data-ing-pos ${g.usarPos !== false ? 'checked' : ''}> Atualizar o "Tenho hoje" de ${ps.length} ${ps.length === 1 ? 'investimento' : 'investimentos'} na carteira (${brl0(tot)})</label>
+    ${ps.map((p) => `<p class="ing-opts"><span>${esc(p.ativo.nome)} <small>${esc(p.ativo.classe)}</small></span><b>${brl0(p.valor)}</b></p>`).join('')}
+    <p class="cap">Saldo informado pela instituição hoje. Ativos que ainda não existem no planejamento são criados.</p></div>`;
+}
+async function ofLer(id) {
+  S.ing = { estado: 'lendo', nome: 'Open Finance', msg: 'Buscando lançamentos no banco…', filtro: 'todos' }; renderIng();
+  try {
+    const d = await Store.pluggy({ acao: 'dados', itemId: id }); const parsed = FPIngest.parsePluggy(d);
+    S.ing = { estado: 'pronto', nome: d.banco || 'Open Finance', formato: 'pluggy', parsed, filtro: 'todos', tipoConta: 'extrato' };
+    if (!parsed.transacoes.length && !parsed.posicoes.length) { S.ing.estado = 'erro'; S.ing.msg = parsed.avisos[0]; } else ingProcessar();
+  } catch (e) { S.ing = { estado: 'erro', nome: 'Open Finance', msg: e && e.amigavel ? e.message : 'Não foi possível ler o banco agora.' }; }
+  renderIng();
+}
+async function ofRemover(id) {
+  try { await Store.pluggy({ acao: 'remover', itemId: id }); } catch (e) { toast(e && e.amigavel ? e.message : 'Não foi possível desconectar agora.'); return; }
+  S.profile.pluggyItens = (S.profile.pluggyItens || []).filter((x) => x.id !== id); touch('profile'); toast('Banco desconectado. O que já foi importado continua no seu planejamento.'); renderIng();
+}
+
 async function ingRefinar() {
   const baixos = S.ing.rows.filter((t) => t.confianca < 0.6 && !t.duplicado && t.destino !== 'ignorar'); if (!baixos.length) { toast('Nada a refinar: todas as linhas têm boa confiança.'); return; }
   S.ing.refinando = true; renderIng();
@@ -88,23 +139,23 @@ function renderIng() {
   const corretora = S.ingModo === 'corretora';
   const drop = `<label class="drop" for="ing-file"><b>Arraste o arquivo aqui ou toque para escolher</b><small>${corretora ? 'Relatório da B3 ou da corretora em XLSX ou CSV' : 'Extratos e faturas em CSV, OFX ou XLSX'}${temRecurso('ia_pdf') ? ' (e PDF)' : ''}. O arquivo é lido no seu aparelho.</small></label><input id="ing-file" type="file" accept=".csv,.ofx,.qfx,.txt,.xlsx,.xls${temRecurso('ia_pdf') ? ',.pdf' : ''}" hidden>`;
   const sc = $('.ing-list', root) ? $('.ing-list', root).scrollTop : 0; let h = '';
-  if (g.estado === 'inicio') h = drop + (corretora
+  if (g.estado === 'inicio') h = ofHtml() + drop + (corretora
     ? `<ol class="passos"><li>Entre em <b>investidor.b3.com.br</b> (Área do Investidor da B3, gratuita e com todas as suas corretoras).</li><li>Vá em <b>Extratos</b> e escolha <b>Movimentação</b> (compras, vendas e proventos) ou <b>Negociação</b> (só compras e vendas).</li><li>Filtre o período e baixe em <b>Excel</b>. Solte o arquivo aqui.</li></ol><p class="cap">Reconheço ações, FIIs, ETFs, BDRs e Tesouro Direto, separo aportes, resgates e proventos e ignoro eventos sem dinheiro (bonificação, desdobro, atualização). Reimportar o mesmo período não duplica nada.</p>`
     : `<p class="cap">Dica: no aplicativo do seu banco, exporte o extrato do mês em OFX ou CSV. Eu reconheço a categoria de cada lançamento, separo entradas, gastos, aportes e proventos e evito duplicar o que já foi importado. Para a carteira, use "Importar da corretora" em Investimentos.</p>`);
   else if (g.estado === 'lendo') h = `<p class="mmsg">${esc(g.msg || 'Lendo ' + g.nome + '…')}</p><div class="skel" style="height:90px"></div>`;
   else if (g.estado === 'bloqueado') h = lockedHtml('ia_pdf') + drop;
-  else if (g.estado === 'erro') h = `<div class="notice">${esc(g.msg)}</div>` + drop;
+  else if (g.estado === 'erro') h = `<div class="notice">${esc(g.msg)}</div>` + ofHtml() + drop;
   else if (g.estado === 'mapear') h = `<div class="notice">${esc(g.msg)}</div>${mapaHtml(g)}${drop}`;
   else {
     const R = g.resumo; const rows = g.rows; const f = g.filtro;
     const mostra = ingMostra(g);
     const novos = R.anos.filter((y) => !S.plans[y]);
-    h = `<div class="ing-opts"><b>${esc(g.nome)}</b>${g.formato === 'csv' ? `<select data-ing-conta aria-label="Tipo de arquivo"><option value="extrato" ${g.tipoConta === 'extrato' ? 'selected' : ''}>Extrato bancário</option><option value="cartao" ${g.tipoConta === 'cartao' ? 'selected' : ''}>Fatura de cartão</option></select>` : `<span class="badge">${g.formato === 'ofx' ? 'OFX' : g.formato === 'b3' ? (g.parsed.relatorio === 'negociacao' ? 'B3 · Negociação' : 'B3 · Movimentação') : 'PDF com IA'}</span>`}<label class="lnk strong" for="ing-file">Trocar arquivo</label><input id="ing-file" type="file" accept=".csv,.ofx,.qfx,.txt,.xlsx,.xls${temRecurso('ia_pdf') ? ',.pdf' : ''}" hidden></div>
+    h = `<div class="ing-opts"><b>${esc(g.nome)}</b>${g.formato === 'csv' ? `<select data-ing-conta aria-label="Tipo de arquivo"><option value="extrato" ${g.tipoConta === 'extrato' ? 'selected' : ''}>Extrato bancário</option><option value="cartao" ${g.tipoConta === 'cartao' ? 'selected' : ''}>Fatura de cartão</option></select>` : `<span class="badge">${g.formato === 'ofx' ? 'OFX' : g.formato === 'b3' ? (g.parsed.relatorio === 'negociacao' ? 'B3 · Negociação' : 'B3 · Movimentação') : g.formato === 'pluggy' ? 'Open Finance' : 'PDF com IA'}</span>`}<label class="lnk strong" for="ing-file">Trocar arquivo</label><input id="ing-file" type="file" accept=".csv,.ofx,.qfx,.txt,.xlsx,.xls${temRecurso('ia_pdf') ? ',.pdf' : ''}" hidden></div>
       <div class="ing-head"><p class="ing-big"><b>${R.total}</b> ${R.total === 1 ? 'lançamento encontrado' : 'lançamentos encontrados'}</p><p class="ing-ok">${R.revisar ? `<span class="pill warn">${R.revisar} para revisar</span>` : '<span class="pill ok">Tudo categorizado</span>'}${R.duplicadas ? `<span class="pill">${R.duplicadas} já importados</span>` : ''}</p>
         <div class="ing-tot">${[[R.porDestino.despesa, 'gasto', 'gastos', ''], [R.porDestino.renda, 'entrada', 'entradas', 'in'], [R.porDestino.investimento, 'movimento em ativos', 'movimentos em ativos', ''], [R.porDestino.provento, 'provento', 'proventos', 'in']].filter((x) => x[0].n).map(([d, l1, l, c]) => `<span><b class="${c}">${brl0(Math.abs(d.valor))}</b><small>${d.n} ${d.n === 1 ? l1 : l}</small></span>`).join('')}</div></div>
       ${R.bloqueadas ? `<p class="ing-warn">${R.bloqueadas} lançamentos de investimento ficam de fora: aportes e proventos pelo extrato fazem parte do plano ${esc(nomePlano(planoMinimoDe('ingestao_invest')))}.</p>` : ''}
       ${novos.length ? `<p class="ing-warn">O planejamento de ${novos.join(', ')} ainda não existe e será criado ao importar.</p>` : ''}
-      ${(g.parsed.avisos || []).slice(0, 3).map((a) => `<p class="ing-warn">${esc(a)}</p>`).join('')}
+      ${ingPosHtml(g)}${(g.parsed.avisos || []).slice(0, 3).map((a) => `<p class="ing-warn">${esc(a)}</p>`).join('')}
       <div class="chips" role="tablist">${[['todos', 'Todos'], ['revisar', 'Revisar'], ['dup', 'Já importados']].map(([k, l]) => `<button class="chip-m${f === k ? ' on' : ''}" data-act="ing-filtro" data-f="${k}">${l}</button>`).join('')}${podeIA() && R.revisar ? `<button class="btn sm" data-act="ing-ia" ${g.refinando ? 'disabled' : ''}>${g.refinando ? 'Consultando IA…' : 'Refinar com IA'}</button>` : ''}</div>
       ${g.formato === 'csv' ? `<details class="how"><summary>Conferir colunas reconhecidas</summary>${mapaHtml(g)}</details>` : ''}
       ${ingMassaHtml(mostra)}<datalist id="ing-areas">${[...new Set((S.plan.despesas || []).map((x) => x.area).concat((S.plan.lancamentos || []).map((x) => x.area), rows.map((x) => x.area)).filter(Boolean))].sort().map((a) => `<option value="${esc(a)}">`).join('')}</datalist>
@@ -112,7 +163,7 @@ function renderIng() {
       <p class="cap">Marque o que entra, ajuste o destino e a categoria se precisar. O ponto colorido mostra a confiança do reconhecimento (verde alta, vermelho baixa). Reimportar o mesmo arquivo não duplica nada.</p>`;
   }
   root.innerHTML = h; if ($('.ing-list', root)) $('.ing-list', root).scrollTop = sc;
-  const ok = $('#mform button[type=submit]'); if (ok) { const n = g.estado === 'pronto' && g.resumo ? g.resumo.incluidas : 0; ok.textContent = n ? `Importar ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}` : 'Importar'; ok.disabled = !n; }
+  const ok = $('#mform button[type=submit]'); if (ok) { const n = g.estado === 'pronto' && g.resumo ? g.resumo.incluidas : 0; const pos = g.estado === 'pronto' && ingPosUsar(g); ok.textContent = n ? `Importar ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}` : pos ? 'Atualizar carteira' : 'Importar'; ok.disabled = !n && !pos; }
 }
 const ingMostra = (g) => g.rows.filter((t) => (g.filtro === 'revisar' ? t.confianca < 0.6 && !t.duplicado && t.destino !== 'ignorar' : g.filtro === 'dup' ? t.duplicado : true));
 // cartão de cada gasto: as Minhas instituições (ou todas, se ainda não marcou nenhuma)
@@ -172,8 +223,11 @@ function ingDefinir(t, campo, valor, marcado) {
 }
 
 function aplicarIngestao() {
-  const g = S.ing; const rows = g.rows; const antes = { planos: clone(S.plans), regras: clone(S.profile.regras || []) };
+  const g = S.ing; const rows = g.rows; const antes = { planos: clone(S.plans), regras: clone(S.profile.regras || []), carteira: clone(S.profile.carteira || []) };
   const res = FPIngest.aplicar(rows, { ensurePlan, newId: uid, nomeArquivo: g.nome });
+  const pos = ingPosUsar(g) ? g.parsed.posicoes : [];
+  pos.forEach((p) => { const a = FPIngest.garantirAtivo(S.plan, p.ativo, uid); cartEntry(E.ativoKey(a), true).valor = p.valor; });
+  if (pos.length) { touch('profile'); if (!res.anos.includes(S.year)) res.anos.push(S.year); }
   let ap = false; rows.filter((t) => t.lembrar && t.incluir && !t.duplicado).forEach((t) => { S.profile.regras = FPIngest.aprenderRegra(S.profile.regras, t); ap = true; });
   if (ap) touch('profile');
   res.anos.forEach((y) => { if (y === S.year) touch('plan'); else savePlanNow(y).catch(() => toast('Não foi possível salvar o ano ' + y + '. Tente de novo.')); });
@@ -181,13 +235,14 @@ function aplicarIngestao() {
   if (meses.length) { if (S.view === 'despesas') gIrMes(Math.min(...meses)); else S.mes = Math.min(...meses); }
   const partes = [[res.despesas, 'gasto', 'gastos'], [res.rendas, 'entrada', 'entradas'], [res.investimentos, 'aporte', 'aportes'], [res.proventos, 'provento', 'proventos']].filter((x) => x[0]).map((x) => `${x[0]} ${x[0] === 1 ? x[1] : x[2]}`);
   if (res.conciliados) partes.push(`${res.conciliados} casados com o previsto`);
+  if (pos.length) partes.push(`${pos.length} ${pos.length === 1 ? 'saldo atualizado' : 'saldos atualizados'} na carteira`);
   S.ing = null; if (res.despesas && S.view !== 'despesas') S.view = 'despesas';
   const desfazer = () => {
     res.anos.forEach((y) => {
       if (antes.planos[y]) { S.plans[y] = antes.planos[y]; if (y === S.year) { S.plan = S.plans[y]; touch('plan'); } else savePlanNow(y).catch(() => toast('Não foi possível desfazer no ano ' + y + '.')); }
       else { delete S.plans[y]; Store.deletePlan(y, S.user).catch(() => {}); }
     });
-    S.profile.regras = antes.regras; touch('profile'); render(); toast('Importação desfeita.');
+    S.profile.regras = antes.regras; S.profile.carteira = antes.carteira; touch('profile'); render(); toast('Importação desfeita.');
   };
   setTimeout(() => { render(); const msg = voz('ingest_ok', { resumo: partes.join(', ') || 'nada novo' }); if (partes.length) toastAcao(msg, 'Desfazer', desfazer); else toast(msg); }, 0);
 }

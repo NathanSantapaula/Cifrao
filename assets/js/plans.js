@@ -34,6 +34,7 @@ const UPSELL = {
   relatorios: ['Relatórios avançados', 'Um relatório mensal pronto para imprimir ou levar à reunião, com resultado do mês, orçamento, carteira e a recomendação do assessor.'],
   carteira_recomendada: ['Carteira recomendada', 'Receba do seu assessor a carteira recomendada e aplique no seu painel com um clique.'],
   ingestao_invest: ['Aportes e proventos pelo extrato', 'Reconheça compras de ativos, aplicações e dividendos no extrato e leve cada um para a aba certa.'],
+  open_finance: ['Conectar banco (Open Finance)', 'Conecte banco, cartão e corretora uma vez e traga gastos, aplicações e resgates sem baixar extrato.'],
   ia_pdf: ['Leitura de PDFs com IA', 'Envie faturas e relatórios em PDF e deixe a IA extrair e categorizar os lançamentos.'],
 };
 function lockedHtml(recurso) {

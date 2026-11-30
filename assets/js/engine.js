@@ -477,7 +477,7 @@
   // recurso -> plano mínimo que o libera
   const RECURSOS = {
     fluxo: 'gratis', orcamento: 'gratis', ingestao: 'gratis', backup: 'gratis',
-    investimentos: 'investidor', proventos: 'investidor', patrimonio: 'investidor', carteira: 'investidor', ingestao_invest: 'investidor', importar: 'investidor',
+    investimentos: 'investidor', proventos: 'investidor', patrimonio: 'investidor', carteira: 'investidor', ingestao_invest: 'investidor', importar: 'investidor', open_finance: 'investidor',
     carteira_recomendada: 'completo', relatorios: 'completo', ia_pdf: 'completo', visao_consultor: 'completo',
     aporte_simples: 'gratis', // registrar aporte no modo Básico (o Básico é a tela do plano gratuito)
   };

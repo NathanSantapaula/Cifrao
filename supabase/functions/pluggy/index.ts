@@ -1,0 +1,92 @@
+// Supabase Edge Function: pluggy  (MODELO: revise, publique e teste antes de ligar em produção)
+// Open Finance pela Pluggy, só para planos pagos (Investidor e Assessoria).
+//   acao "token": cria um Connect Token para o front abrir o Pluggy Connect sem expor o clientSecret.
+//   acao "dados": lê contas, transações e investimentos de uma conexão (itemId) DO PRÓPRIO usuário.
+//   acao "remover": apaga a conexão na Pluggy (desconectar banco).
+// Nada é gravado aqui: o front leva tudo para a prévia de importação, e o cliente confere antes.
+// Segredos (supabase secrets set ...): PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET. Nunca no repositório (é público).
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'content-type': 'application/json' } });
+const PLUGGY = 'https://api.pluggy.ai';
+const UUID = /^[0-9a-f-]{36}$/i;
+
+async function apiKey(): Promise<string> {
+  const r = await fetch(PLUGGY + '/auth', {
+    method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ clientId: Deno.env.get('PLUGGY_CLIENT_ID'), clientSecret: Deno.env.get('PLUGGY_CLIENT_SECRET') }),
+  });
+  if (!r.ok) throw new Error('auth');
+  return (await r.json()).apiKey;
+}
+async function get(key: string, caminho: string) {
+  const r = await fetch(PLUGGY + caminho, { headers: { 'X-API-KEY': key } });
+  if (!r.ok) throw new Error('get ' + r.status);
+  return r.json();
+}
+// páginas de 500; para em 20 páginas (10 mil linhas) para não estourar o tempo da função
+async function todas(key: string, caminho: string, campoPagina: 'page' | 'after') {
+  const out: unknown[] = []; let pag: string | number | null = 1;
+  for (let i = 0; i < 20 && pag != null; i++) {
+    const sep = caminho.includes('?') ? '&' : '?';
+    const d = await get(key, campoPagina === 'page' ? `${caminho}${sep}pageSize=500&page=${pag}` : i ? `${caminho}${sep}after=${encodeURIComponent(String(pag))}` : caminho);
+    out.push(...(d.results ?? []));
+    if (campoPagina === 'page') pag = d.page < d.totalPages ? d.page + 1 : null;
+    else pag = d.next ? new URLSearchParams(String(d.next).replace(/^\?/, '')).get('after') : null;
+  }
+  return out;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  try {
+    const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
+    const { data: { user } } = await sb.auth.getUser();
+    if (!user) return json({ erro: 'Não autenticado.' }, 401);
+    const p = await req.json().catch(() => ({}));
+    // desconectar vale para qualquer plano: quem deixou de pagar também precisa poder apagar a conexão (LGPD)
+    const { data: ass } = await sb.from('assinaturas').select('plano,status').eq('user_id', user.id).maybeSingle();
+    if (p.acao !== 'remover' && (!ass || !['investidor', 'completo'].includes(ass.plano) || ass.status !== 'ativo')) return json({ erro: 'Conectar banco é recurso dos planos pagos.' }, 403);
+
+    const key = await apiKey();
+    const itemId = typeof p.itemId === 'string' && UUID.test(p.itemId) ? p.itemId : '';
+
+    if (p.acao === 'token') {
+      // itemId opcional: reabre uma conexão existente para renovar o consentimento
+      const r = await fetch(PLUGGY + '/connect_token', {
+        method: 'POST', headers: { 'content-type': 'application/json', 'X-API-KEY': key },
+        body: JSON.stringify({ clientUserId: user.id, ...(itemId ? { itemId } : {}) }),
+      });
+      if (!r.ok) return json({ erro: 'A Pluggy não gerou o token.' }, 502);
+      return json({ accessToken: (await r.json()).accessToken });
+    }
+
+    if (p.acao === 'dados') {
+      if (!itemId) return json({ erro: 'Conexão inválida.' }, 400);
+      const item = await get(key, '/items/' + itemId);
+      if (item.clientUserId !== user.id) return json({ erro: 'Conexão de outro usuário.' }, 403); // o itemId vem do navegador: nunca confiar nele sozinho
+      const desde = /^\d{4}-\d{2}-\d{2}$/.test(p.desde ?? '') ? p.desde : new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+      const contas = (await todas(key, '/accounts?itemId=' + itemId, 'page')) as { id: string; type: string; subtype: string; name: string }[];
+      const transacoes: unknown[] = [];
+      for (const c of contas) {
+        const t = await todas(key, `/v2/transactions?accountId=${c.id}&dateFrom=${desde}`, 'after');
+        transacoes.push(...t.map((x) => ({ ...(x as object), contaTipo: c.type, contaNome: c.name })));
+      }
+      // investimentos já vêm com as movimentações embutidas (transactions[])
+      const investimentos = await todas(key, '/investments?itemId=' + itemId, 'page').catch(() => []);
+      return json({ banco: item.connector?.name ?? '', desde, contas: contas.map((c) => ({ id: c.id, tipo: c.type, subtipo: c.subtype, nome: c.name })), transacoes, investimentos });
+    }
+    if (p.acao === 'remover') { // LGPD: desconectar apaga a conexão na Pluggy, não só no Cifrão
+      if (!itemId) return json({ erro: 'Conexão inválida.' }, 400);
+      const item = await get(key, '/items/' + itemId);
+      if (item.clientUserId !== user.id) return json({ erro: 'Conexão de outro usuário.' }, 403);
+      const r = await fetch(PLUGGY + '/items/' + itemId, { method: 'DELETE', headers: { 'X-API-KEY': key } });
+      if (!r.ok) return json({ erro: 'A Pluggy não desconectou agora.' }, 502);
+      return json({ ok: true });
+    }
+    return json({ erro: 'Ação inválida.' }, 400);
+  } catch (_e) {
+    return json({ erro: 'A Pluggy não respondeu agora.' }, 502);
+  }
+});

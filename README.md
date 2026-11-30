@@ -94,6 +94,15 @@ supabase secrets set LLM_MODEL=claude-sonnet-5-5             # opcional
 
 Depois, em `assets/js/config.js`, troque `ingestao.iaAtiva` para `true`. A função confere login, plano Assessoria e a pasta do arquivo, lê o PDF, devolve JSON validado pelo site e **apaga o arquivo** depois do uso. O conteúdo do documento é enviado ao provedor de IA: mantenha isso claro nos Termos e peça consentimento do cliente. O arquivo `supabase/functions/ingest-statement/index.ts` é um **modelo**: revise, publique e teste com um PDF seu antes de oferecer ao cliente.
 
+**Conectar banco pelo Open Finance (planos Investidor e Assessoria).** Fica desligado por padrão. Na janela de importação aparece **Conectar banco**: o cliente autoriza o banco, cartão ou corretora uma vez, e depois só toca em **Atualizar**. Contas, cartões e movimentações de investimento (aplicação = aporte, resgate = redução do aporte) dos últimos 90 dias caem na **mesma prévia**, junto com o **saldo de hoje** de cada investimento, que atualiza o "Tenho hoje" da carteira (dá para desmarcar), com as mesmas regras de categoria e sem duplicar. **Desconectar** apaga a conexão na Pluggy. Para ligar:
+
+```bash
+supabase functions deploy pluggy
+supabase secrets set PLUGGY_CLIENT_ID=... PLUGGY_CLIENT_SECRET=...   # só no servidor, nunca no repositório
+```
+
+Depois, em `assets/js/config.js`, troque `openFinance.ativo` para `true`. Com `conectores: [200]` o widget mostra só o **MeuPluggy**, que é gratuito: o cliente cria conta em meu.pluggy.ai, conecta os bancos lá e autoriza o Cifrão. A Pluggy limita isso a 5 conexões por titular e diz que é para uso pessoal. Com `conectores: []` aparecem todos os bancos, o que exige o plano Dados da Pluggy. Para testar com dados falsos, use `conectores: []` e `sandbox: true`, e escolha o banco "Pluggy Bank" (usuário `user-ok`, senha `password-ok`). Em produção, `sandbox: false`. A função confere login, plano pago e se a conexão é do próprio cliente. O arquivo `supabase/functions/pluggy/index.ts` é um **modelo**: publique e teste antes de oferecer.
+
 ## 5. Rendas, Investimentos e Proventos como painel de estudo
 
 Rendas, Investimentos, Proventos e Gastos têm, ao lado do ano, o mesmo seletor de período da Visão geral (últimos 3 ou 6 meses, ano todo ou qualquer intervalo de meses). Os números, as médias e os gráficos mês a mês passam a mostrar só esse período; em Gastos, esse seletor é o único: escolher um mês só (dois toques no mesmo mês) mostra a visão do mês, com o ritmo e o que mudou. O globo não usa período e o botão dele fica só na Visão geral.
@@ -322,7 +331,7 @@ Cobrem o motor de cálculo (parcelas, orçamento, lançamentos reais, permissõe
 
 ## 16. Bibliotecas externas (carregadas por CDN)
 
-`@supabase/supabase-js` 2.45.4 (jsDelivr, só quando o Supabase está configurado), `xlsx` 0.18.5 (cdnjs, só ao usar a importação de planilha) e a fonte Inter (Google Fonts, opcional). Para não depender de CDN, baixe os arquivos e aponte os endereços em `assets/js/store.js`, `assets/js/admin.js` e `index.html`.
+`@supabase/supabase-js` 2.45.4 (jsDelivr, só quando o Supabase está configurado), `xlsx` 0.18.5 (cdnjs, só ao usar a importação de planilha), Pluggy Connect 2.11.0 (cdn.pluggy.ai, só ao conectar banco) e a fonte Inter (Google Fonts, opcional). Para não depender de CDN, baixe os arquivos e aponte os endereços em `assets/js/store.js`, `assets/js/admin.js` e `index.html`.
 
 ## 17. Limitações conhecidas
 

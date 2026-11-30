@@ -59,11 +59,15 @@ window.FP_CONFIG = {
 
   // Ingestão por IA (PDF e relatórios): ligue só depois de publicar a Edge Function (supabase/functions/ingest-statement)
   ingestao: { iaAtiva: false, bucket: 'ingestao', funcao: 'ingest-statement' },
+  // Open Finance pela Pluggy (Edge Function supabase/functions/pluggy). Ligue só depois de publicar a função e cadastrar os segredos.
+  // conectores [200] = só o MeuPluggy (gratuito: o cliente conecta os bancos em meu.pluggy.ai e autoriza o Cifrão); [] = todos (plano pago da Pluggy).
+  // sandbox: true mostra o banco de teste da Pluggy (desligue em produção).
+  openFinance: { ativo: false, funcao: 'pluggy', conectores: [200], sandbox: true },
   // assistente do App com IA (Edge Function supabase/functions/assistente, Gemini Flash gratuito); desligado, ele responde só no aparelho
   assistente: { iaAtiva: true, funcao: 'assistente' },
 
   // Troca o plano mínimo de um recurso. Exemplo: recursos: { carteira: 'completo', importar: 'gratis' }
-  // Recursos: ingestao, orcamento, backup, investimentos, proventos, patrimonio, carteira, ingestao_invest, importar,
+  // Recursos: ingestao, orcamento, backup, investimentos, proventos, patrimonio, carteira, ingestao_invest, importar, open_finance,
   //           carteira_recomendada, relatorios, ia_pdf, visao_consultor. Planos: gratis, investidor, completo.
   recursos: {},
 

@@ -115,4 +115,20 @@ const neg = I.parseTabela([['Data do Negócio', 'Tipo de Movimentação', 'Merca
 ok(neg.formato === 'b3' && neg.relatorio === 'negociacao' && neg.transacoes[0].data === '2026-05-06' && neg.transacoes[0].valor === -1050 && neg.transacoes[1].valor === 120 && neg.transacoes[1].ativo.nome === 'PETR4', 'B3 negociação em planilha: datas do Excel, fracionário sem F');
 const planilha = I.parseTabela([['Data', 'Descrição', 'Valor'], [new Date(2026, 2, 2), 'SUPERMERCADO EXTRA', -210.45], ['05/03/2026', 'SALARIO', 8000]], { anoPadrao: 2026 });
 ok(planilha.formato === 'csv' && planilha.transacoes.length === 2 && planilha.transacoes[0].valor === -210.45 && planilha.transacoes[0].data === '2026-03-02', 'planilha .xlsx de extrato comum usa o mesmo caminho do CSV');
+// Open Finance (Pluggy): conta, cartão e investimentos no formato dos outros leitores
+const pg = I.parsePluggy({ banco: 'Pluggy Bank', transacoes: [
+  { id: 'a1', date: '2026-05-10T00:00:00.000Z', description: 'SUPERMERCADO', amount: -120.5, type: 'DEBIT', contaTipo: 'BANK' },
+  { id: 'a2', date: '2026-05-11T00:00:00.000Z', description: 'SALARIO', amount: 5000, type: 'CREDIT', contaTipo: 'BANK' },
+  { id: 'c1', date: '2026-05-12T00:00:00.000Z', description: 'NETFLIX.COM', amount: 55.9, type: 'DEBIT', contaTipo: 'CREDIT' }],
+  investimentos: [{ name: 'CDB Banco X', code: '', transactions: [{ id: 'i1', date: '2026-05-13', type: 'BUY', amount: 1000 }, { id: 'i2', date: '2026-05-20', type: 'SELL', amount: 300 }] }] });
+ok(pg.formato === 'pluggy' && pg.transacoes.length === 5, 'Pluggy: lê transações e movimentações de investimento');
+ok(pg.transacoes[0].valor === -120.5 && pg.transacoes[1].valor === 5000 && pg.transacoes[2].valor === -55.9 && pg.transacoes[0].data === '2026-05-10', 'Pluggy: sinais de conta e cartão (compra no cartão é saída)');
+ok(pg.transacoes[3].valor === -1000 && pg.transacoes[3].destino === 'investimento' && pg.transacoes[3].ativo.classe === "CDB's" && pg.transacoes[4].valor === 300, 'Pluggy: aplicação é aporte, resgate reduz o aporte');
+ok(pg.transacoes[0].fitid === 'pluggy:a1' && I.parsePluggy({}).avisos.length === 1, 'Pluggy: id estável contra duplicidade e aviso sem dados');
+const pgp = I.processar(I.parsePluggy({ transacoes: [{ id: 'z', date: '2026-05-10', description: 'UBER TRIP', amount: -30, type: 'DEBIT', contaTipo: 'BANK' }] }), { planos: {}, permiteInvest: true });
+ok(pgp.transacoes[0].destino === 'despesa', 'Pluggy: passa pela mesma categorização dos extratos');
+const pos = I.posicoesPluggy({ investimentos: [{ name: 'CDB Banco X', balance: 1234.567, status: 'ACTIVE', type: 'FIXED_INCOME' }, { name: 'Fundo Y', balance: 500, type: 'MUTUAL_FUND' }, { name: 'PGBL Z', balance: 900, type: 'SECURITY', subtype: 'PGBL' }, { name: 'Resgatado', balance: 0, status: 'TOTAL_WITHDRAWAL' }] });
+ok(pos.length === 3 && pos[0].valor === 1234.57 && pos[0].ativo.classe === "CDB's" && pos[1].ativo.classe === 'Fundos de investimento' && pos[2].ativo.classe === 'Previdência', 'Pluggy: posição de hoje por ativo, sem os resgatados');
+const pgm = I.parsePluggy({ investimentos: [{ name: 'Fundo Y', type: 'MUTUAL_FUND', balance: 500, transactions: [{ id: 'm', date: '2026-05-02', type: 'BUY', amount: 200 }] }] });
+ok(pgm.posicoes.length === 1 && pgm.transacoes[0].ativo.classe === pgm.posicoes[0].ativo.classe && pgm.avisos.length === 0, 'Pluggy: movimentação e posição caem no mesmo ativo');
 process.exit(bad ? 1 : 0);

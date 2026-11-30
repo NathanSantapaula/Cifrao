@@ -19,6 +19,7 @@ function politicaHtml(cfg, nuvem) {
     '<b>Diagnóstico:</b> patrimônio informado, renda, perfil de investidor (questionário) e objetivos.',
     '<b>Planejamento:</b> o que você lança ou importa: rendas, gastos, contas, parcelas, investimentos, proventos, carteira, metas e limites.',
     '<b>Arquivos de extrato:</b> CSV, OFX e planilhas são lidos no próprio aparelho; só os lançamentos que você confirma são gravados. O PDF lido por inteligência artificial (plano Assessoria) é enviado de forma temporária e apagado logo após a leitura.',
+    '<b>Open Finance (planos pagos, opcional):</b> se você conectar um banco, cartão ou corretora, o app lê as contas, os lançamentos e os investimentos dessa conexão (saldo e movimentações) para montar a prévia de importação. Só o que você confirma é gravado. A conexão fica registrada no seu perfil até você desconectar.',
     '<b>Preferências:</b> tema, cores, voz do painel e a organização das telas.',
     '<b>Cookies e armazenamento do navegador:</b> a sessão de login (essencial: sem ela você não entra) e as preferências (tema, menu, cores e a sua escolha deste aviso, guardada na chave <i>fp:cookies</i>). Não usamos cookies de publicidade, de análise nem ferramentas de rastreamento. Se um dia usarmos cookies opcionais, pediremos sua permissão antes, e recusar não impede o uso do app.',
   ]) + '<p>Não pedimos nem guardamos senhas de banco, números de cartão, documentos (CPF, RG) ou localização.</p>')}
@@ -26,6 +27,7 @@ function politicaHtml(cfg, nuvem) {
     '<b>Prestar o serviço que você contratou</b> (organizar finanças, calcular orçamento, metas e carteira): execução de contrato (art. 7º, V).',
     `<b>Atendimento pelo consultor</b> (ver seu cadastro e o diagnóstico; e, no plano Assessoria, o planejamento detalhado): consentimento (art. 7º, I), dado no cadastro e na contratação do plano.`,
     '<b>Leitura de PDF por inteligência artificial:</b> consentimento, a cada uso.',
+    '<b>Open Finance:</b> consentimento, dado por você na própria instituição ao conectar, e que pode ser revogado a qualquer momento em Desconectar ou no app do banco.',
     '<b>Respostas do assistente por inteligência artificial:</b> execução de contrato (art. 7º, V), só quando você faz uma pergunta.',
     '<b>Segurança da conta e prevenção de fraudes:</b> legítimo interesse (art. 7º, IX).',
     '<b>Cumprir obrigações legais ou atender autoridades</b>, quando houver: obrigação legal (art. 7º, II).',
@@ -35,11 +37,12 @@ function politicaHtml(cfg, nuvem) {
     `<b>${cons}</b>, o consultor: nome, contato, foto ou avatar e o diagnóstico (patrimônio informado, perfil e objetivos). O planejamento detalhado só fica visível se você contratar o plano Assessoria, e deixa de ficar se o plano for cancelado.`,
     '<b>Supabase</b> (banco de dados e login): guarda os dados com acesso restrito por conta. Os servidores podem ficar fora do Brasil; essa transferência internacional segue o art. 33 da LGPD, com as garantias contratuais do provedor.',
     '<b>GitHub Pages</b> (hospedagem do site) e as redes de entrega jsDelivr, cdnjs e Google Fonts: recebem o endereço IP do aparelho para entregar as páginas, bibliotecas e fontes, sem acesso aos seus dados financeiros.',
+    '<b>Pluggy</b> (plataforma brasileira de Open Finance): faz a conexão autorizada por você com bancos, cartões e corretoras e entrega ao app as contas, os lançamentos e os investimentos. Recebe o seu identificador no app, sem senha do banco. Desconectar ou excluir a conta apaga a conexão na Pluggy.',
     '<b>Anthropic</b> (provedor de inteligência artificial): só recebe o PDF quando você usa a leitura por IA, para extrair os lançamentos.',
     '<b>Groq</b> (inteligência artificial do assistente, servidores nos Estados Unidos): quando você faz uma pergunta ao assistente, recebe a pergunta e um resumo em números do seu planejamento (entradas, gastos por categoria, sobra, metas e sonhos), sem nome, e-mail, telefone ou ativos, só para escrever a resposta.',
     '<b>Autoridades</b>, apenas quando a lei ou uma ordem judicial exigir.',
   ]))}
-  ${sec('5. Por quanto tempo guardamos', `<p>Enquanto a sua conta existir. Ao excluir a conta, o cadastro, o perfil, o diagnóstico, os planejamentos e a assinatura são apagados na hora; cópias de segurança automáticas do provedor expiram em alguns dias. O PDF da leitura por IA é apagado logo após a leitura. No modo demonstração, tudo fica só neste navegador e some ao limpar os dados do site.</p>`)}
+  ${sec('5. Por quanto tempo guardamos', `<p>Enquanto a sua conta existir. Ao excluir a conta, o cadastro, o perfil, o diagnóstico, os planejamentos e a assinatura são apagados na hora; cópias de segurança automáticas do provedor expiram em alguns dias. O PDF da leitura por IA é apagado logo após a leitura. A conexão de Open Finance é apagada na Pluggy ao desconectar o banco ou excluir a conta. No modo demonstração, tudo fica só neste navegador e some ao limpar os dados do site.</p>`)}
   ${sec('6. Seus direitos', `<p>Pela LGPD (art. 18) você pode, a qualquer momento:</p>` + li([
     'confirmar que tratamos seus dados e ter acesso a eles;',
     'corrigir dados incompletos ou desatualizados;',

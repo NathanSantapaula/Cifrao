@@ -48,6 +48,7 @@ const Store = (() => {
     async saveRecomendacao() { throw erro('Disponível com o Supabase configurado.'); },
     async uploadIngest() { throw erro('A leitura de PDF por IA precisa do Supabase configurado.'); },
     async ingestIA() { throw erro('A leitura de PDF por IA precisa do Supabase configurado.'); },
+    async pluggy() { throw erro('Conectar banco precisa do Supabase configurado.'); },
     async deleteAccount() { lsKeys().filter((k) => k && k.startsWith('fp:')).forEach(lsDel); },
   };
 
@@ -149,6 +150,10 @@ const Store = (() => {
       // a IA pode pedir consultas ao app antes de responder (ia-consultas.js devolve os resultados com o mesmo contexto)
       if (Array.isArray(d.consultas) && d.consultas.length) return { consultas: d.consultas, contexto: d.contexto };
       return { texto: String(d.texto), acoes: Array.isArray(d.acoes) ? d.acoes : [], relatorio: d.relatorio && typeof d.relatorio === 'object' ? d.relatorio : null, visual: d.visual && typeof d.visual === 'object' ? d.visual : null };
+    },
+    async pluggy(body) { // Open Finance: acao 'token' (abre o widget) ou 'dados' (lê uma conexão do próprio usuário)
+      const r = await sb.functions.invoke((CFG.openFinance && CFG.openFinance.funcao) || 'pluggy', { body });
+      if (r.error || !r.data || r.data.erro) throw erro((r.data && r.data.erro) || 'O Open Finance não respondeu agora. Tente de novo em instantes.'); return r.data;
     },
     async ingestIA(payload) {
       const r = await sb.functions.invoke((CFG.ingestao && CFG.ingestao.funcao) || 'ingest-statement', { body: payload });

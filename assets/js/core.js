@@ -181,7 +181,9 @@ function resetSession() {
   Object.assign(S, { user: null, profile: null, plans: {}, plan: null, year: null, C: null, screen: 'landing', view: 'geral', adminOpen: false, authMode: 'login', authErr: '', authMsg: '', ob: null, clients: null, isAdmin: false, recomendacao: null, visao: null, ing: null, notifOpen: false, notifs: [], notifVistos: null, assinatura: { plano: 'gratis', status: 'ativo' } });
 }
 async function excluirConta() {
-  await flush(); await Store.deleteAccount(S.user);
+  await flush();
+  for (const it of (S.profile && S.profile.pluggyItens) || []) await Store.pluggy({ acao: 'remover', itemId: it.id }).catch(() => {}); // LGPD: apaga também as conexões na Pluggy
+  await Store.deleteAccount(S.user);
   try { Object.keys(localStorage).filter((k) => k.startsWith('fp:')).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); } catch (e) { /* ignora */ }
   resetSession(); render(); toast('Sua conta e seus dados foram excluídos.');
 }
