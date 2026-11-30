@@ -129,6 +129,10 @@ function abDados() {
 // a cena precisa de patrimônio para existir
 const aberturaPode = () => !!(S.plan && S.C && temRecurso('patrimonio') && S.C.patrimonio[abMesDe(S.plan.year)] > 0);
 const abOpcoes = () => Object.assign({}, ABERTURA_PADRAO, (S.profile && S.profile.abertura) || {});
+// ícones dos botões da capa (traço, cor do texto)
+const AB_IC_APP = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
+const AB_IC_PLANETA = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M17.6 9.2c2.9-.9 4.6-.7 4.9.1.5 1.6-4.3 4.8-10.6 6.9S.9 18.6.4 17c-.3-.8.8-2.1 3.3-3.6"/></svg>';
+const AB_IC_IR = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
 function abAbrir(capa) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
   const D = abDados(); const el = document.createElement('div'); el.className = 'ab' + (capa ? ' ab-capa' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Boas-vindas ao seu universo financeiro');
   const intro = capa && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
@@ -145,7 +149,7 @@ function abAbrir(capa) { // capa: primeiro nível (globo grande embaixo, título
     <div class="ab-card" hidden role="status"></div>
     <button class="ab-entrar" type="button">Entrar no meu painel<span aria-hidden="true">→</span></button>
     <div class="ab-capa-c"><div class="ab-capa-logo">${logoMarca()}</div><h1 class="ab-capa-t">Seu planeta<br>financeiro</h1>
-      <div class="ab-capa-b"><button class="hp-btn lg ab-capa-entrar" type="button">Acessar app<span aria-hidden="true">→</span></button><button class="hp-btn lg vidro ab-capa-ver" type="button">Ver meu planeta<span aria-hidden="true">→</span></button></div></div>`;
+      <div class="ab-capa-b"><button class="hp-btn lg ab-capa-entrar" type="button"><i class="ab-bi" aria-hidden="true">${AB_IC_APP}</i><span class="ab-bt">Acessar app</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button><button class="hp-btn lg vidro ab-capa-ver" type="button"><i class="ab-bi" aria-hidden="true">${AB_IC_PLANETA}</i><span class="ab-bt">Ver meu planeta</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button></div></div>`;
   document.body.appendChild(el); document.documentElement.classList.add('sem-rolagem');
   const cv = el.querySelector('.ab-cv'); const ctx = cv.getContext('2d');
   AB = { el, cv, ctx, D, t0: performance.now(), rotY: 0.7, rotX: -0.28, vY: 0, vX: 0, arr: null, mouse: null, alvos: [], sel: null, raf: 0, calmo: abCalmo(),

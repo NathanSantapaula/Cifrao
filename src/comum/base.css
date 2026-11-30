@@ -2611,7 +2611,7 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 /* abertura do app (abIntro): o mascote pula e pisca, a escrita se traça, "Olá, nome", depois o globo sobe e a capa entra */
 .ab-intro { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; cursor: pointer; }
 .ab-intro > * { grid-area: 1 / 1; }
-.ab-i-cif { width: 128px; height: 128px; --cif-body: #0B0B0C; --cif-eyes: #fff; /* mascote preto de olhos brancos */ animation: abIcifEntra .85s linear both, abIcifSai .4s var(--ease-out) 1950ms forwards; }
+.ab-i-cif { width: 128px; height: 128px; --cif-body: #0B0B0C; --cif-eyes: #FFFFFF; /* mascote preto de olhos brancos (6 dígitos: o mascote só lê assim) */ animation: abIcifEntra .85s linear both, abIcifSai .4s var(--ease-out) 1950ms forwards; }
 .ab-i-cif .cifrao { display: block; width: 100%; height: 100%; filter: drop-shadow(0 12px 22px color-mix(in srgb, var(--bas-tom-2, #1F4FF5) 40%, transparent)); } .ab-i-cif .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .ab-i-onda { width: 150px; height: 150px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--bas-tom-1, #5B8CFF) 65%, transparent); opacity: 0; animation: abIonda 1.1s var(--ease-out) 900ms; }
 .ab-i-onda + .ab-i-onda { animation-delay: 1080ms; }
