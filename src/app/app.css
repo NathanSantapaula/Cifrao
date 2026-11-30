@@ -4576,13 +4576,3 @@ html[data-topo]:not([data-topo="azul"]):not([data-topo="tema"]) .bas-at-logo { b
 .bas-ih-i b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 500; }
 .bas-ih-i small { font-size: 15px; color: var(--ink-3); }
 .bas-ih-i:active { opacity: .6; }
-
-/* barra resumida (Gastos e Patrimônio): as três abas pequenas à esquerda, a atual marcada, e a caixa de inserir mais baixa */
-body.bas-nav-mini[data-ui="basico"][data-screen="app"] .tabbar { gap: 4px; padding: 4px; }
-body.bas-nav-mini .tabbar .bas-tabs { display: flex; gap: 2px; }
-body.bas-nav-mini .tabbar .bas-tabs button:not([aria-current]) { display: grid; }
-body.bas-nav-mini[data-ui="basico"] .tabbar .bas-tabs button { width: 38px; height: 38px; min-height: 38px; padding: 0; place-items: center; }
-body.bas-nav-mini[data-ui="basico"] .tabbar .bas-tabs button:not([aria-current]) { background: transparent !important; }
-body.bas-nav-mini[data-ui="basico"] .tabbar .bas-tabs svg { width: 19px; height: 19px; }
-body.bas-nav-mini .tabbar .bas-ins-b { height: 38px; padding: 0 12px; gap: 7px; font-size: 14px; }
-body.bas-nav-mini .tabbar .bas-ins-b svg { width: 15px; height: 15px; }

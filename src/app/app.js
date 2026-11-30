@@ -86,7 +86,7 @@ function basInsHtml(a) {
   return `<div class="bas-ins"><button class="bas-ins-b" ${at}>${I.plus}<span>${rot}</span></button></div>`;
 }
 // em Gastos e Patrimônio a barra fica resumida: o ícone da aba, a caixa de inserir e o Cifrão.
-// As outras abas ficam pequenas ao lado e trocam direto; tocar na aba atual abre a barra inteira; rolar a tela resume de novo
+// Tocar no ícone abre as abas para trocar; rolar a tela resume de novo
 function basNavMiniLigar() {
   const a0 = () => (document.querySelector('#tabbar .bas-tabs button[aria-current]') || {}).dataset?.v || '';
   const b = document.body; const tb = document.querySelector('#tabbar'); if (!tb) return;
@@ -95,7 +95,7 @@ function basNavMiniLigar() {
   if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }
   b.classList.toggle('bas-nav-mini', mini);
   if (!tb.dataset.mini) { tb.dataset.mini = '1';
-    tb.addEventListener('click', (e) => { const bt = e.target.closest('.bas-tabs button'); if (!b.classList.contains('bas-nav-mini') || !bt || !bt.hasAttribute('aria-current')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }, true);
+    tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }, true);
     addEventListener('scroll', () => { if (!b.classList.contains('bas-nav-mini') && tb.querySelector('.bas-ins')) b.classList.add('bas-nav-mini'); }, { passive: true }); }
 }
 // barra de abas no jeito do iPhone: uma lente de vidro marca a aba e desliza até a nova; segurar e arrastar leva a lente
