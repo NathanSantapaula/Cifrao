@@ -3097,7 +3097,7 @@ function basIaxPulo() {
   const av = document.createElement('span'); av.className = 'bas-iax-av'; av.setAttribute('aria-hidden', 'true'); let y = null; let casa = null;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ajeita = () => {
-    const ult = [...log.querySelectorAll('.ia-m.ia')].pop(); if (!ult) return;
+    const ult = [...log.querySelectorAll('.ia-m.ia:not(.dig)')].pop(); if (!ult) return;
     if (!av.isConnected) { log.prepend(av); casa = cif.parentElement; av.appendChild(cif); }
     const ny = ult.offsetTop; if (ny === y) return; const de = y; y = ny;
     if (de == null || quieto) { av.style.transform = `translateY(${ny}px)`; return; }

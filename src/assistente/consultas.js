@@ -352,14 +352,94 @@ function iaVisLimpa(v) {
 // resposta local (sem nuvem): os números da resposta viram kpis
 const IAV_ROT = { receita: 'Entradas', gasto: 'Gastos', sobra: 'Sobra', restante: 'Ainda pode gastar', porDia: 'Por dia', aportado: 'Investido', meta: 'Meta', falta: 'Falta', areaValor: 'Na categoria', noAno: 'No ano', alvo: 'Alvo', media: 'Média', extra: 'Extra', aporte: 'Aporte', livre: 'Livre', restaria: 'Restaria', excesso: 'Passou', parcela: 'Parcela', projecao: 'Previsão', valor: 'Valor', ate: 'Até', pct: 'Percentual', pctArea: 'Das entradas' };
 function iaVisLocal(r) {
+  const esp = r ? ivEspecial(r) : null; if (esp) return { componentes: [esp], referencias: [] };
   const v = (r && r.vars) || {}; const itens = Object.keys(v).filter((k) => IAV_ROT[k] && Number.isFinite(+v[k]) && v[k] !== '' && v[k] != null).slice(0, 4)
     .map((k) => ({ rotulo: IAV_ROT[k], valor: IA_PCT.includes(k) ? +v[k] * 100 : +v[k], unidade: IA_PCT.includes(k) ? 'pct' : 'reais' }));
-  return itens.length ? { componentes: [{ tipo: 'kpis', titulo: '', frase: '', unidade: 'reais', itens }], referencias: [] } : null;
+  return itens.length ? { componentes: [{ tipo: 'iv_lista', titulo: '', frase: '', unidade: 'reais', itens }], referencias: [] } : null;
+}
+/* ---------- visuais especializados da resposta local: cada tipo de pergunta tem o seu desenho (sem o bloco azul padrão) ---------- */
+const IV_COR = ['#3B6CFF', '#19B7A5', '#F08A3C', '#8B6CFF', '#F0598A', '#9AA3B2'];
+const IV_MES = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
+// valor que cabe na tela: de 100 mil para cima vira "R$ 78,6 mil" / "R$ 1,2 mi"
+const ivR = (v, curto) => { v = +v || 0; const a = Math.abs(v); if (typeof S !== 'undefined' && S.privado) return brl(v);
+  if (!curto || a < 1e5) return brl(v); const s = v < 0 ? '−' : '';
+  return a >= 1e6 ? `${s}R$ ${(a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : `${s}R$ ${(a / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e5 ? 0 : 1 })} mil`; };
+const ivP = (f) => `${Math.round((+f || 0) * 100)}%`;
+const ivF = (x) => Math.max(0, Math.min(1, +x || 0)).toFixed(3);
+function ivDados() { try { return iaDados(); } catch (e) { return {}; } }
+// monta o componente certo para a intenção da pergunta; null = cai na lista simples
+function ivEspecial(r) {
+  const v = r.vars || {}; const ch = r.chave || ''; const id = r.id; let d = null; const D = () => d || (d = ivDados());
+  const C = () => D().C; const m = () => (D().mes != null ? D().mes : new Date().getMonth());
+  const fluxo = (titulo, ent, sai, extra) => ({ tipo: 'iv_fluxo', titulo, ent: +ent || 0, sai: +sai || 0, extra });
+  if (['resumo', 'mes_passado', 'ano'].includes(id) && v.receita != null) return fluxo(id === 'ano' ? 'O ano até agora' : id === 'mes_passado' ? `Como foi ${v.mesAnt || 'o mês passado'}` : `Seu ${v.mes || 'mês'}`, v.receita, v.gasto, v.aportado);
+  if (id === 'sobra' && C()) return fluxo(`Seu ${v.mes || 'mês'}`, C().receita[m()], C().despesas[m()]);
+  if ((id === 'gastos' || id === 'fixos' || ch === 'ia_dica_area') && D().areas) {
+    const it = Object.keys(D().areas).map((a) => ({ rotulo: a, valor: +D().areas[a] || 0 })).filter((x) => x.valor > 0).sort((a, b) => b.valor - a.valor);
+    if (it.length) { const top = it.slice(0, 4); const resto = it.slice(4).reduce((s, x) => s + x.valor, 0); if (resto > 0) top.push({ rotulo: 'Outros', valor: resto });
+      return { tipo: 'iv_cat', titulo: `Gastos por categoria · ${v.mes || ''}`.replace(/ · $/, ''), itens: top, total: it.reduce((s, x) => s + x.valor, 0) }; }
+  }
+  if (id === 'orcamento' && C() && +C().orcamento[m()] > 0) return { tipo: 'iv_medidor', titulo: `Orçamento de ${v.mes || 'mês'}`, gasto: +C().despesas[m()] || 0, limite: +C().orcamento[m()], porDia: v.porDia, mes: m() };
+  if (ch === 'ia_livre_hoje') return { tipo: 'iv_dia', titulo: 'Para gastar até o fim do mês', porDia: v.porDia, restante: v.restante, dias: v.dias };
+  if (id === 'previsao' && C() && v.projecao != null) return { tipo: 'iv_medidor', titulo: 'Como o mês deve fechar', gasto: +v.projecao, limite: +C().receita[m()] || 0, rotuloLimite: 'Entradas', rotuloGasto: 'Gasto previsto', porDia: v.porDia, mes: m(), previsto: true };
+  if (['compra', 'investir', 'produto'].includes(id) && v.valor > 0) {
+    if (v.n && v.parcela) return { tipo: 'iv_cabe', titulo: `${v.n}x de ${ivR(v.parcela)}`, custa: +v.parcela, tem: +v.sobra || 0, rotuloCusta: 'Parcela', rotuloTem: 'Sobra por mês', n: v.n };
+    const tem = v.livre != null ? v.livre : v.sobra != null ? (+v.sobra || 0) + (+v.valor || 0) : v.restante != null ? (+v.restante || 0) + (+v.valor || 0) : null;
+    if (tem != null) return { tipo: 'iv_cabe', titulo: id === 'compra' ? 'Essa compra cabe?' : 'Esse valor cabe?', custa: +v.valor, tem: +tem, rotuloCusta: id === 'compra' ? 'Custa' : 'Quer investir', rotuloTem: 'Você tem livre', meses: v.meses };
+  }
+  if (id === 'aporte' && (v.aportado != null || v.valor != null)) return { tipo: 'iv_pilha', titulo: `Investimentos de ${v.mes || 'mês'}`, partes: [{ rotulo: 'Já investido', valor: +v.aportado || 0 }, { rotulo: ch === 'ia_disp_acima' ? 'Acima da meta' : 'Ainda dá', valor: ch === 'ia_disp' || ch === 'ia_disp_acima' ? +v.valor || 0 : 0 }] };
+  if (id === 'meta' && v.meta > 0) return { tipo: 'iv_anel', titulo: 'Meta de investir no mês', f: v.aportado / v.meta, nome: ivR(v.aportado) + ' de ' + ivR(v.meta), fatos: v.falta > 0 ? [['Falta', ivR(v.falta, true)]] : [['Meta', 'batida']] };
+  if (id === 'objetivos' && v.pct != null && v.nome) return { tipo: 'iv_anel', titulo: 'Objetivo', f: v.pct, nome: v.nome, fatos: [v.falta > 0 ? ['Falta', ivR(v.falta, true)] : null, v.quando ? ['Previsão', v.quando] : null, v.extra > 0 ? ['Extra por mês', ivR(v.extra, true)] : null].filter(Boolean) };
+  if (ch === 'ia_guardar' && C()) { const rc = +C().receita[m()] || 0; return { tipo: 'iv_anel', titulo: 'Quanto da renda sobrou', f: Math.max(0, v.pct), nome: 'O ideal é guardar 20%', marca: .2, fatos: [['Sobrou', ivR(v.sobra, true)], ['Ideal', ivR(rc * .2, true)]] }; }
+  if (ch === 'ia_reserva') return { tipo: 'iv_degraus', titulo: 'Reserva de emergência', itens: [{ rotulo: '1 mês', valor: v.media }, { rotulo: '6 meses', valor: v.alvo, meta: true }, { rotulo: '12 meses', valor: v.ate }] };
+  const serie = (titulo, arr, rot) => { const n = m() + 1; const xs = (arr || []).slice(0, n).map((x) => +x || 0); return xs.some((x) => x > 0) ? { tipo: 'iv_serie', titulo, vals: xs, atual: n - 1, rotulo: rot } : null; };
+  if (id === 'patrimonio' && C()) return serie('Patrimônio mês a mês', C().patrimonio, 'Patrimônio');
+  if (id === 'renda' && C()) return serie('Entradas mês a mês', C().receita, 'Entradas');
+  if (id === 'proventos' && C()) return serie('Proventos mês a mês', C().faturamento, 'Proventos');
+  return null;
+}
+function ivHtml(c) {
+  if (c.tipo === 'iv_fluxo') { const mx = Math.max(c.ent, c.sai, 1); const s = c.ent - c.sai;
+    return `<div class="iv-fl"><div class="iv-fl-r" style="--f:${ivF(c.ent / mx)}"><span>Entrou</span><b>${ivR(c.ent, true)}</b><i class="ent"></i></div>
+      <div class="iv-fl-r" style="--f:${ivF(c.sai / mx)}"><span>Saiu</span><b>${ivR(c.sai, true)}</b><i class="sai"></i></div>
+      <div class="iv-fl-t ${s >= 0 ? 'ok' : 'neg'}"><span>${s >= 0 ? 'Sobrou' : 'Faltou'}</span><b>${ivR(Math.abs(s), true)}</b>${c.ent > 0 ? `<small>${ivP(Math.abs(s) / c.ent)} das entradas</small>` : ''}</div>
+      ${c.extra > 0 ? `<p class="iv-nota">${ivR(c.extra, true)} foram para os investimentos</p>` : ''}</div>`; }
+  if (c.tipo === 'iv_cat') return `<div class="iv-cat"><div class="iv-cat-h"><b>${ivR(c.total, true)}</b><small>no total</small></div>
+      <div class="iv-cat-b">${c.itens.map((x, k) => `<i style="flex:${Math.max(.02, x.valor / c.total).toFixed(3)};--c:${IV_COR[k % IV_COR.length]};--k:${k}"></i>`).join('')}</div>
+      <ul>${c.itens.map((x, k) => `<li style="--c:${IV_COR[k % IV_COR.length]};--k:${k}"><em></em><span><b>${esc(x.rotulo)}</b><small>${ivP(x.valor / c.total)} dos gastos</small></span><strong>${ivR(x.valor, true)}</strong></li>`).join('')}</ul></div>`;
+  if (c.tipo === 'iv_medidor') { const f = c.limite > 0 ? c.gasto / c.limite : 0; const hoje = new Date(); const dm = new Date(hoje.getFullYear(), c.mes + 1, 0).getDate(); const esp = c.previsto ? null : hoje.getDate() / dm;
+    const est = f > 1 ? 'neg' : esp != null && f > esp + 0.08 ? 'alerta' : 'ok';
+    return `<div class="iv-md ${est}" style="--f:${ivF(f)}"><div class="iv-md-n"><b>${ivP(f)}</b><span>${f > 1 ? 'passou do limite' : c.previsto ? 'das entradas' : 'do orçamento usado'}</span></div>
+      <div class="iv-md-b"><i></i>${esp != null ? `<em style="--e:${ivF(esp)}" title="Onde deveria estar hoje"></em>` : ''}</div>
+      <div class="iv-md-l"><span><small>${c.rotuloGasto || 'Gasto'}</small><b>${ivR(c.gasto, true)}</b></span><span><small>${c.rotuloLimite || 'Limite'}</small><b>${ivR(c.limite, true)}</b></span>${c.porDia > 0 ? `<span><small>Por dia</small><b>${ivR(c.porDia, true)}</b></span>` : ''}</div>
+      ${esp != null ? `<p class="iv-nota">A marca mostra onde o gasto deveria estar hoje.</p>` : ''}</div>`; }
+  if (c.tipo === 'iv_dia') { const n = Math.max(1, Math.min(31, +c.dias || 1));
+    return `<div class="iv-dia"><div class="iv-dia-n"><b>${ivR(c.porDia, true)}</b><span>por dia</span></div><div class="iv-dia-p" aria-label="${n} dias">${Array.from({ length: n }, (_, k) => `<i style="--k:${k}"></i>`).join('')}</div>
+      <p class="iv-nota">${n} ${n === 1 ? 'dia' : 'dias'} · ${ivR(c.restante, true)} no total</p></div>`; }
+  if (c.tipo === 'iv_cabe') { const mx = Math.max(c.custa, c.tem, 1); const ok = c.custa <= c.tem;
+    return `<div class="iv-cb ${ok ? 'ok' : 'neg'}"><div class="iv-cb-r" style="--f:${ivF(c.tem / mx)}"><span>${c.rotuloTem}</span><b>${ivR(c.tem, true)}</b><i class="tem"></i></div>
+      <div class="iv-cb-r" style="--f:${ivF(c.custa / mx)}"><span>${c.rotuloCusta}</span><b>${ivR(c.custa, true)}</b><i class="custa"></i></div>
+      <div class="iv-cb-v">${ok ? `Cabe · sobram ${ivR(c.tem - c.custa, true)}` : `Faltam ${ivR(c.custa - c.tem, true)}`}${!ok && c.meses ? ` · ~${c.meses} ${c.meses === 1 ? 'mês' : 'meses'} guardando` : ''}</div></div>`; }
+  if (c.tipo === 'iv_pilha') { const t = c.partes.reduce((s, x) => s + x.valor, 0) || 1;
+    return `<div class="iv-cat iv-pl"><div class="iv-cat-h"><b>${ivR(c.partes[0].valor, true)}</b><small>já investido</small></div>
+      <div class="iv-cat-b">${c.partes.map((x, k) => `<i style="flex:${Math.max(.02, x.valor / t).toFixed(3)};--c:${k ? '#19B7A5' : '#3B6CFF'};--k:${k}"></i>`).join('')}</div>
+      <ul>${c.partes.map((x, k) => `<li style="--c:${k ? '#19B7A5' : '#3B6CFF'};--k:${k}"><em></em><span><b>${x.rotulo}</b></span><strong>${ivR(x.valor, true)}</strong></li>`).join('')}</ul></div>`; }
+  if (c.tipo === 'iv_anel') { const f = Math.max(0, +c.f || 0); const R = 34; const L = 2 * Math.PI * R; const est = f >= 1 ? 'ok' : f >= .6 ? 'perto' : '';
+    return `<div class="iv-an ${est}"><div class="iv-an-g"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="${R}" class="tr"/><circle cx="42" cy="42" r="${R}" class="fi" style="--L:${L.toFixed(1)};--o:${(L * (1 - Math.min(1, f))).toFixed(1)}"/>${c.marca ? `<circle cx="42" cy="42" r="${R}" class="mk" style="--L:${L.toFixed(1)};--m:${(L * c.marca).toFixed(1)}"/>` : ''}</svg><b>${ivP(f)}</b></div>
+      <div class="iv-an-t"><strong>${esc(c.nome)}</strong>${c.fatos.map(([a, b]) => `<span><small>${a}</small><b>${esc(b)}</b></span>`).join('')}</div></div>`; }
+  if (c.tipo === 'iv_degraus') { const mx = Math.max(...c.itens.map((x) => +x.valor || 0), 1);
+    return `<div class="iv-dg">${c.itens.map((x, k) => `<div class="${x.meta ? 'meta' : ''}" style="--f:${ivF((+x.valor || 0) / mx)};--k:${k}"><b>${ivR(x.valor, true)}</b><i></i><small>${x.rotulo}${x.meta ? ' · ideal' : ''}</small></div>`).join('')}</div>`; }
+  if (c.tipo === 'iv_serie') { const mx = Math.max(...c.vals, 1); const ini = Math.max(0, c.vals.length - 12);
+    return `<div class="iv-sr"><div class="iv-sr-n"><b>${ivR(c.vals[c.atual], true)}</b><span>${c.rotulo} em ${MES_LONGO[c.atual % 12]}</span></div>
+      <div class="iv-sr-g">${c.vals.slice(ini).map((x, k) => `<span class="${k + ini === c.atual ? 'on' : ''}" style="--f:${ivF(x / mx)};--k:${k}"><i></i><small>${IV_MES[(k + ini) % 12]}</small></span>`).join('')}</div></div>`; }
+  if (c.tipo === 'iv_lista') return `<ul class="iv-ls">${c.itens.map((x) => `<li><span>${esc(x.rotulo)}</span><b>${x.unidade === 'pct' ? esc(iarFmt(x.valor, 'pct')) : ivR(x.valor, true)}</b></li>`).join('')}</ul>`;
+  return '';
 }
 const iavB = (x, u) => `<b data-conta="${iaqR(x)}" data-f="${u}">${esc(iarFmt(x, u))}</b>`;
 const iavBarras = (itens, u, num) => { const mx = Math.max(1e-9, ...itens.map((x) => Math.abs(x.valor || 0)));
   return `<ul class="iav-bar">${itens.map((x, k) => `<li style="--k:${k};--f:${(Math.abs(x.valor || 0) / mx).toFixed(3)}">${num ? `<em>${k + 1}</em>` : ''}<span>${esc(x.rotulo)}</span>${iavB(x.valor, x.unidade || u)}<i></i></li>`).join('')}</ul>`; };
 function iavCompHtml(c) {
+  if (String(c.tipo).startsWith('iv_')) return ivHtml(c);
   const u = c.unidade;
   if (c.tipo === 'kpis') return `<div class="iav-kpi">${c.itens.map((x, k) => `<div style="--k:${k}"><small>${esc(x.rotulo)}</small>${iavB(x.valor, x.unidade || u)}${x.variacao != null ? `<span class="iav-var ${(x.variacao >= 0) !== !!x.inverso ? 'sobe' : 'desce'}">${Math.abs(x.variacao) < 0.05 ? '= estável' : `${x.variacao >= 0 ? '▲' : '▼'} ${esc(fmtPct(Math.abs(x.variacao)))}`}</span>` : ''}</div>`).join('')}</div>`;
   if (c.tipo === 'comparacao' || c.tipo === 'ranking') return iavBarras(c.itens, u, c.tipo === 'ranking');
@@ -378,7 +458,7 @@ function iavPos(c, txt) {
 function iaVisHtml(m, i, voz) {
   const v = m.vis || (!m.ai && m.r ? iaVisLocal(m.r) : null); if (!v) return '';
   const txt = String(m.ai ? iaTxtIa(m.ai) : '').replace(/\s+/g, ' ').trim();
-  const cs = v.componentes.map((c, k) => `<div class="iav" style="--k:${k}" data-c0="${iavPos(c, txt)}">${c.titulo ? `<small class="iav-t">${esc(c.titulo)}</small>` : ''}${iavCompHtml(c)}</div>`).join('');
+  const cs = v.componentes.map((c, k) => `<div class="iav${String(c.tipo).startsWith('iv_') ? ' iv' : ''}" style="--k:${k}" data-c0="${iavPos(c, txt)}">${c.titulo ? `<small class="iav-t">${esc(c.titulo)}</small>` : ''}${iavCompHtml(c)}</div>`).join('');
   const refs = v.referencias.length ? `<div class="iav-refs">${v.referencias.map((r) => (r.tela ? `<button type="button" class="iav-ref" data-act="iav-ref" data-tela="${esc(r.tela)}">${esc(r.rotulo)}<span aria-hidden="true">›</span></button>` : `<span class="iav-ref">${esc(r.rotulo)}</span>`)).join('')}</div>` : '';
   return `<div class="iav-l${voz ? ' voz' : ''}">${cs}${refs}</div>`;
 }
