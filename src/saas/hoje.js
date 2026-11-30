@@ -87,7 +87,7 @@ function perRotulo(curto) {
 }
 // "nos últimos 3 meses", "de março a maio", "em abril" ou "em 2026"
 function perFrase() { const n = perAtalho(); if (n === 12) return 'em ' + S.year; if (n) return 'nos ' + PER_ATALHOS.find((a) => a[0] === n)[1].toLowerCase(); const [de, ate] = perIntervalo(); return de === ate ? 'em ' + MES_LONGO[de] : 'de ' + MES_LONGO[de] + ' a ' + MES_LONGO[ate]; }
-const I_CAL = ic('<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3"/><path d="M8 14.5h.01M12 14.5h.01M16 14.5h.01"/>');
+const I_CAL = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M6.9 7l.2 .3 .2 .2 .3 .2 .4 .1 .4-.1 .3-.2 .2-.2 .2-.3 .1-.4-.1-4.4-.1-.3-.2-.3-.4-.3-.6 0-.3 .1-.4 .3-.2 .3-.1 .4 0 4.2zM15 7.1l.2 .3 .3 .2 .3 .1 .4 0 .3-.1 .3-.2 .2-.3 .1-.3 0-4.6-.1-.3-.2-.3-.3-.2-.3-.1-.4 0-.5 .2-.3 .4-.1 .3-.1 4.4zM3.3 19.3l.3 .6 .4 .5 .5 .4 .6 .3 .6 .3 .6 .1 .7 .1 10 0 .7-.1 .6-.1 .6-.3 .6-.3 .5-.4 .4-.5 .3-.6 .3-.6 .1-.6 .1-.7 0-6.7-18.4 0 0 6.7 .1 .7 .1 .6zM9 14.4l-.1 .4-.4 .4-.3 .2-.6 0-.5-.2-.3-.3-.2-.5 0-.4 .1-.4 .4-.4 .3-.2 .6 0 .5 .2 .3 .3 .2 .5zM13.2 14.4l-.2 .5-.3 .3-.3 .2-.6 0-.5-.2-.3-.3-.2-.3 0-.6 .2-.5 .3-.3 .3-.2 .6 0 .5 .2 .3 .3 .2 .3zM17.4 14.4l-.2 .5-.3 .3-.5 .2-.4 0-.5-.2-.3-.3-.2-.3 0-.6 .2-.5 .3-.3 .5-.2 .4 0 .5 .2 .3 .3 .2 .5zM9.1 18l-.2 .6-.2 .3-.5 .3-.4 0-.4 0-.5-.3-.2-.3-.2-.6 .1-.4 .3-.5 .5-.3 .4 0 .4 0 .5 .3 .2 .3zM13.2 18l0 .4-.3 .5-.5 .3-.4 0-.4 0-.5-.3-.3-.5 0-.4 0-.4 .3-.5 .5-.3 .4 0 .4 0 .5 .3 .3 .5z"/><path fill-opacity=".42" d="M5.8 4.6l-.7 .3-.6 .3-.5 .4-.4 .5-.3 .6-.3 .6-.1 .6-.1 1.7 18.4 0-.1-1.7-.1-.6-.3-.6-.3-.6-.4-.5-.5-.4-.6-.3-.6-.3-.1 0 0 2.3-.1 .5-.1 .3-.4 .4-.3 .4-.5 .2-.7 .1-.7 0-.5-.2-.4-.4-.5-.5-.1-.3-.1-.5 0-2.5-3.6 0 0 2.3 0 .3-.2 .5-.4 .6-.3 .4-.5 .2-.7 .1-.5 0-.7-.2-.4-.4-.5-.5-.2-.5 0-.3z"/></g>');
 function periodoHtml(anos) { // anos: lista de anos do plano; com ela, o mesmo botão escolhe o ano e o período
   const [de, ate] = perIntervalo(); const ini = S.perIni; const at = perAtalho(); const ref = perRef();
   const meses = MES.map((m, i) => {
@@ -274,7 +274,7 @@ function simCalc(b, st) {
 }
 
 // ícone do "E se?": o botão fica no card do objetivo (objetivos.js), ao lado da seta para Meus objetivos
-const I_SIM = ic('<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>');
+const I_SIM = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M19.1 6.5l-.2-.6-.2-.5-.3-.5-.3-.4-.4-.3-.5-.3-.5-.2-.6-.2-.5 0-.5 0-.6 .2-.5 .2-.5 .3-.4 .3-.3 .4-.3 .5-.2 .5-.2 .6 0 .5 0 .5 .2 .6 .2 .5 .3 .5 .3 .4 .4 .3 .5 .3 .5 .2 .6 .2 .5 0 .5 0 .6-.2 .5-.2 .5-.3 .4-.3 .3-.4 .3-.5 .2-.5 .2-.6 0-.5zM11.9 16.5l-.2-.6-.2-.5-.3-.5-.3-.4-.4-.3-.5-.3-.5-.2-.6-.2-.5 0-.5 0-.6 .2-.5 .2-.5 .3-.4 .3-.3 .4-.3 .5-.2 .5-.2 .6 0 .5 0 .5 .2 .6 .2 .5 .3 .5 .3 .4 .4 .3 .5 .3 .5 .2 .6 .2 .5 0 .5 0 .6-.2 .5-.2 .5-.3 .4-.3 .3-.4 .3-.5 .2-.5 .2-.6 0-.5z"/><path fill-opacity=".42" d="M21.2 8.2l.5-.3 .3-.5 0-.6-.1-.4-.4-.4-.3-.2-.4 0-.8 0 .2 1.1 0 .7-.2 .6 .8 0zM3.2 5.8l-.4 0-.3 .2-.4 .4-.1 .4 0 .6 .2 .3 .3 .3 .3 .2 .4 0 8 0-.2-1.1 0-.7 .2-.6zM21.2 18.2l.3-.2 .3-.3 .2-.3 .1-.4-.1-.4-.2-.3-.3-.3-.3-.2-.4 0-8 0 .2 1.1 0 .7-.2 .6 8 0zM3.2 15.8l-.6 .1-.4 .4-.2 .5 0 .6 .2 .3 .4 .4 .4 .1 1 0-.2-1.1 0-.7 .2-.6z"/></g>');
 const simFechar = `<button class="icon-btn" data-act="sim-toggle" aria-label="Fechar o simulador">${I.x}</button>`;
 function simHtml() {
   if (!temRecurso('patrimonio') || !S.simAberto) return '';
@@ -385,7 +385,7 @@ function simAcao(act, ds) {
 /* ---------- Linha do tempo multi-anos ("Evolução histórica") ----------
    Discreta: só aparece quando o cliente toca em "Histórico" no card principal. Estado da sessão em S.hist = { aberto, aba }.
    Os números vêm de E.historico (engine.js), que encadeia todos os anos de S.plans. */
-const I_HIST = ic('<path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1"/><path d="M3.5 4.5v4h4"/><path d="M12 7.5V12l3 2"/>');
+const I_HIST = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M21.3 11.2l-.3-1.3-.6-1.3-.7-1.2-.9-1-1-.9-1.2-.7-1.3-.6-1.3-.3-1.4-.1-1.4 .1-1.3 .3-1.3 .6-1.2 .7-1 .9-.9 1-.7 1.2-.6 1.3-.3 1.3-.1 1.4 .1 1.4 .3 1.3 .6 1.3 .7 1.2 .9 1 1 .9 1.2 .7 1.3 .6 1.3 .3 1.4 .1 1.4-.1 1.3-.3 1.3-.6 1.2-.7 1-.9 .9-1 .7-1.2 .6-1.3 .3-1.3 .1-1.4zM11.5 8.2l.1-.3 .2-.3 .2-.2 .3-.2 .3-.1 .3 .1 .3 .2 .2 .2 .2 .3 .1 .3 0 3.8 2.5 1.7 .2 .2 .2 .5 0 .3-.1 .5-.4 .3-.5 .1-.4 0-3.2-2.1-.3-.4-.2-.5z"/><path fill-opacity=".42" d="M3.2 3.2l-.3 .1-.2 .2-.2 .2-.1 .3 0 3.4 0 .3 .3 .4 .2 .2 .5 .1 .3-.1 .8-1.4 1-1.2 1.2-1.1 .9-.5-.1-.4-.2-.2-.3-.2-.3-.1z"/></g>');
 const histEstado = () => S.hist || (S.hist = { aberto: false, aba: temRecurso('patrimonio') ? 'patrimonio' : 'fluxo' });
 const histBtn = () => `<button class="hist-btn" data-act="hist-toggle" aria-label="Histórico de todos os anos" title="Histórico de todos os anos" aria-expanded="${!!histEstado().aberto}" aria-controls="hist">${I_HIST}<span>Histórico</span></button>`;
 // a consolidação de todos os anos é o cálculo mais caro da Visão geral: guardado durante cada desenho da tela

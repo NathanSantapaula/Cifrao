@@ -403,7 +403,7 @@ function cartCampoGravar(t) {
 }
 /* expandir "Onde investir" e "Composição" na tela: o cartão vai para uma camada por cima da página (#cart-exp),
    fora da grade de widgets (que tem contenção de layout). Cada desenho recoloca o cartão novo lá; fechar volta ao normal. */
-const CART_I_EXP = ic('<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>');
+const CART_I_EXP = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M20.2 4.9l0-.3-.2-.5-.4-.3-.4 0-.3 0-3.3 .7-.4 .2-.3 .3-.1 .3 0 .5 .2 .4 .4 .5-3.3 3.3-.2 .4-.1 .4 .1 .4 .2 .4 .3 .3 .4 .2 .4 .1 .4-.1 .6-.3 3.1-3.2 .5 .4 .4 .2 .5 0 .5-.2 .2-.3 .1-.3z"/><path fill-opacity=".42" d="M11.8 14.2l.2-.4 .1-.4 0-.4-.1-.4-.2-.4-.4-.2-.4-.1-.4 0-.4 .1-.4 .2-3.1 3.2-.5-.4-.3-.2-.5 0-.4 .1-.3 .3-.2 .4-.7 3.3 0 .3 .1 .5 .4 .4 .3 .1 .3 0 3.5-.7 .4-.2 .3-.4 .1-.3 0-.4-.2-.4-.4-.5z"/></g>');
 const cartExpBtn = (id) => { const on = S.cartExp === id;
   return `<button type="button" class="icon-btn cart-exp" data-act="cart-expandir" data-w="${id}" aria-label="${on ? 'Fechar' : 'Expandir na tela'}" title="${on ? 'Fechar' : 'Expandir na tela'}">${on ? I.x : CART_I_EXP}</button>`; };
 function cartExpandir(id) { S.cartExp = S.cartExp === id ? null : id; render(); const b = document.querySelector(`.cart-exp[data-w="${id}"]`); if (b) b.focus({ preventScroll: true }); }

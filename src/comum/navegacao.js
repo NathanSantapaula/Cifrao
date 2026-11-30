@@ -9,7 +9,7 @@ const navItems = () => {
 // as 5 áreas do produto (iguais no App): Hoje, Dinheiro, Futuro, Patrimônio e Você; Futuro abre Meus objetivos e Você o painel
 const GRUPOS_NAV = [['Hoje', ['geral']], ['Dinheiro', ['despesas']], ['Patrimônio', ['inv', 'pro', 'cart', 'relatorio']], ['', ['clientes']]];
 const AREAS_EXTRA = ['futuro', 'patrimonio', 'perfil']; // áreas que não são abas do perfil (sempre visíveis)
-const NAV_EXTRA = { Futuro: ['futuro', 'Sonhos', '<path d="M5 21V4M5 4h12l-2.2 4L17 12H5"/>'] };
+const NAV_EXTRA = { Futuro: ['futuro', 'Sonhos', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M7.9 3.2l-.5 .1-.3 .2-.2 .3-.1 .3 0 8 .1 .5 .2 .3 .3 .2 .5 .1 9.8 0 .5-.1 .3-.2 .2-.3 .1-.4 0-.5-2-3.5 2-3.5 0-.5-.1-.4-.2-.3-.4-.2-.4-.1z"/><path fill-opacity=".42" d="M3.5 21.4l.2 .6 .3 .3 .4 .2 .4 .1 .6-.2 .4-.2 .2-.4 .2-.6 0-7.8-.4-.5-.1-.8 0-7.9 .1-.7 .3-.5-.1-.6-.2-.4-.4-.2-.6-.2-.6 .2-.4 .2-.2 .4-.2 .6z"/></g>'] };
 const navExtra = (t) => { const x = NAV_EXTRA[t]; return x ? `<button data-act="nav" data-view="${x[0]}" ${S.view === x[0] ? 'aria-current="page"' : ''}>${S.view === x[0] ? '<i class="nav-ind" aria-hidden="true"></i>' : ''}${ic(x[2])}<span>${x[1]}</span></button>` : ''; };
 const navAgrupado = (items, btn) => GRUPOS_NAV.map(([t, ks]) => { let its = items.filter((i) => ks.includes(i[0])); if (t === 'Patrimônio' && its.length) { const k = PAT_ABAS.includes(S.view) ? S.view : (its.find((i) => i[0] === S.patUlt) || its[0])[0]; its = [[k, 'Patrimônio']]; } const ex = navExtra(t); return its.length || ex ? (t ? `<div class="nav-g" aria-hidden="true">${t}</div>` : '') + its.map(btn).join('') + ex : ''; }).join('') + items.filter((i) => !GRUPOS_NAV.some((g) => g[1].includes(i[0]))).map(btn).join('');
 // no plano gratuito o rodapé do menu convida a conhecer o Investidor (como o Upgrade Pro); nos pagos fica o cartão do assessor
@@ -311,7 +311,7 @@ function onInput(e) {
 }
 
 /* ---------- busca rápida (Ctrl+K ou a lupa do topo, só em Gastos, Investimentos e Proventos): lançamentos, gastos previstos, ativos e proventos do ano aberto ---------- */
-const I_LUPA = ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>');
+const I_LUPA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M17.7 8l-.4-1.1-.7-1-.8-.9-.9-.8-1-.7-1.1-.4-1.2-.3-1.2-.1-1.2 .1-1.2 .3-1.1 .4-1 .7-.9 .8-.8 .9-.7 1-.4 1.1-.3 1.2-.1 1.2 .1 1.2 .3 1.2 .4 1.1 .7 1 .8 .9 .9 .8 1 .7 1.1 .4 1.2 .3 1.2 .1 1.2-.1 1.2-.3 1.1-.4 .7-.5 .2 .4 4.8 4.7 .3 .2 .4 .1 .6 0 .2 0 .5-.3 .3-.3 .2-.3 .1-.4 0-.3 0-.3-.1-.4-.3-.5-4.6-4.6-.4-.2 .5-.7 .4-1.1 .3-1.2 .1-1.2-.1-1.2zM15.3 12l-.3 .8-.4 .7-.5 .6-.6 .5-.7 .4-.8 .3-.8 .2-.8 .1-.8-.1-.8-.2-.8-.3-.7-.4-.6-.5-.5-.6-.4-.7-.3-.8-.2-.8-.1-.8 .1-.8 .2-.8 .3-.8 .4-.7 .5-.6 .6-.5 .7-.4 .8-.3 .8-.2 .8-.1 .8 .1 .8 .2 .8 .3 .7 .4 .6 .5 .5 .6 .4 .7 .3 .8 .2 .8 .1 .8-.1 .8z"/><path fill-opacity=".42" d="M14.5 10.4l-.1-.6-.1-.7-.2-.6-.4-.5-.4-.5-.5-.4-.5-.4-.6-.2-.7-.1-.6-.1-.6 .1-.7 .1-.6 .2-.5 .4-.5 .4-.4 .5-.4 .5-.2 .6-.1 .7-.1 .6 .1 .6 .1 .7 .2 .6 .4 .5 .4 .5 .5 .4 .5 .4 .6 .2 .7 .1 .6 .1 .6-.1 .7-.1 .6-.2 .5-.4 .5-.4 .4-.5 .4-.5 .2-.6 .1-.7z"/></g>');
 // a busca só existe em Gastos, Investimentos e Proventos
 const BUSCA_ABAS = ['despesas', 'inv', 'pro'];
 // SaaS no computador: troca de aba e de período com View Transitions (a tela sai e a nova entra; o destaque do menu e dos segmentos desliza entre os botões)

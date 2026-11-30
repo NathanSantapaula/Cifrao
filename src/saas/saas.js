@@ -2,7 +2,7 @@
    uma folha de cantos arredondados por cima e, nela, uma grade de cartões própria de cada aba (Início, Gastos, Patrimônio).
    Mesmos dados e cálculos do App (S.C, E.*); ações abrem as telas do App na folha lateral (basIr). Sem render() nos gráficos. */
 'use strict';
-const SA_SETA = ic('<path d="M7 17 17 7M9 7h8v8"/>');
+const SA_SETA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M18.4 6.7l0-.3-.2-.5-.4-.3-.5 0-4.4 .9-.4 .2-.4 .4 0 .4 0 .3 .2 .5 .6 .6-8.7 8.8-.2 .4-.1 .5 .1 .5 .3 .6 .6 .3 .5 .1 .5-.1 .4-.2 8.8-8.7 .6 .6 .3 .2 .4 .1 .3-.1 .4-.2 .2-.3 .2-.3z"/></g>');
 const SA_CORES = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
 const saMes = () => S.mes;
 const saMesNome = () => MES_LONGO[saMes()];
@@ -42,7 +42,7 @@ function saRosca(partes, centro, sub) {
 const saAnel = (f, txt) => `<div class="sa-an" style="--f:${Math.max(0, Math.min(1, f || 0))}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle r="42" cx="50" cy="50" class="sa-an-f"/><circle r="42" cx="50" cy="50" class="sa-an-v" pathLength="100"/></svg><b>${txt}</b></div>`;
 
 /* ---------- peças de SaaS: indicadores com tendência e tabela com busca e ordenação (sem render) ---------- */
-const SA_LUPA = ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>');
+const SA_LUPA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M17.7 8l-.4-1.1-.7-1-.8-.9-.9-.8-1-.7-1.1-.4-1.2-.3-1.2-.1-1.2 .1-1.2 .3-1.1 .4-1 .7-.9 .8-.8 .9-.7 1-.4 1.1-.3 1.2-.1 1.2 .1 1.2 .3 1.2 .4 1.1 .7 1 .8 .9 .9 .8 1 .7 1.1 .4 1.2 .3 1.2 .1 1.2-.1 1.2-.3 1.1-.4 .7-.5 .2 .4 4.8 4.7 .3 .2 .4 .1 .6 0 .2 0 .5-.3 .3-.3 .2-.3 .1-.4 0-.3 0-.3-.1-.4-.3-.5-4.6-4.6-.4-.2 .5-.7 .4-1.1 .3-1.2 .1-1.2-.1-1.2zM15.3 12l-.3 .8-.4 .7-.5 .6-.6 .5-.7 .4-.8 .3-.8 .2-.8 .1-.8-.1-.8-.2-.8-.3-.7-.4-.6-.5-.5-.6-.4-.7-.3-.8-.2-.8-.1-.8 .1-.8 .2-.8 .3-.8 .4-.7 .5-.6 .6-.5 .7-.4 .8-.3 .8-.2 .8-.1 .8 .1 .8 .2 .8 .3 .7 .4 .6 .5 .5 .6 .4 .7 .3 .8 .2 .8 .1 .8-.1 .8z"/><path fill-opacity=".42" d="M14.5 10.4l-.1-.6-.1-.7-.2-.6-.4-.5-.4-.5-.5-.4-.5-.4-.6-.2-.7-.1-.6-.1-.6 .1-.7 .1-.6 .2-.5 .4-.5 .4-.4 .5-.4 .5-.2 .6-.1 .7-.1 .6 .1 .6 .1 .7 .2 .6 .4 .5 .4 .5 .5 .4 .5 .4 .6 .2 .7 .1 .6 .1 .6-.1 .7-.1 .6-.2 .5-.4 .5-.4 .4-.5 .4-.5 .2-.6 .1-.7z"/></g>');
 // variação em % com a cor pelo sentido bom (gasto subindo é ruim)
 const saDelta = (d, bomSobe = true) => (d == null || !isFinite(d) ? '' : `<span class="sa-var ${(d >= 0) === bomSobe ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${Math.abs(d * 100).toFixed(1).replace('.', ',')}%</span>`);
 const saVarMes = (a, m) => (m > 0 && a[m - 1] ? (a[m] - a[m - 1]) / Math.abs(a[m - 1]) : null);
