@@ -38,16 +38,18 @@ async function todas(key: string, caminho: string, campoPagina: 'page' | 'after'
   return out;
 }
 
-// A conexão é do usuário? Pelo MeuPluggy a Pluggy cria a conexão sem dono (clientUserId vazio): a primeira leitura de uma
-// conexão nova (menos de 24 h) e sem dono grava o usuário como dono; depois disso só ele passa. O id é um UUID que só o navegador
-// de quem conectou recebeu.
-async function dono(key: string, itemId: string, uid: string): Promise<boolean> {
+// A conexão é do usuário? Pelo MeuPluggy a Pluggy cria a conexão sem dono (clientUserId vazio) e não deixa gravar depois.
+// O dono fica na tabela pluggy_itens (migration 005, RLS): a primeira leitura de uma conexão nova (menos de 24 h) e sem dono
+// registra o usuário; a chave primária impede outro de tomar. O id é um UUID que só o navegador de quem conectou recebeu.
+// deno-lint-ignore no-explicit-any
+async function dono(sb: any, key: string, itemId: string, uid: string): Promise<boolean> {
+  const meu = async () => !!(await sb.from('pluggy_itens').select('item_id').eq('item_id', itemId).maybeSingle()).data;
+  if (await meu()) return true;
   const item = await get(key, '/items/' + itemId);
   if (item.clientUserId === uid) return true;
   if (item.clientUserId || Date.now() - Date.parse(item.createdAt) > 864e5) return false;
-  const r = await fetch(PLUGGY + '/items/' + itemId, { method: 'PATCH', headers: { 'content-type': 'application/json', 'X-API-KEY': key }, body: JSON.stringify({ clientUserId: uid }) });
-  if (!r.ok) { console.log('pluggy: não gravou o dono', r.status); return false; }
-  return (await get(key, '/items/' + itemId)).clientUserId === uid;
+  const { error } = await sb.from('pluggy_itens').insert({ item_id: itemId, user_id: uid });
+  return !error || (await meu()); // duas leituras ao mesmo tempo: a segunda encontra o registro da primeira
 }
 
 Deno.serve(async (req) => {
@@ -78,7 +80,7 @@ Deno.serve(async (req) => {
 
     if (p.acao === 'dados') {
       if (!itemId) return json({ erro: 'Conexão inválida.' }, 400);
-      if (!(await dono(key, itemId, user.id))) return json({ erro: 'Conexão de outro usuário.' }, 403); // o itemId vem do navegador: nunca confiar nele sozinho
+      if (!(await dono(sb, key, itemId, user.id))) return json({ erro: 'Conexão de outro usuário.' }, 403); // o itemId vem do navegador: nunca confiar nele sozinho
       const item = await get(key, '/items/' + itemId);
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(p.desde ?? '') ? p.desde : new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
       const contas = (await todas(key, '/accounts?itemId=' + itemId, 'page')) as { id: string; type: string; subtype: string; name: string }[];
@@ -93,9 +95,10 @@ Deno.serve(async (req) => {
     }
     if (p.acao === 'remover') { // LGPD: desconectar apaga a conexão na Pluggy, não só no Cifrão
       if (!itemId) return json({ erro: 'Conexão inválida.' }, 400);
-      if (!(await dono(key, itemId, user.id))) return json({ erro: 'Conexão de outro usuário.' }, 403);
+      if (!(await dono(sb, key, itemId, user.id))) return json({ erro: 'Conexão de outro usuário.' }, 403);
       const r = await fetch(PLUGGY + '/items/' + itemId, { method: 'DELETE', headers: { 'X-API-KEY': key } });
       if (!r.ok) return json({ erro: 'A Pluggy não desconectou agora.' }, 502);
+      await sb.from('pluggy_itens').delete().eq('item_id', itemId);
       return json({ ok: true });
     }
     return json({ erro: 'Ação inválida.' }, 400);
