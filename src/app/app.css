@@ -4298,3 +4298,5 @@ html[data-topo="tema"][data-theme="light"] .bas-rs :is(b, span, small, p) { colo
 /* sonhos: a arte vem de uma imagem pronta (sem esperar o 3D desenhar no aparelho); escolha de modelo no editar */
 .bas-sn2-arte > img.o3p { position: relative; z-index: 1; width: 82%; height: 82%; object-fit: contain; }
 .bas-sne-mods { display: flex; gap: 10px; overflow-x: auto; margin: 0 -16px; padding: 4px 16px 14px; scrollbar-width: none; } .bas-sne-mods::-webkit-scrollbar { display: none; }
+/* iPhone (iOS 26): sem algo fixo no topo, o sistema pinta um degradê claro sob o relógio; nas telas de topo azul, uma faixa azul fixa tira essa luz */
+body[data-ui="basico"]:not([data-bas-ia="1"]):has(.bas-pg > .bas-gt-bg)::after { content: ""; position: fixed; left: 0; right: 0; top: 0; z-index: 60; height: env(safe-area-inset-top, 0px); pointer-events: none; background: var(--bas-azul-1); }
