@@ -1,6 +1,6 @@
 // Testes da ingestão (CSV/OFX, categorização, duplicidade, conciliação e IA). Rode com: npm test
-const E = require('../assets/js/engine.js');
-const I = require('../assets/js/ingest.js');
+const E = require('../src/nucleo/engine.js');
+const I = require('../src/nucleo/ingest.js');
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } else console.log('✓', m); };
 let n = 0; const newId = () => 'id' + (++n);
 

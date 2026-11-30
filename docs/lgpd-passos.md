@@ -30,5 +30,5 @@ O código está no branch `claude/modo-basico-8636a4` (commit `a8452d1`). Ele tr
 
 ## Fora do código
 
-- **Revisão jurídica** do texto em `assets/js/politica.js`: base legal, prazos, compartilhamento com XP e com a IA, e o canal do encarregado (DPO).
+- **Revisão jurídica** do texto em `src/nucleo/politica.js`: base legal, prazos, compartilhamento com XP e com a IA, e o canal do encarregado (DPO).
 - Ao mudar o texto da política, troque `POLITICA_VERSAO` em `politica.js`, para os clientes aceitarem de novo.

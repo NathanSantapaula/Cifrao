@@ -43,7 +43,6 @@ function proximosPassos() {
   if (temRecurso('carteira') && p.ativos.length && !S.profile.carteira.some((e) => e.alvo > 0)) steps.push(['Defina o alvo da sua carteira', 'nav', 'cart']);
   return steps.slice(0, 3);
 }
-const btnAcao = (a, cls) => `<button class="${cls || 'lnk strong'}" data-act="${a[0]}"${a[1] ? ` data-view="${a[1]}"` : ''}>${esc(a[2])}</button>`;
 
 /* Período do card de patrimônio (só da sessão): S.periodo = { de, ate } em meses 0–11, ou null para o ano todo.
    Atalhos de 3 e 6 meses terminam no mês atual (ou em dezembro, para outros anos); o calendário escolhe início e fim. */

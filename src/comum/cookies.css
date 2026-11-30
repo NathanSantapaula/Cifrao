@@ -21,7 +21,7 @@
 .ck { bottom: calc(96px + env(safe-area-inset-bottom)); left: 50%; right: auto; transform: translateX(-50%); padding: 6px 6px 6px 8px; gap: 10px; font-size: 13.5px; font-weight: 500;
   color: #0B1233; background: rgba(255, 255, 255, .62); -webkit-backdrop-filter: blur(22px) saturate(190%); backdrop-filter: blur(22px) saturate(190%);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(20, 30, 80, .08), 0 18px 40px -16px rgba(20, 40, 160, .45); }
-.ck::before { content: ""; flex: none; width: 30px; height: 30px; border-radius: 9px; background: url("../img/icon-preto-192.png") center / cover; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .5); }
+.ck::before { content: ""; flex: none; width: 30px; height: 30px; border-radius: 9px; background: url("../../assets/img/icon-preto-192.png") center / cover; box-shadow: 0 4px 10px -4px rgba(0, 0, 0, .5); }
 .ck a { color: #1F45FF; text-decoration: none; font-weight: 600; }
 .ck-b .btn { min-height: 34px; padding: 0 14px; font-weight: 600; color: #1B2340; background: rgba(20, 30, 80, .06); box-shadow: inset 0 0 0 .5px rgba(20, 30, 80, .08); }
 .ck-b .btn.primary { color: #fff; background: linear-gradient(160deg, #4673FF, #1F45FF); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 6px 14px -6px rgba(31, 69, 255, .7); }

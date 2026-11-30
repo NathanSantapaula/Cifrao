@@ -1,5 +1,5 @@
 /* Conversa por voz, parte 2: a voz neural do Cifrão e os cartões visuais da resposta.
-   A voz é gerada no aparelho (assets/js/voz-worker.js, Piper pt-BR), de graça e sem limite. Ela começa a ser preparada
+   A voz é gerada no aparelho (src/assistente/voz-worker.js, Piper pt-BR), de graça e sem limite. Ela começa a ser preparada
    quando a conversa por voz abre (~63 MB na primeira vez, depois fica no Cache). Até ficar pronta, ou se falhar,
    basVozLigar (basico.js) fala com a melhor voz em português do sistema. A fala sai frase a frase: a primeira começa logo. */
 'use strict';
@@ -8,7 +8,7 @@ const vozNLigada = () => { const p = S.profile && S.profile.prefs && S.profile.p
 function vozNeuralPreparar(tela) {
   if (!vozNLigada() || VOZN.estado === 'pronto' || VOZN.estado === 'baixando' || typeof Worker === 'undefined') { vozNSelo(tela); return; }
   const c = navigator.connection; if (c && c.saveData && VOZN.estado !== 'pedido') { vozNSelo(tela); return; } // economia de dados: só baixa se a pessoa pedir (toque no selo)
-  try { VOZN.w = VOZN.w || new Worker(new URL('assets/js/voz-worker.js?v=vn1', document.baseURI).href); } catch (e) { VOZN.estado = 'erro'; return; }
+  try { VOZN.w = VOZN.w || new Worker(new URL('src/assistente/voz-worker.js?v=vn1', document.baseURI).href); } catch (e) { VOZN.estado = 'erro'; return; }
   VOZN.w.onmessage = vozNMsg; VOZN.w.onerror = () => { VOZN.estado = 'erro'; vozNSelo(); };
   VOZN.estado = 'baixando'; VOZN.p = 0; vozNSelo(tela); VOZN.w.postMessage({ tipo: 'preparar' });
 }

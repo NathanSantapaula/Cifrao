@@ -314,7 +314,6 @@ function onInput(e) {
 const I_LUPA = ic('<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>');
 // a busca só existe em Gastos, Investimentos e Proventos
 const BUSCA_ABAS = ['despesas', 'inv', 'pro'];
-const buscaBtnHtml = () => (!BUSCA_ABAS.includes(S.view) ? '' : `<button class="ab-ir" data-act="busca" aria-label="Buscar (Ctrl+K)" title="Buscar (Ctrl+K)">${I_LUPA}</button>`);
 // SaaS no computador: troca de aba e de período com View Transitions (a tela sai e a nova entra; o destaque do menu e dos segmentos desliza entre os botões)
 function telaTroca(fn, tipo) {
   const h = document.documentElement;

@@ -26,12 +26,6 @@ function saLinha(vals, ate, id, ref) {
     <div class="sa-eixo">${MES.map((n, i) => `<span${i === ate ? ' class="on"' : ''}>${n}</span>`).join('')}</div></div>`;
 }
 const curvaSaas = (p) => p.map((q, i) => { if (!i) return `M${q[0]},${q[1]}`; const a = p[i - 1]; const cx = (a[0] + q[0]) / 2; return `C${cx},${a[1]} ${cx},${q[1]} ${q[0]},${q[1]}`; }).join(' ');
-// barras em pares (entrou x saiu): a primeira cheia, a segunda listrada, como na referência
-function saBarras(a, b, ate, rot) {
-  const mx = Math.max(...a.slice(0, ate + 1), ...b.slice(0, ate + 1), 1);
-  return `<div class="sa-br">${a.slice(0, ate + 1).map((v, i) => `<button class="sa-br-m${i === ate ? ' on' : ''}"><em class="sa-tip"><b>${esc(cap(MES_LONGO[i]))}</b><span>${esc(rot[0])} ${esc(brl0(v))}</span><span>${esc(rot[1])} ${esc(brl0(b[i]))}</span></em>
-      <span class="sa-br-p"><i style="height:${(v / mx) * 100}%"></i><i class="lt" style="height:${(b[i] / mx) * 100}%"></i></span><small>${MES[i]}</small></button>`).join('')}</div>`;
-}
 // barras simples (um valor por mês), com uma linha de referência opcional (meta ou limite)
 function saColunas(vals, ate, ref, bom) { // bom: passar da referência é bom (meta de aporte) em vez de ruim (limite de gasto)
   const mx = Math.max(...vals.slice(0, ate + 1), ref || 0, 1) * 1.05;
@@ -46,30 +40,12 @@ function saRosca(partes, centro, sub) {
 }
 // anel de progresso (meta)
 const saAnel = (f, txt) => `<div class="sa-an" style="--f:${Math.max(0, Math.min(1, f || 0))}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle r="42" cx="50" cy="50" class="sa-an-f"/><circle r="42" cx="50" cy="50" class="sa-an-v" pathLength="100"/></svg><b>${txt}</b></div>`;
-// gasto acumulado dia a dia: este mês (área) contra o mês anterior (tracejado)
-function saAcum(m) {
-  const ano = S.year; const dia = (l) => +l.data.slice(8, 10); const doMes = (mm) => (S.plan.lancamentos || []).filter((l) => l.data && +l.data.slice(5, 7) === mm + 1 && +l.data.slice(0, 4) === ano);
-  const acum = (L) => { const d = Array(31).fill(0); L.forEach((l) => { d[dia(l) - 1] += +l.valor || 0; }); let s = 0; return d.map((v) => (s += v)); };
-  const hoje = ano === NOW_Y && m === NOW_M ? new Date().getDate() : 31;
-  const a = acum(doMes(m)).slice(0, hoje); const b = m > 0 ? acum(doMes(m - 1)) : null;
-  const W = 600, H = 170; const mx = Math.max(a[a.length - 1] || 0, b ? b[30] : 0, 1) * 1.1;
-  const pt = (v, i) => `${(i / 30) * W},${H - (v / mx) * H}`;
-  return { svg: `<div class="sa-ln sa-ac"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${[0.33, 0.66].map((f) => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" class="sa-grade"/>`).join('')}
-      ${b ? `<polyline points="${b.map(pt).join(' ')}" class="sa-ac-b" vector-effect="non-scaling-stroke"/>` : ''}
-      <polygon points="0,${H} ${a.map(pt).join(' ')} ${((a.length - 1) / 30) * W},${H}" class="sa-ac-a"/><polyline points="${a.map(pt).join(' ')}" class="sa-ln-l" vector-effect="non-scaling-stroke"/></svg>
-      <div class="sa-eixo sa-eixo-d"><span>Dia 1</span><span>7</span><span>14</span><span>21</span><span>31</span></div></div>`, este: a[a.length - 1] || 0, antes: b ? b[Math.min(30, hoje - 1)] : null };
-}
 
 /* ---------- peças de SaaS: indicadores com tendência e tabela com busca e ordenação (sem render) ---------- */
 const SA_LUPA = ic('<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>');
-function saSpark(vals) { const v = vals.filter((x) => x != null); if (v.length < 2) return ''; const mx = Math.max(...v), mn = Math.min(...v), W = 100, H = 30;
-  const pts = v.map((x, i) => `${(i / (v.length - 1)) * W},${H - 3 - ((x - mn) / (mx - mn || 1)) * (H - 6)}`).join(' ');
-  return `<svg class="sa-spk" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>`; }
 // variação em % com a cor pelo sentido bom (gasto subindo é ruim)
 const saDelta = (d, bomSobe = true) => (d == null || !isFinite(d) ? '' : `<span class="sa-var ${(d >= 0) === bomSobe ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${Math.abs(d * 100).toFixed(1).replace('.', ',')}%</span>`);
-const saKpi = (rot, val, d, serie, bomSobe = true, nota = '') => `<div class="sa-kpi"><small>${rot}</small><b>${val}</b><span class="sa-kpi-r">${saDelta(d, bomSobe)}<em>${nota}</em></span>${saSpark(serie)}</div>`;
 const saVarMes = (a, m) => (m > 0 && a[m - 1] ? (a[m] - a[m - 1]) / Math.abs(a[m - 1]) : null);
-const saUlt6 = (a, m) => a.slice(Math.max(0, m - 5), m + 1);
 function saTabela(id, cols, linhas, busca) { // cols: [rótulo, numérico?]; linha: { attrs, cel: [html], ord: [valor], txt }
   return `<div class="sa-tb" data-sa-tb="${id}">${busca ? `<label class="sa-busca">${SA_LUPA}<input type="search" placeholder="${esc(busca)}" data-sa-busca aria-label="${esc(busca)}"></label>` : ''}
     <table class="sa-tab"><thead><tr>${cols.map((c, i) => `<th${c[1] ? ' class="n"' : ''}><button type="button" data-sa-ord="${i}">${c[0]}<i aria-hidden="true"></i></button></th>`).join('')}</tr></thead>
@@ -96,7 +72,6 @@ function saAreasMes(m) { // gastos do mês por área, da mesma análise da aba G
 }
 const saPartes = (L, n) => (L.length > n ? L.slice(0, n - 1).concat([['Outros', saSoma(L.slice(n - 1).map((x) => x[1]))]]) : L);
 const saHero = (esq, dir) => `<section class="sa-hero"><div class="sa-hero-e">${esq}</div><div class="sa-hero-d">${dir}</div></section>`;
-const saFerr = () => `<div class="sa-ferr"><button class="sa-per" ${basIr('periodo')}>${typeof I_CAL !== 'undefined' ? I_CAL : ''}<span>${esc(basJanRot())} ${S.year}</span></button>${olhoHtml()}</div>`;
 const saVar = (d, txt) => `<span class="sa-var ${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${txt}</span>`;
 
 /* ---------- Início: a organização da Visão geral antiga, no visual novo ----------

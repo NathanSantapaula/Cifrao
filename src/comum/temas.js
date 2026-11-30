@@ -1,5 +1,5 @@
 /* Personalização: temas visuais e voz (tom de comunicação) das orientações financeiras.
-   Temas = variáveis CSS (assets/css/app.css) escolhidas por data-theme no <html>.
+   Temas = variáveis CSS (src/comum/base.css) escolhidas por data-theme no <html>.
    Voz   = catálogo de frases com marcadores {assim}; o app inteiro fala pela função voz(). */
 'use strict';
 const TEMAS = {

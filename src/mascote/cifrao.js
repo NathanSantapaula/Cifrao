@@ -739,13 +739,11 @@ const redondo = (p) => p.map(([x, y, r], i) => {
   const [px, py] = p[(i + p.length - 1) % p.length], [nx, ny] = p[(i + 1) % p.length], a = Math.hypot(px - x, py - y), b = Math.hypot(nx - x, ny - y);
   return `${i ? 'L' : 'M'}${x + (px - x) * r / a} ${y + (py - y) * r / a} Q${x} ${y} ${x + (nx - x) * r / b} ${y + (ny - y) * r / b}`;
 }).join(' ') + 'Z';
-// Luz e sombra: o mesmo volume de massinha inflada do Cifrão do app (aven-app-celular, data-volume), aplicado ao corpo e à alça.
+// Luz e sombra: o mesmo volume de massinha inflada do Cifrão do app (data-volume), aplicado ao corpo e à alça.
 // olho: [x esq, y esq, x dir, y dir, inclinação°, escala]; cad/moe: alça e aro.
 // As formas são desenhadas à mão como o Cifrão (nada reto nem simétrico): a moeda escorre uma gota, o cadeado é uma bolsa que pinga,
 // o mais tem braços em clava e um deles se curva, a seta é uma pincelada com a ponta inclinada; e três novas: coração (saúde),
 // ampulheta (retrospectiva) e balão (conversa).
-const polar = (cx, cy, rx, ry, fn, n = 72) => Array.from({ length: n }, (_, i) => { const t = i / n * Math.PI * 2, k = fn(t); return [cx + Math.cos(t) * rx * k, cy + Math.sin(t) * ry * k]; });
-const bump = (t, c, w, h) => { const d = Math.atan2(Math.sin(t - c), Math.cos(t - c)); return h * Math.exp(-((d / w) ** 2)); };
 const FORMAS = {
   cifrao: { d: CORPO.slice(9, -3), olho: [402.4, 433.4, 554.3, 392.6, -18.6, 1] },
   moeda: { d: 'M170 520A295 330 0 1 1 760 520A295 330 0 1 1 170 520Z', olho: [360, 505, 570, 505, 0, 1.3], moe: 1,

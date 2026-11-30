@@ -3,7 +3,7 @@
    (pisca, segue o ponteiro, reage ao toque). Tudo é função da posição da rolagem, nos dois sentidos. */
 (() => {
   'use strict';
-  const traveler = document.querySelector('.story-traveler'), motion = window.AvenScroll;
+  const traveler = document.querySelector('.story-traveler'), motion = window.CifraoScroll;
   const mes = document.querySelector('.mes-story'), dock = mes?.querySelector('.mes-dock');
   const els = [...document.querySelectorAll('[data-ancora]')];
   if (!traveler || !motion || !dock || !els.length) return;

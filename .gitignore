@@ -4,3 +4,4 @@ node_modules/
 .taste-skill/
 .impeccable/
 .claude/launch.json
+supabase/.temp/

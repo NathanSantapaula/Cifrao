@@ -4,14 +4,14 @@
 'use strict';
 
 const AV_GRUPOS = [
-  { id: 'aven', nome: 'Coleção Cifrão', perfil: null, desc: 'Desenhados com as cores e o vidro da marca.' },
+  { id: 'cifrao', nome: 'Coleção Cifrão', perfil: null, desc: 'Desenhados com as cores e o vidro da marca.' },
 ];
 
 // [id, nome, grupo, cor inicial, cor final]
 const AV_LISTA = [
-  ['marca', 'Marca', 'aven', '#0B1B33', '#123E8C'],
-  ['aurora', 'Aurora', 'aven', '#06122A', '#1A3F8F'],
-  ['camadas', 'Camadas', 'aven', '#2E9BFF', '#4B4FE0'],
+  ['marca', 'Marca', 'cifrao', '#0B1B33', '#123E8C'],
+  ['aurora', 'Aurora', 'cifrao', '#06122A', '#1A3F8F'],
+  ['camadas', 'Camadas', 'cifrao', '#2E9BFF', '#4B4FE0'],
 ];
 
 let avSeq = 0;
@@ -36,7 +36,7 @@ function avSvg(id, seed) {
 // Coleção completa: a desenhada + imagens próprias definidas em CFG.avatares [{ id, nome, grupo, src }]
 function avColecao() {
   const extra = Array.isArray(CFG.avatares) ? CFG.avatares.filter((x) => x && x.id && x.src) : [];
-  return AV_LISTA.map((a) => ({ id: a[0], nome: a[1], grupo: a[2] })).concat(extra.map((x) => ({ id: 'img:' + x.id, nome: x.nome || x.id, grupo: 'aven', src: x.src })));
+  return AV_LISTA.map((a) => ({ id: a[0], nome: a[1], grupo: a[2] })).concat(extra.map((x) => ({ id: 'img:' + x.id, nome: x.nome || x.id, grupo: 'cifrao', src: x.src })));
 }
 const FOTO_OK = /^data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/=]+$/;
 function avatarHtml(p, cls) {

@@ -5,7 +5,7 @@
   'use strict';
   const section = document.querySelector('.scroll-story');
   const hero = document.querySelector('.hero-mascot');
-  if (!section || !hero || !window.AvenScroll) return;
+  if (!section || !hero || !window.CifraoScroll) return;
   const traveler = hero;
   const heroSlot = document.createElement('button');
   heroSlot.className = 'hero-mascot-slot'; heroSlot.type = 'button';
@@ -43,11 +43,11 @@
     if (root.dataset.theme === theme) return;
     root.dataset.theme = theme;
     themeColor?.setAttribute('content', light ? '#F7F4ED' : '#0A84FF');
-    window.dispatchEvent(new CustomEvent('aven:theme-changed'));
+    window.dispatchEvent(new CustomEvent('cifrao:theme-changed'));
   }
   const heroSection = document.querySelector('.hero'), heroContent = heroSection.querySelector('.hero-content'), header = document.querySelector('.header');
   const mesSection = document.querySelector('.mes-story'), mesDock = mesSection?.querySelector('.mes-dock');
-  const fullText = text.textContent, motion = window.AvenScroll, visualScroll = () => motion.read();
+  const fullText = text.textContent, motion = window.CifraoScroll, visualScroll = () => motion.read();
   const shiftedRect = (el, shift = 0) => { const r = el.getBoundingClientRect(); return { left: r.left, right: r.right, width: r.width, height: r.height, top: r.top + shift, bottom: r.bottom + shift }; };
   // O navegador prende cada palco (sticky); as medidas seguem o relógio visual, então a roda do mouse desliza o Cifrão em vez de teleportá-lo.
   function stageOffset(owner, ownerStage, headerH, y) {
@@ -271,5 +271,5 @@
   addEventListener('pageshow', measure);
   reduced.addEventListener('change', measure);
   measure();
-  window.AvenStory = Object.freeze({ measure, traveler });
+  window.CifraoStory = Object.freeze({ measure, traveler });
 })();

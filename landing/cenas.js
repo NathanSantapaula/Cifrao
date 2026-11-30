@@ -2,7 +2,7 @@
    a conversa final que leva à criação da conta e as entradas em cascata. */
 (() => {
   'use strict';
-  const CFG = window.FP_CONFIG || {}, motion = window.AvenScroll;
+  const CFG = window.FP_CONFIG || {}, motion = window.CifraoScroll;
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const clamp = (n) => Math.max(0, Math.min(1, n)), range = (n, a, b) => clamp((n - a) / (b - a)), ease = (n) => n * n * (3 - 2 * n), mix = (a, b, t) => a + (b - a) * t;
 

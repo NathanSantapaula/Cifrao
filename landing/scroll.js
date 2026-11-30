@@ -53,7 +53,7 @@
   }
   addEventListener('wheel', (e) => { const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? innerHeight : 1; response = Math.abs(e.deltaY * unit) >= 40 ? STEPPED : FINE; }, { passive: true });
   addEventListener('touchstart', () => { response = TOUCH; }, { passive: true });
-  window.AvenScroll = Object.freeze({ read: () => value, velocity: () => speed, viewport, request, withMomentum,
+  window.CifraoScroll = Object.freeze({ read: () => value, velocity: () => speed, viewport, request, withMomentum,
     storyFits: (l) => !reduced.matches && l.height >= MIN_H, subscribe(l) { listeners.add(l); return () => listeners.delete(l); } });
   addEventListener('scroll', () => { target = actual(); if (reduced.matches || document.hidden) { sync(); return; } request(); }, { passive: true });
   addEventListener('pageshow', (e) => { if (!e.persisted) startOver(); sync(); }, { passive: true });

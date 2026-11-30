@@ -3,7 +3,7 @@
    na classe que está abaixo do alvo, e o patrimônio sobe. O Cifrão assiste do meio e comemora. */
 (() => {
   'use strict';
-  const section = document.querySelector('.mes-story'), motion = window.AvenScroll;
+  const section = document.querySelector('.mes-story'), motion = window.CifraoScroll;
   const traveler = document.querySelector('.story-traveler');
   if (!section || !motion) return;
   const $ = (s) => section.querySelector(s), $$ = (s) => [...section.querySelectorAll(s)];
@@ -67,5 +67,5 @@
   addEventListener('resize', measure);
   reduced.addEventListener('change', measure);
   measure();
-  window.AvenStory?.measure();
+  window.CifraoStory?.measure();
 })();

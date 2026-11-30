@@ -334,7 +334,7 @@ const IA_MOEDA = ['receita', 'gasto', 'sobra', 'valor', 'restante', 'porDia', 'a
 const IA_PCT = ['pct', 'pctArea'];
 // símbolo do assistente: uma constelação que sobe até uma estrela (o dinheiro crescendo no "universo financeiro"); a linha se desenha e a estrela acende
 // selo do assistente: a onda da tela inicial em miniatura (6 camadas, mais larga no meio, como a grande)
-const IA_ICONE = '<span class="cifrao ia-cif" data-volume aria-hidden="true"></span>'; // o orbe antigo saiu: o assistente é o próprio Cifrão (desenhado por landing/cifrao.js)
+const IA_ICONE = '<span class="cifrao ia-cif" data-volume aria-hidden="true"></span>'; // o orbe antigo saiu: o assistente é o próprio Cifrão (desenhado por src/mascote/cifrao.js)
 const iaOrb = (cls) => `<span class="ia-orb ia-selo${cls ? ' ' + cls : ''}" aria-hidden="true">${IA_ICONE}</span>`; // o mesmo selo do botão do topo
 const IA_ENVIAR = ic('<path d="M12 19V5M6 11l6-6 6 6"/>');
 
@@ -394,7 +394,7 @@ function iaEnviar(q) {
     const dd = iaDados(); const id = E.iaIntencao(q); const r = E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
     if (id === 'avisos') r.avisos = (S.notifs || []).filter((n) => !n.lida).slice(0, 3).map((n) => n.id);
     const fim = (m) => { st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaRefresh(); };
-    // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (assets/js/ia-acoes.js)
+    // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (src/assistente/acoes.js)
     const local = () => { const ac = typeof iaxLocal === 'function' ? iaxLocal(q) : null; fim(ac ? { de: 'ia', r, ai: ac.texto, acoes: [ac.acao] } : { de: 'ia', r }); };
     // pergunta que o app já sabe responder fica local (instantânea); a complexa (período, comparação, relatório...) vai para a IA
     const qn = q.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();

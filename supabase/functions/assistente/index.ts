@@ -1,5 +1,5 @@
 // Supabase Edge Function: assistente  (responde as perguntas do assistente do App com uma IA gratuita, o Google Gemini Flash)
-// Recebe { pergunta, resumo, historico } montados por iaBase (assets/js/ia-consultas.js) e devolve { texto, acoes, relatorio }.
+// Recebe { pergunta, resumo, historico } montados por iaBase (src/assistente/consultas.js) e devolve { texto, acoes, relatorio }.
 // Consultas exatas, sem estado no servidor: se a IA pedir números, a função devolve { consultas: [{ id, nome, args }], contexto };
 // o app calcula (iaConsultar) e chama de novo com { ...o mesmo corpo, contexto, resultados: [{ id, nome, resultado }] }. Até 4 rodadas (o app conta).
 // acoes são PROPOSTAS (anotar gasto, mudar meta...): esta função nunca grava nada; o app mostra um cartão e só grava se a pessoa confirmar.
@@ -38,7 +38,7 @@ const FUNCOES = [
   { name: 'mudar_limite', description: 'Propõe mudar o limite de gasto por mês de uma categoria (ou o limite geral do mês, sem categoria).', parameters: { type: 'object', properties: { categoria: T('Categoria, ou vazio para o limite geral'), valor: N('Limite por mês em reais') }, required: ['valor'] } },
   { name: 'abrir_tela', description: 'Abre uma tela do app.', parameters: { type: 'object', properties: { tela: { type: 'string', enum: TELAS } }, required: ['tela'] } },
 ];
-// consultas exatas que o app executa (assets/js/ia-consultas.js, iaConsultar); o nome sem "consultar_" vai para o app
+// consultas exatas que o app executa (src/assistente/consultas.js, iaConsultar); o nome sem "consultar_" vai para o app
 const METRICAS = ['entradas', 'gastos', 'orcamento', 'investido', 'sobra', 'patrimonio', 'dividendos', 'metaInvestir'];
 const MET = { type: 'string', enum: METRICAS }; const MES = (d: string) => T(`${d}, AAAA-MM (ou AAAA para o ano todo)`);
 const UNI = { type: 'string', enum: ['reais', 'pct', 'numero'] };

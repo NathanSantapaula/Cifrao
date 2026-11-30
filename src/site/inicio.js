@@ -410,7 +410,6 @@ function initReveal() {
 }
 
 /* planos em três passos (Plano, Período, Pagamento), como um checkout; troca só o bloco #hm-pl, sem render() */
-const LP_PL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function lpPlanosHtml() {
   const st = lpEstado(); const pl = (st.pl = st.pl || { passo: 1, plano: 'investidor', per: 'mensal' }); const nome = primeiroNome();
   const passos = ['Plano', 'Período', 'Pagamento'];

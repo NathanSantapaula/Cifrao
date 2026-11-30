@@ -61,7 +61,7 @@ function cadAssessorHtml() {
   const capa = CFG.cadastroVideoCapa || 'assets/img/tour-capa.jpg';
   const tela = CFG.cadastroVideo ? `<video src="${esc(CFG.cadastroVideo)}" poster="${esc(capa)}" controls preload="metadata" playsinline></video>` : `<img src="${esc(capa)}" alt="O painel do ${esc(CFG.marca || 'Cifrão')}">`;
   return `${logoMarca()}<div class="cad-ass-c"><h1>Seu dinheiro inteiro,<br><em>numa tela só.</em></h1><p class="cad-lead">Gastos, investimentos e objetivos se conectando sozinhos.${CFG.cadastroVideo ? ' Dê o play e veja.' : ''}</p>
-    <figure class="cad-jan"><header aria-hidden="true"><i></i><i></i><i></i><span>${esc((CFG.marca || 'aven').toLowerCase())}.app</span></header>${tela}</figure>
+    <figure class="cad-jan"><header aria-hidden="true"><i></i><i></i><i></i><span>${esc((CFG.marca || 'cifrao').toLowerCase())}.app</span></header>${tela}</figure>
     ${cadBlocoHtml('“Eu acompanho o seu plano com você, mês a mês.”')}</div>`;
 }
 const cadFoto = () => (CFG.foto ? `<img src="${esc(CFG.foto)}" alt="">` : `<span>${esc(lpIniciais(CFG.consultor))}</span>`);
@@ -114,7 +114,6 @@ async function submitAuth(f) {
 /* ---------- onboarding: diagnóstico em conversa ----------
    O assistente faz uma pergunta por vez (OB_CONV); cada resposta desbloqueia um pedaço do painel já com os números da pessoa
    (cartões de obPremio e as conquistas no topo). Grava nos mesmos campos de S.ob que finishOb (core.js) já usava. */
-const OB_STEPS = ['conversa']; // compatibilidade: o diagnóstico virou um passo só, a conversa
 const obPn = (o) => String(o.nome || '').trim().split(/\s+/)[0] || '';
 const obObj = (o) => (o.objs[0] = o.objs[0] || { tipo: 'independencia', nome: '', valor: '', ano: NOW_Y + 20 });
 // "150.000", "150 mil" e "10k" valem
@@ -148,7 +147,6 @@ const OB_CONV = [
   p: (o) => (k === 0 ? `Falta pouco, ${obPn(o)}. São ${E.QUIZ.length} perguntas rápidas para eu entender o seu perfil de investidor. ` : '') + q.q,
   ok: (o, v) => { o.resp[k] = +v; if (k === E.QUIZ.length - 1) o.perfil = E.scorePerfil(o.resp); return ''; }, r: (o) => (q.o[o.resp[k]] || [''])[0] })));
 const OB_PREMIO_DE = { nome: 'painel', patrimonio: 'partida', renda: 'guardar', ano: 'objetivo', aporte: 'chegada', ['q' + (E.QUIZ.length - 1)]: 'perfil' };
-const OB_PREMIOS = [['painel', 'Seu painel'], ['partida', 'Ponto de partida'], ['guardar', 'Quanto guardar'], ['objetivo', 'Seu objetivo'], ['chegada', 'Quando chega'], ['perfil', 'Seu perfil']];
 function obAnalise(o) {
   const pf = (o.perfil && o.perfil.resultado) || 'moderado'; const ret = E.RETORNO_PADRAO[pf];
   return { ret, A: E.analiseObjetivos({ objetivos: obObjetivosFinais(o, ret), patrimonio: +o.patrimonio || 0, aporte: +o.metaAporte || 0, retorno: ret, hoje: new Date() }) };

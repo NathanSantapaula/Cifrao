@@ -4,7 +4,7 @@
    Tudo é desenhado numa prancheta de tamanho fixo (uma para o computador, outra para o celular) e escalado. */
 (() => {
   'use strict';
-  const sec = document.querySelector('.ix'), motion = window.AvenScroll;
+  const sec = document.querySelector('.ix'), motion = window.CifraoScroll;
   if (!sec || !motion) return;
   const $ = (q) => sec.querySelector(q), $$ = (q) => [...sec.querySelectorAll(q)];
   const stage = $('.ix-stage'), palco = $('[data-ix-palco]'), art = $('[data-ix-art]'), app = $('[data-ix-app]'), doc = $('[data-ix-doc]');

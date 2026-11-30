@@ -1,5 +1,5 @@
 // Supabase Edge Function: ingest-statement  (MODELO: revise, publique e teste antes de ligar em produção)
-// Recebe o payload montado por FPIngest.montarPayloadIA (assets/js/ingest.js) e devolve transações categorizadas.
+// Recebe o payload montado por FPIngest.montarPayloadIA (src/nucleo/ingest.js) e devolve transações categorizadas.
 //   modo "extrair":    lê um PDF (fatura, extrato, relatório) enviado ao bucket privado "ingestao".
 //   modo "categorizar": só recategoriza linhas de baixa confiança já lidas de um CSV/OFX.
 // Segredos (supabase secrets set ...): ANTHROPIC_API_KEY e, opcionalmente, LLM_MODEL.

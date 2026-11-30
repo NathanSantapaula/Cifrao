@@ -48,7 +48,7 @@ Saída: `{ gastoMedio, meta, atual, cobertos (meses), falta, pct, objetivo: { ti
 ## Avisos antecipados (dentro de E.notificacoes)
 - `n_prev_negativo`, id `prev:AAAA-MM:negativo`: no ritmo de hoje o mês fecha no vermelho (`valor`), sem aviso de orçamento no mês.
 - `n_lim_ritmo`, id `limprev:AAAA-MM:<area>`: o limite da área passa antes do fim do mês. `vars: { area, dia, limite, projecao }`. Só aparece abaixo de 80% (acima disso já existem `n_lim_perto` e `n_lim_passou`).
-Títulos em `NOTIF_TIT`, textos nas três vozes em `NOTIF_VOZ` (`notif.js`).
+Títulos em `NOTIF_TIT`, textos nas três vozes em `NOTIF_VOZ` (`avisos.js`).
 
 ## Assistente: intenção `posso_gastar`
-"Quanto posso gastar hoje?" (ficha `IA_FICHAS.posso_gastar`) → `ia_livre_hoje` `{ porDia, restante, dias }` ou `ia_livre_zero` `{ valor }`, pelo `livreHoje`. `iaDados` passa agora `ano`. Textos nas três vozes em `IA_VOZ` (`ia.js`).
+"Quanto posso gastar hoje?" (ficha `IA_FICHAS.posso_gastar`) → `ia_livre_hoje` `{ porDia, restante, dias }` ou `ia_livre_zero` `{ valor }`, pelo `livreHoje`. `iaDados` passa agora `ano`. Textos nas três vozes em `IA_VOZ` (`assistente.js`).

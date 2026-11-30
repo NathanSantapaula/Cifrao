@@ -18,17 +18,10 @@ body[data-screen="onboarding"] { background: #070B16; }
 .obc-prog-t span { color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .obc-barra { display: block; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, .08); overflow: hidden; }
 .obc-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--b1), var(--b-luz)); box-shadow: 0 0 14px var(--b-luz); transition: width .6s var(--ease-out, ease); }
-.obc-conq { list-style: none; display: flex; gap: 6px; max-width: 720px; margin: 12px auto 0; padding: 0; overflow-x: auto; scrollbar-width: none; }
-.obc-conq::-webkit-scrollbar { display: none; }
-.obc-conq li { flex: none; display: inline-flex; gap: 6px; align-items: center; padding: 5px 11px; border-radius: 980px; background: rgba(255, 255, 255, .04); color: var(--ink-3); font-size: 12px; }
-.obc-conq li i { font-style: normal; font-size: 10px; }
-.obc-conq li.on { color: #fff; background: linear-gradient(135deg, color-mix(in srgb, var(--b-luz) 40%, transparent), color-mix(in srgb, var(--b1) 30%, transparent)); }
-.obc-conq li.on i { color: var(--b-luz); }
 
 /* conversa */
 .obc-chat { display: flex; flex-direction: column; gap: 14px; max-width: 720px; margin: 0 auto; padding: 24px 16px 40vh; }
 .obc-a { display: flex; gap: 12px; align-items: flex-start; scroll-margin-top: 130px; }
-.obc-a .obc-orb { flex: none; width: 36px; height: 36px; }
 .obc-a p { max-width: 560px; padding: 13px 16px; border-radius: 6px 20px 20px 20px; background: var(--obc-vidro); font-size: 16px; line-height: 1.5; }
 .obc-a.novo p { font-size: clamp(18px, 2.4vw, 22px); font-weight: 600; letter-spacing: -0.01em; padding: 4px 0 0; background: none; }
 .obc-dig { display: none; }

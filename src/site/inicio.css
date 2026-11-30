@@ -1,9 +1,6 @@
 /* Planos em três passos da página inicial (lpPlanosHtml em landing.js). */
 #hm-pl { --hm-card: rgba(255, 255, 255, .045); --hm-borda: rgba(255, 255, 255, .09); }
 #hm-pl .hm-ctas { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 30px; }
-.hm-pl-h { text-align: center; margin-bottom: 30px; }
-.hm-h1-s { font-size: clamp(34px, 6vw, 72px); margin-top: 10px; }
-.hm-pl-h .hm-sub b { color: var(--ink); }
 .hm-pl-pas { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin-bottom: 22px; }
 .hm-pl-pas button { display: inline-flex; align-items: center; gap: 10px; padding: 6px 18px 6px 6px; border-radius: 980px; border: 1px solid var(--hm-borda); background: var(--hm-card); color: var(--ink-2); font: 500 16px var(--font); cursor: pointer; }
 .hm-pl-pas i { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: rgba(255, 255, 255, .08); font-style: normal; font-size: 13px; }
@@ -25,7 +22,6 @@
 .hm-pl-c li { display: flex; gap: 10px; align-items: flex-start; color: var(--ink-2); font-size: 14.5px; }
 .hm-pl-c li svg { flex: none; width: 18px; height: 18px; color: var(--b-luz); }
 .hm-pl-esc { margin-top: 8px; color: var(--b-luz); font-weight: 700; }
-.hm-pl-selo { position: absolute; top: 18px; right: 18px; padding: 5px 12px; border-radius: 980px; background: linear-gradient(90deg, #FF9F0A, #FF7A1A); color: #1a0d00; font-size: 12px; font-weight: 700; }
 .hm-pl-volta { display: block; margin: 16px auto 0; background: none; border: 0; color: var(--ink-2); font: 500 15px var(--font); cursor: pointer; }
 .hm-pl-res { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 22px; border-radius: 22px; border: 2px solid var(--b-luz); background: linear-gradient(160deg, color-mix(in srgb, var(--b1) 30%, transparent), transparent); }
 .hm-pl-res small, .hm-pl-tot small { display: block; color: var(--ink-3); font-size: 13px; }

@@ -1,6 +1,6 @@
 # Design
 
-Sistema visual v4 do AVEN Financial Planning. Fonte da verdade dos valores: `assets/css/app.css` (tokens no topo, camada "v4" no fim). Produto e público em `PRODUCT.md`.
+Sistema visual v4 do Cifrão. Fonte da verdade dos valores: `src/comum/base.css` (tokens no topo, camada "v4" no fim). Produto e público em `docs/produto.md`.
 
 ## Ideia
 
@@ -14,7 +14,7 @@ Painel e página de produto em vidro. A tipografia é a fonte do sistema (SF Pro
 
 ## Cor
 
-- Temas por tokens: `light` (Claro) e `oled` (Dark OLED); o Personalizado usa um dos dois como fundo e troca só a cor de destaque (`:root[data-custom]`, variáveis `--u-acc`, `--u-fill`, `--u-glow` calculadas com contraste em `prefs.js`). Nada de cor fixa fora dos tokens, exceto a seta azul do logo (`AVEN_AZUL`), as amostras de cor de destaque (`CORES_DESTAQUE`) e as cores de marca em `:root` (`--f-*`, `--g-*`), iguais em todos os temas.
+- Temas por tokens: `light` (Claro) e `oled` (Dark OLED); o Personalizado usa um dos dois como fundo e troca só a cor de destaque (`:root[data-custom]`, variáveis `--u-acc`, `--u-fill`, `--u-glow` calculadas com contraste em `temas.js`). Nada de cor fixa fora dos tokens, exceto o azul da marca (#0A84FF), as amostras de cor de destaque (`CORES_DESTAQUE`) e as cores de marca em `:root` (`--f-*`, `--g-*`), iguais em todos os temas.
 - Gradientes da marca: `--g-marca` (ciano, azul, índigo), `--g-noite` (azul-marinho), `--g-aurora` (campo escuro com luzes).
 - `--accent-fill` é o azul de preenchimento de botão com texto branco legível em cada tema; `--accent` é o azul de texto e destaque.
 
@@ -37,7 +37,7 @@ Cartões do painel usam vidro sem desfoque (translúcido sobre o fundo de ambien
 
 ## Página inicial
 
-Página de produto centrada (classes `hp-`, em `landing.js`): herói com título em gradiente e prévia do painel numa janela de vidro sobre luz da marca; três recursos alternando texto e prévia; simulador de aporte num painel aurora (usa `E.rebalance`); perfis; seção escura do assessor com o que ele vê por plano; planos em cartões (Assessoria com borda em gradiente); perguntas; chamada final que leva o nome para o cadastro. Sem fotos. Grades com `auto-fit` e contêiner de até 1180px, sem colunas fixas: vale de 320px a telas largas. Seções escuras (`.hp-dark`) redefinem os tokens localmente.
+Página de produto centrada (classes `hp-`, em `inicio.js`): herói com título em gradiente e prévia do painel numa janela de vidro sobre luz da marca; três recursos alternando texto e prévia; simulador de aporte num painel aurora (usa `E.rebalance`); perfis; seção escura do assessor com o que ele vê por plano; planos em cartões (Assessoria com borda em gradiente); perguntas; chamada final que leva o nome para o cadastro. Sem fotos. Grades com `auto-fit` e contêiner de até 1180px, sem colunas fixas: vale de 320px a telas largas. Seções escuras (`.hp-dark`) redefinem os tokens localmente.
 
 ## Movimento
 

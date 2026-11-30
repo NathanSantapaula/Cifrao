@@ -1,5 +1,5 @@
 // Testes do motor de cálculo. Rode com: npm install && npm test
-const E = require('../assets/js/engine.js');
+const E = require('../src/nucleo/engine.js');
 let XLSX = null; try { XLSX = require('xlsx'); } catch (e) { /* teste de planilha é opcional sem a dependência */ }
 let bad = 0; const ok = (c, m) => { if (!c) { bad++; console.log('✗', m); } else console.log('✓', m); };
 let n = 0; const id = () => 'id' + (++n);
@@ -435,8 +435,8 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('qualquer')
   ok(h4.nota != null && h4.nota < 100 && h4.itens[0].sit === 'baixo', 'saúde financeira: reserva zero nunca dá nota máxima'); }
 
 // os scripts da interface dividem o escopo global: um nome de topo repetido entre arquivos derruba o arquivo inteiro no navegador
-{ const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..', 'assets', 'js'); const dono = {}; const rep = [];
-  fs.readdirSync(dir).filter((f) => f.endsWith('.js') && f !== 'engine.js' && f !== 'ingest.js').forEach((f) => {
+{ const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..', 'src'); const dono = {}; const rep = [];
+  fs.readdirSync(dir, { recursive: true }).map((f) => f.split(path.sep).join('/')).filter((f) => f.endsWith('.js') && !/(engine|ingest|voz-worker)\.js$/.test(f)).forEach((f) => {
     const re = /^(?:const|let|var|function|async function|class)\s+([A-Za-z_$][\w$]*)/gm; const txt = fs.readFileSync(path.join(dir, f), 'utf8'); let m;
     while ((m = re.exec(txt))) { const n = m[1]; if (dono[n] && dono[n] !== f) rep.push(`${n} (${dono[n]} e ${f})`); else dono[n] = f; } });
   ok(!rep.length, 'nomes de topo únicos entre os scripts da interface' + (rep.length ? ': ' + rep.join(', ') : '')); }

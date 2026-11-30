@@ -142,7 +142,7 @@ async function boot() {
     const user = await Store.init();
     Store.onAuth(onAuthEvent);
     if (user) await entrar(user); else S.screen = 'landing';
-  } catch (e) { console.error(e); S.screen = 'erro'; S.fatal = 'Não foi possível conectar ao servidor. Verifique sua internet e a configuração do Supabase em assets/js/config.js.'; }
+  } catch (e) { console.error(e); S.screen = 'erro'; S.fatal = 'Não foi possível conectar ao servidor. Verifique sua internet e a configuração do Supabase em src/nucleo/config.js.'; }
   render();
 }
 async function entrar(user) {

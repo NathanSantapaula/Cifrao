@@ -12,7 +12,7 @@ Pessoas físicas, clientes e potenciais clientes da assessoria de investimentos 
 
 ## Product Purpose
 
-AVEN Financial Planning reúne diagnóstico (patrimônio, perfil de investidor e objetivos), orçamento mês a mês, conta corrente com importação de extratos, investimentos, proventos e carteira com rebalanceamento por aporte. Sucesso: o cliente sabe todo mês quanto sobrou, onde investir e se está no caminho do objetivo; e o visitante da página inicial faz o diagnóstico gratuito.
+Cifrão reúne diagnóstico (patrimônio, perfil de investidor e objetivos), orçamento mês a mês, conta corrente com importação de extratos, investimentos, proventos e carteira com rebalanceamento por aporte. Sucesso: o cliente sabe todo mês quanto sobrou, onde investir e se está no caminho do objetivo; e o visitante da página inicial faz o diagnóstico gratuito.
 
 ## Positioning
 
@@ -33,7 +33,7 @@ Planejamento financeiro ligado a um assessor real: o mesmo sistema que o cliente
 
 ## Brand Commitments
 
-- Nome vindo de `CFG.marca`/`CFG.submarca` ("AVEN", "Financial Planning"); logo desenhado em SVG em `ui.js`, com a seta azul `#0A84FF` (única cor fixa permitida fora dos tokens).
+- Nome vindo de `CFG.marca`/`CFG.submarca` ("Cifrão", sem submarca); logo desenhado em SVG em `ui.js`, com a seta azul `#0A84FF` (única cor fixa permitida fora dos tokens).
 - Assessoria vinculada à XP Inc.; textos legais e de compliance precisam de revisão jurídica.
 - Vidro (backdrop blur) e gradientes fazem parte da identidade, nos três temas. Redesigns elevam a qualidade deles; não os removem (pedido do Nathan, 2026-10-14).
 - Sem fotos no site por enquanto (pedido do Nathan): a página inicial usa fragmentos da própria interface, tipografia e campos de cor.
