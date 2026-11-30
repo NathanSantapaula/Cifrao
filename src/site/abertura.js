@@ -131,7 +131,10 @@ const aberturaPode = () => !!(S.plan && S.C && temRecurso('patrimonio') && S.C.p
 const abOpcoes = () => Object.assign({}, ABERTURA_PADRAO, (S.profile && S.profile.abertura) || {});
 function abAbrir(capa) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
   const D = abDados(); const el = document.createElement('div'); el.className = 'ab' + (capa ? ' ab-capa' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Boas-vindas ao seu universo financeiro');
-  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>
+  const intro = capa && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
+  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><i class="ab-i-onda"></i><i class="ab-i-onda"></i>
+      <div class="ab-i-cif"><span class="cifrao" data-sem-giro></span></div>
+      <div class="ab-i-logo">${logoMarca()}</div><p class="ab-i-ola">Olá${D.nome ? ', ' + esc(D.nome) : ''}!</p></div>` : ''}
     <div class="ab-marca">${logoMarca()}</div>
     <div class="ab-esq"><p class="ab-saud">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}.</p>
       <h1 class="ab-tit" aria-live="polite"><span class="ab-tt"></span><span class="ab-cur" aria-hidden="true"></span></h1>
@@ -141,12 +144,12 @@ function abAbrir(capa) { // capa: primeiro nível (globo grande embaixo, título
       <div class="ab-zoom" role="group" aria-label="Zoom"><button type="button" data-z="mais" aria-label="Aproximar">+</button><button type="button" data-z="menos" aria-label="Afastar">−</button><button type="button" data-z="tudo" aria-label="Ver tudo" hidden>⤢</button></div></div>
     <div class="ab-card" hidden role="status"></div>
     <button class="ab-entrar" type="button">Entrar no meu painel<span aria-hidden="true">→</span></button>
-    <div class="ab-capa-c"><p class="ab-capa-k">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}</p><h1 class="ab-capa-t">Seu universo<br>financeiro</h1><p class="ab-capa-s"></p>
-      <div class="ab-capa-b"><button class="hp-btn lg ab-capa-entrar" type="button">Entrar no meu painel<span aria-hidden="true">→</span></button><button class="hp-btn lg vidro ab-capa-ver" type="button">Ver o meu universo<span aria-hidden="true">→</span></button></div></div>`;
+    <div class="ab-capa-c"><div class="ab-capa-logo">${logoMarca()}</div><h1 class="ab-capa-t">Seu planeta<br>financeiro</h1>
+      <div class="ab-capa-b"><button class="hp-btn lg ab-capa-entrar" type="button">Acessar app<span aria-hidden="true">→</span></button><button class="hp-btn lg vidro ab-capa-ver" type="button">Ver meu planeta<span aria-hidden="true">→</span></button></div></div>`;
   document.body.appendChild(el); document.documentElement.classList.add('sem-rolagem');
   const cv = el.querySelector('.ab-cv'); const ctx = cv.getContext('2d');
   AB = { el, cv, ctx, D, t0: performance.now(), rotY: 0.7, rotX: -0.28, vY: 0, vX: 0, arr: null, mouse: null, alvos: [], sel: null, raf: 0, calmo: abCalmo(),
-    fix: null, solta: null, voo: new Map(), arrasto: null, z: 1, ox: 0, oy: 0, zA: 1, oxA: 0, oyA: 0, oc: D.op.valores === 'ocultar' || (D.op.valores !== 'mostrar' && !!S.privado), kc: capa ? 1 : 0, kcA: capa ? 1 : 0, km: D.op.estilo === 'classico' ? 0 : 1 }; // km: 1 = globo de mapa (aro de luz e continentes), 0 = clássico (malha e pontos das classes) // kc: 1 = capa, 0 = detalhes (desliza entre os dois) // fix: item preso no lugar; z/ox/oy: zoom e deslocamento da vista (e os alvos)
+    fix: null, solta: null, voo: new Map(), arrasto: null, z: 1, ox: 0, oy: 0, zA: 1, oxA: 0, oyA: 0, oc: D.op.valores === 'ocultar' || (D.op.valores !== 'mostrar' && !!S.privado), kc: capa ? 1 : 0, kcA: capa ? 1 : 0, ent: intro ? 0 : 1, km: D.op.estilo === 'classico' ? 0 : 1 }; // km: 1 = globo de mapa (aro de luz e continentes), 0 = clássico (malha e pontos das classes) // kc: 1 = capa, 0 = detalhes (desliza entre os dois) // fix: item preso no lugar; z/ox/oy: zoom e deslocamento da vista (e os alvos)
   AB.estilos = new Map(); AB.baldes = new Map(); AB.ver = 0; AB.fonte = getComputedStyle(document.body).fontFamily; AB.ult = performance.now(); AB.tc = 0;
   // se o globo completo não puder rodar aqui (sem canvas, erro ao montar ou escolha do cliente), entra a versão simples
   try {
@@ -159,7 +162,7 @@ function abAbrir(capa) { // capa: primeiro nível (globo grande embaixo, título
   if (!D.op.titulo) el.querySelector('.ab-tit').hidden = true; if (!D.vivo) el.querySelector('.ab-vivo').hidden = true;
   abEventos(); abAnoUi(); abOlhoUi(); if (D.op.titulo) abTitulo(); if (D.vivo) abVivo();
   const b = el.querySelector('.ab-entrar'); b.addEventListener('click', abFechar);
-  el.querySelector('.ab-capa-entrar').addEventListener('click', abFechar); el.querySelector('.ab-capa-ver').addEventListener('click', abDetalhes); abCapaTxt();
+  el.querySelector('.ab-capa-entrar').addEventListener('click', abFechar); el.querySelector('.ab-capa-ver').addEventListener('click', abDetalhes); if (el.querySelector('.ab-intro')) abIntro(); else abCapaTxt();
   setTimeout(() => (capa ? el.querySelector('.ab-capa-entrar') : b).focus({ preventScroll: true }), 50);
   // um erro em qualquer quadro (ou um aparelho lento demais) troca para a versão simples, em vez de deixar a tela vazia
   const quadro = (agora) => { if (!AB || AB.leve) return; try { abQuadro(agora); abVigia(agora); } catch (er) { abSimples(); return; } if (!AB.leve) AB.raf = requestAnimationFrame(quadro); };
@@ -213,7 +216,15 @@ function abOlho() {
   if (A.D.op.valores === 'olho' && S.privado !== A.oc) { S.privado = A.oc; try { localStorage.setItem('fp:privado', S.privado ? '1' : '0'); } catch (e) { /* ignora */ } document.documentElement.dataset.privado = S.privado ? '1' : '0'; render(); }
 }
 // posição do globo entre a capa (kc = 1) e os detalhes (kc = 0), com suavização nas pontas
-function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 - 2 * A.kc); ['cx', 'cy', 'R'].forEach((p) => { A[p] = A.gd[p] + (A.gc[p] - A.gd[p]) * k; }); }
+function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 - 2 * A.kc); ['cx', 'cy', 'R'].forEach((p) => { A[p] = A.gd[p] + (A.gc[p] - A.gd[p]) * k; }); if (A.ent < 1) A.cy += Math.pow(1 - A.ent, 3) * A.H; } // ent: o globo subindo na abertura
+// abertura do app: o mascote pula e dá uma piscadinha, a escrita se traça, o "Olá" com o nome, e o globo sobe; um toque pula
+function abIntro() { const A = AB; const ov = A.el.querySelector('.ab-intro');
+  ov.querySelectorAll('.ab-i-logo path').forEach((p, i) => { p.setAttribute('pathLength', '1'); p.style.animationDelay = 2050 + i * 70 + 'ms'; });
+  const cif = ov.querySelector('.cifrao'); const gesto = (n) => { try { if (window.Cifrao && AB === A) window.Cifrao.expressao(cif, n); } catch (e) { /* ignora */ } };
+  A.tI0 = [setTimeout(() => gesto('piscadela'), 1000)]; // o pulo de baixo é o CSS (abIcifEntra); ao pousar, a piscadinha
+  const globo = () => { if (AB === A && !A.tEnt) A.tEnt = performance.now(); };
+  const fim = () => { if (AB !== A || !ov.isConnected) return; globo(); clearTimeout(A.tI1); clearTimeout(A.tI2); A.tI0.forEach(clearTimeout); ov.remove(); A.el.classList.remove('ab-intro-on'); abCapaTxt(); const b = A.el.querySelector('.ab-capa-entrar'); if (b) b.focus({ preventScroll: true }); };
+  A.tI1 = setTimeout(globo, 4150); A.tI2 = setTimeout(fim, 4900); ov.addEventListener('click', fim); }
 // da capa para os detalhes: o globo sobe para o lugar dele e a tela de detalhes aparece
 function abDetalhes() { const A = AB; if (!A) return; A.kcA = 0; if (A.calmo || A.leve) { A.kc = 0; abGeo(); } A.el.classList.remove('ab-capa'); setTimeout(() => { const b = A.el.querySelector('.ab-entrar'); if (b) b.focus({ preventScroll: true }); }, 60); }
 // frase da capa: o patrimônio e quanto cresceu, respeitando o olho do globo
@@ -222,7 +233,7 @@ function abCapaTxt() { const A = AB; const s = A && A.el.querySelector('.ab-capa
   const p = base > 0 && Math.abs(c) >= 1 ? Math.abs(c) / base : null; const b = document.createElement('b'); b.className = 'ab-capa-n' + (c < 0 ? ' neg' : '');
   const fmt = (x) => `${x.toLocaleString('pt-BR', { maximumFractionDigits: x < 0.1 ? 1 : 0 })}%`;
   if (p == null) { b.textContent = abR(D.patr); s.replaceChildren('Seu patrimônio hoje: ', b); return; }
-  b.textContent = fmt(p * 100); s.replaceChildren(`Seu patrimônio ${c > 0 ? 'cresceu' : 'recuou'} `, b, ` em ${D.ano}.`);
+  b.textContent = fmt(p * 100); s.classList.toggle('neg', c < 0); s.replaceChildren(`Seu patrimônio ${c > 0 ? 'cresceu' : 'recuou'} `, b);
   if (A.capaContou || matchMedia('(prefers-reduced-motion: reduce)').matches) return; A.capaContou = true;
   const t0 = performance.now(); const passo = (t) => { const k = Math.min(1, (t - t0) / 1100); b.textContent = fmt(p * 100 * (1 - Math.pow(1 - k, 3))); if (k < 1 && b.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }
 function abTamanho() {
@@ -344,6 +355,7 @@ function abBalde(estilo) { let b = AB.baldes.get(estilo); if (!b) { b = []; AB.b
 function abDespejar(ctx) { AB.baldes.forEach((b, estilo) => { if (!b.length) return; ctx.fillStyle = estilo; for (let j = 0; j < b.length; j += 3) ctx.fillRect(b[j], b[j + 1], b[j + 2], b[j + 2]); b.length = 0; }); }
 function abQuadro(agora) {
   if (AB.kc !== AB.kcA) { AB.kc += (AB.kcA - AB.kc) * 0.07; if (Math.abs(AB.kcA - AB.kc) < 0.002) AB.kc = AB.kcA; abGeo(); }
+  if (AB.ent < 1 && AB.tEnt) { AB.ent = Math.min(1, (agora - AB.tEnt) / 1500); abGeo(); }
   const A = AB; const ctx = A.ctx; const T = A.T; const W = A.W, H = A.H, cx = A.cx, cy = A.cy, R = A.R;
   if (!(W > 0 && H > 0 && A.cv.width > 0)) return; // tela ainda sem tamanho (aba oculta): nada a desenhar
   A.agora = agora;

@@ -4582,3 +4582,30 @@ html[data-topo]:not([data-topo="azul"]):not([data-topo="tema"]) .bas-at-logo { b
 .bas-ih-i b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 18px; font-weight: 500; }
 .bas-ih-i small { font-size: 15px; color: var(--ink-3); }
 .bas-ih-i:active { opacity: .6; }
+/* capa do globo: título grande em cor sólida; a frase do patrimônio e "Ver meu planeta" no mesmo Liquid Glass dos controles do app (--lg-*), frase em azul e sem o ano */
+html:root body .ab.ab .ab-capa-c .ab-capa-t { font-size: clamp(56px, 15vw, 128px); letter-spacing: -.05em; }
+html:root body .ab.ab .ab-capa-c .ab-capa-s, html:root body .ab.ab .ab-capa-c .ab-capa-ver { border: 0 !important; background: var(--lg-bg, rgba(255, 255, 255, .42)) !important;
+  box-shadow: inset 0 1px 0 var(--lg-aro, rgba(255, 255, 255, .75)), inset 0 -1px 0 var(--lg-aro-b, rgba(255, 255, 255, .28)), inset 0 0 0 .5px var(--lg-aro-b, rgba(255, 255, 255, .28)), var(--lg-sombra, 0 8px 22px -10px rgba(0, 0, 0, .22)) !important;
+  transition: transform 260ms cubic-bezier(.3, 1.6, .5, 1), background-color 160ms ease; }
+html:root body .ab.ab .ab-capa-c .ab-capa-s { display: inline-flex; align-items: center; gap: 5px; margin: 14px auto 0; padding: 5px 12px; border-radius: 999px; font-size: 12.5px !important; font-weight: 500 !important; line-height: 1.2; color: #334155 !important; text-shadow: none !important; -webkit-backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)); backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)); }
+html:root body .ab.ab .ab-capa-c .ab-capa-s::before { content: "↗"; font-size: 12px; font-weight: 800; color: var(--bas-tom-2, #1F4FF5); }
+html:root body .ab.ab .ab-capa-c .ab-capa-s.neg::before { content: "↘"; }
+html:root body .ab.ab .ab-capa-c .ab-capa-n, html:root body .ab.ab .ab-capa-c .ab-capa-n.neg { font-size: 1em; font-weight: 750; color: var(--bas-tom-2, #1F4FF5) !important; text-shadow: none !important; }
+/* "Ver meu planeta" fica sobre o globo azul: o vidro claro sobre fundo colorido do app (como em Gastos), rótulo branco */
+html:root body .ab.ab .ab-capa-c .ab-capa-ver { --lg-bg: rgba(255, 255, 255, .14); --lg-bg-on: rgba(255, 255, 255, .26); --lg-aro: rgba(255, 255, 255, .55); --lg-aro-b: rgba(255, 255, 255, .15); color: #fff !important; }
+html:root body .ab.ab .ab-capa-c .ab-capa-ver:active { transform: scale(1.04); background: var(--lg-bg-on) !important; }
+html:root:not([data-theme="light"]) body .ab.ab .ab-capa-c .ab-capa-s { --lg-bg: rgba(255, 255, 255, .08); --lg-aro: rgba(255, 255, 255, .32); --lg-aro-b: rgba(255, 255, 255, .08); --lg-sombra: 0 1px 1.5px rgba(0, 0, 0, .3), 0 8px 22px -10px rgba(0, 0, 0, .6); color: rgba(255, 255, 255, .82) !important; }
+html:root:not([data-theme="light"]) body .ab.ab .ab-capa-c .ab-capa-n, html:root:not([data-theme="light"]) body .ab.ab .ab-capa-c .ab-capa-s::before { color: var(--bas-luz-1, #8FB4FF) !important; }
+html:root:not([data-theme="light"]) body .ab.ab .ab-capa-logo, html:root:not([data-theme="light"]) body .ab.ab .ab-capa-logo .marca { color: #fff; }
+html:root[data-theme="light"] body .ab.ab .ab-capa-logo, html:root[data-theme="light"] body .ab.ab .ab-capa-logo .marca { color: #0B1640; }
+html:root:not([data-theme="light"]) body .ab .ab-i-cif { --cif-body: #fff; --cif-eyes: #06122A; } /* abertura no escuro: mascote branco de olhos escuros */
+html:root body .ab.ab .ab-capa-c .ab-capa-ver { -webkit-backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)) !important; backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)) !important; } /* o mesmo desfoque do vidro do app */
+html:root:not([data-theme="light"]) body .ab .ab-i-logo { color: #fff; } html:root[data-theme="light"] body .ab .ab-i-logo { color: #0B1640; } /* escrita da abertura: branca no escuro */
+/* capa: escrita pequena mais para o alto (abaixo da barra do celular), mais ar até o título */
+@media (max-width: 759px) { html:root body .ab.ab .ab-capa-logo { margin-top: calc(max(env(safe-area-inset-top), 20px) + 10px - max(13vh, 84px)); margin-bottom: max(4vh, 24px); } }
+/* "Ver meu planeta": vidro líquido mais forte, desfoque maior do globo atrás, brilho no alto e aro de luz nas bordas */
+html:root body .ab.ab .ab-capa-c .ab-capa-ver { color: #fff !important; text-shadow: 0 1px 8px rgba(0, 10, 60, .35);
+  background: radial-gradient(120% 160% at 50% -60%, rgba(255, 255, 255, .38), transparent 60%), linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .06) 48%, rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .14)) !important;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 -1.5px 0 rgba(255, 255, 255, .28), inset 1px 0 0 rgba(255, 255, 255, .22), inset -1px 0 0 rgba(255, 255, 255, .22), inset 0 0 20px rgba(255, 255, 255, .12), 0 12px 32px -12px rgba(0, 10, 60, .55) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08) !important; backdrop-filter: blur(28px) saturate(180%) brightness(1.08) !important; }
+
