@@ -1,31 +1,29 @@
 /* Seu Cifrão: página no padrão dos Ajustes. No topo azul, o carrossel das personalidades sob um halo de luz e o balão de vidro;
    na folha, quem é e os acessórios, em vidro líquido (o mesmo --sheen/--glass do app) */
-/* o fundo do topo muda com a personalidade (degradê animado): Assessor azul, Objetivo grafite, Amigo lilás, Parceiro coral */
-@property --pc1 { syntax: '<color>'; inherits: true; initial-value: #5B7BFF; }
-@property --pc2 { syntax: '<color>'; inherits: true; initial-value: #2B45E0; }
-@property --pc3 { syntax: '<color>'; inherits: true; initial-value: #101A66; }
-.bas-pc { --pc1: var(--bas-azul-1); --pc2: var(--bas-azul-2); --pc3: var(--bas-azul-3); transition: --pc1 600ms ease, --pc2 600ms ease, --pc3 600ms ease; }
-.bas-pc[data-pc="direto"] { --pc1: #8E9BB5; --pc2: #46536E; --pc3: #161C2B; }
-.bas-pc[data-pc="acolhedor"] { --pc1: #D9B6FF; --pc2: #9B5CF0; --pc3: #3E1F7A; }
-.bas-pc[data-pc="parceiro"] { --pc1: #FFB27A; --pc2: #F2683A; --pc3: #7A2410; }
-.bas-pc .bas-gt-bg { background: linear-gradient(180deg, var(--pc1) 0%, var(--pc2) 42%, var(--pc3) 100%); }
+/* o fundo do topo muda com a personalidade: quatro degradês empilhados atrás do conteúdo, o da vez aparece (troca suave e leve no iPhone) */
+.bas-pc-fundos { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.bas-pc .bas-gt-bg::before, .bas-pc .bas-gt-bg::after { display: none; } /* os brilhos azuis do topo do app tingiriam as outras cores */
+.bas-pc-fundos i { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms ease; }
+.bas-pc-fundos i.on { opacity: 1; }
+.bas-pc-fundos [data-f="consultivo"] { background: linear-gradient(180deg, var(--bas-azul-1) 0%, var(--bas-azul-2) 42%, var(--bas-azul-3) 100%); }
+.bas-pc-fundos [data-f="direto"] { background: linear-gradient(180deg, #A3A7B0 0%, #4C515C 42%, #16181D 100%); }
+.bas-pc-fundos [data-f="acolhedor"] { background: linear-gradient(180deg, #D9B6FF 0%, #9B5CF0 42%, #3E1F7A 100%); }
+.bas-pc-fundos [data-f="parceiro"] { background: linear-gradient(180deg, #FFB27A 0%, #F2683A 42%, #7A2410 100%); }
 .bas-pc-palco { position: relative; }
 .bas-pc-luz { position: absolute; left: 50%; top: 0; width: 340px; height: 230px; translate: -50% 0; pointer-events: none; }
-.bas-pc-luz .halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .55), rgba(140, 200, 255, .28) 45%, transparent 75%); filter: blur(6px); animation: bas-pc-respira 4.5s ease-in-out infinite; }
+.bas-pc-luz .halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .5), rgba(255, 255, 255, .18) 45%, transparent 75%); filter: blur(6px); animation: bas-pc-respira 4.5s ease-in-out infinite; will-change: transform, opacity; }
 .bas-pc-luz .raios { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; opacity: .5;
-  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .22) 0 6deg, transparent 6deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 70%); mask: radial-gradient(closest-side, #000 15%, transparent 70%); animation: bas-pc-gira 40s linear infinite; }
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .22) 0 6deg, transparent 6deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 70%); mask: radial-gradient(closest-side, #000 15%, transparent 70%); animation: bas-pc-gira 40s linear infinite; will-change: transform; }
 .bas-pc-luz span { position: absolute; inset: 0; overflow: hidden; -webkit-mask: radial-gradient(closest-side, #000 50%, transparent); mask: radial-gradient(closest-side, #000 50%, transparent); }
 .bas-pc-luz b { position: absolute; left: var(--x); bottom: -6px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; opacity: 0; animation: bas-pc-sobe var(--d) linear var(--k) infinite; }
 @keyframes bas-pc-respira { 50% { scale: 1.08; opacity: .8; } }
 @keyframes bas-pc-gira { to { rotate: 360deg; } }
 @keyframes bas-pc-sobe { 10% { opacity: .9; } 80% { opacity: .5; } to { translate: 0 -240px; opacity: 0; } }
-/* chão de luz sob o Cifrão do centro */
-.bas-pc-card.on::after { content: ''; position: absolute; bottom: 4px; width: 110px; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .55), transparent); filter: blur(2px); }
 .bas-pc-card { position: relative; }
 .bas-pc-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 6px -16px 0; padding: 4px calc(50% - 90px) 0; overscroll-behavior-x: contain; }
 .bas-pc-trilho::-webkit-scrollbar { display: none; }
-.bas-pc-card { flex: none; width: 180px; height: 190px; display: grid; place-items: center; padding: 0; border: 0; background: none; scroll-snap-align: center; transform-origin: 50% 60%; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; cursor: pointer; }
-.bas-pc-card .cifrao { display: block; width: 168px; height: 168px; --cif-size: 168px; --cif-body: #fff; --cif-eyes: #0B1230; filter: drop-shadow(0 14px 20px rgba(0, 0, 40, .3)); }
+.bas-pc-card { flex: none; width: 180px; height: 190px; display: grid; place-items: center; padding: 0; border: 0; background: none; scroll-snap-align: center; transform-origin: 50% 60%; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.bas-pc-card .cifrao { display: block; width: 168px; height: 168px; --cif-size: 168px; --cif-body: #fff; --cif-eyes: #0B1230; translate: -10px 0; }
 .bas-pc-card .cifrao > svg { width: 100%; height: 100%; overflow: visible; }
 
 /* balão de fala branco, um pouco torto, que flutua de leve e pula quando a fala muda */

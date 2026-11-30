@@ -20,7 +20,8 @@ function basTelaSeuCif() {
   const v0 = tomAtual(), o = cifOpcoes();
   // palco: halo de luz que respira, raios girando devagar e partículas subindo atrás do Cifrão do centro
   const luz = `<div class="bas-pc-luz" aria-hidden="true"><i class="halo"></i><i class="raios"></i><span>${Array.from({ length: 14 }, (_, k) => `<b style="--x:${(k * 41) % 100}%;--d:${6 + (k * 7) % 6}s;--k:${-((k * 5) % 9)}s;--s:${2 + (k % 3)}px"></b>`).join('')}</span></div>`;
-  const hero = `<div class="bas-pc-palco">${luz}<div class="bas-pc-trilho" data-pc-trilho role="listbox" aria-label="Personalidade do Cifrão">${PC_ORDEM.map((v) => `<button type="button" class="bas-pc-card${v === v0 ? ' on' : ''}" data-pc-v="${v}" aria-label="${esc(VOZES[v].nome)}"><span class="cifrao" data-perso="${v}"></span></button>`).join('')}</div></div>
+  const fundos = `<div class="bas-pc-fundos" aria-hidden="true">${PC_ORDEM.map((v) => `<i data-f="${v}"${v === v0 ? ' class="on"' : ''}></i>`).join('')}</div>`;
+  const hero = `${fundos}<div class="bas-pc-palco">${luz}<div class="bas-pc-trilho" data-pc-trilho role="listbox" aria-label="Personalidade do Cifrão">${PC_ORDEM.map((v) => `<button type="button" class="bas-pc-card${v === v0 ? ' on' : ''}" data-pc-v="${v}" aria-label="${esc(VOZES[v].nome)}"><span class="cifrao" data-perso="${v}"></span></button>`).join('')}</div></div>
     <p class="bas-pc-fala" data-pc-fala aria-live="polite">${esc(VOZES[v0].fala)}</p>
     <div class="bas-pc-dots">${PC_ORDEM.map((v) => `<button type="button" data-pc-dot="${v}" aria-label="${esc(VOZES[v].nome)}" aria-selected="${v === v0}"></button>`).join('')}</div>`;
   const lugar = (k, tit) => `${basCfH(tit)}<div class="bas-pc-itens">${PC_ITENS.filter((x) => x[0] === k).map(([, v, nome, icone]) => `<button type="button" class="card bas-pc-it" data-pc-k="${k}" data-pc-iv="${v}" aria-pressed="${o[k] === v}"><span class="bas-pc-ic">${icone}</span><span>${nome}</span><i aria-hidden="true"></i></button>`).join('')}</div>`;
@@ -34,19 +35,19 @@ function basSeuCifLigar() {
   const tr = w.querySelector('[data-pc-trilho]'), cards = [...tr.children], fala = w.querySelector('[data-pc-fala]'), info = w.querySelector('[data-pc-info]');
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const vib = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch (e) { /* sem vibração */ } };
-  let atual = tomAtual(), parado = 0, digita = 0; w.dataset.pc = atual;
+  let atual = tomAtual(), parado = 0, digita = 0;
   const centro = () => tr.scrollLeft + tr.clientWidth / 2;
   const dist = (c) => Math.abs(c.offsetLeft + c.offsetWidth / 2 - centro());
   const mais = () => cards.reduce((m, c) => (dist(c) < dist(m) ? c : m), cards[0]);
   // os vizinhos encolhem, desbotam e desfocam conforme se afastam do centro
   const pinta = () => cards.forEach((c) => { const d = Math.min(1, dist(c) / c.offsetWidth);
-    c.style.transform = `scale(${1 - .3 * d})`; c.style.opacity = String(1 - .5 * d); c.style.filter = d > .05 ? `blur(${(d * 4).toFixed(1)}px)` : ''; });
+    c.style.transform = d < .02 ? '' : `scale(${(1 - .3 * d).toFixed(3)})`; c.style.opacity = String(1 - .55 * d); });
   const vaiPara = (c, suave) => tr.scrollTo({ left: c.offsetLeft - (tr.clientWidth - c.offsetWidth) / 2, behavior: suave && !calmo ? 'smooth' : 'auto' });
   const falar = (txt) => { clearInterval(digita); if (calmo) { fala.textContent = txt; return; } let i = 0; fala.textContent = ''; fala.classList.remove('pula'); void fala.offsetWidth; fala.classList.add('pula');
     digita = setInterval(() => { fala.textContent = txt.slice(0, ++i); if (i >= txt.length) clearInterval(digita); }, 18); };
   const reage = (g) => { const h = w.querySelector(`.bas-pc-card[data-pc-v="${atual}"] .cifrao`); if (h && h.cifrao) h.cifrao.tocar(g); };
   const escolhe = (v) => {
-    if (v === atual) return; atual = v; vib(8); w.dataset.pc = v;
+    if (v === atual) return; atual = v; vib(8); w.querySelectorAll('.bas-pc-fundos i').forEach((f) => f.classList.toggle('on', f.dataset.f === v));
     S.profile.prefs.voz = v; touch('profile'); cifAplicar();
     cards.forEach((c) => c.classList.toggle('on', c.dataset.pcV === v));
     w.querySelectorAll('[data-pc-dot]').forEach((d) => d.setAttribute('aria-selected', String(d.dataset.pcDot === v)));
