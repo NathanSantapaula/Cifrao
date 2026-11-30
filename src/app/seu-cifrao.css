@@ -1,69 +1,57 @@
-/* Seu Cifrão: palco colorido pela personalidade, carrossel arrastável, balão de fala e a loja de itens */
-@property --pc { syntax: '<color>'; inherits: true; initial-value: #4F6BFF; }
-.bas-pc { position: relative; min-height: 100dvh; padding: 0 0 calc(env(safe-area-inset-bottom, 0px) + 40px); background: var(--bg); color: var(--ink); overflow-x: hidden; transition: --pc 520ms cubic-bezier(.2, .8, .3, 1); }
-.bas-pc-fundo { display: none; } /* o fundo não entra cor: o palco é a própria página */
-.bas-pc > * { position: relative; }
-.bas-pc-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(env(safe-area-inset-top, 0px) + 10px) 16px 4px; }
-.bas-pc-h b { font-size: 17px; font-weight: 700; }
-.bas-pc-h .bas-circ { background: color-mix(in srgb, var(--surface) 70%, transparent); color: var(--ink); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); box-shadow: 0 2px 10px rgba(0, 0, 0, .08); }
-.bas-pc-ok { background: var(--pc) !important; color: #fff !important; }
-.bas-pc-ok svg, .bas-pc-h .bas-circ svg { width: 20px; height: 20px; }
-
-/* carrossel: um por vez no centro, vizinhos espiando dos lados (encolhem e desfocam no js) */
-.bas-pc-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 8px calc(50% - 105px) 0; overscroll-behavior-x: contain; }
+/* Seu Cifrão: página no padrão dos Ajustes. No topo azul, o carrossel das personalidades sob um halo de luz e o balão de vidro;
+   na folha, quem é e os acessórios, em vidro líquido (o mesmo --sheen/--glass do app) */
+.bas-pc-palco { position: relative; }
+.bas-pc-luz { position: absolute; left: 50%; top: 0; width: 340px; height: 230px; translate: -50% 0; pointer-events: none; }
+.bas-pc-luz .halo { position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .55), rgba(140, 200, 255, .28) 45%, transparent 75%); filter: blur(6px); animation: bas-pc-respira 4.5s ease-in-out infinite; }
+.bas-pc-luz .raios { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; opacity: .5;
+  background: repeating-conic-gradient(from 0deg, rgba(255, 255, 255, .22) 0 6deg, transparent 6deg 24deg); -webkit-mask: radial-gradient(closest-side, #000 15%, transparent 70%); mask: radial-gradient(closest-side, #000 15%, transparent 70%); animation: bas-pc-gira 40s linear infinite; }
+.bas-pc-luz span { position: absolute; inset: 0; overflow: hidden; -webkit-mask: radial-gradient(closest-side, #000 50%, transparent); mask: radial-gradient(closest-side, #000 50%, transparent); }
+.bas-pc-luz b { position: absolute; left: var(--x); bottom: -6px; width: var(--s); height: var(--s); border-radius: 50%; background: #fff; box-shadow: 0 0 8px #fff; opacity: 0; animation: bas-pc-sobe var(--d) linear var(--k) infinite; }
+@keyframes bas-pc-respira { 50% { scale: 1.08; opacity: .8; } }
+@keyframes bas-pc-gira { to { rotate: 360deg; } }
+@keyframes bas-pc-sobe { 10% { opacity: .9; } 80% { opacity: .5; } to { translate: 0 -240px; opacity: 0; } }
+/* chão de luz sob o Cifrão do centro */
+.bas-pc-card.on::after { content: ''; position: absolute; bottom: 4px; width: 110px; height: 18px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .55), transparent); filter: blur(2px); }
+.bas-pc-card { position: relative; }
+.bas-pc-trilho { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin: 6px -16px 0; padding: 4px calc(50% - 90px) 0; overscroll-behavior-x: contain; }
 .bas-pc-trilho::-webkit-scrollbar { display: none; }
-.bas-pc-card { flex: none; width: 210px; height: 230px; display: grid; place-items: center; padding: 0; border: 0; background: none; scroll-snap-align: center; transform-origin: 50% 60%; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; cursor: pointer; }
-.bas-pc-card .cifrao { display: block; width: 196px; height: 196px; --cif-size: 196px; --cif-body: #fff; --cif-eyes: #0B1230; filter: drop-shadow(0 16px 22px rgba(0, 0, 40, .16)); }
+.bas-pc-card { flex: none; width: 180px; height: 190px; display: grid; place-items: center; padding: 0; border: 0; background: none; scroll-snap-align: center; transform-origin: 50% 60%; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.bas-pc-card .cifrao { display: block; width: 168px; height: 168px; --cif-size: 168px; --cif-body: #fff; --cif-eyes: #0B1230; filter: drop-shadow(0 14px 20px rgba(0, 0, 40, .3)); }
 .bas-pc-card .cifrao > svg { width: 100%; height: 100%; overflow: visible; }
 
-.bas-pc-fala { width: max-content; max-width: min(300px, calc(100% - 48px)); min-height: 44px; margin: -6px auto 0; padding: 12px 18px; border-radius: 18px; background: color-mix(in srgb, var(--surface) 88%, transparent);
-  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 28px rgba(0, 0, 40, .12); font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; rotate: -1.5deg; }
-.bas-pc-fala::before { content: ''; position: absolute; left: 50%; top: -7px; width: 16px; height: 16px; translate: -50% 0; rotate: 45deg; border-radius: 3px; background: inherit; }
-.bas-pc-fala.pula { animation: bas-pc-pula 420ms cubic-bezier(.3, 1.6, .5, 1); }
+/* balão de fala branco, um pouco torto, que flutua de leve e pula quando a fala muda */
+.bas-pc-fala { position: relative; width: max-content; max-width: min(290px, 100%); margin: 4px auto 0; padding: 12px 18px; border-radius: 18px; color: #0C0F14;
+  background: linear-gradient(180deg, #fff, rgba(255, 255, 255, .92)); box-shadow: 0 14px 32px -12px rgba(0, 10, 80, .55), inset 0 1.5px 0 #fff, inset 0 -1px 0 rgba(0, 0, 40, .06);
+  font-size: 15px; font-weight: 600; line-height: 1.35; text-align: center; rotate: -1.5deg; animation: bas-pc-boia 3.6s ease-in-out infinite; }
+.bas-pc-fala::before { content: ''; position: absolute; left: 50%; top: -7px; width: 16px; height: 16px; translate: -50% 0; rotate: 45deg; border-radius: 3px; background: #fff; }
+.bas-pc-fala.pula { animation: bas-pc-pula 420ms cubic-bezier(.3, 1.6, .5, 1), bas-pc-boia 3.6s ease-in-out 420ms infinite; }
 @keyframes bas-pc-pula { from { scale: .86; opacity: .4; } }
+@keyframes bas-pc-boia { 50% { translate: 0 -4px; rotate: -.5deg; } }
 
-.bas-pc-dots { display: flex; justify-content: center; gap: 8px; margin: 20px 0 6px; }
-.bas-pc-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px; background: var(--ink-3); opacity: .35; transition: width 260ms, opacity 260ms, background 260ms; }
-.bas-pc-dots button[aria-selected="true"] { width: 22px; opacity: 1; background: var(--pc); }
+.bas-pc-dots { display: flex; justify-content: center; gap: 7px; margin: 16px 0 4px; }
+.bas-pc-dots button { width: 7px; height: 7px; padding: 0; border: 0; border-radius: 4px; background: #fff; opacity: .35; transition: width 260ms, opacity 260ms; }
+.bas-pc-dots button[aria-selected="true"] { width: 22px; opacity: 1; box-shadow: 0 0 10px rgba(255, 255, 255, .8); }
 
-.bas-pc-info { text-align: center; padding: 6px 24px 0; }
-.bas-pc-info.troca { animation: bas-pc-entra 380ms cubic-bezier(.2, .8, .3, 1); }
-@keyframes bas-pc-entra { from { opacity: 0; translate: 0 8px; } }
-.bas-pc-info h2 { margin: 6px 0 12px; font-size: 30px; font-weight: 800; letter-spacing: -.02em; }
-.bas-pc-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.bas-pc-tags span { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: var(--surface); box-shadow: 0 1px 6px rgba(0, 0, 0, .06); font-size: 13px; font-weight: 600; }
+.bas-pc-info { position: relative; overflow: hidden; padding: 18px 18px 16px; text-align: center; background: var(--sheen), var(--glass-strong); box-shadow: var(--shadow), inset 0 1px 0 rgba(255, 255, 255, .8), inset 0 0 0 1px var(--glass-edge); }
+.bas-pc-info::before { content: ''; position: absolute; inset: 0 0 55%; background: linear-gradient(180deg, rgba(255, 255, 255, .35), transparent); pointer-events: none; }
+.bas-pc-info.troca { animation: bas-pc-entra 360ms cubic-bezier(.2, .8, .3, 1); }
+@keyframes bas-pc-entra { from { opacity: 0; translate: 0 6px; } }
+.bas-pc-info h2 { margin: 0; font-size: 24px; font-weight: 800; letter-spacing: -.02em; }
+.bas-pc-info p { margin: 4px 0 12px; color: var(--ink-2); font-size: 15px; }
+.bas-pc-tags { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.bas-pc-tags span { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 999px; background: var(--sheen), var(--glass-strong); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 0 0 1px var(--glass-edge); font-size: 13px; font-weight: 600; }
 .bas-pc-tags em { font-style: normal; }
-.bas-pc-info p { max-width: 330px; margin: 14px auto 0; color: var(--ink-2); font-size: 15px; line-height: 1.5; }
-.bas-pc-arrasta { margin: 10px 0 0; text-align: center; font-size: 12px; color: var(--ink-3); }
 
-/* loja: grupos curtos, peças em grade; a escolhida ganha o anel e o selo na cor da personalidade */
-.bas-pc-loja { display: grid; gap: 22px; margin: 26px 16px 0; padding: 20px 16px 22px; border-radius: 26px; background: var(--surface); box-shadow: 0 1px 14px rgba(0, 0, 0, .05); }
-.bas-pc-g h3 { margin: 0; font-size: 15px; font-weight: 700; }
-.bas-pc-g p { margin: 3px 0 0; font-size: 12.5px; color: var(--ink-3); }
-.bas-pc-itens { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-top: 12px; }
-.bas-pc-it { position: relative; display: grid; justify-items: center; gap: 4px; padding: 10px 4px 9px; border: 0; border-radius: 16px; background: var(--surface-2); color: var(--ink); font-size: 12.5px; font-weight: 600;
-  transition: transform 180ms cubic-bezier(.3, 1.6, .5, 1), background 200ms, box-shadow 200ms; -webkit-tap-highlight-color: transparent; cursor: pointer; }
-.bas-pc-it:active { transform: scale(.93); }
-.bas-pc-ic { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 14px; background: var(--surface); }
-.bas-pc-ic svg { width: 34px; height: 34px; }
-.bas-pc-it[aria-pressed="true"] { background: color-mix(in srgb, var(--pc) 14%, var(--surface)); box-shadow: inset 0 0 0 2px var(--pc); }
-.bas-pc-it i { position: absolute; top: 7px; right: 7px; width: 18px; height: 18px; border-radius: 50%; background: var(--pc); scale: 0; transition: scale 220ms cubic-bezier(.3, 1.6, .5, 1); }
+.bas-pc-itens { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bas-pc-it { position: relative; display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; border: 0; color: var(--ink); font-size: 15px; font-weight: 600; text-align: left;
+  background: var(--sheen), var(--glass-strong); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--shadow), inset 0 1.5px 0 rgba(255, 255, 255, .8), inset 0 -1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1px var(--glass-edge);
+  transition: transform 180ms cubic-bezier(.3, 1.6, .5, 1), box-shadow 200ms; -webkit-tap-highlight-color: transparent; cursor: pointer; }
+.bas-pc-it:active { transform: scale(.95); }
+.bas-pc-ic { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(180deg, var(--surface), var(--surface-2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 2px 6px rgba(0, 0, 40, .08); }
+.bas-pc-ic svg { width: 32px; height: 32px; }
+.bas-pc-it[aria-pressed="true"] { box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--accent) 60%, transparent), inset 0 1.5px 0 rgba(255, 255, 255, .8), inset 0 0 0 2px var(--accent); }
+.bas-pc-it i { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); scale: 0; transition: scale 220ms cubic-bezier(.3, 1.6, .5, 1); }
 .bas-pc-it i::after { content: ''; position: absolute; left: 6px; top: 3.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg; }
 .bas-pc-it[aria-pressed="true"] i { scale: 1; }
-@media (prefers-reduced-motion: reduce) { .bas-pc, .bas-pc-it, .bas-pc-dots button { transition: none; } .bas-pc-fala.pula, .bas-pc-info.troca { animation: none; } }
-.bas-pc-lins { display: grid; gap: 10px; }
-.bas-pc-lin { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.bas-pc-lin > span { font-size: 15px; font-weight: 700; }
-.bas-pc-seg { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface-2); }
-.bas-pc-seg button { padding: 7px 12px; border: 0; border-radius: 9px; background: none; color: var(--ink-2); font-size: 13px; font-weight: 600; transition: background 200ms, color 200ms, box-shadow 200ms; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.bas-pc-seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
-.bas-pc-formas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
-.bas-pc-forma { position: relative; display: grid; justify-items: center; gap: 6px; padding: 14px 8px 12px; border: 0; border-radius: 18px; background: var(--surface-2); color: var(--ink); cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 180ms cubic-bezier(.3, 1.6, .5, 1), background 200ms, box-shadow 200ms; }
-.bas-pc-forma:active { transform: scale(.95); }
-.bas-pc-sil { width: 96px; height: 96px; margin: -10px 0 -6px; }
-.bas-pc-sil path { fill: var(--ink); stroke: none; }
-.bas-pc-forma b { font-size: 13px; font-weight: 700; }
-.bas-pc-forma[aria-pressed="true"] { background: color-mix(in srgb, var(--pc) 14%, var(--surface)); box-shadow: inset 0 0 0 2px var(--pc); }
-.bas-pc-forma i { position: absolute; top: 8px; right: 8px; width: 18px; height: 18px; border-radius: 50%; background: var(--pc); scale: 0; transition: scale 220ms cubic-bezier(.3, 1.6, .5, 1); }
-.bas-pc-forma i::after { content: ''; position: absolute; left: 6px; top: 3.5px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2px 2px 0; rotate: 45deg; }
-.bas-pc-forma[aria-pressed="true"] i { scale: 1; }
+@media (prefers-reduced-motion: reduce) { .bas-pc-luz .halo, .bas-pc-luz .raios, .bas-pc-luz b { animation: none; } .bas-pc-it, .bas-pc-dots button { transition: none; } .bas-pc-fala, .bas-pc-fala.pula, .bas-pc-info.troca { animation: none; } }
