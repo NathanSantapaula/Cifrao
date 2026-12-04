@@ -73,7 +73,7 @@ function basCat(fixa) {
 // abas embaixo (no lugar do menu lateral e do topo); some nas telas de formulário
 function basicoBarra() {
   $('#topo').innerHTML = ''; $('#side').innerHTML = ''; const a = basAba(); const t = basTopoPilha();
-  document.body.dataset.basFolha = t && BAS_FORMS.has(t.t) ? '1' : ''; document.body.dataset.basPerfil = a === 'perfil' && !t ? '1' : ''; document.body.dataset.basIa = t && (t.t === 'duvidas' || t.t === 'avisos-tela' || t.t === 'ia-hist' || t.t === 'gasto-ver' || t.t === 'cartao-estilo' || t.t === 'cartao-novo' || t.t === 'cartao' || t.t === 'ativo' || t.t === 'cartoes' || (t.t === 'ia' && (S.basIaAba || 'conversa') === 'conversa')) ? '1' : '';
+  document.body.dataset.basFolha = t && BAS_FORMS.has(t.t) ? '1' : ''; document.body.dataset.basSub = t ? '1' : ''; document.body.dataset.basPerfil = a === 'perfil' && !t ? '1' : ''; document.body.dataset.basIa = t && (t.t === 'duvidas' || t.t === 'avisos-tela' || t.t === 'ia-hist' || t.t === 'gasto-ver' || t.t === 'cartao-estilo' || t.t === 'cartao-novo' || t.t === 'cartao' || t.t === 'ativo' || t.t === 'cartoes' || (t.t === 'ia' && (S.basIaAba || 'conversa') === 'conversa')) ? '1' : '';
   document.body.dataset.basSonhos = a === 'perfil' || (t && basPilha().some((p) => /^(sonho|objetivo)/.test(p.t))) ? '1' : ''; // no perfil e em sonhos (e no que abre a partir deles) a tela é toda dele, sem a barra
   const av = basAvisosNovos();
   // botão da IA separado, à esquerda da barra: fundo em degradê neon que se move, vidro por cima e o Cifrão dentro
@@ -847,6 +847,13 @@ function basContar() {
   const passo = (t) => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3); el.innerHTML = basCent(de + (alvo - de) * e); if (k < 1 && el.isConnected) requestAnimationFrame(passo); else if (el.classList.contains('recorde')) { el.classList.add('celebra'); basVibra([10, 40, 10]); } };
   requestAnimationFrame(passo);
 }
+// número do topo crescendo até o valor: rápido no começo e assentando devagar, com algarismos de largura fixa (não treme)
+function basNumSobe(el) {
+  const alvo = +el.dataset.conta || 0; if (!(alvo > 0) || oculto() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  el.classList.add('bas-num-in'); const t0 = performance.now(); const dur = 1300;
+  const passo = (t) => { if (!el.isConnected) return; const k = Math.min(1, (t - t0) / dur); el.innerHTML = basCent(alvo * (1 - Math.pow(2, -10 * k)) / (1 - Math.pow(2, -10))); if (k < 1) requestAnimationFrame(passo); else el.innerHTML = basCent(alvo); };
+  requestAnimationFrame(passo);
+}
 // cartões 3D: inclinam com o dedo ou o mouse e com o movimento do celular (no iPhone, a permissão é pedida no primeiro toque num cartão)
 let basGiroOk = false;
 function basGiroCartoes(e) { const cs = document.querySelectorAll('.bas-cc-c:not(.bas-cc-mini), .bas-membro, .bas-esc .bas-mx.on'); if (!cs.length || e.gamma == null) return;
@@ -980,7 +987,7 @@ function basIaxLigar() {
 function basDesenhar() {
   const st = document.getElementById('bas-o3');
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }
-  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) n.classList.add('bas-num-in'); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar(); basDvLigar();
+  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) basNumSobe(n); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar(); basDvLigar();
   const wr = document.querySelector('.bas-wr'); if (wr && !wr.dataset.lig) { wr.dataset.lig = '1'; basWrIr(wr, 0); }
   const sq = document.querySelector('[data-sq-conta]'); if (sq && !sq.dataset.lig && !matchMedia('(prefers-reduced-motion: reduce)').matches) { sq.dataset.lig = '1'; const alvo = +sq.dataset.sqConta; const t0 = performance.now();
     const passo = (t) => { const k = Math.min(1, (t - t0) / 900); sq.textContent = Math.round(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1 && sq.isConnected) requestAnimationFrame(passo); }; if (alvo > 0) requestAnimationFrame(passo); }
@@ -1347,7 +1354,7 @@ function basTelaProvento(o) {
   if (a) return basForm('provento', esc(a.nome), basValor('valor', +a.pr[m] || 0, `Quanto pagou em ${MES_LONGO[m]}?`), { excluir: `Apagar o provento de ${MES_LONGO[m]}` });
   if (!p.ativos.length) return basDet('Novo provento', basCard(basVazio('Registre um investimento primeiro.')));
   return basForm('provento', 'Novo provento', `<div class="bas-inv-v">${basValor('valor', 0, 'Quanto recebeu?')}</div>
-    <p class="bas-inv-k">De qual ativo</p>${basAtPick(o.ativo, true)}${basMesFaixa(m)}`, { ok: 'Registrar' });
+    <p class="bas-inv-k">De qual ativo</p>${basAtPick(o.ativo, true)}${basMesFaixa(m)}<button type="button" class="bas-ig-lnk" data-act="bas-importar">${I_IMP}Importar de um arquivo</button>`, { ok: 'Registrar' });
 }
 // Minha carteira, no jeito dos apps de investimento premium (Robinhood, Wealthsimple, Revolut): uma linha limpa da evolução
 // no topo (a mesma do ativo, que segue o dedo), a alocação numa barra segmentada fina com as classes em lista (tocar abre os
@@ -3235,7 +3242,7 @@ function basTelaProventos() {
     <p class="bas-pv2-var">${pctv != null ? `<span class="bas-ev-pct${up ? '' : ' neg'}">${up ? '↑' : '↓'} ${pct(pctv, 1)}</span>` : ''}<span>${dif != null ? `${up ? '+' : '−'}${brl0(Math.abs(dif))} contra ${um0 ? (sel ? MES_LONGO[sel - 1] : 'o mês anterior') : 'o período anterior'}` : `${S.year}`}</span></p>
     <div class="bas-pv2-g" role="group" aria-label="Proventos mês a mês. Toque num mês.">${barras}</div>`}
   </div><div class="bas-gt-folha">
-    <div class="bas-pg-per bas-gt-acoes">${S.plan.ativos.length ? `<button class="bas-inv-pl" ${basIr('provento')}>${I.plus}<span>Registrar</span></button>` : ''}<button class="bas-circ bas-en-bt" data-act="bas-importar">${I_IMP}<span>Importar</span></button></div>
+    <div class="bas-pg-per bas-gt-acoes">${S.plan.ativos.length ? `<button class="bas-circ bas-en-bt" ${basIr('provento')}>${I.plus}<span>Registrar</span></button>` : `<button class="bas-circ bas-en-bt" data-act="bas-importar">${I_IMP}<span>Importar</span></button>`}</div>
     ${L.length ? basSecao(`Quem pagou ${frase}`, `<small class="bas-pv2-q">${L.length} ${L.length === 1 ? 'ativo' : 'ativos'} · ${brl0(tl)}</small>`, `<ul class="card bas-pv2-ls">${L.map(linha).join('')}</ul>`) : basCard(basVazio(`Nenhum provento ${frase}.`))}
   </div></div>`;
 }
