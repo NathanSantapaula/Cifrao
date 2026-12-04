@@ -4644,8 +4644,8 @@ html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver :is(.ab-bi, .a
   box-shadow: inset 0 1.5px 1px #fff, inset 0 -1px 1px rgba(255, 255, 255, .6), inset 0 -16px 30px -16px color-mix(in srgb, var(--bas-tom-1) 28%, transparent), 0 24px 44px -24px color-mix(in srgb, var(--bas-tom-1) 55%, transparent) !important; }
 .bas-rl-pill[hidden] { display: none; }
 /* Gastos: os cartões da pilha dão um "cutucão" de vez em quando, para mostrar que são um botão */
-.bas-gt-pilha:not(.bas-gt-vazia) .bas-gt-c { animation: bas-gt-cutuca 7s cubic-bezier(.3, 1.4, .5, 1) infinite; animation-delay: calc(2.5s + var(--i) * 90ms); }
-@keyframes bas-gt-cutuca { 0%, 84%, 100% { translate: 0 0; } 88% { translate: 0 -10px; } 92% { translate: 0 0; } 95% { translate: 0 -4px; } 98% { translate: 0 0; } }
+.bas-gt-pilha:not(.bas-gt-vazia) .bas-gt-c { animation: bas-gt-cutuca 4s cubic-bezier(.3, 1.4, .5, 1) infinite; animation-delay: calc(1.4s + var(--i) * 90ms); }
+@keyframes bas-gt-cutuca { 0% { translate: 0 0; } 6% { translate: 0 -10px; } 13% { translate: 0 0; } 18% { translate: 0 -4px; } 24%, 100% { translate: 0 0; } }
 /* Patrimônio: degradê da linha correndo (animateTransform no SVG) e a área respirando */
 .bas-pt-bg > .bas-ev .bas-ev-a { animation: bas-ev-resp 4.5s ease-in-out 1.4s infinite alternate; }
 @keyframes bas-ev-resp { from { opacity: 1; } to { opacity: .55; } }
@@ -4680,3 +4680,15 @@ body[data-bas-sub="1"] .tabbar, body[data-bas-sub="1"] .bas-ia-fab { display: no
 :root:not([data-theme="light"]) body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-ver { background: linear-gradient(180deg, rgba(70, 92, 190, .78), rgba(34, 46, 120, .82)) !important; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
 :root[data-theme="light"] body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-ver { background: rgba(255, 255, 255, .92) !important; }
 .bas-ig-lnk svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
+/* Patrimônio: o gráfico sobe junto com o número ao entrar na aba; degradê da linha bem visível correndo; bolinha respirando */
+.bas-ev.bas-ev-sobe .bas-ev-g svg { transform-origin: 50% 100%; animation: bas-ev-sobe 1.3s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes bas-ev-sobe { from { transform: scaleY(.12); opacity: .3; } 40% { opacity: 1; } to { transform: none; } }
+.bas-ev.bas-ev-sobe :is(.bas-ev-p, .bas-ev-guia) { animation: bas-ev-p-in .5s ease-out 1.1s both; }
+@keyframes bas-ev-p-in { from { opacity: 0; } }
+:root body .bas-pt-bg #bas-ev-ln stop:nth-child(1) { stop-color: var(--bas-tom-1, #3D8BFF) !important; stop-opacity: 1 !important; }
+:root body .bas-pt-bg #bas-ev-ln stop:nth-child(2) { stop-color: #FFFFFF !important; stop-opacity: 1 !important; }
+:root body .bas-pt-bg #bas-ev-ln stop:nth-child(3) { stop-color: var(--bas-ciano-1, #B8FBFF) !important; stop-opacity: 1 !important; }
+.bas-pt-bg > .bas-ev .bas-ev-p::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--bas-luz-1, #fff) 70%, transparent), transparent); animation: bas-ev-resp-p 2.6s ease-in-out infinite; }
+@keyframes bas-ev-resp-p { 0%, 100% { transform: scale(.75); opacity: .35; } 50% { transform: scale(1.35); opacity: .9; } }
+@media (prefers-reduced-motion: reduce) { .bas-ev.bas-ev-sobe .bas-ev-g svg, .bas-ev.bas-ev-sobe :is(.bas-ev-p, .bas-ev-guia), .bas-pt-bg > .bas-ev .bas-ev-p::after { animation: none; } }
