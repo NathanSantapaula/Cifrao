@@ -40,7 +40,7 @@ function emptyState() { return `<div class="empty-state"><h2>Crie o planejamento
 function viewHtml() {
   // celular nunca desenha o painel antigo: se ainda não deu para entrar no App (perfil carregando), espera
   if (!modoBasico() && typeof basTelaPequena === 'function' && basTelaPequena() && S.screen === 'app') return '<div class="bas-falha"><b>Carregando…</b></div>';
-  if (modoBasico()) { try { return basicoHtml(); } catch (e) { console.error(e); S.basPilha = []; S.basAba = 'inicio'; return '<div class="bas-falha"><b>Algo não carregou direito</b><p>Seus dados estão salvos. Toque para voltar ao Início.</p><button class="btn primary lg" data-act="bas-aba" data-v="inicio">Voltar ao Início</button></div>'; } }
+  if (modoBasico()) { try { return basicoHtml(); } catch (e) { console.error(e); S.basPilha = []; S.basAba = 'inicio'; return `<div class="bas-falha"><b>Algo não carregou direito</b><p>Seus dados estão salvos. Toque para voltar ao Início.</p><small style="opacity:.45;font-size:11px">${esc(String((e && e.message) || e).slice(0, 140))}</small><button class="btn primary lg" data-act="bas-aba" data-v="inicio">Voltar ao Início</button></div>`; } }
   if (!S.plan) return emptyState();
   if (SA_VISTA[S.view]) { // SaaS no jeito do App: a aba é a tela do App num layout largo; telas internas abrem na folha ao lado
     let corpo; try { corpo = SA_VISTA[S.view](); } catch (e) { console.error(e); corpo = '<div class="bas-falha"><b>Algo não carregou direito</b></div>'; }

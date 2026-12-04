@@ -133,12 +133,10 @@ const abOpcoes = () => Object.assign({}, ABERTURA_PADRAO, (S.profile && S.profil
 const AB_IC_APP = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
 const AB_IC_PLANETA = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M17.6 9.2c2.9-.9 4.6-.7 4.9.1.5 1.6-4.3 4.8-10.6 6.9S.9 18.6.4 17c-.3-.8.8-2.1 3.3-3.6"/></svg>';
 const AB_IC_IR = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
-function abAbrir(capa) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
+function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
   const D = abDados(); const el = document.createElement('div'); el.className = 'ab' + (capa ? ' ab-capa' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Boas-vindas ao seu universo financeiro');
-  const intro = capa && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
-  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><i class="ab-i-onda"></i><i class="ab-i-onda"></i>
-      <div class="ab-i-cif"><span class="cifrao" data-sem-giro></span></div>
-      <div class="ab-i-logo">${logoMarca()}</div></div>` : ''}
+  const intro = capa && !semIntro && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
+  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><div class="ab-i-cif"><span class="cifrao" data-sem-giro></span></div></div>` : ''}
     <div class="ab-marca">${logoMarca()}</div>
     <div class="ab-esq"><p class="ab-saud">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}.</p>
       <h1 class="ab-tit" aria-live="polite"><span class="ab-tt"></span><span class="ab-cur" aria-hidden="true"></span></h1>
@@ -223,12 +221,11 @@ function abOlho() {
 function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 - 2 * A.kc); ['cx', 'cy', 'R'].forEach((p) => { A[p] = A.gd[p] + (A.gc[p] - A.gd[p]) * k; }); if (A.ent < 1) A.cy += Math.pow(1 - A.ent, 3) * A.H; } // ent: o globo subindo na abertura
 // abertura do app: o mascote pula e dá uma piscadinha, a escrita se traça e o globo sobe; um toque pula
 function abIntro() { const A = AB; const ov = A.el.querySelector('.ab-intro');
-  ov.querySelectorAll('.ab-i-logo path').forEach((p, i) => { p.setAttribute('pathLength', '1'); p.style.animationDelay = 2050 + i * 70 + 'ms'; });
   const cif = ov.querySelector('.cifrao'); const gesto = (n) => { try { if (window.Cifrao && AB === A) window.Cifrao.expressao(cif, n); } catch (e) { /* ignora */ } };
-  A.tI0 = [setTimeout(() => gesto('piscadela'), 1000)]; // o pulo de baixo é o CSS (abIcifEntra); ao pousar, a piscadinha
+  A.tI0 = [setTimeout(() => gesto('piscadela'), 620)]; // subida e voo são o CSS (abIcifSobe/abIcifVoa); ao parar, a piscadinha
   const globo = () => { if (AB === A && !A.tEnt) A.tEnt = performance.now(); };
   const fim = () => { if (AB !== A || !ov.isConnected) return; globo(); clearTimeout(A.tI1); clearTimeout(A.tI2); A.tI0.forEach(clearTimeout); ov.remove(); A.el.classList.remove('ab-intro-on'); abCapaTxt(); const b = A.el.querySelector('.ab-capa-entrar'); if (b) b.focus({ preventScroll: true }); };
-  A.tI1 = setTimeout(globo, 3300); A.tI2 = setTimeout(fim, 4000); ov.addEventListener('click', fim); }
+  A.tI1 = setTimeout(globo, 1350); A.tI2 = setTimeout(fim, 1750); ov.addEventListener('click', fim); }
 // da capa para os detalhes: o globo sobe para o lugar dele e a tela de detalhes aparece
 function abDetalhes() { const A = AB; if (!A) return; A.kcA = 0; if (A.calmo || A.leve) { A.kc = 0; abGeo(); } A.el.classList.remove('ab-capa'); setTimeout(() => { const b = A.el.querySelector('.ab-entrar'); if (b) b.focus({ preventScroll: true }); }, 60); }
 // frase da capa: o patrimônio e quanto cresceu, respeitando o olho do globo
@@ -701,7 +698,7 @@ function aberturaAdmHtml() {
 // botão do globo no topo das telas do painel (ao lado do olho e do sino)
 const I_GLOBO = ic('<circle cx="12" cy="12" r="8.6"/><path d="M3.4 12h17.2"/><path d="M12 3.4c2.4 2.3 3.6 5.2 3.6 8.6s-1.2 6.3-3.6 8.6c-2.4-2.3-3.6-5.2-3.6-8.6S9.6 5.7 12 3.4z"/>');
 function aberturaBtnHtml() { return aberturaPode() ? `<button class="ab-ir" data-act="ab-abrir" aria-label="Abrir o globo do patrimônio" title="Abrir o globo">${I_GLOBO}</button>` : ''; }
-function aberturaAbrir() { if (!AB && aberturaPode()) abAbrir(true); } // pelo botão do globo (SaaS e App): a tela inicial, a capa; os detalhes ficam a um toque
+function aberturaAbrir() { if (!AB && aberturaPode()) abAbrir(true, true); } // pelo botão do globo (SaaS e App): a tela inicial, a capa; os detalhes ficam a um toque
 function aberturaCampo(t) { S.profile.abertura = Object.assign(abOpcoes(), { [t.dataset.abf]: t.checked }); touch('profile'); }
 function aberturaQuando(v, btn) {
   S.profile.abertura = Object.assign(abOpcoes(), { quando: v === 'dia' ? 'dia' : 'sessao' }); touch('profile');

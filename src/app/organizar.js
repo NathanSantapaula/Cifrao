@@ -69,9 +69,10 @@
   document.addEventListener('pointerdown', (e) => {
     const h = e.target.closest('.bas-ed-t'); if (!h || e.button > 0) return; e.preventDefault(); const s = h.closest('.bas-sec[data-sec]'); const x0 = e.clientX; const y0 = e.clientY; puxa = true;
     try { h.setPointerCapture(e.pointerId); } catch (er) { /* sem captura */ }
-    const mv = (ev) => { h.style.translate = `${Math.max(-24, Math.min(24, ev.clientX - x0))}px ${Math.max(-24, Math.min(24, ev.clientY - y0))}px`; };
-    const up = (ev) => { h.removeEventListener('pointermove', mv); h.style.translate = ''; puxa = false; const dx = ev.clientX - x0; const dy = ev.clientY - y0; const m = Math.abs(dx) > Math.abs(dy) ? dx : dy;
-      if (ev.type === 'pointerup' && s) tamanho(s, Math.abs(m) < 14 ? 0 : m > 0 ? 1 : -1); };
+    let feito = false; const mm = (ev) => { const dx = ev.clientX - x0; const dy = ev.clientY - y0; return Math.abs(dx) > Math.abs(dy) ? dx : dy; };
+    // troca durante o arraste (ao passar de 26px), sem esperar soltar: no iPhone o pointerup às vezes vira pointercancel
+    const mv = (ev) => { if (feito) return; const m = mm(ev); h.style.translate = `${Math.max(-20, Math.min(20, ev.clientX - x0))}px ${Math.max(-20, Math.min(20, ev.clientY - y0))}px`; if (Math.abs(m) >= 26 && s) { feito = true; h.style.translate = ''; tamanho(s, m > 0 ? 1 : -1); } };
+    const up = (ev) => { h.removeEventListener('pointermove', mv); h.style.translate = ''; puxa = false; if (!feito && ev.type === 'pointerup' && s && Math.abs(mm(ev)) < 14) tamanho(s, 0); };
     h.addEventListener('pointermove', mv); h.addEventListener('pointerup', up, { once: true }); h.addEventListener('pointercancel', up, { once: true });
   }, true);
   document.addEventListener('touchmove', (e) => { if (puxa) e.preventDefault(); }, { passive: false });

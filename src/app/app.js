@@ -586,9 +586,9 @@ function basInvestir() {
   const vF = C.patrimonio[ult]; const vI = ini > 0 ? C.patrimonio[ini - 1] : serie[0]; const dif = vF - vI; const va = vI ? dif / Math.abs(vI) : 0; const up = dif >= 0;
   const janTxt = comPer ? basJanFrase() : `em ${S.year}`;
   secs.patr = `<section class="bas-ev" data-pts='${esc(JSON.stringify(pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1)])))}' data-d='${esc(JSON.stringify(dados))}' data-w="${W}" data-h="${H}">
-    <div class="bas-ev-h"><small class="bas-ev-k" data-ev="k">Patrimônio em ${MES_LONGO[ini + sel]}</small><b class="bas-ev-v" data-ev="v">${basCent(serie[sel])}</b>
+    <div class="bas-ev-h"><small class="bas-ev-k" data-ev="k">Patrimônio em ${MES_LONGO[ini + sel]}</small><b class="bas-ev-v" data-ev="v" data-conta="${serie[sel]}">${basCent(serie[sel])}</b>
       <p class="bas-ev-var"><span class="bas-ev-pct${up ? '' : ' neg'}">${up ? '↑' : '↓'} ${pct(Math.abs(va), 2)}</span><span>${up ? '+' : '−'}${brl(Math.abs(dif))} ${esc(janTxt)}</span></p></div>
-    <div class="bas-ev-g" role="img" aria-label="Evolução do patrimônio em ${S.year}. Arraste o dedo para ver cada mês."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bas-ev-ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient><linearGradient id="bas-ev-ln" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0"/><stop offset=".6"/><stop offset="1"/></linearGradient></defs>
+    <div class="bas-ev-g" role="img" aria-label="Evolução do patrimônio em ${S.year}. Arraste o dedo para ver cada mês."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bas-ev-ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient><linearGradient id="bas-ev-ln" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0"/><stop offset=".6"/><stop offset="1"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="${2 * W} 0" dur="6s" repeatCount="indefinite"/></linearGradient></defs>
       <path class="bas-ev-a" d="${area}"/><path class="bas-ev-l" d="${curva}"/></svg>
       <span class="bas-ev-pts" aria-hidden="true" style="--m:${esc(masc)}"></span><svg class="bas-ev-sobre" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="bas-ev-l bas-ev-l2" d="${curva}"/></svg>
       <span class="bas-ev-guia" aria-hidden="true" style="left:${((pts[sel][0] / W) * 100).toFixed(2)}%;top:${((pts[sel][1] / H) * 100).toFixed(2)}%"></span><span class="bas-ev-p" aria-hidden="true" style="left:${((pts[sel][0] / W) * 100).toFixed(2)}%;top:${((pts[sel][1] / H) * 100).toFixed(2)}%"></span></div>
@@ -657,7 +657,7 @@ function basPerfil() {
   const cli = S.isAdmin && Store.mode === 'cloud' ? basSecao('Consultor', '', `<ul class="bas-ativ">${basRow(basIr('clientes'), I.clientes, 'Clientes', 'Cadastros e planos', I.chev)}</ul>`) : '';
   // Perfil no jeito de app: degradê azul no alto com fechar, a foto com a câmera, o nome e "Editar perfil"; embaixo, a folha com as opções em lista
   const lin = (a, icone, nome, dir) => `<li><button class="bas-pf-li" ${a}><span class="bas-pf-ic" aria-hidden="true">${icone}</span><span class="bas-pf-nm">${nome}</span>${dir || ''}${I.chev}</button></li>`;
-  const topoPf = `<div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button class="bas-circ bas-pf-volta" data-act="bas-aba" data-v="${esc(S.basAbaAntes || 'inicio')}" aria-label="Fechar">${I.x}</button><span class="bas-pf-hr">${typeof aberturaPode === 'function' && aberturaPode() ? `<button class="bas-circ bas-pf-globo" data-act="bas-globo" aria-label="Globo do seu Patrimônio" title="Globo do seu Patrimônio"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.7 3.9 5.7 3.9 9s-1.3 6.3-3.9 9c-2.6-2.7-3.9-5.7-3.9-9S9.4 5.7 12 3z"/></svg></button>` : ''}</span></header>
+  const topoPf = `<div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button class="bas-circ bas-pf-volta" data-act="bas-aba" data-v="${esc(S.basAbaAntes || 'inicio')}" aria-label="Fechar">${I.x}</button><span class="bas-pf-hr">${typeof aberturaPode === 'function' && aberturaPode() ? `<button class="bas-circ bas-pf-globo" data-act="bas-globo" aria-label="Globo do seu Patrimônio" title="Globo do seu Patrimônio">${typeof AB_IC_PLANETA === 'string' ? AB_IC_PLANETA : ''}</button>` : ''}</span></header>
     <div class="bas-pf-eu"><label class="bas-pf-av" for="av-file" aria-label="Trocar a foto de perfil">${avatarHtml(p)}<span class="bas-pf-pen" aria-hidden="true">${I_CAM}</span></label><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <b>${esc(p.nome || 'Você')}</b>${p.email ? `<small>${esc(p.email)}</small>` : ''}</div></div>`;
   const lista = `<ul class="card bas-pf-l">${lin(basIr('perfil'), I.user, 'Dados pessoais')}${lin(basIr('perfil-inv'), I.inv, 'Perfil de investidor', `<small>${esc((S.profile.perfilInvestidor && E.PERFIS[S.profile.perfilInvestidor.resultado] || {}).nome || 'Fazer o teste')}</small>`)}${lin(basIr('planejamento'), I_PLANO, 'Planejamento', `<small>${instMinhas().length} ${instMinhas().length === 1 ? 'banco' : 'bancos'}</small>`)}${lin(basIr('config'), I_ENG, 'Configurações')}</ul>`;
@@ -847,6 +847,14 @@ function basContar() {
   const passo = (t) => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3); el.innerHTML = basCent(de + (alvo - de) * e); if (k < 1 && el.isConnected) requestAnimationFrame(passo); else if (el.classList.contains('recorde')) { el.classList.add('celebra'); basVibra([10, 40, 10]); } };
   requestAnimationFrame(passo);
 }
+// ao entrar nas abas Gastos e Patrimônio, o número do topo sobe até o valor (só na entrada da aba, não a cada redesenho)
+function basContarAba() {
+  const a = basAba(); const el = basPilha().length ? null : document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)[data-conta]');
+  if (S.basAbaContada === a) return; S.basAbaContada = a; if (!el || oculto() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const alvo = +el.dataset.conta || 0; const t0 = performance.now(); const dur = 900;
+  const passo = (t) => { if (!el.isConnected) return; const k = Math.min(1, (t - t0) / dur); el.innerHTML = basCent(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(passo); };
+  requestAnimationFrame(passo);
+}
 // cartões 3D: inclinam com o dedo ou o mouse e com o movimento do celular (no iPhone, a permissão é pedida no primeiro toque num cartão)
 let basGiroOk = false;
 function basGiroCartoes(e) { const cs = document.querySelectorAll('.bas-cc-c:not(.bas-cc-mini), .bas-membro, .bas-esc .bas-mx.on'); if (!cs.length || e.gamma == null) return;
@@ -980,7 +988,7 @@ function basIaxLigar() {
 function basDesenhar() {
   const st = document.getElementById('bas-o3');
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }
-  basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar(); basDvLigar();
+  basContarAba(); basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar(); basDvLigar();
   const wr = document.querySelector('.bas-wr'); if (wr && !wr.dataset.lig) { wr.dataset.lig = '1'; basWrIr(wr, 0); }
   const sq = document.querySelector('[data-sq-conta]'); if (sq && !sq.dataset.lig && !matchMedia('(prefers-reduced-motion: reduce)').matches) { sq.dataset.lig = '1'; const alvo = +sq.dataset.sqConta; const t0 = performance.now();
     const passo = (t) => { const k = Math.min(1, (t - t0) / 900); sq.textContent = Math.round(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1 && sq.isConnected) requestAnimationFrame(passo); }; if (alvo > 0) requestAnimationFrame(passo); }
@@ -1873,7 +1881,7 @@ function basGastoTopoHtml(sai, orc) {
   // cartões translúcidos com a textura do modelo de cada um; na frente, aproximação, logo do banco e bandeira, translúcidos, sem valor
   const pilha = insts.slice(0, 3).map((x, i) => { const st = basCcEstilo(x.k);
     return `<span class="bas-gt-c" style="--i:${i};z-index:${3 - i};--cb:${st.c}"><span class="bas-cc-c bas-cc-mini bas-gt-tx" data-m="${st.m}" style="--cb:${st.c}" aria-hidden="true"></span>${i === 0 ? `<span class="bas-gt-d"><span class="bas-gt-nfc">${CC_NFC}</span>${CC_BAND[basBand(x.k)]}</span>` : ''}</span>`; }).join('');
-  return `<section class="bas-gt"><small>Gastou ${esc(basJanFrase())}</small><b class="bas-gt-v">${basCent(sai)}</b>
+  return `<section class="bas-gt"><small>Gastou ${esc(basJanFrase())}</small><b class="bas-gt-v" data-conta="${sai}">${basCent(sai)}</b>
     ${uso != null ? `<button class="bas-gt-chip${uso > 1 ? ' neg' : uso >= 0.8 ? ' warn' : ''}" ${basIr('limite')}>${pct(uso)} do limite do mês</button>` : `<button class="bas-gt-chip" ${basIr('limite')}>Definir limite do mês</button>`}
     ${insts.length ? `<button class="bas-gt-pilha" data-act="bas-ccv" aria-label="Ver seus ${insts.length} cartões">${pilha}</button>` : `<button class="bas-gt-pilha bas-gt-vazia" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-gt-c bas-gt-novo" style="--i:0"><span class="bas-gt-d"><i aria-hidden="true">${I.plus}</i>Adicionar um cartão</span></span></button>`}</section>`;
 }
@@ -3183,8 +3191,8 @@ function basRlLigar() {
   const pinta = () => {
     T.forEach((t, i) => { const a = (pos - i) * st; const o = Math.abs(a) > 112 ? 0 : 1 - (Math.abs(a) / 112) ** 3; t.style.transform = `rotate(${a.toFixed(2)}deg) translateY(${R - L[i]}px)`; t.style.opacity = o.toFixed(3); });
     GH.forEach(([g, i]) => { const a = (pos - i) * st; const o = Math.abs(a) > 112 ? 0 : 1 - (Math.abs(a) / 112) ** 3; g.style.transform = `rotate(${a.toFixed(2)}deg) translateY(${R - 14}px)`; g.style.opacity = (o * 0.28).toFixed(3); });
-    const k = n ? lim(Math.round(pos), 0, n - 1) : -1; if (k === sel) return; const pri = sel < 0; if (T[sel]) T[sel].classList.remove('on'); sel = k; if (T[k]) T[k].classList.add('on');
-    if (k < 0) { pill.innerHTML = '<span class="bas-rl-p0">Nenhum provento neste período</span>'; return; }
+    const k = n ? lim(Math.round(pos), 0, n - 1) : -1; pill.hidden = k < 0; if (k === sel) return; const pri = sel < 0; if (T[sel]) T[sel].classList.remove('on'); sel = k; if (T[k]) T[k].classList.add('on');
+    if (k < 0) return; // sem proventos: sem pílula (a lista abaixo já avisa)
     const e = E[k]; pill.innerHTML = `<span class="bas-pv2-ini" style="--bc:${PAL[k % 6]}">${esc(e[3])}</span><span class="bas-rl-pt"><b>${esc(e[0])}</b><small>${esc(e[1])}</small></span><b class="bas-rl-pv">${e[2]}</b>`;
     el.setAttribute('aria-valuenow', k + 1); el.setAttribute('aria-valuetext', `${e[0]}, ${e[1]}`);
     if (!pri) { try { if (navigator.vibrate && !menos && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(4); } catch (er) { /* ignora */ } }
@@ -3221,7 +3229,7 @@ function basTelaProventos() {
   const rlMx = Math.max(1, ...rlE.map((e) => e[4])); const rlTot = soma(j.de, j.ate);
   const roleta = `<div class="bas-rl" tabindex="0" role="slider" aria-label="Proventos ${esc(basJanFrase())}. Arraste para os lados ou use as setas." aria-valuemin="1" aria-valuemax="${Math.max(1, rlE.length)}" data-r="150" data-s="9" data-ini="${rlE.length - 1}" data-e="${esc(JSON.stringify(rlE.map((e) => e.slice(0, 4))))}">
       <span class="bas-rl-luz" aria-hidden="true"></span>
-      <div class="bas-rl-c"><small>Recebido ${esc(basJanFrase())}</small><b>${basCent(rlTot)}</b><em>${rlE.length ? `${rlE.length} ${rlE.length === 1 ? 'provento' : 'proventos'}` : 'Nenhum provento'}</em></div>
+      <div class="bas-rl-c"><small>Recebido ${esc(basJanFrase())}</small><b>${basCent(rlTot)}</b>${rlE.length ? `<em>${rlE.length} ${rlE.length === 1 ? 'provento' : 'proventos'}</em>` : ''}</div>
       <div class="bas-rl-arco" aria-hidden="true">${rlE.map((e) => `<i style="--l:${(16 + 22 * (e[4] / rlMx)).toFixed(1)}px"></i>`).join('')}</div>
       <span class="bas-rl-knob" aria-hidden="true"></span></div>
     <div class="bas-rl-pill" data-rl-pill aria-hidden="true"></div>`;
@@ -3828,7 +3836,7 @@ function basIgHtml(passo) {
 // Open Finance no App: conectar banco (ou atualizar um já conectado) em vez de escolher arquivo; mesma prévia depois
 function basOfHtml() {
   if (!podeOF() || !temRecurso('open_finance')) return '';
-  const itens = S.profile.pluggyItens || [];
+  const itens = Array.isArray(S.profile.pluggyItens) ? S.profile.pluggyItens : [];
   return `${itens.map((it) => `<button class="btn lg bas-cta" style="margin-top:10px;width:100%;justify-content:center" data-act="of-ler" data-id="${esc(it.id)}">Atualizar ${esc(it.nome)}</button>`).join('')}
     <button class="btn lg bas-cta" style="margin-top:10px;width:100%;justify-content:center" data-act="of-conectar">Conectar banco (Open Finance)</button>
     ${itens.map((it) => `<button class="bas-ig-lnk" data-act="of-remover" data-id="${esc(it.id)}">Desconectar ${esc(it.nome)}</button>`).join('')}`;

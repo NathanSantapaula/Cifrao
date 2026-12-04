@@ -3619,7 +3619,7 @@ body:is([data-ui="basico"], [data-ui="completo"]) .ab .ab-card .ab-zbtn { border
 .bas-rl-c { position: absolute; left: 0; right: 0; top: 22px; display: flex; flex-direction: column; align-items: center; gap: 2px; text-align: center; pointer-events: none; }
 .bas-rl-c small { font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, .72); }
 .bas-rl-c b { font-size: 38px; font-weight: 700; letter-spacing: -.035em; color: #fff; font-variant-numeric: tabular-nums; }
-.bas-rl-c em { font-style: normal; font-size: 12.5px; color: rgba(190, 215, 255, .85); }
+.bas-rl-c em { font-style: normal; font-size: 12.5px; color: rgba(255, 255, 255, .72); }
 .bas-rl-arco i { position: absolute; left: calc(50% - 3px); top: 70px; width: 6px; height: var(--l); border-radius: 6px; transform-origin: 50% 0; background: #fff; opacity: 0;
   box-shadow: 0 0 8px rgba(190, 220, 255, .55); will-change: transform, opacity; }
 .bas-rl-arco i.g { height: 14px; box-shadow: none; }
@@ -4600,7 +4600,6 @@ html:root:not([data-theme="light"]) body .ab.ab .ab-capa-logo, html:root:not([da
 html:root[data-theme="light"] body .ab.ab .ab-capa-logo, html:root[data-theme="light"] body .ab.ab .ab-capa-logo .marca { color: #0B1640; }
 html:root:not([data-theme="light"]) body .ab .ab-i-cif { --cif-body: #fff; --cif-eyes: #06122A; } /* abertura no escuro: mascote branco de olhos escuros */
 html:root body .ab.ab .ab-capa-c .ab-capa-ver { -webkit-backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)) !important; backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)) !important; } /* o mesmo desfoque do vidro do app */
-html:root:not([data-theme="light"]) body .ab .ab-i-logo { color: #fff; } html:root[data-theme="light"] body .ab .ab-i-logo { color: #0B1640; } /* escrita da abertura: branca no escuro */
 /* capa: escrita pequena mais para o alto (abaixo da barra do celular), mais ar até o título */
 @media (max-width: 759px) { html:root body .ab.ab .ab-capa-logo { margin-top: calc(max(env(safe-area-inset-top), 20px) + 10px - max(13vh, 84px)); margin-bottom: max(4vh, 24px); } }
 /* "Ver meu planeta": vidro líquido mais forte, desfoque maior do globo atrás, brilho no alto e aro de luz nas bordas */
@@ -4625,3 +4624,36 @@ html:root body .ab.ab .ab-capa-c .ab-capa-b .hp-btn:active { transform: scale(.9
 html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver { color: #0B1640 !important; text-shadow: none; background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .5)) !important;
   box-shadow: inset 0 1.5px 0 #fff, inset 0 -1px 0 rgba(11, 22, 64, .06), inset 0 0 0 .5px rgba(11, 22, 64, .08), 0 12px 30px -14px rgba(11, 22, 64, .45) !important; }
 html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver :is(.ab-bi, .ab-ba) { color: var(--bas-tom-2, #1F4FF5); background: color-mix(in srgb, var(--bas-tom-1, #5B8CFF) 14%, #fff); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px color-mix(in srgb, var(--bas-tom-1, #5B8CFF) 25%, transparent); }
+/* barra de abas: micro animação do ícone ao entrar na aba (a barra só é redesenhada quando a aba muda) */
+.bas-tabs button[aria-current="page"] svg { transform-origin: 50% 100%; animation: .55s cubic-bezier(.3, 1.5, .5, 1) both; }
+.bas-tabs button[data-v="inicio"][aria-current="page"] svg { animation-name: tb-casa; }
+.bas-tabs button[data-v="gastos"][aria-current="page"] svg { transform-origin: 50% 50%; animation-name: tb-cartao; }
+.bas-tabs button[data-v="investir"][aria-current="page"] svg { animation-name: tb-barras; }
+@keyframes tb-casa { 0% { transform: translateY(0) scale(1.12, .86); } 45% { transform: translateY(-5px) scale(.94, 1.08); } 100% { transform: none; } }
+@keyframes tb-cartao { 0% { transform: translateX(-6px) rotate(-14deg); } 55% { transform: translateX(2px) rotate(6deg); } 100% { transform: none; } }
+@keyframes tb-barras { 0% { transform: scaleY(.35); } 60% { transform: scaleY(1.12); } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-tabs button[aria-current="page"] svg { animation: none; } }
+/* IA com topo de outra cor (verde, rosa...): o halo do Cifrão e as luzes dos cartões seguem a cor escolhida, não o azul */
+:root[data-topo]:not([data-topo="azul"]) .bas-iax-av { background: radial-gradient(closest-side, color-mix(in srgb, var(--bas-tom-1) 24%, transparent), color-mix(in srgb, var(--bas-ciano-2) 8%, transparent) 60%, transparent) !important; }
+:root[data-topo]:not([data-topo="azul"]) .bas-iax-av .cifrao > svg { filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--bas-tom-1) 45%, transparent)) !important; }
+:root[data-topo]:not([data-topo="azul"]):not([data-theme="light"]) .bas-iax-log .ia-m.ia {
+  background: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .14), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .02) 40%, transparent 60%), radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--bas-tom-1) 30%, transparent), transparent 70%), radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--bas-ciano-2) 18%, transparent), transparent 70%), radial-gradient(50% 50% at 85% 10%, color-mix(in srgb, var(--bas-luz-1) 14%, transparent), transparent 70%), rgba(22, 26, 30, .4) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -16px 30px -16px color-mix(in srgb, var(--bas-tom-1) 28%, transparent), 0 24px 44px -24px color-mix(in srgb, var(--bas-tom-1) 60%, transparent) !important; }
+:root[data-topo]:not([data-topo="azul"])[data-theme="light"] .bas-iax-log .ia-m.ia {
+  background-image: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .6), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .4) 0%, rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--bas-tom-1) 22%, transparent), transparent 70%), radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--bas-ciano-2) 22%, transparent), transparent 70%) !important;
+  box-shadow: inset 0 1.5px 1px #fff, inset 0 -1px 1px rgba(255, 255, 255, .6), inset 0 -16px 30px -16px color-mix(in srgb, var(--bas-tom-1) 28%, transparent), 0 24px 44px -24px color-mix(in srgb, var(--bas-tom-1) 55%, transparent) !important; }
+.bas-rl-pill[hidden] { display: none; }
+/* Gastos: os cartões da pilha dão um "cutucão" de vez em quando, para mostrar que são um botão */
+.bas-gt-pilha:not(.bas-gt-vazia) .bas-gt-c { animation: bas-gt-cutuca 7s cubic-bezier(.3, 1.4, .5, 1) infinite; animation-delay: calc(2.5s + var(--i) * 90ms); }
+@keyframes bas-gt-cutuca { 0%, 84%, 100% { translate: 0 0; } 88% { translate: 0 -10px; } 92% { translate: 0 0; } 95% { translate: 0 -4px; } 98% { translate: 0 0; } }
+/* Patrimônio: degradê da linha correndo (animateTransform no SVG) e a área respirando */
+.bas-pt-bg > .bas-ev .bas-ev-a { animation: bas-ev-resp 4.5s ease-in-out 1.4s infinite alternate; }
+@keyframes bas-ev-resp { from { opacity: 1; } to { opacity: .55; } }
+/* botões da folha (Entradas, Proventos, Carteira, Importar…): vidro na frente e sombra colorida atrás, na cor da aba */
+.bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) { border: 1px solid rgba(255, 255, 255, .16) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .03) 55%), radial-gradient(80% 120% at 50% 120%, color-mix(in srgb, var(--bas-tom-1, var(--accent)) 30%, transparent), transparent 70%), rgba(28, 28, 32, .62) !important;
+  -webkit-backdrop-filter: blur(16px) saturate(1.8); backdrop-filter: blur(16px) saturate(1.8);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .4), inset 0 -1px 1px rgba(255, 255, 255, .08), 0 0 0 1px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 22%, transparent), 0 10px 30px -10px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 70%, transparent), 0 0 22px -6px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 45%, transparent) !important; }
+:root[data-theme="light"] .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) { border-color: rgba(255, 255, 255, .7) !important;
+  background: linear-gradient(180deg, rgba(255, 255, 255, .85), rgba(255, 255, 255, .45)), radial-gradient(80% 120% at 50% 120%, color-mix(in srgb, var(--bas-tom-1, var(--accent)) 22%, transparent), transparent 70%) !important; }
+@media (prefers-reduced-motion: reduce) { .bas-gt-pilha .bas-gt-c, .bas-pt-bg > .bas-ev .bas-ev-a { animation: none; } }

@@ -80,9 +80,11 @@ html.bas-edita .bas-sec[data-sec] :is(.bas-ed-x, .bas-ed-t) { pointer-events: au
 .bas-ed-x, .bas-ed-t { position: absolute; z-index: 5; top: 4px; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
   background: rgba(120, 120, 128, .85); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); box-shadow: 0 2px 8px rgba(0, 0, 0, .3), inset 0 0 0 .5px rgba(255, 255, 255, .35); animation: bas-ed-pop 260ms cubic-bezier(.3, 1.6, .5, 1) both; }
 .bas-ed-x { left: -6px; }
-/* alça de canto para redimensionar: um arco claro no canto de baixo, abraçando a borda do cartão */
-.bas-ed-t { top: auto; right: -5px; bottom: -5px; width: 34px; height: 34px; border-radius: 0; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; touch-action: none; cursor: nwse-resize; }
-.bas-ed-t::before { content: ""; position: absolute; right: 4px; bottom: 4px; width: 20px; height: 20px; border: solid #D9DAE0; border-width: 0 5px 5px 0; border-bottom-right-radius: 22px; filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
+/* alça de tamanho: botão redondo no canto de baixo, igual ao "−", com a seta diagonal dentro (fica no canto do cartão, sem vazar) */
+.bas-ed-t { top: auto; right: -6px; bottom: -6px; touch-action: none; cursor: nwse-resize; }
+.bas-ed-t::before { content: ""; position: absolute; inset: 0; margin: auto; width: 14px; height: 14px; background: #fff;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7'/%3E%3C/svg%3E") center / contain no-repeat; }
 .bas-ed-x::before { content: ""; position: absolute; left: 8px; right: 8px; top: 13px; height: 2.5px; border-radius: 2px; background: #fff; }
 @keyframes bas-ed-pop { from { transform: scale(0); } }
 .bas-sec.bas-ed-pega { z-index: 20; animation: none !important; transform: scale(1.04); filter: drop-shadow(0 22px 30px rgba(10, 20, 60, .4)); transition: transform 180ms cubic-bezier(.3, 1.4, .5, 1); opacity: .96; }
