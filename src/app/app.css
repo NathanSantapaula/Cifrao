@@ -4647,8 +4647,8 @@ html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver :is(.ab-bi, .a
 .bas-gt-pilha:not(.bas-gt-vazia) .bas-gt-c { animation: bas-gt-cutuca 4s cubic-bezier(.3, 1.4, .5, 1) infinite; animation-delay: calc(1.4s + var(--i) * 90ms); }
 @keyframes bas-gt-cutuca { 0% { translate: 0 0; } 6% { translate: 0 -10px; } 13% { translate: 0 0; } 18% { translate: 0 -4px; } 24%, 100% { translate: 0 0; } }
 /* Patrimônio: degradê da linha correndo (animateTransform no SVG) e a área respirando */
-.bas-pt-bg > .bas-ev .bas-ev-a { animation: bas-ev-resp 4.5s ease-in-out 1.4s infinite alternate; }
-@keyframes bas-ev-resp { from { opacity: 1; } to { opacity: .55; } }
+.bas-pt-bg > .bas-ev .bas-ev-a { animation: bas-ev-resp 2.6s ease-in-out infinite; } /* a luz embaixo da linha respira junto com a bolinha */
+@keyframes bas-ev-resp { 0%, 100% { opacity: .6; } 50% { opacity: 1; } }
 /* botões da folha (Entradas, Proventos, Carteira, Importar…): o mesmo vidro dos balões da IA, com luz e sombra na cor da aba */
 :root:root:root body .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) { position: relative; color: #F5F5F7 !important; border: 1px solid rgba(255, 255, 255, .14) !important;
   background: radial-gradient(38% 60% at 55% 0%, rgba(255, 255, 255, .14), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .02) 40%, transparent 60%), radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--bas-tom-1, var(--accent)) 30%, transparent), transparent 70%), radial-gradient(60% 120% at 100% 100%, color-mix(in srgb, var(--bas-ciano-2, var(--accent)) 18%, transparent), transparent 70%), rgba(22, 24, 30, .55) !important;
@@ -4681,15 +4681,8 @@ body[data-bas-sub="1"] .tabbar, body[data-bas-sub="1"] .bas-ia-fab { display: no
 :root[data-theme="light"] body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-ver { background: rgba(255, 255, 255, .92) !important; }
 .bas-ig-lnk svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
 /* Patrimônio: o gráfico sobe junto com o número ao entrar na aba; degradê da linha bem visível correndo; bolinha respirando */
-/* entrada: a linha percorre da esquerda até o mês atual, a área com os pontinhos sobe atrás dela e a bolinha aparece crescendo no fim */
-.bas-ev.bas-ev-sobe .bas-ev-g svg { animation: bas-ev-corre 1.5s cubic-bezier(.45, .05, .25, 1) both; }
-@keyframes bas-ev-corre { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-.bas-ev.bas-ev-sobe .bas-ev-a { transform-box: fill-box; transform-origin: 50% 100%; animation: bas-ev-area 1.3s cubic-bezier(.2, .9, .25, 1) .35s both; }
-@keyframes bas-ev-area { from { transform: scaleY(0); opacity: 0; } to { transform: none; opacity: 1; } }
-.bas-ev.bas-ev-sobe .bas-ev-guia { animation: bas-ev-p-in .4s ease-out 1.35s both; }
-.bas-ev.bas-ev-sobe .bas-ev-p { animation: bas-ev-p-pop .55s cubic-bezier(.3, 1.6, .5, 1) 1.4s both, bas-ev-resp-p 2.6s ease-in-out 2s infinite; }
-@keyframes bas-ev-p-in { from { opacity: 0; } }
-@keyframes bas-ev-p-pop { from { opacity: 0; scale: 0; } }
+/* entrada guiada pela bolinha (basEvEntra): sem o traçado próprio da linha nem transição da bolinha enquanto anda */
+.bas-ev.bas-ev-js .bas-ev-l { animation: none !important; } .bas-ev.bas-ev-js :is(.bas-ev-p, .bas-ev-guia) { transition: none !important; }
 :root body .bas-pt-bg #bas-ev-ln stop:nth-child(1) { stop-color: var(--bas-tom-1, #3D8BFF) !important; stop-opacity: 1 !important; }
 :root body .bas-pt-bg #bas-ev-ln stop:nth-child(2) { stop-color: #FFFFFF !important; stop-opacity: 1 !important; }
 :root body .bas-pt-bg #bas-ev-ln stop:nth-child(3) { stop-color: var(--bas-ciano-1, #B8FBFF) !important; stop-opacity: 1 !important; }
@@ -4697,4 +4690,4 @@ body[data-bas-sub="1"] .tabbar, body[data-bas-sub="1"] .bas-ia-fab { display: no
 .bas-pt-bg > .bas-ev .bas-ev-p { animation: bas-ev-resp-p 2.6s ease-in-out infinite; }
 @keyframes bas-ev-resp-p { 0%, 100% { box-shadow: 0 0 10px rgba(255, 255, 255, .55), 0 0 22px color-mix(in srgb, var(--bas-azul-1, #3D8BFF) 70%, #fff); }
   50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--bas-luz-1, #fff) 22%, transparent), 0 0 18px rgba(255, 255, 255, .9), 0 0 48px color-mix(in srgb, var(--bas-azul-1, #3D8BFF) 90%, #fff); } }
-@media (prefers-reduced-motion: reduce) { .bas-ev.bas-ev-sobe .bas-ev-g svg, .bas-ev.bas-ev-sobe :is(.bas-ev-a, .bas-ev-p, .bas-ev-guia), .bas-pt-bg > .bas-ev .bas-ev-p { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-pt-bg > .bas-ev :is(.bas-ev-p, .bas-ev-a) { animation: none; } }
