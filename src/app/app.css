@@ -4650,11 +4650,11 @@ html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver :is(.ab-bi, .a
 .bas-pt-bg > .bas-ev .bas-ev-a { animation: bas-ev-resp 4.5s ease-in-out 1.4s infinite alternate; }
 @keyframes bas-ev-resp { from { opacity: 1; } to { opacity: .55; } }
 /* botões da folha (Entradas, Proventos, Carteira, Importar…): o mesmo vidro dos balões da IA, com luz e sombra na cor da aba */
-:root .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) { position: relative; color: #F5F5F7 !important; border: 1px solid rgba(255, 255, 255, .14) !important;
+:root:root:root body .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) { position: relative; color: #F5F5F7 !important; border: 1px solid rgba(255, 255, 255, .14) !important;
   background: radial-gradient(38% 60% at 55% 0%, rgba(255, 255, 255, .14), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .02) 40%, transparent 60%), radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--bas-tom-1, var(--accent)) 30%, transparent), transparent 70%), radial-gradient(60% 120% at 100% 100%, color-mix(in srgb, var(--bas-ciano-2, var(--accent)) 18%, transparent), transparent 70%), rgba(22, 24, 30, .55) !important;
   -webkit-backdrop-filter: blur(3px) saturate(1.8); backdrop-filter: blur(3px) saturate(1.8);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -12px 22px -12px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 30%, transparent), 0 18px 34px -18px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 70%, transparent), 0 0 26px -10px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 55%, transparent) !important; }
-:root[data-theme="light"] .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) { color: var(--ink) !important; border-color: rgba(255, 255, 255, .8) !important;
+:root:root[data-theme="light"] body .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) { color: var(--ink) !important; border-color: rgba(255, 255, 255, .8) !important;
   background: linear-gradient(160deg, rgba(255, 255, 255, .7) 0%, rgba(255, 255, 255, .25) 45%, rgba(255, 255, 255, .1) 70%), radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--bas-tom-1, var(--accent)) 22%, transparent), transparent 70%), radial-gradient(60% 120% at 100% 100%, color-mix(in srgb, var(--bas-ciano-2, var(--accent)) 20%, transparent), transparent 70%), rgba(255, 255, 255, .3) !important;
   box-shadow: inset 0 1.5px 1px #fff, inset 0 -1px 1px rgba(255, 255, 255, .6), 0 18px 34px -18px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 55%, transparent) !important; }
 /* IA pensando: só o Cifrão e o texto, sem o balão de vidro atrás */
@@ -4663,3 +4663,12 @@ html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver :is(.ab-bi, .a
 body[data-ui="basico"][data-screen="app"] .tabbar { background: linear-gradient(180deg, #2B2C31, #1B1C20) !important; }
 :root[data-theme="light"] body[data-ui="basico"][data-screen="app"] .tabbar { background: linear-gradient(180deg, #FFFFFF, #F1F2F6) !important; }
 @media (prefers-reduced-motion: reduce) { .bas-gt-pilha .bas-gt-c, .bas-pt-bg > .bas-ev .bas-ev-a { animation: none; } }
+/* botões da folha: a luz de baixo dos balões da IA (faixa clara na borda de baixo, na cor da aba) */
+:root:root:root body .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl)::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
+  background: radial-gradient(60% 55% at 50% 108%, color-mix(in srgb, var(--bas-tom-1, var(--accent)) 55%, transparent), transparent 72%);
+  box-shadow: inset 0 -1.5px 1px color-mix(in srgb, var(--bas-luz-1, #fff) 55%, transparent), inset 0 -10px 16px -10px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 70%, transparent); }
+:root:root:root body .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) > * { position: relative; z-index: 1; }
+/* número do topo (Gastos e Patrimônio): entra leve, subindo de um desfoque, só ao entrar na aba */
+.bas-num-in { display: inline-block; animation: bas-num-in .7s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes bas-num-in { from { opacity: 0; transform: translateY(14px) scale(.94); filter: blur(8px); } 60% { opacity: 1; filter: blur(0); } to { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-num-in { animation: none; } }
