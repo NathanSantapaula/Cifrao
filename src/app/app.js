@@ -98,7 +98,7 @@ function basNbForma() {
   const W = tb.offsetWidth, H = tb.offsetHeight; if (!W) return;
   // elevação: arco de raio r centrado no Cifrão (cy abaixo do topo da barra), cantos de raio k onde encontra a linha de cima
   const fr = tb.querySelector('.bas-ia-fab').getBoundingClientRect(), tr = tb.getBoundingClientRect(), esc = tr.height / H || 1; // medido no Cifrão de verdade
-  const cyL = ((fr.top + fr.bottom) / 2 - tr.top) / esc, r = fr.width / esc / 2 + 6, k = 10, T = Math.ceil(r - cyL + 2), cx = W / 2, cy = T + cyL, R = H / 2;
+  const cyL = ((fr.top + fr.bottom) / 2 - tr.top) / esc, r = fr.width / esc / 2 + 8, k = 9, T = Math.ceil(r - cyL + 2), cx = W / 2, cy = T + cyL, R = H / 2;
   tb.style.setProperty('--nb-t', `${T + 1}px`);
   const dy = cy - (T - k), dx = Math.sqrt((r + k) ** 2 - dy ** 2), px = dx * r / (r + k), py = cy - dy * r / (r + k);
   const d = `M${R} ${T}H${f(cx - dx)}A${k} ${k} 0 0 0 ${f(cx - px)} ${f(py)}A${r} ${r} 0 0 1 ${f(cx + px)} ${f(py)}A${k} ${k} 0 0 0 ${f(cx + dx)} ${T}H${W - R}A${R} ${R} 0 0 1 ${W - R} ${T + H}H${R}A${R} ${R} 0 0 1 ${R} ${T}Z`;
@@ -106,7 +106,7 @@ function basNbForma() {
   if (!ins || !document.body.classList.contains('bas-nav-liq')) return;
   // caixa de cima: recorte de raio r + 8 com o mesmo centro, cantos de raio 8
   const P = ins.offsetWidth, h = ins.offsetHeight, g = ins.parentElement.getBoundingClientRect().bottom; const gap = tb.getBoundingClientRect().top - g;
-  const C = h + gap / esc + cyL, r2 = r + 8, k2 = 8, ex = P / 2, ey = C - (h - k2), qx = Math.sqrt((r2 + k2) ** 2 - ey ** 2);
+  const C = h + gap / esc + cyL, r2 = r + 6, k2 = 7, ex = P / 2, ey = C - (h - k2), qx = Math.sqrt((r2 + k2) ** 2 - ey ** 2);
   if (!(qx > 0) || C - r2 >= h) { ins.style.removeProperty('--nb-forma'); return; }
   const ux = qx * r2 / (r2 + k2), uy = C - ey * r2 / (r2 + k2), hr = h / 2;
   const d2 = `M${hr} 0H${P - hr}A${hr} ${hr} 0 0 1 ${P - hr} ${h}H${f(ex + qx)}A${k2} ${k2} 0 0 1 ${f(ex + ux)} ${f(uy)}A${r2} ${r2} 0 0 0 ${f(ex - ux)} ${f(uy)}A${k2} ${k2} 0 0 1 ${f(ex - qx)} ${h}H${hr}A${hr} ${hr} 0 0 1 ${hr} 0Z`;

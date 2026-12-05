@@ -4752,7 +4752,7 @@ body:not(.bas-nav-mini) .tabbar.meio .bas-tab-meio { display: block; flex: 1; }
 /* cor da barra, usada no aro do Cifrão do meio e na gota (a barra parece contornar o Cifrão) */
 body[data-ui="basico"] { --nb-fundo: rgb(26, 27, 32); }
 html[data-theme="light"] body[data-ui="basico"] { --nb-fundo: #F8F9FB; }
-body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -76%; z-index: 3; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
+body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -64%; z-index: 3; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
 /* a barra contorna o Cifrão: a barra vira uma forma só (máscara SVG de basNbForma) com uma elevação suave em volta dele;
    o vidro passa para o ::before (com a máscara) e a borda de luz para o ::after (a linha da forma) */
 body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"] { background: none !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -4765,8 +4765,8 @@ body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::after { background: l
 html[data-theme="light"] body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::before { background: linear-gradient(180deg, #FFFFFF, #F1F2F6); }
 html[data-theme="light"] body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::after { background: rgba(20, 24, 40, .1); }
 /* caixa de cima com o recorte paralelo à elevação: mais perto da barra e com o texto acima do recorte */
-body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins { bottom: calc(100% + 6px); }
-body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b { height: 52px; padding-bottom: 14px; }
+body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins { bottom: calc(100% + 5px); }
+body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b { height: 48px; padding-bottom: 8px; }
 body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b[style*="--nb-forma"] { -webkit-mask: var(--nb-forma) 0 0 / 100% 100% no-repeat; mask: var(--nb-forma) 0 0 / 100% 100% no-repeat; border-color: transparent; box-shadow: none; }
 body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-mask: var(--nb-linha) 0 0 / 100% 100% no-repeat; mask: var(--nb-linha) 0 0 / 100% 100% no-repeat;
   background: linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(255, 255, 255, .12)); }
@@ -4888,7 +4888,7 @@ body.bas-nav-liq-volta .tabbar .bas-gota .g2 { animation: bas-gota-desce2 560ms 
    sai: o líquido sobe da barra, puxa um fio, vira gotinha redonda, se solta, uma gotinha menor vem atrás e se junta,
    e no alto ela se espalha até virar a caixa, com um balanço. volta: o caminho inverso, caindo na barra com um respingo */
 #tabbar { --gy: 68px; --gh: 44px; --gota-cor: rgb(30, 31, 38); }
-#tabbar.meio { --gy: 64px; --gh: 52px; }
+#tabbar.meio { --gy: 63px; --gh: 48px; }
 html[data-theme="light"] #tabbar { --gota-cor: #F7F8FB; }
 #tabbar .bas-gota { inset: -100px -10px 0; --gw: max(170px, calc((100% - 20px) * .62)); }
 #tabbar .bas-gota i { background: var(--gota-cor); will-change: translate, width, height; }
