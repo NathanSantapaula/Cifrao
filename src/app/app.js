@@ -106,7 +106,7 @@ function basNbForma() {
   if (!ins || !document.body.classList.contains('bas-nav-liq')) return;
   // caixa de cima: recorte de raio r + 8 com o mesmo centro, cantos de raio 8
   const P = ins.offsetWidth, h = ins.offsetHeight, g = ins.parentElement.getBoundingClientRect().bottom; const gap = tb.getBoundingClientRect().top - g;
-  const C = h + gap / esc + cyL, r2 = r + 6, k2 = 7, ex = P / 2, ey = C - (h - k2), qx = Math.sqrt((r2 + k2) ** 2 - ey ** 2);
+  const C = h + gap / esc + cyL, r2 = r + 6, k2 = 11, ex = P / 2, ey = C - (h - k2), qx = Math.sqrt((r2 + k2) ** 2 - ey ** 2);
   if (!(qx > 0) || C - r2 >= h) { ins.style.removeProperty('--nb-forma'); return; }
   const ux = qx * r2 / (r2 + k2), uy = C - ey * r2 / (r2 + k2), hr = h / 2;
   const d2 = `M${hr} 0H${P - hr}A${hr} ${hr} 0 0 1 ${P - hr} ${h}H${f(ex + qx)}A${k2} ${k2} 0 0 1 ${f(ex + ux)} ${f(uy)}A${r2} ${r2} 0 0 0 ${f(ex - ux)} ${f(uy)}A${k2} ${k2} 0 0 1 ${f(ex - qx)} ${h}H${hr}A${hr} ${hr} 0 0 1 ${hr} 0Z`;
@@ -128,7 +128,7 @@ function basNavMiniLigar() {
   const b = document.body; const tb = document.querySelector('#tabbar'); if (!tb) return;
   const ins = !!tb.querySelector('.bas-ins'); const liq = ins && basBarraCf().ins === 'liquido'; const mini = ins && !liq; if (tb.dataset.liq === '1' && !liq) { b.classList.add('bas-nav-liq-volta'); clearTimeout(tb._lv); tb._lv = setTimeout(() => b.classList.remove('bas-nav-liq-volta'), 720); } /* a gota volta para dentro da barra */ tb.dataset.liq = liq ? '1' : ''; b.classList.toggle('bas-nav-liq', liq); const chave = `${mini}|${liq}|${mini ? a0() : ''}`;
   // anima só quando a barra muda de jeito ou de aba (ela é redesenhada a cada render)
-  if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }
+  if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), liq ? 1000 : 520); } // a gota dura ~1 s: tirar a classe antes cortava a animação
   b.classList.toggle('bas-nav-mini', mini);
   if (!tb.dataset.mini) { tb.dataset.mini = '1';
     tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }, true);
