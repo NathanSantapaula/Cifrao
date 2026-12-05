@@ -4971,3 +4971,12 @@ body.bas-nav-liq-volta #tabbar .bas-gota .g1 { animation: bas-gt4-recebe 720ms b
 #tabbar.meio .bas-gota .g1 { bottom: calc(30px + var(--nb-t, 0px)); width: 90px; } /* no meio, a gota sai do alto da elevação */
 /* a gota só existe enquanto anima: parada, o Safari ainda a desenhava como uma borda em volta da caixa */
 body.bas-nav-liq:not(.bas-nav-liq-volta) #tabbar:not(.troca) :is(.bas-gota, .bas-gota-f) { display: none !important; }
+
+/* ===== Caixa de inserir (gota): borda fina e uniforme, brilho suave no alto e sombra que segue a forma, inclusive o recorte ===== */
+body.bas-nav-liq #tabbar .bas-ins-b { background: linear-gradient(var(--gota-cor), var(--gota-cor)) padding-box, linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1) 45%, rgba(255, 255, 255, .07)) border-box !important; box-shadow: none !important; }
+html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b { background: linear-gradient(var(--gota-cor), var(--gota-cor)) padding-box, linear-gradient(180deg, rgba(20, 24, 40, .06), rgba(20, 24, 40, .1) 60%, rgba(20, 24, 40, .14)) border-box !important; }
+body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { display: block !important; background: linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1) 45%, rgba(255, 255, 255, .07)) !important; }
+html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { background: linear-gradient(180deg, rgba(20, 24, 40, .06), rgba(20, 24, 40, .1) 60%, rgba(20, 24, 40, .14)) !important; }
+body.bas-nav-liq #tabbar .bas-ins { filter: drop-shadow(0 10px 16px rgba(0, 0, 0, .4)); }
+html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins { filter: drop-shadow(0 8px 16px rgba(20, 24, 40, .13)); }
+body.bas-nav-liq #tabbar .bas-ins-b::after { display: none; } /* sem o reflexo que passava: deixava a borda irregular */
