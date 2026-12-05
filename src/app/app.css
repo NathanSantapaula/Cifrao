@@ -4752,7 +4752,12 @@ body:not(.bas-nav-mini) .tabbar.meio .bas-tab-meio { display: block; flex: 1; }
 /* cor da barra, usada no aro do Cifrão do meio e na gota (a barra parece contornar o Cifrão) */
 body[data-ui="basico"] { --nb-fundo: rgb(26, 27, 32); }
 html[data-theme="light"] body[data-ui="basico"] { --nb-fundo: #F8F9FB; }
-body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -58%; z-index: 3; box-shadow: 0 0 0 5px var(--nb-fundo), 0 -6px 14px -6px rgba(0, 0, 0, .25), 0 12px 26px -12px rgba(0, 0, 0, .55); }
+body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -64%; z-index: 3; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
+/* a barra contorna o Cifrão: uma corcova do mesmo vidro sobe em volta dele (só a parte acima da barra, para não dobrar o vidro) */
+body:not(.bas-nav-mini) .tabbar.meio::after { content: ""; position: absolute; left: 50%; top: calc(50% - 42px); width: 70px; height: 70px; translate: -50% 0; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: inherit; -webkit-backdrop-filter: inherit; backdrop-filter: inherit; border: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38);
+  clip-path: inset(-2px -2px calc(100% - 15.5px) -2px); }
+html[data-theme="light"] body:not(.bas-nav-mini) .tabbar.meio::after { box-shadow: inset 0 1px 0 #fff; }
 .bas-tab-lado { display: contents; }
 body:not(.bas-nav-mini) .tabbar.meio .bas-tab-lado { display: flex; flex: 2 1 0; min-width: 0; gap: 2px; }
 body:not(.bas-nav-mini) .tabbar.meio .bas-tab-meio { flex: 1 1 0; }
@@ -4767,15 +4772,17 @@ body.bas-nav-liq .tabbar .bas-gota, body.bas-nav-liq .tabbar .bas-gota-f { displ
 .bas-gota .g1 { left: 20px; right: 20px; bottom: 0; height: 58px; }
 .bas-gota .g2 { left: 50%; bottom: 4px; width: calc((100% - 40px) * .62); min-width: 170px; height: 44px; translate: -50% 0; }
 /* ao abrir Gastos ou Patrimônio: a gota estica para cima, faz o pescoço, se solta e assenta com mola; a caixa de verdade aparece no fim */
-body.bas-nav-liq .tabbar.troca .bas-gota { animation: bas-gota-vis 900ms linear both; }
-body.bas-nav-liq .tabbar.troca .bas-gota .g2 { animation: bas-gota-sobe 900ms both; }
-body.bas-nav-liq .tabbar.troca .bas-ins { animation: bas-gota-caixa 900ms both; }
+body.bas-nav-liq .tabbar.troca .bas-gota { animation: bas-gota-vis 1050ms linear both; }
+body.bas-nav-liq .tabbar.troca .bas-gota .g2 { animation: bas-gota-sobe 1050ms cubic-bezier(.45, 0, .55, 1) both; }
+body.bas-nav-liq .tabbar.troca .bas-gota .g1 { animation: bas-gota-base 1050ms ease-in-out both; }
+body.bas-nav-liq .tabbar.troca .bas-ins { animation: bas-gota-caixa 1050ms cubic-bezier(.3, 1.3, .5, 1) both; }
 @keyframes bas-gota-vis { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes bas-gota-sobe {
-  0% { bottom: 4px; scale: .42 .7; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
-  55% { bottom: 64px; scale: .9 .86; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
-  100% { bottom: 68px; scale: 1 1; } }
-@keyframes bas-gota-caixa { 0%, 58% { opacity: 0; scale: .9; } 80% { opacity: 1; } 100% { opacity: 1; scale: 1; } }
+  0% { bottom: 6px; scale: .28 .55; } 12% { bottom: 12px; scale: .42 .72; } 24% { bottom: 22px; scale: .52 .9; }
+  36% { bottom: 36px; scale: .6 1.06; } 48% { bottom: 52px; scale: .72 1.1; } 58% { bottom: 64px; scale: .88 .94; }
+  68% { bottom: 71px; scale: 1.05 .88; } 78% { bottom: 69px; scale: 1.02 1.02; } 88% { bottom: 67.5px; scale: .99 1.01; } 100% { bottom: 68px; scale: 1 1; } }
+@keyframes bas-gota-base { 0% { scale: 1 1; } 30% { scale: .985 1.06; } 55% { scale: 1.01 .97; } 75%, 100% { scale: 1 1; } }
+@keyframes bas-gota-caixa { 0%, 56% { opacity: 0; scale: .86 .8; filter: blur(4px); } 72% { opacity: 1; scale: 1.04 .97; filter: blur(0); } 86% { scale: .99 1.01; } 100% { opacity: 1; scale: 1; filter: none; } }
 /* o conteúdo não fica por baixo da caixa em cima da barra */
 body.bas-nav-liq #app { padding-bottom: 70px; }
 @media (prefers-reduced-motion: reduce) { body[data-ui="basico"][data-screen="app"] .tabbar { transition: none !important; } body.bas-nav-liq .tabbar.troca :is(.bas-gota, .bas-gota .g2, .bas-ins) { animation: none; } }
@@ -4809,12 +4816,34 @@ body.bas-nav-liq #app { padding-bottom: 70px; }
 .bas-nb-mv:not(:disabled):active { transform: scale(.92); }
 /* volta: ao sair de Gastos ou Patrimônio a gota desce e se funde de novo na barra */
 body.bas-nav-liq-volta .tabbar :is(.bas-gota, .bas-gota-f) { display: block; }
-body.bas-nav-liq-volta .tabbar .bas-gota { animation: bas-gota-vis 600ms linear both; }
-body.bas-nav-liq-volta .tabbar .bas-gota .g2 { animation: bas-gota-desce 600ms both; }
+body.bas-nav-liq-volta .tabbar .bas-gota { animation: bas-gota-vis 620ms linear both; }
+body.bas-nav-liq-volta .tabbar .bas-gota .g2 { animation: bas-gota-desce 620ms cubic-bezier(.45, 0, .55, 1) both; }
 @keyframes bas-gota-desce {
-  0% { bottom: 68px; scale: 1 1; animation-timing-function: cubic-bezier(.5, 0, .75, 0); }
-  45% { bottom: 60px; scale: .88 .92; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
-  100% { bottom: 4px; scale: .4 .6; } }
+  0% { bottom: 68px; scale: 1 1; } 18% { bottom: 70px; scale: .96 1.03; } 36% { bottom: 60px; scale: .8 1.08; }
+  54% { bottom: 44px; scale: .66 1.06; } 72% { bottom: 24px; scale: .5 .9; } 88% { bottom: 10px; scale: .38 .7; } 100% { bottom: 4px; scale: .3 .55; } }
 @media (prefers-reduced-motion: reduce) { body.bas-nav-liq-volta .tabbar .bas-gota { display: none; } }
 #tabbar[data-estilo="rotulo"][data-n="5"] .bas-tabs button[aria-current="page"] { padding: 0 10px 0 9px; gap: 5px; } /* 5 abas: sobra mais para os ícones */
 #tabbar[data-estilo="rotulo"][data-n="5"] .bas-tabs button { padding-left: 0; padding-right: 0; }
+
+/* ===== Ícones das abas extras: tamanho e animação de entrada no mesmo jeito das principais ===== */
+body[data-ui="basico"] .bas-tabs button:is([data-v="carteira"], [data-v="proventos"]) svg { width: 25px; height: 25px; }
+.bas-tabs button[data-v="entradas"][aria-current="page"] svg { animation-name: tb-caixa; }
+.bas-tabs button[data-v="entradas"][aria-current="page"] svg .s { animation: tb-seta .6s cubic-bezier(.3, 1.4, .5, 1) both; }
+.bas-tabs button[data-v="carteira"][aria-current="page"] svg { transform-origin: 50% 50%; animation-name: tb-pizza; }
+.bas-tabs button[data-v="carteira"][aria-current="page"] svg path[fill-opacity] { animation: tb-fatia .6s .12s cubic-bezier(.3, 1.6, .5, 1) both; }
+.bas-tabs button[data-v="proventos"][aria-current="page"] svg { animation-name: tb-pilha; }
+.bas-tabs button[data-v="proventos"][aria-current="page"] svg path[fill-opacity] { animation: tb-moeda .65s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes tb-caixa { 0%, 30% { transform: none; } 55% { transform: scale(1.1, .88); } 100% { transform: none; } }
+@keyframes tb-seta { 0% { transform: translateY(-7px); opacity: 0; } 45% { transform: translateY(2px); opacity: 1; } 70% { transform: translateY(-1px); } 100% { transform: none; } }
+@keyframes tb-pizza { 0% { transform: rotate(-110deg) scale(.7); } 60% { transform: rotate(12deg) scale(1.06); } 100% { transform: none; } }
+@keyframes tb-fatia { 0% { transform: none; } 45% { transform: translate(2px, -2px); } 100% { transform: none; } }
+@keyframes tb-pilha { 0%, 35% { transform: none; } 60% { transform: scale(1.08, .9); } 100% { transform: none; } }
+@keyframes tb-moeda { 0% { transform: translateY(-8px) rotate(-30deg); opacity: 0; } 50% { transform: translateY(1px) rotate(8deg); opacity: 1; } 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-tabs button[aria-current="page"] svg :is(.s, path) { animation: none !important; } }
+
+/* ===== Troca de aba mais leve: a lente só desliza (sem inchar nem virar bolha) e a página esmaece rápido, sem giro 3D ===== */
+body[data-ui="basico"] .bas-tabs.voa:not(.arrasta) .bas-tab-lente { scale: 1 !important; animation: bas-lente-voa 300ms cubic-bezier(.25, 1, .35, 1) both; }
+body[data-ui="basico"] .bas-tabs.voa:not(.arrasta) button[aria-current="page"] { transform: none; }
+html[data-vt="aba"]::view-transition-old(root) { animation: 110ms ease-out both bas-vt-some; }
+html[data-vt="aba"]::view-transition-new(root) { animation: 200ms cubic-bezier(.2, .8, .3, 1) both bas-vt-aba2; }
+@keyframes bas-vt-aba2 { from { opacity: 0; transform: translateY(6px); } }

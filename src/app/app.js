@@ -26,6 +26,7 @@ const basIcF = (id, forma, corte, peca) => `<svg class="bas-ic-f" viewBox="0 0 2
 const BAS_IC = {
   inicio: basIcF('bas-mi', '<path d="M12 5 19.2 10.2 17.9 18.9H6.1L4.8 10.2Z" stroke-width="4"/>', '<rect x="8.6" y="14.4" width="6.8" height="2.5" rx="1.25" stroke-width="2.2"/>', '<rect x="8.6" y="14.4" width="6.8" height="2.5" rx="1.25"/>'),
   gastos: basIcF('bas-mg', '<rect x="3.6" y="6.4" width="14.8" height="10.4" rx="2" stroke-width="3"/>', '<rect x="6.2" y="9.2" width="4.2" height="1.9" rx=".95" stroke-width="0"/><circle cx="18.4" cy="17" r="5.5" stroke-width="0"/>', '<circle cx="18.4" cy="17" r="3.9"/>'),
+  entradas: basIcF('bas-me', '<rect x="3.4" y="12.2" width="17.2" height="8.6" rx="3" stroke-width="0"/>', '<path d="M12 4v8.4" stroke-width="6.4"/><path d="M8 11.4 12 15.6 16 11.4" stroke-width="5" fill="none"/>', '<path d="M10.7 3.6a1.3 1.3 0 0 1 2.6 0v7.4h2a.85.85 0 0 1 .64 1.4l-3.3 3.8a.85.85 0 0 1-1.28 0l-3.3-3.8a.85.85 0 0 1 .64-1.4h2Z"/>'),
   investir: basIcF('bas-mp', '<rect x="3.2" y="13" width="4.8" height="8" rx="2.4" stroke-width="0"/><rect x="9.6" y="8.6" width="4.8" height="12.4" rx="2.4" stroke-width="0"/>', '', '<rect x="16" y="3.6" width="4.8" height="17.4" rx="2.4"/>') };
 const BAS_ABAS = [['inicio', 'Início', BAS_IC.inicio], ['gastos', 'Gastos', BAS_IC.gastos], ['investir', 'Patrimônio', BAS_IC.investir]]; // o Perfil abre pelo botão do topo (`basEuBtn`)
 const BAS_FORMS = new Set(['gasto', 'conta', 'conta-f', 'entrada', 'aporte', 'ativo-ed', 'meta', 'objetivo', 'perfil', 'provento', 'limite', 'alvos', 'ponto', 'excluir', 'retro', 'importar', 'sonho-novo', 'sonho-ed', 'voz', 'config-cif']); // telas de formulário (e a retrospectiva, em tela cheia) escondem as abas
@@ -52,7 +53,7 @@ Object.keys(BAS_VOZ).forEach((t) => { if (VOZ[t]) Object.assign(VOZ[t], BAS_VOZ[
 // o consultor abre Clientes pelo fim do Perfil (tela `clientes`)
 // barra configurável (Configurações › Barra de navegação): Início sempre; até 5 abas, entre elas Entradas, Carteira e Proventos,
 // que saem dos botões da aba de origem quando entram na barra
-const BAS_ABAS_X = () => [['entradas', 'Entradas', I_ENTRADA, ''], ['carteira', 'Carteira', I_CART, 'carteira'], ['proventos', 'Proventos', I_PROV, 'proventos']];
+const BAS_ABAS_X = () => [['entradas', 'Entradas', BAS_IC.entradas, ''], ['carteira', 'Carteira', I_CART, 'carteira'], ['proventos', 'Proventos', I_PROV, 'proventos']];
 function basBarraCf() { const c = basCf(); const b = c.barra = c.barra || {}; const d = { abas: ['gastos', 'investir'], estilo: 'atual', meio: false, ins: 'resumir' }; Object.keys(d).forEach((k) => { if (b[k] == null) b[k] = d[k]; }); if (b.estilo !== 'rotulo') b.estilo = 'atual'; return b; } // sempre o mesmo objeto: quem guardou `b` continua valendo
 const basAbasPossiveis = () => BAS_ABAS.slice(1).concat(BAS_ABAS_X().filter((x) => !x[3] || temRecurso(x[3])).map((x) => x.slice(0, 3)));
 const basAbas = () => (S.profile && S.profile.prefs ? [BAS_ABAS[0]].concat(basBarraCf().abas.map((k) => basAbasPossiveis().find((x) => x[0] === k)).filter(Boolean)).slice(0, 5) : BAS_ABAS);
@@ -101,7 +102,7 @@ function basInsHtml(a) {
 function basNavMiniLigar() {
   const a0 = () => (document.querySelector('#tabbar .bas-tabs button[aria-current]') || {}).dataset?.v || '';
   const b = document.body; const tb = document.querySelector('#tabbar'); if (!tb) return;
-  const ins = !!tb.querySelector('.bas-ins'); const liq = ins && basBarraCf().ins === 'liquido'; const mini = ins && !liq; if (tb.dataset.liq === '1' && !liq) { b.classList.add('bas-nav-liq-volta'); clearTimeout(tb._lv); tb._lv = setTimeout(() => b.classList.remove('bas-nav-liq-volta'), 620); } /* a gota volta para dentro da barra */ tb.dataset.liq = liq ? '1' : ''; b.classList.toggle('bas-nav-liq', liq); const chave = `${mini}|${a0()}`;
+  const ins = !!tb.querySelector('.bas-ins'); const liq = ins && basBarraCf().ins === 'liquido'; const mini = ins && !liq; if (tb.dataset.liq === '1' && !liq) { b.classList.add('bas-nav-liq-volta'); clearTimeout(tb._lv); tb._lv = setTimeout(() => b.classList.remove('bas-nav-liq-volta'), 620); } /* a gota volta para dentro da barra */ tb.dataset.liq = liq ? '1' : ''; b.classList.toggle('bas-nav-liq', liq); const chave = `${mini}|${liq}|${mini ? a0() : ''}`;
   // anima só quando a barra muda de jeito ou de aba (ela é redesenhada a cada render)
   if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }
   b.classList.toggle('bas-nav-mini', mini);
