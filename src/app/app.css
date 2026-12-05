@@ -5016,3 +5016,22 @@ html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="l
 body.bas-nav-liq #tabbar .bas-ins-b:not([style*="--nb-forma"])::before { content: ""; position: absolute; inset: -1px; z-index: 1; pointer-events: none; border-radius: inherit; padding: 1.5px;
   background: var(--nb-cometa), var(--nb-base); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: bas-nb-gira 4s linear infinite; }
 @media (prefers-reduced-motion: reduce) { body.bas-nav-liq #tabbar .bas-ins-b::before { animation: none !important; } }
+/* fundo fosco: vidro jateado (desfoque forte do que está atrás); a sombra por filtro no pai impedia o desfoque e saiu */
+body.bas-nav-liq #tabbar .bas-ins, html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins { filter: none; }
+body.bas-nav-liq #tabbar .bas-ins-b { -webkit-backdrop-filter: blur(22px) saturate(1.5); backdrop-filter: blur(22px) saturate(1.5); }
+body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] { background-color: rgba(26, 28, 36, .72) !important; }
+html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] {
+  background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, transparent), transparent 72%) 0 0 / 160% 100%, linear-gradient(160deg, rgba(255, 255, 255, .8), rgba(255, 255, 255, .62)) !important; }
+/* cometa mais visível: cauda longa na cor da aba, ponta quase branca, aro de 2px, uma volta a cada 3,2s */
+#tabbar .bas-ins-b, #tabbar .bas-ins-b::before { --nb-cometa: conic-gradient(from var(--nb-ang), transparent 0deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 20%, transparent) 50deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 100%, transparent) 125deg, color-mix(in srgb, var(--bas-ciano, #4fd1ff) 60%, #fff) 150deg, #fff 156deg, transparent 166deg, transparent 360deg);
+  --nb-base: linear-gradient(color-mix(in srgb, var(--bas-tom-1, #3b6cff) 35%, transparent), color-mix(in srgb, var(--bas-tom-1, #3b6cff) 35%, transparent)); }
+body.bas-nav-liq #tabbar .bas-ins-b::before { animation-duration: 3.2s !important; }
+body.bas-nav-liq #tabbar .bas-ins-b:not([style*="--nb-forma"])::before { padding: 2px; }
+/* sem luz por cima: só o brilho da cor da aba embaixo e o fundo fosco */
+body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] {
+  background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 26%, transparent), transparent 72%) 0 0 / 160% 100%, rgba(26, 28, 36, .72) !important;
+  box-shadow: inset 0 -10px 18px -12px color-mix(in srgb, var(--bas-tom-1, #3b6cff) 40%, transparent) !important; }
+html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] {
+  background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, transparent), transparent 72%) 0 0 / 160% 100%, rgba(255, 255, 255, .72) !important;
+  box-shadow: inset 0 -1px 1px color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent) !important; }
+body.bas-nav-liq #tabbar .bas-ins-b::after { display: none !important; }
