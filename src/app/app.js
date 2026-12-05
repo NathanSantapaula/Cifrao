@@ -1972,7 +1972,7 @@ function basRaioX() {
   return E.analiseGastos({ ano: S.year, mes: -1, entradas: ents, catsDesp: S.plan.catsDesp, orcamento: S.C.orcamento, hoje, parcelados: S.plan.despesas.concat(planCtx().carry).filter((it) => it.parcel) });
 }
 function basTelaRaioX() {
-  const G = basRaioX(); const areas = (G.porArea || []).slice(0, 5); const mxA = areas.length ? areas[0].total : 1;
+  const G = basRaioX(); const areas = basPorNome(G.porArea).slice(0, 5); const mxA = areas.length ? areas[0].total : 1;
   return basDet('Raio-X dos gastos', `${basCard(`<small class="bas-k">Gastos de ${S.year}</small><b class="bas-big">${basCent(G.total)}</b>
       <div class="bas-raio-k"><span><small>Média por mês</small><b>${brl0(G.mediaMes)}</b></span><span><small>Contas fixas</small><b>${G.pctFixos != null ? pct(G.pctFixos) : '–'}</b></span><span><small>Lançamentos</small><b>${G.nReais}</b></span></div>`, 'bas-hero')}
     ${areas.length ? basSecao('Onde mais gasta', '', `<div class="card bas-raio-a">${areas.map((a, i) => `<button ${basIr('categoria', { area: a.nome })}><span>${esc(a.nome)}</span><span class="bas-raio-b"><i style="width:${((a.total / mxA) * 100).toFixed(1)}%;--bc:${PAL[i % 6]}"></i></span><b>${brl0(a.total)}</b></button>`).join('')}</div>`) : ''}
@@ -2066,7 +2066,7 @@ function basFesta(tipo, titulo, msg, valor) {
     <span class="bas-ok-v" aria-hidden="true"><i class="bas-ok-onda"></i><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24"/><path d="M16 27l6.5 6.5L36.5 19.5"/></svg></span>
     ${valor > 0 ? `<p class="bas-ok-val">${basFestaValor(valor)}</p>` : ''}<p class="bas-ok-t">${esc(titulo)}</p>${msg ? `<p class="bas-ok-m">${esc(msg)}</p>` : ''}<button type="button" class="bas-ok-bt">OK</button>`;
   const fecha = () => { el.classList.add('sai'); setTimeout(() => el.remove(), 300); };
-  el.querySelector('.bas-ok-bt').addEventListener('click', fecha); document.body.appendChild(el); // só fecha no OK
+  el.addEventListener('click', fecha); document.body.appendChild(el); // toque em qualquer lugar fecha (no dia a dia ninguém espera a animação)
   const fim = () => el.classList.add('fim'); const depois = () => setTimeout(fim, 350); // o OK só aparece depois que o Cifrão saiu da tela
   if (!menos) requestAnimationFrame(() => requestAnimationFrame(() => { const h = el.querySelector('.cifrao'), w = el.querySelector('.bas-ok-cif'); if (!window.Cifrao || !h.cifrao || !w.animate) { fim(); return; }
     if (tipo !== 'ent') window.Cifrao.expressao(h, inv ? 'celebraInv' : 'celebraGasto');
@@ -3554,10 +3554,12 @@ document.addEventListener('input', (e) => { if (e.target.matches && e.target.mat
 // Gastos: para onde foi o dinheiro (fixas e variáveis, e as áreas contra a média) e limites por área (em segmentos), como no SaaS
 // "Para onde foi o dinheiro": a barra do topo mostra as categorias nas mesmas cores das linhas; cada linha tem
 // as iniciais, quantos lançamentos e a parte do total, e a barra dela (ou o uso do limite, na cor da situação)
+// o motor separa a área por tipo (fixa|variável): na tela, "Lazer" fixo e variável viram uma linha só
+const basPorNome = (xs) => Object.values((xs || []).reduce((o, a) => { const x = o[a.nome]; if (x) { x.total += a.total; x.qtd += a.qtd; } else o[a.nome] = { ...a }; return o; }, {})).sort((a, b) => b.total - a.total);
 function basOndeHtml() {
   const j = basJan(); const G = basAnalise(j.n === 1 ? j.de : -1, j.de, j.ate); const m = j.ate;
   const g = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m); const L = E.analiseLimites(S.plan.settings.limites || {}, g); const limDe = (a) => L.find((x) => E.norm(x.area) === E.norm(a));
-  const areas = (G.porArea || []).filter((a, i) => a.total > 0 && (i < 6 || limDe(a.nome))); if (!areas.length) return '';
+  const areas = basPorNome(G.porArea).filter((a, i) => a.total > 0 && (i < 6 || limDe(a.nome))); if (!areas.length) return '';
   const mx = areas[0].total; const tot = areas.reduce((s, a) => s + a.total, 0);
   const semLim = Object.keys(g).sort((a, b) => g[b] - g[a]).filter((a) => !limDe(a)).slice(0, 4);
   return basSecao('Para onde foi o dinheiro', '', `<div class="card bas-onde bas-onde2"><span class="bas-onde-b" aria-hidden="true">${areas.map((a, i) => `<i style="flex:${a.total.toFixed(2)};--bc:${PAL[i % 6]}"></i>`).join('')}</span>

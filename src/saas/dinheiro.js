@@ -40,11 +40,11 @@ function indiceMeses() {
   const p = S.plan; const ano = S.year; const reais = MES.map(() => []);
   p.lancamentos.forEach((l) => { const d = E.parseDataISO(l.data); if (d && d.ano === ano) reais[d.mes].push([l, d]); });
   const itens = p.despesas.concat(planCtx().carry).map((it) => [it, E.itemValores(it, ano)]);
-  CC_IDX = { plan: p, ano, reais, itens }; return CC_IDX;
+  CC_IDX = { plan: p, at: p.updatedAt, ano, reais, itens }; return CC_IDX;
 }
 function entradasMes(m) {
   const p = S.plan; const ano = S.year; const out = [];
-  const ix = CC_IDX && CC_IDX.plan === p && CC_IDX.ano === ano ? CC_IDX : indiceMeses();
+  const ix = CC_IDX && CC_IDX.plan === p && CC_IDX.at === p.updatedAt && CC_IDX.ano === ano ? CC_IDX : indiceMeses(); // touch() muda updatedAt: gasto novo refaz o índice
   ix.reais[m].forEach(([l, d]) => { out.push({ tipo: 'real', id: l.id, cat: l.cat, area: l.area || 'Outros', sub: l.sub || '', nome: l.desc, valor: +l.valor, dia: d.dia, origem: l.origem || 'manual', itemId: l.itemId, inst: l.inst || '' }); });
   ix.itens.forEach(([it, vals]) => {
     const v = vals[m]; if (Math.abs(v) < 0.005) return;
