@@ -3480,3 +3480,9 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
   :root[data-theme="light"] html body .bas.sa :is(.bas-secs, .bas-gt-folha) { box-shadow: 0 -1px 0 rgba(255, 255, 255, .5), 0 -18px 40px -18px rgba(3, 6, 31, .35) !important; }
   html body .bas.sa > .bas-secs ~ .bas-org { display: none; }
 }
+
+/* conversa do consultor com o cliente (ficha do cliente) */
+.cli-msgs { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow: auto; margin: 6px 0 10px; padding: 4px; }
+.cli-m { max-width: 85%; padding: 9px 12px; border-radius: 14px 14px 14px 4px; background: var(--surface-2); }
+.cli-m.eu { align-self: flex-end; border-radius: 14px 14px 4px 14px; color: #fff; background: var(--accent); }
+.cli-m p { margin: 0; white-space: pre-wrap; } .cli-m small { display: block; margin-top: 3px; font-size: 11px; opacity: .7; } .cli-m .lnk { padding: 0; color: inherit; text-decoration: underline; }

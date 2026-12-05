@@ -151,7 +151,7 @@ function lpFotoHtml() {
 }
 function lpAssessorHtml() {
   const emps = lpEmpresas(); const antes = emps.map((e) => e.nome).filter((n) => !/\bXP\b/i.test(n));
-  const bio = CFG.bio || `Assessor de investimentos vinculado à XP Inc.${antes.length ? `, com passagens por ${lpListaNomes(antes)}` : ''}. Meu trabalho é um só: fazer você saber, todo mês, exatamente o que fazer com o seu dinheiro.`;
+  const bio = CFG.bio || `Assessor de investimentos${antes.length ? `, com passagens por ${lpListaNomes(antes)}` : ''}. Meu trabalho é um só: fazer você saber, todo mês, exatamente o que fazer com o seu dinheiro.`;
   const pilares = [['plano', 'Planejamento completo', 'Orçamento, metas e patrimônio num só lugar.'], ['alvo', 'Carteira com alvo claro', 'Cada aporte vai para onde a carteira precisa.'], ['mes', 'Ao seu lado todo mês', 'Revisão mensal e o próximo passo definido.']];
   const agenda = CFG.agendaUrl ? `<a class="hp-btn lg" href="${esc(CFG.agendaUrl)}" ${ext}>Agendar uma conversa</a>` : `<button class="hp-btn lg" data-act="contact">Falar com o ${esc(primeiroNome())}</button>`;
   const wa = waLink(baseMsg(`Vi o ${CFG.marca} e gostaria de conversar sobre assessoria.`));
@@ -159,7 +159,7 @@ function lpAssessorHtml() {
   return `<section class="hp-sec hp-dark hp-asses" id="assessor"><div class="hp-w">
     <div class="hp-sobre-g">
       <figure class="hp-foto" data-rv>${lpFotoHtml()}
-        <figcaption class="hp-foto-tag"><b>${esc(CFG.consultor)}</b><span>Assessor de investimentos · XP Inc.</span></figcaption></figure>
+        <figcaption class="hp-foto-tag"><b>${esc(CFG.consultor)}</b><span>Assessor de investimentos</span></figcaption></figure>
       <div class="hp-sobre-t" data-rv>
         <p class="hp-k">Seu assessor</p>
         <h2 class="hp-h2">Quem cuida do<br>seu planejamento.</h2>

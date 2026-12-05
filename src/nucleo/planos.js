@@ -23,7 +23,7 @@ function infoPlano(id) {
   return {
     gratis: { tag: '', resumo: 'Para colocar a casa em ordem.', itens: ['Entradas, conta corrente e despesas', 'Orçamento mensal, mês a mês', 'Importação automática de extratos (CSV e OFX)', 'Diagnóstico de perfil e backup completo'] },
     investidor: { tag: '', resumo: 'Para quem também investe.', itens: ['Tudo do plano Organização', 'Investimentos, proventos e patrimônio', 'Aba Carteira: onde investir a cada aporte', 'Aportes e proventos direto do extrato', 'Importação de planilhas .xlsx'] },
-    completo: { tag: `Com o ${c}`, resumo: `Planejamento completo com ${CFG.consultor}.`, itens: ['Tudo do plano Investidor', `Assessoria exclusiva com ${CFG.consultor}, via XP Inc.`, 'Carteira recomendada pelo seu assessor', 'Relatórios avançados para imprimir ou levar à reunião'].concat(ia ? ['Leitura de PDFs e faturas com IA'] : []) },
+    completo: { tag: `Com o ${c}`, resumo: `Planejamento completo com ${CFG.consultor}.`, itens: ['Tudo do plano Investidor', `Assessoria exclusiva com ${CFG.consultor}`, 'Carteira recomendada pelo seu assessor', 'Relatórios avançados para imprimir ou levar à reunião'].concat(ia ? ['Leitura de PDFs e faturas com IA'] : []) },
   }[id];
 }
 const UPSELL = {

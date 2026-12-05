@@ -46,6 +46,10 @@ const Store = (() => {
     async setPlano() { /* sem efeito no modo demonstração */ },
     async loadClient() { throw erro('Disponível com o Supabase configurado.'); },
     async saveRecomendacao() { throw erro('Disponível com o Supabase configurado.'); },
+    // conversa com o assessor no aparelho (demonstração): só as mensagens que você escreve; as dele são de exemplo
+    async listMensagens() { return parse(lsGet('fp:assessoria')) || []; },
+    async enviarMensagem(_, m) { const l = parse(lsGet('fp:assessoria')) || []; l.push(m); if (!lsSet('fp:assessoria', JSON.stringify(l.slice(-200)))) throw erro('Seu navegador bloqueou o armazenamento local.'); },
+    async urlAnexo() { return null; },
     async uploadIngest() { throw erro('A leitura de PDF por IA precisa do Supabase configurado.'); },
     async ingestIA() { throw erro('A leitura de PDF por IA precisa do Supabase configurado.'); },
     async pluggy() { throw erro('Conectar banco precisa do Supabase configurado.'); },
@@ -138,6 +142,13 @@ const Store = (() => {
       const perfil = p.data ? Object.assign({}, p.data.dados || {}, { nome: p.data.nome, email: p.data.email, whatsapp: p.data.whatsapp }) : null;
       return { perfil, planos, assinatura: a.data || { plano: 'gratis', status: 'ativo' }, recomendacao: rc && !rc.error ? rc.data : null };
     },
+    // conversa com o assessor (tabela assessoria_mensagens, migração 006): o cliente lê a dele e escreve como "cliente"; o consultor lê e escreve em todas.
+    // Sem a tabela ainda (migração não aplicada), devolve null e a tela mostra "em breve".
+    async listMensagens(userId) { const r = await sb.from('assessoria_mensagens').select('id,de,texto,anexo,anexo_nome,criado_em').eq('user_id', userId).order('criado_em', { ascending: true }).limit(300); return r.error ? null : r.data || []; },
+    async enviarMensagem(userId, m, de) { need(await sb.from('assessoria_mensagens').insert({ user_id: userId, de: de || 'cliente', texto: m.texto, anexo: m.anexo || null, anexo_nome: m.anexo_nome || null })); },
+    async uploadAssessoria(file, userId) { const nome = String(file.name || 'relatorio.pdf').replace(/[^\w.\-]+/g, '_'); const caminho = `${userId}/${Date.now()}-${nome}`;
+      const r = await sb.storage.from('assessoria').upload(caminho, file, { contentType: file.type || 'application/pdf', upsert: false }); if (r.error) throw erro('Não foi possível enviar o arquivo.'); return caminho; },
+    async urlAnexo(caminho) { const r = await sb.storage.from('assessoria').createSignedUrl(caminho, 600); if (r.error) throw erro('Não foi possível abrir o arquivo.'); return r.data.signedUrl; },
     async saveRecomendacao(userId, rec) { need(await sb.from('recomendacoes').upsert({ user_id: userId, carteira: rec.carteira || [], notas: rec.notas || '', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' })); },
     async uploadIngest(file, user) { // PDF vai para o bucket privado "ingestao", numa pasta com o id do usuário
       const bucket = (CFG.ingestao && CFG.ingestao.bucket) || 'ingestao'; const nome = String(file.name || 'arquivo').replace(/[^\w.\-]+/g, '_'); const caminho = `${user.id}/${Date.now()}-${nome}`;

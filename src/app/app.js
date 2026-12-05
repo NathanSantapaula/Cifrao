@@ -53,7 +53,7 @@ Object.keys(BAS_VOZ).forEach((t) => { if (VOZ[t]) Object.assign(VOZ[t], BAS_VOZ[
 // o consultor abre Clientes pelo fim do Perfil (tela `clientes`)
 // barra configurável (Configurações › Barra de navegação): Início sempre; até 5 abas, entre elas Entradas, Carteira e Proventos,
 // que saem dos botões da aba de origem quando entram na barra
-const BAS_ABAS_X = () => [['entradas', 'Entradas', BAS_IC.entradas, ''], ['carteira', 'Carteira', I_CART, 'carteira'], ['proventos', 'Proventos', I_PROV, 'proventos']];
+const BAS_ABAS_X = () => [['entradas', 'Entradas', BAS_IC.entradas, ''], ['carteira', 'Carteira', I_CART, 'carteira'], ['proventos', 'Proventos', I_PROV, 'proventos'], ['assessoria', 'Assessoria', I_ASS, 'carteira_recomendada']];
 function basBarraCf() { const c = basCf(); const b = c.barra = c.barra || {}; const d = { abas: ['gastos', 'investir'], estilo: 'atual', meio: false, ins: 'resumir' }; Object.keys(d).forEach((k) => { if (b[k] == null) b[k] = d[k]; }); if (b.estilo !== 'rotulo') b.estilo = 'atual'; return b; } // sempre o mesmo objeto: quem guardou `b` continua valendo
 const basAbasPossiveis = () => BAS_ABAS.slice(1).concat(BAS_ABAS_X().filter((x) => !x[3] || temRecurso(x[3])).map((x) => x.slice(0, 3)));
 const basAbas = () => (S.profile && S.profile.prefs ? [BAS_ABAS[0]].concat(basBarraCf().abas.map((k) => basAbasPossiveis().find((x) => x[0] === k)).filter(Boolean)).slice(0, 5) : BAS_ABAS);
@@ -121,7 +121,7 @@ const BAS_GOTA = '<span class="bas-gota" aria-hidden="true"><i class="g1"></i><i
 // caixa de inserir da aba (Gastos e Patrimônio); o Início fica só com as abas
 function basInsHtml(a) {
   // Entradas e Proventos, quando estão na barra, também ganham a caixa (o botão de dentro da tela some)
-  const it = { gastos: ['Inserir gasto', basIr('gasto')], investir: ['Investir', basIrInv()], entradas: ['Nova entrada', basIr('entrada')],
+  const it = { gastos: ['Inserir gasto', basIr('gasto')], investir: ['Investir', basIrInv()], carteira: ['Investir', basIrInv()], entradas: ['Nova entrada', basIr('entrada')],
     proventos: S.plan.ativos.length ? ['Registrar', basIr('provento')] : ['Importar', 'data-act="bas-importar"'] }[a];
   if (!it) return ''; const [rot, at] = it;
   return `<div class="bas-ins"><button class="bas-ins-b" ${at}>${I.plus}<span>${rot}</span></button></div>`;
@@ -779,9 +779,10 @@ const iaIcT = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" st
 const I_IA_COP = iaIcT('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>');
 const I_IA_UP = iaIcT('<path d="M7.5 10.5v9h-3v-9zM7.5 10.5 11 3.6a1.9 1.9 0 0 1 3.4 1.5l-.9 3.9h4.9a2 2 0 0 1 2 2.3l-1.1 6.6a2 2 0 0 1-2 1.6H7.5"/>');
 const I_IA_DOWN = iaIcT('<path d="M7.5 13.5v-9h-3v9zM7.5 13.5 11 20.4a1.9 1.9 0 0 0 3.4-1.5l-.9-3.9h4.9a2 2 0 0 0 2-2.3l-1.1-6.6a2 2 0 0 0-2-1.6H7.5"/>');
+const I_IA_NOTA = iaIcT('<g transform="translate(1.4 .6) scale(.7)" stroke-width="2.4"><path d="M7.5 10.5v9h-3v-9zM7.5 10.5 11 3.6a1.9 1.9 0 0 1 3.4 1.5l-.9 3.9h4.9a2 2 0 0 1 2 2.3l-1.1 6.6a2 2 0 0 1-2 1.6H7.5"/></g><g transform="translate(9.2 6.6) scale(.62)" stroke-width="2.7"><path d="M7.5 13.5v-9h-3v9zM7.5 13.5 11 20.4a1.9 1.9 0 0 0 3.4-1.5l-.9-3.9h4.9a2 2 0 0 0 2-2.3l-1.1-6.6a2 2 0 0 0-2-1.6H7.5"/></g>'); // polegar para cima e para baixo juntos (ainda sem nota)
 const I_IA_SOM = iaIcT('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/>');
 const I_IA_PART = iaIcT('<path d="M12 3.5v11M8 7.3l4-3.8 4 3.8M5.5 12v6.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V12"/>');
-const iaAcsHtml = (i, nota) => `<div class="ia-acs" role="group" aria-label="Ações da resposta">${[['ia-copiar', 'Copiar a resposta', I_IA_COP], ['ia-nota', 'Avaliar a resposta', nota < 0 ? I_IA_DOWN : I_IA_UP], ['ia-ouvir', 'Ouvir a resposta', I_IA_SOM], ['ia-partilhar', 'Compartilhar a resposta', I_IA_PART]]
+const iaAcsHtml = (i, nota) => `<div class="ia-acs" role="group" aria-label="Ações da resposta">${[['ia-copiar', 'Copiar a resposta', I_IA_COP], ['ia-nota', 'Avaliar a resposta', nota < 0 ? I_IA_DOWN : nota > 0 ? I_IA_UP : I_IA_NOTA], ['ia-ouvir', 'Ouvir a resposta', I_IA_SOM], ['ia-partilhar', 'Compartilhar a resposta', I_IA_PART]]
   .map(([a, l, c]) => `<button type="button" class="ia-ac${a === 'ia-nota' && nota ? ' on' : ''}" data-act="${a}" data-i="${i}" aria-label="${l}">${c}</button>`).join('')}</div>`;
 const iaMsgDe = (el) => { const g = el.closest('.ia-acs'); return g && g.previousElementSibling; }; // os ícones ficam logo depois do balão
 const iaTxtDe = (el) => { const p = iaMsgDe(el) && iaMsgDe(el).querySelector(':scope > p'); return p ? p.innerText.replace(/\s+\n/g, '\n').trim() : ''; };
@@ -793,11 +794,16 @@ function iaNotaMenu(el) {
   setTimeout(() => document.addEventListener('pointerdown', function fora(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', fora, true); } }, true), 0);
 }
 function iaOuvir(el) {
-  const fala = window.speechSynthesis; if (!fala) { toast('Este aparelho não lê em voz alta.'); return; }
-  const ja = el.classList.contains('on'); fala.cancel(); document.querySelectorAll('.ia-ac.on[data-act="ia-ouvir"]').forEach((b) => b.classList.remove('on')); if (ja) return;
-  const t = iaTxtDe(el); const u = new SpeechSynthesisUtterance(typeof vozNDizer === 'function' ? vozNDizer(t) : t); u.lang = 'pt-BR';
-  const v = typeof basVozVozes === 'function' ? basVozVozes()[0] : null; if (v) u.voice = v;
-  u.onend = u.onerror = () => el.classList.remove('on'); el.classList.add('on'); fala.speak(u);
+  const fala = window.speechSynthesis; if (!fala || typeof SpeechSynthesisUtterance !== 'function') { toast('Este aparelho não lê em voz alta.'); return; }
+  const ja = el.classList.contains('on'); document.querySelectorAll('.ia-ac.on[data-act="ia-ouvir"]').forEach((b) => b.classList.remove('on'));
+  if (fala.speaking || fala.pending) fala.cancel(); if (ja) return; // no iPhone, cancelar e falar no mesmo instante engolia a fala
+  const t = iaTxtDe(el); if (!t) return;
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* sem controle de áudio */ } // toca mesmo com o iPhone no silencioso
+  const u = new SpeechSynthesisUtterance(typeof vozNDizer === 'function' ? vozNDizer(t) : t); u.lang = 'pt-BR'; u.rate = 1.03;
+  const v = typeof basVozEscolhida === 'function' ? basVozEscolhida() : null; if (v) u.voice = v;
+  window.iaFalaAtual = u; // guarda a fala: no iPhone, se o objeto some da memória, a voz para no meio
+  u.onend = u.onerror = () => { el.classList.remove('on'); window.iaFalaAtual = null; };
+  el.classList.add('on'); try { fala.resume(); } catch (e) { /* ok */ } fala.speak(u);
 }
 // compartilhar: só texto vira texto; resposta com gráfico vira uma imagem com o Cifrão no alto (aro de luz em volta), o texto e o gráfico num cartão de vidro
 async function iaPartilhar(el) {
@@ -817,6 +823,87 @@ async function iaPartilhar(el) {
     let yy = y + 64; ls.forEach((l, k) => { const big = k === 1 && /\d/.test(l); x.font = `${big ? 800 : k ? 500 : 700} ${big ? 50 : k ? 34 : 28}px ${fonte}`; x.fillStyle = k ? '#fff' : 'rgba(255,255,255,0.7)'; x.fillText(l.length > 48 ? `${l.slice(0, 47)}…` : l, 120, yy); yy += 52; }); y += h + 30; });
   x.textAlign = 'center'; x.font = `500 30px ${fonte}`; x.fillStyle = 'rgba(245,245,247,0.55)'; x.fillText(`Feito com ${marca}`, W / 2, H - 70);
   const blob = await new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png')); basEnviaPng(blob, "cifrao-resposta.png", `${marca}: resposta`);
+}
+/* ===== Assessoria: a página do cliente com o assessor (plano Assessoria e o consultor) =====
+   conversa (mensagens e relatórios que ele envia), estratégia da carteira (alvos), relatório dos investimentos em PDF e agenda */
+const I_ASS = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M6 7.4l-.6 0-.6 .2-.5 .2-.5 .3-.5 .4-.4 .5-.3 .5-.2 .5-.2 .6 0 .6 0 6.4 0 .6 .2 .6 .2 .5 .3 .5 .4 .5 .5 .4 .5 .3 .5 .2 .6 .2 .6 0 12 0 .6 0 .6-.2 .5-.2 .5-.3 .5-.4 .4-.5 .3-.5 .2-.5 .2-.6 0-.6 0-6.4 0-.6-.2-.6-.2-.5-.3-.5-.4-.5-.5-.4-.5-.3-.5-.2-.6-.2-.6 0zM13 12.2l.3 .1 .2 .2 .2 .2 .1 .3 0 1.2-.1 .3-.2 .2-.4 .3-.3 0-1.8 0-.3-.1-.2-.2-.3-.4 0-.3 0-1 .1-.3 .2-.2 .2-.2 .3-.1z"/><path fill-opacity=".42" d="M10.3 2.8l-.3 .1-.7 .3-.2 .3-.4 .6-.3 .6 0 1.6 1.9 0 0-.8 .2-.4 .3-.3 .5-.1 1.6 0 .4 .2 .2 .2 .2 .3 0 .9 1.9 0 0-1.2-.1-.7-.3-.7-.5-.5-.4-.1-.6-.3z"/></g>');
+const basAssPode = () => temRecurso('carteira_recomendada') || !!S.isAdmin;
+const ASS_DEMO = () => { const d = (n) => new Date(Date.now() - n * 864e5).toISOString(); const nome = primeiroNome();
+  return [{ id: 'd1', de: 'assessor', texto: `Oi, ${nome}! Este é o nosso canal. Por aqui eu mando a estratégia da sua carteira, os relatórios e os recados do mês.`, criado_em: d(9) },
+    { id: 'd2', de: 'assessor', texto: 'Mandei o relatório de novembro. Sua carteira está bem perto dos alvos; vale reforçar renda fixa no próximo aporte.', anexo: 'demo:relatorio', anexo_nome: 'Relatório de novembro.pdf', criado_em: d(3) },
+    { id: 'd3', de: 'assessor', texto: 'Quando puder, marque nossa conversa do mês pela agenda aqui em cima.', criado_em: d(1) }]; };
+function assCarregar(forca) {
+  if (S.assCarr && !forca) return; S.assCarr = true;
+  Promise.resolve(typeof Store.listMensagens === 'function' ? Store.listMensagens(S.user && S.user.id) : null)
+    .then((l) => { S.assOk = Array.isArray(l); S.assMsgs = Array.isArray(l) ? (Store.mode === 'cloud' ? l : ASS_DEMO().concat(l)) : []; })
+    .catch(() => { S.assOk = false; S.assMsgs = []; })
+    .then(() => { if (document.querySelector('.bas-pg-ass, .bas-pg-assc')) render(); });
+}
+const assQuando = (iso) => { const t = new Date(iso); const h = new Date(); const dd = Math.round((new Date(h.toDateString()) - new Date(t.toDateString())) / 864e5);
+  return dd === 0 ? t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : dd === 1 ? 'ontem' : dd < 7 ? `há ${dd} dias` : t.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }); };
+function basTelaAssessoria() {
+  assCarregar(); const nome = CFG.consultor || 'Seu assessor'; const curto = primeiroNome(); const msgs = S.assMsgs || []; const rec = S.recomendacao;
+  const acao = (a, ic0, l) => `<button class="bas-ass-a" ${a}><span class="bas-ass-ai" aria-hidden="true">${ic0}</span><small>${l}</small></button>`;
+  const agenda = CFG.agendaUrl ? `href="${esc(CFG.agendaUrl)}" target="_blank" rel="noopener"` : 'data-act="contact"';
+  const hero = `<div class="bas-ass-eu"><span class="bas-ass-foto"><img src="assets/img/nathan.jpg" alt=""></span><span class="bas-ass-selo">Assessoria</span>
+      <small>Sua assessoria</small><h1>${esc(nome)}</h1><p>Assessor de investimentos</p></div>
+    <div class="bas-ass-acs">${acao(basIr('ass-chat'), I.chat, 'Mensagem')}<a class="bas-ass-a" ${agenda}><span class="bas-ass-ai" aria-hidden="true">${I_CAL}</span><small>Agendar</small></a>${acao('data-act="ass-relatorio"', I_DOC, 'Relatório')}${acao('data-act="ass-ir" data-v="estrategia"', I_ALVO_ASS, 'Estratégia')}</div>`;
+  // caixa de entrada: a última mensagem e o que há de novo; a conversa inteira abre numa tela própria
+  const ult = msgs[msgs.length - 1]; const novas = assNovas(); const nRel = msgs.filter((m) => m.anexo).length;
+  const conversa = `<button class="card bas-ass-cx${novas ? ' nova' : ''}" ${basIr('ass-chat')} id="ass-conversa"><span class="bas-ass-cxf"><img src="assets/img/nathan.jpg" alt="">${novas ? `<i>${novas}</i>` : ''}</span>
+    <span class="bas-ass-cxt"><span class="bas-ass-cxh"><b>${esc(curto)}</b>${ult ? `<time>${esc(assQuando(ult.criado_em))}</time>` : ''}</span><span class="bas-ass-cxm">${ult ? `${ult.de === 'cliente' ? 'Você: ' : ''}${esc(ult.texto)}` : S.assMsgs ? `Escreva para o ${esc(curto)} quando quiser.` : 'Carregando…'}</span>
+      <span class="bas-ass-cxs">${msgs.length ? `${msgs.length} ${msgs.length === 1 ? 'mensagem' : 'mensagens'}` : 'Nenhuma mensagem'}${nRel ? ` · ${nRel} ${nRel === 1 ? 'relatório' : 'relatórios'}` : ''}</span></span>${I.chev}</button>`;
+  // estratégia: a carteira recomendada (alvo de cada ativo) contra o que você tem hoje
+  let est;
+  if (rec && (rec.carteira || []).length) { let M = null; try { M = cartModel(); } catch (e) { M = null; }
+    const atual = (n) => { const it = M && M.items.find((i) => E.norm(i.a.nome) === E.norm(n)); return it ? it.pctAtual : null; }; const soma = rec.carteira.reduce((t, x) => t + (+x.alvo || 0), 0) || 1;
+    est = `<div class="card bas-ass-est">${(rec.notas || '').trim() ? `<p class="bas-ass-nota"><span aria-hidden="true">“</span>${esc(rec.notas.trim())}</p>` : ''}
+      <div class="bas-ass-barra" aria-hidden="true">${rec.carteira.map((x, i) => `<i style="flex:${+x.alvo || 0};--bc:${PAL[i % 6]}"></i>`).join('')}</div>
+      <ul class="bas-ass-alvos">${rec.carteira.map((x, i) => { const a = atual(x.nome); return `<li><i style="--bc:${PAL[i % 6]}"></i><span>${esc(x.nome)}<small>${esc(x.classe || '')}</small></span><b>${fmtPct(((+x.alvo || 0) / soma) * 100)}</b>${a != null ? `<em>hoje ${fmtPct(a) === '–' ? '0%' : fmtPct(a)}</em>` : '<em>novo</em>'}</li>`; }).join('')}</ul>
+      <div class="bas-ass-bts"><button class="btn primary bas-cta" data-act="bas-rec-aplicar">Usar como meus alvos</button><button class="btn bas-ass-b2" ${basIr('alvos')}>Ajustar meus alvos</button></div>
+      ${rec.atualizado_em ? `<small class="bas-ass-at">Atualizada ${esc(assQuando(rec.atualizado_em))}</small>` : ''}</div>`; }
+  else est = `<div class="card bas-ass-est vazio"><p>O ${esc(curto)} ainda não enviou a estratégia da sua carteira. Enquanto isso, você pode definir os seus alvos.</p><button class="btn bas-ass-b2" ${basIr('alvos')}>Definir meus alvos</button></div>`;
+  // relatórios: os que o assessor mandou e o dos seus investimentos, gerado na hora
+  const rels = msgs.filter((m) => m.anexo).slice().reverse();
+  const relat = `<div class="card bas-ass-rel"><button class="bas-ass-ger" data-act="ass-relatorio"><span class="bas-ass-gi" aria-hidden="true">${I_DOC}</span><span><b>Relatório dos meus investimentos</b><small>PDF com a carteira, as classes e os alvos de hoje</small></span>${I.chev}</button>
+    ${rels.map((m) => `<button class="bas-ass-ger" data-act="ass-anexo" data-id="${esc(m.id)}"><span class="bas-ass-gi ele" aria-hidden="true"><img src="assets/img/nathan.jpg" alt=""></span><span><b>${esc(m.anexo_nome || 'Relatório')}</b><small>Enviado pelo ${esc(curto)} ${esc(assQuando(m.criado_em))}</small></span>${I.chev}</button>`).join('')}</div>`;
+  const agendaCard = `<a class="card bas-ass-ag" ${agenda}><span class="bas-ass-agi" aria-hidden="true">${I_CAL}</span><span><b>Marque a nossa conversa</b><small>Escolha um horário na agenda do ${esc(curto)}</small></span>${I.chev}</a>`;
+  return `<div class="bas-pg bas-pg-ass"><div class="bas-gt-bg bas-pt-bg bas-ass-bg"><span class="bas-ass-luz" aria-hidden="true"></span>
+    <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>Assessoria</b><span class="bas-noite-r">${olhoHtml()}</span></header>${hero}</div>
+    <div class="bas-gt-folha bas-ass-folha">${basSecao('Conversa', S.assOk === false && Store.mode === 'cloud' ? '<small class="bas-pv2-q">em breve</small>' : '', conversa)}${basSecao('Estratégia da carteira', '', `<div id="ass-estrategia">${est}</div>`)}${basSecao('Relatórios', '', relat)}${basSecao('Agenda', '', agendaCard)}</div></div>`;
+}
+const I_ALVO_ASS = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M12 2.6a9.4 9.4 0 1 1 0 18.8a9.4 9.4 0 1 1 0-18.8ZM12 6.3a5.7 5.7 0 1 0 0 11.4a5.7 5.7 0 1 0 0-11.4Z"/><path fill-opacity=".42" d="M12 8.9a3.1 3.1 0 1 1 0 6.2a3.1 3.1 0 1 1 0-6.2Z"/></g>');
+const assVisto = () => { try { return +localStorage.getItem('fp:assVisto') || 0; } catch (e) { return 0; } };
+const assNovas = () => (S.assMsgs || []).filter((m) => m.de === 'assessor' && new Date(m.criado_em).getTime() > assVisto()).length;
+function basTelaAssChat() {
+  assCarregar(); try { localStorage.setItem('fp:assVisto', String(Date.now())); } catch (e) { /* sem armazenamento */ }
+  const curto = primeiroNome(); const msgs = S.assMsgs || [];
+  const anexo = (m) => (m.anexo ? `<button class="bas-ass-arq" data-act="ass-anexo" data-id="${esc(m.id)}"><span aria-hidden="true">${I_DOC}</span><span><b>${esc(m.anexo_nome || 'Relatório')}</b><small>Toque para abrir</small></span></button>` : '');
+  const bolha = (m) => `<li class="bas-ass-m ${m.de === 'assessor' ? 'ele' : 'eu'}">${m.de === 'assessor' ? '<img class="bas-ass-mf" src="assets/img/nathan.jpg" alt="" aria-hidden="true">' : ''}<div><p>${esc(m.texto)}</p>${anexo(m)}<time>${esc(assQuando(m.criado_em))}</time></div></li>`;
+  return `<div class="bas-pg bas-pg-assc"><header class="bas-assc-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><img src="assets/img/nathan.jpg" alt=""><span><b>${esc(CFG.consultor || curto)}</b><small>Assessor de investimentos</small></span></header>
+    <div class="bas-assc-l">${msgs.length ? `<ul class="bas-ass-l">${msgs.map(bolha).join('')}</ul>` : `<p class="bas-ass-vazio">${S.assMsgs ? `Nenhuma mensagem ainda. Escreva para o ${esc(curto)}.` : 'Carregando a conversa…'}</p>`}</div>
+    ${S.assOk === false && Store.mode === 'cloud' ? `<p class="bas-ass-vazio bas-assc-f" style="padding:14px;text-align:center">A conversa com o ${esc(curto)} será liberada em breve.</p>` : `<div class="bas-ass-f bas-assc-f"><textarea id="ass-txt" rows="1" maxlength="2000" placeholder="Escreva para o ${esc(curto)}…" aria-label="Mensagem para o assessor"></textarea><button class="bas-ass-env" data-act="ass-enviar" aria-label="Enviar"><svg class="bas-iax-seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19.5V5M5.8 11.2 12 5l6.2 6.2"/></svg></button></div>`}</div>`;
+}
+// relatório dos investimentos: mesmo PDF dos relatórios do assistente (carteira, classes e alvos)
+async function assRelatorio() {
+  let M; try { M = cartModel(); } catch (e) { M = null; } if (!M || !M.items.length) { toast('Cadastre seus investimentos para gerar o relatório.'); return; }
+  const cls = {}; M.items.forEach((i) => { const c = i.a.classe || 'Outros'; cls[c] = (cls[c] || 0) + i.valor; });
+  const r = iaRelLimpa({ titulo: 'Meus investimentos', resumo: `Total investido de ${brl(M.total)} em ${M.items.length} ativos, em ${new Date().toLocaleDateString('pt-BR')}. ${M.sumAlvo > 0 ? 'A coluna Alvo mostra o peso que cada ativo deveria ter.' : 'Ainda sem alvos definidos.'}`,
+    tabela: { colunas: ['Ativo', 'Classe', 'Valor', 'Hoje', 'Alvo'], tipos: ['texto', 'texto', 'reais', 'pct', 'pct'], linhas: M.items.slice().sort((a, b) => b.valor - a.valor).map((i) => [i.a.nome, i.a.classe || '', i.valor, i.pctAtual, i.pctAlvo]) },
+    grafico: { tipo: 'pizza', unidade: 'reais', rotulos: Object.keys(cls), series: [{ nome: 'Valor', valores: Object.values(cls) }] } });
+  toast('Montando o relatório…');
+  try { await iarLib('jspdf'); await iarLib('autotable'); iarSalvar(iarPdfBlob(r), iarNomeArq(r, 'pdf')); } catch (e) { toast('Não foi possível montar o PDF agora.'); }
+}
+async function assAnexo(id) {
+  const m = (S.assMsgs || []).find((x) => String(x.id) === String(id)); if (!m || !m.anexo) return;
+  if (m.anexo === 'demo:relatorio') { assRelatorio(); return; }
+  try { const u = await Store.urlAnexo(m.anexo); if (u) window.open(u, '_blank', 'noopener'); } catch (e) { toast('Não foi possível abrir o arquivo agora.'); }
+}
+async function assEnviar() {
+  const t = document.getElementById('ass-txt'); const txt = t ? t.value.trim() : ''; if (!txt) { if (t) t.focus(); return; }
+  const m = { id: 'l' + Date.now(), de: 'cliente', texto: txt.slice(0, 2000), criado_em: new Date().toISOString() };
+  try { await Store.enviarMensagem(S.user && S.user.id, m); S.assMsgs = (S.assMsgs || []).concat(m); t.value = ''; basSom('ok'); try { localStorage.setItem('fp:assVisto', String(Date.now())); } catch (er) { /* ok */ } render(); setTimeout(() => { const l = document.querySelector('.bas-ass-l'); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); }
+  catch (e) { toast(e && e.message ? e.message : 'Não foi possível enviar agora.'); }
 }
 /* ---- Assistente com os avisos (o sino agora mora aqui): abas Conversa e Avisos ---- */
 function basAvisosLista() {
@@ -3658,7 +3745,7 @@ const basBarraResumo = () => { const b = basBarraCf(); return `${basAbas().lengt
 const basNbPrev = (e) => `<span class="bas-nb-pv ${e}" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k ? '' : 'on'}"><b></b>${e === 'atual' ? '' : '<s></s>'}</i>`).join('')}</span>`;
 function basTelaConfigBarra() {
   const b = basBarraCf(); const n = basAbas().length; const cheia = n >= 5;
-  const li = ([k, l, i]) => { const on = basNaBarra(k); const ori = { entradas: 'Sai do botão em Gastos', carteira: 'Sai do botão em Patrimônio', proventos: 'Sai do botão em Patrimônio' }[k] || 'Aba principal';
+  const li = ([k, l, i]) => { const on = basNaBarra(k); const ori = { entradas: 'Sai do botão em Gastos', carteira: 'Sai do botão em Patrimônio', proventos: 'Sai do botão em Patrimônio', assessoria: 'Sai do seu plano, no Perfil' }[k] || 'Aba principal';
     const pos = b.abas.indexOf(k); const seta = (d, rot, txt, nao) => `<button class="bas-nb-mv" data-act="bas-barra" data-k="mover" data-v="${k}" data-d="${d}" aria-label="${rot} ${l}"${nao ? ' disabled' : ''}>${txt}</button>`;
     const mv = on ? `<span class="bas-nb-mvs">${seta(-1, 'Subir', '↑', pos === 0)}${seta(1, 'Descer', '↓', pos === b.abas.length - 1)}</span>` : '';
     return `<li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#3E6BFF" aria-hidden="true">${i}</span><span class="bas-cf-nm"><b>${l}</b><small>${ori}</small></span>${mv}${basCfSw('bas-barra', on, l, ` data-k="aba" data-v="${k}"${!on && cheia ? ' disabled' : ''}`)}</div></li>`; };
@@ -3726,11 +3813,11 @@ function basPlanoCard() {
     <div class="bas-pl-t"><span>Seu plano</span><span class="bas-pl-st${ped ? ' esp' : ''}"><i></i>${esc(st)}</span></div>
     <b class="bas-pl-n">${esc(nomePlano(id))}</b><p class="bas-pl-r">${topo ? 'Tudo liberado. É isto que você tem:' : `Com o ${esc(nomePlano(prox))}, você também tem:`}</p>
     <ul class="bas-pl-it">${itens.map(it).join('')}</ul>
-    ${topo ? `<button class="bas-pl-bt sec" data-act="contact">Falar com o ${esc(primeiroNome())}</button>` : ped ? '' : `<button class="bas-pl-bt" data-act="upgrade" data-plano="${prox}"><span>Conhecer o ${esc(nomePlano(prox))}</span><small>${esc(precoTxt(prox))}${precoPlano(prox) > 0 ? '/mês' : ''}</small></button>`}</div></section>`;
+    ${topo ? (basAssPode() ? `<button class="bas-pl-bt sec" ${basIr('assessoria')}>Abrir minha assessoria</button>` : `<button class="bas-pl-bt sec" data-act="contact">Falar com o ${esc(primeiroNome())}</button>`) : ped ? '' : `<button class="bas-pl-bt" data-act="upgrade" data-plano="${prox}"><span>Conhecer o ${esc(nomePlano(prox))}</span><small>${esc(precoTxt(prox))}${precoPlano(prox) > 0 ? '/mês' : ''}</small></button>`}</div></section>`;
 }
 
 const BAS_TELAS = { importar: basTelaImportar, gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
-  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: basTelaRetro, conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, privacidade: () => basDet('Privacidade e termos', `<div class="card bas-pol">${politicaHtml(CFG, Store.mode === 'cloud')}</div>`), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes };
+  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: basTelaRetro, conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, privacidade: () => basDet('Privacidade e termos', `<div class="card bas-pol">${politicaHtml(CFG, Store.mode === 'cloud')}</div>`), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
 
 /* ================= gravação (no mesmo formato do Completo) ================= */
 function basErro(f, msg) { const e = f.querySelector('.bas-err'); e.textContent = msg; e.hidden = false; return false; }
@@ -3951,9 +4038,13 @@ function basAcao(act, ds, el) {
     case 'bas-cor': definirCor('cor', ds.v); render(); return true;
     case 'ia-copiar': { const t = iaTxtDe(el); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Resposta copiada.'), () => toast('Não deu para copiar neste aparelho.')); return true; }
     case 'ia-nota': iaNotaMenu(el); return true;
-    case 'ia-nota-v': { const m = iaEstado().msgs[+ds.i]; if (m) m.nota = +ds.v; const b = el.closest('.ia-acs').querySelector('[data-act="ia-nota"]'); b.classList.add('on'); b.innerHTML = +ds.v < 0 ? I_IA_DOWN : I_IA_UP; el.closest('.ia-nota-m').remove(); toast(+ds.v > 0 ? 'Obrigado! Que bom que ajudou.' : 'Obrigado. Vou melhorar essa resposta.'); return true; }
+    case 'ia-nota-v': { const m = iaEstado().msgs[+ds.i]; if (m) m.nota = +ds.v; const b = el.closest('.ia-acs').querySelector('[data-act="ia-nota"]'); b.classList.add('on'); b.innerHTML = +ds.v < 0 ? I_IA_DOWN : I_IA_UP; /* depois de avaliar, fica só o polegar escolhido */ el.closest('.ia-nota-m').remove(); toast(+ds.v > 0 ? 'Obrigado! Que bom que ajudou.' : 'Obrigado. Vou melhorar essa resposta.'); return true; }
     case 'ia-ouvir': iaOuvir(el); return true;
     case 'ia-partilhar': iaPartilhar(el); return true;
+    case 'ass-enviar': assEnviar(); return true;
+    case 'ass-anexo': assAnexo(ds.id); return true;
+    case 'ass-relatorio': assRelatorio(); return true;
+    case 'ass-ir': { const a = document.getElementById(ds.v === 'conversa' ? 'ass-conversa' : 'ass-estrategia'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (ds.v === 'conversa') setTimeout(() => { const t = document.getElementById('ass-txt'); if (t) t.focus({ preventScroll: true }); }, 450); return true; }
     case 'bas-pf-bolhas': { const w = el.closest('.bas-pf-av'); const ab = S.basPfBolhas = w.classList.toggle('abre'); /* guardado em S: um redesenho (sincronizar com a nuvem) não fecha as bolhas */ el.setAttribute('aria-expanded', String(ab)); w.querySelectorAll('.bas-pf-b').forEach((b) => { b.tabIndex = ab ? 0 : -1; }); basSom('toque'); return true; }
     case 'bas-globo': if (typeof aberturaAbrir === 'function') aberturaAbrir(); return true;
     case 'ia-ir': { if (!modoBasico()) return false; // atalhos das respostas do assistente levam às telas do Simples

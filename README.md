@@ -2,7 +2,7 @@
 
 **O app que organiza o seu dinheiro e o assessor que cuida dos seus investimentos.**
 
-O Cifrão é um planejador financeiro pessoal com assessoria de investimentos de Nathan Santapaula (assessor XP). O cliente anota o que entra e o que sai, ou importa o extrato do banco. O Cifrão mostra quanto sobrou, quanto dá para investir e quando cada sonho fica pronto. Quem contrata a Assessoria recebe a carteira recomendada e o acompanhamento do assessor no mesmo lugar.
+O Cifrão é um planejador financeiro pessoal com assessoria de investimentos de Nathan Santapaula. O cliente anota o que entra e o que sai, ou importa o extrato do banco. O Cifrão mostra quanto sobrou, quanto dá para investir e quando cada sonho fica pronto. Quem contrata a Assessoria recebe a carteira recomendada e o acompanhamento do assessor no mesmo lugar.
 
 Site: https://nathansantapaula.github.io/Cifrao/ · Apresentação: https://nathansantapaula.github.io/Cifrao/landing/
 

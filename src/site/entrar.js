@@ -65,9 +65,9 @@ function cadAssessorHtml() {
     ${cadBlocoHtml('“Eu acompanho o seu plano com você, mês a mês.”')}</div>`;
 }
 const cadFoto = () => (CFG.foto ? `<img src="${esc(CFG.foto)}" alt="">` : `<span>${esc(lpIniciais(CFG.consultor))}</span>`);
-const cadBlocoHtml = (frase) => `<div class="cad-bloco"><span class="cad-foto">${cadFoto()}</span><div><b>${esc(CFG.consultor)}</b><small>${esc(CFG.consultorCargo || 'Assessor de investimentos · XP')}</small>${frase ? `<p>${frase}</p>` : ''}</div></div>`;
+const cadBlocoHtml = (frase) => `<div class="cad-bloco"><span class="cad-foto">${cadFoto()}</span><div><b>${esc(CFG.consultor)}</b><small>${esc(CFG.consultorCargo || 'Assessor de investimentos')}</small>${frase ? `<p>${frase}</p>` : ''}</div></div>`;
 // celular: faixa escura curta com o logo, o assessor e a chamada; o formulário sobe num cartão por cima (sem vídeo)
-const cadFaixaHtml = () => `<div class="cad-faixa">${logoMarca()}<div class="cad-faixa-q"><span class="cad-foto">${cadFoto()}</span><span><b>${esc(CFG.consultor)}</b><small>Seu assessor · XP</small></span></div><h2>Seu planejamento financeiro começa aqui.</h2></div>`;
+const cadFaixaHtml = () => `<div class="cad-faixa">${logoMarca()}<div class="cad-faixa-q"><span class="cad-foto">${cadFoto()}</span><span><b>${esc(CFG.consultor)}</b><small>Seu assessor</small></span></div><h2>Seu planejamento financeiro começa aqui.</h2></div>`;
 
 async function submitAuth(f) {
   const d = Object.fromEntries(new FormData(f).entries()); const m = S.authMode; const demo = Store.mode === 'local';

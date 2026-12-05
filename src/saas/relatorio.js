@@ -81,7 +81,10 @@ async function abrirCliente(id) {
   const f = openModal({ title: `Cliente: ${perfil.nome || c.email}`, ok: 'Salvar recomendação', noCancel: false, wide: true, noFocus: true,
     body: `${semVisao}${rel ? `<div class="no-print">${rel.html}</div>` : ''}<div class="rel-sec"><h3>Recomendação para o cliente</h3><p class="mmsg">Monte a carteira recomendada e deixe uma nota. O cliente vê na aba Carteira e no relatório.</p>
       <div class="rec-rows" id="rec-rows">${(rec.carteira || []).map(recLinha).join('') || recLinha()}</div><div class="btn-row" style="margin:8px 0"><button type="button" class="btn sm" data-act="rec-add">${I.plus}Adicionar ativo</button><button type="button" class="btn sm" data-act="rec-norm">Normalizar para 100%</button><span class="muted" id="rec-soma"></span></div>
-      <textarea class="nota" id="rec-notas" placeholder="Nota do assessor para o cliente" aria-label="Nota do assessor">${esc(rec.notas || '')}</textarea></div>`,
+      <textarea class="nota" id="rec-notas" placeholder="Nota do assessor para o cliente" aria-label="Nota do assessor">${esc(rec.notas || '')}</textarea></div>
+      <div class="rel-sec"><h3>Conversa com o cliente</h3><p class="mmsg">Mensagens e relatórios que você manda aparecem na página Assessoria do cliente.</p><div class="cli-msgs" id="cli-msgs"><div class="skel" style="height:60px"></div></div>
+      <textarea class="nota" id="cli-msg" maxlength="4000" placeholder="Mensagem para o cliente" aria-label="Mensagem para o cliente"></textarea>
+      <div class="btn-row" style="margin:8px 0;align-items:center"><label class="btn sm" for="cli-arq">${I.plus}Anexar relatório</label><input type="file" id="cli-arq" accept=".pdf,.xlsx,.xls,.csv" hidden><span class="mmsg" id="cli-arq-n"></span><button type="button" class="btn primary sm" id="cli-env">Enviar mensagem</button></div></div>`,
     onOk: (_d, err) => {
       const linhas = $$('#rec-rows .rec-row').map((r) => { const nome = $('[data-rec=nome]', r).value.trim(); const [tipo, classe] = $('[data-rec=classe]', r).value.split('|'); const alvo = E.parseValor($('[data-rec=alvo]', r).value); return { nome, tipo, classe, alvo: Number.isNaN(alvo) ? 0 : alvo }; }).filter((x) => x.nome);
       if (linhas.some((x) => x.alvo < 0)) return bad(err, 'Os percentuais não podem ser negativos.');
@@ -90,6 +93,20 @@ async function abrirCliente(id) {
       return true;
     } });
   recSoma(); if (rel) setTimeout(() => rel.draw(), 30);
+  // conversa com o cliente (página Assessoria do App): lista, resposta e relatório anexado
+  let msgs = []; const lista = () => { const el = $('#cli-msgs'); if (!el) return; el.innerHTML = msgs.length ? msgs.map((m) => `<div class="cli-m ${m.de === 'assessor' ? 'eu' : ''}"><p>${esc(m.texto)}</p>${m.anexo ? `<button type="button" class="lnk" data-cli-anexo="${esc(m.anexo)}">${esc(m.anexo_nome || 'Anexo')}</button>` : ''}<small>${esc(new Date(m.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></div>`).join('') : '<p class="mmsg">Nenhuma mensagem ainda.</p>'; el.scrollTop = el.scrollHeight; };
+  const carrega = () => Promise.resolve(Store.listMensagens ? Store.listMensagens(id) : null).then((l) => { if (l == null) { const el = $('#cli-msgs'); if (el) el.innerHTML = '<p class="mmsg">A conversa precisa da migração 006 no banco.</p>'; return; } msgs = l; lista(); }).catch(() => {});
+  carrega();
+  f.addEventListener('change', (e) => { if (e.target.id === 'cli-arq') { const a = e.target.files[0]; $('#cli-arq-n').textContent = a ? a.name : ''; } });
+  f.addEventListener('click', async (e) => {
+    const an = e.target.closest && e.target.closest('[data-cli-anexo]'); if (an) { try { const u = await Store.urlAnexo(an.dataset.cliAnexo); if (u) window.open(u, '_blank', 'noopener'); } catch (er) { toast('Não foi possível abrir o arquivo.'); } return; }
+    if (!(e.target.closest && e.target.closest('#cli-env'))) return;
+    const t = $('#cli-msg'); const arq = $('#cli-arq').files[0]; const txt = t.value.trim(); if (!txt && !arq) { t.focus(); return; }
+    const bt = $('#cli-env'); bt.disabled = true;
+    try { const m = { texto: txt || 'Enviei um relatório para você.' }; if (arq) { m.anexo = await Store.uploadAssessoria(arq, id); m.anexo_nome = arq.name; }
+      await Store.enviarMensagem(id, m, 'assessor'); t.value = ''; $('#cli-arq').value = ''; $('#cli-arq-n').textContent = ''; toast('Mensagem enviada.'); carrega(); }
+    catch (er) { toast(er && er.message ? er.message : 'Não foi possível enviar.'); } finally { bt.disabled = false; }
+  });
   f.addEventListener('input', (e) => {
     recSoma(); const t = e.target; // sugere a classe pelo código: terminado em 11 = fundo imobiliário
     if (t.matches && t.matches('[data-rec=nome]')) { const sel = $('[data-rec=classe]', t.closest('.rec-row')); if (sel && /^[A-Za-z]{4}11$/.test(t.value.trim()) && sel.value === 'BOLSA DE VALORES|Ações BR') sel.value = 'BOLSA DE VALORES|Fundos Imobiliários'; }
