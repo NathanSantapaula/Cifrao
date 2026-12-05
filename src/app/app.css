@@ -4752,12 +4752,12 @@ body:not(.bas-nav-mini) .tabbar.meio .bas-tab-meio { display: block; flex: 1; }
 /* cor da barra, usada no aro do Cifrão do meio e na gota (a barra parece contornar o Cifrão) */
 body[data-ui="basico"] { --nb-fundo: rgb(26, 27, 32); }
 html[data-theme="light"] body[data-ui="basico"] { --nb-fundo: #F8F9FB; }
-body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -50%; z-index: 3; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
-/* Cifrão do meio assentado dentro da barra: a própria barra o contorna, sem peça extra de vidro (que deixava emenda) */
-body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { translate: -50% -50% !important; }
-/* a caixa de inserir em cima da barra ganha uma curva embaixo, no meio, desviando do Cifrão */
-body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b { -webkit-mask: radial-gradient(circle 50px at 50% calc(100% + 40px), transparent 49px, #000 50px); mask: radial-gradient(circle 50px at 50% calc(100% + 40px), transparent 49px, #000 50px); }
-body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b { height: 48px; padding-bottom: 6px; }
+body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -64%; z-index: 3; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
+/* a barra contorna o Cifrão: uma corcova do mesmo vidro sobe em volta dele (só a parte acima da barra, para não dobrar o vidro) */
+body:not(.bas-nav-mini) .tabbar.meio::after { content: ""; position: absolute; left: 50%; top: calc(50% - 42px); width: 70px; height: 70px; translate: -50% 0; border-radius: 50%; z-index: 0; pointer-events: none;
+  background: inherit; -webkit-backdrop-filter: inherit; backdrop-filter: inherit; border: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38);
+  clip-path: inset(-2px -2px calc(100% - 15.5px) -2px); }
+html[data-theme="light"] body:not(.bas-nav-mini) .tabbar.meio::after { box-shadow: inset 0 1px 0 #fff; }
 .bas-tab-lado { display: contents; }
 body:not(.bas-nav-mini) .tabbar.meio .bas-tab-lado { display: flex; flex: 2 1 0; min-width: 0; gap: 2px; }
 body:not(.bas-nav-mini) .tabbar.meio .bas-tab-meio { flex: 1 1 0; }
