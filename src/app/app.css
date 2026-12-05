@@ -4883,3 +4883,57 @@ body.bas-nav-liq-volta .tabbar .bas-gota .g2 { animation: bas-gota-desce2 560ms 
   20% { translate: -50% -3px; scale: .96 1.04; animation-timing-function: cubic-bezier(.55, 0, .8, .5); }
   100% { translate: -50% calc(var(--gy) - 6px); scale: .3 .55; } }
 @media (prefers-reduced-motion: reduce) { body.bas-nav-liq .tabbar.troca :is(.bas-gota, .bas-gota .g1, .bas-gota .g2, .bas-ins) { animation: none !important; } }
+
+/* ===== Gota líquida 3: uma gota de verdade (anima o tamanho, não estica a curva) =====
+   sai: o líquido sobe da barra, puxa um fio, vira gotinha redonda, se solta, uma gotinha menor vem atrás e se junta,
+   e no alto ela se espalha até virar a caixa, com um balanço. volta: o caminho inverso, caindo na barra com um respingo */
+#tabbar { --gy: 68px; --gh: 44px; --gota-cor: rgb(30, 31, 38); }
+#tabbar.meio { --gy: 64px; --gh: 52px; }
+html[data-theme="light"] #tabbar { --gota-cor: #F7F8FB; }
+#tabbar .bas-gota { inset: -100px -10px 0; --gw: max(170px, calc((100% - 20px) * .62)); }
+#tabbar .bas-gota i { background: var(--gota-cor); will-change: translate, width, height; }
+#tabbar .bas-gota .g1 { left: 50%; right: auto; bottom: 40px; width: 96px; height: 26px; translate: -50% 0; scale: 0; }
+#tabbar .bas-gota .g2 { min-width: 0; max-width: none; left: 50%; bottom: var(--gy); width: var(--gw); height: var(--gh); translate: -50% 0; scale: 1; transform-origin: 50% 100%; }
+#tabbar .bas-gota .g3 { left: 50%; bottom: var(--gy); width: 18px; height: 18px; translate: -50% 0; scale: 0; }
+body.bas-nav-liq #tabbar.troca .bas-gota { animation: bas-gt3-vis 1100ms linear both; }
+body.bas-nav-liq #tabbar.troca .bas-gota .g1 { animation: bas-gt3-base 1100ms both; }
+body.bas-nav-liq #tabbar.troca .bas-gota .g2 { animation: bas-gt3-sobe 1100ms both; }
+body.bas-nav-liq #tabbar.troca .bas-gota .g3 { animation: bas-gt3-rasto 1100ms both; }
+body.bas-nav-liq #tabbar.troca .bas-ins { animation: bas-gt3-caixa 1100ms linear both; }
+@keyframes bas-gt3-vis { 0%, 84% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bas-gt3-caixa { 0%, 74% { opacity: 0; } 86%, 100% { opacity: 1; } }
+/* o líquido incha no topo da barra e é puxado para cima */
+@keyframes bas-gt3-base {
+  0% { scale: .3 .2; animation-timing-function: cubic-bezier(.3, .7, .4, 1); } 12% { scale: 1 1; animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
+  30% { scale: .62 .7; animation-timing-function: cubic-bezier(.6, 0, .8, .4); } 44%, 100% { scale: 0; } }
+@keyframes bas-gt3-sobe {
+  0% { translate: -50% calc(var(--gy) - 20px); width: 28px; height: 26px; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  14% { translate: -50% calc(var(--gy) - 34px); width: 32px; height: 40px; animation-timing-function: cubic-bezier(.35, .1, .5, 1); }
+  32% { translate: -50% calc(var(--gy) * .42); width: 36px; height: 50px; animation-timing-function: cubic-bezier(.3, .4, .4, 1); }
+  46% { translate: -50% 5px; width: 46px; height: 44px; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  54% { translate: -50% -1px; width: 48px; height: 46px; animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  68% { translate: -50% 0; width: calc(var(--gw) * 1.035); height: calc(var(--gh) * .88); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  80% { width: calc(var(--gw) * .99); height: calc(var(--gh) * 1.05); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  91% { width: calc(var(--gw) * 1.004); height: calc(var(--gh) * .99); }
+  100% { translate: -50% 0; width: var(--gw); height: var(--gh); } }
+/* a gotinha que vem atrás e se junta à de cima */
+@keyframes bas-gt3-rasto {
+  0%, 12% { translate: -50% calc(var(--gy) - 24px); scale: 0; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
+  26% { translate: -50% calc(var(--gy) - 34px); scale: 1; animation-timing-function: cubic-bezier(.35, .2, .45, 1); }
+  44% { translate: -50% calc(var(--gy) * .45); scale: .85; animation-timing-function: cubic-bezier(.5, 0, .7, .6); }
+  56% { translate: -50% 18px; scale: .5; } 62%, 100% { translate: -50% 12px; scale: 0; } }
+/* volta: a caixa se recolhe numa gota, que cai e mergulha na barra com um respingo */
+body.bas-nav-liq-volta #tabbar .bas-gota { animation: bas-gt3-vis-v 700ms linear both; }
+body.bas-nav-liq-volta #tabbar .bas-gota .g2 { animation: bas-gt3-desce 700ms both; }
+body.bas-nav-liq-volta #tabbar .bas-gota .g1 { animation: bas-gt3-respingo 700ms both; }
+body.bas-nav-liq-volta #tabbar .bas-gota .g3 { animation: none; scale: 0; }
+@keyframes bas-gt3-vis-v { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bas-gt3-desce {
+  0% { translate: -50% 0; width: var(--gw); height: var(--gh); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  26% { translate: -50% -3px; width: 50px; height: 48px; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  38% { translate: -50% -5px; width: 44px; height: 46px; animation-timing-function: cubic-bezier(.55, 0, .85, .45); }
+  66% { translate: -50% calc(var(--gy) * .5); width: 34px; height: 50px; animation-timing-function: cubic-bezier(.4, .3, .6, 1); }
+  84% { translate: -50% calc(var(--gy) - 28px); width: 32px; height: 36px; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
+  100% { translate: -50% calc(var(--gy) - 14px); width: 24px; height: 14px; } }
+@keyframes bas-gt3-respingo { 0%, 70% { scale: 0; } 84% { scale: 1.05 .9; animation-timing-function: cubic-bezier(.3, .7, .4, 1); } 100% { scale: .2 .1; } }
+@media (prefers-reduced-motion: reduce) { :is(body.bas-nav-liq #tabbar.troca, body.bas-nav-liq-volta #tabbar) :is(.bas-gota, .bas-gota i, .bas-ins) { animation: none !important; } }
