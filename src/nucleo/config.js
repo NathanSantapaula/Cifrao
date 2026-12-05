@@ -40,6 +40,8 @@ window.FP_CONFIG = {
   empresas: [
     { nome: 'Stone Co.', logo: 'assets/img/logos/stone.png', caixa: [0, 0, 361, 96, 361, 96], altura: 19 }, // PNG já recortado e branco (361 × 96)
     { nome: 'Deloitte', logo: 'assets/img/logos/deloitte.svg', caixa: [3, 2, 886, 167, 892, 171] },
+    // XP: desenhado no próprio HTML (LP_SVG em landing.js) para a forma ficar na cor da marca e mudar com o tema
+    { nome: 'XP Inc.', svg: 'xp' },
   ],
   bio: '',
   credenciais: [],
