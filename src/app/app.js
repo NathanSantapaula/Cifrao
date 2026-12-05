@@ -53,11 +53,11 @@ Object.keys(BAS_VOZ).forEach((t) => { if (VOZ[t]) Object.assign(VOZ[t], BAS_VOZ[
 // barra configurável (Configurações › Barra de navegação): Início sempre; até 5 abas, entre elas Entradas, Carteira e Proventos,
 // que saem dos botões da aba de origem quando entram na barra
 const BAS_ABAS_X = () => [['entradas', 'Entradas', I_ENTRADA, ''], ['carteira', 'Carteira', I_CART, 'carteira'], ['proventos', 'Proventos', I_PROV, 'proventos']];
-function basBarraCf() { const c = basCf(); const b = c.barra = c.barra || {}; const d = { abas: ['gastos', 'investir'], estilo: 'atual', meio: false, ins: 'resumir' }; Object.keys(d).forEach((k) => { if (b[k] == null) b[k] = d[k]; }); return b; } // sempre o mesmo objeto: quem guardou `b` continua valendo
+function basBarraCf() { const c = basCf(); const b = c.barra = c.barra || {}; const d = { abas: ['gastos', 'investir'], estilo: 'atual', meio: false, ins: 'resumir' }; Object.keys(d).forEach((k) => { if (b[k] == null) b[k] = d[k]; }); if (b.estilo !== 'rotulo') b.estilo = 'atual'; return b; } // sempre o mesmo objeto: quem guardou `b` continua valendo
 const basAbasPossiveis = () => BAS_ABAS.slice(1).concat(BAS_ABAS_X().filter((x) => !x[3] || temRecurso(x[3])).map((x) => x.slice(0, 3)));
 const basAbas = () => (S.profile && S.profile.prefs ? [BAS_ABAS[0]].concat(basBarraCf().abas.map((k) => basAbasPossiveis().find((x) => x[0] === k)).filter(Boolean)).slice(0, 5) : BAS_ABAS);
 const basNaBarra = (k) => basAbas().some((a) => a[0] === k);
-const basMeio = () => basBarraCf().meio && basAbas().length === 4; // Cifrão no meio só com 4 abas
+const basMeio = () => basBarraCf().meio && basBarraCf().estilo !== 'rotulo' && basAbas().length === 4; // Cifrão no meio só com 4 abas e no estilo Atual
 const basAba = () => (S.basAba === 'perfil' || basAbas().some((a) => a[0] === S.basAba) ? S.basAba : 'inicio');
 const basPilha = () => (S.basPilha = S.basPilha || []);
 const basTopoPilha = () => basPilha()[basPilha().length - 1] || null;
@@ -84,7 +84,7 @@ function basicoBarra() {
   document.body.dataset.basSonhos = a === 'perfil' || (t && basPilha().some((p) => /^(sonho|objetivo)/.test(p.t))) ? '1' : ''; // no perfil e em sonhos (e no que abre a partir deles) a tela é toda dele, sem a barra
   const av = basAvisosNovos();
   // botão da IA separado, à esquerda da barra: fundo em degradê neon que se move, vidro por cima e o Cifrão dentro
-  const tbH = `<button class="bas-ia-fab${av ? ' alerta' : ''}${document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${basInsHtml(a)}<div class="bas-tabs"><span class="bas-tab-lente" aria-hidden="true"></span>${basAbas().map(([k, l, i], n) => `${n === 2 && basMeio() ? '<span class="bas-tab-meio" aria-hidden="true"></span>' : ''}<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`).join('')}</div>${BAS_GOTA}`;
+  const tbH = `<button class="bas-ia-fab${av ? ' alerta' : ''}${document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${basInsHtml(a)}<div class="bas-tabs"><span class="bas-tab-lente" aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>${BAS_GOTA}`;
   { const tb = $('#tabbar'); const bc = basBarraCf(); tb.dataset.estilo = bc.estilo; tb.classList.toggle('meio', basMeio()); tb.dataset.n = basAbas().length; if (tb._h !== tbH || !tb.querySelector(':scope > .bas-tabs')) { tb.innerHTML = tbH; tb._h = tbH; } } // só redesenha a barra quando ela muda de verdade
   basTabLigar(); basIaFabLigar(); basNavMiniLigar(); basTopoAplicar();
 }
@@ -282,7 +282,7 @@ function basicoHtml() {
   const t = basTopoPilha();
   if (t) { const f = BAS_TELAS[t.t]; const h = f ? f(t) : basSumiu(); return `<div class="bas bas-tela" data-t="${t.t}">${BAS_SEM_OLHO.includes(t.t) ? h.replace(olhoHtml(), '') : h}</div>`; }
   const a = basAba(); const m = S.mes;
-  if (BAS_ABAS_X().some((x) => x[0] === a)) return `<div class="bas bas-tela bas-tela-aba" data-t="${a}" data-aba="${a}">${BAS_TELAS[a]({ t: a })}</div>`; // Entradas, Carteira ou Proventos como aba da barra
+  if (BAS_ABAS_X().some((x) => x[0] === a)) return `<div class="bas bas-tela bas-tela-aba" data-t="${a}" data-aba="${a}">${BAS_TELAS[a]({ t: a }).replace(/<header class="bas-pv2-h">[\s\S]*?<\/header>/, basTopo())}</div>`; // com o mesmo topo das outras abas // Entradas, Carteira ou Proventos como aba da barra
   return `<div class="bas" data-aba="${a}">${a === 'gastos' ? basGastos(m) : a === 'investir' ? basInvestir(m) : a === 'perfil' ? basPerfil() : basInicio(m)}</div>`;
 }
 
@@ -3500,7 +3500,7 @@ function basApCores(c) {
   return `${basCfH('Cores', sel ? `${it[1]}: ${it[3]}` : `Todas: ${nome(c.topo)}`)}<div class="bas-ap-tls" role="group" aria-label="Escolha a tela">${tiles}</div><p class="bas-ap-dica">${sel ? `Cor de <b>${it[1]}</b>. “Padrão” segue ${sel.startsWith('t:') ? 'a aba' : 'a cor de todas'}.` : 'Cor de <b>todas</b> as telas. Toque numa tela acima para dar uma cor só dela.'}</p><div class="bas-ap-cores grande" role="group" aria-label="Cor">${cores}</div>`;
 }
 // Barra de navegação: quais abas (até 5), o estilo, o Cifrão no meio e como a caixa de inserir aparece
-const BAS_NB_ESTILOS = [['atual', 'Atual'], ['rotulo', 'Com nome'], ['legenda', 'Com legenda']];
+const BAS_NB_ESTILOS = [['atual', 'Atual'], ['rotulo', 'Com nome']];
 const BAS_NB_INS = [['resumir', 'Resumir a barra', 'Os botões se encolhem e a caixa Investir aparece no lugar'], ['liquido', 'Gota líquida', 'A caixa Investir sai da barra como líquido e fica em cima dela']];
 const basBarraResumo = () => { const b = basBarraCf(); return `${basAbas().length} abas · ${BAS_NB_ESTILOS.find((x) => x[0] === b.estilo)[1]}${basMeio() ? ' · Cifrão no meio' : ''}`; };
 // mini barra de cada estilo, desenhada com blocos
@@ -3513,8 +3513,8 @@ function basTelaConfigBarra() {
     return `<li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#3E6BFF" aria-hidden="true">${i}</span><span class="bas-cf-nm"><b>${l}</b><small>${ori}</small></span>${mv}${basCfSw('bas-barra', on, l, ` data-k="aba" data-v="${k}"${!on && cheia ? ' disabled' : ''}`)}</div></li>`; };
   const hero = `<div class="bas-nb-hero" aria-hidden="true">${basNbPrev(b.estilo)}</div>`;
   const folha = `${basCfH('Abas', `${n} de 5`)}<ul class="card bas-cf-l"><li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#3E6BFF" aria-hidden="true">${BAS_IC.inicio}</span><span class="bas-cf-nm"><b>Início</b><small>Sempre na barra, com o Cifrão</small></span><span class="bas-nb-fixo">Fixa</span></div></li>${basAbas().slice(1).concat(basAbasPossiveis().filter((x) => !basNaBarra(x[0]))).map(li).join('')}</ul>
-    ${basCfH('Estilo', BAS_NB_ESTILOS.find((x) => x[0] === b.estilo)[1])}<div class="bas-ap-op" role="group" aria-label="Estilo da barra">${BAS_NB_ESTILOS.map(([v, l]) => `<button data-act="bas-barra" data-k="estilo" data-v="${v}" aria-pressed="${b.estilo === v}">${basNbPrev(v)}${l}</button>`).join('')}</div>
-    ${basCfH('Cifrão')}<ul class="card bas-cf-l"><li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#FF8A4C" aria-hidden="true">${BAS_IC_CIF}</span><span class="bas-cf-nm"><b>Cifrão no meio</b><small>${n === 4 ? 'Entre as abas, no centro da barra' : 'Disponível com 4 abas na barra'}</small></span>${basCfSw('bas-barra', basMeio(), 'Cifrão no meio', ` data-k="meio"${n === 4 ? '' : ' disabled'}`)}</div></li></ul>
+    ${basCfH('Estilo', BAS_NB_ESTILOS.find((x) => x[0] === b.estilo)[1])}<div class="bas-ap-op bas-nb-est" role="group" aria-label="Estilo da barra">${BAS_NB_ESTILOS.map(([v, l]) => `<button data-act="bas-barra" data-k="estilo" data-v="${v}" aria-pressed="${b.estilo === v}">${basNbPrev(v)}${l}</button>`).join('')}</div>
+    ${basCfH('Cifrão')}<ul class="card bas-cf-l"><li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#FF8A4C" aria-hidden="true">${BAS_IC_CIF}</span><span class="bas-cf-nm"><b>Cifrão no meio</b><small>${b.estilo === 'rotulo' ? 'Só no estilo Atual' : n === 4 ? 'Entre as abas, no centro da barra' : 'Disponível com 4 abas na barra'}</small></span>${basCfSw('bas-barra', basMeio(), 'Cifrão no meio', ` data-k="meio"${n === 4 && b.estilo !== 'rotulo' ? '' : ' disabled'}`)}</div></li></ul>
     ${basCfH('Botão de inserir', 'Gastos e Patrimônio')}<div class="bas-nb-ins" role="radiogroup" aria-label="Botão de inserir">${BAS_NB_INS.map(([v, l, d]) => `<button role="radio" data-act="bas-barra" data-k="ins" data-v="${v}" aria-checked="${b.ins === v}"><span class="bas-nb-ip ${v}" aria-hidden="true"><i class="a"></i><i class="b"></i></span><span class="bas-cf-nm"><b>${l}</b><small>${d}</small></span></button>`).join('')}</div>`;
   return basCfPg('bas-pg-nb', 'Barra de navegação', 'Escolha as abas, a ordem e o jeito da barra. Descer a tela a encolhe.', hero, folha);
 }
