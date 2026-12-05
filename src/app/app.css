@@ -5051,3 +5051,69 @@ body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq:not(.bas-nav-mini) #tabbar
 html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] {
   background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, transparent), transparent 72%) 0 0 / 160% 100%, rgba(250, 250, 252, .97) !important; }
 .bas-tela-aba:is([data-t="entradas"], [data-t="proventos"]) .bas-gt-folha > .bas-gt-acoes:is(.bas-en2-acoes, :has(.bas-en-bt)) + * { margin-top: 0 !important; } /* sem o botão, o primeiro bloco sobe */
+
+/* ===== Gota com a cara da barra: o começo (fio e base) tem a cor do alto da barra e o mesmo aro de luz; o corpo passa para a cor da caixa ===== */
+#tabbar { --gota-ini: rgb(43, 44, 49); --gota-aro: drop-shadow(0 -1px 0 rgba(255, 255, 255, .3)) drop-shadow(0 0 .6px rgba(255, 255, 255, .22)); }
+html[data-theme="light"] #tabbar { --gota-ini: #FFFFFF; --gota-aro: drop-shadow(0 -1px 0 #fff) drop-shadow(0 0 .6px rgba(20, 30, 70, .22)) drop-shadow(0 6px 10px rgba(20, 30, 70, .14)); }
+#tabbar .bas-gota { filter: url(#bas-goo) var(--gota-aro); }
+#tabbar .bas-gota :is(.g1, .g3) { background: var(--gota-ini); }
+#tabbar .bas-gota .g2 { background: linear-gradient(0deg, var(--gota-ini), var(--gota-cor)); }
+
+/* ===== Prévia da Barra de navegação: a barra de verdade (mesmo HTML e CSS), parada no lugar e sem toque ===== */
+.bas-nb-hero { padding: 26px 0 14px; }
+body[data-ui="basico"] .bas-nb-hero .tabbar.bas-nb-real, body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .bas-nb-hero .tabbar.bas-nb-real.meio { position: relative !important; inset: auto !important; left: auto !important; right: auto !important; bottom: auto !important; transform: none !important; translate: none !important; animation: none !important; z-index: 0 !important;
+  display: block !important; width: calc(100% - 64px) !important; max-width: 320px; margin: 0 64px 0 0; opacity: 1 !important; visibility: visible !important; pointer-events: none; }
+body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .bas-nb-hero .tabbar.bas-nb-real.meio { width: 100% !important; max-width: 360px; margin: 18px auto 0; }
+.bas-nb-hero:has(.bas-nb-real:not(.meio)) { justify-content: center; }
+.bas-nb-hero .bas-nb-real :is(.bas-tab-lente, button, svg) { animation: none !important; transition: none !important; }
+body[data-ui="basico"] .bas-nb-hero .bas-ia-fab { display: grid !important; place-items: center; }
+.bas-nb-real[data-estilo="rotulo"] .bas-tabs button { min-width: 0; }
+.bas-nb-real[data-estilo="rotulo"] .bas-tabs button[aria-current="page"] { flex: 0 0 auto; padding: 0 14px 0 12px; /* do tamanho do nome; as outras dividem o resto */ background: #fff !important; color: #0B0D14 !important; }
+html[data-theme="light"] .bas-nb-real[data-estilo="rotulo"] .bas-tabs button[aria-current="page"] { background: rgba(20, 24, 40, .07) !important; color: #12141C !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(20, 24, 40, .06); }
+.bas-nb-real[data-estilo="rotulo"][data-n="5"] .bas-tabs button[aria-current="page"] { padding: 0 10px 0 9px; gap: 5px; } /* 5 abas: sobra mais para os ícones */
+.bas-nb-real[data-estilo="rotulo"][data-n="5"] .bas-tabs button { padding-left: 0; padding-right: 0; }
+/* lente da aba ativa com folga na ponta da barra: 3px mais estreita de cada lado, o passo entre abas continua o mesmo */
+body[data-ui="basico"] .bas-tab-lente { left: 8px; width: calc((100% - 10px - (var(--n, 3) - 1) * 2px) / var(--n, 3) - 6px); transform: translateX(calc(var(--i, 0) * (100% + 8px))); }
+@keyframes bas-lente-voa { from { transform: translateX(calc(var(--de, 0) * (100% + 8px))); } }
+
+/* ===== Entradas: o arco é traçado fonte a fonte como uma caneta (o fio de luz logo atrás) e pulsa no fim ===== */
+.bas-gg.entra .bas-gg-sg path { stroke-dasharray: 1 2; animation: bas-gg-traca var(--t, 300ms) cubic-bezier(.45, .05, .55, .95) var(--d, 0ms) both; }
+.bas-gg.entra .bas-gg-sg path + path { animation-delay: calc(var(--d, 0ms) + 110ms); }
+@keyframes bas-gg-traca { from { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
+.bas-gg.entra .bas-gg-svg { transform-origin: 50% 56%; animation: bas-gg-pulsa 620ms cubic-bezier(.3, 1.5, .5, 1) var(--fim, 1200ms) both; }
+@keyframes bas-gg-pulsa { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } }
+@media (prefers-reduced-motion: reduce) { .bas-gg.entra :is(.bas-gg-svg, .bas-gg-sg path) { animation: none !important; } }
+
+/* ===== Assistente: caixa de escrever mais perto do fim da tela (sem passar da barrinha do iPhone) ===== */
+.bas-iax { padding-bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 6px)); }
+.bas-iax-h0 { display: flex; align-items: center; gap: 10px; }
+.bas-iax-h0 > .bas-iax-b svg { width: 21px; height: 21px; }
+
+/* ===== Perfil: "?" no canto; tocar na foto abre bolhas de vidro que flutuam em volta dela ===== */
+.bas-pf-duv { font: inherit; font-size: 19px; font-weight: 700; color: #fff; }
+.bas-pf-foto { display: block; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 260ms cubic-bezier(.3, 1.5, .5, 1); }
+.bas-pf-foto:active { transform: scale(.95); }
+.bas-pf-av.abre .bas-pf-foto { transform: scale(.92); }
+label.bas-pf-pen { cursor: pointer; z-index: 2; }
+.bas-pf-bo { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; }
+.bas-pf-b { --x: 0px; --y: 0px; position: absolute; left: -29px; top: -29px; width: 58px; height: 58px; padding: 0; display: grid; place-items: center; cursor: pointer; font: inherit;
+  opacity: 0; scale: .2; translate: 0 0; pointer-events: none; transition: translate 560ms cubic-bezier(.3, 1.45, .45, 1) calc(var(--k) * 60ms), scale 480ms cubic-bezier(.3, 1.6, .5, 1) calc(var(--k) * 60ms), opacity 200ms ease calc(var(--k) * 60ms); }
+.bas-pf-b:nth-child(1) { --x: -122px; --y: -22px; } .bas-pf-b:nth-child(2) { --x: 122px; --y: -22px; }
+.bas-pf-b:nth-child(3) { --x: -112px; --y: 56px; } .bas-pf-b:nth-child(4) { --x: 112px; --y: 56px; }
+.bas-pf-av.abre .bas-pf-b { opacity: 1; scale: 1; translate: var(--x) var(--y); pointer-events: auto; }
+.bas-pf-bi { display: grid; place-items: center; animation: bas-pf-flu calc(2.6s + var(--k) * .45s) ease-in-out calc(var(--k) * -.7s) infinite alternate; }
+.bas-pf-bi svg { width: 24px; height: 24px; }
+.bas-pf-b small { position: absolute; top: calc(100% + 4px); left: 50%; translate: -50% 0; font-size: 11.5px; font-weight: 600; white-space: nowrap; color: rgba(255, 255, 255, .85); text-shadow: 0 1px 6px rgba(0, 0, 0, .5); }
+.bas-pf-b:active { scale: .9; }
+@keyframes bas-pf-flu { 0% { transform: translate(-2px, 3px); } 50% { transform: translate(2px, -2px); } 100% { transform: translate(-1px, -4px); } }
+.bas-pf-av.abre .bas-pf-b { animation: bas-pf-boia calc(3.2s + var(--k) * .5s) ease-in-out calc(600ms + var(--k) * 60ms) infinite alternate; }
+@keyframes bas-pf-boia { from { margin-top: 0; } to { margin-top: -6px; } }
+@media (prefers-reduced-motion: reduce) { .bas-pf-b, .bas-pf-bi, .bas-pf-av.abre .bas-pf-b { transition: opacity 150ms ease; animation: none; } }
+html[data-theme="light"] .bas-pf-b small { color: var(--ink-2); text-shadow: none; }
+/* bolhas pequenas e coladas em volta da foto, vidro cinza como a referência, sem nome embaixo */
+.bas-pf-b { left: -23px; top: -23px; width: 46px; height: 46px; }
+.bas-pf-bi svg { width: 20px; height: 20px; }
+.bas-pf-b:nth-child(1) { --x: -80px; --y: -30px; } .bas-pf-b:nth-child(2) { --x: 74px; --y: -50px; }
+.bas-pf-b:nth-child(3) { --x: 66px; --y: 58px; } .bas-pf-b:nth-child(4) { --x: -74px; --y: 50px; }
+.bas-pf-b:nth-child(1) { --x: -82px; --y: -26px; } .bas-pf-b:nth-child(2) { --x: 70px; --y: -56px; }
+.bas-pf-b:nth-child(3) { --x: 92px; --y: 22px; } .bas-pf-b:nth-child(4) { --x: -60px; --y: 64px; }
