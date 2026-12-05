@@ -4720,8 +4720,11 @@ html:has(.bas-at-bar), html:has(.bas-at-bar) body { background: var(--bg) !impor
 body[data-ui="basico"][data-screen="app"] .tabbar { transform-origin: 50% 100%; transition: scale 320ms cubic-bezier(.3, 1.25, .5, 1), translate 320ms cubic-bezier(.3, 1.25, .5, 1) !important; }
 body.bas-nav-enc[data-ui="basico"][data-screen="app"] .tabbar { scale: .86; }
 /* encolhe em volta do centro do conjunto barra + Cifrão (o Cifrão fica 10px + 52px à direita), não só da barra */
-body[data-ui="basico"][data-screen="app"] .tabbar { transform-origin: calc(50% + 31px) 100%; }
-body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar.meio { transform-origin: 50% 100%; }
+/* o conjunto (barra + 9px + Cifrão de 50px) fica no centro da tela; a barra é centrada por translate(-50%), que vem antes do scale,
+   então a origem do encolher é medida a partir da barra já deslocada: o centro do conjunto fica a 30px da borda esquerda dela */
+body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar:not(.meio) { left: calc(50% - 30px); transform-origin: 30px 100%; }
+body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar.meio { transform-origin: 0 100%; }
+body.bas-nav-mini[data-ui="basico"][data-screen="app"] .tabbar { transform-origin: calc(50% + 30px) 100%; } /* resumida: sem translate */
 /* mais abas: a barra cresce até caber (cada aba com uns 54px), sem passar do espaço ao lado do Cifrão */
 body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar:is([data-n="4"], [data-n="5"]) { width: min(calc(var(--nb, 54px) * var(--nn) + 10px), calc(100% - 90px)); }
 .tabbar[data-n="4"] { --nn: 4; } .tabbar[data-n="5"] { --nn: 5; }
