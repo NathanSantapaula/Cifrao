@@ -1037,6 +1037,8 @@ addEventListener('pointermove', (e) => {
   }
 }, { passive: true });
 let prev = 0, ultimaAcao = performance.now();
+// soltar o dedo em qualquer lugar solta o aperto (o dedo pode ter sido capturado pela bolinha da barra e o Cifrão ficava amassado e parado)
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { for (const a of atores) a.aperto = false; }, { passive: true, capture: true });
 for (const ev of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart']) addEventListener(ev, () => {
   ultimaAcao = performance.now();
   for (const a of atores) if (a.dorme) { a.dorme = false; a.seq = null; a.tocar('acordando'); }
@@ -1044,13 +1046,17 @@ for (const ev of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart
 function quadro(t) {
   const dt = Math.max(0, Math.min(prev ? t - prev : 16.67, 40)) * LENTO;
   prev = t; RELOGIO += dt;
-  if (!document.hidden) for (const a of atores) {
-    if (!a.visivel) continue;
+  requestAnimationFrame(quadro); // agendado antes: um erro num ator não congela todos os Cifrões
+  if (!document.hidden) for (const a of atores) { try { passoAtor(a, dt); } catch (er) { pararRoteiro(a); a.seq = null; a.aperto = false; a.atual = { ...REPOUSO }; a.origem = { ...REPOUSO }; } }
+}
+function passoAtor(a, dt) {
+  {
+    if (!a.visivel) return;
     // A troca de forma corre no relógio, mesmo quando a rolagem dirige a pose.
     if (a.mt < 1) { a.mt = Math.min(1, a.mt + dt / 520); if (a.host.hasAttribute('data-scroll-suspended')) desenhar(a, a.atual); }
     else if (a.forma !== 'cifrao' && !a.seq && !a.fixa && !a.rot && (a.tForma += dt) > 1800) virar(a, 'cifrao');
-    if (a.host.hasAttribute('data-scroll-suspended')) continue;
-    if (menos.matches) { if (!a.reduzido) desenhar(a, REPOUSO); a.reduzido = true; continue; }
+    if (a.host.hasAttribute('data-scroll-suspended')) return;
+    if (menos.matches) { if (!a.reduzido) desenhar(a, REPOUSO); a.reduzido = true; return; }
     a.reduzido = false; a.elapsed += dt;
     a.atencao = passoAtencao(a.atencao, dt);
     let act = a.atencao.pose;
@@ -1063,7 +1069,7 @@ function quadro(t) {
       a.seq = g; a.seqT = 0; }
     if (a.seq) {
       a.seqT += dt;
-      const dur = DURACAO[a.seq], l = a.seqT, cena = seq(a.seq, l);
+      const dur = DURACAO[a.seq] || 900, l = a.seqT, cena = seq(a.seq, l);
       const laco = a.dorme && a.seq === 'dormindo';
       act = l < 150 ? mistura(a.origem, cena, l / 150) : l > dur - 190 && !laco ? mistura(cena, act, (l - dur + 190) / 190) : cena;
       // nas telas de sucesso a animação manda sozinha: sem piscadas e olhares automáticos por cima
@@ -1086,7 +1092,6 @@ function quadro(t) {
     a.atual = next;
     desenhar(a, next);
   }
-  requestAnimationFrame(quadro);
 }
 requestAnimationFrame(quadro);
 window.Cifrao = Object.freeze({ REPOUSO, EXPRESSOES, HUMORES, TELAS: Object.keys(ROTEIROS), SEQUENCIAS: Object.keys(K),

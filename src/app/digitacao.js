@@ -111,9 +111,14 @@
     if (rec) { rec.stop(); return; }
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { q.focus(); return; } // sem ditado no navegador: o do teclado resolve
     const base = q.value ? q.value.replace(/\s*$/, ' ') : ''; rec = new SR(); rec.lang = document.documentElement.lang || 'pt-BR'; rec.interimResults = true; rec.continuous = false;
-    rec.onstart = () => { b.classList.add('on'); if (typeof basVibra === 'function') basVibra(8); };
-    rec.onresult = (ev) => { q.value = base + [...ev.results].map((r) => r[0].transcript).join(''); q.dispatchEvent(new Event('input', { bubbles: true })); };
-    rec.onend = rec.onerror = () => { b.classList.remove('on'); rec = null; };
+    // ondas de áudio no lugar do nome enquanto escuta: sobem quando o aparelho percebe som ou fala (sensação de que está captando)
+    let lvl = 0.15, tk = 0; const N = 32; const vals = Array(N).fill(0.05); const onda = document.createElement('span'); onda.className = 'bas-iax-onda'; onda.setAttribute('aria-hidden', 'true'); onda.innerHTML = '<i></i>'.repeat(N);
+    const barras = [...onda.children]; const anda = () => { lvl = Math.max(0.12, lvl * 0.9); vals.push(Math.min(1, lvl * (0.35 + Math.random() * 0.75))); vals.shift(); barras.forEach((x, k) => x.style.setProperty('--h', vals[k].toFixed(2))); };
+    const fim = () => { clearInterval(tk); onda.remove(); f.classList.remove('ditando'); };
+    rec.onstart = () => { b.classList.add('on'); if (typeof basVibra === 'function') basVibra(8); b.before(onda); f.classList.add('ditando'); tk = setInterval(anda, 70); };
+    rec.onsoundstart = rec.onspeechstart = () => { lvl = 1; };
+    rec.onresult = (ev) => { lvl = Math.max(lvl, 0.75 + Math.random() * 0.25); q.value = base + [...ev.results].map((r) => r[0].transcript).join(''); q.dispatchEvent(new Event('input', { bubbles: true })); };
+    rec.onend = rec.onerror = () => { b.classList.remove('on'); rec = null; fim(); };
     try { rec.start(); } catch (er) { rec = null; q.focus(); }
   });
 })();

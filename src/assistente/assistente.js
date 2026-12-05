@@ -392,14 +392,14 @@ const IA_PENSA_T = { gastos: 'Olhando seus gastos…', fixos: 'Olhando seus gast
 const iaPensaHtml = (t) => `<div class="ia-m ia dig ia-pensa" role="status" aria-label="${esc(t)}"><svg class="ia-pensa-c" viewBox="80 60 840 880" aria-hidden="true"><path class="b" d="${IA_PENSA_D}"/><path class="l1" pathLength="100" d="${IA_PENSA_D}"/><path class="l2" pathLength="100" d="${IA_PENSA_D}"/><g class="o"><ellipse cx="402" cy="433" rx="40" ry="62" transform="rotate(-18.6 402 433)"/><ellipse cx="554" cy="393" rx="40" ry="62" transform="rotate(-18.6 554 393)"/></g></svg><span class="ia-pensa-t">${esc(t)}</span></div>`;
 // histórico de conversas: fica só neste aparelho, por usuário (até 30); o título é a primeira pergunta
 const iaHistK = () => 'fp:iaHist:' + ((typeof S !== 'undefined' && S.user && S.user.id) || 'demo');
-function iaHistLer() { try { const l = JSON.parse(localStorage.getItem(iaHistK()) || '[]'); return Array.isArray(l) ? l : []; } catch (e) { return []; } }
+function iaHistLer() { try { const l = JSON.parse(localStorage.getItem(iaHistK()) || '[]'); return Array.isArray(l) ? l.slice(0, 10) : []; /* no máximo as 10 últimas conversas */ } catch (e) { return []; } }
 function iaHistGuardar() {
   const st = iaEstado(); const eu = st.msgs.find((m) => m.de === 'eu'); if (!eu) return;
   if (!st.id) st.id = 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   const t = String(eu.txt || '').trim(); const titulo = t.length > 44 ? t.slice(0, 43).trim() + '…' : t;
   const todas = iaHistLer(); const ant = todas.find((c) => c.id === st.id); const l = todas.filter((c) => c.id !== st.id);
   l.push({ id: st.id, titulo: titulo.charAt(0).toUpperCase() + titulo.slice(1), quando: ant && ant.msgs && ant.msgs.length === st.msgs.length ? ant.quando : Date.now(), msgs: st.msgs.slice(-40) }); l.sort((a, b) => b.quando - a.quando);
-  try { localStorage.setItem(iaHistK(), JSON.stringify(l.slice(0, 30))); } catch (e) { /* sem espaço: segue sem guardar */ }
+  try { localStorage.setItem(iaHistK(), JSON.stringify(l.slice(0, 10))); } catch (e) { /* sem espaço: segue sem guardar */ }
 }
 function iaNovoChat() { iaHistGuardar(); S.ia = { msgs: [], pend: false }; }
 function iaHistAbrir(id) { const c = iaHistLer().find((x) => x.id === id); if (!c) return false; iaHistGuardar(); S.ia = { id: c.id, msgs: c.msgs.slice(), pend: false }; return true; }
@@ -456,7 +456,7 @@ function iaEnviar(q) {
   setTimeout(() => {
     const g = modoBasico() && typeof basGuiaAchar === 'function' && basGuiaAchar(q);
     if (g) { st.pend = false; st.msgs.push({ de: 'ia', guia: g.id, t: g.t }); iaRefresh(); return; }
-    const dd = iaDados(); const id = E.iaIntencao(q); const r = E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
+    const dd = iaDados(); const id = (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
     if (id === 'avisos') r.avisos = (S.notifs || []).filter((n) => !n.lida).slice(0, 3).map((n) => n.id);
     const fim = (m) => { const falta = 4000 - (Date.now() - t0); if (falta > 0 && !iaRapido()) { setTimeout(() => fim(m), falta); return; } st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
     // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (src/assistente/acoes.js)
@@ -490,7 +490,7 @@ function iaMsgHtml(m, i) {
   if (m.guia) return `<div class="ia-m ia"><p><b>${esc(m.t)}</b><br>Eu mostro o caminho na tela, passo a passo.</p><button class="btn sm" data-act="bas-guia" data-id="${esc(m.guia)}">Me mostre</button></div>`;
   const r = m.r; const avs = (r.avisos || []).map((id) => (S.notifs || []).find((n) => n.id === id)).filter(Boolean);
   const vs = [r.chave, r.chave + '_2', r.chave + '_3'].filter((k) => VOZ[tomAtual()][k] != null); const ch = vs.length ? vs[Math.floor((r.v || 0) * vs.length)] : r.chave;
-  return `<div class="ia-m ia${m.ai ? ' nuvem' : ''}"><p>${iaRealca(esc(m.ai ? iaTxtIa(m.ai) : voz(ch, iaVars(r.vars))))}</p>${typeof iaVisHtml === 'function' ? iaVisHtml(m, i) : ''}${m.rel ? iaRelHtml(m, i) : ''}${avs.length ? `<ul class="ia-av">${avs.map((n) => `<li class="${n.nivel}"><b>${esc(n.titulo)}</b><span>${esc(n.texto)}</span></li>`).join('')}</ul>` : ''}${m.acoes && typeof iaxCartoesHtml === 'function' ? iaxCartoesHtml(m, i) : iaCta(r.cta, i)}</div>`;
+  return `<div class="ia-m ia${m.ai ? ' nuvem' : ''}"><p>${iaRealca(esc(m.ai ? iaTxtIa(m.ai) : voz(ch, iaVars(r.vars))))}</p>${typeof iaVisHtml === 'function' ? iaVisHtml(m, i) : ''}${m.rel ? iaRelHtml(m, i) : ''}${avs.length ? `<ul class="ia-av">${avs.map((n) => `<li class="${n.nivel}"><b>${esc(n.titulo)}</b><span>${esc(n.texto)}</span></li>`).join('')}</ul>` : ''}${m.acoes && typeof iaxCartoesHtml === 'function' ? iaxCartoesHtml(m, i) : iaCta(r.cta, i)}</div>${typeof iaAcsHtml === 'function' ? iaAcsHtml(i, m.nota) : ''}`; // ícones fora do balão, logo embaixo dele
 }
 // boas-vindas: só a saudação curta (pedido do Nathan)
 const iaBoasHtml = () => `<div class="ia-m ia"><p>${esc(voz('ia_oi', iaVars({})))}</p></div>`;
@@ -499,12 +499,65 @@ function iaLogHtml(onde) {
   const msgs = st.msgs.slice(ini).map((m, k) => iaMsgHtml(m, ini + k)).join('');
   return (st.msgs.length <= lim ? iaBoasHtml(onde === 'w') : '') + msgs + (st.pend ? iaPensaHtml(st.pendTxt || 'Pensando…') : '');
 }
+// sugestões de pergunta feitas na hora com os números do cliente (sem chamar a IA): cada situação tem várias formas de perguntar,
+// sorteadas uma vez por abertura do app; as mais urgentes (limite estourado, gasto acima da entrada) vêm primeiro
+function iaSugPerfil() {
+  let d; try { d = iaDados(); } catch (e) { return []; } const C = d.C; if (!C) return [];
+  const m = d.mes; const ma = m - 1; const mes = MES_LONGO[m]; const mesA = ma >= 0 ? MES_LONGO[ma] : ''; const sd = S.iaSugSeed = S.iaSugSeed != null ? S.iaSugSeed : Math.floor(Math.random() * 997);
+  const out = []; const poe = (prio, cat, vs) => { if (vs.length) out.push([prio, cat, vs[(sd + out.length * 7) % vs.length]]); };
+  const areas = Object.entries(d.areas || {}).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); const totG = areas.reduce((t, x) => t + x[1], 0);
+  const disp = d.disp || {}; const rec = +C.receita[m] || 0; const desp = +C.despesas[m] || 0;
+  // limites por área
+  let L = []; try { L = E.analiseLimites((S.plan && S.plan.settings && S.plan.settings.limites) || {}, d.areas || {}) || []; } catch (e) { L = []; }
+  const passou = L.filter((l) => l.sit === 'passou').sort((a, b) => a.falta - b.falta)[0]; const perto = L.filter((l) => l.sit !== 'passou' && l.uso >= 0.8).sort((a, b) => b.uso - a.uso)[0];
+  if (passou) poe(1, 'orcamento', [`Passei ${brl0(-passou.falta)} do limite de ${passou.area}. E agora?`, `Como compenso o limite estourado de ${passou.area}?`, `${passou.area} estourou o limite. Corto de onde?`, `Vale aumentar o limite de ${passou.area} ou segurar?`]);
+  else if (perto) poe(2, 'orcamento', [`Só cabem ${brl0(perto.falta)} em ${perto.area}. Como chego ao fim do mês?`, `${perto.area} já usou ${pct(perto.uso)} do limite. Seguro como?`, `Quanto posso gastar por dia em ${perto.area} até o fim de ${mes}?`]);
+  // entrou menos do que saiu
+  if (disp.sobra < 0 && rec > 0) poe(1, 'sobra', [`Gastei ${brl0(-disp.sobra)} a mais do que entrou. O que corto primeiro?`, `Como cubro os ${brl0(-disp.sobra)} que faltaram em ${mes}?`, `Saiu mais do que entrou em ${mes}. Mexo na reserva?`]);
+  if (!rec && desp > 0) poe(3, 'renda', [`Ainda não lancei o que entrou em ${mes}. Como fica minha sobra?`, `Sem entradas em ${mes} ainda: quanto já gastei do salário?`]);
+  // dinheiro livre e meta de aporte
+  if (disp.disponivel > 0) poe(2, 'aporte', [`Onde aplico os ${brl0(disp.disponivel)} que sobraram?`, `Invisto os ${brl0(disp.disponivel)} agora ou espero?`, `Os ${brl0(disp.disponivel)} livres vão para a reserva ou para a carteira?`, `Qual ativo recebe os ${brl0(disp.disponivel)} deste mês?`]);
+  if (disp.faltaMeta > 0 && rec > 0) poe(3, 'meta', [`Faltam ${brl0(disp.faltaMeta)} para a meta de aporte. Dá tempo em ${mes}?`, `Como fecho os ${brl0(disp.faltaMeta)} que faltam da meta?`, `Minha meta de ${brl0(disp.meta)} por mês é realista?`]);
+  else if (disp.acimaMeta > 0) poe(4, 'meta', [`Passei da meta em ${brl0(disp.acimaMeta)}. Subo a meta de aporte?`, `Aportei acima da meta: o extra vai para onde?`]);
+  // onde o dinheiro foi
+  if (areas.length && totG > 0) { const [a, v] = areas[0]; poe(4, 'gastos', [`Por que ${a} leva ${pct(v / totG)} dos meus gastos?`, `Como gasto menos com ${a} sem sofrer?`, `${brl0(v)} em ${a} é muito para a minha renda?`, `Quanto economizo cortando 10% de ${a}?`]); }
+  // ritmo do mês contra o mês passado
+  const dias = new Date(d.ano, m + 1, 0).getDate(); const ant = ma >= 0 ? +C.despesas[ma] || 0 : 0;
+  if (d.dia >= 7 && desp > 0 && ant > 0) { const proj = (desp / d.dia) * dias;
+    if (proj > ant * 1.1) poe(3, 'previsao', [`No ritmo atual gasto ${brl0(proj)} em ${mes}. Como freio?`, `Estou gastando mais rápido que em ${mesA}. Onde aperto?`]);
+    else if (proj < ant * 0.9) poe(5, 'previsao', [`Estou gastando menos que em ${mesA}. Quanto vou economizar?`, `Se eu manter esse ritmo, quanto sobra em ${mes}?`]); }
+  // quanto guardou no mês passado
+  const pou = ma >= 0 && C.poupanca ? C.poupanca[ma] : null;
+  if (pou != null && isFinite(pou)) poe(5, 'guardar', pou >= 0.2 ? [`Guardei ${pct(pou)} em ${mesA}. Já dá para investir mais arriscado?`, `Guardando ${pct(pou)} por mês, quando chego a ${brl0(((C.patrimonio && C.patrimonio[m]) || 0) * 1.5)}?`] : [`Guardei só ${pct(pou)} em ${mesA}. Como chego a 20%?`, `O que me impede de guardar mais que ${pct(pou)}?`]);
+  // proventos
+  const div = ma >= 0 && Array.isArray(C.dividendos) ? +C.dividendos[ma] || 0 : 0;
+  if (div > 0 && d.recursos.investimentos) poe(5, 'proventos', [`Reinvisto os ${brl0(div)} de proventos de ${mesA}?`, `Quanto preciso investir para receber ${brl0(div * 2)} de proventos por mês?`, `Meus ${brl0(div)} de proventos estão bons para o que eu tenho?`]);
+  // carteira longe do alvo
+  const longe = d.cart && (d.cart.maisLonge || [])[0];
+  if (longe && longe.nome) poe(4, 'carteira', [`${longe.nome} está ${longe.desvio < 0 ? 'abaixo' : 'acima'} do alvo. Ajusto como?`, `Quanto aporto em ${longe.nome} para voltar ao alvo?`, `Minha carteira está desequilibrada. Por onde começo?`]);
+  // objetivos
+  const ob = d.obj && (d.obj.itens || []); const atr = ob && ob.find((o) => o.status === 'atrasado' || o.atraso > 0); const ab = ob && ob.find((o) => o.status !== 'concluido' && o.falta > 0);
+  if (atr) poe(2, 'objetivos', [`${atr.nome} está atrasado. Quanto aporto para recuperar?`, `Mudo o prazo de ${atr.nome} ou aumento o aporte?`]);
+  else if (ab) poe(5, 'objetivos', [`Faltam ${brl0(ab.falta)} para ${ab.nome}. Em quanto tempo chego?`, `Se eu aportar mais 10%, ${ab.nome} sai quando?`]);
+  // patrimônio e perfil
+  const pat = C.patrimonio ? +C.patrimonio[m] || 0 : 0;
+  if (pat > 0) poe(6, 'patrimonio', [`Quanto meus ${brl0(pat)} rendem por mês hoje?`, `Com ${brl0(pat)} investidos, quando vivo de renda?`, `Meus ${brl0(pat)} estão protegidos da inflação?`]);
+  if (d.perfil) poe(6, 'perfil', [`Sou ${d.perfil.toLowerCase()}: minha carteira combina comigo?`, `Que tipo de investimento combina com um perfil ${d.perfil.toLowerCase()}?`]);
+  else poe(6, 'perfil', ['Qual é o meu perfil de investidor?', 'Que investimentos combinam com quem eu sou?']);
+  if (d.avisos > 0) poe(2, 'avisos', [`O que dizem meus ${d.avisos} ${d.avisos === 1 ? 'aviso' : 'avisos'}?`]);
+  S.iaSugK = S.iaSugK || {}; out.forEach((x) => { S.iaSugK[x[2]] = x[1]; }); // a resposta local usa a intenção da sugestão (o texto é específico demais para as palavras-chave)
+  return out.sort((a, b) => a[0] - b[0]).map((x) => x[2]);
+}
 function iaFichasHtml() {
   const st = iaEstado(); const ult = st.msgs.slice().reverse().find((m) => m.de === 'ia' && m.r); const rec = { investimentos: temRecurso('investimentos'), carteira: temRecurso('carteira') };
   const pode = (id) => (!['aporte', 'meta', 'proventos', 'patrimonio'].includes(id) || rec.investimentos) && (id !== 'carteira' || rec.carteira);
   const ficha = (id) => `<button class="np-chip ia-ficha" data-act="ia-perg" data-q="${esc(E.IA_FICHAS[id])}">${esc(E.IA_FICHAS[id])}</button>`;
   if (S.iaMais) return Object.keys(E.IA_FICHAS).filter(pode).map(ficha).join('') + '<button class="np-chip ia-ficha ia-mais" data-act="ia-mais" aria-expanded="true">Menos</button>';
   const ids = ult && ult.r.sug.length ? ult.r.sug : ['resumo', 'compra', 'investir', 'orcamento'].filter(pode);
+  // primeiro as perguntas feitas com os números do cliente; depois da resposta, uma das sugestões dela fecha a fila
+  const fq = (q) => `<button class="np-chip ia-ficha" data-act="ia-perg" data-q="${esc(q)}">${esc(q)}</button>`; const per = iaSugPerfil();
+  const usadas = new Set(iaEstado().msgs.filter((m) => m.de === 'eu').map((m) => m.txt)); const pr = per.filter((q) => !usadas.has(q));
+  if (pr.length >= 2) return pr.slice(0, ult ? 3 : 4).map(fq).join('') + (ult ? ids.slice(0, 1).map(ficha).join('') : '') + '<button class="np-chip ia-ficha ia-mais" data-act="ia-mais" aria-expanded="false">Mais perguntas</button>';
   const av = !ult && (S.notifs || []).some((n) => !n.lida) ? '<button class="np-chip ia-ficha" data-act="ia-perg" data-q="Tenho avisos?">Tenho avisos?</button>' : ''; // com avisos novos, a primeira sugestão é vê-los
   return av + ids.slice(0, av ? 3 : 4).map(ficha).join('') + '<button class="np-chip ia-ficha ia-mais" data-act="ia-mais" aria-expanded="false">Mais perguntas</button>';
 }

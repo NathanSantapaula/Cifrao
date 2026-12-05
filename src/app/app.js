@@ -149,9 +149,12 @@ function basIaFabLigar() {
   const b = document.querySelector('.bas-ia-fab'); if (!b || b.dataset.lig) return; b.dataset.lig = '1'; let t = 0;
   // na bolinha ele só pisca e mexe os olhos: sem os gestos grandes da landing
   // na bolinha ele fica quieto (sem seguir o dedo nem fazer gestos) e só pisca de vez em quando; as animações são do Cifrão solto
-  const calmo = () => { const h = b.querySelector('.cifrao'); if (!h || !h.cifrao) { setTimeout(calmo, 120); return; } h.cifrao.gestoEm = 1e15; h.setAttribute('data-scroll-suspended', '');
-    const pisca = () => { if (!h.isConnected) return; h.removeAttribute('data-scroll-suspended'); h.cifrao.tocar('wink'); setTimeout(() => { if (h.isConnected) h.setAttribute('data-scroll-suspended', ''); }, 1000); setTimeout(pisca, 6000 + Math.random() * 4000); };
-    setTimeout(pisca, 3000); }; calmo();
+  // só aquieta quando a reação acabou: aquietar no meio dela deixava o Cifrão parado numa pose torta
+  const calmo = () => { const h = b.querySelector('.cifrao'); if (!h || !h.cifrao) { setTimeout(calmo, 120); return; } h.cifrao.gestoEm = 1e15;
+    const quieto = () => { if (!h.isConnected) return; if (h.cifrao.seq || h.cifrao.aperto) { setTimeout(quieto, 250); return; } h.setAttribute('data-scroll-suspended', ''); };
+    const pisca = () => { if (!h.isConnected) return; h.removeAttribute('data-scroll-suspended'); h.cifrao.tocar('wink'); setTimeout(quieto, 300); setTimeout(pisca, 6000 + Math.random() * 4000); };
+    b.addEventListener('pointerdown', () => { h.removeAttribute('data-scroll-suspended'); setTimeout(quieto, 400); }); // tocar: ele reage por inteiro e depois sossega
+    quieto(); setTimeout(pisca, 3000); }; calmo();
   b.addEventListener('pointerdown', (e) => { clearTimeout(t); const id = e.pointerId; t = setTimeout(() => { S.basCifPasseio = true; if (typeof basVibra === 'function') basVibra(20); b.setPointerCapture(id); basCifSolta(b, e.clientX, e.clientY, b); }, 420); });
   ['pointerup', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => clearTimeout(t)));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -485,7 +488,63 @@ const BAS_FRASES = [
   ['', [['Estude ', ['formatura']], ['invista e'], ['comemore ', ['festa']]]],
   ['', [['O tempo ', ['ampulheta']], ['é o melhor'], ['investimento ', ['estrela']]]],
   ['', [['Cuide ', ['coracao']], ['do que você'], ['conquistou ', ['trofeu']]]],
-  ['', [['Equilíbrio ', ['balanca']], ['é gastar'], ['sem culpa ', ['brilho']]]]];
+  ['', [['Equilíbrio ', ['balanca']], ['é gastar'], ['sem culpa ', ['brilho']]]],
+  // independência financeira, investir e hábitos (sem objetivo específico)
+  ['', [['Invista ', ['grafico']], ['no seu'], ['amanhã ', ['brilho']]]],
+  ['', [['Juros ', ['moeda']], ['trabalhando'], ['por você ', ['coroa']]]],
+  ['', [['Mente ', ['cerebro']], ['rica vem'], ['primeiro ', ['brilho']]]],
+  ['', [['Pague-se'], ['primeiro ', ['coroa']], ['todo mês ', ['calendario']]]],
+  ['', [['Disciplina ', ['alvo']], ['vale mais'], ['que sorte ', ['trevo']]]],
+  ['', [['Diversifique ', ['balanca']], ['e durma'], ['em paz ', ['estrela']]]],
+  ['', [['Constância ', ['fogo']], ['constrói'], ['patrimônio ', ['banco']]]],
+  ['', [['Pouco ', ['moeda']], ['todo mês'], ['vira muito ', ['grafico']]]],
+  ['', [['Sua reserva ', ['escudo']], ['te deixa'], ['livre ', ['dinheiro-asas']]]],
+  ['', [['Invista ', ['lampada']], ['no que você'], ['entende ', ['cerebro']]]],
+  ['', [['Liberdade ', ['chave']], ['se constrói'], ['com tempo ', ['ampulheta']]]],
+  ['', [['Patrimônio ', ['banco']], ['se planta'], ['cedo ', ['broto']]]],
+  ['', [['Rico é ', ['coroa']], ['quem tem'], ['tempo livre ', ['sol']]]],
+  ['', [['Aporte feito ', ['saco']], ['é meta'], ['batida ', ['trofeu']]]],
+  ['', [['Renda ', ['moeda']], ['que pinga'], ['todo mês ', ['calendario']]]],
+  ['', [['Proventos ', ['moeda']], ['são seu'], ['salário extra ', ['festa']]]],
+  ['', [['O melhor ', ['ampulheta']], ['momento é'], ['agora ', ['sol']]]],
+  ['', [['Gaste ', ['cerebro']], ['menos do'], ['que ganha ', ['brilho']]]],
+  ['', [['Seu futuro ', ['estrela']], ['agradece'], ['o aporte ', ['saco']]]],
+  ['', [['Calma ', ['cafe']], ['o mercado'], ['sobe e desce ', ['grafico']]]],
+  ['', [['Pense ', ['montanha']], ['no longo'], ['prazo ', ['trofeu']]]],
+  ['', [['Conheça ', ['lampada']], ['o seu perfil'], ['de investidor ', ['alvo']]]],
+  ['', [['Dinheiro ', ['joia']], ['parado'], ['perde valor ', ['ampulheta']]]],
+  ['', [['Crie ', ['broto']], ['o hábito'], ['de investir ', ['calendario']]]],
+  ['', [['Ser livre ', ['dinheiro-asas']], ['é escolha'], ['de todo dia ', ['sol']]]],
+  ['', [['Do salário ', ['cartao']], ['uma parte'], ['é sua ', ['coroa']]]],
+  ['', [['Investir ', ['foguete']], ['é dar futuro'], ['ao hoje ', ['estrela']]]],
+  ['', [['Organize ', ['balanca']], ['invista e'], ['respire ', ['cafe']]]],
+  ['', [['Pequenos ', ['moeda']], ['passos, grandes'], ['saltos ', ['foguete']]]],
+  ['', [['Sua ', ['chave']], ['independência'], ['começa aqui ', ['brilho']]]],
+  ['', [['Riqueza ', ['joia']], ['é hábito,'], ['não sorte ', ['trevo']]]],
+  ['', [['Proteja ', ['escudo']], ['primeiro e'], ['multiplique ', ['grafico']]]],
+  ['', [['Patrimônio ', ['banco']], ['em'], ['construção ', ['brilho']]]],
+  ['', [['Invista ', ['tartaruga']], ['sem pressa,'], ['sem pausa ', ['fogo']]]],
+  ['', [['Quem poupa ', ['saco']], ['escolhe'], ['o amanhã ', ['sol']]]],
+  ['', [['Faça ', ['ampulheta']], ['o tempo jogar'], ['a seu favor ', ['grafico']]]],
+  ['', [['Seja dono ', ['coroa']], ['do seu'], ['dinheiro ', ['chave']]]],
+  ['', [['Cada aporte ', ['saco']], ['é um voto'], ['em você ', ['estrela']]]],
+  ['', [['Juros ', ['moeda']], ['a favor,'], ['nunca contra ', ['escudo']]]],
+  ['', [['Mente ', ['cerebro']], ['tranquila e'], ['carteira forte']]],
+  ['', [['Renda ', ['broto']], ['passiva'], ['se cultiva ', ['trevo']]]],
+  ['', [['Invista ', ['lampada']], ['com cabeça'], ['fria ', ['cafe']]]],
+  ['', [['Seu ', ['alvo']], ['próximo nível'], ['financeiro ', ['foguete']]]],
+  ['', [['Gastou bem ', ['balanca']], ['investiu'], ['melhor ', ['trofeu']]]],
+  ['', [['Não é ', ['joia']], ['quanto ganha,'], ['é o que fica ', ['saco']]]],
+  ['', [['Dinheiro ', ['dinheiro-asas']], ['com destino'], ['não voa ', ['cadeado']]]],
+  ['', [['Sua ', ['montanha']], ['carteira'], ['cresce sempre ', ['grafico']]]],
+  ['', [['Constância ', ['calendario']], ['vence'], ['talento ', ['trofeu']]]],
+  ['', [['Faça ', ['festa']], ['cada mês'], ['contar ', ['moeda']]]],
+  ['', [['Viver bem ', ['sol']], ['e investir'], ['juntos ', ['coracao']]]],
+  ['', [['Educação ', ['formatura']], ['financeira'], ['rende juros ', ['moeda']]]],
+  ['', [['Hoje ', ['sol']], ['você investe,'], ['amanhã colhe ', ['broto']]]],
+  ['', [['Seu dinheiro ', ['banco']], ['merece'], ['um plano ', ['lampada']]]],
+  ['', [['Do caos ', ['balanca']], ['à clareza'], ['financeira ', ['brilho']]]],
+  ['', [['Investidor ', ['coroa']], ['de verdade'], ['é constante ', ['fogo']]]]];
 // tocar num balão: cada toque faz um efeito (pulo, giro, balanço, mola); no 3º toque seguido o emoji troca por outro da coleção
 const BAS_EMOS = ['cadeado', 'saco', 'moeda', 'escudo', 'broto', 'grafico', 'cafe', 'foguete', 'alvo', 'casa', 'brilho', 'tartaruga', 'montanha', 'joia', 'aviao', 'globo', 'trofeu', 'chave',
   'dinheiro-asas', 'banco', 'cartao', 'festa', 'coroa', 'lampada', 'ampulheta', 'estrela', 'fogo', 'trevo', 'praia', 'carro', 'formatura', 'coracao', 'sol', 'arcoiris', 'carrinho', 'presente', 'balanca', 'cerebro', 'calendario'];
@@ -701,7 +760,7 @@ function basPerfil() {
   // Perfil no jeito de app: degradê azul no alto com fechar, a foto com a câmera, o nome e "Editar perfil"; embaixo, a folha com as opções em lista
   const lin = (a, icone, nome, dir) => `<li><button class="bas-pf-li" ${a}><span class="bas-pf-ic" aria-hidden="true">${icone}</span><span class="bas-pf-nm">${nome}</span>${dir || ''}${I.chev}</button></li>`;
   const topoPf = `<div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button class="bas-circ bas-pf-volta" data-act="bas-aba" data-v="${esc(S.basAbaAntes || 'inicio')}" aria-label="Fechar">${I.x}</button><span class="bas-pf-hr"><button class="bas-circ bas-pf-duv" ${basIr('duvidas')} aria-label="Dúvidas">?</button></span></header>
-    <div class="bas-pf-eu"><div class="bas-pf-av"><button class="bas-pf-foto" data-act="bas-pf-bolhas" aria-expanded="false" aria-label="Atalhos: Globo, Saúde, Retrospectiva e Constância">${avatarHtml(p)}</button><label class="bas-pf-pen" for="av-file" aria-label="Trocar a foto de perfil">${I_CAM}</label><span class="bas-pf-bo">${basPfBolhas()}</span></div><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="bas-pf-eu"><div class="bas-pf-av${S.basPfBolhas ? ' abre' : ''}"><button class="bas-pf-foto" data-act="bas-pf-bolhas" aria-expanded="${!!S.basPfBolhas}" aria-label="Atalhos: Globo, Saúde, Retrospectiva e Constância">${avatarHtml(p)}</button><label class="bas-pf-pen" for="av-file" aria-label="Trocar a foto de perfil">${I_CAM}</label><span class="bas-pf-bo">${basPfBolhas()}</span></div><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <b>${esc(p.nome || 'Você')}</b>${p.email ? `<small>${esc(p.email)}</small>` : ''}</div></div>`;
   const lista = `<ul class="card bas-pf-l">${lin(basIr('perfil'), I.user, 'Dados pessoais')}${lin(basIr('perfil-inv'), I.inv, 'Perfil de investidor', `<small>${esc((S.profile.perfilInvestidor && E.PERFIS[S.profile.perfilInvestidor.resultado] || {}).nome || 'Fazer o teste')}</small>`)}${lin(basIr('planejamento'), I_PLANO, 'Planejamento', `<small>${instMinhas().length} ${instMinhas().length === 1 ? 'banco' : 'bancos'}</small>`)}${lin(basIr('config'), I_ENG, 'Configurações')}</ul>`;
   return `<div class="bas-pg bas-pg-p">${topoPf}<div class="bas-gt-folha bas-pf-folha">${lista}${basPlanoCard()}
@@ -714,7 +773,51 @@ const I_PF_SAUDE = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd">
 const I_PF_SEQ = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M13.5 4.9l-.2-.5-.2-.2-.2-.2-.3-.1-.3 .1-.5 .2-6.6 8-.2 .4-.1 .3 .2 .5 .2 .2 .5 .2 5.2 0-.6 5.2 .1 .5 .2 .2 .3 .2 .3 .1 .5-.1 .4-.3 6.6-8 .2-.4 .1-.3-.2-.5-.4-.3-.3-.1-5.2 0z"/><path fill-opacity=".42" d="M16.9 18.6l.2 .2 1.3 .4 .3 .2 .1 .3 .4 1.2 .1 .1 .1 .1 .2-.2 .4-1.3 .2-.3 .3-.1 1.2-.4 .1-.1 .1-.1-.2-.2-1.3-.4-.3-.2-.1-.3-.4-1.2-.1-.1-.1-.1-.2 .2-.4 1.3-.2 .3-.3 .1-1.2 .4-.1 .1z"/></g>');
 const basPfBolhas = () => [[typeof aberturaPode === 'function' && aberturaPode() ? 'data-act="bas-globo"' : '', typeof I_GLOBO === 'string' ? I_GLOBO : I.geral, 'Globo', '#3E6BFF'], [basIr('saude'), I_PF_SAUDE, 'Saúde', '#22C55E'],
   [basIr('retro', { id: basRtMes(S.mes) }), I_PLAY, 'Retrospectiva', '#B06BFF'], [basIr('sequencia'), I_PF_SEQ, 'Constância', '#F5A623']].filter((b) => b[0])
-  .map(([a, i, n, c], k) => `<button class="bas-circ bas-pf-b" ${a} style="--k:${k};--c:${c}" tabindex="-1" aria-label="${n}"><span class="bas-pf-bi">${i}</span></button>`).join('');
+  .map(([a, i, n, c], k) => `<button class="bas-circ bas-pf-b" ${a} style="--k:${k};--c:${c}" tabindex="${S.basPfBolhas ? 0 : -1}" aria-label="${n}"><span class="bas-pf-bi">${i}</span></button>`).join('');
+// ícones pequenos embaixo de cada resposta do assistente: copiar, avaliar, ouvir e compartilhar
+const iaIcT = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I_IA_COP = iaIcT('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>');
+const I_IA_UP = iaIcT('<path d="M7.5 10.5v9h-3v-9zM7.5 10.5 11 3.6a1.9 1.9 0 0 1 3.4 1.5l-.9 3.9h4.9a2 2 0 0 1 2 2.3l-1.1 6.6a2 2 0 0 1-2 1.6H7.5"/>');
+const I_IA_DOWN = iaIcT('<path d="M7.5 13.5v-9h-3v9zM7.5 13.5 11 20.4a1.9 1.9 0 0 0 3.4-1.5l-.9-3.9h4.9a2 2 0 0 0 2-2.3l-1.1-6.6a2 2 0 0 0-2-1.6H7.5"/>');
+const I_IA_SOM = iaIcT('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/>');
+const I_IA_PART = iaIcT('<path d="M12 3.5v11M8 7.3l4-3.8 4 3.8M5.5 12v6.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V12"/>');
+const iaAcsHtml = (i, nota) => `<div class="ia-acs" role="group" aria-label="Ações da resposta">${[['ia-copiar', 'Copiar a resposta', I_IA_COP], ['ia-nota', 'Avaliar a resposta', nota < 0 ? I_IA_DOWN : I_IA_UP], ['ia-ouvir', 'Ouvir a resposta', I_IA_SOM], ['ia-partilhar', 'Compartilhar a resposta', I_IA_PART]]
+  .map(([a, l, c]) => `<button type="button" class="ia-ac${a === 'ia-nota' && nota ? ' on' : ''}" data-act="${a}" data-i="${i}" aria-label="${l}">${c}</button>`).join('')}</div>`;
+const iaMsgDe = (el) => { const g = el.closest('.ia-acs'); return g && g.previousElementSibling; }; // os ícones ficam logo depois do balão
+const iaTxtDe = (el) => { const p = iaMsgDe(el) && iaMsgDe(el).querySelector(':scope > p'); return p ? p.innerText.replace(/\s+\n/g, '\n').trim() : ''; };
+function iaNotaMenu(el) {
+  document.querySelectorAll('.ia-nota-m').forEach((m) => m.remove()); const i = el.dataset.i;
+  const m = document.createElement('div'); m.className = 'ia-nota-m'; m.setAttribute('role', 'menu');
+  m.innerHTML = `<button type="button" role="menuitem" data-act="ia-nota-v" data-i="${i}" data-v="1">${I_IA_UP}<span>Boa resposta</span></button><button type="button" role="menuitem" data-act="ia-nota-v" data-i="${i}" data-v="-1">${I_IA_DOWN}<span>Resposta ruim</span></button>`;
+  el.closest('.ia-acs').appendChild(m);
+  setTimeout(() => document.addEventListener('pointerdown', function fora(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', fora, true); } }, true), 0);
+}
+function iaOuvir(el) {
+  const fala = window.speechSynthesis; if (!fala) { toast('Este aparelho não lê em voz alta.'); return; }
+  const ja = el.classList.contains('on'); fala.cancel(); document.querySelectorAll('.ia-ac.on[data-act="ia-ouvir"]').forEach((b) => b.classList.remove('on')); if (ja) return;
+  const t = iaTxtDe(el); const u = new SpeechSynthesisUtterance(typeof vozNDizer === 'function' ? vozNDizer(t) : t); u.lang = 'pt-BR';
+  const v = typeof basVozVozes === 'function' ? basVozVozes()[0] : null; if (v) u.voice = v;
+  u.onend = u.onerror = () => el.classList.remove('on'); el.classList.add('on'); fala.speak(u);
+}
+// compartilhar: só texto vira texto; resposta com gráfico vira uma imagem com o Cifrão no alto (aro de luz em volta), o texto e o gráfico num cartão de vidro
+async function iaPartilhar(el) {
+  const msg = iaMsgDe(el); const t = iaTxtDe(el); const vis = msg ? [...msg.querySelectorAll('.iav')] : []; const marca = CFG.marca || 'Cifrão';
+  if (!vis.length) { if (navigator.share) { navigator.share({ title: marca, text: t }).catch(() => {}); return; } (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Resposta copiada. É só colar onde quiser.'), () => toast('Não deu para compartilhar neste aparelho.')); return; }
+  const W = 1080; const fonte = getComputedStyle(document.body).fontFamily; const cv = document.createElement('canvas'); const x = cv.getContext('2d');
+  const quebra = (s, px, peso, larg) => { x.font = `${peso} ${px}px ${fonte}`; const out = []; String(s).split('\n').forEach((par) => { let l = ''; par.split(' ').forEach((w) => { const n = l ? `${l} ${w}` : w; if (x.measureText(n).width > larg && l) { out.push(l); l = w; } else l = n; }); if (l) out.push(l); }); return out; };
+  const lt = quebra(t, 40, 500, W - 200); const lv = vis.map((v) => v.innerText.split('\n').map((s) => s.trim()).filter(Boolean));
+  const hv = lv.reduce((h, ls) => h + 60 + ls.length * 52, 0); const H = Math.max(1350, 430 + lt.length * 56 + 40 + hv + 140); cv.width = W; cv.height = H;
+  const ic = new Image(); ic.src = new URL('assets/img/icon-preto-512.png', document.baseURI).href; try { if (ic.decode) await ic.decode(); } catch (e) { /* sem ícone */ }
+  { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3B6CFF'); g.addColorStop(.42, '#1428F5'); g.addColorStop(.8, '#0A1290'); g.addColorStop(1, '#03061F'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  { const g = x.createRadialGradient(W / 2, 170, 0, W / 2, 170, 420); g.addColorStop(0, 'rgba(160,195,255,0.6)'); g.addColorStop(1, 'rgba(160,195,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 600); }
+  [118, 146, 178].forEach((r, k) => { x.strokeStyle = `rgba(255,255,255,${0.32 - k * 0.09})`; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, 170, r, 0, Math.PI * 2); x.stroke(); }); // aros em volta do Cifrão
+  if (ic.complete && ic.naturalWidth) { x.save(); x.beginPath(); x.arc(W / 2, 170, 92, 0, Math.PI * 2); x.clip(); x.drawImage(ic, W / 2 - 100, 70, 200, 200); x.restore(); }
+  let y = 430; x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = `500 40px ${fonte}`; lt.forEach((l) => { x.fillText(l, 100, y); y += 56; }); y += 30;
+  lv.forEach((ls) => { const h = 40 + ls.length * 52; x.fillStyle = 'rgba(255,255,255,0.12)'; x.beginPath(); x.roundRect(80, y, W - 160, h, 40); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.22)'; x.lineWidth = 2; x.stroke();
+    let yy = y + 64; ls.forEach((l, k) => { const big = k === 1 && /\d/.test(l); x.font = `${big ? 800 : k ? 500 : 700} ${big ? 50 : k ? 34 : 28}px ${fonte}`; x.fillStyle = k ? '#fff' : 'rgba(255,255,255,0.7)'; x.fillText(l.length > 48 ? `${l.slice(0, 47)}…` : l, 120, yy); yy += 52; }); y += h + 30; });
+  x.textAlign = 'center'; x.font = `500 30px ${fonte}`; x.fillStyle = 'rgba(245,245,247,0.55)'; x.fillText(`Feito com ${marca}`, W / 2, H - 70);
+  const blob = await new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png')); basEnviaPng(blob, "cifrao-resposta.png", `${marca}: resposta`);
+}
 /* ---- Assistente com os avisos (o sino agora mora aqui): abas Conversa e Avisos ---- */
 function basAvisosLista() {
   const L = typeof notifLista === 'function' ? notifLista() : []; const novos = L.filter((n) => !n.lida).length;
@@ -871,7 +974,7 @@ function basIaTela() {
   const ola = `<div class="bas-iax-ola"><h2>Oi${nome ? `, <span>${esc(nome)}</span>` : ''}</h2><p>Pergunte o que quiser sobre o seu dinheiro.</p></div>
     <div class="bas-iax-mq" role="group" aria-label="Sugestões de perguntas">${MQ.map((r, i) => `<div class="bas-iax-mr${i % 2 ? ' volta' : ''}"><div>${r.map(chip).join('')}${r.map(chip).join('').replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')}</div></div>`).join('')}</div>`;
   return `<div class="bas-iax" style="--ico:url('${new URL('assets/img/icon-192.png', document.baseURI).href}')"><span class="bas-iax-brilho" aria-hidden="true"></span>
-    <header class="bas-iax-h"><button class="bas-iax-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><span class="bas-iax-hr bas-iax-hc"><span class="bas-iax-pl"><button class="bas-iax-b" data-act="ia-novo" aria-label="Nova conversa">${I_IA_NOVO}</button><button class="bas-iax-b" ${basIr('duvidas')} aria-label="Dúvidas">${I_IA_3P}</button></span><button class="bas-iax-b" ${basIr('ia-hist')} aria-label="Histórico">${I_IA_HIST}</button></span><span class="bas-iax-hr bas-iax-h0"><span class="bas-iax-pl"><button class="bas-iax-b" ${basIr('avisos-tela')} aria-label="Avisos${av ? `: ${av} novos` : ''}">${I_IA_SINO}${av ? '<i class="bas-iax-pt"></i>' : ''}</button></span><button class="bas-iax-b" ${basIr('ia-hist')} aria-label="Histórico">${I_IA_HIST}</button></span></header>
+    <header class="bas-iax-h"><button class="bas-iax-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><span class="bas-iax-hr bas-iax-hc"><button class="bas-iax-b" ${basIr('avisos-tela')} aria-label="Avisos${av ? `: ${av} novos` : ''}">${I_IA_SINO}${av ? '<i class="bas-iax-pt"></i>' : ''}</button><span class="bas-iax-pl"><button class="bas-iax-b" data-act="ia-novo" aria-label="Nova conversa">${I_IA_NOVO}</button><button class="bas-iax-b" ${basIr('ia-hist')} aria-label="Histórico">${I_IA_HIST}</button></span></span></header>
     <div class="bas-iax-topo"><span class="bas-iax-orb" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span><p class="bas-iax-st" aria-live="polite"><span class="ok" data-cif-st>Como posso ajudar?</span><span class="pe">Pensando…</span></p></div>
     ${ola}
     <div class="ia-log bas-iax-log" data-ia-log="b" role="log" aria-live="polite">${st.msgs.length ? iaLogHtml('b') : ''}</div>
@@ -3846,7 +3949,12 @@ function basAcao(act, ds, el) {
       basLimpar(); S.basAba = c.acao === 'nav' ? ({ despesas: 'gastos', inv: 'investir', pro: 'investir', cart: 'investir' }[c.view] || 'inicio') : 'inicio'; if (c.mes != null) S.mes = +c.mes; render(); window.scrollTo(0, 0); return true; }
     case 'bas-mes-ir': S.mes = Math.max(0, Math.min(11, +ds.m)); render(); return true;
     case 'bas-cor': definirCor('cor', ds.v); render(); return true;
-    case 'bas-pf-bolhas': { const w = el.closest('.bas-pf-av'); const ab = w.classList.toggle('abre'); el.setAttribute('aria-expanded', String(ab)); w.querySelectorAll('.bas-pf-b').forEach((b) => { b.tabIndex = ab ? 0 : -1; }); basSom('toque'); return true; }
+    case 'ia-copiar': { const t = iaTxtDe(el); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Resposta copiada.'), () => toast('Não deu para copiar neste aparelho.')); return true; }
+    case 'ia-nota': iaNotaMenu(el); return true;
+    case 'ia-nota-v': { const m = iaEstado().msgs[+ds.i]; if (m) m.nota = +ds.v; const b = el.closest('.ia-acs').querySelector('[data-act="ia-nota"]'); b.classList.add('on'); b.innerHTML = +ds.v < 0 ? I_IA_DOWN : I_IA_UP; el.closest('.ia-nota-m').remove(); toast(+ds.v > 0 ? 'Obrigado! Que bom que ajudou.' : 'Obrigado. Vou melhorar essa resposta.'); return true; }
+    case 'ia-ouvir': iaOuvir(el); return true;
+    case 'ia-partilhar': iaPartilhar(el); return true;
+    case 'bas-pf-bolhas': { const w = el.closest('.bas-pf-av'); const ab = S.basPfBolhas = w.classList.toggle('abre'); /* guardado em S: um redesenho (sincronizar com a nuvem) não fecha as bolhas */ el.setAttribute('aria-expanded', String(ab)); w.querySelectorAll('.bas-pf-b').forEach((b) => { b.tabIndex = ab ? 0 : -1; }); basSom('toque'); return true; }
     case 'bas-globo': if (typeof aberturaAbrir === 'function') aberturaAbrir(); return true;
     case 'ia-ir': { if (!modoBasico()) return false; // atalhos das respostas do assistente levam às telas do Simples
       const msg = iaEstado().msgs[+ds.i]; const c = msg && msg.r && msg.r.cta; if (!c) return true;
