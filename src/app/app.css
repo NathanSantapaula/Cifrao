@@ -4697,12 +4697,19 @@ body[data-bas-sub="1"] .tabbar, body[data-bas-sub="1"] .bas-ia-fab { display: no
   50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--bas-luz-1, #fff) 22%, transparent), 0 0 18px rgba(255, 255, 255, .9), 0 0 48px color-mix(in srgb, var(--bas-azul-1, #3D8BFF) 90%, #fff); } }
 @media (prefers-reduced-motion: reduce) { .bas-pt-bg > .bas-ev :is(.bas-ev-p, .bas-ev-a) { animation: none; } }
 /* entrada da aba (uma vez por entrada): frase sobe, bolinhas de emoji aparecem, Cifrão vem de baixo e os widgets entram em cascata; leve */
-.bas-entra .bas-fr { animation: bas-in-sobe .7s cubic-bezier(.2, .9, .25, 1) .05s both; }
-.bas-entra .bas-fr-b img { animation: bas-in-pop .5s cubic-bezier(.3, 1.6, .5, 1) .45s both; } .bas-entra .bas-fr-b:last-child img { animation-delay: .6s; }
-.bas-entra .bas-fr-cif { animation: bas-in-cif .9s cubic-bezier(.25, 1.35, .45, 1) .2s both; }
-.bas-entra .bas-secs > .bas-sec { animation: bas-in-sobe .6s cubic-bezier(.2, .9, .25, 1) both; animation-delay: .25s; }
+.bas-entra .bas-fr { animation: bas-in-sobe .7s cubic-bezier(.2, .9, .25, 1) .05s backwards; }
+.bas-entra .bas-fr-b img { animation: bas-in-pop .5s cubic-bezier(.3, 1.6, .5, 1) .45s backwards; } .bas-entra .bas-fr-b:last-child img { animation-delay: .6s; }
+.bas-entra .bas-fr-cif { animation: bas-in-cif .9s cubic-bezier(.25, 1.35, .45, 1) .2s backwards; }
+.bas-entra .bas-secs > .bas-sec { animation: bas-in-sobe .6s cubic-bezier(.2, .9, .25, 1) backwards; animation-delay: .25s; } /* backwards: ao terminar não fica camada própria (o cartão que sai do widget de baixo não cobre o de cima) */
 .bas-entra .bas-secs > .bas-sec:nth-child(3) { animation-delay: .31s; } .bas-entra .bas-secs > .bas-sec:nth-child(4) { animation-delay: .37s; } .bas-entra .bas-secs > .bas-sec:nth-child(5) { animation-delay: .43s; } .bas-entra .bas-secs > .bas-sec:nth-child(6) { animation-delay: .49s; } .bas-entra .bas-secs > .bas-sec:nth-child(n+7) { animation-delay: .55s; }
 @keyframes bas-in-sobe { from { opacity: 0; translate: 0 22px; } }
 @keyframes bas-in-pop { from { opacity: 0; scale: .3; } }
 @keyframes bas-in-cif { from { opacity: 0; translate: 0 120px; } }
 @media (prefers-reduced-motion: reduce) { .bas-entra :is(.bas-fr, .bas-fr-b img, .bas-fr-cif, .bas-secs > .bas-sec), .bas-ev-guia.bas-ev-guia-in { animation: none; } }
+/* tema claro: botões da folha em vidro branco, com a luz de baixo na cor da aba (sem o vidro escuro) */
+:root:root:root[data-theme="light"] body .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl) { color: var(--ink) !important; border-color: rgba(255, 255, 255, .9) !important;
+  background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, var(--accent)) 22%, transparent), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .72)) !important; background-size: 160% 100%, auto !important;
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 25%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--bas-tom-1, var(--accent)) 55%, transparent), 0 1px 2px rgba(0, 0, 0, .06) !important; }
+/* tela do ativo: Resgatar e Aplicar soltos no fim da tela, sem a faixa colorida atrás; o fundo da página fica o da folha */
+:root body .bas-at-bar { background: linear-gradient(180deg, transparent, var(--bg) 55%) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none !important; }
+html:has(.bas-at-bar), html:has(.bas-at-bar) body { background: var(--bg) !important; }
