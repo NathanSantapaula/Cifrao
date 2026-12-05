@@ -4713,3 +4713,89 @@ body[data-bas-sub="1"] .tabbar, body[data-bas-sub="1"] .bas-ia-fab { display: no
 /* tela do ativo: Resgatar e Aplicar soltos no fim da tela, sem a faixa colorida atrás; o fundo da página fica o da folha */
 :root body .bas-at-bar { background: linear-gradient(180deg, transparent, var(--bg) 55%) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border: 0 !important; box-shadow: none !important; }
 html:has(.bas-at-bar), html:has(.bas-at-bar) body { background: var(--bg) !important; }
+
+/* ===== Barra de navegação configurável (Configurações › Barra de navegação) =====
+   encolhe ao descer a tela; estilos Atual, Com nome e Com legenda; o Cifrão no meio com 4 abas; a caixa de inserir em gota líquida */
+.bas-tab-n, .bas-tab-meio, .bas-gota, .bas-gota-f { display: none; }
+body[data-ui="basico"][data-screen="app"] .tabbar { transform-origin: 50% 100%; transition: scale 320ms cubic-bezier(.3, 1.25, .5, 1), translate 320ms cubic-bezier(.3, 1.25, .5, 1) !important; }
+body.bas-nav-enc[data-ui="basico"][data-screen="app"] .tabbar { scale: .84; translate: 0 6px; }
+/* mais abas: a barra cresce até caber (cada aba com uns 54px), sem passar do espaço ao lado do Cifrão */
+body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar:is([data-n="4"], [data-n="5"]) { width: min(calc(var(--nb, 54px) * var(--nn) + 10px), calc(100% - 90px)); }
+.tabbar[data-n="4"] { --nn: 4; } .tabbar[data-n="5"] { --nn: 5; }
+/* Com nome: a aba aberta vira uma pílula clara com o nome; as outras, só o ícone */
+.tabbar[data-estilo="rotulo"] .bas-tab-lente, .tabbar[data-estilo="legenda"] .bas-tab-lente { display: none; }
+.tabbar[data-estilo="rotulo"] .bas-tabs { gap: 2px; }
+.tabbar[data-estilo="rotulo"] .bas-tabs button { flex: 1 1 0; flex-direction: row; gap: 7px; padding: 0 6px; transition: flex-grow 380ms cubic-bezier(.3, 1.25, .45, 1), background-color 220ms ease, color 220ms ease !important; }
+#tabbar[data-estilo="rotulo"] .bas-tabs button[aria-current="page"] { flex-grow: 2.4; background: #fff !important; color: #0B0D14 !important; }
+html[data-theme="light"] #tabbar[data-estilo="rotulo"] .bas-tabs button[aria-current="page"] { background: #12141C !important; color: #fff !important; }
+.tabbar[data-estilo="rotulo"] .bas-tabs button[aria-current="page"] .bas-tab-n { display: block; font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar[data-estilo="rotulo"] { width: min(300px, calc(100% - 90px)); }
+/* Com legenda: o nome embaixo de cada ícone; a aba aberta em branco, as outras apagadas */
+.tabbar[data-estilo="legenda"] .bas-tabs button { flex-direction: column; gap: 2px; min-height: 54px !important; }
+.tabbar[data-estilo="legenda"] .bas-tabs .bas-tab-n { display: block; font-size: 10px; font-weight: 600; letter-spacing: 0; white-space: nowrap; }
+.tabbar[data-estilo="legenda"] .bas-tabs svg { width: 21px !important; height: 21px !important; }
+body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar[data-estilo="legenda"] { width: min(calc(64px * var(--nn, 3) + 10px), calc(100% - 90px)); }
+.tabbar[data-n="3"] { --nn: 3; }
+/* Cifrão no meio: a barra ocupa a largura e o botão do Cifrão fica no centro, um pouco acima */
+body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar.meio { left: 50% !important; width: calc(100% - 32px) !important; }
+body:not(.bas-nav-mini) .tabbar.meio .bas-tab-meio { display: block; flex: 1; }
+body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -58%; z-index: 3; box-shadow: 0 0 0 5px rgb(20, 20, 24), 0 12px 26px -10px rgba(0, 0, 0, .7); }
+body.bas-nav-mini .tabbar .bas-tab-n { display: none !important; }
+/* gota líquida: a caixa de inserir fica em cima da barra, com todas as abas à mostra */
+body.bas-nav-liq .tabbar .bas-ins { display: block !important; position: absolute; left: 50%; bottom: calc(100% + 10px); width: 62%; min-width: 170px; translate: -50% 0; z-index: 2; }
+body.bas-nav-liq .tabbar .bas-ins-b { height: 44px; font-size: 14.5px; justify-content: center; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 16px 30px -14px rgba(0, 0, 0, .75); }
+body.bas-nav-liq .tabbar .bas-gota, body.bas-nav-liq .tabbar .bas-gota-f { display: block; }
+.bas-gota-f { position: absolute; width: 0; height: 0; }
+.bas-gota { position: absolute; inset: -80px -20px 0; z-index: -1; pointer-events: none; filter: url(#bas-goo); opacity: 0; }
+.bas-gota i { position: absolute; display: block; background: rgb(30, 31, 38); border-radius: 999px; }
+.bas-gota .g1 { left: 20px; right: 20px; bottom: 0; height: 58px; }
+.bas-gota .g2 { left: 50%; bottom: 4px; width: calc((100% - 40px) * .62); min-width: 170px; height: 44px; translate: -50% 0; }
+/* ao abrir Gastos ou Patrimônio: a gota estica para cima, faz o pescoço, se solta e assenta com mola; a caixa de verdade aparece no fim */
+body.bas-nav-liq .tabbar.troca .bas-gota { animation: bas-gota-vis 900ms linear both; }
+body.bas-nav-liq .tabbar.troca .bas-gota .g2 { animation: bas-gota-sobe 900ms both; }
+body.bas-nav-liq .tabbar.troca .bas-ins { animation: bas-gota-caixa 900ms both; }
+@keyframes bas-gota-vis { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes bas-gota-sobe {
+  0% { bottom: 4px; scale: .42 .7; animation-timing-function: cubic-bezier(.65, 0, .35, 1); }
+  55% { bottom: 64px; scale: .9 .86; animation-timing-function: cubic-bezier(.3, 1.6, .5, 1); }
+  100% { bottom: 68px; scale: 1 1; } }
+@keyframes bas-gota-caixa { 0%, 58% { opacity: 0; scale: .9; } 80% { opacity: 1; } 100% { opacity: 1; scale: 1; } }
+/* o conteúdo não fica por baixo da caixa em cima da barra */
+body.bas-nav-liq #app { padding-bottom: 70px; }
+@media (prefers-reduced-motion: reduce) { body[data-ui="basico"][data-screen="app"] .tabbar { transition: none !important; } body.bas-nav-liq .tabbar.troca :is(.bas-gota, .bas-gota .g2, .bas-ins) { animation: none; } }
+/* abas extras (Entradas, Carteira, Proventos) abertas pela barra: sem o Voltar, a barra fica */
+.bas-tela-aba [data-act="bas-voltar"] { display: none !important; }
+
+/* tela Barra de navegação */
+.bas-nb-hero { display: flex; justify-content: center; padding: 18px 0 6px; }
+.bas-nb-hero .bas-nb-pv { width: 230px; height: 54px; }
+.bas-nb-pv { display: flex; align-items: center; gap: 3px; width: 100%; height: 34px; padding: 4px; border-radius: 999px; background: rgb(24, 24, 28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+.bas-nb-pv i { flex: 1; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 999px; }
+.bas-nb-pv b { width: 30%; max-width: 12px; aspect-ratio: 1; border-radius: 4px; background: rgba(255, 255, 255, .45); }
+.bas-nb-pv s { width: 50%; height: 2px; border-radius: 2px; background: rgba(255, 255, 255, .35); }
+.bas-nb-pv.atual i.on { background: rgba(255, 255, 255, .16); }
+.bas-nb-pv.rotulo i { flex-direction: row; } .bas-nb-pv.rotulo i:not(.on) s { display: none; } .bas-nb-pv.rotulo i.on { flex-grow: 2.4; background: #fff; } .bas-nb-pv.rotulo i.on :is(b, s) { background: #0B0D14; }
+.bas-nb-pv.legenda i.on :is(b, s) { background: #fff; }
+.bas-nb-fixo { font-size: 13px; font-weight: 600; color: var(--ink-3); padding-right: 4px; }
+.bas-pg-nb .bas-cf-sw:disabled { opacity: .35; }
+.bas-nb-ins { display: grid; gap: 10px; }
+.bas-nb-ins button { display: flex; align-items: center; gap: 14px; padding: 12px 14px; border: 0; border-radius: 20px; font: inherit; text-align: left; color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); cursor: pointer; }
+.bas-nb-ins button[aria-checked="true"] { box-shadow: inset 0 0 0 2px #3E6BFF, 0 8px 20px -12px rgba(62, 107, 255, .9); }
+.bas-nb-ip { position: relative; flex: none; width: 64px; height: 52px; }
+.bas-nb-ip i { position: absolute; left: 4px; right: 4px; bottom: 4px; height: 16px; border-radius: 99px; background: rgb(24, 24, 28); }
+.bas-nb-ip.resumir i.b { left: 24px; right: 4px; bottom: 6px; height: 12px; background: rgba(62, 107, 255, .75); }
+.bas-nb-ip.resumir i.a { right: 44px; }
+.bas-nb-ip.liquido i.b { left: 14px; right: 14px; bottom: 26px; height: 14px; background: rgb(46, 48, 60); box-shadow: inset 0 0 0 1px rgba(120, 150, 255, .5); }
+.bas-nb-mvs { display: flex; gap: 6px; margin-right: 10px; }
+.bas-nb-mv { width: 32px; height: 32px; border: 0; border-radius: 50%; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); cursor: pointer; }
+.bas-nb-mv:disabled { opacity: .25; cursor: default; }
+.bas-nb-mv:not(:disabled):active { transform: scale(.92); }
+/* volta: ao sair de Gastos ou Patrimônio a gota desce e se funde de novo na barra */
+body.bas-nav-liq-volta .tabbar :is(.bas-gota, .bas-gota-f) { display: block; }
+body.bas-nav-liq-volta .tabbar .bas-gota { animation: bas-gota-vis 600ms linear both; }
+body.bas-nav-liq-volta .tabbar .bas-gota .g2 { animation: bas-gota-desce 600ms both; }
+@keyframes bas-gota-desce {
+  0% { bottom: 68px; scale: 1 1; animation-timing-function: cubic-bezier(.5, 0, .75, 0); }
+  45% { bottom: 60px; scale: .88 .92; animation-timing-function: cubic-bezier(.4, 0, .2, 1); }
+  100% { bottom: 4px; scale: .4 .6; } }
+@media (prefers-reduced-motion: reduce) { body.bas-nav-liq-volta .tabbar .bas-gota { display: none; } }
