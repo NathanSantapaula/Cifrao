@@ -5040,3 +5040,13 @@ body.bas-nav-liq #tabbar .bas-ins-b::after { display: none !important; }
   --nb-base: linear-gradient(color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent), color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent)); }
 body.bas-nav-liq #tabbar .bas-ins-b::before { animation-duration: 5s !important; }
 body.bas-nav-liq #tabbar .bas-ins-b:not([style*="--nb-forma"])::before { padding: 1.5px; }
+
+/* Entradas e Proventos como abas: o botão de inserir vai para a barra, o de dentro da tela some */
+.bas-tela-aba[data-t="entradas"] .bas-en2-acoes, .bas-tela-aba[data-t="proventos"] .bas-gt-folha > .bas-pg-per.bas-gt-acoes:has(.bas-en-bt) { display: none !important; }
+/* no iPhone o desfoque não funciona em peças com máscara (barra com elevação e caixa com recorte): fundo quase opaco para nunca ficar transparente */
+body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::before { background: linear-gradient(180deg, rgba(255, 255, 255, .12), rgba(255, 255, 255, .04) 30%, rgba(255, 255, 255, .03) 60%, rgba(255, 255, 255, .06)), rgba(22, 23, 28, .94) !important; }
+html[data-theme="light"] body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::before { background: linear-gradient(180deg, #FFFFFF, #F1F2F6) !important; }
+body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] {
+  background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 26%, transparent), transparent 72%) 0 0 / 160% 100%, rgba(26, 28, 36, .95) !important; }
+html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] {
+  background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, transparent), transparent 72%) 0 0 / 160% 100%, rgba(250, 250, 252, .97) !important; }

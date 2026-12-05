@@ -117,8 +117,10 @@ addEventListener('resize', () => { if (typeof basNbForma === 'function') basNbFo
 const BAS_GOTA = '<span class="bas-gota" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></span><svg class="bas-gota-f" aria-hidden="true" width="0" height="0"><filter id="bas-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -10"/></filter></svg>';
 // caixa de inserir da aba (Gastos e Patrimônio); o Início fica só com as abas
 function basInsHtml(a) {
-  if (a !== 'gastos' && a !== 'investir') return '';
-  const [rot, at] = a === 'gastos' ? ['Inserir gasto', basIr('gasto')] : ['Investir', basIrInv()];
+  // Entradas e Proventos, quando estão na barra, também ganham a caixa (o botão de dentro da tela some)
+  const it = { gastos: ['Inserir gasto', basIr('gasto')], investir: ['Investir', basIrInv()], entradas: ['Nova entrada', basIr('entrada')],
+    proventos: S.plan.ativos.length ? ['Registrar', basIr('provento')] : ['Importar', 'data-act="bas-importar"'] }[a];
+  if (!it) return ''; const [rot, at] = it;
   return `<div class="bas-ins"><button class="bas-ins-b" ${at}>${I.plus}<span>${rot}</span></button></div>`;
 }
 // em Gastos e Patrimônio a barra fica resumida: o ícone da aba, a caixa de inserir e o Cifrão.
