@@ -92,7 +92,7 @@ function basicoBarra() {
 // Cifrão no meio: a barra é uma forma só, com uma elevação suave em volta dele (arco + cantos arredondados),
 // e a caixa de inserir em cima ganha um recorte paralelo. As formas são SVG feitos na largura real e usados como máscara.
 function basNbForma() {
-  const tb = document.querySelector('#tabbar'); if (!tb) return; const svg = (w, h, d, linha) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path d='${d}' ${linha ? "fill='none' stroke='#000' stroke-width='2'" : "fill='#000'"}/></svg>`)}")`;
+  const tb = document.querySelector('#tabbar'); if (!tb) return; const svg = (w, h, d, linha) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path d='${d}' ${linha ? `fill='none' stroke='#000' stroke-width='${linha}'` : "fill='#000'"}/></svg>`)}")`;
   const f = (n) => n.toFixed(2); const ins = tb.querySelector('.bas-ins-b');
   if (!tb.classList.contains('meio') || document.body.classList.contains('bas-nav-mini')) { tb.style.removeProperty('--nb-forma'); if (ins) ins.style.removeProperty('--nb-forma'); return; }
   const W = tb.offsetWidth, H = tb.offsetHeight; if (!W) return;
@@ -102,7 +102,7 @@ function basNbForma() {
   tb.style.setProperty('--nb-t', `${T + 1}px`);
   const dy = cy - (T - k), dx = Math.sqrt((r + k) ** 2 - dy ** 2), px = dx * r / (r + k), py = cy - dy * r / (r + k);
   const d = `M${R} ${T}H${f(cx - dx)}A${k} ${k} 0 0 0 ${f(cx - px)} ${f(py)}A${r} ${r} 0 0 1 ${f(cx + px)} ${f(py)}A${k} ${k} 0 0 0 ${f(cx + dx)} ${T}H${W - R}A${R} ${R} 0 0 1 ${W - R} ${T + H}H${R}A${R} ${R} 0 0 1 ${R} ${T}Z`;
-  tb.style.setProperty('--nb-forma', svg(W, H + T, d)); tb.style.setProperty('--nb-linha', svg(W, H + T, d, 1));
+  tb.style.setProperty('--nb-forma', svg(W, H + T, d)); tb.style.setProperty('--nb-linha', svg(W, H + T, d, 2));
   if (!ins || !document.body.classList.contains('bas-nav-liq')) return;
   // caixa de cima: recorte de raio r + 8 com o mesmo centro, cantos de raio 8
   const P = ins.offsetWidth, h = ins.offsetHeight, g = ins.parentElement.getBoundingClientRect().bottom; const gap = tb.getBoundingClientRect().top - g;
@@ -110,7 +110,7 @@ function basNbForma() {
   if (!(qx > 0) || C - r2 >= h) { ins.style.removeProperty('--nb-forma'); return; }
   const ux = qx * r2 / (r2 + k2), uy = C - ey * r2 / (r2 + k2), hr = h / 2;
   const d2 = `M${hr} 0H${P - hr}A${hr} ${hr} 0 0 1 ${P - hr} ${h}H${f(ex + qx)}A${k2} ${k2} 0 0 1 ${f(ex + ux)} ${f(uy)}A${r2} ${r2} 0 0 0 ${f(ex - ux)} ${f(uy)}A${k2} ${k2} 0 0 1 ${f(ex - qx)} ${h}H${hr}A${hr} ${hr} 0 0 1 ${hr} 0Z`;
-  ins.style.setProperty('--nb-forma', svg(P, h, d2)); ins.style.setProperty('--nb-linha', svg(P, h, d2, 1));
+  ins.style.setProperty('--nb-forma', svg(P, h, d2)); ins.style.setProperty('--nb-linha', svg(P, h, d2, 3));
 }
 addEventListener('resize', () => { if (typeof basNbForma === 'function') basNbForma(); }, { passive: true });
 // gota líquida: a caixa de inserir sai da barra como líquido (duas formas unidas por um filtro gooey) e fica em cima dela

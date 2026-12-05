@@ -4990,3 +4990,29 @@ html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-i
 html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { background: linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(20, 24, 40, .1)) !important; }
 body.bas-nav-liq #tabbar .bas-ins-b::after { display: block; }
 body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] { overflow: visible; } /* a máscara da forma já recorta; o overflow escondia a linha da beirada */
+
+/* ===== Borda da caixa de inserir: um cometa de luz na cor da aba gira em volta da borda (e do recorte) sobre uma linha fina fixa ===== */
+@property --nb-ang { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes bas-nb-gira { to { --nb-ang: 360deg; } }
+#tabbar .bas-ins-b, #tabbar .bas-ins-b::before { --nb-cometa: conic-gradient(from var(--nb-ang), transparent 0deg, color-mix(in srgb, var(--bas-azul-1) 30%, transparent) 40deg, color-mix(in srgb, var(--bas-azul-1) 95%, transparent) 95deg, color-mix(in srgb, var(--bas-ciano) 100%, #fff 25%) 118deg, transparent 132deg, transparent 360deg);
+  --nb-base: linear-gradient(color-mix(in srgb, var(--bas-azul-1) 30%, transparent), color-mix(in srgb, var(--bas-azul-1) 30%, transparent)); }
+body.bas-nav-liq #tabbar .bas-ins-b { background: linear-gradient(var(--gota-cor), var(--gota-cor)) padding-box, var(--nb-cometa) border-box, var(--nb-base) border-box !important; animation: bas-nb-gira 4s linear infinite; }
+body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] { background: var(--gota-cor) !important; }
+body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before,
+html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { background: var(--nb-cometa), var(--nb-base) !important; animation: bas-nb-gira 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq #tabbar .bas-ins-b::before { animation: none !important; } }
+
+/* ===== Caixa de inserir no mesmo estilo do botão Carteira (vidro com brilho da cor da aba), com o cometa girando no aro ===== */
+#tabbar { --gota-cor: rgb(26, 28, 36); } html[data-theme="light"] #tabbar { --gota-cor: #F7F8FB; }
+body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] { overflow: visible; color: #F5F5F7 !important;
+  background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 26%, transparent), transparent 72%) 0 0 / 160% 100%, radial-gradient(38% 60% at 55% 0%, rgba(255, 255, 255, .12), transparent 72%),
+    linear-gradient(160deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02) 40%, transparent 60%), radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 18%, transparent), transparent 70%), rgba(22, 24, 30, .9) !important;
+  border: 1px solid rgba(255, 255, 255, .14) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .24), inset 0 -1px 1px color-mix(in srgb, #9CC0FF 30%, transparent), inset 0 -10px 18px -12px color-mix(in srgb, var(--bas-tom-1, #3b6cff) 40%, transparent) !important; }
+html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] { color: #111318 !important;
+  background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, transparent), transparent 72%) 0 0 / 160% 100%, linear-gradient(160deg, rgba(255, 255, 255, .98), rgba(255, 255, 255, .9)) !important;
+  border-color: rgba(255, 255, 255, .9) !important; box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent) !important; }
+/* cometa também na caixa sem recorte: anel de 1,5px por máscara */
+body.bas-nav-liq #tabbar .bas-ins-b:not([style*="--nb-forma"])::before { content: ""; position: absolute; inset: -1px; z-index: 1; pointer-events: none; border-radius: inherit; padding: 1.5px;
+  background: var(--nb-cometa), var(--nb-base); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; animation: bas-nb-gira 4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { body.bas-nav-liq #tabbar .bas-ins-b::before { animation: none !important; } }
