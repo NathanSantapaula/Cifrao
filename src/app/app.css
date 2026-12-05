@@ -5035,3 +5035,8 @@ html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="l
   background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, transparent), transparent 72%) 0 0 / 160% 100%, rgba(255, 255, 255, .72) !important;
   box-shadow: inset 0 -1px 1px color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent) !important; }
 body.bas-nav-liq #tabbar .bas-ins-b::after { display: none !important; }
+/* cometa discreto: cauda curta e suave na cor da aba, ponta clara sem branco puro, volta lenta */
+#tabbar .bas-ins-b, #tabbar .bas-ins-b::before { --nb-cometa: conic-gradient(from var(--nb-ang), transparent 0deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 12%, transparent) 70deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 60%, transparent) 125deg, color-mix(in srgb, var(--bas-ciano, #4fd1ff) 55%, transparent) 145deg, transparent 162deg, transparent 360deg);
+  --nb-base: linear-gradient(color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent), color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent)); }
+body.bas-nav-liq #tabbar .bas-ins-b::before { animation-duration: 5s !important; }
+body.bas-nav-liq #tabbar .bas-ins-b:not([style*="--nb-forma"])::before { padding: 1.5px; }
