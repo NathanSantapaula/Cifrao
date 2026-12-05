@@ -4752,12 +4752,24 @@ body:not(.bas-nav-mini) .tabbar.meio .bas-tab-meio { display: block; flex: 1; }
 /* cor da barra, usada no aro do Cifrão do meio e na gota (a barra parece contornar o Cifrão) */
 body[data-ui="basico"] { --nb-fundo: rgb(26, 27, 32); }
 html[data-theme="light"] body[data-ui="basico"] { --nb-fundo: #F8F9FB; }
-body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -64%; z-index: 3; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
-/* a barra contorna o Cifrão: uma corcova do mesmo vidro sobe em volta dele (só a parte acima da barra, para não dobrar o vidro) */
-body:not(.bas-nav-mini) .tabbar.meio::after { content: ""; position: absolute; left: 50%; top: calc(50% - 42px); width: 70px; height: 70px; translate: -50% 0; border-radius: 50%; z-index: 0; pointer-events: none;
-  background: inherit; -webkit-backdrop-filter: inherit; backdrop-filter: inherit; border: inherit; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .38);
-  clip-path: inset(-2px -2px calc(100% - 15.5px) -2px); }
-html[data-theme="light"] body:not(.bas-nav-mini) .tabbar.meio::after { box-shadow: inset 0 1px 0 #fff; }
+body:not(.bas-nav-mini) .tabbar.meio .bas-ia-fab { left: 50%; right: auto; translate: -50% -76%; z-index: 3; box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .5); }
+/* a barra contorna o Cifrão: a barra vira uma forma só (máscara SVG de basNbForma) com uma elevação suave em volta dele;
+   o vidro passa para o ::before (com a máscara) e a borda de luz para o ::after (a linha da forma) */
+body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"] { background: none !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::before, body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::after { content: ""; position: absolute; left: -1px; right: -1px; top: calc(0px - var(--nb-t, 13px)); bottom: -1px; z-index: -1; pointer-events: none;
+  -webkit-mask: var(--nb-forma) 0 0 / 100% 100% no-repeat; mask: var(--nb-forma) 0 0 / 100% 100% no-repeat; }
+body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::before { background: linear-gradient(180deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .05) 30%, rgba(255, 255, 255, .04) 60%, rgba(255, 255, 255, .08)), rgba(20, 20, 26, .5);
+  -webkit-backdrop-filter: blur(22px) saturate(190%) brightness(1.06); backdrop-filter: blur(22px) saturate(190%) brightness(1.06); }
+body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::after { background: linear-gradient(180deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .12) 40%, rgba(255, 255, 255, .1));
+  -webkit-mask-image: var(--nb-linha); mask-image: var(--nb-linha); }
+html[data-theme="light"] body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::before { background: linear-gradient(180deg, #FFFFFF, #F1F2F6); }
+html[data-theme="light"] body:not(.bas-nav-mini) .tabbar.meio[style*="--nb-forma"]::after { background: rgba(20, 24, 40, .1); }
+/* caixa de cima com o recorte paralelo à elevação: mais perto da barra e com o texto acima do recorte */
+body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins { bottom: calc(100% + 6px); }
+body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b { height: 52px; padding-bottom: 14px; }
+body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b[style*="--nb-forma"] { -webkit-mask: var(--nb-forma) 0 0 / 100% 100% no-repeat; mask: var(--nb-forma) 0 0 / 100% 100% no-repeat; border-color: transparent; box-shadow: none; }
+body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; -webkit-mask: var(--nb-linha) 0 0 / 100% 100% no-repeat; mask: var(--nb-linha) 0 0 / 100% 100% no-repeat;
+  background: linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(255, 255, 255, .12)); }
 .bas-tab-lado { display: contents; }
 body:not(.bas-nav-mini) .tabbar.meio .bas-tab-lado { display: flex; flex: 2 1 0; min-width: 0; gap: 2px; }
 body:not(.bas-nav-mini) .tabbar.meio .bas-tab-meio { flex: 1 1 0; }
@@ -4847,3 +4859,27 @@ body[data-ui="basico"] .bas-tabs.voa:not(.arrasta) button[aria-current="page"] {
 html[data-vt="aba"]::view-transition-old(root) { animation: 110ms ease-out both bas-vt-some; }
 html[data-vt="aba"]::view-transition-new(root) { animation: 200ms cubic-bezier(.2, .8, .3, 1) both bas-vt-aba2; }
 @keyframes bas-vt-aba2 { from { opacity: 0; transform: translateY(6px); } }
+
+/* ===== Gota líquida refeita para ficar fluida: só translate e scale (rodam na GPU, sem refazer o layout), mola suave, sem desfoque ===== */
+.bas-gota { --gy: 68px; --gh: 44px; }
+body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-gota { --gy: 64px; --gh: 52px; }
+.bas-gota { inset: -90px -10px 0; } .bas-gota .g1 { left: 10px; right: 10px; }
+.bas-gota .g2 { bottom: var(--gy); height: var(--gh); transform-origin: 50% 100%; will-change: translate, scale; }
+body.bas-nav-liq .tabbar.troca .bas-gota { animation: bas-gota-vis 900ms linear both; }
+body.bas-nav-liq .tabbar.troca .bas-gota .g2 { animation: bas-gota-sobe2 900ms both; }
+body.bas-nav-liq .tabbar.troca .bas-gota .g1 { animation: bas-gota-base 900ms ease-in-out both; }
+body.bas-nav-liq .tabbar.troca .bas-ins { animation: bas-gota-caixa2 900ms both; }
+@keyframes bas-gota-sobe2 {
+  0% { translate: -50% calc(var(--gy) - 6px); scale: .3 .55; animation-timing-function: cubic-bezier(.5, 0, .7, .4); }
+  30% { translate: -50% calc(var(--gy) * .62); scale: .5 1.08; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
+  58% { translate: -50% -4px; scale: 1.05 .9; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  76% { translate: -50% 1.5px; scale: .98 1.03; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  90% { translate: -50% -.5px; scale: 1.005 .995; }
+  100% { translate: -50% 0; scale: 1 1; } }
+@keyframes bas-gota-caixa2 { 0%, 52% { opacity: 0; scale: .9 .82; } 66% { opacity: 1; scale: 1.04 .94; animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 82% { scale: .99 1.02; } 100% { opacity: 1; scale: 1; } }
+body.bas-nav-liq-volta .tabbar .bas-gota .g2 { animation: bas-gota-desce2 560ms both; }
+@keyframes bas-gota-desce2 {
+  0% { translate: -50% 0; scale: 1 1; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
+  20% { translate: -50% -3px; scale: .96 1.04; animation-timing-function: cubic-bezier(.55, 0, .8, .5); }
+  100% { translate: -50% calc(var(--gy) - 6px); scale: .3 .55; } }
+@media (prefers-reduced-motion: reduce) { body.bas-nav-liq .tabbar.troca :is(.bas-gota, .bas-gota .g1, .bas-gota .g2, .bas-ins) { animation: none !important; } }

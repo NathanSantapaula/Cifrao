@@ -87,10 +87,34 @@ function basicoBarra() {
   // botão da IA separado, à esquerda da barra: fundo em degradê neon que se move, vidro por cima e o Cifrão dentro
   const tbH = `<button class="bas-ia-fab${av ? ' alerta' : ''}${document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${basInsHtml(a)}<div class="bas-tabs"><span class="bas-tab-lente" aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>${BAS_GOTA}`;
   { const tb = $('#tabbar'); const bc = basBarraCf(); tb.dataset.estilo = bc.estilo; tb.classList.toggle('meio', basMeio()); tb.dataset.n = basAbas().length; if (tb._h !== tbH || !tb.querySelector(':scope > .bas-tabs')) { tb.innerHTML = tbH; tb._h = tbH; } } // só redesenha a barra quando ela muda de verdade
-  basTabLigar(); basIaFabLigar(); basNavMiniLigar(); basTopoAplicar();
+  basTabLigar(); basIaFabLigar(); basNavMiniLigar(); basTopoAplicar(); basNbForma();
 }
+// Cifrão no meio: a barra é uma forma só, com uma elevação suave em volta dele (arco + cantos arredondados),
+// e a caixa de inserir em cima ganha um recorte paralelo. As formas são SVG feitos na largura real e usados como máscara.
+function basNbForma() {
+  const tb = document.querySelector('#tabbar'); if (!tb) return; const svg = (w, h, d, linha) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path d='${d}' ${linha ? "fill='none' stroke='#000' stroke-width='2'" : "fill='#000'"}/></svg>`)}")`;
+  const f = (n) => n.toFixed(2); const ins = tb.querySelector('.bas-ins-b');
+  if (!tb.classList.contains('meio') || document.body.classList.contains('bas-nav-mini')) { tb.style.removeProperty('--nb-forma'); if (ins) ins.style.removeProperty('--nb-forma'); return; }
+  const W = tb.offsetWidth, H = tb.offsetHeight; if (!W) return;
+  // elevação: arco de raio r centrado no Cifrão (cy abaixo do topo da barra), cantos de raio k onde encontra a linha de cima
+  const fr = tb.querySelector('.bas-ia-fab').getBoundingClientRect(), tr = tb.getBoundingClientRect(), esc = tr.height / H || 1; // medido no Cifrão de verdade
+  const cyL = ((fr.top + fr.bottom) / 2 - tr.top) / esc, r = fr.width / esc / 2 + 6, k = 10, T = Math.ceil(r - cyL + 2), cx = W / 2, cy = T + cyL, R = H / 2;
+  tb.style.setProperty('--nb-t', `${T + 1}px`);
+  const dy = cy - (T - k), dx = Math.sqrt((r + k) ** 2 - dy ** 2), px = dx * r / (r + k), py = cy - dy * r / (r + k);
+  const d = `M${R} ${T}H${f(cx - dx)}A${k} ${k} 0 0 0 ${f(cx - px)} ${f(py)}A${r} ${r} 0 0 1 ${f(cx + px)} ${f(py)}A${k} ${k} 0 0 0 ${f(cx + dx)} ${T}H${W - R}A${R} ${R} 0 0 1 ${W - R} ${T + H}H${R}A${R} ${R} 0 0 1 ${R} ${T}Z`;
+  tb.style.setProperty('--nb-forma', svg(W, H + T, d)); tb.style.setProperty('--nb-linha', svg(W, H + T, d, 1));
+  if (!ins || !document.body.classList.contains('bas-nav-liq')) return;
+  // caixa de cima: recorte de raio r + 8 com o mesmo centro, cantos de raio 8
+  const P = ins.offsetWidth, h = ins.offsetHeight, g = ins.parentElement.getBoundingClientRect().bottom; const gap = tb.getBoundingClientRect().top - g;
+  const C = h + gap / esc + cyL, r2 = r + 8, k2 = 8, ex = P / 2, ey = C - (h - k2), qx = Math.sqrt((r2 + k2) ** 2 - ey ** 2);
+  if (!(qx > 0) || C - r2 >= h) { ins.style.removeProperty('--nb-forma'); return; }
+  const ux = qx * r2 / (r2 + k2), uy = C - ey * r2 / (r2 + k2), hr = h / 2;
+  const d2 = `M${hr} 0H${P - hr}A${hr} ${hr} 0 0 1 ${P - hr} ${h}H${f(ex + qx)}A${k2} ${k2} 0 0 1 ${f(ex + ux)} ${f(uy)}A${r2} ${r2} 0 0 0 ${f(ex - ux)} ${f(uy)}A${k2} ${k2} 0 0 1 ${f(ex - qx)} ${h}H${hr}A${hr} ${hr} 0 0 1 ${hr} 0Z`;
+  ins.style.setProperty('--nb-forma', svg(P, h, d2)); ins.style.setProperty('--nb-linha', svg(P, h, d2, 1));
+}
+addEventListener('resize', () => { if (typeof basNbForma === 'function') basNbForma(); }, { passive: true });
 // gota líquida: a caixa de inserir sai da barra como líquido (duas formas unidas por um filtro gooey) e fica em cima dela
-const BAS_GOTA = '<span class="bas-gota" aria-hidden="true"><i class="g1"></i><i class="g2"></i></span><svg class="bas-gota-f" aria-hidden="true" width="0" height="0"><filter id="bas-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="7"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -10"/></filter></svg>';
+const BAS_GOTA = '<span class="bas-gota" aria-hidden="true"><i class="g1"></i><i class="g2"></i></span><svg class="bas-gota-f" aria-hidden="true" width="0" height="0"><filter id="bas-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -10"/></filter></svg>';
 // caixa de inserir da aba (Gastos e Patrimônio); o Início fica só com as abas
 function basInsHtml(a) {
   if (a !== 'gastos' && a !== 'investir') return '';
