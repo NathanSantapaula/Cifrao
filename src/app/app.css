@@ -4969,3 +4969,5 @@ body.bas-nav-liq-volta #tabbar .bas-gota .g1 { animation: bas-gt4-recebe 720ms b
 @keyframes bas-gt4-mola-v { 0%, 74% { translate: 0 0; } 80% { translate: 0 2px; } 88% { translate: 0 -1px; } 100% { translate: 0 0; } }
 @media (prefers-reduced-motion: reduce) { body.bas-nav-liq #tabbar.troca, body.bas-nav-liq-volta #tabbar { animation: none !important; } }
 #tabbar.meio .bas-gota .g1 { bottom: calc(30px + var(--nb-t, 0px)); width: 90px; } /* no meio, a gota sai do alto da elevação */
+/* a gota só existe enquanto anima: parada, o Safari ainda a desenhava como uma borda em volta da caixa */
+body.bas-nav-liq:not(.bas-nav-liq-volta) #tabbar:not(.troca) :is(.bas-gota, .bas-gota-f) { display: none !important; }
