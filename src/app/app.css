@@ -4982,3 +4982,11 @@ html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins { filter: drop-shadow
 body.bas-nav-liq #tabbar .bas-ins-b::after { display: none; } /* sem o reflexo que passava: deixava a borda irregular */
 /* a linha da borda cobre a caixa inteira (com a borda de 1px), para coincidir com a beirada nas pontas e no recorte */
 body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { inset: -1px !important; }
+/* borda colorida de volta, na cor da aba (degradê da marca), agora alinhada à beirada; o brilho que passa volta também */
+body.bas-nav-liq #tabbar .bas-ins-b { background: linear-gradient(var(--gota-cor), var(--gota-cor)) padding-box, linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(255, 255, 255, .1)) border-box !important; }
+html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b { background: linear-gradient(var(--gota-cor), var(--gota-cor)) padding-box, linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(20, 24, 40, .1)) border-box !important; }
+body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before,
+html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { background: linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(255, 255, 255, .1)) !important; }
+html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]::before { background: linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(20, 24, 40, .1)) !important; }
+body.bas-nav-liq #tabbar .bas-ins-b::after { display: block; }
+body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] { overflow: visible; } /* a máscara da forma já recorta; o overflow escondia a linha da beirada */
