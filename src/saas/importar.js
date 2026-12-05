@@ -42,8 +42,8 @@ async function ingLer(file) {
 }
 
 async function ingPDF(file) {
-  if (!temRecurso('ia_pdf')) { S.ing = { estado: 'bloqueado', nome: file.name }; return; }
-  if (Store.mode !== 'cloud' || !(CFG.ingestao && CFG.ingestao.iaAtiva)) { S.ing = { estado: 'erro', nome: file.name, msg: 'A leitura de PDF por IA ainda não foi ativada neste site. Exporte o extrato em CSV ou OFX no aplicativo do seu banco.' }; return; }
+  // sem a leitura por IA ativa (ou fora do plano), o PDF é lido no próprio aparelho: texto do extrato vira lançamentos
+  if (!temRecurso('ia_pdf') || Store.mode !== 'cloud' || !(CFG.ingestao && CFG.ingestao.iaAtiva)) { await ingPDFLocal(file); return; }
   if (file.size > 10 * 1024 * 1024) { S.ing = { estado: 'erro', nome: file.name, msg: 'PDF acima de 10 MB.' }; return; }
   S.ing = { estado: 'lendo', nome: file.name, msg: 'Enviando e lendo o PDF com IA…' }; renderIng();
   try {
@@ -53,6 +53,41 @@ async function ingPDF(file) {
     if (!v.ok || !v.transacoes.length) { S.ing = { estado: 'erro', nome: file.name, msg: v.erro || 'A IA não encontrou lançamentos no PDF.' }; return; }
     S.ing = { estado: 'pronto', nome: file.name, formato: 'pdf', parsed: { transacoes: v.transacoes, avisos: v.avisos, tipoConta: 'extrato' }, filtro: 'todos', tipoConta: 'extrato' }; ingProcessar();
   } catch (e) { S.ing = { estado: 'erro', nome: file.name, msg: e && e.amigavel ? e.message : 'Não foi possível ler o PDF agora.' }; }
+}
+
+/* PDF lido no aparelho (pdf.js do cdnjs, com verificação de integridade): junta o texto por linha e pega as linhas
+   que começam com uma data e terminam com um valor (extrato ou fatura com texto; PDF escaneado não tem texto) */
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const ingScript = (src, sri) => new Promise((ok, falha) => { if (document.querySelector(`script[src="${src}"]`)) { ok(); return; }
+  const s = document.createElement('script'); s.src = src; s.integrity = sri; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = () => { s.remove(); falha(new Error('pdfjs')); }; document.head.appendChild(s); });
+function ingPdfLinhas(linhas) {
+  const DIN = /(-?\s*(?:R\$\s*)?-?\s*\d{1,3}(?:\.\d{3})*,\d{2})(\s*[DC](?![a-z]))?/gi; const DATA = /^(\d{1,2}[/.-]\d{1,2}(?:[/.-]\d{2,4})?|\d{1,2}\s+(?:de\s+)?[a-zç]{3}\.?)(?=\s)/i;
+  const PULA = /saldo|total|limite|pagamento m[ií]nimo|vencimento|fatura anterior|juros do rotativo|encargos|resumo/i; const out = [];
+  linhas.forEach((l, k) => { const d = DATA.exec(l); if (!d) return; const resto = l.slice(d[0].length).trim(); const vs = [...resto.matchAll(DIN)]; if (!vs.length) return;
+    const v0 = vs[0]; const desc = resto.slice(0, v0.index).replace(/\s+/g, ' ').trim(); if (!desc || PULA.test(desc)) return;
+    let n = Number(v0[1].replace(/R\$|\s/g, '').replace(/\./g, '').replace(',', '.')); if (/d/i.test(v0[2] || '') && n > 0) n = -n;
+    out.push({ id: `pdf-${k}`, data: d[1], descricao: desc, valor: n }); });
+  return out;
+}
+async function ingPDFLocal(file) {
+  if (file.size > 15 * 1024 * 1024) { S.ing = { estado: 'erro', nome: file.name, msg: 'PDF acima de 15 MB.' }; return; }
+  S.ing = { estado: 'lendo', nome: file.name, msg: 'Lendo o PDF…' }; renderIng();
+  try {
+    await ingScript(PDFJS + 'pdf.worker.min.js', 'sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2'); // carregado antes: o pdf.js usa este, sem criar worker de outro site
+    await ingScript(PDFJS + 'pdf.min.js', 'sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e');
+    const L = window.pdfjsLib; L.GlobalWorkerOptions.workerSrc = PDFJS + 'pdf.worker.min.js';
+    const doc = await L.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise; const linhas = []; let tudo = '';
+    for (let p = 1; p <= Math.min(doc.numPages, 40); p++) {
+      const tc = await (await doc.getPage(p)).getTextContent(); const porY = new Map();
+      tc.items.forEach((it) => { if (!it.str || !it.str.trim()) return; const y = Math.round(it.transform[5] / 3); if (!porY.has(y)) porY.set(y, []); porY.get(y).push([it.transform[4], it.str]); });
+      [...porY.entries()].sort((a, b) => b[0] - a[0]).forEach(([, l]) => { const t = l.sort((a, b) => a[0] - b[0]).map((x) => x[1]).join(' ').replace(/\s+/g, ' ').trim(); linhas.push(t); tudo += t + '\n'; });
+    }
+    const tipo = /fatura|cart[aã]o de cr[eé]dito|limite dispon/i.test(tudo) ? 'cartao' : 'extrato';
+    const v = FPIngest.validarRespostaIA({ transacoes: ingPdfLinhas(linhas) }, { anoPadrao: S.year });
+    if (!v.ok || !v.transacoes.length) { S.ing = { estado: 'erro', nome: file.name, msg: tudo.trim() ? 'Não achei lançamentos neste PDF. Exporte em CSV ou OFX no app do banco.' : 'Este PDF é uma imagem (escaneado), sem texto para ler. Exporte em CSV ou OFX no app do banco.' }; return; }
+    v.transacoes.forEach((t) => { t.origem = 'pdf'; });
+    S.ing = { estado: 'pronto', nome: file.name, formato: 'pdf', parsed: { transacoes: v.transacoes, avisos: [], tipoConta: tipo }, filtro: 'todos', tipoConta: tipo }; ingProcessar();
+  } catch (e) { S.ing = { estado: 'erro', nome: file.name, msg: 'Não foi possível ler este PDF. Tente exportar em CSV ou OFX no app do banco.' }; }
 }
 
 /* Open Finance (Pluggy): conectar banco uma vez e trazer os lançamentos para a mesma prévia (nada é gravado sem conferir) */
@@ -150,7 +185,7 @@ function renderIng() {
     const R = g.resumo; const rows = g.rows; const f = g.filtro;
     const mostra = ingMostra(g);
     const novos = R.anos.filter((y) => !S.plans[y]);
-    h = `<div class="ing-opts"><b>${esc(g.nome)}</b>${g.formato === 'csv' ? `<select data-ing-conta aria-label="Tipo de arquivo"><option value="extrato" ${g.tipoConta === 'extrato' ? 'selected' : ''}>Extrato bancário</option><option value="cartao" ${g.tipoConta === 'cartao' ? 'selected' : ''}>Fatura de cartão</option></select>` : `<span class="badge">${g.formato === 'ofx' ? 'OFX' : g.formato === 'b3' ? (g.parsed.relatorio === 'negociacao' ? 'B3 · Negociação' : 'B3 · Movimentação') : g.formato === 'pluggy' ? 'Open Finance' : 'PDF com IA'}</span>`}<label class="lnk strong" for="ing-file">Trocar arquivo</label><input id="ing-file" type="file" accept=".csv,.ofx,.qfx,.txt,.xlsx,.xls${temRecurso('ia_pdf') ? ',.pdf' : ''}" hidden></div>
+    h = `<div class="ing-opts"><b>${esc(g.nome)}</b>${g.formato === 'csv' || g.formato === 'pdf' ? `<select data-ing-conta aria-label="Tipo de arquivo"><option value="extrato" ${g.tipoConta === 'extrato' ? 'selected' : ''}>Extrato bancário</option><option value="cartao" ${g.tipoConta === 'cartao' ? 'selected' : ''}>Fatura de cartão</option></select>` : `<span class="badge">${g.formato === 'ofx' ? 'OFX' : g.formato === 'b3' ? (g.parsed.relatorio === 'negociacao' ? 'B3 · Negociação' : 'B3 · Movimentação') : g.formato === 'pluggy' ? 'Open Finance' : 'PDF com IA'}</span>`}<label class="lnk strong" for="ing-file">Trocar arquivo</label><input id="ing-file" type="file" accept=".csv,.ofx,.qfx,.txt,.xlsx,.xls${temRecurso('ia_pdf') ? ',.pdf' : ''}" hidden></div>
       <div class="ing-head"><p class="ing-big"><b>${R.total}</b> ${R.total === 1 ? 'lançamento encontrado' : 'lançamentos encontrados'}</p><p class="ing-ok">${R.revisar ? `<span class="pill warn">${R.revisar} para revisar</span>` : '<span class="pill ok">Tudo categorizado</span>'}${R.duplicadas ? `<span class="pill">${R.duplicadas} já importados</span>` : ''}</p>
         <div class="ing-tot">${[[R.porDestino.despesa, 'gasto', 'gastos', ''], [R.porDestino.renda, 'entrada', 'entradas', 'in'], [R.porDestino.investimento, 'movimento em ativos', 'movimentos em ativos', ''], [R.porDestino.provento, 'provento', 'proventos', 'in']].filter((x) => x[0].n).map(([d, l1, l, c]) => `<span><b class="${c}">${brl0(Math.abs(d.valor))}</b><small>${d.n} ${d.n === 1 ? l1 : l}</small></span>`).join('')}</div></div>
       ${R.bloqueadas ? `<p class="ing-warn">${R.bloqueadas} lançamentos de investimento ficam de fora: aportes e proventos pelo extrato fazem parte do plano ${esc(nomePlano(planoMinimoDe('ingestao_invest')))}.</p>` : ''}

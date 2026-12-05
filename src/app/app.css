@@ -5145,3 +5145,8 @@ html[data-theme="light"] .bas-pf-b small { color: var(--ink-2); text-shadow: non
 .ia-acs { margin: 4px 0 6px 8px; }
 .ia-acs .ia-ac { color: rgba(255, 255, 255, .55); } :root[data-theme="light"] .ia-acs .ia-ac { color: rgba(20, 24, 40, .5); }
 .ia-acs .ia-ac.on { color: var(--bas-ciano, #5AC8FA); }
+/* enviar: seta fina e limpa (a de antes era cheia e torta) */
+.bas-iax-env svg.bas-iax-seta { width: 22px; height: 22px; fill: none !important; stroke: currentColor !important; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+/* só a bolha flutua; o ícone fica parado dentro dela */
+.bas-pf-bi { animation: none !important; transform: none !important; }
+.bas-pf-b:nth-child(3) { --y: 12px; } /* Constância: folga do nome, mesmo com nome longo */
