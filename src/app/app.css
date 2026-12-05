@@ -4682,7 +4682,12 @@ body[data-bas-sub="1"] .tabbar, body[data-bas-sub="1"] .bas-ia-fab { display: no
 .bas-ig-lnk svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
 /* Patrimônio: o gráfico sobe junto com o número ao entrar na aba; degradê da linha bem visível correndo; bolinha respirando */
 /* entrada guiada pela bolinha (basEvEntra): sem o traçado próprio da linha nem transição da bolinha enquanto anda */
-.bas-ev.bas-ev-js .bas-ev-l { animation: none !important; } .bas-ev.bas-ev-js :is(.bas-ev-p, .bas-ev-guia) { transition: none !important; }
+.bas-ev.bas-ev-js :is(.bas-ev-p, .bas-ev-guia) { transition: none !important; } .bas-ev.bas-ev-js .bas-ev-guia { visibility: hidden; }
+/* no Patrimônio a linha não se redesenha sozinha (era o que "piscava" no fim da entrada) */
+.bas-pt-bg > .bas-ev .bas-ev-l { animation: none !important; stroke-dasharray: none !important; }
+/* linha vertical: nasce da bolinha e desce, depois que ela chega */
+.bas-ev-guia.bas-ev-guia-in { transform-origin: 50% 0; animation: bas-ev-guia-in .5s cubic-bezier(.2, .9, .25, 1) both; }
+@keyframes bas-ev-guia-in { from { scale: 1 0; opacity: 0; } }
 :root body .bas-pt-bg #bas-ev-ln stop:nth-child(1) { stop-color: var(--bas-tom-1, #3D8BFF) !important; stop-opacity: 1 !important; }
 :root body .bas-pt-bg #bas-ev-ln stop:nth-child(2) { stop-color: #FFFFFF !important; stop-opacity: 1 !important; }
 :root body .bas-pt-bg #bas-ev-ln stop:nth-child(3) { stop-color: var(--bas-ciano-1, #B8FBFF) !important; stop-opacity: 1 !important; }
@@ -4691,3 +4696,13 @@ body[data-bas-sub="1"] .tabbar, body[data-bas-sub="1"] .bas-ia-fab { display: no
 @keyframes bas-ev-resp-p { 0%, 100% { box-shadow: 0 0 10px rgba(255, 255, 255, .55), 0 0 22px color-mix(in srgb, var(--bas-azul-1, #3D8BFF) 70%, #fff); }
   50% { box-shadow: 0 0 0 7px color-mix(in srgb, var(--bas-luz-1, #fff) 22%, transparent), 0 0 18px rgba(255, 255, 255, .9), 0 0 48px color-mix(in srgb, var(--bas-azul-1, #3D8BFF) 90%, #fff); } }
 @media (prefers-reduced-motion: reduce) { .bas-pt-bg > .bas-ev :is(.bas-ev-p, .bas-ev-a) { animation: none; } }
+/* entrada da aba (uma vez por entrada): frase sobe, bolinhas de emoji aparecem, Cifrão vem de baixo e os widgets entram em cascata; leve */
+.bas-entra .bas-fr { animation: bas-in-sobe .7s cubic-bezier(.2, .9, .25, 1) .05s both; }
+.bas-entra .bas-fr-b img { animation: bas-in-pop .5s cubic-bezier(.3, 1.6, .5, 1) .45s both; } .bas-entra .bas-fr-b:last-child img { animation-delay: .6s; }
+.bas-entra .bas-fr-cif { animation: bas-in-cif .9s cubic-bezier(.25, 1.35, .45, 1) .2s both; }
+.bas-entra .bas-secs > .bas-sec { animation: bas-in-sobe .6s cubic-bezier(.2, .9, .25, 1) both; animation-delay: .25s; }
+.bas-entra .bas-secs > .bas-sec:nth-child(3) { animation-delay: .31s; } .bas-entra .bas-secs > .bas-sec:nth-child(4) { animation-delay: .37s; } .bas-entra .bas-secs > .bas-sec:nth-child(5) { animation-delay: .43s; } .bas-entra .bas-secs > .bas-sec:nth-child(6) { animation-delay: .49s; } .bas-entra .bas-secs > .bas-sec:nth-child(n+7) { animation-delay: .55s; }
+@keyframes bas-in-sobe { from { opacity: 0; translate: 0 22px; } }
+@keyframes bas-in-pop { from { opacity: 0; scale: .3; } }
+@keyframes bas-in-cif { from { opacity: 0; translate: 0 120px; } }
+@media (prefers-reduced-motion: reduce) { .bas-entra :is(.bas-fr, .bas-fr-b img, .bas-fr-cif, .bas-secs > .bas-sec), .bas-ev-guia.bas-ev-guia-in { animation: none; } }

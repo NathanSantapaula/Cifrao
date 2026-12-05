@@ -131,12 +131,12 @@ const aberturaPode = () => !!(S.plan && S.C && temRecurso('patrimonio') && S.C.p
 const abOpcoes = () => Object.assign({}, ABERTURA_PADRAO, (S.profile && S.profile.abertura) || {});
 // ícones dos botões da capa (traço, cor do texto)
 const AB_IC_APP = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
-const AB_IC_PLANETA = '<svg viewBox="0 0 24 24"><defs><mask id="ab-plm"><rect width="24" height="24" fill="#fff"/><path d="M4.4 12a7.6 7.6 0 0 1 15.2 0z" fill="#000" transform="rotate(-20 12 12)"/></mask></defs><circle cx="12" cy="12" r="6.2" fill="currentColor" fill-opacity=".16"/><path d="M9.2 8.6a4.2 4.2 0 0 1 3.4-1.4" stroke-opacity=".7"/><ellipse cx="12" cy="12" rx="10.4" ry="3.3" transform="rotate(-20 12 12)" mask="url(#ab-plm)"/><circle cx="18.6" cy="6.2" r=".9" fill="currentColor" stroke="none"/></svg>';
+const AB_IC_PLANETA = '<svg viewBox="0 0 24 24"><defs><radialGradient id="gl-esf" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#D6E4FF"/><stop offset=".45" stop-color="#4C7DFF"/><stop offset="1" stop-color="#14206E"/></radialGradient><mask id="gl-m"><rect width="24" height="24" fill="#fff"/><path d="M4.6 12a7.4 7.4 0 0 1 14.8 0z" fill="#000" transform="rotate(-18 12 12)"/></mask></defs><circle cx="12" cy="12" r="6.6" style="fill:url(#gl-esf);stroke:none"/><g style="fill:#fff;stroke:none;opacity:.6"><circle cx="10.2" cy="9.8" r=".5"/><circle cx="12.1" cy="9.1" r=".5"/><circle cx="11.2" cy="11.3" r=".5"/><circle cx="13.5" cy="11.1" r=".5"/><circle cx="14.7" cy="13.1" r=".5"/><circle cx="12.7" cy="14.5" r=".5"/><circle cx="9.6" cy="13.2" r=".5"/></g><ellipse cx="9.7" cy="8.8" rx="1.9" ry="1.1" transform="rotate(-30 9.7 8.8)" style="fill:#fff;opacity:.45;stroke:none"/><ellipse cx="12" cy="12" rx="10.6" ry="3.1" transform="rotate(-18 12 12)" mask="url(#gl-m)" style="fill:none;stroke:#fff;stroke-width:1.4;stroke-opacity:.95"/></svg>';
 const AB_IC_IR = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
 function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
   const D = abDados(); const el = document.createElement('div'); el.className = 'ab' + (capa ? ' ab-capa' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Boas-vindas ao seu universo financeiro');
   const intro = capa && !semIntro && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
-  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><div class="ab-i-cif"><span class="cifrao" data-sem-giro></span></div></div>` : ''}
+  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><div class="ab-i-cif"><span class="cifrao" data-sem-giro data-sem-aviso></span></div></div>` : ''}
     <div class="ab-marca">${logoMarca()}</div>
     <div class="ab-esq"><p class="ab-saud">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}.</p>
       <h1 class="ab-tit" aria-live="polite"><span class="ab-tt"></span><span class="ab-cur" aria-hidden="true"></span></h1>
@@ -222,10 +222,10 @@ function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 -
 // abertura do app: o mascote pula e dá uma piscadinha, a escrita se traça e o globo sobe; um toque pula
 function abIntro() { const A = AB; const ov = A.el.querySelector('.ab-intro');
   const cif = ov.querySelector('.cifrao'); const gesto = (n) => { try { if (window.Cifrao && AB === A) window.Cifrao.expressao(cif, n); } catch (e) { /* ignora */ } };
-  A.tI0 = [setTimeout(() => gesto('wink'), 1000)]; // subida e voo são o CSS (abIcifSobe/abIcifVoa); ao parar, a piscadinha
+  A.tI0 = [setTimeout(() => gesto('wink'), 1200)]; // subida e voo são o CSS (abIcifSobe/abIcifVoa); ao parar, a piscadinha
   const globo = () => { if (AB === A && !A.tEnt) A.tEnt = performance.now(); };
   const fim = () => { if (AB !== A || !ov.isConnected) return; globo(); clearTimeout(A.tI1); clearTimeout(A.tI2); A.tI0.forEach(clearTimeout); ov.remove(); A.el.classList.remove('ab-intro-on'); abCapaTxt(); const b = A.el.querySelector('.ab-capa-entrar'); if (b) b.focus({ preventScroll: true }); };
-  A.tI1 = setTimeout(globo, 1950); A.tI2 = setTimeout(fim, 3000); ov.addEventListener('click', fim); }
+  A.tI1 = setTimeout(globo, 2150); A.tI2 = setTimeout(fim, 3200); ov.addEventListener('click', fim); }
 // da capa para os detalhes: o globo sobe para o lugar dele e a tela de detalhes aparece
 function abDetalhes() { const A = AB; if (!A) return; A.kcA = 0; if (A.calmo || A.leve) { A.kc = 0; abGeo(); } A.el.classList.remove('ab-capa'); setTimeout(() => { const b = A.el.querySelector('.ab-entrar'); if (b) b.focus({ preventScroll: true }); }, 60); }
 // frase da capa: o patrimônio e quanto cresceu, respeitando o olho do globo

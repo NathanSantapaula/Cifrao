@@ -2591,7 +2591,9 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 
 /* Globo, primeiro nível ("capa", como um herói de site): globo grande embaixo, título, frase e dois botões; "Ver o meu universo" leva aos detalhes */
 .ab-capa-c { position: absolute; z-index: 4; left: 50%; top: max(9vh, 64px); width: min(760px, 92vw); transform: translateX(-50%); text-align: center; display: none; }
-.ab.ab-capa .ab-capa-c { display: block; animation: rise 700ms var(--ease-out) both; }
+.ab.ab-capa .ab-capa-c { display: block; } /* o bloco tem translateX(-50%): a animação vai nos filhos, de baixo para cima */
+.ab.ab-capa .ab-capa-c > * { animation: ab-capa-sobe .8s cubic-bezier(.2, .9, .25, 1) both; } .ab.ab-capa .ab-capa-c > :nth-child(2) { animation-delay: 70ms; } .ab.ab-capa .ab-capa-c > :nth-child(3) { animation-delay: 150ms; }
+@keyframes ab-capa-sobe { from { opacity: 0; transform: translateY(26px); } }
 .ab.ab-capa :is(.ab-esq, .ab-ferr, .ab-card, .ab-entrar) { opacity: 0; visibility: hidden; pointer-events: none; }
 .ab :is(.ab-esq, .ab-ferr, .ab-entrar) { transition: opacity 500ms var(--ease-out) 250ms, visibility 0s 250ms; }
 .ab-capa-k { margin: 0 0 12px; font-size: 15px; color: var(--ab-ink-2); }
@@ -2603,7 +2605,7 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 .ab-capa-b { margin-top: 28px; display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; }
 .ab-capa-b .hp-btn span { margin-left: 6px; }
 @media (max-width: 759px) { .ab-capa-c { top: max(13vh, 84px); } .ab-capa-s { font-size: 17px; } .ab-capa-b { flex-direction: column; align-items: stretch; } }
-@media (prefers-reduced-motion: reduce) { .ab.ab-capa .ab-capa-c { animation: none; } .ab :is(.ab-esq, .ab-ferr, .ab-entrar) { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ab.ab-capa .ab-capa-c > * { animation: none; } .ab :is(.ab-esq, .ab-ferr, .ab-entrar) { transition: none; } }
 /* capa: a escrita "cifrão" pequena no alto, acima do título (e some a do canto) */
 .ab-capa-logo { color: var(--ab-ink); margin-bottom: 14px; } .ab-capa-logo .marca { display: inline-block; } .ab-capa-logo .marca-w { display: block; height: 26px; margin: 0 auto; overflow: visible; }
 .ab.ab-capa .ab-marca, .ab.ab-intro-on .ab-capa-c { display: none; }
@@ -2611,14 +2613,15 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 .ab-intro { position: absolute; inset: 0; z-index: 6; display: grid; place-items: center; cursor: pointer; overflow: hidden; }
 .ab-intro::before { content: ""; position: absolute; left: -20%; right: -20%; top: -60%; height: 120%; pointer-events: none;
   background: radial-gradient(50% 45% at 50% 70%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 38%, transparent), transparent 70%), radial-gradient(1.5px 1.5px at 20% 30%, #fff8, transparent), radial-gradient(1.5px 1.5px at 70% 20%, #fff8, transparent), radial-gradient(1px 1px at 40% 55%, #fff6, transparent), radial-gradient(1px 1px at 85% 60%, #fff6, transparent);
-  animation: abIceu 1.4s cubic-bezier(.45, 0, .2, 1) 1.75s both; }
+  animation: abIceu 1.4s cubic-bezier(.45, 0, .2, 1) 1.95s both; }
 @keyframes abIceu { from { transform: none; opacity: 1; } to { transform: translateY(70%); opacity: 0; } }
-.ab-i-cif { width: 128px; height: 128px; --cif-body: #0B0B0C; --cif-eyes: #FFFFFF; /* mascote preto de olhos brancos (6 dígitos: o mascote só lê assim) */ will-change: transform, opacity; animation: abIcifSobe .9s linear both, abIcifVoa .75s linear 1.75s forwards; }
+.ab-i-cif { width: 128px; height: 128px; --cif-body: #0B0B0C; --cif-eyes: #FFFFFF; /* mascote preto de olhos brancos (6 dígitos: o mascote só lê assim) */ will-change: transform, opacity; animation: abIcifSobe 1.15s linear both, abIcifVoa .75s linear 1.95s forwards; }
 .ab-i-cif .cifrao { display: block; width: 100%; height: 100%; filter: drop-shadow(0 12px 22px color-mix(in srgb, var(--bas-tom-2, #1F4FF5) 40%, transparent)); } .ab-i-cif .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-@keyframes abIcifSobe { /* sobe de baixo esticado, passa um pouco do ponto, assenta com um leve balanço */
-  0% { opacity: 0; transform: translateY(45vh) scale(.94, 1.05) rotate(-4deg); animation-timing-function: cubic-bezier(.16, .84, .3, 1); }
-  62% { opacity: 1; transform: translateY(-14px) scale(.97, 1.03) rotate(2deg); animation-timing-function: cubic-bezier(.45, 0, .3, 1); }
-  82% { transform: translateY(2px) scale(1.015, .985) rotate(-1deg); animation-timing-function: ease-out; }
+@keyframes abIcifSobe { /* vem do canto de baixo num arco, passa do ponto e assenta num balanço elástico */
+  0% { opacity: 0; transform: translate(-38vw, 38vh) rotate(-28deg) scale(.55); animation-timing-function: cubic-bezier(.22, .7, .3, 1); }
+  52% { opacity: 1; transform: translate(6px, -14px) rotate(7deg) scale(1.04); animation-timing-function: cubic-bezier(.45, 0, .45, 1); }
+  70% { transform: translate(-3px, 4px) rotate(-3deg) scale(.985); animation-timing-function: cubic-bezier(.45, 0, .45, 1); }
+  85% { transform: translate(1px, -1px) rotate(1deg) scale(1.005); animation-timing-function: ease-out; }
   100% { opacity: 1; transform: none; } }
 @keyframes abIcifVoa { /* agacha, dispara para o céu e some lá em cima */
   0% { transform: none; animation-timing-function: cubic-bezier(.3, 0, .5, 1); }
