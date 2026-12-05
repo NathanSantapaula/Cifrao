@@ -5050,3 +5050,4 @@ body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq:not(.bas-nav-mini) #tabbar
   background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 26%, transparent), transparent 72%) 0 0 / 160% 100%, rgba(26, 28, 36, .95) !important; }
 html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] {
   background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, transparent), transparent 72%) 0 0 / 160% 100%, rgba(250, 250, 252, .97) !important; }
+.bas-tela-aba:is([data-t="entradas"], [data-t="proventos"]) .bas-gt-folha > .bas-gt-acoes:is(.bas-en2-acoes, :has(.bas-en-bt)) + * { margin-top: 0 !important; } /* sem o botão, o primeiro bloco sobe */
