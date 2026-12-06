@@ -709,7 +709,10 @@ function basInvestir() {
   const extras = [temRecurso('proventos') && !basNaBarra('proventos') ? atalho(basIr('proventos'), I_PROV, 'Proventos') : '', temRecurso('carteira') && !basNaBarra('carteira') ? atalho(basIr('carteira'), I_CART, 'Minha carteira') : '',
     temRecurso('carteira_recomendada') && S.recomendacao && (S.recomendacao.carteira || []).length ? atalho(basIr('carteira'), I_REC, `Recomendação do ${esc(primeiroNome())}`) : ''].filter(Boolean).join('');
   const ativos = S.plan.ativos.map((a) => [a, (a.ap || []).slice(j.de, j.ate + 1).reduce((s, v) => s + (+v || 0), 0)]).filter((x) => Math.abs(x[1]) > 0.005);
-  secs.feitos = ativos.length ? basSecao(`Investido ${esc(basJanFrase())}`, '', `<div class="card bas-inv-bl"><ul class="bas-ativ">${ativos.slice().sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 5).map(([a, v], i) => basRow(basIr('ativo', { id: a.id }), basSemClasse(a) ? BAS_SC_IC : esc(basIniciais(basNomeAt(a))), esc(basNomeAt(a)), v < 0 ? 'Resgate' : E.norm(a.classe) === E.norm(a.nome) ? '' : esc(a.classe || ''), `<b class="${v < 0 ? 'neg' : 'pos'}">${v < 0 ? '−' : '+'}${basCent(Math.abs(v))}</b>`, PAL[i % 6])).join('')}</ul>${ativos.length > 5 ? `<button class="bas-mais" data-act="bas-ap-pop">Ver mais ${ativos.length - 5} ${ativos.length - 5 === 1 ? 'ativo' : 'ativos'}</button>` : ''}</div>`) : '';
+  { const top = ativos.slice().sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 5); const resto = ativos.length - top.length;
+    const bt = `<button class="bas-mais" data-act="bas-ap-pop">${resto > 0 ? `Ver mais ${resto} ${resto === 1 ? 'ativo' : 'ativos'}` : ativos.length ? 'Ver aportes e retiradas do ano' : 'Ver aportes de outros meses'}</button>`;
+    const vazio = `<div class="bas-inv-vz"><b>Nada aportado ${esc(basJanFrase())}</b><small>Quando você aportar ou retirar, aparece aqui.</small></div>`;
+    secs.feitos = basSecao(`Investido ${esc(basJanFrase())}`, '', `<div class="card bas-inv-bl">${ativos.length ? `<ul class="bas-ativ">${top.map(([a, v], i) => basRow(basIr('ativo', { id: a.id }), basSemClasse(a) ? BAS_SC_IC : esc(basIniciais(basNomeAt(a))), esc(basNomeAt(a)), v < 0 ? 'Resgate' : E.norm(a.classe) === E.norm(a.nome) ? '' : esc(a.classe || ''), `<b class="${v < 0 ? 'neg' : 'pos'}">${v < 0 ? '−' : '+'}${basCent(Math.abs(v))}</b>`, PAL[i % 6])).join('')}</ul>` : vazio}${bt}</div>`); }
   // Investimento: pílula compacta na linha do período (aportar, resgatar ou importar ficam na tela que ela abre)
   const patrTopo = secs.patr || ''; delete secs.patr;
   return `<div class="bas-pg bas-pg-i"><div class="bas-gt-bg bas-pt-bg">${basTopo()}${patrTopo}</div><div class="bas-gt-folha">${extras ? `<div class="bas-pg-per bas-pt-acoes">${extras}</div>` : ''}${basOrdenar('investir', secs)}<p class="bas-disc keep">Valores a custo, sem cotação de mercado.</p></div></div>`;
@@ -1569,7 +1572,6 @@ function basTelaCategoria(o) {
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>${esc(area)}</b><span class="bas-noite-r"><button class="bell bas-cal-b" data-act="bas-cat-ed" aria-label="Editar o ícone" title="Editar o ícone">${I.edit}</button>${olhoHtml()}</span></header>
     <div class="bas-cat-top"><span class="bas-cat-ic" aria-hidden="true">${basCatIc(area)}</span><small class="bas-pv2-k">Gastos em ${esc(MES_LONGO[m])}</small><b class="bas-pv2-t">${basCent(tot)}</b>${basCatLim(area, tot)}</div>
   </div><div class="bas-gt-folha">
-    <div class="bas-pg-per bas-gt-acoes"><button class="bas-inv-pl bas-cat-add" ${basIr('gasto', { area })}>${I.plus}<span>Novo gasto</span></button></div>
     ${n ? basSecao('Gastos', `<small class="bas-pv2-q">${n}</small>`, `<ul class="bas-ativ">${contas.filter((x) => !x.pago).map(basContaLinha).join('')}${lanc.map(basLancLinha).join('')}</ul>`) : basCard(basVazio(`Nenhum gasto em ${esc(area)} em ${esc(MES_LONGO[m])}.`))}
   </div></div>${ics}`;
 }
@@ -1657,7 +1659,14 @@ const basNomeAt = (a) => String(a.nome || '').replace(/\s*\(a classificar\)/i, '
   .replace(/\s+(Sociedade|Soc\.?)\s+(de|da).*$/i, '').replace(/\s+(S\/A|S\.A\.?|SA|Ltda\.?)$/i, '').replace(/[\s,\-–]+$/, '').trim() || 'Ativo';
 const BAS_SC_IC = '<svg class="bas-sc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 18h.01"/></svg>';
 const basTicker = (a) => { const t = String(a.nome || '').trim().toUpperCase(); return a.tipo !== 'RENDA FIXA' && /^[A-Z]{4}\d{1,2}F?$/.test(t) ? t.replace(/F$/, '') : ''; };
-const basLogoImg = (a) => (basTicker(a) ? `<img class="bas-lg-img" src="https://icons.brapi.dev/icons/${basTicker(a)}.svg" alt="" loading="lazy" decoding="async">` : '');
+const basLogoImg = (a) => (a.foto ? `<img class="bas-lg-img sua" src="${esc(a.foto)}" alt="">` : basTicker(a) ? `<img class="bas-lg-img" src="https://icons.brapi.dev/icons/${basTicker(a)}.svg" alt="" loading="lazy" decoding="async">` : '');
+// foto do ativo escolhida no aparelho: reduzida a 160 px (fica pequena dentro do planejamento)
+addEventListener('change', (e) => { const inp = e.target; if (!inp.matches || !inp.matches('input[data-foto]') || !inp.files || !inp.files[0]) return;
+  const f = inp.files[0]; if (!/^image\//.test(f.type)) return toast('Escolha uma imagem.'); const img = new Image(); const url = URL.createObjectURL(f);
+  img.onload = () => { const c = document.createElement('canvas'); const t = 160; c.width = t; c.height = t; const g = c.getContext('2d'); const m = Math.min(img.width, img.height);
+    g.drawImage(img, (img.width - m) / 2, (img.height - m) / 2, m, m, 0, 0, t, t); URL.revokeObjectURL(url); const d = c.toDataURL('image/jpeg', 0.85);
+    const fm = inp.closest('form'); fm.querySelector('input[name="foto"]').value = d; const lg = fm.querySelector('.bas-ae2-hero .bas-at-logo'); lg.classList.remove('bas-sc'); lg.querySelector('.bas-sc-ic')?.remove(); lg.querySelector('.bas-lg-img')?.remove(); lg.insertAdjacentHTML('beforeend', `<img class="bas-lg-img sua" src="${d}" alt="">`); };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('Não deu para abrir essa imagem.'); }; img.src = url; });
 addEventListener('error', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('bas-lg-img')) t.remove(); }, true);
 const basSigla = (n) => { n = String(n || '').trim(); return /\s/.test(n) ? basIniciais(n) : n.slice(0, 4).toUpperCase(); };
 function basSpark(vals) {
@@ -1796,14 +1805,15 @@ function basOiRegistrar() {
 // editar ativo: quem é (logo, origem e saldo) no alto; a classe é escolhida entre as que já existem, ou uma nova
 function basTelaAtivoEd(o) {
   const a = S.plan.ativos.find((x) => x.id === o.id); if (!a) return basSumiu();
-  const classes = [...new Set(S.plan.ativos.map((x) => x.classe).filter(Boolean).concat(["CDB's", 'Tesouro Direto', 'Ações BR', 'Fundos Imobiliários', "ETF's"]))];
-  const ci = cartModel().items.find((i) => i.a.id === a.id); const k = orgDoAtivo(a); const rf = a.tipo === 'RENDA FIXA';
+  const classes = [...new Set(FPIngest.CLASSES.concat(S.plan.ativos.map((x) => x.classe).filter((c) => c && c !== "CDB's")))];
+  const ci = cartModel().items.find((i) => i.a.id === a.id); const k = orgDoAtivo(a); const rf = a.tipo === 'RENDA FIXA'; const ao = k === 'vivo';
   const cor = (c) => BAS_CT_COR[Math.max(0, classes.indexOf(c)) % BAS_CT_COR.length];
   const tipo = (v, t, d, svg) => `<label class="bas-ae2-t"><input type="radio" name="tipo" value="${v}" ${(v === 'RENDA FIXA') === rf ? 'checked' : ''}><span>${svg}<b>${t}</b><small>${d}</small></span></label>`;
-  return basForm('ativo-ed', 'Editar ativo', `<div class="bas-ae2-hero"><span class="bas-at-logo${basSemClasse(a) ? ' bas-sc' : ''}" style="--bc:${PAL[S.plan.ativos.indexOf(a) % 6]}" aria-hidden="true">${basSemClasse(a) ? BAS_SC_IC : esc(basSigla(basNomeAt(a))) + basLogoImg(a)}</span>
-      <label class="bas-ae2-nome"><small>Nome do ativo</small><input name="nome" value="${esc(a.nome)}" placeholder="Ex.: PETR4, CDB Banco X" autocomplete="off" required></label>
+  return basForm('ativo-ed', 'Editar ativo', `<div class="bas-ae2-hero"><label class="bas-ae2-ft2" aria-label="Trocar a foto do ativo"><span class="bas-at-logo${basSemClasse(a) ? ' bas-sc' : ''}" style="--bc:${PAL[S.plan.ativos.indexOf(a) % 6]}">${basSemClasse(a) ? BAS_SC_IC : esc(basSigla(basNomeAt(a))) + basLogoImg(a)}</span><i class="bas-ae2-cam" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i><input type="file" accept="image/*" data-foto hidden></label>
+      <label class="bas-ae2-nome"><small>Nome do ativo${ao ? ' · vem do banco' : ''}</small><input name="nome" value="${esc(a.nome)}" placeholder="Ex.: PETR4, CDB Banco X" autocomplete="off" required ${ao ? 'readonly' : ''}></label>
+      <input type="hidden" name="foto" value="">${a.foto ? '<label class="bas-ae2-auto"><input type="checkbox" name="semFoto">Voltar à foto automática</label>' : ''}
       <span class="bas-ae2-pos"><b>${ci && ci.valor > 0 ? brl(ci.valor) : 'Sem saldo agora'}</b>${k ? orgPillK(k) : ''}</span></div>
-    ${k === 'vivo' ? '<p class="bas-ae-av">Vem do Open Finance: o banco segue atualizando saldo e movimentações. Mudar nome ou classe aqui não atrapalha.</p>' : ''}
+    ${k === 'vivo' ? '<p class="bas-ae-av">Vem do Open Finance: o banco segue atualizando saldo e movimentações. O nome e os valores seguem o banco; aqui você muda a classe e a foto.</p>' : ''}
     <p class="bas-ae2-h">Tipo</p><div class="bas-ae2-ts">${tipo('BOLSA DE VALORES', 'Bolsa', 'Ações, FIIs, ETFs', '<svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>')}${tipo('RENDA FIXA', 'Renda fixa', 'CDB, Tesouro, LCI', '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M4 10h16"/></svg>')}</div>
     <p class="bas-ae2-h">Classe</p><div class="bas-ae2-cs">${classes.map((c) => `<label class="bas-ae2-c"><input type="radio" name="classe" value="${esc(c)}" ${c === (a.classe || '') ? 'checked' : ''}><span><i style="--bc:${cor(c)}"></i>${esc(c)}</span></label>`).join('')}<label class="bas-ae2-c nova"><input type="radio" name="classe" value="__nova"><span><i></i>Nova classe</span></label></div>
     <div class="bas-ae-nova">${basCampo('classeNova', 'Nome da nova classe', '', 'placeholder="Ex.: Debêntures, Cripto"')}</div>`, { excluir: 'Excluir ativo' });
@@ -1811,7 +1821,8 @@ function basTelaAtivoEd(o) {
 function basSalvarAtivoEd(f, d, t, ok) {
   const nome = (d.nome || '').trim(); const classe = (d.classe === '__nova' ? d.classeNova || '' : d.classe || '').trim(); if (!nome || !classe) return basErro(f, d.classe === '__nova' ? 'Escreva o nome da nova classe.' : 'Preencha o nome e escolha a classe.');
   const a0 = S.plan.ativos.find((x) => x.id === t.id); if (!a0) return; const k0 = E.ativoKey(a0); const tipo = d.tipo === 'RENDA FIXA' ? 'RENDA FIXA' : 'BOLSA DE VALORES';
-  [...new Set([...Object.values(S.plans), S.plan])].forEach((pl) => (pl.ativos || []).forEach((x) => { if (x.id === a0.id) { x.nome = nome; x.classe = classe; x.tipo = tipo; } }));
+  const nomeF = orgDoAtivo(a0) === 'vivo' ? a0.nome : nome; // ativo do Open Finance: o nome é o do banco (é por ele que a próxima leitura acha o ativo)
+  [...new Set([...Object.values(S.plans), S.plan])].forEach((pl) => (pl.ativos || []).forEach((x) => { if (x.id === a0.id) { x.nome = nomeF; x.classe = classe; x.tipo = tipo; if (d.foto) x.foto = d.foto; else if (d.semFoto) delete x.foto; } }));
   const k1 = E.ativoKey(a0); if (k1 !== k0) { (S.profile.carteira || []).forEach((e) => { if (e.k === k0) e.k = k1; }); touch('profile'); }
   ok('Ativo atualizado.');
 }
@@ -3345,7 +3356,7 @@ function basTelaAtivo(o) {
   const a = S.plan.ativos.find((x) => x.id === o.id); if (!a) return basSumiu();
   // posição: o saldo que a carteira usa (banco pelo Open Finance, relatório ou o que você anotou); sem ele, o custo (aplicado menos resgatado)
   const CA = cartModel().items; const ci = CA.find((i) => i.a.id === a.id);
-  const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && ci.valor > 0 ? ci.valor : ult ? ult.c : 0; const i0 = S.plan.ativos.indexOf(a);
+  const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && !ci.auto ? ci.valor : ult ? Math.max(0, ult.c) : 0; /* saldo informado (até zero, quando vendeu tudo); sem ele, o custo */ const i0 = S.plan.ativos.indexOf(a);
   const R = S.basAtR || '1A'; const vis = R === 'Tudo' ? L : L.slice(-(R === '6M' ? 6 : 12)); const velas = (S.basAtModo || 'linha') === 'velas'; // linha é o padrão
   // gráfico: escala pela faixa visível (como numa corretora, não começa do zero)
   let lo = Math.min(...vis.map((p) => Math.min(p.o, p.c))); let hi = Math.max(...vis.map((p) => Math.max(p.o, p.c))); if (!(hi > lo)) { hi = lo + 1; }
@@ -3373,6 +3384,8 @@ function basTelaAtivo(o) {
   const soma = (f) => L.reduce((t, p) => t + f(p), 0); const apl = soma((p) => Math.max(0, p.ap)); const res = soma((p) => Math.max(0, -p.ap)); const prT = soma((p) => p.pr);
   const pr12 = L.slice(-12).reduce((t, p) => t + p.pr, 0); const tot = CA.reduce((t, i) => t + (+i.valor || 0), 0);
   const mesesAp = L.filter((p) => p.ap > 0).length;
+  // vendido: tinha movimento e hoje não tem nada; o resultado é o que voltou (resgates e proventos) menos o que entrou
+  const fora = !(pos > 0.005) && apl > 0; const ultRs = L.slice().reverse().find((p) => p.ap < 0); const result = res + prT - apl;
   // rentabilidade: o que o ativo rendeu sobre o que você pôs (saldo de hoje menos aplicado líquido); não é aporte
   const custo = apl - res; const rend = ci && ci.valor > 0 && custo > 0 ? pos - custo : null; const rendP = rend != null ? rend / custo : null;
   const k = (nome, v, sub) => `<span><small>${nome}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</span>`;
@@ -3388,10 +3401,11 @@ function basTelaAtivo(o) {
   const movs = mov.length ? basSecao('Movimentações', mov.length > 5 ? `<button class="bas-ult-ver" data-act="bas-at-movs">Ver tudo</button>` : '', `<ul class="card bas-pv2-ls">${mov.slice(0, 5).map(linha).join('')}</ul>${mov.length > 5 ? `<template id="bas-mv-tpl"><ul class="bas-pv2-ls">${mov.map(linhaT).join('')}</ul></template>` : ''}`) : basCard(basVazio('Nenhuma movimentação ainda.'));
   const pode = temRecurso('aporte_simples');
   const bar = pode ? `<div class="bas-at-bar"><button class="bas-at-b rs" ${basIr('aporte', { modo: 'nova', op: '-1', ativo: a.id })}>Resgatar</button><button class="bas-at-b ap" ${basIr('aporte', { modo: 'nova', op: '1', ativo: a.id })}>Aplicar</button></div>` : '';
-  return `<div class="bas-pg bas-pg-at"><div class="bas-gt-bg bas-pt-bg bas-at-bg">
+  return `<div class="bas-pg bas-pg-at${fora ? ' bas-at-fora' : ''}"><div class="bas-gt-bg bas-pt-bg bas-at-bg">
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b></b><span class="bas-noite-r"><button class="bell bas-cal-b" ${basIr('ativo-ed', { id: a.id })} aria-label="Editar ativo" title="Editar ativo">${I.edit}</button>${olhoHtml()}</span></header>
     <div class="bas-at-id">${basSemClasse(a) ? `<button class="bas-at-logo bas-sc" ${basIr('ativo-ed', { id: a.id })} aria-label="Sem classificação: classificar este ativo">${BAS_SC_IC}</button>` : `<span class="bas-at-logo" style="--bc:${PAL[i0 % 6]}" aria-hidden="true">${esc(basSigla(basNomeAt(a)))}${basLogoImg(a)}</span>`}<span><b>${esc(basNomeAt(a))}</b><small>${esc([a.classe, a.tipo === 'RENDA FIXA' ? 'Renda fixa' : a.tipo ? 'Bolsa' : ''].filter(Boolean).join(' · '))}</small></span></div>
-    <small class="bas-pv2-k" data-at="k">Sua posição</small>
+    ${fora ? `<div class="bas-at-vend"><span><b>Fora da carteira</b><small>Vendido${ultRs ? ` em ${esc(basAtMes(ultRs, true))}` : ''} · o histórico continua aqui</small></span><em class="${result >= 0 ? '' : 'neg'}"><small>Resultado</small>${result >= 0 ? '+' : '−'}${brl(Math.abs(result))}</em></div>` : ''}
+    <small class="bas-pv2-k" data-at="k">${fora ? 'Posição hoje' : 'Sua posição'}</small>
     <b class="bas-pv2-t" data-at="v">${basCent(pos)}</b>
     <p class="bas-pv2-var" data-at="s">${rendP != null ? `<span class="bas-ev-pct${rend >= 0 ? '' : ' neg'}">${rend >= 0 ? '↑' : '↓'} ${pct(Math.abs(rendP), 1)}</span><span>${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} de rentabilidade</span>` : '<span>Rentabilidade aparece quando o saldo de hoje for informado</span>'}</p>
     ${graf}
@@ -3571,7 +3585,7 @@ function basTelaProventos() {
     <div class="bas-pv2-g" role="group" aria-label="Proventos mês a mês. Toque num mês.">${barras}</div>`}
   </div><div class="bas-gt-folha">
     <div class="bas-pg-per bas-gt-acoes">${S.plan.ativos.length ? `<button class="bas-circ bas-en-bt" ${basIr('provento')}>${I.plus}<span>Registrar</span></button>` : `<button class="bas-circ bas-en-bt" data-act="bas-importar">${I_IMP}<span>Importar</span></button>`}</div>
-    ${L.length ? basSecao(`Quem pagou ${frase}`, `<small class="bas-pv2-q">${L.length} ${L.length === 1 ? 'ativo' : 'ativos'} · ${brl0(tl)}</small>`, `<ul class="card bas-pv2-ls">${L.map(linha).join('')}</ul>`) : basCard(basVazio(`Nenhum provento ${frase}.`))}
+    ${L.length ? basSecao(`Quem pagou ${frase}`, `<small class="bas-pv2-q">${L.length} ${L.length === 1 ? 'ativo' : 'ativos'}</small>`, `<ul class="card bas-pv2-ls">${L.map(linha).join('')}</ul>`) : basCard(basVazio(`Nenhum provento ${frase}.`))}
   </div></div>`;
 }
 // aportes mês a mês, no visual dos Proventos: o total do período (ou do mês tocado), as barras do ano (resgate em vermelho)

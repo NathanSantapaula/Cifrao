@@ -261,26 +261,36 @@ function ofPerPop(id) {
   const w = document.createElement('div'); w.className = 'bas-gp bas-pp of-pp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Histórico de ${nome}`);
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
     <div class="bas-pp-top">${bk.length ? `<span class="of-pilha-p">${bk.slice(0, 3).map((k) => instIcone(k)).join('')}</span>` : instIcone(it.inst && instDe(it.inst) ? it.inst : 'outra')}<span><b>${esc(nome)}</b><small>Quanto do histórico buscar</small></span></div>
-    <div class="of-pp-ops" role="radiogroup" aria-label="Período">${OF_MESES.map((m) => `<button type="button" role="radio" aria-checked="${m === atual}" data-act="of-periodo" data-id="${esc(id)}" data-v="${m}"><b>${m}</b><small>meses</small><em>desde ${esc(dataBR(ofDesde(m)).slice(3))}</em></button>`).join('')}</div>
+    <div class="of-pp-ops" role="radiogroup" aria-label="Período">${OF_MESES.map((m) => `<button type="button" role="radio" aria-checked="${!it.de && m === atual}" data-act="of-periodo" data-id="${esc(id)}" data-v="${m}"><b>${m}</b><small>meses</small><em>desde ${esc(dataBR(ofDesde(m)).slice(3))}</em></button>`).join('')}</div>
+    <details class="of-pp-cal"${it.de ? ' open' : ''}><summary>Escolher no calendário</summary><div class="of-pp-datas"><label><small>De</small><input type="date" name="of-de" value="${esc(it.de || ofDesde(atual))}" max="${new Date().toISOString().slice(0, 10)}"></label><label><small>Até</small><input type="date" name="of-ate" value="${esc(it.ate || new Date().toISOString().slice(0, 10))}" max="${new Date().toISOString().slice(0, 10)}"></label></div><button type="button" class="btn primary of-pp-ir" data-act="of-periodo-datas" data-id="${esc(id)}">Buscar esse período</button></details>
     <p class="of-pp-nota">O Open Finance guarda até 12 meses. Trocar o período busca os lançamentos e aportes desde a data escolhida; o que já entrou não se repete.</p></div>`;
   document.body.appendChild(w); if (typeof basGpArrastar === 'function') basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape' && typeof basGastoFechar === 'function') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   requestAnimationFrame(() => w.classList.add('on'));
 }
+async function ofPeriodoDatas(id) {
+  const it = ofItens().find((x) => x.id === id); const w = document.querySelector('.of-pp'); if (!it || !w) return;
+  const de = w.querySelector('[name="of-de"]').value; const ate = w.querySelector('[name="of-ate"]').value;
+  if (!de || !ate || de > ate) return toast('Escolha uma data inicial antes da final.');
+  if (Date.now() - Date.parse(de) > 370 * 864e5) toast('O Open Finance guarda até 12 meses: o que for mais antigo pode não vir.');
+  it.de = de; it.ate = ate; touch('profile'); document.querySelectorAll('.of-pp-ops button').forEach((b) => b.setAttribute('aria-checked', 'false'));
+  toast(`Buscando de ${dataBR(de)} a ${dataBR(ate)}…`); const n = await ofSincronizar(id, false, de, ate);
+  toast(n ? `${n} ${n === 1 ? 'lançamento novo' : 'lançamentos novos'} do período.` : 'Período atualizado.');
+}
 async function ofPeriodo(id, m) {
   const it = ofItens().find((x) => x.id === id); if (!it || !OF_MESES.includes(m)) return;
   document.querySelectorAll('.of-pp-ops button').forEach((b) => b.setAttribute('aria-checked', String(+b.dataset.v === m)));
-  if (m === ofMesesIt(it)) return; it.meses = m; touch('profile'); toast(`Buscando os últimos ${m} meses no banco…`);
+  if (m === ofMesesIt(it) && !it.de) return; it.meses = m; delete it.de; delete it.ate; touch('profile'); toast(`Buscando os últimos ${m} meses no banco…`);
   const n = await ofSincronizar(id, false, ofDesde(m)); toast(n ? `${n} ${n === 1 ? 'lançamento novo' : 'lançamentos novos'} do histórico.` : 'Histórico atualizado.');
 }
-async function ofSincronizar(id, pedir, desdeForcado) {
+async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
   const o = ofEstado(); const it = ofItens().find((x) => x.id === id); if (!it || o.sync[id] || !podeOF() || !S.plan) return 0;
   o.sync[id] = true; ofRepinta();
   try {
     if (pedir) { const st = await Store.pluggy({ acao: 'atualizar', itemId: id }).catch(() => null); if (st) it.status = st.status; }
     // depois da primeira leitura, busca só os últimos 10 dias (o banco às vezes lança com atraso)
     const desde = desdeForcado || (it.ultima ? new Date(it.ultima - 10 * 864e5).toISOString().slice(0, 10) : ofDesde(ofMesesIt(it)));
-    const d = await Store.pluggy({ acao: 'dados', itemId: id, ...(desde ? { desde } : {}) });
+    const d = await Store.pluggy({ acao: 'dados', itemId: id, ...(desde ? { desde } : {}), ...(ateForcado ? { ate: ateForcado } : {}) });
     const antes = Object.fromEntries((it.contas || []).map((c) => [c.id, c.inst]));
     it.contas = (d.contas || []).map((c) => Object.assign({}, c, { inst: antes[c.id] || ofInstPorNome(c.nome, it.inst) }));
     // bandeira do cartão (Visa, Mastercard, Elo) pelos dados do banco ou pelo nome, sem trocar a que o cliente escolheu
@@ -294,6 +304,8 @@ async function ofSincronizar(id, pedir, desdeForcado) {
     const r = FPIngest.processar(parsed, ingCtx());
     capCasar(r.transacoes);
     const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Open Finance' });
+    // vendido por inteiro no banco: saldo zero (sem isso a tela voltaria para o custo que sobrou da conta)
+    (d.investimentos || []).filter((i) => i.status === 'TOTAL_WITHDRAWAL').forEach((i) => { const sp = FPIngest.ativoPluggy(i); const a = (S.plan.ativos || []).find((z) => z.nome === sp.nome); if (a) Object.assign(cartEntry(E.ativoKey(a), true), { valor: 0, fonte: 'pluggy', em: Date.now() }); });
     (parsed.posicoes || []).forEach((p) => { const a = FPIngest.garantirAtivo(S.plan, p.ativo, uid); Object.assign(cartEntry(E.ativoKey(a), true), { valor: p.valor, fonte: 'pluggy', em: Date.now() }); });
     if (parsed.posicoes && parsed.posicoes.length && !res.anos.includes(S.year)) res.anos.push(S.year);
     ofMarcarAtivos(d.investimentos || [], it).forEach((y) => { if (!res.anos.includes(y)) res.anos.push(y); });
@@ -446,6 +458,9 @@ function ofTirarDuplicados(parsed) {
   Object.entries(S.plans).forEach(([y, pl]) => { let mudou = false;
     pl.ativos = (pl.ativos || []).filter((a) => {
       if (!/\(a classificar\)/i.test(a.nome || '')) return true; let tirou = false;
+      // só rendimento da conta (sem aporte), vindo do banco: não é provento de ativo; sai daqui (daqui pra frente entra como renda)
+      const soPr = !(a.ap || []).some((v) => v) && Object.keys(a.orgPr || {}).length && Object.values(a.orgPr).every((o) => o === 'pluggy');
+      if (soPr) { mudou = true; return false; }
       (a.ap || []).forEach((v, m) => { const k = `${y}-${String(m + 1).padStart(2, '0')}`; const org = (a.orgAp || {})[m];
         if (!v || org !== 'pluggy' || !inv[k] || Math.sign(inv[k]) !== Math.sign(v) || Math.abs(inv[k]) < Math.abs(v) - 0.01) return;
         inv[k] -= v; a.ap[m] = 0; delete a.orgAp[m]; mudou = tirou = true; });
@@ -461,6 +476,11 @@ function ofRenomearAtivos(invs) {
     Object.entries(S.plans).forEach(([y, pl]) => { const a = (pl.ativos || []).find((z) => z.nome === velho); if (!a || (pl.ativos || []).some((z) => z.nome === novo.nome)) return;
       const k0 = E.ativoKey(a); Object.assign(a, { nome: novo.nome, tipo: novo.tipo, classe: novo.classe });
       const e = (S.profile.carteira || []).find((x) => x.k === k0); if (e) { e.k = E.ativoKey(a); touch('profile'); }
+      if (+y === S.year) touch('plan'); else savePlanNow(+y).catch(() => {}); }); });
+  // classe antiga "CDB's" (juntava CDB, LCI e LCA) passa para a classe certa; a chave da carteira acompanha
+  invs.forEach((inv) => { const novo = FPIngest.ativoPluggy(inv); if (novo.classe === "CDB's") return;
+    Object.entries(S.plans).forEach(([y, pl]) => { const a = (pl.ativos || []).find((z) => z.nome === novo.nome && z.classe === "CDB's"); if (!a) return;
+      const k0 = E.ativoKey(a); a.classe = novo.classe; const e = (S.profile.carteira || []).find((x) => x.k === k0); if (e) { e.k = E.ativoKey(a); touch('profile'); }
       if (+y === S.year) touch('plan'); else savePlanNow(+y).catch(() => {}); }); });
 }
 // banco onde o investimento está: o que a Pluggy informa; senão, o único banco da conexão (MeuPluggy junta vários e aí não dá para saber)

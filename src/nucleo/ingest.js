@@ -292,7 +292,8 @@
     const nome = nomePluggy(inv).slice(0, 48); const sub = String(inv.subtype || '').toUpperCase();
     let a = ativoDeProduto(inv.name || inv.code);
     if (a.tipo === 'BOLSA DE VALORES') return a; // ticker reconhecido: o nome é o ticker
-    if (['CDB', 'LCI', 'LCA', 'LC', 'RDB', 'LIG'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: "CDB's" };
+    if (['CDB', 'LCI', 'LCA'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: sub }; // CDB, LCI e LCA cada um na sua classe
+    else if (['LC', 'RDB', 'LIG'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: 'LC/RDB' };
     else if (['CRI', 'CRA', 'DEBENTURES', 'DEBENTURE'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: 'Crédito privado' };
     else if (sub === 'TREASURY') a = { tipo: 'RENDA FIXA', classe: 'Tesouro Direto' };
     else if (/RETIREMENT|PGBL|VGBL/.test(sub)) a = { tipo: 'PREVIDÊNCIA', classe: 'Previdência' };
@@ -321,16 +322,18 @@
       (inv.transactions || []).forEach((m) => {
         const data = String(m.date || m.tradeDate || '').slice(0, 10); const v = Math.abs(+m.amount || +m.netAmount || (+m.value * +m.quantity) || 0);
         if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !v) return;
-        const tipo = String(m.type || '').toUpperCase(); const compra = tipo === 'BUY'; const venda = tipo === 'SELL';
-        const valor = compra ? -v : venda ? v : m.movementType === 'DEBIT' ? -v : v;
-        out.push({ data, descricao: `${compra ? 'Aplicação' : venda ? 'Resgate' : m.description || 'Movimentação'} · ${ativo.nome}`, valor: r2(valor), fitid: 'pluggy:' + m.id, origem: 'pluggy', preclassificado: true, ativo, quantidade: isFinite(+m.quantity) ? +m.quantity : null,
-          catTipo: 'variavel', area: '', sub: '', destino: compra || venda ? 'investimento' : 'ignorar', confianca: compra || venda ? 0.9 : 0.5, motivo: compra ? 'Aplicação informada pelo Open Finance' : venda ? 'Resgate informado pelo Open Finance' : 'Movimentação de investimento não reconhecida: confira' });
+        // tipos da Pluggy: BUY aplica; SELL e AMORTIZATION (devolução de parte, comum em FII e título) resgatam; INTEREST é provento
+        // (dividendo, aluguel de FII, JCP, cupom); TAX e TRANSFER (entre investimentos) não são dinheiro novo
+        const tipo = String(m.type || '').toUpperCase(); const compra = tipo === 'BUY'; const venda = tipo === 'SELL' || tipo === 'AMORTIZATION'; const prov = tipo === 'INTEREST';
+        const valor = compra ? -v : venda || prov ? v : m.movementType === 'DEBIT' ? -v : v;
+        out.push({ data, descricao: `${compra ? 'Aplicação' : venda ? 'Resgate' : prov ? 'Provento' : m.description || 'Movimentação'} · ${ativo.nome}`, valor: r2(valor), fitid: 'pluggy:' + m.id, origem: 'pluggy', preclassificado: true, ativo, quantidade: isFinite(+m.quantity) ? +m.quantity : null,
+          catTipo: 'variavel', area: '', sub: '', destino: compra || venda ? 'investimento' : prov ? 'provento' : 'ignorar', confianca: compra || venda || prov ? 0.9 : 0.5, motivo: compra ? 'Aplicação informada pelo Open Finance' : venda ? 'Resgate informado pelo Open Finance' : prov ? 'Provento informado pelo Open Finance' : 'Movimentação de investimento não reconhecida: confira' });
       });
     });
     // a saída da conta corrente para aplicar ("Aplicação CDB") é o mesmo dinheiro da compra que o investimento informa: conta uma vez só
     const movs = out.filter((t) => t.ativo);
     out.forEach((t) => { if (t.ativo || t.cartao) return; const dt = Date.parse(t.data);
-      if (algum(textoNorm(t.descricao), KW_INVEST) && movs.some((m) => Math.abs(Math.abs(m.valor) - Math.abs(t.valor)) < 0.01 && Math.abs(Date.parse(m.data) - dt) <= 5 * 864e5))
+      if ((algum(textoNorm(t.descricao), KW_INVEST) || algum(textoNorm(t.descricao), KW_PROVENTO)) && movs.some((m) => Math.abs(Math.abs(m.valor) - Math.abs(t.valor)) < 0.01 && Math.abs(Date.parse(m.data) - dt) <= 5 * 864e5))
         Object.assign(t, { preclassificado: true, destino: 'ignorar', catTipo: 'variavel', area: '', sub: '', ativo: null, confianca: 0.95, motivo: 'Já contado no investimento do Open Finance' }); });
     const posicoes = posicoesPluggy(d);
     if (!out.length && !posicoes.length) avisos.push('O banco ainda não enviou lançamentos nesse período. Se acabou de conectar, tente atualizar em alguns minutos.');
@@ -416,7 +419,7 @@
     const t = TICKER.exec(descN);
     if (t) return { nome: t[2], tipo: 'BOLSA DE VALORES', classe: /11$/.test(t[2]) ? 'Fundos Imobiliários' : 'Ações BR' };
     if (/TESOURO/.test(descN)) return { nome: 'Tesouro (a classificar)', tipo: 'RENDA FIXA', classe: 'Tesouro Direto' };
-    if (/\bCDB\b|\bLCI\b|\bLCA\b/.test(descN)) return { nome: 'Renda fixa (a classificar)', tipo: 'RENDA FIXA', classe: "CDB's" };
+    if (/\bCDB\b|\bLCI\b|\bLCA\b/.test(descN)) return { nome: 'Renda fixa (a classificar)', tipo: 'RENDA FIXA', classe: /\bLCI\b/.test(descN) ? 'LCI' : /\bLCA\b/.test(descN) ? 'LCA' : 'CDB' };
     return { nome: 'Aportes (a classificar)', tipo: 'RENDA FIXA', classe: 'Aplicações' };
   }
   function classificar(tx, ctx) {
@@ -426,7 +429,8 @@
     if (algum(n, KW_NEUTRO)) return base({ destino: 'ignorar', area: '', confianca: 0.95, motivo: 'Movimento neutro (fatura, saldo ou transferência própria)' });
     if (!saida) {
       if (algum(n, KW_ESTORNO)) return base({ destino: 'despesa', area: 'Outros', confianca: 0.7, motivo: 'Estorno reduz o gasto' });
-      if (algum(n, KW_PROVENTO)) return base({ destino: 'provento', ativo: especAtivo(n, ctx.ativos), confianca: 0.85, motivo: 'Dividendo ou rendimento' });
+      if (algum(n, KW_PROVENTO)) { const at = especAtivo(n, ctx.ativos); if (/\(a classificar\)/.test(at.nome)) return base({ destino: 'renda', catTipo: 'extra', area: 'Rendimentos', confianca: 0.7, motivo: 'Rendimento da conta (sem ativo identificado)' });
+        return base({ destino: 'provento', ativo: at, confianca: 0.85, motivo: 'Dividendo ou rendimento' }); }
       if (algum(n, KW_INVEST)) return base({ destino: 'investimento', ativo: especAtivo(n, ctx.ativos), confianca: 0.8, motivo: 'Resgate de investimento' });
       if (algum(n, KW_SALARIO)) return base({ destino: 'renda', catTipo: 'fixa', area: 'Salário', confianca: 0.9, motivo: 'Salário ou remuneração' });
       return base({ destino: 'renda', catTipo: 'extra', area: 'Outras entradas', confianca: 0.45, motivo: 'Entrada: confirme se é renda' });
@@ -567,6 +571,7 @@
     return n;
   }
 
-  const api = { parseB3, parsePluggy, lerAvisoGasto, ativoPluggy, detalhePluggy, nomePluggyAntigo, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
+  const CLASSES = ['CDB', 'LCI', 'LCA', 'LC/RDB', 'Tesouro Direto', 'Crédito privado', 'Poupança', 'COE', 'Ações', 'Fundos Imobiliários', 'ETFs', 'BDRs', 'Fundos de investimento', 'Previdência', 'Internacional', 'Cripto'];
+  const api = { CLASSES, parseB3, parsePluggy, lerAvisoGasto, ativoPluggy, detalhePluggy, nomePluggyAntigo, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPIngest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

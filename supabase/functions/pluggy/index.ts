@@ -83,14 +83,15 @@ Deno.serve(async (req) => {
       if (!itemId) return json({ erro: 'Conexão inválida.' }, 400);
       if (!(await dono(sb, key, itemId, user.id))) return json({ erro: 'Conexão de outro usuário.' }, 403); // o itemId vem do navegador: nunca confiar nele sozinho
       const item = await get(key, '/items/' + itemId);
-      const desde = /^\d{4}-\d{2}-\d{2}$/.test(p.desde ?? '') ? p.desde : new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
+      const desde = /^\d{4}-\d{2}-\d{2}$/.test(p.desde ?? '') ? p.desde : new Date(Date.now() - 365 * 864e5).toISOString().slice(0, 10);
+      const ate = /^\d{4}-\d{2}-\d{2}$/.test(p.ate ?? '') ? p.ate : ''; // período escolhido no calendário (opcional)
       // deno-lint-ignore no-explicit-any
       const contas = (await todas(key, '/accounts?itemId=' + itemId, 'page')) as any[];
       const transacoes: unknown[] = [];
       // deno-lint-ignore no-explicit-any
       const faturas: Record<string, any[]> = {};
       for (const c of contas) {
-        const t = await todas(key, `/v2/transactions?accountId=${c.id}&dateFrom=${desde}`, 'after');
+        const t = await todas(key, `/v2/transactions?accountId=${c.id}&dateFrom=${desde}${ate ? `&dateTo=${ate}` : ''}`, 'after');
         transacoes.push(...t.map((x) => ({ ...(x as object), contaId: c.id, contaTipo: c.type, contaNome: c.name })));
         // deno-lint-ignore no-explicit-any
         if (c.type === 'CREDIT') faturas[c.id] = ((await get(key, '/bills?accountId=' + c.id).catch(() => ({ results: [] }))).results ?? []).slice(-3).map((b: any) => ({ vencimento: String(b.dueDate ?? '').slice(0, 10), valor: b.totalAmount ?? null, minimo: b.minimumPaymentAmount ?? null }));
@@ -99,7 +100,12 @@ Deno.serve(async (req) => {
       const investimentos = await todas(key, '/investments?itemId=' + itemId, 'page').catch(() => []);
       // as movimentações embutidas estão obsoletas e costumam vir vazias: busca no endpoint próprio (aportes e resgates de cada mês)
       // deno-lint-ignore no-explicit-any
-      for (const inv of investimentos as any[]) if (!(inv.transactions ?? []).length) inv.transactions = await todas(key, `/investments/${inv.id}/transactions`, 'page').catch(() => []);
+      for (const inv of investimentos as any[]) { // a lista própria é a completa; junta com a embutida sem repetir id
+        const proprias = await todas(key, `/investments/${inv.id}/transactions`, 'page').catch(() => []) as any[];
+        const ids = new Set(proprias.map((m) => m.id)); inv.transactions = proprias.concat((inv.transactions ?? []).filter((m: any) => !ids.has(m.id))); }
+      // conferência sem dado pessoal: quantos movimentos de cada tipo por tipo de investimento
+      const tiposMov: Record<string, number> = {}; for (const inv of investimentos as any[]) for (const m of inv.transactions ?? []) { const k = `${inv.type}/${inv.subtype ?? ''}:${m.type}/${m.movementType ?? ''}`; tiposMov[k] = (tiposMov[k] ?? 0) + 1; }
+      console.log('pluggy movimentos', JSON.stringify({ porTipo: tiposMov, invPorStatus: (investimentos as any[]).reduce((o: any, i: any) => { o[`${i.type}:${i.status}`] = (o[`${i.type}:${i.status}`] ?? 0) + 1; return o; }, {}) }));
       console.log('pluggy dados', JSON.stringify({ status: item.status, exec: item.executionStatus, produtos: item.products, coletado: item.resourcesCollectedAt, contas: contas.length, tipos: contas.map((c) => c.type), transacoes: transacoes.length, investimentos: (investimentos as unknown[]).length }));
       // deno-lint-ignore no-explicit-any
       const cd = (c: any) => c.creditData ? { limite: c.creditData.creditLimit ?? null, disponivel: c.creditData.availableCreditLimit ?? null, fechamento: String(c.creditData.balanceCloseDate ?? '').slice(0, 10), vencimento: String(c.creditData.balanceDueDate ?? '').slice(0, 10), bandeira: c.creditData.brand ?? '' } : null;

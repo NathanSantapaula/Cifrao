@@ -5591,3 +5591,34 @@ body:has(.bas-pg-ctw) #main, body:has(.bas-pg-ctw) #view { padding-bottom: 0 !im
 .bas-ap-g2 button.on i { opacity: 1; box-shadow: 0 0 0 2px #fff, 0 0 22px var(--accent) !important; }
 .bas-ap-g2 button:nth-child(-n+2) small { left: 0; translate: 0 0; }
 .bas-ap-g2 button:nth-last-child(-n+2) small { left: auto; right: 0; translate: 0 0; }
+/* proventos: a etiqueta do mês tocado fica sempre por cima das outras barras */
+.bas-pv2-g button.on { z-index: 3; } .bas-pv2-g small { z-index: 4; }
+/* Investido: mês sem aporte continua com o bloco e o botão */
+.bas-inv-vz { display: grid; justify-items: center; gap: 4px; padding: 18px 8px 8px; text-align: center; }
+.bas-inv-vz span { display: grid; place-items: center; width: 44px; height: 44px; margin-bottom: 4px; border-radius: 14px; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); } .bas-inv-vz svg { width: 22px; height: 22px; }
+.bas-inv-vz b { font-size: 15px; } .bas-inv-vz small { font-size: 13px; color: var(--ink-3); }
+/* editar ativo: trocar a foto */
+.bas-ae2-ft { grid-column: 2; display: flex; flex-wrap: wrap; gap: 8px; }
+.bas-ae2-fb { display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 999px; font-size: 13px; font-weight: 650; color: var(--accent, #3D9DFF); background: color-mix(in srgb, var(--accent, #3D9DFF) 14%, transparent); cursor: pointer; }
+.bas-ae2-fb.rm { color: var(--ink-2); background: color-mix(in srgb, var(--ink) 8%, transparent); } .bas-ae2-fb.rm:has(input:checked) { color: #fff; background: var(--ink-3); }
+.bas-ae2-nome input[readonly] { border-bottom-color: transparent; color: var(--ink-2); }
+.bas-lg-img.sua { transform: none; }
+.bas-ae2-hero .bas-at-logo { grid-row: span 3; }
+/* abas: o fim da página encosta logo acima da barra de baixo (sem a sobra de ~40px que ficava em todas) */
+body[data-ui="basico"] .main { padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px)); }
+body[data-ui="basico"] #view { padding-bottom: 0; }
+body[data-ui="basico"] .bas-gt-folha { padding-bottom: 8px; }
+/* foto do ativo: o próprio ícone é o botão, com selo de câmera */
+.bas-ae2-ft2 { position: relative; grid-row: span 2; cursor: pointer; }
+.bas-ae2-ft2 .bas-at-logo { width: 64px; min-width: 64px; height: 64px; border-radius: 20px; font-size: 16px; }
+.bas-ae2-cam { position: absolute; right: -6px; bottom: -6px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; background: var(--accent, #3D9DFF); box-shadow: 0 0 0 3px var(--surface), 0 4px 10px -2px rgba(0, 0, 0, .5); }
+.bas-ae2-cam svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linejoin: round; }
+.bas-ae2-ft2:active .bas-at-logo { transform: scale(.96); }
+.bas-ae2-auto { grid-column: 2; display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--ink-3); cursor: pointer; } .bas-ae2-auto input { accent-color: var(--accent); }
+/* ativo vendido: topo sem cor e um aviso de vidro com o resultado */
+.bas-at-fora .bas-gt-bg { filter: saturate(.15) brightness(.85); }
+.bas-at-vend { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 0 14px; padding: 12px 14px; border-radius: 18px; background: rgba(255, 255, 255, .1); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .22); }
+.bas-at-vend > span { display: grid; gap: 2px; } .bas-at-vend b { font-size: 15px; color: #fff; } .bas-at-vend small { font-size: 12px; color: rgba(255, 255, 255, .7); }
+.bas-at-vend em { display: grid; justify-items: end; font-style: normal; font-size: 16px; font-weight: 750; color: #fff; white-space: nowrap; } .bas-at-vend em.neg { color: #FFB4B4; }
+.bas-at-fora .bas-pv2-var { display: none; }
+.bas-ae2-hero > .bas-ae2-ft2 { grid-row: span 3; } .bas-ae2-pos { grid-column: 2; }

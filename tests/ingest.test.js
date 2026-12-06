@@ -130,6 +130,11 @@ ok(pg.transacoes[0].fitid === 'pluggy:a1' && I.parsePluggy({}).avisos.length ===
 const pgd = I.parsePluggy({ transacoes: [{ id: 'c1', date: '2026-10-03', description: 'APLICACAO CDB', amount: 1000, type: 'DEBIT', contaId: 'cc', contaTipo: 'BANK' }, { id: 'c2', date: '2026-10-03', description: 'APLICACAO CDB', amount: 300, type: 'DEBIT', contaId: 'cc', contaTipo: 'BANK' }],
   investimentos: [{ id: 'i1', name: 'CDB X', type: 'FIXED_INCOME', subtype: 'CDB', balance: 1010, transactions: [{ id: 'm1', date: '2026-10-04', type: 'BUY', amount: 1000 }] }] });
 ok(pgd.transacoes.find((t) => t.fitid === 'pluggy:c1').destino === 'ignorar' && !pgd.transacoes.find((t) => t.fitid === 'pluggy:c2').preclassificado, 'Pluggy: aplicação da conta já contada no investimento não entra de novo');
+// FII: venda, amortização e aluguel (INTEREST) entram como resgate, resgate e provento
+const pgf = I.parsePluggy({ investimentos: [{ id: 'f1', name: 'MXRF11', code: 'MXRF11', type: 'EQUITY', subtype: 'REAL_ESTATE_FUND', balance: 0, transactions: [
+  { id: 's1', date: '2026-09-02', type: 'SELL', movementType: 'DEBIT', amount: 500 }, { id: 'a1', date: '2026-09-05', type: 'AMORTIZATION', amount: 20 }, { id: 'i1', date: '2026-09-15', type: 'INTEREST', amount: 9.5 }] }] });
+const fx = (id) => pgf.transacoes.find((t) => t.fitid === 'pluggy:' + id);
+ok(fx('s1').destino === 'investimento' && fx('s1').valor === 500 && fx('a1').destino === 'investimento' && fx('a1').valor === 20 && fx('i1').destino === 'provento' && fx('i1').valor === 9.5, 'Pluggy: venda, amortização e aluguel de FII contam');
 const pgc = I.parsePluggy({ transacoes: [{ id: 'p1', date: '2026-05-10', description: 'MERCADO', amount: 50, type: 'DEBIT', status: 'PENDING', contaId: 'k', contaTipo: 'CREDIT' }, { id: 'p2', date: '2026-05-10', description: 'IFOOD', amount: 40, type: 'DEBIT', contaId: 'k', contaTipo: 'CREDIT' }] });
 const pgk = (d) => I.processar(I.parsePluggy({ transacoes: [{ id: 'p2', date: '2026-05-10', description: d, amount: 40, type: 'DEBIT', contaId: 'k', contaTipo: 'CREDIT' }] }), { planos: {} }).transacoes[0].chave;
 ok(pgc.transacoes.length === 1 && pgc.transacoes[0].conta === 'k' && pgc.transacoes[0].cartao === true && pgk('IFOOD') === pgk('IFOOD *RESTAURANTE SP'), 'Pluggy: pula pendente, guarda conta e cartão, chave pelo id');

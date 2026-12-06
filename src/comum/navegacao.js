@@ -167,6 +167,7 @@ function onClick(e) {
       case 'of-sync-todos': ofSincronizarTodos(true); break;
       case 'of-periodo': ofPeriodo(ds.id, +ds.v); break;
       case 'of-per-pop': ofPerPop(ds.id); break;
+      case 'of-periodo-datas': ofPeriodoDatas(ds.id); break;
       case 'of-remover': ofRemover(ds.id); break;
       case 'cap-confirmar': capConfirmar(ds.id); break;
       case 'cap-descartar': capDescartar(ds.id); break;

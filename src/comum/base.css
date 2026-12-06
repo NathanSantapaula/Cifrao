@@ -3658,3 +3658,11 @@ button.of-card:active { transform: scale(.97); }
 .of-pp-ops button[aria-checked="true"] { color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--accent, #3D9DFF) 90%, #fff 10%), color-mix(in srgb, var(--accent, #3D9DFF) 70%, #000)); box-shadow: 0 12px 28px -12px var(--accent, #3D9DFF), inset 0 1px 0 rgba(255, 255, 255, .45); }
 .of-pp-ops button[aria-checked="true"] em { opacity: .85; }
 .of-pp-nota { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; opacity: .55; text-align: center; }
+/* período do Open Finance pelo calendário */
+.of-pp-cal { margin: 0 0 12px; border-radius: 20px; background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }
+.of-pp-cal summary { list-style: none; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; font-size: 14.5px; font-weight: 650; cursor: pointer; }
+.of-pp-cal summary::-webkit-details-marker { display: none; } .of-pp-cal summary::after { content: "›"; font-size: 18px; opacity: .5; transition: rotate 180ms ease; } .of-pp-cal[open] summary::after { rotate: 90deg; }
+.of-pp-datas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 0 14px; }
+.of-pp-datas label { display: grid; gap: 4px; } .of-pp-datas small { font-size: 12px; opacity: .6; }
+.of-pp-datas input { height: 44px; padding: 0 10px; border: 0; border-radius: 14px; font: inherit; font-size: 15px; color: inherit; background: rgba(255, 255, 255, .08); color-scheme: dark; }
+.of-pp-ir { width: calc(100% - 28px); margin: 12px 14px 14px; }
