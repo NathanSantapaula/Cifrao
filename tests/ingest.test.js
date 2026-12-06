@@ -125,6 +125,17 @@ ok(pg.formato === 'pluggy' && pg.transacoes.length === 5, 'Pluggy: lê transaç�
 ok(pg.transacoes[0].valor === -120.5 && pg.transacoes[1].valor === 5000 && pg.transacoes[2].valor === -55.9 && pg.transacoes[0].data === '2026-05-10', 'Pluggy: sinais de conta e cartão (compra no cartão é saída)');
 ok(pg.transacoes[3].valor === -1000 && pg.transacoes[3].destino === 'investimento' && pg.transacoes[3].ativo.classe === "CDB's" && pg.transacoes[4].valor === 300, 'Pluggy: aplicação é aporte, resgate reduz o aporte');
 ok(pg.transacoes[0].fitid === 'pluggy:a1' && I.parsePluggy({}).avisos.length === 1, 'Pluggy: id estável contra duplicidade e aviso sem dados');
+// Contas conectadas: pendente fica de fora; conta e cartão vêm junto; a chave é o id do banco, mesmo se a descrição mudar
+const pgc = I.parsePluggy({ transacoes: [{ id: 'p1', date: '2026-05-10', description: 'MERCADO', amount: 50, type: 'DEBIT', status: 'PENDING', contaId: 'k', contaTipo: 'CREDIT' }, { id: 'p2', date: '2026-05-10', description: 'IFOOD', amount: 40, type: 'DEBIT', contaId: 'k', contaTipo: 'CREDIT' }] });
+const pgk = (d) => I.processar(I.parsePluggy({ transacoes: [{ id: 'p2', date: '2026-05-10', description: d, amount: 40, type: 'DEBIT', contaId: 'k', contaTipo: 'CREDIT' }] }), { planos: {} }).transacoes[0].chave;
+ok(pgc.transacoes.length === 1 && pgc.transacoes[0].conta === 'k' && pgc.transacoes[0].cartao === true && pgk('IFOOD') === pgk('IFOOD *RESTAURANTE SP'), 'Pluggy: pula pendente, guarda conta e cartão, chave pelo id');
+// aviso de compra do celular
+const av = (x) => I.lerAvisoGasto(x);
+ok(av('Compra aprovada de R$ 58,90 em IFOOD *RESTAURANTE.').valor === 58.9 && av('Compra aprovada de R$ 58,90 em IFOOD *RESTAURANTE.').loja === 'IFOOD *RESTAURANTE', 'Aviso: valor e loja da compra aprovada');
+ok(av('Apple Pay: R$ 1.234,50 em Uber').valor === 1234.5 && av('Apple Pay: R$ 1.234,50 em Uber').loja === 'Uber', 'Aviso: milhar e loja no fim');
+ok(av('Compra de R$ 23,50 APROVADA em PADARIA SOL com o cartão final 1234').loja === 'PADARIA SOL', 'Aviso: corta o final do cartão');
+ok(av('Compra de R$ 58,90 APROVADA em IFOOD para o cartão com final 1234').loja === 'IFOOD' && av('IFOOD R$ 58,90 com Nubank •••• 9876').loja === 'IFOOD' && av('Google Wallet: R$ 12,00').loja === 'Compra no cartão', 'Aviso: formato Nubank e carteira digital');
+ok(av('Pix recebido de R$ 100,00') === null && av('Compra recusada R$ 50,00 em Loja') === null && av('Sua fatura fechou') === null, 'Aviso: ignora o que não é compra');
 const pgp = I.processar(I.parsePluggy({ transacoes: [{ id: 'z', date: '2026-05-10', description: 'UBER TRIP', amount: -30, type: 'DEBIT', contaTipo: 'BANK' }] }), { planos: {}, permiteInvest: true });
 ok(pgp.transacoes[0].destino === 'despesa', 'Pluggy: passa pela mesma categorização dos extratos');
 const pos = I.posicoesPluggy({ investimentos: [{ name: 'CDB Banco X', balance: 1234.567, status: 'ACTIVE', type: 'FIXED_INCOME' }, { name: 'Fundo Y', balance: 500, type: 'MUTUAL_FUND' }, { name: 'PGBL Z', balance: 900, type: 'SECURITY', subtype: 'PGBL' }, { name: 'Resgatado', balance: 0, status: 'TOTAL_WITHDRAWAL' }] });

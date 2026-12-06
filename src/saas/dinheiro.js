@@ -557,6 +557,7 @@ function instAdmHtml() {
   const e = (S.profile && S.profile.instEstilo) || 'auto';
   return `<section class="dr-sec"><h3>Minhas instituições</h3><p class="mmsg">Bancos, cartões e carteiras que você usa. Só eles aparecem ao lançar um gasto.</p>
     <div class="inst-pills">${instTodasHtml('data-inst-minha')}</div>
+    ${temRecurso('open_finance') ? '<p class="keep"><button type="button" class="btn sm" data-act="of-abrir">Contas conectadas (Open Finance)</button></p>' : ''}
     <div class="ap-linha inst-estilo"><span>Ícones</span><div class="seg" role="group" aria-label="Estilo dos ícones">${INST_ESTILOS.map(([v, l]) => `<button class="${e === v ? 'on' : ''}" data-act="inst-estilo" data-v="${v}" aria-pressed="${e === v}">${l}</button>`).join('')}</div></div></section>`;
 }
 // Novo gasto: um formulário só para o gasto do dia (lançamento com data), o previsto de todo mês e o parcelado.

@@ -284,10 +284,11 @@
   function parsePluggy(d) {
     d = d || {}; const out = []; const avisos = [];
     (d.transacoes || []).forEach((t) => {
+      if (t.status === 'PENDING') return; // pendente pode voltar com outro id ao ser lançado: entra só quando o banco confirma
       const data = String(t.date || '').slice(0, 10); const v = +t.amount; if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !isFinite(v)) return;
       const cartao = t.contaTipo === 'CREDIT';
       const valor = cartao ? -v : t.type === 'DEBIT' ? -Math.abs(v) : t.type === 'CREDIT' ? Math.abs(v) : v;
-      out.push({ data, descricao: String(t.description || t.descriptionRaw || '(sem descrição)').trim(), valor: r2(valor), fitid: 'pluggy:' + t.id, origem: 'pluggy' });
+      out.push({ data, descricao: String(t.description || t.descriptionRaw || '(sem descrição)').trim(), valor: r2(valor), fitid: 'pluggy:' + t.id, origem: 'pluggy', conta: t.contaId || '', cartao });
     });
     (d.investimentos || []).forEach((inv) => {
       const ativo = ativoPluggy(inv);
@@ -303,6 +304,20 @@
     const posicoes = posicoesPluggy(d);
     if (!out.length && !posicoes.length) avisos.push('O banco ainda não enviou lançamentos nesse período. Se acabou de conectar, tente atualizar em alguns minutos.');
     return { formato: 'pluggy', tipoConta: 'extrato', banco: d.banco || '', transacoes: out, posicoes, avisos, mapeamento: null };
+  }
+  /* Aviso de compra do celular (notificação do banco ou da Wallet, ou o Atalhos do iPhone): tira valor e loja.
+     "Compra aprovada de R$ 58,90 em IFOOD *RESTAURANTE" / "Apple Pay: R$ 23,50 em Uber". Devolve null se não for compra. */
+  function lerAvisoGasto(texto) {
+    const t = String(texto || '').replace(/\s+/g, ' ').trim(); if (!t || t.length > 400) return null;
+    if (/estorn|reembols|pix recebid|transfer[eê]ncia recebid|dep[oó]sito|cr[eé]dito em conta|fatura (fechou|dispon)|pagamento (da fatura|recebido)|recusad|negad|n[aã]o aprovad/i.test(t)) return null;
+    const m = /R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})|\d+(?:[.,]\d{2})?)/i.exec(t); if (!m) return null;
+    const valor = numeroBR(m[1]); if (!(valor > 0) || valor > 1e6) return null;
+    const depois = t.slice(m.index + m[0].length); const antes = t.slice(0, m.index);
+    let loja = (/^\s*(?:aprovad[ao]\s+)?(?:em|no|na|at)\s+(.+?)(?:\s+(?:em|no dia|às|as|com o cart[aã]o|com cart[aã]o|para o cart[aã]o|no cart[aã]o|cart[aã]o final|com final|final)\s|[.,;!]\s|[.!]?$)/i.exec(depois) || /(?:em|no|na)\s+([^,.;]+?)\s*[:\-–]?\s*$/i.exec(antes) || [])[1] || '';
+    // carteira digital: a loja vem no título, antes do valor ("IFOOD R$ 58,90 com Nubank")
+    const tit = antes.replace(/[:\-–·|]\s*$/, '').trim(); if (!loja && tit && tit.length <= 40 && !/compra|aprovad|cart[aã]o|pagamento|apple pay|google|wallet|carteira|transa[cç]/i.test(tit)) loja = tit;
+    loja = loja.replace(/\s+(?:foi aprovad[ao]|aprovad[ao]).*$/i, '').trim().slice(0, 60);
+    return { valor: r2(valor), loja: loja || 'Compra no cartão' };
   }
   /* Planilha (.xlsx) já convertida em linhas: B3 primeiro; senão, o mesmo caminho do CSV. */
   function parseTabela(linhas, opt) {
@@ -417,7 +432,8 @@
 
   function processar(parsed, ctx) {
     ctx = ctx || {}; const txs = parsed.transacoes.map((t, i) => Object.assign({}, t, { idx: i })); const cont = {};
-    txs.forEach((t) => { const b = hash53(`${t.data}|${t.valor.toFixed(2)}|${norm(t.descricao)}|${t.fitid || ''}`); cont[b] = (cont[b] || 0) + 1; t.chave = b + '#' + cont[b]; });
+    // Open Finance: a chave é o id do banco (a descrição pode mudar entre uma leitura e outra)
+    txs.forEach((t) => { const b = hash53(t.origem === 'pluggy' && t.fitid ? t.fitid : `${t.data}|${t.valor.toFixed(2)}|${norm(t.descricao)}|${t.fitid || ''}`); cont[b] = (cont[b] || 0) + 1; t.chave = b + '#' + cont[b]; });
     txs.forEach((t) => {
       if (!t.preclassificado) Object.assign(t, classificar(t, ctx));
       t.ano = +t.data.slice(0, 4); t.mes = +t.data.slice(5, 7) - 1; const plan = ctx.planos && ctx.planos[t.ano];
@@ -468,11 +484,12 @@
       } else if (t.destino === 'renda') {
         const cat = catRendaId(plan, t.catTipo === 'fixa' ? 'fixa' : 'extra'); const nome = t.itemRenda || nomeRenda(t.descricao, t.area); plan.rendas = plan.rendas || [];
         let it = plan.rendas.find((x) => x.cat === cat && norm(x.nome) === norm(nome)); if (!it) { it = { id: ctx.newId(), cat, nome, fonte: 'Importado', valores: z() }; plan.rendas.push(it); }
-        it.valores[t.mes] = r2((it.valores[t.mes] || 0) + t.valor); res.rendas++; res.valores.rendas = r2(res.valores.rendas + t.valor);
+        it.valores[t.mes] = r2((it.valores[t.mes] || 0) + t.valor); it.org = Object.assign({}, it.org, { [t.mes]: t.origem || 'import' }); res.rendas++; res.valores.rendas = r2(res.valores.rendas + t.valor);
       } else if (t.destino === 'investimento' || t.destino === 'provento') {
         const a = garantirAtivo(plan, t.ativo || especAtivo(textoNorm(t.descricao), plan.ativos), ctx.newId);
-        if (t.destino === 'investimento') { a.ap[t.mes] = r2((a.ap[t.mes] || 0) - t.valor); res.investimentos++; res.valores.investimentos = r2(res.valores.investimentos - t.valor); }
-        else { a.pr[t.mes] = r2((a.pr[t.mes] || 0) + Math.abs(t.valor)); res.proventos++; res.valores.proventos = r2(res.valores.proventos + Math.abs(t.valor)); }
+        // de onde veio o valor do mês (Open Finance, arquivo...): a tela mostra o selo; editar a célula à mão vira 'manual'
+        if (t.destino === 'investimento') { a.orgAp = Object.assign({}, a.orgAp, { [t.mes]: t.origem || 'import' }); a.ap[t.mes] = r2((a.ap[t.mes] || 0) - t.valor); res.investimentos++; res.valores.investimentos = r2(res.valores.investimentos - t.valor); }
+        else { a.orgPr = Object.assign({}, a.orgPr, { [t.mes]: t.origem || 'import' }); a.pr[t.mes] = r2((a.pr[t.mes] || 0) + Math.abs(t.valor)); res.proventos++; res.valores.proventos = r2(res.valores.proventos + Math.abs(t.valor)); }
       }
       plan.ingestao.chaves[t.chave] = t.data;
     });
@@ -517,6 +534,6 @@
     return n;
   }
 
-  const api = { parseB3, parsePluggy, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
+  const api = { parseB3, parsePluggy, lerAvisoGasto, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPIngest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

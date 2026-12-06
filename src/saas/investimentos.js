@@ -397,7 +397,7 @@ function cartCampoVivo(t) {
 function cartCampoGravar(t) {
   const e = cartEntry(t.dataset.k, true); const campo = t.dataset.cartv; const txt = String(t.value || '').trim();
   if (campo === 'alvo') { const v = t.type === 'range' ? +t.value : E.parseValor(txt); if (Number.isNaN(v) || v < 0 || v > 100) { toast('Informe um alvo entre 0 e 100%.'); render(); return; } e.alvo = E.r2(v); }
-  else if (campo === 'valor') { if (oculto() && !txt) return; if (!txt) { e.valor = null; } else { const v = parseReais(txt); if (Number.isNaN(v) || v < 0) { toast('Valor inválido. Use números como 1.234,56'); render(); return; } e.valor = E.r2(v); } }
+  else if (campo === 'valor') { if (oculto() && !txt) return; if (!txt) { e.valor = null; } else { const v = parseReais(txt); if (Number.isNaN(v) || v < 0) { toast('Valor inválido. Use números como 1.234,56'); render(); return; } e.valor = E.r2(v); } delete e.fonte; }
   else if (campo === 'preco') { if (!txt) e.preco = null; else { const v = parseReais(txt); if (Number.isNaN(v) || v < 0) { toast('Preço inválido.'); render(); return; } e.preco = v > 0 ? E.r2(v) : null; } }
   touch('profile'); renderLater();
 }

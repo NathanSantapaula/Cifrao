@@ -90,35 +90,287 @@ async function ingPDFLocal(file) {
   } catch (e) { S.ing = { estado: 'erro', nome: file.name, msg: 'Não foi possível ler este PDF. Tente exportar em CSV ou OFX no app do banco.' }; }
 }
 
-/* Open Finance (Pluggy): conectar banco uma vez e trazer os lançamentos para a mesma prévia (nada é gravado sem conferir) */
+/* Open Finance (Pluggy): Contas conectadas. Fica fora da importação: os lançamentos entram direto, sem prévia
+   (decisão do Nathan); a chave de cada transação (o id do banco) impede repetir. Sincroniza ao abrir, a cada
+   30 min com o app aberto e no botão Atualizar. Cada conta guarda a instituição (`inst`), que vira o cartão dos gastos. */
 const OF_SDK = { src: 'https://cdn.pluggy.ai/pluggy-connect/v2.11.0/pluggy-connect.js', sri: 'sha384-rDtJqPxBmZdyFCZ0p2es0NV3LAJtP1T7bhxJEKTYrz1QNNQVeOjf1AJX46jG6GDh' };
+const OF_AUTO_MIN = 30; // minutos entre as sincronizações automáticas
 const podeOF = () => Store.mode === 'cloud' && !!(CFG.openFinance && CFG.openFinance.ativo);
+const ofItens = () => (S.profile && Array.isArray(S.profile.pluggyItens) ? S.profile.pluggyItens : []);
+const ofEstado = () => (S.of = S.of || { tela: 'lista', sync: {}, busca: '' });
 function ofSdk() {
   if (window.PluggyConnect) return Promise.resolve(); if (ofSdk.p) return ofSdk.p;
   ofSdk.p = new Promise((res, rej) => { const s = document.createElement('script'); s.src = OF_SDK.src; s.integrity = OF_SDK.sri; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer'; s.onload = res; s.onerror = () => { ofSdk.p = null; rej(new Error('sdk')); }; document.head.appendChild(s); });
   return ofSdk.p;
 }
-function ofHtml() {
-  if (!podeOF()) return '';
-  if (!temRecurso('open_finance')) return `<p class="cap">Conectar banco direto (Open Finance) faz parte do plano ${esc(nomePlano(planoMinimoDe('open_finance')))}.</p>`;
-  const itens = S.profile.pluggyItens || [];
-  return `<div class="ing-of"><p class="cap"><b>Open Finance:</b> conecte banco, cartão ou corretora uma vez e traga os lançamentos sem baixar extrato.</p>
-    ${itens.map((it) => `<p class="ing-opts"><b>${esc(it.nome)}</b><button class="btn sm" data-act="of-ler" data-id="${esc(it.id)}">Atualizar</button><button class="lnk" data-act="of-remover" data-id="${esc(it.id)}">Desconectar</button></p>`).join('')}
-    <button class="btn" data-act="of-conectar">Conectar banco</button></div>`;
+// "agora", "há 12 min", "há 3 h", "em 04/12"
+function ofHa(ts) {
+  if (!ts) return 'ainda não atualizado'; const m = Math.round((Date.now() - ts) / 6e4);
+  return m < 1 ? 'atualizado agora' : m < 60 ? `atualizado há ${m} min` : m < 1440 ? `atualizado há ${Math.round(m / 60)} h` : `atualizado em ${dataBR(new Date(ts).toISOString().slice(0, 10)).slice(0, 5)}`;
 }
-async function ofConectar() {
+// instituição pelo nome da conta ou do banco ("Nubank Mastercard" → nubank); sem par, a escolhida ao conectar
+function ofInstPorNome(nome, padrao) {
+  const n = FPIngest.textoNorm(nome || ''); const i = INSTITUICOES.find(([id, nm]) => !['dinheiro', 'outra'].includes(id) && n.includes(FPIngest.textoNorm(nm)));
+  return i ? i[0] : padrao || '';
+}
+
+function ofAbrir() {
+  const o = ofEstado(); o.tela = 'lista'; o.busca = '';
+  if (typeof modoBasico === 'function' && modoBasico()) { if ($('#modal').open) closeModal(); basAbrir('contas'); return; }
+  openModal({ title: 'Contas conectadas', ok: 'Fechar', noCancel: true, wide: true, body: '<div id="of-root" class="of"></div>', onOk: () => true });
+  ofRepinta();
+}
+function ofRepinta() { const r = $('#of-root'); if (r) r.innerHTML = ofTelaHtml(); }
+
+// ícones da tela (traço na cor do texto)
+const OF_IC = {
+  sync: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 2.5v4h-4M6 21.5v-4h4"/></svg>',
+  mais: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
+  cad: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
+  lupa: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
+  volta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>',
+  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  raio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/></svg>',
+  info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',
+};
+// no App, o cartão abre a tela dele (gastos, categorias e maior gasto); no SaaS, só mostra
+const ofNoApp = () => typeof modoBasico === 'function' && modoBasico() && typeof basIr === 'function';
+const ofCardTag = (k, rot) => (ofNoApp() ? `<button type="button" class="of-card" ${basIr('cartao', { id: k })} aria-label="${rot}: ver os gastos">` : `<div class="of-card" role="img" aria-label="${rot}">`);
+const ofFatura = (c) => { const f = (c.faturas || []).slice(-1)[0]; return f && f.valor != null ? +f.valor : c.saldo != null ? Math.abs(+c.saldo) : null; };
+const ofTipoConta = (c) => (c.credito ? 'Cartão de crédito' : c.subtipo === 'SAVINGS_ACCOUNT' ? 'Poupança' : c.tipo === 'BANK' ? 'Conta corrente' : c.tipo === 'INVESTMENT' ? 'Investimentos' : 'Conta');
+
+function ofTelaHtml() {
+  const o = ofEstado();
+  if (!temRecurso('open_finance')) return lockedHtml('open_finance');
+  const aviso = podeOF() ? '' : `<p class="of-aviso keep"><span class="of-aviso-ic">${OF_IC.info}</span><span><b>Modo demonstração</b><small>Conectar banco funciona na versão online, com login.</small></span></p>`;
+  const priv = `<p class="of-priv keep">${OF_IC.cad}<span>Só leitura, pela Pluggy, regulada pelo Banco Central. O app nunca movimenta dinheiro; desconecte quando quiser.</span></p>`;
+  if (o.tela === 'escolher') {
+    const q = FPIngest.textoNorm(o.busca || '').trim(); const lista = INSTITUICOES.filter(([id, nm]) => id !== 'dinheiro' && (!q || FPIngest.textoNorm(nm).includes(q)));
+    return `${aviso}<div class="of-esc-h"><button type="button" class="of-circ" data-act="of-voltar" aria-label="Voltar para Contas conectadas">${OF_IC.volta}</button><div><h3 class="of-tit">Qual instituição?</h3><p class="of-sub keep">Banco, cartão ou corretora. Você entra nela e autoriza.</p></div></div>
+      <label class="of-busca">${OF_IC.lupa}<input data-of-busca type="search" placeholder="Buscar" value="${esc(o.busca || '')}" aria-label="Buscar instituição" autocomplete="off"></label>
+      <div class="of-grade">${lista.map(([id, nm]) => `<button type="button" class="of-inst" data-act="of-inst" data-id="${id}">${instIcone(id)}<span>${esc(id === 'outra' ? 'Outra' : nm)}</span></button>`).join('') || '<p class="of-vazio-s">Nenhuma com esse nome. Toque em "Outra".</p>'}</div>${priv}`;
+  }
+  const itens = ofItens(); const sync = Object.keys(o.sync).length > 0;
+  if (!itens.length) return `${aviso}<div class="of-hero of-hero-vz"><span class="of-pilha" aria-hidden="true">${['nubank', 'itau', 'inter'].map((k) => instIcone(k)).join('')}</span>
+      <h3 class="of-tit">Seus bancos, ao vivo</h3><p class="of-sub keep">Conecte uma vez e cada gasto entra sozinho, com categoria e no cartão certo. Saldo, limite e fatura sempre em dia.</p>
+      <button type="button" class="btn primary lg of-cta" data-act="of-escolher">${OF_IC.mais}Conectar instituição</button></div>${capHtml()}${priv}`;
+  const contas = itens.flatMap((it) => (it.contas || []).map((c) => Object.assign({ it }, c)));
+  const cartoes = contas.filter((c) => c.credito); const corr = contas.filter((c) => !c.credito);
+  const ult = Math.max(0, ...itens.map((it) => it.ultima || 0)); const ruins = itens.filter((it) => ['LOGIN_ERROR', 'OUTDATED', 'WAITING_USER_INPUT'].includes(it.status));
+  const tSaldo = corr.reduce((s, c) => s + (+c.saldo || 0), 0); const tFat = cartoes.reduce((s, c) => s + (ofFatura(c) || 0), 0);
+  const novos = itens.map((it) => it.ultimoNovo).filter(Boolean)[0];
+  const hero = `<div class="of-hero"><div class="of-live"><span class="of-st-txt of-pill"><i class="of-dot${sync ? ' vai' : ruins.length ? ' ruim' : ''}" aria-hidden="true"></i>${sync ? 'Atualizando…' : ruins.length ? `${ruins.length === 1 ? 'Uma conexão precisa' : ruins.length + ' conexões precisam'} de atenção` : `Ao vivo · ${ofHa(ult)}`}</span>
+      <button type="button" class="of-circ${sync ? ' gira' : ''}" data-act="of-sync-todos" aria-label="Atualizar agora" ${sync ? 'disabled' : ''}>${OF_IC.sync}</button></div>
+    <div class="of-tot"><small>${corr.length ? 'Saldo nas contas' : 'Contas'}</small><b class="${tSaldo < 0 ? 'neg' : ''}">${corr.length ? brl(tSaldo) : 'Aguardando a 1ª leitura'}</b></div>
+    ${cartoes.length ? `<div class="of-tot2"><span>Faturas abertas<small>${cartoes.length} ${cartoes.length === 1 ? 'cartão' : 'cartões'}</small></span><b>${brl(tFat)}</b></div>` : ''}
+    ${novos ? `<p class="of-novo">${esc(novos)}</p>` : ''}</div>`;
+  const cc = (c) => { const cr = c.credito; const k = c.inst || c.it.inst; const ii = instDe(k) || instDe('outra'); const fat = ofFatura(c); const uso = cr.limite ? Math.min(1, Math.max(0, 1 - (+cr.disponivel || 0) / cr.limite)) : null;
+    const t = ((cr.bandeira || '') + ' ' + c.nome).toLowerCase(); const band = typeof CC_BAND === 'object' ? CC_BAND[/visa/.test(t) ? 'visa' : /master/.test(t) ? 'master' : /\belo\b/.test(t) ? 'elo' : ''] || '' : '';
+    return `<article class="of-cc" style="--ib:${ii[2]};--if:${ii[3]}">${ofCardTag(k, `${esc(c.nome || 'Cartão')}, fatura ${fat != null ? brl(fat) : 'sem valor'}`)}
+        <div class="of-card-top">${instIcone(k)}<span class="of-card-nfc" aria-hidden="true">${typeof CC_NFC === 'string' ? CC_NFC : ''}</span></div>
+        <div class="of-card-mid">${typeof CC_CHIP === 'string' ? CC_CHIP : ''}<span class="of-card-fat"><small>Fatura atual</small><b>${fat != null ? brl(fat) : '—'}</b></span></div>
+        <div class="of-card-bot"><span class="of-card-num">•••• ${esc(String(c.numero || '').slice(-4))}</span><span class="of-card-band">${band}</span></div></${ofNoApp() ? 'button' : 'div'}>
+      <div class="of-cc-info"><div class="of-cc-l"><b>${esc(c.nome || 'Cartão')}</b><small>${[cr.vencimento && `vence ${dataBR(cr.vencimento).slice(0, 5)}`, cr.fechamento && `fecha ${dataBR(cr.fechamento).slice(0, 5)}`].filter(Boolean).join(' · ')}</small></div>
+        ${uso != null ? `<span class="of-bar" aria-hidden="true"><i style="width:${(uso * 100).toFixed(1)}%"></i></span><small class="of-livre"><b>${brl0(+cr.disponivel || 0)}</b> livres de ${brl0(cr.limite)}</small>` : ''}
+        <label class="of-pil"><span>Gastos em</span><select data-of-inst="${esc(c.it.id)}|${esc(c.id)}" aria-label="Cartão onde entram os gastos de ${esc(c.nome || 'cartão')}">${INSTITUICOES.filter(([id]) => id !== 'dinheiro').map(([id, nm]) => `<option value="${id}" ${k === id ? 'selected' : ''}>${esc(nm)}</option>`).join('')}</select></label></div></article>`; };
+  const linha = (c) => `<li class="of-row">${instIcone(c.inst || c.it.inst)}<span class="of-row-n"><b>${esc(c.nome || 'Conta')}</b><small>${ofTipoConta(c)}${c.numero ? ` •••${esc(String(c.numero).slice(-4))}` : ''}</small></span><b class="of-row-v${+c.saldo < 0 ? ' neg' : ''}">${c.saldo != null ? brl(+c.saldo) : '—'}</b></li>`;
+  const con = (it) => { const s = o.sync[it.id]; const ruim = ruins.includes(it); const nc = (it.contas || []).length;
+    return `<li class="of-row">${instIcone(it.inst)}<span class="of-row-n"><b>${esc(it.nome)}</b><small class="${ruim ? 'warn' : ''}"><i class="of-dot${s ? ' vai' : ruim ? ' ruim' : ''}" aria-hidden="true"></i>${s ? 'Atualizando…' : ruim ? 'Precisa reconectar' : `${nc ? `${nc} ${nc === 1 ? 'conta' : 'contas'} · ` : ''}${ofHa(it.ultima)}`}</small></span>
+      ${ruim ? `<button type="button" class="btn sm primary" data-act="of-reconectar" data-id="${esc(it.id)}">Reconectar</button>` : `<button type="button" class="of-circ sm${s ? ' gira' : ''}" data-act="of-sync" data-id="${esc(it.id)}" aria-label="Atualizar ${esc(it.nome)}" ${s ? 'disabled' : ''}>${OF_IC.sync}</button>`}
+      <button type="button" class="of-x" data-act="of-remover" data-id="${esc(it.id)}">Desconectar</button></li>`; };
+  return `${aviso}${hero}${capHtml()}
+    ${cartoes.length ? `<h3 class="of-h">Cartões</h3><div class="of-ccs${cartoes.length === 1 ? ' um' : ''}">${cartoes.map(cc).join('')}</div>` : ''}
+    ${corr.length ? `<h3 class="of-h">Contas</h3><ul class="of-ls">${corr.map(linha).join('')}</ul>` : ''}
+    <h3 class="of-h">Conexões</h3><ul class="of-ls">${itens.map(con).join('')}</ul>
+    <button type="button" class="btn primary lg of-cta" data-act="of-escolher">${OF_IC.mais}Conectar instituição</button>${priv}`;
+}
+
+// abre o Pluggy Connect para a instituição escolhida (ou para renovar o consentimento de uma conexão: itemId)
+async function ofConectar(inst, itemId) {
+  if (!podeOF()) { toast('Conectar banco funciona na versão online, com login.'); return; }
   try {
-    const [t] = await Promise.all([Store.pluggy({ acao: 'token' }), ofSdk()]); const cf = CFG.openFinance;
-    // o modal de importação é um <dialog> (camada do topo): o widget vai num segundo <dialog> em tela cheia, acima dele
+    const [t] = await Promise.all([Store.pluggy(itemId ? { acao: 'token', itemId } : { acao: 'token' }), ofSdk()]); const cf = CFG.openFinance;
+    // os modais são <dialog> (camada do topo): o widget vai num segundo <dialog> em tela cheia, acima deles
     let h = $('#of-host'); if (!h) { h = document.createElement('dialog'); h.id = 'of-host'; h.style.cssText = 'width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;box-shadow:none;animation:none'; document.body.appendChild(h); }
     h.innerHTML = ''; h.showModal(); const fecha = () => { if (h.open) h.close(); };
-    new window.PluggyConnect({ connectToken: t.accessToken, includeSandbox: !!cf.sandbox, language: 'pt', ...(cf.conectores && cf.conectores.length ? { connectorIds: cf.conectores } : {}),
-      onSuccess: ({ item }) => { fecha(); const l = (S.profile.pluggyItens || []).filter((x) => x.id !== item.id); l.push({ id: item.id, nome: (item.connector && item.connector.name) || 'Banco' }); S.profile.pluggyItens = l; touch('profile'); ofLer(item.id); },
+    // shortcut: hoje todas as instituições abrem o mesmo conector (CFG.openFinance.conectores, MeuPluggy); com `porInstituicao: { nubank: 612 }` no config, abre direto no banco
+    const sel = cf.porInstituicao && cf.porInstituicao[inst];
+    new window.PluggyConnect({ connectToken: t.accessToken, includeSandbox: !!cf.sandbox, language: 'pt', ...(itemId ? { updateItem: itemId } : {}), ...(sel ? { selectedConnectorId: sel } : cf.conectores && cf.conectores.length ? { connectorIds: cf.conectores } : {}),
+      onSuccess: ({ item }) => { fecha(); const velho = ofItens().find((x) => x.id === item.id); const nomeCon = (item.connector && item.connector.name) || '';
+        const i2 = velho ? velho.inst : inst && inst !== 'outra' ? inst : ofInstPorNome(nomeCon, 'outra');
+        const novo = Object.assign({}, velho, { id: item.id, nome: velho ? velho.nome : (instDe(i2) && i2 !== 'outra' ? instDe(i2)[1] : nomeCon || 'Banco'), inst: i2, status: item.status });
+        S.profile.pluggyItens = ofItens().filter((x) => x.id !== item.id).concat(novo); if (i2 !== 'outra') instMinhaAlternar(i2, true); touch('profile');
+        ofEstado().tela = 'lista'; ofRepinta(); ofSincronizar(item.id, true); },
       onClose: fecha,
       onError: () => { fecha(); toast('A conexão com o banco não foi concluída. Tente de novo.'); } }).init(h);
   } catch (e) { toast(e && e.amigavel ? e.message : 'Não foi possível abrir o Open Finance agora.'); }
 }
-// posição de hoje dos investimentos (Open Finance): vai para o "Tenho hoje" da carteira se o cliente deixar marcado
+
+/* Traz os dados de uma conexão e grava direto: contas e cartões (saldo, limite, fatura) no perfil e os lançamentos
+   no planejamento, pelo mesmo caminho da importação (processar → aplicar). `pedir`: pede ao banco dados novos antes. */
+async function ofSincronizar(id, pedir) {
+  const o = ofEstado(); const it = ofItens().find((x) => x.id === id); if (!it || o.sync[id] || !podeOF() || !S.plan) return 0;
+  o.sync[id] = true; ofRepinta();
+  try {
+    if (pedir) { const st = await Store.pluggy({ acao: 'atualizar', itemId: id }).catch(() => null); if (st) it.status = st.status; }
+    // depois da primeira leitura, busca só os últimos 10 dias (o banco às vezes lança com atraso)
+    const desde = it.ultima ? new Date(it.ultima - 10 * 864e5).toISOString().slice(0, 10) : undefined;
+    const d = await Store.pluggy({ acao: 'dados', itemId: id, ...(desde ? { desde } : {}) });
+    const antes = Object.fromEntries((it.contas || []).map((c) => [c.id, c.inst]));
+    it.contas = (d.contas || []).map((c) => Object.assign({}, c, { inst: antes[c.id] || ofInstPorNome(c.nome, it.inst) }));
+    // bandeira do cartão (Visa, Mastercard, Elo) pelos dados do banco ou pelo nome, sem trocar a que o cliente escolheu
+    it.contas.filter((c) => c.credito).forEach((c) => { const t = ((c.credito.bandeira || '') + ' ' + c.nome).toLowerCase(); const b = /visa/.test(t) ? 'visa' : /master/.test(t) ? 'master' : /elo/.test(t) ? 'elo' : '';
+      const ce = (S.profile.cartaoEstilo = S.profile.cartaoEstilo || {}); if (b && !(ce[c.inst] && ce[c.inst].b)) ce[c.inst] = Object.assign({}, ce[c.inst], { b }); });
+    it.status = d.status || it.status; it.ultima = Date.now();
+    const instDaConta = Object.fromEntries(it.contas.map((c) => [c.id, c.inst]));
+    const parsed = FPIngest.parsePluggy(d); parsed.transacoes.forEach((t) => { t.inst = instDaConta[t.conta] || (t.cartao ? it.inst : ''); });
+    const r = FPIngest.processar(parsed, ingCtx());
+    capCasar(r.transacoes);
+    const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Open Finance' });
+    (parsed.posicoes || []).forEach((p) => { const a = FPIngest.garantirAtivo(S.plan, p.ativo, uid); Object.assign(cartEntry(E.ativoKey(a), true), { valor: p.valor, fonte: 'pluggy', em: Date.now() }); });
+    if (parsed.posicoes && parsed.posicoes.length && !res.anos.includes(S.year)) res.anos.push(S.year);
+    res.anos.forEach((y) => { if (y === S.year) touch('plan'); else savePlanNow(y).catch(() => toast('Não foi possível salvar o ano ' + y + '. Tente de novo.')); });
+    const n = res.despesas + res.rendas + res.investimentos + res.proventos;
+    it.ultimoNovo = n ? `${n} ${n === 1 ? 'lançamento novo' : 'lançamentos novos'} na última atualização.` : '';
+    touch('profile'); delete o.sync[id]; ofRepinta(); if (n) render();
+    return n;
+  } catch (e) { delete o.sync[id]; ofRepinta(); if (pedir) toast(e && e.amigavel ? e.message : 'Não foi possível ler o banco agora.'); return 0; }
+}
+/* Selo de origem: pílula pequena e legível embaixo do valor. Ao vivo (Open Finance, ponto que pulsa), Confirmado
+   (anotado ou capturado e depois confirmado pelo banco), Celular (capturado), Arquivo (extrato); anotado por você fica sem selo */
+const ORG_P = {
+  vivo: ['Ao vivo', '<b class="org-dot"></b>', 'Lançado pelo banco, pelo Open Finance'],
+  ok: ['Confirmado', '<svg viewBox="0 0 12 12"><path d="m2.8 6.2 2.1 2.1 4.3-4.6"/></svg>', 'Confirmado pelo banco'],
+  cel: ['Celular', '<svg viewBox="0 0 12 12"><rect x="3.4" y="1.4" width="5.2" height="9.2" rx="1.4"/><path d="M5.3 8.6h1.4"/></svg>', 'Capturado no celular'],
+  arq: ['Arquivo', '<svg viewBox="0 0 12 12"><path d="M3.2 1.6h3.6l2 2v6.8H3.2zM6.6 1.6v2.2h2.2"/></svg>', 'Importado de extrato'],
+};
+const orgK = (origem) => (origem === 'pluggy' ? 'vivo' : origem === 'captura' ? 'cel' : origem && origem !== 'manual' ? 'arq' : null);
+const orgPillK = (k) => (k && ORG_P[k] ? `<span class="org-p org-${k}" title="${ORG_P[k][2]}"><i aria-hidden="true">${ORG_P[k][1]}</i>${ORG_P[k][0]}</span>` : '');
+const orgPill = (l) => (!l || l.conta ? '' : orgPillK(l.ofOk && l.origem !== 'pluggy' ? 'ok' : orgK(l.origem)));
+// ativo: ao vivo se o saldo de hoje ou algum mês veio do Open Finance; arquivo se veio de relatório
+function orgDoAtivo(a) {
+  const e = cartEntry(E.ativoKey(a), false); const k = E.ativoKey(a); let vivo = e && e.fonte === 'pluggy'; let arq = e && e.fonte === 'import';
+  Object.values(S.plans || {}).forEach((pl) => { const x = (pl.ativos || []).find((z) => E.ativoKey(z) === k); if (!x) return; [x.orgAp, x.orgPr].forEach((o) => Object.values(o || {}).forEach((v) => { if (v === 'pluggy') vivo = true; else if (v && v !== 'manual') arq = true; })); });
+  return vivo ? 'vivo' : arq ? 'arq' : null;
+}
+const orgAtivoMes = (a, y, m, pr) => { const pl = S.plans[y]; const k = E.ativoKey(a); const x = pl && (pl.ativos || []).find((z) => E.ativoKey(z) === k); const o = x && x[pr ? 'orgPr' : 'orgAp']; return orgK(o && o[m]); };
+
+/* De onde veio cada lançamento, para o comprovante (nota fiscal): título, explicação e o carimbo */
+function orgRecibo(l) {
+  const ii = l.inst && instDe(l.inst);
+  if (l.conta) return { t: 'Planejado no app', s: l.parcela ? 'Compra parcelada' : 'Conta fixa do mês', c: 'eu', k: 'Previsto' };
+  if (l.origem === 'pluggy') return { t: 'Open Finance', s: `${ii ? ii[1] + ' · ' : ''}lançado pelo banco`, c: 'vivo', k: 'Ao vivo' };
+  if (l.ofOk) return { t: l.origem === 'captura' ? 'Capturado no celular' : l.origem === 'manual' || !l.origem ? 'Anotado por você' : 'Extrato importado', s: `${ii ? ii[1] + ' confirmou' : 'O banco confirmou'} o gasto`, c: 'ok', k: 'Confirmado' };
+  if (l.origem === 'captura') return { t: 'Capturado no celular', s: 'Confirmado por você', c: 'eu', k: 'Celular' };
+  if (l.origem && l.origem !== 'manual') return { t: 'Extrato importado', s: 'Lido do arquivo do banco', c: 'eu', k: 'Arquivo' };
+  return { t: 'Anotado por você', s: ofItens().length ? 'Ainda não confirmado pelo banco' : 'Registro manual', c: 'eu', k: 'Manual' };
+}
+
+/* A confirmar: gastos vistos no celular (notificação do banco ou da Wallet no Android; automação "Transação" do Atalhos
+   no iPhone, pelo link ?capturar) ficam numa caixa até o cliente confirmar. Quando o Open Finance traz o mesmo gasto
+   (mesmo valor, mesmo cartão, até 3 dias de diferença), os dois viram um só. */
+const capLista = () => (S.profile && Array.isArray(S.profile.capturados) ? S.profile.capturados : []);
+const capCasa = (c, data, valor, inst) => Math.abs(Math.abs(+c.valor) - Math.abs(+valor)) < 0.01 && Math.abs(Date.parse(c.data) - Date.parse(data)) <= 3 * 864e5 && (!c.inst || !inst || c.inst === inst);
+const capHoje = () => { const h = new Date(); return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`; };
+// porta de entrada (link do Atalhos, plugin do Android ou window.cifraoCapturar): { valor, loja, cartao, data, texto, origem }
+function capRegistrar(o) {
+  o = o || {}; if (!S.profile) return null; let valor = FPIngest.numeroBR(String(o.valor == null ? '' : o.valor).replace(/[^\d,.-]/g, '')); let loja = String(o.loja || '').replace(/\s+/g, ' ').trim();
+  if (o.texto) { const a = FPIngest.lerAvisoGasto(o.texto); if (!a) return null; valor = a.valor; loja = loja || a.loja; }
+  if (!(valor > 0) || valor > 1e6) return null; valor = Math.round(valor * 100) / 100;
+  const cart = String(o.cartao || '').slice(0, 60); const inst = instDe(cart) ? cart : ofInstPorNome(cart, '');
+  const c = { id: uid(), data: /^\d{4}-\d{2}-\d{2}$/.test(o.data || '') ? o.data : capHoje(), valor, loja: loja.slice(0, 60) || 'Compra no cartão', inst, origem: String(o.origem || 'celular').slice(0, 20), em: Date.now() };
+  if (capLista().some((x) => x.valor === c.valor && x.loja === c.loja && x.data === c.data)) return null; // o mesmo aviso repetido
+  const plan = S.plans[+c.data.slice(0, 4)]; // já veio pelo Open Finance: não precisa confirmar
+  if (plan && (plan.lancamentos || []).some((l) => (l.origem === 'pluggy' || l.origem === 'captura') && capCasa(c, l.data, l.valor, l.inst))) return null;
+  S.profile.capturados = capLista().concat(c); touch('profile'); ofRepinta();
+  toastAcao(`Gasto de ${brl(c.valor)} em ${c.loja} para confirmar.`, 'Ver', ofAbrir); return c;
+}
+window.cifraoCapturar = capRegistrar; // o plugin nativo do Android chama esta função com o texto da notificação
+function capSalvarAnos(anos) { anos.forEach((y) => { if (y === S.year) touch('plan'); else savePlanNow(y).catch(() => toast('Não foi possível salvar o ano ' + y + '. Tente de novo.')); }); }
+function capConfirmar(id) {
+  const c = capLista().find((x) => x.id === id); if (!c || !S.plan) return;
+  const r = FPIngest.processar({ transacoes: [{ data: c.data, descricao: c.loja, valor: -c.valor, fitid: 'captura:' + c.id, origem: 'captura' }], avisos: [] }, ingCtx());
+  const t = r.transacoes[0]; if (t.destino !== 'despesa') ingDefinir(t, 'destino', 'despesa'); t.inst = c.inst; t.incluir = !t.duplicado;
+  const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Celular' }); capSalvarAnos(res.anos);
+  S.profile.capturados = capLista().filter((x) => x.id !== id); touch('profile'); ofRepinta(); render();
+  toast(`Confirmado em ${t.area || 'Outros'}.`);
+}
+function capDescartar(id) { S.profile.capturados = capLista().filter((x) => x.id !== id); touch('profile'); ofRepinta(); toast('Gasto descartado.'); }
+// Open Finance chegou: o capturado que ainda esperava some da caixa (o banco confirmou); o que já estava no app (capturado e
+// confirmado, lançado à mão ou de arquivo) vira um só com o do banco: não entra de novo, e o manual sem cartão ganha o cartão
+function capCasar(rows) {
+  let caps = capLista(); const anos = new Set(); const antes = caps.length;
+  rows.forEach((t) => { if (t.duplicado || !t.incluir || t.destino !== 'despesa') return; const v = -t.valor;
+    const i = caps.findIndex((c) => capCasa(c, t.data, v, t.inst)); if (i >= 0) { caps = caps.filter((_, k) => k !== i); return; }
+    const plan = S.plans[t.ano]; const l = plan && (plan.lancamentos || []).find((x) => x.origem !== 'pluggy' && !x.ofOk && +x.valor > 0 && capCasa(x, t.data, v, t.inst));
+    if (l) { l.ofOk = true; if (!l.inst && t.inst) l.inst = t.inst; t.incluir = false; plan.ingestao = plan.ingestao || { chaves: {}, arquivos: [] }; plan.ingestao.chaves[t.chave] = t.data; anos.add(t.ano); } });
+  if (caps.length !== antes) { S.profile.capturados = caps; touch('profile'); }
+  capSalvarAnos([...anos]);
+}
+// link do Atalhos (iPhone): ?capturar=1&valor=58,90&loja=IFOOD&cartao=Nubank. Espera o perfil carregar e limpa o endereço
+(function capPeloLink() {
+  const q = new URLSearchParams(location.search); if (!q.has('capturar')) return;
+  const dados = { valor: q.get('valor'), loja: q.get('loja'), cartao: q.get('cartao'), data: q.get('data'), texto: q.get('texto'), origem: 'atalho' };
+  history.replaceState(history.state, '', location.pathname + location.hash);
+  let n = 0; const espera = setInterval(() => { if (S.profile && S.plan) { clearInterval(espera); if (!capRegistrar(dados)) toast('Esse gasto já estava no app.'); } else if (++n > 60) clearInterval(espera); }, 500);
+})();
+// link do Atalhos (iPhone) e de qualquer outro app: cifrao://capturar?valor=58,90&loja=IFOOD&cartao=Nubank abre o app instalado
+const capLinkAtalho = () => 'cifrao://capturar?valor=VALOR&loja=LOJA&cartao=CARTAO';
+const capDoLink = (url) => { try { const u = new URL(url); const q = u.searchParams; if (!/capturar/.test(u.host + u.pathname) && !q.has('capturar')) return null;
+  return { valor: q.get('valor'), loja: q.get('loja'), cartao: q.get('cartao'), data: q.get('data'), texto: q.get('texto'), origem: 'atalho' }; } catch (e) { return null; } };
+// roda quando o perfil e o planejamento já carregaram (link que abre o app frio chega antes do login terminar)
+function capQuando(fn) { let n = 0; const t = setInterval(() => { if (S.profile && S.plan) { clearInterval(t); fn(); } else if (++n > 120) clearInterval(t); }, 500); }
+// app de banco (pacote do Android) → instituição do cartão; carteira digital sem banco no nome fica sem cartão
+const CAP_APPS = { 'com.nu.': 'nubank', 'com.itau': 'itau', 'br.com.itau': 'itau', 'bradesco': 'bradesco', 'santander': 'santander', 'br.com.bb.': 'bb', 'caixa': 'caixa', 'br.com.xp.': 'xp', 'btgpactual': 'btg', 'intermedium': 'inter', 'c6bank': 'c6', 'picpay': 'picpay', 'mercadopago': 'mercadopago', 'sicoob': 'sicoob', 'ifood': 'ifood' };
+const capInstDoApp = (pkg, texto) => { const k = Object.keys(CAP_APPS).find((x) => String(pkg || '').includes(x)); return k ? CAP_APPS[k] : ofInstPorNome(texto, ''); };
+const capNativo = () => window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins ? window.Capacitor.Plugins : null;
+const capPlugin = () => { const p = capNativo(); return p && window.Capacitor.getPlatform() === 'android' ? p.Captura : null; };
+async function capLerFila() {
+  const p = capPlugin(); if (!p || !S.profile || !S.plan) return;
+  try { const est = await p.estado(); if (S.capAtiva !== est.ativa) { S.capAtiva = est.ativa; ofRepinta(); }
+    const r = await p.pendentes(); (r.itens || []).forEach((it) => capRegistrar({ texto: it.texto, cartao: capInstDoApp(it.app, it.texto), data: it.em ? capData(it.em) : '', origem: 'notificacao' }));
+  } catch (e) { /* plugin ausente numa versão antiga do app: segue sem captura */ }
+}
+const capData = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+(function capLigarNativo() {
+  const p = capNativo(); if (!p) return;
+  if (p.App) { p.App.addListener('appUrlOpen', (e) => { const d = capDoLink(e && e.url); if (d) capQuando(() => { if (!capRegistrar(d)) toast('Esse gasto já estava no app.'); }); });
+    p.App.getLaunchUrl().then((r) => { const d = capDoLink(r && r.url); if (d) capQuando(() => capRegistrar(d)); }).catch(() => {}); }
+  const c = capPlugin(); if (!c) return;
+  c.addListener('aviso', (it) => capQuando(() => { c.pendentes().catch(() => {}); capRegistrar({ texto: it.texto, cartao: capInstDoApp(it.app, it.texto), data: it.em ? capData(it.em) : '', origem: 'notificacao' }); }));
+  capQuando(capLerFila); document.addEventListener('visibilitychange', () => { if (!document.hidden) capLerFila(); });
+})();
+function capHtml() {
+  const caps = capLista().slice().sort((a, b) => (a.data < b.data ? 1 : -1));
+  const lista = caps.length ? `<ul class="of-ls of-cap">${caps.map((c) => `<li class="of-row">${instIcone(c.inst || 'outra')}<span class="of-row-n"><b>${esc(c.loja)}</b><small>${dataBR(c.data).slice(0, 5)}${c.inst && instDe(c.inst) ? ` · ${esc(instDe(c.inst)[1])}` : ''} · pelo celular</small></span><b class="of-row-v">${brl(c.valor)}</b>
+      <span class="of-cap-b"><button type="button" class="of-cap-n" data-act="cap-descartar" data-id="${esc(c.id)}">Descartar</button><button type="button" class="of-cap-s" data-act="cap-confirmar" data-id="${esc(c.id)}">Confirmar</button></span></li>`).join('')}</ul>` : '';
+  return `${caps.length ? `<h3 class="of-h">A confirmar <span class="of-n">${caps.length}</span></h3>${lista}` : ''}
+    <details class="of-como" ${capPlugin() && !S.capAtiva ? 'open' : ''}><summary><span class="of-aviso-ic">${OF_IC.raio}</span><span><b>Capturar gastos na hora</b><small>Cada compra no cartão do celular aparece aqui para você confirmar.</small></span></summary>
+      <div class="of-como-c"><p><b>iPhone</b> · No app Atalhos, toque em Automação, depois em Nova automação e escolha <b>Transação</b> (seus cartões da Carteira). Em seguida, adicione a ação <b>Abrir URL</b> com o endereço abaixo, trocando VALOR, LOJA e CARTÃO pelas variáveis Valor, Comerciante e Cartão da transação.</p>
+        <code class="of-link">${esc(capLinkAtalho())}</code><button type="button" class="btn sm" data-act="cap-copiar">Copiar endereço</button>
+        <p><b>Android</b> · O app lê só os avisos de compra dos apps de banco e da carteira digital. Nada sai do celular: cada gasto espera aqui você confirmar. Gasto repetido ou que o banco já mandou não entra de novo.</p>
+        ${capPlugin() ? (S.capAtiva ? `<p class="of-cap-ok">${OF_IC.ok}Captura ligada neste celular</p>` : '<button type="button" class="btn primary sm" data-act="cap-ligar">Ligar a captura neste celular</button>') : ''}</div></details>`;
+}
+
+async function ofSincronizarTodos(pedir) { let n = 0; for (const it of ofItens()) n += await ofSincronizar(it.id, pedir); return n; }
+// automático: ao abrir o app e a cada minuto confere se alguma conexão passou de OF_AUTO_MIN sem atualizar (sem pedir coleta ao banco: usa a coleta diária da Pluggy)
+function ofAuto() {
+  if (document.hidden || !S.profile || !S.plan || !podeOF() || !temRecurso('open_finance')) return;
+  ofItens().filter((it) => !it.ultima || Date.now() - it.ultima > OF_AUTO_MIN * 6e4).forEach((it) => ofSincronizar(it.id, false));
+}
+setTimeout(ofAuto, 4000); setInterval(ofAuto, 6e4); document.addEventListener('visibilitychange', ofAuto);
+async function ofRemover(id) {
+  if (!confirm('Desconectar esta instituição? O que já entrou continua no seu planejamento.')) return;
+  try { await Store.pluggy({ acao: 'remover', itemId: id }); } catch (e) { toast(e && e.amigavel ? e.message : 'Não foi possível desconectar agora.'); return; }
+  S.profile.pluggyItens = ofItens().filter((x) => x.id !== id); touch('profile'); toast('Instituição desconectada. O que já foi importado continua no seu planejamento.'); ofRepinta();
+}
+// escolha do cartão de cada conta de crédito e busca da tela de instituições (sem render())
+document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.ofInst) return;
+  const [iid, cid] = el.dataset.ofInst.split('|'); const it = ofItens().find((x) => x.id === iid); const c = it && (it.contas || []).find((x) => x.id === cid); if (!c) return;
+  c.inst = el.value; instMinhaAlternar(el.value, true); touch('profile'); ofRepinta(); toast('Os próximos gastos deste cartão vão para ' + instDe(el.value)[1] + '.'); });
+document.addEventListener('input', (e) => { const el = e.target; if (!el.dataset || el.dataset.ofBusca == null) return; ofEstado().busca = el.value;
+  const g = $('#of-root .of-grade'); if (!g) return; const tmp = document.createElement('div'); tmp.innerHTML = ofTelaHtml(); g.replaceWith(tmp.querySelector('.of-grade')); });
+// posição de hoje dos investimentos (arquivo da corretora ou leitura antiga): vai para o "Tenho hoje" da carteira se o cliente deixar marcado
 const ingPosUsar = (g) => !!(g && g.parsed && g.parsed.posicoes && g.parsed.posicoes.length && g.usarPos !== false);
 function ingPosHtml(g) {
   const ps = (g.parsed && g.parsed.posicoes) || []; if (!ps.length) return '';
@@ -127,19 +379,8 @@ function ingPosHtml(g) {
     ${ps.map((p) => `<p class="ing-opts"><span>${esc(p.ativo.nome)} <small>${esc(p.ativo.classe)}</small></span><b>${brl0(p.valor)}</b></p>`).join('')}
     <p class="cap">Saldo informado pela instituição hoje. Ativos que ainda não existem no planejamento são criados.</p></div>`;
 }
-async function ofLer(id) {
-  S.ing = { estado: 'lendo', nome: 'Open Finance', msg: 'Buscando lançamentos no banco…', filtro: 'todos' }; renderIng();
-  try {
-    const d = await Store.pluggy({ acao: 'dados', itemId: id }); const parsed = FPIngest.parsePluggy(d);
-    S.ing = { estado: 'pronto', nome: d.banco || 'Open Finance', formato: 'pluggy', parsed, filtro: 'todos', tipoConta: 'extrato' };
-    if (!parsed.transacoes.length && !parsed.posicoes.length) { S.ing.estado = 'erro'; S.ing.msg = parsed.avisos[0]; } else ingProcessar();
-  } catch (e) { S.ing = { estado: 'erro', nome: 'Open Finance', msg: e && e.amigavel ? e.message : 'Não foi possível ler o banco agora.' }; }
-  renderIng();
-}
-async function ofRemover(id) {
-  try { await Store.pluggy({ acao: 'remover', itemId: id }); } catch (e) { toast(e && e.amigavel ? e.message : 'Não foi possível desconectar agora.'); return; }
-  S.profile.pluggyItens = (S.profile.pluggyItens || []).filter((x) => x.id !== id); touch('profile'); toast('Banco desconectado. O que já foi importado continua no seu planejamento.'); renderIng();
-}
+// na importação, só o atalho para Contas conectadas (o Open Finance não passa mais pela prévia)
+const ofAtalhoHtml = () => (temRecurso('open_finance') ? `<button type="button" class="ing-of-at" data-act="of-abrir"><b>Conectar banco ao vivo</b><small>Open Finance: os gastos entram sozinhos, sem baixar extrato.</small></button>` : '');
 
 async function ingRefinar() {
   const baixos = S.ing.rows.filter((t) => t.confianca < 0.6 && !t.duplicado && t.destino !== 'ignorar'); if (!baixos.length) { toast('Nada a refinar: todas as linhas têm boa confiança.'); return; }
@@ -174,12 +415,12 @@ function renderIng() {
   const corretora = S.ingModo === 'corretora';
   const drop = `<label class="drop" for="ing-file"><b>Arraste o arquivo aqui ou toque para escolher</b><small>${corretora ? 'Relatório da B3 ou da corretora em XLSX ou CSV' : 'Extratos e faturas em CSV, OFX ou XLSX'}${temRecurso('ia_pdf') ? ' (e PDF)' : ''}. O arquivo é lido no seu aparelho.</small></label><input id="ing-file" type="file" accept=".csv,.ofx,.qfx,.txt,.xlsx,.xls${temRecurso('ia_pdf') ? ',.pdf' : ''}" hidden>`;
   const sc = $('.ing-list', root) ? $('.ing-list', root).scrollTop : 0; let h = '';
-  if (g.estado === 'inicio') h = ofHtml() + drop + (corretora
+  if (g.estado === 'inicio') h = (corretora ? '' : ofAtalhoHtml()) + drop + (corretora
     ? `<ol class="passos"><li>Entre em <b>investidor.b3.com.br</b> (Área do Investidor da B3, gratuita e com todas as suas corretoras).</li><li>Vá em <b>Extratos</b> e escolha <b>Movimentação</b> (compras, vendas e proventos) ou <b>Negociação</b> (só compras e vendas).</li><li>Filtre o período e baixe em <b>Excel</b>. Solte o arquivo aqui.</li></ol><p class="cap">Reconheço ações, FIIs, ETFs, BDRs e Tesouro Direto, separo aportes, resgates e proventos e ignoro eventos sem dinheiro (bonificação, desdobro, atualização). Reimportar o mesmo período não duplica nada.</p>`
     : `<p class="cap">Dica: no aplicativo do seu banco, exporte o extrato do mês em OFX ou CSV. Eu reconheço a categoria de cada lançamento, separo entradas, gastos, aportes e proventos e evito duplicar o que já foi importado. Para a carteira, use "Importar da corretora" em Investimentos.</p>`);
   else if (g.estado === 'lendo') h = `<p class="mmsg">${esc(g.msg || 'Lendo ' + g.nome + '…')}</p><div class="skel" style="height:90px"></div>`;
   else if (g.estado === 'bloqueado') h = lockedHtml('ia_pdf') + drop;
-  else if (g.estado === 'erro') h = `<div class="notice">${esc(g.msg)}</div>` + ofHtml() + drop;
+  else if (g.estado === 'erro') h = `<div class="notice">${esc(g.msg)}</div>` + drop;
   else if (g.estado === 'mapear') h = `<div class="notice">${esc(g.msg)}</div>${mapaHtml(g)}${drop}`;
   else {
     const R = g.resumo; const rows = g.rows; const f = g.filtro;
@@ -261,7 +502,7 @@ function aplicarIngestao() {
   const g = S.ing; const rows = g.rows; const antes = { planos: clone(S.plans), regras: clone(S.profile.regras || []), carteira: clone(S.profile.carteira || []) };
   const res = FPIngest.aplicar(rows, { ensurePlan, newId: uid, nomeArquivo: g.nome });
   const pos = ingPosUsar(g) ? g.parsed.posicoes : [];
-  pos.forEach((p) => { const a = FPIngest.garantirAtivo(S.plan, p.ativo, uid); cartEntry(E.ativoKey(a), true).valor = p.valor; });
+  pos.forEach((p) => { const a = FPIngest.garantirAtivo(S.plan, p.ativo, uid); Object.assign(cartEntry(E.ativoKey(a), true), { valor: p.valor, fonte: 'import', em: Date.now() }); });
   if (pos.length) { touch('profile'); if (!res.anos.includes(S.year)) res.anos.push(S.year); }
   let ap = false; rows.filter((t) => t.lembrar && t.incluir && !t.duplicado).forEach((t) => { S.profile.regras = FPIngest.aprenderRegra(S.profile.regras, t); ap = true; });
   if (ap) touch('profile');

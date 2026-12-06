@@ -641,7 +641,7 @@ const basContas = (m) => E.contasMes({ despesas: S.plan.despesas, carry: E.carry
 const basContaLinha = (x) => basRow(basIr('gasto-ver', { id: x.id, op: 'conta', modo: S.mes }), x.inst ? instIcone(x.inst) : `<span class="bas-catic-i">${basCatIc(x.area)}</span>`, esc(x.nome), `${esc(x.area || 'Outros')} · ${x.parcela ? `parcela ${x.parcela.i} de ${x.parcela.n}` : 'todo mês'}`,
   `<span class="bas-v"><b>${basCent(x.valor)}</b>${S.year > NOW_Y || (S.year === NOW_Y && S.mes > NOW_M) ? '<em class="bas-st">Previsto</em>' : ''}</span>`);
 const basLancLinha = (l) => { const d = E.parseDataISO(l.data);
-  return basRow(basIr('gasto-ver', { id: l.id }), l.inst ? instIcone(l.inst) : `<span class="bas-catic-i">${basCatIc(l.area)}</span>`, esc(l.desc || l.area), `${esc(l.area || 'Outros')} · ${pad2(d.dia)}/${pad2(d.mes + 1)}`, `<span class="bas-v"><b>${basCent(Math.abs(l.valor))}</b></span>`); };
+  return basRow(basIr('gasto-ver', { id: l.id }), l.inst ? instIcone(l.inst) : `<span class="bas-catic-i">${basCatIc(l.area)}</span>`, esc(l.desc || l.area), `${esc(l.area || 'Outros')} · ${pad2(d.dia)}/${pad2(d.mes + 1)}`, `<span class="bas-v"><b>${basCent(Math.abs(l.valor))}</b>${orgPill(l)}</span>`); };
 
 /* ---- Gastos: "Para onde foi". Anel interativo (tocar destaca a categoria e mostra o valor; tocar de novo abre),
    anel fino de fora com o uso do limite, cartões por banco, contas numa linha do tempo e o + flutuante ---- */
@@ -657,7 +657,7 @@ function basGastos() {
   const todos = basLancJan().concat(contas).sort((x, y) => (x.data < y.data ? 1 : x.data > y.data ? -1 : x.conta ? 1 : -1));
   const quando = (l) => { if (l.conta) return l.parcela ? `parcela ${l.parcela.i} de ${l.parcela.n}` : `todo mês · ${MES[l.mm].toLowerCase()}`; const d = E.parseDataISO(l.data); const hj = new Date(); const ont = new Date(hj - 864e5);
     return d.ano === hj.getFullYear() && d.mes === hj.getMonth() && d.dia === hj.getDate() ? 'Hoje' : d.ano === ont.getFullYear() && d.mes === ont.getMonth() && d.dia === ont.getDate() ? 'Ontem' : `${d.dia} ${MES[d.mes].toLowerCase()}`; };
-  const linha = (l) => `<li><button class="bas-ult-l" ${l.conta ? basIr('gasto-ver', { id: l.id, op: 'conta', modo: l.mm }) : basIr('gasto-ver', { id: l.id })}><span class="bas-ult-ic bas-catic-i">${basCatIc(l.area)}</span><span class="bas-ult-n"><b>${esc(l.desc || l.area)}</b><small>${esc(quando(l))} · ${esc(l.area)}</small></span><b class="bas-ult-v">${brl(Math.abs(l.valor))}</b></button></li>`;
+  const linha = (l) => `<li><button class="bas-ult-l" ${l.conta ? basIr('gasto-ver', { id: l.id, op: 'conta', modo: l.mm }) : basIr('gasto-ver', { id: l.id })}><span class="bas-ult-ic bas-catic-i">${basCatIc(l.area)}</span><span class="bas-ult-n"><b>${esc(l.desc || l.area)}</b><small>${esc(quando(l))} · ${esc(l.area)}</small></span><span class="org-vc"><b class="bas-ult-v">${brl(Math.abs(l.valor))}</b>${l.conta ? '' : orgPill(l)}</span></button></li>`;
   secs.ultimos = todos.length ? basSecao('Últimos gastos', todos.length > 5 ? `<button class="bas-ult-ver" data-act="bas-ult-todos">Ver tudo</button>` : '',
     `<ul class="card bas-ult">${todos.slice(0, 5).map(linha).join('')}</ul>${todos.length > 5 ? `<template id="bas-ult-tpl"><ul class="bas-ult">${todos.map(linha).join('')}</ul></template>` : ''}`) : '';
   return `<div class="bas-pg bas-pg-g"><div class="bas-gt-bg">${basTopo()}
@@ -1322,9 +1322,10 @@ function basGastoPop(id, conta, mm) {
   const lin = (k, v, cls) => `<li><span>${k}</span><b${cls ? ` class="${cls}"` : ''}>${v}</b></li>`;
   // a última linha é a mesma em todo comprovante: quantas vezes e quanto no total (na parcela, a compra inteira)
   const itC = l.conta && p.despesas.find((x) => x.id === l.id); const mesesC = itC ? (itC.valores || []).filter((v) => +v > 0) : [];
-  const vezes = l.conta && l.parcela ? lin(`Parcelas de ${esc(nome)}`, `${l.parcela.n} · ${basCent((+l.valor || 0) * l.parcela.n)}`)
-    : l.conta ? lin(`Vezes com ${esc(nome)}`, `${mesesC.length || 1} · ${basCent(mesesC.length ? mesesC.reduce((t, v) => t + (+v || 0), 0) : +l.valor || 0)}`)
-    : lin(`Vezes com ${esc(nome)}`, `${iguais.length || 1} · ${basCent(iguais.length ? somaIg : +l.valor || 0)}`);
+  const qt = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const vz = l.conta && l.parcela ? { v: `${l.parcela.n}×`, c: `compra de ${brl0((+l.valor || 0) * l.parcela.n)}` }
+    : l.conta ? { v: qt(mesesC.length || 1, 'mês', 'meses'), c: `${brl0(mesesC.length ? mesesC.reduce((t, v) => t + (+v || 0), 0) : +l.valor || 0)} no ano` }
+    : { v: qt(iguais.length || 1, 'compra', 'compras'), c: `${brl0(iguais.length ? somaIg : +l.valor || 0)} gastos aqui no ano` };
   const w = document.createElement('div'); w.className = 'bas-gp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Gasto: ${nome}`);
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button>
     <div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
@@ -1333,15 +1334,29 @@ function basGastoPop(id, conta, mm) {
       <p class="bas-gp-q">${esc(nome)} · ${esc(l.area || 'Sem categoria')}</p>
       <p class="bas-gp-v">${basCent(+l.valor || 0)}</p>
       <div class="bas-gp-fenda"><span class="bas-gp-boca" aria-hidden="true"><i></i></span><div class="bas-gp-saida"><div class="bas-gp-papel">
-        <div class="bas-gp-marca"><b>${esc(CFG.marca || '')}</b><small>Comprovante nº ${esc(String(l.id).replace(/\W/g, '').slice(-8).toUpperCase().padStart(8, '0'))}</small></div>
-        <div class="bas-gp-t"><b>${esc(nome)}</b><b>Total ${basCent(+l.valor || 0)}</b></div>
-        <ul>${lin('Data', l.conta ? `${esc(cap(MES_LONGO[l.mm]))} de ${S.year}` : esc(cap(data)))}${lin('Pago com', inst ? `${instIcone(l.inst)} ${esc(inst[1])}` : 'Não informado')}${lin('Tipo', l.conta ? (l.parcela ? `Parcela ${l.parcela.i} de ${l.parcela.n}` : 'Todo mês') : fixo ? 'Conta do mês' : 'Gasto do dia')}${lin('Origem', l.conta ? (l.parcela ? 'Compra parcelada' : 'Conta fixa') : l.origem === 'manual' ? 'Anotado por você' : 'Extrato')}${lin(`Do total de ${MES_LONGO[m]}`, `${Math.round(parte * 100)}%`)}${vezes}</ul>
+        <div class="nf">
+          <header class="nf-top">${logoMarca('nf-logo')}<small>Comprovante de gasto</small></header>
+          <ul class="nf-l">${lin('Data', l.conta ? `${esc(cap(MES_LONGO[l.mm]))} de ${S.year}` : esc(cap(data.replace('-feira', ''))))}${lin('Instituição', inst ? `${instIcone(l.inst)} ${esc(inst[1])}` : 'Não informada')}${lin('Categoria', esc(l.area || 'Sem categoria'))}${lin('Tipo', l.conta ? (l.parcela ? `Parcela ${l.parcela.i} de ${l.parcela.n}` : 'Conta fixa do mês') : fixo ? 'Conta do mês' : 'Gasto do dia')}
+            ${(() => { const o = orgRecibo(l); return `<li class="nf-li-or"><span>Origem</span><b><i class="nf-st ${o.c}">${esc(o.k)}</i>${esc(o.t)}<em>${esc(o.s)}</em></b></li>`; })()}</ul>
+          <div class="nf-num"><span><b>${Math.round(parte * 100)}%</b><small>do total de ${MES_LONGO[m].toLowerCase()}</small></span><span><b>${vz.v}</b><small>${vz.c}</small></span></div>
+        </div>
       </div></div><span class="bas-gp-labio" aria-hidden="true"></span></div>
       <div class="bas-gp-as"><button ${basIr('gasto', { area: l.area })}>${I_REC}Lançar de novo</button><button ${basIr('categoria', { area: l.area })}>${I_RAIOX}Ver a categoria</button></div>
     </div>`;
-  document.body.appendChild(w); basSom('toque');
+  document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   requestAnimationFrame(() => w.classList.add('on'));
+}
+// arrastar a alça (ou o topo da folha) para baixo fecha, como a folha da tela inicial; soltar antes volta ao lugar
+function basGpArrastar(w) {
+  const f = w.querySelector('.bas-gp-f'); const fundo = w.querySelector('.bas-gp-fundo'); const ZONA = '.bas-gp-alca, .bas-gp-h, .bas-gp-ic, .bas-gp-q, .bas-gp-v';
+  let y0 = null; let dy = 0; let t0 = 0;
+  f.addEventListener('pointerdown', (e) => { if (!e.target.closest(ZONA) || e.target.closest('button')) return; y0 = e.clientY; dy = 0; t0 = performance.now(); f.style.transition = 'none'; try { f.setPointerCapture(e.pointerId); } catch (x) { /* sintético */ } });
+  f.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); f.style.transform = `translateY(${dy}px)`; fundo.style.opacity = String(Math.max(0, 1 - dy / 420)); });
+  const solta = () => { if (y0 == null) return; const vel = dy / Math.max(1, performance.now() - t0); y0 = null; fundo.style.opacity = '';
+    if (dy > 120 || (vel > 0.55 && dy > 30)) { f.style.transition = 'transform 260ms cubic-bezier(.4, 0, 1, 1)'; f.style.transform = 'translateY(105%)'; basGastoFechar(); }
+    else { f.style.transition = 'transform 320ms cubic-bezier(.2, .9, .2, 1)'; f.style.transform = ''; setTimeout(() => { f.style.transition = ''; }, 340); } };
+  f.addEventListener('pointerup', solta); f.addEventListener('pointercancel', solta);
 }
 function basGastoFechar() {
   const w = document.querySelector('.bas-gp'); if (!w) return; removeEventListener('keydown', w._esc); w.classList.remove('on'); w.classList.add('sai'); setTimeout(() => w.remove(), 320);
@@ -1773,7 +1788,7 @@ function basTelaCarteira() {
   // série de cada ativo (para as mini linhas)
   const series = new Map(); its.forEach((i) => series.set(i, basAtSerie(i.a)));
   const vivos = its.filter((i) => i.valor > 0.005).sort((a, b) => b.valor - a.valor); const pc = (v) => pct(total > 0 ? v / total : 0, 1);
-  const linhaAt = (i, prod) => { const s = series.get(i) || []; return `<li><button class="bas-ct-at" ${basIr('ativo', { id: i.a.id })}><span class="bas-ct-lg" style="--bc:${corDe(i.a.classe)}">${esc(basSigla(i.a.nome))}</span><span class="bas-ct-an"><b>${esc(i.a.nome)}</b><small>${prod ? `${esc(i.a.classe || 'Outros')} · ` : ''}${pc(i.valor)}</small></span>${basSpark(s.slice(-12).map((p) => p.c))}<b class="bas-ct-av">${basCent(i.valor)}</b></button></li>`; };
+  const linhaAt = (i, prod) => { const s = series.get(i) || []; return `<li><button class="bas-ct-at" ${basIr('ativo', { id: i.a.id })}><span class="bas-ct-lg" style="--bc:${corDe(i.a.classe)}">${esc(basSigla(i.a.nome))}</span><span class="bas-ct-an"><b>${esc(i.a.nome)}${orgPillK(orgDoAtivo(i.a))}</b><small>${prod ? `${esc(i.a.classe || 'Outros')} · ` : ''}${pc(i.valor)}</small></span>${basSpark(s.slice(-12).map((p) => p.c))}<b class="bas-ct-av">${basCent(i.valor)}</b></button></li>`; };
   // três jeitos de ver: Classes (o grande grupo, por basMacro), Produtos (a classe cadastrada) e Ativos (os maiores; o resto no "Ver todos")
   const vis = BAS_CT_VIS.some(([k]) => k === S.basCartVis) ? S.basCartVis : 'classes'; const aberta = S.basCartAbre;
   const grupos = (chave) => { const g = new Map(); vivos.forEach((i) => { const k = chave(i.a); if (!g.has(k)) g.set(k, []); g.get(k).push(i); });
@@ -2155,7 +2170,7 @@ function basCcVer() {
 function basTelaCartoes() {
   const insts = basGastoInsts(); const tot = insts.reduce((s, x) => s + x.v, 0);
   return basDet('Seus cartões', insts.length ? `<div class="bas-rc-fila" role="list">${insts.map((x) => { const i = instDe(x.k); return `<button class="bas-rc-i" role="listitem" ${basIr('cartao', { id: x.k })} aria-label="${esc(i[1])}: ver os gastos">${basCartaoFace(x.k)}<span class="bas-rc-n"><small>${esc(i[1])}</small><b>${basCent(x.v)}</b><em>${x.v > 0 ? `${pct(x.v / (tot || 1))} dos gastos ${esc(basJanFrase())}` : `sem gastos ${esc(basJanFrase())}`}</em></span></button>`; }).join('')}<button class="bas-rc-i bas-rc-add" role="listitem" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-rc-novo" aria-hidden="true"><i>${I.plus}</i><b>Adicionar cartão</b><small>Escolha o seu banco</small></span><span class="bas-rc-n"><small>Novo</small><b>&nbsp;</b><em>&nbsp;</em></span></button></div>
-    <div class="bas-ccv-p" aria-hidden="true">${insts.concat([0]).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : basCard(basVazio('Nenhum cartão com gasto no período.')));
+    <div class="bas-ccv-p" aria-hidden="true">${insts.concat([0]).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : basCard(basVazio('Nenhum cartão com gasto no período.'))) + basOfHtml();
 }
 // fila em leque: o cartão do meio fica de frente e os vizinhos giram e encolhem conforme a distância (--d, --a)
 // arrastar o cartão para o lado troca para o cartão vizinho (a mesma ordem de "Seus cartões", em loop), sem empilhar outra tela
@@ -3217,7 +3232,7 @@ function basTelaCartao(o) {
   // a lista por dia, do mais recente; contas e parcelas sem dia ficam juntas no fim de cada mês
   const ord = ents.slice().sort((a, b) => b.m - a.m || (b.dia || 0) - (a.dia || 0)); let ult = ''; const lis = [];
   ord.forEach((e) => { const g = e.dia ? `${e.dia} de ${MES_LONGO[e.m].toLowerCase()}` : `Contas de ${MES_LONGO[e.m].toLowerCase()}`; if (g !== ult) { ult = g; lis.push(`<li class="bas-tx-g">${esc(g)}</li>`); }
-    lis.push(`<li><button class="bas-tx" ${e.tipo === 'real' ? basIr('gasto-ver', { id: e.id }) : basIr('gasto-ver', { id: e.id, op: 'conta', modo: e.m })}><span class="bas-tx-ic bas-catic-i" style="--bc:${cor(e.area)}">${basCatIc(e.area)}</span><span class="bas-tx-n"><b>${esc(e.nome || e.area)}</b><small>${esc(e.area)}${e.parcela ? ` · parcela ${esc(String(e.parcela))}` : ''}</small></span><b class="bas-tx-v">−${basCent(e.valor)}</b></button></li>`); });
+    lis.push(`<li><button class="bas-tx" ${e.tipo === 'real' ? basIr('gasto-ver', { id: e.id }) : basIr('gasto-ver', { id: e.id, op: 'conta', modo: e.m })}><span class="bas-tx-ic bas-catic-i" style="--bc:${cor(e.area)}">${basCatIc(e.area)}</span><span class="bas-tx-n"><b>${esc(e.nome || e.area)}</b><small>${esc(e.area)}${e.parcela ? ` · parcela ${esc(String(e.parcela))}` : ''}</small></span><span class="org-vc"><b class="bas-tx-v">−${basCent(e.valor)}</b>${e.tipo === 'real' ? orgPill(S.plan.lancamentos.find((x) => x.id === e.id)) : ''}</span></button></li>`); });
   return basDet(esc(i[1]), `<div class="bas-ct2" style="--cb:${basCcEstilo(o.id).c}"><div class="bas-ct2-lado">${lado}</div><div class="bas-ct2-card${S.basCtDir ? (S.basCtDir > 0 ? ' vem-d' : ' vem-e') : ''}" data-id="${esc(o.id)}">${basCartaoFace(o.id)}</div></div>
     <div class="bas-ct2-folha">
       <div class="bas-ct2-res"><div class="card bas-ct2-t g"><small>Gastou ${esc(basJanFrase())}</small><b>${basCent(tot)}</b><span>${pct(tot / (sai || 1))} de todos os seus gastos</span></div>
@@ -3319,7 +3334,7 @@ function basTelaAtivo(o) {
   const mov = []; L.slice().reverse().forEach((p) => { if (p.ap) mov.push({ p, t: p.ap > 0 ? 'ap' : 'rs', v: p.ap }); if (p.pr) mov.push({ p, t: 'pr', v: p.pr }); });
   const NOME = { ap: 'Aplicação', rs: 'Resgate', pr: 'Provento' }; const IC = { ap: '↑', rs: '↓', pr: '◆' };
   const linha = (x) => { const ed = x.t !== 'pr' && x.p.y === S.year && temRecurso('aporte_simples');
-    return `<li><button class="bas-at-mv ${x.t}" ${ed ? basIr('aporte', { id: a.id, mes: x.p.m }) : 'disabled'}><span class="bas-at-mi" aria-hidden="true">${IC[x.t]}</span><span class="bas-pv2-n"><b>${NOME[x.t]}</b><small>${esc(basAtMes(x.p, true))}</small></span><b class="bas-at-mvv">${x.t === 'rs' ? '−' : '+'}${basCent(Math.abs(x.v))}</b></button></li>`; };
+    return `<li><button class="bas-at-mv ${x.t}" ${ed ? basIr('aporte', { id: a.id, mes: x.p.m }) : 'disabled'}><span class="bas-at-mi" aria-hidden="true">${IC[x.t]}</span><span class="bas-pv2-n"><b>${NOME[x.t]}</b><small>${esc(basAtMes(x.p, true))}</small></span><span class="org-vc"><b class="bas-at-mvv">${x.t === 'rs' ? '−' : '+'}${basCent(Math.abs(x.v))}</b>${orgPillK(orgAtivoMes(a, x.p.y, x.p.m, x.t === 'pr'))}</span></button></li>`; };
   // as 5 mais novas na tela; "Ver tudo" abre a janela com período e busca (basMovPop), sobre a lista inteira guardada num template
   const linhaT = (x) => linha(x).replace('<li>', `<li data-ym="${x.p.y * 12 + x.p.m}" data-q="${esc(`${NOME[x.t]} ${basAtMes(x.p, true)}`.toLowerCase())}">`);
   const movs = mov.length ? basSecao('Movimentações', mov.length > 5 ? `<button class="bas-ult-ver" data-act="bas-at-movs">Ver tudo</button>` : '', `<ul class="card bas-pv2-ls">${mov.slice(0, 5).map(linha).join('')}</ul>${mov.length > 5 ? `<template id="bas-mv-tpl"><ul class="bas-pv2-ls">${mov.map(linhaT).join('')}</ul></template>` : ''}`) : basCard(basVazio('Nenhuma movimentação ainda.'));
@@ -3818,7 +3833,7 @@ function basPlanoCard() {
     ${topo ? (basAssPode() ? `<button class="bas-pl-bt sec" ${basIr('assessoria')}>Abrir minha assessoria</button>` : `<button class="bas-pl-bt sec" data-act="contact">Falar com o ${esc(primeiroNome())}</button>`) : ped ? '' : `<button class="bas-pl-bt" data-act="upgrade" data-plano="${prox}"><span>Conhecer o ${esc(nomePlano(prox))}</span><small>${esc(precoTxt(prox))}${precoPlano(prox) > 0 ? '/mês' : ''}</small></button>`}</div></section>`;
 }
 
-const BAS_TELAS = { importar: basTelaImportar, gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
+const BAS_TELAS = { importar: basTelaImportar, contas: () => basTelaContas(), gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
   objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: basTelaRetro, conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, privacidade: () => basDet('Privacidade e termos', `<div class="card bas-pol">${politicaHtml(CFG, Store.mode === 'cloud')}</div>`), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
 
 /* ================= gravação (no mesmo formato do Completo) ================= */
@@ -4133,14 +4148,9 @@ function basIgHtml(passo) {
     <p class="bas-ig-dica">Toque no círculo para tirar ou incluir. Na pílula, troque a categoria.</p><ul class="card bas-ig-ls">${rows.slice().sort((a, b) => (b.data > a.data ? 1 : -1)).map(linha).join('')}</ul>` : ''}
     <div class="bas-ig-bar"><button class="btn primary lg bas-cta" data-act="bas-ig-ok" ${n || ingPosUsar(g) ? '' : 'disabled'}>${n ? `Importar ${n} ${n === 1 ? 'lançamento' : 'lançamentos'}` : ingPosUsar(g) ? 'Atualizar carteira' : 'Nada para importar'}</button></div>`;
 }
-// Open Finance no App: conectar banco (ou atualizar um já conectado) em vez de escolher arquivo; mesma prévia depois
-function basOfHtml() {
-  if (!podeOF() || !temRecurso('open_finance')) return '';
-  const itens = Array.isArray(S.profile.pluggyItens) ? S.profile.pluggyItens : [];
-  return `${itens.map((it) => `<button class="btn lg bas-cta" style="margin-top:10px;width:100%;justify-content:center" data-act="of-ler" data-id="${esc(it.id)}">Atualizar ${esc(it.nome)}</button>`).join('')}
-    <button class="btn lg bas-cta" style="margin-top:10px;width:100%;justify-content:center" data-act="of-conectar">Conectar banco (Open Finance)</button>
-    ${itens.map((it) => `<button class="bas-ig-lnk" data-act="of-remover" data-id="${esc(it.id)}">Desconectar ${esc(it.nome)}</button>`).join('')}`;
-}
+// Open Finance no App: fica em Contas conectadas (tela `contas`); na importação, só o atalho
+const basOfHtml = () => (temRecurso('open_finance') ? `<button type="button" class="btn lg bas-cta" style="margin-top:10px;width:100%;justify-content:center" data-act="of-abrir">Conectar banco ao vivo (Open Finance)</button>` : '');
+const basTelaContas = () => basDet('Contas conectadas', `<div id="of-root" class="of bas-of">${ofTelaHtml()}</div>`);
 // redesenha só a tela de importar; a análise animada roda uma vez por arquivo (sem ela com "reduzir movimento")
 function basIgRepinta() {
   const box = document.getElementById('bas-ig'); if (!box) return false; const g = S.ing || {};

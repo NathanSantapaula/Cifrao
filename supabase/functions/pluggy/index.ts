@@ -2,8 +2,9 @@
 // Open Finance pela Pluggy, só para planos pagos (Investidor e Assessoria).
 //   acao "token": cria um Connect Token para o front abrir o Pluggy Connect sem expor o clientSecret.
 //   acao "dados": lê contas, transações e investimentos de uma conexão (itemId) DO PRÓPRIO usuário.
+//   acao "atualizar": pede ao banco dados novos (PATCH do item) e espera até ~30 s a coleta terminar.
 //   acao "remover": apaga a conexão na Pluggy (desconectar banco).
-// Nada é gravado aqui: o front leva tudo para a prévia de importação, e o cliente confere antes.
+// Nada é gravado aqui: o front grava os lançamentos (Contas conectadas, sem prévia; a chave de cada transação impede repetir).
 // Segredos (supabase secrets set ...): PLUGGY_CLIENT_ID e PLUGGY_CLIENT_SECRET. Nunca no repositório (é público).
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
@@ -83,16 +84,32 @@ Deno.serve(async (req) => {
       if (!(await dono(sb, key, itemId, user.id))) return json({ erro: 'Conexão de outro usuário.' }, 403); // o itemId vem do navegador: nunca confiar nele sozinho
       const item = await get(key, '/items/' + itemId);
       const desde = /^\d{4}-\d{2}-\d{2}$/.test(p.desde ?? '') ? p.desde : new Date(Date.now() - 90 * 864e5).toISOString().slice(0, 10);
-      const contas = (await todas(key, '/accounts?itemId=' + itemId, 'page')) as { id: string; type: string; subtype: string; name: string }[];
+      // deno-lint-ignore no-explicit-any
+      const contas = (await todas(key, '/accounts?itemId=' + itemId, 'page')) as any[];
       const transacoes: unknown[] = [];
+      // deno-lint-ignore no-explicit-any
+      const faturas: Record<string, any[]> = {};
       for (const c of contas) {
         const t = await todas(key, `/v2/transactions?accountId=${c.id}&dateFrom=${desde}`, 'after');
-        transacoes.push(...t.map((x) => ({ ...(x as object), contaTipo: c.type, contaNome: c.name })));
+        transacoes.push(...t.map((x) => ({ ...(x as object), contaId: c.id, contaTipo: c.type, contaNome: c.name })));
+        // deno-lint-ignore no-explicit-any
+        if (c.type === 'CREDIT') faturas[c.id] = ((await get(key, '/bills?accountId=' + c.id).catch(() => ({ results: [] }))).results ?? []).slice(-3).map((b: any) => ({ vencimento: String(b.dueDate ?? '').slice(0, 10), valor: b.totalAmount ?? null, minimo: b.minimumPaymentAmount ?? null }));
       }
       // investimentos já vêm com as movimentações embutidas (transactions[])
       const investimentos = await todas(key, '/investments?itemId=' + itemId, 'page').catch(() => []);
       console.log('pluggy dados', JSON.stringify({ status: item.status, exec: item.executionStatus, produtos: item.products, coletado: item.resourcesCollectedAt, contas: contas.length, tipos: contas.map((c) => c.type), transacoes: transacoes.length, investimentos: (investimentos as unknown[]).length }));
-      return json({ banco: item.connector?.name ?? '', desde, contas: contas.map((c) => ({ id: c.id, tipo: c.type, subtipo: c.subtype, nome: c.name })), transacoes, investimentos });
+      // deno-lint-ignore no-explicit-any
+      const cd = (c: any) => c.creditData ? { limite: c.creditData.creditLimit ?? null, disponivel: c.creditData.availableCreditLimit ?? null, fechamento: String(c.creditData.balanceCloseDate ?? '').slice(0, 10), vencimento: String(c.creditData.balanceDueDate ?? '').slice(0, 10), bandeira: c.creditData.brand ?? '' } : null;
+      return json({ banco: item.connector?.name ?? '', status: item.status, atualizadoEm: item.lastUpdatedAt ?? null, desde, transacoes, investimentos,
+        contas: contas.map((c) => ({ id: c.id, tipo: c.type, subtipo: c.subtype, nome: c.marketingName || c.name, numero: c.number ?? '', saldo: c.balance ?? null, credito: cd(c), faturas: faturas[c.id] ?? [] })) });
+    }
+    if (p.acao === 'atualizar') { // o banco coleta de novo; a espera é curta para caber no tempo da função
+      if (!itemId) return json({ erro: 'Conexão inválida.' }, 400);
+      if (!(await dono(sb, key, itemId, user.id))) return json({ erro: 'Conexão de outro usuário.' }, 403);
+      const r = await fetch(PLUGGY + '/items/' + itemId, { method: 'PATCH', headers: { 'content-type': 'application/json', 'X-API-KEY': key }, body: '{}' });
+      let item = r.ok ? await r.json() : await get(key, '/items/' + itemId);
+      for (let i = 0; i < 10 && item.status === 'UPDATING'; i++) { await new Promise((ok) => setTimeout(ok, 3000)); item = await get(key, '/items/' + itemId); }
+      return json({ status: item.status, atualizadoEm: item.lastUpdatedAt ?? null });
     }
     if (p.acao === 'remover') { // LGPD: desconectar apaga a conexão na Pluggy, não só no Cifrão
       if (!itemId) return json({ erro: 'Conexão inválida.' }, 400);

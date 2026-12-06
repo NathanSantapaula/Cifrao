@@ -85,13 +85,13 @@ function cartEntry(key, create) {
 }
 function applyCell(ds, val, empty) {
   const p = S.plan; const m = +ds.m;
-  if (ds.k === 'rv') { const r = p.rendas.find((x) => x.id === ds.id); if (r) r.valores[m] = val; }
+  if (ds.k === 'rv') { const r = p.rendas.find((x) => x.id === ds.id); if (r) { r.valores[m] = val; if (r.org) r.org[m] = 'manual'; } }
   else if (ds.k === 'dv') { const d = p.despesas.find((x) => x.id === ds.id); if (d && !d.parcel) d.valores[m] = val; }
   else if (ds.k === 'orc') p.orcamento[m] = empty ? null : val;
   else if (ds.k === 'ma') p.settings.metaAporte = Math.max(0, empty ? 0 : val);
   else if (ds.k === 'mam') { p.metasAporte = p.metasAporte || new Array(12).fill(null); p.metasAporte[m] = empty ? null : Math.max(0, val); }
-  else if (ds.k === 'ap' || ds.k === 'pr') { const a = p.ativos.find((x) => x.id === ds.id); if (a) a[ds.k][m] = val; }
-  else if (CART_FIELD[ds.k]) { const e = cartEntry(ds.id, true); e[CART_FIELD[ds.k]] = empty && ds.k !== 'al' ? null : val; }
+  else if (ds.k === 'ap' || ds.k === 'pr') { const a = p.ativos.find((x) => x.id === ds.id); if (a) { a[ds.k][m] = val; const o = a[ds.k === 'ap' ? 'orgAp' : 'orgPr']; if (o) o[m] = 'manual'; } }
+  else if (CART_FIELD[ds.k]) { const e = cartEntry(ds.id, true); e[CART_FIELD[ds.k]] = empty && ds.k !== 'al' ? null : val; if (CART_FIELD[ds.k] === 'valor') delete e.fonte; }
   return kindOf(ds.k);
 }
 function paintCell(el, val) {

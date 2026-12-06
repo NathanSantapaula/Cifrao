@@ -693,7 +693,7 @@ button.bas-cc-c { border: 0; font: inherit; text-align: left; cursor: pointer; t
   background: linear-gradient(165deg, color-mix(in srgb, var(--accent) 85%, #fff), var(--accent) 45%, color-mix(in srgb, var(--accent) 50%, #000)); box-shadow: 0 16px 30px -12px var(--accent), inset 0 1px 0 rgba(255, 255, 255, .4); animation: bas-story 5s ease-in-out infinite; }
 .bas-w-res-s::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .35) 50%, transparent 65%); background-size: 250% 100%; animation: bas-reflexo 4s ease-in-out infinite; }
 .bas-w-res-m { width: 18px; height: 18px; margin-bottom: auto; } .bas-w-res-m svg { width: 100%; height: 100%; }
-.bas-w-res-s small { font-size: 9px; opacity: .85; } .bas-w-res-s b { font-size: 13px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; } .bas-w-res-s em { font-style: normal; font-size: 8.5px; opacity: .8; }
+.bas-w-res-s small { font-size: 9px; opacity: .85; } .bas-w-res-s b { font-size: 13px; font-weight: 800; letter-spacing: -.01em; font-variant-numeric: tabular-nums; } .bas-w-res-s em { font-style: normal; font-size: 9.5px; opacity: .8; }
 .bas-w-res-l { display: grid; gap: 3px; width: 100%; margin-top: 6px; } .bas-w-res-l i { display: block; width: var(--w); height: 4px; border-radius: 9px; background: rgba(255, 255, 255, .55); } .bas-w-res-l i.pos { background: #fff; } .bas-w-res-l i.acc { background: rgba(255, 255, 255, .8); }
 @keyframes bas-story { 0%, 100% { rotate: 6deg; translate: 0 0; } 50% { rotate: 3deg; translate: 0 -4px; } }
 @keyframes bas-reflexo { 0%, 60% { background-position: 150% 0; } 100% { background-position: -50% 0; } }
@@ -5259,3 +5259,73 @@ body[data-ui="basico"] .bas-tabs button[data-v="assessoria"] svg { width: 25px; 
 @keyframes tb-alca { 0% { transform: none; } 45% { transform: translateY(-3px); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bas-pg-ass :is(.bas-ass-eu > *, .bas-ass-folha > *), .bas-ass-cxf i, .bas-tabs button[data-v="assessoria"] svg, .bas-tabs button[data-v="assessoria"] svg path { animation: none !important; } }
 .bas-ass-mf { box-shadow: 0 0 0 1.5px rgba(255, 255, 255, .5); }
+
+/* ===== Selo de origem (importar.js: orgPill): pílula legível embaixo do valor ===== */
+.org-vc { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+.bas-v .org-p { margin-top: 4px; }
+.org-p { display: inline-flex; align-items: center; gap: 4px; height: 19px; padding: 0 8px 0 6px; border-radius: 999px; font-size: 10.5px; font-weight: 650; letter-spacing: .01em; line-height: 1; white-space: nowrap; font-style: normal;
+  color: var(--org-c); background: color-mix(in srgb, var(--org-c) 11%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--org-c) 28%, transparent); }
+.org-p i { display: grid; place-items: center; width: 11px; height: 11px; font-style: normal; }
+.org-p svg { width: 11px; height: 11px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.org-vivo, .org-ok { --org-c: var(--pos); } .org-cel { --org-c: var(--accent); } .org-arq { --org-c: var(--ink-3); }
+.org-dot { position: relative; display: block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.org-dot::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: currentColor; animation: org-pulso 2.2s var(--ease-out, ease) infinite; }
+@keyframes org-pulso { 0% { transform: scale(1); opacity: .55; } 80%, 100% { transform: scale(2.6); opacity: 0; } }
+.bas-ct-an b .org-p { margin-left: 6px; vertical-align: 1px; height: 17px; font-size: 10px; }
+@media (prefers-reduced-motion: reduce) { .org-dot::after { animation: none; } }
+
+/* ===== Nota fiscal do gasto (comprovante): papel de verdade com a identidade do Cifrão ===== */
+.bas-gp-papel:has(.nf) { padding: 0; color: #15161A; background: #FFFEFB;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 9px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 9px repeat-x; }
+.nf { position: relative; overflow: hidden; isolation: isolate; padding: 0 20px 30px; background-color: #FFFEFB;
+  -webkit-mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 9px repeat-x;
+  mask: linear-gradient(#000 0 0) top / 100% calc(100% - 9px) no-repeat, conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) bottom / 14px 9px repeat-x; font-variant-numeric: tabular-nums;
+  background: radial-gradient(130% 50% at 50% 0%, rgba(10, 132, 255, .06), transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .38 0 0 0 0 .3 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)' opacity='.16'/%3E%3C/svg%3E") #FFFEFB; }
+/* filete com o gradiente da marca e a marca d'água fina */
+.nf::before { content: ''; display: block; height: 5px; margin: 0 -20px; background: var(--g-marca, linear-gradient(90deg, #0A84FF, #5E5CE6)); }
+.nf-top { display: grid; justify-items: center; gap: 6px; padding: 15px 0 11px; border-bottom: 1.5px dashed #D9D6CC; }
+.nf-logo { color: #15161A; } .nf-logo .marca-w { height: 30px; }
+.nf-top > small { font-size: 10.5px; font-weight: 700; letter-spacing: .32em; text-transform: uppercase; color: #4A4B53; }
+.bas-gp-papel .nf-l { margin: 0; padding: 0; list-style: none; }
+.bas-gp-papel .nf-l li { display: flex; align-items: baseline; gap: 8px; padding: 8px 0; font-size: 14px; border: 0; }
+.bas-gp-papel .nf-l li span { flex: none; white-space: nowrap; color: #5A5B64; }
+.bas-gp-papel .nf-l li::after { content: ''; order: 1; flex: 1; min-width: 6px; border-bottom: 1.5px dotted #DCDAD3; transform: translateY(-4px); }
+.bas-gp-papel .nf-l li b { order: 2; flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #0E0F12; font-weight: 650; font-weight: 600; text-align: right; display: inline-flex; align-items: center; gap: 6px; }
+.bas-gp-papel .nf-l li b .inst-ic { width: 22px; height: 22px; border-radius: 6px; }
+.nf-st { --st: #5E646F; flex: none; padding: 3px 6px 2px; border-radius: 5px; font-style: normal; font-size: 9.5px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; color: var(--st);
+  box-shadow: inset 0 0 0 1.2px var(--st), inset 0 0 0 2.4px #FFFEFB, inset 0 0 0 3px color-mix(in srgb, var(--st) 55%, transparent); transform: rotate(-3deg); opacity: .95; }
+.nf-st.vivo, .nf-st.ok { --st: #1E9E57; } .nf-st.eu { --st: #0A6AD8; }
+.nf-num { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); margin-top: 6px; padding-top: 13px; border-top: 1.5px dashed #D9D6CC; }
+.nf-num span { display: grid; align-content: start; justify-items: center; gap: 3px; padding: 0 6px; text-align: center; }
+.nf-num span + span { border-left: 1.5px dotted #D2CFC5; }
+.nf-num b { font-size: 22px; white-space: nowrap; font-weight: 750; letter-spacing: -.02em; line-height: 1.15; }
+.nf-num small { font-size: 12.5px; line-height: 1.35; color: #5A5B64; } .nf-num .bas-cent { opacity: .6; }
+.nf { padding-bottom: 20px; }
+.nf .nf-l:first-of-type { padding-top: 6px; }
+.bas-gp-papel .nf-l li { padding: 8px 0; font-size: 16px; }
+/* origem numa linha só: carimbo pequeno, de onde veio e a explicação embaixo */
+.bas-gp-papel .nf-l li.nf-li-or b { flex-wrap: wrap; justify-content: flex-end; gap: 2px 7px; white-space: normal; overflow: visible; text-align: right; }
+.bas-gp-papel .nf-l li.nf-li-or b { font-size: 15px; }
+.nf-li-or em { flex-basis: 100%; font-style: normal; font-size: 12.5px; font-weight: 500; color: #6E6F78; }
+
+/* a nota inteira cabe na tela: topo do comprovante um pouco mais justo */
+.bas-gp:has(.nf) .bas-gp-ic { width: 60px; height: 60px; margin: 6px auto 6px; } .bas-gp:has(.nf) .bas-gp-ic svg { width: 28px; height: 28px; }
+.bas-gp:has(.nf) .bas-gp-v { margin: 2px 0 12px; font-size: 42px; }
+.bas-gp:has(.nf) .bas-gp-fenda { padding-left: 0; padding-right: 0; }
+/* a saída do papel tem folga dos lados para a sombra não ser cortada; a faixa de sombra da fenda cobre o papel de ponta a ponta */
+.bas-gp:has(.nf) .bas-gp-saida { padding-left: 14px; padding-right: 14px; }
+.bas-gp:has(.nf) .bas-gp-saida::before { left: 14px; right: 14px; }
+.bas-gp:has(.nf) .bas-gp-papel, :root[data-theme] .bas-gp:has(.nf) .bas-gp-papel { background: transparent; box-shadow: none; -webkit-mask: none; mask: none;
+  filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .28)) drop-shadow(0 0 .5px rgba(0, 0, 0, .25)); }
+
+/* comprovante: folha que sobe de baixo até quase o topo (o app aparece em cima); o X ou arrastar a alça desce */
+.bas-gp:has(.nf) { align-items: flex-end; padding-top: calc(26px + env(safe-area-inset-top, 0px)); }
+.bas-gp:has(.nf) .bas-gp-f { max-height: 100%; border-radius: 30px 30px 0 0; box-shadow: 0 -24px 70px -20px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.bas-gp:has(.nf) .bas-gp-q { margin-top: 6px; }
+
+/* arrastar para fechar: a alça é larga para o dedo e o topo da folha não rola a página */
+.bas-gp-alca { position: relative; cursor: grab; }
+.bas-gp-alca::before { content: ''; position: absolute; inset: -14px -60px; }
+.bas-gp-alca, .bas-gp-h, .bas-gp-ic, .bas-gp-q, .bas-gp-v { touch-action: none; }
