@@ -5348,8 +5348,7 @@ body[data-ui="basico"] .bas-tabs button[data-v="assessoria"] svg { width: 25px; 
 .bas-at-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; pointer-events: none; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 75%, transparent)); }
 .bas-at-b.rs { background: var(--surface) !important; }
 /* tela do ativo: a folha escura vai até o fim da tela (sem faixa colorida embaixo) e o fundo da página é o da folha */
-.bas-pg-at { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: 0 !important; }
-.bas-pg-at .bas-gt-folha { flex: 1 0 auto; margin-bottom: calc(-1 * env(safe-area-inset-bottom, 0px)); }
+.bas-pg-at { padding-bottom: 0 !important; }
 .bas-pg-at:not(:has(.bas-at-bar)) .bas-gt-folha { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 html:has(.bas-pg-at), html:has(.bas-pg-at) body { background: var(--bg) !important; }
 /* comprovante: sem cabeçalho; alça como a da folha do Início */
@@ -5411,3 +5410,6 @@ html:has(.bas-pg-at), html:has(.bas-pg-at) body { background: var(--bg) !importa
 body:has(.bas-pg-at)::before { display: none !important; }
 /* nenhuma tela do App rola para o lado (a do cartão deslizava e mostrava o fundo) */
 html:has(body[data-ui="basico"]), body[data-ui="basico"] { overflow-x: clip; }
+/* Contas conectadas › Qual instituição?: some a barra Voltar/olho (a tela tem a própria seta de voltar) */
+body:has(.of-esc-h) .bas-nav { display: none; }
+.bas-pg-at .bas-gt-folha { min-height: 0; } /* sem espaço vazio quando o ativo tem pouco conteúdo */

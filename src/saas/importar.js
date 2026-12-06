@@ -193,7 +193,7 @@ function ofTelaHtml() {
   const itens = ofItens(); const sync = Object.keys(o.sync).length > 0;
   if (!itens.length) return `${aviso}<div class="of-hero of-hero-vz"><span class="of-pilha" aria-hidden="true">${['nubank', 'itau', 'inter'].map((k) => instIcone(k)).join('')}</span>
       <h3 class="of-tit">Seus bancos, ao vivo</h3><p class="of-sub keep">Conecte uma vez e cada gasto entra sozinho, com categoria e no cartão certo. Saldo, limite e fatura sempre em dia.</p>
-      <button type="button" class="btn primary lg of-cta" data-act="of-escolher">${OF_IC.mais}Conectar instituição</button></div>${capHtml()}${priv}`;
+      <button type="button" class="btn primary lg of-cta" data-act="of-escolher">${OF_IC.mais}Conectar instituição</button></div>${capHtml()}${capComoHtml()}${priv}`;
   const contas = itens.flatMap((it) => (it.contas || []).map((c) => Object.assign({ it }, c)));
   const cartoes = contas.filter((c) => c.credito); const corr = contas.filter((c) => !c.credito);
   const ult = Math.max(0, ...itens.map((it) => it.ultima || 0)); const ruins = itens.filter((it) => ['LOGIN_ERROR', 'OUTDATED', 'WAITING_USER_INPUT'].includes(it.status));
@@ -223,7 +223,7 @@ function ofTelaHtml() {
     ${cartoes.length ? `<h3 class="of-h">Cartões</h3><div class="of-ccs${cartoes.length === 1 ? ' um' : ''}">${cartoes.map(cc).join('')}</div>` : ''}
     ${corr.length ? `<h3 class="of-h">Contas</h3><ul class="of-ls">${corr.map(linha).join('')}</ul>` : ''}
     <h3 class="of-h">Conexões</h3><ul class="of-ls">${itens.map(con).join('')}</ul>
-    <button type="button" class="btn primary lg of-cta" data-act="of-escolher">${OF_IC.mais}Conectar instituição</button>${priv}`;
+    <button type="button" class="btn primary lg of-cta" data-act="of-escolher">${OF_IC.mais}Conectar instituição</button>${capComoHtml()}${priv}`;
 }
 
 // abre o Pluggy Connect para a instituição escolhida (ou para renovar o consentimento de uma conexão: itemId)
@@ -307,7 +307,8 @@ function orgAtivoCard(a) {
     ? `<button type="button" class="org-at-o org-at-lk2" data-act="of-abrir" aria-label="Abrir Contas conectadas">${ofIc}<span><b>${esc(ofNm)}</b><small>${esc(ofSub)}${quando ? ` · ${ofHa(quando)}` : ''}</small></span>${orgPillK('vivo')}</button>`
     : k === 'arq' ? `<div class="org-at-o"><i class="org-at-ic">${ORG_P.arq[1]}</i><span><b>Importado de arquivo</b><small>Relatório da corretora ou extrato${e && e.em ? ` · saldo de ${dataBR(new Date(e.em).toISOString().slice(0, 10)).slice(0, 5)}` : ''}</small></span>${orgPillK('arq')}</div>`
     : `<div class="org-at-o"><i class="org-at-ic"><svg viewBox="0 0 12 12"><path d="M2.5 9.5l.5-2 4.8-4.8 1.5 1.5L4.5 9l-2 .5z"/></svg></i><span><b>Anotado por você</b><small>Valores lançados à mão</small></span>${temRecurso('open_finance') ? '<button type="button" class="org-at-lk" data-act="of-abrir">Conectar banco</button>' : ''}</div>`;
-  const linhas = of ? [['Emissor', of.emissor], ['Rentabilidade', of.taxa], ['Vencimento', of.venc]].filter((x) => x[1]) : [];
+  const rend = of && of.orig > 0 && of.saldo > 0 ? of.saldo - of.orig : null; // o banco manda o valor aplicado e o saldo de hoje: a diferença é o que rendeu
+  const linhas = of ? [['Emissor', of.emissor], ['Rentabilidade', of.taxa], ['Rendeu', rend != null ? `${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} (${pct(rend / of.orig, 1)})` : ''], ['Vencimento', of.venc]].filter((x) => x[1]) : [];
   return `<section class="card org-at"><small class="org-at-t">De onde vem</small>${topo}${linhas.length ? `<dl>${linhas.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</section>`;
 }
 const orgAtivoMes = (a, y, m, pr) => { const pl = S.plans[y]; const k = E.ativoKey(a); const x = pl && (pl.ativos || []).find((z) => E.ativoKey(z) === k); const o = x && x[pr ? 'orgPr' : 'orgAp']; return orgK(o && o[m]); };
@@ -372,7 +373,7 @@ function capCasar(rows) {
   let n = 0; const espera = setInterval(() => { if (S.profile && S.plan) { clearInterval(espera); if (!capRegistrar(dados)) toast('Esse gasto já estava no app.'); } else if (++n > 60) clearInterval(espera); }, 500);
 })();
 // link do Atalhos (iPhone) e de qualquer outro app: cifrao://capturar?valor=58,90&loja=IFOOD&cartao=Nubank abre o app instalado
-const capLinkAtalho = () => 'cifrao://capturar?valor=VALOR&loja=LOJA&cartao=CARTAO';
+const capLinkAtalho = () => (capNativo() ? 'cifrao://capturar?' : location.origin + location.pathname + '?capturar=1&') + 'valor=VALOR&loja=LOJA&cartao=CARTAO';
 const capDoLink = (url) => { try { const u = new URL(url); const q = u.searchParams; if (!/capturar/.test(u.host + u.pathname) && !q.has('capturar')) return null;
   return { valor: q.get('valor'), loja: q.get('loja'), cartao: q.get('cartao'), data: q.get('data'), texto: q.get('texto'), origem: 'atalho' }; } catch (e) { return null; } };
 // roda quando o perfil e o planejamento já carregaram (link que abre o app frio chega antes do login terminar)
@@ -401,8 +402,11 @@ function capHtml() {
   const caps = capLista().slice().sort((a, b) => (a.data < b.data ? 1 : -1));
   const lista = caps.length ? `<ul class="of-ls of-cap">${caps.map((c) => `<li class="of-row">${instIcone(c.inst || 'outra')}<span class="of-row-n"><b>${esc(c.loja)}</b><small>${dataBR(c.data).slice(0, 5)}${c.inst && instDe(c.inst) ? ` · ${esc(instDe(c.inst)[1])}` : ''} · pelo celular</small></span><b class="of-row-v">${brl(c.valor)}</b>
       <span class="of-cap-b"><button type="button" class="of-cap-n" data-act="cap-descartar" data-id="${esc(c.id)}">Descartar</button><button type="button" class="of-cap-s" data-act="cap-confirmar" data-id="${esc(c.id)}">Confirmar</button></span></li>`).join('')}</ul>` : '';
-  return `${caps.length ? `<h3 class="of-h">A confirmar <span class="of-n">${caps.length}</span></h3>${lista}` : ''}
-    <details class="of-como" ${capPlugin() && !S.capAtiva ? 'open' : ''}><summary><span class="of-aviso-ic">${OF_IC.raio}</span><span><b>Capturar gastos na hora</b><small>Cada compra no cartão do celular aparece aqui para você confirmar.</small></span></summary>
+  return `${caps.length ? `<h3 class="of-h">A confirmar <span class="of-n">${caps.length}</span></h3>${lista}` : ''}`;
+}
+// como ligar a captura: fica no fim da tela, fechado (não é o assunto principal de Contas conectadas)
+function capComoHtml() {
+  return `<details class="of-como"><summary><span class="of-aviso-ic">${OF_IC.raio}</span><span><b>Capturar gastos na hora</b><small>Cada compra no cartão do celular aparece aqui para você confirmar.</small></span></summary>
       <div class="of-como-c"><p><b>iPhone</b> · No app Atalhos, toque em Automação, depois em Nova automação e escolha <b>Transação</b> (seus cartões da Carteira). Em seguida, adicione a ação <b>Abrir URL</b> com o endereço abaixo, trocando VALOR, LOJA e CARTÃO pelas variáveis Valor, Comerciante e Cartão da transação.</p>
         <code class="of-link">${esc(capLinkAtalho())}</code><button type="button" class="btn sm" data-act="cap-copiar">Copiar endereço</button>
         <p><b>Android</b> · O app lê só os avisos de compra dos apps de banco e da carteira digital. Nada sai do celular: cada gasto espera aqui você confirmar. Gasto repetido ou que o banco já mandou não entra de novo.</p>
@@ -426,7 +430,7 @@ function ofMarcarAtivos(invs, it) {
   const anos = new Set();
   invs.forEach((inv) => { const nome = FPIngest.ativoPluggy(inv).nome; const det = FPIngest.detalhePluggy(inv);
     Object.entries(S.plans).forEach(([y, pl]) => (pl.ativos || []).filter((a) => a.nome === nome).forEach((a) => {
-      const ins = ofInstInv(inv, it); a.of = { id: inv.id, item: it.id, inst: ins, banco: ins ? instDe(ins)[1] : '', emissor: det.emissor, taxa: det.taxa, venc: det.venc }; anos.add(+y); })); });
+      const ins = ofInstInv(inv, it); a.of = { id: inv.id, item: it.id, inst: ins, banco: ins ? instDe(ins)[1] : '', emissor: det.emissor, taxa: det.taxa, venc: det.venc, orig: +inv.amountOriginal || null, saldo: +inv.balance || null }; anos.add(+y); })); });
   return [...anos];
 }
 async function ofSincronizarTodos(pedir) { let n = 0; for (const it of ofItens()) n += await ofSincronizar(it.id, pedir); return n; }

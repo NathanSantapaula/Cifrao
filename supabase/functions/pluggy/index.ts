@@ -97,6 +97,9 @@ Deno.serve(async (req) => {
       }
       // investimentos já vêm com as movimentações embutidas (transactions[])
       const investimentos = await todas(key, '/investments?itemId=' + itemId, 'page').catch(() => []);
+      // as movimentações embutidas estão obsoletas e costumam vir vazias: busca no endpoint próprio (aportes e resgates de cada mês)
+      // deno-lint-ignore no-explicit-any
+      for (const inv of investimentos as any[]) if (!(inv.transactions ?? []).length) inv.transactions = await todas(key, `/investments/${inv.id}/transactions`, 'page').catch(() => []);
       console.log('pluggy dados', JSON.stringify({ status: item.status, exec: item.executionStatus, produtos: item.products, coletado: item.resourcesCollectedAt, contas: contas.length, tipos: contas.map((c) => c.type), transacoes: transacoes.length, investimentos: (investimentos as unknown[]).length }));
       // deno-lint-ignore no-explicit-any
       const cd = (c: any) => c.creditData ? { limite: c.creditData.creditLimit ?? null, disponivel: c.creditData.availableCreditLimit ?? null, fechamento: String(c.creditData.balanceCloseDate ?? '').slice(0, 10), vencimento: String(c.creditData.balanceDueDate ?? '').slice(0, 10), bandeira: c.creditData.brand ?? '' } : null;
