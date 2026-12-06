@@ -195,7 +195,8 @@ function ofTelaHtml() {
       <h3 class="of-tit">Seus bancos, ao vivo</h3><p class="of-sub keep">Conecte uma vez e cada gasto entra sozinho, com categoria e no cartão certo. Saldo, limite e fatura sempre em dia.</p>
       <button type="button" class="btn primary lg of-cta" data-act="of-escolher">${OF_IC.mais}Conectar instituição</button></div>${capHtml()}${capComoHtml()}${priv}`;
   const contas = itens.flatMap((it) => (it.contas || []).map((c) => Object.assign({ it }, c)));
-  const cartoes = contas.filter((c) => c.credito); const corr = contas.filter((c) => !c.credito);
+  // cartão cancelado ou bloqueado no banco não aparece (a fatura velha dele não interessa mais)
+  const cartoes = contas.filter((c) => c.credito && !/CANCEL|BLOCK|INACTIVE|CLOSED/i.test(c.credito.status || '')); const corr = contas.filter((c) => !c.credito);
   const ult = Math.max(0, ...itens.map((it) => it.ultima || 0)); const ruins = itens.filter((it) => ['LOGIN_ERROR', 'OUTDATED', 'WAITING_USER_INPUT'].includes(it.status));
   const tSaldo = corr.reduce((s, c) => s + (+c.saldo || 0), 0); const tFat = cartoes.reduce((s, c) => s + (ofFatura(c) || 0), 0);
   const novos = itens.map((it) => it.ultimoNovo).filter(Boolean)[0];
@@ -304,9 +305,13 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
     const r = FPIngest.processar(parsed, ingCtx());
     capCasar(r.transacoes);
     const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Open Finance' });
-    // vendido por inteiro no banco: saldo zero (sem isso a tela voltaria para o custo que sobrou da conta)
-    (d.investimentos || []).filter((i) => i.status === 'TOTAL_WITHDRAWAL').forEach((i) => { const sp = FPIngest.ativoPluggy(i); const a = (S.plan.ativos || []).find((z) => z.nome === sp.nome); if (a) Object.assign(cartEntry(E.ativoKey(a), true), { valor: 0, fonte: 'pluggy', em: Date.now() }); });
-    (parsed.posicoes || []).forEach((p) => { const a = FPIngest.garantirAtivo(S.plan, p.ativo, uid); Object.assign(cartEntry(E.ativoKey(a), true), { valor: p.valor, fonte: 'pluggy', em: Date.now() }); });
+    // saldo de cada ativo = soma do que cada conexão informa (XP e Rico podem mostrar o mesmo); vendido ou zerado conta zero,
+    // assim a tela nunca volta para o custo que sobrou da conta (aplicado menos resgatado)
+    const saldos = {}; (d.investimentos || []).forEach((i) => { const sp = FPIngest.ativoPluggy(i); saldos[sp.nome] = (saldos[sp.nome] || 0) + (i.status === 'TOTAL_WITHDRAWAL' ? 0 : Math.max(0, +i.balance || 0)); });
+    Object.entries(saldos).forEach(([nome, v]) => { const sp = (d.investimentos || []).map((i) => FPIngest.ativoPluggy(i)).find((x) => x.nome === nome);
+      const a = v > 0 ? FPIngest.garantirAtivo(S.plan, sp, uid) : (S.plan.ativos || []).find((z) => z.nome === nome); if (!a) return;
+      const e = cartEntry(E.ativoKey(a), true); e.porItem = Object.assign({}, e.porItem, { [id]: Math.round(v * 100) / 100 });
+      Object.assign(e, { valor: Math.round(Object.values(e.porItem).reduce((t, x) => t + x, 0) * 100) / 100, fonte: 'pluggy', em: Date.now() }); });
     if (parsed.posicoes && parsed.posicoes.length && !res.anos.includes(S.year)) res.anos.push(S.year);
     ofMarcarAtivos(d.investimentos || [], it).forEach((y) => { if (!res.anos.includes(y)) res.anos.push(y); });
     res.anos.forEach((y) => { if (y === S.year) touch('plan'); else savePlanNow(y).catch(() => toast('Não foi possível salvar o ano ' + y + '. Tente de novo.')); });
@@ -478,8 +483,9 @@ function ofRenomearAtivos(invs) {
       const e = (S.profile.carteira || []).find((x) => x.k === k0); if (e) { e.k = E.ativoKey(a); touch('profile'); }
       if (+y === S.year) touch('plan'); else savePlanNow(+y).catch(() => {}); }); });
   // classe antiga "CDB's" (juntava CDB, LCI e LCA) passa para a classe certa; a chave da carteira acompanha
-  invs.forEach((inv) => { const novo = FPIngest.ativoPluggy(inv); if (novo.classe === "CDB's") return;
-    Object.entries(S.plans).forEach(([y, pl]) => { const a = (pl.ativos || []).find((z) => z.nome === novo.nome && z.classe === "CDB's"); if (!a) return;
+  const VELHAS = ["CDB's", 'Crédito privado'];
+  invs.forEach((inv) => { const novo = FPIngest.ativoPluggy(inv); if (VELHAS.includes(novo.classe)) return;
+    Object.entries(S.plans).forEach(([y, pl]) => { const a = (pl.ativos || []).find((z) => z.nome === novo.nome && VELHAS.includes(z.classe)); if (!a) return;
       const k0 = E.ativoKey(a); a.classe = novo.classe; const e = (S.profile.carteira || []).find((x) => x.k === k0); if (e) { e.k = E.ativoKey(a); touch('profile'); }
       if (+y === S.year) touch('plan'); else savePlanNow(+y).catch(() => {}); }); });
 }

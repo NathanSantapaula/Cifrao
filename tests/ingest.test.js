@@ -135,6 +135,9 @@ const pgf = I.parsePluggy({ investimentos: [{ id: 'f1', name: 'MXRF11', code: 'M
   { id: 's1', date: '2026-09-02', type: 'SELL', movementType: 'DEBIT', amount: 500 }, { id: 'a1', date: '2026-09-05', type: 'AMORTIZATION', amount: 20 }, { id: 'i1', date: '2026-09-15', type: 'INTEREST', amount: 9.5 }] }] });
 const fx = (id) => pgf.transacoes.find((t) => t.fitid === 'pluggy:' + id);
 ok(fx('s1').destino === 'investimento' && fx('s1').valor === 500 && fx('a1').destino === 'investimento' && fx('a1').valor === 20 && fx('i1').destino === 'provento' && fx('i1').valor === 9.5, 'Pluggy: venda, amortização e aluguel de FII contam');
+// parcela do cartão com a data da compra vai para o mês da parcela, com "parcela n de N"
+const pgpc = I.parsePluggy({ transacoes: [{ id: 'pp3', date: '2026-08-10', description: 'LOJA X', amount: 50, contaId: 'k', contaTipo: 'CREDIT', creditCardMetadata: { installmentNumber: 3, totalInstallments: 10, purchaseDate: '2026-08-10' } }] });
+ok(pgpc.transacoes[0].data === '2026-10-10' && /parcela 3 de 10/.test(pgpc.transacoes[0].descricao) && pgpc.transacoes[0].parcelas === 10, 'Pluggy: parcela do cartão no mês certo');
 const pgc = I.parsePluggy({ transacoes: [{ id: 'p1', date: '2026-05-10', description: 'MERCADO', amount: 50, type: 'DEBIT', status: 'PENDING', contaId: 'k', contaTipo: 'CREDIT' }, { id: 'p2', date: '2026-05-10', description: 'IFOOD', amount: 40, type: 'DEBIT', contaId: 'k', contaTipo: 'CREDIT' }] });
 const pgk = (d) => I.processar(I.parsePluggy({ transacoes: [{ id: 'p2', date: '2026-05-10', description: d, amount: 40, type: 'DEBIT', contaId: 'k', contaTipo: 'CREDIT' }] }), { planos: {} }).transacoes[0].chave;
 ok(pgc.transacoes.length === 1 && pgc.transacoes[0].conta === 'k' && pgc.transacoes[0].cartao === true && pgk('IFOOD') === pgk('IFOOD *RESTAURANTE SP'), 'Pluggy: pula pendente, guarda conta e cartão, chave pelo id');

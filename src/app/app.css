@@ -5622,3 +5622,4 @@ body[data-ui="basico"] .bas-gt-folha { padding-bottom: 8px; }
 .bas-at-vend em { display: grid; justify-items: end; font-style: normal; font-size: 16px; font-weight: 750; color: #fff; white-space: nowrap; } .bas-at-vend em.neg { color: #FFB4B4; }
 .bas-at-fora .bas-pv2-var { display: none; }
 .bas-ae2-hero > .bas-ae2-ft2 { grid-row: span 3; } .bas-ae2-pos { grid-column: 2; }
+.bas-pg-prov .bas-pv2-g { height: 250px; } .bas-pg-prov .bas-pv2-g i { border-radius: 10px; } /* proventos: barras maiores, sem a etiqueta (o valor já está no topo) */

@@ -201,7 +201,7 @@
     const desc = up.slice(cod.length);
     if (/TESOURO/.test(up)) return { nome: bruto.replace(/\s+/g, ' ').slice(0, 48), tipo: 'RENDA FIXA', classe: 'Tesouro Direto' };
     if (/^(CDB|LCI|LCA|LC|LIG|RDB)\b/.test(up)) return { nome: bruto.replace(/\s+/g, ' ').slice(0, 48), tipo: 'RENDA FIXA', classe: "CDB's" };
-    if (/^(CRI|CRA|DEB|DEBENTURE)\b/.test(up)) return { nome: bruto.replace(/\s+/g, ' ').slice(0, 48), tipo: 'RENDA FIXA', classe: 'Crédito privado' };
+    if (/^(CRI|CRA|DEB|DEBENTURE)\b/.test(up)) return { nome: bruto.replace(/\s+/g, ' ').slice(0, 48), tipo: 'RENDA FIXA', classe: /^CRI/.test(up) ? 'CRI' : /^CRA/.test(up) ? 'CRA' : 'Debêntures' };
     if (t) {
       const tk = t[1]; const sufixo = +tk.slice(4);
       let classe = 'Ações BR';
@@ -294,7 +294,8 @@
     if (a.tipo === 'BOLSA DE VALORES') return a; // ticker reconhecido: o nome é o ticker
     if (['CDB', 'LCI', 'LCA'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: sub }; // CDB, LCI e LCA cada um na sua classe
     else if (['LC', 'RDB', 'LIG'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: 'LC/RDB' };
-    else if (['CRI', 'CRA', 'DEBENTURES', 'DEBENTURE'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: 'Crédito privado' };
+    else if (['CRI', 'CRA'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: sub };
+    else if (['DEBENTURES', 'DEBENTURE'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: 'Debêntures' };
     else if (sub === 'TREASURY') a = { tipo: 'RENDA FIXA', classe: 'Tesouro Direto' };
     else if (/RETIREMENT|PGBL|VGBL/.test(sub)) a = { tipo: 'PREVIDÊNCIA', classe: 'Previdência' };
     else if (inv.type === 'MUTUAL_FUND') a = { tipo: 'FUNDOS', classe: 'Fundos de investimento' };
@@ -315,7 +316,11 @@
       const data = String(t.date || '').slice(0, 10); const v = +t.amount; if (!/^\d{4}-\d{2}-\d{2}$/.test(data) || !isFinite(v)) return;
       const cartao = t.contaTipo === 'CREDIT';
       const valor = cartao ? -v : t.type === 'DEBIT' ? -Math.abs(v) : t.type === 'CREDIT' ? Math.abs(v) : v;
-      out.push({ data, descricao: String(t.description || t.descriptionRaw || '(sem descrição)').trim(), valor: r2(valor), fitid: 'pluggy:' + t.id, origem: 'pluggy', conta: t.contaId || '', cartao });
+      // compra parcelada no cartão: o banco manda cada parcela; se ela vier com a data da compra, vai para o mês dela (compra + n−1 meses)
+      const cm = (cartao && t.creditCardMetadata) || {}; const pn = +cm.installmentNumber || 0; const pt = +cm.totalInstallments || 0; let dataP = data;
+      if (pt > 1 && pn > 1 && String(cm.purchaseDate || '').slice(0, 7) === data.slice(0, 7)) { const d0 = new Date(data + 'T12:00:00'); d0.setMonth(d0.getMonth() + pn - 1); dataP = d0.toISOString().slice(0, 10); }
+      const desc = String(t.description || t.descriptionRaw || '(sem descrição)').trim();
+      out.push({ data: dataP, descricao: pt > 1 && !/parc|\d+\s*\/\s*\d+/i.test(desc) ? `${desc} · parcela ${pn} de ${pt}` : desc, valor: r2(valor), fitid: 'pluggy:' + t.id, origem: 'pluggy', conta: t.contaId || '', cartao, ...(pt > 1 ? { parcela: pn, parcelas: pt } : {}) });
     });
     (d.investimentos || []).forEach((inv) => {
       const ativo = ativoPluggy(inv);
@@ -571,7 +576,7 @@
     return n;
   }
 
-  const CLASSES = ['CDB', 'LCI', 'LCA', 'LC/RDB', 'Tesouro Direto', 'Crédito privado', 'Poupança', 'COE', 'Ações', 'Fundos Imobiliários', 'ETFs', 'BDRs', 'Fundos de investimento', 'Previdência', 'Internacional', 'Cripto'];
+  const CLASSES = ['CDB', 'LCI', 'LCA', 'LC/RDB', 'Tesouro Direto', 'CRI', 'CRA', 'Debêntures', 'Poupança', 'COE', 'Ações', 'Fundos Imobiliários', 'ETFs', 'BDRs', 'Fundos de investimento', 'Previdência', 'Internacional', 'Cripto'];
   const api = { CLASSES, parseB3, parsePluggy, lerAvisoGasto, ativoPluggy, detalhePluggy, nomePluggyAntigo, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPIngest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

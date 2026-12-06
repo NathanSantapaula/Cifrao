@@ -106,9 +106,13 @@ Deno.serve(async (req) => {
       // conferência sem dado pessoal: quantos movimentos de cada tipo por tipo de investimento
       const tiposMov: Record<string, number> = {}; for (const inv of investimentos as any[]) for (const m of inv.transactions ?? []) { const k = `${inv.type}/${inv.subtype ?? ''}:${m.type}/${m.movementType ?? ''}`; tiposMov[k] = (tiposMov[k] ?? 0) + 1; }
       console.log('pluggy movimentos', JSON.stringify({ porTipo: tiposMov, invPorStatus: (investimentos as any[]).reduce((o: any, i: any) => { o[`${i.type}:${i.status}`] = (o[`${i.type}:${i.status}`] ?? 0) + 1; return o; }, {}) }));
+      // conferência das parcelas do cartão (só contagens): quantas vêm parceladas e se a data é a da compra ou a da fatura
+      // deno-lint-ignore no-explicit-any
+      const parc = (transacoes as any[]).filter((t) => t.contaTipo === 'CREDIT' && +(t.creditCardMetadata?.totalInstallments ?? 0) > 1);
+      console.log('pluggy parcelas', JSON.stringify({ cartao: (transacoes as any[]).filter((t) => t.contaTipo === 'CREDIT').length, parceladas: parc.length, dataIgualCompra: parc.filter((t) => String(t.date).slice(0, 10) === String(t.creditCardMetadata?.purchaseDate ?? '').slice(0, 10)).length, statusCartoes: contas.filter((c) => c.type === 'CREDIT').map((c) => c.creditData?.status ?? null) }));
       console.log('pluggy dados', JSON.stringify({ status: item.status, exec: item.executionStatus, produtos: item.products, coletado: item.resourcesCollectedAt, contas: contas.length, tipos: contas.map((c) => c.type), transacoes: transacoes.length, investimentos: (investimentos as unknown[]).length }));
       // deno-lint-ignore no-explicit-any
-      const cd = (c: any) => c.creditData ? { limite: c.creditData.creditLimit ?? null, disponivel: c.creditData.availableCreditLimit ?? null, fechamento: String(c.creditData.balanceCloseDate ?? '').slice(0, 10), vencimento: String(c.creditData.balanceDueDate ?? '').slice(0, 10), bandeira: c.creditData.brand ?? '' } : null;
+      const cd = (c: any) => c.creditData ? { limite: c.creditData.creditLimit ?? null, disponivel: c.creditData.availableCreditLimit ?? null, fechamento: String(c.creditData.balanceCloseDate ?? '').slice(0, 10), vencimento: String(c.creditData.balanceDueDate ?? '').slice(0, 10), bandeira: c.creditData.brand ?? '', status: c.creditData.status ?? '' } : null;
       return json({ banco: item.connector?.name ?? '', status: item.status, atualizadoEm: item.lastUpdatedAt ?? null, desde, transacoes, investimentos,
         contas: contas.map((c) => ({ id: c.id, tipo: c.type, subtipo: c.subtype, nome: c.marketingName || c.name, numero: c.number ?? '', saldo: c.balance ?? null, credito: cd(c), faturas: faturas[c.id] ?? [] })) });
     }
