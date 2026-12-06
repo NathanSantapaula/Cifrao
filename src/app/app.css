@@ -5623,3 +5623,26 @@ body[data-ui="basico"] .bas-gt-folha { padding-bottom: 8px; }
 .bas-at-fora .bas-pv2-var { display: none; }
 .bas-ae2-hero > .bas-ae2-ft2 { grid-row: span 3; } .bas-ae2-pos { grid-column: 2; }
 .bas-pg-prov .bas-pv2-g { height: 250px; } .bas-pg-prov .bas-pv2-g i { border-radius: 10px; } /* proventos: barras maiores, sem a etiqueta (o valor já está no topo) */
+/* folhas que sobem: a alça fica sempre visível no topo, mesmo rolando o conteúdo (é por ela que se arrasta para fechar) */
+.bas-gp-f > .bas-gp-alca { position: sticky; top: -10px; z-index: 6; }
+.bas-gp-f > .bas-gp-alca::before { inset: -12px -50vw -22px; z-index: -1; background: linear-gradient(#26262B 70%, transparent); }
+.bas-gp-f > .bas-gp-alca { background: none !important; }
+.bas-gp-f > .bas-gp-alca::after { content: ""; position: absolute; inset: 0; border-radius: 999px; background: rgba(255, 255, 255, .28); }
+/* troca de aba mais leve: só o conteúdo anima (deslize curto, sem giro 3D); a barra de baixo fica fora da animação e não perde o vidro */
+html[data-vt="aba"] body[data-ui="basico"] #view { view-transition-name: bas-tela; } /* só na troca de aba; empilhar e voltar seguem como estão */
+html[data-vt="aba"]::view-transition-old(root), html[data-vt="aba"]::view-transition-new(root) { animation: none !important; }
+html[data-vt="aba"]::view-transition-old(bas-tela) { animation: 140ms ease-in both bas-vt-sai2; }
+html[data-vt="aba"]::view-transition-new(bas-tela) { animation: 240ms cubic-bezier(.2, .9, .25, 1) both bas-vt-entra2; }
+html[data-vt="aba"]::view-transition-group(bas-tela) { animation-duration: 240ms; }
+@keyframes bas-vt-sai2 { to { opacity: 0; transform: translateX(-10px); } }
+@keyframes bas-vt-entra2 { from { opacity: 0; transform: translateX(14px); } }
+@media (prefers-reduced-motion: reduce) { html[data-vt="aba"]::view-transition-old(bas-tela), html[data-vt="aba"]::view-transition-new(bas-tela) { animation: none !important; } }
+/* abertura: "Ver meu planeta" já nasce fosco (sem o instante transparente) e o topo entra em sequência */
+body:is([data-ui="basico"], [data-ui="completo"]) .ab .ab-capa-ver, html:root body .ab.ab .ab-capa-c .ab-capa-ver { -webkit-backdrop-filter: blur(20px) saturate(1.5) !important; backdrop-filter: blur(20px) saturate(1.5) !important; background: rgba(70, 95, 190, .38) !important; transition: none !important; }
+.ab-capa-ver .ab-bi svg { width: 22px; height: 22px; }
+.ab-capa-c > * { animation: ab-capa-entra 700ms cubic-bezier(.2, .9, .25, 1) both; }
+.ab-capa-c > :nth-child(2) { animation-delay: 90ms; } .ab-capa-c > :nth-child(3) { animation-delay: 180ms; } .ab-capa-c > :nth-child(4) { animation-delay: 270ms; }
+@keyframes ab-capa-entra { from { opacity: 0; transform: translateY(18px) scale(.98); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@media (prefers-reduced-motion: reduce) { .ab-capa-c > * { animation: none; } }
+/* proventos: selos de origem (Ao vivo, À mão, Arquivo) na linha de cada ativo */
+.bas-pg-prov .bas-pv2-n small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .bas-pg-prov .bas-pv2-n small .org-p { height: 17px; font-size: 10px; }

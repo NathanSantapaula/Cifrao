@@ -290,14 +290,16 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
   try {
     if (pedir) { const st = await Store.pluggy({ acao: 'atualizar', itemId: id }).catch(() => null); if (st) it.status = st.status; }
     // depois da primeira leitura, busca só os últimos 10 dias (o banco às vezes lança com atraso)
-    const desde = desdeForcado || (it.ultima ? new Date(it.ultima - 10 * 864e5).toISOString().slice(0, 10) : ofDesde(ofMesesIt(it)));
+    // o histórico escolhido (12 meses por padrão) ainda não foi lido inteiro? busca desde o começo dele; depois, só os últimos 10 dias
+    const alvo = it.de || ofDesde(ofMesesIt(it)); const curto = it.ultima ? new Date(it.ultima - 10 * 864e5).toISOString().slice(0, 10) : alvo;
+    const desde = desdeForcado || (!it.lidoDesde || it.lidoDesde > alvo ? alvo : curto);
     const d = await Store.pluggy({ acao: 'dados', itemId: id, ...(desde ? { desde } : {}), ...(ateForcado ? { ate: ateForcado } : {}) });
     const antes = Object.fromEntries((it.contas || []).map((c) => [c.id, c.inst]));
     it.contas = (d.contas || []).map((c) => Object.assign({}, c, { inst: antes[c.id] || ofInstPorNome(c.nome, it.inst) }));
     // bandeira do cartão (Visa, Mastercard, Elo) pelos dados do banco ou pelo nome, sem trocar a que o cliente escolheu
     it.contas.filter((c) => c.credito).forEach((c) => { const t = ((c.credito.bandeira || '') + ' ' + c.nome).toLowerCase(); const b = /visa/.test(t) ? 'visa' : /master/.test(t) ? 'master' : /elo/.test(t) ? 'elo' : '';
       const ce = (S.profile.cartaoEstilo = S.profile.cartaoEstilo || {}); if (b && !(ce[c.inst] && ce[c.inst].b)) ce[c.inst] = Object.assign({}, ce[c.inst], { b }); });
-    it.status = d.status || it.status; it.ultima = Date.now();
+    it.status = d.status || it.status; it.ultima = Date.now(); if (!it.lidoDesde || desde < it.lidoDesde) it.lidoDesde = desde;
     const instDaConta = Object.fromEntries(it.contas.map((c) => [c.id, c.inst]));
     const parsed = FPIngest.parsePluggy(d); parsed.transacoes.forEach((t) => { t.inst = instDaConta[t.conta] || (t.cartao ? it.inst : ''); });
     ofRenomearAtivos(d.investimentos || []); // antes de gravar: o que entrou com o código interno ganha o nome claro
@@ -305,6 +307,7 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
     const r = FPIngest.processar(parsed, ingCtx());
     capCasar(r.transacoes);
     const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Open Finance' });
+    ofProventosDoBanco(r.transacoes, desde).forEach((y) => { if (!res.anos.includes(y)) res.anos.push(y); });
     // saldo de cada ativo = soma do que cada conexão informa (XP e Rico podem mostrar o mesmo); vendido ou zerado conta zero,
     // assim a tela nunca volta para o custo que sobrou da conta (aplicado menos resgatado)
     const saldos = {}; (d.investimentos || []).forEach((i) => { const sp = FPIngest.ativoPluggy(i); saldos[sp.nome] = (saldos[sp.nome] || 0) + (i.status === 'TOTAL_WITHDRAWAL' ? 0 : Math.max(0, +i.balance || 0)); });
@@ -456,6 +459,17 @@ function capComoHtml() {
         ${capPlugin() ? (S.capAtiva ? `<p class="of-cap-ok">${OF_IC.ok}Captura ligada neste celular</p>` : '<button type="button" class="btn primary sm" data-act="cap-ligar">Ligar a captura neste celular</button>') : ''}</div></details>`;
 }
 
+// proventos do banco são a verdade do mês: o total que o Open Finance mostra para o ativo SUBSTITUI o do mês (lançado à mão,
+// importado ou somado antes), em vez de somar por cima. Só meses lidos inteiros (do dia 1 em diante), para não trocar por um pedaço.
+function ofProventosDoBanco(txs, desde) {
+  const tot = {}; txs.filter((t) => t.origem === 'pluggy' && t.destino === 'provento' && t.ativo && /^\d{4}-\d{2}-\d{2}/.test(t.data) && t.data.slice(0, 7) + '-01' >= desde)
+    .forEach((t) => { const k = `${t.data.slice(0, 4)}|${+t.data.slice(5, 7) - 1}|${t.ativo.nome}`; tot[k] = (tot[k] || 0) + Math.abs(+t.valor || 0); });
+  const anos = new Set();
+  Object.entries(tot).forEach(([k, v]) => { const [y, m, nome] = k.split('|'); const pl = S.plans[y]; if (!pl) return; const a = (pl.ativos || []).find((z) => E.norm(z.nome) === E.norm(nome)); if (!a) return;
+    v = Math.round(v * 100) / 100; if (Math.abs((+a.pr[m] || 0) - v) < 0.01 && Object.keys((a.prPartes || {})[m] || {}).join() === 'pluggy') return;
+    a.pr[m] = v; a.prPartes = Object.assign({}, a.prPartes, { [m]: { pluggy: v } }); a.orgPr = Object.assign({}, a.orgPr, { [m]: 'pluggy' }); anos.add(+y); });
+  return [...anos];
+}
 // conserta o que já entrou em dobro: aplicação vista na conta corrente ("(a classificar)") no mesmo mês em que o investimento informou a compra
 function ofTirarDuplicados(parsed) {
   const inv = {}; parsed.transacoes.filter((t) => t.ativo && t.destino === 'investimento').forEach((t) => { const k = t.data.slice(0, 7); inv[k] = (inv[k] || 0) + -t.valor; });

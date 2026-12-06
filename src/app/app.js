@@ -799,14 +799,18 @@ function iaNotaMenu(el) {
 function iaOuvir(el) {
   const fala = window.speechSynthesis; if (!fala || typeof SpeechSynthesisUtterance !== 'function') { toast('Este aparelho não lê em voz alta.'); return; }
   const ja = el.classList.contains('on'); document.querySelectorAll('.ia-ac.on[data-act="ia-ouvir"]').forEach((b) => b.classList.remove('on'));
-  if (fala.speaking || fala.pending) fala.cancel(); if (ja) return; // no iPhone, cancelar e falar no mesmo instante engolia a fala
+  const tocando = fala.speaking || fala.pending; if (tocando) fala.cancel(); window.iaFalaAtual = null; if (ja) return;
   const t = iaTxtDe(el); if (!t) return;
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* sem controle de áudio */ } // toca mesmo com o iPhone no silencioso
-  const u = new SpeechSynthesisUtterance(typeof vozNDizer === 'function' ? vozNDizer(t) : t); u.lang = 'pt-BR'; u.rate = 1.03;
-  const v = typeof basVozEscolhida === 'function' ? basVozEscolhida() : null; if (v) u.voice = v;
-  window.iaFalaAtual = u; // guarda a fala: no iPhone, se o objeto some da memória, a voz para no meio
-  u.onend = u.onerror = () => { el.classList.remove('on'); window.iaFalaAtual = null; };
-  el.classList.add('on'); try { fala.resume(); } catch (e) { /* ok */ } fala.speak(u);
+  // frase a frase: no iPhone e no Chrome, uma fala longa de uma vez sai muda ou para no meio
+  const frases = String(t).split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean); /* corta no fim da frase (o ponto de "R$ 1.234" não conta) */ const v = typeof basVozEscolhida === 'function' ? basVozEscolhida() : null;
+  const us = frases.map((f) => { const u = new SpeechSynthesisUtterance(typeof vozNDizer === 'function' ? vozNDizer(f) : f); u.lang = 'pt-BR'; u.rate = 1.03; if (v) u.voice = v; return u; });
+  const fim = () => { el.classList.remove('on'); if (window.iaFalaAtual === us) window.iaFalaAtual = null; };
+  us[us.length - 1].onend = fim; us.forEach((u) => { u.onerror = (e) => { if (e && e.error !== 'interrupted' && e.error !== 'canceled') toast('Não deu para ler em voz alta agora.'); fim(); }; });
+  window.iaFalaAtual = us; // guarda as falas: no iPhone, se o objeto some da memória, a voz para no meio
+  el.classList.add('on');
+  const vai = () => { if (window.iaFalaAtual !== us) return; try { fala.resume(); } catch (e) { /* ok */ } us.forEach((u) => fala.speak(u)); };
+  if (tocando) setTimeout(vai, 120); else vai(); // logo depois de cancelar, o iPhone engole a fala nova: espera um instante
 }
 // compartilhar: só texto vira texto; resposta com gráfico vira uma imagem com o Cifrão no alto (aro de luz em volta), o texto e o gráfico num cartão de vidro
 async function iaPartilhar(el) {
@@ -2223,7 +2227,7 @@ function basCcVer() {
 function basTelaCartoes() {
   const insts = basGastoInsts(); const tot = insts.reduce((s, x) => s + x.v, 0);
   return basDet('Seus cartões', insts.length ? `<div class="bas-rc-fila" role="list">${insts.map((x) => { const i = instDe(x.k); return `<button class="bas-rc-i" role="listitem" ${basIr('cartao', { id: x.k })} aria-label="${esc(i[1])}: ver os gastos">${basCartaoFace(x.k)}<span class="bas-rc-n"><small>${esc(i[1])}</small><b>${basCent(x.v)}</b><em>${x.v > 0 ? `${pct(x.v / (tot || 1))} dos gastos ${esc(basJanFrase())}` : `sem gastos ${esc(basJanFrase())}`}</em></span></button>`; }).join('')}<button class="bas-rc-i bas-rc-add" role="listitem" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-rc-novo" aria-hidden="true"><i>${I.plus}</i><b>Adicionar cartão</b><small>Escolha o seu banco</small></span><span class="bas-rc-n"><small>Novo</small><b>&nbsp;</b><em>&nbsp;</em></span></button></div>
-    <div class="bas-ccv-p" aria-hidden="true">${insts.concat([0]).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : basCard(basVazio('Nenhum cartão com gasto no período.'))) + basOfHtml();
+    <div class="bas-ccv-p" aria-hidden="true">${insts.concat([0]).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : basCard(basVazio('Nenhum cartão com gasto no período.')));
 }
 // fila em leque: o cartão do meio fica de frente e os vizinhos giram e encolhem conforme a distância (--d, --a)
 // arrastar o cartão para o lado troca para o cartão vizinho (a mesma ordem de "Seus cartões", em loop), sem empilhar outra tela
@@ -3292,7 +3296,7 @@ function basTelaCartao(o) {
         <div class="card bas-ct2-t"><small>Maior gasto</small><b>${maior ? brl0(maior.valor) : '—'}</b><span>${maior ? esc(maior.nome || maior.area) : 'Nada ainda'}</span></div>
         <div class="card bas-ct2-t"><small>Lançamentos</small><b>${ents.length}</b><span>${la.length} ${la.length === 1 ? 'categoria' : 'categorias'}</span></div></div>
       ${la.length ? `<div class="card bas-ct2-cat"><span class="bas-onde-b" aria-hidden="true">${la.map(([n, v]) => `<i style="flex:${v.toFixed(2)};--bc:${cor(n)}"></i>`).join('')}</span><div class="bas-onde-l">${la.map(([n, v]) => `<button ${basIr('categoria', { area: n })}><i style="--bc:${cor(n)}"></i>${esc(n)} <b>${pct(v / (tot || 1))}</b></button>`).join('')}</div></div>` : ''}
-      ${lis.length ? basSecao('Gastos do cartão', `<small class="bas-raio-t">${ents.length} ${ents.length === 1 ? 'item' : 'itens'}</small>`, `<ul class="bas-tx-l">${lis.join('')}</ul>`) : basCard(basVazio('Nenhum gasto neste cartão no período.'))}</div>`, `<button class="bell bas-cal-b" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_CAL}</button>`);
+      ${lis.length ? basSecao('Gastos do cartão', `<small class="bas-raio-t">${ents.length} ${ents.length === 1 ? 'item' : 'itens'}</small>`, `<ul class="bas-tx-l">${lis.join('')}</ul>`) : basCard(basVazio('Nenhum gasto neste cartão no período.'))}</div>`, `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_CAL}</button>`);
 }
 const I_LIMITE_IC = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M5.6 15.5l.2-.7 .2-.7 .2-.7 .4-.6 .4-.6 .5-.5 .5-.5 .6-.4 .6-.4 .7-.2 .7-.2 .7-.2 .7 0 .7 0 .7 .2 .7 .2 .7 .2 .6 .4 .6 .4 .5 .5 .5 .5 .4 .6 .4 .6 .2 .7 .2 .7 .3 2 .3 .4 .3 .3 .7 .3 .8-.1 .4-.3 .3-.3 .3-.7-.1-1.4-.2-1-.3-1.1-.4-.9-.5-1-.7-.9-.6-.6-.9-.9-.9-.6-.9-.5-1-.4-.9-.2-1-.2-1.1-.1-1.1 .1-1 .1-1.1 .3-1.1 .5-1 .5-.9 .7-.7 .7-.8 .8-.5 .7-.5 1-.5 1.1-.3 1.1-.1 1-.1 1.2 .1 .4 .3 .5 .6 .4 .8 .1 .4-.1 .5-.3 .4-.6 .1-.5z"/><path fill-opacity=".42" d="M16.5 13.1l.1-.6 0-.4-.1-.3-.3-.3-.3-.2-.4-.1-.4 0-.3 .1-.3 .3-2 2.2-.5-.1-.4 0-.4 .1-.7 .4-.5 .5-.4 .7-.1 .4 0 .4 .1 .8 .4 .7 .2 .3 .7 .4 .7 .3 .4 0 .8-.1 .7-.4 .5-.5 .4-.7 .1-.8-.1-.8z"/></g>');
 
@@ -3576,7 +3580,7 @@ function basTelaProventos() {
     <div class="bas-rl-pill" data-rl-pill aria-hidden="true"></div>`;
   const vis = S.basProvVis === 'hist' ? 'hist' : 'roleta';
   const seg = `<div class="bas-rl-seg" role="group" aria-label="Visualização">${[['roleta', 'Roleta'], ['hist', 'Evolução']].map(([v, t]) => `<button data-act="bas-prov-vis" data-v="${v}" aria-pressed="${vis === v}">${t}</button>`).join('')}</div>`;
-  const linha = (x, i) => `<li><button class="bas-pv2-l" data-act="bas-prov-pop" data-id="${esc(x.a.id)}" data-de="${ld}" data-ate="${la}"><span class="bas-pv2-ini" style="--bc:${PAL[i % 6]}">${esc(basIniciais(x.a.nome))}</span><span class="bas-pv2-n"><b>${esc(x.a.nome)}</b><small>${esc(x.a.classe || 'Ativo')}</small><i style="--p:${tl > 0 ? Math.max(3, (x.t / tl) * 100).toFixed(1) : 0}%"></i></span><b class="bas-pv2-v">${basCent(x.t)}</b></button></li>`;
+  const linha = (x, i) => `<li><button class="bas-pv2-l" data-act="bas-prov-pop" data-id="${esc(x.a.id)}" data-de="${ld}" data-ate="${la}"><span class="bas-pv2-ini" style="--bc:${PAL[i % 6]}">${esc(basIniciais(x.a.nome))}</span><span class="bas-pv2-n"><b>${esc(x.a.nome)}</b><small>${basPrOrigens(x.a, ld, la)}${esc(x.a.classe || 'Ativo')}</small><i style="--p:${tl > 0 ? Math.max(3, (x.t / tl) * 100).toFixed(1) : 0}%"></i></span><b class="bas-pv2-v">${basCent(x.t)}</b></button></li>`;
   return `<div class="bas-pg bas-pg-prov"><div class="bas-gt-bg bas-pt-bg bas-pv2-bg">
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>Proventos</b><span class="bas-noite-r"><button class="bell bas-cal-b" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}, ${S.year}">${I_CAL}</button>${olhoHtml()}</span></header>
     ${seg}${vis === 'roleta' ? roleta : `<small class="bas-pv2-k">Recebido ${um0 ? `em ${MES_LONGO[sel]}` : esc(basJanFrase())}</small>
@@ -3590,6 +3594,12 @@ function basTelaProventos() {
 }
 // aportes mês a mês, no visual dos Proventos: o total do período (ou do mês tocado), as barras do ano (resgate em vermelho)
 // e onde foi cada valor, com o selo de onde veio (banco, arquivo ou à mão); tocar num ativo abre o ativo
+// de onde vieram os proventos do ativo no período: só do banco, só à mão/arquivo, ou os dois juntos (um selo para cada)
+function basPrOrigens(a, de, ate) {
+  const ks = new Set(); for (let m = de; m <= ate; m++) { if (!(+a.pr[m] > 0)) continue; const pp = (a.prPartes || {})[m];
+    const ok = pp && Math.abs(Object.values(pp).reduce((t, v) => t + +v, 0) - (+a.pr[m] || 0)) < 0.01; (ok ? Object.keys(pp) : [(a.orgPr || {})[m] || 'manual']).forEach((k) => ks.add(k === 'manual' ? 'mao' : orgK(k) || 'mao')); }
+  return [...ks].sort((x, y) => (x === 'vivo' ? -1 : y === 'vivo' ? 1 : 0)).map((k) => orgPillK(k)).join('');
+}
 function basApPop() {
   // ano escolhido na própria caixinha (os anos já carregados); começa no ano aberto no app
   const anos = Object.keys(S.plans).map(Number).filter((y) => (S.plans[y].ativos || []).length).sort((x, y) => x - y); const Y = anos.includes(S.basApAno) ? S.basApAno : S.year;
@@ -3598,7 +3608,7 @@ function basApPop() {
   const sel = S.basApMes != null ? S.basApMes : Math.max(0, vals.map((v) => Math.abs(v) > 0.005).lastIndexOf(true)); const v = vals[sel];
   const ano = vals.reduce((t, x) => t + Math.max(0, x), 0);
   // barras no mesmo estilo dos gráficos de Proventos e Entradas (vidro claro, a do mês tocado acende com o valor)
-  const barras = vals.map((x, i) => `<button class="in${i === sel ? ' on' : ''}${i > ult ? ' fut' : ''}${x < 0 ? ' neg' : ''}" data-act="bas-ap-mes" data-m="${i}" style="--h:${Math.abs(x) > 0.005 ? Math.max(6, (Math.abs(x) / mx) * 78).toFixed(1) : 3}%" aria-label="${MES_LONGO[i]}: ${esc(brl(x))}" aria-pressed="${i === sel}">${i === sel && Math.abs(x) > 0.005 ? `<small>${x < 0 ? '−' : ''}${brl0(Math.abs(x))}</small>` : ''}<i></i><b>${MES[i][0]}</b></button>`).join('');
+  const barras = vals.map((x, i) => `<button class="in${i === sel ? ' on' : ''}${i > ult ? ' fut' : ''}${x < 0 ? ' neg' : ''}" data-act="bas-ap-mes" data-m="${i}" style="--h:${Math.abs(x) > 0.005 ? Math.max(6, (Math.abs(x) / mx) * 78).toFixed(1) : 3}%" aria-label="${MES_LONGO[i]}: ${esc(brl(x))}" aria-pressed="${i === sel}"><i></i><b>${MES[i][0]}</b></button>`).join('');
   const L = A.map((a) => ({ a, t: +(a.ap || [])[sel] || 0, k: orgAtivoMes(a, Y, sel) })).filter((x) => Math.abs(x.t) > 0.005).sort((x, y) => Math.abs(y.t) - Math.abs(x.t));
   const ent = L.filter((x) => x.t > 0); const sai = L.filter((x) => x.t < 0); const tE = ent.reduce((t, x) => t + x.t, 0); const tS = sai.reduce((t, x) => t - x.t, 0);
   // cada ativo: o ícone dele (logo da ação ou sigla), nome, de onde veio e o valor com a seta; a régua mostra o peso no mês
