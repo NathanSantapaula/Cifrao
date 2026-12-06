@@ -6,7 +6,8 @@ self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', (e) => {
   const r = e.request; if (r.method !== 'GET' || new URL(r.url).origin !== location.origin) return;
-  e.respondWith(fetch(r).then((res) => {
+  // a página (index) sempre confere com o servidor: o cache do navegador (10 min no GitHub Pages) segurava a versão antiga
+  e.respondWith((r.mode === 'navigate' ? fetch(r.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(r)).then((res) => {
     // shortcut: cópias de versões antigas (?v=) ficam no cache até o navegador limpar; trocar CACHE se o espaço virar problema
     if (res.ok) { const c = res.clone(); caches.open(CACHE).then((k) => k.put(r, c)); }
     return res;
