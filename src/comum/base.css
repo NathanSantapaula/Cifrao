@@ -3647,3 +3647,14 @@ button.of-card:active { transform: scale(.97); }
 .of-con-vidro::after { content: ""; position: absolute; inset: -40%; z-index: 2; pointer-events: none; background: linear-gradient(115deg, transparent 42%, rgba(255, 255, 255, .22) 50%, transparent 58%); animation: of-con-brilho 4.5s ease-in-out infinite; }
 @keyframes of-con-brilho { 0%, 55% { transform: translateX(-60%); } 100% { transform: translateX(60%); } }
 @media (prefers-reduced-motion: reduce) { .of-con-vidro::after { animation: none; } }
+/* conexão tocável: abre a caixinha do período daquela conexão */
+.of-row-bt { display: grid; gap: 2px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.of-row-per { font-size: 12px; font-weight: 600; color: var(--accent, #3D9DFF); }
+.of-pp .bas-pp-top .of-pilha-p, .of-pp .bas-pp-top .inst-ic { flex: none; }
+.of-pp-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 18px 0 12px; }
+.of-pp-ops button { display: grid; justify-items: center; gap: 2px; padding: 16px 6px 14px; border: 0; border-radius: 22px; font: inherit; color: inherit; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); cursor: pointer; transition: transform 160ms ease, background 200ms ease, box-shadow 200ms ease; }
+.of-pp-ops button:active { transform: scale(.97); }
+.of-pp-ops b { font-size: 30px; font-weight: 750; letter-spacing: -.02em; line-height: 1; } .of-pp-ops small { font-size: 13px; opacity: .65; } .of-pp-ops em { margin-top: 6px; font-size: 11.5px; font-style: normal; opacity: .5; }
+.of-pp-ops button[aria-checked="true"] { color: #fff; background: linear-gradient(160deg, color-mix(in srgb, var(--accent, #3D9DFF) 90%, #fff 10%), color-mix(in srgb, var(--accent, #3D9DFF) 70%, #000)); box-shadow: 0 12px 28px -12px var(--accent, #3D9DFF), inset 0 1px 0 rgba(255, 255, 255, .45); }
+.of-pp-ops button[aria-checked="true"] em { opacity: .85; }
+.of-pp-nota { margin: 0 0 6px; font-size: 12.5px; line-height: 1.45; opacity: .55; text-align: center; }

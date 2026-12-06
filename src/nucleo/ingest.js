@@ -327,6 +327,11 @@
           catTipo: 'variavel', area: '', sub: '', destino: compra || venda ? 'investimento' : 'ignorar', confianca: compra || venda ? 0.9 : 0.5, motivo: compra ? 'Aplicação informada pelo Open Finance' : venda ? 'Resgate informado pelo Open Finance' : 'Movimentação de investimento não reconhecida: confira' });
       });
     });
+    // a saída da conta corrente para aplicar ("Aplicação CDB") é o mesmo dinheiro da compra que o investimento informa: conta uma vez só
+    const movs = out.filter((t) => t.ativo);
+    out.forEach((t) => { if (t.ativo || t.cartao) return; const dt = Date.parse(t.data);
+      if (algum(textoNorm(t.descricao), KW_INVEST) && movs.some((m) => Math.abs(Math.abs(m.valor) - Math.abs(t.valor)) < 0.01 && Math.abs(Date.parse(m.data) - dt) <= 5 * 864e5))
+        Object.assign(t, { preclassificado: true, destino: 'ignorar', catTipo: 'variavel', area: '', sub: '', ativo: null, confianca: 0.95, motivo: 'Já contado no investimento do Open Finance' }); });
     const posicoes = posicoesPluggy(d);
     if (!out.length && !posicoes.length) avisos.push('O banco ainda não enviou lançamentos nesse período. Se acabou de conectar, tente atualizar em alguns minutos.');
     return { formato: 'pluggy', tipoConta: 'extrato', banco: d.banco || '', transacoes: out, posicoes, avisos, mapeamento: null };
@@ -515,7 +520,9 @@
         const a = garantirAtivo(plan, t.ativo || especAtivo(textoNorm(t.descricao), plan.ativos), ctx.newId);
         // de onde veio o valor do mês (Open Finance, arquivo...): a tela mostra o selo; editar a célula à mão vira 'manual'
         if (t.destino === 'investimento') { a.orgAp = Object.assign({}, a.orgAp, { [t.mes]: t.origem || 'import' }); a.ap[t.mes] = r2((a.ap[t.mes] || 0) - t.valor); res.investimentos++; res.valores.investimentos = r2(res.valores.investimentos - t.valor); }
-        else { a.orgPr = Object.assign({}, a.orgPr, { [t.mes]: t.origem || 'import' }); if (t.data) a.prDia = Object.assign({}, a.prDia, { [t.mes]: t.data }); a.pr[t.mes] = r2((a.pr[t.mes] || 0) + Math.abs(t.valor)); res.proventos++; res.valores.proventos = r2(res.valores.proventos + Math.abs(t.valor)); }
+        else { const ko = t.origem || 'import'; const pp = Object.assign({}, (a.prPartes || {})[t.mes]); if (!Object.keys(pp).length && +a.pr[t.mes]) pp[(a.orgPr || {})[t.mes] || 'manual'] = +a.pr[t.mes];
+          pp[ko] = r2((pp[ko] || 0) + Math.abs(t.valor)); a.prPartes = Object.assign({}, a.prPartes, { [t.mes]: pp }); // de onde veio cada parte do provento do mês (à mão + banco)
+          a.orgPr = Object.assign({}, a.orgPr, { [t.mes]: t.origem || 'import' }); if (t.data) a.prDia = Object.assign({}, a.prDia, { [t.mes]: t.data }); a.pr[t.mes] = r2((a.pr[t.mes] || 0) + Math.abs(t.valor)); res.proventos++; res.valores.proventos = r2(res.valores.proventos + Math.abs(t.valor)); }
       }
       plan.ingestao.chaves[t.chave] = t.data;
     });

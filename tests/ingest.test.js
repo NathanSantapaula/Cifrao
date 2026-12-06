@@ -126,6 +126,10 @@ ok(pg.transacoes[0].valor === -120.5 && pg.transacoes[1].valor === 5000 && pg.tr
 ok(pg.transacoes[3].valor === -1000 && pg.transacoes[3].destino === 'investimento' && pg.transacoes[3].ativo.classe === "CDB's" && pg.transacoes[4].valor === 300, 'Pluggy: aplicação é aporte, resgate reduz o aporte');
 ok(pg.transacoes[0].fitid === 'pluggy:a1' && I.parsePluggy({}).avisos.length === 1, 'Pluggy: id estável contra duplicidade e aviso sem dados');
 // Contas conectadas: pendente fica de fora; conta e cartão vêm junto; a chave é o id do banco, mesmo se a descrição mudar
+// a saída da conta para aplicar e a compra informada pelo investimento são o mesmo dinheiro: a da conta é ignorada
+const pgd = I.parsePluggy({ transacoes: [{ id: 'c1', date: '2026-10-03', description: 'APLICACAO CDB', amount: 1000, type: 'DEBIT', contaId: 'cc', contaTipo: 'BANK' }, { id: 'c2', date: '2026-10-03', description: 'APLICACAO CDB', amount: 300, type: 'DEBIT', contaId: 'cc', contaTipo: 'BANK' }],
+  investimentos: [{ id: 'i1', name: 'CDB X', type: 'FIXED_INCOME', subtype: 'CDB', balance: 1010, transactions: [{ id: 'm1', date: '2026-10-04', type: 'BUY', amount: 1000 }] }] });
+ok(pgd.transacoes.find((t) => t.fitid === 'pluggy:c1').destino === 'ignorar' && !pgd.transacoes.find((t) => t.fitid === 'pluggy:c2').preclassificado, 'Pluggy: aplicação da conta já contada no investimento não entra de novo');
 const pgc = I.parsePluggy({ transacoes: [{ id: 'p1', date: '2026-05-10', description: 'MERCADO', amount: 50, type: 'DEBIT', status: 'PENDING', contaId: 'k', contaTipo: 'CREDIT' }, { id: 'p2', date: '2026-05-10', description: 'IFOOD', amount: 40, type: 'DEBIT', contaId: 'k', contaTipo: 'CREDIT' }] });
 const pgk = (d) => I.processar(I.parsePluggy({ transacoes: [{ id: 'p2', date: '2026-05-10', description: d, amount: 40, type: 'DEBIT', contaId: 'k', contaTipo: 'CREDIT' }] }), { planos: {} }).transacoes[0].chave;
 ok(pgc.transacoes.length === 1 && pgc.transacoes[0].conta === 'k' && pgc.transacoes[0].cartao === true && pgk('IFOOD') === pgk('IFOOD *RESTAURANTE SP'), 'Pluggy: pula pendente, guarda conta e cartão, chave pelo id');

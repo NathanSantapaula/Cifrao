@@ -216,7 +216,7 @@ function ofTelaHtml() {
   const linha = (c) => `<li class="of-row">${instIcone(c.inst || c.it.inst)}<span class="of-row-n"><b>${esc(ofNomeConta(c, c.it))}</b><small>${ofTipoConta(c)}${c.numero ? ` •••${esc(String(c.numero).slice(-4))}` : ''}</small></span><b class="of-row-v${+c.saldo < 0 ? ' neg' : ''}">${c.saldo != null ? brl(+c.saldo) : '—'}</b></li>`;
   const con = (it) => { const s = o.sync[it.id]; const ruim = ruins.includes(it); const nc = (it.contas || []).length;
     const bk = ofBancosItem(it); const nomeC = bk.length ? bk.map((k) => instDe(k)[1]).join(' · ') : it.nome;
-    return `<li class="of-row">${bk.length ? `<span class="of-pilha-p">${bk.slice(0, 3).map((k) => instIcone(k)).join('')}</span>` : instIcone(it.inst && instDe(it.inst) ? it.inst : 'outra')}<span class="of-row-n"><b>${esc(nomeC)}</b><small class="${ruim ? 'warn' : ''}"><i class="of-dot${s ? ' vai' : ruim ? ' ruim' : ''}" aria-hidden="true"></i>${s ? 'Atualizando…' : ruim ? 'Precisa reconectar' : `${nc ? `${nc} ${nc === 1 ? 'conta' : 'contas'} · ` : ''}${ofHa(it.ultima)}`}</small></span>
+    return `<li class="of-row">${bk.length ? `<span class="of-pilha-p">${bk.slice(0, 3).map((k) => instIcone(k)).join('')}</span>` : instIcone(it.inst && instDe(it.inst) ? it.inst : 'outra')}<button type="button" class="of-row-n of-row-bt" data-act="of-per-pop" data-id="${esc(it.id)}" aria-label="Histórico de ${esc(nomeC)}: ${ofMesesIt(it)} meses"><b>${esc(nomeC)}</b><small class="${ruim ? 'warn' : ''}"><i class="of-dot${s ? ' vai' : ruim ? ' ruim' : ''}" aria-hidden="true"></i>${s ? 'Atualizando…' : ruim ? 'Precisa reconectar' : `${nc ? `${nc} ${nc === 1 ? 'conta' : 'contas'} · ` : ''}${ofHa(it.ultima)}`}</small><small class="of-row-per">${ofMesesIt(it)} meses de histórico ›</small></button>
       ${ruim ? `<button type="button" class="btn sm primary" data-act="of-reconectar" data-id="${esc(it.id)}">Reconectar</button>` : `<button type="button" class="of-circ sm${s ? ' gira' : ''}" data-act="of-sync" data-id="${esc(it.id)}" aria-label="Atualizar ${esc(it.nome)}" ${s ? 'disabled' : ''}>${OF_IC.sync}</button>`}
       <button type="button" class="of-x" data-act="of-remover" data-id="${esc(it.id)}">Desconectar</button></li>`; };
   return `${aviso}${hero}${capHtml()}
@@ -249,13 +249,37 @@ async function ofConectar(inst, itemId) {
 
 /* Traz os dados de uma conexão e grava direto: contas e cartões (saldo, limite, fatura) no perfil e os lançamentos
    no planejamento, pelo mesmo caminho da importação (processar → aplicar). `pedir`: pede ao banco dados novos antes. */
-async function ofSincronizar(id, pedir) {
+// quanto do histórico o banco manda (o Open Finance guarda até 12 meses); escolhido em Contas conectadas
+const OF_MESES = [3, 6, 12];
+const ofDesde = (meses) => { const d = new Date(); d.setMonth(d.getMonth() - meses); return d.toISOString().slice(0, 10); };
+const ofMesesIt = (it) => (OF_MESES.includes(+(it || {}).meses) ? +it.meses : 12);
+// período de uma conexão: tocar nela abre a caixinha com 3, 6 ou 12 meses; trocar busca de novo desde a data nova
+// (o que já entrou não repete: a chave de cada lançamento barra)
+function ofPerPop(id) {
+  const it = ofItens().find((x) => x.id === id); if (!it) return; document.querySelector('.bas-gp')?.remove();
+  const bk = ofBancosItem(it); const nome = bk.length ? bk.map((k) => instDe(k)[1]).join(' · ') : it.nome; const atual = ofMesesIt(it);
+  const w = document.createElement('div'); w.className = 'bas-gp bas-pp of-pp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Histórico de ${nome}`);
+  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
+    <div class="bas-pp-top">${bk.length ? `<span class="of-pilha-p">${bk.slice(0, 3).map((k) => instIcone(k)).join('')}</span>` : instIcone(it.inst && instDe(it.inst) ? it.inst : 'outra')}<span><b>${esc(nome)}</b><small>Quanto do histórico buscar</small></span></div>
+    <div class="of-pp-ops" role="radiogroup" aria-label="Período">${OF_MESES.map((m) => `<button type="button" role="radio" aria-checked="${m === atual}" data-act="of-periodo" data-id="${esc(id)}" data-v="${m}"><b>${m}</b><small>meses</small><em>desde ${esc(dataBR(ofDesde(m)).slice(3))}</em></button>`).join('')}</div>
+    <p class="of-pp-nota">O Open Finance guarda até 12 meses. Trocar o período busca os lançamentos e aportes desde a data escolhida; o que já entrou não se repete.</p></div>`;
+  document.body.appendChild(w); if (typeof basGpArrastar === 'function') basGpArrastar(w);
+  const esc0 = (e) => { if (e.key === 'Escape' && typeof basGastoFechar === 'function') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
+  requestAnimationFrame(() => w.classList.add('on'));
+}
+async function ofPeriodo(id, m) {
+  const it = ofItens().find((x) => x.id === id); if (!it || !OF_MESES.includes(m)) return;
+  document.querySelectorAll('.of-pp-ops button').forEach((b) => b.setAttribute('aria-checked', String(+b.dataset.v === m)));
+  if (m === ofMesesIt(it)) return; it.meses = m; touch('profile'); toast(`Buscando os últimos ${m} meses no banco…`);
+  const n = await ofSincronizar(id, false, ofDesde(m)); toast(n ? `${n} ${n === 1 ? 'lançamento novo' : 'lançamentos novos'} do histórico.` : 'Histórico atualizado.');
+}
+async function ofSincronizar(id, pedir, desdeForcado) {
   const o = ofEstado(); const it = ofItens().find((x) => x.id === id); if (!it || o.sync[id] || !podeOF() || !S.plan) return 0;
   o.sync[id] = true; ofRepinta();
   try {
     if (pedir) { const st = await Store.pluggy({ acao: 'atualizar', itemId: id }).catch(() => null); if (st) it.status = st.status; }
     // depois da primeira leitura, busca só os últimos 10 dias (o banco às vezes lança com atraso)
-    const desde = it.ultima ? new Date(it.ultima - 10 * 864e5).toISOString().slice(0, 10) : undefined;
+    const desde = desdeForcado || (it.ultima ? new Date(it.ultima - 10 * 864e5).toISOString().slice(0, 10) : ofDesde(ofMesesIt(it)));
     const d = await Store.pluggy({ acao: 'dados', itemId: id, ...(desde ? { desde } : {}) });
     const antes = Object.fromEntries((it.contas || []).map((c) => [c.id, c.inst]));
     it.contas = (d.contas || []).map((c) => Object.assign({}, c, { inst: antes[c.id] || ofInstPorNome(c.nome, it.inst) }));
@@ -266,6 +290,7 @@ async function ofSincronizar(id, pedir) {
     const instDaConta = Object.fromEntries(it.contas.map((c) => [c.id, c.inst]));
     const parsed = FPIngest.parsePluggy(d); parsed.transacoes.forEach((t) => { t.inst = instDaConta[t.conta] || (t.cartao ? it.inst : ''); });
     ofRenomearAtivos(d.investimentos || []); // antes de gravar: o que entrou com o código interno ganha o nome claro
+    ofTirarDuplicados(parsed).forEach((y) => savePlanNow(y).catch(() => {}));
     const r = FPIngest.processar(parsed, ingCtx());
     capCasar(r.transacoes);
     const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Open Finance' });
@@ -285,6 +310,7 @@ const ORG_P = {
   vivo: ['Ao vivo', '<b class="org-dot"></b>', 'Lançado pelo banco, pelo Open Finance'],
   ok: ['Confirmado', '<svg viewBox="0 0 12 12"><path d="m2.8 6.2 2.1 2.1 4.3-4.6"/></svg>', 'Confirmado pelo banco'],
   cel: ['Celular', '<svg viewBox="0 0 12 12"><rect x="3.4" y="1.4" width="5.2" height="9.2" rx="1.4"/><path d="M5.3 8.6h1.4"/></svg>', 'Capturado no celular'],
+  mao: ['À mão', '<svg viewBox="0 0 12 12"><path d="M2.5 9.5l.5-2 4.8-4.8 1.5 1.5L4.5 9l-2 .5z"/></svg>', 'Anotado por você'],
   arq: ['Arquivo', '<svg viewBox="0 0 12 12"><path d="M3.2 1.6h3.6l2 2v6.8H3.2zM6.6 1.6v2.2h2.2"/></svg>', 'Importado de extrato'],
 };
 const orgK = (origem) => (origem === 'pluggy' ? 'vivo' : origem === 'captura' ? 'cel' : origem && origem !== 'manual' ? 'arq' : null);
@@ -413,6 +439,22 @@ function capComoHtml() {
         ${capPlugin() ? (S.capAtiva ? `<p class="of-cap-ok">${OF_IC.ok}Captura ligada neste celular</p>` : '<button type="button" class="btn primary sm" data-act="cap-ligar">Ligar a captura neste celular</button>') : ''}</div></details>`;
 }
 
+// conserta o que já entrou em dobro: aplicação vista na conta corrente ("(a classificar)") no mesmo mês em que o investimento informou a compra
+function ofTirarDuplicados(parsed) {
+  const inv = {}; parsed.transacoes.filter((t) => t.ativo && t.destino === 'investimento').forEach((t) => { const k = t.data.slice(0, 7); inv[k] = (inv[k] || 0) + -t.valor; });
+  const anos = [];
+  Object.entries(S.plans).forEach(([y, pl]) => { let mudou = false;
+    pl.ativos = (pl.ativos || []).filter((a) => {
+      if (!/\(a classificar\)/i.test(a.nome || '')) return true; let tirou = false;
+      (a.ap || []).forEach((v, m) => { const k = `${y}-${String(m + 1).padStart(2, '0')}`; const org = (a.orgAp || {})[m];
+        if (!v || org !== 'pluggy' || !inv[k] || Math.sign(inv[k]) !== Math.sign(v) || Math.abs(inv[k]) < Math.abs(v) - 0.01) return;
+        inv[k] -= v; a.ap[m] = 0; delete a.orgAp[m]; mudou = tirou = true; });
+      const vazio = !(a.ap || []).some((v) => v) && !(a.pr || []).some((v) => v);
+      return !(vazio && tirou);
+    });
+    if (mudou) { if (+y === S.year) touch('plan'); else anos.push(+y); } });
+  return anos;
+}
 // investimentos do banco: nome claro no lugar do código interno (a chave da carteira acompanha) e de onde veio cada um
 function ofRenomearAtivos(invs) {
   invs.forEach((inv) => { const novo = FPIngest.ativoPluggy(inv); const velho = FPIngest.nomePluggyAntigo(inv); if (velho === novo.nome) return;
