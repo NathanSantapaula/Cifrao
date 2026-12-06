@@ -15,3 +15,6 @@ As marcas pertencem às respectivas instituições. Aparecem só para o cliente 
 | inter.svg | Wikimedia Commons, "Logo do banco Inter (2023).svg" |
 | c6.svg | Wikimedia Commons, "Logo C6 Bank.svg" (recortado em "C6") |
 | sicoob.svg | Wikimedia Commons, "Logotipo do Sicoob.svg" (recortado no símbolo) |
+| abc, amazonia, banestes, banrisul, brb, bv, cora, cresol, daycoval, mercantil, original, pine, sicredi, sofisa, stone, unicred (.png) | Coleção "Bancos-em-SVG" (github.com/Tgentil/Bancos-em-SVG), convertidas em máscara de uma cor |
+| rico, clear, genial, warren, avenue, modal, agora, toro, mb, binance, safra, pan, bmg, agibank, bnb, neon, will, pagbank, infinitepay, magalupay, recargapay, porto, creditas, wise, nomad, paypal, ticket, vr, flash, pluxee, swile (.png) | Ícone oficial de cada site (via favicon do Google), convertido em máscara de uma cor |
+| next, iti, orama, alelo, caju | Sem logo: sigla na cor da marca |

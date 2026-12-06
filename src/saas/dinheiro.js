@@ -533,15 +533,34 @@ const INSTITUICOES = [
   ['santander', 'Santander', '#EC0000', '#fff', 'S', 0.58], ['bb', 'Banco do Brasil', '#FCFC30', '#465EFF', 'BB', 0.62], ['caixa', 'Caixa', '#005CA9', '#fff', 'CX', 0.8],
   ['xp', 'XP', '#121212', '#fff', 'xp', 'xp.png'], ['btg', 'BTG Pactual', '#0D2B5E', '#fff', 'btg', 0.7], ['inter', 'Inter', '#FF7A00', '#fff', 'in', 0.8],
   ['c6', 'C6 Bank', '#1A1A1A', '#fff', 'C6', 0.6], ['picpay', 'PicPay', '#21C25E', '#fff', 'pp', 0.54], ['mercadopago', 'Mercado Pago', '#00B1EA', '#fff', 'mp', 0.68],
+  ['rico', 'Rico', '#FF4E06', '#FFFFFF', 'ri', 0.6, 'rico.png'], ['clear', 'Clear', '#0606F6', '#F6F6F6', 'cl', 0.66, 'clear.png'], ['genial', 'Genial', '#2A368A', '#FFFFFF', 'ge', 0.6, 'genial.png'],
+  ['warren', 'Warren', '#E0577B', '#FFFFFF', 'wa', 0.6, 'warren.png'], ['avenue', 'Avenue', '#062A1E', '#F6F6F6', 'av', 0.66, 'avenue.png'], ['modal', 'Modal', '#06AEC6', '#FFFFFF', 'mo', 0.6, 'modal.png'],
+  ['agora', 'Ágora', '#06424E', '#FFFFFF', 'ag', 0.6, 'agora.png'], ['toro', 'Toro', '#EA0606', '#FFFFFF', 'to', 0.6, 'toro.png'], ['mb', 'Mercado Bitcoin', '#EA421E', '#FFFFFF', 'mb', 0.66, 'mb.png'],
+  ['binance', 'Binance', '#181A20', '#F0B90B', 'bi', 0.6, 'binance.png'], ['safra', 'Safra', '#060636', '#FFFFFF', 'sa', 0.6, 'safra.png'], ['pan', 'Banco Pan', '#06AEFF', '#F6F6F6', 'pa', 0.6, 'pan.png'],
+  ['bv', 'BV', '#233D8C', '#FFFFFF', 'bv', 0.68, 'bv.png'], ['bmg', 'BMG', '#F66606', '#FFFFFF', 'bm', 0.6, 'bmg.png'], ['agibank', 'Agibank', '#2A66F6', '#FFFFFF', 'ag', 0.7, 'agibank.png'],
+  ['original', 'Original', '#00A651', '#FFFFFF', 'or', 0.6, 'original.png'], ['banrisul', 'Banrisul', '#0A5EB0', '#FFFFFF', 'ba', 0.6, 'banrisul.png'], ['sicredi', 'Sicredi', '#3FA535', '#FFFFFF', 'si', 0.6, 'sicredi.png'],
+  ['brb', 'BRB', '#1E3E7E', '#FFFFFF', 'br', 0.6, 'brb.png'], ['banestes', 'Banestes', '#0067B1', '#FFFFFF', 'ba', 0.6, 'banestes.png'], ['bnb', 'Banco do Nordeste', '#A21E42', '#FFFFFF', 'bn', 0.6, 'bnb.png'],
+  ['amazonia', 'Banco da Amazônia', '#2A8A2A', '#FFFFFF', 'am', 0.6, 'amazonia.png'], ['mercantil', 'Mercantil', '#1E22E0', '#FFFFFF', 'me', 0.6, 'mercantil.png'], ['daycoval', 'Daycoval', '#0B2A5B', '#FFFFFF', 'da', 0.6, 'daycoval.png'],
+  ['sofisa', 'Sofisa', '#009F8E', '#FFFFFF', 'so', 0.6, 'sofisa.png'], ['abc', 'ABC Brasil', '#9C7A3C', '#FFFFFF', 'ab', 0.7, 'abc.png'], ['pine', 'Pine', '#6D1638', '#FFFFFF', 'pi', 0.6, 'pine.png'],
+  ['cresol', 'Cresol', '#F07D2B', '#FFFFFF', 'cr', 0.6, 'cresol.png'], ['unicred', 'Unicred', '#064E36', '#969612', 'un', 0.6, 'unicred.png'], ['neon', 'Neon', '#00A5F0', '#FFFFFF', 'ne', 0.78, 'neon.png'],
+  ['will', 'Will Bank', '#FFDE06', '#060606', 'wi', 0.6, 'will.png'], ['cora', 'Cora', '#FE3E6D', '#FFFFFF', 'co', 0.6, 'cora.png'], ['pagbank', 'PagBank', '#A2DEDE', '#060606', 'pa', 0.6, 'pagbank.png'],
+  ['stone', 'Stone', '#00A868', '#FFFFFF', 'st', 0.6, 'stone.png'], ['infinitepay', 'InfinitePay', '#12122A', '#EAC606', 'in', 0.6, 'infinitepay.png'], ['magalupay', 'MagaluPay', '#1272FF', '#F6F6F6', 'ma', 0.56, 'magalupay.png'],
+  ['recargapay', 'RecargaPay', '#124E8A', '#FFFFFF', 're', 0.6, 'recargapay.png'], ['porto', 'Porto Bank', '#06A2FF', '#FFFFFF', 'po', 0.6, 'porto.png'], ['creditas', 'Creditas', '#8ADE06', '#2A2A2A', 'cr', 0.6, 'creditas.png'],
+  ['wise', 'Wise', '#8AEA5A', '#063606', 'wi', 0.6, 'wise.png'], ['nomad', 'Nomad', '#FFD206', '#361206', 'no', 0.6, 'nomad.png'], ['paypal', 'PayPal', '#062A96', '#FFFFFF', 'pa', 0.6, 'paypal.png'],
+  ['ticket', 'Ticket', '#F62A12', '#FFFFFF', 'ti', 0.78, 'ticket.png'], ['vr', 'VR', '#06BA2A', '#FFFFFF', 'vr', 0.6, 'vr.png'], ['flash', 'Flash', '#FD2C8C', '#FFFFFF', 'fl', 0.6, 'flash.png'],
+  ['pluxee', 'Pluxee', '#06EA5A', '#1E1E42', 'pl', 0.6, 'pluxee.png'], ['swile', 'Swile', '#060606', '#FFFFFF', 'sw', 0.6, 'swile.png'],
+  ['nuinvest', 'NuInvest', '#820AD1', '#fff', 'nu', 0.6, 'nubank.svg'], ['next', 'Next', '#0B0B0D', '#00E676', 'next', 0], ['iti', 'iti', '#FF3D7F', '#fff', 'iti', 0],
+  ['orama', 'Órama', '#00A3E0', '#fff', 'ó', 0], ['alelo', 'Alelo', '#007A3D', '#fff', 'alelo', 0], ['caju', 'Caju', '#FF4F5A', '#fff', 'caju', 0],
   ['sicoob', 'Sicoob', '#003641', '#C9D200', 'sc', 0.58], ['ifood', 'iFood Benefícios', '#EA1D2C', '#fff', 'iF', 0.66], ['dinheiro', 'Dinheiro', '#2E7D32', '#fff', 'R$', 0], ['outra', 'Outra', '#6B7280', '#fff', '•', 0],
 ];
 const instDe = (id) => INSTITUICOES.find((x) => x[0] === id) || null;
 const instMinhas = () => (S.profile && S.profile.instituicoes) || [];
 const INST_ESTILOS = [['auto', 'Automático'], ['cor', 'Cor'], ['escuro', 'Escuro'], ['tingido', 'Tingido']];
+// [id, nome, fundo, cor da marca, sigla, escala da máscara (0 = sigla; texto = logo com letras vazadas), arquivo da máscara (padrão <id>.svg)]
 // ícone da instituição; sem instituição, um ícone vazio (mantém a lista alinhada)
 function instIcone(id, cls) {
   const i = instDe(id); const c = 'inst-ic' + (cls ? ' ' + cls : ''); if (!i) return `<span class="${c} vazio" aria-hidden="true"></span>`;
-  const inv = typeof i[5] === 'string'; const u = new URL(`assets/img/inst/${inv ? i[5] : i[0] + '.svg'}`, document.baseURI).href; // endereço completo: url() relativa numa variável CSS seria lida a partir do app.css
+  const inv = typeof i[5] === 'string'; const u = new URL(`assets/img/inst/${inv ? i[5] : i[6] || i[0] + '.svg'}`, document.baseURI).href; // endereço completo: url() relativa numa variável CSS seria lida a partir do app.css
   return `<span class="${c}" style="--ib:${i[2]};--if:${i[3]}" role="img" aria-label="${esc(i[1])}" title="${esc(i[1])}">${inv ? `<i class="inv" style="--m:url(${u})"></i>` : i[5] ? `<i style="--m:url(${u});--k:${i[5]}"></i>` : `<b>${esc(i[4])}</b>`}</span>`;
 }
 // fichas: as minhas como escolha única (formulário) ou todas para marcar (painel e "Editar" no formulário)

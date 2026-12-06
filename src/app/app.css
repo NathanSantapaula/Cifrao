@@ -2366,7 +2366,7 @@ body[data-ui="basico"] .bas-pg { padding-bottom: 0; }
 /* o pop-up do gasto cobre a tela toda (a tela de trás não aparece mais no alto); o fundo fica desfocado e escuro durante a entrada */
 .bas-gp-f { height: 100dvh; max-height: none; border-radius: 0; padding-top: calc(10px + env(safe-area-inset-top, 0px)); }
 .bas-gp-fundo { -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); background: rgba(0, 0, 0, .55); }
-.bas-gp-alca { display: none; }
+
 /* ===== Gasto, refeito: valor grande, nome, tipo em segmentos, quando, categoria e banco em fichas que rolam de lado ===== */
 .bas-gf { display: flex; flex-direction: column; gap: 14px; }
 .bas-gf-v { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 0 2px; }
@@ -5329,3 +5329,27 @@ body[data-ui="basico"] .bas-tabs button[data-v="assessoria"] svg { width: 25px; 
 .bas-gp-alca { position: relative; cursor: grab; }
 .bas-gp-alca::before { content: ''; position: absolute; inset: -14px -60px; }
 .bas-gp-alca, .bas-gp-h, .bas-gp-ic, .bas-gp-q, .bas-gp-v { touch-action: none; }
+
+/* tela do ativo: de onde vem (importar.js: orgAtivoCard) */
+.org-at { display: grid; gap: 12px; padding: 16px; margin: 0 0 12px; }
+.org-at-t { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.org-at-o { display: flex; align-items: center; gap: 12px; }
+.org-at-o > .inst-ic { width: 42px; height: 42px; border-radius: 12px; }
+.org-at-o > span:not(.inst-ic):not(.org-p) { flex: 1; min-width: 0; display: grid; gap: 1px; } .org-at-o > .org-p { flex: none; } .org-at-o b { font-size: 17px; } .org-at-o small { font-size: 13.5px; color: var(--ink-3); }
+.org-at-ic { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; font-style: normal; color: var(--ink-2); background: color-mix(in srgb, var(--ink) 7%, transparent); }
+.org-at-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.3; stroke-linecap: round; stroke-linejoin: round; }
+.org-at .org-p { height: 22px; padding: 0 10px 0 8px; font-size: 11.5px; }
+.org-at-lk { flex: none; height: 32px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 13px; font-weight: 700; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); cursor: pointer; }
+.org-at dl { margin: 0; display: grid; border-top: .5px solid var(--line); }
+.org-at dl div { display: flex; justify-content: space-between; gap: 12px; padding: 11px 0 0; font-size: 15px; } .org-at dl div + div { padding-top: 9px; }
+.org-at dt { color: var(--ink-3); } .org-at dd { margin: 0; font-weight: 650; text-align: right; }
+/* rodapé da tela do ativo: base de vidro de verdade (o conteúdo não aparece por trás dos botões) e um degradê suave acima */
+:root body .bas-at-bar { background: color-mix(in srgb, var(--bg) 86%, transparent) !important; -webkit-backdrop-filter: blur(24px) saturate(1.5) !important; backdrop-filter: blur(24px) saturate(1.5) !important; border-top: .5px solid var(--line) !important; }
+.bas-at-bar::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 26px; pointer-events: none; background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg) 75%, transparent)); }
+.bas-at-b.rs { background: var(--surface) !important; }
+.bas-pg-at { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+/* comprovante: sem cabeçalho; a folha tem o fundo da própria página e a alça da folha do Início */
+.bas-gp:has(.nf) .bas-gp-f, :root[data-theme] .bas-gp:has(.nf) .bas-gp-f { background: var(--bg); color: var(--ink); }
+.bas-gp:has(.nf) .bas-gp-alca, .of-folha .bas-gp-alca, .of-con .bas-gp-alca { margin: 0 auto 10px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.bas-gp:has(.nf) .bas-gp-q { color: color-mix(in srgb, var(--ink) 68%, transparent); }
+.bas-gp:has(.nf) .bas-gp-as button { color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: none; }

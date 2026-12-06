@@ -136,6 +136,11 @@ ok(av('Apple Pay: R$ 1.234,50 em Uber').valor === 1234.5 && av('Apple Pay: R$ 1.
 ok(av('Compra de R$ 23,50 APROVADA em PADARIA SOL com o cartão final 1234').loja === 'PADARIA SOL', 'Aviso: corta o final do cartão');
 ok(av('Compra de R$ 58,90 APROVADA em IFOOD para o cartão com final 1234').loja === 'IFOOD' && av('IFOOD R$ 58,90 com Nubank •••• 9876').loja === 'IFOOD' && av('Google Wallet: R$ 12,00').loja === 'Compra no cartão', 'Aviso: formato Nubank e carteira digital');
 ok(av('Pix recebido de R$ 100,00') === null && av('Compra recusada R$ 50,00 em Loja') === null && av('Sua fatura fechou') === null, 'Aviso: ignora o que não é compra');
+// nomes claros dos investimentos do Open Finance
+const npl = (o) => I.ativoPluggy(o);
+ok(npl({ code: 'BRINTCDB0X12', name: 'CDB BANCO INTER S.A.', type: 'FIXED_INCOME', subtype: 'CDB', issuer: 'BANCO INTER S.A.', rate: 110, rateType: 'CDI', dueDate: '2027-12-15' }).nome === 'CDB Banco Inter · 110% CDI · dez/2027', 'Pluggy: CDB com emissor, taxa e vencimento');
+ok(npl({ code: 'X', name: 'TESOURO IPCA+ 2029', type: 'FIXED_INCOME', subtype: 'TREASURY' }).classe === 'Tesouro Direto' && npl({ code: 'X', name: 'TESOURO IPCA+ 2029', subtype: 'TREASURY' }).nome === 'Tesouro IPCA+ 2029', 'Pluggy: Tesouro pelo nome');
+ok(npl({ code: 'PETR4', name: 'PETROBRAS PN', type: 'EQUITY', subtype: 'STOCK' }).nome === 'PETR4' && npl({ code: 'ABC123', name: 'TREND DI FIC RENDA FIXA', type: 'MUTUAL_FUND' }).classe === 'Fundos de investimento', 'Pluggy: ação pelo ticker e fundo pela classe');
 const pgp = I.processar(I.parsePluggy({ transacoes: [{ id: 'z', date: '2026-05-10', description: 'UBER TRIP', amount: -30, type: 'DEBIT', contaTipo: 'BANK' }] }), { planos: {}, permiteInvest: true });
 ok(pgp.transacoes[0].destino === 'despesa', 'Pluggy: passa pela mesma categorização dos extratos');
 const pos = I.posicoesPluggy({ investimentos: [{ name: 'CDB Banco X', balance: 1234.567, status: 'ACTIVE', type: 'FIXED_INCOME' }, { name: 'Fundo Y', balance: 500, type: 'MUTUAL_FUND' }, { name: 'PGBL Z', balance: 900, type: 'SECURITY', subtype: 'PGBL' }, { name: 'Resgatado', balance: 0, status: 'TOTAL_WITHDRAWAL' }] });

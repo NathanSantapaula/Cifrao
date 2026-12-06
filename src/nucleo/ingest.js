@@ -269,13 +269,39 @@
      Conta corrente: valor com sinal (negativo = saída). Cartão: positivo = compra, como na fatura em CSV.
      shortcut: a doc da Pluggy mostra os dois sinais em cartão; conferir com dados reais e trocar se vier invertido. */
   // mesmo ativo para movimentação e posição (a chave da carteira precisa bater); fundos e previdência ganham classe própria
-  function ativoPluggy(inv) {
-    const a = ativoDeProduto(inv.code || inv.name); if (a.classe !== 'Aplicações') return a;
-    if (/RETIREMENT|PGBL|VGBL/.test(String(inv.subtype || ''))) return Object.assign(a, { tipo: 'PREVIDÊNCIA', classe: 'Previdência' });
-    if (inv.type === 'MUTUAL_FUND') return Object.assign(a, { tipo: 'FUNDOS', classe: 'Fundos de investimento' });
-    if (inv.type === 'COE') return Object.assign(a, { classe: 'COE' });
-    return a;
+  /* Nome claro de um investimento do Open Finance: tipo, emissor, taxa e vencimento ("CDB Banco Inter · 110% CDI · dez/2027");
+     Tesouro e fundos pelo nome do produto; ação, FII, ETF e BDR pelo ticker. O código interno (inv.code) só em último caso. */
+  const SIGLAS = /\b(Cdb|Lci|Lca|Lc|Rdb|Lig|Cri|Cra|Coe|Fii|Etf|Bdr|Ipca|Cdi|Selic|Fic|Fim|Fia|Rf|Di|Dtvm|Xp|Btg|Bb|Bv|Brl|Usd|Pgbl|Vgbl|Ii|Iii|Iv)\b/g;
+  const titulo = (x) => String(x || '').toLowerCase().replace(/(^|[\s\-/(.+])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(SIGLAS, (y) => y.toUpperCase()).replace(/\s+/g, ' ').trim();
+  const MES_C = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  const RF_SUB = { CDB: 'CDB', LCI: 'LCI', LCA: 'LCA', LC: 'LC', RDB: 'RDB', LIG: 'LIG', CRI: 'CRI', CRA: 'CRA', DEBENTURES: 'Debênture', DEBENTURE: 'Debênture' };
+  function detalhePluggy(inv) {
+    const venc = /^\d{4}-\d{2}/.test(String(inv.dueDate || '')) ? `${MES_C[+String(inv.dueDate).slice(5, 7) - 1]}/${String(inv.dueDate).slice(0, 4)}` : '';
+    const taxa = +inv.rate ? `${+inv.rate}% ${String(inv.rateType || 'CDI').toUpperCase()}${+inv.fixedAnnualRate ? ` + ${+inv.fixedAnnualRate}%` : ''}` : +inv.fixedAnnualRate ? `${+inv.fixedAnnualRate}% ao ano` : '';
+    const emissor = titulo(String(inv.issuer || '').replace(/\b(S\.?\s?A\.?|BANCO M[UÚ]LTIPLO|LTDA)\b\.?/gi, ''));
+    return { venc, taxa, emissor, sub: String(inv.subtype || '').toUpperCase() };
   }
+  function nomePluggy(inv) {
+    const d = detalhePluggy(inv); const nome = String(inv.name || '').trim();
+    if (RF_SUB[d.sub]) return [`${RF_SUB[d.sub]}${d.emissor ? ' ' + d.emissor : ''}`, d.taxa, d.venc].filter(Boolean).join(' · ');
+    if (d.sub === 'TREASURY' || /TESOURO/i.test(nome)) return titulo(nome) || 'Tesouro Direto';
+    if (['STOCK', 'ETF', 'REAL_ESTATE_FUND', 'BDR'].includes(d.sub) || inv.type === 'EQUITY' || inv.type === 'ETF') return String(inv.code || nome).toUpperCase();
+    return titulo(nome) || String(inv.code || 'Investimento');
+  }
+  function ativoPluggy(inv) {
+    const nome = nomePluggy(inv).slice(0, 48); const sub = String(inv.subtype || '').toUpperCase();
+    let a = ativoDeProduto(inv.name || inv.code);
+    if (a.tipo === 'BOLSA DE VALORES') return a; // ticker reconhecido: o nome é o ticker
+    if (['CDB', 'LCI', 'LCA', 'LC', 'RDB', 'LIG'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: "CDB's" };
+    else if (['CRI', 'CRA', 'DEBENTURES', 'DEBENTURE'].includes(sub)) a = { tipo: 'RENDA FIXA', classe: 'Crédito privado' };
+    else if (sub === 'TREASURY') a = { tipo: 'RENDA FIXA', classe: 'Tesouro Direto' };
+    else if (/RETIREMENT|PGBL|VGBL/.test(sub)) a = { tipo: 'PREVIDÊNCIA', classe: 'Previdência' };
+    else if (inv.type === 'MUTUAL_FUND') a = { tipo: 'FUNDOS', classe: 'Fundos de investimento' };
+    else if (inv.type === 'COE') a = { tipo: 'RENDA FIXA', classe: 'COE' };
+    return Object.assign({}, a, { nome });
+  }
+  // nome que a versão anterior dava (código interno), para renomear o ativo que já entrou assim
+  const nomePluggyAntigo = (inv) => ativoDeProduto(inv.code || inv.name).nome;
   /* Posição de hoje de cada investimento ativo (saldo informado pela instituição), para o "Tenho hoje" da carteira. */
   function posicoesPluggy(d) {
     return ((d && d.investimentos) || []).filter((i) => i.status !== 'TOTAL_WITHDRAWAL' && +i.balance > 0)
@@ -534,6 +560,6 @@
     return n;
   }
 
-  const api = { parseB3, parsePluggy, lerAvisoGasto, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
+  const api = { parseB3, parsePluggy, lerAvisoGasto, ativoPluggy, detalhePluggy, nomePluggyAntigo, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPIngest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

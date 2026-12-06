@@ -1329,7 +1329,6 @@ function basGastoPop(id, conta, mm) {
   const w = document.createElement('div'); w.className = 'bas-gp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Gasto: ${nome}`);
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button>
     <div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
-      <header class="bas-gp-h"><button class="bas-gp-x" data-act="bas-gp-fechar" aria-label="Fechar">${I.x}</button><b>Seu gasto</b><button class="bas-gp-x" ${l.conta ? basIr('conta', { id: l.id }) : basIr('gasto', { id: l.id })} aria-label="Editar gasto">${I.edit}</button></header>
       <span class="bas-gp-ic" aria-hidden="true">${basCatIc(l.area)}</span>
       <p class="bas-gp-q">${esc(nome)} · ${esc(l.area || 'Sem categoria')}</p>
       <p class="bas-gp-v">${basCent(+l.valor || 0)}</p>
@@ -1341,7 +1340,7 @@ function basGastoPop(id, conta, mm) {
           <div class="nf-num"><span><b>${Math.round(parte * 100)}%</b><small>do total de ${MES_LONGO[m].toLowerCase()}</small></span><span><b>${vz.v}</b><small>${vz.c}</small></span></div>
         </div>
       </div></div><span class="bas-gp-labio" aria-hidden="true"></span></div>
-      <div class="bas-gp-as"><button ${basIr('gasto', { area: l.area })}>${I_REC}Lançar de novo</button><button ${basIr('categoria', { area: l.area })}>${I_RAIOX}Ver a categoria</button></div>
+      <div class="bas-gp-as"><button ${l.conta ? basIr('conta', { id: l.id }) : basIr('gasto', { id: l.id })}>${I.edit}Editar</button><button ${basIr('categoria', { area: l.area })}>${I_RAIOX}Ver a categoria</button></div>
     </div>`;
   document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
@@ -1349,7 +1348,7 @@ function basGastoPop(id, conta, mm) {
 }
 // arrastar a alça (ou o topo da folha) para baixo fecha, como a folha da tela inicial; soltar antes volta ao lugar
 function basGpArrastar(w) {
-  const f = w.querySelector('.bas-gp-f'); const fundo = w.querySelector('.bas-gp-fundo'); const ZONA = '.bas-gp-alca, .bas-gp-h, .bas-gp-ic, .bas-gp-q, .bas-gp-v';
+  const f = w.querySelector('.bas-gp-f'); const fundo = w.querySelector('.bas-gp-fundo'); const ZONA = '.bas-gp-alca, .bas-gp-h, .of-con-par, .of-con-t, .bas-gp-ic, .bas-gp-q, .bas-gp-v';
   let y0 = null; let dy = 0; let t0 = 0;
   f.addEventListener('pointerdown', (e) => { if (!e.target.closest(ZONA) || e.target.closest('button')) return; y0 = e.clientY; dy = 0; t0 = performance.now(); f.style.transition = 'none'; try { f.setPointerCapture(e.pointerId); } catch (x) { /* sintético */ } });
   f.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); f.style.transform = `translateY(${dy}px)`; fundo.style.opacity = String(Math.max(0, 1 - dy / 420)); });
@@ -1359,7 +1358,7 @@ function basGpArrastar(w) {
   f.addEventListener('pointerup', solta); f.addEventListener('pointercancel', solta);
 }
 function basGastoFechar() {
-  const w = document.querySelector('.bas-gp'); if (!w) return; removeEventListener('keydown', w._esc); w.classList.remove('on'); w.classList.add('sai'); setTimeout(() => w.remove(), 320);
+  const w = [...document.querySelectorAll('.bas-gp:not(.sai)')].pop(); if (!w) return; removeEventListener('keydown', w._esc); w.classList.remove('on'); w.classList.add('sai'); setTimeout(() => w.remove(), 320);
 }
 // A tela do gasto: quem recebeu (logo do banco ou iniciais), o valor grande, a data, três atalhos e os detalhes;
 // o lápis no alto abre o formulário de edição (a tela "gasto" de sempre)
@@ -3328,7 +3327,7 @@ function basTelaAtivo(o) {
   const pr12 = L.slice(-12).reduce((t, p) => t + p.pr, 0); const tot = S.plan.ativos.reduce((t, x) => { const s = basAtSerie(x); return t + (s.length ? s[s.length - 1].c : 0); }, 0);
   const mesesAp = L.filter((p) => p.ap > 0).length;
   const k = (nome, v, sub) => `<span><small>${nome}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</span>`;
-  const resumo = `<div class="card bas-at-ks">${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
+  const resumo = orgAtivoCard(a) + `<div class="card bas-at-ks">${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
   const u12 = L.slice(-12); const cons = u12.length ? basSecao('Constância', `<small class="bas-pv2-q">${u12.filter((p) => p.ap > 0).length} de ${u12.length} meses</small>`, `<div class="card bas-at-cs">${u12.map((p) => `<span class="${p.ap > 0 ? 'on' : p.ap < 0 ? 'neg' : ''}" title="${esc(basAtMes(p, true))}"><i></i><b>${MES[p.m][0]}</b></span>`).join('')}</div>`) : '';
   // movimentações, da mais nova para a mais antiga (as deste ano abrem a edição daquele mês)
   const mov = []; L.slice().reverse().forEach((p) => { if (p.ap) mov.push({ p, t: p.ap > 0 ? 'ap' : 'rs', v: p.ap }); if (p.pr) mov.push({ p, t: 'pr', v: p.pr }); });

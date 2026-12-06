@@ -160,7 +160,8 @@ function onClick(e) {
       case 'of-abrir': ofAbrir(); break;
       case 'of-escolher': ofEstado().tela = 'escolher'; ofRepinta(); break;
       case 'of-voltar': ofEstado().tela = 'lista'; ofRepinta(); break;
-      case 'of-inst': ofConectar(ds.id); break;
+      case 'of-inst': ofConfirmar(ds.id); break;
+      case 'of-inst-ok': basGastoFechar(); ofConectar(ds.id); break;
       case 'of-reconectar': ofConectar('', ds.id); break;
       case 'of-sync': ofSincronizar(ds.id, true); break;
       case 'of-sync-todos': ofSincronizarTodos(true); break;
