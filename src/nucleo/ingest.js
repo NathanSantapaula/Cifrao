@@ -515,7 +515,7 @@
         const a = garantirAtivo(plan, t.ativo || especAtivo(textoNorm(t.descricao), plan.ativos), ctx.newId);
         // de onde veio o valor do mês (Open Finance, arquivo...): a tela mostra o selo; editar a célula à mão vira 'manual'
         if (t.destino === 'investimento') { a.orgAp = Object.assign({}, a.orgAp, { [t.mes]: t.origem || 'import' }); a.ap[t.mes] = r2((a.ap[t.mes] || 0) - t.valor); res.investimentos++; res.valores.investimentos = r2(res.valores.investimentos - t.valor); }
-        else { a.orgPr = Object.assign({}, a.orgPr, { [t.mes]: t.origem || 'import' }); a.pr[t.mes] = r2((a.pr[t.mes] || 0) + Math.abs(t.valor)); res.proventos++; res.valores.proventos = r2(res.valores.proventos + Math.abs(t.valor)); }
+        else { a.orgPr = Object.assign({}, a.orgPr, { [t.mes]: t.origem || 'import' }); if (t.data) a.prDia = Object.assign({}, a.prDia, { [t.mes]: t.data }); a.pr[t.mes] = r2((a.pr[t.mes] || 0) + Math.abs(t.valor)); res.proventos++; res.valores.proventos = r2(res.valores.proventos + Math.abs(t.valor)); }
       }
       plan.ingestao.chaves[t.chave] = t.data;
     });

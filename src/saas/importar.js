@@ -116,17 +116,9 @@ function ofInstPorNome(nome, padrao) {
 
 function ofAbrir() {
   const o = ofEstado(); o.tela = 'lista'; o.busca = '';
-  if (typeof modoBasico === 'function' && modoBasico()) { if ($('#modal').open) closeModal(); ofFolha(); return; }
+  if (typeof modoBasico === 'function' && modoBasico()) { if ($('#modal').open) closeModal(); basAbrir('contas'); return; }
   openModal({ title: 'Contas conectadas', ok: 'Fechar', noCancel: true, wide: true, body: '<div id="of-root" class="of"></div>', onOk: () => true });
   ofRepinta();
-}
-// no App: folha que sobe de baixo (sem barra de voltar); arrastar a alça ou o título para baixo fecha, como o comprovante
-function ofFolha() {
-  document.querySelector('.bas-gp')?.remove(); const w = document.createElement('div'); w.className = 'bas-gp of-folha'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Contas conectadas');
-  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><header class="bas-gp-h of-folha-h"><b>Contas conectadas</b></header><div id="of-root" class="of bas-of"></div></div>`;
-  document.body.appendChild(w); ofRepinta(); if (typeof basGpArrastar === 'function') basGpArrastar(w);
-  const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
-  requestAnimationFrame(() => w.classList.add('on'));
 }
 // tocar num banco: folha de confirmação (ícone do Cifrão atrás, vidro com a marca do banco deslizando por cima, em loop)
 function ofConfirmar(id) {
@@ -134,13 +126,39 @@ function ofConfirmar(id) {
   const nm = id === 'outra' ? 'seu banco' : i[1]; const ico = new URL('assets/img/icon-512.png', document.baseURI).href;
   const w = document.createElement('div'); w.className = 'bas-gp of-con'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Conectar ${nm}`);
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
-    <div class="of-con-par" aria-hidden="true"><img class="of-con-app" src="${ico}" alt=""><span class="of-con-vidro">${instIcone(id)}</span></div>
+    <div class="of-con-par" aria-hidden="true"><img class="of-con-app" src="${ico}" alt=""><span class="of-con-vidro"><img class="of-con-lente" src="${ico}" alt=""><span class="of-con-marca" style="--c:${ofCorMarca(i)}">${instIcone(id)}</span></span></div>
     <h2 class="of-con-t">Conectar ${esc(nm)}</h2>
     <p class="of-con-p">O Cifrão passa a acompanhar ao vivo os gastos, o saldo e os cartões da sua conta ${id === 'outra' ? '' : 'do '}${esc(nm)}. Só leitura: ninguém move dinheiro por aqui.</p>
     <button class="of-con-b" data-act="of-inst-ok" data-id="${esc(id)}">Conectar ${esc(nm)}</button></div>`;
-  document.body.appendChild(w); basGpArrastar(w);
+  document.body.appendChild(w); basGpArrastar(w); ofConVoo(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   requestAnimationFrame(() => w.classList.add('on'));
+}
+// cor da marca dentro do vidro: a do banco; quase preta (XP, C6) vira a cor da letra, para aparecer no vidro escuro
+function ofCorMarca(i) { const h = String(i[2]).replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; return l < 0.22 ? i[3] : i[2]; }
+// os dois ícones flutuam; o vidro passa por cima do Cifrão e volta (loop). Arrastar o vidro move ele; soltar, volta ao voo.
+// A lente é uma cópia do ícone, ampliada e posicionada onde o ícone de trás está: dá a refração do vidro sem filtro SVG (o Safari não tem).
+function ofConVoo(w) {
+  const par = w.querySelector('.of-con-par'); const app = par.querySelector('.of-con-app'); const vid = par.querySelector('.of-con-vidro'); const len = par.querySelector('.of-con-lente');
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; const AX = 34; const AY = 26; const VX = 118; const VY = 18; const A = 96; const V = 116; const LUPA = 1.1;
+  let arr = null; let dx = 0; let dy = 0; const t0 = performance.now();
+  par.addEventListener('pointerdown', (e) => { arr = { x: e.clientX - dx, y: e.clientY - dy }; try { par.setPointerCapture(e.pointerId); } catch (x) { /* sintético */ } e.stopPropagation(); });
+  par.addEventListener('pointermove', (e) => { if (!arr) return; dx = Math.max(-150, Math.min(90, e.clientX - arr.x)); dy = Math.max(-40, Math.min(40, e.clientY - arr.y)); });
+  const solta = () => { arr = null; }; par.addEventListener('pointerup', solta); par.addEventListener('pointercancel', solta);
+  const quadro = (agora) => {
+    if (!w.isConnected) return;
+    const t = quieto ? 0 : (agora - t0) / 1000; const ida = (1 - Math.cos(t * Math.PI * 2 / 5.2)) / 2; const sua = ida * ida * (3 - 2 * ida); // vai e volta, devagar nas pontas
+    if (!arr) { dx *= 0.88; dy *= 0.88; }
+    const ax = AX + Math.sin(t * 1.3) * 3; const ay = AY + Math.sin(t * 1.7) * 5; const ar = -9 + Math.sin(t * 1.1) * 3;
+    const vx = VX - sua * 62 + dx + Math.cos(t * 1.5) * 3; const vy = VY + Math.cos(t * 1.9) * 6 + dy; const vr = 7 - sua * 9 + Math.sin(t * 1.2) * 2;
+    app.style.transform = `translate(${ax}px, ${ay}px) rotate(${ar}deg)`; vid.style.transform = `translate(${vx}px, ${vy}px) rotate(${vr}deg)`;
+    // a lente fica no lugar do ícone de trás, no sistema do vidro (desfaz a rotação do vidro), um pouco ampliada a partir do centro do vidro
+    const cx = vx + V / 2; const cy = vy + V / 2; const r = -vr * Math.PI / 180; const ox = ax + A / 2 - cx; const oy = ay + A / 2 - cy;
+    const lx = (ox * Math.cos(r) - oy * Math.sin(r)) * LUPA; const ly = (ox * Math.sin(r) + oy * Math.cos(r)) * LUPA;
+    len.style.transform = `translate(${V / 2 + lx - A * LUPA / 2}px, ${V / 2 + ly - A * LUPA / 2}px) rotate(${ar - vr}deg) scale(${LUPA})`;
+    if (!quieto || arr) requestAnimationFrame(quadro); else setTimeout(() => requestAnimationFrame(quadro), 200);
+  };
+  requestAnimationFrame(quadro);
 }
 // nome de conta como o banco manda ("itau") vira o da instituição ("Itaú")
 const ofNomeConta = (c, it) => { const n = String(c.nome || '').trim(); const i = instDe(c.inst || it.inst); return (!n || n === n.toLowerCase()) && i ? i[1] : n || 'Conta'; };
@@ -285,9 +303,12 @@ function orgDoAtivo(a) {
 // tela do ativo: de onde vem (instituição, Open Finance e quando atualizou) e os detalhes que o banco informa
 function orgAtivoCard(a) {
   const k = orgDoAtivo(a); const e = cartEntry(E.ativoKey(a), false); const of = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => E.ativoKey(z) === E.ativoKey(a)) || {}).of).find(Boolean);
-  const item = of && ofItens().find((x) => x.inst === of.inst || x.nome === of.banco); const quando = (item && item.ultima) || (e && e.em);
+  const item = of && (ofItens().find((x) => x.id === of.item) || ofItens().find((x) => x.inst === of.inst || x.nome === of.banco)); const quando = (item && item.ultima) || (e && e.em);
+  const ik = of && of.inst && of.inst !== 'outra' && instDe(of.inst) ? of.inst : ''; const bs = item ? ofBancosItem(item) : [];
+  const ofIc = ik ? instIcone(ik) : bs.length ? `<span class="of-pilha-p">${bs.slice(0, 3).map((b) => instIcone(b)).join('')}</span>` : instIcone('outra');
+  const ofNm = ik ? instDe(ik)[1] : bs.length === 1 ? instDe(bs[0])[1] : 'Conta conectada'; const ofSub = !ik && bs.length > 1 ? `Open Finance · ${bs.map((b) => instDe(b)[1]).join(', ')}` : 'Open Finance';
   const topo = k === 'vivo'
-    ? `<div class="org-at-o">${instIcone(of && of.inst && instDe(of.inst) ? of.inst : 'outra')}<span><b>${esc((of && of.banco) || 'Open Finance')}</b><small>Open Finance${quando ? ` · ${ofHa(quando)}` : ''}</small></span>${orgPillK('vivo')}</div>`
+    ? `<button type="button" class="org-at-o org-at-lk2" data-act="of-abrir" aria-label="Abrir Contas conectadas">${ofIc}<span><b>${esc(ofNm)}</b><small>${esc(ofSub)}${quando ? ` · ${ofHa(quando)}` : ''}</small></span>${orgPillK('vivo')}</button>`
     : k === 'arq' ? `<div class="org-at-o"><i class="org-at-ic">${ORG_P.arq[1]}</i><span><b>Importado de arquivo</b><small>Relatório da corretora ou extrato${e && e.em ? ` · saldo de ${dataBR(new Date(e.em).toISOString().slice(0, 10)).slice(0, 5)}` : ''}</small></span>${orgPillK('arq')}</div>`
     : `<div class="org-at-o"><i class="org-at-ic"><svg viewBox="0 0 12 12"><path d="M2.5 9.5l.5-2 4.8-4.8 1.5 1.5L4.5 9l-2 .5z"/></svg></i><span><b>Anotado por você</b><small>Valores lançados à mão</small></span>${temRecurso('open_finance') ? '<button type="button" class="org-at-lk" data-act="of-abrir">Conectar banco</button>' : ''}</div>`;
   const linhas = of ? [['Emissor', of.emissor], ['Rentabilidade', of.taxa], ['Vencimento', of.venc]].filter((x) => x[1]) : [];
@@ -400,11 +421,16 @@ function ofRenomearAtivos(invs) {
       const e = (S.profile.carteira || []).find((x) => x.k === k0); if (e) { e.k = E.ativoKey(a); touch('profile'); }
       if (+y === S.year) touch('plan'); else savePlanNow(+y).catch(() => {}); }); });
 }
+// banco onde o investimento está: o que a Pluggy informa; senão, o único banco da conexão (MeuPluggy junta vários e aí não dá para saber)
+function ofInstInv(inv, it) {
+  const n = (inv.institution && (inv.institution.name || inv.institution)) || ''; const k = typeof n === 'string' ? ofInstPorNome(n) : '';
+  if (k) return k; const bs = ofBancosItem(it); return bs.length === 1 ? bs[0] : it.inst && it.inst !== 'outra' ? it.inst : '';
+}
 function ofMarcarAtivos(invs, it) {
   const anos = new Set();
   invs.forEach((inv) => { const nome = FPIngest.ativoPluggy(inv).nome; const det = FPIngest.detalhePluggy(inv);
     Object.entries(S.plans).forEach(([y, pl]) => (pl.ativos || []).filter((a) => a.nome === nome).forEach((a) => {
-      a.of = { id: inv.id, inst: it.inst, banco: it.nome, emissor: det.emissor, taxa: det.taxa, venc: det.venc }; anos.add(+y); })); });
+      const ins = ofInstInv(inv, it); a.of = { id: inv.id, item: it.id, inst: ins, banco: ins ? instDe(ins)[1] : '', emissor: det.emissor, taxa: det.taxa, venc: det.venc }; anos.add(+y); })); });
   return [...anos];
 }
 async function ofSincronizarTodos(pedir) { let n = 0; for (const it of ofItens()) n += await ofSincronizar(it.id, pedir); return n; }
