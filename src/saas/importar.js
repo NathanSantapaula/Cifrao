@@ -126,7 +126,7 @@ function ofConfirmar(id) {
   const nm = id === 'outra' ? 'seu banco' : i[1]; const ico = new URL('assets/img/icon-512.png', document.baseURI).href;
   const w = document.createElement('div'); w.className = 'bas-gp of-con'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Conectar ${nm}`);
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
-    <div class="of-con-par" aria-hidden="true"><img class="of-con-app" src="${ico}" alt=""><span class="of-con-vidro"><img class="of-con-lente" src="${ico}" alt=""><span class="of-con-marca" style="--c:${ofCorMarca(i)}">${instIcone(id)}</span></span></div>
+    <div class="of-con-par" aria-hidden="true"><img class="of-con-app" src="${ico}" alt=""><span class="of-con-vidro"><span class="of-con-marca" style="--c:${ofCorMarca(i)}">${instIcone(id)}</span></span></div>
     <h2 class="of-con-t">Conectar ${esc(nm)}</h2>
     <p class="of-con-p">O Cifrão passa a acompanhar ao vivo os gastos, o saldo e os cartões da sua conta ${id === 'outra' ? '' : 'do '}${esc(nm)}. Só leitura: ninguém move dinheiro por aqui.</p>
     <button class="of-con-b" data-act="of-inst-ok" data-id="${esc(id)}">Conectar ${esc(nm)}</button></div>`;
@@ -137,10 +137,10 @@ function ofConfirmar(id) {
 // cor da marca dentro do vidro: a do banco; quase preta (XP, C6) vira a cor da letra, para aparecer no vidro escuro
 function ofCorMarca(i) { const h = String(i[2]).replace('#', ''); const n = parseInt(h.length === 3 ? h.replace(/./g, '$&$&') : h, 16); const l = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; return l < 0.22 ? i[3] : i[2]; }
 // os dois ícones flutuam; o vidro passa por cima do Cifrão e volta (loop). Arrastar o vidro move ele; soltar, volta ao voo.
-// A lente é uma cópia do ícone, ampliada e posicionada onde o ícone de trás está: dá a refração do vidro sem filtro SVG (o Safari não tem).
+// O vidro é transparente: o ícone de trás aparece por ele, sem aumento; a borda e o brilho fazem o reflexo.
 function ofConVoo(w) {
-  const par = w.querySelector('.of-con-par'); const app = par.querySelector('.of-con-app'); const vid = par.querySelector('.of-con-vidro'); const len = par.querySelector('.of-con-lente');
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; const AX = 34; const AY = 26; const VX = 118; const VY = 18; const A = 96; const V = 116; const LUPA = 1.1;
+  const par = w.querySelector('.of-con-par'); const app = par.querySelector('.of-con-app'); const vid = par.querySelector('.of-con-vidro'); 
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; const AX = 34; const AY = 26; const VX = 118; const VY = 18;
   let arr = null; let dx = 0; let dy = 0; const t0 = performance.now();
   par.addEventListener('pointerdown', (e) => { arr = { x: e.clientX - dx, y: e.clientY - dy }; try { par.setPointerCapture(e.pointerId); } catch (x) { /* sintético */ } e.stopPropagation(); });
   par.addEventListener('pointermove', (e) => { if (!arr) return; dx = Math.max(-150, Math.min(90, e.clientX - arr.x)); dy = Math.max(-40, Math.min(40, e.clientY - arr.y)); });
@@ -152,10 +152,6 @@ function ofConVoo(w) {
     const ax = AX + Math.sin(t * 1.3) * 3; const ay = AY + Math.sin(t * 1.7) * 5; const ar = -9 + Math.sin(t * 1.1) * 3;
     const vx = VX - sua * 62 + dx + Math.cos(t * 1.5) * 3; const vy = VY + Math.cos(t * 1.9) * 6 + dy; const vr = 7 - sua * 9 + Math.sin(t * 1.2) * 2;
     app.style.transform = `translate(${ax}px, ${ay}px) rotate(${ar}deg)`; vid.style.transform = `translate(${vx}px, ${vy}px) rotate(${vr}deg)`;
-    // a lente fica no lugar do ícone de trás, no sistema do vidro (desfaz a rotação do vidro), um pouco ampliada a partir do centro do vidro
-    const cx = vx + V / 2; const cy = vy + V / 2; const r = -vr * Math.PI / 180; const ox = ax + A / 2 - cx; const oy = ay + A / 2 - cy;
-    const lx = (ox * Math.cos(r) - oy * Math.sin(r)) * LUPA; const ly = (ox * Math.sin(r) + oy * Math.cos(r)) * LUPA;
-    len.style.transform = `translate(${V / 2 + lx - A * LUPA / 2}px, ${V / 2 + ly - A * LUPA / 2}px) rotate(${ar - vr}deg) scale(${LUPA})`;
     if (!quieto || arr) requestAnimationFrame(quadro); else setTimeout(() => requestAnimationFrame(quadro), 200);
   };
   requestAnimationFrame(quadro);
