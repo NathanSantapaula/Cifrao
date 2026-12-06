@@ -5413,3 +5413,12 @@ html:has(body[data-ui="basico"]), body[data-ui="basico"] { overflow-x: clip; }
 /* Contas conectadas › Qual instituição?: some a barra Voltar/olho (a tela tem a própria seta de voltar) */
 body:has(.of-esc-h) .bas-nav { display: none; }
 .bas-pg-at .bas-gt-folha { min-height: 0; } /* sem espaço vazio quando o ativo tem pouco conteúdo */
+/* tela do ativo: termina logo acima da barra Resgatar/Aplicar (sem a margem da página nem folga sobrando) */
+body:has(.bas-pg-at) #view, body:has(.bas-pg-at) #main { padding-bottom: 0 !important; }
+.bas-pg-at:has(.bas-at-bar) .bas-gt-folha { padding-bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+/* ativo sem classificação: ícone tracejado com interrogação (no lugar do texto "(a classificar)") */
+.bas-sc { background: transparent !important; border: 1.5px dashed rgba(255, 196, 77, .85) !important; color: #FFC44D !important; box-shadow: none !important; display: grid; place-items: center; padding: 0; }
+.bas-sc .bas-sc-ic { width: 58%; height: 58%; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+button.bas-at-logo.bas-sc { cursor: pointer; animation: bas-sc-p 2.4s ease-in-out infinite; }
+@keyframes bas-sc-p { 50% { border-color: rgba(255, 196, 77, .35); } }
+@media (prefers-reduced-motion: reduce) { button.bas-at-logo.bas-sc { animation: none; } }

@@ -89,7 +89,7 @@ function render(opts) {
   if (soft && scr !== 'app' && same) return;
   S.needsRender = false; document.body.dataset.screen = scr; document.documentElement.dataset.icones = modoBasico() ? 'cor' : (S.profile && S.profile.instEstilo) || 'auto'; document.body.dataset.ui = modoBasico() ? 'basico' : 'completo'; cifAplicar(); aplicarFundo(); S.renderSeq = (S.renderSeq || 0) + 1;
   const y = window.scrollY; const tw = $('.tablewrap'); const tws = tw ? [tw.scrollLeft, tw.scrollTop] : null;
-  S.C = S.plan && S.profile ? E.compute(S.plan, planCtx()) : null;
+  S.C = S.plan && S.profile ? E.compute(S.plan, planCtx()) : null; if (S.C) patrimonioDaCarteira(S.C);
   hideTip();
   $('#view').classList.toggle('tela-nova', !same); // a entrada anima só na troca de tela
   if (scr === 'app') { renderSide(); $('#view').innerHTML = viewHtml(); const ht = $('#view .htools'); const velho = $('#topo .htools'); if (velho) velho.remove(); const tr = $('#topo .topo-r'); if (ht && tr) tr.prepend(ht); if (tr) document.documentElement.style.setProperty('--topo-w', tr.offsetWidth + 'px'); } // olho, globo e período na linha da busca e do perfil; --topo-w reserva o espaço ao lado do título

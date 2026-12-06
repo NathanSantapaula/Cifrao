@@ -1648,6 +1648,10 @@ function basTelaProvento(o) {
 // no topo (a mesma do ativo, que segue o dedo), a alocação numa barra segmentada fina com as classes em lista (tocar abre os
 // ativos, cada um com a sua mini linha), o plano contra o real com um marcador de alvo e o próximo aporte. Tudo em tons de azul.
 const BAS_CT_COR = ['#2F6BFF', '#38D6FF', '#8AB4FF', '#5B5BD6', '#B8C7FF', '#1B3FA8', '#7FE3FF', '#9C8CFF'];
+// nome na tela: sem taxa e vencimento ("CDB Banco C6 · 15% ao ano · ago/2032" → "CDB Banco C6") e sem o "(a classificar)", que vira ícone
+const basSemClasse = (a) => /\(a classificar\)/i.test(a.nome || '');
+const basNomeAt = (a) => String(a.nome || '').replace(/\s*\(a classificar\)/i, '').split(' · ')[0].trim() || 'Ativo';
+const BAS_SC_IC = '<svg class="bas-sc-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 18h.01"/></svg>';
 const basSigla = (n) => { n = String(n || '').trim(); return /\s/.test(n) ? basIniciais(n) : n.slice(0, 4).toUpperCase(); };
 function basSpark(vals) {
   const v = vals.length > 1 ? vals : [0].concat(vals); const lo = Math.min(...v); const hi = Math.max(...v); const d = hi - lo || 1;
@@ -1817,7 +1821,7 @@ function basTelaCarteira() {
   const cls = K.classes.filter((c) => c.valor > 0.005 || c.alvo > 0).sort((a, b) => b.valor - a.valor); const corC = (c) => BAS_CT_COR[cls.indexOf(c) % BAS_CT_COR.length];
   const corDe = (classe) => { const c = cls.find((x) => (x.classe || '') === (classe || '')); return c ? corC(c) : BAS_CT_COR[0]; };
   const vivos = its.filter((i) => i.valor > 0.005).sort((a, b) => b.valor - a.valor); const pc = (v) => pct(total > 0 ? v / total : 0, 1);
-  const linhaAt = (i, prod) => `<li><button class="bas-ct-at" ${basIr('ativo', { id: i.a.id })}><span class="bas-ct-lg" style="--bc:${corDe(i.a.classe)}">${esc(basSigla(i.a.nome))}</span><span class="bas-ct-an"><b>${esc(i.a.nome)}</b><small>${orgPillK(orgDoAtivo(i.a))}${prod ? `${esc(i.a.classe || 'Outros')} · ` : ''}${pc(i.valor)}</small></span><b class="bas-ct-av">${basCent(i.valor)}</b></button></li>`;
+  const linhaAt = (i, prod) => `<li><button class="bas-ct-at" ${basIr('ativo', { id: i.a.id })}>${basSemClasse(i.a) ? `<span class="bas-ct-lg bas-sc" title="Sem classificação">${BAS_SC_IC}</span>` : `<span class="bas-ct-lg" style="--bc:${corDe(i.a.classe)}">${esc(basSigla(basNomeAt(i.a)))}</span>`}<span class="bas-ct-an"><b>${esc(basNomeAt(i.a))}</b><small>${orgPillK(orgDoAtivo(i.a))}${prod ? `${esc(i.a.classe || 'Outros')} · ` : ''}${pc(i.valor)}</small></span><b class="bas-ct-av">${basCent(i.valor)}</b></button></li>`;
   // três jeitos de ver: Classes (o grande grupo, por basMacro), Produtos (a classe cadastrada) e Ativos (os maiores; o resto no "Ver todos")
   const vis = BAS_CT_VIS.some(([k]) => k === S.basCartVis) ? S.basCartVis : 'classes'; const aberta = S.basCartAbre;
   const grupos = (chave) => { const g = new Map(); vivos.forEach((i) => { const k = chave(i.a); if (!g.has(k)) g.set(k, []); g.get(k).push(i); });
@@ -3334,8 +3338,6 @@ function basTelaAtivo(o) {
   const CA = cartModel().items; const ci = CA.find((i) => i.a.id === a.id);
   const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && ci.valor > 0 ? ci.valor : ult ? ult.c : 0; const i0 = S.plan.ativos.indexOf(a);
   const R = S.basAtR || '1A'; const vis = R === 'Tudo' ? L : L.slice(-(R === '6M' ? 6 : 12)); const velas = (S.basAtModo || 'velas') === 'velas';
-  const ini = vis.length ? vis[0].o : 0; const dif = pos - ini; const pv = ini > 0 ? dif / ini : null; const up = dif >= 0;
-  const quando = R === 'Tudo' ? 'desde o início' : R === '6M' ? 'em 6 meses' : 'em 12 meses';
   // gráfico: escala pela faixa visível (como numa corretora, não começa do zero)
   let lo = Math.min(...vis.map((p) => Math.min(p.o, p.c))); let hi = Math.max(...vis.map((p) => Math.max(p.o, p.c))); if (!(hi > lo)) { hi = lo + 1; }
   const pad = (hi - lo) * 0.12; lo = Math.max(0, lo - pad); hi += pad; const yy = (v) => ((hi - v) / (hi - lo)) * 100; const n = vis.length;
@@ -3358,6 +3360,8 @@ function basTelaAtivo(o) {
   const soma = (f) => L.reduce((t, p) => t + f(p), 0); const apl = soma((p) => Math.max(0, p.ap)); const res = soma((p) => Math.max(0, -p.ap)); const prT = soma((p) => p.pr);
   const pr12 = L.slice(-12).reduce((t, p) => t + p.pr, 0); const tot = CA.reduce((t, i) => t + (+i.valor || 0), 0);
   const mesesAp = L.filter((p) => p.ap > 0).length;
+  // rentabilidade: o que o ativo rendeu sobre o que você pôs (saldo de hoje menos aplicado líquido); não é aporte
+  const custo = apl - res; const rend = ci && ci.valor > 0 && custo > 0 ? pos - custo : null; const rendP = rend != null ? rend / custo : null;
   const k = (nome, v, sub) => `<span><small>${nome}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</span>`;
   const resumo = orgAtivoCard(a) + `<div class="card bas-at-ks">${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
   const u12 = L.slice(-12); const cons = u12.length ? basSecao('Constância', `<small class="bas-pv2-q">${u12.filter((p) => p.ap > 0).length} de ${u12.length} meses</small>`, `<div class="card bas-at-cs">${u12.map((p) => `<span class="${p.ap > 0 ? 'on' : p.ap < 0 ? 'neg' : ''}" title="${esc(basAtMes(p, true))}"><i></i><b>${MES[p.m][0]}</b></span>`).join('')}</div>`) : '';
@@ -3373,10 +3377,10 @@ function basTelaAtivo(o) {
   const bar = pode ? `<div class="bas-at-bar"><button class="bas-at-b rs" ${basIr('aporte', { modo: 'nova', op: '-1', ativo: a.id })}>Resgatar</button><button class="bas-at-b ap" ${basIr('aporte', { modo: 'nova', op: '1', ativo: a.id })}>Aplicar</button></div>` : '';
   return `<div class="bas-pg bas-pg-at"><div class="bas-gt-bg bas-pt-bg bas-at-bg">
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b></b><span class="bas-noite-r"><button class="bell bas-cal-b" ${basIr('ativo-ed', { id: a.id })} aria-label="Editar ativo" title="Editar ativo">${I.edit}</button>${olhoHtml()}</span></header>
-    <div class="bas-at-id"><span class="bas-at-logo" style="--bc:${PAL[i0 % 6]}" aria-hidden="true">${esc(/\s/.test(a.nome.trim()) ? basIniciais(a.nome) : a.nome.trim().slice(0, 4).toUpperCase())}</span><span><b>${esc(a.nome)}</b><small>${esc([a.classe, a.tipo === 'RENDA FIXA' ? 'Renda fixa' : a.tipo ? 'Bolsa' : ''].filter(Boolean).join(' · '))}</small></span></div>
+    <div class="bas-at-id">${basSemClasse(a) ? `<button class="bas-at-logo bas-sc" ${basIr('ativo-ed', { id: a.id })} aria-label="Sem classificação: classificar este ativo">${BAS_SC_IC}</button>` : `<span class="bas-at-logo" style="--bc:${PAL[i0 % 6]}" aria-hidden="true">${esc(basSigla(basNomeAt(a)))}</span>`}<span><b>${esc(basNomeAt(a))}</b><small>${esc([a.classe, a.tipo === 'RENDA FIXA' ? 'Renda fixa' : a.tipo ? 'Bolsa' : ''].filter(Boolean).join(' · '))}</small></span></div>
     <small class="bas-pv2-k" data-at="k">Sua posição</small>
     <b class="bas-pv2-t" data-at="v">${basCent(pos)}</b>
-    <p class="bas-pv2-var" data-at="s">${pv != null ? `<span class="bas-ev-pct${up ? '' : ' neg'}">${up ? '↑' : '↓'} ${pct(Math.abs(pv), 1)}</span>` : ''}<span>${dif ? `${up ? '+' : '−'}${brl0(Math.abs(dif))} ${quando}` : `sem mudança ${quando}`}</span></p>
+    <p class="bas-pv2-var" data-at="s">${rendP != null ? `<span class="bas-ev-pct${rend >= 0 ? '' : ' neg'}">${rend >= 0 ? '↑' : '↓'} ${pct(Math.abs(rendP), 1)}</span><span>${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} de rentabilidade</span>` : '<span>Rentabilidade aparece quando o saldo de hoje for informado</span>'}</p>
     ${graf}
   </div><div class="bas-gt-folha">${resumo}${cons}${movs}<p class="bas-disc keep">${ci && ci.valor > 0 && (!ult || Math.abs(ci.valor - ult.c) > 0.5) ? 'Posição: o saldo mais recente informado (banco, relatório ou você). O gráfico mostra o custo: aplicado menos resgatado.' : 'Posição a custo: o que você aplicou menos o que resgatou, sem cotação de mercado.'}</p></div>${bar}</div>`;
 }

@@ -228,6 +228,13 @@ function cartModel(opt) { // opt (opcional): { plan, C, mes, aporte } para calcu
   });
   return { items, sumAlvo, total, mes, D, aporte, rb };
 }
+// patrimônio de hoje = total da carteira (o que o dinheiro virou, com a rentabilidade); os meses passados ficam como estão
+function patrimonioDaCarteira(C) {
+  const hoje = new Date(); if (!C || S.year !== hoje.getFullYear() || !S.plan || !(S.plan.ativos || []).length || !S.profile) return;
+  const m = hoje.getMonth(); const d = cartModel({ C }).total - C.patrimonio[m]; if (Math.abs(d) < 0.005) return;
+  for (let k = m; k < 12; k++) C.patrimonio[k] += d;
+  C.T.patrimonio = C.patrimonio[11];
+}
 /* Carteira: widgets organizáveis (mesmo sistema da Visão geral) sobre E.analiseCarteira.
    O editor de alvos é visual (controle deslizante e campos por ativo) e grava no perfil (S.profile.carteira). */
 const CART_WIDGETS = [
