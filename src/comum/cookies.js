@@ -7,7 +7,8 @@
   const grava = (v) => { try { localStorage.setItem(CHAVE, v); } catch (e) { /* sem armazenamento: o aviso volta na próxima visita */ } };
   window.cookiesPermitido = (cat) => cat === 'essencial' || lido() === 'todos';
   const mostra = () => {
-    if (lido() || (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) return; // no app das lojas o aviso não aparece: só no site
+    const app = (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (lido() || app) return; // no app (lojas ou instalado na tela inicial) o aviso não aparece: só no site
     const b = document.createElement('section');
     b.className = 'ck'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Aviso de cookies');
     b.innerHTML = '<p>Usamos cookies. <a href="privacidade.html">Saiba mais</a></p>'

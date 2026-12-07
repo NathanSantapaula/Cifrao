@@ -129,7 +129,8 @@ ok(pg.transacoes[0].fitid === 'pluggy:a1' && I.parsePluggy({}).avisos.length ===
 // a saída da conta para aplicar e a compra informada pelo investimento são o mesmo dinheiro: a da conta é ignorada
 const pgd = I.parsePluggy({ transacoes: [{ id: 'c1', date: '2026-10-03', description: 'APLICACAO CDB', amount: 1000, type: 'DEBIT', contaId: 'cc', contaTipo: 'BANK' }, { id: 'c2', date: '2026-10-03', description: 'APLICACAO CDB', amount: 300, type: 'DEBIT', contaId: 'cc', contaTipo: 'BANK' }],
   investimentos: [{ id: 'i1', name: 'CDB X', type: 'FIXED_INCOME', subtype: 'CDB', balance: 1010, transactions: [{ id: 'm1', date: '2026-10-04', type: 'BUY', amount: 1000 }] }] });
-ok(pgd.transacoes.find((t) => t.fitid === 'pluggy:c1').destino === 'ignorar' && !pgd.transacoes.find((t) => t.fitid === 'pluggy:c2').preclassificado, 'Pluggy: aplicação da conta já contada no investimento não entra de novo');
+ok(pgd.transacoes.find((t) => t.fitid === 'pluggy:c1').destino === 'ignorar' && /contado/.test(pgd.transacoes.find((t) => t.fitid === 'pluggy:c1').motivo), 'Pluggy: aplicação da conta já contada no investimento não entra de novo');
+ok(pgd.transacoes.find((t) => t.fitid === 'pluggy:c2').destino === 'ignorar' && !pgd.transacoes.find((t) => t.fitid === 'pluggy:c2').ativo, 'Pluggy: aplicação da conta sem investimento não vira ativo "Aportes"');
 // FII: venda, amortização e aluguel (INTEREST) entram como resgate, resgate e provento
 const pgf = I.parsePluggy({ investimentos: [{ id: 'f1', name: 'MXRF11', code: 'MXRF11', type: 'EQUITY', subtype: 'REAL_ESTATE_FUND', balance: 0, transactions: [
   { id: 's1', date: '2026-09-02', type: 'SELL', movementType: 'DEBIT', amount: 500 }, { id: 'a1', date: '2026-09-05', type: 'AMORTIZATION', amount: 20 }, { id: 'i1', date: '2026-09-15', type: 'INTEREST', amount: 9.5 }] }] });
@@ -159,4 +160,7 @@ const pos = I.posicoesPluggy({ investimentos: [{ name: 'CDB Banco X', balance: 1
 ok(pos.length === 3 && pos[0].valor === 1234.57 && pos[0].ativo.classe === "CDB's" && pos[1].ativo.classe === 'Fundos de investimento' && pos[2].ativo.classe === 'Previdência', 'Pluggy: posição de hoje por ativo, sem os resgatados');
 const pgm = I.parsePluggy({ investimentos: [{ name: 'Fundo Y', type: 'MUTUAL_FUND', balance: 500, transactions: [{ id: 'm', date: '2026-05-02', type: 'BUY', amount: 200 }] }] });
 ok(pgm.posicoes.length === 1 && pgm.transacoes[0].ativo.classe === pgm.posicoes[0].ativo.classe && pgm.avisos.length === 0, 'Pluggy: movimentação e posição caem no mesmo ativo');
+// o mesmo ativo com o nome de cadastro do banco cai no ativo que já existia
+ok(I.nucleoNome('XP Office Prime FII RI') === I.nucleoNome('XP Office Prime') && I.nucleoNome('MXRF11') !== I.nucleoNome('XPML11'), 'Ingest: nome do banco casa com o ativo anotado');
+{ const pl = { ativos: [{ id: 'a', tipo: 'BOLSA DE VALORES', classe: 'Fundos Imobiliários', nome: 'XP Office Prime', ap: [], pr: [] }] }; ok(I.garantirAtivo(pl, { tipo: 'FUNDOS', classe: 'Fundos de investimento', nome: 'XP Office Prime FII RI' }, () => 'n').id === 'a' && pl.ativos.length === 1, 'Ingest: posição do banco vai para o ativo que já existe'); }
 process.exit(bad ? 1 : 0);

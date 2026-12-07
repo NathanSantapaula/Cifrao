@@ -232,7 +232,7 @@ function cartModel(opt) { // opt (opcional): { plan, C, mes, aporte } para calcu
 function patrimonioDaCarteira(C) {
   const hoje = new Date(); if (!C || S.year !== hoje.getFullYear() || !S.plan || !(S.plan.ativos || []).length || !S.profile) return;
   const m = hoje.getMonth(); const d = cartModel({ C }).total - C.patrimonio[m]; if (Math.abs(d) < 0.005) return;
-  for (let k = m; k < 12; k++) C.patrimonio[k] += d;
+  for (let k = 0; k < 12; k++) C.patrimonio[k] += d * Math.min(1, (k + 1) / (m + 1)); /* a diferença (rentabilidade e vendas que o banco não manda) vai entrando aos poucos no ano, sem degrau no mês atual */
   C.T.patrimonio = C.patrimonio[11];
 }
 /* Carteira: widgets organizáveis (mesmo sistema da Visão geral) sobre E.analiseCarteira.
@@ -513,7 +513,9 @@ function openAporte() {
 }
 // insere o ativo junto dos parecidos (mesmo tipo, classe, grupo e subgrupo), como no cadastro
 function ativoInserir(a) {
-  const p = S.plan; const na = Object.assign({ id: uid(), ap: z12(), pr: z12() }, a); const same = (x, lv) => lv.every((k) => (x[k] || null) === (na[k] || null)); let at = -1;
+  const p = S.plan; const nn = typeof FPIngest !== 'undefined' && FPIngest.nucleoNome ? FPIngest.nucleoNome(a.nome) : ''; const ja = nn && (p.ativos || []).find((x) => FPIngest.nucleoNome(x.nome) === nn);
+  if (ja) return ja; /* o mesmo ativo com outro nome ("XP Office Prime" e "XP Office Prime FII RI", vindo do banco): usa o que já existe, nunca dois */
+  const na = Object.assign({ id: uid(), ap: z12(), pr: z12() }, a); const same = (x, lv) => lv.every((k) => (x[k] || null) === (na[k] || null)); let at = -1;
   for (const lv of [['tipo', 'classe', 'grupo', 'subgrupo'], ['tipo', 'classe', 'grupo'], ['tipo', 'classe'], ['tipo']]) { for (let i = p.ativos.length - 1; i >= 0; i--) if (same(p.ativos[i], lv)) { at = i; break; } if (at >= 0) break; }
   p.ativos.splice(at >= 0 ? at + 1 : p.ativos.length, 0, na); return na;
 }

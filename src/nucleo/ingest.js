@@ -340,6 +340,9 @@
     out.forEach((t) => { if (t.ativo || t.cartao) return; const dt = Date.parse(t.data);
       if ((algum(textoNorm(t.descricao), KW_INVEST) || algum(textoNorm(t.descricao), KW_PROVENTO)) && movs.some((m) => Math.abs(Math.abs(m.valor) - Math.abs(t.valor)) < 0.01 && Math.abs(Date.parse(m.data) - dt) <= 5 * 864e5))
         Object.assign(t, { preclassificado: true, destino: 'ignorar', catTipo: 'variavel', area: '', sub: '', ativo: null, confianca: 0.95, motivo: 'Já contado no investimento do Open Finance' }); });
+    // aplicação da conta sem investimento correspondente (caixinha, CDB sem nome): não vira ativo; o saldo aplicado vem das posições do banco
+    out.forEach((t) => { if (t.ativo || t.cartao || t.preclassificado || !algum(textoNorm(t.descricao), KW_INVEST) || algum(textoNorm(t.descricao), KW_PROVENTO)) return;
+      Object.assign(t, { preclassificado: true, destino: 'ignorar', catTipo: 'variavel', area: '', sub: '', ativo: null, confianca: 0.9, motivo: 'Aplicação da conta: o valor aplicado vem das posições do Open Finance' }); });
     const posicoes = posicoesPluggy(d);
     if (!out.length && !posicoes.length) avisos.push('O banco ainda não enviou lançamentos nesse período. Se acabou de conectar, tente atualizar em alguns minutos.');
     return { formato: 'pluggy', tipoConta: 'extrato', banco: d.banco || '', transacoes: out, posicoes, avisos, mapeamento: null };
@@ -503,9 +506,11 @@
     const t = textoNorm(desc).replace(/\d+/g, ' ').split(' ').filter((x) => x.length >= 3 && !['PIX', 'RECEBIDO', 'RECEBIDA', 'TRANSFERENCIA', 'TED', 'DOC', 'CREDITO', 'PAGAMENTO', 'DEP', 'DEPOSITO', 'REC'].includes(x)).slice(0, 3);
     const s = t.map((x) => x[0] + x.slice(1).toLowerCase()).join(' '); return s || area || 'Entradas importadas';
   }
+  // nome sem os termos de cadastro do banco ("XP Office Prime FII RI" = "XP Office Prime"), para achar o ativo que você já tinha
+  const nucleoNome = (n) => { const t = ` ${norm(n).toUpperCase().replace(/[^A-Z0-9 ]/g, ' ')} `.replace(/ (FII|FIIS|FDO|FUNDO|FUNDOS|DE|DO|DA|INVESTIMENTO|INVESTIMENTOS|INVEST|IMOBILIARIO|IMOB|RI|RL|RESP|LIMITADA|LTDA|CLASSE|UNICA|COTAS|CI|FIC|FIM|FIDC)(?= )/g, ' ').replace(/\s+/g, ' ').trim(); return t.length >= 6 ? t : ''; };
   function garantirAtivo(plan, spec, newId) {
-    plan.ativos = plan.ativos || []; const k = E.ativoKey({ tipo: spec.tipo, classe: spec.classe, grupo: spec.grupo, subgrupo: spec.subgrupo, nome: spec.nome });
-    let a = plan.ativos.find((x) => E.ativoKey(x) === k) || plan.ativos.find((x) => norm(x.nome) === norm(spec.nome));
+    plan.ativos = plan.ativos || []; const k = E.ativoKey({ tipo: spec.tipo, classe: spec.classe, grupo: spec.grupo, subgrupo: spec.subgrupo, nome: spec.nome }); const nn = nucleoNome(spec.nome);
+    let a = plan.ativos.find((x) => E.ativoKey(x) === k) || plan.ativos.find((x) => norm(x.nome) === norm(spec.nome)) || (nn && plan.ativos.find((x) => nucleoNome(x.nome) === nn));
     if (!a) { a = { id: newId(), tipo: spec.tipo, classe: spec.classe, grupo: spec.grupo || null, subgrupo: spec.subgrupo || null, nome: spec.nome, ap: z(), pr: z() }; plan.ativos.push(a); }
     return a;
   }
@@ -577,6 +582,6 @@
   }
 
   const CLASSES = ['CDB', 'LCI', 'LCA', 'LC/RDB', 'Tesouro Direto', 'CRI', 'CRA', 'Debêntures', 'Poupança', 'COE', 'Ações', 'Fundos Imobiliários', 'ETFs', 'BDRs', 'Fundos de investimento', 'Previdência', 'Internacional', 'Cripto'];
-  const api = { CLASSES, parseB3, parsePluggy, lerAvisoGasto, ativoPluggy, detalhePluggy, nomePluggyAntigo, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
+  const api = { CLASSES, parseB3, parsePluggy, lerAvisoGasto, ativoPluggy, detalhePluggy, nomePluggyAntigo, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, nucleoNome, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPIngest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -312,6 +312,10 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
     // assim a tela nunca volta para o custo que sobrou da conta (aplicado menos resgatado)
     const saldos = {}; (d.investimentos || []).forEach((i) => { const sp = FPIngest.ativoPluggy(i); saldos[sp.nome] = (saldos[sp.nome] || 0) + (i.status === 'TOTAL_WITHDRAWAL' ? 0 : Math.max(0, +i.balance || 0)); });
     Object.entries(saldos).forEach(([nome, v]) => { const sp = (d.investimentos || []).map((i) => FPIngest.ativoPluggy(i)).find((x) => x.nome === nome);
+      // o mesmo ativo com outro nome no banco ("... FII RI") virou um segundo ativo vazio: sai, e o saldo vai para o que tem o histórico
+      const nn = FPIngest.nucleoNome(nome); const irmao = nn && (S.plan.ativos || []).find((z) => z.nome !== nome && FPIngest.nucleoNome(z.nome) === nn);
+      const vazio = irmao && (S.plan.ativos || []).find((z) => z.nome === nome && !(z.ap || []).some((x) => x) && !(z.pr || []).some((x) => x));
+      if (vazio) { S.plan.ativos = S.plan.ativos.filter((z) => z !== vazio); S.profile.carteira = (S.profile.carteira || []).filter((e) => e.k !== E.ativoKey(vazio)); }
       const a = v > 0 ? FPIngest.garantirAtivo(S.plan, sp, uid) : (S.plan.ativos || []).find((z) => z.nome === nome); if (!a) return;
       const e = cartEntry(E.ativoKey(a), true); e.porItem = Object.assign({}, e.porItem, { [id]: Math.round(v * 100) / 100 });
       Object.assign(e, { valor: Math.round(Object.values(e.porItem).reduce((t, x) => t + x, 0) * 100) / 100, fonte: 'pluggy', em: Date.now() }); });
@@ -480,6 +484,9 @@ function ofTirarDuplicados(parsed) {
       // só rendimento da conta (sem aporte), vindo do banco: não é provento de ativo; sai daqui (daqui pra frente entra como renda)
       const soPr = !(a.ap || []).some((v) => v) && Object.keys(a.orgPr || {}).length && Object.values(a.orgPr).every((o) => o === 'pluggy');
       if (soPr) { mudou = true; return false; }
+      // "(a classificar)" feito só de aplicações/resgates da conta lidos pelo banco (Aportes, Renda fixa, Tesouro): não é ativo; o saldo vem das posições
+      const soApBanco = (a.ap || []).some((v) => v) && (a.ap || []).every((v, m) => !v || (a.orgAp || {})[m] === 'pluggy') && !(a.pr || []).some((v) => v);
+      if (soApBanco) { mudou = true; return false; }
       (a.ap || []).forEach((v, m) => { const k = `${y}-${String(m + 1).padStart(2, '0')}`; const org = (a.orgAp || {})[m];
         if (!v || org !== 'pluggy' || !inv[k] || Math.sign(inv[k]) !== Math.sign(v) || Math.abs(inv[k]) < Math.abs(v) - 0.01) return;
         inv[k] -= v; a.ap[m] = 0; delete a.orgAp[m]; mudou = tirou = true; });

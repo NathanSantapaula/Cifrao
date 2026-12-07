@@ -799,18 +799,22 @@ function iaNotaMenu(el) {
 function iaOuvir(el) {
   const fala = window.speechSynthesis; if (!fala || typeof SpeechSynthesisUtterance !== 'function') { toast('Este aparelho não lê em voz alta.'); return; }
   const ja = el.classList.contains('on'); document.querySelectorAll('.ia-ac.on[data-act="ia-ouvir"]').forEach((b) => b.classList.remove('on'));
-  const tocando = fala.speaking || fala.pending; if (tocando) fala.cancel(); window.iaFalaAtual = null; if (ja) return;
+  const tocando = fala.speaking || fala.pending; if (tocando) fala.cancel(); if (typeof vozNeuralParar === 'function') vozNeuralParar(); window.iaFalaAtual = null; if (ja) return;
   const t = iaTxtDe(el); if (!t) return;
+  if (typeof vozNeuralFalar === 'function' && typeof VOZN !== 'undefined' && VOZN.estado === 'pronto') { /* voz natural já baixada: toca por WebAudio, que sai mesmo no silencioso */
+    const pausa = { disabled: false }; const est = (e) => { el.dataset.est = e; if (e === 'parado') el.classList.remove('on'); };
+    if (vozNeuralFalar(t, { acende: () => {}, est, pausa, cif: () => {}, w: el })) { el.classList.add('on'); return; } }
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* sem controle de áudio */ } // toca mesmo com o iPhone no silencioso
   // frase a frase: no iPhone e no Chrome, uma fala longa de uma vez sai muda ou para no meio
   const frases = String(t).split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean); /* corta no fim da frase (o ponto de "R$ 1.234" não conta) */ const v = typeof basVozEscolhida === 'function' ? basVozEscolhida() : null;
   const us = frases.map((f) => { const u = new SpeechSynthesisUtterance(typeof vozNDizer === 'function' ? vozNDizer(f) : f); u.lang = 'pt-BR'; u.rate = 1.03; if (v) u.voice = v; return u; });
   const fim = () => { el.classList.remove('on'); if (window.iaFalaAtual === us) window.iaFalaAtual = null; };
-  us[us.length - 1].onend = fim; us.forEach((u) => { u.onerror = (e) => { if (e && e.error !== 'interrupted' && e.error !== 'canceled') toast('Não deu para ler em voz alta agora.'); fim(); }; });
+  let foi = false; us[0].onstart = () => { foi = true; }; us[us.length - 1].onend = fim; us.forEach((u) => { u.onerror = (e) => { if (e && e.error !== 'interrupted' && e.error !== 'canceled') toast('Não deu para ler em voz alta agora.'); fim(); }; });
   window.iaFalaAtual = us; // guarda as falas: no iPhone, se o objeto some da memória, a voz para no meio
   el.classList.add('on');
   const vai = () => { if (window.iaFalaAtual !== us) return; try { fala.resume(); } catch (e) { /* ok */ } us.forEach((u) => fala.speak(u)); };
-  if (tocando) setTimeout(vai, 120); else vai(); // logo depois de cancelar, o iPhone engole a fala nova: espera um instante
+  setTimeout(() => { if (!foi && window.iaFalaAtual === us && !fala.speaking) { fim(); toast('A voz não saiu. Confira se o iPhone está no silencioso e o volume.'); } }, 2500);
+  if (tocando) { try { fala.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* ok */ } setTimeout(vai, 120); } else vai(); /* a fala vazia segura a liberação do toque no iPhone */ // logo depois de cancelar, o iPhone engole a fala nova: espera um instante
 }
 // compartilhar: só texto vira texto; resposta com gráfico vira uma imagem com o Cifrão no alto (aro de luz em volta), o texto e o gráfico num cartão de vidro
 async function iaPartilhar(el) {
@@ -3356,11 +3360,14 @@ function basAtSerie(a0) {
   R.forEach((p) => { p.o = pos; pos = Math.max(0, pos + p.ap); p.c = pos; }); return R;
 }
 const basAtMes = (p, longo) => `${longo ? MES_LONGO[p.m] : MES[p.m].toLowerCase()}${longo ? ' de ' : '/'}${longo ? p.y : String(p.y).slice(2)}`;
+// FII com final 12 é direito de subscrição; 13 a 15, recibo de subscrição (vira cota do fundo depois)
+const basRecibo = (a) => { const t = basTicker(a) || ''; return /^[A-Z]{4}12$/.test(t) && /Imobili/i.test(a.classe || '') ? 'Direito de subscrição' : /^[A-Z]{4}1[3-5]$/.test(t) ? 'Recibo de subscrição' : ''; };
 function basTelaAtivo(o) {
   const a = S.plan.ativos.find((x) => x.id === o.id); if (!a) return basSumiu();
   // posição: o saldo que a carteira usa (banco pelo Open Finance, relatório ou o que você anotou); sem ele, o custo (aplicado menos resgatado)
   const CA = cartModel().items; const ci = CA.find((i) => i.a.id === a.id);
   const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && !ci.auto ? ci.valor : ult ? Math.max(0, ult.c) : 0; /* saldo informado (até zero, quando vendeu tudo); sem ele, o custo */ const i0 = S.plan.ativos.indexOf(a);
+  const semCusto = pos > 0 && !L.some((p) => p.ap > 0); /* o banco mandou o saldo mas não a compra (subscrição, transferência): sem custo, a linha seria um degrau do zero */
   const R = S.basAtR || '1A'; const vis = R === 'Tudo' ? L : L.slice(-(R === '6M' ? 6 : 12)); const velas = (S.basAtModo || 'linha') === 'velas'; // linha é o padrão
   // gráfico: escala pela faixa visível (como numa corretora, não começa do zero)
   let lo = Math.min(...vis.map((p) => Math.min(p.o, p.c))); let hi = Math.max(...vis.map((p) => Math.max(p.o, p.c))); if (!(hi > lo)) { hi = lo + 1; }
@@ -3380,8 +3387,8 @@ function basTelaAtivo(o) {
       ${vis.map((p, i) => (p.pr > 0 ? `<b class="bas-at-pr" style="left:${cx(i).toFixed(2)}%;top:${Math.max(0, yy(p.c) - 12).toFixed(2)}%" aria-hidden="true"></b>` : '')).join('')}
       <span class="bas-at-fim" style="top:${yy(pos).toFixed(2)}%" aria-hidden="true"></span>`;
   const dd = vis.map((p) => [basAtMes(p, true), basCent(p.c), p.ap ? `${p.ap > 0 ? '+' : '−'}${brl(Math.abs(p.ap))} ${p.ap > 0 ? 'aplicado' : 'resgatado'}${p.pr > 0 ? ` · ${brl(p.pr)} de provento` : ''}` : p.pr > 0 ? `${brl(p.pr)} de provento` : 'sem movimento', p.ap > 0 ? 'sobe' : p.ap < 0 ? 'desce' : '']);
-  const eixo = n ? [vis[0], vis[Math.floor((n - 1) / 2)], vis[n - 1]].map((p) => `<span>${basAtMes(p)}</span>`).join('') : '';
-  const graf = n ? `<div class="bas-at-g" data-d="${esc(JSON.stringify(dd))}" role="img" aria-label="Posição de ${esc(a.nome)} mês a mês. Arraste para ver cada mês.">${grade}${corpo}<i class="bas-at-mira" aria-hidden="true"></i></div><div class="bas-at-eixo" aria-hidden="true">${eixo}</div>${velas ? '<div class="bas-at-leg" aria-hidden="true"><span class="sobe">Aporte</span><span class="desce">Resgate</span><span class="igual">Sem movimento</span><span class="pr">Provento</span></div>' : ''}
+  const eixo = n ? [...new Set([vis[0], vis[Math.floor((n - 1) / 2)], vis[n - 1]].map((p) => basAtMes(p)))].map((t) => `<span>${t}</span>`).join('') : ''; /* poucos meses: sem repetir o mesmo mês */
+  const graf = semCusto ? `<p class="bas-at-semc">O banco informou só o saldo de hoje, sem a compra. O gráfico aparece quando houver aplicações.</p>` : n ? `<div class="bas-at-g" data-d="${esc(JSON.stringify(dd))}" role="img" aria-label="Posição de ${esc(a.nome)} mês a mês. Arraste para ver cada mês.">${grade}${corpo}<i class="bas-at-mira" aria-hidden="true"></i></div><div class="bas-at-eixo" aria-hidden="true">${eixo}</div>${velas ? '<div class="bas-at-leg" aria-hidden="true"><span class="sobe">Aporte</span><span class="desce">Resgate</span><span class="igual">Sem movimento</span><span class="pr">Provento</span></div>' : ''}
     <div class="bas-at-ctl"><div class="bas-at-seg" role="group" aria-label="Período do gráfico">${['6M', '1A', 'Tudo'].map((r) => `<button class="${r === R ? 'on' : ''}" data-act="bas-at-r" data-v="${r}" aria-pressed="${r === R}">${r}</button>`).join('')}</div>
       <div class="bas-at-seg" role="group" aria-label="Tipo de gráfico"><button class="${velas ? 'on' : ''}" data-act="bas-at-modo" data-v="velas" aria-pressed="${velas}" aria-label="Velas">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v4M7 15v6M17 3v6M17 17v4"/><rect x="5" y="7" width="4" height="8" rx="1"/><rect x="15" y="9" width="4" height="8" rx="1"/></svg>'}</button><button class="${velas ? '' : 'on'}" data-act="bas-at-modo" data-v="linha" aria-pressed="${!velas}" aria-label="Linha">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 3 8-10"/></svg>'}</button></div></div>` : '';
   // números
@@ -3407,11 +3414,11 @@ function basTelaAtivo(o) {
   const bar = pode ? `<div class="bas-at-bar"><button class="bas-at-b rs" ${basIr('aporte', { modo: 'nova', op: '-1', ativo: a.id })}>Resgatar</button><button class="bas-at-b ap" ${basIr('aporte', { modo: 'nova', op: '1', ativo: a.id })}>Aplicar</button></div>` : '';
   return `<div class="bas-pg bas-pg-at${fora ? ' bas-at-fora' : ''}"><div class="bas-gt-bg bas-pt-bg bas-at-bg">
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b></b><span class="bas-noite-r"><button class="bell bas-cal-b" ${basIr('ativo-ed', { id: a.id })} aria-label="Editar ativo" title="Editar ativo">${I.edit}</button>${olhoHtml()}</span></header>
-    <div class="bas-at-id">${basSemClasse(a) ? `<button class="bas-at-logo bas-sc" ${basIr('ativo-ed', { id: a.id })} aria-label="Sem classificação: classificar este ativo">${BAS_SC_IC}</button>` : `<span class="bas-at-logo" style="--bc:${PAL[i0 % 6]}" aria-hidden="true">${esc(basSigla(basNomeAt(a)))}${basLogoImg(a)}</span>`}<span><b>${esc(basNomeAt(a))}</b><small>${esc([a.classe, a.tipo === 'RENDA FIXA' ? 'Renda fixa' : a.tipo ? 'Bolsa' : ''].filter(Boolean).join(' · '))}</small></span></div>
+    <div class="bas-at-id">${basSemClasse(a) ? `<button class="bas-at-logo bas-sc" ${basIr('ativo-ed', { id: a.id })} aria-label="Sem classificação: classificar este ativo">${BAS_SC_IC}</button>` : `<span class="bas-at-logo" style="--bc:${PAL[i0 % 6]}" aria-hidden="true">${esc(basSigla(basNomeAt(a)))}${basLogoImg(a)}</span>`}<span><b>${esc(basNomeAt(a))}</b><small>${esc([basRecibo(a), a.classe, a.tipo === 'RENDA FIXA' ? 'Renda fixa' : a.tipo ? 'Bolsa' : ''].filter(Boolean).join(' · '))}</small></span></div>
     ${fora ? `<div class="bas-at-vend"><span><b>Fora da carteira</b><small>Vendido${ultRs ? ` em ${esc(basAtMes(ultRs, true))}` : ''} · o histórico continua aqui</small></span><em class="${result >= 0 ? '' : 'neg'}"><small>Resultado</small>${result >= 0 ? '+' : '−'}${brl(Math.abs(result))}</em></div>` : ''}
     <small class="bas-pv2-k" data-at="k">${fora ? 'Posição hoje' : 'Sua posição'}</small>
     <b class="bas-pv2-t" data-at="v">${basCent(pos)}</b>
-    <p class="bas-pv2-var" data-at="s">${rendP != null ? `<span class="bas-ev-pct${rend >= 0 ? '' : ' neg'}">${rend >= 0 ? '↑' : '↓'} ${pct(Math.abs(rendP), 1)}</span><span>${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} de rentabilidade</span>` : '<span>Rentabilidade aparece quando o saldo de hoje for informado</span>'}</p>
+    <p class="bas-pv2-var" data-at="s">${rendP != null ? `<span class="bas-ev-pct${rend >= 0 ? '' : ' neg'}">${rend >= 0 ? '↑' : '↓'} ${pct(Math.abs(rendP), 1)}</span><span>${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} de rentabilidade</span>` : (semCusto ? '<span>Sem o valor aplicado, não dá para calcular a rentabilidade</span>' : '<span>Rentabilidade aparece quando o saldo de hoje for informado</span>')}</p>
     ${graf}
   </div><div class="bas-gt-folha">${resumo}${cons}${movs}<p class="bas-disc keep">${ci && ci.valor > 0 && (!ult || Math.abs(ci.valor - ult.c) > 0.5) ? 'Posição: o saldo mais recente informado (banco, relatório ou você). O gráfico mostra o custo: aplicado menos resgatado.' : 'Posição a custo: o que você aplicou menos o que resgatou, sem cotação de mercado.'}</p></div>${bar}</div>`;
 }
@@ -3621,10 +3628,11 @@ function basApPop() {
   const html = `<div class="bas-ap3-top">${anos.length > 1 ? `<div class="bas-ap3-anos" role="group" aria-label="Ano">${anos.map((y) => `<button data-act="bas-ap-ano" data-v="${y}" aria-pressed="${y === Y}">${y}</button>`).join('')}</div>` : ''}<small>Aportes · ${cap(MES_LONGO[sel])} ${Y}</small><b>${basCent(Math.abs(v))}</b>
       <div class="bas-ap3-ch"><span class="in">${UP}${brl0(tE)}</span><span class="out">${DN}${brl0(tS)}</span><span class="ano">${brl0(ano)} no ano</span></div></div>
     <div class="bas-pv2-g bas-ap-g2" role="group" aria-label="Aportes de cada mês. Toque num mês.">${barras}</div>${corpo}`;
-  const velho = document.querySelector('.bas-gp.bas-ap'); if (velho) { velho.querySelector('.bas-ap-c').innerHTML = html; return; }
+  const anoVis = () => requestAnimationFrame(() => { const b = document.querySelector('.bas-ap3-anos [aria-pressed="true"]'); if (b) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2; }); /* ano escolhido sempre à vista */
+  const velho = document.querySelector('.bas-gp.bas-ap'); if (velho) { velho.querySelector('.bas-ap-c').innerHTML = html; anoVis(); return; }
   document.querySelector('.bas-gp')?.remove();
   const w = document.createElement('div'); w.className = 'bas-gp bas-pp bas-ap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Aportes do ano');
-  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><div class="bas-ap-c">${html}</div></div>`;
+  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><div class="bas-ap-c">${html}</div></div>`; anoVis();
   document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   requestAnimationFrame(() => w.classList.add('on'));
