@@ -226,6 +226,8 @@ function onClick(e) {
       case 'cart-alvos': { const sec = document.getElementById('cart-alvos'); if (sec) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
       case 'cart-register': cartRegister(); break;
       case 'upgrade': iniciarCheckout(ds.plano); break;
+      case 'loja-comprar': lojaComprar(ds.plano); break;
+      case 'loja-restaurar': lojaRestaurar(); break;
       case 'checkout-back': S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding' && !S.ob) initOb(); render(); break;
       case 'contact': S.maisOpen = false; openContact(); break;
       case 'terms': openTerms(); break;

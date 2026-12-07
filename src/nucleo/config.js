@@ -14,6 +14,9 @@ window.FP_CONFIG = {
   agendaUrl: 'https://zcal.co/i/ioYEzB16',
   paymentUrl: 'https://mpago.li/22BFXTT',
   paymentUrlInvestidor: 'https://mpago.la/1XGSHzW', // link de pagamento do plano Investidor
+  // App das lojas (compra dentro do app pelo RevenueCat). Chaves públicas do SDK (Project settings > API keys), não são segredo.
+  // produtos: começo do id da assinatura em cada loja (o mesmo id na App Store e no Google Play).
+  loja: { chaveIos: '', chaveAndroid: '', produtos: { investidor: 'cifrao_investidor', completo: 'cifrao_assessoria' } },
 
   // Planos: Organização (gratuito), Investidor e Assessoria. O plano Assessoria usa precoPor/precoRegular.
   precoPor: 124.75,

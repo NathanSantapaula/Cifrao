@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Cifrão</string>
+    <string name="title_activity_main">Cifrão</string>
+    <string name="package_name">br.com.cifrao.app</string>
+    <string name="custom_url_scheme">br.com.cifrao.app</string>
+</resources>

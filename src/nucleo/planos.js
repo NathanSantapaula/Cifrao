@@ -12,7 +12,7 @@ const abaLiberada = (k) => temRecurso(E.ABA_RECURSO[k] || 'fluxo');
 const visibleTabs = () => (S.profile ? S.profile.abas : ABA_KEYS);
 const nomePlano = (id) => PLANOS[E.planoNorm(id)].nome;
 const precoPlano = (id) => (id === 'gratis' ? 0 : id === 'investidor' ? +CFG.precoInvestidor || 0 : +CFG.precoPor || 0);
-const precoTxt = (id) => (id === 'gratis' ? 'R$ 0' : precoPlano(id) > 0 ? brl(precoPlano(id)) : 'Sob consulta');
+const precoTxt = (id) => (id === 'gratis' ? 'R$ 0' : naLoja() && lojaPacotes[id] ? lojaPacotes[id].product.priceString : precoPlano(id) > 0 ? brl(precoPlano(id)) : 'Sob consulta');
 const pendente = () => { const ped = S.profile && S.profile.planoSolicitado; return ped && PLANOS[ped].rank > PLANOS[planoAtual()].rank ? ped : null; };
 function planLabel() {
   if (S.isAdmin) return 'Consultor'; if (Store.mode === 'local') return 'Demonstração';
@@ -44,5 +44,5 @@ function lockedHtml(recurso) {
 function iniciarCheckout(plano) {
   plano = plano === 'investidor' ? 'investidor' : 'completo';
   if (S.profile && (!S.profile.planoSolicitado || PLANOS[plano].rank > PLANOS[S.profile.planoSolicitado].rank)) { S.profile.planoSolicitado = plano; touch('profile'); }
-  S.checkoutPlano = plano; closeAdmin(); S.screen = 'checkout'; render();
+  S.checkoutPlano = plano; closeAdmin(); S.screen = 'checkout'; render(); if (naLoja()) lojaCarregar();
 }

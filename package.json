@@ -4,10 +4,20 @@
   "private": true,
   "description": "Cifrão, por Nathan Santapaula: planejamento financeiro com assessoria.",
   "scripts": {
-    "test": "node tests/engine.test.js && node tests/ingest.test.js",
-    "start": "npx serve ."
+    "test": "node tests/engine.test.js && node tests/ingest.test.js && node tests/loja.test.js",
+    "start": "npx serve .",
+    "www": "node scripts/www.js",
+    "app:sync": "node scripts/www.js && npx cap sync"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.6.3",
     "xlsx": "0.18.5"
+  },
+  "dependencies": {
+    "@capacitor/android": "^8.6.3",
+    "@capacitor/app": "^8.1.2",
+    "@capacitor/core": "^8.6.3",
+    "@capacitor/ios": "^8.6.3",
+    "@revenuecat/purchases-capacitor": "^15.1.0"
   }
 }

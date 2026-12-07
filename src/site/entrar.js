@@ -226,14 +226,15 @@ function checkoutHtml() {
   const msgPago = baseMsg(`Escolhi o plano ${nome} do ${CFG.marca}${preco > 0 ? ` (${brl(preco)})` : ''} e estou enviando o comprovante. Meu e-mail: ${p.email || '(informar)'}.`);
   const pay = preco <= 0 ? `<p class="mmsg">O valor do plano ${esc(nome)} é combinado diretamente com o ${esc(primeiroNome())}.</p>${contactButtons(baseMsg(`Quero saber sobre o plano ${nome} do ${CFG.marca}.`), 'Plano ' + nome, { semXp: true })}`
     : link ? `<a class="btn primary lg" href="${esc(link)}" ${ext}>Pagar ${brl(preco)}</a>` : `<p class="mmsg">O link de pagamento ainda não foi configurado. Combine o pagamento diretamente com o ${esc(primeiroNome())}.</p>`;
+  const loja = naLoja() && `<div class="step"><h3>Assinatura mensal</h3><p class="mmsg">Cobrança pela ${window.Capacitor.getPlatform() === 'ios' ? 'App Store' : 'Google Play'}, renovada todo mês. Cancele quando quiser nas assinaturas da loja.</p><div class="btn-row"><button class="btn primary lg" data-act="loja-comprar" data-plano="${id}"${lojaPacotes[id] ? '' : ' disabled'}>${lojaPacotes[id] ? 'Assinar por ' + esc(lojaPacotes[id].product.priceString) : 'Carregando preço...'}</button><button class="btn ghost" data-act="loja-restaurar">Restaurar compras</button></div></div>`;
   const steps = ativo
     ? `<div class="step done"><h3>Plano ${esc(nome)} ativo</h3><p class="mmsg">Tudo liberado. Obrigado pela confiança!</p><div class="btn-row"><button class="btn primary" data-act="checkout-back">Voltar ao painel</button></div></div>`
-    : `<div class="step"><h3><span>1</span>Faça o pagamento</h3>${pay}</div>
+    : loja || `<div class="step"><h3><span>1</span>Faça o pagamento</h3>${pay}</div>
        <div class="step"><h3><span>2</span>Envie o comprovante</h3><p class="mmsg">Pelo canal que preferir.</p>${contactButtons(msgPago, 'Comprovante: plano ' + nome, { semXp: true })}</div>
        <div class="step"><h3><span>3</span>Aguarde a confirmação</h3><p class="mmsg">O ${esc(primeiroNome())} confirma o pagamento e libera o plano na sua conta. Você já pode usar o painel enquanto isso.</p><div class="btn-row"><button class="btn" data-act="checkout-back">Ir para o meu painel</button></div></div>`;
   return `<div class="auth wide"><button class="btn ghost back" data-act="checkout-back">${p.onboarded ? 'Voltar' : 'Pular por enquanto'}</button>
     <div class="co-grid"><div class="co-sum"><h2>Plano ${esc(nome)}</h2><p class="sub">${esc(info.resumo)}</p>
-      <div class="price2">${id === 'completo' && CFG.precoRegular > precoPlano(id) ? `<s class="hp-antes"><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : ''}<b>${esc(precoTxt(id))}</b></div>${id === 'completo' ? '<p class="launch">Condição de lançamento.</p>' : ''}
+      <div class="price2">${id === 'completo' && !naLoja() && CFG.precoRegular > precoPlano(id) ? `<s class="hp-antes"><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : ''}<b>${esc(precoTxt(id))}</b></div>${id === 'completo' && !naLoja() ? '<p class="launch">Condição de lançamento.</p>' : ''}
       <ul>${info.itens.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${id === 'completo' ? `<p class="cap">Na Assessoria, o ${esc(primeiroNome())} passa a ver o seu planejamento para acompanhar você. Os termos explicam isso.</p>` : ''}</div>
       <div class="co-steps">${steps}</div></div></div>`;
 }

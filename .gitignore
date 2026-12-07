@@ -6,3 +6,4 @@ node_modules/
 .claude/launch.json
 supabase/.temp/
 __pycache__/
+www/
