@@ -2410,7 +2410,7 @@ function basTelaCartoes() {
   const corDe = (k) => basCcEstilo(k).c;
   // trilho vertical à esquerda: um traço por cartão, o da frente comprido e na cor dele
   const trilho = `<div class="bas-rol-tr" aria-hidden="true"><b class="bas-rol-num">01</b>${insts.map((x) => `<i style="--cb:${corDe(x.k)}"></i>`).join('')}<i class="add"></i><small>${String(N).padStart(2, '0')}</small></div>`;
-  return basDet('Seus cartões', `<div class="bas-rol-w">${trilho}<div class="bas-rol" data-k="${K}"><div class="bas-rol-palco" role="list">${cards}</div>${'<i class="bas-rol-s"></i>'.repeat(N * K)}</div></div>
+  return basDet('Seus cartões', `<div class="bas-rol-w">${trilho}<div class="bas-rol" data-k="${K}"><div class="bas-rol-palco" role="list">${cards}</div></div></div>
     <div class="bas-rol-info" aria-live="polite">${infos}</div>`);
 }
 // fila em leque: o cartão do meio fica de frente e os vizinhos giram e encolhem conforme a distância (--d, --a)
@@ -2452,32 +2452,42 @@ function basCtLigar() {
 }
 function basRcLigar() {
   const f = document.querySelector('.bas-rol'); if (!f || f.dataset.lig) return; f.dataset.lig = '1';
-  const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1;
+  const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1; const PASSO = 92; // px de arrasto por cartão
   const inf = document.querySelectorAll('.bas-rol-n'); const pts = document.querySelectorAll('.bas-rol-tr i'); const num = document.querySelector('.bas-rol-num');
-  const H = () => f.querySelector('.bas-rol-s').offsetHeight; const max = () => f.scrollHeight - f.clientHeight;
-  const pos = () => (max() - f.scrollTop) / H(); // o dedo descendo gira a roleta para baixo: o cartão da frente desce, vira e sai
-  let atual = -1;
-  const passo = () => { const p = pos(); const k = ((Math.round(p) % N) + N) % N;
+  const lim = (x) => (loop ? x : Math.max(-0.35, Math.min(N - 0.65, x)));
+  let p = Math.min(S.basRolAt || 0, N - 1); let atual = -1;
+  // a roleta é desenhada pela posição p (em cartões): o dedo descendo aumenta p, o da frente desce e vai para trás embaixo
+  const passo = () => { const k = ((Math.round(p) % N) + N) % N;
     it.forEach((e, i) => { let d = i - p; if (loop) { d = ((d % N) + N) % N; if (d > N - 1.5) d -= N; } // em loop, d fica em [-1.5, N-1.5)
       // tambor: a frente no centro, o próximo atrás em cima, o anterior atrás embaixo; os demais somem atrás do tambor
-      const ad = Math.abs(d); const t = `translate(-50%, -50%) translateZ(-210px) rotateX(${(d * 25).toFixed(2)}deg) translateZ(210px) scale(${(1 - Math.min(ad, 1.5) * .09).toFixed(3)})`;
-      const z = 50 - Math.round(ad * 10); const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = z; e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', Math.abs(d).toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : '';
+      const ad = Math.abs(d); const t = `translate(-50%, -50%) translateZ(${(-210 - Math.min(ad, 1.5) * 90).toFixed(1)}px) rotateX(${(d * 25).toFixed(2)}deg) translateZ(210px) scale(${(1 - Math.min(ad, 1.5) * .02).toFixed(3)})`; // os de trás recuam inteiros: no Safari a ordem é pela profundidade real, não pelo z-index
+      const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = 50 - Math.round(ad * 10); e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', ad.toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : '';
     });
     if (k !== atual) { atual = k; S.basRolAt = k; inf.forEach((n, i) => n.classList.toggle('on', i === k)); pts.forEach((x, i) => x.classList.toggle('on', i === k)); if (num) num.textContent = String(k + 1).padStart(2, '0'); f.style.setProperty('--g', it[k].style.getPropertyValue('--cb') || 'var(--accent)'); }
   };
-  const ir = (i, suave) => { const p = pos(); let tp = i; if (loop) { const b = Math.round(p); let dd = (((i - b) % N) + N) % N; if (dd > N / 2) dd -= N; tp = b + dd; }
-    f.scrollTo({ top: max() - tp * H(), behavior: suave ? 'smooth' : 'auto' }); };
-  f.scrollTop = max() - (loop ? Math.floor(+f.dataset.k / 2) * N : 0) * H(); ir(Math.min(S.basRolAt || 0, N - 1)); passo();
-  let q = 0; f.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; passo(); }); }, { passive: true });
-  // no computador: arrastar com o mouse também gira
-  let y0 = null, s0 = 0, mov = false;
-  f.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; y0 = e.clientY; s0 = f.scrollTop; mov = false; });
-  f.addEventListener('pointermove', (e) => { if (y0 == null) return; const dy = e.clientY - y0; if (!mov && Math.abs(dy) > 5) { mov = true; f.classList.add('arrasta'); f.setPointerCapture(e.pointerId); } if (mov) f.scrollTop = s0 - dy; });
-  const solta = () => { if (y0 == null) return; y0 = null; f.classList.remove('arrasta'); if (mov) ir(((Math.round(pos()) % N) + N) % N, true); };
+  // mola até o alvo (amortecida, sem quicar demais)
+  let alvo = p, vel = 0, raf = 0, tAnt = 0;
+  const mola = (ts) => { const dt = Math.min(0.032, (ts - (tAnt || ts)) / 1000 || 0.016); tAnt = ts;
+    vel += (170 * (alvo - p) - 24 * vel) * dt; p += vel * dt; passo();
+    if (Math.abs(alvo - p) < 0.0015 && Math.abs(vel) < 0.01) { p = alvo; passo(); raf = 0; tAnt = 0; return; } raf = requestAnimationFrame(mola); };
+  const ir = (x) => { alvo = loop ? x : Math.max(0, Math.min(N - 1, x)); if (!raf) { tAnt = 0; raf = requestAnimationFrame(mola); } };
+  const irPara = (i) => { let tp = i; if (loop) { const b = Math.round(alvo); let dd = (((i - b) % N) + N) % N; if (dd > N / 2) dd -= N; tp = b + dd; } ir(tp); };
+  passo();
+  // arrasto: o cartão segue o dedo; ao soltar, a velocidade decide quantos cartões andam
+  let y0 = null, p0 = 0, mov = false, amostras = [];
+  f.addEventListener('pointerdown', (e) => { if (e.button > 0) return; y0 = e.clientY; p0 = p; mov = false; amostras = [[e.clientY, e.timeStamp]]; if (raf) { cancelAnimationFrame(raf); raf = 0; vel = 0; } });
+  f.addEventListener('pointermove', (e) => { if (y0 == null) return; const dy = e.clientY - y0;
+    if (!mov && Math.abs(dy) > 6) { mov = true; f.classList.add('arrasta'); try { f.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } }
+    if (!mov) return; p = lim(p0 + dy / PASSO); passo(); amostras.push([e.clientY, e.timeStamp]); if (amostras.length > 6) amostras.shift(); });
+  const solta = (e) => { if (y0 == null) return; y0 = null; f.classList.remove('arrasta'); if (!mov) return;
+    const a0 = amostras[0], a1 = amostras[amostras.length - 1]; const v = a1[1] > a0[1] && e.timeStamp - a1[1] < 90 ? (a1[0] - a0[0]) / (a1[1] - a0[1]) : 0; // px/ms
+    const salto = Math.max(-3, Math.min(3, (v * 220) / PASSO)); vel = (v * 1000) / PASSO; ir(Math.round(p + salto)); };
   f.addEventListener('pointerup', solta); f.addEventListener('pointercancel', solta);
+  // rodinha do mouse e trackpad
+  let acc = 0, tw = 0; f.addEventListener('wheel', (e) => { e.preventDefault(); acc += e.deltaY; clearTimeout(tw); tw = setTimeout(() => { acc = 0; }, 160); if (Math.abs(acc) > 40) { ir(Math.round(alvo) - Math.sign(acc)); acc = 0; } }, { passive: false });
   // tocar num cartão de trás traz ele para a frente; o da frente abre
   f.addEventListener('click', (e) => { const el = e.target.closest('.bas-rol-i'); if (mov) { mov = false; e.preventDefault(); e.stopPropagation(); return; }
-    if (el && +el.dataset.i !== atual) { e.preventDefault(); e.stopPropagation(); basSom('toque'); ir(+el.dataset.i, true); } }, true);
+    if (el && +el.dataset.i !== atual) { e.preventDefault(); e.stopPropagation(); basSom('toque'); irPara(+el.dataset.i); } }, true);
 }
 function basExtrasInicio(secs) {
   const C = S.C; const j = basJan(); const D = E.disponivelAporte({ C, mes: j.de, ate: j.ate, metaMes: C.metaAporteMes });

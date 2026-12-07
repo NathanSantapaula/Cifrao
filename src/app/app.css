@@ -6009,13 +6009,12 @@ body[data-ui="basico"]:has(#tabbar .bas-ins) .main { padding-bottom: calc(190px 
 /* Carteira zera o espaço do #main (a folha vai até o fim da tela): o espaço do botão flutuante entra na própria folha */
 body[data-ui="basico"]:has(#tabbar .bas-ins) .bas-pg-ctw > .bas-gt-folha { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
 /* ---- Seus cartões: roleta vertical. Cartões deitados em fila; o de trás aparece acima, menor; o da frente desce, vira e sai ---- */
-.bas-rol { position: relative; height: 440px; margin: 4px -16px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; touch-action: pan-y;
+.bas-rol { position: relative; height: var(--rolh); margin: 4px -16px 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab;
   background: radial-gradient(70% 46% at 50% 44%, color-mix(in srgb, var(--g, var(--accent)) 30%, transparent), transparent 72%); transition: background 500ms ease;
   -webkit-mask: linear-gradient(transparent, #000 9%, #000 86%, transparent); mask: linear-gradient(transparent, #000 9%, #000 86%, transparent); }
 .bas-rol::-webkit-scrollbar { display: none; }
-.bas-rol.arrasta { scroll-snap-type: none; cursor: grabbing; } .bas-rol.arrasta * { pointer-events: none; }
-.bas-rol-palco { position: sticky; top: 0; z-index: 1; height: 440px; margin-bottom: -440px; perspective: 900px; perspective-origin: 50% 50%; pointer-events: none; }
-.bas-rol-s { display: block; height: 84px; scroll-snap-align: start; } .bas-rol-s:last-child { height: 440px; }
+.bas-rol.arrasta { cursor: grabbing; } .bas-rol.arrasta * { pointer-events: none; }
+.bas-rol-palco { position: absolute; inset: 0; z-index: 1; perspective: 900px; perspective-origin: 50% 50%; pointer-events: none; }
 .bas-rol-i { position: absolute; left: 50%; top: 50%; width: min(318px, calc(100vw - 72px)); padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; pointer-events: auto;
   transform-origin: 50% 50%; will-change: transform; -webkit-tap-highlight-color: transparent; }
 .bas-rol-f { position: relative; display: block; width: 100%; aspect-ratio: 1.586; container-type: inline-size; border-radius: 18px; transition: transform 240ms var(--ease-out);
@@ -6056,8 +6055,6 @@ html[data-vt^="ccv"]::view-transition-group(*) { animation-duration: 640ms; anim
 html[data-vt^="ccv"]::view-transition-group(bas-ccv1) { animation-delay: 45ms; } html[data-vt^="ccv"]::view-transition-group(bas-ccv2) { animation-delay: 90ms; }
 html[data-vt^="ccv"]::view-transition-group(root) { animation-delay: 0ms; }
 @media (prefers-reduced-motion: reduce) { .bas-rol, .bas-rol-n, .bas-rol-f { transition: none; } .bas-rol-n { filter: none; } }
-/* título da carteira: grande, com um leve degradê de luz */
-.bas-tit:has(+ .bas-rol-w) { font-size: 34px; font-weight: 700; letter-spacing: -.035em; margin-bottom: 0; background: linear-gradient(180deg, var(--ink) 40%, color-mix(in srgb, var(--ink) 55%, transparent)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .55)); }
 /* o palco: luz de cima e sombra no chão; o trilho do lado esquerdo diz qual cartão está na frente */
 .bas-rol-w { position: relative; margin-top: 8px; }
 .bas-rol-palco::after { content: ""; position: absolute; left: 50%; top: calc(50% + 112px); width: 74%; height: 34px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); filter: blur(8px); z-index: -1; }
@@ -6069,3 +6066,6 @@ html[data-vt^="ccv"]::view-transition-group(root) { animation-delay: 0ms; }
 .bas-rol-num { color: var(--ink); margin-bottom: 4px; } .bas-rol-tr small { margin-top: 4px; }
 .bas-rol-n small { display: inline-flex; align-items: center; gap: 8px; } .bas-rol-n small .inst-ic { width: 22px; height: 22px; border-radius: 6px; }
 .bas-rol-n b { font-size: 32px; text-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
+/* a tela cabe inteira: o palco cresce com a altura do aparelho e a página não rola (sem o vão vazio embaixo) */
+.bas-rol-w { --rolh: clamp(400px, calc(100dvh - 330px), 560px); }
+html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: none; }
