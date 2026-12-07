@@ -469,24 +469,24 @@ function basInicio() {
 }
 // frases do Início: uma sorteada a cada vez que o app abre. Cada linha mistura texto e balões ([emojis]); todas alinhadas à esquerda
 const BAS_FRASES = [
-  ['', [['Guarde ', ['cadeado']], [['saco', 'moeda'], ' seu futuro'], ['seguro ', ['escudo']]]],
+  ['', [['Guarde ', ['cadeado']], ['seu futuro'], ['seguro ', ['escudo']]]],
   ['', [['Faça ', ['broto']], ['seu dinheiro'], ['crescer ', ['grafico']]]],
   ['', [[['foguete'], ' Sonhe alto,'], ['invista com'], ['calma ', ['cafe']]]],
   ['', [['Cada ', ['moeda'], ' conta'], ['no seu ', ['alvo']], ['plano']]],
-  ['', [['Seu ', ['casa']], ['próximo sonho'], ['começa hoje ', ['brilho']]]],
+  ['', [['O sonho ', ['casa']], ['começa'], ['hoje ', ['brilho']]]],
   ['', [['Devagar ', ['tartaruga']], ['se chega'], ['longe ', ['montanha']]]],
   ['', [[['joia'], ' Dinheiro'], ['bem cuidado'], ['vale mais ', ['brilho']]]],
-  ['', [['Planeje ', ['aviao']], ['a viagem'], ['dos sonhos ', ['globo']]]],
+  ['', [['Planeje ', ['aviao']], ['a viagem'], ['sonhada ', ['globo']]]],
   ['', [['Você tem a ', ['chave']], ['do seu'], [['trofeu'], ' futuro']]],
   ['', [['Gaste com ', ['cerebro']], ['e sobra para'], [['praia'], ' o que vale']]],
-  ['', [['Seu dinheiro'], ['trabalhando ', ['fogo']], ['por você ', ['coroa']]]],
+  ['', [['O dinheiro'], ['trabalha'], ['por você ', ['coroa']]]],
   ['', [[['lampada'], ' Uma ideia:'], ['investir todo'], ['mês ', ['calendario']]]],
   ['', [['Menos ', ['dinheiro-asas']], ['mais ', ['trevo']], ['tranquilidade']]],
   ['', [['Cada real ', ['moeda']], ['te leva mais'], ['perto ', ['carro']]]],
-  ['', [['Hoje é um'], ['ótimo dia ', ['sol']], ['para poupar ', ['saco']]]],
-  ['', [['Futuro ', ['arcoiris']], ['brilhante pede'], ['conta em dia ', ['banco']]]],
+  ['', [['Hoje ', ['sol']], ['é dia de'], ['poupar ', ['saco']]]],
+  ['', [['Em dia ', ['banco']], ['hoje, livre'], ['amanhã ', ['arcoiris']]]],
   ['', [['Estude ', ['formatura']], ['invista e'], ['comemore ', ['festa']]]],
-  ['', [['O tempo ', ['ampulheta']], ['é o melhor'], ['investimento ', ['estrela']]]],
+  ['', [['O tempo ', ['ampulheta']], ['é o melhor'], ['aliado ', ['estrela']]]],
   ['', [['Cuide ', ['coracao']], ['do que você'], ['conquistou ', ['trofeu']]]],
   ['', [['Equilíbrio ', ['balanca']], ['é gastar'], ['sem culpa ', ['brilho']]]],
   // independência financeira, investir e hábitos (sem objetivo específico)
@@ -495,56 +495,56 @@ const BAS_FRASES = [
   ['', [['Mente ', ['cerebro']], ['rica vem'], ['primeiro ', ['brilho']]]],
   ['', [['Pague-se'], ['primeiro ', ['coroa']], ['todo mês ', ['calendario']]]],
   ['', [['Disciplina ', ['alvo']], ['vale mais'], ['que sorte ', ['trevo']]]],
-  ['', [['Diversifique ', ['balanca']], ['e durma'], ['em paz ', ['estrela']]]],
+  ['', [['Divida ', ['balanca']], ['e durma'], ['em paz ', ['estrela']]]],
   ['', [['Constância ', ['fogo']], ['constrói'], ['patrimônio ', ['banco']]]],
   ['', [['Pouco ', ['moeda']], ['todo mês'], ['vira muito ', ['grafico']]]],
-  ['', [['Sua reserva ', ['escudo']], ['te deixa'], ['livre ', ['dinheiro-asas']]]],
+  ['', [['Reserva ', ['escudo']], ['te deixa'], ['livre ', ['dinheiro-asas']]]],
   ['', [['Invista ', ['lampada']], ['no que você'], ['entende ', ['cerebro']]]],
   ['', [['Liberdade ', ['chave']], ['se constrói'], ['com tempo ', ['ampulheta']]]],
   ['', [['Patrimônio ', ['banco']], ['se planta'], ['cedo ', ['broto']]]],
   ['', [['Rico é ', ['coroa']], ['quem tem'], ['tempo livre ', ['sol']]]],
-  ['', [['Aporte feito ', ['saco']], ['é meta'], ['batida ', ['trofeu']]]],
+  ['', [['Aporte ', ['saco']], ['é meta'], ['batida ', ['trofeu']]]],
   ['', [['Renda ', ['moeda']], ['que pinga'], ['todo mês ', ['calendario']]]],
-  ['', [['Proventos ', ['moeda']], ['são seu'], ['salário extra ', ['festa']]]],
+  ['', [['Proventos'], ['são salário'], ['extra ', ['festa']]]],
   ['', [['O melhor ', ['ampulheta']], ['momento é'], ['agora ', ['sol']]]],
   ['', [['Gaste ', ['cerebro']], ['menos do'], ['que ganha ', ['brilho']]]],
   ['', [['Seu futuro ', ['estrela']], ['agradece'], ['o aporte ', ['saco']]]],
-  ['', [['Calma ', ['cafe']], ['o mercado'], ['sobe e desce ', ['grafico']]]],
+  ['', [['Calma ', ['cafe']], ['o mercado'], ['oscila ', ['grafico']]]],
   ['', [['Pense ', ['montanha']], ['no longo'], ['prazo ', ['trofeu']]]],
-  ['', [['Conheça ', ['lampada']], ['o seu perfil'], ['de investidor ', ['alvo']]]],
+  ['', [['Conheça ', ['lampada']], ['o seu'], ['perfil ', ['alvo']]]],
   ['', [['Dinheiro ', ['joia']], ['parado'], ['perde valor ', ['ampulheta']]]],
   ['', [['Crie ', ['broto']], ['o hábito'], ['de investir ', ['calendario']]]],
   ['', [['Ser livre ', ['dinheiro-asas']], ['é escolha'], ['de todo dia ', ['sol']]]],
   ['', [['Do salário ', ['cartao']], ['uma parte'], ['é sua ', ['coroa']]]],
   ['', [['Investir ', ['foguete']], ['é dar futuro'], ['ao hoje ', ['estrela']]]],
   ['', [['Organize ', ['balanca']], ['invista e'], ['respire ', ['cafe']]]],
-  ['', [['Pequenos ', ['moeda']], ['passos, grandes'], ['saltos ', ['foguete']]]],
-  ['', [['Sua ', ['chave']], ['independência'], ['começa aqui ', ['brilho']]]],
+  ['', [['Pequenos ', ['moeda']], ['passos,'], ['grandes ', ['foguete']]]],
+  ['', [['Sua ', ['chave']], ['liberdade'], ['começa ', ['brilho']]]],
   ['', [['Riqueza ', ['joia']], ['é hábito,'], ['não sorte ', ['trevo']]]],
   ['', [['Proteja ', ['escudo']], ['primeiro e'], ['multiplique ', ['grafico']]]],
   ['', [['Patrimônio ', ['banco']], ['em'], ['construção ', ['brilho']]]],
   ['', [['Invista ', ['tartaruga']], ['sem pressa,'], ['sem pausa ', ['fogo']]]],
-  ['', [['Quem poupa ', ['saco']], ['escolhe'], ['o amanhã ', ['sol']]]],
+  ['', [['Quem poupa'], ['escolhe'], ['o amanhã ', ['sol']]]],
   ['', [['Faça ', ['ampulheta']], ['o tempo jogar'], ['a seu favor ', ['grafico']]]],
   ['', [['Seja dono ', ['coroa']], ['do seu'], ['dinheiro ', ['chave']]]],
-  ['', [['Cada aporte ', ['saco']], ['é um voto'], ['em você ', ['estrela']]]],
-  ['', [['Juros ', ['moeda']], ['a favor,'], ['nunca contra ', ['escudo']]]],
+  ['', [['Cada aporte'], ['é um voto'], ['em você ', ['estrela']]]],
+  ['', [['Juros ', ['moeda']], ['a seu'], ['favor ', ['escudo']]]],
   ['', [['Mente ', ['cerebro']], ['tranquila e'], ['carteira forte']]],
   ['', [['Renda ', ['broto']], ['passiva'], ['se cultiva ', ['trevo']]]],
   ['', [['Invista ', ['lampada']], ['com cabeça'], ['fria ', ['cafe']]]],
   ['', [['Seu ', ['alvo']], ['próximo nível'], ['financeiro ', ['foguete']]]],
-  ['', [['Gastou bem ', ['balanca']], ['investiu'], ['melhor ', ['trofeu']]]],
-  ['', [['Não é ', ['joia']], ['quanto ganha,'], ['é o que fica ', ['saco']]]],
+  ['', [['Gaste bem'], ['e invista'], ['melhor ', ['trofeu']]]],
+  ['', [['Não é ', ['joia']], ['o ganho,'], ['é o que fica']]],
   ['', [['Dinheiro ', ['dinheiro-asas']], ['com destino'], ['não voa ', ['cadeado']]]],
-  ['', [['Sua ', ['montanha']], ['carteira'], ['cresce sempre ', ['grafico']]]],
+  ['', [['Sua ', ['montanha']], ['carteira'], ['cresce ', ['grafico']]]],
   ['', [['Constância ', ['calendario']], ['vence'], ['talento ', ['trofeu']]]],
   ['', [['Faça ', ['festa']], ['cada mês'], ['contar ', ['moeda']]]],
   ['', [['Viver bem ', ['sol']], ['e investir'], ['juntos ', ['coracao']]]],
   ['', [['Educação ', ['formatura']], ['financeira'], ['rende juros ', ['moeda']]]],
-  ['', [['Hoje ', ['sol']], ['você investe,'], ['amanhã colhe ', ['broto']]]],
-  ['', [['Seu dinheiro ', ['banco']], ['merece'], ['um plano ', ['lampada']]]],
+  ['', [['Plante ', ['broto']], ['hoje, colha'], ['amanhã ', ['sol']]]],
+  ['', [['Seu dinheiro'], ['merece'], ['um plano ', ['lampada']]]],
   ['', [['Do caos ', ['balanca']], ['à clareza'], ['financeira ', ['brilho']]]],
-  ['', [['Investidor ', ['coroa']], ['de verdade'], ['é constante ', ['fogo']]]]];
+  ['', [['Investidor ', ['coroa']], ['de verdade'], ['não para ', ['fogo']]]]];
 // tocar num balão: cada toque faz um efeito (pulo, giro, balanço, mola); no 3º toque seguido o emoji troca por outro da coleção
 const BAS_EMOS = ['cadeado', 'saco', 'moeda', 'escudo', 'broto', 'grafico', 'cafe', 'foguete', 'alvo', 'casa', 'brilho', 'tartaruga', 'montanha', 'joia', 'aviao', 'globo', 'trofeu', 'chave',
   'dinheiro-asas', 'banco', 'cartao', 'festa', 'coroa', 'lampada', 'ampulheta', 'estrela', 'fogo', 'trevo', 'praia', 'carro', 'formatura', 'coracao', 'sol', 'arcoiris', 'carrinho', 'presente', 'balanca', 'cerebro', 'calendario'];
@@ -563,13 +563,20 @@ document.addEventListener('click', (e) => { const b = e.target.closest('.bas-fr-
 function basFraseHtml() {
   if (S.basFraseN == null) S.basFraseN = Math.floor(Math.random() * BAS_FRASES.length);
   const [cls, L] = BAS_FRASES[S.basFraseN];
-  return `<h1 class="bas-fr${cls ? ` ${cls}` : ''}">${L.map((l) => l.map((t) => (typeof t === 'string' ? esc(t) : basEmo(...t))).join('')).join('<br>')}</h1>`;
+  return `<h1 class="bas-fr${cls ? ` ${cls}` : ''}">${L.map((l) => `<span class="bas-fr-l">${l.map((t) => (typeof t === 'string' ? esc(t) : basEmo(...t))).join('')}</span>`).join('')}</h1>`;
 }
 // balão de vidro com um ou mais emojis 3D (Fluent Emoji, MIT, em assets/img/emoji)
 const basEmo = (...n) => `<span class="bas-fr-b" aria-hidden="true">${n.map((k) => `<img src="assets/img/emoji/${k}.png" alt="" width="40" height="40">`).join('')}</span>`;
 // a frase aparece ao abrir o app e, um instante depois, a tela sobe e a esconde: o foco do Início são os widgets
+// a frase nunca quebra nem encosta no Cifrão: o verso mais largo cabe na largura de "no que você"; se passar, a letra diminui
+function basFraseCabe() {
+  const h = document.querySelector('.bas-noite .bas-fr'); if (!h || h.dataset.cabe) return; h.dataset.cabe = '1';
+  const r = document.createElement('span'); r.className = 'bas-fr-l'; r.style.cssText = 'position:absolute;visibility:hidden'; r.textContent = 'no que você'; h.appendChild(r);
+  const lim = r.offsetWidth; r.remove(); const mx = Math.max(...[...h.querySelectorAll(':scope > .bas-fr-l')].map((l) => l.offsetWidth)); /* offsetWidth: sem a escala da animação de entrada */
+  if (mx > lim) h.style.fontSize = `${(parseFloat(getComputedStyle(h).fontSize) * lim / mx).toFixed(2)}px`;
+}
 function basFraseSobe() {
-  basCifTopo();
+  basCifTopo(); basFraseCabe();
   // onde a folha para fechada: logo abaixo do nome, calendário e olho
   const alvo = () => { const w = document.querySelector('.bas-secs'), h = document.querySelector('.bas-noite > .bas-topo'); return w && h ? Math.max(0, w.getBoundingClientRect().top + scrollY - h.getBoundingClientRect().bottom - 12) : 0; };
   const vai = (y) => scrollTo({ top: y, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });

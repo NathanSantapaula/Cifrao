@@ -6120,5 +6120,7 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 /* tela inicial: azul mais alto (a folha começa mais embaixo), frase e Cifrão maiores */
 .bas[data-aba="inicio"] .bas-noite { padding-bottom: 58px; }
 .bas[data-aba="inicio"] .bas-fr { margin-top: 34px; font-size: clamp(32px, 9.2vw, 50px); padding-right: 96px; }
-.bas-fr-cif { width: 196px; height: 196px; right: -22px; }
-.bas-fr-cif .cifrao { width: 196px; height: 196px; --cif-size: 196px; }
+.bas-fr-cif { width: 218px; height: 218px; right: -26px; }
+.bas-fr-cif .cifrao { width: 218px; height: 218px; --cif-size: 218px; }
+.bas-fr-l { display: block; width: max-content; white-space: nowrap; } /* um verso por linha, nunca quebra (basFraseCabe ajusta o tamanho) */
+.bas-fr-l { display: block; width: max-content; white-space: nowrap; } /* um verso por linha, nunca quebra (basFraseCabe ajusta o tamanho) */
