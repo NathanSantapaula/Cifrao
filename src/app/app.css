@@ -6194,3 +6194,5 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 :root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-hero { background: linear-gradient(165deg, rgba(59, 108, 255, .88) 0%, rgba(20, 40, 245, .84) 55%, rgba(12, 24, 170, .88) 100%); }
 :root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-m:focus-within { box-shadow: inset 0 0 0 2px var(--mt-az2), 0 10px 24px -14px var(--mt-az2); }
 @media (prefers-reduced-motion: reduce) { .bas-mt-m { transition: none; } .bas-mt-m:focus-within { transform: none; } }
+/* Meta: em telas altas os meses crescem e ocupam a altura, sem sobrar espaço vazio embaixo do Salvar */
+.bas-mt-m { min-height: clamp(70px, calc((100dvh - 505px) / 4), 124px); align-content: space-between; }
