@@ -6069,3 +6069,8 @@ html[data-vt^="ccv"]::view-transition-group(root) { animation-delay: 0ms; }
 /* a tela cabe inteira: o palco cresce com a altura do aparelho e a página não rola (sem o vão vazio embaixo) */
 .bas-rol-w { --rolh: clamp(400px, calc(100dvh - 330px), 560px); }
 html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: none; }
+/* Safari: a logo do banco (máscara CSS) piscava ao girar a roleta; camada própria e sem verso para ela não ser repintada a cada quadro */
+.bas-rol-f, .bas-rol-f .bas-cr, .bas-rol-f .inst-ic, .bas-rol-f .inst-ic i { -webkit-backface-visibility: hidden; backface-visibility: hidden; }
+.bas-rol-f .inst-ic, .bas-rol-f .inst-ic i { -webkit-transform: translateZ(0); transform: translateZ(0); will-change: transform; }
+/* trilho: cor de cartão escuro (ex.: XP) sumia no fundo preto */
+.bas-rol-tr i.on { background: color-mix(in srgb, var(--cb, var(--ink)) 60%, #fff); }
