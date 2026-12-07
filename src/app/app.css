@@ -6140,18 +6140,29 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 .bas-sec.t-p > .card:is(.bas-wg-gm, .bas-wg-en) { aspect-ratio: 1.8 / 1; min-height: 0; justify-content: flex-start; padding: 10px 14px; }
 .bas-sec.t-p > .card:is(.bas-wg-gm, .bas-wg-en) > .bas-wg-t { position: relative; z-index: 1; gap: 1px; }
 /* o gráfico vira fundo na metade de baixo, atrás do valor */
+/* o preenchimento do minigráfico não tem contorno (herdava um traço branco que virava uma linha no pé do cartão) */
+.bas-spk .a { stroke: none !important; }
 .bas-sec.t-p > .card:is(.bas-wg-gm, .bas-wg-en) > .bas-spk { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; margin: 0; }
 /* Meta de investimento: a meta padrão num painel azul como o do Início (igual nos dois temas) e os 12 meses em cartões limpos; personalizados com a cor de destaque */
-.bas-mt-hero { position: relative; overflow: hidden; margin: 10px 0 0; padding: 20px 18px 18px; border-radius: 28px; text-align: center; color: #fff;
-  /* o azul do topo do Início (#3B6CFF → #1428F5), em vidro: um pouco transparente, com desfoque, aro de luz e reflexo */
-  background: linear-gradient(165deg, rgba(59, 108, 255, .92) 0%, rgba(20, 40, 245, .9) 55%, rgba(10, 22, 150, .92) 100%);
-  -webkit-backdrop-filter: blur(18px) saturate(180%); backdrop-filter: blur(18px) saturate(180%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .12), inset 0 0 0 .5px rgba(255, 255, 255, .28), inset 0 0 28px rgba(255, 255, 255, .08), 0 24px 46px -20px rgba(20, 40, 245, .75);
+/* luzes azuis atrás do painel: o vidro desfoca e deixa passar (é o que faz parecer vidro de verdade) */
+.bas-mt { --mt-az: #3B6CFF; --mt-az2: #1428F5; position: relative; }
+.bas-mt::before { content: ""; position: absolute; z-index: 0; top: -6px; left: 4%; right: 4%; height: 170px; pointer-events: none; filter: blur(26px); opacity: .85;
+  background: radial-gradient(40% 60% at 25% 45%, var(--mt-az), transparent 70%), radial-gradient(45% 65% at 78% 55%, var(--mt-az2), transparent 70%), radial-gradient(30% 40% at 55% 20%, #8FB0FF, transparent 70%);
+  animation: bas-mt-luz 9s ease-in-out infinite alternate; }
+@keyframes bas-mt-luz { from { transform: translateX(-10px) scale(1); } to { transform: translateX(12px) scale(1.06); } }
+.bas-mt-hero { position: relative; z-index: 1; overflow: hidden; margin: 10px 0 0; padding: 20px 18px 18px; border-radius: 28px; text-align: center; color: #fff;
+  /* Liquid Glass no azul do Início: translúcido, desfoque forte, aro de luz e reflexo curvo no alto */
+  background: linear-gradient(165deg, rgba(59, 108, 255, .5) 0%, rgba(20, 40, 245, .42) 55%, rgba(12, 24, 170, .5) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(200%); backdrop-filter: blur(26px) saturate(200%);
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 -1px 0 rgba(255, 255, 255, .22), inset 1px 0 0 rgba(255, 255, 255, .25), inset -1px 0 0 rgba(255, 255, 255, .12), inset 0 0 0 .5px rgba(255, 255, 255, .3), inset 0 -14px 28px rgba(140, 170, 255, .18), 0 26px 50px -22px rgba(20, 40, 245, .8);
   animation: bas-mt-flutua 4.5s ease-in-out infinite alternate; }
 .bas-mt-hero::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;
-  background: linear-gradient(155deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .06) 38%, transparent 55%, rgba(255, 255, 255, .1) 100%); }
+  background: radial-gradient(90% 55% at 22% -8%, rgba(255, 255, 255, .45), transparent 60%), linear-gradient(155deg, rgba(255, 255, 255, .16) 0%, transparent 40%, transparent 70%, rgba(255, 255, 255, .1) 100%); }
+.bas-mt-hero::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 35%; pointer-events: none; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .16), transparent);
+  transform: skewX(-18deg); animation: bas-mt-brilho 6s ease-in-out 1s infinite; }
+@keyframes bas-mt-brilho { 0%, 70% { left: -40%; } 100% { left: 120%; } }
 @keyframes bas-mt-flutua { from { transform: translateY(0); } to { transform: translateY(-7px); } }
-@media (prefers-reduced-motion: reduce) { .bas-mt-hero { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-mt-hero, .bas-mt::before, .bas-mt-hero::after { animation: none; } }
 .bas-mt-hero .bas-gf { margin: 0; } .bas-mt-hero > * { position: relative; }
 .bas-mt-hero :is(.bas-gf-rot b, .bas-gf-vin i, .bas-gf-vin input) { color: #fff !important; }
 .bas-mt-hero .bas-gf-rot b { opacity: .75; }
@@ -6159,22 +6170,27 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 .bas-mt-hero .bas-gf-vin input::placeholder { color: rgba(255, 255, 255, .45); }
 .bas-mt-ano { position: relative; margin: 8px 0 0; font-size: 13.5px; color: rgba(255, 255, 255, .78); }
 .bas-mt-ano b { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
-.bas-mt-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 24px 2px 12px; }
+.bas-mt-h { position: relative; z-index: 1; display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 24px 2px 12px; }
 .bas-mt-h b { font-size: 17px; font-weight: 700; color: var(--ink); }
-.bas-mt-lp { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; }
-.bas-mt-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bas-mt-lp { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: #7FA0FF; cursor: pointer; }
+.bas-mt-g { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .bas-mt-m { position: relative; display: grid; gap: 4px; padding: 12px 13px; border-radius: 18px; cursor: text; transition: box-shadow 200ms, background 200ms, transform 200ms;
   background: rgba(255, 255, 255, .055); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), inset 0 0 0 .5px rgba(255, 255, 255, .1); }
 .bas-mt-m > span { display: flex; align-items: center; justify-content: space-between; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
 .bas-mt-m input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .bas-mt-m input::placeholder { color: var(--ink-3); opacity: .6; font-weight: 600; }
-.bas-mt-m.pers { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 26%, transparent), color-mix(in srgb, var(--accent) 8%, transparent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), inset 0 0 0 1px color-mix(in srgb, var(--accent) 55%, transparent); }
-.bas-mt-m.pers > span { color: color-mix(in srgb, var(--accent) 55%, var(--ink)); }
-.bas-mt-m.pers > span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.bas-mt-m.pers { background: linear-gradient(160deg, rgba(59, 108, 255, .34), rgba(20, 40, 245, .12)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px rgba(59, 108, 255, .65), 0 10px 22px -16px var(--mt-az2); }
+.bas-mt-m.pers > span { color: #A9C0FF; }
+.bas-mt-m.pers > span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mt-az); box-shadow: 0 0 8px var(--mt-az); }
 .bas-mt-m.on:not(.pers) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
-.bas-mt-m:focus-within { transform: translateY(-1px); box-shadow: inset 0 0 0 2px var(--accent), 0 10px 24px -14px var(--accent); }
+.bas-mt-m:focus-within { transform: translateY(-1px); box-shadow: inset 0 0 0 2px var(--mt-az), 0 10px 24px -14px var(--mt-az2); }
 /* claro: cartões brancos com sombra macia sobre o fundo cinza-azulado */
 :root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-m { background: #fff; box-shadow: inset 0 0 0 .5px rgba(20, 30, 60, .08), 0 1px 2px rgba(20, 30, 60, .05), 0 8px 18px -12px rgba(20, 30, 60, .25); }
-:root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-m.pers { background: linear-gradient(160deg, color-mix(in srgb, var(--accent) 14%, #fff), #fff 80%); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 8px 18px -12px color-mix(in srgb, var(--accent) 60%, transparent); }
-:root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-m:focus-within { box-shadow: inset 0 0 0 2px var(--accent), 0 10px 24px -14px var(--accent); }
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-m.pers { background: linear-gradient(160deg, rgba(59, 108, 255, .16), #fff 85%); box-shadow: inset 0 0 0 1px rgba(20, 40, 245, .35), 0 8px 18px -12px rgba(20, 40, 245, .55); }
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-m.pers > span { color: var(--mt-az2); }
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-lp { color: var(--mt-az2); }
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt::before { opacity: .7; }
+/* claro: o fundo atrás é claro, então o vidro fica mais denso para manter o azul do Início */
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-hero { background: linear-gradient(165deg, rgba(59, 108, 255, .88) 0%, rgba(20, 40, 245, .84) 55%, rgba(12, 24, 170, .88) 100%); }
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-m:focus-within { box-shadow: inset 0 0 0 2px var(--mt-az2), 0 10px 24px -14px var(--mt-az2); }
 @media (prefers-reduced-motion: reduce) { .bas-mt-m { transition: none; } .bas-mt-m:focus-within { transform: none; } }
