@@ -1719,19 +1719,18 @@ function basTelaAporte(o) {
 // meta de investimento: a padrão vale para todos os meses; cada mês pode ter a sua (plan.metasAporte, vazio = a padrão), como no SaaS
 function basTelaMeta() {
   const st = S.plan.settings; const mm = S.plan.metasAporte || []; const pad = +st.metaAporte || 0;
-  const sem = (m) => (mm[m] != null ? +mm[m] : pad); const mx = Math.max(1, ...MES_LONGO.map((_, m) => sem(m))); const np = mm.filter((x) => x != null).length;
-  return basForm('meta', 'Meta de investimento', `<div class="bas-mt">${basValorG('Meta padrão por mês', pad)}
-    <div class="bas-mt-ano"><small>Somando o ano</small><b data-mt-ano>${brl0(MES_LONGO.reduce((t, _, m) => t + sem(m), 0))}</b><span data-mt-pers>${basMtPers(np)}</span></div>
+  const sem = (m) => (mm[m] != null ? +mm[m] : pad); const np = mm.filter((x) => x != null).length;
+  return basForm('meta', 'Meta de investimento', `<div class="bas-mt"><div class="bas-mt-hero">${basValorG('Meta padrão por mês', pad)}
+    <p class="bas-mt-ano"><b data-mt-ano>${brl0(MES_LONGO.reduce((t, _, m) => t + sem(m), 0))}</b> no ano · <span data-mt-pers>${basMtPers(np)}</span></p></div>
     <div class="bas-mt-h"><b>Meta de cada mês</b><button type="button" class="bas-mt-lp" data-mt-limpa>Usar a padrão em todos</button></div>
-    <div class="bas-mt-g">${MES_LONGO.map((n, m) => `<label class="bas-mt-m${m === S.mes ? ' on' : ''}${mm[m] != null ? ' pers' : ''}" style="--h:${Math.round(sem(m) / mx * 100)}%"><i class="bas-mt-b" aria-hidden="true"></i><span>${cap(n).slice(0, 3)}</span><input name="m${m}" inputmode="decimal" autocomplete="off" placeholder="${pad ? esc(nf.format(pad)) : '0,00'}" value="${mm[m] != null ? esc(nf.format(mm[m])) : ''}" aria-label="Meta de ${n}"></label>`).join('')}</div>
-    <p class="bas-p bas-mt-dica">Mês em branco segue a meta padrão. Comece com um valor que caiba no bolso.</p></div>`);
+    <div class="bas-mt-g">${MES_LONGO.map((n, m) => `<label class="bas-mt-m${m === S.mes ? ' on' : ''}${mm[m] != null ? ' pers' : ''}" ><span>${cap(n).slice(0, 3)}</span><input name="m${m}" inputmode="decimal" autocomplete="off" placeholder="${pad ? esc(nf.format(pad)) : '0,00'}" value="${mm[m] != null ? esc(nf.format(mm[m])) : ''}" aria-label="Meta de ${n}"></label>`).join('')}</div></div>`);
 }
-const basMtPers = (n) => (n ? `${n} ${n === 1 ? 'mês personalizado' : 'meses personalizados'}` : 'Todos os meses na padrão');
-// barras, total do ano e meses personalizados mudam enquanto digita, sem render()
+const basMtPers = (n) => (n ? `${n} ${n === 1 ? 'personalizado' : 'personalizados'}` : 'todos na padrão');
+// total do ano e meses personalizados mudam enquanto digita, sem render()
 function basMtAtualiza(f) {
   const pad = parseReais(f.elements.valor.value) || 0; const v = MES_LONGO.map((_, m) => { const r = f.elements['m' + m].value.trim(); const x = r ? parseReais(r) : NaN; return Number.isNaN(x) ? null : x; });
-  const s = v.map((x) => (x == null ? pad : x)); const mx = Math.max(1, ...s);
-  f.querySelectorAll('.bas-mt-m').forEach((l, m) => { l.style.setProperty('--h', `${Math.round(s[m] / mx * 100)}%`); l.classList.toggle('pers', v[m] != null); l.querySelector('input').placeholder = pad ? nf.format(pad) : '0,00'; });
+  const s = v.map((x) => (x == null ? pad : x));
+  f.querySelectorAll('.bas-mt-m').forEach((l, m) => { l.classList.toggle('pers', v[m] != null); l.querySelector('input').placeholder = pad ? nf.format(pad) : '0,00'; });
   f.querySelector('[data-mt-ano]').textContent = brl0(s.reduce((a, b) => a + b, 0)); f.querySelector('[data-mt-pers]').textContent = basMtPers(v.filter((x) => x != null).length);
 }
 document.addEventListener('input', (e) => { const f = e.target.closest('form'); if (f && f.querySelector('.bas-mt')) basMtAtualiza(f); });
