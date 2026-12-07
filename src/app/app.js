@@ -293,10 +293,10 @@ function basAbrir(t, o) {
   if (t === 'gasto-ver' && o && o.id) { basGastoPop(o.id, o.op === 'conta', o.modo); return; }
   if (document.querySelector('.bas-gp')) { document.querySelector('.bas-gp').remove(); }
   basPilha().push(Object.assign({ t, volta: window.scrollY }, o)); history.pushState({ bas: basPilha().length }, ''); basSom('toque');
-  basTransicao(t === 'ia' ? 'ia' : t === 'cartao-estilo' ? 'cc' : 'vai', () => { render(); window.scrollTo(0, 0); const f = $('#view [data-foco]'); if (f && matchMedia('(pointer: coarse)').matches === false) f.focus({ preventScroll: true }); });
+  basTransicao(t === 'ia' ? 'ia' : t === 'cartao-estilo' ? 'cc' : t === 'cartoes' ? 'ccv' : 'vai', () => { render(); window.scrollTo(0, 0); const f = $('#view [data-foco]'); if (f && matchMedia('(pointer: coarse)').matches === false) f.focus({ preventScroll: true }); });
 }
 function basFechar() {
-  const t = basPilha().pop(); basSom('volta'); basTransicao(t && t.t === 'ia' ? 'ia-sai' : t && t.t === 'cartao-estilo' ? 'cc' : 'volta', () => { render(); window.scrollTo(0, t ? t.volta || 0 : 0); });
+  const t = basPilha().pop(); basSom('volta'); basTransicao(t && t.t === 'ia' ? 'ia-sai' : t && t.t === 'cartao-estilo' ? 'cc' : t && t.t === 'cartoes' ? 'ccv-volta' : 'volta', () => { render(); window.scrollTo(0, t ? t.volta || 0 : 0); });
   if (history.state && history.state.bas) history.back(); // o popstate vê a pilha já menor e não faz nada
 }
 function basLimpar() { const n = basPilha().length; S.basPilha = []; if (n && history.state && history.state.bas) history.go(-Math.min(n, history.state.bas)); }
@@ -2378,7 +2378,7 @@ function basGastoTopoHtml(sai, orc) {
   const insts = basGastoInsts(); const uso = orc > 0 ? sai / orc : null;
   // cartões translúcidos com a textura do modelo de cada um; na frente, aproximação, logo do banco e bandeira, translúcidos, sem valor
   const pilha = insts.slice(0, 3).map((x, i) => { const st = basCcEstilo(x.k);
-    return `<span class="bas-gt-c" style="--i:${i};z-index:${3 - i};--cb:${st.c}"><span class="bas-cc-c bas-cc-mini bas-gt-tx" data-m="${st.m}" style="--cb:${st.c}" aria-hidden="true"></span>${i === 0 ? `<span class="bas-gt-d"><span class="bas-gt-nfc">${CC_NFC}</span>${CC_BAND[basBand(x.k)]}</span>` : ''}</span>`; }).join('');
+    return `<span class="bas-gt-c" style="--i:${i};z-index:${3 - i};--cb:${st.c};--vtn:bas-ccv${i}"><span class="bas-cc-c bas-cc-mini bas-gt-tx" data-m="${st.m}" style="--cb:${st.c}" aria-hidden="true"></span>${i === 0 ? `<span class="bas-gt-d"><span class="bas-gt-nfc">${CC_NFC}</span>${CC_BAND[basBand(x.k)]}</span>` : ''}</span>`; }).join('');
   return `<section class="bas-gt"><small>Gastou ${esc(basJanFrase())}</small><b class="bas-gt-v" data-conta="${sai}">${basCent(sai)}</b>
     ${uso != null ? `<button class="bas-gt-chip${uso > 1 ? ' neg' : uso >= 0.8 ? ' warn' : ''}" ${basIr('limite')}>${pct(uso)} do limite do mês</button>` : `<button class="bas-gt-chip" ${basIr('limite')}>Definir limite do mês</button>`}
     ${insts.length ? `<button class="bas-gt-pilha" data-act="bas-ccv" aria-label="Ver seus ${insts.length} cartões">${pilha}</button>` : `<button class="bas-gt-pilha bas-gt-vazia" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-gt-c bas-gt-novo" style="--i:0"><span class="bas-gt-d"><i aria-hidden="true">${I.plus}</i>Adicionar um cartão</span></span></button>`}</section>`;
@@ -2396,12 +2396,22 @@ const basCartaoFace = (k) => { const st = basCcEstilo(k); return `<span class="b
 function basCcVer() {
   const p = document.querySelector('.bas-gt-pilha'); basSom('toque');
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) { basAbrir('cartoes'); return; }
-  p.classList.add('abre'); setTimeout(() => basAbrir('cartoes'), 320);
+  p.classList.add('abre'); S.basRolAt = 0; setTimeout(() => basAbrir('cartoes'), 170);
 }
 function basTelaCartoes() {
   const insts = basGastoInsts(); const tot = insts.reduce((s, x) => s + x.v, 0);
-  return basDet('Seus cartões', insts.length ? `<div class="bas-rc-fila" role="list">${insts.map((x) => { const i = instDe(x.k); return `<button class="bas-rc-i" role="listitem" ${basIr('cartao', { id: x.k })} aria-label="${esc(i[1])}: ver os gastos">${basCartaoFace(x.k)}<span class="bas-rc-n"><small>${esc(i[1])}</small><b>${basCent(x.v)}</b><em>${x.v > 0 ? `${pct(x.v / (tot || 1))} dos gastos ${esc(basJanFrase())}` : `sem gastos ${esc(basJanFrase())}`}</em></span></button>`; }).join('')}<button class="bas-rc-i bas-rc-add" role="listitem" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-rc-novo" aria-hidden="true"><i>${I.plus}</i><b>Adicionar cartão</b><small>Escolha o seu banco</small></span><span class="bas-rc-n"><small>Novo</small><b>&nbsp;</b><em>&nbsp;</em></span></button></div>
-    <div class="bas-ccv-p" aria-hidden="true">${insts.concat([0]).map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : basCard(basVazio('Nenhum cartão com gasto no período.')));
+  if (!insts.length) return basDet('Seus cartões', basCard(basVazio('Nenhum cartão com gasto no período.')));
+  // roleta vertical: os cartões deitados em fila; a rolagem gira a fila (em loop quando há cartões suficientes)
+  const N = insts.length + 1; const K = N >= 4 ? 41 : 1;
+  const cards = insts.map((x, i) => `<button class="bas-rol-i" role="listitem" data-i="${i}" style="--cb:${basCcEstilo(x.k).c}${i < 3 ? `;--vtn:bas-ccv${i}` : ''}" ${basIr('cartao', { id: x.k })} aria-label="${esc(instDe(x.k)[1])}: ver os gastos"><span class="bas-rol-f">${basCartaoFace(x.k)}</span></button>`).join('')
+    + `<button class="bas-rol-i" role="listitem" data-i="${insts.length}" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-rol-f bas-rol-novo"><i>${I.plus}</i><b>Adicionar cartão</b></span></button>`;
+  const infos = insts.map((x) => `<div class="bas-rol-n"><small>${instIcone(x.k)}${esc(instDe(x.k)[1])}</small><b>${basCent(x.v)}</b><em>${x.v > 0 ? `${pct(x.v / (tot || 1))} dos gastos ${esc(basJanFrase())}` : `sem gastos ${esc(basJanFrase())}`}</em></div>`).join('')
+    + '<div class="bas-rol-n"><small>Novo</small><b>Adicionar cartão</b><em>Escolha o seu banco</em></div>';
+  const corDe = (k) => basCcEstilo(k).c;
+  // trilho vertical à esquerda: um traço por cartão, o da frente comprido e na cor dele
+  const trilho = `<div class="bas-rol-tr" aria-hidden="true"><b class="bas-rol-num">01</b>${insts.map((x) => `<i style="--cb:${corDe(x.k)}"></i>`).join('')}<i class="add"></i><small>${String(N).padStart(2, '0')}</small></div>`;
+  return basDet('Seus cartões', `<div class="bas-rol-w">${trilho}<div class="bas-rol" data-k="${K}"><div class="bas-rol-palco" role="list">${cards}</div>${'<i class="bas-rol-s"></i>'.repeat(N * K)}</div></div>
+    <div class="bas-rol-info" aria-live="polite">${infos}</div>`);
 }
 // fila em leque: o cartão do meio fica de frente e os vizinhos giram e encolhem conforme a distância (--d, --a)
 // arrastar o cartão para o lado troca para o cartão vizinho (a mesma ordem de "Seus cartões", em loop), sem empilhar outra tela
@@ -2441,20 +2451,33 @@ function basCtLigar() {
   c.addEventListener('pointerup', solta); c.addEventListener('pointercancel', solta);
 }
 function basRcLigar() {
-  const f = document.querySelector('.bas-rc-fila'); if (!f || f.dataset.lig) return; f.dataset.lig = '1'; const pts = document.querySelectorAll('.bas-ccv-p i');
-  const it = [...f.children]; const passo = () => { const c = f.scrollLeft + f.clientWidth / 2; let perto = 0, md = 9;
-    it.forEach((e, i) => { const d = (e.offsetLeft + e.offsetWidth / 2 - c) / e.offsetWidth; e.style.setProperty('--d', Math.max(-1.5, Math.min(1.5, d)).toFixed(3)); e.style.setProperty('--a', Math.min(1.5, Math.abs(d)).toFixed(3)); e.style.zIndex = String(20 - Math.round(Math.abs(d) * 4)); if (Math.abs(d) < md) { md = Math.abs(d); perto = i; } });
-    pts.forEach((p, i) => p.classList.toggle('on', i === perto));
+  const f = document.querySelector('.bas-rol'); if (!f || f.dataset.lig) return; f.dataset.lig = '1';
+  const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1;
+  const inf = document.querySelectorAll('.bas-rol-n'); const pts = document.querySelectorAll('.bas-rol-tr i'); const num = document.querySelector('.bas-rol-num');
+  const H = () => f.querySelector('.bas-rol-s').offsetHeight; const max = () => f.scrollHeight - f.clientHeight;
+  const pos = () => (max() - f.scrollTop) / H(); // o dedo descendo gira a roleta para baixo: o cartão da frente desce, vira e sai
+  let atual = -1;
+  const passo = () => { const p = pos(); const k = ((Math.round(p) % N) + N) % N;
+    it.forEach((e, i) => { let d = i - p; if (loop) { d = ((d % N) + N) % N; if (d > N - 1.5) d -= N; } // em loop, d fica em [-1.5, N-1.5)
+      // tambor: a frente no centro, o próximo atrás em cima, o anterior atrás embaixo; os demais somem atrás do tambor
+      const ad = Math.abs(d); const t = `translate(-50%, -50%) translateZ(-210px) rotateX(${(d * 25).toFixed(2)}deg) translateZ(210px) scale(${(1 - Math.min(ad, 1.5) * .09).toFixed(3)})`;
+      const z = 50 - Math.round(ad * 10); const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = z; e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', Math.abs(d).toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : '';
+    });
+    if (k !== atual) { atual = k; S.basRolAt = k; inf.forEach((n, i) => n.classList.toggle('on', i === k)); pts.forEach((x, i) => x.classList.toggle('on', i === k)); if (num) num.textContent = String(k + 1).padStart(2, '0'); f.style.setProperty('--g', it[k].style.getPropertyValue('--cb') || 'var(--accent)'); }
   };
-  let q = 0; f.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; passo(); }); }, { passive: true }); passo();
-  const centro = (e) => f.scrollTo({ left: e.offsetLeft + e.offsetWidth / 2 - f.clientWidth / 2, behavior: 'smooth' });
-  let x0 = null, s0 = 0, mov = false;
-  f.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; x0 = e.clientX; s0 = f.scrollLeft; mov = false; });
-  f.addEventListener('pointermove', (e) => { if (x0 == null) return; const dx = e.clientX - x0; if (!mov && Math.abs(dx) > 5) { mov = true; f.classList.add('arrasta'); f.setPointerCapture(e.pointerId); } if (mov) f.scrollLeft = s0 - dx; });
-  const solta = () => { if (x0 == null) return; x0 = null; f.classList.remove('arrasta'); if (mov) { const c = f.scrollLeft + f.clientWidth / 2; centro(it.reduce((b, e) => (Math.abs(e.offsetLeft + e.offsetWidth / 2 - c) < Math.abs(b.offsetLeft + b.offsetWidth / 2 - c) ? e : b))); } };
+  const ir = (i, suave) => { const p = pos(); let tp = i; if (loop) { const b = Math.round(p); let dd = (((i - b) % N) + N) % N; if (dd > N / 2) dd -= N; tp = b + dd; }
+    f.scrollTo({ top: max() - tp * H(), behavior: suave ? 'smooth' : 'auto' }); };
+  f.scrollTop = max() - (loop ? Math.floor(+f.dataset.k / 2) * N : 0) * H(); ir(Math.min(S.basRolAt || 0, N - 1)); passo();
+  let q = 0; f.addEventListener('scroll', () => { if (!q) q = requestAnimationFrame(() => { q = 0; passo(); }); }, { passive: true });
+  // no computador: arrastar com o mouse também gira
+  let y0 = null, s0 = 0, mov = false;
+  f.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; y0 = e.clientY; s0 = f.scrollTop; mov = false; });
+  f.addEventListener('pointermove', (e) => { if (y0 == null) return; const dy = e.clientY - y0; if (!mov && Math.abs(dy) > 5) { mov = true; f.classList.add('arrasta'); f.setPointerCapture(e.pointerId); } if (mov) f.scrollTop = s0 - dy; });
+  const solta = () => { if (y0 == null) return; y0 = null; f.classList.remove('arrasta'); if (mov) ir(((Math.round(pos()) % N) + N) % N, true); };
   f.addEventListener('pointerup', solta); f.addEventListener('pointercancel', solta);
-  f.addEventListener('click', (e) => { const el = e.target.closest('.bas-rc-i'); if (mov) { mov = false; e.preventDefault(); e.stopPropagation(); return; }
-    if (el && +el.style.getPropertyValue('--a') > 0.4) { e.preventDefault(); e.stopPropagation(); centro(el); } }, true);
+  // tocar num cartão de trás traz ele para a frente; o da frente abre
+  f.addEventListener('click', (e) => { const el = e.target.closest('.bas-rol-i'); if (mov) { mov = false; e.preventDefault(); e.stopPropagation(); return; }
+    if (el && +el.dataset.i !== atual) { e.preventDefault(); e.stopPropagation(); basSom('toque'); ir(+el.dataset.i, true); } }, true);
 }
 function basExtrasInicio(secs) {
   const C = S.C; const j = basJan(); const D = E.disponivelAporte({ C, mes: j.de, ate: j.ate, metaMes: C.metaAporteMes });

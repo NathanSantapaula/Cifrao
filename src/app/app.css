@@ -6008,3 +6008,64 @@ html:not([data-theme="light"]) .bas-sx-cif { --cif-body: #fff; --cif-eyes: #000;
 body[data-ui="basico"]:has(#tabbar .bas-ins) .main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
 /* Carteira zera o espaço do #main (a folha vai até o fim da tela): o espaço do botão flutuante entra na própria folha */
 body[data-ui="basico"]:has(#tabbar .bas-ins) .bas-pg-ctw > .bas-gt-folha { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+/* ---- Seus cartões: roleta vertical. Cartões deitados em fila; o de trás aparece acima, menor; o da frente desce, vira e sai ---- */
+.bas-rol { position: relative; height: 440px; margin: 4px -16px 0; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; touch-action: pan-y;
+  background: radial-gradient(70% 46% at 50% 44%, color-mix(in srgb, var(--g, var(--accent)) 30%, transparent), transparent 72%); transition: background 500ms ease;
+  -webkit-mask: linear-gradient(transparent, #000 9%, #000 86%, transparent); mask: linear-gradient(transparent, #000 9%, #000 86%, transparent); }
+.bas-rol::-webkit-scrollbar { display: none; }
+.bas-rol.arrasta { scroll-snap-type: none; cursor: grabbing; } .bas-rol.arrasta * { pointer-events: none; }
+.bas-rol-palco { position: sticky; top: 0; z-index: 1; height: 440px; margin-bottom: -440px; perspective: 900px; perspective-origin: 50% 50%; pointer-events: none; }
+.bas-rol-s { display: block; height: 84px; scroll-snap-align: start; } .bas-rol-s:last-child { height: 440px; }
+.bas-rol-i { position: absolute; left: 50%; top: 50%; width: min(318px, calc(100vw - 72px)); padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; pointer-events: auto;
+  transform-origin: 50% 50%; will-change: transform; -webkit-tap-highlight-color: transparent; }
+.bas-rol-f { position: relative; display: block; width: 100%; aspect-ratio: 1.586; container-type: inline-size; border-radius: 18px; transition: transform 240ms var(--ease-out);
+  /* espessura do cartão (a borda de baixo e da lateral) e a sombra, mais forte no da frente */
+  box-shadow: 0 1.5px 0 color-mix(in srgb, var(--cb, #333) 45%, #000), 0 3px 0 color-mix(in srgb, var(--cb, #333) 30%, #000), 0 3.5px 0 rgba(255, 255, 255, .08),
+    0 calc(36px - var(--a, 0) * 24px) calc(54px - var(--a, 0) * 30px) calc(-22px) rgba(0, 0, 0, calc(.8 - var(--a, 0) * .45)), 0 10px 20px -10px rgba(0, 0, 0, .5); }
+.bas-rol-i:active .bas-rol-f { transform: scale(.975); }
+/* o cartão em pé de sempre (o mesmo da tela de cada cartão), girado de volta para deitar */
+.bas-rol-f > .bas-cc-c.bas-cc-mini.bas-cr { position: absolute; left: 50%; top: 50%; width: 63.05cqw; margin: 0; border-radius: 18px; transform: translate(-50%, -50%) rotate(-90deg); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .3); }
+/* luz que corre pelo cartão enquanto ele gira, e a sombra dos que ficam atrás */
+.bas-rol-f::before, .bas-rol-f::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; }
+.bas-rol-f::before { background: linear-gradient(112deg, transparent 32%, rgba(255, 255, 255, .2) 47%, rgba(255, 255, 255, .05) 53%, transparent 66%); background-size: 260% 100%; background-position: calc(50% + var(--d, 0) * 70%) 0; mix-blend-mode: plus-lighter; }
+.bas-rol-f::after { background: #000; opacity: clamp(0, calc(var(--a, 0) * .32), .5); }
+.bas-rol-novo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--ink);
+  /* vidro: translúcido, desfoca o que está atrás, borda pontilhada e um brilho no alto */
+  background: radial-gradient(120% 70% at 15% 0%, rgba(255, 255, 255, .26), transparent 55%), linear-gradient(150deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .05) 55%, rgba(255, 255, 255, .1)), rgba(28, 28, 36, .55);
+  -webkit-backdrop-filter: blur(18px) saturate(170%); backdrop-filter: blur(18px) saturate(170%);
+  border: 1.5px dashed rgba(255, 255, 255, .42);
+  /* espessura de vidro, como a dos cartões: camadas claras embaixo, e a sombra */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 1.5px 0 rgba(200, 210, 230, .32), 0 3px 0 rgba(140, 150, 170, .26), 0 4px 0 rgba(255, 255, 255, .1),
+    0 calc(36px - var(--a, 0) * 24px) calc(54px - var(--a, 0) * 30px) -22px rgba(0, 0, 0, calc(.8 - var(--a, 0) * .45)), 0 10px 20px -10px rgba(0, 0, 0, .5); }
+.bas-rol-novo i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 8px 18px -8px rgba(0, 0, 0, .5); }
+.bas-rol-novo i svg { width: 22px; height: 22px; } .bas-rol-novo b { font-size: 17px; color: rgba(255, 255, 255, .92); } .bas-rol-novo::before { inset: -1.5px; background-size: 220% 100%; background-image: linear-gradient(112deg, transparent 28%, rgba(255, 255, 255, .32) 46%, rgba(255, 255, 255, .08) 54%, transparent 68%); }
+.bas-rol-info { display: grid; text-align: center; margin: 0 0 24px; } .bas-rol-n { gap: 6px; }
+.bas-rol-n { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 0; transform: translateY(10px); filter: blur(4px); transition: opacity 260ms ease, transform 380ms cubic-bezier(.2, .85, .2, 1), filter 260ms ease; pointer-events: none; }
+.bas-rol-n.on { opacity: 1; transform: none; filter: none; }
+.bas-rol-n small { font-size: 16px; color: var(--ink-3); } .bas-rol-n b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; } .bas-rol-n em { font-style: normal; font-size: 16px; color: var(--ink-2); }
+/* Gastos -> Seus cartões: os três cartões da pilha voam até a roleta (e voltam), um atrás do outro */
+html[data-vt="ccv"] :is(.bas-gt-c, .bas-rol-i)[style*="--vtn"] { view-transition-name: var(--vtn); }
+html[data-vt="ccv"]::view-transition-old(root) { animation: 200ms ease both bas-vt-some; }
+html[data-vt="ccv"]::view-transition-new(root) { animation: 380ms 140ms cubic-bezier(.2, .85, .2, 1) both bas-vt-surge; }
+/* saída: a carteira recua, encolhe e desfoca; Gastos aparece por baixo */
+html[data-vt="ccv-volta"]::view-transition-old(root) { animation: 320ms cubic-bezier(.4, 0, .2, 1) both bas-rol-sai; z-index: 2; }
+html[data-vt="ccv-volta"]::view-transition-new(root) { animation: 420ms 80ms cubic-bezier(.2, .85, .2, 1) both bas-rol-volta; }
+@keyframes bas-rol-sai { to { opacity: 0; transform: scale(.9) translateY(30px); filter: blur(8px); } }
+@keyframes bas-rol-volta { from { opacity: 0; transform: scale(1.03); } }
+html[data-vt^="ccv"]::view-transition-group(*) { animation-duration: 640ms; animation-timing-function: cubic-bezier(.3, 1.1, .3, 1); }
+html[data-vt^="ccv"]::view-transition-group(bas-ccv1) { animation-delay: 45ms; } html[data-vt^="ccv"]::view-transition-group(bas-ccv2) { animation-delay: 90ms; }
+html[data-vt^="ccv"]::view-transition-group(root) { animation-delay: 0ms; }
+@media (prefers-reduced-motion: reduce) { .bas-rol, .bas-rol-n, .bas-rol-f { transition: none; } .bas-rol-n { filter: none; } }
+/* título da carteira: grande, com um leve degradê de luz */
+.bas-tit:has(+ .bas-rol-w) { font-size: 34px; font-weight: 700; letter-spacing: -.035em; margin-bottom: 0; background: linear-gradient(180deg, var(--ink) 40%, color-mix(in srgb, var(--ink) 55%, transparent)); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 10px 24px rgba(0, 0, 0, .55)); }
+/* o palco: luz de cima e sombra no chão; o trilho do lado esquerdo diz qual cartão está na frente */
+.bas-rol-w { position: relative; margin-top: 8px; }
+.bas-rol-palco::after { content: ""; position: absolute; left: 50%; top: calc(50% + 112px); width: 74%; height: 34px; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 0, 0, .75), transparent); filter: blur(8px); z-index: -1; }
+.bas-rol-tr { position: absolute; left: -10px; top: 50%; z-index: 3; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 7px; pointer-events: none; }
+.bas-rol-tr i { width: 3px; height: 10px; border-radius: 2px; background: color-mix(in srgb, var(--ink) 30%, transparent); transition: height 340ms cubic-bezier(.2, .85, .2, 1), background 300ms, box-shadow 300ms; }
+.bas-rol-tr i.add { background: transparent; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 30%, transparent); }
+.bas-rol-tr i.on { height: 34px; background: var(--cb, var(--ink)); box-shadow: 0 0 12px color-mix(in srgb, var(--cb, var(--ink)) 75%, transparent); }
+.bas-rol-num, .bas-rol-tr small { font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: .04em; color: var(--ink-3); }
+.bas-rol-num { color: var(--ink); margin-bottom: 4px; } .bas-rol-tr small { margin-top: 4px; }
+.bas-rol-n small { display: inline-flex; align-items: center; gap: 8px; } .bas-rol-n small .inst-ic { width: 22px; height: 22px; border-radius: 6px; }
+.bas-rol-n b { font-size: 32px; text-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
