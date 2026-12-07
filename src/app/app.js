@@ -1501,7 +1501,7 @@ const basFiltroBtn = () => { const n = [S.basFiltInst, S.basFiltCls, S.basFiltOr
 function basFiltroCorpo() {
   const ATS = S.plan.ativos || []; const cont = new Map(); ATS.forEach((a) => basInstsAt(a).forEach((k) => cont.set(k, (cont.get(k) || 0) + 1)));
   const ordem = (k) => (k === 'mao' ? 2 : k === 'of' ? 1 : 0);
-  const insts = [...cont].filter(([k]) => k !== 'of').sort((x, y) => ordem(x[0]) - ordem(y[0]) || y[1] - x[1]); /* "Open Finance" não é instituição: sem o banco informado, o ativo fica só em Todas */
+  const insts = [...cont].sort((x, y) => ordem(x[0]) - ordem(y[0]) || y[1] - x[1]); /* "Open Finance" não é instituição: sem o banco informado, o ativo fica só em Todas */
   const ic = (k) => (k === 'mao' ? `<span class="bas-filt-gl">${I.edit}</span>` : k === 'of' ? '<span class="bas-filt-gl"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span>' : instIcone(k));
   const inst = (k, n) => { const on = (S.basFiltInst || '') === k; return `<button class="bas-filt-ins${on ? ' on' : ''}" data-act="bas-filtro-set" data-f="inst" data-v="${esc(k)}" aria-pressed="${on}">${k ? ic(k) : '<span class="bas-filt-gl">✦</span>'}<b>${esc(k ? basInstNome(k) : 'Todas')}</b><small>${k ? n : ATS.length}</small></button>`; };
   const clsC = new Map(); ATS.forEach((a) => { const c = basMacro(a); clsC.set(c, (clsC.get(c) || 0) + 1); });
@@ -3560,7 +3560,8 @@ function basTelaAtivo(o) {
   const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && !ci.auto ? ci.valor : ult ? Math.max(0, ult.c) : 0; /* saldo informado (até zero, quando vendeu tudo); sem ele, o custo */ const i0 = S.plan.ativos.indexOf(a);
   // o banco informa o saldo de hoje, mas nem sempre manda todas as movimentações (vendas, transferências, rendimento): a linha do custo
   // caía a zero e saltava no fim. A diferença entra aos poucos ao longo do histórico, e a linha termina na posição de hoje
-  if (ci && !ci.auto && pos > 0 && L.length) { const d = pos - L[L.length - 1].c; if (Math.abs(d) > 0.5) L.forEach((p, i) => { p.o = Math.max(0, p.o + (d * i) / L.length); p.c = Math.max(0, p.c + (d * (i + 1)) / L.length); }); }
+  if (ci && !ci.auto && pos > 0 && L.length && Math.abs(pos - L[L.length - 1].c) > 0.5) { let c = pos; const B = L.slice().reverse().map((p) => { const o = c - p.ap; const r = { o, c }; c = o; return r; });
+    if (B.every((r) => r.o > -0.5)) B.reverse().forEach((r, i) => { L[i].o = Math.max(0, r.o); L[i].c = Math.max(0, r.c); }); else { const d = pos - L[L.length - 1].c; L.forEach((p, i) => { p.o = Math.max(0, p.o + (d * i) / L.length); p.c = Math.max(0, p.c + (d * (i + 1)) / L.length); }); } }
   const semCusto = pos > 0 && !L.some((p) => p.ap > 0); /* o banco mandou o saldo mas não a compra (subscrição, transferência): sem custo, a linha seria um degrau do zero */
   const R = S.basAtR || '1A'; const vis = R === 'Tudo' ? L : L.slice(-(R === '6M' ? 6 : 12)); const velas = (S.basAtModo || 'linha') === 'velas'; // linha é o padrão
   // gráfico: escala pela faixa visível (como numa corretora, não começa do zero)
@@ -4196,13 +4197,14 @@ function basSalvar(f) {
       const v = val('valor'); if (!(v > 0)) return basErro(f, 'Informe o valor, como 500,00.'); const sinal = d.op === '-1' ? -1 : 1;
       let a = t.id ? p.ativos.find((x) => x.id === t.id) : null;
       const ondeG = (a0, mm0) => { if (d.inst && instDe(d.inst)) a0.apInst = Object.assign({}, a0.apInst, { [mm0]: d.inst }); else if (a0.apInst) delete a0.apInst[mm0]; };
-      if (a) { const mm0 = t.mes != null && t.mes !== '' ? +t.mes : m; a.ap[mm0] = E.r2(sinal * v); ondeG(a, mm0); ok('Registro atualizado.'); return; }
+      const posG = (a0, mm0, dl) => { if (S.year === NOW_Y && mm0 === NOW_M && typeof cartAnotarMov === 'function') cartAnotarMov(a0, dl); }; /* movimento deste mês num ativo do banco: a posição muda na hora */
+      if (a) { const mm0 = t.mes != null && t.mes !== '' ? +t.mes : m; const dl = sinal * v - (+a.ap[mm0] || 0); a.ap[mm0] = E.r2(sinal * v); ondeG(a, mm0); posG(a, mm0, dl); ok('Registro atualizado.'); return; }
       // mesma regra do Novo aporte do SaaS: ativo que já tenho ou ativo novo (nome, tipo e classe), mês e valor somado ao do mês
       const mm = d.data ? basMesDe(d.data) ?? m : d.mes != null && d.mes !== '' ? Math.max(0, Math.min(11, +d.mes)) : m;
       if (d.modo === 'novo' || !p.ativos.length) { const tipo = d.tipo === 'RENDA FIXA' ? 'RENDA FIXA' : 'BOLSA DE VALORES'; const classe = matchCase(d.classe, suggest('classe', { tipo })); const nome = (d.nome || '').trim();
         if (!nome || !classe) return basErro(f, 'Preencha o nome e a classe do ativo novo.'); a = ativoInserir({ tipo, classe, grupo: null, subgrupo: null, nome }); }
       else { a = p.ativos.find((x) => x.id === d.ativo); if (!a) return basErro(f, 'Escolha o ativo.'); }
-      a.ap[mm] = E.r2((+a.ap[mm] || 0) + sinal * v); ondeG(a, mm); const gS = sinal > 0 ? objFoco(objAnalise()) : null; ok(`${sinal > 0 ? 'Aporte' : 'Resgate'} registrado em ${a.nome}, ${MES_LONGO[mm]}.${gS ? ` Um passo a mais rumo a “${objNomeDe(gS)}”.` : ''}`); return;
+      a.ap[mm] = E.r2((+a.ap[mm] || 0) + sinal * v); ondeG(a, mm); posG(a, mm, sinal * v); const gS = sinal > 0 ? objFoco(objAnalise()) : null; ok(`${sinal > 0 ? 'Aporte' : 'Resgate'} registrado em ${a.nome}, ${MES_LONGO[mm]}.${gS ? ` Um passo a mais rumo a “${objNomeDe(gS)}”.` : ''}`); return;
     }
     case 'limite': {
       const v = d.valor && d.valor.trim() ? val('valor') : 0; if (Number.isNaN(v) || v < 0) return basErro(f, 'Informe um valor, como 3.000,00.'); const st = p.settings;

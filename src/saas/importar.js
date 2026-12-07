@@ -284,6 +284,18 @@ async function ofPeriodo(id, m) {
   if (m === ofMesesIt(it) && !it.de) return; it.meses = m; delete it.de; delete it.ate; touch('profile'); toast(`Buscando os últimos ${m} meses no banco…`);
   const n = await ofSincronizar(id, false, ofDesde(m)); toast(n ? `${n} ${n === 1 ? 'lançamento novo' : 'lançamentos novos'} do histórico.` : 'Histórico atualizado.');
 }
+// resgate ou aporte anotado à mão num ativo do banco: entra na posição na hora e fica até o banco mostrar
+// (o saldo dele andar metade do caminho) ou por 10 dias; o banco ainda prevalece depois disso
+function cartAjuste(e, banco) {
+  const j = e.ajuste; let v = banco;
+  if (j) { const foi = j.v < 0 ? banco <= j.base + j.v / 2 : banco >= j.base + j.v / 2; if (foi || Date.now() - j.em > 10 * 864e5) delete e.ajuste; else v = banco + j.v; }
+  e.valor = Math.max(0, Math.round(v * 100) / 100);
+}
+function cartAnotarMov(a, delta) {
+  const e = cartEntry(E.ativoKey(a), false); if (!e || e.fonte !== 'pluggy' || !delta) return;
+  const j = e.ajuste || {}; const banco = e.porItem ? Object.values(e.porItem).reduce((t, x) => t + (+x || 0), 0) : (+e.valor || 0) - (j.v || 0);
+  e.ajuste = { base: j.base != null ? j.base : banco, v: Math.round(((j.v || 0) + delta) * 100) / 100, em: Date.now() }; cartAjuste(e, banco); touch('profile');
+}
 async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
   const o = ofEstado(); const it = ofItens().find((x) => x.id === id); if (!it || o.sync[id] || !podeOF() || !S.plan) return 0;
   o.sync[id] = true; ofRepinta();
@@ -317,10 +329,10 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
 
       const a = v > 0 ? FPIngest.garantirAtivo(S.plan, sp, uid) : (S.plan.ativos || []).find((z) => z.nome === nome); if (!a) return;
       vistos.add(E.ativoKey(a)); const e = cartEntry(E.ativoKey(a), true); e.porItem = Object.assign({}, e.porItem, { [id]: Math.round(v * 100) / 100 });
-      Object.assign(e, { valor: Math.round(Object.values(e.porItem).reduce((t, x) => t + x, 0) * 100) / 100, fonte: 'pluggy', em: Date.now() }); });
+      cartAjuste(e, Object.values(e.porItem).reduce((t, x) => t + x, 0)); Object.assign(e, { fonte: 'pluggy', em: Date.now() }); });
     // vendido: o banco para de listar o ativo; o saldo que esta conexão tinha informado vira zero (lista vazia pode ser falha da leitura: não mexe)
     if (Object.keys(saldos).length) (S.profile.carteira || []).forEach((e) => { if (!e.porItem || !(+e.porItem[id] > 0) || vistos.has(e.k)) return;
-      e.porItem = Object.assign({}, e.porItem, { [id]: 0 }); Object.assign(e, { valor: Math.round(Object.values(e.porItem).reduce((t, x) => t + x, 0) * 100) / 100, em: Date.now() }); });
+      e.porItem = Object.assign({}, e.porItem, { [id]: 0 }); cartAjuste(e, Object.values(e.porItem).reduce((t, x) => t + x, 0)); e.em = Date.now(); });
     if (parsed.posicoes && parsed.posicoes.length && !res.anos.includes(S.year)) res.anos.push(S.year);
     ofMarcarAtivos(d.investimentos || [], it).forEach((y) => { if (!res.anos.includes(y)) res.anos.push(y); });
     res.anos.forEach((y) => { if (y === S.year) touch('plan'); else savePlanNow(y).catch(() => toast('Não foi possível salvar o ano ' + y + '. Tente de novo.')); });
@@ -532,7 +544,9 @@ function ofRenomearAtivos(invs) {
 }
 // banco onde o investimento está: o que a Pluggy informa; senão, o único banco da conexão (MeuPluggy junta vários e aí não dá para saber)
 // banco de uma conexão: o que você escolheu ao conectar; senão, o único banco das contas dela
-function ofInstItem(it) { if (!it) return ''; if (it.inst && it.inst !== 'outra' && instDe(it.inst)) return it.inst; const bs = ofBancosItem(it); return bs.length === 1 ? bs[0] : ''; }
+function ofInstItem(it) { if (!it) return ''; if (it.inst && it.inst !== 'outra' && instDe(it.inst)) return it.inst; const bs = ofBancosItem(it); if (bs.length === 1) return bs[0];
+  /* contas de mais de um banco (ex.: conta XP + cartão Rico): o investimento fica na conta, não no cartão */
+  const cc = ofBancosItem({ contas: (it.contas || []).filter((c) => !c.credito && c.tipo !== 'CREDIT') }); return cc.length === 1 ? cc[0] : ''; }
 // banco de um ativo do Open Finance: o do investimento; senão, o da conexão que o trouxe ou que informa o saldo dele
 function ofInstDoAtivo(a) {
   const k = E.ativoKey(a); const of = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => E.ativoKey(z) === k) || {}).of).find(Boolean);
