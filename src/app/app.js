@@ -1831,6 +1831,9 @@ addEventListener('change', (e) => { const inp = e.target; if (!inp.matches || !i
     const fm = inp.closest('form'); fm.querySelector('input[name="foto"]').value = d; const lg = fm.querySelector('.bas-ae2-hero .bas-at-logo'); lg.classList.remove('bas-sc'); lg.querySelector('.bas-sc-ic')?.remove(); lg.querySelector('.bas-lg-img')?.remove(); lg.insertAdjacentHTML('beforeend', `<img class="bas-lg-img sua" src="${d}" alt="">`); };
   img.onerror = () => { URL.revokeObjectURL(url); toast('Não deu para abrir essa imagem.'); }; img.src = url; });
 addEventListener('error', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('bas-lg-img')) t.remove(); }, true);
+addEventListener('input', (e) => { const inp = e.target; if (!inp.matches || !inp.matches('[data-ct-busca]')) return; const pg = inp.closest('.bas-gt-folha'); const q = basSemAcento(inp.value.trim().toLowerCase());
+  const res = pg.querySelector('.bas-ct-res'); const lis = [...res.querySelectorAll('li[data-q]')]; lis.forEach((li) => { li.hidden = !li.dataset.q.includes(q); });
+  res.hidden = !q; res.querySelector('.bas-ct-nada').hidden = lis.some((li) => !li.hidden); pg.querySelectorAll('.bas-ct-vis, .bas-ct-al:not(.bas-ct-res):not([data-ctw-lista])').forEach((x) => { x.hidden = !!q; }); });
 const basSigla = (n) => { n = String(n || '').trim(); return /\s/.test(n) ? basIniciais(n) : n.slice(0, 4).toUpperCase(); };
 function basSpark(vals) {
   const v = vals.length > 1 ? vals : [0].concat(vals); const lo = Math.min(...v); const hi = Math.max(...v); const d = hi - lo || 1;
@@ -1999,8 +2002,18 @@ function basMacro(a) {
   if (a.tipo === 'RENDA FIXA' || /cdb|lc[ia]|cr[ia]|tesouro|deb[eê]n|poupan|renda fixa/i.test(c)) return 'Renda fixa';
   return 'Ações e outros';
 }
+// carteira num mês do passado (período escolhido em Ajustes): o saldo de hoje menos o que entrou e saiu depois daquele mês
+const basCartPassado = () => S.year < NOW_Y || (S.year === NOW_Y && S.mes < NOW_M);
+function basCartNoMes(filtro) {
+  const R = cartAnalise(filtro); if (!basCartPassado()) return R; const y0 = S.year; const m0 = S.mes;
+  const depois = (a) => { const k = E.ativoKey(a); let t = 0; Object.entries(S.plans || {}).forEach(([y, pl]) => { y = +y; if (y < y0 || y > NOW_Y) return; const x = (pl.ativos || []).find((z) => E.ativoKey(z) === k); if (!x) return;
+    for (let m = y === y0 ? m0 + 1 : 0; m <= (y === NOW_Y ? NOW_M : 11); m++) t += +x.ap[m] || 0; }); return t; };
+  const items = R.M.items.map((i) => Object.assign({}, i, { valor: Math.max(0, (+i.valor || 0) - depois(i.a)) }));
+  const M = Object.assign({}, R.M, { items, total: items.reduce((t, i) => t + i.valor, 0) });
+  return { M, K: E.analiseCarteira({ aporte: M.aporte, itens: items.map((i) => ({ nome: i.a.nome, classe: i.a.classe, tipo: i.a.tipo, alvo: i.alvo, valor: i.valor, preco: i.preco, k: i.k, auto: i.auto })) }) };
+}
 function basTelaCarteira() {
-  const { M, K } = cartAnalise(basFiltrosOn() ? basFiltraAt : null); const total = M.total; const its = M.items.filter((i) => i.valor > 0.005 || i.alvo > 0); const comAlvo = M.sumAlvo > 0;
+  const { M, K } = basCartNoMes(basFiltrosOn() ? basFiltraAt : null); const total = M.total; const its = M.items.filter((i) => i.valor > 0.005 || i.alvo > 0); const comAlvo = M.sumAlvo > 0;
   const cls = K.classes.filter((c) => c.valor > 0.005 || c.alvo > 0).sort((a, b) => b.valor - a.valor); const corC = (c) => BAS_CT_COR[cls.indexOf(c) % BAS_CT_COR.length];
   const corDe = (classe) => { const c = cls.find((x) => (x.classe || '') === (classe || '')); return c ? corC(c) : BAS_CT_COR[0]; };
   const vivos = its.filter((i) => i.valor > 0.005).sort((a, b) => b.valor - a.valor); const pc = (v) => pct(total > 0 ? v / total : 0, 1);
@@ -2014,11 +2027,13 @@ function basTelaCarteira() {
       ${ab ? `<ul class="bas-ct-ats">${g.l.map((i) => linhaAt(i, vis === 'classes')).join('')}</ul>` : ''}</li>`; };
   const TOP = 5; const corpo = vis === 'ativos' ? `<ul class="bas-ct-cl bas-ct-top">${vivos.slice(0, TOP).map((i) => linhaAt(i, true)).join('')}</ul>${vivos.length > TOP ? `<button class="bas-ct-mais" data-act="bas-cart-todos">Ver todos os ${vivos.length} ativos</button><template id="bas-ct-tpl"><ul class="bas-ct-cl bas-ct-top bas-ct-todos">${grupos((x) => x.classe || 'Outros').map((g) => `<li class="bas-ct-gh"><b>${esc(g.n)}</b><small>${g.l.length} · ${basCent(g.v)}</small></li>${g.l.map((i) => linhaAt(i, false)).join('')}`).join('')}</ul></template>` : ''}`
     : `<ul class="bas-ct-cl">${(vis === 'classes' ? grupos(basMacro) : grupos((a) => a.classe || 'Outros')).map((g, k) => linhaG(g, k, vis === 'classes' ? BAS_CT_COR[k % BAS_CT_COR.length] : corDe(g.n === 'Outros' ? '' : g.n))).join('')}</ul>`;
-  const alocacao = total > 0 ? `<div class="seg bas-ct-vis" role="tablist" aria-label="Ver a carteira por">${BAS_CT_VIS.map(([k, l]) => `<button role="tab" class="${vis === k ? 'on' : ''}" data-act="bas-cart-vis" data-v="${k}" aria-selected="${vis === k}">${l}</button>`).join('')}</div>
+  const busca = vivos.length > 3 ? `<label class="bas-mvp-b bas-ct-bus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" data-ct-busca placeholder="Buscar ativo" aria-label="Buscar ativo" autocomplete="off"></label>
+    <div class="card bas-ct-al bas-ct-res" hidden><ul class="bas-ct-cl bas-ct-top">${vivos.map((i) => linhaAt(i, true).replace('<li>', `<li data-q="${esc(basSemAcento(`${i.a.nome} ${i.a.classe || ''}`.toLowerCase()))}">`)).join('')}</ul><p class="bas-ct-nada" hidden>Nenhum ativo com esse nome.</p></div>` : '';
+  const alocacao = total > 0 ? `${busca}<div class="seg bas-ct-vis" role="tablist" aria-label="Ver a carteira por">${BAS_CT_VIS.map(([k, l]) => `<button role="tab" class="${vis === k ? 'on' : ''}" data-act="bas-cart-vis" data-v="${k}" aria-selected="${vis === k}">${l}</button>`).join('')}</div>
     <div class="card bas-ct-al">${corpo}</div>${basCtwGrupos(cls).map((c, k) => { const l = vivos.filter((i) => c.membros.includes(i.a.classe || ''));
       return `<div class="card bas-ct-al bas-ct-so" data-ctw-lista="${k}" hidden><ul class="bas-ct-cl bas-ct-top">${l.map((i) => linhaAt(i, false)).join('')}</ul></div>`; }).join('')}` : basCard(basVazio('Sua carteira aparece aqui quando você registrar o primeiro investimento.'));
   return `<div class="bas-pg bas-pg-ctw"><div class="bas-gt-bg bas-pt-bg bas-ctw-bg">
-    <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>Minha carteira${basFiltrosOn() ? `<small class="bas-filt-sub">${esc(basFiltroRot())}</small>` : ''}</b><span class="bas-noite-r">${basFiltroBtn()}${olhoHtml()}</span></header>
+    <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>Minha carteira${basFiltrosOn() || basCartPassado() ? `<small class="bas-filt-sub">${esc([basCartPassado() ? `${cap(MES_LONGO[S.mes])} de ${S.year}` : '', basFiltroRot()].filter(Boolean).join(' · '))}</small>` : ''}</b><span class="bas-noite-r">${basFiltroBtn()}${olhoHtml()}</span></header>
     ${basCtwHtml(cls, total, comAlvo, its)}
   </div><div class="bas-gt-folha">
     ${its.length ? `<div class="bas-pg-per bas-gt-acoes"><button class="bas-circ bas-en-bt" ${basIr('alvos')}><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><span>Alvos</span></button><button class="bas-inv-pl" ${basIr('aportar')}>${I.plus}<span>Onde investir</span></button></div>` : ''}
@@ -3557,11 +3572,13 @@ function basTelaAtivo(o) {
   const a = S.plan.ativos.find((x) => x.id === o.id); if (!a) return basSumiu();
   // posição: o saldo que a carteira usa (banco pelo Open Finance, relatório ou o que você anotou); sem ele, o custo (aplicado menos resgatado)
   const CA = cartModel().items; const ci = CA.find((i) => i.a.id === a.id);
-  const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && !ci.auto ? ci.valor : ult ? Math.max(0, ult.c) : 0; /* saldo informado (até zero, quando vendeu tudo); sem ele, o custo */ const i0 = S.plan.ativos.indexOf(a);
+  const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && (!ci.auto || ci.fora) ? ci.valor : ult ? Math.max(0, ult.c) : 0; /* saldo informado (até zero, quando vendeu tudo); sem ele, o custo */ const i0 = S.plan.ativos.indexOf(a);
   // o banco informa o saldo de hoje, mas nem sempre manda todas as movimentações (vendas, transferências, rendimento): a linha do custo
   // caía a zero e saltava no fim. A diferença entra aos poucos ao longo do histórico, e a linha termina na posição de hoje
   if (ci && !ci.auto && pos > 0 && L.length && Math.abs(pos - L[L.length - 1].c) > 0.5) { let c = pos; const B = L.slice().reverse().map((p) => { const o = c - p.ap; const r = { o, c }; c = o; return r; });
     if (B.every((r) => r.o > -0.5)) B.reverse().forEach((r, i) => { L[i].o = Math.max(0, r.o); L[i].c = Math.max(0, r.c); }); else { const d = pos - L[L.length - 1].c; L.forEach((p, i) => { p.o = Math.max(0, p.o + (d * i) / L.length); p.c = Math.max(0, p.c + (d * (i + 1)) / L.length); }); } }
+  // vendeu tudo: o último resgate leva a posição a zero (sem a sobra do custo) e vira a "venda completa"
+  if (!(pos > 0.005) && L.some((p) => p.ap > 0)) { const iv = L.map((p) => p.ap < 0).lastIndexOf(true); if (iv >= 0) { L[iv].c = 0; L[iv].venda = true; L.slice(iv + 1).forEach((p) => { p.o = 0; p.c = 0; }); } }
   const semCusto = pos > 0 && !L.some((p) => p.ap > 0); /* o banco mandou o saldo mas não a compra (subscrição, transferência): sem custo, a linha seria um degrau do zero */
   const R = S.basAtR || '1A'; const vis = R === 'Tudo' ? L : L.slice(-(R === '6M' ? 6 : 12)); const velas = (S.basAtModo || 'linha') === 'velas'; // linha é o padrão
   // gráfico: escala pela faixa visível (como numa corretora, não começa do zero)
@@ -3576,13 +3593,13 @@ function basTelaAtivo(o) {
     return `C${(a1[0] + (q[0] - a0[0]) / 6).toFixed(2)} ${(a1[1] + (q[1] - a0[1]) / 6).toFixed(2)} ${(q[0] - (a3[0] - a1[0]) / 6).toFixed(2)} ${(q[1] - (a3[1] - a1[1]) / 6).toFixed(2)} ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; }).join(' ');
   const corpo = velas
     // velas: cada mês vai da posição do início (abertura) à do fim (fechamento); verde = aporte, vermelha = resgate, traço = mês parado
-    ? (() => { const iu = vis.map((p) => !!p.ap).lastIndexOf(true); return vis.map((p, i) => { const t = yy(Math.max(p.o, p.c)); const h = Math.max(1.4, Math.abs(yy(p.o) - yy(p.c))); const cl = p.ap > 0 ? 'sobe' : p.ap < 0 ? 'desce' : 'igual';
-      return `<span class="bas-at-vl ${cl}${i === iu ? ' ult' : ''}" style="left:${cx(i).toFixed(2)}%;top:${t.toFixed(2)}%;height:${h.toFixed(2)}%;--w:${Math.min(18, Math.max(6, 230 / n)).toFixed(1)}px;--d:${(i * 50).toFixed(0)}ms"></span>${p.pr > 0 ? `<b class="bas-at-pr bas-at-pr-t" style="left:${cx(i).toFixed(2)}%;top:${Math.max(0, t - 7).toFixed(2)}%" aria-hidden="true"></b>` : ''}`; }).join(''); })()
+    ? (() => { const iu = vis.map((p) => !!p.ap).lastIndexOf(true); return vis.map((p, i) => { const t = yy(Math.max(p.o, p.c)); const h = Math.max(1.4, Math.abs(yy(p.o) - yy(p.c))); const cl = p.ap > 0 ? 'sobe' : p.ap < 0 ? `desce${p.venda ? ' venda' : ''}` : 'igual';
+      return `<span class="bas-at-vl ${cl}${i === iu ? ' ult' : ''}" style="left:${cx(i).toFixed(2)}%;top:${t.toFixed(2)}%;height:${h.toFixed(2)}%;--w:${Math.min(18, Math.max(6, 230 / n)).toFixed(1)}px;--d:${(i * 50).toFixed(0)}ms"></span>${p.venda ? `<em class="bas-at-vtag" style="left:${cx(i).toFixed(2)}%;top:${t.toFixed(2)}%">Venda completa</em>` : ''}${p.pr > 0 ? `<b class="bas-at-pr bas-at-pr-t" style="left:${cx(i).toFixed(2)}%;top:${Math.max(0, t - 7).toFixed(2)}%" aria-hidden="true"></b>` : ''}`; }).join(''); })()
     : `<i class="bas-at-ref" style="top:${yy(vis[0] ? vis[0].o : 0).toFixed(2)}%" aria-hidden="true"></i><svg class="bas-at-ln" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bas-at-ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--bas-at-cor)" stop-opacity=".28"/><stop offset="1" style="stop-color:var(--bas-at-cor)" stop-opacity="0"/></linearGradient></defs>
       <clipPath id="bas-at-cl" clipPathUnits="objectBoundingBox"><path transform="scale(.01)" d="${curva} L84 100 L0 100 Z"/></clipPath><linearGradient id="bas-at-lg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="84" y2="0"><stop offset="0" style="stop-color:var(--bas-at-cor)" stop-opacity=".25"/><stop offset=".55" style="stop-color:var(--bas-at-cor)"/><stop offset="1" style="stop-color:#fff"/></linearGradient><path class="l" d="${curva}"/></svg><i class="bas-at-pts" aria-hidden="true"></i>
       ${vis.map((p, i) => (p.pr > 0 ? `<b class="bas-at-pr" style="left:${cx(i).toFixed(2)}%;top:${Math.max(0, yy(p.c) - 12).toFixed(2)}%" aria-hidden="true"></b>` : '')).join('')}
       <span class="bas-at-fim" style="top:${yy(pos).toFixed(2)}%" aria-hidden="true"></span>`;
-  const dd = vis.map((p) => [basAtMes(p, true), basCent(p.c), p.ap ? `${p.ap > 0 ? '+' : '−'}${brl(Math.abs(p.ap))} ${p.ap > 0 ? 'aplicado' : 'resgatado'}${p.pr > 0 ? ` · ${brl(p.pr)} de provento` : ''}` : p.pr > 0 ? `${brl(p.pr)} de provento` : 'sem movimento', p.ap > 0 ? 'sobe' : p.ap < 0 ? 'desce' : '']);
+  const dd = vis.map((p) => [basAtMes(p, true), basCent(p.c), p.ap ? `${p.venda ? 'Venda completa · ' : ''}${p.ap > 0 ? '+' : '−'}${brl(Math.abs(p.ap))} ${p.ap > 0 ? 'aplicado' : 'resgatado'}${p.pr > 0 ? ` · ${brl(p.pr)} de provento` : ''}` : p.pr > 0 ? `${brl(p.pr)} de provento` : 'sem movimento', p.ap > 0 ? 'sobe' : p.ap < 0 ? 'desce' : '']);
   const eixo = n ? [...new Set([0, Math.floor((n - 1) / 2), n - 1])].map((i) => `<span style="left:${cx(i).toFixed(2)}%;--t:${(-(cx(i) / 84) * 100).toFixed(1)}%">${basAtMes(vis[i])}</span>`).join('') : ''; /* cada mês embaixo do seu ponto */ /* poucos meses: sem repetir o mesmo mês */
   const graf = semCusto ? `<p class="bas-at-semc">O banco informou só o saldo de hoje, sem a compra. O gráfico aparece quando houver aplicações.</p>` : n ? `<div class="bas-at-g" data-m="${velas ? 'v' : 'l'}" data-d="${esc(JSON.stringify(dd))}" role="img" aria-label="Posição de ${esc(a.nome)} mês a mês. Arraste para ver cada mês.">${grade}${corpo}<i class="bas-at-mira" aria-hidden="true"></i></div><div class="bas-at-eixo" aria-hidden="true">${eixo}</div>${velas ? '<div class="bas-at-leg" aria-hidden="true"><span class="sobe">Aporte</span><span class="desce">Resgate</span><span class="igual">Sem movimento</span><span class="pr">Provento</span></div>' : ''}
     <div class="bas-at-ctl"><div class="bas-at-seg" role="group" aria-label="Período do gráfico">${['6M', '1A', 'Tudo'].map((r) => `<button class="${r === R ? 'on' : ''}" data-act="bas-at-r" data-v="${r}" aria-pressed="${r === R}">${r}</button>`).join('')}</div>

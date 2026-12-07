@@ -214,9 +214,12 @@ function drawAssets() {
 function positions() { return posicoesDe(S.plans); }
 function cartModel(opt) { // opt (opcional): { plan, C, mes, aporte } para calcular fora da tela (ex.: notificações)
   opt = opt || {}; const p = opt.plan || S.plan; const Cc = opt.C || S.C; const pos = positions();
+  const bancoLista = (S.profile.carteira || []).some((x) => x.fonte === 'pluggy' && x.porItem); /* alguma conexão manda a lista de investimentos */
   const items = p.ativos.map((a) => {
     const k = E.ativoKey(a); const e = S.profile.carteira.find((x) => x.k === k) || {}; const manual = e.valor != null;
-    return { a, k, alvo: +e.alvo || 0, valor: manual ? Math.max(0, +e.valor) : Math.max(0, pos[k] || 0), auto: !manual, preco: e.preco > 0 ? +e.preco : null };
+    // veio do banco, mas o banco não lista mais (vendido): fora da carteira, não a sobra do custo
+    const fora = !manual && bancoLista && typeof orgDoAtivo === 'function' && orgDoAtivo(a) === 'vivo';
+    return { a, k, alvo: +e.alvo || 0, valor: manual ? Math.max(0, +e.valor) : fora ? 0 : Math.max(0, pos[k] || 0), auto: !manual, fora, preco: e.preco > 0 ? +e.preco : null };
   });
   const sumAlvo = items.reduce((s, i) => s + i.alvo, 0); const total = items.reduce((s, i) => s + i.valor, 0);
   const mes = opt.mes != null ? opt.mes : S.cart.mes == null ? S.mes : S.cart.mes; const D = E.disponivelAporte({ C: Cc, mes, metaMes: Cc.metaAporteMes });

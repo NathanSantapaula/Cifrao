@@ -5905,3 +5905,11 @@ body[data-ui] .bell.bell.bell.bas-filt-b.bas-filt-b.on.on.bas-cal-b, .bell.bas-f
 .org-on-ls li > .inst-ic, .org-on-ls li > .org-at-ic { flex: none; width: 38px; height: 38px; border-radius: 11px; }
 .org-on-n { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; } .org-on-n b { font-size: 16px; } .org-on-n small { font-size: 13px; color: var(--ink-3); }
 .org-on-v { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 2px; } .org-on-v b { font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; } .org-on-v small { font-size: 13px; color: var(--ink-3); }
+/* Minha carteira: busca de ativo */
+.bas-ct-bus { margin: 0 0 12px; background: var(--surface); }
+.bas-ct-nada { margin: 0; padding: 18px 16px; text-align: center; color: var(--ink-3); font-size: 14px; }
+/* venda completa: a vela vermelha ganha a etiqueta e um contorno mais forte */
+.bas-at-vl.venda { box-shadow: 0 0 0 2px rgba(255, 255, 255, .9), 0 0 22px rgba(255, 70, 70, .7); }
+.bas-at-vtag { position: absolute; translate: -100% -50%; margin-left: -12px; padding: 4px 9px; border-radius: 999px; font-style: normal; font-size: 11.5px; font-weight: 700; white-space: nowrap; color: #fff; background: rgba(220, 38, 38, .92); box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .5); pointer-events: none; z-index: 2; }
+/* vendido por completo: topo em vermelho (não cinza), a vela da venda aparece forte */
+.bas-pg-at.bas-at-fora .bas-gt-bg { filter: none; background: linear-gradient(180deg, #B3261E 0%, #7A1712 45%, #2A0807 100%); }
