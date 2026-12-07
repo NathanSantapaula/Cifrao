@@ -5913,3 +5913,12 @@ body[data-ui] .bell.bell.bell.bas-filt-b.bas-filt-b.on.on.bas-cal-b, .bell.bas-f
 .bas-at-vtag { position: absolute; translate: -100% -50%; margin-left: -12px; padding: 4px 9px; border-radius: 999px; font-style: normal; font-size: 11.5px; font-weight: 700; white-space: nowrap; color: #fff; background: rgba(220, 38, 38, .92); box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .5); pointer-events: none; z-index: 2; }
 /* vendido por completo: topo em vermelho (não cinza), a vela da venda aparece forte */
 .bas-pg-at.bas-at-fora .bas-gt-bg { filter: none; background: linear-gradient(180deg, #B3261E 0%, #7A1712 45%, #2A0807 100%); }
+/* abas da carteira com a lupa ao lado: tocar abre a busca embaixo */
+.bas-ct-vrow { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.bas-ct-vrow > .bas-ct-vis { flex: 1; min-width: 0; margin-bottom: 0; }
+.bas-ct-lupa { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 .5px var(--line); cursor: pointer; transition: background 160ms, color 160ms; }
+.bas-ct-lupa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.bas-ct-lupa.on { color: #fff; background: var(--accent); }
+.bas-ct-bus:not([hidden]) { animation: bas-ct-bus-in 220ms ease-out; }
+@keyframes bas-ct-bus-in { from { opacity: 0; transform: translateY(-6px); } }
+.bas-ct-bus[hidden], .bas-ct-res[hidden] { display: none; }

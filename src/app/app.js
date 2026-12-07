@@ -1833,7 +1833,7 @@ addEventListener('change', (e) => { const inp = e.target; if (!inp.matches || !i
 addEventListener('error', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('bas-lg-img')) t.remove(); }, true);
 addEventListener('input', (e) => { const inp = e.target; if (!inp.matches || !inp.matches('[data-ct-busca]')) return; const pg = inp.closest('.bas-gt-folha'); const q = basSemAcento(inp.value.trim().toLowerCase());
   const res = pg.querySelector('.bas-ct-res'); const lis = [...res.querySelectorAll('li[data-q]')]; lis.forEach((li) => { li.hidden = !li.dataset.q.includes(q); });
-  res.hidden = !q; res.querySelector('.bas-ct-nada').hidden = lis.some((li) => !li.hidden); pg.querySelectorAll('.bas-ct-vis, .bas-ct-al:not(.bas-ct-res):not([data-ctw-lista])').forEach((x) => { x.hidden = !!q; }); });
+  res.hidden = !q; res.querySelector('.bas-ct-nada').hidden = lis.some((li) => !li.hidden); pg.querySelectorAll('.bas-ct-al:not(.bas-ct-res):not([data-ctw-lista])').forEach((x) => { x.hidden = !!q; }); });
 const basSigla = (n) => { n = String(n || '').trim(); return /\s/.test(n) ? basIniciais(n) : n.slice(0, 4).toUpperCase(); };
 function basSpark(vals) {
   const v = vals.length > 1 ? vals : [0].concat(vals); const lo = Math.min(...v); const hi = Math.max(...v); const d = hi - lo || 1;
@@ -2027,9 +2027,9 @@ function basTelaCarteira() {
       ${ab ? `<ul class="bas-ct-ats">${g.l.map((i) => linhaAt(i, vis === 'classes')).join('')}</ul>` : ''}</li>`; };
   const TOP = 5; const corpo = vis === 'ativos' ? `<ul class="bas-ct-cl bas-ct-top">${vivos.slice(0, TOP).map((i) => linhaAt(i, true)).join('')}</ul>${vivos.length > TOP ? `<button class="bas-ct-mais" data-act="bas-cart-todos">Ver todos os ${vivos.length} ativos</button><template id="bas-ct-tpl"><ul class="bas-ct-cl bas-ct-top bas-ct-todos">${grupos((x) => x.classe || 'Outros').map((g) => `<li class="bas-ct-gh"><b>${esc(g.n)}</b><small>${g.l.length} · ${basCent(g.v)}</small></li>${g.l.map((i) => linhaAt(i, false)).join('')}`).join('')}</ul></template>` : ''}`
     : `<ul class="bas-ct-cl">${(vis === 'classes' ? grupos(basMacro) : grupos((a) => a.classe || 'Outros')).map((g, k) => linhaG(g, k, vis === 'classes' ? BAS_CT_COR[k % BAS_CT_COR.length] : corDe(g.n === 'Outros' ? '' : g.n))).join('')}</ul>`;
-  const busca = vivos.length > 3 ? `<label class="bas-mvp-b bas-ct-bus"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" data-ct-busca placeholder="Buscar ativo" aria-label="Buscar ativo" autocomplete="off"></label>
+  const busca = vivos.length > 3 ? `<label class="bas-mvp-b bas-ct-bus" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" data-ct-busca placeholder="Buscar ativo" aria-label="Buscar ativo" autocomplete="off"></label>
     <div class="card bas-ct-al bas-ct-res" hidden><ul class="bas-ct-cl bas-ct-top">${vivos.map((i) => linhaAt(i, true).replace('<li>', `<li data-q="${esc(basSemAcento(`${i.a.nome} ${i.a.classe || ''}`.toLowerCase()))}">`)).join('')}</ul><p class="bas-ct-nada" hidden>Nenhum ativo com esse nome.</p></div>` : '';
-  const alocacao = total > 0 ? `${busca}<div class="seg bas-ct-vis" role="tablist" aria-label="Ver a carteira por">${BAS_CT_VIS.map(([k, l]) => `<button role="tab" class="${vis === k ? 'on' : ''}" data-act="bas-cart-vis" data-v="${k}" aria-selected="${vis === k}">${l}</button>`).join('')}</div>
+  const alocacao = total > 0 ? `<div class="bas-ct-vrow"><div class="seg bas-ct-vis" role="tablist" aria-label="Ver a carteira por">${BAS_CT_VIS.map(([k, l]) => `<button role="tab" class="${vis === k ? 'on' : ''}" data-act="bas-cart-vis" data-v="${k}" aria-selected="${vis === k}">${l}</button>`).join('')}</div>${busca ? '<button class="bas-ct-lupa" data-act="bas-ct-lupa" aria-label="Buscar ativo" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button>' : ''}</div>${busca}
     <div class="card bas-ct-al">${corpo}</div>${basCtwGrupos(cls).map((c, k) => { const l = vivos.filter((i) => c.membros.includes(i.a.classe || ''));
       return `<div class="card bas-ct-al bas-ct-so" data-ctw-lista="${k}" hidden><ul class="bas-ct-cl bas-ct-top">${l.map((i) => linhaAt(i, false)).join('')}</ul></div>`; }).join('')}` : basCard(basVazio('Sua carteira aparece aqui quando você registrar o primeiro investimento.'));
   return `<div class="bas-pg bas-pg-ctw"><div class="bas-gt-bg bas-pt-bg bas-ctw-bg">
@@ -4303,6 +4303,8 @@ function basAcao(act, ds, el) {
       if (S.basAba !== ds.v || basPilha().length) basSom('toque'); basTransicao('aba', () => { basLimpar(); S.basAba = ds.v; render(); window.scrollTo(0, 0); }); return true;
     case 'bas-mes': S.mes = Math.max(0, Math.min(11, S.mes + +ds.d)); render(); return true;
     case 'bas-oi-reg': basOiRegistrar(); return true;
+    case 'bas-ct-lupa': { const pg = el.closest('.bas-gt-folha'); const lb = pg.querySelector('.bas-ct-bus'); const abre = lb.hidden; lb.hidden = !abre; el.classList.toggle('on', abre); el.setAttribute('aria-expanded', abre); const inp = lb.querySelector('input');
+      if (abre) inp.focus(); else { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); } basSom('toque'); return true; }
     case 'bas-cart-vis': S.basCartVis = ds.v; S.basCartAbre = null; render(); return true;
     case 'bas-at-movs': basMovPop(); return true;
     case 'bas-cart-todos': basUltPop('bas-ct-tpl', 'Todos os ativos'); return true;
