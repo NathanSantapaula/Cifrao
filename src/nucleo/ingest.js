@@ -405,7 +405,7 @@
     R('Transferências', 'variavel', 'Pix e TED', ['PIX ENVIADO', 'PIX ENVIO', 'TRANSFERENCIA ENVIADA', 'TED ENVIADA', 'TRANSF ENVIADA', 'DOC ENVIADO', 'PIX']),
   ];
   const KW_NEUTRO = ['PAGAMENTO DE FATURA', 'PAGTO FATURA', 'PGTO FATURA', 'PAG FATURA', 'PAGAMENTO FATURA', 'PAGAMENTO RECEBIDO', 'SALDO ANTERIOR', 'SALDO FINAL', 'SALDO DO DIA', 'SALDO DISPONIVEL', 'SALDO INICIAL', 'TRANSFERENCIA ENTRE CONTAS', 'TRANSF ENTRE CONTAS', 'MESMA TITULARIDADE', 'TED PROPRIA', 'APLICACAO AUTOMATICA', 'RESGATE AUTOMATICO', 'APLIC AUTOM', 'RESG AUTOM'];
-  const KW_ESTORNO = ['ESTORNO', 'REEMBOLSO', 'DEVOLUCAO', 'CASHBACK', 'CHARGEBACK'];
+  const KW_ESTORNO = ['ESTORNO', 'REEMBOLSO', 'DEVOLUCAO', 'DEVOLV', 'CASHBACK', 'CHARGEBACK'];
   const KW_PROVENTO = ['DIVIDENDO', 'JCP', 'JUROS S/CAPITAL', 'JUROS SOBRE CAPITAL', 'RENDIMENTO', 'PROVENTO', 'CUPOM', 'REND PAGO'];
   const KW_INVEST = ['APLICACAO', 'RESGATE', 'CDB', 'LCI', 'LCA', 'TESOURO', 'PREVIDENCIA', 'FUNDO DE INVEST', 'FUNDOS DE INVEST', 'CORRETORA', 'XP INVEST', 'XP INC', 'RICO INVEST', 'CLEAR CORRETORA', 'BTG PACTUAL', 'NUINVEST', 'INTER INVEST', 'COMPRA DE ACOES', 'LIQUIDACAO B3', 'TESOURO DIRETO'];
   const KW_SALARIO = ['SALARIO', 'FOLHA', 'PAGTO SAL', 'PGTO SAL', 'PRO LABORE', 'PROLABORE', 'REMUNERACAO', 'DECIMO TERCEIRO', '13O SAL', 'FERIAS', 'VENCIMENTOS'];
@@ -514,13 +514,40 @@
     if (!a) { a = { id: newId(), tipo: spec.tipo, classe: spec.classe, grupo: spec.grupo || null, subgrupo: spec.subgrupo || null, nome: spec.nome, ap: z(), pr: z() }; plan.ativos.push(a); }
     return a;
   }
+  /* Estorno: um crédito (Pix devolvido, estorno de compra) que devolve um gasto já anotado, mesmo valor, até 30 dias depois.
+     Casa pelo aviso de estorno no texto ou pelo mesmo nome dos dois lados ("Pix enviado FULANO" / "Pix recebido FULANO").
+     O gasto fica na lista como estornado (valor 0, o original guardado em l.estorno) e o crédito não vira entrada nem gasto negativo. */
+  const EST_PARADA = new Set(['PIX', 'ENVIADO', 'ENVIADA', 'ENVIO', 'RECEBIDO', 'RECEBIDA', 'TRANSF', 'TRANSFERENCIA', 'TED', 'DOC', 'PARA', 'ESTORNO', 'DEVOLUCAO', 'DEVOLVIDO', 'DEVOLVIDA', 'REEMBOLSO', 'COMPRA', 'CARTAO', 'PAGAMENTO', 'PAGTO', 'CREDITO', 'DEBITO', 'CODE', 'CHARGEBACK', 'PARCELA']);
+  const estToks = (d) => new Set(textoNorm(d).split(' ').filter((w) => w.length >= 3 && !/\d/.test(w) && !EST_PARADA.has(w)));
+  function acharEstornado(plan, cred) {
+    const v = Math.abs(+cred.valor); const dc = Date.parse(cred.data); if (!(v > 0) || !isFinite(dc)) return null;
+    const n = textoNorm(cred.descricao || cred.desc || ''); const kw = ['ESTORNO', 'REEMBOLSO', 'DEVOLUCAO', 'DEVOLV', 'CHARGEBACK'].some((k) => casa(n, k)); const tc = estToks(n);
+    return (plan.lancamentos || []).filter((l) => !l.estorno && Math.abs(+l.valor - v) < 0.005 && l.data <= cred.data && dc - Date.parse(l.data) <= 30 * 864e5 && (!cred.inst || !l.inst || cred.inst === l.inst))
+      .find((l) => { const tl = estToks(l.desc || ''); let com = 0; tl.forEach((w) => { if (tc.has(w)) com++; }); return com >= Math.min(2, tl.size) && com > 0 || (kw && !tc.size); }) || null;
+  }
+  const marcarEstorno = (l, cred) => { l.estorno = { data: cred.data, valor: +l.valor, desc: cred.descricao || cred.desc || '' }; l.valor = 0; };
+  // o que já entrou antes desta regra: o crédito ficou como gasto negativo; casa os dois e tira o negativo
+  function casarEstornos(plan) {
+    let n = 0; (plan.lancamentos || []).slice().filter((x) => +x.valor < 0).sort((a, b) => (a.data < b.data ? -1 : 1)).forEach((c) => {
+      const l = acharEstornado(plan, { valor: -c.valor, data: c.data, desc: c.desc, inst: c.inst }); if (!l) return;
+      marcarEstorno(l, { data: c.data, desc: c.desc }); plan.lancamentos = plan.lancamentos.filter((x) => x !== c); n++; });
+    // devolução que entrou como entrada ("Devolvido Fulano"): sai da entrada e o gasto do mês fica estornado
+    (plan.rendas || []).forEach((r) => (r.valores || []).forEach((v, m) => {
+      if (!(+v > 0) || (r.org && r.org[m] && r.org[m] === 'manual')) return; const mm = `${plan.year || ''}-${String(m + 1).padStart(2, '0')}`;
+      const tr = textoNorm(r.nome); const kw = ['ESTORNO', 'REEMBOLSO', 'DEVOLUCAO', 'DEVOLV', 'CHARGEBACK'].some((k) => casa(tr, k)); const tc = estToks(tr); if (!kw) return; // só com aviso de devolução no nome: entrada comum de alguém fica como está
+      const l = (plan.lancamentos || []).find((x) => !x.estorno && Math.abs(+x.valor - +v) < 0.005 && String(x.data).slice(0, 7) === mm && (() => { const tl = estToks(x.desc || ''); let com = 0; tl.forEach((w) => { if (tc.has(w)) com++; }); return com > 0; })());
+      if (!l) return; marcarEstorno(l, { data: mm, desc: r.nome }); r.valores[m] = 0; r.zerouEst = true; n++; }));
+    plan.rendas = (plan.rendas || []).filter((r) => !r.zerouEst || (r.valores || []).some((v) => +v)); (plan.rendas || []).forEach((r) => { delete r.zerouEst; });
+    return n;
+  }
   function aplicar(rows, ctx) {
     const res = { despesas: 0, rendas: 0, investimentos: 0, proventos: 0, conciliados: 0, ignorados: 0, duplicados: 0, anos: [], valores: { despesas: 0, rendas: 0, investimentos: 0, proventos: 0 } }; const anos = new Set();
-    rows.forEach((t) => {
+    rows.slice().sort((a, b) => (String(a.data) < String(b.data) ? -1 : String(a.data) > String(b.data) ? 1 : 0)).forEach((t) => { /* em ordem de data: o gasto entra antes do estorno dele */
       if (t.duplicado) { res.duplicados++; return; } if (!t.incluir || t.destino === 'ignorar' || t.bloqueado) { res.ignorados++; return; }
       const plan = ctx.ensurePlan(t.ano); plan.ingestao = plan.ingestao || { chaves: {}, arquivos: [] };
       if (plan.ingestao.chaves[t.chave]) { res.duplicados++; return; }
       anos.add(t.ano);
+      if ((t.destino === 'despesa' || t.destino === 'renda') && t.valor > 0) { const l = acharEstornado(plan, t); if (l) { marcarEstorno(l, t); plan.ingestao.chaves[t.chave] = t.data; res.estornos = (res.estornos || 0) + 1; return; } }
       if (t.destino === 'despesa') {
         let cat = catDespId(plan, t.catTipo); let area = t.area || 'Outros'; let sub = t.sub || ''; let itemId;
         if (t.conciliar && t.conciliarAceito) { const it = (plan.despesas || []).find((x) => x.id === t.conciliar.itemId); if (it) { it.baixas = it.baixas || {}; it.baixas[t.ano + '-' + t.mes] = true; cat = it.cat; area = it.area; sub = it.sub || ''; itemId = it.id; res.conciliados++; } }
@@ -582,6 +609,6 @@
   }
 
   const CLASSES = ['CDB', 'LCI', 'LCA', 'LC/RDB', 'Tesouro Direto', 'CRI', 'CRA', 'Debêntures', 'Poupança', 'COE', 'Ações', 'Fundos Imobiliários', 'ETFs', 'BDRs', 'Fundos de investimento', 'Previdência', 'Internacional', 'Cripto'];
-  const api = { CLASSES, parseB3, parsePluggy, lerAvisoGasto, ativoPluggy, detalhePluggy, nomePluggyAntigo, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, nucleoNome, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
+  const api = { CLASSES, parseB3, parsePluggy, lerAvisoGasto, ativoPluggy, detalhePluggy, nomePluggyAntigo, posicoesPluggy, parseTabela, ativoDeProduto, garantirAtivo, nucleoNome, casarEstornos, DESTINOS, decodeBytes, detectarFormato, numeroBR, parseData, parseOFX, lerCSV, mapearColunas, normalizarCSV, parseCSV, classificar, aprenderRegra, chaveComercio, hash53, sugerirConciliacao, processar, resumir, aplicar, montarPayloadIA, validarRespostaIA, aplicarRefinoIA, REGRAS_DESPESA, textoNorm };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPIngest = api;
 })(typeof window !== 'undefined' ? window : globalThis);

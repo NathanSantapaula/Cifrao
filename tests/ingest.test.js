@@ -163,4 +163,14 @@ ok(pgm.posicoes.length === 1 && pgm.transacoes[0].ativo.classe === pgm.posicoes[
 // o mesmo ativo com o nome de cadastro do banco cai no ativo que já existia
 ok(I.nucleoNome('XP Office Prime FII RI') === I.nucleoNome('XP Office Prime') && I.nucleoNome('MXRF11') !== I.nucleoNome('XPML11'), 'Ingest: nome do banco casa com o ativo anotado');
 { const pl = { ativos: [{ id: 'a', tipo: 'BOLSA DE VALORES', classe: 'Fundos Imobiliários', nome: 'XP Office Prime', ap: [], pr: [] }] }; ok(I.garantirAtivo(pl, { tipo: 'FUNDOS', classe: 'Fundos de investimento', nome: 'XP Office Prime FII RI' }, () => 'n').id === 'a' && pl.ativos.length === 1, 'Ingest: posição do banco vai para o ativo que já existe'); }
+// Pix devolvido: o gasto fica estornado (valor 0) e o crédito não vira entrada
+{ const plans = {}; const ens = (y) => (plans[y] = plans[y] || { year: y, lancamentos: [], despesas: [], rendas: [], ativos: [], catsDesp: [], rendaCats: [] });
+  const tx = I.parsePluggy({ transacoes: [{ id: 'e1', date: '2026-12-06', description: 'Pix enviado BRUNA CALLEJON GRECHI', amount: 150, type: 'DEBIT', contaId: 'c', contaTipo: 'BANK' }, { id: 'e2', date: '2026-12-07', description: 'Pix recebido BRUNA CALLEJON GRECHI', amount: 150, type: 'CREDIT', contaId: 'c', contaTipo: 'BANK' }] });
+  const r = I.processar(tx, { planos: {} }); r.transacoes.forEach((t) => { t.incluir = true; t.destino = t.valor < 0 ? 'despesa' : 'renda'; });
+  const res = I.aplicar(r.transacoes, { ensurePlan: ens, newId: (() => { let i = 0; return () => 'id' + i++; })(), nomeArquivo: 'x' }); const l = plans[2026].lancamentos;
+  ok(l.length === 1 && l[0].valor === 0 && l[0].estorno && l[0].estorno.valor === 150 && !plans[2026].rendas.length && res.estornos === 1, 'Estorno: Pix devolvido não conta como gasto nem entrada'); }
+{ const pl = { lancamentos: [{ id: 'a', data: '2026-11-02', desc: 'COMPRA LOJA X', valor: 80 }, { id: 'b', data: '2026-11-10', desc: 'ESTORNO COMPRA LOJA X', valor: -80 }, { id: 'c', data: '2026-11-03', desc: 'MERCADO', valor: 80 }] };
+  ok(I.casarEstornos(pl) === 1 && pl.lancamentos.length === 2 && pl.lancamentos.find((x) => x.id === 'a').estorno && pl.lancamentos.find((x) => x.id === 'c').valor === 80, 'Estorno: casa o que já tinha entrado como gasto negativo'); }
+{ const pl = { year: 2026, lancamentos: [{ id: 'p', data: '2026-12-06', desc: 'Pix enviado BRUNA CALLEJON GRECHI', valor: 150 }], rendas: [{ id: 'r', nome: 'Devolvido Bruna Callejon', valores: [0,0,0,0,0,0,0,0,0,0,0,150], org: { 11: 'pluggy' } }, { id: 'f', nome: 'Salário', valores: Array(12).fill(0) }] };
+  ok(I.casarEstornos(pl) === 1 && pl.lancamentos[0].estorno && pl.rendas.length === 1 && pl.rendas[0].id === 'f', 'Estorno: devolução que virou entrada sai da entrada'); }
 process.exit(bad ? 1 : 0);

@@ -308,6 +308,7 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
     capCasar(r.transacoes);
     const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Open Finance' });
     ofProventosDoBanco(r.transacoes, desde).forEach((y) => { if (!res.anos.includes(y)) res.anos.push(y); });
+    Object.keys(S.plans || {}).forEach((y) => { if (S.plans[y] && FPIngest.casarEstornos(S.plans[y]) && !res.anos.includes(+y)) res.anos.push(+y); }); // gasto que voltou (Pix devolvido, estorno): sai das contas
     // saldo de cada ativo = soma do que cada conexão informa (XP e Rico podem mostrar o mesmo); vendido ou zerado conta zero,
     // assim a tela nunca volta para o custo que sobrou da conta (aplicado menos resgatado)
     const saldos = {}; (d.investimentos || []).forEach((i) => { const sp = FPIngest.ativoPluggy(i); saldos[sp.nome] = (saldos[sp.nome] || 0) + (i.status === 'TOTAL_WITHDRAWAL' ? 0 : Math.max(0, +i.balance || 0)); });
@@ -349,8 +350,9 @@ function orgDoAtivo(a) {
 // tela do ativo: de onde vem (instituição, Open Finance e quando atualizou) e os detalhes que o banco informa
 function orgAtivoCard(a) {
   const k = orgDoAtivo(a); const e = cartEntry(E.ativoKey(a), false); const of = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => E.ativoKey(z) === E.ativoKey(a)) || {}).of).find(Boolean);
-  const item = of && (ofItens().find((x) => x.id === of.item) || ofItens().find((x) => x.inst === of.inst || x.nome === of.banco)); const quando = (item && item.ultima) || (e && e.em);
-  const ik = of && of.inst && of.inst !== 'outra' && instDe(of.inst) ? of.inst : ''; const bs = item ? ofBancosItem(item) : [];
+  const itPos = e && e.porItem ? ofItens().filter((x) => +e.porItem[x.id] > 0) : []; /* sem o detalhe do banco: as conexões que informam o saldo dele */
+  const item = (of && (ofItens().find((x) => x.id === of.item) || ofItens().find((x) => x.inst === of.inst || x.nome === of.banco))) || itPos[0]; const quando = (item && item.ultima) || (e && e.em);
+  const ik = of && of.inst && of.inst !== 'outra' && instDe(of.inst) ? of.inst : ''; const bs = itPos.length > 1 ? [...new Set(itPos.flatMap((x) => ofBancosItem(x)))] : item ? ofBancosItem(item) : [];
   const ofIc = ik ? instIcone(ik) : bs.length ? `<span class="of-pilha-p">${bs.slice(0, 3).map((b) => instIcone(b)).join('')}</span>` : instIcone('outra');
   const ofNm = ik ? instDe(ik)[1] : bs.length === 1 ? instDe(bs[0])[1] : 'Conta conectada'; const ofSub = !ik && bs.length > 1 ? `Open Finance · ${bs.map((b) => instDe(b)[1]).join(', ')}` : 'Open Finance';
   const topo = k === 'vivo'
@@ -517,8 +519,8 @@ function ofInstInv(inv, it) {
 }
 function ofMarcarAtivos(invs, it) {
   const anos = new Set();
-  invs.forEach((inv) => { const nome = FPIngest.ativoPluggy(inv).nome; const det = FPIngest.detalhePluggy(inv);
-    Object.entries(S.plans).forEach(([y, pl]) => (pl.ativos || []).filter((a) => a.nome === nome).forEach((a) => {
+  invs.forEach((inv) => { const nome = FPIngest.ativoPluggy(inv).nome; const det = FPIngest.detalhePluggy(inv); const nn = FPIngest.nucleoNome(nome);
+    Object.entries(S.plans).forEach(([y, pl]) => (pl.ativos || []).filter((a) => a.nome === nome || (nn && FPIngest.nucleoNome(a.nome) === nn)).forEach((a) => { /* o mesmo ativo com o nome que você deu também ganha o banco */
       const ins = ofInstInv(inv, it); a.of = { id: inv.id, item: it.id, inst: ins, banco: ins ? instDe(ins)[1] : '', emissor: det.emissor, taxa: det.taxa, venc: det.venc, orig: +inv.amountOriginal || null, saldo: +inv.balance || null }; anos.add(+y); })); });
   return [...anos];
 }

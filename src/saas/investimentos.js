@@ -248,8 +248,8 @@ const CART_WIDGETS = [
 ];
 const fmtPpS = (v) => `${v >= 0 ? '+' : '−'}${fmt1(Math.abs(v))} p.p.`;
 const semAlvoMsg = '<p class="empty-s">Aparece quando houver alvos definidos.</p>';
-function cartAnalise() {
-  const M = cartModel();
+function cartAnalise(filtro) {
+  let M = cartModel(); if (filtro) { const items = M.items.filter((i) => filtro(i.a)); M = Object.assign({}, M, { items, total: items.reduce((t, i) => t + (+i.valor || 0), 0), sumAlvo: items.reduce((t, i) => t + (+i.alvo || 0), 0) }); } // filtro por instituição (tela da carteira)
   const K = E.analiseCarteira({ aporte: M.aporte, itens: M.items.map((i) => ({ nome: i.a.nome, classe: i.a.classe, tipo: i.a.tipo, alvo: i.alvo, valor: i.valor, preco: i.preco, k: i.k, auto: i.auto })) });
   return { M, K };
 }

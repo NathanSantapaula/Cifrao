@@ -148,7 +148,7 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
     <div class="ab-card" hidden role="status"></div>
     <button class="ab-entrar" type="button">Entrar no meu painel<span aria-hidden="true">→</span></button>
     <div class="ab-capa-c"><div class="ab-capa-logo">${logoMarca()}</div><h1 class="ab-capa-t">Seu planeta<br>financeiro</h1>
-      <div class="ab-capa-b"><button class="hp-btn lg ab-capa-entrar" type="button"><i class="ab-bi" aria-hidden="true">${AB_IC_APP}</i><span class="ab-bt">Acessar app</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button><button class="hp-btn lg vidro ab-capa-ver" type="button"><i class="ab-bi" aria-hidden="true">${AB_IC_PLANETA}</i><span class="ab-bt">Ver meu planeta</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button></div></div>`;
+      <div class="ab-capa-b"><button class="hp-btn lg ab-capa-entrar" type="button"><i class="ab-bi" aria-hidden="true">${AB_IC_APP}</i><span class="ab-bt">Acessar app</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button><button class="hp-btn lg vidro ab-capa-ver" type="button"><i class="ab-bi" aria-hidden="true">${typeof I_GLOBO === "string" ? I_GLOBO : AB_IC_PLANETA}</i><span class="ab-bt">Ver meu planeta</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button></div></div>`;
   document.body.appendChild(el); document.documentElement.classList.add('sem-rolagem');
   const cv = el.querySelector('.ab-cv'); const ctx = cv.getContext('2d');
   AB = { el, cv, ctx, D, t0: performance.now(), rotY: 0.7, rotX: -0.28, vY: 0, vX: 0, arr: null, mouse: null, alvos: [], sel: null, raf: 0, calmo: abCalmo(),
