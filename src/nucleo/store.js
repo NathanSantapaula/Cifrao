@@ -116,6 +116,11 @@ const Store = (() => {
       return { perfil, planos, assinatura: a.data || { plano: 'gratis', status: 'ativo' }, isAdmin: !!c.data, recomendacao: rc && !rc.error ? rc.data : null };
     },
     async saveProfile(p, user) {
+      // conexões do Open Finance: outro aparelho (ou uma aba antiga) salvando uma cópia sem elas fazia as contas sumirem e voltarem.
+      // Ao salvar, junta as do servidor; só sai a que foi desconectada de propósito (pluggyRemovidos)
+      const cur = await sb.from('perfis').select('dados').eq('user_id', user.id).maybeSingle();
+      const srv = (cur && cur.data && cur.data.dados && cur.data.dados.pluggyItens) || []; const rem = new Set(p.pluggyRemovidos || []);
+      if (srv.length) { const meus = Array.isArray(p.pluggyItens) ? p.pluggyItens : []; const ids = new Set(meus.map((x) => x.id)); const falta = srv.filter((x) => x && !ids.has(x.id) && !rem.has(x.id)); if (falta.length) p.pluggyItens = meus.concat(falta); }
       const { nome, email, whatsapp, criadoEm, ...dados } = p;
       need(await sb.from('perfis').upsert({ user_id: user.id, nome, email: email || user.email, whatsapp, dados, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' }));
     },

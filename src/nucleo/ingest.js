@@ -300,7 +300,7 @@
     else if (/RETIREMENT|PGBL|VGBL/.test(sub)) a = { tipo: 'PREVIDÊNCIA', classe: 'Previdência' };
     else if (inv.type === 'MUTUAL_FUND') a = { tipo: 'FUNDOS', classe: 'Fundos de investimento' };
     else if (inv.type === 'COE') a = { tipo: 'RENDA FIXA', classe: 'COE' };
-    return Object.assign({}, a, { nome });
+    return Object.assign({}, a, { nome, banco: true });
   }
   // nome que a versão anterior dava (código interno), para renomear o ativo que já entrou assim
   const nomePluggyAntigo = (inv) => ativoDeProduto(inv.code || inv.name).nome;
@@ -510,7 +510,8 @@
   const nucleoNome = (n) => { const t = ` ${norm(n).toUpperCase().replace(/[^A-Z0-9 ]/g, ' ')} `.replace(/ (FII|FIIS|FDO|FUNDO|FUNDOS|DE|DO|DA|INVESTIMENTO|INVESTIMENTOS|INVEST|IMOBILIARIO|IMOB|RI|RL|RESP|LIMITADA|LTDA|CLASSE|UNICA|COTAS|CI|FIC|FIM|FIDC)(?= )/g, ' ').replace(/\s+/g, ' ').trim(); return t.length >= 6 ? t : ''; };
   function garantirAtivo(plan, spec, newId) {
     plan.ativos = plan.ativos || []; const k = E.ativoKey({ tipo: spec.tipo, classe: spec.classe, grupo: spec.grupo, subgrupo: spec.subgrupo, nome: spec.nome }); const nn = nucleoNome(spec.nome);
-    let a = plan.ativos.find((x) => E.ativoKey(x) === k) || plan.ativos.find((x) => norm(x.nome) === norm(spec.nome)) || (nn && plan.ativos.find((x) => nucleoNome(x.nome) === nn));
+    // o nome-base só junta quando quem chega não é do banco: o ativo que a instituição manda fica sendo o principal (o à mão vira "repetido" na tela)
+    let a = plan.ativos.find((x) => E.ativoKey(x) === k) || plan.ativos.find((x) => norm(x.nome) === norm(spec.nome)) || (nn && !spec.banco && plan.ativos.find((x) => nucleoNome(x.nome) === nn));
     if (!a) { a = { id: newId(), tipo: spec.tipo, classe: spec.classe, grupo: spec.grupo || null, subgrupo: spec.subgrupo || null, nome: spec.nome, ap: z(), pr: z() }; plan.ativos.push(a); }
     return a;
   }

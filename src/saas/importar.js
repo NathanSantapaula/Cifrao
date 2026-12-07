@@ -241,7 +241,7 @@ async function ofConectar(inst, itemId) {
       onSuccess: ({ item }) => { fecha(); const velho = ofItens().find((x) => x.id === item.id); const nomeCon = (item.connector && item.connector.name) || '';
         const i2 = velho ? velho.inst : inst && inst !== 'outra' ? inst : ofInstPorNome(nomeCon, 'outra');
         const novo = Object.assign({}, velho, { id: item.id, nome: velho ? velho.nome : (instDe(i2) && i2 !== 'outra' ? instDe(i2)[1] : nomeCon || 'Banco'), inst: i2, status: item.status });
-        S.profile.pluggyItens = ofItens().filter((x) => x.id !== item.id).concat(novo); if (i2 !== 'outra') instMinhaAlternar(i2, true); touch('profile');
+        S.profile.pluggyItens = ofItens().filter((x) => x.id !== item.id).concat(novo); S.profile.pluggyRemovidos = (S.profile.pluggyRemovidos || []).filter((x) => x !== item.id); if (i2 !== 'outra') instMinhaAlternar(i2, true); touch('profile');
         ofEstado().tela = 'lista'; ofRepinta(); ofSincronizar(item.id, true); },
       onClose: fecha,
       onError: () => { fecha(); toast('A conexão com o banco não foi concluída. Tente de novo.'); } }).init(h);
@@ -308,15 +308,13 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
     capCasar(r.transacoes);
     const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Open Finance' });
     ofProventosDoBanco(r.transacoes, desde).forEach((y) => { if (!res.anos.includes(y)) res.anos.push(y); });
+    ofAportesDoBanco(r.transacoes, desde).forEach((y) => { if (!res.anos.includes(y)) res.anos.push(y); });
     Object.keys(S.plans || {}).forEach((y) => { if (S.plans[y] && FPIngest.casarEstornos(S.plans[y]) && !res.anos.includes(+y)) res.anos.push(+y); }); // gasto que voltou (Pix devolvido, estorno): sai das contas
     // saldo de cada ativo = soma do que cada conexão informa (XP e Rico podem mostrar o mesmo); vendido ou zerado conta zero,
     // assim a tela nunca volta para o custo que sobrou da conta (aplicado menos resgatado)
     const saldos = {}; (d.investimentos || []).forEach((i) => { const sp = FPIngest.ativoPluggy(i); saldos[sp.nome] = (saldos[sp.nome] || 0) + (i.status === 'TOTAL_WITHDRAWAL' ? 0 : Math.max(0, +i.balance || 0)); });
     Object.entries(saldos).forEach(([nome, v]) => { const sp = (d.investimentos || []).map((i) => FPIngest.ativoPluggy(i)).find((x) => x.nome === nome);
-      // o mesmo ativo com outro nome no banco ("... FII RI") virou um segundo ativo vazio: sai, e o saldo vai para o que tem o histórico
-      const nn = FPIngest.nucleoNome(nome); const irmao = nn && (S.plan.ativos || []).find((z) => z.nome !== nome && FPIngest.nucleoNome(z.nome) === nn);
-      const vazio = irmao && (S.plan.ativos || []).find((z) => z.nome === nome && !(z.ap || []).some((x) => x) && !(z.pr || []).some((x) => x));
-      if (vazio) { S.plan.ativos = S.plan.ativos.filter((z) => z !== vazio); S.profile.carteira = (S.profile.carteira || []).filter((e) => e.k !== E.ativoKey(vazio)); }
+
       const a = v > 0 ? FPIngest.garantirAtivo(S.plan, sp, uid) : (S.plan.ativos || []).find((z) => z.nome === nome); if (!a) return;
       const e = cartEntry(E.ativoKey(a), true); e.porItem = Object.assign({}, e.porItem, { [id]: Math.round(v * 100) / 100 });
       Object.assign(e, { valor: Math.round(Object.values(e.porItem).reduce((t, x) => t + x, 0) * 100) / 100, fonte: 'pluggy', em: Date.now() }); });
@@ -352,7 +350,7 @@ function orgAtivoCard(a) {
   const k = orgDoAtivo(a); const e = cartEntry(E.ativoKey(a), false); const of = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => E.ativoKey(z) === E.ativoKey(a)) || {}).of).find(Boolean);
   const itPos = e && e.porItem ? ofItens().filter((x) => +e.porItem[x.id] > 0) : []; /* sem o detalhe do banco: as conexões que informam o saldo dele */
   const item = (of && (ofItens().find((x) => x.id === of.item) || ofItens().find((x) => x.inst === of.inst || x.nome === of.banco))) || itPos[0]; const quando = (item && item.ultima) || (e && e.em);
-  const ik = of && of.inst && of.inst !== 'outra' && instDe(of.inst) ? of.inst : ''; const bs = itPos.length > 1 ? [...new Set(itPos.flatMap((x) => ofBancosItem(x)))] : item ? ofBancosItem(item) : [];
+  const ik = of && of.v === 2 && of.inst && of.inst !== 'outra' && instDe(of.inst) ? of.inst : ''; const bs = []; /* sem o banco do próprio investimento, não chuta pelas contas da conexão */
   const ofIc = ik ? instIcone(ik) : bs.length ? `<span class="of-pilha-p">${bs.slice(0, 3).map((b) => instIcone(b)).join('')}</span>` : instIcone('outra');
   const ofNm = ik ? instDe(ik)[1] : bs.length === 1 ? instDe(bs[0])[1] : 'Conta conectada'; const ofSub = !ik && bs.length > 1 ? `Open Finance · ${bs.map((b) => instDe(b)[1]).join(', ')}` : 'Open Finance';
   const topo = k === 'vivo'
@@ -467,6 +465,23 @@ function capComoHtml() {
 
 // proventos do banco são a verdade do mês: o total que o Open Finance mostra para o ativo SUBSTITUI o do mês (lançado à mão,
 // importado ou somado antes), em vez de somar por cima. Só meses lidos inteiros (do dia 1 em diante), para não trocar por um pedaço.
+/* Aporte à mão + o mesmo aporte vindo do banco = contado duas vezes (o patrimônio subia demais e depois "caía" para o valor real).
+   Nos meses que o banco informou por inteiro, o que vale é o do banco; da parte à mão só fica o resgate (a XP não manda vendas).
+   Fica idempotente: a parte do banco e a parte à mão de cada mês ficam guardadas em apPartes. */
+function ofAportesDoBanco(txs, desde) {
+  const tot = {}; txs.filter((t) => t.origem === 'pluggy' && t.destino === 'investimento' && t.ativo && /^\d{4}-\d{2}-\d{2}/.test(t.data) && t.data.slice(0, 7) + '-01' >= desde)
+    .forEach((t) => { const k = `${t.data.slice(0, 4)}|${+t.data.slice(5, 7) - 1}|${t.ativo.nome}`; tot[k] = (tot[k] || 0) - (+t.valor || 0); });
+  const anos = new Set();
+  Object.entries(tot).forEach(([k, v]) => { const [y, m, nome] = k.split('|'); const pl = S.plans[y]; if (!pl) return; const nn = FPIngest.nucleoNome(nome);
+    const a = (pl.ativos || []).find((z) => E.norm(z.nome) === E.norm(nome)); if (!a) return;
+    v = Math.round(v * 100) / 100; const agora = +a.ap[m] || 0; const pp = (a.apPartes || {})[m];
+    // parte à mão: sem partes ainda, é o que passa do banco; com partes, se você mexeu no mês depois, vale a sua mudança
+    const mao = Math.round((pp ? (Math.abs(agora - ((+pp.pluggy || 0) + (+pp.manual || 0))) < 0.01 ? +pp.manual || 0 : agora - (+pp.pluggy || 0)) : agora - v) * 100) / 100;
+    const fica = Math.min(0, mao); const novo = Math.round((v + fica) * 100) / 100;
+    if (Math.abs(agora - novo) < 0.01 && pp) return;
+    a.ap[m] = novo; a.apPartes = Object.assign({}, a.apPartes, { [m]: { pluggy: v, manual: fica } }); a.orgAp = Object.assign({}, a.orgAp, { [m]: 'pluggy' }); anos.add(+y); });
+  return [...anos];
+}
 function ofProventosDoBanco(txs, desde) {
   const tot = {}; txs.filter((t) => t.origem === 'pluggy' && t.destino === 'provento' && t.ativo && /^\d{4}-\d{2}-\d{2}/.test(t.data) && t.data.slice(0, 7) + '-01' >= desde)
     .forEach((t) => { const k = `${t.data.slice(0, 4)}|${+t.data.slice(5, 7) - 1}|${t.ativo.nome}`; tot[k] = (tot[k] || 0) + Math.abs(+t.valor || 0); });
@@ -515,13 +530,13 @@ function ofRenomearAtivos(invs) {
 // banco onde o investimento está: o que a Pluggy informa; senão, o único banco da conexão (MeuPluggy junta vários e aí não dá para saber)
 function ofInstInv(inv, it) {
   const n = (inv.institution && (inv.institution.name || inv.institution)) || ''; const k = typeof n === 'string' ? ofInstPorNome(n) : '';
-  if (k) return k; const bs = ofBancosItem(it); return bs.length === 1 ? bs[0] : it.inst && it.inst !== 'outra' ? it.inst : '';
+  return k || ''; // só o que a Pluggy informa do próprio investimento: pelas contas da conexão (MeuPluggy) errava, ex.: FII da corretora marcado como Itaú
 }
 function ofMarcarAtivos(invs, it) {
   const anos = new Set();
   invs.forEach((inv) => { const nome = FPIngest.ativoPluggy(inv).nome; const det = FPIngest.detalhePluggy(inv); const nn = FPIngest.nucleoNome(nome);
-    Object.entries(S.plans).forEach(([y, pl]) => (pl.ativos || []).filter((a) => a.nome === nome || (nn && FPIngest.nucleoNome(a.nome) === nn)).forEach((a) => { /* o mesmo ativo com o nome que você deu também ganha o banco */
-      const ins = ofInstInv(inv, it); a.of = { id: inv.id, item: it.id, inst: ins, banco: ins ? instDe(ins)[1] : '', emissor: det.emissor, taxa: det.taxa, venc: det.venc, orig: +inv.amountOriginal || null, saldo: +inv.balance || null }; anos.add(+y); })); });
+    Object.entries(S.plans).forEach(([y, pl]) => (pl.ativos || []).filter((a) => a.nome === nome).forEach((a) => {
+      const ins = ofInstInv(inv, it); a.of = { v: 2, id: inv.id, item: it.id, inst: ins, banco: ins ? instDe(ins)[1] : '', emissor: det.emissor, taxa: det.taxa, venc: det.venc, orig: +inv.amountOriginal || null, saldo: +inv.balance || null }; anos.add(+y); })); });
   return [...anos];
 }
 async function ofSincronizarTodos(pedir) { let n = 0; for (const it of ofItens()) n += await ofSincronizar(it.id, pedir); return n; }
@@ -534,7 +549,7 @@ setTimeout(ofAuto, 4000); setInterval(ofAuto, 6e4); document.addEventListener('v
 async function ofRemover(id) {
   if (!confirm('Desconectar esta instituição? O que já entrou continua no seu planejamento.')) return;
   try { await Store.pluggy({ acao: 'remover', itemId: id }); } catch (e) { toast(e && e.amigavel ? e.message : 'Não foi possível desconectar agora.'); return; }
-  S.profile.pluggyItens = ofItens().filter((x) => x.id !== id); touch('profile'); toast('Instituição desconectada. O que já foi importado continua no seu planejamento.'); ofRepinta();
+  S.profile.pluggyItens = ofItens().filter((x) => x.id !== id); S.profile.pluggyRemovidos = (S.profile.pluggyRemovidos || []).concat(id).slice(-50); touch('profile'); toast('Instituição desconectada. O que já foi importado continua no seu planejamento.'); ofRepinta();
 }
 // escolha do cartão de cada conta de crédito e busca da tela de instituições (sem render())
 document.addEventListener('change', (e) => { const el = e.target; if (!el.dataset || !el.dataset.ofInst) return;

@@ -106,6 +106,12 @@ Deno.serve(async (req) => {
       // conferência sem dado pessoal: quantos movimentos de cada tipo por tipo de investimento
       const tiposMov: Record<string, number> = {}; for (const inv of investimentos as any[]) for (const m of inv.transactions ?? []) { const k = `${inv.type}/${inv.subtype ?? ''}:${m.type}/${m.movementType ?? ''}`; tiposMov[k] = (tiposMov[k] ?? 0) + 1; }
       console.log('pluggy movimentos', JSON.stringify({ porTipo: tiposMov, invPorStatus: (investimentos as any[]).reduce((o: any, i: any) => { o[`${i.type}:${i.status}`] = (o[`${i.type}:${i.status}`] ?? 0) + 1; return o; }, {}) }));
+      // conferência: onde a Pluggy diz em qual instituição está cada investimento (só nomes de campos e de instituições, nada pessoal)
+      // deno-lint-ignore no-explicit-any
+      const invs = investimentos as any[]; const campos = [...new Set(invs.flatMap((i) => Object.keys(i)))];
+      // deno-lint-ignore no-explicit-any
+      const instDe = (i: any) => Object.fromEntries(Object.entries(i).filter(([k, v]) => /inst|bank|broker|custod|provider|connector|origin/i.test(k) && v != null).map(([k, v]) => [k, typeof v === 'object' ? JSON.stringify(v).slice(0, 80) : String(v).slice(0, 40)]));
+      console.log('pluggy invinst', JSON.stringify({ conector: item.connector?.name ?? '', campos, ex: invs.slice(0, 8).map((i) => ({ t: `${i.type}/${i.subtype ?? ''}`, ...instDe(i) })) }));
       // conferência das parcelas do cartão (só contagens): quantas vêm parceladas e se a data é a da compra ou a da fatura
       // deno-lint-ignore no-explicit-any
       const parc = (transacoes as any[]).filter((t) => t.contaTipo === 'CREDIT' && +(t.creditCardMetadata?.totalInstallments ?? 0) > 1);

@@ -5849,3 +5849,46 @@ body[data-ui] .bas-av3 .bas-av3-h .bell.bas-cal-b, .bas-av3-h .bell { width: 44p
 .bas-filt-b.on svg circle { fill: none; }
 body[data-ui] .bell.bell.bell.bas-filt-b.bas-filt-b.on.on.bas-cal-b, .bell.bas-filt-b.on { /* classes repetidas: vence o vidro geral dos botões */ color: #0B1A5C !important; background: rgba(255, 255, 255, .92) !important; box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgba(255, 255, 255, .35), 0 8px 20px -8px rgba(0, 0, 30, .55) !important; }
 :root[data-theme="light"] body[data-ui] .bell.bell.bell.bas-filt-b.bas-filt-b.on.on.bas-cal-b { color: #fff !important; background: #0B0C10 !important; }
+/* voltar sempre à vista: preso no pé da tela enquanto rola; sem avisos, logo abaixo do cartão */
+.bas-av3 { display: flex; flex-direction: column; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
+.bas-av3-volta-w { position: sticky; z-index: 20; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; justify-content: center; margin-top: auto; padding-top: 20px; pointer-events: none; }
+.bas-av3-volta-w.perto { margin-top: 18px; }
+.bas-av3-volta-w .bas-av3-volta { position: relative; left: auto; bottom: auto; transform: none; pointer-events: auto; animation: bas-av3-vt2 .6s cubic-bezier(.2, 1.4, .4, 1) .15s both; }
+.bas-av3-volta-w .bas-av3-volta:active { transform: scale(1.07); }
+@keyframes bas-av3-vt2 { from { opacity: 0; transform: translateY(24px) scale(.9); } }
+/* Cifrãozinho de pé na pontinha do botão: em pé, balança de leve; ao tocar no botão, pulinho e cai de volta */
+.bas-av3-cif { width: 40px; height: 40px; right: 4px; bottom: calc(100% - 13px); }
+.bas-av3-cn-vz .bas-av3-cif { bottom: auto; top: -30px; }
+.bas-av3-cif-c { transform-origin: 50% 100%; transform: none; animation: bas-av3-balanca 6s ease-in-out 1.5s infinite; }
+@keyframes bas-av3-balanca { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-5deg); } 40% { transform: rotate(4deg) translateY(1px) scaleY(.97); } 55% { transform: rotate(0); } 70% { transform: translateY(2px) scale(1.03, .94); } 78% { transform: rotate(0) scale(1); } }
+.bas-av3-cif.reage .bas-av3-cif-c { animation: bas-av3-pula .6s cubic-bezier(.3, 1.8, .5, 1), bas-av3-balanca 6s ease-in-out 2s infinite; }
+.bas-av3-cif.pula .bas-av3-cif-c { animation: bas-av3-pulo .75s cubic-bezier(.3, .9, .4, 1); }
+@keyframes bas-av3-pulo { 0% { transform: scale(1.06, .9); } 18% { transform: translateY(-26px) scale(.94, 1.08) rotate(-6deg); } 45% { transform: translateY(-30px) rotate(5deg); } 72% { transform: translateY(0) scale(1.12, .86); } 86% { transform: translateY(-4px) scale(.97, 1.04); } 100% { transform: none; } }
+/* Opções do aviso */
+.bas-av3-op-f .bas-gp-f { padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); }
+.bas-av3-ot { display: grid; gap: 3px; margin: 4px 4px 14px; } .bas-av3-ot b { font-size: 17px; } .bas-av3-ot small { font-size: 13.5px; opacity: .65; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bas-av3-ol { display: grid; overflow: hidden; border-radius: 20px; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); }
+.bas-av3-oi { display: flex; align-items: center; gap: 12px; min-height: 54px; padding: 0 16px; border: 0; font: inherit; font-size: 16px; font-weight: 500; color: inherit; text-align: left; background: none; cursor: pointer; }
+.bas-av3-oi + .bas-av3-oi { box-shadow: inset 0 .5px 0 rgba(255, 255, 255, .1); } .bas-av3-oi:active { background: rgba(255, 255, 255, .08); }
+.bas-av3-oi svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: .8; }
+.bas-av3-oi.neg { color: #FF6B6B; }
+/* botões atrás do aviso: o bloco inteiro é o toque */
+.bas-av3-acs button { display: grid; place-items: center; touch-action: manipulation; }
+.bas-gp-f { overscroll-behavior: contain; }
+.bas-av3-vz { position: relative; } .bas-av3-vz .bas-av3-cif { top: auto; right: 26px; bottom: calc(100% - 10px); } /* sem avisos: de pé na borda do cartão */
+.bas-av3-vz .bas-av3-cif span { display: block; width: 100%; height: 100%; border-radius: 0; background: none; }
+/* de pé na borda de cima do botão (só os pés encostam), na ponta direita */
+.bas-av3-cn .bas-av3-cif { right: 2px; bottom: calc(100% - 3px); }
+/* instituições no filtro: nome inteiro (até 2 linhas), sem reticências */
+.bas-filt-ins { width: auto; min-width: 84px; max-width: 112px; padding: 12px 10px 10px; }
+.bas-filt-ins b { white-space: normal; overflow: visible; text-overflow: clip; text-align: center; line-height: 1.15; font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.bas-filt-ins small { margin-top: -2px; }
+/* o cartão que "sai" do widget fica sempre por cima dos outros blocos, também durante a animação de entrada */
+.bas-secs > .bas-sec:has(.bas-wg-ct), .bas-secs > .bas-sec[data-sec="cartao"] { position: relative; z-index: 4; }
+/* ativo repetido (à mão x banco) */
+.bas-dup { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 12px; padding: 14px; border-radius: 22px; background: linear-gradient(160deg, rgba(255, 176, 32, .16), rgba(255, 176, 32, .05)); box-shadow: inset 0 0 0 .5px rgba(255, 196, 80, .35); }
+.bas-dup-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: #1A1200; background: linear-gradient(160deg, #FFD166, #F5A300); }
+.bas-dup-ic svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.bas-dup-t { display: grid; gap: 4px; min-width: 0; } .bas-dup-t > b { font-size: 15.5px; } .bas-dup-t small { font-size: 13.5px; line-height: 1.35; opacity: .8; } .bas-dup-t small b { font-weight: 700; opacity: 1; }
+.bas-dup-b { justify-self: start; margin-top: 6px; height: 38px; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; color: #1A1200; background: #FFC94D; cursor: pointer; transition: transform .3s cubic-bezier(.25, 1.6, .45, 1); } .bas-dup-b:active { transform: scale(.95); }
+.bas-dup-p { display: inline-flex; align-items: center; margin-right: 6px; padding: 1px 7px; border-radius: 999px; font-style: normal; font-size: 10.5px; font-weight: 700; color: #1A1200; background: #FFC94D; }
