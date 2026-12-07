@@ -6119,8 +6119,8 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 @keyframes bas-pf-flu { 0% { transform: translate(-5px, 4px) rotate(-5deg); } 50% { transform: translate(5px, -3px) rotate(4deg); } 100% { transform: translate(-3px, -6px) rotate(-2deg); } }
 /* tela inicial: azul mais alto (a folha começa mais embaixo), frase e Cifrão maiores */
 .bas[data-aba="inicio"] .bas-noite { padding-bottom: 58px; }
-.bas[data-aba="inicio"] .bas-fr { margin-top: 34px; font-size: clamp(32px, 9.2vw, 50px); padding-right: 96px; }
-.bas-fr-cif { width: 218px; height: 218px; right: -26px; }
+.bas[data-aba="inicio"] .bas-fr { margin-top: 34px; font-size: clamp(34px, 9.9vw, 54px); padding-right: 96px; }
+.bas-fr-cif { width: 218px; height: 218px; right: -38px; }
 .bas-fr-cif .cifrao { width: 218px; height: 218px; --cif-size: 218px; }
 .bas-fr-l { display: block; width: max-content; white-space: nowrap; } /* um verso por linha, nunca quebra (basFraseCabe ajusta o tamanho) */
 .bas-fr-l { display: block; width: max-content; white-space: nowrap; } /* um verso por linha, nunca quebra (basFraseCabe ajusta o tamanho) */
