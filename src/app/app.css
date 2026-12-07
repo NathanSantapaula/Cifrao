@@ -6124,3 +6124,15 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 .bas-fr-cif .cifrao { width: 218px; height: 218px; --cif-size: 218px; }
 .bas-fr-l { display: block; width: max-content; white-space: nowrap; } /* um verso por linha, nunca quebra (basFraseCabe ajusta o tamanho) */
 .bas-fr-l { display: block; width: max-content; white-space: nowrap; } /* um verso por linha, nunca quebra (basFraseCabe ajusta o tamanho) */
+/* bolha do perfil orbita a foto como a lua da fantasia do Cifrão: elipse inclinada, volta a cada 6 s, sempre no vidro igual ao olho do Início */
+@property --pf-orb { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+@keyframes bas-pf-orb { to { --pf-orb: 360deg; } }
+@media (prefers-reduced-motion: no-preference) {
+  .bas-pf-av { isolation: isolate; }
+  .bas-pf-foto { position: relative; z-index: 1; }
+  .bas-pf-bo { z-index: auto; }
+  .bas-pf-b:nth-child(n) { --x: 0px; --y: 0px; }
+  /* órbita desenhada pelo Nathan: inclinada 31° (sobe para a direita), passa atrás pelo alto da foto e na frente cruzando o meio; folga mínima 8 px da câmera, do sino e do nome */
+  .bas-pf-av.abre .bas-pf-b { z-index: 2; z-index: calc(1 + sign(sin(var(--pf-orb)))); animation: bas-pf-orb 6s linear calc(var(--k) * -1.5s) infinite;
+    transform: translate(calc(cos(var(--pf-orb)) * 77.9px + sin(var(--pf-orb)) * 11.7px - 17px), calc(sin(var(--pf-orb)) * 19.5px - cos(var(--pf-orb)) * 46.8px - 22.7px)) scale(calc(1 + .25 * sin(var(--pf-orb)))); }
+}
