@@ -658,8 +658,9 @@ function basGastos() {
   const quando = (l) => { if (l.conta) return l.parcela ? `parcela ${l.parcela.i} de ${l.parcela.n}` : `todo mês · ${MES[l.mm].toLowerCase()}`; const d = E.parseDataISO(l.data); const hj = new Date(); const ont = new Date(hj - 864e5);
     return d.ano === hj.getFullYear() && d.mes === hj.getMonth() && d.dia === hj.getDate() ? 'Hoje' : d.ano === ont.getFullYear() && d.mes === ont.getMonth() && d.dia === ont.getDate() ? 'Ontem' : `${d.dia} ${MES[d.mes].toLowerCase()}`; };
   const linha = (l) => `<li><button class="bas-ult-l" ${l.conta ? basIr('gasto-ver', { id: l.id, op: 'conta', modo: l.mm }) : basIr('gasto-ver', { id: l.id })}><span class="bas-ult-ic bas-catic-i">${basCatIc(l.area)}</span><span class="bas-ult-n"><b>${esc(l.desc || l.area)}</b><small>${esc(quando(l))} · ${esc(l.area)}</small></span><span class="org-vc"><b class="bas-ult-v">${brl(Math.abs(l.valor))}</b>${l.conta ? '' : orgPill(l)}</span></button></li>`;
-  secs.ultimos = todos.length ? basSecao('Últimos gastos', todos.length > 5 ? `<button class="bas-ult-ver" data-act="bas-ult-todos">Ver tudo</button>` : '',
-    `<ul class="card bas-ult">${todos.slice(0, 5).map(linha).join('')}</ul>${todos.length > 5 ? `<template id="bas-ult-tpl"><ul class="bas-ult">${todos.map(linha).join('')}</ul></template>` : ''}`) : '';
+  // como o "Investido": a lista no cartão e, no pé, o botão que abre entradas e gastos mês a mês (basGmPop)
+  const gBt = `<button class="bas-mais" data-act="bas-gm-pop">Ver entradas e gastos do ano</button>`;
+  secs.ultimos = basSecao('Últimos gastos', '', `<div class="card bas-inv-bl bas-gm-w">${todos.length ? `<ul class="bas-ult">${todos.slice(0, 5).map(linha).join('')}</ul>` : `<div class="bas-inv-vz"><b>Nenhum gasto ${esc(basJanFrase())}</b><small>Quando você gastar, aparece aqui.</small></div>`}${gBt}</div>`);
   return `<div class="bas-pg bas-pg-g"><div class="bas-gt-bg">${basTopo()}
     ${basGastoTopoHtml(sai, orc)}</div><div class="bas-gt-folha">${basNaBarra('entradas') ? '' : `<div class="bas-pg-per bas-gt-acoes"><button class="bas-circ bas-en-bt" ${basIr('entradas')}>${I_ENTRADA}<span>Entradas</span></button></div>`}${basOrdenar('gastos', secs)}</div></div>`;
 }
@@ -770,8 +771,8 @@ function basPerfil() {
   const cli = S.isAdmin && Store.mode === 'cloud' ? basSecao('Consultor', '', `<ul class="bas-ativ">${basRow(basIr('clientes'), I.clientes, 'Clientes', 'Cadastros e planos', I.chev)}</ul>`) : '';
   // Perfil no jeito de app: degradê azul no alto com fechar, a foto com a câmera, o nome e "Editar perfil"; embaixo, a folha com as opções em lista
   const lin = (a, icone, nome, dir) => `<li><button class="bas-pf-li" ${a}><span class="bas-pf-ic" aria-hidden="true">${icone}</span><span class="bas-pf-nm">${nome}</span>${dir || ''}${I.chev}</button></li>`;
-  const topoPf = `<div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button class="bas-circ bas-pf-volta" data-act="bas-aba" data-v="${esc(S.basAbaAntes || 'inicio')}" aria-label="Fechar">${I.x}</button><span class="bas-pf-hr"><button class="bas-circ bas-pf-duv" ${basIr('duvidas')} aria-label="Dúvidas">?</button></span></header>
-    <div class="bas-pf-eu"><div class="bas-pf-av${S.basPfBolhas !== false ? ' abre' : ''}"><button class="bas-pf-foto" data-act="bas-pf-bolhas" aria-expanded="${S.basPfBolhas !== false}" aria-label="Atalhos: Globo, Saúde e Constância">${avatarHtml(p)}</button><label class="bas-pf-pen" for="av-file" aria-label="Trocar a foto de perfil">${I_CAM}</label><span class="bas-pf-bo">${basPfBolhas()}</span></div><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+  const topoPf = `<div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button class="bas-circ bas-pf-volta" data-act="bas-aba" data-v="${esc(S.basAbaAntes || 'inicio')}" aria-label="Fechar">${I.x}</button><span class="bas-pf-hr"><button class="bas-circ bas-pf-sino" ${basIr('avisos-tela')} aria-label="Avisos${basAvisosNovos() ? `: ${basAvisosNovos()} novos` : ''}">${I_IA_SINO}${basAvisosNovos() ? '<i class="bas-iax-pt"></i>' : ''}</button><button class="bas-circ bas-pf-duv" ${basIr('duvidas')} aria-label="Dúvidas">?</button></span></header>
+    <div class="bas-pf-eu"><div class="bas-pf-av${S.basPfBolhas !== false ? ' abre' : ''}"><button class="bas-pf-foto" data-act="bas-pf-bolhas" aria-expanded="${S.basPfBolhas !== false}" aria-label="Atalho: Globo">${avatarHtml(p)}</button><label class="bas-pf-pen" for="av-file" aria-label="Trocar a foto de perfil">${I_CAM}</label><span class="bas-pf-bo">${basPfBolhas()}</span></div><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <b>${esc(p.nome || 'Você')}</b>${p.email ? `<small>${esc(p.email)}</small>` : ''}</div></div>`;
   const lista = `<ul class="card bas-pf-l">${lin(basIr('perfil'), I.user, 'Dados pessoais')}${lin(basIr('perfil-inv'), I.inv, 'Perfil de investidor', `<small>${esc((S.profile.perfilInvestidor && E.PERFIS[S.profile.perfilInvestidor.resultado] || {}).nome || 'Fazer o teste')}</small>`)}${lin(basIr('planejamento'), I_PLANO, 'Planejamento', `<small>${instMinhas().length} ${instMinhas().length === 1 ? 'banco' : 'bancos'}</small>`)}${lin(basIr('config'), I_ENG, 'Configurações')}</ul>`;
   return `<div class="bas-pg bas-pg-p">${topoPf}<div class="bas-gt-folha bas-pf-folha">${lista}${basPlanoCard()}
@@ -782,8 +783,7 @@ function basPerfil() {
 // tocar na foto do Perfil abre bolhas flutuando em volta dela, cada uma leva a uma tela
 const I_PF_SAUDE = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M4.3 11.4l.3 .5 6.7 8.1 .4 .2 .2 .1 .3 0 .3-.2 .2-.1 6.7-8.3 .3-.3 .3-.8 .2-.7 .1-.7-.1-.8-.2-.7-.3 .2-.4 0-.4-.1-.4-.2-.3-.5-.4-1.1-.9-.3-.4-.2-.3-.3-.3-.5-.9 .1-.6 .2-.7 .2-.5 .3-.5 .5-.7 .9-.7-.9-.5-.5-.6-.3-.7-.3-.7-.1-.7-.1-.7 .1-.5 .1-.7 .3-.7 .4-.5 .5-.4 .4-.4 .7-.3 .7-.1 .5-.1 .8 .1 .6 .1 .7z"/><path fill-opacity=".42" d="M17 4.4l.1 .1 .1 .1 1.1 .3 .3 .2 .2 .3 .4 1.3 .2 .1 .2-.1 .4-1.3 .2-.3 .3-.2 1.1-.3 .1-.1 .1-.1-.1-.1-.1-.1-1.1-.3-.3-.2-.2-.3-.4-1.3-.2-.1-.2 .1-.4 1.3-.2 .3-.3 .2-1.1 .3-.1 .1z"/></g>');
 const I_PF_SEQ = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M13.5 4.9l-.2-.5-.2-.2-.2-.2-.3-.1-.3 .1-.5 .2-6.6 8-.2 .4-.1 .3 .2 .5 .2 .2 .5 .2 5.2 0-.6 5.2 .1 .5 .2 .2 .3 .2 .3 .1 .5-.1 .4-.3 6.6-8 .2-.4 .1-.3-.2-.5-.4-.3-.3-.1-5.2 0z"/><path fill-opacity=".42" d="M16.9 18.6l.2 .2 1.3 .4 .3 .2 .1 .3 .4 1.2 .1 .1 .1 .1 .2-.2 .4-1.3 .2-.3 .3-.1 1.2-.4 .1-.1 .1-.1-.2-.2-1.3-.4-.3-.2-.1-.3-.4-1.2-.1-.1-.1-.1-.2 .2-.4 1.3-.2 .3-.3 .1-1.2 .4-.1 .1z"/></g>');
-const basPfBolhas = () => [[typeof aberturaPode === 'function' && aberturaPode() ? 'data-act="bas-globo"' : '', typeof I_GLOBO === 'string' ? I_GLOBO : I.geral, 'Globo', '#3E6BFF'], [basIr('saude'), I_PF_SAUDE, 'Saúde', '#22C55E'],
-  [basIr('sequencia'), I_PF_SEQ, 'Constância', '#F5A623']].filter((b) => b[0])
+const basPfBolhas = () => [[typeof aberturaPode === 'function' && aberturaPode() ? 'data-act="bas-globo"' : '', typeof I_GLOBO === 'string' ? I_GLOBO : I.geral, 'Globo', '#3E6BFF']].filter((b) => b[0])
   .map(([a, i, n, c], k) => `<button class="bas-circ bas-pf-b" ${a} style="--k:${k};--c:${c}" tabindex="${S.basPfBolhas !== false ? 0 : -1}" aria-label="${n}"><span class="bas-pf-bi">${i}</span></button>`).join('');
 // ícones pequenos embaixo de cada resposta do assistente: copiar, avaliar, ouvir e compartilhar
 const iaIcT = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -1169,7 +1169,7 @@ function basIaTela() {
   const ola = `<div class="bas-iax-ola"><h2>Oi${nome ? `, <span>${esc(nome)}</span>` : ''}</h2><p>Pergunte o que quiser sobre o seu dinheiro.</p></div>
     <div class="bas-iax-mq" role="group" aria-label="Sugestões de perguntas">${MQ.map((r, i) => `<div class="bas-iax-mr${i % 2 ? ' volta' : ''}"><div>${r.map(chip).join('')}${r.map(chip).join('').replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')}</div></div>`).join('')}</div>`;
   return `<div class="bas-iax" style="--ico:url('${new URL('assets/img/icon-192.png', document.baseURI).href}')"><span class="bas-iax-brilho" aria-hidden="true"></span>
-    <header class="bas-iax-h"><button class="bas-iax-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><span class="bas-iax-hr bas-iax-hc"><button class="bas-iax-b" ${basIr('avisos-tela')} aria-label="Avisos${av ? `: ${av} novos` : ''}">${I_IA_SINO}${av ? '<i class="bas-iax-pt"></i>' : ''}</button><span class="bas-iax-pl"><button class="bas-iax-b" data-act="ia-novo" aria-label="Nova conversa">${I_IA_NOVO}</button><button class="bas-iax-b" ${basIr('ia-hist')} aria-label="Histórico">${I_IA_HIST}</button></span></span></header>
+    <header class="bas-iax-h"><button class="bas-iax-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><span class="bas-iax-hr bas-iax-hc"><span class="bas-iax-pl"><button class="bas-iax-b" data-act="ia-novo" aria-label="Nova conversa">${I_IA_NOVO}</button><button class="bas-iax-b" ${basIr('ia-hist')} aria-label="Histórico">${I_IA_HIST}</button></span></span></header>
     <div class="bas-iax-topo"><span class="bas-iax-orb" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span><p class="bas-iax-st" aria-live="polite"><span class="ok" data-cif-st>Como posso ajudar?</span><span class="pe">Pensando…</span></p></div>
     ${ola}
     <div class="ia-log bas-iax-log" data-ia-log="b" role="log" aria-live="polite">${st.msgs.length ? iaLogHtml('b') : ''}</div>
@@ -1727,15 +1727,23 @@ function basTelaObjetivo(o) {
     ${basSw('foco', 'Meu objetivo principal', 'Aparece na aba Investir.', !g || g.id === S.profile.objetivoFoco)}`, { excluir: g ? 'Excluir objetivo' : '' });
 }
 function basTelaCategoria(o) {
-  const m = S.mes; const area = o.area; const tot = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m)[area] || 0;
-  const contas = basContas(m).itens.filter((x) => (x.area || 'Outros') === area); const lanc = basLancMes(m).filter((l) => (l.area || 'Outros') === area);
+  // o mês vem das barras do topo (o.m) ou de quem abriu (o.mes); o.inst filtra por banco ('-' = sem banco)
+  const m = o.m != null ? +o.m : o.mes != null && o.mes !== '' ? +o.mes : S.mes; const area = o.area; const carry = E.carryItems(S.plans, S.year);
+  const porMes = MES.map((_, mm) => E.gastosAreaMes(S.plan, carry, mm)[area] || 0); const mx = Math.max(1, ...porMes); const ult = S.year === NOW_Y ? NOW_M : 11;
+  const contas0 = basContas(m).itens.filter((x) => (x.area || 'Outros') === area); const lanc0 = basLancMes(m).filter((l) => (l.area || 'Outros') === area);
+  const insts = [...new Set(contas0.filter((x) => !x.pago).concat(lanc0).map((x) => x.inst || '-'))]; const fi = insts.includes(o.inst) ? o.inst : '';
+  const daInst = (x) => !fi || (x.inst || '-') === fi; const contas = contas0.filter(daInst); const lanc = lanc0.filter(daInst);
+  const tot = fi ? contas.filter((x) => !x.pago).reduce((t, x) => t + (+x.valor || 0), 0) + lanc.reduce((t, l) => t + Math.abs(+l.valor || 0), 0) : porMes[m];
+  const barras = porMes.map((v, i) => `<button class="in${i === m ? ' on' : ''}${i > ult ? ' fut' : ''}" data-act="bas-cat-mes" data-m="${i}" style="--h:${v > 0.005 ? Math.max(6, (v / mx) * 78).toFixed(1) : 3}%" aria-label="${MES_LONGO[i]}: ${esc(brl(v))}" aria-pressed="${i === m}"><i></i><b>${MES[i][0]}</b></button>`).join('');
+  const chips = insts.length > 1 ? `<div class="bas-cat-fi" role="group" aria-label="Filtrar por banco"><button data-act="bas-cat-inst" data-v="" aria-pressed="${!fi}">Todos</button>${insts.map((k) => `<button data-act="bas-cat-inst" data-v="${esc(k)}" aria-pressed="${k === fi}">${k === '-' ? 'Sem banco' : `${instIcone(k)}${esc((instDe(k) || [])[1] || k)}`}</button>`).join('')}</div>` : '';
   const ics = `<template id="bas-catic-tpl"><div class="bas-catic-g bas-catic-tela" role="group" aria-label="Ícone da categoria">${Object.keys(BAS_CAT_IC).map((k) => `<button class="${k === basCatIcId(area) ? 'on' : ''}" data-act="bas-cat-ic" data-area="${esc(area)}" data-v="${k}" aria-label="${esc(BAS_CAT_IC[k][0])}" aria-pressed="${k === basCatIcId(area)}">${ic(BAS_CAT_IC[k][1])}</button>`).join('')}</div></template>`;
   const n = contas.filter((x) => !x.pago).length + lanc.length;
   return `<div class="bas-pg bas-pg-cat"><div class="bas-gt-bg bas-pt-bg bas-cat-bg">
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>${esc(area)}</b><span class="bas-noite-r"><button class="bell bas-cal-b" data-act="bas-cat-ed" aria-label="Editar o ícone" title="Editar o ícone">${I.edit}</button>${olhoHtml()}</span></header>
-    <div class="bas-cat-top"><span class="bas-cat-ic" aria-hidden="true">${basCatIc(area)}</span><small class="bas-pv2-k">Gastos em ${esc(MES_LONGO[m])}</small><b class="bas-pv2-t">${basCent(tot)}</b>${basCatLim(area, tot)}</div>
-  </div><div class="bas-gt-folha">
-    ${n ? basSecao('Gastos', `<small class="bas-pv2-q">${n}</small>`, `<ul class="bas-ativ">${contas.filter((x) => !x.pago).map(basContaLinha).join('')}${lanc.map(basLancLinha).join('')}</ul>`) : basCard(basVazio(`Nenhum gasto em ${esc(area)} em ${esc(MES_LONGO[m])}.`))}
+    <div class="bas-cat-top"><span class="bas-cat-ic" aria-hidden="true">${basCatIc(area)}</span><small class="bas-pv2-k">Gastos em ${esc(MES_LONGO[m])}${fi ? ` · ${esc(fi === '-' ? 'sem banco' : (instDe(fi) || [])[1] || fi)}` : ''}</small><b class="bas-pv2-t">${basCent(tot)}</b>
+      <div class="bas-pv2-g bas-cat-g" role="group" aria-label="Gastos da categoria mês a mês. Toque num mês.">${barras}</div>${basCatLim(area, porMes[m])}</div>
+  </div><div class="bas-gt-folha">${chips}
+    ${n ? basSecao('Gastos', `<small class="bas-pv2-q">${n}</small>`, `<ul class="bas-ativ">${contas.filter((x) => !x.pago).map(basContaLinha).join('')}${lanc.map(basLancLinha).join('')}</ul>`) : basCard(basVazio(`Nenhum gasto em ${esc(area)} em ${esc(MES_LONGO[m])}${fi ? ' nesse banco' : ''}.`))}
   </div></div>${ics}`;
 }
 const I_CAM = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M9.3 4l-.5 .2-.3 .1-.4 .4-.1 .3-.2 .5 0 1.5-2.2 0-.6 .2-.6 .2-.6 .4-.4 .4-.4 .4-.4 .6-.2 .6-.2 .6 0 .6 0 5.8 0 .6 .2 .6 .2 .6 .4 .6 .4 .4 .4 .4 .6 .4 .6 .2 .6 .2 .6 0 11.6 0 .6 0 .6-.2 .6-.2 .6-.4 .4-.4 .4-.4 .4-.6 .2-.6 .2-.6 0-.6 0-5.8 0-.6-.2-.6-.2-.6-.4-.6-.4-.4-.4-.4-.6-.4-.6-.2-.6-.2-.6 0-1.6 0 0-1.5-.2-.5-.3-.5-.5-.3-.2-.1-.6-.1zM19.2 10.2l0 .3-.3 .4-.2 .2-.5 .1-.5-.1-.2-.2-.3-.4 0-.3 0-.3 .3-.4 .2-.2 .5-.1 .5 .1 .2 .2 .3 .4zM16.6 13.6l-.1 .7-.1 .7-.3 .7-.4 .6-.4 .6-.6 .4-.6 .4-.7 .3-.7 .1-.7 .1-.7-.1-.7-.1-.7-.3-.6-.4-.6-.4-.4-.6-.4-.6-.3-.7-.1-.7-.1-.7 .1-.7 .1-.7 .3-.7 .4-.6 .4-.6 .6-.4 .6-.4 .7-.3 .7-.1 .7-.1 .7 .1 .7 .1 .7 .3 .6 .4 .6 .4 .4 .6 .4 .6 .3 .7 .1 .7z"/><path fill-opacity=".42" d="M15.4 13.6l0-.5-.2-.6-.2-.4-.2-.5-.4-.4-.4-.4-.5-.2-.4-.2-.6-.2-.5 0-.5 0-.6 .2-.4 .2-.5 .2-.4 .4-.4 .4-.2 .5-.2 .4-.2 .6 0 .5 0 .5 .2 .6 .2 .4 .2 .5 .4 .4 .4 .4 .5 .2 .4 .2 .6 .2 .5 0 .5 0 .6-.2 .4-.2 .5-.2 .4-.4 .4-.4 .2-.5 .2-.4 .2-.6z"/></g>');
@@ -3767,9 +3775,10 @@ function basArLigar() {
   const wt = F.map((f) => Math.max(f[4], 0.06)); const sw = wt.reduce((x, y) => x + y, 0) || 1; const ini = [0]; wt.forEach((w, i) => ini.push(ini[i] + w / sw)); const fim = ini[F.length];
   if (!F.length) poe('path', { d: arc(A0, A0 - SW), style: `fill:none;stroke:rgba(255,255,255,.2);stroke-width:${W};stroke-linecap:round` });
   // cada parte: corpo branco que esfria para um azul-gelo embaixo, com um fio de luz na borda de fora
-  poe('defs', {}).innerHTML = `<linearGradient id="bas-gg-gr" gradientUnits="userSpaceOnUse" x1="0" y1="${CY - R - W}" x2="0" y2="${CY + R}"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#F4F7FF"/><stop offset="1" style="stop-color:var(--bas-luz-1, #AFC4FF)"/></linearGradient>`;
-  const SG = F.map((_, i) => { const g0 = ang(ini[i]) - (i ? GAP : 0), g1 = ang(ini[i + 1]) + (i < F.length - 1 ? GAP : 0); const gr = poe('g', { class: 'bas-gg-sg' });
-    [[arc(g0, g1), W, 'url(#bas-gg-gr)'], [arc(g0 - 2, g1 + 2, R + W * 0.2), W * 0.2, 'rgba(255,255,255,.75)']].forEach(([d, w, c]) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('d', d); p.setAttribute('style', `fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round`); gr.appendChild(p); });
+  poe('defs', {}).innerHTML = `<linearGradient id="bas-gg-gr" gradientUnits="userSpaceOnUse" x1="0" y1="${CY - R - W}" x2="0" y2="${CY + R}"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#F4F7FF"/><stop offset="1" style="stop-color:var(--bas-luz-1, #AFC4FF)"/></linearGradient><pattern id="bas-gg-lis" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="1" y1="0" x2="1" y2="7" style="stroke:#fff;stroke-width:1.8;stroke-opacity:.92"/></pattern>`;
+  const SG = F.map((_, i) => { const g0 = ang(ini[i]) - (i ? GAP : 0), g1 = ang(ini[i + 1]) + (i < F.length - 1 ? GAP : 0); const mg = ((g0 + g1) / 2) * Math.PI / 180; const gr = poe('g', { class: 'bas-gg-sg', style: `--dx:${(Math.cos(mg) * 9).toFixed(1)}px;--dy:${(-Math.sin(mg) * 9).toFixed(1)}px` });
+    // c: corpo, b: fio de luz, l: listras (só aparecem nas partes apagadas, como na Carteira)
+    [[arc(g0, g1), W, 'url(#bas-gg-gr)', 'c'], [arc(g0 - 2, g1 + 2, R + W * 0.2), W * 0.2, 'rgba(255,255,255,.75)', 'b'], [arc(g0, g1), W, 'url(#bas-gg-lis)', 'l']].forEach(([d, w, c, cl]) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', cl); p.setAttribute('d', d); p.setAttribute('style', `fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round`); gr.appendChild(p); });
     return gr; });
   if (!F.length) return;
   // entrada de caneta: cada fonte é traçada em sequência ao longo do arco (tempo pelo tamanho), o fio de luz vem logo atrás e o anel pulsa no fim
@@ -3777,10 +3786,10 @@ function basArLigar() {
   if (!menosAr) { SG.forEach((g, i) => { g.style.setProperty('--d', `${Math.round(80 + (ini[i] / fim) * DUR)}ms`); g.style.setProperty('--t', `${Math.max(140, Math.round(((ini[i + 1] - ini[i]) / fim) * DUR))}ms`); g.querySelectorAll('path').forEach((p) => p.setAttribute('pathLength', '1')); });
     el.style.setProperty('--fim', `${80 + DUR}ms`); el.classList.add('entra'); setTimeout(() => el.classList.remove('entra'), DUR + 900); }
   const k = el.querySelector('.bas-gg-k'), v = el.querySelector('.bas-gg-v'), s = el.querySelector('.bas-gg-s'); let sel = -1;
-  const total = () => { sel = -1; SG.forEach((p) => p.classList.remove('apaga')); k.textContent = el.dataset.tk; v.textContent = el.dataset.t;
+  const total = () => { sel = -1; SG.forEach((p) => p.classList.remove('apaga', 'on')); k.textContent = el.dataset.tk; v.textContent = el.dataset.t;
     s.textContent = F.length > 1 ? `${F.length} fontes · toque no arco` : `Tudo de ${F[0][0]}`; el.setAttribute('aria-valuenow', 0); };
   const escolhe = (i) => {
-    i = (i + F.length) % F.length; sel = i; const f = F[i]; SG.forEach((p, j) => p.classList.toggle('apaga', j !== i));
+    i = (i + F.length) % F.length; sel = i; const f = F[i]; SG.forEach((p, j) => { p.classList.toggle('apaga', j !== i); p.classList.toggle('on', j === i); });
     k.textContent = `${f[2]} do que entrou`; v.textContent = f[5];
     s.innerHTML = `${esc(f[0])}${f[3] == null || !q ? '' : f[3] === 0 ? `, igual a ${esc(q)}` : `, ${f[3] > 0 ? 'subiu' : 'caiu'} <b class="${f[3] > 0 ? 'up' : 'dn'}">${f[3] > 0 ? '↑' : '↓'} ${Math.abs(f[3])}%</b> contra ${esc(q)}`}`;
     el.setAttribute('aria-valuenow', i + 1); el.setAttribute('aria-valuetext', `${f[0]}, ${f[5]}, ${f[2]}`);
@@ -3910,6 +3919,34 @@ function basApPop() {
   const velho = document.querySelector('.bas-gp.bas-ap'); if (velho) { velho.querySelector('.bas-ap-c').innerHTML = html; anoVis(); return; }
   document.querySelector('.bas-gp')?.remove();
   const w = document.createElement('div'); w.className = 'bas-gp bas-pp bas-ap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Aportes do ano');
+  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><div class="bas-ap-c">${html}</div></div>`; anoVis();
+  document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
+  const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
+  requestAnimationFrame(() => w.classList.add('on'));
+}
+// entradas e gastos mês a mês, no molde dos Aportes: ano, barras dos gastos, o que entrou (por fonte) e o que saiu (por categoria)
+function basGmPop() {
+  const anos = Object.keys(S.plans).map(Number).filter((y) => { const p = S.plans[y]; return (p.lancamentos || []).length || (p.rendas || []).length || (p.despesas || []).length; }).sort((x, y) => x - y);
+  const Y = anos.includes(S.basGmAno) ? S.basGmAno : S.year; const P = S.plans[Y] || S.plan; const C = Y === S.year ? S.C : E.compute(P, planCtx(Y)); const aqui = Y === S.year;
+  const vals = C.despesas; const ren = C.rendas; const mx = Math.max(1, ...vals); const ult = Y === NOW_Y ? NOW_M : 11;
+  const sel = S.basGmMes != null ? S.basGmMes : aqui ? S.mes : Math.max(0, vals.map((v) => v > 0.005).lastIndexOf(true));
+  const barras = vals.map((x, i) => `<button class="in${i === sel ? ' on' : ''}${i > ult ? ' fut' : ''}" data-act="bas-gm-mes" data-m="${i}" style="--h:${x > 0.005 ? Math.max(6, (x / mx) * 78).toFixed(1) : 3}%" aria-label="${MES_LONGO[i]}: ${esc(brl(x))}" aria-pressed="${i === sel}"><i></i><b>${MES[i][0]}</b></button>`).join('');
+  const fontes = (P.rendas || []).map((r) => ({ r, t: +((r.valores || [])[sel]) || 0 })).filter((x) => x.t > 0.005).sort((x, y) => y.t - x.t);
+  const ar = E.gastosAreaMes(P, E.carryItems(S.plans, Y), sel); const cats = Object.keys(ar).map((k) => ({ k, t: ar[k] })).filter((x) => x.t > 0.005).sort((x, y) => y.t - x.t);
+  const tE = fontes.reduce((t, x) => t + x.t, 0); const tS = cats.reduce((t, x) => t + x.t, 0);
+  const linha = (ir, icone, nome, sub, v, tot) => `<li><button ${aqui ? ir : 'disabled'}>${icone}<span class="bas-ap3-n"><b>${esc(nome)}</b><small>${sub}<em>${pct(tot > 0 ? v / tot : 0)}</em></small><i style="--p:${tot > 0 ? Math.max(4, (v / tot) * 100).toFixed(1) : 0}%"></i></span><b class="bas-ap3-v">${basCent(v)}</b></button></li>`;
+  const UP = '<svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg>'; const DN = '<svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg>';
+  const grupo = (cls, tit, l, tot, seta) => (l.length ? `<section class="bas-ap3-gr ${cls}"><header><span class="bas-ap3-seta" aria-hidden="true">${seta}</span><b>${tit}</b><em>${basCent(tot)}</em></header><ul>${l.join('')}</ul></section>` : '');
+  const lE = fontes.map((x, i) => linha(basIr('entrada', { id: x.r.id }), `<span class="bas-ct-lg bas-ren-ic" style="--bc:${PAL[i % 6]}">${ic(BAS_REN_IC[basRenIcId(x.r)][1])}</span>`, x.r.nome, basRenOrigens(x.r, sel, sel), x.t, tE));
+  const lS = cats.map((x) => linha(basIr('categoria', { area: x.k, mes: sel }), `<span class="bas-ct-lg bas-catic-i">${basCatIc(x.k)}</span>`, x.k, '', x.t, tS));
+  const corpo = lE.length || lS.length ? grupo('in', 'Entrou', lE, tE, UP) + grupo('out', 'Gastou', lS, tS, DN) : `<p class="bas-ap-vz">Nada anotado em ${MES_LONGO[sel].toLowerCase()}.</p>`;
+  const html = `<div class="bas-ap3-top">${anos.length > 1 ? `<div class="bas-ap3-anos" role="group" aria-label="Ano">${anos.map((y) => `<button data-act="bas-gm-ano" data-v="${y}" aria-pressed="${y === Y}">${y}</button>`).join('')}</div>` : ''}<small>Gastos · ${cap(MES_LONGO[sel])} ${Y}</small><b>${basCent(vals[sel] || 0)}</b>
+      <div class="bas-ap3-ch"><span class="in">${UP}${brl0(ren[sel] || 0)}</span><span class="out">${DN}${brl0(vals[sel] || 0)}</span><span class="ano">${brl0(vals.reduce((t, x) => t + x, 0))} no ano</span></div></div>
+    <div class="bas-pv2-g bas-ap-g2" role="group" aria-label="Gastos de cada mês. Toque num mês.">${barras}</div>${corpo}`;
+  const anoVis = () => requestAnimationFrame(() => { const b = document.querySelector('.bas-gm .bas-ap3-anos [aria-pressed="true"]'); if (b) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.clientWidth / 2 + b.offsetWidth / 2; });
+  const velho = document.querySelector('.bas-gp.bas-gm'); if (velho) { velho.querySelector('.bas-ap-c').innerHTML = html; anoVis(); return; }
+  document.querySelector('.bas-gp')?.remove();
+  const w = document.createElement('div'); w.className = 'bas-gp bas-pp bas-ap bas-gm'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Entradas e gastos do ano');
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><div class="bas-ap-c">${html}</div></div>`; anoVis();
   document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
@@ -4441,6 +4478,10 @@ function basAcao(act, ds, el) {
     case 'bas-ccn-banco': if (instDe(ds.v)) { S.basCcNovo = ds.v; basSom('toque'); render(); } return true;
     case 'bas-ccn-ok': if (instDe(ds.id)) { instMinhaAlternar(ds.id, true); S.basCcNovo = null; basRetorno('ok'); basFechar(); toast(`Cartão ${instDe(ds.id)[1]} adicionado.`); } return true;
     case 'bas-gp-fechar': basGastoFechar(); return true;
+    case 'bas-cat-mes': case 'bas-cat-inst': { const t = basPilha()[basPilha().length - 1]; if (t) { if (act === 'bas-cat-mes') t.m = +ds.m; else t.inst = ds.v; } basSom('toque'); render(); return true; }
+    case 'bas-gm-pop': S.basGmAno = null; S.basGmMes = ds.m != null ? +ds.m : null; basGmPop(); return true;
+    case 'bas-gm-mes': S.basGmMes = +ds.m; basSom('toque'); basGmPop(); return true;
+    case 'bas-gm-ano': S.basGmAno = +ds.v; S.basGmMes = null; basSom('toque'); basGmPop(); return true;
     case 'bas-prov-pop': basProvPop(ds.id, +ds.de, +ds.ate); return true;
     case 'bas-ap-mes': S.basApMes = +ds.m; basSom('toque'); basApPop(); return true;
     case 'bas-ap-pop': S.basApMes = null; S.basApAno = null; basApPop(); return true;

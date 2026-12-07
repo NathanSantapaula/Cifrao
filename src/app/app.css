@@ -3919,7 +3919,13 @@ html.tema-anim body[data-ui="basico"], html.tema-anim body[data-ui="basico"] *, 
 .bas-gg .bas-ar-bt { pointer-events: auto; }
 .bas-gg-tx { left: 20%; right: 20%; gap: 6px; } .bas-gg-k { font-size: 14px; } .bas-gg-v { font-size: min(32px, 8.4vw); font-weight: 650; letter-spacing: -.015em; } .bas-gg-s { font-size: 13.5px; max-width: 200px; }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-gg-svg { filter: url(#bas-tinta); }
-.bas-gg-sg.apaga { opacity: .45; }
+.bas-gg-sg.apaga { opacity: 1; }
+/* Entradas como a Carteira: a parte escolhida sai um pouco para fora e brilha; as outras ficam em vidro com listras */
+.bas-gg-sg { transform: translate(0, 0); transition: transform 380ms cubic-bezier(.2, 1.3, .3, 1), filter 300ms; }
+.bas-gg-sg .l { opacity: 0; transition: opacity 300ms; } .bas-gg-sg :is(.c, .b) { transition: opacity 300ms; }
+.bas-gg-sg.apaga { filter: none; } .bas-gg-sg.apaga .c { opacity: .14; } .bas-gg-sg.apaga .b { opacity: 0; } .bas-gg-sg.apaga .l { opacity: .42; }
+.bas-gg-sg.on { transform: translate(var(--dx), var(--dy)); filter: drop-shadow(0 0 14px color-mix(in srgb, var(--bas-ciano-1, rgb(160, 225, 255)) 75%, transparent)) drop-shadow(0 10px 18px rgba(0, 10, 60, .45)); }
+@media (prefers-reduced-motion: reduce) { .bas-gg-sg { transition: none; } }
 
 /* Assistente sem conversa: o vazio se divide acima do Cifrão e acima da caixa de pergunta (a caixa fica no pé da tela) */
 .bas-iax:not(:has(.bas-iax-log .ia-m)) .bas-iax-topo { margin-top: auto; }
@@ -6073,3 +6079,46 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 .bas-rol-f .inst-ic i.plana { -webkit-mask: none; mask: none; background: none; position: relative; } .bas-rol-f .inst-ic i.plana canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* trilho: cor de cartão escuro (ex.: XP) sumia no fundo preto */
 .bas-rol-tr i.on { background: color-mix(in srgb, var(--cb, var(--ink)) 60%, #fff); }
+
+/* categoria: o ícone flutua no azul (sobe e desce devagar, inclina de leve, a sombra acompanha) */
+.bas-cat-ic { animation: bas-cat-voa 4.6s ease-in-out infinite; }
+@keyframes bas-cat-voa { 0%, 100% { transform: translateY(2px) rotate(-3deg); filter: drop-shadow(0 8px 10px rgba(0, 10, 60, .35)); } 50% { transform: translateY(-9px) rotate(3deg); filter: drop-shadow(0 22px 18px rgba(0, 10, 60, .22)); } }
+@media (prefers-reduced-motion: reduce) { .bas-cat-ic { animation: none; } }
+/* categoria: barras do ano para trocar o mês e filtro por banco */
+.bas-cat-g { height: 120px; margin: 16px 0 14px; width: 100%; }
+.bas-cat-fi { display: flex; gap: 8px; overflow-x: auto; margin: 0 0 14px; padding: 2px 0; scrollbar-width: none; } .bas-cat-fi::-webkit-scrollbar { display: none; }
+.bas-cat-fi button { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 14px 0 8px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 650; color: var(--ink-2, rgba(255, 255, 255, .7)); background: color-mix(in srgb, var(--ink, #fff) 8%, transparent); cursor: pointer; }
+.bas-cat-fi button:first-child { padding-left: 14px; } .bas-cat-fi button[aria-pressed="true"] { color: #000; background: #fff; }
+.bas-cat-fi .inst-ic { width: 24px; height: 24px; border-radius: 7px; }
+/* Últimos gastos: as barras do ano no topo do cartão, como nos Aportes */
+.bas-gm-w { padding-top: 6px; } .bas-gm-w > .bas-ult { margin: 0; padding: 0; background: none; box-shadow: none; }
+.bas-gm .bas-ap3-gr li button:disabled { cursor: default; opacity: 1; }
+/* folhas mês a mês (Aportes e Gastos): fundo preto com o brilho azul da marca no alto, em vez do cinza */
+:root:not([data-theme="light"]) .bas-gp.bas-ap .bas-gp-f { background: radial-gradient(130% 55% at 50% 0%, color-mix(in srgb, var(--accent) 30%, transparent), transparent 72%), linear-gradient(180deg, #0A0C16 0%, #040509 100%); box-shadow: 0 -18px 50px -20px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255, 255, 255, .12); }
+:root:not([data-theme="light"]) .bas-gp.bas-ap .bas-ap3-gr { background: linear-gradient(180deg, rgba(255, 255, 255, .06), rgba(255, 255, 255, .02)); }
+/* rótulo sem caixa alta (os anos ficam na pílula de antes) */
+.bas-ap3-top small { font-size: 14px; font-weight: 550; letter-spacing: 0; text-transform: none; color: rgba(255, 255, 255, .6); }
+/* cabeçalho dos grupos: seta fina num círculo de vidro tingido, título mais leve */
+.bas-ap3-gr header { gap: 9px; }
+.bas-ap3-gr header b { font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .75); }
+.bas-ap3-seta { width: 24px; height: 24px; border-radius: 50%; }
+.bas-ap3-seta svg { width: 13px; height: 13px; stroke-width: 2.4; }
+.bas-ap3-gr.in .bas-ap3-seta { color: #6EE7A8; background: rgba(52, 211, 153, .14); box-shadow: inset 0 0 0 .5px rgba(110, 231, 168, .35); }
+.bas-ap3-gr.out .bas-ap3-seta { color: #FCA5A5; background: rgba(248, 113, 113, .14); box-shadow: inset 0 0 0 .5px rgba(252, 165, 165, .35); }
+.bas-gm .bas-ct-lg.bas-catic-i { display: grid; place-items: center; border-radius: 14px; color: #fff; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); } .bas-gm .bas-ct-lg.bas-catic-i svg { width: 20px; height: 20px; }
+/* folhas mês a mês: sem a faixa cinza nem a alça no alto, o fundo segue até a borda */
+.bas-gp.bas-ap .bas-gp-f > .bas-gp-alca::before { background: none; }
+.bas-gp.bas-ap .bas-gp-f > .bas-gp-alca::after { display: none; }
+/* perfil: o sino dos avisos ao lado do "?" (saiu do Assistente) */
+.bas-pf-sino { position: relative; color: #fff; } .bas-pf-sino svg { width: 22px; height: 22px; }
+.bas-pf-sino .bas-iax-pt { top: 8px; right: 9px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, #000); }
+/* bolhas do perfil: um pouco menores e voando mais (sobem e descem mais, derivam para os lados e inclinam) */
+.bas-pf-av.abre .bas-pf-b { scale: .88; animation: bas-pf-boia calc(2.6s + var(--k) * .45s) ease-in-out calc(600ms + var(--k) * 60ms) infinite alternate; }
+.bas-pf-av.abre .bas-pf-b:active { scale: .8; }
+@keyframes bas-pf-boia { from { margin-top: 0; } to { margin-top: -13px; } }
+@keyframes bas-pf-flu { 0% { transform: translate(-5px, 4px) rotate(-5deg); } 50% { transform: translate(5px, -3px) rotate(4deg); } 100% { transform: translate(-3px, -6px) rotate(-2deg); } }
+/* tela inicial: azul mais alto (a folha começa mais embaixo), frase e Cifrão maiores */
+.bas[data-aba="inicio"] .bas-noite { padding-bottom: 58px; }
+.bas[data-aba="inicio"] .bas-fr { margin-top: 34px; font-size: clamp(32px, 9.2vw, 50px); padding-right: 96px; }
+.bas-fr-cif { width: 196px; height: 196px; right: -22px; }
+.bas-fr-cif .cifrao { width: 196px; height: 196px; --cif-size: 196px; }
