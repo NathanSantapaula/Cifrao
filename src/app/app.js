@@ -4308,7 +4308,10 @@ function basSairConfirma() {
 function basExcluirConta() {
   basPerigo({ t: 'Excluir minha conta', alvo: 'Sua conta do Cifrão', sub: 'Ela fica guardada por 30 dias. Mudou de ideia? É só entrar de novo e cancelar.', ok: 'Excluir conta',
     itens: ['Entendo que saio agora e perco o acesso à minha conta.', 'Entendo que, em 30 dias, todos os anos de planejamento, gastos e investimentos são apagados.', 'Entendo que as conexões com bancos e a assinatura acabam junto.', 'Entendo que, passados os 30 dias, ninguém, nem o suporte, consegue recuperar.'],
-    onOk: () => { const em = new Date(Date.now() + 30 * 864e5); S.profile.exclusao = { pedida: new Date().toISOString(), em: em.toISOString() }; touch('profile');
+    onOk: async () => { const em = new Date(Date.now() + 30 * 864e5); S.profile.exclusao = { pedida: new Date().toISOString(), em: em.toISOString() };
+      /* as conexões com bancos acabam já (LGPD): depois dos 30 dias o servidor apaga a conta, mas não alcança a Pluggy */
+      for (const it of S.profile.pluggyItens || []) await Store.pluggy({ acao: 'remover', itemId: it.id }).catch(() => {});
+      S.profile.pluggyRemovidos = (S.profile.pluggyRemovidos || []).concat((S.profile.pluggyItens || []).map((x) => x.id)).slice(-50); S.profile.pluggyItens = []; touch('profile');
       basLimpar(); sair().then(() => toast(`Conta marcada para exclusão em ${dataBR(em.toISOString().slice(0, 10))}. Entre até lá para cancelar.`)).catch(() => {}); } });
 }
 // entrou com a exclusão marcada: passou o prazo, apaga de vez; senão, oferece cancelar (ou sair de novo)
@@ -4316,7 +4319,7 @@ function basExclusaoPendente() {
   const x = S.profile && S.profile.exclusao; if (!x || !S.user) return; const falta = Math.ceil((new Date(x.em) - Date.now()) / 864e5);
   if (falta <= 0) { excluirConta().catch(() => {}); return; }
   basPerigo({ t: 'Exclusão marcada', alvo: `Faltam ${falta} ${falta === 1 ? 'dia' : 'dias'}`, sub: `Sua conta será apagada em ${dataBR(String(x.em).slice(0, 10))}.`, ok: 'Manter conta', semRisco: true,
-    itens: [], onX: () => sair(), onOk: () => { delete S.profile.exclusao; touch('profile'); toast('Exclusão cancelada. Que bom ter você de volta.'); } });
+    itens: [], onX: () => sair(), onOk: () => { delete S.profile.exclusao; touch('profile'); toast('Exclusão cancelada. Que bom ter você de volta. Conecte seus bancos de novo em Contas conectadas.'); } });
 }
 function basExcluir(el) {
   if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = 'Toque de novo para excluir'; return; }

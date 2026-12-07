@@ -6004,3 +6004,7 @@ html:not([data-theme="light"]) .bas-sx-cif { --cif-body: #fff; --cif-eyes: #000;
 .bas-sx-sai:active { color: #FF453A; }
 .bas-sx-bt button:active { transform: scale(.97); }
 @media (prefers-reduced-motion: reduce) { .bas-sx, .bas-sx-f { transition: none; } .bas-sx-luz i, .bas-sx-cif, .bas-sx-chao { animation: none; } }
+/* aba com o botão flutuante de inserir (Investir, Inserir gasto...): a lista rola até passar da caixa e da barra */
+body[data-ui="basico"]:has(#tabbar .bas-ins) .main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
+/* Carteira zera o espaço do #main (a folha vai até o fim da tela): o espaço do botão flutuante entra na própria folha */
+body[data-ui="basico"]:has(#tabbar .bas-ins) .bas-pg-ctw > .bas-gt-folha { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
