@@ -4243,7 +4243,9 @@ function basSalvar(f) {
       a.pr[mm] = E.r2((+a.pr[mm] || 0) + v); a.prDia = Object.assign({}, a.prDia, { [mm]: d.data || new Date().toISOString().slice(0, 10) }); a.orgPr = Object.assign({}, a.orgPr, { [mm]: 'manual' }); ok(`Provento de ${a.nome} registrado em ${MES_LONGO[mm]}.`); return;
     }
     case 'excluir': { if (String(d.conf || '').trim().toUpperCase() !== 'EXCLUIR') return basErro(f, 'Escreva EXCLUIR para confirmar.');
-      basLimpar(); excluirConta().catch((e) => toast(e && e.amigavel ? e.message : 'Não foi possível excluir a conta agora.')); return; }
+      basPerigo({ t: 'Excluir minha conta', alvo: 'Sua conta do Cifrão', sub: 'Tudo some, neste aparelho e no servidor.', ok: 'Excluir para sempre',
+        itens: ['Entendo que perco o acesso à minha conta.', 'Entendo que todos os anos de planejamento, gastos e investimentos serão apagados.', 'Entendo que as conexões com bancos e a assinatura acabam junto.', 'Entendo que ninguém, nem o suporte, consegue recuperar depois.'],
+        onOk: () => { basLimpar(); excluirConta().catch((e) => toast(e && e.amigavel ? e.message : 'Não foi possível excluir a conta agora.')); } }); return; }
     case 'ponto': { const vp = d.patr && d.patr.trim() ? val('patr') : null; const va = d.anual && d.anual.trim() ? val('anual') : 0;
       if ((vp != null && (Number.isNaN(vp) || vp < 0)) || Number.isNaN(va) || va < 0) return basErro(f, 'Informe valores como 50.000,00.');
       p.settings.patrimonioInicial = vp == null ? null : E.r2(vp); p.settings.metaInvAno = E.r2(va); ok('Ponto de partida salvo.'); return; }
@@ -4263,6 +4265,23 @@ function basSalvar(f) {
   }
 }
 // excluir (segundo toque confirma)
+/* Confirmação de ação perigosa (apagar, desconectar, excluir a conta): cartão vermelho com o que vai sumir, uma caixinha
+   para cada consequência e a última, "Concordo", só libera depois das outras; Excluir só acende com tudo marcado. Voltar é o padrão. */
+const I_LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V5.2c0-.7.5-1.2 1.2-1.2h2.6c.7 0 1.2.5 1.2 1.2V7M6.5 7l.8 11.6c.1 1 .9 1.9 2 1.9h5.4c1 0 1.9-.8 2-1.9L17.5 7M10 11v5.5M14 11v5.5"/></svg>';
+function basPerigo(o) {
+  document.querySelector('.bas-pg2')?.remove(); const w = document.createElement('div'); w.className = 'bas-pg2';
+  w.innerHTML = `<div class="bas-pg2-f" role="alertdialog" aria-modal="true" aria-labelledby="bas-pg2-t" aria-describedby="bas-pg2-d"><header><b id="bas-pg2-t">${esc(o.t)}</b><button type="button" class="bas-pg2-x" data-pg2="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
+    <div class="bas-pg2-card"><span class="bas-pg2-tampa" aria-hidden="true"></span><span class="bas-pg2-ic">${I_LIXO}</span><b>${esc(o.alvo || o.t)}</b><small id="bas-pg2-d">${esc(o.sub || 'Não dá para desfazer.')}</small></div>
+    <ul class="bas-pg2-ls">${o.itens.map((x) => `<li><label><input type="checkbox" data-pg2="i"><i aria-hidden="true"></i><span>${esc(x)}</span></label></li>`).join('')}
+      <li class="ag"><label><input type="checkbox" data-pg2="ag" disabled><i aria-hidden="true"></i><span>Li e concordo com tudo acima</span></label></li></ul>
+    <div class="bas-pg2-bt"><button type="button" class="bas-pg2-v" data-pg2="x">Voltar</button><button type="button" class="bas-pg2-ok" data-pg2="ok" disabled>${I_LIXO}<span>${esc(o.ok || 'Excluir')}</span></button></div></div>`;
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on')); const q = (k) => [...w.querySelectorAll(`[data-pg2="${k}"]`)];
+  const fecha = () => { removeEventListener('keydown', esc_); w.classList.remove('on'); setTimeout(() => w.remove(), 280); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
+  const ag = q('ag')[0]; const ok = q('ok')[0];
+  w.addEventListener('change', () => { const tudo = q('i').every((x) => x.checked); ag.disabled = !tudo; if (!tudo) ag.checked = false; ok.disabled = !(tudo && ag.checked); w.querySelector('.bas-pg2-f').classList.toggle('pronto', !ok.disabled); basSom('toque'); });
+  w.addEventListener('click', (e) => { if (e.target === w || e.target.closest('[data-pg2="x"]')) return fecha(); if (e.target.closest('[data-pg2="ok"]') && !ok.disabled) { fecha(); o.onOk(); } });
+  setTimeout(() => w.querySelector('.bas-pg2-v').focus(), 60);
+}
 function basExcluir(el) {
   if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = 'Toque de novo para excluir'; return; }
   const t = basTopoPilha(); const p = S.plan; const m = S.mes;

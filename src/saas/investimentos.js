@@ -218,8 +218,9 @@ function cartModel(opt) { // opt (opcional): { plan, C, mes, aporte } para calcu
   const items = p.ativos.map((a) => {
     const k = E.ativoKey(a); const e = S.profile.carteira.find((x) => x.k === k) || {}; const manual = e.valor != null;
     // veio do banco, mas o banco não lista mais (vendido): fora da carteira, não a sobra do custo
-    const fora = !manual && bancoLista && typeof orgDoAtivo === 'function' && orgDoAtivo(a) === 'vivo';
-    return { a, k, alvo: +e.alvo || 0, valor: manual ? Math.max(0, +e.valor) : fora ? 0 : Math.max(0, pos[k] || 0), auto: !manual, fora, preco: e.preco > 0 ? +e.preco : null };
+    // saldo antigo sem origem (gravado por versões antigas, nem do banco nem digitado por você) também não vale mais
+    const vivo = bancoLista && typeof orgDoAtivo === 'function' && orgDoAtivo(a) === 'vivo'; const velho = manual && !e.fonte && !e.mao && vivo; const fora = (!manual || velho) && vivo;
+    return { a, k, alvo: +e.alvo || 0, valor: manual && !velho ? Math.max(0, +e.valor) : fora ? 0 : Math.max(0, pos[k] || 0), auto: !manual || velho, fora, preco: e.preco > 0 ? +e.preco : null };
   });
   const sumAlvo = items.reduce((s, i) => s + i.alvo, 0); const total = items.reduce((s, i) => s + i.valor, 0);
   const mes = opt.mes != null ? opt.mes : S.cart.mes == null ? S.mes : S.cart.mes; const D = E.disponivelAporte({ C: Cc, mes, metaMes: Cc.metaAporteMes });
@@ -407,7 +408,7 @@ function cartCampoVivo(t) {
 function cartCampoGravar(t) {
   const e = cartEntry(t.dataset.k, true); const campo = t.dataset.cartv; const txt = String(t.value || '').trim();
   if (campo === 'alvo') { const v = t.type === 'range' ? +t.value : E.parseValor(txt); if (Number.isNaN(v) || v < 0 || v > 100) { toast('Informe um alvo entre 0 e 100%.'); render(); return; } e.alvo = E.r2(v); }
-  else if (campo === 'valor') { if (oculto() && !txt) return; if (!txt) { e.valor = null; } else { const v = parseReais(txt); if (Number.isNaN(v) || v < 0) { toast('Valor inválido. Use números como 1.234,56'); render(); return; } e.valor = E.r2(v); } delete e.fonte; }
+  else if (campo === 'valor') { if (oculto() && !txt) return; if (!txt) { e.valor = null; } else { const v = parseReais(txt); if (Number.isNaN(v) || v < 0) { toast('Valor inválido. Use números como 1.234,56'); render(); return; } e.valor = E.r2(v); e.mao = Date.now(); } delete e.fonte; }
   else if (campo === 'preco') { if (!txt) e.preco = null; else { const v = parseReais(txt); if (Number.isNaN(v) || v < 0) { toast('Preço inválido.'); render(); return; } e.preco = v > 0 ? E.r2(v) : null; } }
   touch('profile'); renderLater();
 }
