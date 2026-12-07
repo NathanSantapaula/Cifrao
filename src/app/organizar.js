@@ -147,11 +147,14 @@
   new MutationObserver(() => document.querySelectorAll('.bas-sdx-le:not([data-on])').forEach(liga)).observe(document.body, { childList: true, subtree: true });
 })();
 
-// Cartão: setinhas nas bordas mostram que dá para passar para os outros cartões (tocar também passa)
+// Cartão: a pilha dos próximos cartões atrás do atual mostra que dá para passar (tocar ou arrastar passa)
 (() => {
   const vai = (d) => { try { const ks = basGastoInsts().map((x) => x.k); const t = basPilha()[basPilha().length - 1]; const i = ks.indexOf(t.id); if (ks.length < 2 || i < 0) return; t.id = ks[(i + d + ks.length) % ks.length]; S.basCtDir = d; basSom('toque'); render(); } catch (e) { /* ignora */ } };
-  const poe = () => { const c = document.querySelector('.bas-ct2-card'); if (!c || c.parentElement.querySelector('.bas-ct2-seta')) return; let n = 0; try { n = basGastoInsts().length; } catch (e) { return; } if (n < 2) return;
-    c.insertAdjacentHTML('afterend', '<button type="button" class="bas-ct2-seta d" data-ct-seta="1" aria-label="Próximo cartão"><svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg></button><button type="button" class="bas-ct2-seta e" data-ct-seta="-1" aria-label="Cartão anterior"><svg viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></svg></button>'); };
+  // os próximos cartões (até 2) ficam atrás do atual, só a borda direita aparece; tocar na pilha passa para o próximo
+  const poe = () => { const c = document.querySelector('.bas-ct2-card'); if (!c || c.parentElement.querySelector('.bas-ct2-pilha')) return; let ks = []; try { ks = basGastoInsts().map((x) => x.k); } catch (e) { return; }
+    const i = ks.indexOf(c.dataset.id); const n = ks.length; if (n < 2 || i < 0) return; const nm = (k) => { try { return instDe(k)[1]; } catch (e) { return ''; } };
+    const prox = [1, 2].filter((j) => j < n).map((j) => [j, ks[(i + j) % n]]).reverse();
+    c.insertAdjacentHTML('afterend', `<button type="button" class="bas-ct2-pilha" data-ct-seta="1" aria-label="Próximo cartão: ${esc(nm(ks[(i + 1) % n]))}" style="left:${c.offsetLeft}px;top:${c.offsetTop}px;width:${c.offsetWidth}px;height:${c.offsetHeight}px">${prox.map(([j, k]) => `<span style="--j:${j}" aria-hidden="true">${basCartaoFace(k)}</span>`).join('')}</button>`); };
   document.addEventListener('click', (e) => { const b = e.target.closest('[data-ct-seta]'); if (!b) return; e.preventDefault(); e.stopImmediatePropagation(); vai(+b.dataset.ctSeta); }, true);
   let p = 0; new MutationObserver(() => { if (p) return; p = setTimeout(() => { p = 0; poe(); }, 30); }).observe(document.body, { childList: true, subtree: true });
 })();

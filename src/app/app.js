@@ -411,14 +411,14 @@ function basFolha(tit, html, cls) {
   w.innerHTML = `<button class="bas-pp-fundo" data-act="bas-pp-fechar" aria-label="Fechar"></button><div class="bas-pp-f"><i class="bas-pp-alca" aria-hidden="true"></i><header class="bas-pp-h"><b>${esc(tit)}</b><button class="bas-pp-x" data-act="bas-pp-fechar" aria-label="Fechar">${I.x}</button></header><div class="bas-pp-c">${html}</div></div>`;
   document.body.appendChild(w); basSom('toque'); w._esc = (e) => { if (e.key === 'Escape') basPeriodoFechar(); }; addEventListener('keydown', w._esc); requestAnimationFrame(() => w.classList.add('on'));
 }
-// Adicione widgets: a prévia real de cada widget, no tamanho em que ele entra, separados por grupo
+// Adicione widgets: a prévia real de cada widget que ainda não está na tela, no tamanho em que ele entra, separados por grupo
 function basGaleria() {
   const secs = basSecsInicio(); const nomes = Object.fromEntries(BAS_SECS.inicio.map((x) => [x[0], x[1]]));
-  const grupos = BAS_GRUPOS.map(([g, t]) => { const ids = BAS_SECS.inicio.map((x) => x[0]).filter((id) => (BAS_WG[id] || ['mais'])[0] === g).sort((a, b) => basOculto('inicio', b) - basOculto('inicio', a)); if (!ids.length) return '';
+  const grupos = BAS_GRUPOS.map(([g, t]) => { const ids = BAS_SECS.inicio.map((x) => x[0]).filter((id) => (BAS_WG[id] || ['mais'])[0] === g && basOculto('inicio', id)); // só os que ainda não estão na tela if (!ids.length) return '';
     return `<h3 class="bas-gal-h">${t}</h3><div class="bas-gal-g">${ids.map((id) => { const na = !basOculto('inicio', id); const tm = basTamDe('inicio', id);
       return `<div class="bas-gal-i t-${tm}${na ? ' na' : ''}"><div class="bas-gal-pv" inert aria-hidden="true"><div class="bas-sec t-${tm}" data-pv="${id}">${secs[id] || `<div class="card bas-gal-vz"><small>Aparece aqui com os seus dados</small></div>`}</div></div>
         <button class="bas-gal-b" data-act="bas-wg-add" data-id="${id}" aria-label="${na ? `${esc(nomes[id])}: já está na tela` : `Adicionar ${esc(nomes[id])}`}"${na ? ' disabled' : ''}><i aria-hidden="true">${na ? I.check : I.plus}</i></button><span class="bas-gal-n">${esc(nomes[id])}${(BAS_WG[id] || [, 'm'])[1].length > 1 ? `<small>${[...BAS_WG[id][1]].map((x) => BAS_TAM_N[x]).join(' · ')}</small>` : ''}</span></div>`; }).join('')}</div>`; }).join('');
-  basFolha('Adicione widgets', `<div class="bas-gal-arte"><span><b>Animações nos widgets</b><small>Os desenhos que saem dos cartões</small></span>${basCfSw('bas-arte', S.profile.basArte !== false, 'Animações nos widgets')}</div><div class="bas-gal">${grupos}</div>`, 'bas-gal-f');
+  basFolha('Adicione widgets', `<div class="bas-gal-arte"><span><b>Animações nos widgets</b><small>Os desenhos que saem dos cartões</small></span>${basCfSw('bas-arte', S.profile.basArte !== false, 'Animações nos widgets')}</div><div class="bas-gal">${grupos || '<p class="bas-gal-h">Todos os widgets já estão na tela.</p>'}</div>`, 'bas-gal-f');
 }
 function basWgAdd(id) {
   basWgVis('inicio', id, true); basPeriodoFechar(); basSom('toque');
@@ -779,7 +779,7 @@ function basPerfil() {
   // Perfil no jeito de app: degradê azul no alto com fechar, a foto com a câmera, o nome e "Editar perfil"; embaixo, a folha com as opções em lista
   const lin = (a, icone, nome, dir) => `<li><button class="bas-pf-li" ${a}><span class="bas-pf-ic" aria-hidden="true">${icone}</span><span class="bas-pf-nm">${nome}</span>${dir || ''}${I.chev}</button></li>`;
   const topoPf = `<div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button class="bas-circ bas-pf-volta" data-act="bas-aba" data-v="${esc(S.basAbaAntes || 'inicio')}" aria-label="Fechar">${I.x}</button><span class="bas-pf-hr"><button class="bas-circ bas-pf-sino" ${basIr('avisos-tela')} aria-label="Avisos${basAvisosNovos() ? `: ${basAvisosNovos()} novos` : ''}">${I_IA_SINO}${basAvisosNovos() ? '<i class="bas-iax-pt"></i>' : ''}</button><button class="bas-circ bas-pf-duv" ${basIr('duvidas')} aria-label="Dúvidas">?</button></span></header>
-    <div class="bas-pf-eu"><div class="bas-pf-av${S.basPfBolhas !== false ? ' abre' : ''}"><button class="bas-pf-foto" data-act="bas-pf-bolhas" aria-expanded="${S.basPfBolhas !== false}" aria-label="Atalho: Globo">${avatarHtml(p)}</button><label class="bas-pf-pen" for="av-file" aria-label="Trocar a foto de perfil">${I_CAM}</label><span class="bas-pf-bo">${basPfBolhas()}</span></div><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+    <div class="bas-pf-eu"><div class="bas-pf-av abre"><span class="bas-pf-foto">${avatarHtml(p)}</span><label class="bas-pf-pen" for="av-file" aria-label="Trocar a foto de perfil">${I_CAM}</label><span class="bas-pf-bo">${basPfBolhas()}</span></div><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <b>${esc(p.nome || 'Você')}</b>${p.email ? `<small>${esc(p.email)}</small>` : ''}</div></div>`;
   const lista = `<ul class="card bas-pf-l">${lin(basIr('perfil'), I.user, 'Dados pessoais')}${lin(basIr('perfil-inv'), I.inv, 'Perfil de investidor', `<small>${esc((S.profile.perfilInvestidor && E.PERFIS[S.profile.perfilInvestidor.resultado] || {}).nome || 'Fazer o teste')}</small>`)}${lin(basIr('planejamento'), I_PLANO, 'Planejamento', `<small>${instMinhas().length} ${instMinhas().length === 1 ? 'banco' : 'bancos'}</small>`)}${lin(basIr('config'), I_ENG, 'Configurações')}</ul>`;
   return `<div class="bas-pg bas-pg-p">${topoPf}<div class="bas-gt-folha bas-pf-folha">${lista}${basPlanoCard()}
@@ -787,11 +787,11 @@ function basPerfil() {
     ${cli}<ul class="bas-ativ bas-sair"><li><button data-act="bas-sair">${basNome('Sair')}</button></li></ul></div></div>`;
 }
 
-// tocar na foto do Perfil abre bolhas flutuando em volta dela, cada uma leva a uma tela
+// bolhas em órbita em volta da foto do Perfil (sempre abertas), cada uma leva a uma tela
 const I_PF_SAUDE = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M4.3 11.4l.3 .5 6.7 8.1 .4 .2 .2 .1 .3 0 .3-.2 .2-.1 6.7-8.3 .3-.3 .3-.8 .2-.7 .1-.7-.1-.8-.2-.7-.3 .2-.4 0-.4-.1-.4-.2-.3-.5-.4-1.1-.9-.3-.4-.2-.3-.3-.3-.5-.9 .1-.6 .2-.7 .2-.5 .3-.5 .5-.7 .9-.7-.9-.5-.5-.6-.3-.7-.3-.7-.1-.7-.1-.7 .1-.5 .1-.7 .3-.7 .4-.5 .5-.4 .4-.4 .7-.3 .7-.1 .5-.1 .8 .1 .6 .1 .7z"/><path fill-opacity=".42" d="M17 4.4l.1 .1 .1 .1 1.1 .3 .3 .2 .2 .3 .4 1.3 .2 .1 .2-.1 .4-1.3 .2-.3 .3-.2 1.1-.3 .1-.1 .1-.1-.1-.1-.1-.1-1.1-.3-.3-.2-.2-.3-.4-1.3-.2-.1-.2 .1-.4 1.3-.2 .3-.3 .2-1.1 .3-.1 .1z"/></g>');
 const I_PF_SEQ = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M13.5 4.9l-.2-.5-.2-.2-.2-.2-.3-.1-.3 .1-.5 .2-6.6 8-.2 .4-.1 .3 .2 .5 .2 .2 .5 .2 5.2 0-.6 5.2 .1 .5 .2 .2 .3 .2 .3 .1 .5-.1 .4-.3 6.6-8 .2-.4 .1-.3-.2-.5-.4-.3-.3-.1-5.2 0z"/><path fill-opacity=".42" d="M16.9 18.6l.2 .2 1.3 .4 .3 .2 .1 .3 .4 1.2 .1 .1 .1 .1 .2-.2 .4-1.3 .2-.3 .3-.1 1.2-.4 .1-.1 .1-.1-.2-.2-1.3-.4-.3-.2-.1-.3-.4-1.2-.1-.1-.1-.1-.2 .2-.4 1.3-.2 .3-.3 .1-1.2 .4-.1 .1z"/></g>');
 const basPfBolhas = () => [[typeof aberturaPode === 'function' && aberturaPode() ? 'data-act="bas-globo"' : '', typeof I_GLOBO === 'string' ? I_GLOBO : I.geral, 'Globo', '#3E6BFF']].filter((b) => b[0])
-  .map(([a, i, n, c], k) => `<button class="bas-circ bas-pf-b" ${a} style="--k:${k};--c:${c}" tabindex="${S.basPfBolhas !== false ? 0 : -1}" aria-label="${n}"><span class="bas-pf-bi">${i}</span></button>`).join('');
+  .map(([a, i, n, c], k) => `<button class="bas-circ bas-pf-b" ${a} style="--k:${k};--c:${c}" aria-label="${n}"><span class="bas-pf-bi">${i}</span></button>`).join('');
 // ícones pequenos embaixo de cada resposta do assistente: copiar, avaliar, ouvir e compartilhar
 const iaIcT = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const I_IA_COP = iaIcT('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>');
@@ -1719,9 +1719,23 @@ function basTelaAporte(o) {
 // meta de investimento: a padrão vale para todos os meses; cada mês pode ter a sua (plan.metasAporte, vazio = a padrão), como no SaaS
 function basTelaMeta() {
   const st = S.plan.settings; const mm = S.plan.metasAporte || []; const pad = +st.metaAporte || 0;
-  return basForm('meta', 'Meta de investimento', `${basValor('valor', pad, 'Quanto quer investir por mês?')}<p class="bas-p">Essa é a meta padrão do ano. Comece com um valor que caiba no bolso.</p>
-    <fieldset class="bas-fs"><legend>Meta de cada mês <small>(vazio = a padrão)</small></legend><div class="bas-metas">${MES_LONGO.map((n, m) => `<label class="bas-meta-m${m === S.mes ? ' on' : ''}"><span>${cap(n).slice(0, 3)}</span><input name="m${m}" inputmode="decimal" placeholder="${pad ? esc(nf.format(pad)) : '0,00'}" value="${mm[m] != null ? esc(nf.format(mm[m])) : ''}" aria-label="Meta de ${n}"></label>`).join('')}</div></fieldset>`);
+  const sem = (m) => (mm[m] != null ? +mm[m] : pad); const mx = Math.max(1, ...MES_LONGO.map((_, m) => sem(m))); const np = mm.filter((x) => x != null).length;
+  return basForm('meta', 'Meta de investimento', `<div class="bas-mt">${basValorG('Meta padrão por mês', pad)}
+    <div class="bas-mt-ano"><small>Somando o ano</small><b data-mt-ano>${brl0(MES_LONGO.reduce((t, _, m) => t + sem(m), 0))}</b><span data-mt-pers>${basMtPers(np)}</span></div>
+    <div class="bas-mt-h"><b>Meta de cada mês</b><button type="button" class="bas-mt-lp" data-mt-limpa>Usar a padrão em todos</button></div>
+    <div class="bas-mt-g">${MES_LONGO.map((n, m) => `<label class="bas-mt-m${m === S.mes ? ' on' : ''}${mm[m] != null ? ' pers' : ''}" style="--h:${Math.round(sem(m) / mx * 100)}%"><i class="bas-mt-b" aria-hidden="true"></i><span>${cap(n).slice(0, 3)}</span><input name="m${m}" inputmode="decimal" autocomplete="off" placeholder="${pad ? esc(nf.format(pad)) : '0,00'}" value="${mm[m] != null ? esc(nf.format(mm[m])) : ''}" aria-label="Meta de ${n}"></label>`).join('')}</div>
+    <p class="bas-p bas-mt-dica">Mês em branco segue a meta padrão. Comece com um valor que caiba no bolso.</p></div>`);
 }
+const basMtPers = (n) => (n ? `${n} ${n === 1 ? 'mês personalizado' : 'meses personalizados'}` : 'Todos os meses na padrão');
+// barras, total do ano e meses personalizados mudam enquanto digita, sem render()
+function basMtAtualiza(f) {
+  const pad = parseReais(f.elements.valor.value) || 0; const v = MES_LONGO.map((_, m) => { const r = f.elements['m' + m].value.trim(); const x = r ? parseReais(r) : NaN; return Number.isNaN(x) ? null : x; });
+  const s = v.map((x) => (x == null ? pad : x)); const mx = Math.max(1, ...s);
+  f.querySelectorAll('.bas-mt-m').forEach((l, m) => { l.style.setProperty('--h', `${Math.round(s[m] / mx * 100)}%`); l.classList.toggle('pers', v[m] != null); l.querySelector('input').placeholder = pad ? nf.format(pad) : '0,00'; });
+  f.querySelector('[data-mt-ano]').textContent = brl0(s.reduce((a, b) => a + b, 0)); f.querySelector('[data-mt-pers]').textContent = basMtPers(v.filter((x) => x != null).length);
+}
+document.addEventListener('input', (e) => { const f = e.target.closest('form'); if (f && f.querySelector('.bas-mt')) basMtAtualiza(f); });
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-mt-limpa]'); if (!b) return; const f = b.closest('form'); MES_LONGO.forEach((_, m) => { f.elements['m' + m].value = ''; }); basMtAtualiza(f); basSom('toque'); });
 function basTelaObjetivo(o) {
   const g = o.id ? objLista().find((x) => x.id === o.id) : null; if (o.id && !g) return basSumiu();
   // escolha visual: cada sonho é um cartão com a foto e o ícone; em "Outro", o cliente escolhe o ícone
@@ -4585,7 +4599,6 @@ function basAcao(act, ds, el) {
     case 'ass-anexo': assAnexo(ds.id); return true;
     case 'ass-relatorio': assRelatorio(); return true;
     case 'ass-ir': { const a = document.getElementById(ds.v === 'conversa' ? 'ass-conversa' : 'ass-estrategia'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (ds.v === 'conversa') setTimeout(() => { const t = document.getElementById('ass-txt'); if (t) t.focus({ preventScroll: true }); }, 450); return true; }
-    case 'bas-pf-bolhas': { const w = el.closest('.bas-pf-av'); const ab = S.basPfBolhas = w.classList.toggle('abre'); /* guardado em S: um redesenho (sincronizar com a nuvem) não fecha as bolhas */ el.setAttribute('aria-expanded', String(ab)); w.querySelectorAll('.bas-pf-b').forEach((b) => { b.tabIndex = ab ? 0 : -1; }); basSom('toque'); return true; }
     case 'bas-globo': if (typeof aberturaAbrir === 'function') aberturaAbrir(); return true;
     case 'ia-ir': { if (!modoBasico()) return false; // atalhos das respostas do assistente levam às telas do Simples
       const msg = iaEstado().msgs[+ds.i]; const c = msg && msg.r && msg.r.cta; if (!c) return true;

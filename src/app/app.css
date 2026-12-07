@@ -1612,7 +1612,7 @@ body[data-bas-perfil="1"] .tabbar { display: none !important; }
 .bas-pf-h { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; }
 .bas-pf-volta { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; } .bas-pf-volta svg { width: 22px; height: 22px; }
 .bas-pf-eu { display: flex; align-items: center; gap: 22px; margin: 26px 0 22px; } .bas-pf-eu > b { font-size: 34px; font-weight: 700; letter-spacing: -.02em; }
-.bas-pf-av { position: relative; flex: none; cursor: pointer; } .bas-pf-av .av { width: 96px; height: 96px; font-size: 32px; }
+.bas-pf-av { position: relative; flex: none; } .bas-pf-av .av { width: 96px; height: 96px; font-size: 32px; }
 .bas-pf-pen { position: absolute; right: -4px; bottom: -4px; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; color: var(--ink);
   background: var(--surface); box-shadow: 0 0 0 3px var(--bg), 0 4px 12px -4px rgba(0, 0, 0, .4); }
 .bas-pf-pen svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -5097,8 +5097,8 @@ body[data-ui="basico"] .bas-tab-lente { left: 8px; width: calc((100% - 10px - (v
 
 /* ===== Perfil: "?" no canto; tocar na foto abre bolhas de vidro que flutuam em volta dela ===== */
 .bas-pf-duv { font: inherit; font-size: 19px; font-weight: 700; color: #fff; }
-.bas-pf-foto { display: block; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: transform 260ms cubic-bezier(.3, 1.5, .5, 1); }
-.bas-pf-foto:active { transform: scale(.95); }
+.bas-pf-foto { display: block; padding: 0; border: 0; border-radius: 50%; background: none; -webkit-tap-highlight-color: transparent; transition: transform 260ms cubic-bezier(.3, 1.5, .5, 1); }
+
 .bas-pf-av.abre .bas-pf-foto { transform: scale(.92); }
 label.bas-pf-pen { cursor: pointer; z-index: 2; }
 .bas-pf-bo { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 3; }
@@ -6106,9 +6106,8 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 .bas-ap3-gr.in .bas-ap3-seta { color: #6EE7A8; background: rgba(52, 211, 153, .14); box-shadow: inset 0 0 0 .5px rgba(110, 231, 168, .35); }
 .bas-ap3-gr.out .bas-ap3-seta { color: #FCA5A5; background: rgba(248, 113, 113, .14); box-shadow: inset 0 0 0 .5px rgba(252, 165, 165, .35); }
 .bas-gm .bas-ct-lg.bas-catic-i { display: grid; place-items: center; border-radius: 14px; color: #fff; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .1); } .bas-gm .bas-ct-lg.bas-catic-i svg { width: 20px; height: 20px; }
-/* folhas mês a mês: sem a faixa cinza nem a alça no alto, o fundo segue até a borda */
+/* folhas mês a mês: sem a faixa cinza no alto, o fundo segue até a borda; a alça fica (mostra que dá para puxar para baixo e fechar) */
 .bas-gp.bas-ap .bas-gp-f > .bas-gp-alca::before { background: none; }
-.bas-gp.bas-ap .bas-gp-f > .bas-gp-alca::after { display: none; }
 /* perfil: o sino dos avisos ao lado do "?" (saiu do Assistente) */
 .bas-pf-sino { position: relative; color: #fff; } .bas-pf-sino svg { width: 22px; height: 22px; }
 .bas-pf-sino .bas-iax-pt { top: 8px; right: 9px; box-shadow: 0 0 0 2px color-mix(in srgb, var(--accent) 70%, #000); }
@@ -6124,15 +6123,44 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 .bas-fr-cif .cifrao { width: 218px; height: 218px; --cif-size: 218px; }
 .bas-fr-l { display: block; width: max-content; white-space: nowrap; } /* um verso por linha, nunca quebra (basFraseCabe ajusta o tamanho) */
 .bas-fr-l { display: block; width: max-content; white-space: nowrap; } /* um verso por linha, nunca quebra (basFraseCabe ajusta o tamanho) */
-/* bolha do perfil orbita a foto como a lua da fantasia do Cifrão: elipse inclinada, volta a cada 6 s, sempre no vidro igual ao olho do Início */
+/* bolha do perfil orbita a foto como a lua da fantasia do Cifrão: elipse inclinada, volta a cada 16 s, sempre no vidro igual ao olho do Início */
 @property --pf-orb { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-@keyframes bas-pf-orb { to { --pf-orb: 360deg; } }
+/* devagar e quase parando nas duas pontas (fora da foto, onde dá para tocar); passa rápido por trás e pela frente da foto */
+@keyframes bas-pf-orb { 0% { --pf-orb: 0deg; animation-timing-function: cubic-bezier(.7, 0, .3, 1); } 50% { --pf-orb: 180deg; animation-timing-function: cubic-bezier(.7, 0, .3, 1); } 100% { --pf-orb: 360deg; } }
 @media (prefers-reduced-motion: no-preference) {
   .bas-pf-av { isolation: isolate; }
   .bas-pf-foto { position: relative; z-index: 1; }
   .bas-pf-bo { z-index: auto; }
   .bas-pf-b:nth-child(n) { --x: 0px; --y: 0px; }
   /* órbita desenhada pelo Nathan: inclinada 31° (sobe para a direita), passa atrás pelo alto da foto e na frente cruzando o meio; folga mínima 8 px da câmera, do sino e do nome */
-  .bas-pf-av.abre .bas-pf-b { z-index: 2; z-index: calc(1 + sign(sin(var(--pf-orb)))); animation: bas-pf-orb 6s linear calc(var(--k) * -1.5s) infinite;
+  .bas-pf-av.abre .bas-pf-b { z-index: 2; z-index: calc(1 + sign(sin(var(--pf-orb)))); animation: bas-pf-orb 16s linear calc(var(--k) * -4s) infinite;
     transform: translate(calc(cos(var(--pf-orb)) * 77.9px + sin(var(--pf-orb)) * 11.7px - 17px), calc(sin(var(--pf-orb)) * 19.5px - cos(var(--pf-orb)) * 46.8px - 22.7px)) scale(calc(1 + .25 * sin(var(--pf-orb)))); }
 }
+/* Gasto e Entrou este mês no tamanho pequeno: metade da altura (meia largura, mais baixos que o quadrado) */
+.bas-sec.t-p > .card:is(.bas-wg-gm, .bas-wg-en) { aspect-ratio: 1.8 / 1; min-height: 0; justify-content: flex-start; padding: 10px 14px; }
+.bas-sec.t-p > .card:is(.bas-wg-gm, .bas-wg-en) > .bas-wg-t { position: relative; z-index: 1; gap: 1px; }
+/* o gráfico vira fundo na metade de baixo, atrás do valor */
+.bas-sec.t-p > .card:is(.bas-wg-gm, .bas-wg-en) > .bas-spk { position: absolute; left: 0; right: 0; bottom: 0; height: 38%; margin: 0; }
+/* Meta de investimento premium: valor grande, total do ano ao vivo e 12 meses com barra que sobe pelo valor (personalizados em destaque) */
+.bas-mt-ano { display: grid; justify-items: center; gap: 2px; margin: 14px 0 4px; padding: 16px; border-radius: 22px; text-align: center;
+  background: radial-gradient(120% 140% at 50% 0%, color-mix(in srgb, var(--accent) 22%, transparent), color-mix(in srgb, var(--accent) 6%, transparent) 70%); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--accent) 35%, transparent), inset 0 1px 0 rgba(255, 255, 255, .12); }
+.bas-mt-ano small { font-size: 12px; font-weight: 600; letter-spacing: .04em; color: var(--ink-3); }
+.bas-mt-ano b { font-size: 28px; font-weight: 800; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bas-mt-ano span { font-size: 13px; color: var(--ink-2); }
+.bas-mt-h { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin: 22px 2px 10px; }
+.bas-mt-h b { font-size: 16px; font-weight: 700; color: var(--ink); }
+.bas-mt-lp { padding: 0; border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--accent); cursor: pointer; }
+.bas-mt-g { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.bas-mt-m { position: relative; overflow: hidden; display: grid; gap: 6px; min-height: 76px; padding: 12px 12px 10px; border-radius: 18px; cursor: text;
+  background: color-mix(in srgb, var(--ink) 5%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 12%, transparent); transition: box-shadow 200ms, background 200ms; }
+.bas-mt-b { position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); pointer-events: none; background: linear-gradient(to top, color-mix(in srgb, var(--accent) 16%, transparent), transparent);
+  transition: height 520ms cubic-bezier(.3, 1.4, .5, 1), background 300ms; }
+.bas-mt-m.pers .bas-mt-b { background: linear-gradient(to top, color-mix(in srgb, var(--accent) 42%, transparent), color-mix(in srgb, var(--accent) 6%, transparent)); }
+.bas-mt-m > span { position: relative; display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+.bas-mt-m.pers > span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+.bas-mt-m input { position: relative; width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 17px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+.bas-mt-m input::placeholder { color: var(--ink-3); opacity: .55; font-weight: 600; }
+.bas-mt-m.on { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--accent) 60%, transparent); }
+.bas-mt-m:focus-within { background: color-mix(in srgb, var(--accent) 9%, transparent); box-shadow: inset 0 0 0 2px var(--accent), 0 8px 24px -12px var(--accent); }
+.bas-mt-dica { margin-top: 14px; }
+@media (prefers-reduced-motion: reduce) { .bas-mt-b { transition: none; } }
