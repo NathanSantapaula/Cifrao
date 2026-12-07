@@ -2450,9 +2450,25 @@ function basCtLigar() {
     if (n >= 0) { basSom('toque'); const t = basPilha()[basPilha().length - 1]; t.id = ks[n]; S.basCtDir = dx < 0 ? 1 : -1; render(); window.scrollTo(0, 0); } else c.style.setProperty('--dx', '0px'); };
   c.addEventListener('pointerup', solta); c.addEventListener('pointercancel', solta);
 }
+// a logo do banco usa máscara CSS; dentro da roleta 3D o Safari às vezes não a pinta (pisca ou fica branca).
+// Aqui cada logo é desenhada uma vez num canvas, imitando a máscara: contain no centro, ou invertida (cover, Itaú a 114%, XP no canto)
+function basLogoPlana(raiz) {
+  raiz.querySelectorAll('.inst-ic i:not(.plana)').forEach((el) => {
+    const u = (/url\(([^)]+)\)/.exec(el.getAttribute('style') || '') || [])[1]; const w = el.offsetWidth, h = el.offsetHeight; if (!u || !w || !h) return;
+    const cor = getComputedStyle(el).backgroundColor; const inv = el.classList.contains('inv'); const img = new Image();
+    img.onload = () => { const k = 3; const cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k; const g = cv.getContext('2d'); if (!g) return;
+      const W = cv.width, H = cv.height, iw = img.naturalWidth || W, ih = img.naturalHeight || H; let dw, dh;
+      if (!inv) { const s = Math.min(W / iw, H / ih); dw = iw * s; dh = ih * s; } else if (/itau\.svg/.test(u)) { dw = W * 1.14; dh = H * 1.14; } else { const s = Math.max(W / iw, H / ih); dw = iw * s; dh = ih * s; }
+      const canto = inv && /xp\.png/.test(u); const x = canto ? W - dw : (W - dw) / 2, y = canto ? H - dh : (H - dh) / 2;
+      if (inv) { g.fillStyle = cor; g.fillRect(0, 0, W, H); g.globalCompositeOperation = 'destination-out'; g.drawImage(img, x, y, dw, dh); }
+      else { g.drawImage(img, x, y, dw, dh); g.globalCompositeOperation = 'source-in'; g.fillStyle = cor; g.fillRect(0, 0, W, H); }
+      el.classList.add('plana'); el.appendChild(cv); };
+    img.src = u;
+  });
+}
 function basRcLigar() {
   const f = document.querySelector('.bas-rol'); if (!f || f.dataset.lig) return; f.dataset.lig = '1';
-  const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1; const PASSO = 92; // px de arrasto por cartão
+  basLogoPlana(f); const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1; const PASSO = 92; // px de arrasto por cartão
   const inf = document.querySelectorAll('.bas-rol-n'); const pts = document.querySelectorAll('.bas-rol-tr i'); const num = document.querySelector('.bas-rol-num');
   const lim = (x) => (loop ? x : Math.max(-0.35, Math.min(N - 0.65, x)));
   let p = Math.min(S.basRolAt || 0, N - 1); let atual = -1;
