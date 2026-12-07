@@ -4157,7 +4157,7 @@ function basTelaConfigSeg() {
   const e = S.profile.email || (S.user && S.user.email) || '';
   const hero = `<div class="bas-sg-hero"><span class="bas-sg-ic" aria-hidden="true">${I_CF.seg}</span><span><b>Conta protegida</b><small>${e ? `Entrada pelo e-mail ${esc(e)}` : 'Entrada pelo seu e-mail'}</small></span></div>`;
   const folha = `${basCfH('Sessão')}<ul class="card bas-cf-l">${basCfLi('data-act="bas-sair"', '#5B8CFF', I_CF.sair, 'Sair deste aparelho', 'Você entra de novo com o seu e-mail')}</ul>
-    ${basCfH('Zona de cuidado')}<ul class="card bas-cf-l bas-cf-perigo">${basCfLi(basIr('excluir'), '#FF453A', I_CF.lixo, 'Excluir minha conta', 'Apaga a conta e todos os dados, sem volta')}</ul>`;
+    ${basCfH('Zona de cuidado')}<ul class="card bas-cf-l bas-cf-perigo">${basCfLi('data-act="bas-excluir-conta"', '#FF453A', I_CF.lixo, 'Excluir minha conta', 'Apaga a conta e todos os dados, sem volta')}</ul>`;
   return basCfPg('bas-pg-seg', 'Segurança', 'Quem entra na sua conta e como.', hero, folha);
 }
 // seu plano no Perfil: o nome em destaque e, abaixo, o próximo passo (o que o plano de cima libera) ou o que o seu já tem
@@ -4243,9 +4243,7 @@ function basSalvar(f) {
       a.pr[mm] = E.r2((+a.pr[mm] || 0) + v); a.prDia = Object.assign({}, a.prDia, { [mm]: d.data || new Date().toISOString().slice(0, 10) }); a.orgPr = Object.assign({}, a.orgPr, { [mm]: 'manual' }); ok(`Provento de ${a.nome} registrado em ${MES_LONGO[mm]}.`); return;
     }
     case 'excluir': { if (String(d.conf || '').trim().toUpperCase() !== 'EXCLUIR') return basErro(f, 'Escreva EXCLUIR para confirmar.');
-      basPerigo({ t: 'Excluir minha conta', alvo: 'Sua conta do Cifrão', sub: 'Tudo some, neste aparelho e no servidor.', ok: 'Excluir para sempre',
-        itens: ['Entendo que perco o acesso à minha conta.', 'Entendo que todos os anos de planejamento, gastos e investimentos serão apagados.', 'Entendo que as conexões com bancos e a assinatura acabam junto.', 'Entendo que ninguém, nem o suporte, consegue recuperar depois.'],
-        onOk: () => { basLimpar(); excluirConta().catch((e) => toast(e && e.amigavel ? e.message : 'Não foi possível excluir a conta agora.')); } }); return; }
+      basExcluirConta(); return; }
     case 'ponto': { const vp = d.patr && d.patr.trim() ? val('patr') : null; const va = d.anual && d.anual.trim() ? val('anual') : 0;
       if ((vp != null && (Number.isNaN(vp) || vp < 0)) || Number.isNaN(va) || va < 0) return basErro(f, 'Informe valores como 50.000,00.');
       p.settings.patrimonioInicial = vp == null ? null : E.r2(vp); p.settings.metaInvAno = E.r2(va); ok('Ponto de partida salvo.'); return; }
@@ -4271,16 +4269,54 @@ const I_LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9
 function basPerigo(o) {
   document.querySelector('.bas-pg2')?.remove(); const w = document.createElement('div'); w.className = 'bas-pg2';
   w.innerHTML = `<div class="bas-pg2-f" role="alertdialog" aria-modal="true" aria-labelledby="bas-pg2-t" aria-describedby="bas-pg2-d"><header><b id="bas-pg2-t">${esc(o.t)}</b><button type="button" class="bas-pg2-x" data-pg2="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-    <div class="bas-pg2-card"><span class="bas-pg2-tampa" aria-hidden="true"></span><span class="bas-pg2-ic">${I_LIXO}</span><b>${esc(o.alvo || o.t)}</b><small id="bas-pg2-d">${esc(o.sub || 'Não dá para desfazer.')}</small></div>
-    <ul class="bas-pg2-ls">${o.itens.map((x) => `<li><label><input type="checkbox" data-pg2="i"><i aria-hidden="true"></i><span>${esc(x)}</span></label></li>`).join('')}
-      <li class="ag"><label><input type="checkbox" data-pg2="ag" disabled><i aria-hidden="true"></i><span>Li e concordo com tudo acima</span></label></li></ul>
-    <div class="bas-pg2-bt"><button type="button" class="bas-pg2-v" data-pg2="x">Voltar</button><button type="button" class="bas-pg2-ok" data-pg2="ok" disabled>${I_LIXO}<span>${esc(o.ok || 'Excluir')}</span></button></div></div>`;
-  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on')); const q = (k) => [...w.querySelectorAll(`[data-pg2="${k}"]`)];
+    <div class="bas-pg2-voo"><div class="bas-pg2-card"><span class="bas-pg2-au" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${esc(o.alvo || o.t)}</b><small id="bas-pg2-d">${esc(o.sub || 'Não dá para desfazer.')}</small><span class="bas-pg2-cif" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span></div></div>
+    ${o.itens.length ? '' : '<!--'}<ul class="bas-pg2-ls">${o.itens.map((x) => `<li><label><input type="checkbox" data-pg2="i"><i aria-hidden="true"></i><span>${esc(x)}</span></label></li>`).join('')}
+      <li class="ag"><label><input type="checkbox" data-pg2="ag" disabled><i aria-hidden="true"></i><span>Li e concordo com tudo acima</span></label></li></ul>${o.itens.length ? '' : '-->'}
+    <div class="bas-pg2-bt"><button type="button" class="bas-pg2-v" data-pg2="x">${o.semRisco ? 'Sair' : 'Voltar'}</button><button type="button" class="bas-pg2-ok${o.semRisco ? ' bom' : ''}" data-pg2="ok" ${o.itens.length ? 'disabled' : ''}>${o.semRisco ? '' : I_LIXO}<span>${esc(o.ok || 'Excluir')}</span></button></div></div>`;
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on')); const host = () => w.querySelector('.bas-pg2-cif .cifrao'); const cif = (n) => { try { window.Cifrao.expressao(host(), n); } catch (e) { /* sem mascote */ } };
+  /* cada caixinha marcada deixa o Cifrão mais triste e as luzes vermelhas mais fortes */
+  const triste = (v) => { w.querySelector('.bas-pg2-card').style.setProperty('--nv', v.toFixed(2)); try { window.Cifrao.tristeza(host(), o.semRisco ? 0 : v); } catch (e) { /* sem mascote */ } };
+  setTimeout(() => triste(o.semRisco ? 0 : .2), 500); const q = (k) => [...w.querySelectorAll(`[data-pg2="${k}"]`)];
   const fecha = () => { removeEventListener('keydown', esc_); w.classList.remove('on'); setTimeout(() => w.remove(), 280); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
-  const ag = q('ag')[0]; const ok = q('ok')[0];
-  w.addEventListener('change', () => { const tudo = q('i').every((x) => x.checked); ag.disabled = !tudo; if (!tudo) ag.checked = false; ok.disabled = !(tudo && ag.checked); w.querySelector('.bas-pg2-f').classList.toggle('pronto', !ok.disabled); basSom('toque'); });
-  w.addEventListener('click', (e) => { if (e.target === w || e.target.closest('[data-pg2="x"]')) return fecha(); if (e.target.closest('[data-pg2="ok"]') && !ok.disabled) { fecha(); o.onOk(); } });
+  const ag = q('ag')[0] || {}; const ok = q('ok')[0];
+  w.addEventListener('change', () => { const tudo = q('i').every((x) => x.checked); ag.disabled = !tudo; if (!tudo) ag.checked = false; ok.disabled = !(tudo && ag.checked); w.querySelector('.bas-pg2-f').classList.toggle('pronto', !ok.disabled);
+    const n = q('i').filter((x) => x.checked).length; const bravo = !!ag.checked && !o.semRisco; w.querySelector('.bas-pg2-card').classList.toggle('bravo', bravo); /* "Li e concordo": vermelho e muito bravo */
+    triste(bravo ? 1 : .2 + .8 * (n / (q('i').length + 1))); try { window.Cifrao.bravo(host(), bravo); if (bravo) window.Cifrao.tristeza(host(), 0); } catch (e) { /* sem mascote */ } basSom('toque'); });
+  w.addEventListener('click', (e) => { if (e.target === w || e.target.closest('[data-pg2="x"]')) { fecha(); if (o.onX) o.onX(); return; } if (e.target.closest('[data-pg2="ok"]') && !ok.disabled) { fecha(); o.onOk(); } });
   setTimeout(() => w.querySelector('.bas-pg2-v').focus(), 60);
+}
+/* Sair da conta: cartão no meio da tela, luz azul, sem caixinhas. O Cifrão de corpo inteiro fica triste;
+   segurar "Sair" deixa ele quase chorando, "Ficar" faz ele comemorar, e ao sair ele dá tchau. */
+function basSairConfirma() {
+  document.querySelector('.bas-sx')?.remove(); const w = document.createElement('div'); w.className = 'bas-sx';
+  w.innerHTML = `<div class="bas-sx-f" role="alertdialog" aria-modal="true" aria-labelledby="bas-sx-t" aria-describedby="bas-sx-d"><span class="bas-sx-luz" aria-hidden="true"><i></i><i></i></span>
+    <span class="bas-sx-cif" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span><span class="bas-sx-chao" aria-hidden="true"></span>
+    <b id="bas-sx-t">Já vai?</b><p id="bas-sx-d">Seus dados ficam guardados e seguros. É só entrar de novo com o seu e-mail.</p>
+    <div class="bas-sx-bt"><button type="button" class="bas-sx-ok" data-sx="ficar">Ficar mais um pouco</button><button type="button" class="bas-sx-sai" data-sx="sair">Sair</button></div></div>`;
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
+  const h = () => w.querySelector('.cifrao'); const C = window.Cifrao || {}; const tri = (v) => { try { C.tristeza(h(), v); } catch (e) { /* sem mascote */ } }; const ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
+  setTimeout(() => tri(.45), 450);
+  const fecha = (dep) => { removeEventListener('keydown', esc_); setTimeout(() => { w.classList.remove('on'); setTimeout(() => w.remove(), 300); }, dep || 0); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
+  const sai = w.querySelector('[data-sx="sair"]');
+  sai.addEventListener('pointerdown', () => tri(1)); sai.addEventListener('pointerleave', () => tri(.45)); sai.addEventListener('focus', () => tri(.8));
+  w.addEventListener('click', (e) => { const b = e.target.closest('[data-sx]'); if (e.target === w) return fecha(); if (!b) return;
+    if (b.dataset.sx === 'ficar') { tri(0); ex('comemorando'); basSom('ok'); w.querySelector('.bas-sx-f').classList.add('fica'); return fecha(900); }
+    tri(0); ex('tchau'); w.querySelector('.bas-sx-f').classList.add('vai'); setTimeout(() => { fecha(); basLimpar(); sair(); }, 1000); });
+  setTimeout(() => w.querySelector('[data-sx="ficar"]').focus(), 60);
+}
+// excluir a conta: direto na tela de confirmação com caixinhas (não precisa mais escrever EXCLUIR)
+function basExcluirConta() {
+  basPerigo({ t: 'Excluir minha conta', alvo: 'Sua conta do Cifrão', sub: 'Ela fica guardada por 30 dias. Mudou de ideia? É só entrar de novo e cancelar.', ok: 'Excluir conta',
+    itens: ['Entendo que saio agora e perco o acesso à minha conta.', 'Entendo que, em 30 dias, todos os anos de planejamento, gastos e investimentos são apagados.', 'Entendo que as conexões com bancos e a assinatura acabam junto.', 'Entendo que, passados os 30 dias, ninguém, nem o suporte, consegue recuperar.'],
+    onOk: () => { const em = new Date(Date.now() + 30 * 864e5); S.profile.exclusao = { pedida: new Date().toISOString(), em: em.toISOString() }; touch('profile');
+      basLimpar(); sair().then(() => toast(`Conta marcada para exclusão em ${dataBR(em.toISOString().slice(0, 10))}. Entre até lá para cancelar.`)).catch(() => {}); } });
+}
+// entrou com a exclusão marcada: passou o prazo, apaga de vez; senão, oferece cancelar (ou sair de novo)
+function basExclusaoPendente() {
+  const x = S.profile && S.profile.exclusao; if (!x || !S.user) return; const falta = Math.ceil((new Date(x.em) - Date.now()) / 864e5);
+  if (falta <= 0) { excluirConta().catch(() => {}); return; }
+  basPerigo({ t: 'Exclusão marcada', alvo: `Faltam ${falta} ${falta === 1 ? 'dia' : 'dias'}`, sub: `Sua conta será apagada em ${dataBR(String(x.em).slice(0, 10))}.`, ok: 'Manter conta', semRisco: true,
+    itens: [], onX: () => sair(), onOk: () => { delete S.profile.exclusao; touch('profile'); toast('Exclusão cancelada. Que bom ter você de volta.'); } });
 }
 function basExcluir(el) {
   if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = 'Toque de novo para excluir'; return; }
@@ -4458,6 +4494,7 @@ function basAcao(act, ds, el) {
       basLimpar(); S.basAba = c.acao === 'nav' ? ({ despesas: 'gastos', inv: 'investir', pro: 'investir', cart: 'investir' }[c.view] || 'inicio') : 'inicio'; if (c.mes != null) S.mes = +c.mes; render(); window.scrollTo(0, 0); return true; }
     case 'ia-comecar': if (!modoBasico()) return false; S.iaComecou = true; render(); { const i = document.querySelector('.bas-ia .ia-f input'); if (i) i.focus({ preventScroll: true }); } return true;
     case 'bas-excluir': basExcluir(el); return true;
+    case 'bas-excluir-conta': basExcluirConta(); return true;
     case 'bas-pagar': basPagar(); return true;
     case 'bas-ano': { const y = +ds.y; const filt = !!document.querySelector('.bas-filt'); if (!filt) basLimpar(); if (S.plans[y]) { if (y !== S.year) switchYear(y); else render(); } else createPlan(y, S.plan); if (filt) [60, 400].forEach((t) => setTimeout(() => { const c = document.querySelector('.bas-filt .bas-filt-c'); if (c) c.innerHTML = basFiltroCorpo(); }, t)); return true; }
     case 'bas-ap-tema': { const g = el.parentElement; g.style.setProperty('--i', ds.i); g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === el)));
@@ -4483,7 +4520,7 @@ function basAcao(act, ds, el) {
       const r = (ceu || el).getBoundingClientRect(); const h = document.documentElement; h.style.setProperty('--vt-x', `${r.left + r.width / 2}px`); h.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
       setTimeout(() => { if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { aplica(); return; }
         h.dataset.vt = 'tema'; const vt = document.startViewTransition(aplica); vt.ready.catch(() => {}); vt.finished.finally(() => { if (h.dataset.vt === 'tema') delete h.dataset.vt; }); }, 650); return true; }
-    case 'bas-sair': if (!el.dataset.ok) { el.dataset.ok = '1'; el.querySelector('b').textContent = 'Toque de novo para sair'; return true; } basLimpar(); sair(); return true;
+    case 'bas-sair': basSairConfirma(); return true;
     case 'bas-tema': if (ds.v !== 'auto') S.profile.prefs.tema = ds.v; definirTema(ds.v === 'auto' ? 'auto-on' : ds.v); render(); return true;
     case 'bas-ui': try { localStorage.setItem('fp:interface', ds.v === 'basico' ? 'basico' : 'completo'); } catch (e) { S.profile.interface = ds.v === 'basico' ? 'basico' : 'completo'; touch('profile'); } basLimpar(); if (S.screen === 'app') { closeAdmin(); S.basAba = 'inicio'; window.scrollTo(0, 0); } render(); toast(`${BAS_NOMES[ds.v === 'basico' ? 'basico' : 'completo']} ligado.`); return true;
     default: return false;

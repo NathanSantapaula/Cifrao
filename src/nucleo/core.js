@@ -163,6 +163,7 @@ async function entrar(user) {
   S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year);
   S.view = 'geral'; S.clients = null; S.mesesAbertos = new Set([defaultMes(S.year)]);
   S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') initOb();
+  if (S.profile.exclusao) setTimeout(() => { if (typeof basExclusaoPendente === 'function') basExclusaoPendente(); }, 900); // conta marcada para exclusão (30 dias)
   // cadastro que pediu a Assessoria e precisou confirmar o e-mail: no primeiro acesso, segue direto para o pagamento
   try { if (localStorage.getItem('fp:pagar')) { localStorage.removeItem('fp:pagar'); if (S.profile.planoSolicitado && !S.isAdmin) { S.checkoutPlano = S.profile.planoSolicitado; S.screen = 'checkout'; } } } catch (e) { /* ignora */ }
 }

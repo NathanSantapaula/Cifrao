@@ -837,7 +837,7 @@ function criar(host) {
       <circle data-dot cx="500" cy="520" r="330" fill="var(--cif-body)" opacity="0"/>
       <circle data-aro cx="500" cy="520" r="250" fill="none" stroke="var(--cif-eyes)" stroke-width="26" opacity="0"/>
       <g clip-path="url(#${id}-c)"><g data-anel opacity="0" fill="none"><ellipse cx="472" cy="524" rx="238" ry="268" stroke="#000" stroke-opacity=".18" stroke-width="18"/><ellipse cx="465" cy="517" rx="238" ry="268" stroke="#fff" stroke-opacity=".7" stroke-width="12"/></g>
-        <g data-face fill="var(--cif-eyes)"><ellipse data-bl rx="62" ry="36" fill="#FF8FB1" opacity="0"/><ellipse data-br rx="62" ry="36" fill="#FF8FB1" opacity="0"/><g data-left><path data-le${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-lb rx="21" ry="27" fill="#fff"/>' : ''}</g><g data-right><path data-re${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-rb rx="21" ry="27" fill="#fff"/>' : ''}</g>
+        <g data-face fill="var(--cif-eyes)"><ellipse data-bl rx="62" ry="36" fill="#FF8FB1" opacity="0"/><ellipse data-br rx="62" ry="36" fill="#FF8FB1" opacity="0"/><g data-left><path data-le${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-lb rx="21" ry="27" fill="#fff"/><circle data-lc r="11" fill="#fff" opacity="0"/>' : ''}</g><g data-right><path data-re${vol ? ` fill="url(#${id}-o)"` : ''}/>${vol ? '<ellipse data-rb rx="21" ry="27" fill="#fff"/><circle data-rc r="11" fill="#fff" opacity="0"/>' : ''}</g>
           <g data-pontos display="none">${'<circle r="24"/>'.repeat(3)}</g></g>
         <g data-areia fill="var(--cif-eyes)" display="none">${'<circle r="11"/>'.repeat(7)}</g></g>
       <g data-gravata display="none"><g data-gv-in${F}>
@@ -859,7 +859,7 @@ function criar(host) {
   const q = (s) => svg.querySelector(s);
   const ator = { host, svg, atencao: novaAtencao(20261111 + serial * 327), visivel: true, elapsed: 0, seq: host.hasAttribute('data-sem-aviso') ? null : 'notice', seqT: 0, gestoEm: 6500 + serial * 1700, gestoI: 0,
     atual: { ...REPOUSO }, origem: { ...REPOUSO }, grupo: q('[data-ator]'), volume: q('[data-volume]'), cifrao: q('[data-cifrao]'), dot: q('[data-dot]'), face: q('[data-face]'),
-    marcas: q('[data-marcas]'), aro: q('[data-aro]'), brilhos: q('[data-brilhos]'), duvida: q('[data-duvida]'), left: q('[data-left]'), right: q('[data-right]'), le: q('[data-le]'), re: q('[data-re]'), lb: q('[data-lb]'), rb: q('[data-rb]'),
+    marcas: q('[data-marcas]'), aro: q('[data-aro]'), brilhos: q('[data-brilhos]'), duvida: q('[data-duvida]'), left: q('[data-left]'), right: q('[data-right]'), le: q('[data-le]'), re: q('[data-re]'), lb: q('[data-lb]'), rb: q('[data-rb]'), lc: q('[data-lc]'), rc: q('[data-rc]'),
     corpo: q('[data-cifrao] path'), clip: q('clipPath path'), alca: q('[data-alca]'), borda: q('[data-borda]'), anel: q('[data-anel]'), forma: 'cifrao', mt: 1, dFeito: '',
     id, pontos: q('[data-pontos]'), areia: q('[data-areia]'), fxface: q('[data-fxface]'), lagr: q('[data-lagrimas]'),
     suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), bl: q('[data-bl]'), br: q('[data-br]'), luaTras: q('[data-lua-tras]'), luaFrente: q('[data-lua-frente]'), boina: q('[data-boina]'), cartola: q('[data-cartola]'), gravata: q('[data-gravata]'), gvIn: q('[data-gv-in]'), pesc: { borboleta: q('[data-pc-borboleta]'), gravata: q('[data-pc-gravata]') }, svg, op: {}, rotT: [] };
@@ -904,7 +904,7 @@ function desenhar(a, act) {
     // olho claro (Cifrão preto) e as personalidades de olho liso ou em pílula ficam sem o reflexo
     a.semReflexo = claro(getComputedStyle(a.host).getPropertyValue('--cif-eyes')) || !!a.olhos;
     // olho claro: o gradiente escuro do volume deixaria o olho preto no corpo preto, então usa a cor do olho
-    if (a.lb) for (const o of [a.le, a.re]) o.setAttribute('fill', a.semReflexo ? 'var(--cif-eyes)' : `url(#${a.id}-o)`); }
+    if (a.lb) for (const o of [a.le, a.re]) o.setAttribute('fill', a.semReflexo || a.bravo ? 'var(--cif-eyes)' : `url(#${a.id}-o)`); }
   // de pé (data-sem-giro): sem inclinar nem virar de lado; só os olhos, pulos e expressões
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
@@ -952,8 +952,11 @@ function desenhar(a, act) {
     const pil = a.olhos === 'pilula' && a.forma === 'cifrao';
     if (pil) { a[side].setAttribute('transform', `translate(${sp2 + act.gazeX * 1000} ${act.gazeY * 1000}) rotate(${tilt + 24 + act.eyeTilt * 180 / Math.PI} ${cx} ${oy})`); }
     a[side === 'left' ? 'le' : 're'].setAttribute('d', pil ? pilula(cx, oy, w * .78, h * .92) : olhoD(cx, oy, w, h, smile, act.lid || 0, side === 'left' ? 1 : -1));
-    const bri = a[side === 'left' ? 'lb' : 'rb']; if (bri) { bri.setAttribute('transform', `translate(${cx - 20 * k} ${oy - 43 * k}) scale(${k})`);
-      bri.setAttribute('opacity', a.semReflexo ? '0' : String(Math.max(0, (1 - wink * 1.6) * (1 - smile * 1.4) * Math.min(1, ey)))); }
+    // triste: olho de "quase chorando" (o brilho cresce e ganha uma segunda bolinha, como o emoji); bravo: olho liso, sem brilho
+    const tri = a.tristeza || 0; const bri = a[side === 'left' ? 'lb' : 'rb']; const bri2 = a[side === 'left' ? 'lc' : 'rc'];
+    if (bri) { const vis = a.semReflexo || a.bravo ? 0 : Math.max(0, (1 - wink * 1.6) * (1 - smile * 1.4) * Math.min(1, ey));
+      bri.setAttribute('transform', `translate(${cx - 20 * k - 8 * tri * k} ${oy - 43 * k + 6 * tri * k}) scale(${k * (1 + .75 * tri)})`); bri.setAttribute('opacity', String(vis));
+      if (bri2) { bri2.setAttribute('transform', `translate(${cx + 24 * k} ${oy + 22 * k}) scale(${k * (.6 + tri)})`); bri2.setAttribute('opacity', String(vis * Math.min(1, tri * 1.4))); } }
   }
 }
 // acessórios: um na cabeça (no alto do corpo) e um no pescoço (logo abaixo do rosto), só na forma de cifrão
@@ -1061,7 +1064,7 @@ function passoAtor(a, dt) {
     a.atencao = passoAtencao(a.atencao, dt);
     let act = a.atencao.pose;
     // muito tempo sem ninguém mexer: cochila (e acorda num susto quando alguém volta)
-    if (!a.seq && !a.rot && a.gestoEm < 1e14 && performance.now() - ultimaAcao > 45000) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
+    if (!a.seq && !a.rot && !a.tristeza && !a.bravo && a.gestoEm < 1e14 && performance.now() - ultimaAcao > 45000) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
     const gs = FORMAS[a.forma].gestos;
     if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = gs && a.gestoI % 2 ? gs[(a.gestoI >> 1) % gs.length] : GESTOS[a.gestoI % GESTOS.length]; a.gestoI++;
       // data-sem-giro: o Cifrão fica de pé (sem giros, cambalhota ou derreter), como no selo do assistente
@@ -1080,6 +1083,13 @@ function passoAtor(a, dt) {
       act.eyeScaleX *= .75 + e.eyeScaleX * .25;
       if (l >= dur) { if (laco) a.seqT = 400; else { a.seq = null; a.gestoEm = a.elapsed + 4300 + (a.gestoI % 4) * 1300; } }
     }
+    // tristeza que fica (0 a 1, ex.: excluir a conta): olhos de cachorrinho, grandes e para cima, pálpebra caída, cabeça baixa e, no fim, lágrima
+    if (a.tristeza > 0) { const t = a.tristeza; a.gestoEm = Math.max(a.gestoEm, a.elapsed + 3000);
+      act = { ...act, lid: Math.min(act.lid, -.4 - .6 * t), eyeScaleX: act.eyeScaleX * (1 + .3 * t), leftEyeScaleY: act.leftEyeScaleY * (1 + .24 * t), rightEyeScaleY: act.rightEyeScaleY * (1 + .24 * t),
+        gazeX: act.gazeX * (1 - .8 * t), gazeY: -.04 * t, pitch: .16 * t, y: act.y + .03 * t, scaleY: act.scaleY * (1 - .06 * t), scaleX: act.scaleX * (1 + .03 * t), rotation: act.rotation * (1 - t), lagrima: t > .7 ? Math.min(1, (t - .55) * 2.2) : 0 }; }
+    // bravo que fica (ex.: concordou em excluir a conta): sobrancelha baixa, raiva e um tremor
+    if (a.bravo) { a.gestoEm = Math.max(a.gestoEm, a.elapsed + 3000); const tr = Math.sin(a.elapsed / 28) * .01;
+      act = { ...act, ...BRAVO, lid: 1, leftEyeScaleY: .62, rightEyeScaleY: .62, raiva: 1, x: act.x + tr, rotation: tr * 2, scaleX: act.scaleX * 1.04, scaleY: act.scaleY * .97, gazeY: .02, pitch: .08, lagrima: 0 }; }
     // apertar e segurar: ele afunda no dedo e fecha os olhos; ao soltar, o clique faz a reação
     if (a.aperto) act = { ...act, scaleX: act.scaleX * 1.1, scaleY: act.scaleY * .86, y: act.y + .025, leftEyeScaleY: act.leftEyeScaleY * .55, rightEyeScaleY: act.rightEyeScaleY * .55, leftEyeSmile: Math.max(act.leftEyeSmile, .5), rightEyeSmile: Math.max(act.rightEyeSmile, .5) };
     const next = { ...act };
@@ -1097,6 +1107,8 @@ requestAnimationFrame(quadro);
 window.Cifrao = Object.freeze({ REPOUSO, EXPRESSOES, HUMORES, TELAS: Object.keys(ROTEIROS), SEQUENCIAS: Object.keys(K),
   FORMAS: Object.fromEntries(Object.entries(FORMAS).map(([k, v]) => [k, { gestos: v.gestos || [] }])),
   expressao: (host, nome) => host?.cifrao?.tocar(nome),
+  bravo: (host, on) => { const a = host?.cifrao; if (a) { a.bravo = !!on; a.reler = true; if (on) a.seq = null; } },
+  tristeza: (host, v) => { const a = host?.cifrao; if (a) { a.tristeza = Math.max(0, Math.min(1, +v || 0)); if (a.tristeza) { a.seq = null; a.dorme = false; } } },
   forma: (host, nome, fixa) => { const a = host?.cifrao; if (!a) return; a.fixa = !!fixa; pedir(a, nome); },
   setLento: (v) => { LENTO = v || 1; }, reler: () => { for (const a of atores) a.reler = true; } });
 })();
