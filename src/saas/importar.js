@@ -312,12 +312,15 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
     Object.keys(S.plans || {}).forEach((y) => { if (S.plans[y] && FPIngest.casarEstornos(S.plans[y]) && !res.anos.includes(+y)) res.anos.push(+y); }); // gasto que voltou (Pix devolvido, estorno): sai das contas
     // saldo de cada ativo = soma do que cada conexão informa (XP e Rico podem mostrar o mesmo); vendido ou zerado conta zero,
     // assim a tela nunca volta para o custo que sobrou da conta (aplicado menos resgatado)
-    const saldos = {}; (d.investimentos || []).forEach((i) => { const sp = FPIngest.ativoPluggy(i); saldos[sp.nome] = (saldos[sp.nome] || 0) + (i.status === 'TOTAL_WITHDRAWAL' ? 0 : Math.max(0, +i.balance || 0)); });
+    const saldos = {}; const vistos = new Set(); (d.investimentos || []).forEach((i) => { const sp = FPIngest.ativoPluggy(i); saldos[sp.nome] = (saldos[sp.nome] || 0) + (i.status === 'TOTAL_WITHDRAWAL' ? 0 : Math.max(0, +i.balance || 0)); });
     Object.entries(saldos).forEach(([nome, v]) => { const sp = (d.investimentos || []).map((i) => FPIngest.ativoPluggy(i)).find((x) => x.nome === nome);
 
       const a = v > 0 ? FPIngest.garantirAtivo(S.plan, sp, uid) : (S.plan.ativos || []).find((z) => z.nome === nome); if (!a) return;
-      const e = cartEntry(E.ativoKey(a), true); e.porItem = Object.assign({}, e.porItem, { [id]: Math.round(v * 100) / 100 });
+      vistos.add(E.ativoKey(a)); const e = cartEntry(E.ativoKey(a), true); e.porItem = Object.assign({}, e.porItem, { [id]: Math.round(v * 100) / 100 });
       Object.assign(e, { valor: Math.round(Object.values(e.porItem).reduce((t, x) => t + x, 0) * 100) / 100, fonte: 'pluggy', em: Date.now() }); });
+    // vendido: o banco para de listar o ativo; o saldo que esta conexão tinha informado vira zero (lista vazia pode ser falha da leitura: não mexe)
+    if (Object.keys(saldos).length) (S.profile.carteira || []).forEach((e) => { if (!e.porItem || !(+e.porItem[id] > 0) || vistos.has(e.k)) return;
+      e.porItem = Object.assign({}, e.porItem, { [id]: 0 }); Object.assign(e, { valor: Math.round(Object.values(e.porItem).reduce((t, x) => t + x, 0) * 100) / 100, em: Date.now() }); });
     if (parsed.posicoes && parsed.posicoes.length && !res.anos.includes(S.year)) res.anos.push(S.year);
     ofMarcarAtivos(d.investimentos || [], it).forEach((y) => { if (!res.anos.includes(y)) res.anos.push(y); });
     res.anos.forEach((y) => { if (y === S.year) touch('plan'); else savePlanNow(y).catch(() => toast('Não foi possível salvar o ano ' + y + '. Tente de novo.')); });
@@ -350,7 +353,7 @@ function orgAtivoCard(a) {
   const k = orgDoAtivo(a); const e = cartEntry(E.ativoKey(a), false); const of = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => E.ativoKey(z) === E.ativoKey(a)) || {}).of).find(Boolean);
   const itPos = e && e.porItem ? ofItens().filter((x) => +e.porItem[x.id] > 0) : []; /* sem o detalhe do banco: as conexões que informam o saldo dele */
   const item = (of && (ofItens().find((x) => x.id === of.item) || ofItens().find((x) => x.inst === of.inst || x.nome === of.banco))) || itPos[0]; const quando = (item && item.ultima) || (e && e.em);
-  const ik = of && of.v === 2 && of.inst && of.inst !== 'outra' && instDe(of.inst) ? of.inst : ''; const bs = []; /* sem o banco do próprio investimento, não chuta pelas contas da conexão */
+  const ik = ofInstDoAtivo(a); const bs = []; /* banco do investimento ou da conexão de onde ele veio */
   const ofIc = ik ? instIcone(ik) : bs.length ? `<span class="of-pilha-p">${bs.slice(0, 3).map((b) => instIcone(b)).join('')}</span>` : instIcone('outra');
   const ofNm = ik ? instDe(ik)[1] : bs.length === 1 ? instDe(bs[0])[1] : 'Conta conectada'; const ofSub = !ik && bs.length > 1 ? `Open Finance · ${bs.map((b) => instDe(b)[1]).join(', ')}` : 'Open Finance';
   const topo = k === 'vivo'
@@ -528,9 +531,18 @@ function ofRenomearAtivos(invs) {
       if (+y === S.year) touch('plan'); else savePlanNow(+y).catch(() => {}); }); });
 }
 // banco onde o investimento está: o que a Pluggy informa; senão, o único banco da conexão (MeuPluggy junta vários e aí não dá para saber)
+// banco de uma conexão: o que você escolheu ao conectar; senão, o único banco das contas dela
+function ofInstItem(it) { if (!it) return ''; if (it.inst && it.inst !== 'outra' && instDe(it.inst)) return it.inst; const bs = ofBancosItem(it); return bs.length === 1 ? bs[0] : ''; }
+// banco de um ativo do Open Finance: o do investimento; senão, o da conexão que o trouxe ou que informa o saldo dele
+function ofInstDoAtivo(a) {
+  const k = E.ativoKey(a); const of = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => E.ativoKey(z) === k) || {}).of).find(Boolean);
+  if (of && of.v === 2 && of.inst && of.inst !== 'outra' && instDe(of.inst)) return of.inst;
+  const its = ofItens(); const porItem = (cartEntry(k, false) || {}).porItem || {};
+  const it = (of && of.v === 2 && its.find((x) => x.id === of.item)) || its.find((x) => +porItem[x.id] > 0); return ofInstItem(it);
+}
 function ofInstInv(inv, it) {
   const n = (inv.institution && (inv.institution.name || inv.institution)) || ''; const k = typeof n === 'string' ? ofInstPorNome(n) : '';
-  return k || ''; // só o que a Pluggy informa do próprio investimento: pelas contas da conexão (MeuPluggy) errava, ex.: FII da corretora marcado como Itaú
+  return k || ofInstItem(it); // a Pluggy não manda o banco do investimento (institution vem vazio): vale a conexão de onde ele veio (XP, Itaú...)
 }
 function ofMarcarAtivos(invs, it) {
   const anos = new Set();

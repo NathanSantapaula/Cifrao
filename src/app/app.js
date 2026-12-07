@@ -1471,8 +1471,21 @@ function basGpArrastar(w) {
 const I_FILTRO = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2.2"/><circle cx="10" cy="17" r="2.2"/></svg>';
 function basInstsAt(a) {
   const k = E.ativoKey(a); const of = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => E.ativoKey(z) === k) || {}).of).find(Boolean);
-  if (of && of.v === 2 && of.inst && of.inst !== 'outra' && instDe(of.inst)) return [of.inst]; /* só o banco que a Pluggy informa do investimento */
+  const ik = typeof ofInstDoAtivo === 'function' ? ofInstDoAtivo(a) : ''; /* banco do investimento ou da conexão de onde ele veio */
+  const r = [...new Set([ik, ...basOnde(a).map((x) => x.k)].filter((x) => x && x !== 'mao' && x !== 'of'))]; if (r.length) return r;
   return typeof orgDoAtivo === 'function' && orgDoAtivo(a) === 'vivo' ? ['of'] : ['mao']; // veio do banco, mas sem saber qual: "Open Finance"
+}
+// onde está cada parte do ativo: o saldo que cada conexão do banco informa e, o resto, nas instituições que você disse ao anotar
+// (rateado pelo aplicado em cada uma); sem instituição dita, "mao". pos = posição de hoje (sem ela, só a parte do banco)
+const basInstsMao = (a) => { const k = E.ativoKey(a); const o = {}; Object.values(S.plans || {}).forEach((pl) => { const x = (pl.ativos || []).find((z) => E.ativoKey(z) === k); if (!x) return;
+  for (let m = 0; m < 12; m++) { const pp = (x.apPartes || {})[m]; const v = pp ? +pp.manual || 0 : (x.orgAp || {})[m] === 'pluggy' ? 0 : +x.ap[m] || 0; if (!v) continue; const i = (x.apInst || {})[m]; const kk = i && instDe(i) ? i : 'mao'; o[kk] = (o[kk] || 0) + v; } }); return o; };
+function basOnde(a, pos) {
+  const e = cartEntry(E.ativoKey(a), false); const pi = (e && e.porItem) || {}; const its = typeof ofItens === 'function' ? ofItens() : []; const out = [];
+  its.forEach((x) => { const v = +pi[x.id] || 0; if (v > 0) { const k = (typeof ofInstItem === 'function' && ofInstItem(x)) || 'of'; const j = out.find((z) => z.k === k && z.vivo); if (j) j.v += v; else out.push({ k, v, vivo: true }); } });
+  const banco = out.reduce((t, x) => t + x.v, 0); const resto = pos != null ? pos - banco : 0; const mao = Object.entries(basInstsMao(a)).filter(([, v]) => v > 0); const tm = mao.reduce((t, [, v]) => t + v, 0);
+  if (resto > 0.5 && tm > 0) mao.forEach(([k, v]) => out.push({ k, v: (resto * v) / tm, vivo: false }));
+  else if (pos == null) mao.forEach(([k]) => out.push({ k, v: 0, vivo: false })); /* só para saber as instituições (filtro) */
+  return out.sort((x, y) => y.v - x.v);
 }
 const basOrgAt = (a) => (typeof orgDoAtivo === 'function' ? orgDoAtivo(a) || 'mao' : 'mao');
 const basFiltrosOn = () => !!(S.basFiltInst || S.basFiltCls || S.basFiltOrg);
@@ -1693,7 +1706,7 @@ function basEfLigar() {
 // registrar investimento (ou corrigir o valor de um ativo no mês)
 function basTelaAporte(o) {
   const p = S.plan; const a = o.id ? p.ativos.find((x) => x.id === o.id) : null; if (o.id && !a) return basSumiu(); const m = o.mes != null && o.mes !== '' ? +o.mes : S.mes;
-  if (a) return basForm('aporte', esc(a.nome), `${basValor('valor', Math.abs(+a.ap[m] || 0), `Quanto em ${MES_LONGO[m]}?`)}${basChips('op', [['1', 'Aplicar'], ['-1', 'Resgatar']], a.ap[m] < 0 ? '-1' : '1', 'O que foi')}`, { excluir: `Apagar o registro de ${MES_LONGO[m]}` });
+  if (a) return basForm('aporte', esc(a.nome), `${basValor('valor', Math.abs(+a.ap[m] || 0), `Quanto em ${MES_LONGO[m]}?`)}${basChips('op', [['1', 'Aplicar'], ['-1', 'Resgatar']], a.ap[m] < 0 ? '-1' : '1', 'O que foi')}${basOndeCampo(a.id, m)}`, { excluir: `Apagar o registro de ${MES_LONGO[m]}` });
   return basTelaInvest(o);
 }
 // meta de investimento: a padrão vale para todos os meses; cada mês pode ter a sua (plan.metasAporte, vazio = a padrão), como no SaaS
@@ -1776,7 +1789,7 @@ function basProvPop(id, de, ate) {
   // mês com provento à mão e do banco: uma linha para cada, com o selo de onde veio (só quando as partes somam o total do mês)
   const partes = (m) => { const pp = (a.prPartes || {})[m]; const ks = pp ? Object.keys(pp).filter((k) => +pp[k]) : [];
     return ks.length > 1 && Math.abs(ks.reduce((t, k) => t + +pp[k], 0) - (+a.pr[m] || 0)) < 0.01 ? ks.map((k) => [k === 'manual' ? 'mao' : orgK(k) || 'mao', +pp[k]]) : [['', +a.pr[m] || 0]]; };
-  const ehOf = ms.some((m) => orgAtivoMes(a, S.year, m, true) === 'vivo'); const of = a.of; const ik = of && of.v === 2 && of.inst && instDe(of.inst) ? of.inst : '';
+  const ehOf = ms.some((m) => orgAtivoMes(a, S.year, m, true) === 'vivo'); const of = a.of; const ik = typeof ofInstDoAtivo === 'function' ? ofInstDoAtivo(a) : '';
   const fonte = ehOf ? `${ik ? instIcone(ik) : ''}<span><b>${esc(ik ? instDe(ik)[1] : 'Open Finance')}</b><small>Pago na conta conectada, lançado pelo banco</small></span>`
     : ms.some((m) => orgAtivoMes(a, S.year, m, true) === 'arq') ? `<i class="org-at-ic">${ORG_P.arq[1]}</i><span><b>Importado de arquivo</b><small>Relatório da corretora ou extrato</small></span>`
     : `<i class="org-at-ic"><svg viewBox="0 0 12 12"><path d="M2.5 9.5l.5-2 4.8-4.8 1.5 1.5L4.5 9l-2 .5z"/></svg></i><span><b>Anotado por você</b><small>Valor lançado à mão</small></span>`;
@@ -3462,6 +3475,12 @@ function basAtPick(selId, porProv) {
     <template id="bas-inv-tpl"><ul class="bas-inv-ls">${Object.keys(grupos).map((c) => `<li class="bas-inv-g" data-q="${esc(c.toLowerCase())}">${esc(c)}</li>${grupos[c].map((a) => `<li data-q="${esc(`${a.nome} ${c}`.toLowerCase())}"><button type="button" class="bas-ct-at" data-inv-id="${esc(a.id)}">${cara(a)}</button></li>`).join('')}`).join('')}</ul></template>`;
 }
 const basMesFaixa = (m0) => `<div class="bas-inv-data"><input type="date" name="data" value="${esc(basDataMes(m0))}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data"></div>`;
+// onde está o investimento (corretora ou banco): mesmo seletor do "Pago com" do gasto; sugere a última que você usou nesse ativo
+function basOndeCampo(id, m) {
+  const a = id && S.plan.ativos.find((x) => x.id === id); const i0 = a ? (m != null && (a.apInst || {})[m]) || Object.values(a.apInst || {}).pop() || '' : '';
+  const ls = ['', ...new Set(instMinhas().concat(typeof ofItens === 'function' ? ofItens().map((x) => ofInstItem(x)) : [], i0 ? [i0] : []))].filter((v) => !v || (instDe(v) && v !== 'dinheiro'));
+  return `<p class="bas-gf-k">Onde está</p><button type="button" class="card bas-inv-sel bas-gf-sel" data-gf-pick="inst" data-tit="Onde está" aria-label="Trocar a instituição"></button><div class="bas-gf-bs" role="radiogroup" aria-label="Onde está">${ls.map((v) => `<label class="bas-gf-b"><input type="radio" name="inst" value="${v}" ${v === i0 ? 'checked' : ''}><span>${v ? instIcone(v) + esc(instDe(v)[1]) : 'Não informar'}</span></label>`).join('')}</div>`;
+}
 function basTelaInvest(o) {
   const p = S.plan; const tem = p.ativos.length > 0;
   const classes = [...new Set(p.ativos.map((a) => a.classe).filter(Boolean))].concat(["CDB's", 'Tesouro Direto', 'Ações BR', 'Fundos Imobiliários', "ETF's", 'Criptoativos']).filter((c, i, l) => l.indexOf(c) === i);
@@ -3472,7 +3491,7 @@ function basTelaInvest(o) {
     <div class="bas-inv-novo" ${tem ? 'hidden' : ''}>${basCampo('nome', 'Nome do ativo', '', 'placeholder="Ex.: PETR4, CDB Banco X"')}
       ${basCampo('classe', 'Classe', '', 'list="bas-dl-classe" placeholder="Ex.: Ações, CDB, Fundos imobiliários"')}<datalist id="bas-dl-classe">${classes.map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist>
       ${basChips('tipo', [['RENDA FIXA', 'Renda fixa'], ['BOLSA DE VALORES', 'Bolsa']], 'BOLSA DE VALORES', 'Tipo')}</div>
-    ${basMesFaixa(S.mes)}
+    ${basOndeCampo(o.ativo)}${basMesFaixa(S.mes)}
     <button type="button" class="bas-inv-imp" data-act="bas-importar">${I_IMP}<span>Importar da B3 ou de um extrato</span>${I.chev}</button>`, { ok: 'Registrar', desl: 1 });
 }
 // escolher o ativo numa janela com busca (ou "Ativo novo"), sem a lista longa na tela
@@ -3506,7 +3525,7 @@ const basAtMes = (p, longo) => `${longo ? MES_LONGO[p.m] : MES[p.m].toLowerCase(
 const basRecibo = (a) => { const t = basTicker(a) || ''; return /^[A-Z]{4}12$/.test(t) && /Imobili/i.test(a.classe || '') ? 'Direito de subscrição' : /^[A-Z]{4}1[3-5]$/.test(t) ? 'Recibo de subscrição' : ''; };
 /* Ativo repetido: o mesmo ativo anotado à mão e mandado pelo banco com outro nome ("XP Office Prime" e "XP Office Prime FII RI").
    O do banco é o principal; o à mão mostra o aviso e um botão que junta tudo no do banco. */
-const basEhBanco = (a) => typeof orgDoAtivo === 'function' && orgDoAtivo(a) === 'vivo';
+const basEhBanco = (a) => { const k = E.ativoKey(a); const of = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => E.ativoKey(z) === k) || {}).of).find(Boolean); return !!(of && of.v === 2); }; /* ligado a um investimento do banco pelo nome exato */
 function basDupDe(a) {
   const nn = typeof FPIngest !== 'undefined' && FPIngest.nucleoNome ? FPIngest.nucleoNome(a.nome) : ''; if (!nn) return null;
   const par = (S.plan.ativos || []).find((z) => z.id !== a.id && FPIngest.nucleoNome(z.nome) === nn && basEhBanco(z) !== basEhBanco(a)); if (!par) return null;
@@ -3523,7 +3542,7 @@ function basJuntarDup(idMao, idBanco) {
       const ap = +A.ap[m] || 0; if (ap) { const doBanco = (B.orgAp || {})[m] === 'pluggy'; const v = doBanco ? Math.min(0, ap) : ap; if (v) { B.ap[m] = E.r2((+B.ap[m] || 0) + v); if (!doBanco) B.orgAp = Object.assign({}, B.orgAp, { [m]: (A.orgAp || {})[m] || 'manual' }); } }
       const pr = +(A.pr || [])[m] || 0; if (pr && !(B.orgPr && B.orgPr[m] === 'pluggy')) { B.pr[m] = E.r2((+B.pr[m] || 0) + pr); const pp = Object.assign({}, (B.prPartes || {})[m]); pp.manual = E.r2((pp.manual || 0) + pr); B.prPartes = Object.assign({}, B.prPartes, { [m]: pp }); B.orgPr = Object.assign({}, B.orgPr, { [m]: B.orgPr && B.orgPr[m] ? B.orgPr[m] : 'manual' }); if (A.prDia && A.prDia[m] && !(B.prDia || {})[m]) B.prDia = Object.assign({}, B.prDia, { [m]: A.prDia[m] }); }
     }
-    if (A.foto && !B.foto) B.foto = A.foto;
+    if (A.foto && !B.foto) B.foto = A.foto; if (A.apInst) B.apInst = Object.assign({}, A.apInst, B.apInst);
     pl.ativos = pl.ativos.filter((x) => x !== A); anos.push(+y);
   });
   const eA = cartEntry(kA, false); const eB = cartEntry(kB, true); if (eA && eA.alvo && !eB.alvo) eB.alvo = eA.alvo; S.profile.carteira = (S.profile.carteira || []).filter((e) => e.k !== kA);
@@ -3547,10 +3566,11 @@ function basTelaAtivo(o) {
   // gráfico: escala pela faixa visível (como numa corretora, não começa do zero)
   let lo = Math.min(...vis.map((p) => Math.min(p.o, p.c))); let hi = Math.max(...vis.map((p) => Math.max(p.o, p.c))); if (hi - lo < Math.max(1, hi * 0.04)) { const c0 = (hi + lo) / 2; lo = c0 * 0.9; hi = c0 * 1.1 || 1; } /* linha quase reta: abre a escala (a grade não repete o mesmo valor) */
   const pad = (hi - lo) * 0.12; lo = Math.max(0, lo - pad); hi += pad; const yy = (v) => ((hi - v) / (hi - lo)) * 100; const n = vis.length;
-  const cx = (i) => ((i + 0.5) / n) * 84; // 16% à direita ficam para os valores da grade
+  const cxV = (i) => ((i + 0.5) / n) * 84; // 16% à direita ficam para os valores da grade
+  const cx = velas ? cxV : (i) => (n > 1 ? (i / (n - 1)) * 84 : 84); /* linha: cada mês é um ponto da curva; o último (hoje) fica no fim, onde dá para tocar */
   const grade = [0.25, 0.5, 0.75].map((f) => `<i class="bas-at-gl" style="top:${f * 100}%"><span>${brl0(hi - (hi - lo) * f)}</span></i>`).join('');
   // linha suave (curva pelos pontos do mês), como num app de corretora
-  const pts = [[0, yy(vis[0] ? vis[0].o : 0)]].concat(vis.map((p, i) => [cx(i), yy(p.c)]), [[84, yy(pos)]]);
+  const pts = vis.map((p, i) => [cx(i), yy(i === n - 1 ? pos : p.c)]); if (pts.length === 1) pts.unshift([0, yy(vis[0].o)]);
   const curva = pts.map((q, i) => { if (!i) return `M${q[0].toFixed(2)} ${q[1].toFixed(2)}`; const a0 = pts[i - 2] || pts[i - 1]; const a1 = pts[i - 1]; const a3 = pts[i + 1] || q;
     return `C${(a1[0] + (q[0] - a0[0]) / 6).toFixed(2)} ${(a1[1] + (q[1] - a0[1]) / 6).toFixed(2)} ${(q[0] - (a3[0] - a1[0]) / 6).toFixed(2)} ${(q[1] - (a3[1] - a1[1]) / 6).toFixed(2)} ${q[0].toFixed(2)} ${q[1].toFixed(2)}`; }).join(' ');
   const corpo = velas
@@ -3562,8 +3582,8 @@ function basTelaAtivo(o) {
       ${vis.map((p, i) => (p.pr > 0 ? `<b class="bas-at-pr" style="left:${cx(i).toFixed(2)}%;top:${Math.max(0, yy(p.c) - 12).toFixed(2)}%" aria-hidden="true"></b>` : '')).join('')}
       <span class="bas-at-fim" style="top:${yy(pos).toFixed(2)}%" aria-hidden="true"></span>`;
   const dd = vis.map((p) => [basAtMes(p, true), basCent(p.c), p.ap ? `${p.ap > 0 ? '+' : '−'}${brl(Math.abs(p.ap))} ${p.ap > 0 ? 'aplicado' : 'resgatado'}${p.pr > 0 ? ` · ${brl(p.pr)} de provento` : ''}` : p.pr > 0 ? `${brl(p.pr)} de provento` : 'sem movimento', p.ap > 0 ? 'sobe' : p.ap < 0 ? 'desce' : '']);
-  const eixo = n ? [...new Set([vis[0], vis[Math.floor((n - 1) / 2)], vis[n - 1]].map((p) => basAtMes(p)))].map((t) => `<span>${t}</span>`).join('') : ''; /* poucos meses: sem repetir o mesmo mês */
-  const graf = semCusto ? `<p class="bas-at-semc">O banco informou só o saldo de hoje, sem a compra. O gráfico aparece quando houver aplicações.</p>` : n ? `<div class="bas-at-g" data-d="${esc(JSON.stringify(dd))}" role="img" aria-label="Posição de ${esc(a.nome)} mês a mês. Arraste para ver cada mês.">${grade}${corpo}<i class="bas-at-mira" aria-hidden="true"></i></div><div class="bas-at-eixo" aria-hidden="true">${eixo}</div>${velas ? '<div class="bas-at-leg" aria-hidden="true"><span class="sobe">Aporte</span><span class="desce">Resgate</span><span class="igual">Sem movimento</span><span class="pr">Provento</span></div>' : ''}
+  const eixo = n ? [...new Set([0, Math.floor((n - 1) / 2), n - 1])].map((i) => `<span style="left:${cx(i).toFixed(2)}%;--t:${(-(cx(i) / 84) * 100).toFixed(1)}%">${basAtMes(vis[i])}</span>`).join('') : ''; /* cada mês embaixo do seu ponto */ /* poucos meses: sem repetir o mesmo mês */
+  const graf = semCusto ? `<p class="bas-at-semc">O banco informou só o saldo de hoje, sem a compra. O gráfico aparece quando houver aplicações.</p>` : n ? `<div class="bas-at-g" data-m="${velas ? 'v' : 'l'}" data-d="${esc(JSON.stringify(dd))}" role="img" aria-label="Posição de ${esc(a.nome)} mês a mês. Arraste para ver cada mês.">${grade}${corpo}<i class="bas-at-mira" aria-hidden="true"></i></div><div class="bas-at-eixo" aria-hidden="true">${eixo}</div>${velas ? '<div class="bas-at-leg" aria-hidden="true"><span class="sobe">Aporte</span><span class="desce">Resgate</span><span class="igual">Sem movimento</span><span class="pr">Provento</span></div>' : ''}
     <div class="bas-at-ctl"><div class="bas-at-seg" role="group" aria-label="Período do gráfico">${['6M', '1A', 'Tudo'].map((r) => `<button class="${r === R ? 'on' : ''}" data-act="bas-at-r" data-v="${r}" aria-pressed="${r === R}">${r}</button>`).join('')}</div>
       <div class="bas-at-seg" role="group" aria-label="Tipo de gráfico"><button class="${velas ? 'on' : ''}" data-act="bas-at-modo" data-v="velas" aria-pressed="${velas}" aria-label="Velas">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v4M7 15v6M17 3v6M17 17v4"/><rect x="5" y="7" width="4" height="8" rx="1"/><rect x="15" y="9" width="4" height="8" rx="1"/></svg>'}</button><button class="${velas ? '' : 'on'}" data-act="bas-at-modo" data-v="linha" aria-pressed="${!velas}" aria-label="Linha">${'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18l5-6 4 3 8-10"/></svg>'}</button></div></div>` : '';
   // números
@@ -3574,10 +3594,17 @@ function basTelaAtivo(o) {
   const fora = !(pos > 0.005) && apl > 0; const ultRs = L.slice().reverse().find((p) => p.ap < 0); const result = res + prT - apl;
   // rentabilidade: o que o ativo rendeu sobre o que você pôs (saldo de hoje menos aplicado líquido); não é aporte
   const ofA = a.of || Object.values(S.plans || {}).map((pl) => ((pl.ativos || []).find((z) => z.id === a.id) || {}).of).find(Boolean);
-  const custo = apl - res; const ofRend = ofA && +ofA.orig > 0 && +ofA.saldo > 0; /* o banco manda o valor aplicado e o saldo: vale mais que a conta pelo histórico */
+  const custo = apl - res; const ofRend = !fora && ofA && +ofA.orig > 0 && +ofA.saldo > 0; /* o banco manda o valor aplicado e o saldo: vale mais que a conta pelo histórico */
   const rend = ofRend ? +ofA.saldo - +ofA.orig : ci && ci.valor > 0 && custo > 0 ? pos - custo : null; const rendP = rend != null ? rend / (ofRend ? +ofA.orig : custo) : null;
   const k = (nome, v, sub) => `<span><small>${nome}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</span>`;
-  const resumo = basDupAviso(a) + orgAtivoCard(a) + `<div class="card bas-at-ks">${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
+  const ondeL = fora ? [] : basOnde(a, pos); const ondeT = ondeL.reduce((t, x) => t + x.v, 0) || 1;
+  // vários lugares: um card só, "De onde vem", com a barra dividida pelas cores dos bancos e uma linha por instituição (selo ao vivo ao lado)
+  const corI = (k) => { const d = instDe(k); if (!d) return 'rgba(255,255,255,.35)'; const h = d[2].replace('#', ''); const l = h.length === 6 ? (parseInt(h.slice(0, 2), 16) * 299 + parseInt(h.slice(2, 4), 16) * 587 + parseInt(h.slice(4), 16) * 114) / 1000 : 255; return l < 60 ? d[3] : d[2]; };
+  const ondeE = ondeL.length > 1 || (ondeL.length === 1 && !ondeL[0].vivo && ondeL[0].k !== 'mao');
+  const onde = ondeE ? `<section class="card org-at org-on"><header class="org-on-h"><small class="org-at-t">De onde vem</small><small>${ondeL.length} ${ondeL.length === 1 ? 'lugar' : 'lugares'}</small></header>
+    <span class="org-on-bar" aria-hidden="true">${ondeL.map((x) => `<i style="flex:${Math.max(0.02, x.v / ondeT).toFixed(3)};background:${corI(x.k)}"></i>`).join('')}</span>
+    <ul class="org-on-ls">${ondeL.map((x) => `<li>${x.k === 'mao' ? `<i class="org-at-ic">${I.edit}</i>` : instIcone(x.k)}<span class="org-on-n"><b>${esc(x.k === 'mao' ? 'Sem instituição' : basInstNome(x.k))}</b>${x.vivo ? orgPillK('vivo') : '<small>Anotado por você</small>'}</span><span class="org-on-v"><b>${basCent(x.v)}</b><small>${pct(x.v / ondeT, 0)}</small></span></li>`).join('')}</ul></section>` : '';
+  const resumo = basDupAviso(a) + (onde || orgAtivoCard(a)) + `<div class="card bas-at-ks">${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
   const u12 = L.slice(-12); const cons = u12.length ? basSecao('Constância', `<small class="bas-pv2-q">${u12.filter((p) => p.ap > 0).length} de ${u12.length} meses</small>`, `<div class="card bas-at-cs">${u12.map((p) => `<span class="${p.ap > 0 ? 'on' : p.ap < 0 ? 'neg' : ''}" title="${esc(basAtMes(p, true))}"><i></i><b>${MES[p.m][0]}</b></span>`).join('')}</div>`) : '';
   // movimentações, da mais nova para a mais antiga (as deste ano abrem a edição daquele mês)
   const mov = []; L.slice().reverse().forEach((p) => { if (p.ap) mov.push({ p, t: p.ap > 0 ? 'ap' : 'rs', v: p.ap }); if (p.pr) mov.push({ p, t: 'pr', v: p.pr }); });
@@ -3595,7 +3622,7 @@ function basTelaAtivo(o) {
     ${fora ? `<div class="bas-at-vend"><span><b>Fora da carteira</b><small>Vendido${ultRs ? ` em ${esc(basAtMes(ultRs, true))}` : ''} · o histórico continua aqui</small></span><em class="${result >= 0 ? '' : 'neg'}"><small>Resultado</small>${result >= 0 ? '+' : '−'}${brl(Math.abs(result))}</em></div>` : ''}
     <small class="bas-pv2-k" data-at="k">${fora ? 'Posição hoje' : 'Sua posição'}</small>
     <b class="bas-pv2-t" data-at="v">${basCent(pos)}</b>
-    <p class="bas-pv2-var" data-at="s">${rendP != null ? `<span class="bas-ev-pct${rend >= 0 ? '' : ' neg'}">${rend >= 0 ? '↑' : '↓'} ${pct(Math.abs(rendP), 1)}</span><span>${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} de rentabilidade</span>` : (semCusto ? '<span>Sem o valor aplicado, não dá para calcular a rentabilidade</span>' : '<span>Rentabilidade aparece quando o saldo de hoje for informado</span>')}</p>
+    <p class="bas-pv2-var" data-at="s">${fora ? '' : rendP != null ? `<span class="bas-ev-pct${rend >= 0 ? '' : ' neg'}">${rend >= 0 ? '↑' : '↓'} ${pct(Math.abs(rendP), 1)}</span><span>${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} de rentabilidade</span>` : (semCusto ? '<span>Sem o valor aplicado, não dá para calcular a rentabilidade</span>' : '<span>Rentabilidade aparece quando o saldo de hoje for informado</span>')}</p>
     ${graf}
   </div><div class="bas-gt-folha">${resumo}${cons}${movs}<p class="bas-disc keep">${ci && ci.valor > 0 && (!ult || Math.abs(ci.valor - ult.c) > 0.5) ? 'Posição: o saldo mais recente informado (banco, relatório ou você). O gráfico mostra o custo: aplicado menos resgatado.' : 'Posição a custo: o que você aplicou menos o que resgatou, sem cotação de mercado.'}</p></div>${bar}</div>`;
 }
@@ -3603,8 +3630,9 @@ function basAtLigar() {
   const g = document.querySelector('.bas-at-g[data-d]'); if (!g || g.dataset.on) return; g.dataset.on = '1';
   const dd = JSON.parse(g.dataset.d); const mira = g.querySelector('.bas-at-mira'); const k = document.querySelector('[data-at="k"]'); const v = document.querySelector('[data-at="v"]'); const s = document.querySelector('[data-at="s"]');
   const k0 = k.textContent; const v0 = v.innerHTML; const s0 = s.innerHTML; let ult = -1;
-  const mover = (e) => { const r = g.getBoundingClientRect(); const i = Math.max(0, Math.min(dd.length - 1, Math.floor(((e.clientX - r.left) / (r.width * 0.84)) * dd.length))); if (i === ult) return; ult = i;
-    mira.style.left = ((i + 0.5) / dd.length) * 84 + '%'; g.classList.add('arrasta'); g.querySelectorAll('.bas-at-v').forEach((x, n) => x.classList.toggle('sel', n === i));
+  const mover = (e) => { const r = g.getBoundingClientRect(); const lin = g.dataset.m === 'l' && dd.length > 1; const fx = (e.clientX - r.left) / (r.width * 0.84);
+    const i = Math.max(0, Math.min(dd.length - 1, lin ? Math.round(fx * (dd.length - 1)) : Math.floor(fx * dd.length))); if (i === ult) return; ult = i;
+    mira.style.left = (lin ? (i / (dd.length - 1)) * 84 : ((i + 0.5) / dd.length) * 84) + '%'; g.classList.add('arrasta'); g.querySelectorAll('.bas-at-v').forEach((x, n) => x.classList.toggle('sel', n === i));
     k.textContent = `Posição em ${dd[i][0]}`; v.innerHTML = dd[i][1]; s.innerHTML = `<span class="bas-at-mvs ${dd[i][3]}">${esc(dd[i][2])}</span>`; basSom('toque'); };
   const soltar = () => { g.classList.remove('arrasta'); ult = -1; k.textContent = k0; v.innerHTML = v0; s.innerHTML = s0; g.querySelectorAll('.bas-at-v.sel').forEach((x) => x.classList.remove('sel')); };
   g.addEventListener('pointerdown', (e) => { g.setPointerCapture(e.pointerId); mover(e); }); g.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') mover(e); });
@@ -4167,13 +4195,14 @@ function basSalvar(f) {
       if (!temRecurso('aporte_simples')) return false;
       const v = val('valor'); if (!(v > 0)) return basErro(f, 'Informe o valor, como 500,00.'); const sinal = d.op === '-1' ? -1 : 1;
       let a = t.id ? p.ativos.find((x) => x.id === t.id) : null;
-      if (a) { a.ap[t.mes != null && t.mes !== '' ? +t.mes : m] = E.r2(sinal * v); ok('Registro atualizado.'); return; }
+      const ondeG = (a0, mm0) => { if (d.inst && instDe(d.inst)) a0.apInst = Object.assign({}, a0.apInst, { [mm0]: d.inst }); else if (a0.apInst) delete a0.apInst[mm0]; };
+      if (a) { const mm0 = t.mes != null && t.mes !== '' ? +t.mes : m; a.ap[mm0] = E.r2(sinal * v); ondeG(a, mm0); ok('Registro atualizado.'); return; }
       // mesma regra do Novo aporte do SaaS: ativo que já tenho ou ativo novo (nome, tipo e classe), mês e valor somado ao do mês
       const mm = d.data ? basMesDe(d.data) ?? m : d.mes != null && d.mes !== '' ? Math.max(0, Math.min(11, +d.mes)) : m;
       if (d.modo === 'novo' || !p.ativos.length) { const tipo = d.tipo === 'RENDA FIXA' ? 'RENDA FIXA' : 'BOLSA DE VALORES'; const classe = matchCase(d.classe, suggest('classe', { tipo })); const nome = (d.nome || '').trim();
         if (!nome || !classe) return basErro(f, 'Preencha o nome e a classe do ativo novo.'); a = ativoInserir({ tipo, classe, grupo: null, subgrupo: null, nome }); }
       else { a = p.ativos.find((x) => x.id === d.ativo); if (!a) return basErro(f, 'Escolha o ativo.'); }
-      a.ap[mm] = E.r2((+a.ap[mm] || 0) + sinal * v); const gS = sinal > 0 ? objFoco(objAnalise()) : null; ok(`${sinal > 0 ? 'Aporte' : 'Resgate'} registrado em ${a.nome}, ${MES_LONGO[mm]}.${gS ? ` Um passo a mais rumo a “${objNomeDe(gS)}”.` : ''}`); return;
+      a.ap[mm] = E.r2((+a.ap[mm] || 0) + sinal * v); ondeG(a, mm); const gS = sinal > 0 ? objFoco(objAnalise()) : null; ok(`${sinal > 0 ? 'Aporte' : 'Resgate'} registrado em ${a.nome}, ${MES_LONGO[mm]}.${gS ? ` Um passo a mais rumo a “${objNomeDe(gS)}”.` : ''}`); return;
     }
     case 'limite': {
       const v = d.valor && d.valor.trim() ? val('valor') : 0; if (Number.isNaN(v) || v < 0) return basErro(f, 'Informe um valor, como 3.000,00.'); const st = p.settings;
@@ -4510,7 +4539,7 @@ function basGfPickLigar() {
   f.addEventListener('click', (e) => { const b = e.target.closest('[data-gf-pick]'); if (!b) return; const k = b.dataset.gfPick; const rs = [...f.querySelectorAll(`[name="${k}"]`)];
     let tpl = document.getElementById('bas-gf-tpl'); if (!tpl) { tpl = document.createElement('template'); tpl.id = 'bas-gf-tpl'; document.body.appendChild(tpl); }
     tpl.innerHTML = `<div class="bas-gf-grid${k === 'inst' ? ' bancos' : ''}">${rs.map((r, i) => { const [ic, nome] = conteudo(r); return `<button type="button" class="bas-gf-op${r.checked ? ' on' : ''}" data-gf-i="${i}"><span class="bas-gf-oi${k === 'inst' && r.value ? ' banco' : ''}">${ic || (k === 'inst' ? I_CARTAO_GF : I.plus)}</span><b>${esc(nome)}</b></button>`; }).join('')}</div>`;
-    const el = basUltPop('bas-gf-tpl', k === 'area' ? 'Categoria' : 'Pago com', k === 'area' ? 'Onde esse gasto entra' : 'Banco ou cartão do pagamento'); if (!el) return;
+    const el = basUltPop('bas-gf-tpl', k === 'area' ? 'Categoria' : b.dataset.tit || 'Pago com', k === 'area' ? 'Onde esse gasto entra' : b.dataset.tit ? 'Corretora ou banco onde está' : 'Banco ou cartão do pagamento'); if (!el) return;
     el.addEventListener('click', (ev) => { const o = ev.target.closest('[data-gf-i]'); if (!o) return; const r = rs[+o.dataset.gfI]; r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true }));
       pinta(); basSom('toque'); el.querySelector('[data-pop="x"]').click(); if (k === 'area' && !r.value) setTimeout(() => { const n = f.querySelector('[name="areaNova"], [name="nova"], [data-blk="nova"] input'); if (n) n.focus(); }, 260); }); });
 }
