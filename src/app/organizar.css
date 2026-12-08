@@ -272,17 +272,17 @@ html.bas-sem-arte .bas-wg-sai { display: none; } html.bas-sem-arte .bas-sec > .c
 .bas-ind-f .bas-ind-m em { margin-left: 6px; font-style: normal; font-size: 12.5px; color: rgba(255, 255, 255, .78); white-space: nowrap; }
 .bas-ind-f .bas-ind-r { width: 118px; } .bas-ind-f .bas-ind-bt { padding: 0 14px; }
 .bas-sec[data-sec="indique"].t-m > .bas-wg-sai { top: -26px; right: 30px; width: 62px; height: 62px; }
-/* tela do cartão: os 5 botões (período, olho, +, limite e engrenagem) no mesmo Liquid Glass do olho do Início, com o mesmo toque de mola */
-:root body[data-ui="basico"] .bas-tela:has(.bas-ct2) :is(.bas-ct2-b, .bas-nav .olho) {
+/* tela do cartão e Seus cartões: os botões (período, olho, +, limite e engrenagem) no mesmo Liquid Glass do olho do Início, com o mesmo toque de mola */
+:root body[data-ui="basico"] .bas-tela:is(:has(.bas-ct2), :has(.bas-rol)) :is(.bas-ct2-b, .bas-nav .olho, .bas-nav .bas-voltar) {
   color: #fff !important; border: 0 !important; -webkit-backdrop-filter: blur(16px) !important; backdrop-filter: blur(16px) !important;
   background: linear-gradient(155deg, rgba(255, 255, 255, .3) 0%, rgba(255, 255, 255, .08) 42%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .14) 100%) !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(255, 255, 255, .16), inset 1px 0 0 rgba(255, 255, 255, .2), inset -1px 0 0 rgba(255, 255, 255, .1), inset 0 0 14px rgba(255, 255, 255, .1), 0 8px 20px -10px rgba(0, 0, 30, .55) !important;
   transition: transform 560ms cubic-bezier(.25, 1.7, .45, 1), background 300ms, box-shadow 300ms; will-change: transform; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
-:root body[data-ui="basico"] .bas-tela:has(.bas-ct2) :is(.bas-ct2-b, .bas-nav .olho):active { transform: scale(1.06); background: linear-gradient(155deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .16) 50%, rgba(255, 255, 255, .22)) !important; }
+:root body[data-ui="basico"] .bas-tela:is(:has(.bas-ct2), :has(.bas-rol)) :is(.bas-ct2-b, .bas-nav .olho, .bas-nav .bas-voltar):active { transform: scale(1.06); background: linear-gradient(155deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .16) 50%, rgba(255, 255, 255, .22)) !important; }
 /* no claro, o vidro branco do olho do Início no tema claro */
-:root:not([data-theme="dark"], [data-theme="oled"]) body[data-ui="basico"] .bas-tela:has(.bas-ct2) :is(.bas-ct2-b, .bas-nav .olho) { color: var(--ink) !important;
+:root:not([data-theme="dark"], [data-theme="oled"]) body[data-ui="basico"] .bas-tela:is(:has(.bas-ct2), :has(.bas-rol)) :is(.bas-ct2-b, .bas-nav .olho, .bas-nav .bas-voltar) { color: var(--ink) !important;
   background: linear-gradient(155deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .72)) !important; box-shadow: inset 0 0 0 .5px rgba(20, 30, 60, .12), inset 0 1px 0 #fff, 0 6px 16px -10px rgba(20, 30, 60, .45) !important; }
-@media (prefers-reduced-motion: reduce) { :root body[data-ui="basico"] .bas-tela:has(.bas-ct2) :is(.bas-ct2-b, .bas-nav .olho):active { transform: none; } }
+@media (prefers-reduced-motion: reduce) { :root body[data-ui="basico"] .bas-tela:is(:has(.bas-ct2), :has(.bas-rol)) :is(.bas-ct2-b, .bas-nav .olho, .bas-nav .bas-voltar):active { transform: none; } }
 
 /* próximo cartão: no lugar da setinha, a borda dos próximos cartões aparece atrás do atual (como uma pilha na carteira); tocar nela passa o cartão */
 .bas-ct2-pilha { position: absolute; z-index: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform: rotate(-3deg); }

@@ -1109,8 +1109,8 @@ function basTelaAvisosNova() {
   return `<div class="bas-av3"><i class="bas-av3-fundo" aria-hidden="true"><i></i><i></i><i></i></i>
 
     <div class="bas-av3-hora" aria-label="Avisos"><small>${esc(dia)}</small><b>${z(agora.getHours())}:${z(agora.getMinutes())}</b><span>${novos.length ? `${novos.length} ${novos.length === 1 ? 'aviso novo' : 'avisos novos'}` : 'Tudo em dia por aqui'}</span></div>
-    ${central}${novos.length ? `<ul class="bas-av3-l bas-av3-nov">${novos.map((n, k) => card(n, k)).join('')}</ul>` : ''}${ant}
-    ${L.length ? '' : `<div class="bas-av3-vz">${cif}<span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b>Nenhum aviso agora</b><small>Quando algo precisar de você, aparece aqui.</small></div>`}
+    ${central}<div class="bas-av3-rola">${novos.length ? `<ul class="bas-av3-l bas-av3-nov">${novos.map((n, k) => card(n, k)).join('')}</ul>` : ''}${ant}
+    ${L.length ? '' : `<div class="bas-av3-vz">${cif}<span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><b>Nenhum aviso agora</b><small>Quando algo precisar de você, aparece aqui.</small></div>`}</div>
     <div class="bas-av3-volta-w${L.length ? '' : ' perto'}"><button class="bas-av3-volta" data-act="bas-voltar" aria-label="Voltar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6-6 6 6 6"/></svg><span>Voltar</span></button></div></div>`;
 }
 // abre/fecha a pilha sem redesenhar a tela (a animação é do CSS); com a pilha fechada, tocar nela só abre

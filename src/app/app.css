@@ -6282,3 +6282,30 @@ body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"]
   background: linear-gradient(160deg, #FFFFFF, rgba(255, 255, 255, .78)) !important; }
 /* com dois botões, o brilho passa no da esquerda e, quando termina (~1,5 s), no da direita; o ciclo de 7 s mantém a ordem */
 :root:root body .bas-gt-folha .bas-pg-per > :is(.bas-circ, .bas-inv-pl):nth-child(2)::after { animation-delay: 3.1s; }
+/* Patrimônio: o nome desses botões é escrito no ::after (attr(aria-label)); ali o brilho vai para o ::before e o ::after volta a ser só o nome */
+:root:root body .bas-gt-folha .bas-pt-acoes > .bas-circ::after { content: attr(aria-label); position: static; width: auto; z-index: auto; background: none; transform: none; animation: none; }
+:root:root body .bas-gt-folha .bas-pt-acoes > .bas-circ[aria-label="Minha carteira"]::after { content: "Carteira"; }
+:root:root body .bas-gt-folha .bas-pt-acoes > .bas-circ::before { content: ""; position: absolute; top: 0; bottom: 0; left: 0; width: 45%; z-index: -1; pointer-events: none;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .22) 45%, rgba(255, 255, 255, .32) 50%, rgba(255, 255, 255, .22) 55%, transparent); transform: translateX(-120%) skewX(-18deg);
+  animation: bas-bt-brilho 7s ease-in-out 1.5s infinite; }
+:root:root[data-theme="light"] body .bas-gt-folha .bas-pt-acoes > .bas-circ::before { background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 10%, transparent) 30%, rgba(255, 255, 255, .95) 50%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 10%, transparent) 70%, transparent); }
+:root:root body .bas-gt-folha .bas-pt-acoes > .bas-circ:nth-child(2)::before { animation-delay: 3.1s; }
+@media (prefers-reduced-motion: reduce) { :root:root body .bas-gt-folha .bas-pt-acoes > .bas-circ::before { display: none; } }
+/* barra com o Cifrão no meio: no iPhone o fundo recortado (máscara) às vezes não é desenhado e a barra ficava vazia.
+   O corpo da barra agora é pintado no próprio elemento (sem máscara); o recorte só completa a elevação em cima. Mesma cor opaca nos dois */
+html body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) #tabbar.meio[style*="--nb-forma"] { background: rgb(22, 23, 28) !important; border-radius: 999px !important; }
+html[data-theme="light"] body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) #tabbar.meio[style*="--nb-forma"] { background: #F6F7FA !important; }
+html body:not(.bas-nav-mini) #tabbar.meio[style*="--nb-forma"]::before { background: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 30%, transparent 60%), rgb(22, 23, 28) !important; }
+html[data-theme="light"] body:not(.bas-nav-mini) #tabbar.meio[style*="--nb-forma"]::before { background: linear-gradient(180deg, #FFFFFF, #F6F7FA) !important; }
+/* tela do cartão: "Maior gasto" com nome longo empurrava "Lançamentos" para fora; colunas iguais que nunca crescem com o texto (que termina em …) */
+.bas-ct2-res { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bas-ct2-t { min-width: 0; }
+/* Central de avisos: a tela não rola; só a lista de avisos rola, entre a Central e o Voltar (que fica sempre livre embaixo) */
+html:has(.bas-av3), html:has(.bas-av3) body { overflow: hidden; overscroll-behavior: none; }
+.bas-av3 { height: 100dvh; min-height: 0 !important; overflow: hidden; display: flex; flex-direction: column; }
+.bas-av3-rola { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin: 0 -14px; padding: 4px 14px 18px;
+  -webkit-mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 24px), transparent); mask: linear-gradient(transparent, #000 10px, #000 calc(100% - 24px), transparent); }
+.bas-av3-rola::-webkit-scrollbar { display: none; }
+.bas-av3-volta-w, .bas-av3-volta-w.perto { position: relative; bottom: auto; margin-top: 8px; padding-top: 0; flex: none; }
+.bas-av3 { position: fixed; inset: 0; height: auto; box-sizing: border-box; z-index: 1; } /* ocupa exatamente o visor: o Voltar nunca sai da tela */
+/* calendário do topo das telas de cartão com o ícone do mesmo tamanho do Início (20 px) */
+.bas-nav .bas-olho-cal svg { width: 20px; height: 20px; }
