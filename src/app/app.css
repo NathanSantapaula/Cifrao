@@ -3662,6 +3662,8 @@ body:is([data-ui="basico"], [data-ui="completo"]) .ab .ab-card .ab-zbtn { border
 .bas-en3-g i.dv { display: flex; flex-direction: column; gap: 4px; overflow: visible; background: none !important; box-shadow: none !important; }
 .bas-en3-g i.dv > * { display: block; border-radius: 8px 8px 3px 3px; } .bas-en3-g i.dv > .bas-en3-fx { border-radius: 3px 3px 8px 8px; }
 .bas-en3-g i.dv .bas-en3-ex { position: static; flex: none; min-height: 6px; }
+/* coluna escolhida: o anel branco de cada parte fecharia o vão; fixa e extra se afastam um pouco */
+.bas-en3-g i.dv { transition: gap 260ms cubic-bezier(.2, .9, .3, 1.2); } .bas-en3-g button.on i.dv { gap: 11px; }
 .bas-en3-fx { flex: 1; background: linear-gradient(180deg, var(--bas-ciano-1, #B8FBFF), var(--bas-ciano-2, #38D6FF) 55%, var(--bas-tom-1, #3D8BFF)); }
 .bas-en3-g button.on i.dv .bas-en3-fx { background: linear-gradient(180deg, #FFFFFF, var(--bas-ciano-1, #B8FBFF) 30%, var(--bas-ciano-2, #38D6FF) 70%, var(--bas-tom-1, #3D8BFF)); }
 .bas-en3-g button.on i.dv > * { box-shadow: 0 0 0 2px #fff, 0 0 26px color-mix(in srgb, var(--bas-ciano-1, rgb(184, 251, 255)) 90%, transparent), 0 0 50px color-mix(in srgb, var(--bas-ciano-2, rgb(56, 214, 255)) 40%, transparent); }
@@ -5083,12 +5085,10 @@ body[data-ui="basico"] .bas-tab-lente { left: 8px; width: calc((100% - 10px - (v
 @keyframes bas-lente-voa { from { transform: translateX(calc(var(--de, 0) * (100% + 8px))); } }
 
 /* ===== Entradas: o arco é traçado fonte a fonte como uma caneta (o fio de luz logo atrás) e pulsa no fim ===== */
-.bas-gg.entra .bas-gg-sg path { stroke-dasharray: 1 2; animation: bas-gg-traca var(--t, 300ms) cubic-bezier(.45, .05, .55, .95) var(--d, 0ms) both; }
-.bas-gg.entra .bas-gg-sg path + path { animation-delay: calc(var(--d, 0ms) + 110ms); }
-@keyframes bas-gg-traca { from { stroke-dashoffset: 1; opacity: 0; } 8% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
-.bas-gg.entra .bas-gg-svg { transform-origin: 50% 56%; animation: bas-gg-pulsa 620ms cubic-bezier(.3, 1.5, .5, 1) var(--fim, 1200ms) both; }
-@keyframes bas-gg-pulsa { 0%, 100% { transform: none; } 40% { transform: scale(1.035); } }
-@media (prefers-reduced-motion: reduce) { .bas-gg.entra :is(.bas-gg-svg, .bas-gg-sg path) { animation: none !important; } }
+/* entrada: cada fonte surge em sequência, vindo de perto do centro; as listras ficam de fora (são só das partes apagadas) */
+.bas-gg.entra .bas-gg-sg { animation: bas-gg-surge 620ms cubic-bezier(.2, .9, .25, 1.1) var(--d, 0ms) both; }
+@keyframes bas-gg-surge { from { opacity: 0; transform: translate(calc(var(--dx) * -1.6), calc(var(--dy) * -1.6)); } to { opacity: 1; transform: translate(0, 0); } }
+@media (prefers-reduced-motion: reduce) { .bas-gg.entra .bas-gg-sg { animation: none !important; } }
 
 /* ===== Assistente: caixa de escrever mais perto do fim da tela (sem passar da barrinha do iPhone) ===== */
 .bas-iax { padding-bottom: max(10px, calc(env(safe-area-inset-bottom, 0px) - 6px)); }
@@ -5857,7 +5857,7 @@ body[data-ui] .bell.bell.bell.bas-filt-b.bas-filt-b.on.on.bas-cal-b, .bell.bas-f
 :root[data-theme="light"] body[data-ui] .bell.bell.bell.bas-filt-b.bas-filt-b.on.on.bas-cal-b { color: #fff !important; background: #0B0C10 !important; }
 /* voltar sempre à vista: preso no pé da tela enquanto rola; sem avisos, logo abaixo do cartão */
 .bas-av3 { display: flex; flex-direction: column; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); }
-.bas-av3-volta-w { position: sticky; z-index: 20; bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; justify-content: center; margin-top: auto; padding-top: 20px; pointer-events: none; }
+.bas-av3-volta-w { position: sticky; z-index: 60; /* acima dos avisos da pilha (z-index até 50) */ bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); display: flex; justify-content: center; margin-top: auto; padding-top: 20px; pointer-events: none; }
 .bas-av3-volta-w.perto { margin-top: 18px; }
 .bas-av3-volta-w .bas-av3-volta { position: relative; left: auto; bottom: auto; transform: none; pointer-events: auto; animation: bas-av3-vt2 .6s cubic-bezier(.2, 1.4, .4, 1) .15s both; }
 .bas-av3-volta-w .bas-av3-volta:active { transform: scale(1.07); }
@@ -5925,6 +5925,11 @@ body[data-ui] .bell.bell.bell.bas-filt-b.bas-filt-b.on.on.bas-cal-b, .bell.bas-f
 .bas-ct-lupa { flex: none; width: 46px; height: 46px; display: grid; place-items: center; border: 0; border-radius: 50%; color: var(--ink); background: var(--surface); box-shadow: inset 0 0 0 .5px var(--line); cursor: pointer; transition: background 160ms, color 160ms; }
 .bas-ct-lupa svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .bas-ct-lupa.on { color: #fff; background: var(--accent); }
+.bas-ct-lupa span { display: none; }
+/* com um grupo escolhido as abas somem: a lupa vira um botão da largura toda, nas cores do fundo */
+.bas-ct-vrow:has(> .bas-ct-vis[hidden]) .bas-ct-lupa { flex: 1; width: auto; display: flex; justify-content: center; gap: 8px; border-radius: 23px; font: inherit; font-size: 15px; font-weight: 600; }
+.bas-ct-vrow:has(> .bas-ct-vis[hidden]) .bas-ct-lupa span { display: inline; }
+.bas-ct-vrow:has(> .bas-ct-vis[hidden]) .bas-ct-lupa.on { color: var(--accent); background: var(--surface); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .bas-ct-bus:not([hidden]) { animation: bas-ct-bus-in 220ms ease-out; }
 @keyframes bas-ct-bus-in { from { opacity: 0; transform: translateY(-6px); } }
 .bas-ct-bus[hidden], .bas-ct-res[hidden] { display: none; }
@@ -6074,6 +6079,16 @@ html[data-vt^="ccv"]::view-transition-group(root) { animation-delay: 0ms; }
 .bas-rol-n b { font-size: 32px; text-shadow: 0 8px 24px rgba(0, 0, 0, .5); }
 /* a tela cabe inteira: o palco cresce com a altura do aparelho e a página não rola (sem o vão vazio embaixo) */
 .bas-rol-w { --rolh: clamp(400px, calc(100dvh - 330px), 560px); }
+/* no Safari, o vidro (backdrop-filter) fora da frente é desenhado sem a perspectiva 3D até recompor: atrás ele fica sem desfoque */
+.bas-rol-i:not(.frente) .bas-rol-novo { -webkit-backdrop-filter: none; backdrop-filter: none; }
+/* tema claro: o Adicionar é vidro branco fosco, no mesmo desenho */
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-rol-novo { background: radial-gradient(120% 70% at 15% 0%, rgba(255, 255, 255, .9), transparent 60%), linear-gradient(150deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .45) 55%, rgba(255, 255, 255, .6)), rgba(240, 243, 250, .55);
+  border-color: rgba(20, 30, 60, .22);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255, 255, 255, .7), 0 1.5px 0 rgba(210, 216, 230, .9), 0 3px 0 rgba(180, 188, 206, .7), 0 4px 0 rgba(255, 255, 255, .5),
+    0 calc(36px - var(--a, 0) * 24px) calc(54px - var(--a, 0) * 30px) -22px rgba(20, 30, 60, calc(.35 - var(--a, 0) * .2)), 0 10px 20px -10px rgba(20, 30, 60, .2); }
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-rol-novo i { color: var(--ink); background: rgba(20, 30, 60, .06); box-shadow: inset 0 0 0 1px rgba(20, 30, 60, .14), 0 8px 18px -10px rgba(20, 30, 60, .3); }
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-rol-novo b { color: var(--ink); }
+:root:not([data-theme="dark"], [data-theme="oled"]) .bas-rol-i:has(.bas-rol-novo) .bas-rol-f::after { background: #fff; }
 html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: none; }
 /* Safari: a logo do banco (máscara CSS) piscava ou ficava branca ao girar a roleta; aqui ela é desenhada uma vez num canvas (basLogoPlana) */
 .bas-rol-f .inst-ic i.plana { -webkit-mask: none; mask: none; background: none; position: relative; } .bas-rol-f .inst-ic i.plana canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
@@ -6195,4 +6210,41 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 :root:not([data-theme="dark"], [data-theme="oled"]) .bas-mt-m:focus-within { box-shadow: inset 0 0 0 2px var(--mt-az2), 0 10px 24px -14px var(--mt-az2); }
 @media (prefers-reduced-motion: reduce) { .bas-mt-m { transition: none; } .bas-mt-m:focus-within { transform: none; } }
 /* Meta: em telas altas os meses crescem e ocupam a altura, sem sobrar espaço vazio embaixo do Salvar */
-.bas-mt-m { min-height: clamp(70px, calc((100dvh - 505px) / 4), 124px); align-content: space-between; }
+.bas-mt-m { min-height: clamp(64px, calc((100dvh - 520px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) / 4), 124px); align-content: space-between; }
+/* folha do ano (Gastos e Aportes) no tema claro: os textos e pílulas eram brancos fixos */
+:root[data-theme="light"] .bas-gp .bas-ap3-top small { color: var(--ink-3); }
+:root[data-theme="light"] .bas-gp .bas-ap3-top > b { color: var(--ink); }
+:root[data-theme="light"] .bas-gp .bas-ap3-anos { background: rgba(255, 255, 255, .6); box-shadow: inset 0 0 0 .5px rgba(20, 30, 60, .1); }
+:root[data-theme="light"] .bas-gp .bas-ap3-anos button { color: var(--ink-3); }
+:root[data-theme="light"] .bas-gp .bas-ap3-anos button[aria-pressed="true"] { color: #fff; background: var(--ink); }
+:root[data-theme="light"] .bas-gp .bas-ap3-ch span { background: rgba(255, 255, 255, .7); box-shadow: 0 4px 12px -8px rgba(14, 20, 40, .35); }
+:root[data-theme="light"] .bas-gp .bas-ap3-ch .in { color: #15803D; } :root[data-theme="light"] .bas-gp .bas-ap3-ch .out { color: #DC2626; } :root[data-theme="light"] .bas-gp .bas-ap3-ch .ano { color: var(--ink-2); }
+:root[data-theme="light"] .bas-gp .bas-ap-g2 b { color: var(--ink-3); } :root[data-theme="light"] .bas-gp .bas-ap-g2 button.on b { color: var(--ink); }
+:root[data-theme="light"] .bas-gp .bas-ap-g2 i { box-shadow: none !important; }
+:root[data-theme="light"] .bas-gp .bas-ap-g2 button.on i { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--accent), 0 10px 22px -8px color-mix(in srgb, var(--accent) 70%, transparent) !important; }
+:root[data-theme="light"] .bas-gp .bas-ap3-gr { background: rgba(255, 255, 255, .7); box-shadow: 0 4px 14px -10px rgba(14, 20, 40, .35); }
+:root[data-theme="light"] .bas-gp .bas-ap3-gr header b { color: var(--ink-2); }
+:root[data-theme="light"] .bas-gp .bas-ap3-gr.in header em { color: #15803D; } :root[data-theme="light"] .bas-gp .bas-ap3-gr.out header em { color: #DC2626; }
+:root[data-theme="light"] .bas-gp .bas-ap3-gr.in .bas-ap3-seta { color: #15803D; background: rgba(21, 128, 61, .12); box-shadow: none; }
+:root[data-theme="light"] .bas-gp .bas-ap3-gr.out .bas-ap3-seta { color: #DC2626; background: rgba(220, 38, 38, .12); box-shadow: none; }
+:root[data-theme="light"] .bas-gp .bas-ap3-gr li { border-top-color: rgba(14, 20, 40, .08); }
+:root[data-theme="light"] .bas-gp .bas-ap3-n small { color: var(--ink-3); }
+:root[data-theme="light"] .bas-gp .bas-ap3-n > i { background: rgba(14, 20, 40, .08); }
+:root[data-theme="light"] .bas-gm .bas-ap3-gr .bas-ct-lg.bas-catic-i { color: var(--accent); background: rgba(14, 20, 40, .06); box-shadow: none; }
+/* recibo no tema claro: a sombra preta do alto da folha virava uma faixa escura */
+:root[data-theme="light"] .bas-gp:has(.nf) .bas-gp-f { box-shadow: 0 -18px 50px -20px rgba(14, 20, 40, .3), inset 0 1px 0 rgba(255, 255, 255, .7); }
+:root[data-theme="light"] .bas-gp-f > .bas-gp-alca::before { background: linear-gradient(#DCE2EE 70%, transparent); }
+:root[data-theme="light"] .bas-gp.bas-ap .bas-gp-f > .bas-gp-alca::before { background: none; }
+:root[data-theme="light"] .bas-gp-f > .bas-gp-alca::after { background: rgba(20, 24, 40, .22); }
+/* folhas no tema claro: o mesmo fundo das telas de detalhe (--bg), no lugar do azul-acinzentado */
+:root[data-theme="light"] .bas-gp-f { background: var(--bg); }
+:root[data-theme="light"] .bas-gp-f > .bas-gp-alca::before { background: linear-gradient(var(--bg) 70%, transparent); }
+:root[data-theme="light"] :is(.bas-gp-x, .bas-gp-as button), :root[data-theme="light"] .bas-gp :is(.bas-ap3-gr, .bas-ap3-ch span, .bas-ap3-anos) { background: #fff; }
+/* imagem do gasto: tocar no ícone do recibo escolhe uma foto; ela vira o ícone em todos os gastos com o mesmo nome */
+.bas-gp-ic.bas-gp-ic-f { position: relative; overflow: visible; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.bas-gp-ic-cat { display: contents; } .bas-gp-ic-f:has(> img) .bas-gp-ic-cat { display: none; }
+img.bas-gfoto { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+.bas-ini:has(> img.bas-gfoto), .bas-tx-ic:has(> img.bas-gfoto), .bas-ult-ic:has(> img.bas-gfoto) { overflow: hidden; padding: 0; background: none !important; }
+.bas-gp-ic-f > :is(.bas-gp-ic-mais, .bas-gp-ic-x) { position: absolute; right: -4px; bottom: -4px; width: 24px; height: 24px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; cursor: pointer; box-shadow: 0 0 0 2.5px var(--bg), 0 4px 10px -4px rgba(0, 0, 0, .5); }
+.bas-gp-ic-f > .bas-gp-ic-mais { background: var(--accent); } .bas-gp-ic-f > .bas-gp-ic-x { background: #3A3A40; }
+.bas-gp .bas-gp-ic-f > :is(.bas-gp-ic-mais, .bas-gp-ic-x) svg { width: 13px; height: 13px; stroke-width: 2.6; }
