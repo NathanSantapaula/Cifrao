@@ -145,7 +145,7 @@ const AB_IC_IR = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 
 function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
   const D = abDados(); const el = document.createElement('div'); el.className = 'ab' + (capa ? ' ab-capa' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Boas-vindas ao seu universo financeiro');
   const intro = capa && !semIntro && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
-  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><div class="ab-i-cif"><span class="cifrao" data-sem-giro data-sem-aviso></span></div></div>` : ''}
+  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><div class="ab-i-cif"><span class="cifrao" data-sem-giro data-sem-aviso${document.documentElement.dataset.theme === 'light' ? ' data-plano' : ''}></span></div></div>` : ''}
     <div class="ab-marca">${logoMarca()}</div>
     <div class="ab-esq"><p class="ab-saud">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}.</p>
       <h1 class="ab-tit" aria-live="polite"><span class="ab-tt"></span><span class="ab-cur" aria-hidden="true"></span></h1>
@@ -165,6 +165,7 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
   // se o globo completo não puder rodar aqui (sem canvas, erro ao montar ou escolha do cliente), entra a versão simples
   try {
     if (D.op.globo === 'simples' || !ctx) throw new Error('globo simples');
+    if (typeof basTopoAplicar === 'function') basTopoAplicar(); // o globo usa a cor padrão do tema, não a cor própria da aba de onde abriu
     abTema(); abPreparar(); abTamanho(); AB.fx = abFxSorteio();
     // o tema pode mudar com a tela aberta (aparelho trocando de claro para escuro)
     AB.mo = new MutationObserver(() => { if (AB && !AB.leve) { abTema(); AB.estilos.clear(); AB.ver++; } }); AB.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-custom', 'data-topo', 'style'] });
@@ -181,9 +182,11 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
 }
 // mede o ritmo dos quadros por 2,5 s logo depois da entrada (só com a aba visível): abaixo de 12 por segundo, vai para a versão simples
 function abVigia(agora) {
-  const A = AB; if (A.calmo || A.vigiado) return; if (document.hidden) { A.vg = null; return; }
+  const A = AB; if (A.calmo || A.vigiado) return; if (document.hidden || A.ent < 1 || A.el.querySelector('.ab-intro')) { A.vg = null; return; } // só mede o globo, sem a abertura do Cifrão por cima
   if (!A.vg) { if (agora - A.t0 > 600) A.vg = { t: agora, n: 0 }; return; } A.vg.n++;
-  if (agora - A.vg.t >= 2500) { A.vigiado = true; if (A.vg.n / ((agora - A.vg.t) / 1000) < 12) abSimples(); }
+  if (agora - A.vg.t >= 2500) { const lento = A.vg.n / ((agora - A.vg.t) / 1000) < 12;
+    if (lento && !A.dprMax) { A.dprMax = 1; A.t0 = agora; A.vg = null; abTamanho(); return; } // primeiro tenta em resolução menor (4× menos pixels), sem perder nada
+    A.vigiado = true; if (lento) abSimples(); }
 }
 /* ---------- versão simples: só o globo, o valor no meio e anéis girando (CSS, sem canvas) ---------- */
 function abSimples() {
@@ -194,7 +197,11 @@ function abSimples() {
   s.innerHTML = `<div class="abs-halo"></div><div class="abs-orb"><div class="abs-anel a1"><i></i></div><div class="abs-anel a2"><i></i></div><div class="abs-esfera"></div></div><div class="abs-txt" aria-live="polite"></div>`;
   A.el.insertBefore(s, A.el.querySelector('.ab-cv').nextSibling);
   // com o canvas de pé, a versão leve é o globo oficial parado (um quadro só, já na cor do tema); a bola em CSS fica só para quando ele não desenha
-  try { if (A.ctx && A.T && A.mapa) { A.ent = 1; A.tEnt = A.tEnt || 1; A.t0 = performance.now() - 1e4; A.calmo = true; abGeo(); A.fixo = true; abQuadro(performance.now()); A.el.classList.add('ab-fixo'); } } catch (er) { A.fixo = false; A.el.classList.remove('ab-fixo'); }
+  try { if (A.ctx && A.T && A.mapa) { A.ent = 1; A.tEnt = A.tEnt || 1; A.t0 = performance.now() - 1e4; A.calmo = true; abGeo(); A.fixo = true; abQuadro(performance.now()); A.el.classList.add('ab-fixo');
+    // parado, mas responde ao dedo: enquanto toca (e um pouco depois, pela inércia) os quadros voltam a ser desenhados
+    const anda = (t) => { if (AB !== A || !A.fixo) return; try { abQuadro(t); } catch (er) { return; } if (A.dedo || t < A.dedoAte) requestAnimationFrame(anda); else A.andando = false; };
+    A.cv.addEventListener('pointerdown', () => { A.dedo = true; if (!A.andando) { A.andando = true; requestAnimationFrame(anda); } });
+    for (const ev of ['pointerup', 'pointercancel']) A.cv.addEventListener(ev, () => { A.dedo = false; A.dedoAte = performance.now() + 1500; }); } } catch (er) { A.fixo = false; A.el.classList.remove('ab-fixo'); }
   abSimplesTxt();
 }
 function abSimplesTxt() {
@@ -203,7 +210,7 @@ function abSimplesTxt() {
   A.el.querySelector('.abs-txt').innerHTML = `<small>${esc(D.rotulo)}</small><b>${abR(D.patr)}</b>${Math.abs(c) >= 1 ? `<em class="${c > 0 ? 'sobe' : 'desce'}">${c > 0 ? '+' : '−'} ${abR(Math.abs(c))} em ${D.ano}</em>` : ''}`;
 }
 function abFechar() {
-  if (!AB) return; const A = AB; AB = null; cancelAnimationFrame(A.raf); clearTimeout(A.tT); clearInterval(A.tV); if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect();
+  if (!AB) return; const A = AB; AB = null; if (typeof basTopoAplicar === 'function') basTopoAplicar(); /* volta a cor da aba */ cancelAnimationFrame(A.raf); clearTimeout(A.tT); clearInterval(A.tV); if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect();
   document.removeEventListener('keydown', A.tecla, true);
   A.el.classList.add('saindo'); document.documentElement.classList.remove('sem-rolagem');
   setTimeout(() => { A.el.remove(); if (typeof tourTalvez === 'function') tourTalvez(); if (modoBasico() && typeof basSurpresas === 'function') basSurpresas(); }, abCalmo() ? 0 : 520);
@@ -251,7 +258,7 @@ function abCapaTxt() { const A = AB; const s = A && A.el.querySelector('.ab-capa
   if (A.capaContou || matchMedia('(prefers-reduced-motion: reduce)').matches) return; A.capaContou = true;
   const t0 = performance.now(); const passo = (t) => { const k = Math.min(1, (t - t0) / 1100); b.textContent = fmt(p * 100 * (1 - Math.pow(1 - k, 3))); if (k < 1 && b.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }
 function abTamanho() {
-  if (!AB || AB.leve) return; const r = AB.el.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  if (!AB || AB.leve) return; const r = AB.el.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, AB.dprMax || 2);
   AB.W = r.width; AB.H = r.height; AB.cv.width = AB.W * dpr; AB.cv.height = AB.H * dpr; AB.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const estreito = AB.W < 760; AB.estreito = estreito;
   const gd = { cx: estreito ? AB.W * 0.5 : AB.W * 0.665, cy: AB.H * 0.47, R: Math.min(AB.W, AB.H) * (estreito ? 0.31 : 0.3) };

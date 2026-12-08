@@ -2318,7 +2318,7 @@ button.wg-ic:active { transform: scale(.92); }
 
 /* abertura, versão simples (abertura.js, abSimples): quando o globo completo não roda bem, só a esfera, o valor e dois anéis girando, em CSS */
 .ab.ab-leve .ab-cv, .ab.ab-leve .ab-zoom, .ab.ab-leve .ab-card { display: none; }
-.ab.ab-leve.ab-fixo .ab-cv { display: block; pointer-events: none; } .ab.ab-leve.ab-fixo .abs { display: none; } /* versão leve com o globo oficial parado */
+.ab.ab-leve.ab-fixo .ab-cv { display: block; } .ab.ab-leve.ab-fixo .abs { display: none; } /* versão leve com o globo oficial parado */
 .abs { --R: min(30vw, 30dvh); position: absolute; left: 66.5%; top: 47%; width: calc(var(--R) * 2); height: calc(var(--R) * 2); translate: -50% -50%; pointer-events: none; }
 .abs-halo { position: absolute; inset: -80%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--ab-acc) 28%, transparent) 0, color-mix(in srgb, var(--ab-acc) 8%, transparent) 38%, transparent 68%); }
 .abs-orb { position: absolute; inset: 0; perspective: 1400px; transform-style: preserve-3d; }

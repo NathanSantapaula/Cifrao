@@ -4608,6 +4608,7 @@ html:root:not([data-theme="light"]) body .ab.ab .ab-capa-c .ab-capa-n, html:root
 html:root:not([data-theme="light"]) body .ab.ab .ab-capa-logo, html:root:not([data-theme="light"]) body .ab.ab .ab-capa-logo .marca { color: #fff; }
 html:root[data-theme="light"] body .ab.ab .ab-capa-logo, html:root[data-theme="light"] body .ab.ab .ab-capa-logo .marca { color: var(--bas-tinta, #0B1640); }
 html:root:not([data-theme="light"]) body .ab .ab-i-cif { --cif-body: #fff; --cif-eyes: #06122A; } /* abertura no escuro: mascote branco de olhos escuros */
+html:root[data-theme="light"] body .ab .ab-i-cif { --cif-body: #0B0B10; --cif-eyes: #FFFFFF; } html:root[data-theme="light"] body .ab .ab-i-cif .cifrao { filter: none; } /* abertura no claro: mascote preto, chapado, sem sombra */
 html:root body .ab.ab .ab-capa-c .ab-capa-ver { -webkit-backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)) !important; backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)) !important; } /* o mesmo desfoque do vidro do app */
 /* capa: escrita pequena mais para o alto (abaixo da barra do celular), mais ar até o título */
 @media (max-width: 759px) { html:root body .ab.ab .ab-capa-logo { margin-top: calc(max(env(safe-area-inset-top), 20px) + 10px - max(13vh, 84px)); margin-bottom: max(4vh, 24px); } }
