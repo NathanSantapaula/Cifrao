@@ -51,6 +51,14 @@ function abTinge() {
   const f = (c) => { if (Math.max(...c) <= 1) return c; const [h, s, l] = abHsl(c); return h > 200 && h < 250 && s > .25 ? abDeHsl(h + dh, s * Math.min(1, st / .9), l) : c; };
   const anda = (o) => { for (const k in o) { const v = o[k]; if (Array.isArray(v) && v.length === 3 && typeof v[0] === 'number') o[k] = f(v); else if (v && typeof v === 'object') anda(v); } };
   anda(A.T);
+  // itens do globo (classes, aportes, proventos) em tons vizinhos da cor do tema: nada de verde ou violeta brigando com uma esfera laranja;
+  // claros e fundos alternados para destacar na esfera e no fundo (mais claros no escuro)
+  const T = A.T, sat = Math.max(.18, Math.min(.82, st)), [cl, fu] = T.noite ? [.72, .6] : [.64, .44], v = (d, l, k = 1) => abDeHsl(ht + d, sat * k, l), branco = [255, 255, 255];
+  T.cls = [v(0, fu), v(22, cl), v(-22, cl), v(40, fu + .06), v(-40, fu), v(10, T.noite ? .84 : .3)];
+  for (let i = 6; i < A.D.classes.length; i++) T.cls.push(v([30, -30, 14, -14, 48, -48][(i - 6) % 6], (i % 2 ? cl : fu)));
+  T.pts = T.cls.map((c) => abMix(c, branco, .35)); T.poeira = [v(0, cl), v(22, cl), v(-22, cl), abMix(v(0, cl), branco, .5)];
+  T.pos = v(30, T.noite ? .68 : .5, 1.05); // aportes: o vizinho mais luminoso (no laranja, âmbar)
+  T.ouro = abMix(v(18, .6), branco, .45); // proventos: creme na cor do tema
 }
 function abTema() {
   if (abApp()) { abTemaApp(); abTinge(); return; }
