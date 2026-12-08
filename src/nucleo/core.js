@@ -236,7 +236,8 @@ function finishOb() {
 let toastT = null;
 // com um painel ou modal aberto (camada superior do navegador), o aviso precisa morar dentro dele para ficar visível e clicável
 function toastHost() { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); } const dlg = [...document.querySelectorAll('dialog[open]')].pop(); const host = dlg || document.body; if (t.parentElement !== host) host.appendChild(t); return t; }
-function toast(msg) { const t = toastHost(); t.classList.remove('acao'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+// ic (opcional): ícone SVG num selo à esquerda do texto, para avisos curtos de estado (ex.: olho oculto)
+function toast(msg, ic) { const t = toastHost(); t.classList.remove('acao', 'ic', 'on'); t.textContent = msg; if (ic) { t.innerHTML = `<span class="toast-ic" aria-hidden="true">${ic}</span>`; const s = document.createElement('span'); s.textContent = msg; t.append(s); t.classList.add('ic'); void t.offsetWidth; } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
 /* toast com uma ação (ex.: Desfazer). Fica 8 s e aceita clique. */
 function toastAcao(msg, rotulo, fn) {
   const t = toastHost(); t.textContent = ''; const s = document.createElement('span'); s.textContent = msg;

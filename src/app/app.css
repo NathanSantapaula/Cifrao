@@ -2698,13 +2698,13 @@ body:is([data-ui="basico"], [data-ui="completo"]) .ab, :root[data-theme] body:is
 body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-k { color: #5B6487; }
 body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-t { color: var(--bas-tinta, #0B1640); text-shadow: none; }
 body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-s { color: #5B6487 !important; font-weight: 500; text-shadow: none !important; }
-body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-n, body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-n.neg { color: var(--bas-azul-2) !important; text-shadow: 0 0 20px color-mix(in srgb, var(--bas-tom-1, rgb(47, 107, 255)) 30%, transparent) !important; }
+body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-n, body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-n.neg { color: var(--bas-tom-1, var(--bas-azul-2)) !important; text-shadow: 0 0 20px color-mix(in srgb, var(--bas-tom-1, rgb(47, 107, 255)) 30%, transparent) !important; }
 body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-b { gap: 10px; }
 body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-b .hp-btn { width: 100%; height: 54px; border-radius: 999px !important; font-size: 17px; font-weight: 700; }
 body:is([data-ui="basico"], [data-ui="completo"]) :is(.ab-capa-entrar, .ab-entrar) { color: #fff !important; border: 0 !important; background: linear-gradient(170deg, var(--bas-tom-1, #5B8CFF), var(--bas-tom-2, #1F4FF5) 60%, var(--bas-tom-2, #1428C8)) !important; box-shadow: 0 14px 28px -14px color-mix(in srgb, var(--bas-tom-2, var(--bas-tom-2, #1428f5)) 75%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35) !important; }
-body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-ver { color: var(--bas-tinta, #0B1640) !important; background: rgba(255, 255, 255, .72) !important; border: .5px solid rgba(11, 22, 64, .12) !important; box-shadow: 0 10px 24px -16px rgba(11, 22, 64, .5) !important; -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-ver { color: var(--bas-tinta, #0B1640) !important; background: rgba(255, 255, 255, .72) !important; border: .5px solid color-mix(in srgb, var(--bas-tinta, #0B1640) 12%, transparent) !important; box-shadow: 0 10px 24px -16px color-mix(in srgb, var(--bas-tinta, #0B1640) 50%, transparent) !important; -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
 body:is([data-ui="basico"], [data-ui="completo"]) .ab-tit { background: none !important; -webkit-text-fill-color: var(--bas-tinta, #0B1640) !important; color: var(--bas-tinta, #0B1640) !important; }
-body:is([data-ui="basico"], [data-ui="completo"]) .ab-vivo { background: rgba(255, 255, 255, .72) !important; border: .5px solid rgba(11, 22, 64, .1) !important; color: var(--bas-tinta, #0B1640); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
+body:is([data-ui="basico"], [data-ui="completo"]) .ab-vivo { background: rgba(255, 255, 255, .72) !important; border: .5px solid color-mix(in srgb, var(--bas-tinta, #0B1640) 10%, transparent) !important; color: var(--bas-tinta, #0B1640); -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
 /* globo do App no tema escuro: fundo quase preto com um halo do azul da marca; textos brancos; botões no mesmo jeito */
 :root:not([data-theme="light"]) body:is([data-ui="basico"], [data-ui="completo"]) .ab { --ab-ink: #fff; --ab-ink-2: rgba(255, 255, 255, .72); --ab-ink-3: rgba(255, 255, 255, .5); color: #fff;
   background: radial-gradient(70% 45% at 50% 68%, color-mix(in srgb, var(--bas-tom-2, var(--bas-tom-2, #1428f5)) 32%, transparent), transparent 70%), radial-gradient(60% 40% at 0% 0%, color-mix(in srgb, var(--bas-tom-1, rgb(47, 107, 255)) 14%, transparent), transparent 70%), linear-gradient(180deg, #05070F 0%, #000 100%) !important; }
@@ -4606,13 +4606,13 @@ html:root body .ab.ab .ab-capa-c .ab-capa-ver:active { transform: scale(1.04); b
 html:root:not([data-theme="light"]) body .ab.ab .ab-capa-c .ab-capa-s { --lg-bg: rgba(255, 255, 255, .08); --lg-aro: rgba(255, 255, 255, .32); --lg-aro-b: rgba(255, 255, 255, .08); --lg-sombra: 0 1px 1.5px rgba(0, 0, 0, .3), 0 8px 22px -10px rgba(0, 0, 0, .6); color: rgba(255, 255, 255, .82) !important; }
 html:root:not([data-theme="light"]) body .ab.ab .ab-capa-c .ab-capa-n, html:root:not([data-theme="light"]) body .ab.ab .ab-capa-c .ab-capa-s::before { color: var(--bas-luz-1, #8FB4FF) !important; }
 html:root:not([data-theme="light"]) body .ab.ab .ab-capa-logo, html:root:not([data-theme="light"]) body .ab.ab .ab-capa-logo .marca { color: #fff; }
-html:root[data-theme="light"] body .ab.ab .ab-capa-logo, html:root[data-theme="light"] body .ab.ab .ab-capa-logo .marca { color: #0B1640; }
+html:root[data-theme="light"] body .ab.ab .ab-capa-logo, html:root[data-theme="light"] body .ab.ab .ab-capa-logo .marca { color: var(--bas-tinta, #0B1640); }
 html:root:not([data-theme="light"]) body .ab .ab-i-cif { --cif-body: #fff; --cif-eyes: #06122A; } /* abertura no escuro: mascote branco de olhos escuros */
 html:root body .ab.ab .ab-capa-c .ab-capa-ver { -webkit-backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)) !important; backdrop-filter: var(--lg-desfoque, blur(14px) saturate(190%)) !important; } /* o mesmo desfoque do vidro do app */
 /* capa: escrita pequena mais para o alto (abaixo da barra do celular), mais ar até o título */
 @media (max-width: 759px) { html:root body .ab.ab .ab-capa-logo { margin-top: calc(max(env(safe-area-inset-top), 20px) + 10px - max(13vh, 84px)); margin-bottom: max(4vh, 24px); } }
 /* "Ver meu planeta": vidro líquido mais forte, desfoque maior do globo atrás, brilho no alto e aro de luz nas bordas */
-html:root body .ab.ab .ab-capa-c .ab-capa-ver { color: #fff !important; text-shadow: 0 1px 8px rgba(0, 10, 60, .35);
+html:root body .ab.ab .ab-capa-c .ab-capa-ver { color: #fff !important; text-shadow: 0 1px 8px color-mix(in srgb, var(--bas-tinta, #0B1640) 35%, transparent);
   background: radial-gradient(120% 160% at 50% -60%, rgba(255, 255, 255, .38), transparent 60%), linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .06) 48%, rgba(255, 255, 255, .03) 55%, rgba(255, 255, 255, .14)) !important;
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .75), inset 0 -1.5px 0 rgba(255, 255, 255, .28), inset 1px 0 0 rgba(255, 255, 255, .22), inset -1px 0 0 rgba(255, 255, 255, .22), inset 0 0 20px rgba(255, 255, 255, .12), 0 12px 32px -12px rgba(0, 10, 60, .55) !important;
   -webkit-backdrop-filter: blur(28px) saturate(180%) brightness(1.08) !important; backdrop-filter: blur(28px) saturate(180%) brightness(1.08) !important; }
@@ -4624,14 +4624,26 @@ html:root body .ab.ab .ab-capa-c .ab-bt { flex: 1; text-align: left; }
 html:root body .ab.ab .ab-capa-c :is(.ab-bi, .ab-ba) { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; }
 html:root body .ab.ab .ab-capa-c :is(.ab-bi, .ab-ba) svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
 html:root body .ab.ab .ab-capa-c .ab-bi { color: #fff; background: linear-gradient(160deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .1)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 .5px rgba(255, 255, 255, .25); }
-html:root body .ab.ab .ab-capa-c .ab-capa-entrar .ab-ba { color: var(--bas-tom-2, #1F4FF5); background: #fff; box-shadow: 0 4px 12px -4px rgba(0, 10, 60, .45); }
+html:root body .ab.ab .ab-capa-c .ab-capa-entrar .ab-ba { color: var(--bas-tom-2, #1F4FF5); background: #fff; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--bas-tinta, #0B1640) 45%, transparent); }
 html:root body .ab.ab .ab-capa-c .ab-capa-ver .ab-ba { color: #fff; background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 .5px rgba(255, 255, 255, .2); }
 html:root body .ab.ab .ab-capa-c .ab-capa-b .hp-btn .ab-ba svg { transition: transform 260ms cubic-bezier(.3, 1.6, .5, 1); }
 html:root body .ab.ab .ab-capa-c .ab-capa-b .hp-btn:is(:hover, :active) .ab-ba svg { transform: translateX(3px); }
 html:root body .ab.ab .ab-capa-c .ab-capa-b .hp-btn:active { transform: scale(.98); }
+/* botão de baixo do globo: o mesmo "Acessar app" da capa, mais largo e mais fino */
+html:root body .ab.ab .ab-entrar { justify-content: flex-start; gap: 12px; height: 54px; min-width: min(360px, calc(100vw - 32px)); padding: 0 7px; font-size: 16.5px; font-weight: 650; letter-spacing: -.01em; }
+html:root body .ab.ab .ab-entrar .ab-bt { flex: 1; text-align: left; }
+/* card "Ao vivo" logo acima: cantos tão redondos quanto o botão (pílula de 54px), para os dois formarem um par */
+html:root body .ab.ab .ab-vivo { border-radius: 30px; }
+@media (max-width: 759px) { html:root body .ab.ab .ab-vivo { padding: 16px 22px 18px; } }
+html:root body .ab.ab .ab-entrar :is(.ab-bi, .ab-ba) { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; }
+html:root body .ab.ab .ab-entrar :is(.ab-bi, .ab-ba) svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+html:root body .ab.ab .ab-entrar .ab-bi { color: #fff; background: linear-gradient(160deg, rgba(255, 255, 255, .34), rgba(255, 255, 255, .1)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 .5px rgba(255, 255, 255, .25); }
+html:root body .ab.ab .ab-entrar .ab-ba { color: var(--bas-tom-2, #1F4FF5); background: #fff; box-shadow: 0 4px 12px -4px color-mix(in srgb, var(--bas-tinta, #0B1640) 45%, transparent); }
+html:root body .ab.ab .ab-entrar .ab-ba svg { transition: transform 260ms cubic-bezier(.3, 1.6, .5, 1); }
+html:root body .ab.ab .ab-entrar:is(:hover, :active) .ab-ba svg { transform: translateX(3px); }
 /* no claro, "Ver meu planeta" fica sobre o fundo claro: vidro claro com texto e ícones em azul-escuro */
-html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver { color: #0B1640 !important; text-shadow: none; background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .5)) !important;
-  box-shadow: inset 0 1.5px 0 #fff, inset 0 -1px 0 rgba(11, 22, 64, .06), inset 0 0 0 .5px rgba(11, 22, 64, .08), 0 12px 30px -14px rgba(11, 22, 64, .45) !important; }
+html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver { color: var(--bas-tinta, #0B1640) !important; text-shadow: none; background: linear-gradient(180deg, rgba(255, 255, 255, .78), rgba(255, 255, 255, .5)) !important;
+  box-shadow: inset 0 1.5px 0 #fff, inset 0 -1px 0 color-mix(in srgb, var(--bas-tinta, #0B1640) 6%, transparent), inset 0 0 0 .5px color-mix(in srgb, var(--bas-tinta, #0B1640) 8%, transparent), 0 12px 30px -14px color-mix(in srgb, var(--bas-tinta, #0B1640) 45%, transparent) !important; }
 html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver :is(.ab-bi, .ab-ba) { color: var(--bas-tom-2, #1F4FF5); background: color-mix(in srgb, var(--bas-tom-1, #5B8CFF) 14%, #fff); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px color-mix(in srgb, var(--bas-tom-1, #5B8CFF) 25%, transparent); }
 /* barra de abas: micro animação do ícone ao entrar na aba (a barra só é redesenhada quando a aba muda) */
 .bas-tabs button[aria-current="page"] svg { transform-origin: 50% 100%; animation: .55s cubic-bezier(.3, 1.5, .5, 1) both; }
@@ -4686,7 +4698,7 @@ body[data-ui="basico"][data-screen="app"] .tabbar { background: linear-gradient(
 /* telas internas (com voltar): sem a barra de baixo nem o botão do Cifrão */
 body[data-bas-sub="1"] .tabbar, body[data-bas-sub="1"] .bas-ia-fab { display: none !important; }
 /* capa do globo: "Ver meu planeta" já fosco desde o início, sem fase transparente */
-:root:not([data-theme="light"]) body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-ver { background: linear-gradient(180deg, rgba(70, 92, 190, .78), rgba(34, 46, 120, .82)) !important; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
+:root:not([data-theme="light"]) body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-ver { background: linear-gradient(180deg, color-mix(in srgb, color-mix(in oklab, var(--bas-tom-2, #1428f5) 55%, #2a2f45) 78%, transparent), color-mix(in srgb, color-mix(in oklab, var(--bas-tom-2, #1428f5) 45%, #101425) 82%, transparent)) !important; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); }
 :root[data-theme="light"] body:is([data-ui="basico"], [data-ui="completo"]) .ab-capa-ver { background: rgba(255, 255, 255, .92) !important; }
 .bas-ig-lnk svg { width: 16px; height: 16px; vertical-align: -3px; margin-right: 6px; }
 /* Patrimônio: o gráfico sobe junto com o número ao entrar na aba; degradê da linha bem visível correndo; bolinha respirando */
@@ -6309,3 +6321,29 @@ html:has(.bas-av3), html:has(.bas-av3) body { overflow: hidden; overscroll-behav
 .bas-av3 { position: fixed; inset: 0; height: auto; box-sizing: border-box; z-index: 1; } /* ocupa exatamente o visor: o Voltar nunca sai da tela */
 /* calendário do topo das telas de cartão com o ícone do mesmo tamanho do Início (20 px) */
 .bas-nav .bas-olho-cal svg { width: 20px; height: 20px; }
+
+/* Aviso novo: a foto do perfil ganha um anel vermelho que respira e solta uma onda, sem bolinha (o Cifrão da barra fica livre) */
+:is(.bas-eu-m, .topo-eu).aviso .av { animation: av-aviso 2.6s cubic-bezier(.4, 0, .2, 1) infinite; }
+@keyframes av-aviso {
+  0% { box-shadow: 0 0 0 2px #ff3b4f, 0 0 0 0 rgba(255, 59, 79, .55), 0 0 12px 1px rgba(255, 59, 79, .35); }
+  55% { box-shadow: 0 0 0 2px #ff5a6a, 0 0 0 9px rgba(255, 59, 79, 0), 0 0 20px 3px rgba(255, 59, 79, .6); }
+  100% { box-shadow: 0 0 0 2px #ff3b4f, 0 0 0 9px rgba(255, 59, 79, 0), 0 0 12px 1px rgba(255, 59, 79, .35); }
+}
+
+/* Sininho do Perfil com aviso novo: ao entrar na tela ele chacoalha e acende uma luz vermelha; repete com calma */
+.bas-pf-sino.toca { overflow: visible; isolation: isolate; }
+.bas-pf-sino.toca::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; z-index: -1; pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 59, 79, .55), rgba(255, 59, 79, .18) 45%, transparent 70%); opacity: 0; animation: sino-luz 3.2s ease-out infinite; }
+.bas-pf-sino.toca svg { transform-origin: 50% 12%; animation: sino-toca 3.2s cubic-bezier(.36, .07, .19, .97) infinite; }
+@keyframes sino-toca {
+  0% { transform: rotate(0); filter: drop-shadow(0 0 0 rgba(255, 59, 79, 0)); }
+  4% { transform: rotate(18deg); } 9% { transform: rotate(-16deg); } 14% { transform: rotate(13deg); } 19% { transform: rotate(-10deg); }
+  24% { transform: rotate(7deg); } 29% { transform: rotate(-4deg); } 34% { transform: rotate(2deg); }
+  12% { filter: drop-shadow(0 0 6px rgba(255, 70, 90, .95)); }
+  40%, 100% { transform: rotate(0); filter: drop-shadow(0 0 0 rgba(255, 59, 79, 0)); }
+}
+@keyframes sino-luz { 0% { opacity: 0; transform: scale(.6); } 12% { opacity: 1; transform: scale(1.05); } 45% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.5); } }
+@media (prefers-reduced-motion: reduce) {
+  :is(.bas-eu-m, .topo-eu).aviso .av, .bas-pf-sino.toca svg, .bas-pf-sino.toca::before { animation: none; }
+  :is(.bas-eu-m, .topo-eu).aviso .av { box-shadow: 0 0 0 2px #ff3b4f, 0 0 14px 2px rgba(255, 59, 79, .45); }
+}

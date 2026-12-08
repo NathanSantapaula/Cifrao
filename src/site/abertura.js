@@ -44,8 +44,16 @@ function abTemaApp() {
     esfera: noite ? { brilho: [16, 34, 120], meio: [3, 6, 24], borda: [1, 2, 10] } : { brilho: [120, 170, 255], meio: azul, borda: [4, 12, 70] },
     pts: cls, poeira: noite ? [branco, [190, 210, 255], [143, 180, 255], branco] : [ceu, ceu2, [143, 180, 255], azul], texto: branco, texto2: [210, 225, 255], sobe: [150, 245, 210] };
 }
+// App: o globo oficial é desenhado em azul; nos outros temas (água, verde, rosa…) os azuis giram para a cor do tema (--bas-tom-1),
+// mantendo luz e saturação; âmbar, verde, violeta e rosa dos detalhes ficam como estão
+function abTinge() {
+  const A = AB; const [ht, st] = abHsl(abCorToken(A.el, '--bas-tom-1')); const dh = ht - 225; if (Math.abs(dh) < 6 && st > .5) return;
+  const f = (c) => { if (Math.max(...c) <= 1) return c; const [h, s, l] = abHsl(c); return h > 200 && h < 250 && s > .25 ? abDeHsl(h + dh, s * Math.min(1, st / .9), l) : c; };
+  const anda = (o) => { for (const k in o) { const v = o[k]; if (Array.isArray(v) && v.length === 3 && typeof v[0] === 'number') o[k] = f(v); else if (v && typeof v === 'object') anda(v); } };
+  anda(A.T);
+}
 function abTema() {
-  if (abApp()) return abTemaApp();
+  if (abApp()) { abTemaApp(); abTinge(); return; }
   const A = AB; const k = (n) => abCorToken(A.el, n); const bg = k('--bg');
   const escuro = (0.2126 * bg[0] + 0.7152 * bg[1] + 0.0722 * bg[2]) / 255 < 0.45;
   const acc = k('--accent'); const acc2 = k('--accent-2'); const cls0 = ['--c1', '--c2', '--c3', '--c4', '--c6', '--c5'].map(k); const branco = [255, 255, 255];
@@ -146,7 +154,7 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
       <button class="ab-olho" type="button"></button>
       <div class="ab-zoom" role="group" aria-label="Zoom"><button type="button" data-z="mais" aria-label="Aproximar">+</button><button type="button" data-z="menos" aria-label="Afastar">−</button><button type="button" data-z="tudo" aria-label="Ver tudo" hidden>⤢</button></div></div>
     <div class="ab-card" hidden role="status"></div>
-    <button class="ab-entrar" type="button">Entrar no meu painel<span aria-hidden="true">→</span></button>
+    <button class="ab-entrar" type="button"><i class="ab-bi" aria-hidden="true">${AB_IC_APP}</i><span class="ab-bt">Acessar app</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button>
     <div class="ab-capa-c"><div class="ab-capa-logo">${logoMarca()}</div><h1 class="ab-capa-t">Seu planeta<br>financeiro</h1>
       <div class="ab-capa-b"><button class="hp-btn lg ab-capa-entrar" type="button"><i class="ab-bi" aria-hidden="true">${AB_IC_APP}</i><span class="ab-bt">Acessar app</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button><button class="hp-btn lg vidro ab-capa-ver" type="button"><i class="ab-bi" aria-hidden="true">${typeof I_GLOBO === "string" ? I_GLOBO : AB_IC_PLANETA}</i><span class="ab-bt">Ver meu planeta</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button></div></div>`;
   document.body.appendChild(el); document.documentElement.classList.add('sem-rolagem');
@@ -159,7 +167,7 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
     if (D.op.globo === 'simples' || !ctx) throw new Error('globo simples');
     abTema(); abPreparar(); abTamanho(); AB.fx = abFxSorteio();
     // o tema pode mudar com a tela aberta (aparelho trocando de claro para escuro)
-    AB.mo = new MutationObserver(() => { if (AB && !AB.leve) { abTema(); AB.estilos.clear(); AB.ver++; } }); AB.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-custom', 'style'] });
+    AB.mo = new MutationObserver(() => { if (AB && !AB.leve) { abTema(); AB.estilos.clear(); AB.ver++; } }); AB.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-custom', 'data-topo', 'style'] });
     AB.ro = new ResizeObserver(abTamanho); AB.ro.observe(el);
   } catch (er) { abSimples(); }
   if (!D.op.titulo) el.querySelector('.ab-tit').hidden = true; if (!D.vivo) el.querySelector('.ab-vivo').hidden = true;
@@ -184,10 +192,14 @@ function abSimples() {
   A.el.querySelector('.ab-card').hidden = true; A.sel = A.segura = A.sobre = null; A.z = A.zA = 1; A.ox = A.oxA = A.oy = A.oyA = 0; A.el.classList.remove('ab-ampliado', 'ab-capa'); A.kc = A.kcA = 0; A.el.classList.add('ab-leve');
   const s = document.createElement('div'); s.className = 'abs';
   s.innerHTML = `<div class="abs-halo"></div><div class="abs-orb"><div class="abs-anel a1"><i></i></div><div class="abs-anel a2"><i></i></div><div class="abs-esfera"></div></div><div class="abs-txt" aria-live="polite"></div>`;
-  A.el.insertBefore(s, A.el.querySelector('.ab-cv').nextSibling); abSimplesTxt();
+  A.el.insertBefore(s, A.el.querySelector('.ab-cv').nextSibling);
+  // com o canvas de pé, a versão leve é o globo oficial parado (um quadro só, já na cor do tema); a bola em CSS fica só para quando ele não desenha
+  try { if (A.ctx && A.T && A.mapa) { A.ent = 1; A.tEnt = A.tEnt || 1; A.t0 = performance.now() - 1e4; A.calmo = true; abGeo(); A.fixo = true; abQuadro(performance.now()); A.el.classList.add('ab-fixo'); } } catch (er) { A.fixo = false; A.el.classList.remove('ab-fixo'); }
+  abSimplesTxt();
 }
 function abSimplesTxt() {
-  const A = AB; if (!A || !A.leve) return; const D = A.D; const c = D.cresc;
+  const A = AB; if (!A || !A.leve) return;
+  if (A.fixo) { try { abQuadro(performance.now()); return; } catch (er) { A.fixo = false; A.el.classList.remove('ab-fixo'); } } // olho ou ano trocados: redesenha o quadro const D = A.D; const c = D.cresc;
   A.el.querySelector('.abs-txt').innerHTML = `<small>${esc(D.rotulo)}</small><b>${abR(D.patr)}</b>${Math.abs(c) >= 1 ? `<em class="${c > 0 ? 'sobe' : 'desce'}">${c > 0 ? '+' : '−'} ${abR(Math.abs(c))} em ${D.ano}</em>` : ''}`;
 }
 function abFechar() {
@@ -337,7 +349,8 @@ function abFx(ctx, camada) {
   ctx.restore();
   if (!fundo && n === 'cifrao') { // o Cifrão dá uma volta em órbita do globo e acena quando passa na frente (some atrás do globo)
     if (!F.h) { const h = document.createElement('div'); h.className = 'ab-fx-cif'; h.setAttribute('aria-hidden', 'true'); const c = document.createElement('span'); c.className = 'cifrao'; c.setAttribute('data-sem-giro', '');
-      Object.assign(h.style, { position: 'absolute', left: '0', top: '0', width: '44px', height: '44px', pointerEvents: 'none', willChange: 'transform, opacity', filter: 'drop-shadow(0 0 10px rgba(59, 108, 255, .6))' }); Object.assign(c.style, { display: 'block', width: '100%', height: '100%' });
+      Object.assign(h.style, { position: 'absolute', left: '0', top: '0', width: '44px', height: '44px', pointerEvents: 'none', willChange: 'transform, opacity', filter: `drop-shadow(0 0 10px ${abRgba(A.T.acc, 0.6)})` });
+      if (A.T.escuro || A.T.noite) { h.style.setProperty('--cif-body', '#FFFFFF'); h.style.setProperty('--cif-eyes', '#06122A'); } // fundo escuro: o Cifrão branco de sempre (hex de 6 dígitos: o mascote só lê assim) Object.assign(c.style, { display: 'block', width: '100%', height: '100%' });
       h.appendChild(c); A.el.insertBefore(h, A.cv.nextSibling); F.h = h; }
     const k = A.kc * A.kc * (3 - 2 * A.kc); const oy = cy + R * (0.25 - 0.87 * k), rx = R * (1.15 - 0.05 * k), ry = R * (0.42 - 0.2 * k); const a = Math.PI - q * Math.PI * 2; const sn = Math.sin(a);
     const x = A.ox + (cx + rx * Math.cos(a)) * A.z, y = A.oy + (oy + ry * sn) * A.z; F.h.style.transform = `translate(${x - 22}px, ${y - 22}px) scale(${0.8 + 0.25 * sn})`;

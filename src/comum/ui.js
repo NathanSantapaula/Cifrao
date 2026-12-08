@@ -171,7 +171,7 @@ function alternarPrivado() {
   document.documentElement.dataset.privado = S.privado ? '1' : '0';
   const y = window.scrollY; render(); window.scrollTo(window.scrollX, y);
   const b = document.querySelector('.olho'); if (b) b.focus();
-  toast(S.privado ? 'Valores ocultos. Os percentuais continuam visíveis.' : 'Valores visíveis.');
+  toast(S.privado ? 'Valores ocultos' : 'Valores visíveis', S.privado ? I_OLHO_OFF : I_OLHO);
 }
 const PER_TELAS = ['geral', 'inv', 'pro', 'rendas', 'despesas'];
 function yearControl(extra) {
