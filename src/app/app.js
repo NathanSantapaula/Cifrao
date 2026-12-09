@@ -2478,19 +2478,63 @@ function basUltPop(id = 'bas-ult-tpl', tit = 'Todos os gastos', sub0) {
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-pop="x"]')) fechar(); else if (e.target.closest('[data-act]')) { document.removeEventListener('keydown', tecla); setTimeout(() => el.remove(), 0); } });
   document.addEventListener('keydown', tecla); document.body.appendChild(el); basSom('toque'); return el;
 }
-// todas as movimentações do ativo: período (3M, 6M, 1A, Tudo, contado a partir de hoje) e busca por tipo ou mês, sem redesenhar
+// extrato do ativo: no topo, o resumo do período em vidro (líquido aplicado, a curva do acumulado e uma leitura); embaixo, pílulas de tipo e a lista por ano
 function basMovPop() {
-  const el = basUltPop('bas-mv-tpl', 'Movimentações'); if (!el) return; const sub = el.querySelector('.bas-pop-h small'); const lis = [...el.querySelectorAll('.bas-pop-c li')];
-  const PER = [['3', '3M'], ['6', '6M'], ['12', '1A'], ['0', 'Tudo']]; let per = '0', q = '';
+  const el = basUltPop('bas-mv-tpl', 'Movimentações'); if (!el) return; const sub = el.querySelector('.bas-pop-h small'); const ul = el.querySelector('.bas-pop-c ul'); const sem = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
+  const D = [...ul.querySelectorAll('li')].map((li) => ({ li, ym: +li.dataset.ym, t: li.dataset.t, v: +li.dataset.v || 0, o: li.dataset.o || '', q: sem(li.dataset.q || '') }));
+  [...new Set(D.map((d) => Math.floor(d.ym / 12)))].forEach((y) => D.find((d) => Math.floor(d.ym / 12) === y).li.insertAdjacentHTML('beforebegin', `<li class="bas-mvp-ano" data-y="${y}"><b>${y}</b><small></small></li>`));
+  const H = [...ul.querySelectorAll('.bas-mvp-ano')];
+  const hoje = new Date(); const agora = hoje.getFullYear() * 12 + hoje.getMonth(); const mesR = (ym) => basAtMes({ y: Math.floor(ym / 12), m: ym % 12 });
+  const PER = [['3', '3M'], ['6', '6M'], ['12', '1A'], ['0', 'Tudo']]; const TIP = [['', 'Tudo'], ['ap', 'Aplicações'], ['rs', 'Resgates'], ['pr', 'Proventos']];
+  const ORGS = [...new Set(D.map((d) => d.o).filter(Boolean))]; let per = '0', tipo = '', org = '', q = ''; let sel = null, pend = null, cal = false; const anosD = [...new Set(D.map((d) => Math.floor(d.ym / 12)))].sort(); let cy = anosD[anosD.length - 1] || hoje.getFullYear(); const nMes = {}; D.forEach((d) => { nMes[d.ym] = (nMes[d.ym] || 0) + 1; });
+  const pill = (f, v, l, on) => `<button class="bas-filt-p${on ? ' on' : ''}" data-mvf="${f}" data-v="${v}" aria-pressed="${on}">${l}</button>`;
   el.querySelector('.bas-pop-c').insertAdjacentHTML('beforebegin', `<div class="bas-mvp-f"><label class="bas-mvp-b"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" placeholder="Buscar: aplicação, provento, março…" aria-label="Buscar movimentação"></label>
-    <div class="seg bas-mvp-p" role="group" aria-label="Período">${PER.map(([v, l]) => `<button class="${v === per ? 'on' : ''}" data-mvp="${v}" aria-pressed="${v === per}">${l}</button>`).join('')}</div></div><p class="bas-mvp-vz" hidden>Nada nesse período.</p>`);
-  const hoje = new Date(); const agora = hoje.getFullYear() * 12 + hoje.getMonth(); const sem = (t) => t.normalize('NFD').replace(/[̀-ͯ]/g, '');
-  const filtra = () => { let n = 0; const qq = sem(q.trim().toLowerCase());
-    lis.forEach((li) => { const ok = (per === '0' || +li.dataset.ym > agora - +per) && (!qq || sem(li.dataset.q).includes(qq)); li.hidden = !ok; if (ok) n++; });
-    sub.textContent = `${n} ${n === 1 ? 'movimentação' : 'movimentações'}${per === '0' ? '' : ` em ${PER.find((p) => p[0] === per)[1].replace('M', ' meses').replace('1A', '12 meses')}`}`; el.querySelector('.bas-mvp-vz').hidden = n > 0; };
+    <div class="seg bas-mvp-p" role="group" aria-label="Período">${PER.map(([v, l]) => `<button class="${v === per ? 'on' : ''}" data-mvf="per" data-v="${v}" aria-pressed="${v === per}">${l}</button>`).join('')}<button class="bas-mvp-cb" data-mvf="cal" data-v="" aria-pressed="false" aria-label="Escolher mês ou ano no calendário">${I_CAL}</button></div><div class="bas-mvp-cal bas-filt-cal" hidden></div></div>`);
+  ul.insertAdjacentHTML('beforebegin', `<section class="bas-mvp-hero"></section><div class="bas-mvp-ch" role="group" aria-label="Filtrar a lista">${TIP.map(([v, l]) => pill('tipo', v, l, v === tipo)).join('')}${ORGS.length > 1 ? ORGS.map((o) => pill('org', o, (ORG_P[o] || [o])[0], false)).join('') : ''}</div><p class="bas-mvp-vz" hidden>Nada nesse recorte.</p>`);
+  const soma = (L, t) => L.filter((d) => d.t === t).reduce((s, d) => s + d.v, 0); const sg = (v) => `${v < 0 ? '−' : '+'}${brl0(Math.abs(v))}`;
+  const heroDe = (P, ini, fimP) => {
+    const ap = soma(P, 'ap'), rs = soma(P, 'rs'), pr = soma(P, 'pr');
+    // curva: o líquido aplicado acumulado (aplicações menos resgates), mês a mês até hoje, partindo do que já havia antes do período
+    let acc = D.filter((d) => d.ym < ini && (!org || d.o === org)).reduce((s, d) => s + (d.t === 'ap' ? d.v : d.t === 'rs' ? -d.v : 0), 0); const S0 = [];
+    for (let x = ini; x <= fimP; x++) { P.forEach((d) => { if (d.ym === x) acc += d.t === 'ap' ? d.v : d.t === 'rs' ? -d.v : 0; }); S0.push(acc); }
+    if (S0.length === 1) S0.unshift(S0[0]); const lo = Math.min(...S0), hi = Math.max(...S0), rg = hi - lo || Math.max(1, hi * 0.1);
+    const pts = S0.map((v, i) => [(i / (S0.length - 1)) * 100, 4 + (1 - (v - lo) / rg) * 32]);
+    const d = pts.map((p, i) => { if (!i) return `M${p[0].toFixed(2)} ${p[1].toFixed(2)}`; const a0 = pts[i - 2] || pts[i - 1], a1 = pts[i - 1], a3 = pts[i + 1] || p;
+      return `C${(a1[0] + (p[0] - a0[0]) / 6).toFixed(2)} ${(a1[1] + (p[1] - a0[1]) / 6).toFixed(2)} ${(p[0] - (a3[0] - a1[0]) / 6).toFixed(2)} ${(p[1] - (a3[1] - a1[1]) / 6).toFixed(2)} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`; }).join(' ');
+    const fim = pts[pts.length - 1]; const mN = fimP - Math.max(ini, Math.min(fimP, ...P.map((x) => x.ym))) + 1; const apN = new Set(P.filter((x) => x.t === 'ap').map((x) => x.ym)).size;
+    const ins = [pr > 0 ? `<b>${brl0(pr / mN)}</b>/mês em proventos` : '', P.length ? `aporte <b>${apN}/${mN}</b> ${mN === 1 ? 'mês' : 'meses'}` : ''].filter(Boolean).join('<i aria-hidden="true">·</i>');
+    const selR = sel && (sel.ate - sel.de === 11 && sel.de % 12 === 0 ? `em ${sel.de / 12}` : sel.de === sel.ate ? `em ${MES_LONGO[sel.de % 12]} de ${Math.floor(sel.de / 12)}` : `${mesR(sel.de)} a ${mesR(sel.ate)}`);
+    const per1 = sel ? selR : per === '0' ? `desde ${mesR(ini)}` : `últimos ${PER.find((p) => p[0] === per)[1].replace('M', ' meses').replace('1A', '12 meses')}`;
+    return `<small class="k">Aplicado líquido · ${per1}</small><b class="v">${sg(ap - rs)}</b>
+      <div class="cv" aria-hidden="true"><svg viewBox="0 0 100 40" preserveAspectRatio="none"><defs><linearGradient id="bas-mvp-ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B8FBFF" stop-opacity=".32"/><stop offset="1" stop-color="#B8FBFF" stop-opacity="0"/></linearGradient><linearGradient id="bas-mvp-lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B8FBFF" stop-opacity=".3"/><stop offset=".6" stop-color="#B8FBFF"/><stop offset="1" stop-color="#fff"/></linearGradient></defs><path class="a" d="${d} L100 40 L0 40 Z"/><path class="l" d="${d}"/></svg><span class="fim" style="left:${fim[0]}%;top:${(fim[1] / 40) * 100}%"></span></div>
+      <div class="ax" aria-hidden="true"><span>${mesR(ini)}</span><span>${fimP === agora ? 'hoje' : mesR(fimP)}</span></div>
+      <div class="ks"><span class="ap"><small>Aplicado</small><b>${brl0(ap)}</b></span><span class="rs"><small>Resgatado</small><b>${brl0(rs)}</b></span><span class="pr"><small>Proventos</small><b>${brl0(pr)}</b></span></div>
+      ${ins ? `<p class="ins">${ins}</p>` : ''}`;
+  };
+  const calPinta = () => { const c = el.querySelector('.bas-mvp-cal'); c.hidden = !cal; el.querySelector('.bas-mvp-cb').classList.toggle('on', !!sel || cal); if (!cal) return;
+    const anos = anosD.includes(hoje.getFullYear()) ? anosD : anosD.concat(hoje.getFullYear()); const y0 = cy * 12; const anoTodo = sel && sel.de === y0 && sel.ate === y0 + 11;
+    c.innerHTML = `<div class="bas-pp-anos">${anos.map((y) => `<button class="${y === cy ? 'on' : ''}" data-mvf="cy" data-v="${y}" aria-pressed="${y === cy}">${y}</button>`).join('')}</div>
+      <div class="bas-pp-cal${pend != null ? ' esc' : ''}"><div class="bas-per-grade">${MES.map((m, i) => { const ym = y0 + i; const k = pend != null ? (ym === pend ? ' ponta' : '') : sel && !anoTodo ? (ym === sel.de || ym === sel.ate ? ' ponta' : ym > sel.de && ym < sel.ate ? ' in' : '') : anoTodo ? ' in' : '';
+        return `<button class="bas-per-m${k}${ym > agora ? ' fut' : ''}${nMes[ym] ? ' tem' : ''}" data-mvf="cm" data-v="${ym}" ${ym > agora ? 'disabled' : ''} aria-pressed="${!!k}" aria-label="${MES_LONGO[i]} de ${cy}${nMes[ym] ? `, ${nMes[ym]} ${nMes[ym] === 1 ? 'movimentação' : 'movimentações'}` : ''}">${m}</button>`; }).join('')}</div></div>
+      <div class="bas-mvp-cal-r"><small>${pend != null ? 'Toque no mês final ou no mesmo mês' : 'Um toque escolhe o mês; dois, um intervalo'}</small><button class="bas-filt-p${anoTodo ? ' on' : ''}" data-mvf="ca" data-v="${cy}">${cy} inteiro</button></div>`; };
+  const filtra = () => {
+    const qq = sem(q.trim().toLowerCase()); const P = D.filter((d) => (sel ? d.ym >= sel.de && d.ym <= sel.ate : per === '0' || d.ym > agora - +per) && (!org || d.o === org) && (!qq || d.q.includes(qq)));
+    const ini = sel ? sel.de : per === '0' ? Math.min(agora, ...D.map((d) => d.ym)) : agora - +per + 1; const fimP = sel ? Math.min(agora, sel.ate) : agora; const L = P.filter((d) => !tipo || d.t === tipo);
+    el.querySelector('.bas-mvp-hero').innerHTML = heroDe(P, ini, fimP); calPinta();
+    D.forEach((d) => { d.li.hidden = !L.includes(d); });
+    H.forEach((h) => { const Y = L.filter((d) => Math.floor(d.ym / 12) === +h.dataset.y); h.hidden = !Y.length; const liq = soma(Y, 'ap') - soma(Y, 'rs'), pr = soma(Y, 'pr');
+      h.querySelector('small').innerHTML = [tipo !== 'pr' && (liq || !pr) ? `${sg(liq)}` : '', pr ? `<em>${brl0(pr)} proventos</em>` : ''].filter(Boolean).join(' · '); });
+    sub.textContent = `${L.length} ${L.length === 1 ? 'movimentação' : 'movimentações'}`; el.querySelector('.bas-mvp-vz').hidden = L.length > 0;
+  };
   el.querySelector('input').addEventListener('input', (e) => { q = e.target.value; filtra(); });
-  el.querySelector('.bas-mvp-p').addEventListener('click', (e) => { const b = e.target.closest('[data-mvp]'); if (!b) return; per = b.dataset.mvp;
-    el.querySelectorAll('[data-mvp]').forEach((x) => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', String(x === b)); }); filtra(); basSom('toque'); });
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-mvf]'); if (!b) return; const f = b.dataset.mvf; const v = b.dataset.v;
+    if (f === 'cal') { cal = !cal; pend = null; filtra(); basSom('toque'); return; }
+    if (f === 'cy') { cy = +v; calPinta(); basSom('toque'); return; }
+    if (f === 'ca') { sel = { de: +v * 12, ate: +v * 12 + 11 }; pend = null; cal = false; } else if (f === 'cm') { const ym = +v; if (pend == null) { pend = ym; sel = { de: ym, ate: ym }; } else { sel = { de: Math.min(pend, ym), ate: Math.max(pend, ym) }; pend = null; cal = false; } } /* intervalo ou ano completo: o calendário recolhe e mostra o resultado */
+    if (f === 'ca' || f === 'cm') { el.querySelectorAll('[data-mvf="per"]').forEach((x) => { x.classList.remove('on'); x.setAttribute('aria-pressed', 'false'); }); filtra(); basSom('toque'); return; }
+    if (f === 'per') { per = v; sel = null; pend = null; cal = false; } else if (f === 'tipo') tipo = v; else org = org === v ? '' : v;
+    el.querySelectorAll(`[data-mvf="${f}"]`).forEach((x) => { const on = f === 'org' ? x.dataset.v === org : x === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', String(on)); });
+    filtra(); basSom('toque'); });
   filtra();
 }
 function basCtLigar() {
@@ -3731,7 +3775,7 @@ function basTelaAtivo(o) {
   const linha = (x) => { const ed = x.t !== 'pr' && x.p.y === S.year && temRecurso('aporte_simples');
     return `<li><button class="bas-at-mv ${x.t}" ${ed ? basIr('aporte', { id: a.id, mes: x.p.m }) : 'disabled'}><span class="bas-at-mi" aria-hidden="true">${IC[x.t]}</span><span class="bas-pv2-n"><b>${NOME[x.t]}</b><small>${esc(basAtMes(x.p, true))}</small></span><span class="org-vc"><b class="bas-at-mvv">${x.t === 'rs' ? '−' : '+'}${basCent(Math.abs(x.v))}</b>${orgPillK(orgAtivoMes(a, x.p.y, x.p.m, x.t === 'pr'))}</span></button></li>`; };
   // as 5 mais novas na tela; "Ver tudo" abre a janela com período e busca (basMovPop), sobre a lista inteira guardada num template
-  const linhaT = (x) => linha(x).replace('<li>', `<li data-ym="${x.p.y * 12 + x.p.m}" data-q="${esc(`${NOME[x.t]} ${basAtMes(x.p, true)}`.toLowerCase())}">`);
+  const linhaT = (x) => linha(x).replace('<li>', `<li data-ym="${x.p.y * 12 + x.p.m}" data-t="${x.t}" data-v="${Math.abs(x.v)}" data-o="${orgAtivoMes(a, x.p.y, x.p.m, x.t === 'pr') || ''}" data-q="${esc(`${NOME[x.t]} ${basAtMes(x.p, true)}`.toLowerCase())}">`);
   const movs = mov.length ? basSecao('Movimentações', mov.length > 5 ? `<button class="bas-ult-ver" data-act="bas-at-movs">Ver tudo</button>` : '', `<ul class="card bas-pv2-ls">${mov.slice(0, 5).map(linha).join('')}</ul>${mov.length > 5 ? `<template id="bas-mv-tpl"><ul class="bas-pv2-ls">${mov.map(linhaT).join('')}</ul></template>` : ''}`) : basCard(basVazio('Nenhuma movimentação ainda.'));
   const pode = temRecurso('aporte_simples');
   const bar = pode ? `<div class="bas-at-bar"><button class="bas-at-b rs" ${basIr('aporte', { modo: 'nova', op: '-1', ativo: a.id })}>Resgatar</button><button class="bas-at-b ap" ${basIr('aporte', { modo: 'nova', op: '1', ativo: a.id })}>Aplicar</button></div>` : '';
@@ -4343,7 +4387,7 @@ function basSalvar(f) {
       const v = val('valor'); if (!(v > 0)) return basErro(f, 'Informe o valor, como 500,00.'); const sinal = d.op === '-1' ? -1 : 1;
       let a = t.id ? p.ativos.find((x) => x.id === t.id) : null;
       const ondeG = (a0, mm0) => { if (d.inst && instDe(d.inst)) a0.apInst = Object.assign({}, a0.apInst, { [mm0]: d.inst }); else if (a0.apInst) delete a0.apInst[mm0]; };
-      const posG = (a0, mm0, dl) => { if (S.year === NOW_Y && mm0 === NOW_M && typeof cartAnotarMov === 'function') cartAnotarMov(a0, dl); }; /* movimento deste mês num ativo do banco: a posição muda na hora */
+      const posG = (a0, mm0, dl) => { if (S.year === NOW_Y && mm0 === NOW_M && typeof cartAnotarMov === 'function') cartAnotarMov(a0, dl); }; /* movimento deste mês num ativo do banco: a posição muda na hora (mês passado o banco já contou no saldo) */
       if (a) { const mm0 = t.mes != null && t.mes !== '' ? +t.mes : m; const dl = sinal * v - (+a.ap[mm0] || 0); a.ap[mm0] = E.r2(sinal * v); ondeG(a, mm0); posG(a, mm0, dl); ok('Registro atualizado.'); return; }
       // mesma regra do Novo aporte do SaaS: ativo que já tenho ou ativo novo (nome, tipo e classe), mês e valor somado ao do mês
       const mm = d.data ? basMesDe(d.data) ?? m : d.mes != null && d.mes !== '' ? Math.max(0, Math.min(11, +d.mes)) : m;
@@ -4460,7 +4504,7 @@ function basExcluir(el) {
   else if (t.t === 'conta') { p.lancamentos.forEach((l) => { if (l.itemId === t.id) delete l.itemId; }); p.despesas = p.despesas.filter((x) => x.id !== t.id); }
   else if (t.t === 'entrada') p.rendas = p.rendas.filter((x) => x.id !== t.id);
   else if (t.t === 'ativo-ed') { p.ativos = p.ativos.filter((x) => x.id !== t.id); const pl = basPilha(); const ant = pl[pl.length - 2]; if (ant && ant.t === 'ativo' && ant.id === t.id) pl.splice(pl.length - 2, 1); }
-  else if (t.t === 'aporte') { const a = p.ativos.find((x) => x.id === t.id); if (a) a.ap[t.mes != null && t.mes !== '' ? +t.mes : m] = 0; }
+  else if (t.t === 'aporte') { const a = p.ativos.find((x) => x.id === t.id); if (a) { const mm = t.mes != null && t.mes !== '' ? +t.mes : m; const v0 = +a.ap[mm] || 0; a.ap[mm] = 0; const j = (cartEntry(E.ativoKey(a), false) || {}).ajuste; if (j && v0 * j.v > 0 && typeof cartAnotarMov === 'function') cartAnotarMov(a, -Math.sign(v0) * Math.min(Math.abs(v0), Math.abs(j.v))); } } /* apagou: tira da posição só o que ela ainda carrega de ajuste à mão (nunca desconta o que o banco já contou) */
   else if (t.t === 'provento') { const a = p.ativos.find((x) => x.id === t.id); if (a) a.pr[m] = 0; }
   else if (t.t === 'limite') { if (t.area) { const lim = p.settings.limites || {}; Object.keys(lim).filter((x) => E.norm(x) === E.norm(t.area)).forEach((x) => delete lim[x]); } else { p.settings.orcPadrao = 0; p.orcamento = new Array(12).fill(null); } }
   else if (t.t === 'objetivo') { const pr = S.profile; pr.objetivos = objLista().filter((x) => x.id !== t.id); if (pr.objetivoFoco === t.id) pr.objetivoFoco = pr.objetivos[0] ? pr.objetivos[0].id : null; objSalvar(); basRetorno('apaga'); basFechar(); toast('Objetivo excluído.'); return; }
