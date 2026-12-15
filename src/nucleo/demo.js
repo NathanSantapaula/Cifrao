@@ -1,6 +1,7 @@
 /* Só para o rascunho em localhost: entra no modo demonstração com dados de exemplo fartos (nada vai para o Supabase).
    Dois anos de rendas, gastos do dia a dia, contas fixas, investimentos, proventos e sonhos, para ver todos os widgets com valores. */
-if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+// o app das lojas (Capacitor) também abre em "localhost": lá nunca é demonstração (o roteiro de prints do GitHub liga à parte)
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
   window.FP_CONFIG.supabase = null;
   if (localStorage.getItem('fp:demo') !== '5') {
     let sd = 7; const rnd = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280); // sempre os mesmos números

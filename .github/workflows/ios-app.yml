@@ -8,11 +8,16 @@ jobs:
   prints:
     runs-on: macos-26
     timeout-minutes: 40
+    env:
+      APPETIZE_TOKEN: ${{ secrets.APPETIZE_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: npm ci && node scripts/www.js && npx cap sync ios
+      - run: npm ci && node scripts/www.js
+      # só neste build de teste: liga o modo demonstração (dados de exemplo) dentro do app, para os prints e o Appetize mostrarem telas cheias
+      - run: sed -i '' 's/ \&\& !(window.Capacitor \&\& window.Capacitor.isNativePlatform \&\& window.Capacitor.isNativePlatform()))/)/' www/src/nucleo/demo.js && grep -n "location.hostname" www/src/nucleo/demo.js
+      - run: npx cap sync ios
       - name: Compilar
         run: |
           xcodebuild -version
@@ -33,3 +38,12 @@ jobs:
         with:
           name: prints
           path: prints
+      # Appetize: iPhone simulado no navegador. Precisa do segredo APPETIZE_TOKEN; com a variável APPETIZE_KEY, atualiza o mesmo link
+      - name: Enviar ao Appetize
+        if: env.APPETIZE_TOKEN != ''
+        env:
+          KEY: ${{ vars.APPETIZE_KEY }}
+        run: |
+          cd build/Build/Products/Debug-iphonesimulator && zip -qr /tmp/app.zip App.app
+          curl -sS -X POST "https://api.appetize.io/v1/apps${KEY:+/$KEY}" -H "X-API-KEY: $APPETIZE_TOKEN" -F "file=@/tmp/app.zip" -F "platform=ios" | tee /tmp/r.json
+          echo "Link: $(grep -oE '"publicURL": *"[^"]+"' /tmp/r.json)" >> $GITHUB_STEP_SUMMARY
