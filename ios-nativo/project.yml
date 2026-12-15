@@ -1,0 +1,28 @@
+# Projeto do app nativo (SwiftUI). Gere o .xcodeproj num Mac com: brew install xcodegen && cd ios-nativo && xcodegen
+# O motor de cálculo é o mesmo do site (src/nucleo/engine.js), copiado como recurso: uma fonte só.
+name: Cifrao
+options:
+  bundleIdPrefix: br.com.cifrao
+  deploymentTarget:
+    iOS: "18.0"
+targets:
+  Cifrao:
+    type: application
+    platform: iOS
+    sources:
+      - path: Cifrao
+      - path: ../src/nucleo/engine.js
+        buildPhase: resources
+    info:
+      path: Cifrao/Info.plist
+      properties:
+        CFBundleDisplayName: Cifrão
+        CFBundleDevelopmentRegion: pt-BR
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+    settings:
+      base:
+        # shortcut: id separado do app Capacitor (br.com.cifrao.app) para os dois conviverem no aparelho; trocar ao substituir na loja
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.cifrao.nativo
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
