@@ -15,6 +15,7 @@ const navAgrupado = (items, btn) => GRUPOS_NAV.map(([t, ks]) => { let its = item
 // no plano gratuito o rodapé do menu convida a conhecer o Investidor (como o Upgrade Pro); nos pagos fica o cartão do assessor
 const cartaoPlanoHtml = () => `<div class="advisor plano"><span class="adv-ic" aria-hidden="true">${I.inv || '★'}</span><div class="adv-t"><b>Conheça o plano ${esc(nomePlano('investidor'))}</b><small>Investimentos, proventos e a carteira no mesmo painel, com o disponível para aportar todo mês.</small></div><button class="hp-btn sm" data-act="upgrade" data-plano="investidor">Conhecer</button><button class="lnk adv-lnk" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div>`;
 function renderSide() {
+  if (typeof nativoSync === 'function') nativoSync(); // app do iPhone: barra e botões do sistema acompanham a tela
   if (modoBasico()) { basicoBarra(); return; } // modo Básico (basico.js): abas embaixo, sem menu lateral nem topo
   if (typeof basTelaPequena === 'function' && basTelaPequena() && S.screen === 'app') { const tb = document.getElementById('tabbar'); if (tb) tb.innerHTML = ''; return; } // celular: nunca o menu do painel antigo
   const items = navItems(); const nome = (S.profile && S.profile.nome) || 'Minha conta';

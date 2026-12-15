@@ -1,0 +1,35 @@
+# Compila o app do iPhone (Capacitor, ios/App) com o Xcode 26, abre no simulador e salva prints em "Artifacts" da execução.
+name: App iPhone (prints)
+on:
+  push:
+    paths: ['ios/**', 'src/**', 'index.html', '.github/workflows/ios-app.yml']
+  workflow_dispatch:
+jobs:
+  prints:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci && node scripts/www.js && npx cap sync ios
+      - name: Compilar
+        run: |
+          xcodebuild -version
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build | tail -40
+          test -d build/Build/Products/Debug-iphonesimulator/App.app
+      - name: Abrir no simulador e tirar prints
+        run: |
+          SIM=$(xcrun simctl list devices available | grep -m1 -oE 'iPhone 1[6-9][^(]*\(([A-F0-9-]+)\)' | grep -oE '[A-F0-9-]{36}')
+          xcrun simctl boot "$SIM"; xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" build/Build/Products/Debug-iphonesimulator/App.app
+          xcrun simctl privacy "$SIM" grant notifications br.com.cifrao.app || true
+          mkdir -p prints
+          xcrun simctl launch "$SIM" br.com.cifrao.app; sleep 15
+          xcrun simctl io "$SIM" screenshot prints/1-inicio.png
+          xcrun simctl ui "$SIM" appearance dark; sleep 4
+          xcrun simctl io "$SIM" screenshot prints/2-inicio-escuro.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: prints
+          path: prints
