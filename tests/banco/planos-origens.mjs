@@ -16,7 +16,7 @@ await db.exec(`
   create table storage.objects (id uuid, bucket_id text, name text, owner uuid);
   create or replace function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
 `);
-const run = async (f) => { try { await db.exec(fs.readFileSync(f, 'utf8')); console.log('ok  ', f.split('/').pop()); } catch (e) { console.log('ERRO', f.split('/').pop(), e.message); process.exit(1); } };
+const run = async (f) => { try { await db.exec(fs.readFileSync(f, 'utf8').replace(/^(create extension if not exists pg_cron|select cron.).*$/gm, '-- (pg_cron fora do teste)')); console.log('ok  ', f.split('/').pop()); } catch (e) { console.log('ERRO', f.split('/').pop(), e.message); process.exit(1); } };
 await run(RAIZ + 'schema.sql');
 await run(RAIZ + 'migrations/008_pagamento_automatico.sql');
 await run(RAIZ + 'schema.sql'); // de novo, sem erro (schema já inclui a 008)

@@ -122,7 +122,25 @@ const Store = (() => {
       } catch (e) { throw mapErr(e); }
     },
     async mfaVerificar(fator, codigo) { try { need(await sb.auth.mfa.challengeAndVerify({ factorId: fator, code: String(codigo) })); } catch (e) { throw mapErr(e); } },
-    async mfaRemover(fator) { try { need(await sb.auth.mfa.unenroll({ factorId: fator })); await sb.auth.refreshSession(); } catch (e) { throw mapErr(e); } },
+    // códigos de recuperação (migration 010): 10 de uso único, gerados aqui, mostrados uma vez; no banco só o SHA-256
+    async mfaCodigosNovos() {
+      try {
+        const { data: { user } } = await sb.auth.getUser(); const AL = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+        const codigos = Array.from({ length: 10 }, () => { const b = crypto.getRandomValues(new Uint8Array(10)); return [...b].map((x) => AL[x & 31]).join(''); });
+        const resumo = async (c) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${user.id}:${c}`)))].map((x) => x.toString(16).padStart(2, '0')).join('');
+        need(await sb.from('mfa_recuperacao').delete().eq('user_id', user.id));
+        need(await sb.from('mfa_recuperacao').insert(await Promise.all(codigos.map(async (c) => ({ user_id: user.id, hash: await resumo(c) })))));
+        return codigos.map((c) => c.slice(0, 5) + '-' + c.slice(5));
+      } catch (e) { throw mapErr(e); }
+    },
+    async mfaCodigosRestantes() { const { data } = await sb.rpc('mfa_codigos_restantes'); return +data || 0; },
+    async mfaRecuperar(codigo) {
+      const { data, error } = await sb.functions.invoke('recuperar-2fa', { body: { codigo } });
+      if (error) { let c = ''; try { c = (await error.context.json()).erro; } catch (e) { /* sem corpo */ }
+        throw erro(c === 'limite' ? 'Muitas tentativas. Espere uma hora e tente de novo, ou fale com o seu assessor.' : c === 'codigo' ? 'Código de recuperação inválido ou já usado.' : 'Não foi possível conferir agora. Tente de novo em instantes.'); }
+      await sb.auth.refreshSession(); return data;
+    },
+    async mfaRemover(fator) { try { const { data: { user } } = await sb.auth.getUser(); await sb.from('mfa_recuperacao').delete().eq('user_id', user.id); need(await sb.auth.mfa.unenroll({ factorId: fator })); await sb.auth.refreshSession(); } catch (e) { throw mapErr(e); } },
     async loadAll(user) {
       const uid = user.id;
       const [p, pl, a, c, rc] = await Promise.all([

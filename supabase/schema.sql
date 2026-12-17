@@ -107,6 +107,7 @@ language plpgsql security definer set search_path = public, auth as $$
 declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'não autenticado'; end if;
+  if to_regprocedure('public.mfa_ok()') is not null and not public.mfa_ok() then raise exception 'verificação em duas etapas pendente'; end if; -- 009 (2FA)
   delete from auth.users where id = uid;
 end $$;
 revoke all on function public.excluir_minha_conta() from public, anon;
@@ -203,6 +204,93 @@ create policy "planos: consultor le assessoria" on public.planos for select usin
   public.is_consultor() and exists (select 1 from public.assinaturas a where a.user_id = planos.user_id and a.plano = 'completo' and a.status = 'ativo' and (a.valido_ate is null or a.valido_ate > now()))
 );
 
+-- ===== conexões de Open Finance (igual à migration 005) =====
+-- 005: dono de cada conexão de Open Finance (Pluggy). Pelo MeuPluggy a Pluggy cria a conexão sem dono (clientUserId vazio)
+-- e não deixa gravar depois; aqui fica o registro. A Edge Function "pluggy" grava o usuário na primeira leitura de uma
+-- conexão nova e sem dono; a chave primária impede que outro usuário tome a mesma conexão. Apagar a conta apaga o registro.
+-- Pode rodar de novo sem erro.
+create table if not exists public.pluggy_itens (
+  item_id uuid primary key,
+  user_id uuid not null default auth.uid() references auth.users (id) on delete cascade,
+  criado_em timestamptz not null default now()
+);
+alter table public.pluggy_itens enable row level security;
+drop policy if exists "pluggy_itens: dono le" on public.pluggy_itens;
+create policy "pluggy_itens: dono le" on public.pluggy_itens for select using (auth.uid() = user_id);
+drop policy if exists "pluggy_itens: dono grava" on public.pluggy_itens;
+create policy "pluggy_itens: dono grava" on public.pluggy_itens for insert with check (auth.uid() = user_id);
+drop policy if exists "pluggy_itens: dono apaga" on public.pluggy_itens;
+create policy "pluggy_itens: dono apaga" on public.pluggy_itens for delete using (auth.uid() = user_id);
+revoke all on public.pluggy_itens from anon;
+
+-- ===== conversa com o assessor (igual à migration 006) =====
+-- Migração 006: conversa entre o cliente e o assessor (página Assessoria do App).
+-- O cliente lê só a própria conversa e escreve como "cliente"; o consultor (public.is_consultor) lê e escreve em todas.
+-- Relatórios que o assessor manda ficam no bucket privado "assessoria", numa pasta com o id do cliente.
+create table if not exists public.assessoria_mensagens (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  de text not null check (de in ('assessor', 'cliente')),
+  texto text not null default '' check (char_length(texto) <= 4000),
+  anexo text,
+  anexo_nome text check (anexo_nome is null or char_length(anexo_nome) <= 200),
+  criado_em timestamptz not null default now()
+);
+create index if not exists assessoria_mensagens_user_idx on public.assessoria_mensagens (user_id, criado_em);
+alter table public.assessoria_mensagens enable row level security;
+drop policy if exists "assessoria: dono le" on public.assessoria_mensagens;
+create policy "assessoria: dono le" on public.assessoria_mensagens for select using (auth.uid() = user_id);
+drop policy if exists "assessoria: dono escreve" on public.assessoria_mensagens;
+create policy "assessoria: dono escreve" on public.assessoria_mensagens for insert with check (auth.uid() = user_id and de = 'cliente' and anexo is null);
+drop policy if exists "assessoria: consultor" on public.assessoria_mensagens;
+create policy "assessoria: consultor" on public.assessoria_mensagens for all using (public.is_consultor()) with check (public.is_consultor());
+
+insert into storage.buckets (id, name, public) values ('assessoria', 'assessoria', false) on conflict (id) do nothing;
+drop policy if exists "assessoria: cliente le os seus" on storage.objects;
+create policy "assessoria: cliente le os seus" on storage.objects for select using (bucket_id = 'assessoria' and (storage.foldername(name))[1] = auth.uid()::text);
+drop policy if exists "assessoria: consultor arquivos" on storage.objects;
+create policy "assessoria: consultor arquivos" on storage.objects for all using (bucket_id = 'assessoria' and public.is_consultor()) with check (bucket_id = 'assessoria' and public.is_consultor());
+
+-- ===== excluir a conta com prazo de 30 dias (igual à migration 007) =====
+-- 007: excluir a conta com 30 dias de prazo. O app grava perfis.dados.exclusao = { pedida, em } e sai da conta;
+-- entrando de novo antes da data, a pessoa pode cancelar. Passada a data, uma tarefa diária apaga o usuário de login
+-- e, em cascata, perfil, planejamentos, assinatura, conexões e mensagens. Pode rodar de novo sem erro.
+
+-- 1) Excluir a própria conta na hora (vinha da 003, que não tinha sido aplicada): só a própria conta, por auth.uid().
+create or replace function public.excluir_minha_conta() returns void
+language plpgsql security definer set search_path = public, auth as $$
+declare uid uuid := auth.uid();
+begin
+  if uid is null then raise exception 'não autenticado'; end if;
+  if to_regprocedure('public.mfa_ok()') is not null and not public.mfa_ok() then raise exception 'verificação em duas etapas pendente'; end if; -- 009 (2FA)
+  delete from auth.users where id = uid;
+end $$;
+revoke all on function public.excluir_minha_conta() from public, anon;
+grant execute on function public.excluir_minha_conta() to authenticated;
+
+-- 2) Apaga quem pediu a exclusão e passou do prazo. Só roda pelo agendador (sem acesso para o app).
+create or replace function public.excluir_contas_vencidas() returns integer
+language plpgsql security definer set search_path = public, auth as $$
+declare n integer;
+begin
+  with alvo as (
+    select p.user_id from public.perfis p
+    where jsonb_typeof(p.dados -> 'exclusao') = 'object'
+      and (p.dados -> 'exclusao' ->> 'em') ~ '^\d{4}-\d{2}-\d{2}'
+      and (p.dados -> 'exclusao' ->> 'em')::timestamptz <= now()
+  )
+  delete from auth.users u using alvo where u.id = alvo.user_id;
+  get diagnostics n = row_count;
+  return n;
+end $$;
+revoke all on function public.excluir_contas_vencidas() from public, anon, authenticated;
+
+-- 3) Todo dia às 03:15 (UTC).
+create extension if not exists pg_cron;
+select cron.unschedule('excluir-contas-vencidas') where exists (select 1 from cron.job where jobname = 'excluir-contas-vencidas');
+select cron.schedule('excluir-contas-vencidas', '15 3 * * *', $$select public.excluir_contas_vencidas()$$);
+
+-- ===== verificação em duas etapas (igual à migration 009) =====
 -- 009: verificação em duas etapas (2FA). Quem ligou o app autenticador só lê e grava os próprios dados depois de digitar o
 -- código (sessão com nível aal2). Senha vazada sozinha não abre a conta. Quem não ligou segue igual (aal1 basta).
 -- Vale também para o consultor: se ele ligar a verificação, o acesso dele aos clientes passa a exigir o código.
@@ -251,3 +339,46 @@ begin if auth.uid() is null or not public.mfa_ok() then return; end if; perform 
 revoke all on function public.atualizar_meu_plano() from public, anon;
 grant execute on function public.atualizar_meu_plano() to authenticated;
 
+
+-- funções internas (gatilhos) não podem ser chamadas pela API; is_consultor só para quem está logado (usada nas regras)
+revoke all on function public.nova_assinatura() from public, anon, authenticated;
+revoke all on function public.origens_gatilho() from public, anon, authenticated;
+revoke all on function public.perfil_email() from public, anon, authenticated;
+revoke all on function public.is_consultor() from public, anon;
+grant execute on function public.is_consultor() to authenticated;
+-- 010: códigos de recuperação da verificação em duas etapas. Ao ligar o 2FA, o app gera 10 códigos de uso único, mostra
+-- uma vez para o cliente guardar e grava só o resumo (SHA-256 de "<user_id>:<código>"). Perdeu o celular: entra com a
+-- senha e um código; a Edge Function "recuperar-2fa" confere, gasta o código e desliga o 2FA para ele ligar de novo.
+-- O cliente nunca lê os resumos (só quantos restam). Pode rodar de novo sem erro.
+create table if not exists public.mfa_recuperacao (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  hash text not null check (hash ~ '^[0-9a-f]{64}$'),
+  criado_em timestamptz not null default now(),
+  primary key (user_id, hash)
+);
+alter table public.mfa_recuperacao enable row level security;
+revoke all on public.mfa_recuperacao from anon;
+drop policy if exists "recuperacao: dono grava" on public.mfa_recuperacao;
+create policy "recuperacao: dono grava" on public.mfa_recuperacao for insert to authenticated with check (auth.uid() = user_id);
+drop policy if exists "recuperacao: dono apaga" on public.mfa_recuperacao;
+create policy "recuperacao: dono apaga" on public.mfa_recuperacao for delete to authenticated using (auth.uid() = user_id);
+-- trocar os códigos exige a sessão com o código do app (mesma regra da 009)
+drop policy if exists "2fa: exige o codigo" on public.mfa_recuperacao;
+create policy "2fa: exige o codigo" on public.mfa_recuperacao as restrictive for all to authenticated using (public.mfa_ok()) with check (public.mfa_ok());
+
+-- quantos códigos ainda restam (o app mostra "8 de 10")
+create or replace function public.mfa_codigos_restantes() returns integer
+language sql stable security definer set search_path = public as $$
+  select count(*)::int from public.mfa_recuperacao where user_id = auth.uid()
+$$;
+revoke all on function public.mfa_codigos_restantes() from public, anon;
+grant execute on function public.mfa_codigos_restantes() to authenticated;
+
+-- tentativas de recuperação (a Edge Function limita a 5 por hora); só o servidor lê e grava
+create table if not exists public.mfa_tentativas (
+  user_id uuid not null references auth.users(id) on delete cascade,
+  em timestamptz not null default now()
+);
+create index if not exists mfa_tentativas_idx on public.mfa_tentativas (user_id, em);
+alter table public.mfa_tentativas enable row level security;
+revoke all on public.mfa_tentativas from anon, authenticated;

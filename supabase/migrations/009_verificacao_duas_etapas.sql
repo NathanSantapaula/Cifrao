@@ -61,3 +61,10 @@ begin
     on conflict (user_id) do update set plano = excluded.plano, status = 'ativo', origem = excluded.origem, valido_ate = excluded.valido_ate, atualizado_em = now();
 end $$;
 revoke all on function public.recalcular_plano(uuid) from public, anon, authenticated;
+
+-- funções internas (gatilhos) não podem ser chamadas pela API; is_consultor só para quem está logado (usada nas regras)
+revoke all on function public.nova_assinatura() from public, anon, authenticated;
+revoke all on function public.origens_gatilho() from public, anon, authenticated;
+revoke all on function public.perfil_email() from public, anon, authenticated;
+revoke all on function public.is_consultor() from public, anon;
+grant execute on function public.is_consultor() to authenticated;

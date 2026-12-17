@@ -16,7 +16,7 @@ await db.exec(`
 `);
 const M = RAIZ;
 for (const f of ['schema.sql', 'migrations/003_lgpd_seguranca.sql', 'migrations/005_pluggy_itens.sql', 'migrations/006_assessoria_mensagens.sql', 'migrations/008_pagamento_automatico.sql', 'migrations/009_verificacao_duas_etapas.sql', 'migrations/009_verificacao_duas_etapas.sql'])
-  try { await db.exec(fs.readFileSync(M + f, 'utf8')); console.log('ok  ', f); } catch (e) { console.log('ERRO', f, e.message); process.exit(1); }
+  try { await db.exec(fs.readFileSync(M + f, 'utf8').replace(/^(create extension if not exists pg_cron|select cron.).*$/gm, '-- (pg_cron fora do teste)')); console.log('ok  ', f); } catch (e) { console.log('ERRO', f, e.message); process.exit(1); }
 await db.exec(`grant usage on schema public, storage to authenticated; grant select, insert, update, delete on all tables in schema public to authenticated; grant select, insert, delete on storage.objects to authenticated;`);
 const U = '0b8a6a3e-1f2d-4c5b-9a7e-123456789abc', V = '1b8a6a3e-1f2d-4c5b-9a7e-123456789abc';
 await q(`insert into auth.users values ($1, 'cliente@x.com'), ($2, 'consultor@x.com')`, [U, V]);

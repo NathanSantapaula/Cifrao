@@ -8,6 +8,7 @@ language plpgsql security definer set search_path = public, auth as $$
 declare uid uuid := auth.uid();
 begin
   if uid is null then raise exception 'não autenticado'; end if;
+  if to_regprocedure('public.mfa_ok()') is not null and not public.mfa_ok() then raise exception 'verificação em duas etapas pendente'; end if; -- 009 (2FA)
   delete from auth.users where id = uid;
 end $$;
 revoke all on function public.excluir_minha_conta() from public, anon;

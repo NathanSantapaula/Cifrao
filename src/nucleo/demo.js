@@ -2,8 +2,10 @@
    Dois anos de rendas, gastos do dia a dia, contas fixas, investimentos, proventos e sonhos, para ver todos os widgets com valores. */
 // o app das lojas (Capacitor) também abre em "localhost": lá nunca é demonstração (o roteiro de prints do GitHub liga à parte)
 if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) {
-  window.FP_CONFIG.supabase = null;
-  if (localStorage.getItem('fp:demo') !== '5') {
+  // para testar com um Supabase DE TESTE no localhost: localStorage 'fp:sbteste' = {"url": "...", "anonKey": "..."} (só a chave pública)
+  let sbTeste = null; try { sbTeste = JSON.parse(localStorage.getItem('fp:sbteste') || 'null'); } catch (e) { /* ignora */ }
+  window.FP_CONFIG.supabase = sbTeste && sbTeste.url && sbTeste.anonKey ? sbTeste : null;
+  if (!sbTeste && localStorage.getItem('fp:demo') !== '5') {
     let sd = 7; const rnd = () => ((sd = (sd * 9301 + 49297) % 233280) / 233280); // sempre os mesmos números
     const z = () => Array(12).fill(0); const ate = (ano) => (ano === 2026 ? 10 : 11); // 2026 vai até novembro
     const id = (() => { let n = 0; return () => 'x' + (n++); })();

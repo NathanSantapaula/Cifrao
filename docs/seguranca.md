@@ -1,0 +1,43 @@
+# Segurança: verificação em duas etapas (2FA) e LGPD
+
+## O que existe
+- **2FA por app autenticador** (Google Authenticator, Microsoft Authenticator, 1Password, app Senhas do iPhone). O cliente liga em
+  Perfil › Configurações › Segurança (App) ou no painel do computador. Código em `src/comum/seguranca.js`.
+- **Login:** com o 2FA ligado, depois da senha vem a tela "Código de verificação". Nenhum dado é carregado antes do código.
+- **Banco (migration 009):** quem ligou o 2FA não lê, não grava e não exclui nada só com a senha (regra restritiva
+  "2fa: exige o codigo" em todas as tabelas e nos arquivos). Funciona também para o consultor, se ele ligar.
+- **Funções do servidor:** `pagamento` e `assistente` recusam a sessão sem o código. `pluggy` e `ingest-statement` já
+  dependem das regras do banco.
+- **LGPD (migration 003):** e-mail do perfil travado no do login, limites de tamanho e "Excluir minha conta" apagando tudo.
+
+## Publicar em produção (nesta ordem)
+1. Supabase de produção › SQL Editor: rode `supabase/migrations/003`, `005`, `006`, `007`, `008` e `009`, na ordem.
+   Todas podem rodar de novo sem erro, e a ordem entre a 007 e a 009 não quebra a exigência do código.
+2. Authentication › Multi-Factor: confirme que **TOTP** está ligado (vem ligado por padrão).
+3. Publique as funções: `supabase functions deploy pagamento --no-verify-jwt` e `supabase functions deploy assistente`.
+4. Publique o site (o `index.html` já carrega `seguranca.js`).
+5. Recomendado: ligue o 2FA na sua própria conta de consultor (é a conta que vê os dados de todos os clientes).
+
+## Cliente perdeu o celular
+Confirme que é a pessoa (WhatsApp ou ligação). Depois, uma das duas:
+- Supabase › Authentication › Users › abra o usuário › apague o fator (MFA).
+- Ou no SQL Editor: `delete from auth.mfa_factors where user_id = (select id from auth.users where email = 'email@do.cliente');`
+O cliente volta a entrar só com a senha e pode ligar o 2FA de novo no celular novo.
+
+## Testes
+- `node tests/banco/lgpd-2fa.mjs` e `node tests/banco/planos-origens.mjs`: Postgres embutido (PGlite), sem internet.
+- `SB_URL=... SB_ANON=... SB_SENHA=... node tests/banco/2fa-supabase.mjs`: ponta a ponta num **projeto Supabase de teste**
+  (nunca o de produção), com as contas `cliente.teste@cifrao.test` e `consultor.teste@cifrao.test`. Testado em 18/12/2026:
+  23 de 23 no projeto "Cifrao TESTE 2FA".
+- O app no localhost entra em demonstração. Para usar o projeto de teste: no console,
+  `localStorage.setItem('fp:sbteste', JSON.stringify({ url: '...', anonKey: '<chave pública>' }))` e recarregue;
+  `localStorage.removeItem('fp:sbteste')` volta à demonstração.
+
+## Fora do código (painel do Supabase)
+- Proteção contra senhas vazadas (Authentication › Policies): disponível só nos planos pagos do Supabase.
+- Senha mínima de 8 caracteres, confirmação de e-mail ligada, limite de tentativas e URLs de redirecionamento só do site.
+
+## Códigos de recuperação (migration 010 + função recuperar-2fa)
+Ao ligar o 2FA, o cliente recebe 10 códigos de uso único (só o SHA-256 fica no banco). Perdeu o celular: senha + um código
+desliga o 2FA (limite de 5 tentativas por hora). Publicar: rodar a 010 e `supabase functions deploy recuperar-2fa`.
+Testado em 18/12/2026 no projeto de teste: 37 de 37 (tests/banco/2fa-supabase.mjs) e o fluxo inteiro no app.
