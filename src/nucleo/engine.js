@@ -1319,7 +1319,33 @@
     const dias = (Date.UTC(y, m, d) - pascoa(y)) / 864e5; return [-48, -47, -2, 60].includes(dias); // carnaval (seg e ter), sexta-feira santa, Corpus Christi
   }
   const diaUtilBR = (y, m, d) => { const s = new Date(Date.UTC(y, m, d)).getUTCDay(); return s !== 0 && s !== 6 && !feriadoBR(y, m, d); };
-  const api = { PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+
+  /* junção de três vias: base = o que este aparelho leu do servidor, local = o que ele quer salvar, srv = o que outro aparelho salvou.
+     Mudou só de um lado: vale esse lado. Mudou dos dois: objetos juntam campo a campo, listas com id juntam item a item,
+     e no mesmo campo alterado dos dois lados vale o local (conta em conflitos). Apagar de um lado apaga. */
+  function juntarPlano(base, local, srv) {
+    let conflitos = 0;
+    const ig = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+    const obj = (x) => x && typeof x === 'object' && !Array.isArray(x);
+    const comId = (x) => Array.isArray(x) && x.length > 0 && x.every((i) => obj(i) && i.id != null);
+    const j = (b, l, s) => {
+      if (ig(l, b)) return s; if (ig(s, b) || ig(l, s)) return l;
+      if (obj(l) && obj(s)) { const o = {}; new Set(Object.keys(s).concat(Object.keys(l))).forEach((k) => { const v = j(obj(b) ? b[k] : undefined, l[k], s[k]); if (v !== undefined) o[k] = v; }); return o; }
+      if ((comId(l) || !l.length) && (comId(s) || !s.length) && (b == null || (Array.isArray(b) && (comId(b) || !b.length))) && (l.length || s.length)) {
+        const mb = new Map((b || []).map((i) => [i.id, i])), ml = new Map(l.map((i) => [i.id, i])), out = [];
+        s.concat(l.filter((i) => !s.some((x) => x.id === i.id))).forEach((i) => { const v = j(mb.get(i.id), ml.get(i.id), s.find((x) => x.id === i.id)); if (v !== undefined) out.push(v); });
+        return out;
+      }
+      if (Array.isArray(l) && Array.isArray(s) && Array.isArray(b) && l.length === s.length && b.length === l.length) return l.map((_, i) => j(b[i], l[i], s[i]));
+      conflitos++; return l;
+    };
+    const sem = (x) => (obj(x) && 'updatedAt' in x ? Object.assign({}, x, { updatedAt: 0 }) : x); // hora do último toque muda sempre: não é conflito
+    const plano = j(sem(base || {}), sem(local), sem(srv));
+    if (obj(plano) && (local.updatedAt || srv.updatedAt)) plano.updatedAt = Math.max(+local.updatedAt || 0, +srv.updatedAt || 0);
+    return { plano, conflitos };
+  }
+
+  const api = { juntarPlano, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

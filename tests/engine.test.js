@@ -34,6 +34,23 @@ ok(Math.abs(C.receita[2] - 8050) < 0.01 && Math.abs(C.investAlocado[2] - (8050 -
 ok(Math.abs(C.patrimonio[0] - 16500) < 0.01 && Math.abs(C.patrimonio[11] - (15000 + 18000)) < 0.01, 'patrimônio acumulado (inicial + anos anteriores + aportes)');
 ok(Math.abs(C.meta[2] - 1000) < 0.01 && C.metaAno === C.T.meta, 'meta mensal = meta de aporte (dividendo reinvestido já conta no aplicado)');
 
+// --- junção entre aparelhos (juntarPlano)
+{
+  const L = (id, v) => ({ id, data: '2027-01-0' + id, valor: v });
+  const base = { year: 2027, settings: { metaAporte: 1000, orcPadrao: 3000 }, lancamentos: [L(1, 10), L(2, 20)], orcamento: [null, null], ingestao: { chaves: { a: 1 } } };
+  const loc = JSON.parse(JSON.stringify(base)); loc.lancamentos.push(L(3, 30)); loc.lancamentos[0].valor = 11; loc.settings.metaAporte = 1500; loc.ingestao.chaves.b = 1;
+  const srv = JSON.parse(JSON.stringify(base)); srv.lancamentos.push(L(4, 40)); srv.lancamentos = srv.lancamentos.filter((x) => x.id !== 2); srv.settings.orcPadrao = 3500; srv.orcamento[1] = 2000; srv.ingestao.chaves.c = 1;
+  const { plano: J, conflitos } = E.juntarPlano(base, loc, srv);
+  const ids = J.lancamentos.map((x) => x.id).sort().join();
+  ok(ids === '1,3,4' && J.lancamentos.find((x) => x.id === 1).valor === 11, 'junção: gastos novos dos dois aparelhos ficam, apagado no outro sai, edição local fica');
+  ok(J.settings.metaAporte === 1500 && J.settings.orcPadrao === 3500 && J.orcamento[1] === 2000 && conflitos === 0, 'junção: campos diferentes alterados em cada aparelho somam, sem conflito');
+  ok(Object.keys(J.ingestao.chaves).sort().join() === 'a,b,c', 'junção: chaves anti-duplicidade dos dois lados');
+  const l2 = JSON.parse(JSON.stringify(base)); l2.settings.metaAporte = 1; const s2 = JSON.parse(JSON.stringify(base)); s2.settings.metaAporte = 2;
+  const r2j = E.juntarPlano(base, l2, s2); ok(r2j.plano.settings.metaAporte === 1 && r2j.conflitos === 1, 'junção: mesmo campo nos dois, vale este aparelho e conta conflito');
+  const u = E.juntarPlano({ updatedAt: 1, a: 1 }, { updatedAt: 5, a: 1 }, { updatedAt: 3, a: 2 }); ok(u.conflitos === 0 && u.plano.updatedAt === 5 && u.plano.a === 2, 'junção: hora do último toque não conta como conflito');
+  ok(E.juntarPlano(null,{ lancamentos: [L(1, 1)] }, { lancamentos: [L(2, 2)] }).plano.lancamentos.length === 2, 'junção sem base (ano criado nos dois): soma tudo');
+}
+
 // --- carteira
 let r = E.rebalance([{ w: 50, v: 600 }, { w: 50, v: 400 }], 200);
 ok(r.alloc[0] === 0 && r.alloc[1] === 200, 'rebalance: aporte vai para o ativo abaixo do alvo');

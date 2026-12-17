@@ -8,7 +8,8 @@
   window.cookiesPermitido = (cat) => cat === 'essencial' || lido() === 'todos';
   const mostra = () => {
     const app = (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
-    if (lido() || app) return; // no app (lojas ou instalado na tela inicial) o aviso não aparece: só no site
+    const cel = window.matchMedia && matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; // celular: mesma regra do App (basCelular)
+    if (lido() || app || cel) return; // no app e no celular (lojas ou instalado na tela inicial) o aviso não aparece: só no site
     const b = document.createElement('section');
     b.className = 'ck'; b.setAttribute('role', 'region'); b.setAttribute('aria-label', 'Aviso de cookies');
     b.innerHTML = '<p>Usamos cookies. <a href="privacidade.html">Saiba mais</a></p>'

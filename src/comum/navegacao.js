@@ -96,23 +96,24 @@ function render(opts) {
   if (scr === 'app') { renderSide(); $('#view').innerHTML = viewHtml(); const ht = $('#view .htools'); const velho = $('#topo .htools'); if (velho) velho.remove(); const tr = $('#topo .topo-r'); if (ht && tr) tr.prepend(ht); if (tr) document.documentElement.style.setProperty('--topo-w', tr.offsetWidth + 'px'); } // olho, globo e período na linha da busca e do perfil; --topo-w reserva o espaço ao lado do título
   else {
     $('#side').innerHTML = ''; $('#tabbar').innerHTML = '';
-    const h = { landing: landingHtml, auth: authHtml, onboarding: onboardingHtml, checkout: checkoutHtml }[scr];
+    const h = { landing: () => (bvMostra() ? bvHtml() : landingHtml()), auth: authHtml, onboarding: onboardingHtml, checkout: checkoutHtml }[scr];
     $('#view').innerHTML = h ? h() : scr === 'erro' ? `<div class="empty-state"><h2>Sem conexão</h2><p>${esc(S.fatal)}</p><button class="btn primary" data-act="recarregar">Tentar de novo</button></div>` : '<div class="loading">Carregando…</div>';
   }
   const tw2 = $('.tablewrap'); if (tw2 && tws && same) { tw2.scrollLeft = tws[0]; tw2.scrollTop = tws[1]; }
   window.scrollTo(window.scrollX, same ? y : 0); S.lastKey = key;
   drawAll(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
-  if (scr === 'app' && !modoBasico() && typeof tourTalvez === 'function') tourTalvez(); // não abre com o globo aberto; o abFechar chama de novo
+  if (typeof testeBtn === 'function') testeBtn(); // painel de teste (demonstração e consultor)
+  if (scr === 'app' && typeof tourTalvez === 'function') tourTalvez(); // não abre com o globo aberto; o abFechar chama de novo
   if (scr === 'app' && S.lastCount !== key + ':' + S.year) { S.lastCount = key + ':' + S.year; contarNumeros($('#view')); }
-  if (scr === 'landing') initReveal();
+  if (scr === 'landing' && !bvMostra()) initReveal();
   if (typeof notifTitulo === 'function') notifTitulo();
   if (S.yearOpen || S.perOpen) yearPopAjusta();
   observarGraficos();
   if (S.pendingFocus) { const c = findCell(S.pendingFocus.ri, S.pendingFocus.m); if (c) c.focus(); S.pendingFocus = null; }
   const ad = $('#admin'); if (S.adminOpen && ad && ad.open) { const ae = document.activeElement; if (!(ae && ad.contains(ae) && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) renderAdmin(); }
 }
-function drawAll() { if (S.screen === 'landing') drawLanding(); else if (S.screen === 'app') { if (modoBasico() || (SA_VISTA[S.view] && !basTelaPequena())) { basDesenhar(); if (!modoBasico()) basIaFabLigar(); return; } if (typeof basTelaPequena === 'function' && basTelaPequena()) return; drawDashboard(); drawLedger(); drawAssets(); drawRelatorio(); } }
+function drawAll() { if (S.screen === 'landing') { if (bvMostra()) bvLigar(); else drawLanding(); } else if (S.screen === 'app') { if (modoBasico() || (SA_VISTA[S.view] && !basTelaPequena())) { basDesenhar(); if (!modoBasico()) basIaFabLigar(); return; } if (typeof basTelaPequena === 'function' && basTelaPequena()) return; drawDashboard(); drawLedger(); drawAssets(); drawRelatorio(); } }
 function renderLater() { S.stale = true; clearTimeout(S.staleT); S.staleT = setTimeout(() => { if (S.stale) { S.stale = false; render(); } }, 450); }
 
 /* ---------- eventos ---------- */
@@ -229,6 +230,7 @@ function onClick(e) {
       case 'upgrade': iniciarCheckout(ds.plano); break;
       case 'loja-comprar': lojaComprar(ds.plano); break;
       case 'loja-restaurar': lojaRestaurar(); break;
+      case 'pg-assinar': { const txt = el.innerHTML; el.disabled = true; el.innerHTML = '<b>Abrindo o Mercado Pago…</b>'; Store.assinar(ds.plano, ds.acao).then((u) => { location.href = u; }).catch((e) => { el.disabled = false; el.innerHTML = txt; toast(e.message); }); break; }
       case 'checkout-back': S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding' && !S.ob) initOb(); render(); break;
       case 'contact': S.maisOpen = false; openContact(); break;
       case 'terms': openTerms(); break;

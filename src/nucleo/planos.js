@@ -4,8 +4,8 @@
 'use strict';
 const PLANOS = E.PLANOS;
 const ALIAS_RECURSO = { cart: 'carteira' };
-const planoAtual = () => (Store.mode === 'local' || S.isAdmin ? 'completo' : S.assinatura && S.assinatura.status === 'ativo' ? E.planoNorm(S.assinatura.plano) : 'gratis');
-const planoMinimoDe = (r) => (CFG.recursos && CFG.recursos[r]) || E.planoMinimo(r);
+const planoAtual = () => (testePermitido() && testeEstado().plano ? testeEstado().plano : Store.mode === 'local' || S.isAdmin ? 'completo' : S.assinatura && S.assinatura.status === 'ativo' && !(S.assinatura.valido_ate && Date.parse(S.assinatura.valido_ate) < Date.now()) ? E.planoNorm(S.assinatura.plano) : 'gratis');
+const planoMinimoDe = (r) => (testePermitido() && testeEstado().recursos[r]) || (CFG.recursos && CFG.recursos[r]) || E.planoMinimo(r);
 const temRecurso = (r) => PLANOS[planoAtual()].rank >= PLANOS[E.planoNorm(planoMinimoDe(ALIAS_RECURSO[r] || r))].rank;
 const gated = (r) => !temRecurso(r);
 const abaLiberada = (k) => temRecurso(E.ABA_RECURSO[k] || 'fluxo');
@@ -45,4 +45,58 @@ function iniciarCheckout(plano) {
   plano = plano === 'investidor' ? 'investidor' : 'completo';
   if (S.profile && (!S.profile.planoSolicitado || PLANOS[plano].rank > PLANOS[S.profile.planoSolicitado].rank)) { S.profile.planoSolicitado = plano; touch('profile'); }
   S.checkoutPlano = plano; closeAdmin(); S.screen = 'checkout'; render(); if (naLoja()) lojaCarregar();
+}
+
+// volta do Mercado Pago (?assinatura=ok): o webhook grava o plano em segundos; confere a cada 3 s por até 1 min e avisa na pílula
+async function pgVolta() {
+  try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignora */ }
+  const antes = planoAtual(); syncPilula('Confirmando o seu pagamento…', 'Pode usar o painel enquanto isso.');
+  for (let i = 0; i < 20; i++) {
+    await new Promise((r) => setTimeout(r, 3000));
+    try { const a = await Store.lerAssinatura(S.user); if (a.status === 'ativo' && PLANOS[E.planoNorm(a.plano)].rank > PLANOS[antes].rank) { S.assinatura = a; if (S.screen === 'checkout') S.screen = 'app'; render(); novidadesAbrir(E.planoNorm(a.plano), 'mercadopago'); return; } } catch (e) { /* tenta de novo */ }
+  }
+  syncPilula('Pagamento ainda em análise', 'Pix e boleto podem levar um tempo. O plano é liberado sozinho quando o Mercado Pago aprovar.');
+}
+
+
+/* ---------- painel de teste (só no modo demonstração, localhost, ou para o consultor) ----------
+   Troca o plano que a tela usa, a versão (App ou computador) e o plano mínimo de cada recurso, para ver o que cada plano libera.
+   Vale só neste navegador (sessionStorage); não muda o plano de ninguém no banco. Para deixar uma mudança de recurso valendo
+   para todos, copie o resultado para "recursos" no config.js. */
+const TESTE_K = 'fp:teste';
+const testePermitido = () => (typeof Store !== 'undefined' && Store.mode === 'local') || !!(typeof S !== 'undefined' && S.isAdmin);
+function testeEstado() { if (!testeEstado.v) { try { testeEstado.v = JSON.parse(sessionStorage.getItem(TESTE_K) || 'null'); } catch (e) { /* ignora */ } testeEstado.v = Object.assign({ plano: '', recursos: {}, aberto: false }, testeEstado.v || {}); } return testeEstado.v; }
+function testeGravar() { try { sessionStorage.setItem(TESTE_K, JSON.stringify(testeEstado())); } catch (e) { /* ignora */ } }
+const TESTE_NOMES = { fluxo: 'Entradas, gastos e Hoje', orcamento: 'Orçamento e limites', ingestao: 'Importar extrato (CSV/OFX)', backup: 'Baixar meus dados', investimentos: 'Aportes e investimentos', proventos: 'Proventos',
+  patrimonio: 'Patrimônio e globo', carteira: 'Carteira (onde investir)', ingestao_invest: 'Importar aportes e proventos', importar: 'Importar planilha .xlsx', open_finance: 'Contas conectadas (Open Finance)',
+  carteira_recomendada: 'Carteira recomendada do assessor', relatorios: 'Relatório', ia_pdf: 'Ler PDF com IA', visao_consultor: 'Assessor vê o planejamento', aporte_simples: 'Registrar aporte no App' };
+function testeBtn() {
+  let b = document.getElementById('teste-btn');
+  if (!testePermitido() || S.screen !== 'app') { if (b) b.remove(); document.getElementById('teste-pn')?.remove(); return; }
+  if (!b) { b = document.createElement('button'); b.id = 'teste-btn'; b.type = 'button'; b.addEventListener('click', () => { const t = testeEstado(); t.aberto = !t.aberto; testeGravar(); testePainel(); }); document.body.append(b); }
+  const t = testeEstado(); b.innerHTML = `<i aria-hidden="true"></i>Teste · ${esc(nomePlano(planoAtual()))} · ${modoBasico() ? 'App' : 'Computador'}`; b.setAttribute('aria-expanded', t.aberto);
+  testePainel();
+}
+function testePainel() {
+  const t = testeEstado(); let p = document.getElementById('teste-pn');
+  if (!t.aberto) { if (p) p.remove(); return; }
+  if (!p) { p = document.createElement('section'); p.id = 'teste-pn'; p.setAttribute('aria-label', 'Painel de teste'); document.body.append(p);
+    p.addEventListener('click', (e) => { const x = e.target.closest('[data-t]'); if (!x) return; const k = x.dataset.t, v = x.dataset.v;
+      if (k === 'plano') t.plano = v;
+      else if (k === 'ui') { try { localStorage.setItem('fp:interface', v); } catch (er) { /* ignora */ } if (typeof S !== 'undefined' && S.profile) S.profile.interface = v; }
+      else if (k === 'rec') { if (v === E.planoMinimo(x.dataset.r) && !(CFG.recursos || {})[x.dataset.r]) delete t.recursos[x.dataset.r]; else t.recursos[x.dataset.r] = v; }
+      else if (k === 'zera') { t.plano = ''; t.recursos = {}; }
+      else if (k === 'copia') { const r = Object.assign({}, CFG.recursos || {}, t.recursos); try { navigator.clipboard.writeText(`recursos: ${JSON.stringify(r).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'")},`); toast('Copiado. Cole em "recursos" no config.js.'); } catch (er) { toast('Não foi possível copiar.'); } return; }
+      else if (k === 'fecha') t.aberto = false;
+      testeGravar(); render(); }); }
+  const pl = planoAtual(); const ui = modoBasico() ? 'basico' : 'completo'; const seg = (k, v, nome, on, dis) => `<button type="button" data-t="${k}" data-v="${v}" class="${on ? 'on' : ''}"${dis ? ' disabled title="' + esc(dis) + '"' : ''}>${esc(nome)}</button>`;
+  const pc = !basSaasLiberado() ? 'O computador (SaaS) é só do plano Assessoria' : basTelaPequena() ? 'Tela estreita: abra numa janela larga' : '';
+  const linhas = Object.keys(E.RECURSOS).map((r) => { const min = E.planoNorm(planoMinimoDe(r)); const mudou = t.recursos[r];
+    return `<li class="${temRecurso(r) ? 'lib' : ''}"><span><b>${esc(TESTE_NOMES[r] || r)}</b><small>${temRecurso(r) ? 'Liberado' : 'Bloqueado'} no ${esc(nomePlano(pl))}${mudou ? ' · alterado' : ''}</small></span>
+      <span class="teste-seg mini">${['gratis', 'investidor', 'completo'].map((v) => seg('rec', v, nomePlano(v), v === min).replace('data-v', `data-r="${r}" data-v`)).join('')}</span></li>`; }).join('');
+  p.innerHTML = `<header><b>Painel de teste</b><small>Só neste navegador. Não muda nenhuma conta.</small><button type="button" data-t="fecha" aria-label="Fechar">×</button></header>
+    <h4>Plano</h4><div class="teste-seg">${['gratis', 'investidor', 'completo'].map((v) => seg('plano', v, nomePlano(v), v === pl)).join('')}</div>
+    <h4>Versão</h4><div class="teste-seg">${seg('ui', 'basico', 'App (celular)', ui === 'basico')}${seg('ui', 'completo', 'Computador', ui === 'completo', pc)}</div>${pc ? `<p class="teste-n">${esc(pc)}.</p>` : ''}
+    <h4>O que cada plano libera <small>(plano mínimo de cada recurso)</small></h4><ul>${linhas}</ul>
+    <div class="teste-ac"><button type="button" data-t="copia">Copiar para o config.js</button><button type="button" data-t="zera">Voltar ao padrão</button></div>`;
 }

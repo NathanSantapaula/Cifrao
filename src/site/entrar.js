@@ -220,6 +220,15 @@ function obObjetivosFinais(o, ret) {
 }
 
 /* ---------- checkout (Investidor ou Assessoria) ---------- */
+// duas formas no Mercado Pago: mensal no cartão (renova sozinha) ou 12 meses de uma vez (Pix, cartão em até 12x ou boleto).
+// Preço do pacote só para mostrar; o cobrado vem do servidor (PACOTE_MESES e DESCONTO_PACOTE na função "pagamento")
+function pgOpcoesHtml(id, preco) {
+  const meses = +CFG.pacoteMeses || 12; const total = Math.round(preco * meses * (1 - (+CFG.pacoteDesconto || 0)) * 100) / 100;
+  return `<div class="step pg-op"><h3>Como prefere pagar?</h3>
+    <button class="pg-c on" data-act="pg-assinar" data-acao="assinar" data-plano="${id}"><b>Mensal no cartão</b><span>${brl(preco)}/mês, renova sozinho. Cancele quando quiser.</span></button>
+    <button class="pg-c" data-act="pg-assinar" data-acao="pacote" data-plano="${id}"><b>${meses} meses de uma vez</b><span>${brl(total)} no Pix, no boleto ou no cartão em até 12x de ${brl(Math.round(total / 12 * 100) / 100)}.</span>${+CFG.pacoteDesconto > 0 ? `<em>${Math.round(CFG.pacoteDesconto * 100)}% off</em>` : ''}</button>
+    <p class="mmsg keep">Pagamento pelo Mercado Pago. O plano é liberado assim que o pagamento for aprovado, sem enviar comprovante (no Pix, em instantes).</p></div>`;
+}
 function checkoutHtml() {
   const p = S.profile; const id = S.checkoutPlano === 'investidor' ? 'investidor' : 'completo'; const nome = nomePlano(id); const info = infoPlano(id); const ativo = PLANOS[planoAtual()].rank >= PLANOS[id].rank;
   const preco = precoPlano(id); const link = id === 'completo' ? CFG.paymentUrl : (CFG.paymentUrlInvestidor || '');
@@ -229,9 +238,11 @@ function checkoutHtml() {
   const loja = naLoja() && `<div class="step"><h3>Assinatura mensal</h3><p class="mmsg">Cobrança pela ${window.Capacitor.getPlatform() === 'ios' ? 'App Store' : 'Google Play'}, renovada todo mês. Cancele quando quiser nas assinaturas da loja.</p><div class="btn-row"><button class="btn primary lg" data-act="loja-comprar" data-plano="${id}"${lojaPacotes[id] ? '' : ' disabled'}>${lojaPacotes[id] ? 'Assinar por ' + esc(lojaPacotes[id].product.priceString) : 'Carregando preço...'}</button><button class="btn ghost" data-act="loja-restaurar">Restaurar compras</button></div></div>`;
   const steps = ativo
     ? `<div class="step done"><h3>Plano ${esc(nome)} ativo</h3><p class="mmsg">Tudo liberado. Obrigado pela confiança!</p><div class="btn-row"><button class="btn primary" data-act="checkout-back">Voltar ao painel</button></div></div>`
-    : loja || `<div class="step"><h3><span>1</span>Faça o pagamento</h3>${pay}</div>
+    : loja || (S.assinatura && S.assinatura.origem === 'loja' && PLANOS[planoAtual()].rank > 0 ? `<div class="step"><h3>Sua assinatura é pela loja do celular</h3><p class="mmsg keep">Para mudar de plano, use a App Store ou o Google Play no celular, onde a assinatura foi feita. Assim você não paga duas vezes.</p></div>`
+      : CFG.pagamentoAuto && Store.mode === 'cloud' && preco > 0 ? pgOpcoesHtml(id, preco)
+      : `<div class="step"><h3><span>1</span>Faça o pagamento</h3>${pay}</div>
        <div class="step"><h3><span>2</span>Envie o comprovante</h3><p class="mmsg">Pelo canal que preferir.</p>${contactButtons(msgPago, 'Comprovante: plano ' + nome, { semXp: true })}</div>
-       <div class="step"><h3><span>3</span>Aguarde a confirmação</h3><p class="mmsg">O ${esc(primeiroNome())} confirma o pagamento e libera o plano na sua conta. Você já pode usar o painel enquanto isso.</p><div class="btn-row"><button class="btn" data-act="checkout-back">Ir para o meu painel</button></div></div>`;
+       <div class="step"><h3><span>3</span>Aguarde a confirmação</h3><p class="mmsg">O ${esc(primeiroNome())} confirma o pagamento e libera o plano na sua conta. Você já pode usar o painel enquanto isso.</p><div class="btn-row"><button class="btn" data-act="checkout-back">Ir para o meu painel</button></div></div>`);
   return `<div class="auth wide"><button class="btn ghost back" data-act="checkout-back">${p.onboarded ? 'Voltar' : 'Pular por enquanto'}</button>
     <div class="co-grid"><div class="co-sum"><h2>Plano ${esc(nome)}</h2><p class="sub">${esc(info.resumo)}</p>
       <div class="price2">${id === 'completo' && !naLoja() && CFG.precoRegular > precoPlano(id) ? `<s class="hp-antes"><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : ''}<b>${esc(precoTxt(id))}</b></div>${id === 'completo' && !naLoja() ? '<p class="launch">Condição de lançamento.</p>' : ''}

@@ -44,6 +44,8 @@ const Store = (() => {
     async deletePlan(year) { lsDel('fp:plan:' + year); },
     async listClients() { return []; },
     async setPlano() { /* sem efeito no modo demonstração */ },
+    async assinar() { throw erro('Disponível com o Supabase configurado.'); },
+    async lerAssinatura() { return { plano: 'completo', status: 'ativo' }; },
     async loadClient() { throw erro('Disponível com o Supabase configurado.'); },
     async saveRecomendacao() { throw erro('Disponível com o Supabase configurado.'); },
     // conversa com o assessor no aparelho (demonstração): só as mensagens que você escreve; as dele são de exemplo
@@ -80,6 +82,7 @@ const Store = (() => {
   const need = ({ data, error }) => { if (error) throw error; return data; };
   const siteUrl = () => (CFG.siteUrl || (location.origin + location.pathname));
 
+  const PV = new Map(); // por ano: versão lida do servidor (atualizado_em) e a cópia lida, base da junção entre aparelhos
   const Cloud = {
     mode: 'cloud',
     async init() {
@@ -106,12 +109,12 @@ const Store = (() => {
       const [p, pl, a, c, rc] = await Promise.all([
         sb.from('perfis').select('*').eq('user_id', uid).maybeSingle(),
         sb.from('planos').select('ano,dados,atualizado_em').eq('user_id', uid),
-        sb.from('assinaturas').select('plano,status').eq('user_id', uid).maybeSingle(),
+        sb.rpc('atualizar_meu_plano').then(() => sb.from('assinaturas').select('*').eq('user_id', uid).maybeSingle(), () => sb.from('assinaturas').select('*').eq('user_id', uid).maybeSingle()), // recalcula (pacote vencido) antes de ler
         sb.from('consultores').select('user_id').eq('user_id', uid).maybeSingle(),
         sb.from('recomendacoes').select('carteira,notas,atualizado_em').eq('user_id', uid).maybeSingle(),
       ]);
       [p, pl, a, c].forEach((r) => { if (r.error) throw r.error; });
-      const planos = {}; (pl.data || []).forEach((r) => { planos[r.ano] = r.dados; });
+      const planos = {}; PV.clear(); (pl.data || []).forEach((r) => { planos[r.ano] = r.dados; PV.set(+r.ano, { ver: r.atualizado_em, base: JSON.parse(JSON.stringify(r.dados)) }); });
       const perfil = p.data ? Object.assign({}, p.data.dados || {}, { nome: p.data.nome, email: p.data.email, whatsapp: p.data.whatsapp, criadoEm: p.data.criado_em }) : null;
       return { perfil, planos, assinatura: a.data || { plano: 'gratis', status: 'ativo' }, isAdmin: !!c.data, recomendacao: rc && !rc.error ? rc.data : null };
     },
@@ -124,8 +127,26 @@ const Store = (() => {
       const { nome, email, whatsapp, criadoEm, ...dados } = p;
       need(await sb.from('perfis').upsert({ user_id: user.id, nome, email: email || user.email, whatsapp, dados, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' }));
     },
-    async savePlan(year, dados, user) { need(await sb.from('planos').upsert({ user_id: user.id, ano: year, dados, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id,ano' })); },
-    async deletePlan(year, user) { need(await sb.from('planos').delete().eq('user_id', user.id).eq('ano', year)); },
+    // salva só se ninguém salvou este ano desde a última leitura (atualizado_em é a versão); se outro aparelho salvou, junta e tenta de novo.
+    // Devolve { juntou, conflitos } quando houve junção, para a tela trocar pelo plano juntado. forcar: sobrescreve (restaurar backup).
+    async savePlan(year, dados, user, o) {
+      year = +year; const agora = () => new Date().toISOString();
+      if (o && o.forcar) { const r = need(await sb.from('planos').upsert({ user_id: user.id, ano: year, dados, atualizado_em: agora() }, { onConflict: 'user_id,ano' }).select('atualizado_em').single()); PV.set(year, { ver: r.atualizado_em, base: JSON.parse(JSON.stringify(dados)) }); return null; }
+      let juntou = null, conflitos = 0;
+      for (let t = 0; t < 4; t++) {
+        const pv = PV.get(year); const ts = agora(); let r;
+        if (pv) r = await sb.from('planos').update({ dados, atualizado_em: ts }).eq('user_id', user.id).eq('ano', year).eq('atualizado_em', pv.ver).select('atualizado_em');
+        else r = await sb.from('planos').insert({ user_id: user.id, ano: year, dados, atualizado_em: ts }).select('atualizado_em');
+        if (r.error && r.error.code !== '23505') throw r.error;
+        if (!r.error && r.data && r.data.length) { PV.set(year, { ver: r.data[0].atualizado_em, base: JSON.parse(JSON.stringify(dados)) }); return juntou ? { juntou, conflitos } : null; }
+        const cur = need(await sb.from('planos').select('dados,atualizado_em').eq('user_id', user.id).eq('ano', year).maybeSingle());
+        if (!cur) { PV.delete(year); continue; } // o outro aparelho apagou o ano: grava de novo como novo
+        const j = FPEngine.juntarPlano(pv && pv.base, dados, cur.dados); conflitos += j.conflitos;
+        dados = juntou = j.plano; PV.set(year, { ver: cur.atualizado_em, base: JSON.parse(JSON.stringify(cur.dados)) });
+      }
+      throw erro('Outro aparelho está salvando ao mesmo tempo. Tentando de novo…');
+    },
+    async deletePlan(year, user) { PV.delete(+year); need(await sb.from('planos').delete().eq('user_id', user.id).eq('ano', year)); },
     async listClients() {
       const [p, a] = await Promise.all([
         sb.from('perfis').select('user_id,nome,email,whatsapp,dados,criado_em').order('criado_em', { ascending: false }),
@@ -185,7 +206,19 @@ const Store = (() => {
       try { need(await sb.rpc('excluir_minha_conta')); } catch (e) { throw erro('Não foi possível excluir a conta agora. Tente de novo ou fale com o assessor.'); }
       try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* a conta já não existe */ }
     },
-    async setPlano(userId, plano, status) { need(await sb.from('assinaturas').upsert({ user_id: userId, plano, status: status || 'ativo', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' })); },
+    // assinatura mensal pelo Mercado Pago (Edge Function "pagamento"): devolve o endereço de pagamento
+    async assinar(plano, acao) {
+      const r = await sb.functions.invoke('pagamento', { body: { acao: acao || 'assinar', plano } });
+      if (r.error && r.error.context && r.error.context.status === 409) throw erro('Você já tem a assinatura pela loja do celular. Para mudar de plano, use a App Store ou o Google Play.');
+      if (r.error || !r.data || !r.data.url) throw erro('Não foi possível abrir o pagamento agora. Tente de novo em instantes.');
+      return r.data.url;
+    },
+    async lerAssinatura(user) { return need(await sb.from('assinaturas').select('*').eq('user_id', user.id).maybeSingle()) || { plano: 'gratis', status: 'ativo' }; },
+    // o consultor grava a origem "manual"; o gatilho recalcula o plano (sem a migration 008, grava direto como antes)
+    async setPlano(userId, plano, status) {
+      const r = await sb.from('assinaturas_origens').upsert({ user_id: userId, origem: 'manual', plano, ativo: plano !== 'gratis' && (status || 'ativo') === 'ativo', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id,origem' });
+      if (r.error) need(await sb.from('assinaturas').upsert({ user_id: userId, plano, status: status || 'ativo', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' }));
+    },
   };
 
   return cloud ? Cloud : Local;

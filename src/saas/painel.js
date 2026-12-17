@@ -178,7 +178,7 @@ async function aplicarBackup() {
   S.plans = {}; Object.keys(b.planos).forEach((y) => { S.plans[y] = hydratePlan(b.planos[y]); });
   try {
     for (const y of antigos) if (!S.plans[y]) await Store.deletePlan(y, S.user);
-    for (const y of Object.keys(S.plans)) await Store.savePlan(+y, S.plans[y], S.user);
+    for (const y of Object.keys(S.plans)) await Store.savePlan(+y, S.plans[y], S.user, { forcar: true });
   } catch (e) { toast('Restaurado na tela, mas houve falha ao salvar. Tente de novo.'); }
   if (b.perfil) { const keep = { nome: S.profile.nome, email: S.profile.email, whatsapp: S.profile.whatsapp, criadoEm: S.profile.criadoEm, planoSolicitado: S.profile.planoSolicitado }; S.profile = hydrateProfile(Object.assign({}, b.perfil, keep, { onboarded: true })); }
   touch('profile'); S.bk = null; S.year = pickYear(); S.plan = S.plans[S.year]; S.mes = defaultMes(S.year); S.profile.anoRef = S.year;

@@ -26,8 +26,8 @@ Deno.serve(async (req) => {
   const uid = ev.type === 'TRANSFER' ? (ev.transferred_to ?? []).find((x: string) => UUID.test(x)) : ev.app_user_id;
   if (!plano || !UUID.test(String(uid))) return new Response('ignorado'); // 200: o RevenueCat não reenvia
   const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
-  // shortcut: o fim da assinatura da loja volta para o gratuito mesmo se o consultor tiver liberado outro plano à mão; guardar a origem do plano se isso acontecer
-  const { error } = await sb.from('assinaturas').upsert({ user_id: uid, plano, status: 'ativo', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' });
+  // grava só a origem "loja"; o gatilho do banco (migration 008) recalcula o plano da conta: o fim da loja não derruba um plano pago no site
+  const { error } = await sb.from('assinaturas_origens').upsert({ user_id: uid, origem: 'loja', plano, ativo: plano !== 'gratis', ate: null, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id,origem' });
   if (error) return new Response('erro', { status: 500 }); // 500: o RevenueCat tenta de novo
   return new Response('ok');
 });

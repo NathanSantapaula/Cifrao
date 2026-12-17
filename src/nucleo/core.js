@@ -130,7 +130,7 @@ async function flush(kind) {
   sv.saving = true; sv.dirty = false; sv.failed = false; setStatus('saving');
   const snap = clone(obj);
   try {
-    if (kind === 'plan') await Store.savePlan(snap.year, snap, S.user); else await Store.saveProfile(snap, S.user);
+    if (kind === 'plan') planoJuntado(snap, await Store.savePlan(snap.year, snap, S.user)); else await Store.saveProfile(snap, S.user);
     if (!anyBusy()) setStatus('saved');
   } catch (e) { sv.failed = true; sv.dirty = true; setStatus('error'); sv.timer = setTimeout(() => flush(kind), 5000); }
   finally { sv.saving = false; if (!sv.failed && sv.dirty) sv.timer = setTimeout(() => flush(kind), 250); }
@@ -163,6 +163,8 @@ async function entrar(user) {
   S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year);
   S.view = 'geral'; S.clients = null; S.mesesAbertos = new Set([defaultMes(S.year)]);
   S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') initOb();
+  if (/[?&]assinatura=(ok|pendente)/.test(location.search)) setTimeout(pgVolta, 300); // voltou do Mercado Pago (pendente = Pix ou boleto ainda não compensou)
+  else if (/[?&]assinatura=falhou/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignora */ } setTimeout(() => toast('O pagamento não foi concluído. Nada foi cobrado.'), 600); }
   if (S.profile.exclusao) setTimeout(() => { if (typeof basExclusaoPendente === 'function') basExclusaoPendente(); }, 900); // conta marcada para exclusão (30 dias)
   // cadastro que pediu a Assessoria e precisou confirmar o e-mail: no primeiro acesso, segue direto para o pagamento
   try { if (localStorage.getItem('fp:pagar')) { localStorage.removeItem('fp:pagar'); if (S.profile.planoSolicitado && !S.isAdmin) { S.checkoutPlano = S.profile.planoSolicitado; S.screen = 'checkout'; } } } catch (e) { /* ignora */ }
@@ -204,7 +206,29 @@ function ensurePlan(year) {
   if (!S.plans[year]) { S.plans[year] = blankPlan(year, S.plan); S.plans[year].updatedAt = Date.now(); }
   return S.plans[year];
 }
-async function savePlanNow(year) { const p = S.plans[year]; if (!p) return; p.updatedAt = Date.now(); await Store.savePlan(year, clone(p), S.user); }
+async function savePlanNow(year) { const p = S.plans[year]; if (!p) return; p.updatedAt = Date.now(); const snap = clone(p); planoJuntado(snap, await Store.savePlan(year, snap, S.user)); }
+// outro aparelho salvou o mesmo ano: troca o plano da tela pelo juntado, mantendo o que foi editado aqui enquanto salvava (snap = o que foi enviado)
+function planoJuntado(snap, res) {
+  if (!res || !res.juntou) return; const atual = S.plans[snap.year]; if (!atual) return;
+  const novo = E.juntarPlano(snap, clone(atual), res.juntou).plano;
+  Object.keys(atual).forEach((k) => { delete atual[k]; }); Object.assign(atual, novo); // no lugar: S.plan e outras telas apontam para o mesmo objeto
+  const tit = res.conflitos ? 'Juntamos com o seu outro aparelho' : 'Atualizado do seu outro aparelho', sub = res.conflitos ? 'Onde os dois mudaram a mesma coisa, ficou a versão deste.' : '';
+  // formulário aberto (modal do SaaS, folha do App): não redesenha nem avisa agora; o plano já foi trocado no lugar. Ao fechar, desenha e avisa
+  const editando = () => (typeof isEditing === 'function' && isEditing()) || document.body.dataset.basFolha === '1';
+  const mostrar = () => { if (typeof render === 'function') render(); syncPilula(tit, sub); };
+  if (!editando()) { mostrar(); return; }
+  if (planoJuntado.obs) planoJuntado.obs.disconnect();
+  const obs = planoJuntado.obs = new MutationObserver(() => { if (editando()) return; obs.disconnect(); planoJuntado.obs = null; setTimeout(mostrar, 250); });
+  obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-bas-folha', 'open'] });
+}
+// pílula de vidro no topo, fora do #view (sobrevive ao render); some sozinha
+function syncPilula(titulo, sub) {
+  let el = document.getElementById('sync-pill');
+  if (!el) { el = document.createElement('div'); el.id = 'sync-pill'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.append(el); }
+  el.innerHTML = '<i aria-hidden="true"></i><span><b></b><small></small></span>'; el.querySelector('b').textContent = titulo; el.querySelector('small').textContent = sub || '';
+  el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+  clearTimeout(syncPilula.t); syncPilula.t = setTimeout(() => el.classList.remove('on'), sub ? 5000 : 3200);
+}
 async function deletePlan(year) {
   if (Object.keys(S.plans).length <= 1) { toast('Mantenha ao menos um ano de planejamento.'); return; }
   try { await Store.deletePlan(year, S.user); } catch (e) { toast('Não foi possível excluir agora. Tente de novo.'); return; }
@@ -225,7 +249,7 @@ function finishOb() {
   const o = S.ob; const perfil = o.perfil || { resultado: 'moderado', pontos: 0 };
   Object.assign(S.profile, { nome: o.nome.trim(), anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
     perfilInvestidor: { resultado: perfil.resultado, pontos: perfil.pontos, respostas: o.resp }, objetivos: obObjetivosFinais(o, E.RETORNO_PADRAO[perfil.resultado]),
-    retornoAnual: E.RETORNO_PADRAO[perfil.resultado], onboarded: true, tourPendente: true }); // conta nova: tour de boas-vindas na primeira entrada
+    retornoAnual: E.RETORNO_PADRAO[perfil.resultado], onboarded: true, tourPendente: true, bvPronto: modoBasico() }); // conta nova: tour de boas-vindas na primeira entrada
   S.profile.objetivoFoco = S.profile.objetivos[0] ? S.profile.objetivos[0].id : null; objSalvar();
   if (!S.plans[o.anoRef]) createPlan(+o.anoRef, null); else { S.year = +o.anoRef; S.plan = S.plans[S.year]; S.mes = defaultMes(S.year); }
   S.plan.settings.metaAporte = +o.metaAporte || 0; S.plan.settings.metaInvAno = +o.metaInvAno || 0; touch('plan');

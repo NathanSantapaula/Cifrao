@@ -1,0 +1,43 @@
+/* Onboarding do App: boas-vindas (carrossel) e Tudo pronto. Fundo escuro fixo do App (--bas-noite) nos três temas. */
+.bv { position: fixed; inset: 0; display: flex; flex-direction: column; color: #fff; /* azul oficial da marca: o mesmo degradê da tela de abertura do App (.bas-ok) */
+  background: linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, var(--bas-tom-2, #1428f5) 100%);
+  padding: max(16px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom)); }
+.bv-marca { display: flex; justify-content: center; padding: 8px 16px; color: var(--bas-noite-ink); }
+.bv-trilho { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.bv-trilho::-webkit-scrollbar { display: none; }
+.bv-tela { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px; gap: 14px; }
+.bv-tela h1 { margin: 18px 0 0; font-size: clamp(26px, 7.5vw, 34px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; }
+.bv-tela p { margin: 0; max-width: 32ch; font-size: 16px; line-height: 1.5; color: rgba(255, 255, 255, .72); }
+.bv-arte { width: 148px; height: 148px; border-radius: 42px; display: grid; place-items: center; color: #fff;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .16), rgba(255, 255, 255, .04)); border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 20px 60px rgba(28, 60, 240, .45); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); animation: bv-flutua 5s ease-in-out infinite; }
+.bv-arte { --cif-body: #fff; --cif-eyes: #06122A; }
+.bv-arte svg { width: 62%; height: 62%; }
+.bv-arte .cifrao { font-size: 96px; }
+.bv-pontos { display: flex; justify-content: center; gap: 8px; padding: 18px 0; }
+.bv-pontos i { width: 7px; height: 7px; border-radius: 99px; background: var(--bas-noite-2); opacity: .45; transition: width .25s var(--ease-out), opacity .25s; }
+.bv-pontos i.on { width: 22px; opacity: 1; background: #fff; }
+.bv-acoes { display: grid; gap: 8px; padding: 0 20px; }
+.bv-acoes .btn { width: 100%; justify-content: center; }
+.bv-acoes .btn.ghost { color: var(--bas-noite-ink); }
+@keyframes bv-flutua { 50% { transform: translateY(-8px); } }
+
+.bv-pronto { position: fixed; inset: 0; z-index: 8900; display: grid; place-items: end center; background: var(--scrim); opacity: 0; transition: opacity .3s; }
+.bv-pronto.on { opacity: 1; }
+.bv-pc { width: 100%; max-width: 520px; display: grid; justify-items: center; gap: 12px; text-align: center; padding: 28px 20px max(24px, env(safe-area-inset-bottom));
+  border-radius: 28px 28px 0 0; background: linear-gradient(180deg, #050a36 0%, #0b1a8f 70%, #1c3cf0 100%); color: var(--bas-noite-ink); transform: translateY(40px); transition: transform .4s var(--ease-out); }
+.bv-pronto.on .bv-pc { transform: none; }
+.bv-pc .bv-arte { width: 104px; height: 104px; border-radius: 30px; }
+.bv-pc .bv-arte .cifrao { font-size: 64px; }
+.bv-pc h2 { margin: 6px 0 0; font-size: 26px; letter-spacing: -0.02em; }
+.bv-pc p { margin: 0; color: var(--bas-noite-2); font-size: 15px; line-height: 1.5; }
+.bv-ops { width: 100%; display: grid; gap: 8px; margin: 6px 0; }
+.bv-op { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, .1);
+  background: rgba(255, 255, 255, .06); color: inherit; font: inherit; cursor: pointer; }
+.bv-op span { flex: 1; display: grid; gap: 2px; }
+.bv-op small { color: var(--bas-noite-2); font-size: 13px; line-height: 1.4; }
+.bv-op i { font-style: normal; font-size: 22px; color: #fff; }
+.bv-pc > .btn { width: 100%; justify-content: center; }
+@media (prefers-reduced-motion: reduce) { .bv-arte { animation: none; } .bv-pronto, .bv-pc { transition: none; } }
+/* botão principal sobre o azul oficial: branco com texto azul escuro (o azul claro antigo saiu da marca) */
+.bv .btn.primary, .bv-pc > .btn.primary { background: #fff; color: #050a36; border-color: #fff; box-shadow: 0 10px 30px rgba(2, 4, 15, .35); }
