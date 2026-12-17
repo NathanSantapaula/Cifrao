@@ -148,36 +148,70 @@ function nvContar(raiz) {
     const passo = (t) => { const p = Math.min(1, (t - t0) / dur); b.textContent = brl0(alvo * (1 - Math.pow(1 - p, 3))); if (p < 1 && b.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); });
 }
 
-// O filme do plano: um palco só, que nunca troca de tela. O Cifrão é o protagonista e se transforma na forma de cada novidade
-// (moeda, seta, ampulheta, balão...) e faz o gesto dela; em volta dele um ornamento fino se desenha e embaixo o texto entra no jeito
-// da Apple (sobretítulo, título grande, uma frase). Só transform e opacidade animam, por Web Animations, para rodar liso no celular.
-const NV_ATO = {
-  gastos: ['mais', 'soma', 'chips'], sonho: ['ampulheta', 'ampulheta-areia', 'rumo'], ia: ['balao', 'digitando', 'falas'],
-  carteira: ['seta', 'seta-mira', 'anel'], proventos: ['moeda', 'moeda-pilha', 'moedas'], patrimonio: ['seta', 'sobe', 'curva'], importar: ['cadeado', 'cad-escudo', 'fluxo'],
-  assessor: ['coracao', 'coracao-abraco', 'dupla'], recomendada: ['seta', 'seta-aponta', 'anel2'], relatorio: ['balao', 'balao-fala', 'folha'], computador: ['cifrao', 'proud', 'tela'],
-};
-const NV_EZ = 'cubic-bezier(.16, 1, .3, 1)'; // saída suave, a curva das transições da Apple
+// Comercial do plano: cada novidade tem a sua cena, com roteiro e desenho próprios (nada de molde): a tela do app aparece,
+// um dedo usa o recurso de verdade (preenche a boleta, aporta, arrasta), o resultado acontece na tela e a legenda vende o porquê.
+// Cada roteiro é uma lista de batidas [ms, função]; a cena some e a próxima entra sem cartão nem botão.
+const NV_EZ = 'cubic-bezier(.16, 1, .3, 1)';
 
-// ornamento de cada novidade (SVG 400x400 centrado no Cifrão; traços finos que se desenham)
-function nvOrn(tipo, c, D) {
-  const arco = (r, a0, a1, cls, i) => { const p = (a) => [200 + r * Math.cos(a), 200 + r * Math.sin(a)]; const [x0, y0] = p(a0), [x1, y1] = p(a1);
-    return `<path class="nv2-t ${cls || ''}" style="--i:${i}" d="M${x0.toFixed(1)} ${y0.toFixed(1)}A${r} ${r} 0 ${a1 - a0 > Math.PI ? 1 : 0} 1 ${x1.toFixed(1)} ${y1.toFixed(1)}"/>`; };
-  const T = Math.PI * 2, base = -Math.PI / 2;
-  if (tipo === 'anel' || tipo === 'anel2') {
-    const f = [.42, .24, .2, .14]; let a = base; const out = f.map((x, i) => { const s = arco(168, a + .05, a + x * T - .05, 'g' + i, i); a += x * T; return s; }).join('');
-    const ideal = tipo === 'anel2' ? [.3, .3, .2, .2].reduce((o, x, i) => { o.s += arco(186, o.a + .05, o.a + x * T - .05, 'fino g' + i, i + 4); o.a += x * T; return o; }, { s: '', a: base }).s : '';
-    return `<svg viewBox="0 0 400 400" class="nv2-orn">${out}${ideal}</svg>`;
-  }
-  if (tipo === 'curva') return `<svg viewBox="0 0 400 400" class="nv2-orn"><path class="nv2-t largo" style="--i:0" d="M-20 360C80 350 120 300 170 290S260 200 300 150 370 60 420 40"/><circle class="nv2-pt" cx="372" cy="74" r="6" style="--i:1"/></svg>`;
-  if (tipo === 'rumo') return `<svg viewBox="0 0 400 400" class="nv2-orn"><path class="nv2-t trac" style="--i:0" d="M40 370C120 360 140 300 200 300S330 250 352 60"/><path class="nv2-est" style="--i:1" d="M352 38l7 14 15 2-11 10 3 15-14-7-14 7 3-15-11-10 15-2Z"/></svg>`;
-  if (tipo === 'fluxo') return `<svg viewBox="0 0 400 400" class="nv2-orn">${['M-10 90C90 100 140 150 170 190', 'M410 120C320 130 260 160 232 196', 'M-10 300C90 290 140 250 172 222', 'M410 310C310 300 260 260 230 226'].map((d, i) => `<path class="nv2-t fino" style="--i:${i}" d="${d}"/><circle r="3.5" class="nv2-gota" style="--i:${i};offset-path:path('${d}')"/>`).join('')}</svg>`;
-  if (tipo === 'moedas') return `<div class="nv2-orn nv2-moedas">${[0, 1, 2, 3, 4, 5].map((i) => `<b style="--i:${i};--x:${[-120, 110, -80, 140, -150, 70][i]}px">$</b>`).join('')}</div>`;
-  if (tipo === 'chips') return `<div class="nv2-orn nv2-chips">${[['Moradia', -128, -70], ['Mercado', 118, -96], ['Transporte', -138, 86], ['Lazer', 126, 70]].map(([n, x, y], i) => `<span style="--i:${i};--x:${x}px;--y:${y}px"><i></i>${n}</span>`).join('')}</div>`;
-  if (tipo === 'falas') return `<div class="nv2-orn nv2-falas"><span class="eu" style="--i:0">Posso comprar um celular de R$ 3 mil?</span><span style="--i:1">Cabe em 3 parcelas, sem passar do seu limite.</span></div>`;
-  if (tipo === 'dupla') { const av = CFG.consultorFoto || 'assets/img/nathan.jpg'; return `<div class="nv2-orn nv2-dupla"><img src="${esc(av)}" alt=""><svg viewBox="0 0 400 400"><path class="nv2-t trac" style="--i:0" d="M250 210C290 210 300 190 318 170"/></svg></div>`; }
-  if (tipo === 'folha') return `<div class="nv2-orn nv2-folha"><i></i><i></i><i></i><i></i></div>`;
-  if (tipo === 'tela') return `<svg viewBox="0 0 400 400" class="nv2-orn"><rect class="nv2-t fino" style="--i:0" x="70" y="80" width="260" height="170" rx="14"/><path class="nv2-t fino" style="--i:1" d="M40 280H360"/></svg>`;
-  return '';
+// html da cena e as batidas; F = ferramentas (cap, dedo, digita, liga, voa, conta, q)
+function nvRoteiro(k, D) {
+  const palco = (tela, cls, st) => `<div class="nv-palco nv3-tela ${cls || ''}"${st ? ` style="${st}"` : ''}>${nvTela(tela, D)}</div>`;
+  if (k === 'proventos') return {
+    html: `${palco('proventos', 'pv')}<form class="nv3-boleta" onsubmit="return false"><b>Novo provento</b><label><small>Ativo</small><span data-d="a"></span></label><label><small>Valor recebido</small><span data-d="v"></span></label><button type="button" tabindex="-1">Salvar</button></form><i class="nv3-moeda">$</i>`,
+    b: [[0, (F) => F.cap('Caiu dividendo na conta?', 'alto')], [500, (F) => F.liga('.nv3-boleta', 'sobe')], [1300, (F) => F.digita('[data-d="a"]', 'ITSA4')], [2200, (F) => F.digita('[data-d="v"]', 'R$ 48,30')],
+      [3100, (F) => F.dedo('.nv3-boleta button')], [3600, (F) => { F.liga('.nv3-boleta', 'desce'); F.voa('.nv3-moeda', '.nv3-boleta button', '.nv-rl-c'); }], [4300, (F) => { F.on(); F.cap('ITSA4 pagou <em>R$ 48,30</em>. Já está na sua roleta.', 'base'); }]],
+  };
+  if (k === 'carteira') return {
+    html: `${palco('carteira', 'ct')}<button type="button" class="nv3-pill" tabindex="-1">Aportar R$ 1.000</button><i class="nv3-chip">R$ 1.000</i>`,
+    b: [[0, (F) => { F.on(); F.cap('Sua carteira, inteira, num anel.', 'alto'); }], [1900, (F) => F.liga('.nv3-pill', 've')], [2600, (F) => F.dedo('.nv3-pill')], [3100, (F) => F.voa('.nv3-chip', '.nv3-pill', '.nv-anel')],
+      [3800, (F) => { F.liga('.nv3-tela', 'tag'); F.cap('Cada aporte vai para <em>onde falta</em>. Sem planilha.', 'base'); }]],
+  };
+  if (k === 'patrimonio') return {
+    html: `<div class="nv3-big"><small>Seu patrimônio</small><b data-d="pt">${D.pat > 0 ? brl0(0) : 'R$ 150 mil'}</b></div>${palco('patrimonio', 'pt')}<span class="nv3-selo">Novo recorde</span>`,
+    b: [[0, (F) => F.cap('Cada aporte vira história.', 'alto')], [900, (F) => { F.on(); F.som('sobe', { d: 1.8 }); if (D.pat > 0) F.conta('[data-d="pt"]', D.pat); }], [3200, (F) => { F.liga('.nv3-selo', 've'); F.som('conquista'); }], [3600, (F) => F.cap('Mês a mês, até o seu sonho. <em>Ao vivo</em>.', 'base')]],
+  };
+  if (k === 'importar') return {
+    html: `<div class="nv3-avisos">${[['Nubank', 'Mercado', '186,40', '#8a05be'], ['Itaú', 'Combustível', '220,00', '#ec7000'], ['XP', 'Dividendo KNRI11', '+92,10', '#111']].map(([b, n, v, c], i) => `<p style="--i:${i};--c:${c}"><i>${b.slice(0, 2)}</i><span><b>${b}</b>${n}</span><em>R$ ${v}</em></p>`).join('')}</div>${palco('importar', 'im')}`,
+    b: [[0, (F) => F.cap('Você não digita mais nada.', 'alto')], [400, (F) => { F.liga('.nv3-avisos', 've'); [0, 550, 1100].forEach((d) => setTimeout(() => F.som('widget'), d)); }], [2600, (F) => { F.liga('.nv3-avisos', 'entra'); F.on(); }], [3800, (F) => F.cap('Bancos e corretora conectados. Gastos, aportes e proventos <em>entram sozinhos</em>.', 'base')]],
+  };
+  if (k === 'gastos') return {
+    html: `<div class="nv3-gs"><div class="nv3-campo"><small>Novo gasto</small><span data-d="g"></span></div>
+      <div class="nv3-anel"><svg viewBox="0 0 120 120">${[[0, 34, 'a'], [36, 22, 'b'], [60, 16, 'c'], [78, 10, 'd']].map(([o, l, c]) => `<circle class="${c}" cx="60" cy="60" r="48" pathLength="100" style="stroke-dasharray:${l} 100;stroke-dashoffset:${-o}"/>`).join('')}<circle class="n" cx="60" cy="60" r="48" pathLength="100" style="stroke-dasharray:0 100;stroke-dashoffset:-90"/></svg><div><small>Gasto em ${esc(MES_LONGO[Math.min(11, S.mes || 0)])}</small><b data-d="gt">R$ 2.840</b></div></div>
+      <div class="nv3-lim"><span><b>Limite do mês</b><em data-d="lp">71%</em></span><i><s></s></i></div></div>`,
+    b: [[0, (F) => F.cap('Para onde vai o seu dinheiro?', 'alto')], [600, (F) => F.digita('[data-d="g"]', 'iFood · R$ 58,90')], [2200, (F) => F.dedo('.nv3-campo')], [2600, (F) => { F.som('gasto'); F.liga('.nv3-gs', 'add'); F.conta('[data-d="gt"]', 2898.9, 2840); }],
+      [3400, (F) => { F.liga('.nv3-gs', 'lim'); F.txt('[data-d="lp"]', '78%'); }], [3700, (F) => F.cap('Categoria, banco e limite. Você vê <em>antes de acabar</em>.', 'base')]],
+  };
+  if (k === 'sonho') return {
+    html: `<div class="nv3-sn"><div class="nv3-meta"><small>Seu sonho</small><b>Viagem ao Japão</b><span>R$ 30.000</span><div class="nv3-prog"><i></i></div><em>Chega em <b data-d="dt">mar de 2029</b></em></div>
+      <div class="nv3-sl"><span><small>Guardar por mês</small><b data-d="ap">R$ 500</b></span><div class="nv3-trilho"><i class="nv3-bola"></i></div></div>
+      <div class="nv3-tl"><i class="nv3-tl-l"></i>${[2026, 2027, 2028, 2029].map((y) => `<span>${y}</span>`).join('')}<b class="nv3-tl-e">★</b><small class="nv3-tl-g">−7 meses</small></div></div>`,
+    b: [[0, (F) => F.cap('Quanto falta para o seu sonho?', 'alto')], [1200, (F) => F.dedo('.nv3-bola')], [1500, (F) => { F.liga('.nv3-sn', 'arrasta'); F.conta('[data-d="ap"]', 800, 500); }], [2300, (F) => { F.txt('[data-d="dt"]', 'ago de 2028'); F.som('sonho-ok'); }],
+      [2600, (F) => F.cap('Guarde R$ 300 a mais e chegue <em>7 meses antes</em>.', 'base')]],
+  };
+  if (k === 'ia') return {
+    html: `<div class="nv3-ia"><header><span class="nv3-ia-ic">${typeof IA_ICONE !== 'undefined' ? IA_ICONE : ''}</span><b>Assistente</b><small>Nada sai do seu aparelho</small></header>
+      <p class="eu"><span data-d="p"></span></p><p class="ele"><span>Cabe. Em 3 parcelas de R$ 1.000 você fica <b>R$ 420</b> abaixo do limite.</span><i class="nv3-mini"><s></s></i></p>
+      <div class="nv3-fichas">${['Quanto sobrou este mês?', 'Onde posso cortar?', 'Bati a minha meta?', 'Quanto investir agora?'].map((f, i) => `<span style="--i:${i}">${f}</span>`).join('')}</div></div>`,
+    b: [[0, (F) => F.cap('Isso cabe no meu mês?', 'alto')], [600, (F) => F.digita('[data-d="p"]', 'Posso comprar um celular de R$ 3 mil?')], [2700, (F) => F.liga('.nv3-ia', 'resp')], [3600, (F) => F.cap('Pergunte. Ele responde <em>com os seus números</em>.', 'base')]],
+  };
+  if (k === 'assessor') return {
+    html: `<div class="nv3-notif"><img src="${esc(CFG.consultorFoto || 'assets/img/nathan.jpg')}" alt=""><span><b>${esc(CFG.consultor || 'Seu assessor')}</b>Olhei o seu planejamento de ${esc(MES_LONGO[Math.min(11, S.mes || 0)])}.</span><small>agora</small></div>${palco('assessor', 'as')}`,
+    b: [[0, (F) => F.cap('E se você não decidisse sozinho?', 'meio')], [900, (F) => F.tira('meio')], [1000, (F) => { F.liga('.nv3-notif', 've'); F.som('widget'); }], [2300, (F) => F.dedo('.nv3-notif')], [2700, (F) => { F.liga('.nv3-notif', 'abre'); F.on(); }],
+      [3700, (F) => F.cap(`${esc(primeiroNome())} acompanha o seu planejamento <em>de perto</em>.`, 'base')]],
+  };
+  if (k === 'recomendada') return {
+    html: `${palco('recomendada', 'rc')}<span class="nv3-ok">Carteira ajustada</span>`,
+    b: [[0, (F) => F.cap('Qual é a carteira certa para você?', 'alto')], [700, (F) => F.on()], [3300, (F) => { F.liga('.nv3-ok', 've'); F.som('sonho-ok'); }], [3600, (F) => F.cap(`A divisão ideal, montada por <em>${esc(primeiroNome())}</em>.`, 'base')]],
+  };
+  if (k === 'relatorio') return {
+    html: `${palco('relatorio', 'rl')}<button type="button" class="nv3-pill imp" tabindex="-1">Imprimir</button>`,
+    b: [[0, (F) => { F.on(); F.cap('O mês inteiro numa página.', 'alto'); }], [2600, (F) => F.liga('.nv3-pill', 've')], [3100, (F) => F.dedo('.nv3-pill')], [3500, (F) => F.liga('.nv3-tela', 'sai')], [3800, (F) => F.cap('Pronto para levar <em>à reunião</em>.', 'base')]],
+  };
+  // computador
+  return {
+    html: `<div class="nv3-cel"></div>${palco('computador', 'pc')}`,
+    b: [[0, (F) => F.cap('Agora, na tela grande.', 'alto')], [500, (F) => F.liga('.nv3-cel', 'abre')], [1300, (F) => F.on()], [3200, (F) => F.cap('Planeje no computador. Acompanhe no celular. <em>Os mesmos dados</em>.', 'base')]],
+  };
 }
 
 // antes = plano que o cliente tinha ('nenhum' se ainda não tinha plano): as cenas mostram só o que ficou novo
@@ -185,72 +219,70 @@ function novidadesAbrir(plano, origem, antes) {
   document.querySelector('.nv')?.remove(); plano = E.planoNorm(plano);
   const menos = matchMedia('(prefers-reduced-motion: reduce)').matches; const D = nvDados(); const C = nvCenas(plano, D, antes); if (!C.length) return;
   const via = { mercadopago: 'pelo Mercado Pago', ios: 'pela App Store', android: 'pelo Google Play' }[origem] || '';
-  const total = C.length + 2; const DUR = 6400;
-  const num = { proventos: D.provAno > 0 ? [D.provAno, 'recebidos no ano'] : null, patrimonio: D.pat > 0 ? [D.pat, 'construídos até aqui'] : null };
-  const el = document.createElement('div'); el.className = 'nv nv2'; el.dataset.plano = plano; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Novidades do plano ${nomePlano(plano)}`);
+  const total = C.length + 2; const DUR = 7600; const R = C.map((c) => nvRoteiro(c.k, D));
+  const el = document.createElement('div'); el.className = 'nv nv3'; el.dataset.plano = plano; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Novidades do plano ${nomePlano(plano)}`);
+  const abre = `<section class="nv-c nv-abre"><span class="nv-cif" aria-hidden="true"><span class="cifrao" data-volume></span></span>
+    <small class="nv-pill"><i></i>Pagamento aprovado${via ? ' ' + via : ''}</small>
+    <h2>${D.nome ? esc(D.nome) + ', bem-vindo' : 'Bem-vindo'} ${plano === 'completo' ? 'à' : 'ao'} <em>${esc(nomePlano(plano))}</em></h2>
+    <p>Você acabou de liberar <b>${C.length} novidades</b>. Assista.</p></section>`;
+  const cenas = C.map((c, i) => `<section class="nv-c nv-f nv3s" data-k="${c.k}" aria-label="${esc(c.t)}">${R[i].html}<i class="nv3-dedo" aria-hidden="true"></i></section>`).join('');
   const fim = `<section class="nv-c nv-fim"><h2>Tudo pronto para você</h2><p>Toque num recurso para abrir.</p>
     <div class="nv-grade">${C.map((c, i) => `<button type="button" data-nv-ir="${i}" style="--i:${i}"><span aria-hidden="true">${NV_IC[c.k]}</span><b>${esc(c.t)}</b><i aria-hidden="true">Liberado</i></button>`).join('')}</div>
     <button type="button" class="nv-bt nv-tour">Fazer o tour pelas novidades</button><button type="button" class="nv-bt sec">Agora não</button></section>`;
-  el.innerHTML = `<div class="nv-bg" aria-hidden="true"><i class="nv2-luz"></i><i class="nv2-chao"></i></div>
+  el.innerHTML = `<div class="nv-bg nv3-fundo" aria-hidden="true"><i class="nv3-pts"></i><i class="nv3-au a"></i><i class="nv3-au b"></i><i class="nv3-au c"></i><i class="nv3-raios"></i>${Array.from({ length: 14 }, (_, k) => `<b class="nv3-bk" style="--x:${(k * 41) % 100}%;--y:${(k * 67) % 100}%;--s:${4 + (k % 4) * 5}px;--d:${9 + (k % 5) * 3}s;--k:${-k * 1.3}s"></b>`).join('')}<i class="nv3-vinheta"></i></div>
     <div class="nv-barras" aria-hidden="true">${Array.from({ length: total }, () => '<i></i>').join('')}</div>
-    <button type="button" class="nv-x" aria-label="Fechar">×</button>
-    <div class="nv2-palco" aria-hidden="true"><div class="nv2-orns"></div><span class="nv2-cif"><span class="cifrao" data-volume></span></span><div class="nv2-num"></div></div>
-    <div class="nv2-txt" aria-live="polite"></div>${fim}`;
+    <button type="button" class="nv-x" aria-label="Fechar">×</button><div class="nv-trilho">${abre}${cenas}${fim}</div>`;
   document.body.appendChild(el);
-  const q = (s) => el.querySelector(s); const host = () => q('.cifrao'); const barras = [...el.querySelectorAll('.nv-barras i')];
-  const cif = (forma, gesto, atraso) => setTimeout(() => { try { if (forma) window.Cifrao.forma(host(), forma); if (gesto) setTimeout(() => window.Cifrao.expressao(host(), gesto), 650); } catch (e) { /* sem mascote */ } }, atraso || 0);
-  const anima = (n, kf, o) => (menos || !n ? null : n.animate(kf, Object.assign({ easing: NV_EZ, fill: 'both' }, o)));
-  // texto no jeito da Apple: cada linha sobe 18px e aparece, o tracking fecha um pouco; a anterior sai rápido para cima
-  const texto = (html) => { const box = q('.nv2-txt'); const velho = box.firstElementChild;
-    if (velho) { const a = anima(velho, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-10px)' }], { duration: 260, easing: 'ease-in' }); setTimeout(() => velho.remove(), menos ? 0 : 260); }
-    const novo = document.createElement('div'); novo.innerHTML = html; box.append(novo);
-    [...novo.children].forEach((x, i) => anima(x, [{ opacity: 0, transform: 'translateY(18px)', letterSpacing: x.tagName === 'H3' ? '-.01em' : 'normal' }, { opacity: 1, transform: 'none', letterSpacing: x.tagName === 'H3' ? '-.045em' : 'normal' }], { duration: 900, delay: 280 + i * 140 })); };
-  const ornar = (html) => { const box = q('.nv2-orns'); const v = box.firstElementChild;
-    if (v) { anima(v, [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.08)' }], { duration: 400, easing: 'ease-in' }); setTimeout(() => v.remove(), menos ? 0 : 400); }
-    if (!html) return; const w = document.createElement('div'); w.className = 'nv2-ow'; w.innerHTML = html; box.append(w);
-    w.querySelectorAll('.nv2-t').forEach((p) => { const L = Math.ceil(p.getTotalLength ? p.getTotalLength() : 600); p.style.strokeDasharray = L; p.style.strokeDashoffset = menos ? 0 : L;
-      anima(p, [{ strokeDashoffset: L }, { strokeDashoffset: 0 }], { duration: 1500, delay: 500 + (+p.style.getPropertyValue('--i') || 0) * 160, easing: 'cubic-bezier(.65, 0, .35, 1)' }); });
-    w.querySelectorAll('.nv2-pt, .nv2-est, .nv2-chips span, .nv2-falas span, .nv2-dupla img, .nv2-folha i').forEach((x) => { const i = +x.style.getPropertyValue('--i') || 0;
-      anima(x, [{ opacity: 0, transform: `${x.matches('.nv2-chips span') ? 'translate(calc(var(--x) * .6), calc(var(--y) * .6))' : 'translateY(14px)'} scale(.92)` }, { opacity: 1, transform: x.matches('.nv2-chips span') ? 'translate(var(--x), var(--y))' : 'none' }], { duration: 900, delay: 1300 + i * 260 }); }); };
-  const contar = (alvo, rot) => { const b = q('.nv2-num'); if (!alvo) { b.innerHTML = ''; return; } b.innerHTML = `<b>${brl0(0)}</b><small>${esc(rot)}</small>`; const t0 = performance.now() + 1400;
-    anima(b, [{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 1300 });
-    const passo = (t) => { if (!b.isConnected) return; const p = Math.max(0, Math.min(1, (t - t0) / 1600)); b.firstChild.textContent = brl0(alvo * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo); };
-
-  let at = -1, T = 0, pausa = false;
+  const secs = [...el.querySelectorAll('.nv-c')]; const barras = [...el.querySelectorAll('.nv-barras i')];
+  let at = -1, T = 0, pausa = false, batidas = [];
+  const cif = (n, f) => { try { const h = el.querySelector('.cifrao'); if (f) window.Cifrao.forma(h, f); if (n) window.Cifrao.expressao(h, n); } catch (e) { /* sem mascote */ } };
+  // ferramentas das cenas
+  const ferr = (sec) => { const q = (s) => sec.querySelector(s);
+    const anima = (n, kf, o) => (menos || !n ? null : n.animate(kf, Object.assign({ easing: NV_EZ, fill: 'both' }, o)));
+    const centro = (n) => { const a = n.getBoundingClientRect(), b = sec.getBoundingClientRect(); return [a.left - b.left + a.width / 2, a.top - b.top + a.height / 2]; };
+    const som = (t, x) => { try { if (typeof basSom === 'function') basSom(t, 0, x); } catch (e) { /* sem som */ } };
+    return { q, som,
+      on: () => { sec.classList.add('on'); nvContar(sec); som('brilho', { b: 79 }); },
+      liga: (s, c) => q(s)?.classList.add(c),
+      tira: (pos) => { const v = sec.querySelector(`.nv3-cap.${pos}`); if (!v) return; const a = anima(v, [{ opacity: 1 }, { opacity: 0, transform: 'translateY(-12px)' }], { duration: 350, easing: 'ease-in' }); setTimeout(() => v.remove(), menos ? 0 : 350); },
+      txt: (s, t) => { const n = q(s); if (!n) return; n.textContent = t; anima(n, [{ opacity: 0, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 500 }); },
+      cap: (html, pos) => { const v = sec.querySelector(`.nv3-cap.${pos}`); if (v) v.remove(); const p = document.createElement('p'); p.className = `nv3-cap ${pos}`;
+        let em = false; p.innerHTML = html.split(' ').map((w, j) => { const ab = w.includes('<em>'), fe = w.includes('</em>'); if (ab) em = true; const s = `<span${em ? ' class="em"' : ''}>${w.replace(/<\/?em>/g, '')}</span>`; if (fe) em = false; return s; }).join(' '); sec.append(p);
+        p.querySelectorAll('span').forEach((s, j) => anima(s, [{ opacity: 0, transform: 'translateY(.5em)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: j * 45 })); },
+      digita: (s, t) => { const n = q(s); if (!n) return; n.classList.add('dig'); let i = 0; const passo = () => { if (!n.isConnected) return; n.textContent = t.slice(0, ++i); if (i % 2) som('tick', { f: 2200 + (i % 5) * 160, v: 0.012 }); if (i < t.length) setTimeout(passo, menos ? 0 : 55 + Math.random() * 40); else n.classList.remove('dig'); }; passo(); },
+      dedo: (s) => { const d = q('.nv3-dedo'), n = q(s); if (!d || !n) return; const [x, y] = centro(n); d.style.left = x + 'px'; d.style.top = y + 'px';
+        anima(d, [{ opacity: 0, transform: 'translate(40px, 60px) scale(1)' }, { opacity: 1, transform: 'translate(0, 0) scale(1)', offset: .55 }, { opacity: 1, transform: 'scale(.82)', offset: .75 }, { opacity: 1, transform: 'scale(1)', offset: .85 }, { opacity: 0, transform: 'scale(1)' }], { duration: 1100, easing: 'ease-in-out' });
+        setTimeout(() => { n.classList.add('toque'); som('pop', { f: 640, v: 0.04 }); try { if (typeof basRetorno === 'function') basRetorno('toque'); } catch (e) { /* */ } }, menos ? 0 : 800); },
+      voa: (s, de, para) => { const n = q(s), a = q(de), b = q(para); if (!n || !a || !b) return; som('whoosh', { d: 0.6 }); setTimeout(() => som('moeda'), menos ? 0 : 820); const [x0, y0] = centro(a), [x1, y1] = centro(b); n.style.left = x0 + 'px'; n.style.top = y0 + 'px';
+        anima(n, [{ opacity: 0, transform: 'translate(-50%, -50%) scale(.6)' }, { opacity: 1, transform: 'translate(-50%, -50%) scale(1.1)', offset: .2 }, { opacity: 1, transform: `translate(calc(-50% + ${x1 - x0}px), calc(-50% + ${y1 - y0}px)) scale(.7)`, offset: .9 }, { opacity: 0, transform: `translate(calc(-50% + ${x1 - x0}px), calc(-50% + ${y1 - y0}px)) scale(1.6)` }], { duration: 900, easing: 'cubic-bezier(.5, 0, .2, 1)' }); },
+      conta: (s, alvo, de) => { const n = q(s); if (!n) return; const t0 = performance.now(); const ini = de || 0; const passo = (t) => { if (!n.isConnected) return; const p = Math.min(1, (t - t0) / 1200); n.textContent = brl0(ini + (alvo - ini) * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(passo); }; requestAnimationFrame(passo); },
+    }; };
   const ir = (n) => {
-    n = Math.max(0, Math.min(total - 1, n)); if (n === at) return; const ant = at; at = n; clearTimeout(T);
-    barras.forEach((b, i) => { b.className = i < n ? 'feito' : i === n ? 'agora' : ''; }); el.style.setProperty('--dur', (n === 0 ? 4600 : DUR) + 'ms');
+    n = Math.max(0, Math.min(total - 1, n)); if (n === at) return; const ant = at; at = n; clearTimeout(T); batidas.forEach(clearTimeout); batidas = [];
+    secs.forEach((s, i) => { s.classList.toggle('ve', i === n); s.classList.toggle('antes', i < n); s.setAttribute('aria-hidden', i !== n); s.inert = i !== n;
+      if (s.classList.contains('nv3s') && i !== n) { s.classList.remove('on'); s.querySelectorAll('.nv3-cap').forEach((x) => x.remove()); s.querySelectorAll('[class*="nv3-"]').forEach((x) => x.classList.remove('ve', 'sobe', 'desce', 'tag', 'add', 'lim', 'arrasta', 'resp', 'abre', 'sai', 'entra', 'toque')); s.querySelectorAll('[data-d]').forEach((x) => { if (x.dataset.dOrig == null) x.dataset.dOrig = x.textContent; x.textContent = x.dataset.dOrig; }); } });
+    secs.forEach((s, i) => { if (!s.classList.contains('nv3s')) s.classList.toggle('on', i === n); });
+    barras.forEach((b, i) => { b.className = i < n ? 'feito' : i === n ? 'agora' : ''; }); el.style.setProperty('--dur', (n === 0 ? 4200 : DUR) + 'ms');
     el.dataset.cena = n === 0 ? 'abre' : n === total - 1 ? 'fim' : 'f';
-    const fimSec = q('.nv-fim'); fimSec.classList.toggle('on', n === total - 1); fimSec.inert = n !== total - 1;
-    if (n === 0) {
-      el.style.setProperty('--cor', 'var(--cor-pl)'); ornar(''); contar(0);
-      texto(`<small class="nv2-sob"><i></i>Pagamento aprovado${via ? ' ' + via : ''}</small><h3>${D.nome ? esc(D.nome) + ', bem-vindo' : 'Bem-vindo'} ${plano === 'completo' ? 'à' : 'ao'} <em>${esc(nomePlano(plano))}</em>.</h3><p>${C.length} novidades acabaram de ser liberadas. Assista.</p>`);
-      if (ant < 0) { cif('cadeado', null); setTimeout(() => { try { window.Cifrao.expressao(host(), 'destranca'); } catch (e) { /* */ } }, 1500); cif('cifrao', 'milestone', 2900); } else cif('cifrao', 'hop');
-    } else if (n < total - 1) {
-      const c = C[n - 1]; const [forma, gesto, orn] = NV_ATO[c.k] || ['cifrao', 'hop', ''];
-      el.style.setProperty('--cor', ['var(--cor-pl)', '#8ff5c4', '#ffd27a', '#b9a4ff'][(n - 1) % 4]);
-      cif(forma, gesto); ornar(nvOrn(orn, c, D)); const nn = num[c.k]; contar(nn && nn[0], nn && nn[1]);
-      texto(`<small class="nv2-sob">${esc(c.t)}</small><h3>${esc(c.h.replace(/\|/g, ' '))}</h3><p>${esc(c.g)}</p>`);
-    } else {
-      ornar(''); contar(0); texto(''); cif('cifrao', 'proud');
-      el.querySelector('.nv-bt').focus({ preventScroll: true }); try { if (typeof basRetorno === 'function') basRetorno('ok'); } catch (e) { /* ignora */ }
-    }
-    if (!menos && n < total - 1) T = setTimeout(() => { if (!pausa) ir(at + 1); }, n === 0 ? 4600 : DUR);
+    if (n === 0 && ant < 0) { cif('privado-off', 'cadeado'); try { basSom('cadeado', 0.9); basSom('acorde', 1.3, { b: 76 }); } catch (e) { /* */ } } if (n === 0 && ant > 0) cif('feliz', 'cifrao');
+    if (n > 0 && n < total - 1) { const sec = secs[n], F = ferr(sec); F.som('whoosh', { d: 0.45, v: 0.035 }); sec.querySelectorAll('[data-d]').forEach((x) => { if (x.dataset.dOrig == null) x.dataset.dOrig = x.textContent; }); R[n - 1].b.forEach(([ms, fn]) => batidas.push(setTimeout(() => fn(F), menos ? 0 : ms + 450))); }
+    if (n === total - 1) { el.querySelector('.nv-bt').focus({ preventScroll: true }); try { if (typeof basRetorno === 'function') basRetorno('ok'); basSom('fanfarra'); } catch (e) { /* ignora */ } }
+    if (!menos && n < total - 1) T = setTimeout(() => { if (!pausa) ir(at + 1); }, n === 0 ? 4200 : DUR);
   };
   // toques: direita avança, esquerda volta, segurar pausa, arrastar troca; botões e grade agem
   let x0 = null, y0 = 0, tSeg = 0;
-  el.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; x0 = e.clientX; y0 = e.clientY; tSeg = performance.now(); pausa = true; el.classList.add('pausa'); el.getAnimations({ subtree: true }).forEach((a) => a.pause()); });
+  el.addEventListener('pointerdown', (e) => { if (e.target.closest('button:not([tabindex="-1"])')) return; x0 = e.clientX; y0 = e.clientY; tSeg = performance.now(); pausa = true; el.classList.add('pausa'); });
   el.addEventListener('pointerup', (e) => {
-    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0, longo = performance.now() - tSeg > 350; x0 = null; pausa = false; el.classList.remove('pausa'); el.getAnimations({ subtree: true }).forEach((a) => a.play());
+    if (x0 == null) return; const dx = e.clientX - x0, dy = e.clientY - y0, longo = performance.now() - tSeg > 350; x0 = null; pausa = false; el.classList.remove('pausa');
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) return ir(at + (dx < 0 ? 1 : -1));
     if (longo) { clearTimeout(T); if (!menos && at < total - 1) T = setTimeout(() => ir(at + 1), 1800); return; }
     if (at < total - 1) ir(at + (e.clientX < innerWidth * 0.3 ? -1 : 1));
   });
   el.addEventListener('pointercancel', () => { x0 = null; pausa = false; el.classList.remove('pausa'); });
-  el.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; e.stopPropagation();
+  el.addEventListener('click', (e) => { const b = e.target.closest('button:not([tabindex="-1"])'); if (!b) return; e.stopPropagation();
     if (b.classList.contains('nv-tour')) { fechar(); return setTimeout(() => nvTour(C), 420); } if (b.classList.contains('nv-x') || b.classList.contains('nv-bt')) return fechar(); if (b.dataset.nvIr != null) return nvIr(C[+b.dataset.nvIr]); });
   const tecla = (e) => { if (!el.isConnected) return document.removeEventListener('keydown', tecla); if (e.key === 'Escape') fechar(); else if (e.key === 'ArrowRight') ir(at + 1); else if (e.key === 'ArrowLeft') ir(at - 1); };
-  const fechar = () => { clearTimeout(T); document.removeEventListener('keydown', tecla); nvFechar(); };
+  const fechar = () => { clearTimeout(T); batidas.forEach(clearTimeout); document.removeEventListener('keydown', tecla); nvFechar(); };
   document.addEventListener('keydown', tecla);
   requestAnimationFrame(() => requestAnimationFrame(() => ir(menos ? total - 1 : 0)));
 }
