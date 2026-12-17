@@ -103,6 +103,7 @@ function render(opts) {
   window.scrollTo(window.scrollX, same ? y : 0); S.lastKey = key;
   drawAll(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
+  if (typeof trilhaSync === 'function') trilhaSync();
   if (typeof testeBtn === 'function') testeBtn(); // painel de teste (demonstração e consultor)
   if (scr === 'app' && typeof tourTalvez === 'function') tourTalvez(); // não abre com o globo aberto; o abFechar chama de novo
   if (scr === 'app' && S.lastCount !== key + ':' + S.year) { S.lastCount = key + ':' + S.year; contarNumeros($('#view')); }
@@ -235,7 +236,10 @@ function onClick(e) {
       case 'contact': S.maisOpen = false; openContact(); break;
       case 'terms': openTerms(); break;
       case 'trilha-ir': trilhaIr(ds.v); break;
-      case 'trilha-esconder': S.profile.trilhaOculta = true; touch('profile'); render(); toast('Trilha escondida. Os passos continuam nos menus do app.'); break;
+      case 'trilha-esconder': S.profile.trilhaOculta = true; touch('profile'); trilhaFechar(); render(); toast('Pronto. Os passos continuam nos menus do app.'); break;
+      case 'trilha-abrir': trilhaAbrir(); break;
+      case 'trilha-fechar': trilhaFechar(); break;
+      case 'trilha-globo': trilhaFechar(); if (typeof aberturaAbrir === 'function') aberturaAbrir(); break;
       case 'entrar-com': socEntrar(ds.v); break;
       case 'mfa-ligar': case 'mfa-confirmar': case 'mfa-desligar': case 'mfa-cancelar': case 'mfa-copiar': case 'mfa-sair': case 'mfa-modo': case 'mfa-cods-novos': case 'mfa-cods-copiar': case 'mfa-cods-baixar': case 'mfa-cods-ok-ck': case 'mfa-cods-fim': mfaAcao(act, ds, el); break;
       case 'conta-excluir': openModal({ title: 'Excluir minha conta', ok: 'Excluir para sempre',
