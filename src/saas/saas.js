@@ -140,7 +140,7 @@ function saInicio() {
   const cards = [patr, obj, inds, provC, comp, aa, orc,
     saCard('w12', 'Atividade recente', saLk('data-act="nav" data-view="despesas"', 'Ver todos os gastos'), saTabela('ativ', SA_COLS_LANC, saLancLinhas(saLancMes(m).slice(0, 8)))),
   ];
-  return `<div class="sa2" data-aba="inicio">${hero}<div class="sa-folha2"><div class="sa-grid">${cards.join('')}</div></div></div>`;
+  return `<div class="sa2" data-aba="inicio">${hero}<div class="sa-folha2">${trilhaHtml()}<div class="sa-grid">${cards.join('')}</div></div></div>`;
 }
 
 /* ---------- Gastos: a organização da aba antiga (onde foi e ritmo, mês a mês, contas e parcelas, bancos e limites, lançamentos) ---------- */

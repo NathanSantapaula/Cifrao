@@ -1345,7 +1345,25 @@
     return { plano, conflitos };
   }
 
-  const api = { juntarPlano, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  // trilha de começo do cliente novo: 5 missões, cada uma conferida nos próprios dados (nada a marcar à mão)
+  const TRILHA = [['gasto', 'Anote o seu primeiro gasto'], ['renda', 'Diga quanto entra por mês'], ['sonho', 'Crie o seu primeiro sonho'],
+    ['importar', 'Traga um extrato do banco'], ['captura', 'Ligue a captura automática']];
+  function trilhaComeco(planos, perfil) {
+    const ps = Object.values(planos || {}).filter(Boolean); const pf = perfil || {};
+    const lanc = ps.flatMap((p) => p.lancamentos || []); const soma = (it) => (it || []).some((x) => (x.valores || []).some((v) => +v > 0));
+    const feito = {
+      gasto: lanc.some((l) => +l.valor > 0) || ps.some((p) => soma(p.despesas)),
+      renda: ps.some((p) => soma(p.rendas)),
+      sonho: (pf.objetivos || []).length > 0,
+      importar: lanc.some((l) => ['import', 'ofx', 'csv', 'b3', 'pluggy', 'arquivo'].includes(l.origem)) || (pf.pluggyItens || []).length > 0,
+      captura: (pf.pluggyItens || []).length > 0 || (pf.capturados || []).length > 0 || lanc.some((l) => l.origem === 'captura'),
+    };
+    const itens = TRILHA.map(([id, t]) => ({ id, t, feito: !!feito[id] })); const n = itens.filter((i) => i.feito).length;
+    return { itens, feitas: n, total: itens.length, completa: n === itens.length, proxima: itens.find((i) => !i.feito) || null };
+  }
+  // dias desde a criação da conta (sem data: conta antiga, conta como veterana)
+  const diasDeConta = (criadoEm, hoje = Date.now()) => { const t = Date.parse(criadoEm || ''); return Number.isFinite(t) ? Math.floor((hoje - t) / 864e5) : 9999; };
+  const api = { juntarPlano, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

@@ -4120,3 +4120,30 @@ body[data-ui="basico"] #teste-pn { bottom: calc(142px + env(safe-area-inset-bott
   -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62zM9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.81.54-1.84.86-3.05.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18zM3.96 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.96a9 9 0 0 0 0 8.08l3-2.33zM9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58z'/%3E%3C/svg%3E") center / contain no-repeat;
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 18'%3E%3Cpath d='M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62zM9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.81.54-1.84.86-3.05.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18zM3.96 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.96a9 9 0 0 0 0 8.08l3-2.33zM9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58z'/%3E%3C/svg%3E") center / contain no-repeat; }
 .soc-apple svg { width: 18px; height: 18px; margin-top: -3px; }
+
+/* Trilha de começo (trilha.js): cartão de vidro com o Cifrão, barra no degradê da marca e 5 missões; a próxima em destaque */
+.tr { position: relative; display: grid; gap: 12px; padding: 16px; margin: 0 0 14px; border-radius: 24px; overflow: hidden; }
+.tr::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--accent) 18%, transparent), transparent 60%); }
+.tr-cab { display: flex; align-items: center; gap: 12px; }
+.tr-cif { flex: none; width: 46px; height: 46px; } .tr-cif .cifrao { display: block; width: 100%; height: 100%; }
+.tr-tit { flex: 1; display: grid; gap: 2px; } .tr-tit b { font-size: 17px; letter-spacing: -.02em; } .tr-tit small { font-size: 13px; color: var(--ink-3); }
+.tr-x { width: 32px; height: 32px; border: 0; border-radius: 50%; cursor: pointer; font-size: 20px; line-height: 1; color: var(--ink-3); background: var(--surface-2); }
+.tr-barra { height: 8px; border-radius: 4px; background: var(--surface-3); overflow: hidden; }
+.tr-barra i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #0b1a8f, #1c3cf0, var(--bas-tom-2, #1428f5)); box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent); transition: width 900ms cubic-bezier(.16, 1, .3, 1); }
+.tr-lista { margin: 0; padding: 0; list-style: none; display: grid; gap: 6px; }
+.tr-bt { width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 0; border-radius: 16px; text-align: left; font: inherit; color: var(--ink); background: transparent; cursor: pointer; }
+.tr-it.prox .tr-bt { background: var(--surface-2); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 35%, transparent); }
+.tr-ic { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 12px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); } .tr-ic svg { width: 20px; height: 20px; }
+.tr-it.ok .tr-ic { color: var(--on-accent); background: var(--pos); }
+.tr-it.nova .tr-ic { animation: tr-acende 900ms cubic-bezier(.2, 1.5, .4, 1) both; } @keyframes tr-acende { 0% { transform: scale(.4); box-shadow: 0 0 0 0 var(--pos); } 60% { transform: scale(1.15); box-shadow: 0 0 0 10px transparent; } }
+.tr-tx { flex: 1; display: grid; gap: 2px; min-width: 0; } .tr-tx b { font-size: 14.5px; font-weight: 600; } .tr-tx small { font-size: 12.5px; line-height: 1.35; color: var(--ink-3); }
+.tr-it.ok .tr-tx b { color: var(--ink-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--ink-3) 50%, transparent); }
+.tr-feito { font-size: 12px; font-weight: 700; color: var(--pos); } .tr-ir { font-size: 20px; color: var(--ink-3); }
+.tr-it.prox .tr-ir { font-size: 13px; font-weight: 700; padding: 7px 12px; border-radius: 999px; color: var(--on-accent); background: var(--accent); }
+.tr.completa .tr-cif { animation: mfa-flut 3s ease-in-out infinite; }
+/* estado vazio que ensina (App) */
+.bas-vz2 { display: grid; justify-items: center; gap: 10px; padding: 18px 12px; text-align: center; }
+.bas-vz2-cif { width: 64px; height: 64px; } .bas-vz2-cif .cifrao { display: block; width: 100%; height: 100%; }
+.bas-vz2 p { margin: 0; max-width: 30ch; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); } .bas-vz2-bt { min-height: 44px; }
+@media (prefers-reduced-motion: reduce) { .tr-it.nova .tr-ic, .tr.completa .tr-cif, .tr-barra i { animation: none; transition: none; } }
+.tr-cif, .bas-vz2-cif { --cif-body: var(--ink); --cif-eyes: var(--bg); } /* corpo na cor do texto: branco no escuro, preto no claro */

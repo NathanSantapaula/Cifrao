@@ -65,7 +65,8 @@ const basTopoPilha = () => basPilha()[basPilha().length - 1] || null;
 const BAS_ANO_FICA = ['cartoes', 'cartao', 'categoria', 'entradas', 'carteira', 'proventos', 'avisos-tela', 'historico', 'raiox', 'resumo', 'alvos'];
 const basBarra = (f) => `<span class="bas-bar" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, f)) * 100).toFixed(1)}%"></i></span>`;
 const basCard = (corpo, cls) => `<section class="card bas-card${cls ? ' ' + cls : ''}">${corpo}</section>`;
-const basVazio = (t) => `<p class="bas-vz">${t}</p>`;
+// estado vazio que ensina: o Cifrão, uma frase e (quando dá) um botão só, que leva a resolver
+const basVazio = (t, bt) => (bt ? `<div class="bas-vz2"><span class="bas-vz2-cif" aria-hidden="true"><span class="cifrao" data-volume></span></span><p>${t}</p><button type="button" class="btn primary bas-vz2-bt" ${bt[1]}>${bt[0]}</button></div>` : `<p class="bas-vz">${t}</p>`);
 const basIr = (t, o) => `data-act="bas-abrir" data-t="${t}"${['id', 'area', 'op', 'modo', 'mes', 'ativo'].map((k) => (o && o[k] != null ? ` data-${k}="${esc(o[k])}"` : '')).join('')}`;
 const basNome = (b, s) => `<span class="bas-n"><b>${b}</b>${s ? `<small>${s}</small>` : ''}</span>`;
 const basHoje = () => { const h = new Date(); return `${h.getFullYear()}-${pad2(h.getMonth() + 1)}-${pad2(h.getDate())}`; };
@@ -458,7 +459,7 @@ function basSecsInicio() {
     ${dMeta != null ? `<div class="bas-dp3-m" aria-label="Meta do mês: ${Math.round(dMeta * 100)}%"><i style="width:${(dMeta * 100).toFixed(1)}%"></i></div><small class="bas-dp3-mt">Meta do mês · ${Math.round(dMeta * 100)}%</small>` : ''}</section>`;
   const ents = j.n === 1 ? p.rendas.filter((r) => +r.valores[j.de] > 0.005).map((r) => basRow(basIr('entrada', { id: r.id }), I_ENTRADA, esc(r.nome), `Entrada · ${MES_LONGO[j.de]}`, `<b class="pos">+${basCent(r.valores[j.de])}</b>`)) : [];
   const ativ = ents.concat(basLancJan().slice(0, 6).map(basLancLinha)).slice(0, 7);
-  secs.atividade = basSecao(j.n === 1 ? 'Atividade do mês' : 'Atividade do período', '<button class="lnk strong" data-act="bas-aba" data-v="gastos">Ver tudo</button>', ativ.length ? `<ul class="bas-ativ">${ativ.join('')}</ul>` : basCard(basVazio(voz('bas_vazio'))));
+  secs.atividade = basSecao(j.n === 1 ? 'Atividade do mês' : 'Atividade do período', '<button class="lnk strong" data-act="bas-aba" data-v="gastos">Ver tudo</button>', ativ.length ? `<ul class="bas-ativ">${ativ.join('')}</ul>` : basCard(basVazio(voz('bas_vazio'), ['Anotar o primeiro gasto', basIr('gasto')])));
   basExtrasInicio(secs); basWidgetsInicio(secs); basWidgetsNovos(secs);
   return secs;
 }
@@ -470,7 +471,7 @@ function basInicio() {
     ${basFraseHtml()}
     </section>`;
   const sobe = ['sonho', 'disp', 'sequencia', 'saude', 'globo', 'limite', 'meta', 'historico', 'aviso', 'ritmo', 'maior', 'resumo'].includes(basOrdemDe('inicio').find((id) => !basOculto('inicio', id)));
-  return `${hero.replace('class="bas-noite"', `class="bas-noite${sobe ? ' sobe' : ''}"`)}<div class="bas-secs${sobe ? ' sobe' : ''}"><button class="bas-alca" aria-label="Mostrar ou esconder a frase"></button>${basOrdenar('inicio', secs)}<button class="bas-addw" data-act="bas-galeria">${I.plus}<span>Adicionar widgets</span></button></div>`;
+  return `${hero.replace('class="bas-noite"', `class="bas-noite${sobe ? ' sobe' : ''}"`)}<div class="bas-secs${sobe ? ' sobe' : ''}"><button class="bas-alca" aria-label="Mostrar ou esconder a frase"></button>${trilhaHtml()}${basOrdenar('inicio', secs)}<button class="bas-addw" data-act="bas-galeria">${I.plus}<span>Adicionar widgets</span></button></div>`;
 }
 // frases do Início: uma sorteada a cada vez que o app abre. Cada linha mistura texto e balões ([emojis]); todas alinhadas à esquerda
 const BAS_FRASES = [
@@ -1850,7 +1851,7 @@ function basProvPop(id, de, ate) {
 function basTelaProvento(o) {
   const p = S.plan; const m = S.mes; const a = o.id ? p.ativos.find((x) => x.id === o.id) : null; if (o.id && !a) return basSumiu();
   if (a) return basForm('provento', esc(a.nome), basValor('valor', +a.pr[m] || 0, `Quanto pagou em ${MES_LONGO[m]}?`), { excluir: `Apagar o provento de ${MES_LONGO[m]}` });
-  if (!p.ativos.length) return basDet('Novo provento', basCard(basVazio('Registre um investimento primeiro.')));
+  if (!p.ativos.length) return basDet('Novo provento', basCard(basVazio('Registre um investimento primeiro.', ['Registrar investimento', basIrInv()])));
   return basForm('provento', 'Novo provento', `<div class="bas-inv-v">${basValor('valor', 0, 'Quanto recebeu?')}</div>
     <p class="bas-inv-k">De qual ativo</p>${basAtPick(o.ativo, true)}${basMesFaixa(m)}<button type="button" class="bas-ig-lnk" data-act="bas-importar">${I_IMP}Importar de um arquivo</button>`, { ok: 'Registrar' });
 }
@@ -2082,7 +2083,7 @@ function basTelaCarteira() {
     <div class="card bas-ct-al bas-ct-res" hidden><ul class="bas-ct-cl bas-ct-top">${vivos.map((i) => linhaAt(i, true).replace('<li>', `<li data-q="${esc(basSemAcento(`${i.a.nome} ${i.a.classe || ''}`.toLowerCase()))}">`)).join('')}</ul><p class="bas-ct-nada" hidden>Nenhum ativo com esse nome.</p></div>` : '';
   const alocacao = total > 0 ? `<div class="bas-ct-vrow"><div class="seg bas-ct-vis" role="tablist" aria-label="Ver a carteira por">${BAS_CT_VIS.map(([k, l]) => `<button role="tab" class="${vis === k ? 'on' : ''}" data-act="bas-cart-vis" data-v="${k}" aria-selected="${vis === k}">${l}</button>`).join('')}</div>${busca ? '<button class="bas-ct-lupa" data-act="bas-ct-lupa" aria-label="Buscar ativo" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><span>Buscar ativo</span></button>' : ''}</div>${busca}
     <div class="card bas-ct-al">${corpo}</div>${basCtwGrupos(cls).map((c, k) => { const l = vivos.filter((i) => c.membros.includes(i.a.classe || ''));
-      return `<div class="card bas-ct-al bas-ct-so" data-ctw-lista="${k}" hidden><ul class="bas-ct-cl bas-ct-top">${l.map((i) => linhaAt(i, false)).join('')}</ul></div>`; }).join('')}` : basCard(basVazio('Sua carteira aparece aqui quando você registrar o primeiro investimento.'));
+      return `<div class="card bas-ct-al bas-ct-so" data-ctw-lista="${k}" hidden><ul class="bas-ct-cl bas-ct-top">${l.map((i) => linhaAt(i, false)).join('')}</ul></div>`; }).join('')}` : basCard(basVazio('Sua carteira aparece aqui quando você registrar o primeiro investimento.', ['Registrar investimento', basIrInv()]));
   return `<div class="bas-pg bas-pg-ctw"><div class="bas-gt-bg bas-pt-bg bas-ctw-bg">
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>Minha carteira${basFiltrosOn() || basCartPassado() ? `<small class="bas-filt-sub">${esc([basCartPassado() ? `${cap(MES_LONGO[S.mes])} de ${S.year}` : '', basFiltroRot()].filter(Boolean).join(' · '))}</small>` : ''}</b><span class="bas-noite-r">${basFiltroBtn()}${olhoHtml()}</span></header>
     ${basCtwHtml(cls, total, comAlvo, its)}
@@ -2452,7 +2453,7 @@ function basCcVer() {
 }
 function basTelaCartoes() {
   const insts = basGastoInsts(); const tot = insts.reduce((s, x) => s + x.v, 0);
-  if (!insts.length) return basDet('Seus cartões', basCard(basVazio('Nenhum cartão com gasto no período.')), `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_CAL}</button>`);
+  if (!insts.length) return basDet('Seus cartões', basCard(basVazio('Nenhum cartão com gasto no período.', ['Anotar um gasto', basIr('gasto')])), `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_CAL}</button>`);
   // roleta vertical: os cartões deitados em fila; a rolagem gira a fila (em loop quando há cartões suficientes)
   const N = insts.length + 1; const K = N >= 4 ? 41 : 1;
   const cards = insts.map((x, i) => `<button class="bas-rol-i" role="listitem" data-i="${i}" style="--cb:${basCcEstilo(x.k).c}${i < 3 ? `;--vtn:bas-ccv${i}` : ''}" ${basIr('cartao', { id: x.k })} aria-label="${esc(instDe(x.k)[1])}: ver os gastos"><span class="bas-rol-f">${basCartaoFace(x.k)}</span></button>`).join('')
@@ -3965,7 +3966,7 @@ function basTelaProventos() {
     <div class="bas-pv2-g" role="group" aria-label="Proventos mês a mês. Toque num mês.">${barras}</div>`}
   </div><div class="bas-gt-folha">
     <div class="bas-pg-per bas-gt-acoes">${S.plan.ativos.length ? `<button class="bas-circ bas-en-bt" ${basIr('provento')}>${I.plus}<span>Registrar</span></button>` : `<button class="bas-circ bas-en-bt" data-act="bas-importar">${I_IMP}<span>Importar</span></button>`}</div>
-    ${L.length ? basSecao(`Quem pagou ${frase}`, `<small class="bas-pv2-q">${L.length} ${L.length === 1 ? 'ativo' : 'ativos'}</small>`, `<ul class="card bas-pv2-ls">${L.map(linha).join('')}</ul>`) : basCard(basVazio(`Nenhum provento ${frase}.`))}
+    ${L.length ? basSecao(`Quem pagou ${frase}`, `<small class="bas-pv2-q">${L.length} ${L.length === 1 ? 'ativo' : 'ativos'}</small>`, `<ul class="card bas-pv2-ls">${L.map(linha).join('')}</ul>`) : basCard(basVazio(`Nenhum provento ${frase}.`, S.plan.ativos.length ? ['Registrar provento', basIr('provento')] : null))}
   </div></div>`;
 }
 // aportes mês a mês, no visual dos Proventos: o total do período (ou do mês tocado), as barras do ano (resgate em vermelho)
@@ -4042,7 +4043,7 @@ function basGmPop() {
 // alvos da carteira, refeitos no visual novo: no alto o total dos alvos com a barra por classe e os atalhos; cada classe num
 // cartão com o alvo dela contra o de hoje; cada ativo com o alvo (− campo +) e uma régua com o hoje (traço) e o alvo (preenchido)
 function basTelaAlvos() {
-  const A = S.plan.ativos; if (!A.length) return basDet('Seus alvos', basCard(basVazio('Registre um investimento primeiro.')));
+  const A = S.plan.ativos; if (!A.length) return basDet('Seus alvos', basCard(basVazio('Registre um investimento primeiro.', ['Registrar investimento', basIrInv()])));
   const { M } = cartAnalise(); const pos = {}; M.items.forEach((i) => { pos[i.a.id] = i; }); const total = M.items.reduce((s, i) => s + i.valor, 0);
   const grupos = {}; A.forEach((a) => { (grupos[a.classe || 'Outros'] = grupos[a.classe || 'Outros'] || []).push(a); });
   const cls = Object.keys(grupos).sort((x, y) => grupos[y].reduce((s, a) => s + ((pos[a.id] || {}).valor || 0), 0) - grupos[x].reduce((s, a) => s + ((pos[a.id] || {}).valor || 0), 0));

@@ -546,4 +546,12 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(E.detectarRecorrentes({ lancamentos: sp, ano: 2026 }).length === 0, 'detectarRecorrentes: 3 meses sem intervalo de cerca de 30 dias não é recorrente');
   const ea = E.etapasObjetivo({ valor: 10000, saldo: 3000, aporte: 1000, retorno: 0, hoje: { ano: 2026, mes: 9 }, prazo: 14 });
   ok(ea[4].esperado === 14 && ea[4].atraso === -7 && ea[2].atraso === -2 && ea[0].atraso === null, 'etapasObjetivo: adiantado ou atrasado em meses contra o prazo'); }
+{ const T0 = E.trilhaComeco({}, {});
+  ok(T0.feitas === 0 && T0.total === 5 && T0.proxima.id === 'gasto' && !T0.completa, 'trilhaComeco: conta vazia começa pela primeira missão');
+  const pl = { 2026: { lancamentos: [{ valor: 45, origem: 'manual' }, { valor: 20, origem: 'csv' }], rendas: [{ valores: [3000] }], despesas: [] } };
+  const T1 = E.trilhaComeco(pl, { objetivos: [{ id: 'o1' }] });
+  ok(T1.feitas === 4 && T1.proxima.id === 'captura', 'trilhaComeco: gasto, renda, sonho e extrato vêm dos dados; falta a captura');
+  ok(E.trilhaComeco(pl, { objetivos: [{}], capturados: [{ id: 'c' }] }).completa, 'trilhaComeco: com a captura, completa');
+  ok(E.trilhaComeco({ 2026: { lancamentos: [], rendas: [{ valores: [0, 0] }], despesas: [{ valores: [0, 80] }] } }, {}).itens[0].feito, 'trilhaComeco: conta fixa também conta como primeiro gasto');
+  ok(E.diasDeConta('2026-12-01T00:00:00Z', Date.parse('2026-12-15T12:00:00Z')) === 14 && E.diasDeConta(null) === 9999, 'diasDeConta: dias desde a criação; sem data, conta antiga'); }
 process.exit(bad ? 1 : 0);

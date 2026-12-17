@@ -234,6 +234,8 @@ function onClick(e) {
       case 'checkout-back': S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding' && !S.ob) initOb(); render(); break;
       case 'contact': S.maisOpen = false; openContact(); break;
       case 'terms': openTerms(); break;
+      case 'trilha-ir': trilhaIr(ds.v); break;
+      case 'trilha-esconder': S.profile.trilhaOculta = true; touch('profile'); render(); toast('Trilha escondida. Os passos continuam nos menus do app.'); break;
       case 'entrar-com': socEntrar(ds.v); break;
       case 'mfa-ligar': case 'mfa-confirmar': case 'mfa-desligar': case 'mfa-cancelar': case 'mfa-copiar': case 'mfa-sair': case 'mfa-modo': case 'mfa-cods-novos': case 'mfa-cods-copiar': case 'mfa-cods-baixar': case 'mfa-cods-ok-ck': case 'mfa-cods-fim': mfaAcao(act, ds, el); break;
       case 'conta-excluir': openModal({ title: 'Excluir minha conta', ok: 'Excluir para sempre',
