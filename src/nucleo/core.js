@@ -141,9 +141,15 @@ async function boot() {
   try {
     const user = await Store.init();
     Store.onAuth(onAuthEvent);
-    if (user) await entrar(user); else S.screen = 'landing';
+    if (user) await entrarSeguro(user); else S.screen = 'landing';
   } catch (e) { console.error(e); S.screen = 'erro'; S.fatal = 'Não foi possível conectar ao servidor. Verifique sua internet e a configuração do Supabase em src/nucleo/config.js.'; }
   render();
+}
+// conta com verificação em duas etapas: antes de carregar qualquer dado, pede o código do app autenticador (tela 'mfa' do login)
+async function entrarSeguro(user) {
+  let st = null; try { st = await Store.mfaEstado(); } catch (e) { /* sem resposta: segue; o banco ainda exige o código */ }
+  if (st && st.pendente) { S.mfaUser = user; S.mfaFator = st.fator; S.screen = 'auth'; S.authMode = 'mfa'; S.authErr = ''; return false; }
+  await entrar(user); return true;
 }
 async function entrar(user) {
   const d = await Store.loadAll(user);
@@ -176,7 +182,7 @@ function pickYear() {
 async function onAuthEvent(event, user) {
   if (event === 'SIGNED_OUT') { if (S.screen !== 'landing') { resetSession(); render(); } return; }
   if (event === 'PASSWORD_RECOVERY') { S.recoveryUser = user; S.screen = 'auth'; S.authMode = 'recovery'; S.authErr = ''; render(); return; }
-  if (event === 'SIGNED_IN' && user && (!S.user || S.user.id !== user.id) && S.authMode !== 'recovery') { try { await entrar(user); } catch (e) { S.authErr = 'Não foi possível carregar seus dados.'; } render(); }
+  if (event === 'SIGNED_IN' && user && (!S.user || S.user.id !== user.id) && S.authMode !== 'recovery' && S.authMode !== 'mfa') { try { await entrarSeguro(user); } catch (e) { S.authErr = 'Não foi possível carregar seus dados.'; } render(); }
 }
 function resetSession() {
   clearTimeout(SV.plan.timer); clearTimeout(SV.profile.timer);

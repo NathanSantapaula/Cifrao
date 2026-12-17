@@ -30,9 +30,10 @@ insert into public.assinaturas_origens (user_id, origem, plano, ativo)
   on conflict (user_id, origem) do nothing;
 
 create or replace function public.recalcular_plano(uid uuid) returns void
-language plpgsql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public, auth as $$
 declare v record;
 begin
+  if not exists (select 1 from auth.users u where u.id = uid) then return; end if; -- conta sendo excluída (cascata): nada a recalcular
   select o.plano, o.origem, o.ate into v from public.assinaturas_origens o
     where o.user_id = uid and o.ativo and o.plano <> 'gratis' and (o.ate is null or o.ate > now())
     order by case o.plano when 'completo' then 2 when 'investidor' then 1 else 0 end desc, o.ate desc nulls first

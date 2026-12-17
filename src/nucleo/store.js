@@ -32,6 +32,7 @@ const Store = (() => {
     },
     async signOut() { lsSet('fp:out', '1'); /* mantém os dados; só encerra a sessão */ },
     async resetPassword() { throw erro('No modo demonstração não há senha para recuperar.'); },
+    async mfaEstado() { return { disponivel: false, ligado: false, pendente: false }; },
     async updatePassword() { throw erro('No modo demonstração não há senha.'); },
     onAuth() { /* sem eventos externos */ },
     async loadAll() {
@@ -69,6 +70,7 @@ const Store = (() => {
       return Object.assign(erro('Não conseguimos enviar o e-mail de confirmação agora. Seus dados não foram perdidos: tente de novo em alguns minutos ou fale com o assessor.'), { email: true });
     }
     if (/Invalid login credentials/i.test(m)) return erro('E-mail ou senha incorretos.');
+    if (/mfa_verification_failed|mfa_challenge_expired/.test(code) || /invalid (totp|mfa)|challenge.*expired/i.test(m)) return erro('Código incorreto ou vencido. Confira o app autenticador e digite o código que está na tela agora.');
     if (/Email not confirmed/i.test(m)) return erro('Confirme seu e-mail antes de entrar. Procure a mensagem de confirmação na sua caixa de entrada.');
     if (/already registered|already been registered/i.test(m)) return erro('Este e-mail já tem conta. Entre ou recupere a senha.');
     if (/Password should be at least|weak/i.test(m)) return erro('Use uma senha com pelo menos 8 caracteres.');
@@ -104,6 +106,23 @@ const Store = (() => {
     async resetPassword(email) { try { need(await sb.auth.resetPasswordForEmail(email, { redirectTo: siteUrl() })); } catch (e) { throw mapErr(e); } },
     async updatePassword(password) { try { need(await sb.auth.updateUser({ password })); } catch (e) { throw mapErr(e); } },
     onAuth(cb) { sb.auth.onAuthStateChange((event, session) => cb(event, U(session && session.user))); },
+    // verificação em duas etapas (TOTP do Supabase): o login com senha dá nível aal1; quem tem um fator verificado precisa
+    // do código do app autenticador para chegar ao aal2, e o banco (migration 009) só entrega os dados com aal2.
+    async mfaEstado() {
+      const n = need(await sb.auth.mfa.getAuthenticatorAssuranceLevel()); const l = need(await sb.auth.mfa.listFactors());
+      const f = ((l && l.totp) || []).find((x) => x.status === 'verified');
+      return { disponivel: true, ligado: !!f, fator: f ? f.id : null, criado: f ? f.created_at : null, pendente: n.nextLevel === 'aal2' && n.currentLevel !== 'aal2' };
+    },
+    async mfaInscrever() {
+      try {
+        const l = need(await sb.auth.mfa.listFactors()); // tentativa anterior que não foi confirmada: apaga para não acumular
+        for (const x of ((l && l.all) || []).filter((y) => y.factor_type === 'totp' && y.status !== 'verified')) await sb.auth.mfa.unenroll({ factorId: x.id });
+        const d = need(await sb.auth.mfa.enroll({ factorType: 'totp', friendlyName: `${CFG.marca || 'Conta'} ${new Date().toISOString().slice(0, 16)}` }));
+        return { fator: d.id, qr: d.totp.qr_code, segredo: d.totp.secret, uri: d.totp.uri };
+      } catch (e) { throw mapErr(e); }
+    },
+    async mfaVerificar(fator, codigo) { try { need(await sb.auth.mfa.challengeAndVerify({ factorId: fator, code: String(codigo) })); } catch (e) { throw mapErr(e); } },
+    async mfaRemover(fator) { try { need(await sb.auth.mfa.unenroll({ factorId: fator })); await sb.auth.refreshSession(); } catch (e) { throw mapErr(e); } },
     async loadAll(user) {
       const uid = user.id;
       const [p, pl, a, c, rc] = await Promise.all([

@@ -97,6 +97,7 @@ function adminHtml() {
     <div class="adm-grupos">${grupos}</div>
     <section class="dr-sec"><h3>Plano</h3>${plano}<div class="btn-row"><button class="btn" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div></section>
     <section class="dr-sec"><h3>Sessão</h3><div class="btn-row"><button class="btn" data-act="goto-landing">Ver página inicial</button><button class="btn" data-act="terms">Termos e privacidade</button><button class="btn danger" data-act="sair">Sair</button></div></section>
+    ${Store.mode === 'cloud' ? `<section class="dr-sec"><h3>Verificação em duas etapas</h3><p class="mmsg keep">Além da senha, o código do seu celular. Protege a conta mesmo se alguém descobrir a senha.</p>${mfaPainelHtml()}</section>` : ''}
     <section class="dr-sec"><h3>Seus dados</h3><p class="mmsg keep">Baixe uma cópia de tudo o que está na sua conta ou exclua a conta e todos os dados dela.</p><div class="btn-row"><button class="btn" data-act="backup">Baixar meus dados</button><button class="btn" data-act="terms">Privacidade</button><button class="btn danger" data-act="conta-excluir">Excluir minha conta</button></div></section>`;
 }
 function renderAdmin(topo) {

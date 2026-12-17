@@ -4330,6 +4330,7 @@ function basTelaConfigSeg() {
   const e = S.profile.email || (S.user && S.user.email) || '';
   const hero = `<div class="bas-sg-hero"><span class="bas-sg-ic" aria-hidden="true">${I_CF.seg}</span><span><b>Conta protegida</b><small>${e ? `Entrada pelo e-mail ${esc(e)}` : 'Entrada pelo seu e-mail'}</small></span></div>`;
   const folha = `${basCfH('Sessão')}<ul class="card bas-cf-l">${basCfLi('data-act="bas-sair"', '#5B8CFF', I_CF.sair, 'Sair deste aparelho', 'Você entra de novo com o seu e-mail')}</ul>
+    ${Store.mode === 'cloud' ? `${basCfH('Verificação em duas etapas')}<div class="card bas-mfa">${mfaPainelHtml()}</div>` : ''}
     ${basCfH('Zona de cuidado')}<ul class="card bas-cf-l bas-cf-perigo">${basCfLi('data-act="bas-excluir-conta"', '#FF453A', I_CF.lixo, 'Excluir minha conta', 'Apaga a conta e todos os dados, sem volta')}</ul>`;
   return basCfPg('bas-pg-seg', 'Segurança', 'Quem entra na sua conta e como.', hero, folha);
 }

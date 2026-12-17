@@ -15,6 +15,12 @@ function authHtml() {
   if (m === 'verify') {
     return `<div class="auth">${back}<div class="auth-card"><h2>Confirme seu e-mail</h2><p class="sub">Enviamos um link de confirmação para <b>${esc(S.authMsg)}</b>. Depois de confirmar, volte aqui e entre com seu e-mail e senha.</p><div class="btn-row"><button class="btn primary" data-act="auth-mode" data-mode="login">Já confirmei, quero entrar</button></div></div></div>`;
   }
+  if (m === 'mfa') {
+    return `<div class="auth"><button class="btn ghost back" data-act="mfa-sair"><span class="back-seta" aria-hidden="true">${I.chev}</span>Usar outra conta</button><div class="auth-card mfa-card">
+      <span class="mfa-selo" aria-hidden="true">${I.lock}</span><h2>Código de verificação</h2><p class="sub">Abra o app autenticador no celular e digite o código de 6 números da sua conta ${esc(CFG.marca || '')}.</p>
+      <form id="f-auth" novalidate><label class="fld"><span>Código</span><input name="codigo" class="mfa-cod" inputmode="numeric" autocomplete="one-time-code" maxlength="7" pattern="[0-9 ]*" placeholder="000 000" autofocus></label>${err}<button class="btn primary lg" type="submit">Entrar</button></form>
+      <p class="cap keep">Perdeu o celular? Fale com ${esc(primeiroNome())}: ele confirma que é você e desliga a verificação da sua conta.</p></div></div>`;
+  }
   if (m === 'reset') {
     body = `<h2>Recuperar senha</h2><p class="sub">Informe seu e-mail e enviaremos um link para criar uma nova senha.</p>${S.authMsg ? `<div class="notice">${esc(S.authMsg)}</div>` : ''}
       <form id="f-auth" novalidate><label class="fld"><span>E-mail</span><input name="email" type="email" autocomplete="email"></label>${err}<button class="btn primary lg" type="submit">Enviar link</button></form>
@@ -76,6 +82,11 @@ async function submitAuth(f) {
   S.authErr = ''; S.authErrEmail = false;
   const btn = $('button[type=submit]', f); if (btn) btn.disabled = true;
   try {
+    if (m === 'mfa') {
+      const cod = String(d.codigo || '').replace(/\D/g, ''); if (cod.length !== 6) return fail('Digite os 6 números do app autenticador.');
+      await Store.mfaVerificar(S.mfaFator, cod); const u = S.mfaUser; S.mfaUser = null; S.authMode = 'login'; await entrar(u);
+      if (S.authPagar && S.authPlano && !S.isAdmin) { S.authPagar = false; iniciarCheckout(S.authPlano); return; } render(); return;
+    }
     if (m === 'recovery') {
       if (String(d.password || '').length < 8) return fail('Use uma senha com pelo menos 8 caracteres.');
       await Store.updatePassword(d.password); S.authMode = 'login'; toast('Senha atualizada.');
@@ -92,7 +103,7 @@ async function submitAuth(f) {
     if (m === 'reset') { await Store.resetPassword(email); S.authMsg = 'Se esse e-mail tiver conta, o link já está a caminho.'; render(); return; }
     if (m === 'login') {
       if (!demo && !d.password) return fail('Informe a sua senha.');
-      const { user } = await Store.signIn({ email, password: d.password }); await entrar(user);
+      const { user } = await Store.signIn({ email, password: d.password }); if (!(await entrarSeguro(user))) { render(); return; }
       if (S.authPagar && S.authPlano && !S.isAdmin) { S.authPagar = false; iniciarCheckout(S.authPlano); return; } render(); return;
     }
     // signup

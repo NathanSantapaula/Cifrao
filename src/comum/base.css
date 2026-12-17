@@ -4037,3 +4037,26 @@ body[data-ui="basico"] #teste-pn { bottom: calc(142px + env(safe-area-inset-bott
 .nv3-fichas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 .nv3-fichas span { padding: 9px 13px; border-radius: 999px; font-size: 13.5px; background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); opacity: 0; translate: 0 12px; }
 .nv3-ia.resp .nv3-fichas span { opacity: 1; translate: 0 0; transition: opacity 400ms ease calc(900ms + var(--i) * 120ms), translate 600ms cubic-bezier(.16, 1, .3, 1) calc(900ms + var(--i) * 120ms); }
+
+/* Verificação em duas etapas (seguranca.js): mesmo bloco no App e no computador, só tokens */
+.mfa { display: grid; gap: 14px; }
+.bas-mfa.card { padding: 16px; border-radius: 24px; }
+.mfa-st, .mfa-aviso { margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--ink-2); }
+.mfa-cab { display: flex; align-items: center; gap: 12px; } .mfa-cab > span:last-child { display: grid; gap: 2px; } .mfa-cab b { font-size: 16px; } .mfa-cab small { font-size: 13.5px; line-height: 1.4; color: var(--ink-3); }
+.mfa-ic { flex: none; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 13px; color: var(--on-accent); background: var(--pos); } .mfa-ic.off { color: var(--ink-3); background: var(--line); }
+.mfa-ic svg { width: 22px; height: 22px; }
+.mfa-bts { display: flex; flex-wrap: wrap; gap: 8px; } .mfa-bts .btn { min-height: 44px; }
+.mfa-err { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: 14px; color: var(--neg); background: color-mix(in srgb, var(--neg) 12%, transparent); }
+.mfa-passos { margin: 0; padding: 0; list-style: none; counter-reset: mfa; display: grid; gap: 16px; }
+.mfa-passos > li { counter-increment: mfa; position: relative; display: grid; gap: 8px; padding-left: 38px; }
+.mfa-passos > li::before { content: counter(mfa); position: absolute; left: 0; top: -2px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; font-size: 13px; font-weight: 700; color: var(--on-accent); background: var(--accent); }
+.mfa-passos b { font-size: 15px; } .mfa-passos small { font-size: 13px; color: var(--ink-3); line-height: 1.4; }
+.mfa-qr { width: 176px; height: 176px; padding: 10px; border-radius: 16px; background: #fff; box-shadow: var(--shadow); } /* QR precisa de fundo branco para a câmera ler em qualquer tema */
+.mfa-chave { justify-self: start; display: inline-flex; align-items: center; gap: 10px; max-width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; font: 600 13.5px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .04em; color: var(--ink); background: var(--surface); overflow-wrap: anywhere; text-align: left; }
+.mfa-chave span { flex: none; font: 600 12px var(--font); color: var(--accent); }
+.mfa-abrir { justify-self: start; }
+.mfa-conf { display: flex; gap: 8px; flex-wrap: wrap; }
+.mfa-cod { width: 9.5ch; min-height: 48px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; font: 600 22px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; text-align: center; color: var(--ink); background: var(--surface); font-variant-numeric: tabular-nums; }
+.mfa-cod:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.mfa-card .mfa-cod { width: 100%; font-size: 28px; min-height: 58px; }
+.mfa-selo { width: 52px; height: 52px; display: grid; place-items: center; margin-bottom: 6px; border-radius: 16px; color: var(--on-accent); background: var(--accent); } .mfa-selo svg { width: 26px; height: 26px; }

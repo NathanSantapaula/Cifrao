@@ -40,6 +40,11 @@ export function pacoteDoPagamento(pay: { id?: number | string; status?: string; 
   return null;
 }
 
+// conta com verificação em duas etapas: só aceita a sessão que já passou pelo código (aal2), como o banco (migration 009)
+const sem2fa = (user: { factors?: { status?: string }[] } | null, jwt: string) => {
+  if (!(user?.factors ?? []).some((f) => f.status === 'verified')) return false;
+  try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal !== 'aal2'; } catch { return true; }
+};
 const MP = 'https://api.mercadopago.com';
 const cors = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
 const json = (b: unknown, s = 200) => new Response(JSON.stringify(b), { status: s, headers: { ...cors, 'Content-Type': 'application/json' } });
@@ -95,6 +100,7 @@ Deno.serve(async (req) => {
   const jwt = (req.headers.get('authorization') ?? '').replace(/^Bearer /i, '');
   const { data: u } = await admin.auth.getUser(jwt);
   if (!u?.user) return json({ erro: 'login' }, 401);
+  if (sem2fa(u.user, jwt)) return json({ erro: '2fa' }, 401);
   const plano = String(corpo?.plano); if (!PLANOS.has(plano)) return json({ erro: 'plano' }, 400);
   const mensal = Number(Deno.env.get(plano === 'completo' ? 'PRECO_COMPLETO' : 'PRECO_INVESTIDOR'));
   if (!(mensal > 0)) return json({ erro: 'preco' }, 500);

@@ -122,12 +122,18 @@ function lerContexto(x: unknown): Content[] | null {
   return x.every((c) => c && (c.role === 'user' || c.role === 'model') && Array.isArray(c.parts) && c.parts.length) ? (x as Content[]) : null;
 }
 
+// conta com verificação em duas etapas: só aceita a sessão que já passou pelo código (aal2), como o banco (migration 009)
+const sem2fa = (user: { factors?: { status?: string }[] } | null, jwt: string) => {
+  if (!(user?.factors ?? []).some((f) => f.status === 'verified')) return false;
+  try { return JSON.parse(atob(jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).aal !== 'aal2'; } catch { return true; }
+};
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_ANON_KEY')!, { global: { headers: { Authorization: req.headers.get('Authorization') ?? '' } } });
     const { data: { user } } = await sb.auth.getUser();
     if (!user) return json({ erro: 'Não autenticado.' }, 401);
+    if (sem2fa(user, (req.headers.get('Authorization') ?? '').replace(/^Bearer /i, ''))) return json({ erro: 'Verificação em duas etapas pendente.' }, 401);
     // shortcut: sem limite de perguntas por usuário; o limite é o do plano gratuito do Gemini (429 → o app usa o assistente local). Criar uma tabela de contagem se alguém abusar.
     const p = await req.json();
     const pergunta = String(p?.pergunta ?? '').slice(0, 600).trim();
