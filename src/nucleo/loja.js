@@ -32,8 +32,8 @@ function lojaAplicar(info) {
 async function lojaComprar(plano) {
   const pk = lojaPacotes[plano]; if (!pk) { toast('Plano indisponível na loja agora. Tente de novo em instantes.'); return lojaCarregar(); }
   try {
-    const P = await lojaIniciar(); const r = await P.purchasePackage({ aPackage: pk });
-    if (lojaAplicar(r && r.customerInfo)) { render(); novidadesAbrir(E.planoNorm(S.assinatura.plano), window.Capacitor && window.Capacitor.getPlatform()); }
+    const antes = planoAtual(); const P = await lojaIniciar(); const r = await P.purchasePackage({ aPackage: pk });
+    if (lojaAplicar(r && r.customerInfo)) { render(); novidadesAbrir(E.planoNorm(S.assinatura.plano), window.Capacitor && window.Capacitor.getPlatform(), antes); }
   } catch (e) { if (!(e && (e.userCancelled || String(e.code) === '1'))) toast('A compra não foi concluída. Nada foi cobrado.'); }
 }
 async function lojaRestaurar() {

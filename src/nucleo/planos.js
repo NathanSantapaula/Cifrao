@@ -53,7 +53,7 @@ async function pgVolta() {
   const antes = planoAtual(); syncPilula('Confirmando o seu pagamento…', 'Pode usar o painel enquanto isso.');
   for (let i = 0; i < 20; i++) {
     await new Promise((r) => setTimeout(r, 3000));
-    try { const a = await Store.lerAssinatura(S.user); if (a.status === 'ativo' && PLANOS[E.planoNorm(a.plano)].rank > PLANOS[antes].rank) { S.assinatura = a; if (S.screen === 'checkout') S.screen = 'app'; render(); novidadesAbrir(E.planoNorm(a.plano), 'mercadopago'); return; } } catch (e) { /* tenta de novo */ }
+    try { const a = await Store.lerAssinatura(S.user); if (a.status === 'ativo' && PLANOS[E.planoNorm(a.plano)].rank > PLANOS[antes].rank) { S.assinatura = a; if (S.screen === 'checkout') S.screen = 'app'; render(); novidadesAbrir(E.planoNorm(a.plano), 'mercadopago', antes); return; } } catch (e) { /* tenta de novo */ }
   }
   syncPilula('Pagamento ainda em análise', 'Pix e boleto podem levar um tempo. O plano é liberado sozinho quando o Mercado Pago aprovar.');
 }
@@ -87,6 +87,7 @@ function testePainel() {
       else if (k === 'rec') { if (v === E.planoMinimo(x.dataset.r) && !(CFG.recursos || {})[x.dataset.r]) delete t.recursos[x.dataset.r]; else t.recursos[x.dataset.r] = v; }
       else if (k === 'zera') { t.plano = ''; t.recursos = {}; }
       else if (k === 'copia') { const r = Object.assign({}, CFG.recursos || {}, t.recursos); try { navigator.clipboard.writeText(`recursos: ${JSON.stringify(r).replace(/"(\w+)":/g, '$1: ').replace(/"/g, "'")},`); toast('Copiado. Cole em "recursos" no config.js.'); } catch (er) { toast('Não foi possível copiar.'); } return; }
+      else if (k === 'nv') { const [de, para] = v.split('>'); t.aberto = false; testeGravar(); testePainel(); return novidadesAbrir(para, 'mercadopago', de); }
       else if (k === 'fecha') t.aberto = false;
       testeGravar(); render(); }); }
   const pl = planoAtual(); const ui = modoBasico() ? 'basico' : 'completo'; const seg = (k, v, nome, on, dis) => `<button type="button" data-t="${k}" data-v="${v}" class="${on ? 'on' : ''}"${dis ? ' disabled title="' + esc(dis) + '"' : ''}>${esc(nome)}</button>`;
@@ -97,6 +98,7 @@ function testePainel() {
   p.innerHTML = `<header><b>Painel de teste</b><small>Só neste navegador. Não muda nenhuma conta.</small><button type="button" data-t="fecha" aria-label="Fechar">×</button></header>
     <h4>Plano</h4><div class="teste-seg">${['gratis', 'investidor', 'completo'].map((v) => seg('plano', v, nomePlano(v), v === pl)).join('')}</div>
     <h4>Versão</h4><div class="teste-seg">${seg('ui', 'basico', 'App (celular)', ui === 'basico')}${seg('ui', 'completo', 'Computador', ui === 'completo', pc)}</div>${pc ? `<p class="teste-n">${esc(pc)}.</p>` : ''}
+    <h4>Telas de compra <small>(simula a compra)</small></h4><div class="teste-seg mini">${[['nenhum>gratis', 'Nada → Organização'], ['nenhum>investidor', 'Nada → Investidor'], ['nenhum>completo', 'Nada → Assessoria'], ['gratis>investidor', 'Organização → Investidor'], ['investidor>completo', 'Investidor → Assessoria']].map(([v, n]) => seg('nv', v, n)).join('')}</div>
     <h4>O que cada plano libera <small>(plano mínimo de cada recurso)</small></h4><ul>${linhas}</ul>
     <div class="teste-ac"><button type="button" data-t="copia">Copiar para o config.js</button><button type="button" data-t="zera">Voltar ao padrão</button></div>`;
 }

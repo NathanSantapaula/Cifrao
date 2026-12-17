@@ -14,6 +14,9 @@ const NV_IC = {
   recomendada: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg>',
   relatorio: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg>',
   computador: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
+  gastos: '<svg viewBox="0 0 24 24"><path d="M4 7h16v12H4Z"/><path d="M4 11h16M8 15h3"/></svg>',
+  sonho: '<svg viewBox="0 0 24 24"><path d="M12 3l2.2 5 5.3.5-4 3.6 1.2 5.3L12 14.6 7.3 17.4l1.2-5.3-4-3.6 5.3-.5Z"/></svg>',
+  ia: '<svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/></svg>',
 };
 
 // dados do cliente para as cenas (todos opcionais; sem dado, a cena usa um exemplo e diz que é exemplo)
@@ -89,6 +92,18 @@ function nvTela(k, D) {
     return `<div class="nv-m nv-rec"><small class="nv-ex">exemplo</small><span class="nv-r-t">Hoje</span>${barra(hj, 'hj')}<span class="nv-r-t">Recomendada por ${esc(primeiroNome())}</span>${barra(rc, 'rc')}
       <ul>${nm.map((n, i) => `<li style="--i:${i}"><i></i>${n}</li>`).join('')}</ul></div>`;
   }
+  if (k === 'gastos') {
+    // para onde foi o dinheiro: uma barra só com as categorias do mês (as do cliente quando existem)
+    const tem = false; const ar = [{ n: 'Moradia', v: 38 }, { n: 'Mercado', v: 24 }, { n: 'Transporte', v: 16 }, { n: 'Lazer', v: 12 }];
+    const tot = ar.reduce((a, b) => a + b.v, 0) || 1;
+    return `<div class="nv-m nv-rec">${ex(tem)}<span class="nv-r-t">Para onde foi o seu dinheiro</span><div class="nv-pilha rc">${ar.map((a, i) => `<i style="--w:${((a.v / tot) * 100).toFixed(1)}%;--i:${i}"></i>`).join('')}</div>
+      <ul>${ar.map((a, i) => `<li style="--i:${i}"><i></i>${esc(a.n)}</li>`).join('')}</ul></div>`;
+  }
+  if (k === 'ia') {
+    return `<div class="nv-m nv-chat"><header><span class="nv-ia" aria-hidden="true">${typeof IA_ICONE !== 'undefined' ? IA_ICONE : ''}</span><span><b>Assistente</b><small>No seu aparelho</small></span></header>
+      <p class="nv-b voce" style="--i:0">Posso comprar um celular de R$ 3 mil?</p>
+      <p class="nv-b eu" style="--i:1">Cabe em 3 parcelas sem passar do seu limite do mês.</p><p class="nv-dig" style="--i:2"><i></i><i></i><i></i></p></div>`;
+  }
   if (k === 'relatorio') {
     return `<div class="nv-m nv-rel"><div class="nv-folha"><b>Relatório de ${esc(MES_LONGO[Math.min(11, S.mes || 0)])}</b><span class="nv-l" style="--i:0"></span><span class="nv-l c" style="--i:1"></span>
       <div class="nv-mini">${[38, 62, 50, 80, 70, 95].map((h, i) => `<i style="--h:${h}%;--i:${i}"></i>`).join('')}</div><span class="nv-l" style="--i:2"></span><span class="nv-l c" style="--i:3"></span></div></div>`;
@@ -96,21 +111,28 @@ function nvTela(k, D) {
   return `<div class="nv-m nv-pc"><div class="nv-tela"><i class="nv-menu"></i><div class="nv-cards">${[0, 1, 2, 3, 4, 5].map((i) => `<i style="--i:${i}"></i>`).join('')}</div></div><i class="nv-base"></i></div>`;
 }
 
-function nvCenas(plano, D) {
+function nvCenas(plano, D, antes) {
   const pat = D.pat > 0 ? brl0(D.pat) : '';
   const inv = [
-    { k: 'carteira', t: 'Carteira inteligente', o: 'Veja como o seu dinheiro está dividido e quanto falta em cada parte.', g: 'Em cada aporte, o app mostra para onde o dinheiro deve ir, sem planilha e sem achismo.', ir: ['cart', 'investir', 'carteira'] },
-    { k: 'proventos', t: 'Proventos', o: 'Todo dividendo e rendimento, mês a mês, num lugar só.', g: D.provAno > 0 ? `Você já recebeu ${brl0(D.provAno)} este ano. Agora dá para ver isso crescer.` : 'Acompanhe quanto os seus investimentos pagam para você, todo mês.', ir: ['pro', 'investir', 'proventos'] },
-    { k: 'patrimonio', t: 'Patrimônio ao vivo', o: 'A evolução de tudo o que você tem, mês a mês, com o globo do seu universo financeiro.', g: pat ? `Os seus ${pat} ganham histórico, metas e a previsão até o seu sonho.` : 'Cada aporte aparece na curva. Você vê o resultado do seu esforço.', ir: ['inv', 'investir', ''] },
-    { k: 'importar', t: 'Tudo entra sozinho', o: 'Conecte bancos e corretoras (Open Finance) ou importe planilhas e extratos da B3.', g: 'Gastos, aportes e proventos entram sem digitar. Você só confere.', ir: ['inv', 'investir', 'contas'] },
+    { k: 'carteira', h: 'Onde|investir|agora?', t: 'Carteira inteligente', o: 'Veja como o seu dinheiro está dividido e quanto falta em cada parte.', g: 'Em cada aporte, o app mostra para onde o dinheiro deve ir, sem planilha e sem achismo.', ir: ['cart', 'investir', 'carteira'] },
+    { k: 'proventos', h: 'Quanto o seu|dinheiro|te paga?', t: 'Proventos', o: 'Todo dividendo e rendimento, mês a mês, num lugar só.', g: D.provAno > 0 ? `Você já recebeu ${brl0(D.provAno)} este ano. Agora dá para ver isso crescer.` : 'Acompanhe quanto os seus investimentos pagam para você, todo mês.', ir: ['pro', 'investir', 'proventos'] },
+    { k: 'patrimonio', h: 'Quanto|você já|construiu?', t: 'Patrimônio ao vivo', o: 'A evolução de tudo o que você tem, mês a mês, com o globo do seu universo financeiro.', g: pat ? `Os seus ${pat} ganham histórico, metas e a previsão até o seu sonho.` : 'Cada aporte aparece na curva. Você vê o resultado do seu esforço.', ir: ['inv', 'investir', ''] },
+    { k: 'importar', h: 'Cansou de|digitar|tudo?', t: 'Tudo entra sozinho', o: 'Conecte bancos e corretoras (Open Finance) ou importe planilhas e extratos da B3.', g: 'Gastos, aportes e proventos entram sem digitar. Você só confere.', ir: ['inv', 'investir', 'contas'] },
   ];
   const ass = [
-    { k: 'assessor', t: `${primeiroNome()} ao seu lado`, o: 'O seu assessor acompanha o seu planejamento de perto.', g: 'Dúvida sobre investimento ou um mês apertado? Você não decide sozinho.', ir: ['geral', 'investir', 'assessoria'] },
-    { k: 'recomendada', t: 'Carteira recomendada', o: `A divisão ideal para o seu perfil, montada por ${primeiroNome()}.`, g: 'O app compara com a sua carteira e aponta o que ajustar em cada aporte.', ir: ['cart', 'investir', 'assessoria'] },
-    { k: 'relatorio', t: 'Relatório completo', o: 'Um resumo do mês pronto para imprimir ou levar para a reunião.', g: 'Tudo o que importa numa página, sem montar nada.', ir: ['relatorio', 'investir', ''] },
-    { k: 'computador', t: 'Versão para computador', o: 'O painel completo na tela grande, com todos os gráficos e planilhas.', g: 'Planeje com calma no computador e acompanhe no celular. Os dados são os mesmos.', ir: ['geral', 'inicio', ''] },
+    { k: 'assessor', h: 'E se você|não decidisse|sozinho?', t: `${primeiroNome()} ao seu lado`, o: 'O seu assessor acompanha o seu planejamento de perto.', g: 'Dúvida sobre investimento ou um mês apertado? Você não decide sozinho.', ir: ['geral', 'investir', 'assessoria'] },
+    { k: 'recomendada', h: 'Qual é a|carteira|certa?', t: 'Carteira recomendada', o: `A divisão ideal para o seu perfil, montada por ${primeiroNome()}.`, g: 'O app compara com a sua carteira e aponta o que ajustar em cada aporte.', ir: ['cart', 'investir', 'assessoria'] },
+    { k: 'relatorio', h: 'O mês|inteiro numa|página.', t: 'Relatório completo', o: 'Um resumo do mês pronto para imprimir ou levar para a reunião.', g: 'Tudo o que importa numa página, sem montar nada.', ir: ['relatorio', 'investir', ''] },
+    { k: 'computador', h: 'Agora|na tela|grande.', t: 'Versão para computador', o: 'O painel completo na tela grande, com todos os gráficos e planilhas.', g: 'Planeje com calma no computador e acompanhe no celular. Os dados são os mesmos.', ir: ['geral', 'inicio', ''] },
   ];
-  return plano === 'completo' ? ass.concat(inv.slice(0, 2)) : inv;
+  const org = [
+    { k: 'gastos', h: 'Para onde|vai o seu|dinheiro?', t: 'Seus gastos no lugar', o: 'Cada gasto com categoria, banco e limite do mês. Contas fixas e parcelas entram sozinhas.', g: 'Você vê para onde o dinheiro vai antes de ele acabar.', ir: ['despesas', 'gastos', ''] },
+    { k: 'sonho', h: 'Quanto falta|para o seu|sonho?', tela: 'patrimonio', t: 'Seus sonhos com data', o: 'Diga o que quer conquistar e o app mostra quanto guardar e quando chega.', g: 'Cada mês que você guarda aparece na curva até o sonho.', ir: ['futuro', 'investir', 'sonhos'] },
+    { k: 'ia', h: 'Isso cabe|no meu|mês?', tela: 'ia', t: 'Assistente que entende o seu mês', o: 'Pergunte se uma compra cabe, quanto sobrou ou o que fazer agora.', g: 'Ele responde com os seus números, sem nada sair do aparelho.', ir: ['geral', 'inicio', 'ia'] },
+  ];
+  // só o que este plano libera além do que o cliente já tinha (do mais novo para o mais básico)
+  const rk = (p) => (p === 'nenhum' ? -1 : PLANOS[E.planoNorm(p)].rank); const de = rk(antes || 'nenhum'), ate = rk(plano);
+  return [['completo', ass], ['investidor', inv], ['gratis', org]].filter(([p]) => rk(p) > de && rk(p) <= ate).flatMap(([, l]) => l);
 }
 
 function nvIr(c) {
@@ -126,20 +148,24 @@ function nvContar(raiz) {
     const passo = (t) => { const p = Math.min(1, (t - t0) / dur); b.textContent = brl0(alvo * (1 - Math.pow(1 - p, 3))); if (p < 1 && b.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); });
 }
 
-function novidadesAbrir(plano, origem) {
+// antes = plano que o cliente tinha ('nenhum' se ainda não tinha plano): as cenas mostram só o que ficou novo
+function novidadesAbrir(plano, origem, antes) {
   document.querySelector('.nv')?.remove(); plano = E.planoNorm(plano);
-  const menos = matchMedia('(prefers-reduced-motion: reduce)').matches; const D = nvDados(); const C = nvCenas(plano, D);
+  const menos = matchMedia('(prefers-reduced-motion: reduce)').matches; const D = nvDados(); const C = nvCenas(plano, D, antes); if (!C.length) return;
   const via = { mercadopago: 'pelo Mercado Pago', ios: 'pela App Store', android: 'pelo Google Play' }[origem] || '';
-  const total = C.length + 2; const DUR = 6200;
-  const el = document.createElement('div'); el.className = 'nv'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Novidades do plano ${nomePlano(plano)}`);
+  const total = C.length + 2; const DUR = 8200;
+  const el = document.createElement('div'); el.className = 'nv'; el.dataset.plano = plano; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', `Novidades do plano ${nomePlano(plano)}`);
   const abre = `<section class="nv-c nv-abre"><span class="nv-cif" aria-hidden="true"><span class="cifrao" data-volume></span></span>
     <small class="nv-pill"><i></i>Pagamento aprovado${via ? ' ' + via : ''}</small>
     <h2>${D.nome ? esc(D.nome) + ', bem-vindo' : 'Bem-vindo'} ${plano === 'completo' ? 'à' : 'ao'} <em>${esc(nomePlano(plano))}</em></h2>
     <p>Você acabou de liberar <b>${C.length} novidades</b>. Vamos ver o que muda para você?</p>
     <div class="nv-orbita" aria-hidden="true">${C.map((c, i) => `<span style="--i:${i};--n:${C.length}">${NV_IC[c.k]}</span>`).join('')}</div></section>`;
-  const cenas = C.map((c, i) => `<section class="nv-c nv-f" data-k="${c.k}"><div class="nv-palco">${nvTela(c.k, D)}</div>
-    <div class="nv-txt"><small class="nv-num">${i + 1} de ${C.length}</small><h3><span class="nv-ic" aria-hidden="true">${NV_IC[c.k]}</span>${esc(c.t)}</h3><p class="nv-o">${esc(c.o)}</p><p class="nv-g">${esc(c.g)}</p>
-    <button type="button" class="nv-ver" data-nv-ir="${i}">Ver agora</button></div></section>`).join('');
+  // cada cena é um filme curto em três tempos: a pergunta em letras grandes, a câmera entra no recurso, a frase de impacto
+  const pal = (t, cls) => t.split(' ').map((w, j) => `<span class="nv-w"><i style="--j:${j}">${esc(w)}</i></span>`).join(' ');
+  const cenas = C.map((c, i) => `<section class="nv-c nv-f nv-mo" data-k="${c.k}" style="--cor:${['#5b7bff', '#8ff5c4', '#ffd27a', '#c69bff'][i % 4]}">
+    <h3 class="nv-hook" aria-label="${esc(c.h.replace(/\|/g, ' '))}">${c.h.split('|').map((l, j) => `<span class="nv-ln"><i style="--j:${j}">${esc(l)}</i></span>`).join('')}</h3>
+    <div class="nv-palco">${nvTela(c.tela || c.k, D)}</div>
+    <div class="nv-txt"><h4 class="nv-tit"><span class="nv-ic" aria-hidden="true">${NV_IC[c.k]}</span>${pal(c.t)}</h4><p class="nv-o">${esc(c.o)}</p><p class="nv-g">${pal(c.g)}</p></div></section>`).join('');
   const fim = `<section class="nv-c nv-fim"><h2>Tudo pronto para você</h2><p>Toque num recurso para abrir.</p>
     <div class="nv-grade">${C.map((c, i) => `<button type="button" data-nv-ir="${i}" style="--i:${i}"><span aria-hidden="true">${NV_IC[c.k]}</span><b>${esc(c.t)}</b><i aria-hidden="true">Liberado</i></button>`).join('')}</div>
     <button type="button" class="nv-bt nv-tour">Fazer o tour pelas novidades</button><button type="button" class="nv-bt sec">Agora não</button></section>`;
@@ -153,12 +179,12 @@ function novidadesAbrir(plano, origem) {
   const h = () => el.querySelector('.cifrao'); const cif = (n, f) => { try { if (f) window.Cifrao.forma(h(), f); if (n) window.Cifrao.expressao(h(), n); } catch (e) { /* sem mascote */ } };
   const ir = (n) => {
     n = Math.max(0, Math.min(total - 1, n)); if (n === at) return; const ant = at; at = n; clearTimeout(T);
-    secs.forEach((s, i) => { s.classList.toggle('on', i === n); s.classList.toggle('antes', i < n); s.setAttribute('aria-hidden', i !== n); s.inert = i !== n; });
+    clearTimeout(ir.t); secs.forEach((s, i) => { s.classList.toggle('ve', i === n); s.classList.toggle('on', i === n && !s.classList.contains('nv-mo')); s.classList.toggle('antes', i < n); s.setAttribute('aria-hidden', i !== n); s.inert = i !== n; });
     barras.forEach((b, i) => { b.className = i < n ? 'feito' : i === n ? 'agora' : ''; }); el.style.setProperty('--dur', (n === 0 ? 4200 : DUR) + 'ms');
     el.dataset.cena = n === 0 ? 'abre' : n === total - 1 ? 'fim' : 'f';
     if (n === 0 && ant < 0) cif('privado-off', 'cadeado'); if (n === 0 && ant > 0) cif('feliz', 'cifrao');
     if (n === total - 1) { el.querySelector('.nv-bt').focus({ preventScroll: true }); try { if (typeof basRetorno === 'function') basRetorno('ok'); } catch (e) { /* ignora */ } }
-    nvContar(secs[n]);
+    if (secs[n].classList.contains('nv-mo')) ir.t = setTimeout(() => { secs[n].classList.add('on'); nvContar(secs[n]); }, menos ? 0 : 1700); else nvContar(secs[n]);
     if (!menos && n < total - 1) T = setTimeout(() => { if (!pausa) ir(at + 1); }, n === 0 ? 4200 : DUR);
   };
   // toques: direita avança, esquerda volta, segurar pausa, arrastar troca; botões e grade agem
@@ -185,11 +211,13 @@ const NV_ALVO = {
   patrimonio: ['.bas-ev-g, .bas-comp', '[data-act="nav"][data-view="inv"]'], importar: ['[data-t="importar"], [data-act="bas-importar"], [data-t="contas"]', '[data-act="importar"], [data-act="nav"][data-view="inv"]'],
   assessor: ['[data-t="assessoria"]', '.advisor, [data-act="nav"][data-view="geral"]'], recomendada: ['[data-t="assessoria"]', '[data-act="nav"][data-view="cart"]'],
   relatorio: ['[data-t="assessoria"]', '[data-act="nav"][data-view="relatorio"]'], computador: ['.bas-eu-bt, [data-act="bas-perfil"]', '#side'],
+  gastos: ['[data-act="bas-aba"][data-v="gastos"]', '[data-act="nav"][data-view="despesas"]'], sonho: ['[data-t="sonhos"], [data-act="bas-aba"][data-v="investir"]', '[data-act="nav"][data-view="futuro"]'],
+  ia: ['.ia-btn, .bas-ia', '.ia-cmd, .ia-btn'],
 };
 function nvTour(C) {
   if (typeof tourIniciar !== 'function') return; const app = modoBasico();
   const passos = C.map((c) => ({ s: NV_ALVO[c.k][app ? 0 : 1], t: c.t, d: c.o,
-    ir: () => { if (app) { if (typeof basGuiaIr === 'function') basGuiaIr(c.k === 'computador' ? 'inicio' : 'investir', null)(); } else { S.view = c.ir[0] === 'relatorio' && !abaLiberada('relatorio') ? 'geral' : c.ir[0]; render(); } } }));
+    ir: () => { if (app) { if (typeof basGuiaIr === 'function') basGuiaIr(c.ir[1], null)(); } else { S.view = c.ir[0] === 'relatorio' && !abaLiberada('relatorio') ? 'geral' : c.ir[0]; render(); } } }));
   passos.unshift({ t: 'Onde fica cada novidade', d: 'Vamos passar por cada uma no próprio app. Dá para pular quando quiser.' });
   passos.push({ t: 'Pronto!', d: 'As novidades ficam também na aba Dúvidas do assistente, com um passo a passo de cada uma.' });
   tourIniciar(passos);
