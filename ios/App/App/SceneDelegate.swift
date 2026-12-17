@@ -150,8 +150,12 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 
     @objc func vibrar(_ call: CAPPluginCall) {
-        let estilo: UIImpactFeedbackGenerator.FeedbackStyle = call.getString("forca") == "media" ? .medium : .light
-        DispatchQueue.main.async { UIImpactFeedbackGenerator(style: estilo).impactOccurred(); call.resolve() }
+        let forca = call.getString("forca")
+        DispatchQueue.main.async {
+            if forca == "selecao" { UISelectionFeedbackGenerator().selectionChanged() } // o "tic" das abas e seletores do iOS
+            else { UIImpactFeedbackGenerator(style: forca == "media" ? .medium : .light).impactOccurred() }
+            call.resolve()
+        }
     }
 
     // lembretes locais (sem servidor): troca todos os "contas-*" pendentes pelos recebidos
