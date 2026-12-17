@@ -123,3 +123,29 @@ async function mfaAcao(act, ds, el) {
   if (act === 'mfa-modo') { S.authMode = ds.v; S.authErr = ''; return render(); }
   if (act === 'mfa-sair') { S.mfaUser = null; S.mfaFator = null; try { await Store.signOut(); } catch (e) { /* ignora */ } resetSession(); S.screen = 'auth'; S.authMode = 'login'; render(); }
 }
+
+/* Entrar ou criar conta com Google e Apple (OAuth do Supabase). Site e iPhone: os dois; Android (app): só Google.
+   Botões no desenho oficial de cada marca (cores, logo e texto fixos por regra das marcas, fora dos tokens). */
+const SOC_G = '<svg viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.64-.06-1.25-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.91c1.7-1.57 2.69-3.88 2.69-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.91-2.26c-.81.54-1.84.86-3.05.86-2.34 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.96 10.71a5.4 5.4 0 0 1 0-3.42V4.96H.96a9 9 0 0 0 0 8.08l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.51.45 3.44 1.35l2.58-2.58A9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.66 3.58 9 3.58z"/></svg>';
+const SOC_A = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.37 12.62c-.02-2.4 1.96-3.55 2.05-3.61-1.12-1.63-2.86-1.86-3.47-1.88-1.48-.15-2.88.87-3.63.87-.75 0-1.9-.85-3.13-.83-1.61.02-3.09.94-3.92 2.38-1.67 2.9-.43 7.19 1.2 9.54.8 1.15 1.75 2.44 2.99 2.39 1.2-.05 1.65-.77 3.1-.77 1.45 0 1.85.77 3.12.75 1.29-.02 2.1-1.17 2.89-2.32.91-1.33 1.28-2.62 1.3-2.69-.03-.01-2.49-.96-2.5-3.83zM14 5.6c.66-.8 1.1-1.91.98-3.02-.95.04-2.1.63-2.78 1.43-.61.7-1.14 1.83-1 2.91 1.06.08 2.14-.54 2.8-1.32z"/></svg>';
+function socProvedores() {
+  const pl = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web';
+  const ls = CFG.loginSocial || {}; const ok = (p) => Store.mode === 'local' || ls[p] === true;
+  return (pl === 'android' ? ['google'] : ['apple', 'google']).filter(ok);
+}
+function socialHtml(criar) {
+  const ps = socProvedores(); if (!ps.length) return '';
+  const v = criar ? 'Criar conta' : 'Continuar';
+  const bt = { apple: `<button type="button" class="soc soc-apple" data-act="entrar-com" data-v="apple">${SOC_A}<span>${v} com a Apple</span></button>`,
+    google: `<button type="button" class="soc soc-google" data-act="entrar-com" data-v="google">${SOC_G}<span>${v} com o Google</span></button>` };
+  return `<div class="soc-grupo">${ps.map((p) => bt[p]).join('')}</div><p class="soc-termos keep">Ao continuar com ${ps.length > 1 ? 'a Apple ou o Google' : 'o Google'}, você aceita os <button type="button" class="lnk" data-act="terms">termos de uso e a política de privacidade</button>.</p><div class="soc-ou"><span>ou com e-mail</span></div>`;
+}
+async function socEntrar(p) {
+  try { S.authErr = ''; await Store.entrarCom(p); } catch (e) { S.authErr = (e && e.amigavel && e.message) || 'Não foi possível abrir o login agora.'; render(); }
+}
+// app das lojas: a volta do navegador chega por cifrao://auth
+(function socVolta() {
+  const A = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App; if (!A) return;
+  const trata = (u) => { if (u && /^cifrao:\/\/auth/.test(u)) Store.voltaOAuth(u).catch((e) => { S.authErr = e.message; render(); }); };
+  A.addListener('appUrlOpen', (e) => trata(e && e.url)); A.getLaunchUrl().then((r) => trata(r && r.url)).catch(() => {});
+})();

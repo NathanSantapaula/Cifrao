@@ -32,6 +32,7 @@ const Store = (() => {
     },
     async signOut() { lsSet('fp:out', '1'); /* mantém os dados; só encerra a sessão */ },
     async resetPassword() { throw erro('No modo demonstração não há senha para recuperar.'); },
+    async entrarCom() { throw erro('Na demonstração não há login: os dados ficam só neste aparelho.'); },
     async mfaEstado() { return { disponivel: false, ligado: false, pendente: false }; },
     async updatePassword() { throw erro('No modo demonstração não há senha.'); },
     onAuth() { /* sem eventos externos */ },
@@ -70,6 +71,7 @@ const Store = (() => {
       return Object.assign(erro('Não conseguimos enviar o e-mail de confirmação agora. Seus dados não foram perdidos: tente de novo em alguns minutos ou fale com o assessor.'), { email: true });
     }
     if (/Invalid login credentials/i.test(m)) return erro('E-mail ou senha incorretos.');
+    if (/provider is not enabled|Unsupported provider/i.test(m)) return erro('Esse jeito de entrar ainda não foi ligado. Use o e-mail e a senha por enquanto.');
     if (/mfa_verification_failed|mfa_challenge_expired/.test(code) || /invalid (totp|mfa)|challenge.*expired/i.test(m)) return erro('Código incorreto ou vencido. Confira o app autenticador e digite o código que está na tela agora.');
     if (/Email not confirmed/i.test(m)) return erro('Confirme seu e-mail antes de entrar. Procure a mensagem de confirmação na sua caixa de entrada.');
     if (/already registered|already been registered/i.test(m)) return erro('Este e-mail já tem conta. Entre ou recupere a senha.');
@@ -80,7 +82,7 @@ const Store = (() => {
     const ref = code || (/database error/i.test(m) ? 'erro no banco' : e && e.status ? 'status ' + e.status : '');
     return erro(`Não foi possível concluir agora. Tente novamente.${ref ? ` (motivo: ${ref})` : ''}`);
   };
-  const U = (u) => (u ? { id: u.id, email: u.email, nome: (u.user_metadata && u.user_metadata.nome) || '', whatsapp: (u.user_metadata && u.user_metadata.whatsapp) || '' } : null);
+  const U = (u) => (u ? { id: u.id, email: u.email, nome: (u.user_metadata && (u.user_metadata.nome || u.user_metadata.full_name || u.user_metadata.name)) || '', whatsapp: (u.user_metadata && u.user_metadata.whatsapp) || '' } : null);
   const need = ({ data, error }) => { if (error) throw error; return data; };
   const siteUrl = () => (CFG.siteUrl || (location.origin + location.pathname));
 
@@ -89,7 +91,9 @@ const Store = (() => {
     mode: 'cloud',
     async init() {
       if (!(window.supabase && window.supabase.createClient)) await loadScript(SUPABASE_JS, SUPABASE_SRI);
-      sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+      const nativo = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      // no app das lojas o login com Google/Apple volta por cifrao://auth?code=... (PKCE); no site segue o fluxo de sempre
+      sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !nativo, flowType: nativo ? 'pkce' : 'implicit' } });
       const { data } = await sb.auth.getSession();
       return U(data && data.session && data.session.user);
     },
@@ -108,6 +112,21 @@ const Store = (() => {
     onAuth(cb) { sb.auth.onAuthStateChange((event, session) => cb(event, U(session && session.user))); },
     // verificação em duas etapas (TOTP do Supabase): o login com senha dá nível aal1; quem tem um fator verificado precisa
     // do código do app autenticador para chegar ao aal2, e o banco (migration 009) só entrega os dados com aal2.
+    // entrar ou criar conta com Google ou Apple (OAuth do Supabase). Conta nova nasce no primeiro login, como no cadastro.
+    async entrarCom(provedor) {
+      const nativo = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      try {
+        const d = need(await sb.auth.signInWithOAuth({ provider: provedor, options: { redirectTo: nativo ? 'cifrao://auth' : siteUrl(), skipBrowserRedirect: nativo, queryParams: provedor === 'google' ? { prompt: 'select_account' } : undefined } }));
+        if (nativo) { const B = window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (B) await B.open({ url: d.url, presentationStyle: 'popover' }); else location.href = d.url; }
+      } catch (e) { throw mapErr(e); }
+    },
+    // volta do navegador no app: troca o código pela sessão (o onAuth avisa o app e o login segue, com 2FA se houver)
+    async voltaOAuth(url) {
+      const q = new URL(url.replace(/^cifrao:\/\//, 'https://x/')).searchParams; const B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser;
+      try { if (B) await B.close(); } catch (e) { /* já fechou */ }
+      if (q.get('error')) throw erro(q.get('error_description') || 'O login foi cancelado.');
+      if (q.get('code')) need(await sb.auth.exchangeCodeForSession(q.get('code')));
+    },
     async mfaEstado() {
       const n = need(await sb.auth.mfa.getAuthenticatorAssuranceLevel()); const l = need(await sb.auth.mfa.listFactors());
       const f = ((l && l.totp) || []).find((x) => x.status === 'verified');

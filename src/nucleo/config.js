@@ -14,7 +14,9 @@ window.FP_CONFIG = {
   agendaUrl: 'https://zcal.co/i/ioYEzB16',
   paymentUrl: 'https://mpago.li/22BFXTT',
   paymentUrlInvestidor: 'https://mpago.la/1XGSHzW', // link de pagamento do plano Investidor
-  pagamentoAuto: false, // true depois de publicar a Edge Function "pagamento" (docs/pagamento.md): assinatura mensal liberada na hora, sem comprovante
+  pagamentoAuto: false,
+  // Entrar/criar conta com Google e Apple: ligue cada um só depois de configurar o provedor no Supabase (docs/seguranca.md)
+  loginSocial: { google: false, apple: false }, // true depois de publicar a Edge Function "pagamento" (docs/pagamento.md): assinatura mensal liberada na hora, sem comprovante
   // App das lojas (compra dentro do app pelo RevenueCat). Chaves públicas do SDK (Project settings > API keys), não são segredo.
   // produtos: começo do id da assinatura em cada loja (o mesmo id na App Store e no Google Play).
   loja: { chaveIos: '', chaveAndroid: '', produtos: { investidor: 'cifrao_investidor', completo: 'cifrao_assessoria' } },

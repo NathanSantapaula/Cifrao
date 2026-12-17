@@ -4103,3 +4103,14 @@ body[data-ui="basico"] #teste-pn { bottom: calc(142px + env(safe-area-inset-bott
 .mfa-cods li::before { content: counter(cod); min-width: 1.4em; font: 600 11px var(--font); color: var(--ink-3); }
 .mfa-check { display: flex; align-items: flex-start; gap: 10px; font-size: 14px; line-height: 1.4; color: var(--ink-2); cursor: pointer; } .mfa-check input { width: 20px; height: 20px; margin: 0; accent-color: var(--accent); flex: none; }
 @media (max-width: 380px) { .mfa-cods li { font-size: 13px; padding: 8px; } }
+/* Entrar com Google e Apple: desenho oficial de cada marca (cores fixas por regra das marcas, como os logos de bancos) */
+.soc-grupo { display: grid; gap: 10px; margin: 18px 0 4px; }
+.soc { display: flex; align-items: center; justify-content: center; gap: 10px; height: 50px; padding: 0 18px; border-radius: 999px; cursor: pointer; font: 500 16px -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, var(--font); letter-spacing: -.01em; transition: transform 150ms ease-out, filter 150ms ease; }
+.soc:active { transform: scale(.98); } .soc svg { flex: none; width: 20px; height: 20px; }
+.soc-google { color: #1F1F1F; background: #FFFFFF; border: 1px solid #747775; font-family: Roboto, -apple-system, BlinkMacSystemFont, var(--font); }
+.soc-apple { color: #FFFFFF; background: #000000; border: 1px solid #000000; } .soc-apple svg { width: 19px; height: 19px; margin-top: -2px; }
+:root:not([data-theme="light"]) .soc-google { color: #E3E3E3; background: #131314; border-color: #8E918F; }
+:root:not([data-theme="light"]) .soc-apple { color: #000; background: #fff; border-color: #fff; }
+@media (hover: hover) and (pointer: fine) { .soc:hover { filter: brightness(.96); } }
+.soc-ou { display: flex; align-items: center; gap: 12px; margin: 14px 0 6px; font-size: 13px; color: var(--ink-3); } .soc-ou::before, .soc-ou::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.soc-termos { margin: 2px 0 0; font-size: 12.5px; line-height: 1.45; color: var(--ink-3); text-align: center; } .soc-termos .lnk { font-size: inherit; padding: 0; }

@@ -41,3 +41,17 @@ O cliente volta a entrar só com a senha e pode ligar o 2FA de novo no celular n
 Ao ligar o 2FA, o cliente recebe 10 códigos de uso único (só o SHA-256 fica no banco). Perdeu o celular: senha + um código
 desliga o 2FA (limite de 5 tentativas por hora). Publicar: rodar a 010 e `supabase functions deploy recuperar-2fa`.
 Testado em 18/12/2026 no projeto de teste: 37 de 37 (tests/banco/2fa-supabase.mjs) e o fluxo inteiro no app.
+
+## Entrar ou criar conta com Google e Apple
+Código pronto (`seguranca.js`, `Store.entrarCom`). Site e iPhone mostram os dois; o app Android, só o Google. Os botões só aparecem
+com `loginSocial: { google: true, apple: true }` em `config.js`, depois de configurar no Supabase (Authentication › Providers):
+- **Google:** Google Cloud Console › Credenciais › ID do cliente OAuth (Aplicativo da Web). URI de redirecionamento autorizado:
+  `https://amvxhgjtseeixhjwllkc.supabase.co/auth/v1/callback`. Cole o Client ID e o Client Secret no provedor Google do Supabase.
+- **Apple:** Apple Developer › Identifiers › Services ID (Sign in with Apple), domínio do site e o mesmo endereço de callback;
+  crie uma chave (Keys) com Sign in with Apple e informe Team ID, Key ID, Services ID e a chave no provedor Apple do Supabase.
+- Authentication › URL Configuration: acrescente `cifrao://auth` às Redirect URLs (volta do login no app das lojas).
+- Conta nova pelo Google/Apple entra direto no diagnóstico; o aceite dos termos aparece junto dos botões.
+
+## Produção (18/12/2026)
+Aplicadas no banco de produção: a parte que faltava do schema (recomendações, regra do consultor, espaço da leitura de PDF),
+003, 008, 009 e 010. Publicada a função `recuperar-2fa`. O site ainda não foi publicado (o banco novo funciona com o site atual).
