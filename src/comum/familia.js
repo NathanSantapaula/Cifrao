@@ -135,7 +135,7 @@ function famCartaoHtml(o) {
   const pe = o.codigo ? `<span class="fj-cc-pe"><span><small>Código do convite</small><b class="fj-cc-cod">${esc(o.codigo.slice(0, 4))}<i>·</i>${esc(o.codigo.slice(4))}</b></span><span class="fj-cc-fr"><small>vale</small><b>7 dias</b></span></span>`
     : `<span class="fj-cc-pe"><span><small>${esc(o.legenda || 'Quem entra paga')}</small><b>${famPrecoTxt(pl)}<em>/mês</em></b>${cheio ? `<s>${cheio}</s>` : ''}</span><span class="fj-cc-fr"><b>⅓</b><small>do preço</small></span></span>`;
   return `<div class="fj-cc-w"><div class="fj-cc${est ? ' ' + est[0] : ''}" data-fj-cc><span class="fj-cc-au" aria-hidden="true"></span><span class="fj-cc-holo" aria-hidden="true"></span>
-    <span class="fj-cc-t"><img class="fj-cc-ic" src="assets/img/icon-192.png" alt="" width="40" height="40"><span class="fj-cc-tit"><small>${esc((CFG.marca || '') + ' Família')}</small>${esc(o.titulo || 'Família')}</span>${est ? `<em class="fj-cc-st">${est[1]}</em>` : `<em class="fj-cc-pl">${esc(nomePlano(pl))}</em>`}</span>
+    <span class="fj-cc-t"><img class="fj-cc-ic" src="assets/img/icon-192.png" alt="" width="40" height="40"><span class="fj-cc-tit">${esc(o.titulo || 'Família')}</span>${est ? `<em class="fj-cc-st">${est[1]}</em>` : `<em class="fj-cc-pl">${esc(nomePlano(pl))}</em>`}</span>
     <span class="fj-cc-r">${rostos}</span>${pe}</div></div>`;
 }
 // inclinação do cartão (dedo, mouse); ao soltar volta com mola pelo CSS
