@@ -140,7 +140,7 @@ function saInicio() {
   const fam = famAtiva() ? saCard('w6 fam-w', 'Família', saLk(basIr('familia'), 'Pessoas'), famResumoHtml(m, m)) : '';
   const cards = [patr, obj, inds, provC, comp].concat(fam ? [fam, orc, aa.replace('class="sa-c w6', 'class="sa-c w12')] : [aa, orc]).concat([
     saCard('w12', 'Atividade recente', saLk('data-act="nav" data-view="despesas"', 'Ver todos os gastos'), saTabela('ativ', SA_COLS_LANC, saLancLinhas(saLancMes(m).slice(0, 8)))),
-  ];
+  ]);
   return `<div class="sa2" data-aba="inicio">${hero}<div class="sa-folha2">${trilhaHtml()}<div class="sa-grid">${cards.join('')}</div></div></div>`;
 }
 
