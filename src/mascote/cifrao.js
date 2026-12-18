@@ -768,19 +768,25 @@ function amostra(medidor, d) {
   let k = 0, best = 9; p.forEach(([x, y], i) => { const g = Math.abs(Math.atan2(y - 520, x - 500) + Math.PI / 2); if (g < best) { best = g; k = i; } });
   return p.slice(k).concat(p.slice(0, k));
 }
+// as marcas de "pisca" ficam sempre fora da forma: empurra para cima e para a direita até sobrar folga
+const MARCAS_P = [[760, 215], [815, 150], [815, 275], [890, 245], [700, 165], [712, 95]];
+function marcasFora(pts) {
+  for (let t = 0; t <= 320; t += 10) { const dx = t * .6, dy = -t * .8; if (MARCAS_P.every(([x, y]) => pts.every(([u, v]) => Math.hypot(x + dx - u, y + dy - v) > 80))) return [dx, dy]; }
+  return [192, -256];
+}
 function preparaFormas() {
   const s = document.createElementNS(NS, 'svg'), m = document.createElementNS(NS, 'path');
   s.setAttribute('style', 'position:absolute;width:0;height:0;visibility:hidden'); s.append(m); document.body.append(s);
-  for (const f of Object.values(FORMAS)) { f.pts = amostra(m, f.d); f.cad ??= 0; f.moe ??= 0; f.esp ??= 0; }
+  for (const f of Object.values(FORMAS)) { f.pts = amostra(m, f.d); f.cad ??= 0; f.moe ??= 0; f.esp ??= 0; f.mk = marcasFora(f.pts); }
   s.remove();
 }
-const snap = (n) => { const F = FORMAS[n]; return { pts: F.pts, olho: F.olho, cad: F.cad, moe: F.moe, esp: F.esp }; };
+const snap = (n) => { const F = FORMAS[n]; return { pts: F.pts, olho: F.olho, cad: F.cad, moe: F.moe, esp: F.esp, mk: F.mk }; };
 function estadoForma(a) {
   const F = FORMAS[a.forma], t = Math.min(1, a.mt), D = a.de;
   if (t >= 1) return snap(a.forma);
   const w = 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2, l = ease(t), M = (x, y, k) => x + (y - x) * k; // w: ease-out-back, passa do ponto e assenta.
   return { pts: D.pts.map((p, i) => [M(p[0], F.pts[i][0], w), M(p[1], F.pts[i][1], w)]), olho: D.olho.map((v, i) => M(v, F.olho[i], l)),
-    cad: M(D.cad, F.cad, l), moe: M(D.moe, F.moe, l), esp: M(D.esp, F.esp, l) };
+    cad: M(D.cad, F.cad, l), moe: M(D.moe, F.moe, l), esp: M(D.esp, F.esp, l), mk: [M(D.mk[0], F.mk[0], l), M(D.mk[1], F.mk[1], l)] };
 }
 const pedir = (a, nome) => { if (nome === a.pedido) return; a.pedido = nome; virar(a, nome); };
 function virar(a, nome) {
@@ -936,14 +942,14 @@ function desenhar(a, act) {
   a.face.setAttribute('opacity', String(vis1 * vis1 * (3 - 2 * vis1) * (1 - dot)));
   a.face.setAttribute('transform', `translate(${sy * 200} ${-sp * 200}) translate(478 413) scale(${cy} ${cp}) translate(-478 -413)`);
   a.fxface.setAttribute('transform', a.face.getAttribute('transform')); a.fxface.setAttribute('opacity', a.face.getAttribute('opacity'));
-  a.marcas.setAttribute('opacity', String(act.marcas * (1 - dot)));
+  a.marcas.setAttribute('opacity', String(act.marcas * (1 - dot))); a.marcas.setAttribute('transform', `translate(${f.mk[0]} ${f.mk[1]})`);
   a.duvida.setAttribute('opacity', String(act.duvida * (1 - dot)));
   // Olhos ovais e inclinados, como no desenho.
   const [lx, ly, rx, ry, tilt, k] = f.olho;
   const bo = (persoDe(a).bochecha || 0) * (1 - (act.leftWink + act.rightWink) * .2); mostraEl(a.bl, bo > .01); mostraEl(a.br, bo > .01);
   if (bo > .01) { a.bl.setAttribute('transform', `translate(${lx - 40 * k} ${ly + 120 * k}) rotate(${tilt})`); a.br.setAttribute('transform', `translate(${rx + 40 * k} ${ry + 120 * k}) rotate(${tilt})`); a.bl.setAttribute('opacity', String(.5 * bo)); a.br.setAttribute('opacity', String(.5 * bo)); }
   itens(a, act, f, dot);
-  for (let [side, cx, oy, wink, smile, ey] of [['left', lx, ly, act.leftWink, act.leftEyeSmile, act.leftEyeScaleY], ['right', rx, ry, act.rightWink, act.rightEyeSmile, act.rightEyeScaleY]]) {
+  for (let [side, cx, oy, wink, smile, ey] of [['left', lx, ly, act.leftWink, act.leftEyeSmile, act.leftEyeScaleY], ['right', rx, ry, Math.max(act.rightWink, Math.min(1, act.marcas * 1.2)), act.rightEyeSmile, act.rightEyeScaleY]]) {
     const fc = (side === 'left' ? a.fechaL : a.fechaR) || 0; wink = Math.max(wink, Math.min(1, fc / .55));
     const w = Math.max(.5, 90 * k * act.eyeScaleX), h = Math.max(.5, 154 * k * ey * Math.max(.06, 1 - wink * .94));
     const sp2 = (side === 'left' ? -70 : 70) * (act.eyeSpacing - 1);
@@ -1000,7 +1006,7 @@ function efeitos(a, act, t, f) {
     z.setAttribute('transform', `translate(${690 + c * 210} ${250 - c * 250}) rotate(${-12 + c * 20}) scale(${.5 + c * .9})`); z.setAttribute('opacity', String(onda(c))); });
   if (fx(a.notas, act.notas)) [...a.notas.children].forEach((z, i) => { const c = ciclo(t * .6 + i / 2);
     z.setAttribute('transform', `translate(${(i ? 800 : 230) + Math.sin(c * 8) * 30} ${300 - c * 300}) rotate(${Math.sin(c * 6) * 18}) scale(${.6 + c * .5})`); z.setAttribute('opacity', String(onda(c))); });
-  if (fx(a.exclama, act.exclama)) a.exclama.setAttribute('transform', `translate(850 260) scale(${Math.sqrt(Math.min(1, act.exclama)) * (1 + .07 * Math.sin(t * 18))}) translate(0 -20)`);
+  if (fx(a.exclama, 0)) a.exclama.setAttribute('transform', `translate(850 260) scale(${Math.sqrt(Math.min(1, act.exclama)) * (1 + .07 * Math.sin(t * 18))}) translate(0 -20)`);
   if (fx(a.moedas, act.moedas)) [...a.moedas.children].forEach((m, i) => { const c = ciclo(t * .7 + i / 6);
     m.setAttribute('transform', `translate(${90 + (i * 173) % 840} ${-260 + c * 1400}) rotate(${i * 40 + t * 90}) scale(${Math.cos(t * 6 + i) * .9} .9)`); m.setAttribute('opacity', String(c < .85 ? 1 : (1 - c) / .15)); });
   if (fx(a.pontos, act.pontos)) { const [lx, ly, rx, ry] = f.olho, mx = (lx + rx) / 2, my = Math.max(ly, ry) + 165 * f.olho[5];
