@@ -78,11 +78,15 @@ body {
 /* alça das folhas: só o traço; a faixa cinza que ficava atrás dele (::before) cobria o vidro do topo */
 :root body .bas-gp-alca::before { content: none !important; display: none !important; }
 
-/* botões azuis (Salvar, Criar, Usar...): o mesmo vidro, tingido no azul da cor de destaque */
-:root:root:root body .btn.primary { color: #fff !important; border: 1px solid rgba(255, 255, 255, .22) !important; background-clip: padding-box !important;
-  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), radial-gradient(40% 60% at 50% 0%, rgba(255, 255, 255, .22), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .03) 45%, transparent 70%), color-mix(in srgb, var(--accent) 84%, transparent) !important;
+/* botões azuis (Salvar, Criar, Ver retrospectiva...): o mesmo vidro translúcido dos outros, tingido de azul */
+:root:root:root:root:root:root body :is(.btn.primary, .bas-sn-bt.prim) { --vd-azul: var(--bas-tom-2, var(--accent)); color: #fff !important; border: 1px solid color-mix(in srgb, var(--vd-azul) 45%, rgba(255, 255, 255, .25)) !important; background-clip: padding-box !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), radial-gradient(38% 60% at 55% 0%, rgba(255, 255, 255, .16), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .1) 0%, rgba(255, 255, 255, .02) 45%, transparent 70%),
+    radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, var(--vd-azul) 60%, transparent), transparent 70%), radial-gradient(70% 120% at 100% 100%, color-mix(in srgb, var(--vd-azul) 45%, transparent), transparent 70%), color-mix(in srgb, var(--vd-azul) 48%, rgba(10, 14, 40, .5)) !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .4), inset 0 -12px 22px -14px rgba(0, 0, 40, .4), 0 14px 28px -18px color-mix(in srgb, var(--accent) 60%, transparent) !important; }
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3), inset 0 -12px 22px -14px color-mix(in srgb, var(--vd-azul) 45%, transparent), 0 14px 28px -18px color-mix(in srgb, var(--vd-azul) 55%, transparent) !important; }
+:root[data-theme="light"]:root:root:root:root:root:root body :is(.btn.primary, .bas-sn-bt.prim) { color: color-mix(in srgb, var(--vd-azul) 70%, #000) !important; border-color: rgba(255, 255, 255, .8) !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), radial-gradient(38% 60% at 55% 0%, rgba(255, 255, 255, .7), transparent 72%), radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, var(--vd-azul) 22%, transparent), transparent 70%), color-mix(in srgb, var(--vd-azul) 16%, rgba(255, 255, 255, .55)) !important;
+  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px rgba(255, 255, 255, .5), 0 14px 28px -18px color-mix(in srgb, var(--vd-azul) 45%, transparent) !important; }
 
 /* widgets do Início todos iguais: sem o brilho colorido próprio no canto (Cartão, Gasto e Entrou do mês, Patrimônio) */
 :root body .card.bas-wg::before { content: none !important; }
