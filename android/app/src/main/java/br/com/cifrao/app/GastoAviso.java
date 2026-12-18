@@ -58,7 +58,20 @@ public class GastoAviso extends android.content.BroadcastReceiver {
                 .addAction(0, "Anotar", acao(c, OK, cid, nid))
                 .addAction(0, "Ignorar", acao(c, NAO, cid, nid));
             ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(nid, n.build());
-        } catch (SecurityException e) { /* sem permissão de notificação: fica só na caixa A confirmar */ } catch (Exception ignorada) { }
+        } catch (SecurityException e) { /* sem permissão de notificação: fica só na caixa A confirmar */ } catch (Exception e) { android.util.Log.w("CifraoCaptura", "aviso do gasto", e); }
+    }
+
+    // aviso do banco escondido pelo Android (parece código): avisa a compra e abre o gasto novo; o valor o cliente digita
+    static void oculto(Context c, String pkg) {
+        try {
+            canal(c); int nid = ("oculto" + pkg).hashCode();
+            Intent abrir = new Intent(Intent.ACTION_VIEW, Uri.parse("cifrao://abrir/gasto"), c, MainActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
+            NotificationCompat.Builder n = new NotificationCompat.Builder(c, CANAL).setSmallIcon(R.drawable.ic_stat_cifrao).setColor(0xFF1C3CF0)
+                .setContentTitle("Compra no " + banco(c, pkg)).setContentText("Toque para anotar o valor no Cifrão")
+                .setCategory(NotificationCompat.CATEGORY_RECOMMENDATION).setAutoCancel(true).setOnlyAlertOnce(true)
+                .setContentIntent(PendingIntent.getActivity(c, nid, abrir, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+            ((NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE)).notify(nid, n.build());
+        } catch (Exception ignorada) { }
     }
 
     @Override

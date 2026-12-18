@@ -675,7 +675,7 @@ function basGastos() {
   const gBt = `<button class="bas-mais" data-act="bas-gm-pop">Ver entradas e gastos do ano</button>`;
   secs.ultimos = basSecao('Últimos gastos', '', `<div class="card bas-inv-bl bas-gm-w">${todos.length ? `<ul class="bas-ult">${todos.slice(0, 5).map(linha).join('')}</ul>` : `<div class="bas-inv-vz"><b>Nenhum gasto ${esc(basJanFrase())}</b><small>Quando você gastar, aparece aqui.</small></div>`}${gBt}</div>`);
   return `<div class="bas-pg bas-pg-g"><div class="bas-gt-bg">${basTopo()}
-    ${basGastoTopoHtml(sai, orc)}</div><div class="bas-gt-folha">${basNaBarra('entradas') ? '' : `<div class="bas-pg-per bas-gt-acoes"><button class="bas-circ bas-en-bt" ${basIr('entradas')}>${I_ENTRADA}<span>Entradas</span></button></div>`}${basOrdenar('gastos', secs)}</div></div>`;
+    ${basGastoTopoHtml(sai, orc)}</div><div class="bas-gt-folha">${basNaBarra('entradas') ? '' : `<div class="bas-pg-per bas-gt-acoes"><button class="bas-circ bas-en-bt" ${basIr('entradas')}>${I_ENTRADA}<span>Entradas</span></button></div>`}${anGastosAtalho()}${basOrdenar('gastos', secs)}</div></div>`;
 }
 // toque num arco ou na legenda: destaca a categoria e mostra o valor no centro, sem redesenhar; o segundo toque abre
 function basArco(el) {

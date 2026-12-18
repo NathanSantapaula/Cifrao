@@ -41,6 +41,9 @@ public class CapturaPlugin extends Plugin {
 
     @PluginMethod
     public void abrirAjustes(PluginCall call) {
+        // o aviso "Gasto para anotar" precisa da permissão de notificação (Android 13+); pede junto, antes de ir aos ajustes
+        if (android.os.Build.VERSION.SDK_INT >= 33 && androidx.core.content.ContextCompat.checkSelfPermission(getContext(), android.Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED)
+            androidx.core.app.ActivityCompat.requestPermissions(getActivity(), new String[] { android.Manifest.permission.POST_NOTIFICATIONS }, 73);
         Intent i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS);
         if (android.os.Build.VERSION.SDK_INT >= 30) {
             i = new Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS);

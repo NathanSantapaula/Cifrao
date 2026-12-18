@@ -405,8 +405,9 @@ function capRegistrar(o) {
   if (capLista().some((x) => x.valor === c.valor && x.loja === c.loja && x.data === c.data)) return null; // o mesmo aviso repetido
   const plan = S.plans[+c.data.slice(0, 4)]; // já veio pelo Open Finance: não precisa confirmar
   if (plan && (plan.lancamentos || []).some((l) => (l.origem === 'pluggy' || l.origem === 'captura') && capCasa(c, l.data, l.valor, l.inst))) return null;
-  S.profile.capturados = capLista().concat(c); touch('profile'); ofRepinta();
-  toastAcao(`Gasto de ${brl(c.valor)} em ${c.loja} para confirmar.`, 'Ver', ofAbrir); return c;
+  if (c.origem === 'atalho') S.profile.capAtalho = true; // o atalho do iPhone funcionou: a tela Anotar gastos sozinho mostra ligado
+  S.profile.capturados = capLista().concat(c); touch('profile'); ofRepinta(); if (typeof anRepinta === 'function') anRepinta();
+  toastAcao(`Gasto de ${brl(c.valor)} em ${c.loja} para confirmar.`, 'Ver', () => (modoBasico() ? basAbrir('anotar') : ofAbrir())); return c;
 }
 window.cifraoCapturar = capRegistrar; // o plugin nativo do Android chama esta função com o texto da notificação
 function capSalvarAnos(anos) { anos.forEach((y) => { if (y === S.year) touch('plan'); else savePlanNow(y).catch(() => toast('Não foi possível salvar o ano ' + y + '. Tente de novo.')); }); }
@@ -418,7 +419,7 @@ function capConfirmar(id) {
   S.profile.capturados = capLista().filter((x) => x.id !== id); touch('profile'); ofRepinta(); render();
   toast(`Confirmado em ${t.area || 'Outros'}.`);
 }
-function capDescartar(id) { S.profile.capturados = capLista().filter((x) => x.id !== id); touch('profile'); ofRepinta(); toast('Gasto descartado.'); }
+function capDescartar(id) { S.profile.capturados = capLista().filter((x) => x.id !== id); touch('profile'); ofRepinta(); if (typeof anRepinta === 'function') anRepinta(); toast('Gasto descartado.'); }
 // Open Finance chegou: o capturado que ainda esperava some da caixa (o banco confirmou); o que já estava no app (capturado e
 // confirmado, lançado à mão ou de arquivo) vira um só com o do banco: não entra de novo, e o manual sem cartão ganha o cartão
 function capCasar(rows) {
@@ -444,7 +445,7 @@ const capDoLink = (url) => { try { const u = new URL(url); const q = u.searchPar
 // roda quando o perfil e o planejamento já carregaram (link que abre o app frio chega antes do login terminar)
 function capQuando(fn) { let n = 0; const t = setInterval(() => { if (S.profile && S.plan) { clearInterval(t); fn(); } else if (++n > 120) clearInterval(t); }, 500); }
 // app de banco (pacote do Android) → instituição do cartão; carteira digital sem banco no nome fica sem cartão
-const CAP_APPS = { 'com.nu.': 'nubank', 'com.itau': 'itau', 'br.com.itau': 'itau', 'bradesco': 'bradesco', 'santander': 'santander', 'br.com.bb.': 'bb', 'caixa': 'caixa', 'br.com.xp.': 'xp', 'btgpactual': 'btg', 'intermedium': 'inter', 'c6bank': 'c6', 'picpay': 'picpay', 'mercadopago': 'mercadopago', 'sicoob': 'sicoob', 'ifood': 'ifood' };
+const CAP_APPS = { 'com.nu.': 'nubank', 'com.itau': 'itau', 'br.com.itau': 'itau', 'bradesco': 'bradesco', 'santander': 'santander', 'br.com.bb.': 'bb', 'caixa': 'caixa', 'br.com.xp.': 'xp', 'btgpactual': 'btg', 'intermedium': 'inter', 'c6bank': 'c6', 'picpay': 'picpay', 'mercadopago': 'mercadopago', 'sicoob': 'sicoob', 'ifood': 'ifood', 'neon': 'neon', 'uol.ps': 'pagbank', 'bancopan': 'pan', 'sicredi': 'sicredi', 'banrisul': 'banrisul', 'btg.': 'btg', 'agibank': 'agibank', 'br.com.bv': 'bv', 'safra': 'safra', 'original': 'original' };
 const capInstDoApp = (pkg, texto) => { const k = Object.keys(CAP_APPS).find((x) => String(pkg || '').includes(x)); return k ? CAP_APPS[k] : ofInstPorNome(texto, ''); };
 const capNativo = () => window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins ? window.Capacitor.Plugins : null;
 const capPlugin = () => { const p = capNativo(); return p && window.Capacitor.getPlatform() === 'android' ? p.Captura : null; };
@@ -472,6 +473,8 @@ function capHtml() {
 }
 // como ligar a captura: fica no fim da tela, fechado (não é o assunto principal de Contas conectadas)
 function capComoHtml() {
+  // no App a captura tem a tela própria (anotar.js): aqui fica só o caminho até ela
+  if (typeof modoBasico === 'function' && modoBasico() && typeof basTelaAnotar === 'function') return `<button type="button" class="card an-faixa" data-an="abrir"><span class="an-faixa-ic">${OF_IC.raio}</span><span class="bas-n"><b>Anotar gastos sozinho</b><small>Cada compra no celular vira um gasto para você confirmar.</small></span>${I.chev}</button>`;
   return `<details class="of-como"><summary><span class="of-aviso-ic">${OF_IC.raio}</span><span><b>Capturar gastos na hora</b><small>Cada compra no cartão do celular aparece aqui para você confirmar.</small></span></summary>
       <div class="of-como-c"><p><b>iPhone</b> · No app Atalhos, toque em Automação, depois em Nova automação e escolha <b>Transação</b> (seus cartões da Carteira). Em seguida, adicione a ação <b>Abrir URL</b> com o endereço abaixo, trocando VALOR, LOJA e CARTÃO pelas variáveis Valor, Comerciante e Cartão da transação.</p>
         <code class="of-link">${esc(capLinkAtalho())}</code><button type="button" class="btn sm" data-act="cap-copiar">Copiar endereço</button>

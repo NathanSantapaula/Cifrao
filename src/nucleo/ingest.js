@@ -354,10 +354,13 @@
     if (/estorn|reembols|pix recebid|transfer[eê]ncia recebid|dep[oó]sito|cr[eé]dito em conta|fatura (fechou|dispon)|pagamento (da fatura|recebido)|recusad|negad|n[aã]o aprovad/i.test(t)) return null;
     const m = /R\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{2})|\d+(?:[.,]\d{2})?)/i.exec(t); if (!m) return null;
     const valor = numeroBR(m[1]); if (!(valor > 0) || valor > 1e6) return null;
-    const depois = t.slice(m.index + m[0].length); const antes = t.slice(0, m.index);
-    let loja = (/^\s*(?:aprovad[ao]\s+)?(?:em|no|na|at)\s+(.+?)(?:\s+(?:em|no dia|às|as|com o cart[aã]o|com cart[aã]o|para o cart[aã]o|no cart[aã]o|cart[aã]o final|com final|final)\s|[.,;!]\s|[.!]?$)/i.exec(depois) || /(?:em|no|na)\s+([^,.;]+?)\s*[:\-–]?\s*$/i.exec(antes) || [])[1] || '';
+    const antes = t.slice(0, m.index);
+    // loja: o primeiro "em/no(a)/para/a <nome>" que não seja data, cartão ou valor (cada banco põe numa ordem)
+    const RUIM = /^(?:\d|o\s|seu\s|sua\s|cart[aã]o|valor|d[eé]bito|cr[eé]dito|conta|r\$|\$)/i;
+    const re = /(?:^|[\s,])(?:em|no\(a\)|no|na|para|a|at)\s+([^,;!]+?)(?=\s+(?:em|no dia|dia|às|as|com|para o|no seu|na sua|no cart[aã]o|no d[eé]bito|no cr[eé]dito|cart[aã]o|final|aprovad[ao])\s|\s+aprovad[ao][.!]?$|[,;!:]|\.(?:\s|$)|$)/gi;
+    let loja = ''; let mm; while ((mm = re.exec(t))) { const c = mm[1].trim(); if (c && !RUIM.test(c) && !/R\$/.test(c)) { loja = c; break; } }
     // carteira digital: a loja vem no título, antes do valor ("IFOOD R$ 58,90 com Nubank")
-    const tit = antes.replace(/[:\-–·|]\s*$/, '').trim(); if (!loja && tit && tit.length <= 40 && !/compra|aprovad|cart[aã]o|pagamento|apple pay|google|wallet|carteira|transa[cç]/i.test(tit)) loja = tit;
+    const tit = antes.replace(/[:\-–·|]\s*$/, '').trim(); if (!loja && tit && tit.length <= 40 && !/compra|aprovad|cart[aã]o|pagamento|pagou|apple pay|google|wallet|carteira|transa[cç]/i.test(tit)) loja = tit;
     loja = loja.replace(/\s+(?:foi aprovad[ao]|aprovad[ao]).*$/i, '').trim().slice(0, 60);
     return { valor: r2(valor), loja: loja || 'Compra no cartão' };
   }

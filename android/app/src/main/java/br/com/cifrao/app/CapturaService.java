@@ -30,6 +30,7 @@ public class CapturaService extends NotificationListenerService {
         "br.com.banrisul", "br.com.caixa", "com.btg.pactual", "br.com.xp.cartao", "com.agibank", "br.com.bv", "br.com.safra",
         "com.google.android.apps.walletnfcrel", "com.samsung.android.spay"
     };
+    private static final Pattern OCULTO = Pattern.compile("sensitive|sens[ií]ve|oculto|hidden", Pattern.CASE_INSENSITIVE);
     private static final Pattern DINHEIRO = Pattern.compile("R\\$\\s*\\d");
 
     static boolean monitorado(String pkg) {
@@ -41,13 +42,17 @@ public class CapturaService extends NotificationListenerService {
     @Override
     public void onNotificationPosted(StatusBarNotification sbn) {
         try {
-            if (!monitorado(sbn.getPackageName())) return;
+            // build de teste também aceita o shell, para o teste no emulador (adb shell cmd notification post)
+            boolean teste = (getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_DEBUGGABLE) != 0 && "com.android.shell".equals(sbn.getPackageName());
+            if (!teste && !monitorado(sbn.getPackageName())) return;
             Bundle ex = sbn.getNotification().extras;
             String titulo = String.valueOf(ex.getCharSequence(Notification.EXTRA_TITLE, ""));
             CharSequence big = ex.getCharSequence(Notification.EXTRA_BIG_TEXT);
             String texto = String.valueOf(big != null ? big : ex.getCharSequence(Notification.EXTRA_TEXT, ""));
             String tudo = (titulo + " " + texto).trim();
-            if (!DINHEIRO.matcher(tudo).find()) return; // só o que tem valor em reais; a leitura fina é no app (lerAvisoGasto)
+            // Android 15+: aviso com número parecido com código (ex.: "final 1234") chega escondido para apps de terceiros.
+            // Sem valor para ler: o Cifrão avisa a compra e abre o gasto novo já no banco certo
+            if (!DINHEIRO.matcher(tudo).find()) { if (OCULTO.matcher(texto).find() && !MainActivity.naTela) GastoAviso.oculto(this, sbn.getPackageName()); return; } // só o que tem valor em reais; a leitura fina é no app (lerAvisoGasto)
             JSONObject o = new JSONObject();
             o.put("app", sbn.getPackageName());
             o.put("texto", tudo.length() > 400 ? tudo.substring(0, 400) : tudo);
@@ -56,7 +61,7 @@ public class CapturaService extends NotificationListenerService {
             guardar(this, o);
             CapturaPlugin.avisar(o);
             if (!MainActivity.naTela) GastoAviso.mostrar(this, o); // com o app aberto, o próprio app já mostra
-        } catch (Exception ignorada) { /* notificação fora do padrão: segue sem capturar */ }
+        } catch (Exception e) { android.util.Log.w("CifraoCaptura", "aviso fora do padrão", e); /* segue sem capturar */ }
     }
 
     static synchronized void guardar(Context ctx, JSONObject o) throws Exception {

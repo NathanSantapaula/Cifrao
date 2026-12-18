@@ -1,0 +1,49 @@
+/* Anotar gastos sozinho (anotar.js): vidro, azul da marca e telas de celular desenhadas em cada passo */
+.an { display: grid; gap: 18px; padding: 4px 16px 32px; }
+.an-hero { position: relative; overflow: hidden; display: grid; gap: 8px; padding: 22px 20px; border-radius: var(--r-xl); color: #fff;
+  background: radial-gradient(120% 90% at 85% 0%, rgba(28, 60, 240, .55), transparent 60%), linear-gradient(160deg, #02040f, #050a36 45%, #0b1a8f 80%, #1c3cf0); box-shadow: var(--shadow-lg); }
+.an-hero::after { content: ""; position: absolute; inset: 0; background: var(--reflexo); pointer-events: none; }
+.an-hero b { font-size: 24px; letter-spacing: -.02em; } .an-hero p { margin: 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .78); }
+.an-hero-ic { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(10px); }
+.an-hero-ic svg { width: 24px; height: 24px; }
+.an-st { justify-self: start; display: inline-flex; align-items: center; gap: 8px; margin-top: 4px; padding: 6px 12px; border-radius: var(--r-pill); font-size: 13px; font-weight: 650; background: rgba(255, 255, 255, .12); }
+.an-st i { width: 8px; height: 8px; border-radius: 50%; background: rgba(255, 255, 255, .5); }
+.an-hero.on .an-st i { background: #34c759; box-shadow: 0 0 0 0 rgba(52, 199, 89, .6); animation: an-pulso 2s infinite; }
+@keyframes an-pulso { 70% { box-shadow: 0 0 0 8px rgba(52, 199, 89, 0); } 100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0); } }
+.an-sec { display: grid; gap: 10px; } .an-h { margin: 0; font-size: 17px; display: flex; align-items: center; gap: 8px; color: var(--ink); }
+.an-txt { margin: 0; font-size: 14px; line-height: 1.5; color: var(--ink-2); }
+.an-ps { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.an-p { display: grid; grid-template-columns: 30px 1fr; gap: 12px; padding: 14px; border-radius: var(--r-lg); background: var(--glass); border: 1px solid var(--glass-border); backdrop-filter: blur(var(--blur, 18px)); box-shadow: var(--shadow); }
+.an-p-n { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; font-weight: 700; font-size: 14px; color: #fff; background: linear-gradient(160deg, #0b1a8f, #1c3cf0); }
+.an-p-c { min-width: 0; } .an-p-c b { font-size: 15px; color: var(--ink); } .an-p-c p { margin: 4px 0 0; font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+/* tela de celular desenhada */
+.an-cel { position: relative; margin-top: 12px; max-width: 250px; padding: 22px 12px 12px; border-radius: 26px; background: var(--surface-2); border: 6px solid var(--ink); box-shadow: var(--shadow); }
+.an-cel-n { position: absolute; top: 6px; left: 50%; width: 54px; height: 9px; border-radius: 9px; background: var(--ink); transform: translateX(-50%); }
+.an-cel-h { display: block; margin: 2px 4px 8px; font-size: 15px; color: var(--ink); }
+.an-cel-r { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 36px; padding: 6px 10px; margin-top: 6px; border-radius: 10px; font-size: 13px; color: var(--ink-2); background: var(--surface); }
+.an-cel-r span { min-width: 0; overflow-wrap: anywhere; }
+.an-cel-r.on { color: var(--ink); font-weight: 650; outline: 2px solid var(--bas-tom-2, #1428f5); }
+.an-cel-r.var { font-family: ui-monospace, Menlo, monospace; font-size: 11.5px; line-height: 1.6; color: var(--ink); }
+.an-v { font-style: normal; padding: 1px 6px; border-radius: 6px; color: #fff; background: var(--bas-tom-2, #1428f5); font-family: -apple-system, system-ui, sans-serif; font-weight: 600; }
+.an-tg { flex: none; width: 36px; height: 22px; border-radius: 11px; background: #34c759; position: relative; }
+.an-tg::after { content: ""; position: absolute; top: 2px; right: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.an-dedo { flex: none; width: 18px; height: 18px; border-radius: 50%; background: var(--bas-tom-2, #1428f5); opacity: .35; animation: an-toque 1.6s infinite; }
+@keyframes an-toque { 50% { transform: scale(.6); opacity: .8; } }
+.an-url { display: grid; gap: 8px; padding: 12px; border-radius: var(--r-md); background: var(--surface-2); }
+.an-url code { font-size: 12.5px; overflow-wrap: anywhere; color: var(--ink); }
+.an-url .btn { justify-self: start; display: inline-flex; gap: 6px; align-items: center; } .an-url .btn svg { width: 16px; height: 16px; }
+.an-bts { display: grid; gap: 10px; }
+.an-cta { width: 100%; justify-content: center; text-align: center; text-decoration: none; }
+.an-lnk { justify-self: center; border: 0; background: none; font: inherit; font-size: 14px; font-weight: 600; color: var(--accent); padding: 8px; }
+.an-chips { display: flex; flex-wrap: wrap; gap: 6px; } .an-chips span { padding: 6px 10px; border-radius: var(--r-pill); font-size: 13px; color: var(--ink-2); background: var(--glass); border: 1px solid var(--glass-border); }
+.an-priv { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 14px; } .an-priv span svg { width: 22px; height: 22px; color: var(--pos); }
+.an-priv p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); } .an-priv b { color: var(--ink); }
+.an-vz { display: grid; gap: 4px; padding: 16px; text-align: center; } .an-vz small { color: var(--ink-3); font-size: 13.5px; line-height: 1.45; }
+.an-caixa { padding: 4px 8px; }
+/* faixa (Gastos, Contas conectadas) */
+.an-faixa { display: flex; align-items: center; gap: 12px; width: 100%; margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--glass-border); font: inherit; text-align: left; color: var(--ink); cursor: pointer; }
+.an-faixa .bas-n { flex: 1; min-width: 0; display: grid; } .an-faixa small { color: var(--ink-3); font-size: 13px; }
+.an-faixa-ic { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 12px; color: #fff; background: linear-gradient(160deg, #0b1a8f, #1c3cf0); }
+.an-faixa-ic svg { width: 20px; height: 20px; } .an-faixa > svg { width: 16px; height: 16px; color: var(--ink-3); }
+.an-faixa.tem { outline: 2px solid var(--bas-tom-2, #1428f5); }
+@media (prefers-reduced-motion: reduce) { .an-hero.on .an-st i, .an-dedo { animation: none; } }

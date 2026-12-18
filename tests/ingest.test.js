@@ -148,6 +148,24 @@ ok(av('Compra aprovada de R$ 58,90 em IFOOD *RESTAURANTE.').valor === 58.9 && av
 ok(av('Apple Pay: R$ 1.234,50 em Uber').valor === 1234.5 && av('Apple Pay: R$ 1.234,50 em Uber').loja === 'Uber', 'Aviso: milhar e loja no fim');
 ok(av('Compra de R$ 23,50 APROVADA em PADARIA SOL com o cartão final 1234').loja === 'PADARIA SOL', 'Aviso: corta o final do cartão');
 ok(av('Compra de R$ 58,90 APROVADA em IFOOD para o cartão com final 1234').loja === 'IFOOD' && av('IFOOD R$ 58,90 com Nubank •••• 9876').loja === 'IFOOD' && av('Google Wallet: R$ 12,00').loja === 'Compra no cartão', 'Aviso: formato Nubank e carteira digital');
+// textos de notificação de cada banco (formato de cada app; a loja é o que vai para a caixa A confirmar)
+[['Nubank', 'Compra de R$ 58,90 APROVADA em IFOOD *RESTAURANTE para o cartão com final 1234.', 58.9, 'IFOOD *RESTAURANTE'],
+  ['Itaú', 'Itaú Cartões: Compra aprovada no cartão final 1234, de R$ 45,90, em 18/12/2026 às 12:34, em PADARIA BOM PAO.', 45.9, 'PADARIA BOM PAO'],
+  ['Bradesco', 'BRADESCO CARTOES: COMPRA APROVADA NO CARTAO FINAL 1234 EM 18/12/2026 12:34. VALOR DE R$ 89,90 NO(A) DROGASIL 123.', 89.9, 'DROGASIL 123'],
+  ['Santander', 'Santander: Compra aprovada no cartão final 1234, valor R$ 32,00, em UBER *TRIP, dia 18/12 às 21:10.', 32, 'UBER *TRIP'],
+  ['BB', 'Ourocard: Compra de R$ 150,00 aprovada em POSTO SHELL, cartão final 1234.', 150, 'POSTO SHELL'],
+  ['Caixa', 'CAIXA: Compra aprovada no valor de R$ 75,40 em CARREFOUR com o cartão final 1234.', 75.4, 'CARREFOUR'],
+  ['Inter', 'Compra aprovada! R$ 19,90 em NETFLIX.COM no cartão final 1234.', 19.9, 'NETFLIX.COM'],
+  ['C6', 'Compra de R$ 42,00 aprovada no cartão final 1234 em STARBUCKS.', 42, 'STARBUCKS'],
+  ['PicPay', 'Você pagou R$ 25,00 para Restaurante Sabor', 25, 'Restaurante Sabor'],
+  ['Mercado Pago', 'Você pagou R$ 37,80 a MERCADOLIVRE*LOJA.', 37.8, 'MERCADOLIVRE*LOJA'],
+  ['XP', 'Compra aprovada no cartão XP final 1234: R$ 210,00 em AMAZON BR.', 210, 'AMAZON BR'],
+  ['BTG', 'Compra de R$ 66,00 aprovada em RAPPI no seu cartão BTG.', 66, 'RAPPI'],
+  ['Neon', 'Compra aprovada: R$ 12,50 em PADARIA.', 12.5, 'PADARIA'],
+  ['Next', 'Compra de R$ 30,00 no débito em ACADEMIA SMART FIT aprovada.', 30, 'ACADEMIA SMART FIT'],
+  ['PagBank', 'Compra aprovada de R$ 14,99 em SPOTIFY no cartão PagBank.', 14.99, 'SPOTIFY'],
+  ['Google Carteira', 'IFOOD R$ 58,90 com Nubank •••• 1234', 58.9, 'IFOOD']].forEach(([b, t, v, l]) => { const a = av(t); ok(a && a.valor === v && a.loja === l, `Aviso ${b}: ${a ? a.valor + ' / ' + a.loja : 'null'}`); });
+ok(av('Estorno de R$ 20,00 em LOJA') === null && av('Transferência recebida de R$ 500,00') === null && av('Sua fatura fechou: R$ 1.234,56') === null && av('Compra negada de R$ 9,90 em LOJA') === null, 'Aviso: estorno, recebido, fatura e negada ficam de fora');
 ok(av('Pix recebido de R$ 100,00') === null && av('Compra recusada R$ 50,00 em Loja') === null && av('Sua fatura fechou') === null, 'Aviso: ignora o que não é compra');
 // nomes claros dos investimentos do Open Finance
 const npl = (o) => I.ativoPluggy(o);

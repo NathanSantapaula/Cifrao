@@ -77,7 +77,7 @@ function trilhaFechar() { const el = document.querySelector('.trj'); if (!el) re
 function trilhaIr(id) {
   trilhaFechar();
   if (modoBasico()) {
-    const app = { gasto: () => basAbrir('gasto'), renda: () => basAbrir('entrada'), sonho: () => basAbrir('sonho-novo'), importar: () => basIngAbrir(), captura: () => basAbrir('contas') };
+    const app = { gasto: () => basAbrir('gasto'), renda: () => basAbrir('entrada'), sonho: () => basAbrir('sonho-novo'), importar: () => basIngAbrir(), captura: () => basAbrir('anotar') };
     return setTimeout(app[id] || (() => {}), 200);
   }
   const saas = { gasto: () => (typeof openLanc === 'function' ? openLanc() : null), renda: () => { S.view = 'rendas'; render(); }, sonho: () => { S.view = 'futuro'; render(); },
