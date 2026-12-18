@@ -37,6 +37,27 @@ public class NativoPlugin extends Plugin {
         if (p != null && p.hasListeners("compartilhou")) { pendente = null; p.notifyListeners("compartilhou", o); }
     }
 
+    static void avisar(String evento, JSObject o) {
+        NativoPlugin p = vivo;
+        if (p != null) p.notifyListeners(evento, o);
+    }
+
+    // trava com o Cifrão: o app pergunta se está travado ao carregar, avisa quando a tela dele apareceu e pede a digital
+    @PluginMethod
+    public void travaEstado(PluginCall call) {
+        JSObject r = new JSObject(); r.put("travado", getActivity() instanceof MainActivity && ((MainActivity) getActivity()).travado); call.resolve(r);
+    }
+
+    @PluginMethod
+    public void travaPronta(PluginCall call) {
+        getActivity().runOnUiThread(() -> { if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).liberarCapa(); call.resolve(); });
+    }
+
+    @PluginMethod
+    public void desbloquear(PluginCall call) {
+        getActivity().runOnUiThread(() -> { if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).desbloquear(call); else call.resolve(); });
+    }
+
     @PluginMethod
     public void compartilhado(PluginCall call) {
         JSObject r = pendente != null ? pendente : new JSObject(); pendente = null; call.resolve(r);

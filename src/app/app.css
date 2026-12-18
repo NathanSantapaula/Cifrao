@@ -6381,3 +6381,44 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
   background: linear-gradient(to top, color-mix(in srgb, var(--bg) 70%, transparent), transparent); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
   -webkit-mask: linear-gradient(to top, #000 35%, transparent); mask: linear-gradient(to top, #000 35%, transparent); }
 @media (prefers-reduced-transparency: reduce) { body[data-ui="basico"][data-screen="app"]::after { backdrop-filter: none; -webkit-backdrop-filter: none; } }
+
+/* Trava ao abrir no app Android (nativo.js, nativoTrava): o Cifrão espera no azul da marca; certo = comemora e sai voando, errado = nervoso e vermelho */
+.cif-trava { position: fixed; inset: 0; z-index: 10000; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px 24px calc(24px + env(safe-area-inset-bottom, 0px));
+  text-align: center; color: #fff; --cif-body: #FFFFFF; --cif-eyes: #06122A; overflow: hidden; isolation: isolate;
+  background: radial-gradient(130% 75% at 50% 118%, #1c3cf0 0%, #0b1a8f 32%, #050a36 66%, #02040f 100%); transition: opacity 520ms ease, transform 620ms cubic-bezier(.4, 0, .2, 1); }
+.cif-trava.sai { opacity: 0; transform: scale(1.06); pointer-events: none; }
+.cif-tv-luz { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: -1; pointer-events: none; }
+.cif-tv-luz i { position: absolute; left: -170px; top: -290px; width: 340px; height: 300px; border-radius: 50%; background: radial-gradient(closest-side, rgba(91, 140, 255, .55), rgba(91, 140, 255, 0)); filter: blur(6px); animation: cif-tv-resp 4s ease-in-out infinite; transition: background 400ms; }
+.cif-tv-luz i + i { left: -110px; top: -190px; width: 220px; height: 160px; background: radial-gradient(closest-side, rgba(56, 214, 255, .4), rgba(56, 214, 255, 0)); animation-delay: -2s; }
+@keyframes cif-tv-resp { 50% { transform: scale(1.18); opacity: .7; } }
+.cif-tv-cif { position: relative; width: 180px; height: 180px; transform: translateY(18px) scale(.8); opacity: 0; transition: transform 560ms cubic-bezier(.2, 1.3, .3, 1), opacity 300ms, filter 300ms; }
+.cif-trava.on .cif-tv-cif { transform: none; opacity: 1; animation: cif-tv-pe 3.6s ease-in-out 600ms infinite; }
+.cif-tv-cif .cifrao { width: 100%; height: 100%; display: block; }
+@keyframes cif-tv-pe { 50% { translate: 0 -7px; } }
+.cif-tv-chao { width: 110px; height: 16px; margin-top: -8px; border-radius: 50%; background: radial-gradient(closest-side, rgba(91, 140, 255, .6), transparent); filter: blur(2px); animation: cif-tv-som 3.6s ease-in-out 600ms infinite; transition: background 300ms; }
+@keyframes cif-tv-som { 50% { transform: scaleX(.85); opacity: .7; } }
+.cif-trava b { margin-top: 22px; font-size: 26px; font-weight: 800; letter-spacing: -.02em; }
+.cif-trava p { max-width: 300px; margin: 8px 0 0; font-size: 15px; line-height: 1.45; color: rgba(255, 255, 255, .72); }
+.cif-trava :is(b, p, .cif-tv-bt) { opacity: 0; transform: translateY(10px); transition: opacity 360ms 160ms, transform 480ms 160ms cubic-bezier(.2, 1.2, .3, 1); }
+.cif-trava.on :is(b, p, .cif-tv-bt) { opacity: 1; transform: none; }
+.cif-tv-bt { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: min(280px, 100%); height: 56px; margin-top: 30px; border: 0; border-radius: 999px; cursor: pointer;
+  font: inherit; font-size: 17px; font-weight: 700; color: #0b1a8f; background: linear-gradient(180deg, #FFFFFF, #DCE6FF); position: relative; overflow: hidden;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 14px 34px -14px rgba(91, 140, 255, .9); }
+.cif-tv-bt svg { width: 22px; height: 22px; }
+.cif-tv-bt::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, rgba(255, 255, 255, .8), transparent); animation: cif-tv-bri 3.2s ease-in-out 1.2s infinite; }
+@keyframes cif-tv-bri { 0% { left: -40%; } 45%, 100% { left: 120%; } }
+.cif-tv-bt:active { transform: scale(.97); }
+.cif-tv-bt:disabled { opacity: .85; }
+/* errou: corpo vermelho com brilho, treme; a luz de trás fica vermelha */
+.cif-trava.erro { --cif-body: #FF3B30; --cif-eyes: #FFFFFF; }
+.cif-trava.erro .cif-tv-cif { filter: drop-shadow(0 0 28px rgba(255, 59, 48, .85)); }
+.cif-trava.erro .cif-tv-cif .cifrao { animation: cif-tv-treme 480ms cubic-bezier(.36, .07, .19, .97) both; }
+@keyframes cif-tv-treme { 10%, 90% { translate: -2px 0; } 20%, 80% { translate: 5px 0; } 30%, 50%, 70% { translate: -9px 0; } 40%, 60% { translate: 9px 0; } }
+.cif-trava.erro .cif-tv-luz i { background: radial-gradient(closest-side, rgba(255, 59, 48, .5), rgba(255, 59, 48, 0)); }
+.cif-trava.erro .cif-tv-chao { background: radial-gradient(closest-side, rgba(255, 59, 48, .6), transparent); }
+/* acertou: luz verde, comemora e depois sai voando para cima */
+.cif-trava.ok .cif-tv-luz i { background: radial-gradient(closest-side, rgba(52, 199, 89, .5), rgba(52, 199, 89, 0)); }
+.cif-trava.ok .cif-tv-chao { background: radial-gradient(closest-side, rgba(52, 199, 89, .6), transparent); }
+.cif-trava.sai .cif-tv-cif { animation: none; transform: translateY(-60vh) scale(.55) rotate(-8deg); transition: transform 700ms cubic-bezier(.5, -0.3, .7, 1); }
+@media (prefers-reduced-motion: reduce) { .cif-trava, .cif-tv-cif, .cif-trava :is(b, p, .cif-tv-bt) { transition: none; } .cif-tv-luz i, .cif-tv-chao, .cif-trava.on .cif-tv-cif, .cif-tv-bt::after, .cif-trava.erro .cif-tv-cif .cifrao { animation: none; } .cif-trava.sai .cif-tv-cif { transform: none; } }
+.cif-trava.ok .cif-tv-bt { opacity: 0; transform: translateY(10px) scale(.96); transition-delay: 0s; pointer-events: none; }

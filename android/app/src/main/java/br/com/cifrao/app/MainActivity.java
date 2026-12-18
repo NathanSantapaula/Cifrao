@@ -3,8 +3,6 @@ package br.com.cifrao.app;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.database.Cursor;
-import android.graphics.Color;
-import android.graphics.Typeface;
 import android.hardware.biometrics.BiometricManager;
 import android.hardware.biometrics.BiometricPrompt;
 import android.net.Uri;
@@ -13,14 +11,9 @@ import android.os.Bundle;
 import android.os.CancellationSignal;
 import android.provider.OpenableColumns;
 import android.util.Base64;
-import android.util.TypedValue;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import android.widget.ImageView;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.JSObject;
@@ -100,28 +93,34 @@ public class MainActivity extends BridgeActivity {
             .show();
     }
 
-    private int dp(float v) { return Math.round(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, v, getResources().getDisplayMetrics())); }
+    // capa da marca enquanto o app desenha a trava com o Cifrão (nativo.js); sai quando ela aparece (liberarCapa)
+    boolean travado = false;
 
     private void travar() {
-        if (trava != null) return;
-        FrameLayout f = new FrameLayout(this); f.setBackgroundResource(R.drawable.atalho_fundo); f.setClickable(true);
-        LinearLayout col = new LinearLayout(this); col.setOrientation(LinearLayout.VERTICAL); col.setGravity(Gravity.CENTER_HORIZONTAL);
-        ImageView ic = new ImageView(this); ic.setImageResource(R.drawable.w_marca); col.addView(ic, new LinearLayout.LayoutParams(dp(88), dp(88)));
-        TextView t = new TextView(this); t.setText("Cifrão protegido"); t.setTextColor(Color.WHITE); t.setTextSize(22); t.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        LinearLayout.LayoutParams lt = new LinearLayout.LayoutParams(-2, -2); lt.topMargin = dp(22); col.addView(t, lt);
-        TextView s = new TextView(this); s.setText("Use a sua digital ou a senha do celular"); s.setTextColor(0xB3FFFFFF); s.setTextSize(14);
-        LinearLayout.LayoutParams ls = new LinearLayout.LayoutParams(-2, -2); ls.topMargin = dp(6); col.addView(s, ls);
-        TextView b = new TextView(this); b.setText("Desbloquear"); b.setTextColor(0xFF0B1A8F); b.setTextSize(16); b.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
-        b.setGravity(Gravity.CENTER); b.setBackgroundResource(R.drawable.w_pilula); b.setOnClickListener(v -> pedir(null));
-        LinearLayout.LayoutParams lb = new LinearLayout.LayoutParams(dp(220), dp(52)); lb.topMargin = dp(36); col.addView(b, lb);
-        f.addView(col, new FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
-        ((ViewGroup) findViewById(android.R.id.content)).addView(f, new ViewGroup.LayoutParams(-1, -1));
-        trava = f;
-        f.post(() -> pedir(null));
+        travado = true;
+        if (trava == null) {
+            FrameLayout f = new FrameLayout(this); f.setBackgroundResource(R.drawable.atalho_fundo); f.setClickable(true);
+            ((ViewGroup) findViewById(android.R.id.content)).addView(f, new ViewGroup.LayoutParams(-1, -1));
+            trava = f;
+        }
+        NativoPlugin.avisar("travar", new JSObject());
     }
 
-    private void pedir(Runnable ok) {
-        if (Build.VERSION.SDK_INT < 30) return;
+    void liberarCapa() {
+        View v = trava; trava = null;
+        if (v != null) v.animate().alpha(0f).setDuration(180).withEndAction(() -> ((ViewGroup) v.getParent()).removeView(v)).start();
+    }
+
+    // o app pede a digital: responde ok ou não; cada dedo errado avisa na hora ("travaFalhou") para o Cifrão reagir
+    void desbloquear(com.getcapacitor.PluginCall call) {
+        pedir(() -> { travado = false; liberarCapa(); JSObject r = new JSObject(); r.put("ok", true); call.resolve(r); },
+              () -> { JSObject r = new JSObject(); r.put("ok", false); call.resolve(r); });
+    }
+
+    private void pedir(Runnable ok) { pedir(ok, null); }
+
+    private void pedir(Runnable ok, Runnable falhou) {
+        if (Build.VERSION.SDK_INT < 30) { if (ok != null) ok.run(); return; }
         new BiometricPrompt.Builder(this)
             .setTitle("Desbloquear o Cifrão")
             .setSubtitle("Seus números ficam só com você")
@@ -129,11 +128,11 @@ public class MainActivity extends BridgeActivity {
             .build()
             .authenticate(new CancellationSignal(), getMainExecutor(), new BiometricPrompt.AuthenticationCallback() {
                 @Override
-                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) {
-                    if (ok != null) ok.run();
-                    View v = trava; trava = null;
-                    if (v != null) v.animate().alpha(0f).scaleX(1.06f).scaleY(1.06f).setDuration(260).withEndAction(() -> ((ViewGroup) v.getParent()).removeView(v)).start();
-                }
+                public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult r) { if (ok != null) ok.run(); }
+                @Override
+                public void onAuthenticationFailed() { NativoPlugin.avisar("travaFalhou", new JSObject()); }
+                @Override
+                public void onAuthenticationError(int codigo, CharSequence msg) { if (falhou != null) falhou.run(); }
             });
     }
 }

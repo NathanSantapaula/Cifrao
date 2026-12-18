@@ -81,6 +81,30 @@ function nativoRecebeu(o) {
   });
 }
 
+/* Trava ao abrir (Android, quando o cliente aceitou a digital): o Cifrão de corpo inteiro espera, curioso.
+   Digital ou senha certa: ele comemora e sai voando junto com a tela. Errada ou cancelada: fica nervoso e vermelho. */
+function nativoTrava() {
+  const P = nativoAndroid(); if (!P) return;
+  if (document.querySelector('.cif-trava')) { P.travaPronta().catch(() => {}); return; }
+  const nome = S.profile && S.profile.nome ? String(S.profile.nome).split(' ')[0] : '';
+  const w = document.createElement('div'); w.className = 'cif-trava'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'cif-tv-t');
+  w.innerHTML = `<span class="cif-tv-luz" aria-hidden="true"><i></i><i></i></span>
+    <span class="cif-tv-cif" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span><span class="cif-tv-chao" aria-hidden="true"></span>
+    <b id="cif-tv-t">${nome ? `Oi de novo, ${esc(nome)}` : 'Cifrão protegido'}</b><p id="cif-tv-d">Confirme que é você para ver os seus números.</p>
+    <button type="button" class="cif-tv-bt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 0 0-8.5 8.5M12 3a8.5 8.5 0 0 1 8.5 8.5M7 19c1-2 1.5-4 1.5-7a3.5 3.5 0 0 1 7 0c0 2-.3 4-1 6M10.5 21c1-2.5 1.5-5.5 1.5-9M17.5 18.5c.6-1.7 1-3.8 1-6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Desbloquear</button>`;
+  document.body.appendChild(w);
+  const h = () => w.querySelector('.cifrao'); const C = window.Cifrao || {}; const ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
+  const tit = w.querySelector('#cif-tv-t'); const sub = w.querySelector('#cif-tv-d'); const bt = w.querySelector('.cif-tv-bt');
+  const nervoso = () => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); navigator.vibrate(40);
+    tit.textContent = 'Hmm, não reconheci'; sub.textContent = 'Tente de novo com a digital ou a senha do celular.'; };
+  const pedir = () => { bt.disabled = true; P.desbloquear().then((r) => { bt.disabled = false;
+    if (!r || !r.ok) { nervoso(); return; }
+    w.classList.remove('erro'); w.classList.add('ok'); try { C.bravo(h(), false); } catch (e) { /* sem mascote */ } ex('feliz'); tit.textContent = nome ? `Tudo certo, ${nome}!` : 'Tudo certo!'; sub.textContent = 'Seus números estão aqui.';
+    setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); }).catch(() => { bt.disabled = false; }); };
+  w._nervoso = nervoso; bt.addEventListener('click', pedir);
+  requestAnimationFrame(() => { w.classList.add('on'); setTimeout(() => P.travaPronta().catch(() => {}), 120); setTimeout(() => { ex('curioso'); pedir(); }, 650); });
+}
+
 if (nativoPl()) {
   const P = nativoPl();
   if (nativoIos()) document.documentElement.classList.add('nativo-ios');
@@ -94,5 +118,7 @@ if (nativoPl()) {
     const A = window.Capacitor.Plugins.App; const abre = (u) => { const m = /^cifrao:\/\/abrir\/(\w+)/.exec(u || ''); if (m) nativoAbrir(m[1]); };
     if (A) { A.addListener('appUrlOpen', (e) => abre(e && e.url)); A.getLaunchUrl().then((r) => abre(r && r.url)).catch(() => {}); }
     P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
+    P.addListener('travar', nativoTrava); P.travaEstado().then((r) => { if (r && r.travado) nativoTrava(); }).catch(() => {});
+    P.addListener('travaFalhou', () => { const w = document.querySelector('.cif-trava'); if (w && w._nervoso) w._nervoso(); }); // cada dedo errado, na hora
   }
 }
