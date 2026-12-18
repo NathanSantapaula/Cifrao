@@ -3716,6 +3716,13 @@ const basDupAviso = (a) => { const d = basDupDe(a); if (!d) return '';
   return `<div class="card bas-dup"><span class="bas-dup-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg></span>
     <span class="bas-dup-t"><b>${ehMao ? 'Ativo repetido' : 'Você também anotou este ativo'}</b><small>${ehMao ? `O banco já manda este ativo como <b>${esc(basNomeAt(d.banco))}</b>. O certo é o do banco; este foi anotado à mão.` : `Existe <b>${esc(basNomeAt(d.mao))}</b> anotado à mão. Junte aqui para os aportes e proventos ficarem num só.`}</small>
     <button class="bas-dup-b" data-act="bas-dup-juntar" data-a="${esc(d.mao.id)}" data-b="${esc(d.banco.id)}">Juntar no do banco</button></span></div>`; };
+// preço médio e cotas nos mesmos quadradinhos da tela do ativo (Aplicado, Proventos...)
+function basCotKs(a, m, fora, k) {
+  if (fora || !m) return ''; const ed = basIr('ativo-ed', { id: a.id });
+  if (m.precoMedio) return k('Preço médio', brl(m.precoMedio), m.cotacao ? `hoje ${brl(m.cotacao)} <b class="${m.varPreco >= 0 ? 'up' : 'dn'}">${m.varPreco >= 0 ? '↑' : '↓'}${pct(Math.abs(m.varPreco), 1)}</b>` : 'sem cotação') + k('Cotas', fmt1(m.qtd), `<button class="bas-cot-ed" ${ed}>Alterar</button>`);
+  if (m.cotacao) return k('Cotação hoje', brl(m.cotacao), `<button class="bas-cot-ed" ${ed}>Informar minhas cotas</button>`);
+  return '';
+}
 function basTelaAtivo(o) {
   const a = S.plan.ativos.find((x) => x.id === o.id); if (!a) return basSumiu();
   // posição: o saldo que a carteira usa (banco pelo Open Finance, relatório ou o que você anotou); sem ele, o custo (aplicado menos resgatado)
@@ -3770,7 +3777,7 @@ function basTelaAtivo(o) {
   const onde = ondeE ? `<section class="card org-at org-on"><header class="org-on-h"><small class="org-at-t">De onde vem</small><small>${ondeL.length} ${ondeL.length === 1 ? 'lugar' : 'lugares'}</small></header>
     <span class="org-on-bar" aria-hidden="true">${ondeL.map((x) => `<i style="flex:${Math.max(0.02, x.v / ondeT).toFixed(3)};background:${corI(x.k)}"></i>`).join('')}</span>
     <ul class="org-on-ls">${ondeL.map((x) => `<li>${x.k === 'mao' ? `<i class="org-at-ic">${I.edit}</i>` : instIcone(x.k)}<span class="org-on-n"><b>${esc(x.k === 'mao' ? 'Sem instituição' : basInstNome(x.k))}</b>${x.vivo ? orgPillK('vivo') : '<small>Anotado por você</small>'}</span><span class="org-on-v"><b>${basCent(x.v)}</b><small>${pct(x.v / ondeT, 0)}</small></span></li>`).join('')}</ul></section>` : '';
-  const resumo = basDupAviso(a) + (fora ? '' : cotCardHtml(a, ci && ci.mk, basIr('ativo-ed', { id: a.id }))) + (onde || orgAtivoCard(a)) + `<div class="card bas-at-ks">${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
+  const resumo = basDupAviso(a) + (onde || orgAtivoCard(a)) + `<div class="card bas-at-ks">${basCotKs(a, ci && ci.mk, fora, k)}${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
   const u12 = L.slice(-12); const cons = u12.length ? basSecao('Constância', `<small class="bas-pv2-q">${u12.filter((p) => p.ap > 0).length} de ${u12.length} meses</small>`, `<div class="card bas-at-cs">${u12.map((p) => `<span class="${p.ap > 0 ? 'on' : p.ap < 0 ? 'neg' : ''}" title="${esc(basAtMes(p, true))}"><i></i><b>${MES[p.m][0]}</b></span>`).join('')}</div>`) : '';
   // movimentações, da mais nova para a mais antiga (as deste ano abrem a edição daquele mês)
   const mov = []; L.slice().reverse().forEach((p) => { if (p.ap) mov.push({ p, t: p.ap > 0 ? 'ap' : 'rs', v: p.ap }); if (p.pr) mov.push({ p, t: 'pr', v: p.pr }); });
@@ -3786,7 +3793,7 @@ function basTelaAtivo(o) {
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b></b><span class="bas-noite-r"><button class="bell bas-cal-b" ${basIr('ativo-ed', { id: a.id })} aria-label="Editar ativo" title="Editar ativo">${I.edit}</button>${olhoHtml()}</span></header>
     <div class="bas-at-id">${basSemClasse(a) ? `<button class="bas-at-logo bas-sc" ${basIr('ativo-ed', { id: a.id })} aria-label="Sem classificação: classificar este ativo">${BAS_SC_IC}</button>` : `<span class="bas-at-logo" style="--bc:${PAL[i0 % 6]}" aria-hidden="true">${esc(basSigla(basNomeAt(a)))}${basLogoImg(a)}</span>`}<span><b>${esc(basNomeAt(a))}</b><small>${esc([basRecibo(a), a.classe, a.tipo === 'RENDA FIXA' ? 'Renda fixa' : a.tipo ? 'Bolsa' : ''].filter(Boolean).join(' · '))}</small></span></div>
     ${fora ? `<div class="bas-at-vend"><span><b>Fora da carteira</b><small>Vendido${ultRs ? ` em ${esc(basAtMes(ultRs, true))}` : ''} · o histórico continua aqui</small></span><em class="${result >= 0 ? '' : 'neg'}"><small>Resultado</small>${result >= 0 ? '+' : '−'}${brl(Math.abs(result))}</em></div>` : ''}
-    <small class="bas-pv2-k" data-at="k">${fora ? 'Posição hoje' : 'Sua posição'}</small>
+    <small class="bas-pv2-k" data-at="k">${fora ? 'Posição hoje' : 'Sua posição'}${!fora && ci && ci.mk ? ' ' + cotSelo(ci.mk) : ''}</small>
     <b class="bas-pv2-t" data-at="v">${basCent(pos)}</b>
     <p class="bas-pv2-var" data-at="s">${fora ? '' : rendP != null ? `<span class="bas-ev-pct${rend >= 0 ? '' : ' neg'}">${rend >= 0 ? '↑' : '↓'} ${pct(Math.abs(rendP), 1)}</span><span>${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} de rentabilidade</span>` : (semCusto ? '<span>Sem o valor aplicado, não dá para calcular a rentabilidade</span>' : '<span>Rentabilidade aparece quando o saldo de hoje for informado</span>')}</p>
     ${graf}

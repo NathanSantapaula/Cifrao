@@ -206,7 +206,7 @@ function saPatrimonio() {
   const prov = C.dividendos || Array(12).fill(0); const provAno = saSoma(prov.slice(0, m + 1)); const objs = objAnalise().itens;
   const A = analiseAtual(); const pv = A.proventos || {}; const ca = A.carteira || {}; const ap = A.aporte || {};
   const hero = saHero(`<small class="sa-k">Patrimônio em ${esc(saMesNome())}</small><b class="sa-v">${basCent(p)}</b>
-      <div class="sa-lin">${saVar(p - base, `${(cres * 100).toFixed(1).replace('.', ',')}% em ${S.year}`)}<span class="sa-lin-t">${brl0(p - base)} desde o início do ano · valores a custo</span></div>
+      <div class="sa-lin">${saVar(p - base, `${(cres * 100).toFixed(1).replace('.', ',')}% em ${S.year}`)}<span class="sa-lin-t">${brl0(p - base)} desde o início do ano · ${cartModel().items.some((i) => i.aoVivo) ? 'com cotações de mercado' : 'valores a custo'}</span></div>
       <div class="sa-acoes"><button class="sa-pl" ${basIrInv()}>${I_APLICAR}Investir</button><button class="sa-pl" ${basIr('proventos')}>${I_PROV}Proventos</button><button class="sa-pl" ${basIr('carteira')}>${I_CART}Carteira</button><button class="sa-pl" data-act="bas-importar">${I_ENTRADA}Importar</button></div>`, '');
   const md = prov.slice(0, m + 1).filter((v) => v > 0).length; const fMeta = metaAno > 0 ? apl / metaAno : null;
   const inds = saInd('Patrimônio', brl0(p), `${brl0(p - base)} em ${S.year}`, null, '', saDelta(saVarMes(C.patrimonio, m)))

@@ -75,3 +75,6 @@ function cotMini(m) {
   const pm = m.precoMedio && m.cotacao ? `<span class="cot-mini-pm">PM ${brl(m.precoMedio)} · hoje ${brl(m.cotacao)} <b class="${m.varPreco >= 0 ? 'up' : 'dn'}">${m.varPreco >= 0 ? '↑' : '↓'}${pct(Math.abs(m.varPreco), 1)}</b></span>` : '';
   return `<span class="cot-mini"><span class="cot-or ${cl} sm"><i aria-hidden="true"></i><b>${t}</b></span>${pm}</span>`;
 }
+// selo curto ao lado de "Sua posição": de onde vem o valor
+function cotSelo(m) { const cl = m.origem === 'vivo' ? 'vivo' : m.origem === 'inserido' ? 'ins' : 'custo'; return `<span class="cot-or ${cl} sm" title="${esc(cotOrigemTxt(m))}"><i aria-hidden="true"></i><b>${{ vivo: 'Ao vivo', ins: 'Inserido por você', custo: 'A custo' }[cl]}</b></span>`; }
+const cotOrigemTxt = (m) => (m.origem === 'vivo' ? (m.fonte === 'cotacao' ? `Cotação da B3${m.cotEm ? ', ' + cotHa(m.cotEm) : ''}, com atraso` : m.fonte === 'taxa' ? 'Estimado pela taxa do título' : 'Saldo enviado pelo banco') : m.origem === 'inserido' ? 'Saldo que você anotou' : 'Aplicado menos resgatado');

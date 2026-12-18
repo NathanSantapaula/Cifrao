@@ -4235,3 +4235,7 @@ body[data-ui="basico"] #teste-pn { bottom: calc(142px + env(safe-area-inset-bott
 .cot-ls li.forte b { font-size: 16px; font-weight: 750; } .cot-ls li.up b { color: var(--pos); } .cot-ls li.dn b { color: var(--neg); }
 .cot-ls li b small { font-size: 12px; font-weight: 600; margin-left: 4px; }
 .cot-cta { display: grid; gap: 10px; } .cot-cta p { margin: 0; font-size: 13px; color: var(--ink-2); } .cot-cta .cot-bt { justify-self: start; }
+.bas-pv2-k .cot-or { vertical-align: middle; margin-left: 6px; text-transform: none; letter-spacing: 0; }
+.bas-at-ks em b.up { color: var(--pos); } .bas-at-ks em b.dn { color: var(--neg); }
+.bas-cot-ed { border: 0; padding: 0; background: none; font: inherit; font-weight: 650; color: var(--accent); cursor: pointer; }
+.bas-at-ks em b.up, .bas-at-ks em b.dn { font-size: inherit; font-weight: 700; margin-left: 2px; }
