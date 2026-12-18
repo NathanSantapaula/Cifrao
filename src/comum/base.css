@@ -3755,7 +3755,7 @@ body[data-ui="basico"] #teste-pn { bottom: calc(142px + env(safe-area-inset-bott
 .fam-fsel-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
 .fam-fsel-t { border: 1px solid var(--line); background: none; color: var(--ink); font: inherit; font-size: .8rem; font-weight: 600; padding: 4px 12px; border-radius: 999px; cursor: pointer; }
 .fam-fsel-t.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
-.fam-fsel-l { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px; }
+.fam-fsel-l { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 10px 8px; margin: -6px -8px 0; }
 .fam-fp { display: grid; justify-items: center; gap: 5px; min-width: 52px; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; padding: 0; }
 .fam-fp .fam-av { width: 46px; height: 46px; padding: 2.5px; opacity: .45; filter: saturate(.4); transition: opacity .2s, filter .2s, transform .2s; }
 .fam-fp small { font-size: .74rem; opacity: .6; }
@@ -3765,7 +3765,7 @@ body[data-ui="basico"] #teste-pn { bottom: calc(142px + env(safe-area-inset-bott
 /* "De quem é" no topo dos formulários */
 .fam-para { border: 0; padding: 0; margin: 0 0 16px; }
 .fam-para legend { padding: 0; margin-bottom: 10px; font-size: .82rem; font-weight: 600; opacity: .7; }
-.fam-para-l { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 4px 2px 2px; }
+.fam-para-l { display: flex; gap: 14px; overflow-x: auto; scrollbar-width: none; padding: 10px 8px 6px; margin: -6px -8px 0; }
 .fam-pq { position: relative; cursor: pointer; } .fam-pq input { position: absolute; opacity: 0; pointer-events: none; }
 .fam-pq > span { display: grid; justify-items: center; gap: 6px; min-width: 54px; }
 .fam-pq .fam-av { opacity: .42; filter: saturate(.35); transition: opacity .2s, filter .2s, transform .25s cubic-bezier(.2,.9,.3,1.3); }
@@ -3843,6 +3843,18 @@ button.fam-w { border: 0; }
 .fam-adm-b { display: flex; align-items: center; gap: 14px; width: 100%; padding: 14px; border-radius: 16px; border: 1px solid var(--line); background: var(--glass); color: inherit; font: inherit; text-align: left; cursor: pointer; }
 .fam-adm-b > span:nth-child(2) { flex: 1; display: grid; } .fam-adm-b small { opacity: .6; } .fam-adm-b > svg { width: 16px; opacity: .4; }
 .fam-vit .btn { margin-top: 14px; }
+/* avatar com o Cifrão: fundo na cor da pessoa, o mascote branco ampliado e cortado, como a foto do app */
+.fam-cif { position: relative; overflow: hidden; display: block !important; background: radial-gradient(120% 100% at 30% 15%, color-mix(in srgb, var(--fc) 55%, #fff), var(--fc) 55%, color-mix(in srgb, var(--fc) 55%, #000)) !important; }
+.fam-cif .cifrao { position: absolute; inset: 0; display: block; width: 100%; height: 100%; --cif-body: #fff; --cif-eyes: #06122A; transform-origin: 50% 50%; transform: translateY(20%) scale(1.5); filter: drop-shadow(0 4px 8px rgba(0, 10, 60, .35)); }
+.fam-cif[data-pose="espia"] .cifrao { transform: translate(18%, 26%) rotate(-16deg) scale(1.4); }
+.fam-cif[data-pose="inteiro"] .cifrao { transform: translateY(3%) scale(.8); }
+.fam-cif .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.fam-pf-formas { justify-self: stretch; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.fam-pf-formas button { aspect-ratio: 1; border-radius: 20px; padding: 0; border: 1px solid var(--line); background: var(--glass); overflow: hidden; cursor: pointer; transition: transform .2s; }
+.fam-pf-formas button .fam-cif { width: 100%; height: 100%; border-radius: 0; }
+.fam-pf-formas button.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--fc); transform: scale(1.04); }
+.fam-pf-poses { justify-self: stretch; display: flex; }
+.fam-pf-poses button { flex: 1; }
 @media (prefers-reduced-motion: reduce) { .fam-barra i, .fam-pq .fam-av, .fam-fp .fam-av { animation: none; transition: none; } }
 
 /* ===== Novidades do plano (novidades.js, nv4): abertura, uma cena por recurso e o fim com a grade e o tour =====
@@ -4139,3 +4151,6 @@ button.fam-w { border: 0; }
 .nv4-cam[data-k="importar"] .nv4-sw { padding: 8px 12px; }
 .nv4-bola { transition: translate 1400ms cubic-bezier(.45, 0, .3, 1); } .nv4-sl.arrasta .nv4-bola { translate: 96px 0; }
 .nv4-chega b { white-space: nowrap; font-size: 16px; } .nv4-foto { height: 210px; }
+.nv4 .inst-ic.nv4-bi { width: 38px; height: 38px; flex: none; border-radius: 12px; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .25), 0 8px 18px rgba(0, 0, 30, .45); }
+.nv4-lista .inst-ic.nv4-bi { width: 30px; height: 30px; border-radius: 9px; }
+img.nv4-hub-c { object-fit: cover; padding: 0; }

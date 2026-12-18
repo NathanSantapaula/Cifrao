@@ -92,7 +92,8 @@ const nv4ArcosNovos = (F, vals) => { const t = vals.reduce((a, b) => a + b, 0) |
   vals.forEach((v, i) => { const f = (v / t) * 100; const a = F.q(`[data-arc="${i}"]`); if (a) { a.style.setProperty('--ini', acc.toFixed(2)); a.style.setProperty('--len', Math.max(0.6, f - 2.4).toFixed(2)); } acc += f; }); return t; };
 const NV4_COR = [['#ffffff', '#a9c4ff'], ['#9cc0ff', '#3d6bff'], ['#8ff5c4', '#21c07c'], ['#ffe3a1', '#f0a92a']];
 const nv4Grad = (id) => NV4_COR.map(([a, b], i) => `<linearGradient id="${id}${i}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient>`).join('');
-const nv4Banco = (n, c) => `<i class="nv4-bco" style="--c:${c}">${n}</i>`;
+// ícone real da instituição (o mesmo do app); sem ele, a sigla na cor do banco
+const nv4Banco = (n, c, id) => (id && typeof instIcone === 'function' && instDe(id) ? instIcone(id, 'nv4-bi') : `<i class="nv4-bco" style="--c:${c}">${n}</i>`);
 const nv4Faisca = () => `<div class="nv4-faisca" aria-hidden="true">${Array.from({ length: 12 }, (_, i) => `<i style="--a:${i * 30}deg;--d:${60 + (i % 3) * 22}px"></i>`).join('')}</div>`;
 
 /* ---------- as cenas: cada uma devolve título, legenda, o desenho e o roteiro (F = ferramentas da cena) ---------- */
@@ -175,13 +176,13 @@ function nv4Cena(k, D) {
   }
   if (k === 'importar') {
     // gesto: ligar o interruptor; os bancos se conectam ao app e os lançamentos chegam sozinhos
-    const B = [['Nu', '#8a05be', 'Mercado', '− R$ 186,40', 'Nubank'], ['It', '#ec7000', 'Combustível', '− R$ 220,00', 'Itaú'], ['XP', '#1f2937', 'Dividendo KNRI11', '+ R$ 92,10', 'XP'], ['BB', '#f8d117', 'Farmácia', '− R$ 64,90', 'BB']];
+    const B = [['Nu', '#8a05be', 'Mercado', '− R$ 186,40', 'Nubank', 'nubank'], ['It', '#ec7000', 'Combustível', '− R$ 220,00', 'Itaú', 'itau'], ['XP', '#1f2937', 'Dividendo KNRI11', '+ R$ 92,10', 'XP', 'xp'], ['BB', '#f8d117', 'Farmácia', '− R$ 64,90', 'BB', 'bb']];
     return { h: 'Cansou de<br>digitar tudo?', leg: 'Bancos e corretora conectados. Tudo <em>entra sozinho</em>.', dur: 8600,
       html: `<div class="nv4-tela"><header><span><small>Contas conectadas</small><b>Open Finance</b></span><em class="nv4-ex">exemplo</em></header>
         <div class="nv4-hub"><svg viewBox="-120 -50 240 100">${[[-88, -30], [88, -30], [-88, 30], [88, 30]].map(([x, y], i) => `<path class="nv4-fio" data-f="${i}" d="M0 0L${x} ${y}"/>`).join('')}</svg>
-          <span class="nv4-hub-c">cifrão</span>${B.map(([n, c], i) => `<span class="nv4-hub-b" data-b="${i}" style="--x:${i % 2 ? 88 : -88}px;--y:${i < 2 ? -30 : 30}px;--i:${i}">${nv4Banco(n, c)}</span>`).join('')}</div>
+          <img class="nv4-hub-c" src="assets/img/icon-192.png" alt="">${B.map(([n, c, , , , id], i) => `<span class="nv4-hub-b" data-b="${i}" style="--x:${i % 2 ? 88 : -88}px;--y:${i < 2 ? -30 : 30}px;--i:${i}">${nv4Banco(n, c, id)}</span>`).join('')}</div>
         <div class="nv4-sw"><span><b>Atualizar sozinho</b><small>Seus bancos direto no app</small></span><i data-sw><s></s></i></div>
-        <ul class="nv4-lista imp">${B.map(([n, c, o, val, nm], i) => `<li data-p="${i}">${nv4Banco(n, c)}<span><b>${o}</b><small>${nm} · <s class="nv4-vivo">Ao vivo</s></small></span><em class="${val[0] === '+' ? '' : 'neg'}">${val}</em></li>`).join('')}</ul></div>
+        <ul class="nv4-lista imp">${B.map(([n, c, o, val, nm, id], i) => `<li data-p="${i}">${nv4Banco(n, c, id)}<span><b>${o}</b><small>${nm} · <s class="nv4-vivo">Ao vivo</s></small></span><em class="${val[0] === '+' ? '' : 'neg'}">${val}</em></li>`).join('')}</ul></div>
         <span class="nv4-carimbo">Sem digitar nada</span>`,
       roda: (F) => {
         F.em(450, () => { F.liga('.nv4-hub', 'on'); B.forEach((_, i) => F.em(i * 160, () => F.som('pop', { f: 600 + i * 140, v: 0.03 }))); });
