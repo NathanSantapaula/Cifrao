@@ -869,7 +869,7 @@ function criar(host) {
     corpo: q('[data-cifrao] path'), clip: q('clipPath path'), alca: q('[data-alca]'), borda: q('[data-borda]'), anel: q('[data-anel]'), forma: 'cifrao', mt: 1, dFeito: '',
     id, pontos: q('[data-pontos]'), areia: q('[data-areia]'), fxface: q('[data-fxface]'), lagr: q('[data-lagrimas]'),
     suor: q('[data-suor]'), raiva: q('[data-raiva]'), coracoes: q('[data-coracoes]'), zzz: q('[data-zzz]'), notas: q('[data-notas]'), exclama: q('[data-exclama]'), moedas: q('[data-moedas]'), bl: q('[data-bl]'), br: q('[data-br]'), luaTras: q('[data-lua-tras]'), luaFrente: q('[data-lua-frente]'), boina: q('[data-boina]'), cartola: q('[data-cartola]'), gravata: q('[data-gravata]'), gvIn: q('[data-gv-in]'), pesc: { borboleta: q('[data-pc-borboleta]'), gravata: q('[data-pc-gravata]') }, svg, op: {}, rotT: [] };
-  if (FORMAS[host.dataset.forma]) ator.forma = host.dataset.forma;
+  if (FORMAS[host.dataset.forma]) { ator.forma = host.dataset.forma; ator.fixa = true; } // forma pedida no HTML (avatar da família) não volta ao cifrão
   ator.de = snap(ator.forma); ator.pedido = ator.forma; ator.tForma = 0;
   const TOQUE = ['feliz', 'apaixonado', 'risada', 'aceno', 'piscada-dupla', 'uau', 'cantarola', 'pirueta', 'esconde', 'convencido', 'ideia', 'moeda', 'pulinhos', 'carinho', 'olhada', 'estica', 'sim', 'nao', 'tremor', 'susto', 'conta', 'gelatina', 'wink', 'hop', 'brilha', 'spin', 'timido', 'milestone', 'flip', 'proud', 'confuso', 'danca', 'espirro', 'soluco', 'derrete', 'segue', 'notice', 'glance-right'];
   let ultimo = 0, serie = 0, saco = [], antes = '';

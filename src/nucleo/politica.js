@@ -1,7 +1,7 @@
 /* Política de privacidade e termos de uso (LGPD, Lei 13.709/2018). Puro, sem DOM: o app abre num modal (openTerms em ui.js)
    e a página pública privacidade.html desenha o mesmo texto. Mudou o texto? Troque POLITICA_VERSAO: o aceite gravado no perfil guarda a versão. */
 'use strict';
-const POLITICA_VERSAO = '2026-11-16';
+const POLITICA_VERSAO = '2026-12-18';
 function politicaHtml(cfg, nuvem) {
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const marca = e(cfg.marca || 'Cifrão'); const quem = e(cfg.controlador || cfg.consultor || ''); const cons = e(cfg.consultor || '');
@@ -35,6 +35,7 @@ function politicaHtml(cfg, nuvem) {
   ${sec('4. Quem pode ver seus dados', li([
     '<b>Você</b>, sempre.',
     `<b>${cons}</b>, o consultor: nome, contato, foto ou avatar e o diagnóstico (patrimônio informado, perfil e objetivos). O planejamento detalhado só fica visível se você contratar o plano Assessoria, e deixa de ficar se o plano for cancelado.`,
+    '<b>Contas juntas da Família</b> (plano Assessoria): só se você criar ou aceitar um convite de "Juntar contas". A outra pessoa passa a ver o seu planejamento (gastos, entradas, investimentos e a soma da casa) e o seu primeiro nome, e você o dela; ninguém consegue mudar os dados do outro. Vale enquanto quem convidou tiver o plano Assessoria, e qualquer um dos dois desfaz a qualquer momento na tela Família (excluir a conta também desfaz).',
     '<b>Supabase</b> (banco de dados e login): guarda os dados com acesso restrito por conta. Os servidores podem ficar fora do Brasil; essa transferência internacional segue o art. 33 da LGPD, com as garantias contratuais do provedor.',
     '<b>GitHub Pages</b> (hospedagem do site) e as redes de entrega jsDelivr, cdnjs e Google Fonts: recebem o endereço IP do aparelho para entregar as páginas, bibliotecas e fontes, sem acesso aos seus dados financeiros.',
     '<b>Pluggy</b> (plataforma brasileira de Open Finance): faz a conexão autorizada por você com bancos, cartões e corretoras e entrega ao app as contas, os lançamentos e os investimentos. Recebe o seu identificador no app, sem senha do banco. Desconectar ou excluir a conta apaga a conexão na Pluggy.',

@@ -59,6 +59,12 @@ const Store = (() => {
     async ingestIA() { throw erro('A leitura de PDF por IA precisa do Supabase configurado.'); },
     async pluggy() { throw erro('Conectar banco precisa do Supabase configurado.'); },
     async deleteAccount() { lsKeys().filter((k) => k && k.startsWith('fp:')).forEach(lsDel); },
+    // Família, juntar contas: só com conta de verdade (cada um com o próprio login)
+    async familiaLigacoes() { return []; },
+    async familiaConvidar() { throw erro('Juntar contas precisa de conta de verdade: na demonstração os dados ficam só neste aparelho.'); },
+    async familiaAceitar() { throw erro('Entre na sua conta para aceitar o convite.'); },
+    async familiaPlanos() { return {}; },
+    async familiaDesfazer() {},
   };
 
   /* ===================== Supabase ===================== */
@@ -85,6 +91,8 @@ const Store = (() => {
   };
   const U = (u) => (u ? { id: u.id, email: u.email, nome: (u.user_metadata && (u.user_metadata.nome || u.user_metadata.full_name || u.user_metadata.name)) || '', whatsapp: (u.user_metadata && u.user_metadata.whatsapp) || '' } : null);
   const need = ({ data, error }) => { if (error) throw error; return data; };
+  // erros das funções da família chegam com o texto da exceção do banco; os conhecidos viram frase para o cliente
+  const famErr = (e) => { const m = String((e && e.message) || ''); const k = [[/Assessoria/, 'Juntar contas é do plano Assessoria.'], [/limite/, 'Vocês já juntaram 5 contas, o máximo.'], [/inválido|vencido/, 'Esse convite não vale mais. Peça um link novo.'], [/é seu/, 'Esse convite é seu: envie o link para a outra pessoa.'], [/duas etapas/, 'Confirme o código do app autenticador antes.']].find(([r]) => r.test(m)); return k ? erro(k[1]) : mapErr(e); };
   const siteUrl = () => (CFG.siteUrl || (location.origin + location.pathname));
 
   const PV = new Map(); // por ano: versão lida do servidor (atualizado_em) e a cópia lida, base da junção entre aparelhos
@@ -273,6 +281,12 @@ const Store = (() => {
     },
     async lerAssinatura(user) { return need(await sb.from('assinaturas').select('*').eq('user_id', user.id).maybeSingle()) || { plano: 'gratis', status: 'ativo' }; },
     // o consultor grava a origem "manual"; o gatilho recalcula o plano (sem a migration 008, grava direto como antes)
+    // Família, juntar contas (migration 012): ligações em que estou, convite por link, aceitar e os planos (só leitura) de quem está ligado
+    async familiaLigacoes() { const r = await sb.from('familia_ligacoes').select('id,dono,membro,nome_dono,nome_membro,criado_em,expira_em,aceito_em').order('criado_em'); return r.error ? [] : r.data || []; },
+    async familiaConvidar() { try { return need(await sb.rpc('familia_convidar')); } catch (e) { throw famErr(e); } },
+    async familiaAceitar(codigo) { try { return need(await sb.rpc('familia_aceitar', { codigo })); } catch (e) { throw famErr(e); } },
+    async familiaPlanos(uid) { const r = await sb.from('planos').select('ano,dados').eq('user_id', uid); const o = {}; (r.data || []).forEach((x) => { o[x.ano] = x.dados; }); return o; },
+    async familiaDesfazer(id) { need(await sb.from('familia_ligacoes').delete().eq('id', id)); },
     async setPlano(userId, plano, status) {
       const r = await sb.from('assinaturas_origens').upsert({ user_id: userId, origem: 'manual', plano, ativo: plano !== 'gratis' && (status || 'ativo') === 'ativo', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id,origem' });
       if (r.error) need(await sb.from('assinaturas').upsert({ user_id: userId, plano, status: status || 'ativo', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' }));

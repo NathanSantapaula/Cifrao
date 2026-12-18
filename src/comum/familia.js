@@ -16,9 +16,12 @@ function famDados() {
   return f;
 }
 // o titular usa o nome e a foto do perfil enquanto não tiver os próprios
-function famMembros() { const f = famDados(); const p = S.profile || {}; return f.membros.map((m) => (m.id === 'eu' ? Object.assign({}, m, { nome: m.nome || p.apelido || String(p.nome || '').split(' ')[0] || 'Você', avatar: m.avatar || p.avatar }) : m)); }
+function famMembros() { const f = famDados(); const p = S.profile || {}; return f.membros.map((m) => (m.id === 'eu' ? Object.assign({}, m, { nome: m.nome || p.apelido || String(p.nome || '').split(' ')[0] || 'Você', avatar: m.avatar || p.avatar }) : m)).concat(famLigOk().map((l) => l.m)); }
 const famMembro = (id) => (id === 'familia' ? FAM_CASA : famMembros().find((m) => m.id === id) || null);
-const famAtiva = () => !!(S.profile && temRecurso('familia') && famDados().ligada && famDados().membros.length > 1);
+const famAtiva = () => !!(S.profile && ((temRecurso('familia') && famDados().ligada && famDados().membros.length > 1) || famLigOk().length));
+// contas juntas aceitas e já carregadas (S.famLig, por famLigCarregar); quem aceitou o convite vê a família mesmo sem a Assessoria
+const famLigOk = () => (S.famLig || []).filter((l) => l.membro && l.plans);
+const famPode = () => temRecurso('familia') || famLigOk().length > 0;
 const famPrim = (m) => String((m && m.nome) || '').split(' ')[0];
 function famFiltro() { if (!famAtiva()) return []; return (S.pessoas || []).filter((v) => famMembro(v)); }
 const I_FAM_CASA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>';
@@ -37,12 +40,20 @@ const famPilha = (ms, n, cls) => `<span class="fam-pilha${cls ? ' ' + cls : ''}"
 
 // desenha com o plano filtrado; fora do desenho, S.plan volta a ser o de verdade
 function famComFiltro(fn) {
-  const pes = famFiltro(); if (!pes.length || !S.plans) return fn();
-  const rp = S.plan; const rps = S.plans; const fp = {}; Object.keys(rps).forEach((y) => { fp[y] = E.planoDaPessoa(rps[y], pes); });
-  S.famReal = rps; S.plans = fp; S.plan = rp ? fp[rp.year] || E.planoDaPessoa(rp, pes) : rp; S.pesFiltro = pes;
-  try { return fn(); } finally { S.plan = rp; S.plans = rps; S.pesFiltro = null; S.famReal = null; }
+  const rps = S.plans; if (!rps) return fn(); const jun = famJuntos(rps); const pes = famFiltro(); if (!jun && !pes.length) return fn();
+  const rp = S.plan; const base = jun || rps; const fp = {}; Object.keys(base).forEach((y) => { fp[y] = pes.length ? E.planoDaPessoa(base[y], pes) : base[y]; });
+  S.famReal = rps; S.famTudo = base; S.plans = fp; S.plan = rp ? fp[rp.year] || rp : rp; S.pesFiltro = pes.length ? pes : null;
+  try { return fn(); } finally { S.plan = rp; S.plans = rps; S.pesFiltro = null; S.famReal = null; S.famTudo = null; }
 }
-const famPlanoReal = () => (S.famReal ? S.famReal[S.year] : S.plan);
+// cópia dos meus planos com os itens das contas juntas somados (ids com prefixo: não dá para abrir nem gravar o item do outro)
+function famJuntos(rps) {
+  const L = famAtiva() ? famLigOk() : []; if (!L.length) return null; const o = {};
+  Object.keys(rps).forEach((y) => { const p = Object.assign({}, rps[y]);
+    ['rendas', 'despesas', 'lancamentos', 'ativos'].forEach((k) => { p[k] = (rps[y][k] || []).concat(...L.map((l) => { const pre = 'L' + l.uid.slice(0, 8) + '-'; return ((l.plans[y] || {})[k] || []).map((x) => Object.assign({}, x, { id: pre + x.id, itemId: x.itemId ? pre + x.itemId : x.itemId, pessoa: l.m.id, lig: true })); })); });
+    o[y] = p; });
+  return o;
+}
+const famPlanoReal = () => (S.famTudo ? S.famTudo[S.year] : S.plan);
 const famFiltroNome = () => famFiltro().map((id) => famPrim(famMembro(id))).join(' e ');
 
 /* ---------- filtro de pessoas: no mesmo balão do período (App e computador) ---------- */
@@ -60,10 +71,10 @@ function famAvisoFiltro() { const f = famFiltro(); return f.length ? `<button ty
 
 /* ---------- "De quem é" no topo de todo formulário ---------- */
 function famQuemTopo(o, gasto, rot) {
-  if (!famAtiva()) return ''; o = o || {}; const f = famFiltro();
+  if (!famAtiva() || famDados().membros.length < 2) return ''; o = o || {}; const f = famFiltro();
   const v = o.id ? (o.pessoa && famMembro(o.pessoa) ? o.pessoa : '') : f.length === 1 ? (f[0] === 'familia' ? '' : f[0]) : 'eu';
   const op = (m) => { const id = m.id === 'familia' ? '' : m.id; return `<label class="fam-pq" style="--fc:${esc(m.cor)}"><input type="radio" name="pessoa" value="${id}" ${v === id ? 'checked' : ''}><span>${famAv(m, 'g')}<small>${esc(famPrim(m))}</small></span></label>`; };
-  return `<fieldset class="fam-para"><legend>${esc(rot || (gasto ? 'De quem é este gasto?' : 'De quem é?'))}</legend><div class="fam-para-l">${famMembros().map(op).join('')}${op(FAM_CASA)}</div>
+  return `<fieldset class="fam-para"><legend>${esc(rot || (gasto ? 'De quem é este gasto?' : 'De quem é?'))}</legend><div class="fam-para-l">${famMembros().filter((m) => !m.lig).map(op).join('')}${op(FAM_CASA)}</div>
     </fieldset>`;
 }
 function famAplicar(obj, d) {
@@ -76,7 +87,7 @@ function famSelo(x) { if (!famAtiva() || !x || !x.pessoa) return ''; return famA
 
 /* ---------- números: quem gastou o quê (sempre com o plano inteiro) ---------- */
 function famDiv(de, ate) {
-  const p = famPlanoReal(); if (!p) return null; const ctx = E.ctxAno(S.famReal || S.plans, S.year, 0, (S.profile || {}).patrimonioAno);
+  const p = famPlanoReal(); if (!p) return null; const ctx = E.ctxAno(S.famTudo || S.plans, S.year, 0, (S.profile || {}).patrimonioAno);
   return E.divisaoFamilia(p, famMembros().map((m) => m.id), de, ate, ctx.carry);
 }
 // barra única em fatias (uma por pessoa, na cor dela) e a legenda
@@ -98,20 +109,64 @@ function famResumoHtml(de, ate) {
   return `<div class="fam-wt">${famPilha(famMembros(), 4, 'g')}<span class="fam-wt-n"><small>Gastos da família</small><b>${brl0(D.total)}</b></span></div>${famBarraHtml(D)}${famAcertoHtml(D, true)}`;
 }
 
+/* ---------- Juntar contas (fase 2, migration 012): convite por link, leitura nos dois sentidos, ninguém grava no do outro ---------- */
+const I_FAM_JUNTAR = '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2-5 5-5M21 19c0-3-2-5-5-5"/></svg>';
+// lê as ligações e os planos de quem está ligado; cada conta junta vira uma pessoa da família (só leitura)
+async function famLigCarregar() {
+  if (!S.user || Store.mode !== 'cloud') { S.famLig = []; return; }
+  const me = S.user.id; const usadas = famDados().membros.map((m) => m.cor); const cores = FAM_CORES.filter((c) => !usadas.includes(c));
+  const ls = await Store.familiaLigacoes();
+  S.famLig = await Promise.all(ls.map(async (l, i) => { const eu = l.dono === me; const uid = eu ? l.membro : l.dono; const nome = (eu ? l.nome_membro : l.nome_dono) || 'Conta junta';
+    const o = { id: l.id, dono: eu, membro: l.membro, uid, expira: l.expira_em, desde: l.aceito_em, m: { id: 'u:' + uid, nome, cor: cores[i % Math.max(1, cores.length)] || FAM_CORES[(i + 2) % 8], lig: true, avatar: { tipo: 'cif', forma: 'coracao', pose: 'perto' } } };
+    if (uid) { try { const ps = await Store.familiaPlanos(uid); o.plans = {}; Object.keys(ps).forEach((y) => { o.plans[y] = hydratePlan(ps[y]); }); } catch (e) { o.plans = null; } }
+    return o; }));
+}
+function famContasHtml() {
+  const L = S.famLig || []; const ok = famLigOk(); const abertos = L.filter((l) => !l.membro && l.dono); const nuvem = Store.mode === 'cloud';
+  const dia = (t) => { const d = new Date(t); return isNaN(d) ? '' : `${d.getDate()} de ${MES_LONGO[d.getMonth()].toLowerCase()}`; };
+  const linha = (l) => `<li class="fam-cj">${famAv(l.m, 'g')}<span class="fam-ps-n"><b>${esc(l.m.nome)}</b><small>${l.dono ? 'Você convidou' : 'Convidou você'}${l.desde ? ` · desde ${esc(dia(l.desde))}` : ''}</small></span><button type="button" class="fam-cj-x${S.famLigDel === l.id ? ' on' : ''}" data-act="fam-lig-del" data-id="${esc(l.id)}">${S.famLigDel === l.id ? 'Toque de novo' : 'Desfazer'}</button></li>`;
+  const link = S.famLink ? `<div class="fam-link"><code>${esc(S.famLink)}</code><span><button type="button" class="btn sm" data-act="fam-link-copiar">Copiar</button>${navigator.share ? '<button type="button" class="btn sm primary" data-act="fam-link-enviar">Enviar</button>' : ''}</span><small>Vale por 7 dias e para uma pessoa só. Ela entra (ou cria a conta) e aceita.</small></div>` : '';
+  const conv = temRecurso('familia') ? (S.famLink ? link : `<button type="button" class="btn primary fam-cj-conv" data-act="fam-convidar"${S.famConvidando ? ' disabled' : ''}>${S.famConvidando ? 'Criando o link…' : abertos.length ? 'Criar outro link de convite' : 'Convidar por link'}</button>${abertos.length ? `<p class="fam-pf-dica">Há um convite aberto até ${esc(dia(abertos[0].expira))}. Um link novo cancela o anterior.</p>` : ''}`) : '';
+  return `<section class="card fam-sec fam-contas"><header class="fam-sec-h"><b>Contas juntas</b><small>Cada um no próprio login</small></header>
+    ${ok.length ? `<ul class="fam-ps">${ok.map(linha).join('')}</ul>` : `<p class="fam-cj-vazio">Junte com a conta de quem já usa o app (cônjuge, por exemplo). Vocês veem os gastos, entradas e investimentos um do outro e a soma da casa. Cada um só anota e muda o que é seu.</p>`}
+    ${nuvem ? conv : '<p class="fam-pf-dica">Na demonstração não há contas de verdade para juntar.</p>'}</section>`;
+}
+async function famConvidar() {
+  S.famConvidando = true; famRepinta();
+  try { const cod = await Store.familiaConvidar(); S.famLink = (CFG.siteUrl || location.origin + location.pathname) + '?familia=' + cod; await famLigCarregar(); }
+  catch (e) { toast(e.message || 'Não deu para criar o convite agora.'); }
+  S.famConvidando = false; famRepinta();
+}
+const famConviteTxt = () => `Vamos planejar juntos no ${CFG.marca || 'Cifrão'}? Entre pelo link para juntar nossas contas (cada um continua com o seu login): ${S.famLink}`;
+// redesenha a tela aberta (App e a folha do computador) sem perder a pilha
+function famRepinta() { if (typeof render === 'function') render(); }
+// link do convite: ?familia=<código>. Guarda até a pessoa entrar (ou criar a conta) e aceita
+(function famPeloLink() {
+  try { const q = new URLSearchParams(location.search); if (q.has('familia')) { sessionStorage.setItem('fp:famConvite', q.get('familia')); q.delete('familia'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } } catch (e) { /* ignora */ }
+})();
+// vigia leve: quando um usuário entra, carrega as contas juntas e aceita o convite pendente
+setInterval(async () => {
+  if (!S.user || !S.profile || !S.plan) return; if (S.famLigDe === S.user.id) return; S.famLigDe = S.user.id;
+  let cod = null; try { cod = sessionStorage.getItem('fp:famConvite'); if (cod) sessionStorage.removeItem('fp:famConvite'); } catch (e) { /* ignora */ }
+  if (cod) { try { const nome = await Store.familiaAceitar(cod); toast(`Contas juntas${nome ? ' com ' + String(nome).split(' ')[0] : ''}. Vocês já veem a soma.`); } catch (e) { toast(e.message || 'Não deu para aceitar o convite.'); } }
+  try { await famLigCarregar(); } catch (e) { S.famLig = []; }
+  if (famLigOk().length || cod) { render(); if (cod && famLigOk().length && typeof basAbrir === 'function') basAbrir('familia'); }
+}, 1500);
+
 /* ---------- tela Família (App e, pela folha, o computador) ---------- */
 function basTelaFamilia() {
-  if (!temRecurso('familia')) return basDet('Família', famVitrineHtml());
-  const f = famDados(); const ms = famMembros(); const D = famAtiva() ? famDiv(S.mes, S.mes) : null;
-  const hero = `<section class="fam-hero">${famPilha(ms, 5, 'xl')}<h2>${ms.length > 1 ? 'Sua família' : 'Planejem juntos'}</h2><p>${ms.length > 1 ? `${ms.length} pessoas · cada lançamento com o seu dono` : 'Separe os gastos, entradas e investimentos de cada pessoa da casa.'}</p></section>`;
+  if (!famPode()) return basDet('Família', famVitrineHtml());
+  const f = famDados(); const ms = famMembros().filter((m) => !m.lig); const D = famAtiva() ? famDiv(S.mes, S.mes) : null;
+  const hero = `<section class="fam-hero">${famPilha(famMembros(), 5, 'xl')}<h2>${ms.length > 1 ? 'Sua família' : 'Planejem juntos'}</h2><p>${ms.length > 1 ? `${ms.length} pessoas · cada lançamento com o seu dono` : 'Separe os gastos, entradas e investimentos de cada pessoa da casa.'}</p></section>`;
   const papel = (m) => (m.id === 'eu' ? 'Você · titular' : (FAM_PAPEIS.find((x) => x[0] === m.papel) || FAM_PAPEIS[3])[1]);
   const pessoas = `<section class="card fam-sec"><header class="fam-sec-h"><b>Pessoas</b><small>Você anota por elas</small></header><ul class="fam-ps">${ms.map((m) => `<li><button class="fam-ps-b" ${basIr('familia-pessoa', { id: m.id })}>${famAv(m, 'g')}<span class="fam-ps-n"><b>${esc(m.nome)}</b><small>${esc(papel(m))}</small></span>${D ? `<span class="fam-ps-v"><b>${brl0(D.porPessoa[m.id] || 0)}</b><small>em ${esc(MES[S.mes])}</small></span>` : ''}${I.chev}</button></li>`).join('')}
       ${ms.length < 8 ? `<li><button class="fam-ps-b fam-ps-add" ${basIr('familia-pessoa', { id: '' })}><span class="fam-av g fam-mais" aria-hidden="true"><span class="av">+</span></span><span class="fam-ps-n"><b>Adicionar pessoa</b><small>Cônjuge, filhos, pais</small></span></button></li>` : ''}</ul></section>`;
   const quem = D ? `<section class="card fam-sec"><header class="fam-sec-h"><b>Quem gastou o quê</b><small>${esc(MES_LONGO[S.mes])}</small></header>${famQuemHtml(S.mes, S.mes)}</section>` : '';
   const modos = `<section class="fam-modos"><p class="fam-sec-k">Dois jeitos de usar</p>
       <div class="fam-modo on"><span class="fam-modo-ic" aria-hidden="true">${I_FAM_CASA}</span><span><b>Pessoas que você cuida</b><small>Você cadastra e anota por elas (filhos, quem não usa o app). Tudo fica na sua conta.</small></span><em>Ativo</em></div>
-      <div class="fam-modo"><span class="fam-modo-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2-5 5-5M21 19c0-3-2-5-5-5"/></svg></span><span><b>Juntar contas</b><small>Cada um com o próprio login; vocês veem a soma, e ninguém mexe nos dados do outro. Convite por link.</small></span><em class="breve">Em breve</em></div></section>`;
+      <div class="fam-modo${famLigOk().length ? ' on' : ''}"><span class="fam-modo-ic" aria-hidden="true">${I_FAM_JUNTAR}</span><span><b>Juntar contas</b><small>Cada um com o próprio login; vocês veem a soma, e ninguém mexe nos dados do outro. Convite por link.</small></span><em>${famLigOk().length ? 'Ativo' : 'Novo'}</em></div></section>`;
   const lig = ms.length > 1 ? `<section class="card fam-sec fam-lig"><label class="bas-op bas-sw">${basNome('Usar a família', f.ligada ? 'Ligada: "de quem é" aparece em todo lançamento.' : 'Desligada: suas telas ficam como antes.')}<span class="wg-sw"><input type="checkbox" data-fam="ligada" ${f.ligada ? 'checked' : ''}><span></span></span></label></section>` : '';
-  return basDet('Família', `${hero}${pessoas}${quem}${modos}${lig}`);
+  return basDet('Família', `${hero}${pessoas}${quem}${modos}${famContasHtml()}${lig}`);
 }
 // criar ou editar uma pessoa: foto grande com câmera, nome, cor, avatar e quem é
 function basTelaFamiliaPessoa(o) {
@@ -154,7 +209,7 @@ function famPrevia() {
 }
 function famVitrineHtml() {
   return `<section class="fam-hero fam-vit"><span class="fam-pilha xl" aria-hidden="true">${FAM_CORES.slice(0, 3).map((c, i) => `<span class="fam-av" style="--fc:${c}"><span class="av">${'ABC'[i]}</span></span>`).join('')}</span>
-    <h2>Planejem em família</h2><p>Os gastos, entradas e sonhos de cada pessoa da casa, quem gastou o quê e quem deve a quem nos gastos divididos.</p>
+    <h2>Planejem em família</h2><p>Os gastos, entradas e sonhos de cada pessoa da casa, quem gastou o quê e contas juntas com quem já usa o app.</p>
     <button class="btn primary" data-act="upgrade" data-plano="completo">Conhecer o plano ${esc(nomePlano('completo'))}</button></section>`;
 }
 // painel do computador: um resumo e o atalho para a tela Família
@@ -167,6 +222,13 @@ function famAcao(act, ds) {
   if (!/^fam-/.test(act)) return false;
   if (act === 'fam-filtro') { const v = ds.v || ''; const f = famFiltro(); S.pessoas = !v ? [] : f.includes(v) ? f.filter((x) => x !== v) : f.concat(v); render(); if (typeof basPeriodoRepinta === 'function') basPeriodoRepinta(); return true; }
   if (act === 'fam-pessoa') { S.pessoas = ds.v ? [ds.v] : []; render(); return true; }
+  if (act === 'fam-convidar') { famConvidar(); return true; }
+  if (act === 'fam-link-copiar') { (navigator.clipboard ? navigator.clipboard.writeText(famConviteTxt()) : Promise.reject()).then(() => toast('Convite copiado. Cole na conversa com a pessoa.'), () => toast('Não deu para copiar neste aparelho.')); return true; }
+  if (act === 'fam-link-enviar') { navigator.share({ title: CFG.marca || 'Cifrão', text: famConviteTxt() }).catch(() => {}); return true; }
+  if (act === 'fam-lig-del') {
+    if (S.famLigDel !== ds.id) { S.famLigDel = ds.id; famRepinta(); return true; }
+    S.famLigDel = null; Store.familiaDesfazer(ds.id).then(famLigCarregar).then(() => { S.pessoas = (S.pessoas || []).filter((x) => famMembro(x)); render(); toast('Contas separadas. Cada um volta a ver só o seu.'); }, () => toast('Não deu para desfazer agora. Tente de novo.')); return true;
+  }
   if (act === 'fam-abrir') { if (typeof closeAdmin === 'function') closeAdmin(); basAbrir('familia'); return true; }
   const f = document.querySelector('form[data-t="familia-pessoa"]');
   if (act === 'fam-cor' && f) { f.cor.value = ds.v; f.querySelectorAll('[data-act="fam-cor"]').forEach((b) => { const on = b.dataset.v === ds.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); famPrevia(); return true; }
