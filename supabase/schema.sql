@@ -541,7 +541,8 @@ alter table public.familia_tentativas enable row level security;
 revoke all on public.familia_tentativas from anon, authenticated;
 
 -- código curto: 8 letras e números sem os que se confundem (0/O, 1/I/L); guardado só o resumo
-create or replace function public.familia_codigo_norm(c text) returns text language sql immutable as $$ select upper(regexp_replace(coalesce(c, ''), '[^0-9A-Za-z]', '', 'g')) $$;
+create or replace function public.familia_codigo_norm(c text) returns text language sql immutable set search_path = public as $$ select upper(regexp_replace(coalesce(c, ''), '[^0-9A-Za-z]', '', 'g')) $$;
+revoke all on function public.familia_codigo_norm(text) from public, anon, authenticated;
 create or replace function public.familia_convidar() returns text
 language plpgsql security definer set search_path = public as $$
 declare uid uuid := auth.uid(); alf text := 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; h text := replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''); cod text := ''; i int;
