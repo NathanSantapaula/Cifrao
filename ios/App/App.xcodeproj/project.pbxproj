@@ -20,6 +20,8 @@
 		86747AC59653174AFC79AEEA /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38938F951C92432F7FA2245 /* ShareViewController.swift */; };
 		1B1BC589CAF4A4E328481FEC /* CifraoWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 826EE72B22B2DB40BB1087B2 /* CifraoWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, CodeSignOnCopy, ); }; };
 		87A05D03DA68E79709E44B7B /* CifraoShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 99C113436208F3CA1C0D8CAB /* CifraoShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, CodeSignOnCopy, ); }; };
+		081623D35D9AB286AC308EB4 /* CifraoWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A021A898F5344AD0A1E581DB /* CifraoWidgetViews.swift */; };
+		EB0BE5FCA338E041BDF21EF7 /* CifraoWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A021A898F5344AD0A1E581DB /* CifraoWidgetViews.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +45,7 @@
 		2DBF6683FD7661C913649924 /* CifraoShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CifraoShare.entitlements; sourceTree = "<group>"; };
 		99C113436208F3CA1C0D8CAB /* CifraoShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CifraoShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F0512E9F5C2C9D02743BC99 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
+		A021A898F5344AD0A1E581DB /* CifraoWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CifraoWidgetViews.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -133,6 +136,7 @@
 			isa = PBXGroup;
 			children = (
 				6A3CB80191A121A932710E68 /* CifraoWidget.swift */,
+				A021A898F5344AD0A1E581DB /* CifraoWidgetViews.swift */,
 				54F81902447F666E38A9DFFC /* Info.plist */,
 				53807CA513C59C89DADCA6A0 /* CifraoWidget.entitlements */,
 			);
@@ -269,6 +273,7 @@
 			files = (
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
+				EB0BE5FCA338E041BDF21EF7 /* CifraoWidgetViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -277,6 +282,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				72BD3C3C2044C1FA64E0C2F3 /* CifraoWidget.swift in Sources */,
+				081623D35D9AB286AC308EB4 /* CifraoWidgetViews.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

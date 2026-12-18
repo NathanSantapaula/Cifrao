@@ -3,6 +3,8 @@ import Capacitor
 import LocalAuthentication
 import UserNotifications
 import WidgetKit
+import SwiftUI
+import AppIntents
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -123,6 +125,16 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
 
         capa.frame = view.bounds; capa.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         if Nativo.travaLigada { Nativo.travado = true; mostraCapa() } // abriu com a trava: a capa cobre até o Cifrão desenhar a senha ou a digital
+        #if DEBUG
+        // só no build de teste: "-vitrineWidget" mostra os tamanhos do widget com dados de exemplo (prints do CI)
+        if ProcessInfo.processInfo.arguments.contains("-vitrineWidget") {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
+                let h = UIHostingController(rootView: VitrineWidget())
+                h.modalPresentationStyle = .fullScreen
+                self.present(h, animated: false)
+            }
+        }
+        #endif
     }
 
     // a capa some quando o Cifrão já desenhou a trava (travaPronta) ou quando o cliente passou (travaLiberada)
@@ -279,5 +291,49 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
                 call.resolve()
             }
         }
+    }
+}
+
+// MARK: - Siri, Atalhos e Spotlight: "Anotar gasto no Cifrão" e companhia abrem o app na tela certa (iOS 16 ou depois)
+
+@available(iOS 16.0, *)
+struct AnotarGastoIntent: AppIntent {
+    static var title: LocalizedStringResource = "Anotar gasto"
+    static var description = IntentDescription("Abre o Cifrão no Novo gasto.")
+    static var openAppWhenRun: Bool = true
+    @MainActor func perform() async throws -> some IntentResult { Nativo.atalho("gasto"); return .result() }
+}
+
+@available(iOS 16.0, *)
+struct NovaEntradaIntent: AppIntent {
+    static var title: LocalizedStringResource = "Anotar entrada"
+    static var description = IntentDescription("Abre o Cifrão em Nova entrada.")
+    static var openAppWhenRun: Bool = true
+    @MainActor func perform() async throws -> some IntentResult { Nativo.atalho("entrada"); return .result() }
+}
+
+@available(iOS 16.0, *)
+struct InvestirIntent: AppIntent {
+    static var title: LocalizedStringResource = "Registrar investimento"
+    static var description = IntentDescription("Abre o Cifrão em Investimento.")
+    static var openAppWhenRun: Bool = true
+    @MainActor func perform() async throws -> some IntentResult { Nativo.atalho("investir"); return .result() }
+}
+
+@available(iOS 16.0, *)
+struct AssistenteIntent: AppIntent {
+    static var title: LocalizedStringResource = "Falar com o assistente"
+    static var description = IntentDescription("Abre o assistente do Cifrão.")
+    static var openAppWhenRun: Bool = true
+    @MainActor func perform() async throws -> some IntentResult { Nativo.atalho("assistente"); return .result() }
+}
+
+@available(iOS 16.0, *)
+struct CifraoAtalhos: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: AnotarGastoIntent(), phrases: ["Anotar gasto no \(.applicationName)", "Novo gasto no \(.applicationName)", "Gastei no \(.applicationName)"])
+        AppShortcut(intent: NovaEntradaIntent(), phrases: ["Anotar entrada no \(.applicationName)", "Nova entrada no \(.applicationName)"])
+        AppShortcut(intent: InvestirIntent(), phrases: ["Investir no \(.applicationName)", "Registrar investimento no \(.applicationName)"])
+        AppShortcut(intent: AssistenteIntent(), phrases: ["Abrir assistente do \(.applicationName)", "Falar com o \(.applicationName)"])
     }
 }

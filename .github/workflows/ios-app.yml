@@ -40,6 +40,11 @@ jobs:
           defaults write "$DATA/Library/Preferences/br.com.cifrao.app.plist" travaLigada -bool true
           xcrun simctl launch "$SIM" br.com.cifrao.app; sleep 12
           xcrun simctl io "$SIM" screenshot prints/3-trava.png
+          # widget: a vitrine (só no build de teste) desenha os tamanhos com dados de exemplo
+          xcrun simctl terminate "$SIM" br.com.cifrao.app || true
+          defaults write "$DATA/Library/Preferences/br.com.cifrao.app.plist" travaLigada -bool false
+          xcrun simctl launch "$SIM" br.com.cifrao.app -vitrineWidget; sleep 8
+          xcrun simctl io "$SIM" screenshot prints/4-widget.png
       - uses: actions/upload-artifact@v4
         with:
           name: prints
