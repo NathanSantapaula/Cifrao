@@ -284,22 +284,23 @@
   /* ---------- família: filtro por pessoa ----------
      pessoa: id do membro, 'familia' (só o compartilhado, sem dono), uma lista deles ou vazio (tudo, o próprio plano).
      Devolve uma cópia rasa: as listas são novas, os itens são os mesmos objetos. */
-  function planoDaPessoa(plan, pessoa) {
+  function planoDaPessoa(plan, pessoa, dono) { // dono: quem fica com o que não tem pessoa (o titular); sem ele, é 'familia'
     const qs = (Array.isArray(pessoa) ? pessoa : [pessoa]).filter(Boolean); if (!qs.length || !plan) return plan; // várias pessoas: a soma delas
-    const ok = (x) => qs.includes(x.pessoa || 'familia');
+    const ok = (x) => qs.includes(x.pessoa || dono || 'familia');
     const settings = Object.assign({}, plan.settings); delete settings.patrimonioInicial; // o patrimônio de partida é da família
     return Object.assign({}, plan, { settings, rendas: (plan.rendas || []).filter(ok), despesas: (plan.despesas || []).filter(ok), lancamentos: (plan.lancamentos || []).filter(ok), ativos: (plan.ativos || []).filter(ok) });
   }
   /* Quem gastou o quê entre os meses de..ate: gasto de cada pessoa, o compartilhado (sem dono) e o acerto dos gastos marcados como divididos
      (divididos em partes iguais entre os membros; quem pagou é o dono). */
-  function divisaoFamilia(plan, membros, de, ate, carry) {
+  function divisaoFamilia(plan, membros, de, ate, carry, dono) {
     de = de == null ? 0 : de; ate = ate == null ? 11 : ate;
     const porPessoa = {}; const saldo = {}; membros.forEach((m) => { porPessoa[m] = 0; saldo[m] = 0; }); let compartilhado = 0;
     const conta = (x, v) => {
       if (!(v > 0)) return;
-      if (!x.pessoa || !(x.pessoa in porPessoa)) { compartilhado += v; return; }
-      porPessoa[x.pessoa] += v;
-      if (x.dividido && membros.length > 1) { const parte = v / membros.length; membros.forEach((m) => { saldo[m] -= parte; }); saldo[x.pessoa] += v; }
+      const p = x.pessoa && x.pessoa in porPessoa ? x.pessoa : dono in porPessoa ? dono : null;
+      if (!p) { compartilhado += v; return; }
+      porPessoa[p] += v;
+      if (x.dividido && membros.length > 1) { const parte = v / membros.length; membros.forEach((m) => { saldo[m] -= parte; }); saldo[p] += v; }
     };
     (plan.despesas || []).concat(carry || []).forEach((it) => { const v = itemValores(it, plan.year); conta(it, v.slice(de, ate + 1).reduce((s, n) => s + (+n || 0), 0)); });
     (plan.lancamentos || []).forEach((l) => { const d = parseDataISO(l.data); if (d && d.ano === plan.year && d.mes >= de && d.mes <= ate) conta(l, +l.valor || 0); });

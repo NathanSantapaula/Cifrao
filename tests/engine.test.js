@@ -586,6 +586,8 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(A.rendas[0] === P.rendas[0], 'planoDaPessoa: os itens são os mesmos objetos (editar não se perde)');
   const F = E.planoDaPessoa(P, 'familia'); ok(E.compute(F, {}).T.despesas === 12000 && F.rendas.length === 0, 'planoDaPessoa: "familia" mostra só o compartilhado');
   ok(E.planoDaPessoa(P, []) === P && E.compute(E.planoDaPessoa(P, ['a', 'b']), {}).T.rendas === 60000 && E.compute(E.planoDaPessoa(P, ['a', 'familia']), {}).T.despesas === 12300, 'planoDaPessoa: várias pessoas somadas (e lista vazia = tudo)');
+  ok(E.compute(E.planoDaPessoa(P, 'a', 'a'), {}).T.despesas === 12300 && E.compute(E.planoDaPessoa(P, 'b', 'a'), {}).T.despesas === 100, 'planoDaPessoa: com dono, o que não tem pessoa é do titular');
+  const D2 = E.divisaoFamilia(P, ['a', 'b'], 2, 2, null, 'a'); ok(D2.porPessoa.a === 1300 && D2.compartilhado === 0 && D2.total === 1400, 'divisaoFamilia: com dono, o sem pessoa vai para o titular');
   const D = E.divisaoFamilia(P, ['a', 'b'], 2, 2);
   ok(D.porPessoa.a === 300 && D.porPessoa.b === 100 && D.compartilhado === 1000 && D.acertos.length === 1 && D.acertos[0].de === 'b' && D.acertos[0].para === 'a' && D.acertos[0].valor === 150, 'divisaoFamilia: quem gastou e quem deve a quem nos divididos');
 }

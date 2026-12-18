@@ -4484,3 +4484,6 @@ img.nv4-hub-c { object-fit: cover; padding: 0; }
 .nv4-sn3-av { left: 2px; top: 104px; width: 104px; height: 104px; } .nv4-sn3-pin { top: 172px; } .nv4-sn3-mapa svg { height: 200px; }
 .nv4-sn3-pin i { rotate: none; border-radius: 50%; width: 14px; height: 14px; box-shadow: 0 0 0 5px color-mix(in srgb, var(--pl) 30%, transparent), 0 0 18px var(--pl); }
 .nv4-sn3-chip { top: 156px; right: 24px; } .nv4-sn3-rv { stroke-dasharray: 0 999; } .nv4-sn3-mapa.on .nv4-sn3-rv { stroke-dasharray: 90 999; }
+/* tirar alguém da família: a mesma tela do excluir conta, mais leve (luzes azuis da marca, sem vermelho) */
+.bas-pg2-card.suave .bas-pg2-au i { background: radial-gradient(circle, rgba(28, 60, 240, .9), rgba(28, 60, 240, 0) 68%); }
+.bas-pg2-card.suave .bas-pg2-cif { filter: drop-shadow(0 0 calc(6px + 14px * var(--nv)) rgba(28, 60, 240, .55)); }
