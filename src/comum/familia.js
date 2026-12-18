@@ -23,9 +23,15 @@ const famPrim = (m) => String((m && m.nome) || '').split(' ')[0];
 function famFiltro() { if (!famAtiva()) return []; return (S.pessoas || []).filter((v) => famMembro(v)); }
 const I_FAM_CASA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>';
 const I_FAM_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+// avatar com o Cifrão: forma (as do mascote), enquadramento (de perto, espiando, inteiro) e o fundo na cor da pessoa
+const FAM_FORMAS = [['cifrao', 'Cifrão'], ['moeda', 'Moeda'], ['coracao', 'Coração'], ['balao', 'Balão'], ['seta', 'Seta'], ['cadeado', 'Cadeado'], ['mais', 'Mais'], ['ampulheta', 'Ampulheta']];
+const FAM_POSES = [['perto', 'De perto'], ['espia', 'Espiando'], ['inteiro', 'Inteiro']];
+// quem não tem foto (nem é o titular com a foto do perfil) ganha o Cifrão de perto; os avatares antigos em ícone viram o Cifrão
+function famAvDe(m) { const a = m.avatar; if (a && a.tipo === 'foto') return a; if (a && a.tipo === 'cif') return a; if (m.id === 'eu' && a) return a; return { tipo: 'cif', forma: 'cifrao', pose: 'perto' }; }
+const famCifHtml = (a, plano) => `<span class="av fam-cif" data-pose="${esc(FAM_POSES.some((x) => x[0] === a.pose) ? a.pose : 'perto')}"><span class="cifrao" data-forma="${esc(FAM_FORMAS.some((x) => x[0] === a.forma) ? a.forma : 'cifrao')}" data-sem-aviso data-sem-giro${plano ? ' data-plano' : ' data-volume'}></span></span>`;
 function famAv(m, cls) {
-  if (!m) return ''; const casa = m.id === 'familia';
-  return `<span class="fam-av${cls ? ' ' + cls : ''}${casa ? ' casa' : ''}" style="--fc:${esc(m.cor || FAM_CORES[0])}">${casa ? `<span class="av">${I_FAM_CASA}</span>` : avatarHtml({ nome: m.nome, avatar: m.avatar })}</span>`;
+  if (!m) return ''; const casa = m.id === 'familia'; const a = casa ? null : famAvDe(m); const peq = /mini|badge/.test(cls || '');
+  return `<span class="fam-av${cls ? ' ' + cls : ''}${casa ? ' casa' : ''}" style="--fc:${esc(m.cor || FAM_CORES[0])}">${casa ? `<span class="av">${I_FAM_CASA}</span>` : a.tipo === 'cif' ? famCifHtml(a, peq) : avatarHtml({ nome: m.nome, avatar: a })}</span>`;
 }
 const famPilha = (ms, n, cls) => `<span class="fam-pilha${cls ? ' ' + cls : ''}">${ms.slice(0, n || 4).map((m) => famAv(m)).join('')}${ms.length > (n || 4) ? `<i>+${ms.length - (n || 4)}</i>` : ''}</span>`;
 
@@ -58,12 +64,12 @@ function famQuemTopo(o, gasto, rot) {
   const v = o.id ? (o.pessoa && famMembro(o.pessoa) ? o.pessoa : '') : f.length === 1 ? (f[0] === 'familia' ? '' : f[0]) : 'eu';
   const op = (m) => { const id = m.id === 'familia' ? '' : m.id; return `<label class="fam-pq" style="--fc:${esc(m.cor)}"><input type="radio" name="pessoa" value="${id}" ${v === id ? 'checked' : ''}><span>${famAv(m, 'g')}<small>${esc(famPrim(m))}</small></span></label>`; };
   return `<fieldset class="fam-para"><legend>${esc(rot || (gasto ? 'De quem é este gasto?' : 'De quem é?'))}</legend><div class="fam-para-l">${famMembros().map(op).join('')}${op(FAM_CASA)}</div>
-    ${gasto ? `<label class="fam-div"><input type="checkbox" name="dividido" ${o.dividido ? 'checked' : ''}><span class="fam-div-s" aria-hidden="true"></span><span><b>Dividir igualmente</b><small>Entra no acerto de quem deve a quem</small></span></label>` : ''}</fieldset>`;
+    </fieldset>`;
 }
 function famAplicar(obj, d) {
   if (!obj || !d || !('pessoa' in d)) return obj;
   if (d.pessoa && d.pessoa !== 'familia' && famMembro(d.pessoa)) obj.pessoa = d.pessoa; else delete obj.pessoa;
-  if (d.dividido && obj.pessoa) obj.dividido = true; else delete obj.dividido;
+  
   return obj;
 }
 function famSelo(x) { if (!famAtiva() || !x || !x.pessoa) return ''; return famAv(famMembro(x.pessoa), 'mini'); }
@@ -79,12 +85,13 @@ function famBarraHtml(D) {
   return `<div class="fam-barra" role="img" aria-label="Divisão dos gastos">${ps.filter((x) => x[1] > 0.5).map(([m, v], i) => `<i style="--fc:${esc(m.cor)};flex:${v.toFixed(2)};animation-delay:${i * 80}ms"></i>`).join('')}</div>
     <ul class="fam-leg">${ps.map(([m, v]) => `<li>${famAv(m, 'mini')}<span>${esc(famPrim(m))}</span><b>${brl0(v)}</b><small>${D.total > 0.5 ? Math.round((v / tot) * 100) : 0}%</small></li>`).join('')}</ul>`;
 }
-function famAcertoHtml(D, um) {
+function famAcertoHtml() { return ''; } // o acerto entre as pessoas saiu a pedido do Nathan (E.divisaoFamilia segue calculando)
+function famAcertoAntigo(D, um) {
   const ac = um ? D.acertos.slice(0, 1) : D.acertos;
   if (!ac.length) return um ? '' : '<p class="fam-ac ok"><span>Tudo acertado: nenhum gasto dividido em aberto.</span></p>';
   return ac.map((a) => `<p class="fam-ac">${famAv(famMembro(a.de), 'mini')}<span><b>${esc(famPrim(famMembro(a.de)))}</b> deve <b>${brl(a.valor)}</b> a <b>${esc(famPrim(famMembro(a.para)))}</b></span>${famAv(famMembro(a.para), 'mini')}</p>`).join('');
 }
-function famQuemHtml(de, ate) { if (!famAtiva()) return ''; const D = famDiv(de, ate); return D ? `<div class="fam-q">${famBarraHtml(D)}<p class="fam-q-k">Acerto dos gastos divididos</p>${famAcertoHtml(D)}</div>` : ''; }
+function famQuemHtml(de, ate) { if (!famAtiva()) return ''; const D = famDiv(de, ate); return D ? `<div class="fam-q">${famBarraHtml(D)}</div>` : ''; }
 // widget: rostos sobrepostos, o total da família, a barra em fatias, a legenda e o acerto
 function famResumoHtml(de, ate) {
   if (!famAtiva()) return ''; const D = famDiv(de, ate); if (!D) return '';
@@ -111,13 +118,17 @@ function basTelaFamiliaPessoa(o) {
   const F = famDados(); const m0 = o.id ? F.membros.find((x) => x.id === o.id) : null; if (o.id && !m0) return basSumiu();
   const m = m0 ? famMembros().find((x) => x.id === m0.id) : { id: '', nome: '', cor: FAM_CORES.find((c) => !F.membros.some((x) => x.cor === c)) || FAM_CORES[1], papel: F.membros.length === 1 ? 'conjuge' : 'filho' };
   const av = m0 && m0.avatar; const pres = avColecao().filter((a) => !a.src).slice(0, 4); const titular = m.id === 'eu';
-  const avIni = av ? (av.tipo === 'foto' ? 'foto' : av.id) : '';
+  const ac = m0 ? famAvDe(m) : { tipo: 'cif', forma: 'cifrao', pose: 'perto' }; const avIni = ac.tipo === 'foto' ? 'foto' : ac.tipo === 'cif' ? `cif:${ac.forma}:${ac.pose}` : '';
+  const cifEsc = ac.tipo === 'cif' ? ac : { forma: 'cifrao', pose: 'perto' };
   return basForm('familia-pessoa', m0 ? (titular ? 'Você' : 'Editar pessoa') : 'Nova pessoa', `<div class="fam-pf" style="--fc:${esc(m.cor)}">
       <div class="fam-pf-foto"><span class="fam-pf-av" data-fam-prev>${famAv(m, 'xxl')}</span><label class="fam-pf-cam" aria-label="Pôr uma foto"><input type="file" accept="image/*" data-fam="foto" hidden>${I_FAM_CAM}</label></div>
       <input type="hidden" name="cor" value="${esc(m.cor)}"><input type="hidden" name="av" value="${esc(avIni)}"><input type="hidden" name="foto" value="">
       <input class="fam-pf-nome" name="nome" value="${esc(m0 ? m0.nome || (titular ? m.nome : '') : '')}" placeholder="Nome" maxlength="30" aria-label="Nome" autocomplete="off" data-fam-nome>
-      <p class="fam-pf-dica">Toque na câmera para pôr uma foto.${av && av.tipo === 'foto' ? ' <button type="button" class="lnk" data-act="fam-av" data-v="">Tirar a foto</button>' : ''}</p>
-      <p class="fam-pf-k">Cor</p><div class="fam-pf-cores" role="radiogroup" aria-label="Cor">${FAM_CORES.map((c) => `<button type="button" class="${c === m.cor ? 'on' : ''}" style="--c:${c}" data-act="fam-cor" data-v="${c}" aria-label="Cor" aria-pressed="${c === m.cor}"></button>`).join('')}</div>
+      <p class="fam-pf-dica">Toque na câmera para pôr uma foto, ou monte o Cifrão dela.</p>
+      <p class="fam-pf-k">Forma do Cifrão</p><div class="fam-pf-formas" role="radiogroup" aria-label="Forma">${FAM_FORMAS.map(([v, l]) => `<button type="button" class="${ac.tipo === 'cif' && cifEsc.forma === v ? 'on' : ''}" data-act="fam-forma" data-v="${v}" aria-label="${l}" aria-pressed="${ac.tipo === 'cif' && cifEsc.forma === v}">${famCifHtml({ forma: v, pose: 'inteiro' }, true)}</button>`).join('')}</div>
+      <p class="fam-pf-k">Enquadramento</p><div class="seg fam-pf-poses" role="radiogroup" aria-label="Enquadramento">${FAM_POSES.map(([v, l]) => `<button type="button" class="${cifEsc.pose === v ? 'on' : ''}" data-act="fam-pose" data-v="${v}" aria-pressed="${cifEsc.pose === v}">${l}</button>`).join('')}</div>
+      <p class="fam-pf-k">Cor do fundo</p>
+      <div class="fam-pf-cores" role="radiogroup" aria-label="Cor">${FAM_CORES.map((c) => `<button type="button" class="${c === m.cor ? 'on' : ''}" style="--c:${c}" data-act="fam-cor" data-v="${c}" aria-label="Cor" aria-pressed="${c === m.cor}"></button>`).join('')}</div>
       ${titular ? '' : `<p class="fam-pf-k">Quem é</p><div class="bas-chips fam-pf-papel">${FAM_PAPEIS.map(([v, l]) => `<label class="bas-chip"><input type="radio" name="papel" value="${v}" ${v === (m.papel || 'outro') ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`}
       ${m0 && !titular ? `<button type="button" class="fam-pf-del" data-act="fam-del" data-id="${m0.id}">Tirar ${esc(famPrim(m0) || 'esta pessoa')} da família</button><p class="fam-pf-dica">Os lançamentos dela continuam, como da casa.</p>` : ''}
     </div>`, { ok: m0 ? 'Salvar' : 'Adicionar' });
@@ -129,7 +140,8 @@ function famSalvarPessoa(f, d, t, ok) {
   if (!m) { m = { id: 'p' + uid() }; F.membros.push(m); F.ligada = true; }
   m.nome = nome; m.cor = FAM_CORES.includes(d.cor) ? d.cor : m.cor || FAM_CORES[1];
   if (id !== 'eu') m.papel = FAM_PAPEIS.some((x) => x[0] === d.papel) ? d.papel : 'outro';
-  if (d.foto && FOTO_OK.test(d.foto)) m.avatar = { tipo: 'foto', data: d.foto }; else if (d.av && d.av !== 'foto') m.avatar = { tipo: 'preset', id: d.av }; else if (!d.av) delete m.avatar;
+  const cif = /^cif:(\w+):(\w+)$/.exec(d.av || '');
+  if (d.foto && FOTO_OK.test(d.foto)) m.avatar = { tipo: 'foto', data: d.foto }; else if (cif) m.avatar = { tipo: 'cif', forma: cif[1], pose: cif[2] }; else if (!d.av) delete m.avatar;
   touch('profile'); ok(m0Msg(id, nome));
 }
 const m0Msg = (id, nome) => (id ? 'Pessoa atualizada.' : `${nome} entrou na família.`);
@@ -137,7 +149,7 @@ const m0Msg = (id, nome) => (id ? 'Pessoa atualizada.' : `${nome} entrou na fam�
 function famPrevia() {
   const f = document.querySelector('form[data-t="familia-pessoa"]'); if (!f) return; f.querySelector('.fam-pf').style.setProperty('--fc', f.cor.value);
   const atual = (famDados().membros.find((x) => x.id === (basTopoPilha() || {}).id) || {}).avatar;
-  const avatar = f.foto.value ? { tipo: 'foto', data: f.foto.value } : f.av.value === 'foto' ? atual : f.av.value ? { tipo: 'preset', id: f.av.value } : null;
+  const cif = /^cif:(\w+):(\w+)$/.exec(f.av.value); const avatar = f.foto.value ? { tipo: 'foto', data: f.foto.value } : f.av.value === 'foto' ? atual : cif ? { tipo: 'cif', forma: cif[1], pose: cif[2] } : null;
   f.querySelector('[data-fam-prev]').innerHTML = famAv({ nome: f.nome.value || '?', cor: f.cor.value, avatar }, 'xxl');
 }
 function famVitrineHtml() {
@@ -158,7 +170,12 @@ function famAcao(act, ds) {
   if (act === 'fam-abrir') { if (typeof closeAdmin === 'function') closeAdmin(); basAbrir('familia'); return true; }
   const f = document.querySelector('form[data-t="familia-pessoa"]');
   if (act === 'fam-cor' && f) { f.cor.value = ds.v; f.querySelectorAll('[data-act="fam-cor"]').forEach((b) => { const on = b.dataset.v === ds.v; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); famPrevia(); return true; }
-  if (act === 'fam-av' && f) { f.av.value = ds.v; f.foto.value = ''; f.querySelectorAll('[data-act="fam-av"]').forEach((b) => b.classList.toggle('on', b.dataset.v === ds.v)); famPrevia(); return true; }
+  if ((act === 'fam-forma' || act === 'fam-pose') && f) {
+    const at = /^cif:(\w+):(\w+)$/.exec(f.av.value) || [0, 'cifrao', 'perto']; const forma = act === 'fam-forma' ? ds.v : at[1]; const pose = act === 'fam-pose' ? ds.v : at[2];
+    f.av.value = `cif:${forma}:${pose}`; f.foto.value = '';
+    f.querySelectorAll('[data-act="fam-forma"]').forEach((b) => { const on = b.dataset.v === forma; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
+    f.querySelectorAll('[data-act="fam-pose"]').forEach((b) => { const on = b.dataset.v === pose; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); famPrevia(); return true;
+  }
   if (act === 'fam-del') {
     const F = famDados(); const m = F.membros.find((x) => x.id === ds.id); if (!m || m.id === 'eu') return true;
     if (S.famDel !== m.id) { S.famDel = m.id; toast('Toque de novo para tirar. Os lançamentos continuam, como da casa.'); return true; }
@@ -173,7 +190,7 @@ function famSoltar(id) {
 function famChange(t) {
   if (t.dataset.fam === 'foto') {
     const fl = t.files && t.files[0]; const f = t.form; t.value = ''; if (!fl) return;
-    fotoParaAvatar(fl).then((data) => { if (!f || !f.isConnected) return; f.foto.value = data; f.av.value = 'foto'; f.querySelectorAll('[data-act="fam-av"]').forEach((b) => b.classList.remove('on')); famPrevia(); }).catch(() => toast('Não deu para usar essa foto. Tente outra.'));
+    fotoParaAvatar(fl).then((data) => { if (!f || !f.isConnected) return; f.foto.value = data; f.av.value = 'foto'; f.querySelectorAll('[data-act="fam-forma"]').forEach((b) => b.classList.remove('on')); famPrevia(); }).catch(() => toast('Não deu para usar essa foto. Tente outra.'));
     return;
   }
   if (t.dataset.fam === 'ligada') { famDados().ligada = t.checked; if (!t.checked) S.pessoas = []; touch('profile'); render(); }
