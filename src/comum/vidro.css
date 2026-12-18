@@ -2,9 +2,8 @@
    botões e campos.
    Carregado por último. Superfícies com cor própria (cartões de banco, painel azul, foto do sonho, medalhas) ficam
    de fora. Reduzir transparência deixa sólido; mais contraste dá borda definida. ===== */
-/* A (padrão): o vidro dos balões da IA com as luzes bem mais fracas, só o bastante para o vidro aparecer, e um reflexo
-   leve que passa por cada peça conforme a tela rola (--r, posto por vidro.js). B (?vidro=b): o Liquid Glass do
-   bilalgursen/liquid-glass, no fim do arquivo. */
+/* o vidro dos balões da IA com as luzes bem mais fracas, só o bastante para o vidro aparecer, e um reflexo leve que
+   passa por cada peça conforme a tela rola (--r, posto por vidro.js; escolhido pelo Nathan contra o Liquid Glass) */
 body {
   --vd-tom: var(--bas-tom-1, var(--accent)); --vd-tom-2: var(--bas-ciano-2, var(--accent-2, var(--accent)));
   --vd-bg: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .3), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .1) 45%, transparent 70%),
@@ -59,11 +58,12 @@ body {
   box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
 @media (prefers-reduced-transparency: reduce) { :root body :is(.bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span) { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
-/* detalhes redondos (bolhas de ícone das categorias, setas, +, x, fichas): cada um mantém a sua cor e ganha o vidro
-   do botão do olho por cima: brilho em diagonal, borda de luz em cima e embaixo, desfoque e uma sombra curta */
+/* detalhes redondos (bolhas de ícone das categorias, setas, +, x, fichas): cada um mantém a sua cor e ganha o mesmo
+   vidro por cima: luz fraca no alto, borda de luz, o reflexo que passa ao rolar e desfoque */
 :root body :is(.bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) {
-  -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
-  box-shadow: inset 0 1px 0 var(--lg-aro, rgba(255, 255, 255, .5)), inset 0 -1px 0 var(--lg-aro-b, rgba(255, 255, 255, .15)), inset 0 0 0 .5px var(--lg-aro-b, rgba(255, 255, 255, .15)), 0 6px 14px -8px rgba(0, 0, 0, .35) !important; }
+  background-image: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), radial-gradient(60% 40% at 50% 0%, rgba(255, 255, 255, calc(var(--vd-rf) * 1.2)), transparent 75%) !important;
+  -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
+  box-shadow: var(--vd-luz), 0 6px 14px -8px rgba(0, 0, 0, .3) !important; }
 @media (prefers-reduced-transparency: reduce) { :root body :is(.bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* botões da folha (Alvos, Onde investir, Registrar, Proventos, Carteira...), abas internas (Classes | Produtos | Ativos)
@@ -75,13 +75,3 @@ body {
 /* tela do cartão: a folha atrás dos cartões de vidro fica transparente (era preto fosco) */
 :root:root body .bas-ct2-folha { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
 
-/* ===== B: Liquid Glass (github.com/bilalgursen/liquid-glass, cartão "clear"), ligado por ?vidro=b (vidro.js).
-   A borda entorta o que está atrás para o centro (mapa de deslocamento por peça em --refr, só no Chrome/Android: o Safari
-   não aceita filtro SVG no backdrop e fica só com o fosco), fosco de 3 px, saturação 1,5, tom branco a 85% no claro e
-   #282828 a 62% no escuro, linha branca a 45% por dentro da borda e contorno preto fino no escuro. Sem luzes nem reflexo. */
-html[data-vidro="b"] body { --vd-rf: 0; --vd-bg: rgba(255, 255, 255, .85); --vd-bt: var(--vd-bg); --vd-borda: transparent;
-  --vd-luz: 0 0 0 transparent; --vd-sombra: 0 16.5px 36px rgba(0, 0, 0, .08), 0 26.4px 55.9px rgba(0, 0, 0, .08);
-  --vd-folha: rgba(250, 250, 252, .94); }
-html[data-vidro="b"][data-theme="oled"] body { --vd-bg: rgba(40, 40, 40, .62); --vd-folha: rgba(30, 30, 32, .94);
-  --vd-luz: inset 0 0 0 .95px rgba(255, 255, 255, .45), 0 0 0 .5px rgba(0, 0, 0, .17); }
-html[data-vidro="b"] body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c, .bas-ap3-gr, .btn:not(.primary):not(.danger):not(.link), .chip, .np-chip, .bas-chip > span, .seg, .year-pill, .hp-btn, .hist-btn, .sa-lk, .sa-seg, .sa-cat, .bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span, .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl), .bas-gp-as button, .bas-ct-lupa) { -webkit-backdrop-filter: blur(3px) saturate(1.5) !important; backdrop-filter: var(--refr, ) blur(3px) saturate(1.5) !important; }
