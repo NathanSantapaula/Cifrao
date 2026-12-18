@@ -7,9 +7,9 @@ body {
   --vd-bg: var(--lg-bg, rgba(255, 255, 255, .42)); --vd-bt: var(--vd-bg); --vd-borda: transparent;
   --vd-luz: inset 0 1px 0 var(--lg-aro, rgba(255, 255, 255, .75)), inset 0 -1px 0 var(--lg-aro-b, rgba(255, 255, 255, .28)), inset 0 0 0 .5px var(--lg-aro-b, rgba(255, 255, 255, .28));
   --vd-sombra: var(--lg-sombra, 0 8px 22px -10px rgba(0, 0, 0, .22)); --vd-desfoque: blur(14px) saturate(190%);
-  --vd-folha: linear-gradient(var(--vd-bg), var(--vd-bg)), rgba(246, 247, 251, .86);
+  --vd-folha: linear-gradient(var(--vd-bg), var(--vd-bg)), rgba(246, 247, 251, .97);
 }
-:root[data-theme="oled"] body { --vd-folha: linear-gradient(var(--vd-bg), var(--vd-bg)), rgba(16, 16, 20, .86); }
+:root[data-theme="oled"] body { --vd-folha: linear-gradient(var(--vd-bg), var(--vd-bg)), rgba(16, 16, 20, .97); }
 
 /* superfícies: cartões, widgets, janelas e folhas */
 :root body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c, .bas-ap3-gr):not(.bas-hero):not(.v-foto):not(.v-3d):not(.hero-3d):not(.idp):not(.ia-pensa):not([class*="bas-cc"]):not([class*="bas-mx"]):not(.sa-escuro):not(.pop-dlg > .card) {
