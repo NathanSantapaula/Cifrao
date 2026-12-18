@@ -23,7 +23,7 @@
 }
 
 /* superfícies: cartões, widgets, janelas e folhas */
-:root body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c):not(.bas-hero):not(.v-foto):not(.v-3d):not(.hero-3d):not(.idp):not(.ia-pensa):not([class*="bas-cc"]):not([class*="bas-mx"]):not(.sa-escuro):not(.pop-dlg > .card) {
+:root body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c, .bas-ap3-gr):not(.bas-hero):not(.v-foto):not(.v-3d):not(.hero-3d):not(.idp):not(.ia-pensa):not([class*="bas-cc"]):not([class*="bas-mx"]):not(.sa-escuro):not(.pop-dlg > .card) {
   background: var(--vd-bg) !important; border: 1px solid var(--vd-borda) !important; background-clip: padding-box !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
   box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
@@ -39,17 +39,33 @@
 :root body .btn.primary { box-shadow: inset 0 1px 1px rgba(255, 255, 255, .45), inset 0 -1px 1px rgba(0, 0, 0, .12), 0 14px 28px -14px color-mix(in srgb, var(--accent) 70%, transparent) !important; }
 
 @media (prefers-reduced-transparency: reduce) {
-  :root body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c):not(.bas-hero):not(.v-foto):not(.v-3d):not(.hero-3d):not(.idp):not(.ia-pensa):not([class*="bas-cc"]):not([class*="bas-mx"]):not(.sa-escuro),
+  :root body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c, .bas-ap3-gr):not(.bas-hero):not(.v-foto):not(.v-3d):not(.hero-3d):not(.idp):not(.ia-pensa):not([class*="bas-cc"]):not([class*="bas-mx"]):not(.sa-escuro),
   :root body :is(.btn:not(.primary):not(.danger):not(.link), .chip, .np-chip, .bas-chip > span, .seg, .year-pill, .hp-btn, .hist-btn) { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 @media (prefers-contrast: more) {
   :root body :is(.card, .popover, .sheet, dialog, .toast, .btn:not(.primary)) { border-color: currentColor !important; } }
 
 /* folhas que sobem (comprovante do gasto, período, escolhas): vidro mais espesso, porque cobrem a tela */
 :root { --vd-folha: radial-gradient(38% 18% at 55% 0%, rgba(255, 255, 255, .7), transparent 72%), linear-gradient(170deg, rgba(255, 255, 255, .6) 0%, rgba(255, 255, 255, .2) 40%, transparent 65%),
-  radial-gradient(70% 40% at 0% 0%, color-mix(in srgb, var(--vd-tom) 14%, transparent), transparent 70%), radial-gradient(60% 40% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 14%, transparent), transparent 70%), rgba(246, 247, 251, .8); }
+  radial-gradient(70% 40% at 0% 0%, color-mix(in srgb, var(--vd-tom) 14%, transparent), transparent 70%), radial-gradient(60% 40% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 14%, transparent), transparent 70%), rgba(246, 247, 251, .9); }
 :root[data-theme="oled"] { --vd-folha: radial-gradient(38% 18% at 55% 0%, rgba(255, 255, 255, .12), transparent 72%), linear-gradient(170deg, rgba(255, 255, 255, .09) 0%, rgba(255, 255, 255, .02) 40%, transparent 60%),
-  radial-gradient(70% 40% at 0% 0%, color-mix(in srgb, var(--vd-tom) 22%, transparent), transparent 70%), radial-gradient(60% 40% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 14%, transparent), transparent 70%), rgba(22, 24, 32, .78); }
+  radial-gradient(70% 40% at 0% 0%, color-mix(in srgb, var(--vd-tom) 22%, transparent), transparent 70%), radial-gradient(60% 40% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 14%, transparent), transparent 70%), rgba(22, 24, 32, .9); }
 :root body :is(.bas-gp-f, .bas-pop-f, .bas-pp-f, .bas-pg2-f, .bas-ef-shf) {
   background: var(--vd-folha) !important; -webkit-backdrop-filter: blur(40px) saturate(1.8); backdrop-filter: blur(40px) saturate(1.8);
   box-shadow: var(--vd-luz), 0 -20px 50px -20px color-mix(in srgb, var(--vd-tom) 35%, rgba(0, 0, 0, .5)) !important; }
 @media (prefers-reduced-transparency: reduce) { :root body :is(.bas-gp-f, .bas-pop-f, .bas-pp-f, .bas-pg2-f, .bas-ef-shf) { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* bolhas e pílulas dentro das folhas (ícone do gasto, anos, fichas de entrou/saiu): o vidro do botão do olho */
+:root body :is(.bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span) {
+  background: var(--lg-bg, var(--vd-bt)) !important; border: 0 !important;
+  -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+  box-shadow: inset 0 1px 0 var(--lg-aro, rgba(255, 255, 255, .5)), inset 0 -1px 0 var(--lg-aro-b, rgba(255, 255, 255, .15)), inset 0 0 0 .5px var(--lg-aro-b, rgba(255, 255, 255, .15)), var(--lg-sombra, 0 8px 22px -10px rgba(0, 0, 0, .4)) !important; }
+@media (prefers-reduced-transparency: reduce) { :root body :is(.bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span) { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
+
+/* detalhes redondos (bolhas de ícone das categorias, setas, +, x, fichas): cada um mantém a sua cor e ganha o vidro
+   do botão do olho por cima: brilho em diagonal, borda de luz em cima e embaixo, desfoque e uma sombra curta */
+:root { --vd-capa: linear-gradient(160deg, rgba(255, 255, 255, .38), rgba(255, 255, 255, .08) 50%, rgba(255, 255, 255, 0) 78%); }
+:root[data-theme="oled"] { --vd-capa: linear-gradient(160deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .04) 50%, rgba(255, 255, 255, 0) 78%); }
+:root body :is(.bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) {
+  background-image: var(--vd-capa) !important; -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
+  box-shadow: inset 0 1px 0 var(--lg-aro, rgba(255, 255, 255, .5)), inset 0 -1px 0 var(--lg-aro-b, rgba(255, 255, 255, .15)), inset 0 0 0 .5px var(--lg-aro-b, rgba(255, 255, 255, .15)), 0 6px 14px -8px rgba(0, 0, 0, .35) !important; }
+@media (prefers-reduced-transparency: reduce) { :root body :is(.bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) { background-image: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
