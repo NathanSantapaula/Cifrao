@@ -4513,3 +4513,8 @@ img.nv4-hub-c { object-fit: cover; padding: 0; }
 /* Cifrão: cor padrão de qualquer forma quando a tela não define a sua (nunca corpo escuro de olho escuro). Corpo preto = olho branco. */
 :root { --cif-body: #FFFFFF; --cif-eyes: #06122A; }
 :root[data-theme="light"] { --cif-body: #0B0B0C; --cif-eyes: #FFFFFF; }
+/* Família: 8º quadrado da grade de formas = usar uma foto (a grade fica cheia) */
+.fam-pf-formas .fam-pf-ft { aspect-ratio: 1; border-radius: 20px; border: 1px dashed var(--line); background: var(--glass); display: grid; place-content: center; justify-items: center; gap: 4px; color: var(--muted); cursor: pointer; transition: transform .2s; }
+.fam-pf-formas .fam-pf-ft svg { width: 30%; height: auto; }
+.fam-pf-formas .fam-pf-ft small { font-size: 12px; font-weight: 600; }
+.fam-pf-formas .fam-pf-ft.on { border-style: solid; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--fc); color: var(--ink); }
