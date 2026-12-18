@@ -16,6 +16,10 @@
 		504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 504EC3101FED79650016851F /* LaunchScreen.storyboard */; };
 		50B271D11FEDC1A000F3C39B /* public in Resources */ = {isa = PBXBuildFile; fileRef = 50B271D01FEDC1A000F3C39B /* public */; };
 		9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9582B6822FE993A50072D4E8 /* SceneDelegate.swift */; };
+		72BD3C3C2044C1FA64E0C2F3 /* CifraoWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A3CB80191A121A932710E68 /* CifraoWidget.swift */; };
+		86747AC59653174AFC79AEEA /* ShareViewController.swift in Sources */ = {isa = PBXBuildFile; fileRef = F38938F951C92432F7FA2245 /* ShareViewController.swift */; };
+		1B1BC589CAF4A4E328481FEC /* CifraoWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 826EE72B22B2DB40BB1087B2 /* CifraoWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, CodeSignOnCopy, ); }; };
+		87A05D03DA68E79709E44B7B /* CifraoShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 99C113436208F3CA1C0D8CAB /* CifraoShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, CodeSignOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -30,7 +34,36 @@
 		50B271D01FEDC1A000F3C39B /* public */ = {isa = PBXFileReference; lastKnownFileType = folder; path = public; sourceTree = "<group>"; };
 		9582B6822FE993A50072D4E8 /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
 		958DCC722DB07C7200EA8C5F /* debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = debug.xcconfig; path = ../debug.xcconfig; sourceTree = SOURCE_ROOT; };
+		6A3CB80191A121A932710E68 /* CifraoWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CifraoWidget.swift; sourceTree = "<group>"; };
+		54F81902447F666E38A9DFFC /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		53807CA513C59C89DADCA6A0 /* CifraoWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CifraoWidget.entitlements; sourceTree = "<group>"; };
+		826EE72B22B2DB40BB1087B2 /* CifraoWidget.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CifraoWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F38938F951C92432F7FA2245 /* ShareViewController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ShareViewController.swift; sourceTree = "<group>"; };
+		C7283B20BD93FCED6BDF04E2 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		2DBF6683FD7661C913649924 /* CifraoShare.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = CifraoShare.entitlements; sourceTree = "<group>"; };
+		99C113436208F3CA1C0D8CAB /* CifraoShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CifraoShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		9F0512E9F5C2C9D02743BC99 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 /* End PBXFileReference section */
+
+/* Begin PBXContainerItemProxy section */
+		D4D987FF4541AC61E909717A /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 504EC2FC1FED79650016851F /* Project object */; proxyType = 1; remoteGlobalIDString = B7C755DF9140517323E4D05B; remoteInfo = CifraoWidget; };
+		69863F7F23344E416054A577 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 504EC2FC1FED79650016851F /* Project object */; proxyType = 1; remoteGlobalIDString = 9C1C6503F01B5593843A3E39; remoteInfo = CifraoShare; };
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		1A6E02BF23D7EC0A45D7397C /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				1B1BC589CAF4A4E328481FEC /* CifraoWidget.appex in Embed Foundation Extensions */,
+				87A05D03DA68E79709E44B7B /* CifraoShare.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFrameworksBuildPhase section */
 		504EC3011FED79650016851F /* Frameworks */ = {
@@ -38,6 +71,20 @@
 			buildActionMask = 2147483647;
 			files = (
 				4D22ABE92AF431CB00220026 /* CapApp-SPM in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		197C65BC7E65A86A92A2A609 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		C31A9DB05EA81F96BED12B1B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -49,6 +96,8 @@
 			children = (
 				958DCC722DB07C7200EA8C5F /* debug.xcconfig */,
 				504EC3061FED79650016851F /* App */,
+				6C633575D72197C1DF66E03A /* CifraoWidget */,
+				AFC2542E36C65F2748BEFC3D /* CifraoShare */,
 				504EC3051FED79650016851F /* Products */,
 			);
 			sourceTree = "<group>";
@@ -57,6 +106,8 @@
 			isa = PBXGroup;
 			children = (
 				504EC3041FED79650016851F /* App.app */,
+				826EE72B22B2DB40BB1087B2 /* CifraoWidget.appex */,
+				99C113436208F3CA1C0D8CAB /* CifraoShare.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -71,10 +122,31 @@
 				504EC30E1FED79650016851F /* Assets.xcassets */,
 				504EC3101FED79650016851F /* LaunchScreen.storyboard */,
 				504EC3131FED79650016851F /* Info.plist */,
+				9F0512E9F5C2C9D02743BC99 /* App.entitlements */,
 				2FAD9762203C412B000D30F8 /* config.xml */,
 				50B271D01FEDC1A000F3C39B /* public */,
 			);
 			path = App;
+			sourceTree = "<group>";
+		};
+		6C633575D72197C1DF66E03A /* CifraoWidget */ = {
+			isa = PBXGroup;
+			children = (
+				6A3CB80191A121A932710E68 /* CifraoWidget.swift */,
+				54F81902447F666E38A9DFFC /* Info.plist */,
+				53807CA513C59C89DADCA6A0 /* CifraoWidget.entitlements */,
+			);
+			path = ../CifraoWidget;
+			sourceTree = "<group>";
+		};
+		AFC2542E36C65F2748BEFC3D /* CifraoShare */ = {
+			isa = PBXGroup;
+			children = (
+				F38938F951C92432F7FA2245 /* ShareViewController.swift */,
+				C7283B20BD93FCED6BDF04E2 /* Info.plist */,
+				2DBF6683FD7661C913649924 /* CifraoShare.entitlements */,
+			);
+			path = ../CifraoShare;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -87,10 +159,13 @@
 				504EC3001FED79650016851F /* Sources */,
 				504EC3011FED79650016851F /* Frameworks */,
 				504EC3021FED79650016851F /* Resources */,
+				1A6E02BF23D7EC0A45D7397C /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				A617ED14AEE7721B8572B164 /* PBXTargetDependency */,
+				6F1BB3ED8FE9D49178A557F0 /* PBXTargetDependency */,
 			);
 			name = App;
 			packageProductDependencies = (
@@ -99,6 +174,38 @@
 			productName = App;
 			productReference = 504EC3041FED79650016851F /* App.app */;
 			productType = "com.apple.product-type.application";
+		};
+		B7C755DF9140517323E4D05B /* CifraoWidget */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = B3C50DA03CBF51CF8C7F1186;
+			buildPhases = (
+				C11D3C7B494658D41235A6A1 /* Sources */,
+				197C65BC7E65A86A92A2A609 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CifraoWidget;
+			productName = CifraoWidget;
+			productReference = 826EE72B22B2DB40BB1087B2 /* CifraoWidget.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		9C1C6503F01B5593843A3E39 /* CifraoShare */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9F0506FA7E927E35DD754B97;
+			buildPhases = (
+				531CA42B3AD1B3E9EC242751 /* Sources */,
+				C31A9DB05EA81F96BED12B1B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = CifraoShare;
+			productName = CifraoShare;
+			productReference = 99C113436208F3CA1C0D8CAB /* CifraoShare.appex */;
+			productType = "com.apple.product-type.app-extension";
 		};
 /* End PBXNativeTarget section */
 
@@ -133,6 +240,8 @@
 			projectRoot = "";
 			targets = (
 				504EC3031FED79650016851F /* App */,
+				B7C755DF9140517323E4D05B /* CifraoWidget */,
+				9C1C6503F01B5593843A3E39 /* CifraoShare */,
 			);
 		};
 /* End PBXProject section */
@@ -163,7 +272,28 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		C11D3C7B494658D41235A6A1 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				72BD3C3C2044C1FA64E0C2F3 /* CifraoWidget.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		531CA42B3AD1B3E9EC242751 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				86747AC59653174AFC79AEEA /* ShareViewController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		A617ED14AEE7721B8572B164 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = B7C755DF9140517323E4D05B /* CifraoWidget */; targetProxy = D4D987FF4541AC61E909717A /* PBXContainerItemProxy */; };
+		6F1BB3ED8FE9D49178A557F0 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = 9C1C6503F01B5593843A3E39 /* CifraoShare */; targetProxy = 69863F7F23344E416054A577 /* PBXContainerItemProxy */; };
+/* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
 		504EC30B1FED79650016851F /* Main.storyboard */ = {
@@ -299,6 +429,7 @@
 			baseConfigurationReference = 958DCC722DB07C7200EA8C5F /* debug.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -321,6 +452,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				INFOPLIST_FILE = App/Info.plist;
@@ -333,6 +465,104 @@
 				PRODUCT_BUNDLE_IDENTIFIER = br.com.cifrao.app;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "";
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		0FBE88938A3C122C10020950 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "../CifraoWidget/CifraoWidget.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../CifraoWidget/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.cifrao.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		686AA870EFF15BD55843BB8A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "../CifraoWidget/CifraoWidget.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../CifraoWidget/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.cifrao.app.widget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		6B11B5247BED8F8391DB5066 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "../CifraoShare/CifraoShare.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../CifraoShare/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.cifrao.app.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+			};
+			name = Debug;
+		};
+		6422B1A64B0F19211E842670 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = "../CifraoShare/CifraoShare.entitlements";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = "../CifraoShare/Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.cifrao.app.share;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -355,6 +585,24 @@
 			buildConfigurations = (
 				504EC3171FED79650016851F /* Debug */,
 				504EC3181FED79650016851F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		B3C50DA03CBF51CF8C7F1186 /* Build configuration list for PBXNativeTarget "CifraoWidget" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				0FBE88938A3C122C10020950 /* Debug */,
+				686AA870EFF15BD55843BB8A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		9F0506FA7E927E35DD754B97 /* Build configuration list for PBXNativeTarget "CifraoShare" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				6B11B5247BED8F8391DB5066 /* Debug */,
+				6422B1A64B0F19211E842670 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

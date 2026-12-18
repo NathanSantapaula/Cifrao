@@ -6,6 +6,7 @@
 const nativoPl = () => (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.Nativo) || null;
 const nativoIos = () => (nativoPl() && window.Capacitor.getPlatform() === 'ios' ? nativoPl() : null);
 const nativoAndroid = () => (nativoPl() && window.Capacitor.getPlatform() === 'android' ? nativoPl() : null);
+// trava, widget, convite e compartilhar valem nos dois sistemas (iPhone: SceneDelegate.swift; Android: NativoPlugin.java)
 let nativoUlt = '';
 let nativoLembUlt = '';
 let nativoWidUlt = '';
@@ -17,13 +18,13 @@ function nativoSync() {
   setTimeout(() => {
     if (!nativoUlt && nativoIos()) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {}); }
     nativoLembretes(); nativoWidget();
-    if (nativoAndroid() && S.profile && S.screen === 'app' && !S.nativoDigital) { S.nativoDigital = true; if (!travaCfg().perguntou) setTimeout(() => nativoProtecao(true), 4000); } // convite uma vez, depois de entrar, sem atropelar a abertura
+    if (nativoPl() && S.profile && S.screen === 'app' && !S.nativoDigital) { S.nativoDigital = true; if (!travaCfg().perguntou) setTimeout(() => nativoProtecao(true), 4000); } // convite uma vez, depois de entrar, sem atropelar a abertura
   }, 0);
 }
 
 // widget do Android: o que cabe no mês e quanto já foi (o "por dia" é refeito no próprio widget a cada dia); sair da conta apaga
 function nativoWidget() {
-  const P = nativoAndroid(); if (!P) return; let d = null;
+  const P = nativoPl(); if (!P) return; let d = null;
   if (!S.user && (S.screen === 'landing' || S.screen === 'auth')) d = { ok: false };
   else if (S.profile && S.C && S.plan && S.year === NOW_Y) {
     const m = NOW_M; const LV = E.livreHoje({ C: S.C, hoje: { ano: NOW_Y, mes: m, dia: new Date().getDate() } });
@@ -89,7 +90,7 @@ const TRAVA_PIN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="curre
 const TRAVA_OFF_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.6-2M5 11h14v10H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const TRAVA_ERROS = 5; // erros de senha seguidos antes de esperar
 const travaCfg = () => { try { const c = JSON.parse(localStorage.getItem('fp:trava') || '{}'); return { modo: c.modo || 'off', pin: c.pin || null, perguntou: !!c.perguntou }; } catch (e) { return { modo: 'off', pin: null, perguntou: false }; } };
-const travaSalvar = (c) => { try { localStorage.setItem('fp:trava', JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem proteção */ } const P = nativoAndroid(); if (P) P.travaConfig({ ligada: c.modo !== 'off' }).catch(() => {}); };
+const travaSalvar = (c) => { try { localStorage.setItem('fp:trava', JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem proteção */ } const P = nativoPl(); if (P) P.travaConfig({ ligada: c.modo !== 'off' }).catch(() => {}); };
 const travaNome = () => ({ digital: 'Digital', pin: 'Senha de 4 números', off: 'Desligada' })[travaCfg().modo] || 'Desligada';
 // shortcut: SHA-256 com sal de 16 bytes protege a senha guardada no aparelho; 4 dígitos não aguentam ataque com o aparelho na mão, só barram a curiosidade
 async function travaHash(pin, sal) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + ':' + pin)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
@@ -119,7 +120,7 @@ function travaTecladoLigar(w, fim, olhar) {
 
 // a tela da trava, com o Cifrão: digital (o Android pede) ou senha de 4 números no teclado de pares
 function nativoTrava() {
-  const P = nativoAndroid(); if (!P) return;
+  const P = nativoPl(); if (!P) return;
   if (document.querySelector('.cif-trava')) { P.travaPronta().catch(() => {}); return; }
   const cfg = travaCfg(); const pin = cfg.modo === 'pin' && cfg.pin;
   const nome = S.profile && S.profile.nome ? String(S.profile.nome).split(' ')[0] : '';
@@ -157,14 +158,14 @@ function nativoTrava() {
 
 // escolher a proteção (Perfil › Proteção ao abrir e o convite depois de entrar): digital, senha de 4 números ou nenhuma
 async function nativoProtecao(convite) {
-  const P = nativoAndroid(); if (!P || document.querySelector('.cif-pr')) return;
+  const P = nativoPl(); if (!P || document.querySelector('.cif-pr')) return;
   let bio = { ok: false, dedo: false }; try { bio = await P.biometriaDisponivel(); } catch (e) { /* sem leitor */ }
   const c = travaCfg(); c.perguntou = true; travaSalvar(c);
-  const op = (m, ic, t, d, off) => `<button type="button" class="cif-pr-op${c.modo === m ? ' sel' : ''}" data-pr="${m}"${off ? ' disabled' : ''}><span class="cif-pr-ic">${ic}</span><span><b>${t}</b><small>${d}</small></span><i class="cif-pr-ck" aria-hidden="true"></i></button>`;
+  const rosto = bio.tipo === 'face'; const op = (m, ic, t, d, off) => `<button type="button" class="cif-pr-op${c.modo === m ? ' sel' : ''}" data-pr="${m}"${off ? ' disabled' : ''}><span class="cif-pr-ic">${ic}</span><span><b>${t}</b><small>${d}</small></span><i class="cif-pr-ck" aria-hidden="true"></i></button>`;
   const w = document.createElement('div'); w.className = 'cif-pr'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'cif-pr-t');
   w.innerHTML = `<div class="cif-pr-f"><span class="cif-pr-cif" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span>
     <b id="cif-pr-t">${convite ? 'Proteger o Cifrão?' : 'Proteção ao abrir'}</b><p>Escolha como confirmar que é você ao abrir o app. Vale só para este celular.</p>
-    <div class="cif-pr-ops">${op('digital', TRAVA_DIGITAL_IC, bio.dedo ? 'Digital' : 'Senha do celular', bio.ok ? (bio.dedo ? 'Rápido: é só encostar o dedo' : 'A mesma senha que desbloqueia o celular') : 'Este celular não tem bloqueio de tela', !bio.ok)}
+    <div class="cif-pr-ops">${op('digital', TRAVA_DIGITAL_IC, bio.dedo ? (rosto ? 'Face ID' : 'Digital') : 'Senha do celular', bio.ok ? (bio.dedo ? (rosto ? 'Rápido: é só olhar para o celular' : 'Rápido: é só encostar o dedo') : 'A mesma senha que desbloqueia o celular') : 'Este celular não tem bloqueio de tela', !bio.ok)}
       ${op('pin', TRAVA_PIN_IC, 'Senha de 4 números', 'Como no app do banco, com os números trocando de lugar')}
       ${op('off', TRAVA_OFF_IC, 'Sem proteção', 'O app abre direto')}</div>
     <button type="button" class="cif-pr-x" data-pr="fechar">${convite ? 'Agora não' : 'Fechar'}</button></div>`;
@@ -177,7 +178,7 @@ async function nativoProtecao(convite) {
     if (m === 'fechar') return fecha(); if (m === travaCfg().modo) return fecha();
     if (!(await confirma())) { toast('Não foi possível confirmar que é você.'); return; }
     if (m === 'off') { travaSalvar(Object.assign(travaCfg(), { modo: 'off', pin: null })); return ok('Proteção desligada.'); }
-    if (m === 'digital') { const r = await P.desbloquear().catch(() => null); if (!(r && r.ok)) return; travaSalvar(Object.assign(travaCfg(), { modo: 'digital', pin: null })); return ok(bio.dedo ? 'Pronto: o app vai pedir a sua digital.' : 'Pronto: o app vai pedir a senha do celular.'); }
+    if (m === 'digital') { const r = await P.desbloquear().catch(() => null); if (!(r && r.ok)) return; travaSalvar(Object.assign(travaCfg(), { modo: 'digital', pin: null })); return ok(bio.dedo ? `Pronto: o app vai pedir ${rosto ? 'o seu rosto' : 'a sua digital'}.` : 'Pronto: o app vai pedir a senha do celular.'); }
     const novo = await travaPinCriar(); if (!novo) return; travaSalvar(Object.assign(travaCfg(), { modo: 'pin', pin: novo })); ok('Pronto: o app vai pedir a sua senha de 4 números.'); });
 }
 // pede a senha de 4 números (teclado de pares) numa folha por cima; devolve true se acertou
@@ -217,11 +218,11 @@ if (nativoPl()) {
   const tic = () => P.vibrar({ forca: 'selecao' }).catch(() => {});
   document.addEventListener('click', (e) => { if (e.isTrusted && e.target.closest('#tabbar .bas-tabs button, .bas-ia-fab')) tic(); }, true);
   document.addEventListener('pointermove', (e) => { if (!e.target.closest || !e.target.closest('#tabbar')) return; const b = document.querySelector('#tabbar .bas-tabs button.sob'); if (b && b !== nativoSob) tic(); nativoSob = b; }, { passive: true });
-  if (nativoAndroid()) {
-    const A = window.Capacitor.Plugins.App; const abre = (u) => { const m = /^cifrao:\/\/abrir\/(\w+)/.exec(u || ''); if (m) nativoAbrir(m[1]); };
-    if (A) { A.addListener('appUrlOpen', (e) => abre(e && e.url)); A.getLaunchUrl().then((r) => abre(r && r.url)).catch(() => {}); }
-    P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
-    P.addListener('travar', nativoTrava); P.travaEstado().then((r) => { if (r && r.travado) nativoTrava(); }).catch(() => {});
-    P.addListener('travaFalhou', () => { const w = document.querySelector('.cif-trava'); if (w && w._nervoso) w._nervoso(); }); // cada dedo errado, na hora
-  }
+  // atalhos (ícone, painel rápido, widget): iPhone manda o evento 'atalho'; Android e iPhone também abrem cifrao://abrir/<acao>
+  const abre = (u) => { const m = /^cifrao:\/\/abrir\/(\w+)/.exec(u || ''); if (m) nativoAbrir(m[1]); };
+  const A = window.Capacitor.Plugins.App; if (A) { A.addListener('appUrlOpen', (e) => abre(e && e.url)); A.getLaunchUrl().then((r) => abre(r && r.url)).catch(() => {}); }
+  P.addListener('atalho', (e) => nativoAbrir(e && e.acao)); P.atalhoPendente().then((r) => { if (r && r.acao) nativoAbrir(r.acao); }).catch(() => {});
+  P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
+  P.addListener('travar', nativoTrava); P.travaEstado().then((r) => { if (r && r.travado) nativoTrava(); }).catch(() => {});
+  P.addListener('travaFalhou', () => { const w = document.querySelector('.cif-trava'); if (w && w._nervoso) w._nervoso(); }); // cada dedo errado, na hora
 }

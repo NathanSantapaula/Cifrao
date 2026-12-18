@@ -2,6 +2,7 @@ import UIKit
 import Capacitor
 import LocalAuthentication
 import UserNotifications
+import WidgetKit
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -14,7 +15,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window?.makeKeyAndVisible()
 
         SceneDelegateProxy.shared.scene(scene, willConnectTo: session, options: connectionOptions)
+        if let item = connectionOptions.shortcutItem { Nativo.atalho(item.type) } // abriu por um atalho do ícone
     }
+
+    // atalho do ícone (segurar o app na tela inicial) com o app já aberto
+    func windowScene(_ windowScene: UIWindowScene, performActionFor shortcutItem: UIApplicationShortcutItem, completionHandler: @escaping (Bool) -> Void) {
+        Nativo.atalho(shortcutItem.type)
+        completionHandler(true)
+    }
+
+    func sceneDidEnterBackground(_ scene: UIScene) { Nativo.foiProFundo() }
+    func sceneWillEnterForeground(_ scene: UIScene) { Nativo.voltou() }
+    func sceneDidBecomeActive(_ scene: UIScene) { Nativo.compartilhouSeHouver() }
 
     func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
         SceneDelegateProxy.shared.scene(scene, openURLContexts: URLContexts)
@@ -25,10 +37,60 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     }
 }
 
-// MARK: - Nativo: barra de abas, botões do topo, voltar com gesto, vibração, Face ID e lembretes de contas.
+// MARK: - Nativo: barra de abas, botões do topo, voltar com gesto, vibração, trava, atalhos, compartilhar, widget e lembretes.
 // O lado web é src/app/nativo.js: ele manda o estado da tela e recebe os toques ("toque"), que clicam nos botões HTML de sempre.
-// Fica neste arquivo para não precisar mexer no projeto do Xcode.
+// Fica neste arquivo para não precisar mexer no projeto do Xcode. A ponte com as extensões (widget e Compartilhar) é o App Group.
 
+enum Nativo {
+    static let grupo = "group.br.com.cifrao.app"
+    static weak var plugin: NativoPlugin?
+    static var atalhoPendente: String?
+    static var travado = false
+    static var travaLigada: Bool { UserDefaults.standard.bool(forKey: "travaLigada") }
+
+    // atalho do ícone (Novo gasto, Nova entrada, Investir, Assistente) vira o evento "atalho" com a ação
+    static func atalho(_ tipo: String) {
+        if let p = plugin, p.hasListeners("atalho") { p.notifyListeners("atalho", data: ["acao": tipo]) } else { atalhoPendente = tipo }
+    }
+
+    // ao sair: se a trava está ligada, cobre a tela (aparece desfocada na troca de apps) e pede o rosto ao voltar
+    static func foiProFundo() {
+        guard travaLigada else { return }
+        travado = true
+        DispatchQueue.main.async { plugin?.tela?.mostraCapa() }
+    }
+
+    static func voltou() {
+        guard travado else { return }
+        plugin?.notifyListeners("travar", data: [:])
+    }
+
+    // o que outro app compartilhou (extensão Compartilhar) chega quando o Cifrão volta a ficar ativo
+    static func compartilhouSeHouver() {
+        guard let p = plugin, p.hasListeners("compartilhou"), let o = lerCompartilhado() else { return }
+        p.notifyListeners("compartilhou", data: o)
+    }
+
+    // lê e apaga o compartilhamento guardado no App Group; arquivo vira base64 (como o Android)
+    static func lerCompartilhado() -> [String: Any]? {
+        guard let g = UserDefaults(suiteName: grupo), let d = g.dictionary(forKey: "compartilhado") else { return nil }
+        g.removeObject(forKey: "compartilhado")
+        if d["tipo"] as? String == "arquivo", let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: grupo), let nomeArq = d["arquivo"] as? String {
+            let url = dir.appendingPathComponent(nomeArq)
+            guard let bytes = try? Data(contentsOf: url) else { return ["erro": "abrir"] }
+            try? FileManager.default.removeItem(at: url)
+            return ["tipo": "arquivo", "nome": d["nome"] as? String ?? "arquivo", "mime": d["mime"] as? String ?? "", "base64": bytes.base64EncodedString()]
+        }
+        return d
+    }
+
+    // dados do widget: o app manda o que cabe no mês (ou {ok: false} ao sair da conta) e o widget se redesenha
+    static func gravarWidget(_ d: [String: Any]) {
+        guard let g = UserDefaults(suiteName: grupo) else { return }
+        if let bytes = try? JSONSerialization.data(withJSONObject: d) { g.set(bytes, forKey: "widget") }
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+}
 
 class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
     private let plugin = NativoPlugin()
@@ -37,11 +99,11 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
     private var abas: [[String: Any]] = []
     private var meio = false
     private let capa = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
-    private var travado = false
 
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(plugin)
         plugin.tela = self
+        Nativo.plugin = plugin
         webView?.allowsBackForwardNavigationGestures = true // voltar deslizando da borda (as telas do app usam pushState)
 
         barra.delegate = self
@@ -60,15 +122,12 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
         ])
 
         capa.frame = view.bounds; capa.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        NotificationCenter.default.addObserver(self, selector: #selector(foiProFundo), name: UIApplication.didEnterBackgroundNotification, object: nil)
-        NotificationCenter.default.addObserver(self, selector: #selector(voltou), name: UIApplication.willEnterForegroundNotification, object: nil)
+        if Nativo.travaLigada { Nativo.travado = true; mostraCapa() } // abriu com a trava: a capa cobre até o Cifrão desenhar a senha ou a digital
     }
 
-    override func viewDidAppear(_ animated: Bool) {
-        super.viewDidAppear(animated)
-        perguntarFaceId()
-        if UserDefaults.standard.bool(forKey: "faceId") && !travado { travar() }
-    }
+    // a capa some quando o Cifrão já desenhou a trava (travaPronta) ou quando o cliente passou (travaLiberada)
+    func mostraCapa() { capa.frame = view.bounds; if capa.superview == nil { view.addSubview(capa) } }
+    func tiraCapa() { capa.removeFromSuperview() }
 
     // estado vindo do nativo.js
     func aplicar(_ st: [String: Any]) {
@@ -111,24 +170,6 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
     }
 
     @objc func tocouBotao(_ b: UIButton) { plugin.toque(["tipo": "botao", "i": b.tag]) }
-
-    // Face ID: pergunta uma vez; ligado, cobre a tela ao sair do app e pede o rosto ao voltar
-    private func perguntarFaceId() {
-        guard UserDefaults.standard.object(forKey: "faceId") == nil, LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: nil) else { return }
-        let a = UIAlertController(title: "Proteger com Face ID?", message: "O Cifrão pede o seu rosto (ou o código do iPhone) ao abrir, para ninguém ver o seu dinheiro.", preferredStyle: .alert)
-        a.addAction(UIAlertAction(title: "Agora não", style: .cancel) { _ in UserDefaults.standard.set(false, forKey: "faceId") })
-        a.addAction(UIAlertAction(title: "Usar Face ID", style: .default) { _ in UserDefaults.standard.set(true, forKey: "faceId") })
-        present(a, animated: true)
-    }
-    @objc private func foiProFundo() { if UserDefaults.standard.bool(forKey: "faceId") { travar() } }
-    @objc private func voltou() { if travado { destravar() } }
-    private func travar() { travado = true; capa.frame = view.bounds; view.addSubview(capa); destravar() }
-    private func destravar() {
-        guard UIApplication.shared.applicationState != .background else { return }
-        LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Abrir o Cifrão") { ok, _ in
-            DispatchQueue.main.async { if ok { self.travado = false; self.capa.removeFromSuperview() } }
-        }
-    }
 }
 
 @objc(NativoPlugin)
@@ -139,6 +180,15 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "estado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "vibrar", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "lembretes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "travaEstado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "travaPronta", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "travaLiberada", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "travaConfig", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "desbloquear", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "biometriaDisponivel", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "compartilhado", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "atalhoPendente", returnType: CAPPluginReturnPromise),
     ]
     weak var tela: NativoViewController?
 
@@ -156,6 +206,59 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
             else { UIImpactFeedbackGenerator(style: forca == "media" ? .medium : .light).impactOccurred() }
             call.resolve()
         }
+    }
+
+    // trava com o Cifrão: o app pergunta se está travado ao carregar; a capa cobre até o Cifrão desenhar a tela dele
+    @objc func travaEstado(_ call: CAPPluginCall) {
+        call.resolve(["travado": Nativo.travado])
+    }
+
+    @objc func travaPronta(_ call: CAPPluginCall) {
+        DispatchQueue.main.async { self.tela?.tiraCapa(); call.resolve() }
+    }
+
+    // a senha de 4 números acertou (ou o cliente passou pela digital/senha do celular): destrava
+    @objc func travaLiberada(_ call: CAPPluginCall) {
+        Nativo.travado = false
+        DispatchQueue.main.async { self.tela?.tiraCapa(); call.resolve() }
+    }
+
+    // proteção escolhida no app: o iPhone só guarda se está ligada (a trava em si é desenhada pelo app)
+    @objc func travaConfig(_ call: CAPPluginCall) {
+        UserDefaults.standard.set(call.getBool("ligada", false), forKey: "travaLigada")
+        call.resolve()
+    }
+
+    // digital, rosto ou senha do aparelho (o iPhone mostra a sua tela de Face ID / Touch ID / código)
+    @objc func desbloquear(_ call: CAPPluginCall) {
+        LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Abrir o Cifrão") { ok, _ in
+            DispatchQueue.main.async { call.resolve(["ok": ok]) }
+        }
+    }
+
+    // dá para usar o aparelho? dedo = Touch ID ou Face ID; tipo "face" ou "digital" para o texto da tela
+    @objc func biometriaDisponivel(_ call: CAPPluginCall) {
+        let ctx = LAContext()
+        let ok = ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
+        let dedo = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        let tipo = ctx.biometryType == .faceID ? "face" : (dedo ? "digital" : "")
+        call.resolve(["ok": ok, "dedo": dedo, "tipo": tipo])
+    }
+
+    // dados do widget da tela inicial (ver CifraoWidget/CifraoWidget.swift)
+    @objc func widget(_ call: CAPPluginCall) {
+        Nativo.gravarWidget(call.options as? [String: Any] ?? [:])
+        call.resolve()
+    }
+
+    // o que foi compartilhado para o Cifrão e ainda não entrou (texto de aviso ou arquivo)
+    @objc func compartilhado(_ call: CAPPluginCall) {
+        call.resolve(Nativo.lerCompartilhado() ?? [:])
+    }
+
+    // atalho do ícone que abriu o app (cold start); quando o app já estava aberto chega pelo evento "atalho"
+    @objc func atalhoPendente(_ call: CAPPluginCall) {
+        if let a = Nativo.atalhoPendente { Nativo.atalhoPendente = nil; call.resolve(["acao": a]) } else { call.resolve() }
     }
 
     // lembretes locais (sem servidor): troca todos os "contas-*" pendentes pelos recebidos

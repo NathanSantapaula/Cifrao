@@ -34,6 +34,12 @@ jobs:
           xcrun simctl io "$SIM" screenshot prints/1-inicio.png
           xcrun simctl ui "$SIM" appearance dark; sleep 4
           xcrun simctl io "$SIM" screenshot prints/2-inicio-escuro.png
+          # trava: liga a proteção nas preferências do app e abre de novo; a capa e o Cifrão com a senha ou digital aparecem
+          xcrun simctl terminate "$SIM" br.com.cifrao.app || true
+          DATA=$(xcrun simctl get_app_container "$SIM" br.com.cifrao.app data); mkdir -p "$DATA/Library/Preferences"
+          defaults write "$DATA/Library/Preferences/br.com.cifrao.app.plist" travaLigada -bool true
+          xcrun simctl launch "$SIM" br.com.cifrao.app; sleep 12
+          xcrun simctl io "$SIM" screenshot prints/3-trava.png
       - uses: actions/upload-artifact@v4
         with:
           name: prints
