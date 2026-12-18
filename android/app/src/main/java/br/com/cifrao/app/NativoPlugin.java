@@ -84,9 +84,31 @@ public class NativoPlugin extends Plugin {
         call.resolve();
     }
 
+    // proteção escolhida no app: o Android só guarda se está ligada (a trava em si é desenhada pelo app)
     @PluginMethod
-    public void biometriaOferta(PluginCall call) {
-        getActivity().runOnUiThread(() -> { if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).oferecerDigital(); call.resolve(); });
+    public void travaConfig(PluginCall call) {
+        getContext().getSharedPreferences("cifrao_digital", Context.MODE_PRIVATE).edit().putBoolean("ligada", Boolean.TRUE.equals(call.getBoolean("ligada", false))).apply();
+        call.resolve();
+    }
+
+    // dá para usar digital ou senha do celular? (dedo = tem digital cadastrada)
+    @PluginMethod
+    public void biometriaDisponivel(PluginCall call) {
+        JSObject r = new JSObject(); boolean ok = false, dedo = false;
+        if (Build.VERSION.SDK_INT >= 30) {
+            android.hardware.biometrics.BiometricManager bm = getContext().getSystemService(android.hardware.biometrics.BiometricManager.class);
+            if (bm != null) {
+                ok = bm.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL) == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS;
+                dedo = bm.canAuthenticate(android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_WEAK) == android.hardware.biometrics.BiometricManager.BIOMETRIC_SUCCESS;
+            }
+        }
+        r.put("ok", ok); r.put("dedo", dedo); call.resolve(r);
+    }
+
+    // a senha de 4 números do app acertou: destrava
+    @PluginMethod
+    public void travaLiberada(PluginCall call) {
+        getActivity().runOnUiThread(() -> { if (getActivity() instanceof MainActivity) { ((MainActivity) getActivity()).travado = false; ((MainActivity) getActivity()).liberarCapa(); } call.resolve(); });
     }
 
     // lembretes locais (sem servidor): troca todos os agendados pelos recebidos; cada um vira um alarme que mostra a notificação

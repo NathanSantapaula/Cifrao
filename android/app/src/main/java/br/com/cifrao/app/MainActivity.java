@@ -14,7 +14,6 @@ import android.util.Base64;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
-import androidx.appcompat.app.AlertDialog;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.JSObject;
 import java.io.ByteArrayOutputStream;
@@ -65,7 +64,7 @@ public class MainActivity extends BridgeActivity {
         return "arquivo";
     }
 
-    // ---- digital (ou senha do celular) ao abrir: só se o cliente aceitou; volta rápida (até 1 minuto fora) não pede de novo
+    // ---- proteção ao abrir (digital, senha do celular ou a senha de 4 números do app): só se o cliente ligou; volta rápida (até 1 minuto fora) não pede de novo
     private SharedPreferences prefs() { return getSharedPreferences("cifrao_digital", MODE_PRIVATE); }
 
     @Override
@@ -80,18 +79,6 @@ public class MainActivity extends BridgeActivity {
         if (!isChangingConfigurations()) saiu = System.currentTimeMillis();
     }
 
-    void oferecerDigital() {
-        if (Build.VERSION.SDK_INT < 30 || prefs().getBoolean("perguntou", false)) return;
-        BiometricManager bm = getSystemService(BiometricManager.class);
-        if (bm == null || bm.canAuthenticate(AUTH) != BiometricManager.BIOMETRIC_SUCCESS) return;
-        prefs().edit().putBoolean("perguntou", true).apply();
-        new AlertDialog.Builder(this)
-            .setTitle("Proteger o Cifrão?")
-            .setMessage("Ao abrir o app, ele pede a sua digital ou a senha do celular. Assim só você vê os seus números.")
-            .setNegativeButton("Agora não", null)
-            .setPositiveButton("Proteger", (d, w) -> pedir(() -> prefs().edit().putBoolean("ligada", true).apply()))
-            .show();
-    }
 
     // capa da marca enquanto o app desenha a trava com o Cifrão (nativo.js); sai quando ela aparece (liberarCapa)
     boolean travado = false;
@@ -116,8 +103,6 @@ public class MainActivity extends BridgeActivity {
         pedir(() -> { travado = false; liberarCapa(); JSObject r = new JSObject(); r.put("ok", true); call.resolve(r); },
               () -> { JSObject r = new JSObject(); r.put("ok", false); call.resolve(r); });
     }
-
-    private void pedir(Runnable ok) { pedir(ok, null); }
 
     private void pedir(Runnable ok, Runnable falhou) {
         if (Build.VERSION.SDK_INT < 30) { if (ok != null) ok.run(); return; }

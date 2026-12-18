@@ -17,7 +17,7 @@ function nativoSync() {
   setTimeout(() => {
     if (!nativoUlt && nativoIos()) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {}); }
     nativoLembretes(); nativoWidget();
-    if (nativoAndroid() && S.profile && S.screen === 'app' && !S.nativoDigital) { S.nativoDigital = true; setTimeout(() => P.biometriaOferta().catch(() => {}), 4000); } // depois de entrar, sem atropelar a abertura
+    if (nativoAndroid() && S.profile && S.screen === 'app' && !S.nativoDigital) { S.nativoDigital = true; if (!travaCfg().perguntou) setTimeout(() => nativoProtecao(true), 4000); } // convite uma vez, depois de entrar, sem atropelar a abertura
   }, 0);
 }
 
@@ -81,28 +81,131 @@ function nativoRecebeu(o) {
   });
 }
 
-/* Trava ao abrir (Android, quando o cliente aceitou a digital): o Cifrão de corpo inteiro espera, curioso.
-   Digital ou senha certa: ele comemora e sai voando junto com a tela. Errada ou cancelada: fica nervoso e vermelho. */
+/* Proteção ao abrir (Android): o cliente escolhe a digital (ou a senha do celular), uma senha de 4 números ou nada.
+   A escolha fica só neste aparelho (localStorage 'fp:trava'); a senha é guardada como hash com sal, nunca em texto.
+   O Android só sabe se está ligada (travaConfig) e cobre a tela ao voltar; quem desenha a trava é nativoTrava, com o Cifrão. */
+const TRAVA_DIGITAL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M17.81 4.47c-.08 0-.16-.02-.23-.06C15.66 3.42 14 3 12.01 3c-1.98 0-3.86.47-5.57 1.41-.24.13-.54.04-.68-.2-.13-.24-.04-.55.2-.68C7.82 2.52 9.86 2 12.01 2c2.13 0 3.99.47 6.03 1.52.25.13.34.43.21.67-.09.18-.26.28-.44.28zM3.5 9.72c-.1 0-.2-.03-.29-.09-.23-.16-.28-.47-.12-.7.99-1.4 2.25-2.5 3.75-3.27C9.98 4.04 14 4.03 17.15 5.65c1.5.77 2.76 1.86 3.75 3.25.16.22.11.54-.12.7-.23.16-.54.11-.7-.12-.9-1.26-2.04-2.25-3.39-2.94-2.87-1.47-6.54-1.47-9.4.01-1.36.7-2.5 1.7-3.4 2.96-.08.14-.23.21-.39.21zm6.25 12.07c-.13 0-.26-.05-.35-.15-.87-.87-1.34-1.43-2.01-2.64-.69-1.23-1.05-2.73-1.05-4.34 0-2.97 2.54-5.39 5.66-5.39s5.66 2.42 5.66 5.39c0 .28-.22.5-.5.5s-.5-.22-.5-.5c0-2.42-2.09-4.39-4.66-4.39-2.57 0-4.66 1.97-4.66 4.39 0 1.44.32 2.77.93 3.85.64 1.15 1.08 1.64 1.85 2.42.19.2.19.51 0 .71-.11.1-.24.15-.37.15zm7.17-1.85c-1.19 0-2.24-.3-3.1-.89-1.49-1.01-2.38-2.65-2.38-4.39 0-.28.22-.5.5-.5s.5.22.5.5c0 1.41.72 2.74 1.94 3.56.71.48 1.54.71 2.54.71.24 0 .64-.03 1.04-.1.27-.05.53.13.58.41.05.27-.13.53-.41.58-.57.11-1.07.12-1.21.12zM14.91 22c-.04 0-.09-.01-.13-.02-1.59-.44-2.63-1.03-3.72-2.1-1.4-1.39-2.17-3.24-2.17-5.22 0-1.62 1.38-2.94 3.08-2.94 1.7 0 3.08 1.32 3.08 2.94 0 1.07.93 1.94 2.08 1.94s2.08-.87 2.08-1.94c0-3.77-3.25-6.83-7.25-6.83-2.84 0-5.44 1.58-6.61 4.03-.39.81-.59 1.76-.59 2.8 0 .78.07 2.01.67 3.61.1.26-.03.55-.29.64-.26.1-.55-.04-.64-.29-.49-1.31-.73-2.61-.73-3.96 0-1.2.23-2.29.68-3.24 1.33-2.79 4.28-4.6 7.51-4.6 4.55 0 8.25 3.51 8.25 7.83 0 1.62-1.38 2.94-3.08 2.94s-3.08-1.32-3.08-2.94c0-1.07-.93-1.94-2.08-1.94s-2.08.87-2.08 1.94c0 1.71.66 3.31 1.87 4.51.95.94 1.86 1.46 3.27 1.85.27.07.42.35.35.61-.05.23-.26.38-.47.38z"/></svg>';
+const TRAVA_PIN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="6" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="18" cy="5" r="1.9"/><circle cx="6" cy="11" r="1.9"/><circle cx="12" cy="11" r="1.9"/><circle cx="18" cy="11" r="1.9"/><circle cx="6" cy="17" r="1.9"/><circle cx="12" cy="17" r="1.9"/><circle cx="18" cy="17" r="1.9"/><circle cx="12" cy="22" r="1.6"/></g></svg>';
+const TRAVA_OFF_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.6-2M5 11h14v10H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const TRAVA_ERROS = 5; // erros de senha seguidos antes de esperar
+const travaCfg = () => { try { const c = JSON.parse(localStorage.getItem('fp:trava') || '{}'); return { modo: c.modo || 'off', pin: c.pin || null, perguntou: !!c.perguntou }; } catch (e) { return { modo: 'off', pin: null, perguntou: false }; } };
+const travaSalvar = (c) => { try { localStorage.setItem('fp:trava', JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem proteção */ } const P = nativoAndroid(); if (P) P.travaConfig({ ligada: c.modo !== 'off' }).catch(() => {}); };
+const travaNome = () => ({ digital: 'Digital', pin: 'Senha de 4 números', off: 'Desligada' })[travaCfg().modo] || 'Desligada';
+// shortcut: SHA-256 com sal de 16 bytes protege a senha guardada no aparelho; 4 dígitos não aguentam ataque com o aparelho na mão, só barram a curiosidade
+async function travaHash(pin, sal) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + ':' + pin)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
+async function travaConfere(pares) { // pares = os 4 botões tocados (cada um com 2 números): testa as 16 combinações
+  const c = travaCfg(); if (!c.pin) return false; let cands = [''];
+  for (const p of pares) cands = cands.flatMap((x) => p.map((d) => x + d));
+  for (const pin of cands) if (await travaHash(pin, c.pin.sal) === c.pin.hash) return true;
+  return false;
+}
+function travaPares() { const d = [...'0123456789']; for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return [0, 2, 4, 6, 8].map((i) => [d[i], d[i + 1]].sort()); }
+
+// teclado de senha: 'pares' (como no banco: 5 botões com 2 números, que mudam de lugar a cada vez) ou 'cheio' (para criar a senha)
+function travaTecladoHtml(tipo) {
+  const bts = tipo === 'pares' ? travaPares().map((p) => `<button type="button" class="cif-tc-k par" data-par="${p.join('')}" aria-label="${p[0]} ou ${p[1]}">${p[0]}<i>ou</i>${p[1]}</button>`)
+    : [...'123456789'].map((d) => `<button type="button" class="cif-tc-k" data-par="${d}">${d}</button>`).concat('<span></span>', '<button type="button" class="cif-tc-k" data-par="0">0</button>');
+  return `<div class="cif-tc-pts" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cif-tc ${tipo}">${bts.join('')}<button type="button" class="cif-tc-k apaga" data-apaga aria-label="Apagar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7zM13 9.5l5 5M18 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg></button></div>`;
+}
+// liga o teclado: chama fim(lista de pares) com 4 toques; o Cifrão olha para o botão tocado
+function travaTecladoLigar(w, fim, olhar) {
+  let pares = []; const pts = () => w.querySelectorAll('.cif-tc-pts i').forEach((p, i) => p.classList.toggle('on', i < pares.length));
+  w._tcLimpa = () => { pares = []; pts(); };
+  w.querySelector('.cif-tc').addEventListener('click', (e) => { const k = e.target.closest('.cif-tc-k'); if (!k || w.classList.contains('espera')) return; navigator.vibrate(8);
+    if (k.hasAttribute('data-apaga')) { pares.pop(); pts(); return; }
+    if (pares.length >= 4) return; pares.push([...k.dataset.par]); pts(); if (olhar) olhar(k);
+    if (pares.length === 4) { const p = pares; setTimeout(() => fim(p), 140); } });
+}
+
+// a tela da trava, com o Cifrão: digital (o Android pede) ou senha de 4 números no teclado de pares
 function nativoTrava() {
   const P = nativoAndroid(); if (!P) return;
   if (document.querySelector('.cif-trava')) { P.travaPronta().catch(() => {}); return; }
+  const cfg = travaCfg(); const pin = cfg.modo === 'pin' && cfg.pin;
   const nome = S.profile && S.profile.nome ? String(S.profile.nome).split(' ')[0] : '';
-  const w = document.createElement('div'); w.className = 'cif-trava'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'cif-tv-t');
+  const w = document.createElement('div'); w.className = `cif-trava${pin ? ' pin' : ''}`; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'cif-tv-t');
+  const subIni = pin ? 'Digite a sua senha de 4 números.' : 'Confirme que é você para ver os seus números.';
   w.innerHTML = `<span class="cif-tv-luz" aria-hidden="true"><i></i><i></i></span>
     <span class="cif-tv-cif" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span><span class="cif-tv-chao" aria-hidden="true"></span>
-    <b id="cif-tv-t">${nome ? `Oi de novo, ${esc(nome)}` : 'Cifrão protegido'}</b><p id="cif-tv-d">Confirme que é você para ver os seus números.</p>
-    <button type="button" class="cif-tv-bt"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a8.5 8.5 0 0 0-8.5 8.5M12 3a8.5 8.5 0 0 1 8.5 8.5M7 19c1-2 1.5-4 1.5-7a3.5 3.5 0 0 1 7 0c0 2-.3 4-1 6M10.5 21c1-2.5 1.5-5.5 1.5-9M17.5 18.5c.6-1.7 1-3.8 1-6.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>Desbloquear</button>`;
+    <b id="cif-tv-t">${nome ? `Oi de novo, ${esc(nome)}` : 'Cifrão protegido'}</b><p id="cif-tv-d">${subIni}</p>
+    ${pin ? `${travaTecladoHtml('pares')}<button type="button" class="cif-tv-lnk" data-esqueci>Esqueci a senha</button>` : `<button type="button" class="cif-tv-bt">${TRAVA_DIGITAL_IC}Desbloquear</button>`}`;
   document.body.appendChild(w);
   const h = () => w.querySelector('.cifrao'); const C = window.Cifrao || {}; const ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
   const tit = w.querySelector('#cif-tv-t'); const sub = w.querySelector('#cif-tv-d'); const bt = w.querySelector('.cif-tv-bt');
-  const nervoso = () => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); navigator.vibrate(40);
-    tit.textContent = 'Hmm, não reconheci'; sub.textContent = 'Tente de novo com a digital ou a senha do celular.'; };
-  const pedir = () => { bt.disabled = true; P.desbloquear().then((r) => { bt.disabled = false;
-    if (!r || !r.ok) { nervoso(); return; }
-    w.classList.remove('erro'); w.classList.add('ok'); try { C.bravo(h(), false); } catch (e) { /* sem mascote */ } ex('feliz'); tit.textContent = nome ? `Tudo certo, ${nome}!` : 'Tudo certo!'; sub.textContent = 'Seus números estão aqui.';
-    setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); }).catch(() => { bt.disabled = false; }); };
-  w._nervoso = nervoso; bt.addEventListener('click', pedir);
-  requestAnimationFrame(() => { w.classList.add('on'); setTimeout(() => P.travaPronta().catch(() => {}), 120); setTimeout(() => { ex('curioso'); pedir(); }, 650); });
+  const nervoso = (msg) => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); navigator.vibrate(40);
+    tit.textContent = pin ? 'Senha errada' : 'Hmm, não reconheci'; sub.textContent = msg || (pin ? 'Confira os números e tente de novo.' : 'Tente de novo com a digital ou a senha do celular.'); };
+  const feliz = () => { w.classList.remove('erro'); w.classList.add('ok'); try { C.bravo(h(), false); } catch (e) { /* sem mascote */ } ex('feliz'); tit.textContent = nome ? `Tudo certo, ${nome}!` : 'Tudo certo!'; sub.textContent = 'Seus números estão aqui.';
+    try { localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } P.travaLiberada().catch(() => {}); setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); };
+  const pedir = () => { if (bt) bt.disabled = true; P.desbloquear().then((r) => { if (bt) bt.disabled = false; if (r && r.ok) feliz(); else if (!pin) nervoso(); }).catch(() => { if (bt) bt.disabled = false; }); };
+  w._nervoso = () => nervoso();
+  if (bt) bt.addEventListener('click', pedir);
+  if (pin) {
+    // muitos erros seguidos: espera 30 s (contados mesmo se o app fechar), com o Cifrão emburrado
+    const espera = () => { let n = 0; try { n = JSON.parse(localStorage.getItem('fp:travaErros') || '{}'); } catch (e) { /* ok */ } const fim = (n.ate || 0) - Date.now(); if (fim <= 0) { w.classList.remove('espera'); return false; }
+      w.classList.add('espera'); sub.textContent = `Muitas tentativas. Tente de novo em ${Math.ceil(fim / 1000)} s.`; setTimeout(() => { if (!espera()) { sub.textContent = subIni; tit.textContent = 'Pode tentar de novo'; } }, 1000); return true; };
+    travaTecladoLigar(w, async (pares) => {
+      if (await travaConfere(pares)) { feliz(); return; }
+      let e = {}; try { e = JSON.parse(localStorage.getItem('fp:travaErros') || '{}'); } catch (x) { /* ok */ } e.n = (e.n || 0) + 1; if (e.n >= TRAVA_ERROS) { e.n = 0; e.ate = Date.now() + 30000; }
+      try { localStorage.setItem('fp:travaErros', JSON.stringify(e)); } catch (x) { /* ok */ }
+      nervoso(e.ate > Date.now() ? '' : `Confira os números e tente de novo.${TRAVA_ERROS - e.n <= 2 ? ` Restam ${TRAVA_ERROS - e.n} tentativas.` : ''}`); w._tcLimpa(); espera();
+    }, () => { ex('esconde'); }); // o Cifrão tapa os olhos para não ver a senha
+    w.querySelector('[data-esqueci]').addEventListener('click', pedir); // esqueceu: entra com a digital ou a senha do celular
+    espera();
+  }
+  requestAnimationFrame(() => { w.classList.add('on'); setTimeout(() => P.travaPronta().catch(() => {}), 120); setTimeout(() => { ex('curioso'); if (!pin) pedir(); }, 650); });
+}
+
+// escolher a proteção (Perfil › Proteção ao abrir e o convite depois de entrar): digital, senha de 4 números ou nenhuma
+async function nativoProtecao(convite) {
+  const P = nativoAndroid(); if (!P || document.querySelector('.cif-pr')) return;
+  let bio = { ok: false, dedo: false }; try { bio = await P.biometriaDisponivel(); } catch (e) { /* sem leitor */ }
+  const c = travaCfg(); c.perguntou = true; travaSalvar(c);
+  const op = (m, ic, t, d, off) => `<button type="button" class="cif-pr-op${c.modo === m ? ' sel' : ''}" data-pr="${m}"${off ? ' disabled' : ''}><span class="cif-pr-ic">${ic}</span><span><b>${t}</b><small>${d}</small></span><i class="cif-pr-ck" aria-hidden="true"></i></button>`;
+  const w = document.createElement('div'); w.className = 'cif-pr'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'cif-pr-t');
+  w.innerHTML = `<div class="cif-pr-f"><span class="cif-pr-cif" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span>
+    <b id="cif-pr-t">${convite ? 'Proteger o Cifrão?' : 'Proteção ao abrir'}</b><p>Escolha como confirmar que é você ao abrir o app. Vale só para este celular.</p>
+    <div class="cif-pr-ops">${op('digital', TRAVA_DIGITAL_IC, bio.dedo ? 'Digital' : 'Senha do celular', bio.ok ? (bio.dedo ? 'Rápido: é só encostar o dedo' : 'A mesma senha que desbloqueia o celular') : 'Este celular não tem bloqueio de tela', !bio.ok)}
+      ${op('pin', TRAVA_PIN_IC, 'Senha de 4 números', 'Como no app do banco, com os números trocando de lugar')}
+      ${op('off', TRAVA_OFF_IC, 'Sem proteção', 'O app abre direto')}</div>
+    <button type="button" class="cif-pr-x" data-pr="fechar">${convite ? 'Agora não' : 'Fechar'}</button></div>`;
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
+  const fecha = () => { w.classList.remove('on'); setTimeout(() => w.remove(), 300); if (typeof render === 'function' && S.screen === 'app') render(); };
+  const ok = (msg) => { fecha(); toast(msg); };
+  // trocar ou tirar a proteção pede primeiro a confirmação de quem é (a atual)
+  const confirma = async () => { const a = travaCfg(); if (a.modo === 'off') return true; if (a.modo === 'digital') { const r = await P.desbloquear().catch(() => null); return !!(r && r.ok); } return travaPinPedir('Digite a senha atual'); };
+  w.addEventListener('click', async (e) => { const b = e.target.closest('[data-pr]'); if (e.target === w) return fecha(); if (!b || b.disabled) return; const m = b.dataset.pr;
+    if (m === 'fechar') return fecha(); if (m === travaCfg().modo) return fecha();
+    if (!(await confirma())) { toast('Não foi possível confirmar que é você.'); return; }
+    if (m === 'off') { travaSalvar(Object.assign(travaCfg(), { modo: 'off', pin: null })); return ok('Proteção desligada.'); }
+    if (m === 'digital') { const r = await P.desbloquear().catch(() => null); if (!(r && r.ok)) return; travaSalvar(Object.assign(travaCfg(), { modo: 'digital', pin: null })); return ok(bio.dedo ? 'Pronto: o app vai pedir a sua digital.' : 'Pronto: o app vai pedir a senha do celular.'); }
+    const novo = await travaPinCriar(); if (!novo) return; travaSalvar(Object.assign(travaCfg(), { modo: 'pin', pin: novo })); ok('Pronto: o app vai pedir a sua senha de 4 números.'); });
+}
+// pede a senha de 4 números (teclado de pares) numa folha por cima; devolve true se acertou
+function travaPinPedir(titulo) {
+  return new Promise((res) => { const w = travaFolha(titulo, 'pares'); let erros = 0;
+    travaTecladoLigar(w, async (pares) => { if (await travaConfere(pares)) { w._fecha(); res(true); return; } erros++; w._erro(erros >= 3 ? 'Senha errada. Se esqueceu, use a digital ou a senha do celular.' : 'Senha errada. Tente de novo.'); w._tcLimpa();
+      if (erros >= 3) { w._fecha(); res(false); } });
+    w._cancela = () => res(false); });
+}
+// cria a senha: digita e repete; devolve { sal, hash } ou null
+function travaPinCriar() {
+  return new Promise((res) => { const w = travaFolha('Crie uma senha de 4 números', 'cheio'); let primeira = null;
+    travaTecladoLigar(w, async (pares) => { const pin = pares.map((p) => p[0]).join('');
+      if (/^(\d)\1{3}$/.test(pin) || '0123456789'.includes(pin) || '9876543210'.includes(pin)) { w._erro('Muito fácil de adivinhar. Escolha outra.'); w._tcLimpa(); return; }
+      if (!primeira) { primeira = pin; w._tit('Repita a senha'); w._tcLimpa(); return; }
+      if (pin !== primeira) { primeira = null; w._erro('As senhas não bateram. Comece de novo.'); w._tit('Crie uma senha de 4 números'); w._tcLimpa(); return; }
+      const sal = [...crypto.getRandomValues(new Uint8Array(16))].map((x) => x.toString(16).padStart(2, '0')).join(''); w._fecha(); res({ sal, hash: await travaHash(pin, sal) }); });
+    w._cancela = () => res(null); });
+}
+function travaFolha(titulo, tipo) {
+  const w = document.createElement('div'); w.className = 'cif-pr cif-pf'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true');
+  w.innerHTML = `<div class="cif-pr-f"><b class="cif-pf-t">${esc(titulo)}</b><p class="cif-pf-d">${tipo === 'pares' ? 'Toque no botão que tem cada número da sua senha.' : 'Evite datas e números em sequência.'}</p>${travaTecladoHtml(tipo)}<button type="button" class="cif-pr-x" data-pf-x>Cancelar</button></div>`;
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
+  w._fecha = () => { w.classList.remove('on'); setTimeout(() => w.remove(), 300); };
+  w._tit = (t) => { w.querySelector('.cif-pf-t').textContent = t; };
+  w._erro = (t) => { const d = w.querySelector('.cif-pf-d'); d.textContent = t; d.classList.add('erro'); const f = w.querySelector('.cif-pr-f'); f.classList.remove('treme'); void f.offsetWidth; f.classList.add('treme'); navigator.vibrate(40); };
+  w.querySelector('[data-pf-x]').addEventListener('click', () => { w._fecha(); if (w._cancela) w._cancela(); });
+  return w;
 }
 
 if (nativoPl()) {
