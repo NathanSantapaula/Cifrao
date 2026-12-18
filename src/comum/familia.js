@@ -127,12 +127,39 @@ const famPrecoTxt = (pl) => { pl = pl === 'investidor' ? 'investidor' : 'complet
 const famMinhaFam = () => (S.famLig || []).find((l) => !l.dono && l.membro) || null; // entrei na família de alguém
 const famPagaFam = () => /familia$/.test(String((S.assinatura || {}).origem || '')) && planoAtual() !== 'gratis';
 const famDia = (t) => { const d = new Date(t); return isNaN(d) ? '' : `${d.getDate()} de ${MES_LONGO[d.getMonth()].toLowerCase()}`; };
-// cartão do meu plano de família (quem entrou por convite): ativo, pausado (quem convidou parou) ou a ativar
+// o cartão da família: inclina com o dedo, brilho holográfico e aurora andando; mostra o preço, o código ou o estado do plano
+function famCartaoHtml(o) {
+  const pl = o.plano === 'investidor' ? 'investidor' : 'completo'; const cheio = precoPlano(pl) > 0 ? brl(precoPlano(pl)) : '';
+  const est = { ok: ['ok', 'Plano ativo'], ativar: ['ativar', 'Falta ativar'], pausa: ['pausa', 'Pausado'] }[o.estado] || null;
+  const rostos = (o.rostos || []).slice(0, 4).map((m) => famAv(m)).join('') + (o.vaga ? '<span class="fj-vaga" aria-hidden="true">+</span>' : '');
+  const pe = o.codigo ? `<span class="fj-cc-pe"><span><small>Código do convite</small><b class="fj-cc-cod">${esc(o.codigo.slice(0, 4))}<i>·</i>${esc(o.codigo.slice(4))}</b></span><span class="fj-cc-fr"><small>vale</small><b>7 dias</b></span></span>`
+    : `<span class="fj-cc-pe"><span><small>${esc(o.legenda || 'Quem entra paga')}</small><b>${famPrecoTxt(pl)}<em>/mês</em></b>${cheio ? `<s>${cheio}</s>` : ''}</span><span class="fj-cc-fr"><b>⅓</b><small>do preço</small></span></span>`;
+  return `<div class="fj-cc-w"><div class="fj-cc${est ? ' ' + est[0] : ''}" data-fj-cc><span class="fj-cc-au" aria-hidden="true"></span><span class="fj-cc-holo" aria-hidden="true"></span>
+    <span class="fj-cc-t"><span class="fj-cc-m" aria-hidden="true">${LOGO}</span><span class="fj-cc-tit">${esc(o.titulo || 'Família')}</span>${est ? `<em class="fj-cc-st">${est[1]}</em>` : `<em class="fj-cc-pl">${esc(nomePlano(pl))}</em>`}</span>
+    <span class="fj-cc-r">${rostos}</span>${pe}</div></div>`;
+}
+// inclinação do cartão (dedo, mouse); ao soltar volta com mola pelo CSS
+function famCartaoLigar() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  document.querySelectorAll('[data-fj-cc]').forEach((c) => { if (c.dataset.tilt) return; c.dataset.tilt = '1';
+    const mover = (e) => { const r = c.getBoundingClientRect(); const x = Math.max(-.5, Math.min(.5, (e.clientX - r.left) / r.width - 0.5)); const y = Math.max(-.5, Math.min(.5, (e.clientY - r.top) / r.height - 0.5));
+      c.style.setProperty('--ry', (x * 18).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-y * 14).toFixed(2) + 'deg'); c.style.setProperty('--hx', ((x + 0.5) * 100).toFixed(1) + '%'); c.style.setProperty('--hy', ((y + 0.5) * 100).toFixed(1) + '%'); c.classList.add('mexe'); };
+    const soltar = () => { c.classList.remove('mexe'); ['--rx', '--ry'].forEach((k) => c.style.setProperty(k, '0deg')); };
+    c.addEventListener('pointerdown', mover); c.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || e.buttons) mover(e); });
+    ['pointerleave', 'pointerup', 'pointercancel'].forEach((k) => c.addEventListener(k, soltar)); });
+}
+// explicação em uma frase, com ícone, e no máximo dois botões
+const famAviso = (ic, tit, txt, bts) => `<div class="fj-av"><span class="fj-av-ic" aria-hidden="true">${ic}</span><span class="fj-av-tx"><b>${tit}</b><span>${txt}</span></span>${bts ? `<span class="fj-av-bt">${bts}</span>` : ''}</div>`;
+const FJ_IC = { ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4L19 7"/></svg>', pausa: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>', ativar: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>' };
+// quem entrou por convite: o cartão com o estado e o que fazer
 function famMeuPlanoHtml() {
   const l = famMinhaFam(); if (!l) return ''; const dono = esc(famPrim(l.m)); const pl = (S.famEstado || {}).plano_dono || 'gratis';
-  if (pl === 'gratis') return `<section class="fj-st pausa"><b>Plano da família pausado</b><p>O plano de ${dono} parou de ser pago, então o seu plano de família pausou junto. Seus dados continuam guardados.</p><p class="fj-st-d">Assina pela loja do celular? Cancele lá para não pagar à toa, ou assine o seu plano normal.</p><button type="button" class="btn sm" data-act="upgrade" data-plano="completo">Ver o meu plano normal</button></section>`;
-  if (famPagaFam()) return `<section class="fj-st ok"><b>Plano de família ativo</b><p>${esc(nomePlano(pl))} por ${famPrecoTxt(pl)}/mês, enquanto você estiver na família de ${dono}.</p></section>`;
-  return `<section class="fj-st"><b>Ative o seu plano de família</b><p>Você já está na família de ${dono}. Assine o ${esc(nomePlano(pl))} por <b>${famPrecoTxt(pl)}/mês</b>, 1/3 do preço.</p>${famPagarBtn(pl)}</section>`;
+  const estado = pl === 'gratis' ? 'pausa' : famPagaFam() ? 'ok' : 'ativar'; const plc = pl === 'gratis' ? 'completo' : pl; requestAnimationFrame(famCartaoLigar);
+  const cc = famCartaoHtml({ titulo: `Família de ${famPrim(l.m)}`, rostos: [l.m, famMembros()[0]], plano: plc, estado, legenda: 'Você paga' });
+  if (estado === 'pausa') return cc + famAviso(FJ_IC.pausa, 'Seu plano está pausado', `O plano de ${dono} não foi renovado, então o seu pausou junto. Nada se perdeu: seus dados continuam aqui e voltam a somar quando ${dono} renovar.`, `<button type="button" class="btn sm" data-act="upgrade" data-plano="completo">Assinar o meu plano</button>`)
+    + '<p class="fj-nota">Assina pela loja do celular? Cancele a assinatura de família lá para não ser cobrado enquanto estiver pausado.</p>';
+  if (estado === 'ok') return cc + famAviso(FJ_IC.ok, 'Tudo certo', `Você está na família de ${dono} e o seu ${esc(nomePlano(pl))} está ativo por ${famPrecoTxt(pl)}/mês.`);
+  return cc + famAviso(FJ_IC.ativar, 'Falta só ativar', `Você já está na família de ${dono}. Ative o seu ${esc(nomePlano(pl))} por ${famPrecoTxt(pl)}/mês.`) + `<div class="fj-cta-w">${famPagarBtn(pl)}</div>`;
 }
 const famPagarBtn = (pl) => (naLoja() ? `<button type="button" class="btn primary" data-act="fam-pagar" data-v="${pl}">Assinar por ${famPrecoTxt(pl)}/mês</button>`
   : `<a class="btn primary" href="${esc(waLink(`Olá! Entrei na família de ${famPrim((famMinhaFam() || {}).m) || 'um cliente'} no ${CFG.marca || 'Cifrão'} e quero ativar o meu plano de família (${nomePlano(pl)} por ${famPrecoTxt(pl)}/mês).`))}" target="_blank" rel="noopener">Ativar com o assessor</a>`);
@@ -147,30 +174,31 @@ function famContasHtml() {
 /* ---------- tela Juntar contas: duas abas (Convidar · Tenho um código) ---------- */
 function basTelaFamiliaJuntar(o) {
   const J = S.famJ || (S.famJ = { aba: 'convidar' }); if (o && o.codigo && !J.prefill) { J.prefill = 1; J.aba = 'receber'; J.codigo = o.codigo; famVer(o.codigo); }
-  const membro = famMinhaFam(); const pode = temRecurso('familia') && !membro; if (!pode && J.aba === 'convidar' && !J.tocou) J.aba = 'receber';
-  const pl = membro ? (S.famEstado || {}).plano_dono || 'completo' : planoAtual() === 'investidor' ? 'investidor' : 'completo';
-  const abas = `<div class="seg fj-abas" role="tablist">${[['convidar', 'Convidar'], ['receber', 'Tenho um código']].map(([v, l]) => `<button type="button" role="tab" class="${J.aba === v ? 'on' : ''}" aria-selected="${J.aba === v}" data-act="fam-aba" data-v="${v}">${l}</button>`).join('')}</div>`;
-  const passos = (xs) => `<ol class="fj-passos">${xs.map((x, i) => `<li><i>${i + 1}</i><span>${x}</span></li>`).join('')}</ol>`;
-  const cheio = precoPlano(pl) > 0 ? brl(precoPlano(pl)) : '';
-  const preco = `<div class="fj-preco"><small>Cada pessoa que entrar paga</small><b>${famPrecoTxt(pl)}<em>/mês</em></b><span>1/3 do ${esc(nomePlano(pl))}${cheio ? ` <s>${cheio}</s>` : ''}</span></div>`;
+  const membro = famMinhaFam(); if (!(temRecurso('familia') && !membro) && J.aba === 'convidar' && !J.tocou) J.aba = 'receber';
+  const pl = planoAtual() === 'investidor' ? 'investidor' : 'completo'; const eu = famMembros()[0];
+  const linha = (xs, at) => `<ol class="fj-tl">${xs.map((x, i) => `<li class="${i < at ? 'feito' : i === at ? 'agora' : ''}"><i>${i < at ? '✓' : i + 1}</i><span>${x}</span></li>`).join('')}</ol>`;
+  const abas = `<div class="seg fj-abas" role="tablist">${[['convidar', 'Quero convidar'], ['receber', 'Recebi um convite']].map(([v, l]) => `<button type="button" role="tab" class="${J.aba === v ? 'on' : ''}" aria-selected="${J.aba === v}" data-act="fam-aba" data-v="${v}">${l}</button>`).join('')}</div>`;
   let corpo;
   if (J.aba === 'convidar') {
-    if (membro) corpo = `<div class="fj-card fj-info"><p>Você entrou na família de <b>${esc(famPrim(membro.m))}</b>. Só quem começou a família convida.</p></div>`;
-    else if (!temRecurso('familia')) corpo = `<div class="fj-card fj-info"><p>Quem começa a família é quem tem o plano <b>${esc(nomePlano('completo'))}</b>. Os convidados pagam só 1/3.</p><button type="button" class="btn primary" data-act="upgrade" data-plano="completo">Conhecer o ${esc(nomePlano('completo'))}</button></div>`;
-    else corpo = `${preco}${passos(['Você envia o convite', 'A pessoa entra ou cria a conta', 'Ela assina por 1/3'])}
-      ${S.famCod ? `<div class="fj-card fj-codigo"><small>Código do convite</small><b aria-label="${esc(S.famCod.split('').join(' '))}">${esc(S.famCod.slice(0, 4))}<i>-</i>${esc(S.famCod.slice(4))}</b>
-        <div class="fj-acoes"><button type="button" class="btn primary" data-act="fam-link-enviar">Enviar convite</button><button type="button" class="btn" data-act="fam-link-copiar">Copiar</button></div>
-        <small>O mesmo convite serve para quem já usa o app e para quem vai criar a conta. Vale 7 dias, para uma pessoa.</small></div>`
-      : `<button type="button" class="btn primary lg fj-cta" data-act="fam-convidar"${S.famConvidando ? ' disabled' : ''}>${S.famConvidando ? 'Criando…' : 'Criar convite'}</button>`}`;
+    if (membro) corpo = famAviso(FJ_IC.info, 'Você já está numa família', `Só quem começou a família convida. Peça para ${esc(famPrim(membro.m))} enviar o convite.`);
+    else if (!temRecurso('familia')) corpo = famCartaoHtml({ titulo: 'Sua família', rostos: [eu], vaga: true, plano: 'completo' }) + famAviso(FJ_IC.info, `A família começa no ${esc(nomePlano('completo'))}`, 'Quem tem o plano convida, e cada pessoa que entra paga só 1/3.', `<button type="button" class="btn sm primary" data-act="upgrade" data-plano="completo">Conhecer</button>`);
+    else corpo = famCartaoHtml({ titulo: 'Sua família', rostos: famMembros().filter((m) => m.id === 'eu' || m.lig), vaga: true, plano: pl, codigo: S.famCod })
+      + linha(['Crie o convite', 'Envie para a pessoa', 'Ela entra e paga ⅓'], S.famCod ? 1 : 0)
+      + (S.famCod ? `<div class="fj-acoes"><button type="button" class="btn primary lg" data-act="fam-link-enviar">Enviar convite</button><button type="button" class="btn lg" data-act="fam-link-copiar">Copiar</button></div>
+          <p class="fj-nota">Pode mandar para quem já usa o app ou para quem ainda vai criar a conta: o link serve para os dois.</p>`
+        : `<button type="button" class="btn primary lg fj-cta" data-act="fam-convidar"${S.famConvidando ? ' disabled' : ''}>${S.famConvidando ? 'Criando…' : 'Criar convite'}</button>
+          <p class="fj-nota">Cada um continua com o próprio login. Vocês veem a soma da casa e ninguém mexe nos dados do outro.</p>`);
   } else if (membro) corpo = famMeuPlanoHtml();
-  else if (J.previa) corpo = `<div class="fj-card fj-conv"><span class="fj-de">${famAv({ nome: J.previa.nome || '?', cor: FAM_CORES[0], avatar: { tipo: 'cif', forma: 'coracao', pose: 'perto' } }, 'g')}<span><small>Convite de</small><b>${esc(String(J.previa.nome || 'uma pessoa').split(' ')[0])}</b></span></span>
-      <div class="fj-preco"><small>Você entra no plano ${esc(nomePlano(J.previa.plano || 'completo'))} por</small><b>${famPrecoTxt(J.previa.plano)}<em>/mês</em></b><span>1/3 do preço</span></div>
-      <ul class="fj-regras"><li>Vocês veem a soma da casa</li><li>Cada um só mexe no que é seu</li><li>Se ${esc(String(J.previa.nome || 'quem convidou').split(' ')[0])} parar de pagar, o seu plano pausa junto</li></ul>
-      <button type="button" class="btn primary lg fj-cta" data-act="fam-entrar"${J.carregando ? ' disabled' : ''}>${J.carregando ? 'Entrando…' : 'Entrar na família'}</button><button type="button" class="fj-outro" data-act="fam-ver-outro">Usar outro código</button></div>`;
-  else corpo = `${passos(['Peça o código a quem já está na família', 'Digite aqui', 'Assine por 1/3'])}<div class="fj-card"><label class="fj-lab" for="fj-in">Código do convite</label>
-      <input id="fj-in" class="fj-in" data-fam-cod value="${esc(J.codigo || '')}" placeholder="ABCD-2345" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
-      ${J.erro ? `<p class="fj-erro" role="alert">${esc(J.erro)}</p>` : ''}<button type="button" class="btn primary lg fj-cta" data-act="fam-ver"${J.carregando ? ' disabled' : ''}>${J.carregando ? 'Procurando…' : 'Ver convite'}</button>
-      <small>Recebeu um link? É só tocar nele: o código já vem preenchido.</small></div>`;
+  else if (J.previa) { const de = String(J.previa.nome || 'uma pessoa').split(' ')[0];
+    corpo = famCartaoHtml({ titulo: `Família de ${de}`, rostos: [{ nome: de, cor: FAM_CORES[2], avatar: { tipo: 'cif', forma: 'coracao', pose: 'perto' } }, eu], plano: J.previa.plano, legenda: 'Você vai pagar' })
+      + linha(['Código certo', 'Entre na família', 'Ative por ⅓'], 1)
+      + `<ul class="fj-regras"><li>Vocês veem a soma da casa</li><li>Cada um só mexe no que é seu</li><li>Se ${esc(de)} cancelar o plano, o seu pausa junto</li></ul>
+      <button type="button" class="btn primary lg fj-cta" data-act="fam-entrar"${J.carregando ? ' disabled' : ''}>${J.carregando ? 'Entrando…' : `Entrar na família de ${esc(de)}`}</button><button type="button" class="fj-outro" data-act="fam-ver-outro">Não é esse? Usar outro código</button>`; }
+  else corpo = `<div class="fj-cod-w"><span class="fj-cod-ic" aria-hidden="true">${I_FAM_JUNTAR}</span><b>Digite o código que você recebeu</b><span>São 8 letras e números, como no exemplo.</span>
+      <input id="fj-in" class="fj-in" data-fam-cod value="${esc(J.codigo || '')}" placeholder="ABCD-2345" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Código do convite">
+      ${J.erro ? `<p class="fj-erro" role="alert">${esc(J.erro)}</p>` : ''}<button type="button" class="btn primary lg fj-cta" data-act="fam-ver"${J.carregando ? ' disabled' : ''}>${J.carregando ? 'Procurando…' : 'Continuar'}</button></div>
+      <p class="fj-nota">Recebeu um link? Toque nele e o código já vem preenchido.</p>`;
+  requestAnimationFrame(famCartaoLigar);
   return basDet('Juntar contas', `<div class="fj">${abas}<div class="fj-pn">${corpo}</div></div>`);
 }
 async function famVer(cod) {
