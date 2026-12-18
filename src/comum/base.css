@@ -835,7 +835,7 @@ dialog.drawer[open] { display: flex; animation: drin .22s ease-out; }
 
 /* ---------- celular e tablet ---------- */
 @media (max-width: 1100px) { .stats4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (pointer: coarse) {
   .app { grid-template-columns: minmax(0, 1fr); }
   .side { display: none !important; }
   .main { padding: calc(20px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(96px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); } /* app instalado: a barra de status fica por cima da página */
@@ -1014,7 +1014,7 @@ textarea.nota { width: 100%; min-height: 110px; padding: 12px 14px; border-radiu
 .toast.ic.on .toast-ic { animation: toast-ic-in 520ms cubic-bezier(.34, 1.56, .64, 1) both; }
 @keyframes toast-ic-in { from { transform: scale(.4) rotate(-20deg); opacity: 0; } to { transform: none; opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .toast.ic.on .toast-ic { animation: none; } }
-@media (max-width: 900px) { body[data-screen="app"] .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
+@media (max-width: 900px) and (pointer: coarse) { body[data-screen="app"] .toast { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); } }
 
 /* Entrada da tela: números contam e barras de orçamento crescem (só na primeira pintura) */
 .counting { font-variant-numeric: tabular-nums; }
@@ -1607,7 +1607,7 @@ dialog.pop-dlg:focus { outline: none; }
  .pick:has(input:checked) { background: radial-gradient(120% 160% at 0% 0%, color-mix(in srgb, var(--accent) 16%, transparent), transparent 60%) padding-box, linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box, linear-gradient(155deg, var(--accent), color-mix(in srgb, var(--accent-2) 60%, transparent)) border-box; box-shadow: var(--shadow), 0 10px 26px -14px var(--glow); }
 /* desfoque fora dos cartões que já são de vidro */
 dialog.pop-dlg::backdrop { background: var(--scrim); }
-@media (max-width: 900px) { .tabbar { background: var(--sheen), var(--glass-strong); -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat)); } }
+@media (max-width: 900px) and (pointer: coarse) { .tabbar { background: var(--sheen), var(--glass-strong); -webkit-backdrop-filter: blur(var(--blur)) saturate(var(--sat)); backdrop-filter: blur(var(--blur)) saturate(var(--sat)); } }
 @media print { .card, .stat, .kpi, .lcat { background: #fff !important; border: 1px solid #ddd !important; } }
 
 /* ---------- Gastos (v4): período, números, análises e lista única de lançamentos ---------- */
@@ -1979,7 +1979,7 @@ html.sem-rolagem { overflow: hidden; }
 .side-tog { margin-left: auto; width: 28px; height: 28px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 9px; background: transparent; color: var(--ink-3); cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
 .side-tog svg { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transform: rotate(180deg); transition: transform 280ms var(--ease-out); }
 @media (hover: hover) and (pointer: fine) { .side-tog:hover { background: var(--surface-3); color: var(--ink); } }
-@media (min-width: 901px) { html.side-mini .app { grid-template-columns: 78px minmax(0, 1fr); } }
+@media (min-width: 901px), (pointer: fine) { html.side-mini .app { grid-template-columns: 78px minmax(0, 1fr); } }
 html.side-mini .side { padding-inline: 10px; overflow: hidden; }
 html.side-mini .brand { flex-direction: column; gap: 14px; padding: 0 0 18px; }
 html.side-mini .brand-full { display: none; } html.side-mini .brand-mini { display: block; }
@@ -2551,7 +2551,7 @@ html.side-mini .side > .side-tog { margin: 0 auto 8px; }
 .per-anos .yr-opt { flex: 0 0 auto; padding: 6px 14px; border-radius: 999px; }
 .per-anos .per-novo { padding: 6px 12px; font-weight: 700; }
 .per-pop .yr-new { margin: 6px 0 2px; }
-@media (max-width: 900px) {
+@media (max-width: 900px) and (pointer: coarse) {
   .topo { padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 0 max(16px, env(safe-area-inset-left, 0px)); }
   .topo-marca .marca-w { height: 21px; } .topo-eu .av { width: 36px; height: 36px; }
   .main { padding-top: 12px; }
@@ -2754,10 +2754,10 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 .topo-eu .av { width: 36px; height: 36px; box-shadow: none; }
 .topo-eu-t { display: grid; } .topo-eu-t b { font-size: 13.5px; font-weight: 650; max-width: 160px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .topo-eu-t small { font-size: 12px; color: var(--ink-3); }
 .topo-eu-v { width: 16px; height: 16px; fill: none; stroke: var(--ink-3); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-@media (max-width: 900px) { .topo-eu-t, .topo-eu-v { display: none; } .topo-eu { padding: 3px; } }
+@media (max-width: 900px) and (pointer: coarse) { .topo-eu-t, .topo-eu-v { display: none; } .topo-eu { padding: 3px; } }
 .per-curto { display: none; }
 /* celular: numa linha só, da esquerda para a direita: foto, assistente (e busca), olho, globo e a pílula de período e ano */
-@media (max-width: 900px) {
+@media (max-width: 900px) and (pointer: coarse) {
   #topo .topo-r { flex: 1; min-width: 0; margin-left: 0; flex-wrap: nowrap; justify-content: flex-start; }
   .topo-eu { order: -2; } .topo-r > .topo-ic { order: -1; }
   .topo-r > .htools, .topo-r > .topo-ic, .topo-eu { flex: none; }
@@ -2805,7 +2805,7 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
   .topo-ic { padding: 2px; }
   .topo-eu .av { width: 34px; height: 34px; }
 }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .app { position: relative; }
   .topo { position: absolute; top: 0; right: 0; z-index: 7; padding-top: 22px; }
   .side, html .side { height: 100vh; height: 100dvh; padding-top: 22px; }
@@ -2840,7 +2840,7 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 :root[data-theme="oled"] { --palco: rgba(16, 16, 20, .34); }
 @media (prefers-reduced-transparency: reduce) { :root, :root[data-theme="oled"] { --palco: transparent; } }
 .ia-cmd { display: none; }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   html body[data-ui="completo"][data-screen="app"] .app { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); padding: 12px 16px 16px; row-gap: 14px; }
   body[data-ui="completo"][data-screen="app"] .app::before { content: ""; grid-column: 1 / -1; grid-row: 2; z-index: -1; border-radius: 34px; pointer-events: none;
     background: var(--reflexo), var(--palco); -webkit-backdrop-filter: blur(14px) saturate(1.4); backdrop-filter: blur(14px) saturate(1.4); border: 1px solid var(--glass-border); box-shadow: var(--shadow); }
@@ -2883,14 +2883,14 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
   body[data-ui="completo"][data-screen="app"] #view .page-h:first-child { padding-right: 0; }
   body[data-ui="completo"][data-screen="app"] #view .welcome:first-child .wh { margin-top: 0; }
 }
-@media (min-width: 901px) and (prefers-reduced-motion: reduce) { html.side-mini body[data-ui="completo"][data-screen="app"] .nav button > span { transition: none; } }
+@media (min-width: 901px) and (prefers-reduced-motion: reduce), (pointer: fine) and (prefers-reduced-motion: reduce) { html.side-mini body[data-ui="completo"][data-screen="app"] .nav button > span { transition: none; } }
 /* v6: os números do ano ficam juntos num cartão de vidro próprio, como um grupo */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .wg[data-wg="indicadores"] { padding: 12px; border-radius: 30px; background: var(--reflexo), var(--glass); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); border: 1px solid var(--glass-border); box-shadow: var(--shadow); }
 }
 /* v6, rodada 2: segmentos do período; aviso do assistente dentro do campo; painel na largura do campo; logo sem fundo */
 .per-seg, .ia-cmd-n { display: none; }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .year.per { display: flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--glass-strong); border: 1px solid var(--glass-border); }
   body[data-ui="completo"][data-screen="app"] .per-seg { display: flex; gap: 2px; }
   body[data-ui="completo"][data-screen="app"] .per-seg button { display: flex; align-items: center; gap: 6px; height: 34px; padding: 0 13px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-size: 13.5px; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background-color 160ms ease, color 160ms ease; }
@@ -2919,7 +2919,7 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
   --fv-1: color-mix(in srgb, var(--accent) 50%, transparent); --fv-2: color-mix(in srgb, var(--accent-2) 42%, transparent); --fv-3: color-mix(in srgb, var(--accent) 30%, #fff); --fv-p: color-mix(in srgb, var(--accent) 55%, #fff); }
 :root[data-theme="oled"] { --fv-base: linear-gradient(160deg, color-mix(in srgb, var(--accent) 34%, #02040c), #03050c 55%, color-mix(in srgb, var(--accent-2) 28%, #05030d));
   --fv-1: color-mix(in srgb, var(--accent) 60%, transparent); --fv-2: color-mix(in srgb, var(--accent-2) 50%, transparent); --fv-3: color-mix(in srgb, var(--accent) 40%, #fff); --fv-p: rgba(255, 255, 255, .75); }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   html[data-fundo] body[data-ui="completo"][data-screen="app"] .fundo-vivo { display: block; position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; background: var(--fv-base); }
   .fundo-vivo i { position: absolute; display: block; }
   /* Ondas: faixas e uma linha de luz em ondas que correm de lado */
@@ -2970,11 +2970,11 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 .ia-dv-l .bas-n b { font-size: 14px; } .ia-dv-l .bas-n small { font-size: 12px; }
 .ia-dv-l svg { width: 16px; height: 16px; flex: none; stroke: var(--ink-3); fill: none; stroke-width: 2; }
 /* larguras médias (notebook pequeno, celular deitado): o topo encolhe em vez de passar da tela */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .topo-r > .topo-ic { flex: 1 1 0; min-width: 0; }
   body[data-ui="completo"][data-screen="app"] .topo-r .year, body[data-ui="completo"][data-screen="app"] .topo-r .olho, body[data-ui="completo"][data-screen="app"] .topo-r > .htools > .ab-ir { flex: none; }
 }
-@media (min-width: 901px) and (max-width: 1180px) {
+@media (min-width: 901px) and (max-width: 1180px), (pointer: fine) and (max-width: 1180px) {
   body[data-ui="completo"][data-screen="app"] .per-seg { display: none; }
   body[data-ui="completo"][data-screen="app"] .per-seg-on .per-pill .per-rot, body[data-ui="completo"][data-screen="app"] .per-seg-on .per-pill .per-sep, body[data-ui="completo"][data-screen="app"] .per-seg-on .per-pill > svg:first-child { display: revert; }
   body[data-ui="completo"][data-screen="app"] .year.per .per-pill { border-left: 0; border-radius: 999px; }
@@ -2982,7 +2982,7 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
   body[data-ui="completo"][data-screen="app"] .topo-eu { padding: 0; }
 }
 /* tela baixa: o menu rola por dentro para nada ficar cortado */
-@media (min-width: 901px) and (max-height: 640px) { html body[data-ui="completo"][data-screen="app"] .side { overflow-y: auto; scrollbar-width: none; } }
+@media (min-width: 901px) and (max-height: 640px), (pointer: fine) and (max-height: 640px) { html body[data-ui="completo"][data-screen="app"] .side { overflow-y: auto; scrollbar-width: none; } }
 .cc-jan .bas-ccm:focus:not(:focus-visible) { outline: none; }
 /* Meus cartões (SaaS): carteira que guarda os cartões; passar o mouse levanta os cartões; tocar abre a vitrine que cresce a partir dela */
 .cw { position: relative; }
@@ -3008,7 +3008,7 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 @keyframes cw-entra { from { opacity: 0; transform: translateY(34px) rotate(-4deg) scale(.9); } }
 @media (prefers-reduced-motion: reduce) { .cw-c.bas-cc-c, .cw-mais { transition: none; } .cw-b:hover .cw-c { transform: none; } .cw-grade .cw-g-c { animation: none; } }
 /* cadastro no computador: o cartão ocupa a tela inteira (largura e altura) e o formulário cabe sem rolar (campos em duas colunas, planos lado a lado) */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-screen="auth"] .main:has(.auth.as) { padding: 14px 16px; }
   .auth.as { max-width: none; width: 100%; height: calc(100vh - 28px); height: calc(100dvh - 28px); display: flex; flex-direction: column; gap: 8px; }
   .auth.as > .back { align-self: flex-start; }
@@ -3018,16 +3018,16 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
   .auth.as .plan-pick .pick small { font-size: 11.5px; line-height: 1.3; }
   .auth.as .plan-pick .pick em { font-size: 13px; }
 }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .auth.as .plan-pick .pick { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; column-gap: 8px; }
   .auth.as .plan-pick .pick > em { grid-column: 2; position: static; margin: 2px 0 0; text-align: left; }
   .auth.as .plan-pick .pick > span { min-width: 0; }
 }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .auth.as { position: relative; }
   .auth.as > .back { position: absolute; top: 22px; left: 26px; z-index: 3; }
 }
-@media (min-width: 901px) and (max-height: 820px) {
+@media (min-width: 901px) and (max-height: 820px), (pointer: fine) and (max-height: 820px) {
   .auth.as .plan-pick .pick { padding: 8px 10px; }
 }
 
@@ -3035,22 +3035,22 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
    transparência do vidro (--vt, 0 a 100) e a troca de aparência que se espalha num círculo (aparenciaTroca, View Transitions) */
 :root { --fv-sol: color-mix(in srgb, var(--accent-2) 25%, #ffb866); --fv-linha: color-mix(in srgb, var(--accent) 70%, #0b1220); --fundo-veu: rgba(245, 246, 249, .3); }
 :root[data-theme="oled"] { --fv-sol: color-mix(in srgb, var(--accent) 22%, #ff9a3c); --fv-linha: color-mix(in srgb, var(--accent) 55%, #dff6ff); --fundo-veu: rgba(0, 0, 0, .32); }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] { --glass: color-mix(in srgb, var(--surface) calc(96% - var(--vt, 40) * .7%), transparent); --glass-strong: color-mix(in srgb, var(--surface) calc(100% - var(--vt, 40) * .45%), transparent); --palco: color-mix(in srgb, var(--surface) calc(60% - var(--vt, 40) * .75%), transparent); }
   html[data-fundo="objetivo"] .fundo-vivo i:nth-child(1) { inset: -30px; background: var(--fundo-img) center / cover no-repeat; filter: blur(6px) saturate(1.1); }
   html[data-fundo="objetivo"] .fundo-vivo i:nth-child(2) { inset: 0; background: var(--fundo-veu); }
   html[data-fundo="objetivo"] .fundo-vivo i:nth-child(3) { display: none; }
 }
-@media (min-width: 901px) and (prefers-reduced-transparency: reduce) { body[data-ui="completo"][data-screen="app"] { --glass: var(--surface); --glass-strong: var(--surface); --palco: transparent; } }
+@media (min-width: 901px) and (prefers-reduced-transparency: reduce), (pointer: fine) and (prefers-reduced-transparency: reduce) { body[data-ui="completo"][data-screen="app"] { --glass: var(--surface); --glass-strong: var(--surface); --palco: transparent; } }
 @keyframes fv-sol { from { transform: scale(.94); opacity: .85; } to { transform: scale(1.06); opacity: 1; } }
 html.vt-ap::view-transition-old(root), html.vt-ap::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .ap-vidro-c { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; max-width: 340px; }
 .ap-vidro-c input { flex: 1; accent-color: var(--accent); }
 .ap-vidro-c small { font-size: 12px; color: var(--ink-3); }
 .ap-fundo .seg { flex-wrap: wrap; }
-@media (min-width: 901px) { html[data-fundo="horizonte"] body[data-ui="completo"][data-screen="app"] .app::before { -webkit-backdrop-filter: blur(5px) saturate(1.3); backdrop-filter: blur(5px) saturate(1.3); } }
+@media (min-width: 901px), (pointer: fine) { html[data-fundo="horizonte"] body[data-ui="completo"][data-screen="app"] .app::before { -webkit-backdrop-filter: blur(5px) saturate(1.3); backdrop-filter: blur(5px) saturate(1.3); } }
 /* cadastro, rodada 2: de ponta a ponta (sem a borda clara em volta) e as linhas do fundo em movimento lento */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-screen="auth"] .main:has(.auth.as) { padding: 0; }
   .auth.as { height: 100vh; height: 100dvh; }
   .auth.as > .back { top: 24px; left: 30px; }
@@ -3071,7 +3071,7 @@ html.vt-ap::view-transition-old(root), html.vt-ap::view-transition-new(root) { a
 
 /* campo do topo (computador): é um campo de verdade; ao tocar ganha a borda brilhante girando, sem abrir painel; digitar busca telas, gastos, ativos e proventos
    (topoBuscaDesenhar), Enter sem resultado pergunta ao assistente; o selo à esquerda continua abrindo o painel e a ficha de avisos abre os avisos */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .ia-cmd { display: flex; align-items: center; gap: 8px; flex: 1; min-width: 0; height: 38px; padding: 0 6px 0 12px; cursor: text; }
   body[data-ui="completo"][data-screen="app"] .ia-cmd-in { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font: inherit; font-size: 14px; color: var(--ink); }
   body[data-ui="completo"][data-screen="app"] .ia-cmd-in::placeholder { color: var(--ink-3); }
@@ -3095,7 +3095,7 @@ html.vt-ap::view-transition-old(root), html.vt-ap::view-transition-new(root) { a
 .topo-ic.buscando .npop { display: none; }
 /* painel do assistente aberto pelo campo do topo (computador): sem o cabeçalho com o selo e o título, que repetiam o próprio campo;
    fica só a linha de "Marcar como lidas" quando houver avisos novos; fecha por Esc ou clicando fora */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .topo-ic .iap .ia-h:not(:has([data-act="notif-todas"])) { display: none; }
   body[data-ui="completo"][data-screen="app"] .topo-ic .iap .ia-h :is(.ia-orb, .ia-h-t, .np-x) { display: none; }
   body[data-ui="completo"][data-screen="app"] .topo-ic .iap .ia-h { justify-content: flex-end; padding-block: 8px 0; border-bottom: 0; }
@@ -3105,7 +3105,7 @@ html.vt-ap::view-transition-old(root), html.vt-ap::view-transition-new(root) { a
 /* Horizonte, refeito como a referência: camadas translúcidas sobrepostas (não só linhas), cada uma num tom, com a borda de cima clara
    e sombra projetada na de baixo, um brilho quente atrás e tudo andando devagar; a máscara fica no <b> e a sombra no <i> (o filtro vem antes da máscara) */
 .fundo-vivo b { display: none; }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   html:not([data-fundo="horizonte"]) .fundo-vivo i:nth-child(n+4) { display: none; }
   html[data-fundo="horizonte"] body[data-ui="completo"][data-screen="app"] .fundo-vivo { background: var(--hz-base); }
   html[data-fundo="horizonte"] .fundo-vivo i:nth-child(1) { width: 70vmax; height: 70vmax; left: 46%; top: -30vmax; border-radius: 50%; filter: blur(30px);
@@ -3135,7 +3135,7 @@ html.vt-ap::view-transition-old(root), html.vt-ap::view-transition-new(root) { a
 /* SaaS no computador: animação na troca de aba (a tela antiga sai, a nova entra subindo) e o destaque que desliza de um botão ao outro no menu
    e nos segmentos do período (.nav-ind e .seg-ind com nome de View Transition, telaTroca em main.js); parado com "reduzir movimento" */
 .nav-ind, .seg-ind { display: none; }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .nav button, body[data-ui="completo"][data-screen="app"] .per-seg button { position: relative; isolation: isolate; }
   body[data-ui="completo"][data-screen="app"] .nav-ind, body[data-ui="completo"][data-screen="app"] .seg-ind { display: block; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; transform-origin: 0 0; }
   html body[data-ui="completo"][data-screen="app"] .nav button[aria-current="page"] { background: transparent; box-shadow: none; }
@@ -3245,7 +3245,7 @@ body[data-screen="auth"] .main:has(.cad) { padding: 0; }
 @media (prefers-reduced-motion: reduce) { .hj-acao, .hj-acao i { transition: none; } }
 
 /* polimento geral do painel no computador: títulos menores e calmos, números maiores, mais ar entre cartões, sem molduras extras */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .wh { font-size: clamp(30px, 2.6vw, 38px); letter-spacing: -.03em; }
   body[data-ui="completo"][data-screen="app"] .wg-grid { gap: 20px; }
   body[data-ui="completo"][data-screen="app"] .wg { border-radius: 24px; border-color: transparent; }
@@ -3253,13 +3253,13 @@ body[data-screen="auth"] .main:has(.cad) { padding: 0; }
   body[data-ui="completo"][data-screen="app"] .page-h h1 { letter-spacing: -.03em; }
 }
 /* v7: indicadores com o número em destaque e a legenda curta (o texto inteiro fica no título ao passar o mouse) */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .kpi-v { font-size: 34px; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
   body[data-ui="completo"][data-screen="app"] .kpi-k { font-size: 12.5px; color: var(--ink-3); font-weight: 500; }
   body[data-ui="completo"][data-screen="app"] .kpi-s { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 12.5px; color: var(--ink-3); }
 }
 /* v7, rodada 2 (crítica): título do Hoje numa linha, selo do assistente discreto, onda inteira no cartão, rodapé dos widgets num grupo */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] .welcome .wh { font-size: clamp(28px, 2.2vw, 32px); line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
   body[data-ui="completo"][data-screen="app"] .welcome > div:first-child { min-width: 0; flex: 1; }
   body[data-ui="completo"][data-screen="app"] .ia-cmd .ia-btn, body[data-ui="completo"][data-screen="app"] .ia-cmd .ia-orb { transform: scale(.82); }
@@ -3326,12 +3326,12 @@ body[data-screen="auth"] .main:has(.cad) { padding: 0; }
 .gc-faixa-l { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--ink-3); }
 
 /* celular: a Visão geral sem a saudação e a frase do topo; ano e olho em vidro, como a barra de baixo (pedido do Nathan) */
-@media (max-width: 900px) {
+@media (max-width: 900px) and (pointer: coarse) {
   body[data-ui="completo"] .welcome .greet, body[data-ui="completo"] .welcome h1.wh { display: none; }
   body[data-ui="completo"] .welcome .htools :is(.olho, .year-pill, .per-pill, button.bell) { background: var(--glass) !important; -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); box-shadow: inset 0 0 0 .5px var(--glass-edge, rgba(255, 255, 255, .25)) !important; border-color: transparent !important; }
 }
 /* globo no celular: sem a saudação e a frase do topo; ano e olho no mesmo vidro do cartão "Ao vivo / Fora do ar" (pedido do Nathan) */
-@media (max-width: 900px) {
+@media (max-width: 900px) and (pointer: coarse) {
   .ab-esq .ab-saud, .ab-esq .ab-tit { display: none; }
   .ab-ano, .ab-olho { background: var(--sheen) padding-box, linear-gradient(160deg, color-mix(in srgb, var(--ab-acc) 10%, var(--glass-strong)), var(--glass-strong)) padding-box, var(--rim) border-box; box-shadow: var(--shadow-lg); }
 }
@@ -3350,7 +3350,7 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
    sem menu lateral: marca, abas em pílulas e conta numa barra fina no topo; o alto de toda tela é o azul do App,
    e os cartões sobem por cima dele */
 .topo-marca, .topo-nav { display: none; }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   html body[data-ui="completo"][data-screen="app"] { --sa-az1: #3b6cff; --sa-az2: #1428f5; --sa-az3: #03061f;
     background: linear-gradient(180deg, var(--sa-az1) 0, var(--sa-az2) 190px, var(--sa-az3) 400px, var(--bg) 560px) no-repeat, var(--bg) !important; }
   html body[data-ui="completo"][data-screen="app"] .fundo-vivo { display: none; }
@@ -3392,7 +3392,7 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
 @media (prefers-reduced-motion: reduce) { .sa-veu, .sa-folha { animation: none; } }
 
 /* v8: o alto de cada aba (o painel azul do App) fica solto sobre o azul da página, alinhado à esquerda; os blocos viram uma grade */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .sa .bas-noite, .sa .bas-gt-bg { margin: 0 0 22px; padding: 18px 0 8px; background: none; border-radius: 0; box-shadow: none; overflow: visible; color: #fff; text-align: left; align-items: flex-start; }
   .sa .bas-noite::before, .sa .bas-noite::after, .sa .bas-gt-bg::before, .sa .bas-gt-bg::after { display: none; }
   .sa .bas-noite { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; }
@@ -3409,11 +3409,11 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
   .sa .bas-secs > *, .sa .bas-gt-folha > * { min-width: 0; margin: 0 !important; }
   .sa :is(.bas-secs, .bas-gt-folha) > :is(.bas-pg-per, .bas-ch, h2) { grid-column: 1 / -1; }
 }
-@media (min-width: 901px) and (max-width: 1180px) { .sa .bas-secs, .sa .bas-gt-folha { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 901px) { html body .bas.sa .bas-noite, html body .bas.sa .bas-gt-bg { background: none !important; box-shadow: none !important; border: 0 !important; } }
-@media (min-width: 901px) { html body .bas.sa :is(.bas-secs, .bas-gt-folha) { background: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; } }
+@media (min-width: 901px) and (max-width: 1180px), (pointer: fine) and (max-width: 1180px) { .sa .bas-secs, .sa .bas-gt-folha { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 901px), (pointer: fine) { html body .bas.sa .bas-noite, html body .bas.sa .bas-gt-bg { background: none !important; box-shadow: none !important; border: 0 !important; } }
+@media (min-width: 901px), (pointer: fine) { html body .bas.sa :is(.bas-secs, .bas-gt-folha) { background: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; } }
 /* v8: páginas com o topo azul do App (Gastos, Entradas, Sonhos...): número à esquerda, o enfeite (pilha de cartões, gráfico) à direita */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   html body .bas.sa .bas-gt-bg { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; margin: 0 0 18px; padding: 8px 0 0; overflow: visible; }
   html body .bas.sa .bas-gt-bg > .bas-topo { grid-column: 2; grid-row: 1; justify-self: end; }
   html body .bas.sa .bas-gt-bg > :not(.bas-topo) { grid-column: 1 / -1; }
@@ -3425,14 +3425,14 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
   html body .bas.sa .bas-gt-acoes > * { flex: none; width: auto; min-width: 150px; }
   html body .bas.sa .bas-pv2-h > b { font-size: 15px; }
 }
-@media (min-width: 901px) { html body .bas.sa .bas-gt-acoes > * { flex: 0 0 auto !important; width: auto !important; min-width: 150px; padding-inline: 22px; } }
-@media (min-width: 901px) { html body[data-ui="completo"][data-screen="app"]::before, html body[data-ui="completo"][data-screen="app"]::after { display: none !important; } }
+@media (min-width: 901px), (pointer: fine) { html body .bas.sa .bas-gt-acoes > * { flex: 0 0 auto !important; width: auto !important; min-width: 150px; padding-inline: 22px; } }
+@media (min-width: 901px), (pointer: fine) { html body[data-ui="completo"][data-screen="app"]::before, html body[data-ui="completo"][data-screen="app"]::after { display: none !important; } }
 
 :root[data-theme="light"] body[data-ui="completo"][data-screen="app"] { --sa-az3: #5b73ff; }
 
 /* ---------- v9: SaaS = widgets do App redesenhados para o computador ----------
    cartões sólidos e calmos (como na referência), Liquid Glass só nos controles sobre o azul, uma grade própria por aba */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   body[data-ui="completo"][data-screen="app"] { --sa-card: #ffffff; --sa-borda: rgba(15, 23, 42, .07); --sa-sombra: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px -16px rgba(15, 23, 42, .18); }
   :root[data-theme="oled"] body[data-ui="completo"][data-screen="app"] { --sa-card: #111217; --sa-borda: rgba(255, 255, 255, .07); --sa-sombra: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 18px 40px -20px rgba(0, 0, 0, .7); }
   /* vidro líquido: o mesmo do App (desfoque, reflexo na quina e brilho interno) */
@@ -3468,9 +3468,9 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
   html body .bas.sa:is([data-sa="inv"], [data-sa="pro"], [data-sa="cart"]) .bas-sec[data-sec="patr"] { grid-column: 1 / -1; }
   html body .bas.sa .bas-pt-bg .bas-ev { max-width: none; }
 }
-@media (min-width: 901px) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-ui="completo"][data-screen="app"] { --sa-card: #111217; --sa-borda: rgba(255, 255, 255, .07); --sa-sombra: 0 18px 40px -20px rgba(0, 0, 0, .7); } }
-@media (min-width: 901px) { html body .bas.sa[data-sa="geral"] .bas-sec:is([data-sec="sonho"], [data-sec="disp"]) { grid-column: span 6; } }
-@media (min-width: 901px) {
+@media (min-width: 901px) and (prefers-color-scheme: dark), (pointer: fine) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-ui="completo"][data-screen="app"] { --sa-card: #111217; --sa-borda: rgba(255, 255, 255, .07); --sa-sombra: 0 18px 40px -20px rgba(0, 0, 0, .7); } }
+@media (min-width: 901px), (pointer: fine) { html body .bas.sa[data-sa="geral"] .bas-sec:is([data-sec="sonho"], [data-sec="disp"]) { grid-column: span 6; } }
+@media (min-width: 901px), (pointer: fine) {
   html body .bas.sa .bas-gt-folha > :is(.bas-disc, p) { grid-column: 1 / -1; }
   html body .bas.sa .bas-sec[data-sec="meta"] { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
   html body .bas.sa .bas-pt-acoes { display: flex; justify-content: flex-start; gap: 10px; }
@@ -3478,7 +3478,7 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
 }
 
 /* v10: folha de cantos arredondados que separa o degradê do resto da página (como no App) e os widgets antigos dentro dela */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   html body[data-ui="completo"][data-screen="app"] { overflow-x: clip;
     background: linear-gradient(180deg, var(--sa-az1) 0, var(--sa-az2) 190px, var(--sa-az3) 420px, var(--sa-az3) 900px, var(--bg) 901px) no-repeat, var(--bg) !important; }
   html body .bas.sa > :is(.bas-secs) , html body .bas.sa .bas-gt-folha {

@@ -1,6 +1,6 @@
 /* SaaS no computador pensado do zero (saas.js): alto azul, folha arredondada e cartões próprios por aba.
    Tudo sob .sa2 e só acima de 900 px (abaixo abre o App). */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .sa2 { --sa-ink: var(--ink); --sa-ink2: var(--ink-2); --sa-ink3: var(--ink-3); --sa-azul: #2f6bff; color: var(--sa-ink); }
   .sa2 .sa-hero { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 40px; align-items: end; padding: 26px 0 120px; color: #fff; }
   .sa2 .sa-hero-e { min-width: 0; }
@@ -153,16 +153,16 @@
   .sa2 .sa-peso { display: inline-block; width: 60px; height: 5px; margin-right: 8px; border-radius: 9px; vertical-align: middle; background: color-mix(in srgb, var(--sa-ink) 8%, transparent); overflow: hidden; }
   .sa2 .sa-peso i { display: block; height: 100%; background: var(--sa-azul); }
 }
-@media (min-width: 901px) and (max-width: 1180px) {
+@media (min-width: 901px) and (max-width: 1180px), (pointer: fine) and (max-width: 1180px) {
   .sa2 .sa-hero { grid-template-columns: 1fr 320px; }
   .sa2 :is(.w4, .w5, .w7, .w8) { grid-column: span 6; }
 }
 @media (prefers-reduced-motion: reduce) { .sa2 .sa-ln-p { animation: none; } }
-@media (min-width: 901px) { .sa2 .sa-ln svg :is(path, polygon):not(.sa-ln-l) { stroke: none; } }
-@media (min-width: 901px) { .sa2 .sa-col .sa-br-m.meta .sa-br-p i { background: linear-gradient(180deg, #8af0a8, #30d158) !important; opacity: 1 !important; } }
+@media (min-width: 901px), (pointer: fine) { .sa2 .sa-ln svg :is(path, polygon):not(.sa-ln-l) { stroke: none; } }
+@media (min-width: 901px), (pointer: fine) { .sa2 .sa-col .sa-br-m.meta .sa-br-p i { background: linear-gradient(180deg, #8af0a8, #30d158) !important; opacity: 1 !important; } }
 
 /* rodada 2: Cifrão no canto, topo só com calendário e olho, cartões dentro da folha, mesma altura em todas as abas, pílulas em vidro */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
 
   html body[data-ui="completo"][data-screen="app"] .topo-r > .htools { display: none !important; }
   html body[data-ui="completo"][data-screen="app"] .topo-r .topo-ic { display: flex; gap: 8px; }
@@ -192,11 +192,11 @@
   .sa-folha { width: min(500px, calc(100vw - 24px)); padding: 0 16px 16px; background: var(--bg); border: 1px solid var(--sa-borda, transparent); }
   .sa-folha > :first-child { margin-top: 0; }
 }
-@media (min-width: 901px) { html body[data-ui="completo"][data-screen="app"] .topo .sa-cal svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } }
+@media (min-width: 901px), (pointer: fine) { html body[data-ui="completo"][data-screen="app"] .topo .sa-cal svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } }
 /* o Cifrão no lugar do orbe antigo do assistente, em qualquer botão ou título */
 .ia-cif { display: inline-block; width: 1.7em; height: 1.7em; flex: none; vertical-align: middle; } .ia-cif > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* passar o mouse na linha: guia vertical, ponto e o valor do mês num balão de vidro */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .sa2 .sa-ln-hit { position: absolute; left: 0; right: 0; top: 0; height: 190px; display: grid; grid-template-columns: repeat(12, 1fr); }
   .sa2 .sa-ln-hit span { position: relative; }
   .sa2 .sa-ln-hit span::before { content: ""; position: absolute; left: calc(var(--x) * 12 - 100% * var(--i, 0)); }
@@ -206,7 +206,7 @@
   .sa2 .sa-ln-hit span:hover b { display: flex; }
   .sa2 .sa-ln-hit span:hover { background: linear-gradient(90deg, transparent calc(50% - .5px), color-mix(in srgb, var(--sa-azul) 45%, transparent) calc(50% - .5px), color-mix(in srgb, var(--sa-azul) 45%, transparent) calc(50% + .5px), transparent calc(50% + .5px)); }
 }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .sa-folha .bas-vl-in, .sa-folha .bas-vl-in > span { display: flex; align-items: baseline; width: 100%; min-width: 0; box-sizing: border-box; }
   .sa-folha .bas-vl-in input { flex: 1; min-width: 0; width: 100% !important; }
   /* Perfil em duas colunas na largura da página */
@@ -215,17 +215,17 @@
   html body .bas.sa[data-sa="perfil"] :is(.bas-secs, .bas-gt-folha) > * { grid-column: span 1 !important; }
   html body .bas.sa[data-sa="perfil"] :is(.bas-secs, .bas-gt-folha) > :is(h2, .bas-ch, .bas-pg-per, .bas-membro) { grid-column: 1 / -1 !important; }
 }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   /* sonho principal: anel à esquerda, ícone, nome e prazo à direita (vence a regra antiga das fotos) */
 
 }
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   /* listas dentro de cartões: linhas planas com divisória, sem cartão dentro de cartão */
 }
-@media (min-width: 901px) { .sa2 .sa-sonho-ic .obj-ic { width: 100%; height: 100%; background: none !important; box-shadow: none !important; color: inherit !important; display: grid; place-items: center; } .sa2 .sa-sonho-ic .obj-ic svg { width: 20px; height: 20px; stroke: currentColor; } }
+@media (min-width: 901px), (pointer: fine) { .sa2 .sa-sonho-ic .obj-ic { width: 100%; height: 100%; background: none !important; box-shadow: none !important; color: inherit !important; display: grid; place-items: center; } .sa2 .sa-sonho-ic .obj-ic svg { width: 20px; height: 20px; stroke: currentColor; } }
 
 /* botão do Cifrão: exatamente o do App (bolha de 52 px com o Cifrão espiando dentro do recorte), só que fixo no canto de baixo e um pouco maior */
-@media (min-width: 901px) { body[data-ui="completo"] .bas-ia-fab.sa-fab { position: fixed; left: auto; top: auto; right: 34px; bottom: 34px; translate: none; z-index: 55; scale: 1.3; transform-origin: 100% 100%; } }
+@media (min-width: 901px), (pointer: fine) { body[data-ui="completo"] .bas-ia-fab.sa-fab { position: fixed; left: auto; top: auto; right: 34px; bottom: 34px; translate: none; z-index: 55; scale: 1.3; transform-origin: 100% 100%; } }
 /* Cifrão nos cartões brancos: versão preta, com o mesmo volume e sombras; nos cartões escuros continua branco */
 .sa2 .sa-c:not(.sa-escuro) .cifrao { --cif-body: #0B0B0C; --cif-eyes: #FFFFFF; }
 :root[data-theme="oled"] .sa2 .sa-c .cifrao { --cif-body: #F7F4ED; --cif-eyes: #06122A; }
@@ -239,7 +239,7 @@
 }
 
 /* ---------- parte 1 do redesenho crítico: indicadores, tabelas e balões (escala 4/8/16/24, um acento só) ---------- */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .sa2 .sa-hero:has(.sa-hero-d:empty) { grid-template-columns: 1fr; }
   .sa2 .sa-hero-d:empty { display: none; }
 
@@ -284,7 +284,7 @@
 
 /* ---------- parte 2: design system do SaaS ----------
    uma escala só: espaço 4/8/12/16/20/24/32, cantos 12/16/24, texto 11.5/12.5/14/15/24/32/64; um acento (o azul); estados de foco visíveis */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .sa2 { --sa-r-lg: 24px; --sa-r-md: 16px; --sa-r-sm: 12px; --sa-gap: 20px; --sa-pad: 24px; }
   .sa2 .sa-grid { gap: var(--sa-gap); }
   .sa2 :is(.sa-c) { border-radius: var(--sa-r-lg); }
@@ -312,7 +312,7 @@
 @media (prefers-reduced-motion: reduce) { .sa2 :is(.sa-lk, .sa-pl, .sa-cats button, .sa-contas button) { transition: none; } }
 
 /* ---------- Início na organização da Visão geral antiga ---------- */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .sa2 .w3 { grid-column: span 3; } .sa2 .w6 { grid-column: span 6; }
   .sa2 .sa-c-acs2 { display: flex; align-items: center; gap: 8px; }
   /* ritmo da meta: linha tracejada que aparece pelo botão */
@@ -376,11 +376,11 @@
 }
 :root:not([data-theme="light"]) .sa2 .var-chip.pos, :root:not([data-theme="light"]) .sa2 .sa-aa-anos em.pos { color: #30d158; }
 :root:not([data-theme="light"]) .sa2 .var-chip.neg, :root:not([data-theme="light"]) .sa2 .sa-aa-anos em.neg { color: #ff6961; }
-@media (min-width: 901px) and (max-width: 1180px) { .sa2 .w3 { grid-column: span 6; } .sa2 .w6 { grid-column: 1 / -1; } }
-@media (min-width: 901px) { .sa2 .sa-orc-c .sa-leg { justify-content: flex-start; gap: 18px; flex-wrap: wrap; } }
+@media (min-width: 901px) and (max-width: 1180px), (pointer: fine) and (max-width: 1180px) { .sa2 .w3 { grid-column: span 6; } .sa2 .w6 { grid-column: 1 / -1; } }
+@media (min-width: 901px), (pointer: fine) { .sa2 .sa-orc-c .sa-leg { justify-content: flex-start; gap: 18px; flex-wrap: wrap; } }
 
 /* ---------- Gastos e Patrimônio na organização das abas antigas ---------- */
-@media (min-width: 901px) {
+@media (min-width: 901px), (pointer: fine) {
   .sa2 .sa-ln svg line.sa-rt-orc { stroke: var(--sa-ink); stroke-width: 1.5; opacity: .45; }
   .sa2 .sa-ln svg polyline.sa-rt-pj { fill: none; stroke: var(--sa-azul); stroke-width: 2; stroke-dasharray: 6 5; opacity: .7; }
   .sa2 .sa-leg-e { justify-content: flex-start; gap: 18px; }
@@ -406,4 +406,9 @@
   .sa2 .sa-lib .sa-c-n b { font-size: 28px; }
   .sa2 .sa-lib .sa-ind-b { height: 8px; }
   .sa2 .sa-c > .btn { align-self: flex-start; border-radius: 999px; }
+}
+/* janela estreita no computador: tabelas largas rolam dentro do cartão; topo em uma coluna */
+@media (max-width: 900px) and (pointer: fine) {
+  .sa2 :has(> .sa-tab) { overflow-x: auto; overscroll-behavior-x: contain; } .sa2 .sa-tab { min-width: 640px; }
+  .sa2 .sa-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; }
 }
