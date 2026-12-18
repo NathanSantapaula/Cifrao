@@ -94,7 +94,7 @@ final class WidgetsExtras {
         JSONObject d = dados(c); JSONObject k = d == null ? null : d.optJSONObject("contas");
         int[] linhas = { R.id.w_l1, R.id.w_l2, R.id.w_l3, R.id.w_l4 }, nomes = { R.id.w_n1, R.id.w_n2, R.id.w_n3, R.id.w_n4 }, vals = { R.id.w_v1, R.id.w_v2, R.id.w_v3, R.id.w_v4 };
         if (k == null) return v;
-        v.setTextViewText(R.id.w_tit, "Contas de " + CifraoWidget.MESES[d.optInt("mes", 0)]);
+        v.setTextViewText(R.id.w_tit, "Contas de " + CifraoWidget.MESES[d.optInt("mes", 0)].substring(0, 3));
         JSONArray it = k.optJSONArray("itens"); int abertas = k.optInt("abertas", 0), pagas = k.optInt("pagas", 0);
         v.setTextViewText(R.id.w_qtd, abertas == 0 ? "em dia" : abertas + (abertas == 1 ? " a pagar" : " a pagar"));
         boolean oc = oculto(c);

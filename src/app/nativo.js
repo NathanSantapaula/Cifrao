@@ -45,17 +45,17 @@ function nativoWidget() {
 }
 
 // cor de fundo que está no ponto (x, y) da tela: sobe pelos elementos até achar fundo sólido (ou a primeira cor de um degradê)
-function nativoCorEm(x, y) {
+function nativoCorEm(x, y, fim) { // fim: a cor do fim do degradê (a barra de baixo)
   const hex = (r, g, b) => '#' + [r, g, b].map((n) => Math.round(+n).toString(16).padStart(2, '0')).join('');
   let el = document.elementFromPoint(x, y);
   for (; el && el.nodeType === 1; el = el.parentElement) { const cs = getComputedStyle(el);
-    for (const fonte of [cs.backgroundImage, cs.backgroundColor]) { const m = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/.exec(fonte || ''); if (m && (m[4] == null || +m[4] >= 0.6)) return hex(m[1], m[2], m[3]); } }
+    for (const fonte of [cs.backgroundImage, cs.backgroundColor]) { const ms = [...(fonte || '').matchAll(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/g)]; const m = ms[fim ? ms.length - 1 : 0]; if (m && (m[4] == null || +m[4] >= 0.6)) return hex(m[1], m[2], m[3]); } }
   const b = /rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)/.exec(getComputedStyle(document.body).backgroundColor); return b ? hex(b[1], b[2], b[3]) : '#02040f';
 }
 let nativoBarrasUlt = '';
 function nativoBarras() {
   const P = nativoAndroid(); if (!P) return;
-  const topo = nativoCorEm(innerWidth / 2, 1); const baixo = nativoCorEm(6, innerHeight - 2); const j = topo + baixo;
+  const topo = nativoCorEm(innerWidth / 2, 1); const baixo = nativoCorEm(6, innerHeight - 2, true); const j = topo + baixo;
   if (j !== nativoBarrasUlt) { nativoBarrasUlt = j; P.barras({ topo, baixo }).catch(() => {}); }
 }
 
@@ -270,9 +270,11 @@ if (nativoPl()) {
   // atalhos (ícone, painel rápido, widget): iPhone manda o evento 'atalho'; Android e iPhone também abrem cifrao://abrir/<acao>
   const abre = (u) => { const m = /^cifrao:\/\/abrir\/(\w+)(?:\?(.*))?/.exec(u || ''); if (m) nativoAbrir(m[1], +(new URLSearchParams(m[2] || '').get('valor') || '').replace(',', '.') || 0); };
   const A = window.Capacitor.Plugins.App; if (A) { A.addListener('appUrlOpen', (e) => abre(e && e.url)); A.getLaunchUrl().then((r) => abre(r && r.url)).catch(() => {}); }
-  P.addListener('atalho', (e) => nativoAbrir(e && e.acao)); P.atalhoPendente().then((r) => { if (r && r.acao) nativoAbrir(r.acao); }).catch(() => {});
+  P.addListener('atalho', (e) => nativoAbrir(e && e.acao)); if (P.atalhoPendente) P.atalhoPendente().then((r) => { if (r && r.acao) nativoAbrir(r.acao); }).catch(() => {});
   P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
-  let rolou = 0; addEventListener('scroll', () => { clearTimeout(rolou); rolou = setTimeout(nativoBarras, 120); }, { passive: true }); // o topo muda ao rolar
+  let rolou = 0; let rolou2 = 0; const barras = () => { clearTimeout(rolou); clearTimeout(rolou2); rolou = setTimeout(nativoBarras, 120); rolou2 = setTimeout(nativoBarras, 900); }; // de novo depois das animações de entrada
+  addEventListener('scroll', barras, { passive: true }); // o topo muda ao rolar
+  new MutationObserver(barras).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-theme', 'data-screen', 'class'] }); // boas-vindas e login não passam pelo renderSide
   P.addListener('travar', nativoTrava); P.travaEstado().then((r) => { if (r && r.travado) nativoTrava(); }).catch(() => {});
   P.addListener('travaFalhou', () => { const w = document.querySelector('.cif-trava'); if (w && w._nervoso) w._nervoso(); }); // cada dedo errado, na hora
 }
