@@ -1,19 +1,32 @@
-/* ===== Vidro em tudo (pedido do Nathan, 12/2026): o vidro do botão do olho em todas as superfícies: cartões, widgets, janelas, folhas que sobem, balões, avisos,
-   botões e campos. Transparente, desfoca o que está atrás, borda de luz em cima e embaixo e sombra curta.
+/* ===== Vidro em tudo (pedido do Nathan, 12/2026): cartões, widgets, janelas, folhas que sobem, balões, avisos,
+   botões e campos.
    Carregado por último. Superfícies com cor própria (cartões de banco, painel azul, foto do sonho, medalhas) ficam
    de fora. Reduzir transparência deixa sólido; mais contraste dá borda definida. ===== */
-/* o vidro é o do botão do olho e de ajustes da tela inicial (--lg-*, app.css), sem as luzes coloridas da IA */
+/* A (padrão): o vidro dos balões da IA com as luzes bem mais fracas, só o bastante para o vidro aparecer, e um reflexo
+   leve que passa por cada peça conforme a tela rola (--r, posto por vidro.js). B (?vidro=b): o Liquid Glass do
+   bilalgursen/liquid-glass, no fim do arquivo. */
 body {
-  --vd-bg: var(--lg-bg, rgba(255, 255, 255, .42)); --vd-bt: var(--vd-bg); --vd-borda: transparent;
-  --vd-luz: inset 0 1px 0 var(--lg-aro, rgba(255, 255, 255, .75)), inset 0 -1px 0 var(--lg-aro-b, rgba(255, 255, 255, .28)), inset 0 0 0 .5px var(--lg-aro-b, rgba(255, 255, 255, .28));
-  --vd-sombra: var(--lg-sombra, 0 8px 22px -10px rgba(0, 0, 0, .22)); --vd-desfoque: blur(14px) saturate(190%);
-  --vd-folha: linear-gradient(var(--vd-bg), var(--vd-bg)), rgba(246, 247, 251, .97);
+  --vd-tom: var(--bas-tom-1, var(--accent)); --vd-tom-2: var(--bas-ciano-2, var(--accent-2, var(--accent)));
+  --vd-bg: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .3), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .1) 45%, transparent 70%),
+    radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--vd-tom) 6%, transparent), transparent 70%), radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 6%, transparent), transparent 70%), rgba(255, 255, 255, .5);
+  --vd-bt: var(--vd-bg); --vd-borda: rgba(255, 255, 255, .7); --vd-rf: .32;
+  --vd-luz: inset 0 1px 1px rgba(255, 255, 255, .9), inset 0 -1px 1px rgba(255, 255, 255, .45), inset 0 0 0 .5px rgba(17, 19, 24, .05);
+  --vd-sombra: 0 1px 2px rgba(17, 19, 24, .04), 0 16px 30px -20px color-mix(in srgb, var(--vd-tom) 25%, rgba(17, 19, 24, .25));
+  --vd-desfoque: blur(14px) saturate(1.6);
+  --vd-folha: radial-gradient(38% 18% at 55% 0%, rgba(255, 255, 255, .3), transparent 72%), radial-gradient(70% 40% at 0% 0%, color-mix(in srgb, var(--vd-tom) 6%, transparent), transparent 70%), rgba(246, 247, 251, .97);
 }
-:root[data-theme="oled"] body { --vd-folha: linear-gradient(var(--vd-bg), var(--vd-bg)), rgba(16, 16, 20, .97); }
+:root[data-theme="oled"] body {
+  --vd-bg: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .06), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, .01) 40%, transparent 60%),
+    radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--vd-tom) 10%, transparent), transparent 70%), radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 6%, transparent), transparent 70%), rgba(24, 27, 38, .5);
+  --vd-borda: rgba(255, 255, 255, .1); --vd-rf: .075;
+  --vd-luz: inset 0 1px 1px rgba(255, 255, 255, .16), inset 0 -16px 30px -20px color-mix(in srgb, var(--vd-tom) 14%, transparent);
+  --vd-sombra: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 36px -26px color-mix(in srgb, var(--vd-tom) 30%, transparent);
+  --vd-folha: radial-gradient(38% 18% at 55% 0%, rgba(255, 255, 255, .06), transparent 72%), radial-gradient(70% 40% at 0% 0%, color-mix(in srgb, var(--vd-tom) 10%, transparent), transparent 70%), rgba(16, 17, 22, .97);
+}
 
 /* superfícies: cartões, widgets, janelas e folhas */
 :root body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c, .bas-ap3-gr):not(.bas-hero):not(.v-foto):not(.v-3d):not(.hero-3d):not(.idp):not(.ia-pensa):not([class*="bas-cc"]):not([class*="bas-mx"]):not(.sa-escuro):not(.pop-dlg > .card) {
-  background: var(--vd-bg) !important; border: 1px solid var(--vd-borda) !important; background-clip: padding-box !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-bg) !important; border: 1px solid var(--vd-borda) !important; background-clip: padding-box !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
   box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
 /* a janela inteira já é vidro: o cartão de dentro fica transparente para não dobrar */
@@ -21,7 +34,7 @@ body {
 
 /* botões e campos: a pílula de vidro dos botões redondos */
 :root body :is(.btn:not(.primary):not(.danger):not(.link), .chip, .np-chip, .bas-chip > span, .seg, .year-pill, .hp-btn, .hist-btn, .sa-lk, .sa-seg, .sa-cat, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([data-ia-busca]):not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *), select:not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *), textarea:not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *)) {
-  background: var(--vd-bt) !important; border-color: var(--vd-borda) !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-bt) !important; border-color: var(--vd-borda) !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
   box-shadow: var(--vd-luz), 0 1px 2px rgba(0, 0, 0, .06) !important; }
 /* o botão principal: vidro tingido na cor de destaque, com a borda de luz */
@@ -35,15 +48,15 @@ body {
 
 /* folhas que sobem (comprovante do gasto, período, escolhas): vidro mais espesso, porque cobrem a tela */
 :root body :is(.bas-gp-f, .bas-pop-f, .bas-pp-f, .bas-pg2-f, .bas-ef-shf) {
-  background: var(--vd-folha) !important; -webkit-backdrop-filter: blur(40px) saturate(1.8); backdrop-filter: blur(40px) saturate(1.8);
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-folha) !important; -webkit-backdrop-filter: blur(40px) saturate(1.8); backdrop-filter: blur(40px) saturate(1.8);
   box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
 @media (prefers-reduced-transparency: reduce) { :root body :is(.bas-gp-f, .bas-pop-f, .bas-pp-f, .bas-pg2-f, .bas-ef-shf) { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
-/* bolhas e pílulas dentro das folhas (ícone do gasto, anos, fichas de entrou/saiu): o vidro do botão do olho */
+/* bolhas e pílulas dentro das folhas (ícone do gasto, anos, fichas de entrou/saiu) */
 :root body :is(.bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span) {
-  background: var(--lg-bg, var(--vd-bt)) !important; border: 0 !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-bt) !important; border: 1px solid var(--vd-borda) !important; background-clip: padding-box !important;
   -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
-  box-shadow: inset 0 1px 0 var(--lg-aro, rgba(255, 255, 255, .5)), inset 0 -1px 0 var(--lg-aro-b, rgba(255, 255, 255, .15)), inset 0 0 0 .5px var(--lg-aro-b, rgba(255, 255, 255, .15)), var(--lg-sombra, 0 8px 22px -10px rgba(0, 0, 0, .4)) !important; }
+  box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
 @media (prefers-reduced-transparency: reduce) { :root body :is(.bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span) { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* detalhes redondos (bolhas de ícone das categorias, setas, +, x, fichas): cada um mantém a sua cor e ganha o vidro
@@ -54,10 +67,21 @@ body {
 @media (prefers-reduced-transparency: reduce) { :root body :is(.bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* botões da folha (Alvos, Onde investir, Registrar, Proventos, Carteira...), abas internas (Classes | Produtos | Ativos)
-   e a lupa: o mesmo vidro do olho, sem a luz colorida da IA nem o brilho que anda */
+   e a lupa: o mesmo vidro das superfícies, sem o brilho que anda sozinho */
 :root:root:root:root body :is(.bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl), .bas-gp-as button, .bas-ct-lupa, .seg button.on, .seg button[aria-pressed="true"]) {
-  color: var(--lg-txt, var(--ink)) !important; border: 0 !important; background: var(--lg-bg) !important; animation: none !important;
+  color: var(--lg-txt, var(--ink)) !important; border: 1px solid var(--vd-borda) !important; background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-bt) !important; background-clip: padding-box !important; animation: none !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque); box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
-:root:root:root:root body .seg button.on, :root:root:root:root body .seg button[aria-pressed="true"] { background: var(--lg-bg-on) !important; }
+:root:root:root:root body .seg button.on, :root:root:root:root body .seg button[aria-pressed="true"] { background-color: rgba(255, 255, 255, .12) !important; }
 /* tela do cartão: a folha atrás dos cartões de vidro fica transparente (era preto fosco) */
 :root:root body .bas-ct2-folha { background: transparent !important; box-shadow: none !important; border-color: transparent !important; }
+
+/* ===== B: Liquid Glass (github.com/bilalgursen/liquid-glass, cartão "clear"), ligado por ?vidro=b (vidro.js).
+   A borda entorta o que está atrás para o centro (mapa de deslocamento por peça em --refr, só no Chrome/Android: o Safari
+   não aceita filtro SVG no backdrop e fica só com o fosco), fosco de 3 px, saturação 1,5, tom branco a 85% no claro e
+   #282828 a 62% no escuro, linha branca a 45% por dentro da borda e contorno preto fino no escuro. Sem luzes nem reflexo. */
+html[data-vidro="b"] body { --vd-rf: 0; --vd-bg: rgba(255, 255, 255, .85); --vd-bt: var(--vd-bg); --vd-borda: transparent;
+  --vd-luz: 0 0 0 transparent; --vd-sombra: 0 16.5px 36px rgba(0, 0, 0, .08), 0 26.4px 55.9px rgba(0, 0, 0, .08);
+  --vd-folha: rgba(250, 250, 252, .94); }
+html[data-vidro="b"][data-theme="oled"] body { --vd-bg: rgba(40, 40, 40, .62); --vd-folha: rgba(30, 30, 32, .94);
+  --vd-luz: inset 0 0 0 .95px rgba(255, 255, 255, .45), 0 0 0 .5px rgba(0, 0, 0, .17); }
+html[data-vidro="b"] body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c, .bas-ap3-gr, .btn:not(.primary):not(.danger):not(.link), .chip, .np-chip, .bas-chip > span, .seg, .year-pill, .hp-btn, .hist-btn, .sa-lk, .sa-seg, .sa-cat, .bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span, .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl), .bas-gp-as button, .bas-ct-lupa) { -webkit-backdrop-filter: blur(3px) saturate(1.5) !important; backdrop-filter: var(--refr, ) blur(3px) saturate(1.5) !important; }
