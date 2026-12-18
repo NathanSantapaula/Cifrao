@@ -69,7 +69,7 @@ function anRepinta() { const t = basPilha()[basPilha().length - 1]; if (t && t.t
 
 // faixa no topo de Gastos: gastos esperando ou o convite para ligar (some quando está ligado e a caixa vazia)
 function anGastosAtalho() {
-  const n = capLista().length; if (!n && (anLigado() || (S.profile && S.profile.capFaixaFora))) return '';
+  const n = capLista().length; if (!n) return ''; // só aparece com gasto para confirmar; ligar fica no Perfil
   return `<button class="card an-faixa${n ? ' tem' : ''}" ${basIr('anotar')}><span class="an-faixa-ic">${AN_IC.raio}</span><span class="bas-n"><b>${n ? `${n} ${n === 1 ? 'gasto' : 'gastos'} para confirmar` : 'Anotar gastos sozinho'}</b><small>${n ? 'Vistos nos avisos do banco' : 'Comprou, o Cifrão anota. Você só confirma.'}</small></span>${n ? `<span class="of-n">${n}</span>` : I.chev}</button>`;
 }
 const anPerfilInfo = () => { const n = capLista().length; return `<small>${n ? `${n} a confirmar` : anLigado() ? 'Ligado' : 'Desligado'}</small>`; };
