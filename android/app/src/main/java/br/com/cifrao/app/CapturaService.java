@@ -26,7 +26,9 @@ public class CapturaService extends NotificationListenerService {
         "com.santander.app", "br.com.santander.way", "br.com.bb.android", "br.com.gabba.Caixa", "br.gov.caixa.tem",
         "br.com.xp.carteira", "br.com.btgpactual.banking", "br.com.intermedium", "com.c6bank.app", "com.picpay",
         "com.mercadopago.wallet", "br.com.sicoob.sisbr.app", "br.com.ifood.benefits", "br.com.original.bank",
-        "com.neon", "br.com.will.bank", "com.google.android.apps.walletnfcrel", "com.samsung.android.spay"
+        "com.neon", "br.com.neon", "br.com.will.bank", "br.com.uol.ps.myaccount", "br.com.bancopan.cartoes", "br.com.sicredi",
+        "br.com.banrisul", "br.com.caixa", "com.btg.pactual", "br.com.xp.cartao", "com.agibank", "br.com.bv", "br.com.safra",
+        "com.google.android.apps.walletnfcrel", "com.samsung.android.spay"
     };
     private static final Pattern DINHEIRO = Pattern.compile("R\\$\\s*\\d");
 
@@ -50,8 +52,10 @@ public class CapturaService extends NotificationListenerService {
             o.put("app", sbn.getPackageName());
             o.put("texto", tudo.length() > 400 ? tudo.substring(0, 400) : tudo);
             o.put("em", sbn.getPostTime());
+            o.put("cid", sbn.getPackageName().hashCode() + "-" + sbn.getPostTime());
             guardar(this, o);
             CapturaPlugin.avisar(o);
+            if (!MainActivity.naTela) GastoAviso.mostrar(this, o); // com o app aberto, o próprio app já mostra
         } catch (Exception ignorada) { /* notificação fora do padrão: segue sem capturar */ }
     }
 

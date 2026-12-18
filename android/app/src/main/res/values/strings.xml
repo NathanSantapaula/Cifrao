@@ -14,4 +14,9 @@
     <string name="at_ia">Assistente</string>
     <string name="at_ia_l">Perguntar ao assistente</string>
     <string name="tile_gasto">Novo gasto</string>
+    <string name="widget_sonho_desc">Seu sonho em foco: a foto, o progresso e quanto falta</string>
+    <string name="widget_contas_desc">As contas que faltam pagar neste mês</string>
+    <string name="widget_seq_desc">Seus meses seguidos investindo, como estrelas</string>
+    <string name="at_nota">Ler nota fiscal</string>
+    <string name="at_nota_l">Anotar gasto pelo QR da nota</string>
 </resources>

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Meu sonho: a foto do objetivo em foco, o anel de progresso e quanto falta -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_raiz" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_fundo" android:clipToOutline="true">
+  <ImageView android:id="@+id/w_foto" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:contentDescription="@null"/>
+  <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/w_veu" android:scaleType="fitXY" android:contentDescription="@null"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="horizontal" android:padding="16dp" android:gravity="bottom">
+    <LinearLayout android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:orientation="vertical">
+      <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Meu sonho" android:textColor="#CCFFFFFF" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:background="@drawable/w_selo" android:paddingStart="9dp" android:paddingEnd="9dp" android:paddingTop="3dp" android:paddingBottom="3dp"/>
+      <TextView android:id="@+id/w_nome" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="#FFFFFFFF" android:textSize="22sp" android:fontFamily="sans-serif-black" android:maxLines="2" android:ellipsize="end" android:text="Seu sonho"/>
+      <TextView android:id="@+id/w_det" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textColor="#E6FFFFFF" android:textSize="12.5sp" android:fontFamily="sans-serif-medium" android:maxLines="2" android:text="Abra o Cifrão para criar o seu sonho"/>
+    </LinearLayout>
+    <ImageView android:id="@+id/w_anel" android:layout_width="72dp" android:layout_height="72dp" android:layout_marginStart="10dp" android:contentDescription="@null"/>
+  </LinearLayout>
+</FrameLayout>

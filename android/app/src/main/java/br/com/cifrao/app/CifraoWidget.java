@@ -33,6 +33,7 @@ public class CifraoWidget extends AppWidgetProvider {
         AppWidgetManager m = AppWidgetManager.getInstance(c);
         int[] ids = m.getAppWidgetIds(new ComponentName(c, CifraoWidget.class));
         for (int id : ids) desenhar(c, m, id);
+        WidgetsExtras.atualizarTodos(c); // sonho, contas e sequência usam os mesmos dados e o mesmo olho
     }
 
     @Override
@@ -86,7 +87,7 @@ public class CifraoWidget extends AppWidgetProvider {
                 Calendar h = Calendar.getInstance();
                 int ano = d.getInt("ano"), mes = d.getInt("mes");
                 double restante = d.optDouble("restante", 0), limite = d.optDouble("limite", 0), gasto = d.optDouble("gasto", 0);
-                int contas = d.optInt("contas", 0);
+                int contas = d.optInt("contasN", d.optInt("contas", 0));
                 String mn = MESES[mes];
                 if (h.get(Calendar.YEAR) == ano && h.get(Calendar.MONTH) == mes) {
                     int dias = h.getActualMaximum(Calendar.DAY_OF_MONTH) - h.get(Calendar.DAY_OF_MONTH) + 1;

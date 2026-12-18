@@ -1,8 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- segurar o ícone do Cifrão: atalhos para o que o cliente mais faz -->
-<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+  <!-- Google Assistente: "Ok Google, anotar gasto de 50 reais no Cifrão" (App Actions; só funciona com o app publicado na Play Store) -->
+  <capability android:name="custom.actions.intent.ANOTAR_GASTO" app:queryPatterns="@array/consultas_gasto">
+    <intent android:action="android.intent.action.VIEW" android:targetPackage="br.com.cifrao.app" android:targetClass="br.com.cifrao.app.MainActivity">
+      <url-template android:value="cifrao://abrir/gasto{?valor}" />
+      <parameter android:name="valor" android:key="valor" android:mimeType="https://schema.org/Number" android:required="false" />
+    </intent>
+  </capability>
   <shortcut android:shortcutId="gasto" android:enabled="true" android:icon="@drawable/atalho_mais" android:shortcutShortLabel="@string/at_gasto" android:shortcutLongLabel="@string/at_gasto_l">
     <intent android:action="android.intent.action.VIEW" android:data="cifrao://abrir/gasto" android:targetPackage="br.com.cifrao.app" android:targetClass="br.com.cifrao.app.MainActivity"/>
+  </shortcut>
+  <shortcut android:shortcutId="nota" android:enabled="true" android:icon="@drawable/atalho_nota" android:shortcutShortLabel="@string/at_nota" android:shortcutLongLabel="@string/at_nota_l">
+    <intent android:action="android.intent.action.VIEW" android:data="cifrao://abrir/nota" android:targetPackage="br.com.cifrao.app" android:targetClass="br.com.cifrao.app.MainActivity"/>
   </shortcut>
   <shortcut android:shortcutId="entrada" android:enabled="true" android:icon="@drawable/atalho_entrada" android:shortcutShortLabel="@string/at_entrada" android:shortcutLongLabel="@string/at_entrada_l">
     <intent android:action="android.intent.action.VIEW" android:data="cifrao://abrir/entrada" android:targetPackage="br.com.cifrao.app" android:targetClass="br.com.cifrao.app.MainActivity"/>

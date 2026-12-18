@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- frases do Google Assistente para anotar um gasto (App Actions) -->
+    <string-array name="consultas_gasto">
+        <item>anotar gasto de $valor reais</item>
+        <item>anotar um gasto de $valor</item>
+        <item>registrar gasto de $valor reais</item>
+        <item>gastei $valor reais</item>
+        <item>anotar gasto</item>
+        <item>novo gasto</item>
+    </string-array>
+</resources>

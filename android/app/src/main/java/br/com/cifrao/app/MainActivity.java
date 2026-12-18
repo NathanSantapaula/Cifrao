@@ -22,6 +22,7 @@ import java.io.InputStream;
 public class MainActivity extends BridgeActivity {
     private static final int AUTH = BiometricManager.Authenticators.BIOMETRIC_WEAK | BiometricManager.Authenticators.DEVICE_CREDENTIAL;
     private long saiu = 0; // 0 = acabou de abrir
+    static volatile boolean naTela = false; // o aviso de gasto capturado só aparece com o app fora da tela
     private View trava;
 
     @Override
@@ -71,6 +72,25 @@ public class MainActivity extends BridgeActivity {
     public void onStart() {
         super.onStart();
         if (Build.VERSION.SDK_INT >= 30 && prefs().getBoolean("ligada", false) && (saiu == 0 || System.currentTimeMillis() - saiu > 60_000)) travar();
+    }
+
+    @Override
+    public void onResume() { super.onResume(); naTela = true; }
+
+    @Override
+    public void onPause() { super.onPause(); naTela = false; }
+
+    // barras do sistema na cor do topo e do fim da tela do app (o Android 15+ desenha a faixa com o fundo da janela)
+    void barras(int topo, int baixo) {
+        android.view.Window w = getWindow(); View d = w.getDecorView();
+        androidx.core.view.WindowInsetsCompat in = androidx.core.view.ViewCompat.getRootWindowInsets(d);
+        int alto = in == null ? 0 : in.getInsets(androidx.core.view.WindowInsetsCompat.Type.systemBars() | androidx.core.view.WindowInsetsCompat.Type.displayCutout()).top;
+        android.graphics.drawable.LayerDrawable ld = new android.graphics.drawable.LayerDrawable(new android.graphics.drawable.Drawable[] { new android.graphics.drawable.ColorDrawable(baixo), new android.graphics.drawable.ColorDrawable(topo) });
+        if (Build.VERSION.SDK_INT >= 23) { ld.setLayerGravity(1, android.view.Gravity.TOP | android.view.Gravity.FILL_HORIZONTAL); ld.setLayerHeight(1, Math.max(1, alto)); }
+        d.setBackground(ld);
+        androidx.core.view.WindowInsetsControllerCompat c = androidx.core.view.WindowCompat.getInsetsController(w, d);
+        c.setAppearanceLightStatusBars(androidx.core.graphics.ColorUtils.calculateLuminance(topo) > 0.5);
+        c.setAppearanceLightNavigationBars(androidx.core.graphics.ColorUtils.calculateLuminance(baixo) > 0.5);
     }
 
     @Override

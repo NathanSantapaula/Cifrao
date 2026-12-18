@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget Sequência: os últimos 12 meses como estrelas; cada mês com aporte acende uma -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/w_raiz" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/w_fundo" android:clipToOutline="true" android:padding="16dp">
+  <ImageView android:id="@+id/w_ceu" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="fitCenter" android:contentDescription="@null"/>
+  <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Sequência de aportes" android:textColor="#CCFFFFFF" android:textSize="12.5sp" android:fontFamily="sans-serif-medium"/>
+    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="bottom">
+      <TextView android:id="@+id/w_num" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="#FFFFFFFF" android:textSize="36sp" android:fontFamily="sans-serif-black" android:includeFontPadding="false" android:text="0"/>
+      <TextView android:id="@+id/w_un" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:layout_marginBottom="4dp" android:textColor="#CCFFFFFF" android:textSize="14sp" android:fontFamily="sans-serif-medium" android:text="meses seguidos"/>
+    </LinearLayout>
+    <FrameLayout android:layout_width="1dp" android:layout_height="0dp" android:layout_weight="1"/>
+    <TextView android:id="@+id/w_det" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#D9FFFFFF" android:textSize="12sp" android:fontFamily="sans-serif-medium" android:maxLines="1" android:ellipsize="end" android:text="Abra o Cifrão para começar"/>
+  </LinearLayout>
+</FrameLayout>

@@ -59,6 +59,28 @@ public class NativoPlugin extends Plugin {
     }
 
     @PluginMethod
+    public void barras(PluginCall call) {
+        try {
+            int topo = android.graphics.Color.parseColor(call.getString("topo", "#02040F")), baixo = android.graphics.Color.parseColor(call.getString("baixo", "#02040F"));
+            getActivity().runOnUiThread(() -> { if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).barras(topo, baixo); call.resolve(); });
+        } catch (Exception e) { call.resolve(); }
+    }
+
+    // permissão de notificação (Android 13+), pedida quando o cliente liga a captura de gastos
+    @PluginMethod
+    public void pedirAvisos(PluginCall call) {
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(getContext(), Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            ActivityCompat.requestPermissions(getActivity(), new String[] { Manifest.permission.POST_NOTIFICATIONS }, 72);
+        call.resolve();
+    }
+
+    // nota fiscal: abre o leitor de QR do Google (sem pedir câmera ao app) e lê o valor, a loja e a data da NFC-e
+    @PluginMethod
+    public void lerNota(PluginCall call) {
+        NotaFiscal.ler(getActivity(), call);
+    }
+
+    @PluginMethod
     public void compartilhado(PluginCall call) {
         JSObject r = pendente != null ? pendente : new JSObject(); pendente = null; call.resolve(r);
     }
@@ -131,13 +153,13 @@ public class NativoPlugin extends Plugin {
                 ids.append(id).append(',');
             }
         } catch (Exception e) { call.reject("lembrete inválido"); return; }
-        p.edit().putString("ids", ids.toString()).apply();
+        p.edit().putString("ids", ids.toString()).putString("itens", itens.toString()).apply();
         LembreteReceiver.canal(c);
         call.resolve();
     }
 
     // shortcut: os alarmes somem se o celular reiniciar; o app reagenda ao abrir. Se pedirem lembrete sem abrir o app, ouvir BOOT_COMPLETED
-    private static PendingIntent pi(Context c, String id, String titulo, String corpo) {
+    static PendingIntent pi(Context c, String id, String titulo, String corpo) {
         Intent i = new Intent(c, LembreteReceiver.class).setAction("lembrete:" + id).putExtra("nid", id.hashCode());
         if (titulo != null) i.putExtra("titulo", titulo).putExtra("corpo", corpo);
         return PendingIntent.getBroadcast(c, id.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
