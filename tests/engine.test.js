@@ -574,4 +574,18 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(V.pctDoCdi != null && V.pctDoCdi > 0.7 && V.pctDoCdi < 0.8, 'valorMercado: rendimento comparado ao CDI nas mesmas datas (só o que tem valor de mercado)');
   ok(V.itens[1].precoMedio === 10 && Math.abs(V.itens[1].varPreco - 0.1) < 1e-9 && V.itens[1].origem === 'vivo' && V.itens[2].origem === 'inserido' && V.itens[3].origem === 'custo', 'valorMercado: preço médio, variação contra a cotação e origem (ao vivo, inserido ou custo)');
   ok(E.valorMercado({ itens: [{ k: 'x', nome: 'ITSA4', custo: 100 }] }).pctDoCdi === null, 'valorMercado: sem CDI ou sem valor de mercado, não inventa comparação'); }
+{ // família: filtro por pessoa e acerto
+  const P = { v: 2, year: 2026, settings: { metaAporte: 100, patrimonioInicial: 5000 }, rendaCats: E.CATS_RENDA(), catsDesp: E.CATS_DESP(), orcamento: new Array(12).fill(null),
+    rendas: [{ id: 'r1', cat: 'fixa', nome: 'Sal A', valores: E.z().map(() => 3000), pessoa: 'a' }, { id: 'r2', cat: 'fixa', nome: 'Sal B', valores: E.z().map(() => 2000), pessoa: 'b' }],
+    despesas: [{ id: 'd1', cat: 'fixa', area: 'Moradia', nome: 'Aluguel', valores: E.z().map(() => 1000) }],
+    lancamentos: [{ id: 'l1', data: '2026-03-02', valor: 300, cat: 'variavel', area: 'Lazer', nome: 'Jantar', pessoa: 'a', dividido: true }, { id: 'l2', data: '2026-03-05', valor: 100, cat: 'variavel', area: 'Lazer', nome: 'Cinema', pessoa: 'b' }],
+    ativos: [{ nome: 'CDB', tipo: 'RENDA FIXA', ap: E.z().map(() => 50), pr: E.z(), pessoa: 'b' }] };
+  ok(E.planoDaPessoa(P, null) === P && E.planoDaPessoa(P, '') === P, 'planoDaPessoa: sem filtro devolve o mesmo plano (números iguais)');
+  const A = E.planoDaPessoa(P, 'a'); const CA = E.compute(A, {});
+  ok(CA.T.rendas === 36000 && CA.T.despesas === 300 && CA.T.aplicado === 0 && P.rendas.length === 2, 'planoDaPessoa: só o que é da pessoa, sem mudar o original');
+  ok(A.rendas[0] === P.rendas[0], 'planoDaPessoa: os itens são os mesmos objetos (editar não se perde)');
+  const F = E.planoDaPessoa(P, 'familia'); ok(E.compute(F, {}).T.despesas === 12000 && F.rendas.length === 0, 'planoDaPessoa: "familia" mostra só o compartilhado');
+  const D = E.divisaoFamilia(P, ['a', 'b'], 2, 2);
+  ok(D.porPessoa.a === 300 && D.porPessoa.b === 100 && D.compartilhado === 1000 && D.acertos.length === 1 && D.acertos[0].de === 'b' && D.acertos[0].para === 'a' && D.acertos[0].valor === 150, 'divisaoFamilia: quem gastou e quem deve a quem nos divididos');
+}
 process.exit(bad ? 1 : 0);

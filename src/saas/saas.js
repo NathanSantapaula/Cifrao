@@ -71,7 +71,7 @@ function saAreasMes(m) { // gastos do mês por área, da mesma análise da aba G
   return Object.entries(A).sort((a, b) => b[1] - a[1]);
 }
 const saPartes = (L, n) => (L.length > n ? L.slice(0, n - 1).concat([['Outros', saSoma(L.slice(n - 1).map((x) => x[1]))]]) : L);
-const saHero = (esq, dir) => `<section class="sa-hero"><div class="sa-hero-e">${esq}</div><div class="sa-hero-d">${dir}</div></section>`;
+const saHero = (esq, dir) => `<section class="sa-hero"><div class="sa-hero-e">${famSeletorHtml('fam-sel-bas fam-sel-sa')}${esq}</div><div class="sa-hero-d">${dir}</div></section>`;
 const saVar = (d, txt) => `<span class="sa-var ${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${txt}</span>`;
 
 /* ---------- Início: a organização da Visão geral antiga, no visual novo ----------
@@ -137,7 +137,8 @@ function saInicio() {
   // 4) patrimônio ano a ano e orçamento e gastos
   const aa = saCard('w6', 'Patrimônio ano a ano', saLk(basIr('historico'), 'Linha do tempo'), saAnoAno());
   const orc = saOrcCard(m, 'w6', 'Orçamento e gastos');
-  const cards = [patr, obj, inds, provC, comp, aa, orc,
+  const fam = famAtiva() ? saCard('w12 fam-w', 'Família', saLk(basIr('familia'), 'Pessoas'), famResumoHtml(0, m)) : '';
+  const cards = [fam, patr, obj, inds, provC, comp, aa, orc,
     saCard('w12', 'Atividade recente', saLk('data-act="nav" data-view="despesas"', 'Ver todos os gastos'), saTabela('ativ', SA_COLS_LANC, saLancLinhas(saLancMes(m).slice(0, 8)))),
   ];
   return `<div class="sa2" data-aba="inicio">${hero}<div class="sa-folha2">${trilhaHtml()}<div class="sa-grid">${cards.join('')}</div></div></div>`;
@@ -178,7 +179,8 @@ function saGastos() {
     + saInd('Do limite do mês', lim > 0 ? pct(uso) : '—', lim > 0 ? (uso > 1 ? `${brl0(sai - lim)} acima do limite` : `Restam ${brl0(lim - sai)}`) : `<button class="sa-lk" ${basIr('limite')}>Definir</button>`, lim > 0 ? uso : null, tomL)
     + saInd('Contas em aberto', String(abertas.length), abertas.length ? `${brl0(saSoma(abertas.map((k) => k.valor)))} ainda por pagar` : `${kit.length ? 'Todas pagas' : 'Nenhuma conta fixa'}`, kit.length ? (kit.length - abertas.length) / kit.length : null, abertas.length ? '' : 'pos');
   const limL = areas.filter(([n]) => +lims[n] > 0);
-  const cards = [inds,
+  const famQ = famAtiva() ? saCard('w6 fam-w', `Quem gastou o quê em ${esc(saMesNome())}`, saLk(basIr('familia'), 'Pessoas'), famQuemHtml(saMes(), saMes())) : '';
+  const cards = [famQ, inds,
     saCard('w6', 'Para onde foi o dinheiro', `<span class="sa-tag">${esc(cap(saMesNome()))}</span>`, areas.length ? `<div class="sa-ro-w">${saRosca(saPartes(areas, 6), brl0(tot), 'no mês')}
         <ul class="sa-lista sa-lista-bt">${saPartes(areas, 6).map(([n, v], i) => `<li><button ${n === 'Outros' && areas.length > 6 ? '' : basIr('categoria', { area: n })}><i style="background:${SA_CORES[i % 6]}"></i><span>${esc(n)}</span><em>${brl0(v)}</em><b>${saPct(v / (tot || 1))}</b></button></li>`).join('')}</ul></div>` : `<p class="sa-p">Nenhum gasto em ${esc(saMesNome())}.</p>`),
     saCard('w6', 'Ritmo do mês', `<span class="sa-tag">${R && R.projecao != null ? `Projeção ${brl0(R.projecao)}` : esc(cap(saMesNome()))}</span>`, R ? `${saRitmo(R, lim)}

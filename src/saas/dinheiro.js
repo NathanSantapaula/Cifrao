@@ -60,6 +60,7 @@ function orcEl(m) {
    O período vem do seletor do topo (S.periodo): um mês só abre a visão do mês (S.mes), o resto a do ano (gAno). As análises vêm de E.analiseGastos (testada); a lista
    filtra e busca sem redesenhar a página (gListaAtualiza). Os widgets seguem o layout salvo em S.profile.painelGastos (mesmo editor da Visão geral). */
 const G_WIDGETS = [
+  { id: 'familia', nome: () => 'Quem gastou o quê', desc: 'Gasto de cada pessoa da família e o acerto dos gastos divididos.', tam: 3, tams: [3, 4, 6], padrao: () => true, disponivel: () => famAtiva() },
   { id: 'onde', nome: () => 'Para onde foi o dinheiro', desc: 'Categorias e áreas do período, com a comparação com a média.', tam: 3, tams: [3, 4, 6], padrao: () => true },
   { id: 'ritmo', nome: () => 'Ritmo do mês', desc: 'Gasto acumulado dia a dia contra o orçamento, com a projeção até o fim do mês. Só na visão de um mês.', tam: 3, tams: [3, 4, 6], padrao: () => true },
   { id: 'mensal', nome: () => 'Mês a mês', desc: 'Gastos fixos e variáveis de cada mês, com o orçamento marcado.', tam: 6, tams: [3, 4, 6], padrao: () => true },
@@ -201,6 +202,7 @@ function gWidgets(G) {
     add('limites', gCard('limites', 'Limites por área', L.length ? seg + `<ul class="g-areas">${L.map((x) => `<li><button class="g-area g-lim ${x.sit}" data-act="g-limite" data-area="${esc(x.area)}" title="Alterar o limite de ${esc(x.area)}"><span class="g-area-n"><b>${esc(x.area)}</b><small>${x.sit === 'passou' ? `${brl0(-x.falta)} acima` : `restam ${brl0(x.falta)}`}</small></span>
         <span class="g-area-t"><i style="width:${Math.min(100, x.uso * 100).toFixed(1)}%;--bc:${cor[x.sit]}"></i></span><span class="g-area-v"><b>${brl0(x.gasto)}</b><small>de ${brl0(x.limite)}</small></span></button></li>`).join('')}</ul>`
       : gVazio('Nenhum limite ainda.'), `<button class="lnk strong" data-act="g-limite">${L.length ? 'Novo limite' : 'Definir limite'}</button>`)); }
+  if (famAtiva()) add('familia', gCard('familia', 'Quem gastou o quê', famQuemHtml(G.mes >= 0 ? G.mes : perJanela().de, G.mes >= 0 ? G.mes : perJanela().ate)));
   return telaWidgetsHtml('gastos', html);
 }
 const gAcaoEnt = (e) => (e.tipo === 'real' ? `data-act="edit-lanc" data-id="${esc(e.id)}"` : e.herdado ? `data-act="year-pick" data-year="${e.herdado}"` : `data-act="edit-item" data-kind="desp" data-id="${esc(e.id)}"`);
@@ -422,7 +424,7 @@ function openItem(kind, id, preset) {
     <div data-blk="mensal"><div class="fld-2"><label class="fld"><span>Valor mensal fixo <small>(opcional)</small></span><input name="fixo" inputmode="decimal" placeholder="Preenche vários meses de uma vez"></label><label class="fld"><span>A partir de</span>${sel('de', mesOpts(), preset.mes != null ? preset.mes : S.mes)}</label></div></div>
     ${isD ? `<div data-blk="parcelado" hidden><div class="fld-2"><label class="fld"><span>Valor total (R$)</span><input name="total" inputmode="decimal" value="${parc ? esc(String(parc.total).replace('.', ',')) : ''}"></label><label class="fld"><span>Parcelas</span><input name="n" inputmode="numeric" value="${parc ? parc.n : 10}"></label></div>
       <div class="fld-2"><label class="fld"><span>Primeiro mês</span>${sel('pmes', mesOpts(), parc ? parc.mes : preset.mes != null ? preset.mes : S.mes)}</label><label class="fld"><span>Ano</span><input name="pano" inputmode="numeric" maxlength="4" value="${parc ? parc.ano : S.year}"></label></div><p class="mmsg" data-prev></p></div>` : ''}
-    ${isD ? dlist('dl-area', p.despesas.map((x) => x.area)) + dlist('dl-sub', p.despesas.map((x) => x.sub)) : ''}`;
+    ${famFichasHtml(it, isD)}${isD ? dlist('dl-area', p.despesas.map((x) => x.area)) + dlist('dl-sub', p.despesas.map((x) => x.sub)) : ''}`;
   const f = openModal({
     title: it ? (isD ? 'Editar gasto previsto' : 'Editar renda') : (isD ? 'Gasto previsto ou parcelado' : 'Nova renda'), body, danger: it ? 'Excluir' : null,
     onDanger: () => { confirmBox(isD ? 'Excluir este gasto?' : 'Excluir esta renda?', `“${it.nome}” e seus valores serão removidos.`, 'Excluir', () => { const l = isD ? 'despesas' : 'rendas'; p[l] = p[l].filter((x) => x.id !== it.id); commit(); }); return false; },
@@ -441,7 +443,7 @@ function openItem(kind, id, preset) {
       const base = { cat: d.cat, nome };
       if (isD) Object.assign(base, { area, sub: (d.sub || '').trim() }); else base.fonte = (d.fonte || '').trim();
       let target = it;
-      if (!target) { target = Object.assign({ id: uid(), valores: z12() }, base); list.push(target); } else Object.assign(target, base);
+      if (!target) { target = Object.assign({ id: uid(), valores: z12() }, base); list.push(target); } else Object.assign(target, base); famAplicar(target, d);
       if (parcel) { target.parcel = parcel; target.valores = z12(); } else { delete target.parcel; if (hasFixo) fillFrom(target.valores, fixo, +d.de); }
       if (parcel && parcel.ano === S.year) S.mes = parcel.mes; S.fechadas[(isD ? 'desp:' : 'renda:') + target.cat] = false;
       commit();
@@ -606,6 +608,7 @@ function openLanc(id, preset) {
       <fieldset class="fld inst-esc"><legend>Pago com</legend><div class="inst-pills" id="inst-minhas" role="radiogroup" aria-label="Instituição de pagamento">${instOps(instPad)}</div>
         <button type="button" class="lnk" id="inst-editar" aria-expanded="${instMinhas().length ? 'false' : 'true'}" aria-controls="inst-todas">${instMinhas().length ? 'Editar minhas instituições' : 'Escolher as instituições que você usa'}</button>
         <div class="inst-pills inst-todas" id="inst-todas" ${instMinhas().length ? 'hidden' : ''}>${instTodasHtml('data-inst-form')}</div></fieldset>
+      ${famFichasHtml(l || it, true)}
       <div data-blk="real">${l && l.itemId ? '' : '<label class="chk"><input type="checkbox" name="repetir"><span><b>Repetir todo mês</b><small>Vira um gasto fixo com este valor nos meses seguintes, até dezembro. Ao lançar o de cada mês, ele já é conferido com o fixo e não conta duas vezes.</small></span></label>'}
         <label class="chk"><input type="checkbox" name="estorno" ${l && l.valor < 0 ? 'checked' : ''}><span><b>É estorno ou reembolso</b><small>Reduz o gasto do mês em vez de somar.</small></span></label></div>
       <label class="fld"><span>Categoria</span>${sel('cat', p.catsDesp.map((c) => [c.id, c.nome]).concat([[CAT_NOVA, '+ Nova categoria']]), catPad)}</label>
@@ -641,7 +644,7 @@ function openLanc(id, preset) {
       const area = (d.area || '').trim() || 'Outros'; const sub = (d.sub || '').trim(); const inst = instDe(d.inst) ? d.inst : '';
       if (modo !== 'real') { // previsto de todo mês ou parcelado: um item do planejamento
         const base = { cat: d.cat, nome: desc, area, sub, inst }; let alvoIt = it;
-        if (!alvoIt) { alvoIt = Object.assign({ id: uid(), valores: z12() }, base); p.despesas.push(alvoIt); } else Object.assign(alvoIt, base);
+        if (!alvoIt) { alvoIt = Object.assign({ id: uid(), valores: z12() }, base); p.despesas.push(alvoIt); } else Object.assign(alvoIt, base); famAplicar(alvoIt, d);
         if (parcel) { alvoIt.parcel = parcel; alvoIt.valores = z12(); } else { delete alvoIt.parcel; if (hasFixo) fillFrom(alvoIt.valores, fixo, +d.de); }
         if (parcel && parcel.ano === S.year) S.mes = parcel.mes; S.fechadas['desp:' + alvoIt.cat] = false;
         commit(); return;
@@ -651,7 +654,7 @@ function openLanc(id, preset) {
       if (l) { if (alvo !== p) { desfazerBaixa(l); p.lancamentos = p.lancamentos.filter((x) => x.id !== l.id); Object.assign(l, dados); alvo.lancamentos.push(l); savePlanNow(dt.ano); } else Object.assign(l, dados); }
       else { alvo.lancamentos.push(Object.assign({ id: uid(), origem: 'manual' }, dados)); if (alvo !== p) savePlanNow(dt.ano); }
       // gastos que se repetem: o lançamento novo cumpre o gasto fixo do mês (não conta duas vezes), ou vira um gasto fixo até dezembro
-      const lanc = l || alvo.lancamentos[alvo.lancamentos.length - 1]; let aviso = '';
+      const lanc = l || alvo.lancamentos[alvo.lancamentos.length - 1]; famAplicar(lanc, d); let aviso = '';
       if (!l && dados.valor > 0) { const fx = E.acharFixo(alvo.despesas, desc, dt.ano, dt.mes); if (fx) { lanc.itemId = fx.id; fx.baixas = Object.assign({}, fx.baixas, { [dt.ano + '-' + dt.mes]: lanc.id }); aviso = `Conciliado com o gasto fixo “${fx.nome}”.`; } }
       if (d.repetir && dados.valor > 0 && !lanc.itemId && dt.mes < 11) { alvo.despesas.push({ id: uid(), cat: dados.cat, area: dados.area, sub: dados.sub, nome: desc, inst: dados.inst, valores: E.repetirValores(dados.valor, dt.mes) }); aviso = `“${desc}” vai se repetir todo mês até dezembro, como gasto fixo.`; }
       if (aviso) setTimeout(() => toast(aviso), 0);

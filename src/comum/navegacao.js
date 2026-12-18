@@ -78,7 +78,8 @@ function viewHtmlAba() {
   }
 }
 
-function render(opts) {
+function render(opts) { return famComFiltro(() => renderTela(opts)); } // com o filtro de pessoa (família), desenha com o plano daquela pessoa
+function renderTela(opts) {
   const soft = !!(opts && opts.soft);
   if (isEditing() || (soft && isTyping())) { S.needsRender = true; return; }
   const scr = S.screen;
@@ -125,6 +126,7 @@ function onClick(e) {
   if (S.notifOpen && !(tgt.closest && tgt.closest('.notif'))) { S.notifOpen = false; notifRefresh(); }
   if (S.maisOpen && !(tgt.closest && (tgt.closest('.sheet') || tgt.closest('[data-act="mais-toggle"]')))) { S.maisOpen = false; render(); }
   const ed = tgt.closest && tgt.closest('.ed');
+  if (ed && !ed.classList.contains('editing') && famFiltro()) { toast('Para editar a planilha, volte para Todos no alto da tela.'); return; } // a planilha filtrada não tem as mesmas linhas da gravada
   if (ed && !ed.classList.contains('editing')) {
     let el = ed; if (S.stale) { const ri = +ed.dataset.ri; const m = +ed.dataset.m; S.stale = false; render(); el = findCell(ri, m); }
     if (el) startEdit(el); return;
@@ -286,7 +288,7 @@ function onClick(e) {
       case 'del-year': confirmBox(`Excluir o planejamento de ${ds.year}?`, 'Todos os valores deste ano serão apagados. Esta ação não pode ser desfeita. Faça um backup antes, se precisar.', 'Excluir', () => deletePlan(+ds.year)); break;
       case 'sair': closeAdmin(); sair(); break;
       case 'privado': alternarPrivado(); break;
-      default: if (!basAcao(act, ds, el) && !notifAcao(act, ds) && !iaAcao(act, ds) && !simAcao(act, ds) && !histAcao(act, ds) && !objAcao(act, ds) && !painelAcao(act, ds)) wgAcao(act, ds); break;
+      default: if (!famAcao(act, ds) && !basAcao(act, ds, el) && !notifAcao(act, ds) && !iaAcao(act, ds) && !simAcao(act, ds) && !histAcao(act, ds) && !objAcao(act, ds) && !painelAcao(act, ds)) wgAcao(act, ds); break;
     }
   }
   if (S.stale) { S.stale = false; clearTimeout(S.staleT); render(); }
@@ -303,6 +305,7 @@ function onSubmit(e) {
 
 function onChange(e) {
   const t = e.target;
+  if (t.matches('[data-fam]')) { famChange(t); return; }
   if (t.id === 'ing-file') { const f = t.files && t.files[0]; if (f) ingLer(f); return; }
   if (t.id === 'av-file') { const f = t.files && t.files[0]; t.value = ''; if (f) enviarFoto(f); return; }
   if (t.matches('[data-ing]')) { ingCampo(+t.dataset.i, t.dataset.ing, t.value, t.checked); return; }

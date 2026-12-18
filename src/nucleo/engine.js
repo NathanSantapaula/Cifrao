@@ -281,6 +281,35 @@
     return out;
   }
 
+  /* ---------- família: filtro por pessoa ----------
+     pessoa: id do membro, 'familia' (só o compartilhado, sem dono) ou vazio (tudo, o próprio plano).
+     Devolve uma cópia rasa: as listas são novas, os itens são os mesmos objetos. */
+  function planoDaPessoa(plan, pessoa) {
+    if (!pessoa || !plan) return plan;
+    const ok = (x) => (pessoa === 'familia' ? !x.pessoa : x.pessoa === pessoa);
+    const settings = Object.assign({}, plan.settings); delete settings.patrimonioInicial; // o patrimônio de partida é da família
+    return Object.assign({}, plan, { settings, rendas: (plan.rendas || []).filter(ok), despesas: (plan.despesas || []).filter(ok), lancamentos: (plan.lancamentos || []).filter(ok), ativos: (plan.ativos || []).filter(ok) });
+  }
+  /* Quem gastou o quê entre os meses de..ate: gasto de cada pessoa, o compartilhado (sem dono) e o acerto dos gastos marcados como divididos
+     (divididos em partes iguais entre os membros; quem pagou é o dono). */
+  function divisaoFamilia(plan, membros, de, ate, carry) {
+    de = de == null ? 0 : de; ate = ate == null ? 11 : ate;
+    const porPessoa = {}; const saldo = {}; membros.forEach((m) => { porPessoa[m] = 0; saldo[m] = 0; }); let compartilhado = 0;
+    const conta = (x, v) => {
+      if (!(v > 0)) return;
+      if (!x.pessoa || !(x.pessoa in porPessoa)) { compartilhado += v; return; }
+      porPessoa[x.pessoa] += v;
+      if (x.dividido && membros.length > 1) { const parte = v / membros.length; membros.forEach((m) => { saldo[m] -= parte; }); saldo[x.pessoa] += v; }
+    };
+    (plan.despesas || []).concat(carry || []).forEach((it) => { const v = itemValores(it, plan.year); conta(it, v.slice(de, ate + 1).reduce((s, n) => s + (+n || 0), 0)); });
+    (plan.lancamentos || []).forEach((l) => { const d = parseDataISO(l.data); if (d && d.ano === plan.year && d.mes >= de && d.mes <= ate) conta(l, +l.valor || 0); });
+    const cred = membros.filter((m) => saldo[m] > 0.005).map((m) => ({ m, v: saldo[m] })); const deb = membros.filter((m) => saldo[m] < -0.005).map((m) => ({ m, v: -saldo[m] }));
+    const acertos = []; let i = 0, j = 0;
+    while (i < deb.length && j < cred.length) { const v = Math.min(deb[i].v, cred[j].v); acertos.push({ de: deb[i].m, para: cred[j].m, valor: r2(v) }); deb[i].v -= v; cred[j].v -= v; if (deb[i].v < 0.005) i++; if (cred[j].v < 0.005) j++; }
+    Object.keys(porPessoa).forEach((k) => { porPessoa[k] = r2(porPessoa[k]); });
+    return { porPessoa, compartilhado: r2(compartilhado), acertos, total: r2(compartilhado + sum(Object.values(porPessoa))) };
+  }
+
   /* ---------- backup ---------- */
   const FORMATO_BACKUP = 2;
   function makeBackup(perfil, planos) { return { app: 'financial-planning', formato: FORMATO_BACKUP, exportadoEm: new Date().toISOString(), perfil, planos }; }
@@ -478,7 +507,7 @@
   const RECURSOS = {
     fluxo: 'gratis', orcamento: 'gratis', ingestao: 'gratis', backup: 'gratis',
     investimentos: 'investidor', proventos: 'investidor', patrimonio: 'investidor', carteira: 'investidor', ingestao_invest: 'investidor', importar: 'investidor', open_finance: 'investidor',
-    carteira_recomendada: 'completo', relatorios: 'completo', ia_pdf: 'completo', visao_consultor: 'completo',
+    carteira_recomendada: 'completo', relatorios: 'completo', ia_pdf: 'completo', visao_consultor: 'completo', familia: 'completo',
     aporte_simples: 'gratis', // registrar aporte no modo Básico (o Básico é a tela do plano gratuito)
   };
   const ABA_RECURSO = { geral: 'fluxo', rendas: 'fluxo', despesas: 'fluxo', inv: 'investimentos', pro: 'proventos', cart: 'carteira', relatorio: 'relatorios' };
@@ -1404,7 +1433,7 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

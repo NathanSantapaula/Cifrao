@@ -103,7 +103,7 @@ const defaultMes = (y) => (y === NOW_Y ? NOW_M : 0);
 /* ---------- contexto de cálculo (parcelas herdadas, patrimônio acumulado) ---------- */
 function planCtx(ano) {
   const ref = ano == null ? S.year : ano; const p = S.profile || {};
-  return E.ctxAno(S.plans, ref, p.patrimonioInicial || 0, p.patrimonioAno);
+  return E.ctxAno(S.plans, ref, S.pesFiltro ? 0 : p.patrimonioInicial || 0, p.patrimonioAno); // com filtro de pessoa, o patrimônio de partida (da família) não entra
 }
 
 /* ---------- salvamento (com antecipação para não perder o que foi digitado) ---------- */
