@@ -113,44 +113,98 @@ function famResumoHtml(de, ate) {
 const I_FAM_JUNTAR = '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2-5 5-5M21 19c0-3-2-5-5-5"/></svg>';
 // lê as ligações e os planos de quem está ligado; cada conta junta vira uma pessoa da família (só leitura)
 async function famLigCarregar() {
-  if (!S.user || Store.mode !== 'cloud') { S.famLig = []; return; }
+  if (!S.user || Store.mode !== 'cloud') { S.famLig = []; S.famEstado = {}; return; }
   const me = S.user.id; const usadas = famDados().membros.map((m) => m.cor); const cores = FAM_CORES.filter((c) => !usadas.includes(c));
-  const ls = await Store.familiaLigacoes();
+  const [ls, est] = await Promise.all([Store.familiaLigacoes(), Store.familiaEstado()]); S.famEstado = est || {};
   S.famLig = await Promise.all(ls.map(async (l, i) => { const eu = l.dono === me; const uid = eu ? l.membro : l.dono; const nome = (eu ? l.nome_membro : l.nome_dono) || 'Conta junta';
     const o = { id: l.id, dono: eu, membro: l.membro, uid, expira: l.expira_em, desde: l.aceito_em, m: { id: 'u:' + uid, nome, cor: cores[i % Math.max(1, cores.length)] || FAM_CORES[(i + 2) % 8], lig: true, avatar: { tipo: 'cif', forma: 'coracao', pose: 'perto' } } };
     if (uid) { try { const ps = await Store.familiaPlanos(uid); o.plans = {}; Object.keys(ps).forEach((y) => { o.plans[y] = hydratePlan(ps[y]); }); } catch (e) { o.plans = null; } }
     return o; }));
 }
+/* preço de família: 1/3 do plano de quem convidou (na loja, o preço do produto de família) */
+const FAM_FRACAO = 1 / 3;
+const famPrecoTxt = (pl) => { pl = pl === 'investidor' ? 'investidor' : 'completo'; return naLoja() && lojaPacotesFam[pl] ? lojaPacotesFam[pl].product.priceString : precoPlano(pl) > 0 ? brl(Math.round(precoPlano(pl) * FAM_FRACAO * 100) / 100) : 'Sob consulta'; };
+const famMinhaFam = () => (S.famLig || []).find((l) => !l.dono && l.membro) || null; // entrei na família de alguém
+const famPagaFam = () => /familia$/.test(String((S.assinatura || {}).origem || '')) && planoAtual() !== 'gratis';
+const famDia = (t) => { const d = new Date(t); return isNaN(d) ? '' : `${d.getDate()} de ${MES_LONGO[d.getMonth()].toLowerCase()}`; };
+// cartão do meu plano de família (quem entrou por convite): ativo, pausado (quem convidou parou) ou a ativar
+function famMeuPlanoHtml() {
+  const l = famMinhaFam(); if (!l) return ''; const dono = esc(famPrim(l.m)); const pl = (S.famEstado || {}).plano_dono || 'gratis';
+  if (pl === 'gratis') return `<section class="fj-st pausa"><b>Plano da família pausado</b><p>O plano de ${dono} parou de ser pago, então o seu plano de família pausou junto. Seus dados continuam guardados.</p><p class="fj-st-d">Assina pela loja do celular? Cancele lá para não pagar à toa, ou assine o seu plano normal.</p><button type="button" class="btn sm" data-act="upgrade" data-plano="completo">Ver o meu plano normal</button></section>`;
+  if (famPagaFam()) return `<section class="fj-st ok"><b>Plano de família ativo</b><p>${esc(nomePlano(pl))} por ${famPrecoTxt(pl)}/mês, enquanto você estiver na família de ${dono}.</p></section>`;
+  return `<section class="fj-st"><b>Ative o seu plano de família</b><p>Você já está na família de ${dono}. Assine o ${esc(nomePlano(pl))} por <b>${famPrecoTxt(pl)}/mês</b>, 1/3 do preço.</p>${famPagarBtn(pl)}</section>`;
+}
+const famPagarBtn = (pl) => (naLoja() ? `<button type="button" class="btn primary" data-act="fam-pagar" data-v="${pl}">Assinar por ${famPrecoTxt(pl)}/mês</button>`
+  : `<a class="btn primary" href="${esc(waLink(`Olá! Entrei na família de ${famPrim((famMinhaFam() || {}).m) || 'um cliente'} no ${CFG.marca || 'Cifrão'} e quero ativar o meu plano de família (${nomePlano(pl)} por ${famPrecoTxt(pl)}/mês).`))}" target="_blank" rel="noopener">Ativar com o assessor</a>`);
+// lista das contas juntas na tela Família, com o atalho para a tela Juntar contas
 function famContasHtml() {
-  const L = S.famLig || []; const ok = famLigOk(); const abertos = L.filter((l) => !l.membro && l.dono); const nuvem = Store.mode === 'cloud';
-  const dia = (t) => { const d = new Date(t); return isNaN(d) ? '' : `${d.getDate()} de ${MES_LONGO[d.getMonth()].toLowerCase()}`; };
-  const linha = (l) => `<li class="fam-cj">${famAv(l.m, 'g')}<span class="fam-ps-n"><b>${esc(l.m.nome)}</b><small>${l.dono ? 'Você convidou' : 'Convidou você'}${l.desde ? ` · desde ${esc(dia(l.desde))}` : ''}</small></span><button type="button" class="fam-cj-x${S.famLigDel === l.id ? ' on' : ''}" data-act="fam-lig-del" data-id="${esc(l.id)}">${S.famLigDel === l.id ? 'Toque de novo' : 'Desfazer'}</button></li>`;
-  const link = S.famLink ? `<div class="fam-link"><code>${esc(S.famLink)}</code><span><button type="button" class="btn sm" data-act="fam-link-copiar">Copiar</button>${navigator.share ? '<button type="button" class="btn sm primary" data-act="fam-link-enviar">Enviar</button>' : ''}</span><small>Vale por 7 dias e para uma pessoa só. Ela entra (ou cria a conta) e aceita.</small></div>` : '';
-  const conv = temRecurso('familia') ? (S.famLink ? link : `<button type="button" class="btn primary fam-cj-conv" data-act="fam-convidar"${S.famConvidando ? ' disabled' : ''}>${S.famConvidando ? 'Criando o link…' : abertos.length ? 'Criar outro link de convite' : 'Convidar por link'}</button>${abertos.length ? `<p class="fam-pf-dica">Há um convite aberto até ${esc(dia(abertos[0].expira))}. Um link novo cancela o anterior.</p>` : ''}`) : '';
+  const ok = famLigOk(); const nuvem = Store.mode === 'cloud';
+  const linha = (l) => `<li class="fam-cj">${famAv(l.m, 'g')}<span class="fam-ps-n"><b>${esc(l.m.nome)}</b><small>${l.dono ? 'Você convidou' : 'Convidou você'}${l.desde ? ` · desde ${esc(famDia(l.desde))}` : ''}</small></span><button type="button" class="fam-cj-x${S.famLigDel === l.id ? ' on' : ''}" data-act="fam-lig-del" data-id="${esc(l.id)}">${S.famLigDel === l.id ? (l.dono ? 'Tirar? Toque de novo' : 'Sair? Toque de novo') : l.dono ? 'Tirar' : 'Sair'}</button></li>`;
   return `<section class="card fam-sec fam-contas"><header class="fam-sec-h"><b>Contas juntas</b><small>Cada um no próprio login</small></header>
-    ${ok.length ? `<ul class="fam-ps">${ok.map(linha).join('')}</ul>` : `<p class="fam-cj-vazio">Junte com a conta de quem já usa o app (cônjuge, por exemplo). Vocês veem os gastos, entradas e investimentos um do outro e a soma da casa. Cada um só anota e muda o que é seu.</p>`}
-    ${nuvem ? conv : '<p class="fam-pf-dica">Na demonstração não há contas de verdade para juntar.</p>'}</section>`;
+    ${famMeuPlanoHtml()}${ok.length ? `<ul class="fam-ps">${ok.map(linha).join('')}</ul>${S.famLigDel ? `<p class="fam-pf-dica">${(ok.find((l) => l.id === S.famLigDel) || {}).dono ? 'A pessoa sai da família e perde o preço de família.' : 'Você sai da família e o seu preço de família deixa de valer.'}</p>` : ''}` : '<p class="fam-cj-vazio">Junte com a conta de quem já usa o app ou vai criar uma. Vocês veem a soma da casa, e cada um só mexe no que é seu.</p>'}
+    ${nuvem ? `<button type="button" class="btn primary fam-cj-conv" ${basIr('familia-juntar', {})}>${I_FAM_JUNTAR}<span>Convidar ou entrar com um código</span></button>` : '<p class="fam-pf-dica">Na demonstração não há contas de verdade para juntar.</p>'}</section>`;
+}
+/* ---------- tela Juntar contas: duas abas (Convidar · Tenho um código) ---------- */
+function basTelaFamiliaJuntar(o) {
+  const J = S.famJ || (S.famJ = { aba: 'convidar' }); if (o && o.codigo && !J.prefill) { J.prefill = 1; J.aba = 'receber'; J.codigo = o.codigo; famVer(o.codigo); }
+  const membro = famMinhaFam(); const pode = temRecurso('familia') && !membro; if (!pode && J.aba === 'convidar' && !J.tocou) J.aba = 'receber';
+  const pl = membro ? (S.famEstado || {}).plano_dono || 'completo' : planoAtual() === 'investidor' ? 'investidor' : 'completo';
+  const abas = `<div class="seg fj-abas" role="tablist">${[['convidar', 'Convidar'], ['receber', 'Tenho um código']].map(([v, l]) => `<button type="button" role="tab" class="${J.aba === v ? 'on' : ''}" aria-selected="${J.aba === v}" data-act="fam-aba" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const passos = (xs) => `<ol class="fj-passos">${xs.map((x, i) => `<li><i>${i + 1}</i><span>${x}</span></li>`).join('')}</ol>`;
+  const cheio = precoPlano(pl) > 0 ? brl(precoPlano(pl)) : '';
+  const preco = `<div class="fj-preco"><small>Cada pessoa que entrar paga</small><b>${famPrecoTxt(pl)}<em>/mês</em></b><span>1/3 do ${esc(nomePlano(pl))}${cheio ? ` <s>${cheio}</s>` : ''}</span></div>`;
+  let corpo;
+  if (J.aba === 'convidar') {
+    if (membro) corpo = `<div class="fj-card fj-info"><p>Você entrou na família de <b>${esc(famPrim(membro.m))}</b>. Só quem começou a família convida.</p></div>`;
+    else if (!temRecurso('familia')) corpo = `<div class="fj-card fj-info"><p>Quem começa a família é quem tem o plano <b>${esc(nomePlano('completo'))}</b>. Os convidados pagam só 1/3.</p><button type="button" class="btn primary" data-act="upgrade" data-plano="completo">Conhecer o ${esc(nomePlano('completo'))}</button></div>`;
+    else corpo = `${preco}${passos(['Você envia o convite', 'A pessoa entra ou cria a conta', 'Ela assina por 1/3'])}
+      ${S.famCod ? `<div class="fj-card fj-codigo"><small>Código do convite</small><b aria-label="${esc(S.famCod.split('').join(' '))}">${esc(S.famCod.slice(0, 4))}<i>-</i>${esc(S.famCod.slice(4))}</b>
+        <div class="fj-acoes"><button type="button" class="btn primary" data-act="fam-link-enviar">Enviar convite</button><button type="button" class="btn" data-act="fam-link-copiar">Copiar</button></div>
+        <small>O mesmo convite serve para quem já usa o app e para quem vai criar a conta. Vale 7 dias, para uma pessoa.</small></div>`
+      : `<button type="button" class="btn primary lg fj-cta" data-act="fam-convidar"${S.famConvidando ? ' disabled' : ''}>${S.famConvidando ? 'Criando…' : 'Criar convite'}</button>`}`;
+  } else if (membro) corpo = famMeuPlanoHtml();
+  else if (J.previa) corpo = `<div class="fj-card fj-conv"><span class="fj-de">${famAv({ nome: J.previa.nome || '?', cor: FAM_CORES[0], avatar: { tipo: 'cif', forma: 'coracao', pose: 'perto' } }, 'g')}<span><small>Convite de</small><b>${esc(String(J.previa.nome || 'uma pessoa').split(' ')[0])}</b></span></span>
+      <div class="fj-preco"><small>Você entra no plano ${esc(nomePlano(J.previa.plano || 'completo'))} por</small><b>${famPrecoTxt(J.previa.plano)}<em>/mês</em></b><span>1/3 do preço</span></div>
+      <ul class="fj-regras"><li>Vocês veem a soma da casa</li><li>Cada um só mexe no que é seu</li><li>Se ${esc(String(J.previa.nome || 'quem convidou').split(' ')[0])} parar de pagar, o seu plano pausa junto</li></ul>
+      <button type="button" class="btn primary lg fj-cta" data-act="fam-entrar"${J.carregando ? ' disabled' : ''}>${J.carregando ? 'Entrando…' : 'Entrar na família'}</button><button type="button" class="fj-outro" data-act="fam-ver-outro">Usar outro código</button></div>`;
+  else corpo = `${passos(['Peça o código a quem já está na família', 'Digite aqui', 'Assine por 1/3'])}<div class="fj-card"><label class="fj-lab" for="fj-in">Código do convite</label>
+      <input id="fj-in" class="fj-in" data-fam-cod value="${esc(J.codigo || '')}" placeholder="ABCD-2345" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" inputmode="text">
+      ${J.erro ? `<p class="fj-erro" role="alert">${esc(J.erro)}</p>` : ''}<button type="button" class="btn primary lg fj-cta" data-act="fam-ver"${J.carregando ? ' disabled' : ''}>${J.carregando ? 'Procurando…' : 'Ver convite'}</button>
+      <small>Recebeu um link? É só tocar nele: o código já vem preenchido.</small></div>`;
+  return basDet('Juntar contas', `<div class="fj">${abas}<div class="fj-pn">${corpo}</div></div>`);
+}
+async function famVer(cod) {
+  const J = S.famJ; J.codigo = cod; J.erro = ''; J.carregando = true; famRepinta();
+  try { J.previa = await Store.familiaAceitar(cod, false); } catch (e) { J.erro = e.message || 'Código não encontrado.'; J.previa = null; }
+  J.carregando = false; famRepinta();
+}
+async function famEntrar() {
+  const J = S.famJ; J.carregando = true; famRepinta();
+  try { const r = await Store.familiaAceitar(J.codigo, true); await famLigCarregar(); J.previa = null; J.codigo = ''; toast(`Você entrou na família${r && r.nome ? ' de ' + String(r.nome).split(' ')[0] : ''}.`); }
+  catch (e) { J.erro = e.message; J.previa = null; }
+  J.carregando = false; famRepinta();
 }
 async function famConvidar() {
   S.famConvidando = true; famRepinta();
-  try { const cod = await Store.familiaConvidar(); S.famLink = (CFG.siteUrl || location.origin + location.pathname) + '?familia=' + cod; await famLigCarregar(); }
+  try { S.famCod = await Store.familiaConvidar(); await famLigCarregar(); }
   catch (e) { toast(e.message || 'Não deu para criar o convite agora.'); }
   S.famConvidando = false; famRepinta();
 }
-const famConviteTxt = () => `Vamos planejar juntos no ${CFG.marca || 'Cifrão'}? Entre pelo link para juntar nossas contas (cada um continua com o seu login): ${S.famLink}`;
+const famConviteUrl = () => (CFG.siteUrl || location.origin + location.pathname) + '?familia=' + S.famCod;
+const famConviteTxt = () => `Vamos planejar juntos no ${CFG.marca || 'Cifrão'}? Você entra na nossa família por 1/3 do preço. Toque no link para entrar ou criar a sua conta: ${famConviteUrl()} (ou use o código ${S.famCod.slice(0, 4)}-${S.famCod.slice(4)} em Família › Juntar contas)`;
 // redesenha a tela aberta (App e a folha do computador) sem perder a pilha
 function famRepinta() { if (typeof render === 'function') render(); }
-// link do convite: ?familia=<código>. Guarda até a pessoa entrar (ou criar a conta) e aceita
+// link do convite: ?familia=<código>. Guarda até a pessoa entrar (ou criar a conta) e abre a tela com o convite
 (function famPeloLink() {
   try { const q = new URLSearchParams(location.search); if (q.has('familia')) { sessionStorage.setItem('fp:famConvite', q.get('familia')); q.delete('familia'); history.replaceState(history.state, '', location.pathname + (q.toString() ? '?' + q : '') + location.hash); } } catch (e) { /* ignora */ }
 })();
-// vigia leve: quando um usuário entra, carrega as contas juntas e aceita o convite pendente
+// vigia leve: quando um usuário entra, carrega as contas juntas; se veio por um link de convite, abre o convite para confirmar
 setInterval(async () => {
   if (!S.user || !S.profile || !S.plan) return; if (S.famLigDe === S.user.id) return; S.famLigDe = S.user.id;
   let cod = null; try { cod = sessionStorage.getItem('fp:famConvite'); if (cod) sessionStorage.removeItem('fp:famConvite'); } catch (e) { /* ignora */ }
-  if (cod) { try { const nome = await Store.familiaAceitar(cod); toast(`Contas juntas${nome ? ' com ' + String(nome).split(' ')[0] : ''}. Vocês já veem a soma.`); } catch (e) { toast(e.message || 'Não deu para aceitar o convite.'); } }
   try { await famLigCarregar(); } catch (e) { S.famLig = []; }
-  if (famLigOk().length || cod) { render(); if (cod && famLigOk().length && typeof basAbrir === 'function') basAbrir('familia'); }
+  if (famLigOk().length) render();
+  if (cod && typeof basAbrir === 'function') { S.famJ = null; basAbrir('familia-juntar', { codigo: cod }); }
 }, 1500);
 
 /* ---------- tela Família (App e, pela folha, o computador) ---------- */
@@ -210,7 +264,7 @@ function famPrevia() {
 function famVitrineHtml() {
   return `<section class="fam-hero fam-vit"><span class="fam-pilha xl" aria-hidden="true">${FAM_CORES.slice(0, 3).map((c, i) => `<span class="fam-av" style="--fc:${c}"><span class="av">${'ABC'[i]}</span></span>`).join('')}</span>
     <h2>Planejem em família</h2><p>Os gastos, entradas e sonhos de cada pessoa da casa, quem gastou o quê e contas juntas com quem já usa o app.</p>
-    <button class="btn primary" data-act="upgrade" data-plano="completo">Conhecer o plano ${esc(nomePlano('completo'))}</button></section>`;
+    <button class="btn primary" data-act="upgrade" data-plano="completo">Conhecer o plano ${esc(nomePlano('completo'))}</button>${Store.mode === 'cloud' ? `<button type="button" class="fj-outro" ${basIr('familia-juntar', {})}>Recebi um código de convite</button>` : ''}</section>`;
 }
 // painel do computador: um resumo e o atalho para a tela Família
 function famAdmHtml() {
@@ -223,8 +277,13 @@ function famAcao(act, ds) {
   if (act === 'fam-filtro') { const v = ds.v || ''; const f = famFiltro(); S.pessoas = !v ? [] : f.includes(v) ? f.filter((x) => x !== v) : f.concat(v); render(); if (typeof basPeriodoRepinta === 'function') basPeriodoRepinta(); return true; }
   if (act === 'fam-pessoa') { S.pessoas = ds.v ? [ds.v] : []; render(); return true; }
   if (act === 'fam-convidar') { famConvidar(); return true; }
+  if (act === 'fam-aba') { S.famJ = Object.assign(S.famJ || {}, { aba: ds.v, tocou: true, erro: '' }); famRepinta(); return true; }
+  if (act === 'fam-ver') { const v = (document.querySelector('[data-fam-cod]') || {}).value || ''; if (v.replace(/[^0-9a-z]/gi, '').length < 8) { S.famJ.erro = 'O código tem 8 letras e números.'; S.famJ.codigo = v; famRepinta(); return true; } famVer(v); return true; }
+  if (act === 'fam-ver-outro') { S.famJ = { aba: 'receber', tocou: true }; famRepinta(); return true; }
+  if (act === 'fam-entrar') { famEntrar(); return true; }
+  if (act === 'fam-pagar') { lojaComprarFamilia(ds.v); return true; }
   if (act === 'fam-link-copiar') { (navigator.clipboard ? navigator.clipboard.writeText(famConviteTxt()) : Promise.reject()).then(() => toast('Convite copiado. Cole na conversa com a pessoa.'), () => toast('Não deu para copiar neste aparelho.')); return true; }
-  if (act === 'fam-link-enviar') { navigator.share({ title: CFG.marca || 'Cifrão', text: famConviteTxt() }).catch(() => {}); return true; }
+  if (act === 'fam-link-enviar') { if (!navigator.share) return famAcao('fam-link-copiar', ds); navigator.share({ title: CFG.marca || 'Cifrão', text: famConviteTxt() }).catch(() => {}); return true; }
   if (act === 'fam-lig-del') {
     if (S.famLigDel !== ds.id) { S.famLigDel = ds.id; famRepinta(); return true; }
     S.famLigDel = null; Store.familiaDesfazer(ds.id).then(famLigCarregar).then(() => { S.pessoas = (S.pessoas || []).filter((x) => famMembro(x)); render(); toast('Contas separadas. Cada um volta a ver só o seu.'); }, () => toast('Não deu para desfazer agora. Tente de novo.')); return true;

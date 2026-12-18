@@ -30,3 +30,10 @@ No site nada muda: o link de pagamento e o comprovante continuam iguais.
   ```
   O APK de teste sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
 - iPhone: só num Mac com Xcode: `npm run app:sync`, depois `npx cap open ios`.
+
+## Plano de família (1/3 do preço, migration 013)
+Quem entra numa família por convite assina o mesmo plano de quem convidou por 1/3 do preço. Na loja é um produto à parte:
+- Criar na App Store e no Google Play as assinaturas `cifrao_familia_assessoria` (e, se um dia houver família no Investidor, `cifrao_familia_investidor`), com o preço de 1/3.
+- No RevenueCat: direitos `familia_completo` / `familia_investidor` ligados a esses produtos, num offering chamado `familia` (o app lê `offerings.all.familia`). Outros ids: `CFG.loja.produtosFamilia`.
+- O webhook (`supabase/functions/loja`) grava a compra como origem `loja_familia`. O banco só a conta enquanto a pessoa estiver numa família e quem convidou pagar o plano por uma origem própria. Se quem convidou parar, o membro cai na hora e o app mostra "Plano da família pausado", pedindo para cancelar na loja.
+- No site (sem cobrança automática), o membro pede a ativação ao assessor pelo WhatsApp e o consultor escolhe "Assessoria (família, 1/3)" em Clientes (origem `manual_familia`).

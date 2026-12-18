@@ -3831,6 +3831,40 @@ button.fam-w { border: 0; }
 .fam-link code { font-size: .72rem; overflow-wrap: anywhere; opacity: .8; }
 .fam-link > span { display: flex; gap: 8px; } .fam-link > span .btn { flex: 1; }
 .fam-link small { font-size: .74rem; opacity: .6; }
+.fam-cj-conv { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.fam-cj-conv svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+/* tela Juntar contas: abas, preço de família, passos lado a lado e o código grande */
+.fj { display: grid; gap: 14px; }
+.fj-abas { display: grid; grid-template-columns: 1fr 1fr; }
+.fj-pn { display: grid; gap: 14px; }
+.fj-preco { display: grid; gap: 2px; padding: 18px; border-radius: 22px; color: #fff; text-align: center;
+  background: radial-gradient(120% 140% at 0 0, color-mix(in srgb, var(--accent) 45%, transparent), transparent 60%), linear-gradient(135deg, #02040f, #050a36 45%, #0b1a8f 80%, #1c3cf0); }
+.fj-preco small { font-size: .78rem; opacity: .75; }
+.fj-preco b { font-size: 2.2rem; letter-spacing: -.02em; line-height: 1.1; } .fj-preco b em { font-style: normal; font-size: .95rem; opacity: .7; font-weight: 600; }
+.fj-preco span { font-size: .8rem; opacity: .8; } .fj-preco s { opacity: .6; }
+.fj-passos { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fj-passos li { display: grid; justify-items: center; gap: 6px; text-align: center; font-size: .76rem; line-height: 1.3; padding: 12px 6px; border-radius: 16px; background: var(--glass); border: 1px solid var(--line); }
+.fj-passos i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; font-style: normal; font-weight: 700; font-size: .8rem; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+.fj-card { display: grid; gap: 10px; padding: 16px; border-radius: 20px; background: var(--glass); border: 1px solid var(--line); }
+.fj-card > small, .fj-info p { font-size: .8rem; opacity: .65; line-height: 1.4; margin: 0; } .fj-info p { opacity: .85; font-size: .9rem; }
+.fj-cta { width: 100%; }
+.fj-codigo { text-align: center; }
+.fj-codigo > b { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 2rem; letter-spacing: .18em; color: var(--accent); }
+.fj-codigo > b i { font-style: normal; opacity: .35; letter-spacing: 0; margin: 0 .1em; }
+.fj-acoes { display: grid; grid-template-columns: 2fr 1fr; gap: 8px; }
+.fj-lab { font-size: .8rem; opacity: .7; }
+.fj-in { width: 100%; padding: 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); text-align: center; text-transform: uppercase;
+  font: 600 1.5rem/1 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .2em; }
+.fj-in:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.fj-erro { margin: 0; font-size: .82rem; color: var(--neg); }
+.fj-de { display: flex; align-items: center; gap: 12px; } .fj-de > span:last-child { display: grid; } .fj-de small { font-size: .76rem; opacity: .6; } .fj-de b { font-size: 1.15rem; }
+.fj-regras { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: .84rem; }
+.fj-regras li { display: flex; gap: 8px; align-items: baseline; } .fj-regras li::before { content: "✓"; color: var(--pos); font-weight: 700; }
+.fj-outro { border: 0; background: none; color: var(--accent); font: inherit; font-size: .84rem; padding: 6px; cursor: pointer; justify-self: center; }
+.fj-st { display: grid; gap: 6px; padding: 14px; border-radius: 16px; margin-bottom: 10px; border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.fj-st p { margin: 0; font-size: .84rem; line-height: 1.4; } .fj-st-d { opacity: .7; font-size: .78rem !important; }
+.fj-st.ok { border-color: color-mix(in srgb, var(--pos) 45%, transparent); background: var(--pos-soft); }
+.fj-st.pausa { border-color: color-mix(in srgb, var(--warn) 50%, transparent); background: var(--warn-soft); }
 /* tela da pessoa */
 .fam-pf { --fc: var(--accent); display: grid; justify-items: center; padding-top: 8px; }
 .fam-pf-foto { position: relative; margin: 4px 0 16px; }

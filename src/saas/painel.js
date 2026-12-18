@@ -281,7 +281,8 @@ async function loadClients() {
   S.clientsLoading = false; render({ soft: true });
 }
 async function setPlanoCliente(id, plano) {
-  try { await Store.setPlano(id, plano, 'ativo'); const c = S.clients.find((x) => x.id === id); if (c) c.plano = plano; toast(`Plano ${nomePlano(plano)} definido para o cliente.`); }
+  const fam = /^familia:/.test(plano); if (fam) plano = plano.slice(8);
+  try { await Store.setPlano(id, plano, 'ativo', fam); const c = S.clients.find((x) => x.id === id); if (c) c.plano = plano; toast(fam ? `Plano ${nomePlano(plano)} de família liberado (vale só enquanto estiver na família).` : `Plano ${nomePlano(plano)} definido para o cliente.`); }
   catch (e) { toast('Não foi possível alterar o plano. Confira as regras do banco.'); }
   render();
 }
@@ -295,7 +296,7 @@ function viewClientes() {
   const rows = lista.map((c) => {
     const d = c.dados; const pf = esc((d.perfilInvestidor && Object.prototype.hasOwnProperty.call(E.PERFIS, d.perfilInvestidor.resultado) && E.PERFIS[d.perfilInvestidor.resultado].nome) || '–'); const zap = String(c.whatsapp || '').replace(/\D/g, ''); const pd = ped(c);
     return `<tr><td><div class="cli-n">${avatarHtml(Object.assign({ nome: c.nome, email: c.email }, c.dados || {}), 'sm')}<div><b>${esc(c.nome || '(sem nome)')}</b><small>${esc(c.email)}</small></div></div></td><td>${zap ? `<a class="lnk strong" href="https://wa.me/${zap}" ${ext}>${esc(c.whatsapp)}</a>` : '–'}</td><td>${pf}</td><td class="num">${d.patrimonioInicial ? brl0(d.patrimonioInicial) : '–'}</td>
-      <td>${esc(objResumoCliente(d))}</td><td>${sel('plano', [['gratis', 'Organização'], ['investidor', 'Investidor'], ['completo', 'Assessoria']], c.plano).replace('<select', `<select data-plano-cli="${c.id}"`)}${pd ? `<small class="warn-t">Pediu ${esc(nomePlano(pd))}</small>` : ''}</td>
+      <td>${esc(objResumoCliente(d))}</td><td>${sel('plano', [['gratis', 'Organização'], ['investidor', 'Investidor'], ['completo', 'Assessoria'], ['familia:completo', 'Assessoria (família, 1/3)']], c.plano).replace('<select', `<select data-plano-cli="${c.id}"`)}${pd ? `<small class="warn-t">Pediu ${esc(nomePlano(pd))}</small>` : ''}</td>
       <td>${c.criadoEm ? new Date(c.criadoEm).toLocaleDateString('pt-BR') : '–'}</td><td><button class="btn sm" data-act="cliente-abrir" data-id="${esc(c.id)}">Abrir</button></td></tr>`;
   }).join('');
   const st = (k, v, n) => `<div class="stat"><div class="c-k">${k}</div><div class="c-num">${v}</div>${n ? `<div class="c-n">${n}</div>` : ''}</div>`;

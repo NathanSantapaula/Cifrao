@@ -63,6 +63,7 @@ const Store = (() => {
     async familiaLigacoes() { return []; },
     async familiaConvidar() { throw erro('Juntar contas precisa de conta de verdade: na demonstração os dados ficam só neste aparelho.'); },
     async familiaAceitar() { throw erro('Entre na sua conta para aceitar o convite.'); },
+    async familiaEstado() { return {}; },
     async familiaPlanos() { return {}; },
     async familiaDesfazer() {},
   };
@@ -92,7 +93,7 @@ const Store = (() => {
   const U = (u) => (u ? { id: u.id, email: u.email, nome: (u.user_metadata && (u.user_metadata.nome || u.user_metadata.full_name || u.user_metadata.name)) || '', whatsapp: (u.user_metadata && u.user_metadata.whatsapp) || '' } : null);
   const need = ({ data, error }) => { if (error) throw error; return data; };
   // erros das funções da família chegam com o texto da exceção do banco; os conhecidos viram frase para o cliente
-  const famErr = (e) => { const m = String((e && e.message) || ''); const k = [[/Assessoria/, 'Juntar contas é do plano Assessoria.'], [/limite/, 'Vocês já juntaram 5 contas, o máximo.'], [/inválido|vencido/, 'Esse convite não vale mais. Peça um link novo.'], [/é seu/, 'Esse convite é seu: envie o link para a outra pessoa.'], [/duas etapas/, 'Confirme o código do app autenticador antes.']].find(([r]) => r.test(m)); return k ? erro(k[1]) : mapErr(e); };
+  const famErr = (e) => { const m = String((e && e.message) || ''); const k = [[/Assessoria/, 'Juntar contas é do plano Assessoria.'], [/limite/, 'Vocês já juntaram 5 contas, o máximo.'], [/inválido|vencido/, 'Código não encontrado ou vencido. Confira as letras ou peça um convite novo.'], [/é seu/, 'Esse convite é seu: envie para a outra pessoa.'], [/outra família/, 'Você já está em outra família. Saia dela antes de entrar nesta.'], [/começou uma família/, 'Você já começou uma família. Desfaça as contas juntas antes de entrar em outra.'], [/só quem começou/, 'Só quem começou a família pode convidar.'], [/tentativas/, 'Muitos códigos errados. Espere uma hora e tente de novo.'], [/duas etapas/, 'Confirme o código do app autenticador antes.']].find(([r]) => r.test(m)); return k ? erro(k[1]) : mapErr(e); };
   const siteUrl = () => (CFG.siteUrl || (location.origin + location.pathname));
 
   const PV = new Map(); // por ano: versão lida do servidor (atualizado_em) e a cópia lida, base da junção entre aparelhos
@@ -284,11 +285,13 @@ const Store = (() => {
     // Família, juntar contas (migration 012): ligações em que estou, convite por link, aceitar e os planos (só leitura) de quem está ligado
     async familiaLigacoes() { const r = await sb.from('familia_ligacoes').select('id,dono,membro,nome_dono,nome_membro,criado_em,expira_em,aceito_em').order('criado_em'); return r.error ? [] : r.data || []; },
     async familiaConvidar() { try { return need(await sb.rpc('familia_convidar')); } catch (e) { throw famErr(e); } },
-    async familiaAceitar(codigo) { try { return need(await sb.rpc('familia_aceitar', { codigo })); } catch (e) { throw famErr(e); } },
+    async familiaAceitar(codigo, confirmar) { let d; try { d = need(await sb.rpc('familia_aceitar', { codigo, confirmar: confirmar !== false })); } catch (e) { throw famErr(e); } if (d && d.erro) throw famErr({ message: d.erro }); return d; }, // { nome, plano }
+    async familiaEstado() { const r = await sb.rpc('familia_estado'); return r.error ? {} : r.data || {}; },
     async familiaPlanos(uid) { const r = await sb.from('planos').select('ano,dados').eq('user_id', uid); const o = {}; (r.data || []).forEach((x) => { o[x.ano] = x.dados; }); return o; },
     async familiaDesfazer(id) { need(await sb.from('familia_ligacoes').delete().eq('id', id)); },
-    async setPlano(userId, plano, status) {
-      const r = await sb.from('assinaturas_origens').upsert({ user_id: userId, origem: 'manual', plano, ativo: plano !== 'gratis' && (status || 'ativo') === 'ativo', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id,origem' });
+    async setPlano(userId, plano, status, familia) { // familia: liberado à mão com o preço de família (só vale dentro da família, migration 013)
+      const ativo = plano !== 'gratis' && (status || 'ativo') === 'ativo'; const ag = new Date().toISOString();
+      const r = await sb.from('assinaturas_origens').upsert([{ user_id: userId, origem: familia ? 'manual_familia' : 'manual', plano, ativo, atualizado_em: ag }, { user_id: userId, origem: familia ? 'manual' : 'manual_familia', plano: 'gratis', ativo: false, atualizado_em: ag }], { onConflict: 'user_id,origem' });
       if (r.error) need(await sb.from('assinaturas').upsert({ user_id: userId, plano, status: status || 'ativo', atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' }));
     },
   };

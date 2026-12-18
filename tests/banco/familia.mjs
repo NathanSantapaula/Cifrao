@@ -15,7 +15,7 @@ await db.exec(`
   create table storage.objects (id uuid, bucket_id text, name text, owner uuid); alter table storage.objects enable row level security;
   create or replace function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
 `);
-for (const f of ['schema.sql', 'schema.sql', 'migrations/012_familia_contas.sql'])
+for (const f of ['schema.sql', 'schema.sql', 'migrations/012_familia_contas.sql', 'migrations/013_familia_plano.sql'])
   try { await db.exec(fs.readFileSync(RAIZ + f, 'utf8').replace(/^(create extension if not exists pg_cron|select cron.).*$/gm, '-- (pg_cron fora do teste)')); console.log('ok  ', f); } catch (e) { console.log('ERRO', f, e.message); process.exit(1); }
 await db.exec(`grant usage on schema public to authenticated; grant select, insert, update, delete on all tables in schema public to authenticated;
   revoke insert, update on public.familia_ligacoes from authenticated;`);
@@ -27,15 +27,16 @@ let falhou = 0; const ok = (c, m, x) => { console.log(c ? '✓' : '✗', m, c ||
 const como = async (uid, fn, aal = 'aal1') => { await db.exec(`set role authenticated; set test.uid = '${uid}'; set test.aal = '${aal}';`); try { return await fn(); } catch (e) { return { erro: e.message }; } finally { await db.exec(`reset role; set test.uid = ''; set test.aal = '';`); } };
 const ve = (uid, aal) => como(uid, async () => (await q(`select user_id from public.planos order by user_id`)).rows.map((r) => r.user_id), aal);
 const conv = (uid) => como(uid, async () => (await q(`select public.familia_convidar() c`)).rows[0].c);
-const aceita = (uid, c) => como(uid, async () => (await q(`select public.familia_aceitar($1) n`, [c])).rows[0].n);
+const aceita = (uid, c, conf = true) => como(uid, async () => { const r = (await q(`select public.familia_aceitar($1, $2) r`, [c, conf])).rows[0].r; if (r.erro) throw new Error(r.erro); return r.nome; });
 
 let r = await conv(A); ok(r.erro && /Assessoria/.test(r.erro), 'sem Assessoria não dá para convidar', r);
 await assessoria(A, true);
-const cod = await conv(A); ok(typeof cod === 'string' && cod.length === 64, 'com Assessoria o convite devolve um código de 64 caracteres', cod);
+const cod = await conv(A); ok(/^[A-HJ-NP-Z2-9]{8}$/.test(cod), 'com Assessoria o convite devolve um código curto de 8 letras (sem 0, O, 1, I, L)', cod);
 ok(!(await q(`select 1 from public.familia_ligacoes where codigo_hash = $1`, [cod])).rows.length, 'o banco guarda só o resumo do código, nunca o código');
 ok((await ve(B)).join() === B, 'antes de aceitar, Bruno só vê o próprio plano');
 r = await aceita(A, cod); ok(r.erro && /seu/.test(r.erro), 'quem convidou não aceita o próprio convite', r);
-r = await aceita(B, 'x'.repeat(64)); ok(r.erro && /inválido/.test(r.erro), 'código errado é recusado', r);
+r = await aceita(B, 'AAAA2222'); ok(r.erro && /inválido/.test(r.erro), 'código errado é recusado', r);
+r = await aceita(B, cod.toLowerCase().replace(/(.{4})/, '$1-'), false); ok(r === 'Ana' && (await q(`select membro from public.familia_ligacoes`)).rows[0].membro === null, 'ver o convite (com minúsculas e traço) mostra quem convidou sem aceitar', r);
 r = await aceita(B, cod); ok(r === 'Ana', 'Bruno aceita e fica sabendo que é a Ana', r);
 r = await aceita(C, cod); ok(r.erro, 'o mesmo link não serve de novo (outra pessoa)', r);
 ok((await ve(B)).sort().join() === [A, B].sort().join(), 'Bruno lê o plano da Ana');
@@ -67,6 +68,31 @@ ok((await ve(A)).join() === A && (await ve(B)).join() === B, 'desfeita: cada um 
 const c2 = await conv(A); await aceita(C, c2);
 await q(`delete from auth.users where id = $1`, [C]);
 ok(!(await q(`select 1 from public.familia_ligacoes where membro = $1`, [C])).rows.length, 'apagar a conta de quem aceitou apaga a ligação');
+// plano de família: Bruno paga 1/3 (origem loja_familia) e ganha a Assessoria enquanto estiver na família da Ana
+const pl = async (u) => (await q(`select plano, origem from public.assinaturas where user_id = $1`, [u])).rows[0];
+const ori = (u, o, p, at) => q(`insert into public.assinaturas_origens (user_id, origem, plano, ativo) values ($1,$2,$3,$4) on conflict (user_id, origem) do update set plano = excluded.plano, ativo = excluded.ativo`, [u, o, p, at]);
+const D = '4b8a6a3e-1f2d-4c5b-9a7e-123456789abc', E2 = '5b8a6a3e-1f2d-4c5b-9a7e-123456789abc';
+await q(`insert into auth.users values ($1, 'd@x.com'), ($2, 'e@x.com')`, [D, E2]); await q(`insert into public.planos (user_id, ano, dados) values ($1, 2026, '{}')`, [D]); await ori(D, 'manual', 'completo', true);
+await ori(E2, 'loja_familia', 'completo', true);
+ok((await pl(E2)).plano === 'gratis', 'pagar o plano de família sem estar numa família não dá plano nenhum');
+await aceita(E2, await conv(D)); let pe = await pl(E2);
+ok(pe.plano === 'completo' && pe.origem === 'loja_familia', 'entrou na família: o plano de família vale (Assessoria)', pe);
+r = await conv(E2); ok(r.erro && /convite|Assessoria/.test(r.erro), 'quem entrou por convite não convida outros (sem cadeia)', r);
+r = await aceita(E2, await conv(A)); ok(r.erro && /outra família/.test(r.erro), 'uma família por pessoa', r);
+await ori(D, 'manual', 'completo', false); ok((await pl(E2)).plano === 'gratis', 'quem convidou parou de pagar: o membro cai na hora');
+await ori(D, 'manual', 'completo', true); ok((await pl(E2)).plano === 'completo', 'voltou a pagar: o membro volta junto');
+await ori(D, 'manual', 'investidor', true); ok((await pl(E2)).plano === 'investidor', 'plano de quem convidou caiu para Investidor: o membro fica no mesmo (o menor)');
+await ori(D, 'manual', 'completo', true);
+await ori(E2, 'manual', 'investidor', true); await ori(E2, 'loja_familia', 'completo', false);
+ok((await pl(E2)).plano === 'investidor', 'membro parou de pagar a família: fica só com o que paga por conta própria');
+r = await como(E2, async () => (await q(`select count(*)::int n from public.planos where user_id = $1`, [D])).rows[0].n);
+ok(r === 1, 'mesmo sem pagar a parte dele, segue na família (lê a soma)');
+await ori(E2, 'loja_familia', 'completo', true); ok((await pl(E2)).plano === 'completo', 'renovou a parte da família: Assessoria de novo');
+await q(`delete from public.familia_ligacoes where membro = $1`, [E2]); pe = await pl(E2);
+ok(pe.plano === 'investidor' && pe.origem === 'manual', 'saiu da família: o preço de família deixa de valer', pe);
+r = await como(E2, async () => (await q(`select public.familia_aceitar('ZZZZ9999') r`)).rows[0].r);
+for (let i = 0; i < 10; i++) await como(E2, () => q(`select public.familia_aceitar('ZZZZ9999')`));
+r = await como(E2, async () => (await q(`select public.familia_aceitar('ZZZZ9999') r`)).rows[0].r); ok(/tentativas/.test(r.erro || ''), 'mais de 10 códigos errados na hora: bloqueia', r);
 // limite
 for (let i = 0; i < 5; i++) { const u = `3b8a6a3e-1f2d-4c5b-9a7e-12345678900${i}`; await q(`insert into auth.users values ($1, $2)`, [u, i + '@x.com']); await aceita(u, await conv(A)); }
 r = await conv(A); ok(r.erro && /limite/.test(r.erro), 'até 5 contas juntas', r);

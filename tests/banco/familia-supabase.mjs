@@ -16,9 +16,10 @@ const donos = async (x) => [...new Set(((await x.sb.from('planos').select('user_
 
 ok(await donos(B) === B.id, 'antes: Bruno só lê o próprio plano');
 let r = await B.sb.rpc('familia_convidar'); ok(!!r.error && /Assessoria/.test(r.error.message), 'Bruno (gratuito) não consegue convidar', r.error);
-r = await A.sb.rpc('familia_convidar'); const cod = r.data; ok(!r.error && /^[0-9a-f]{64}$/.test(cod), 'Ana (Assessoria) cria o convite', r.error);
-r = await A.sb.rpc('familia_aceitar', { codigo: cod }); ok(!!r.error, 'Ana não aceita o próprio convite', r.error);
-r = await B.sb.rpc('familia_aceitar', { codigo: cod }); ok(!r.error && r.data === 'Ana Teste', 'Bruno aceita e recebe o nome da Ana', r.error || r.data);
+r = await A.sb.rpc('familia_convidar'); const cod = r.data; ok(!r.error && /^[A-HJ-NP-Z2-9]{8}$/.test(cod), 'Ana (Assessoria) cria o convite com código curto', r.error || cod);
+r = await A.sb.rpc('familia_aceitar', { codigo: cod }); ok(!!(r.data && r.data.erro), 'Ana não aceita o próprio convite', r.data);
+r = await B.sb.rpc('familia_aceitar', { codigo: cod.slice(0, 4) + '-' + cod.slice(4).toLowerCase(), confirmar: false }); ok(r.data && r.data.nome === 'Ana Teste' && r.data.plano === 'completo' && await donos(B) === B.id, 'Bruno vê de quem é o convite (Ana, Assessoria) antes de aceitar', r.data || r.error);
+r = await B.sb.rpc('familia_aceitar', { codigo: cod }); ok(!r.error && r.data && r.data.nome === 'Ana Teste', 'Bruno aceita e recebe o nome da Ana', r.error || r.data);
 ok(await donos(B) === [A.id, B.id].sort().join(), 'Bruno lê o plano da Ana');
 ok(await donos(A) === [A.id, B.id].sort().join(), 'Ana lê o plano do Bruno');
 r = await B.sb.from('planos').update({ dados: { hack: 1 } }).eq('user_id', A.id).select(); ok(!r.data || r.data.length === 0, 'Bruno não grava no plano da Ana', r.data);
@@ -26,6 +27,7 @@ r = await B.sb.from('planos').delete().eq('user_id', A.id).select(); ok(!r.data 
 r = await B.sb.from('familia_ligacoes').insert({ dono: A.id, membro: B.id }); ok(!!r.error, 'ninguém cria ligação direto na tabela', r.error);
 r = await B.sb.from('familia_ligacoes').update({ dono: B.id }).eq('membro', B.id).select(); ok(!!r.error || !r.data || !r.data.length, 'ninguém troca o dono da ligação', r.data);
 r = await A.sb.from('perfis').select('user_id').eq('user_id', B.id); ok(!(r.data || []).length, 'o perfil do Bruno (e-mail, WhatsApp) continua fechado para a Ana');
+r = await B.sb.rpc('familia_estado'); ok(r.data && r.data.plano_dono === 'completo', 'Bruno sabe que o plano da família está valendo', r.data);
 const l = (await B.sb.from('familia_ligacoes').select('id,nome_dono,nome_membro').single()).data; ok(l && l.nome_dono === 'Ana Teste' && l.nome_membro === 'Bruno Teste', 'a ligação mostra os dois nomes', l);
 // deixa ligado se pedido (para olhar no app); senão desfaz
 if (!process.env.MANTER) { r = await B.sb.from('familia_ligacoes').delete().eq('id', l.id).select(); ok((r.data || []).length === 1, 'Bruno desfaz');
