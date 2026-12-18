@@ -177,7 +177,7 @@ async function entrar(user) {
 }
 function pickYear() {
   const ref = S.profile && S.profile.anoRef; const ys = Object.keys(S.plans).map(Number).sort();
-  if (ref && S.plans[ref]) return ref; if (S.plans[NOW_Y]) return NOW_Y; return ys.length ? ys[ys.length - 1] : (ref || NOW_Y);
+  if (S.plans[NOW_Y]) return NOW_Y; if (ref && S.plans[ref]) return ref; return // abre sempre no ano de hoje (o gasto novo já vem com a data de hoje) ys.length ? ys[ys.length - 1] : (ref || NOW_Y);
 }
 async function onAuthEvent(event, user) {
   if (event === 'SIGNED_OUT') { if (S.screen !== 'landing') { resetSession(); render(); } return; }
