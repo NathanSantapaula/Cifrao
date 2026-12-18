@@ -4510,3 +4510,6 @@ img.nv4-hub-c { object-fit: cover; padding: 0; }
 .nv4-sn3-v, .nv4-sn3-bar, .nv4-sn3-p, .nv4-tela.sn3 [data-mais] { opacity: .25; transition: opacity 600ms; } .nv4-tela.sn3.esc :is(.nv4-sn3-v, .nv4-sn3-bar, .nv4-sn3-p, [data-mais]) { opacity: 1; }
 .nv4-tela.sn3 .nv4-sn3-bar s { transition-delay: 200ms; } .nv4-tela.sn3.esc .nv4-sn3-bar s { width: 42%; } .nv4-tela.sn3.on:not(.esc) .nv4-sn3-bar s { width: 0; }
 .nv4-tela.sn3.esc .nv4-sn3-halo { opacity: 1; scale: 1.1; } .nv4-sn3-av { display: none; }
+/* Cifrão: cor padrão de qualquer forma quando a tela não define a sua (nunca corpo escuro de olho escuro). Corpo preto = olho branco. */
+:root { --cif-body: #FFFFFF; --cif-eyes: #06122A; }
+:root[data-theme="light"] { --cif-body: #0B0B0C; --cif-eyes: #FFFFFF; }
