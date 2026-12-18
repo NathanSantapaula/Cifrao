@@ -506,6 +506,12 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('qualquer')
   ok(gd.base === 'orcamento' && Math.abs(gd.restante - 1000) < 0.01 && gd.diasRestantes === 22 && Math.abs(gd.porDia - 45.45) < 0.01, 'livreHoje: o que resta do orçamento dividido pelos dias que faltam');
   const gd2 = E.livreHoje({ C: Object.assign({}, CN, { despesas: CN.despesas.map(() => 5000) }), hoje });
   ok(gd2.porDia === 0 && gd2.restante < 0, 'livreHoje: orçamento estourado dá zero por dia');
+  { const z12 = () => Array(12).fill(0); const CV = { receita: [3000, 9000, 0, 6000, 1000, 0, 0, 0, 0, 0, 0, 0], despesas: z12(), orcamento: z12(), metaAporteMes: z12() };
+    ok(E.rendaMedia(CV, 4) === 6000 && E.rendaMedia(CV, 0) === 3000 && E.rendaMedia({ receita: z12() }, 3) === 0, 'rendaMedia: média dos meses anteriores com renda (pula meses vazios)');
+    const lv = E.livreHoje({ C: CV, varia: true, hoje: { ano: 2026, mes: 4, dia: 1 } }); const lf = E.livreHoje({ C: CV, hoje: { ano: 2026, mes: 4, dia: 1 } });
+    ok(lv.limite === 6000 && lv.rendaBase === 6000 && lf.limite === 1000, 'livreHoje: com renda que varia, a base é a média, não o mês fraco');
+    const CR = { despesas: [2000, 2000, 2000, 0, 0, 0, 0, 0, 0, 0, 0, 0], despCat: { fixa: z12() } };
+    ok(E.metaReserva({ C: CR, patrimonio: 0, hoje: { mes: 2 } }).meta === 12000 && E.metaReserva({ C: CR, varia: true, patrimonio: 0, hoje: { mes: 2 } }).meta === 24000, 'metaReserva: renda que varia pede 12 meses de reserva'); }
   const rc = E.detectarRecorrentes({ lancamentos: pl.lancamentos, ano: 2026 });
   ok(rc.length === 1 && rc[0].meses === 3 && rc[0].assinatura && Math.abs(rc[0].valor - 39.9) < 0.01 && !rc[0].jaFixo, 'detectarRecorrentes: assinatura em 3 meses');
   ok(E.detectarRecorrentes({ lancamentos: pl.lancamentos, ano: 2026, despesas: [{ nome: 'Netflix', valores: [] }] })[0].jaFixo, 'detectarRecorrentes: marca o que já é gasto fixo');

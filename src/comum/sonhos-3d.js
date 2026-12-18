@@ -8,7 +8,7 @@
 'use strict';
 const O3_LIB = { src: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', sri: 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu' };
 let O3 = null; let o3Carga = null;
-const o3Calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const o3Calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-facil');
 const o3Suporta = () => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } };
 function o3Biblioteca() {
   if (window.THREE) return Promise.resolve(window.THREE);

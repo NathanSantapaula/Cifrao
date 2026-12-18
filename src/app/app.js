@@ -646,6 +646,7 @@ function basTelaEntradas() {
     <div class="bas-pg-per bas-gt-acoes bas-en2-acoes"><button class="bas-circ bas-en-bt" ${basIr('entrada')}>${I.plus}<span>Nova entrada</span></button></div>
     <div class="card bas-en2-ks">${k('Média por mês', brl0(R.mediaMes))}${k('Previsível', fontes.length ? pct(prev) : '–', `${brl0(prevMes)}/mês`)}${k('Guardou', R.poupanca != null ? pct(R.poupanca) : '–', `${brl0(R.sobraMes)}/mês`)}</div>
     ${fontes.length ? basSecao('De onde vem', `<small class="bas-pv2-q">${fontes.length} ${fontes.length === 1 ? 'fonte' : 'fontes'}</small>`, `<ul class="card bas-pv2-ls">${fontes.map(fonte).join('')}</ul>`) : basCard(basVazio('Nenhuma entrada neste período. Toque em + Entrada para anotar.'))}
+    <div class="bas-varia"><small>Minha renda varia todo mês${S.profile.rendaVaria ? ' · o app usa a média' : ''}</small>${basCfSw('bas-varia', S.profile.rendaVaria, 'Minha renda varia todo mês: planejar pela média dos últimos meses')}</div>
   </div></div>`;
 }
 
@@ -4305,6 +4306,7 @@ function basTelaConfigAp() {
   const folha = `${basCfH('Tema', t === 'auto' ? 'Automático' : basEscuro() ? 'Escuro' : 'Claro')}<div class="bas-ap-seg" role="radiogroup" aria-label="Tema" style="--i:${ti}"><span class="bas-ap-th" aria-hidden="true"></span>${[['auto', 'Automático', '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'], ['light', 'Claro', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M16.9 12l-.1-.8-.1-.7-.3-.7-.4-.7-.5-.6-.6-.5-.7-.4-.7-.3-.7-.1-.8-.1-.8 .1-.7 .1-.7 .3-.7 .4-.6 .5-.5 .6-.4 .7-.3 .7-.1 .7-.1 .8 .1 .8 .1 .7 .3 .7 .4 .7 .5 .6 .6 .5 .7 .4 .7 .3 .7 .1 .8 .1 .8-.1 .7-.1 .7-.3 .7-.4 .6-.5 .5-.6 .4-.7 .3-.7 .1-.7z"/><path fill-opacity=".42" d="M13.1 1.8l-.2-.3-.3-.2-.6-.1-.4 0-.3 .2-.3 .3-.2 .3-.1 .4 .1 2.4 .2 .5 .3 .3 .3 .2 .4 0 .6-.1 .3-.2 .3-.5 0-.4 0-2.2zM20 5.6l0-.4 0-.4-.2-.3-.3-.3-.5-.2-.4 0-.4 .1-.3 .2-1.7 1.7-.2 .4 0 .4 .1 .5 .4 .5 .3 .2 .4 0 .6-.1 .3-.2 1.6-1.6zM5.6 4l-.4 0-.4 0-.3 .2-.3 .3-.2 .5 0 .4 .1 .4 .2 .3 1.7 1.7 .6 .2 .4 0 .3-.1 .4-.2 .3-.5 0-.4-.1-.6-.2-.3-1.6-1.6zM22.2 13.1l.3-.2 .2-.3 .1-.4 0-.4-.2-.5-.3-.3-.3-.2-.4 0-2.4 0-.5 .2-.3 .3-.2 .3 0 .6 .1 .4 .4 .4 .3 .2 .4 0 2.2 0zM1.8 10.9l-.3 .2-.2 .3-.1 .6 0 .4 .2 .3 .3 .3 .3 .2 .4 .1 2.4-.1 .5-.2 .3-.3 .2-.3 0-.4-.1-.6-.2-.3-.5-.3-.4 0-2.2 0zM4 18.4l0 .4 0 .4 .2 .3 .3 .3 .5 .2 .4 0 .4-.1 .3-.2 1.7-1.7 .2-.6 0-.4-.1-.3-.4-.5-.3-.2-.4 0-.6 .1-.3 .2-1.6 1.6zM18.4 20l.4 0 .4 0 .3-.2 .3-.3 .2-.5 0-.4-.1-.4-.2-.3-1.7-1.7-.4-.2-.4 0-.5 .1-.5 .4-.2 .3 0 .4 .1 .6 .2 .3 1.6 1.6zM10.9 22.2l.2 .3 .3 .2 .4 .1 .4 0 .5-.2 .3-.3 .2-.3 0-.4 0-2.4-.2-.5-.3-.3-.3-.2-.6 0-.4 .1-.4 .4-.2 .3 0 .4 0 2.2z"/></g>'], ['oled', 'Escuro', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M9.5 4.3l-1.4 .3-1.2 .5-1.2 .7-1 .9-.9 1-.7 1.2-.5 1.2-.3 1.4-.1 1.3 .1 1.3 .3 1.4 .5 1.2 .7 1.2 .9 1 1 .9 1.2 .7 1.2 .5 1.4 .3 1.3 .1 1.3-.1 1.4-.3 1.2-.5 1.2-.7 1-.9 .9-1 .7-1.2 .5-1.2 .3-1.3-.7 .3-1 .2-1 .1-1-.1-1-.2-1-.4-.9-.6-.8-.6-.6-.8-.6-.9-.4-1-.2-1-.1-1 .1-1 .2-1 .4-1 .6-1-.5 0z"/><path fill-opacity=".42" d="M15.1 6.4l.1 .2 1.4 .4 .3 .2 .1 .4 .3 1.2 .1 .1 .2 0 .2 0 .1-.1 .3-1.2 .1-.4 .3-.2 1.4-.4 .1-.2-.1-.2-1.4-.4-.3-.2-.1-.4-.3-1.2-.1-.1-.2 0-.2 0-.1 .1-.3 1.2-.1 .4-.3 .2-1.4 .4z"/></g>']].map(([v, n, d], i) => `<button role="radio" data-act="bas-ap-tema" data-v="${v}" data-i="${i}" aria-checked="${i === ti}">${ic(d)}<span>${n}</span></button>`).join('')}</div>
     ${basApCores(c)}
     ${basCfH('Tamanho do texto', BAS_TEXTO.find((x) => x[0] === c.texto)[1])}<div class="bas-ap-tx" role="group" aria-label="Tamanho do texto">${BAS_TEXTO.map(([v, n, px]) => `<button data-act="bas-cf" data-k="texto" data-v="${v}" aria-label="${n}" aria-pressed="${c.texto === v}"><span style="font-size:${px}px">Aa</span></button>`).join('')}</div>
+    <ul class="card bas-cf-l bas-cf-facil">${basCfLi('', '#34C759', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 18 9 6l5 12M5.8 14h6.4M16 18v-6M16 12a3 3 0 1 1 3 3h-3"/></svg>', 'Leitura fácil', 'Letra maior, botões com nome e sem animação', basCfSw('bas-cf-sw', c.facil, 'Leitura fácil', ' data-k="facil"'))}</ul>
     ${basCfH('Estilo', BAS_CANTOS.find((x) => x[0] === c.cantos)[1])}<div class="bas-ap-op" role="group" aria-label="Estilo dos cantos">${BAS_CANTOS.map(([v, n]) => `<button data-act="bas-cf" data-k="cantos" data-v="${v}" aria-pressed="${c.cantos === v}"><span class="bas-ap-mk st ${v}" aria-hidden="true"><i class="ac"></i></span>${n}</button>`).join('')}</div>`;
   return basCfPg('bas-pg-ap', 'Aparência', 'O app muda na hora, enquanto você escolhe.', hero, folha);
 }
@@ -4506,8 +4508,11 @@ function basExclusaoPendente() {
   basPerigo({ t: 'Exclusão marcada', alvo: `Faltam ${falta} ${falta === 1 ? 'dia' : 'dias'}`, sub: `Sua conta será apagada em ${dataBR(String(x.em).slice(0, 10))}.`, ok: 'Manter conta', semRisco: true,
     itens: [], onX: () => sair(), onOk: () => { delete S.profile.exclusao; touch('profile'); toast('Exclusão cancelada. Que bom ter você de volta. Conecte seus bancos de novo em Contas conectadas.'); } });
 }
+let basExcluirAlvo = null;
 function basExcluir(el) {
-  if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = 'Toque de novo para excluir'; return; }
+  // confirmação visível numa folha (o antigo "toque de novo" ficava escondido para quem não conhece o gesto)
+  if (!el.dataset.ok) { const t0 = basTopoPilha(); const nome = { gasto: 'este gasto', conta: 'esta conta', entrada: 'esta entrada', 'ativo-ed': 'este ativo' }[t0 && t0.t] || 'este item';
+    basExcluirAlvo = el; basFolha('Excluir?', `<p class="bas-ex-p">Você vai apagar ${nome}. Isso não pode ser desfeito.</p><div class="bas-ex-bts"><button class="bas-ex-n" data-act="bas-pp-fechar">Cancelar</button><button class="bas-ex-s" data-act="bas-excluir-ok">Sim, excluir</button></div>`, 'bas-ex'); return; }
   const t = basTopoPilha(); const p = S.plan; const m = S.mes;
   if (t.t === 'gasto') { const l = p.lancamentos.find((x) => x.id === t.id); if (l) { desfazerBaixa(l); p.lancamentos = p.lancamentos.filter((x) => x !== l); }
     // a tela do gasto (embaixo da edição) sai junto: ao fechar, volta direto para a lista
@@ -4642,6 +4647,8 @@ function basAcao(act, ds, el) {
     case 'bas-virar': S.basVirado = !S.basVirado; el.classList.toggle('virado', S.basVirado); basSom('toque'); return true;
     case 'bas-partilhar': basSom('toque'); basPartilhar(ds.m != null ? +ds.m : undefined); return true;
     case 'bas-rec-aplicar': basRecAplicar(el); return true;
+    case 'bas-excluir-ok': { const al = basExcluirAlvo; basExcluirAlvo = null; basPeriodoFechar(); if (al && al.isConnected) { al.dataset.ok = '1'; basExcluir(al); } return true; }
+    case 'bas-varia': S.profile.rendaVaria = !S.profile.rendaVaria; touch('profile'); render(); toast(S.profile.rendaVaria ? 'Pronto: o app agora planeja pela média da sua renda.' : 'Pronto: o app volta a usar a renda de cada mês.'); return true;
     case 'bas-sons': S.profile.prefs.sons = !basSomLigado(); touch('profile'); if (basSomLigado()) basSom('ok'); return true;
     case 'bas-importar': basIngAbrir(); return true;
     case 'bas-ig-t': case 'bas-ig-todos': case 'bas-ig-ok': case 'bas-ig-avancado': basIgAcao(act, ds); return true;

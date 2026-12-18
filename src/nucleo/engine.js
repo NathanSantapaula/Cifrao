@@ -1221,13 +1221,20 @@
     return { dia, diasMes: dm, mes: { receita: r2(+C.receita[m] || 0), gastosAteHoje: r2(+C.despesas[m] || 0), gastosFim, saldoFim }, ano: { saldoFim: r2(saldoFim + resto) } };
   }
   // quanto dá para gastar por dia até o fim do mês: orçamento do mês (ou renda menos a meta de aporte) menos o já gasto, pelos dias que faltam (hoje incluso)
+  // média da renda nos meses anteriores com renda (até n; sem nenhum, inclui o mês atual)
+  function rendaMedia(C, m, n = 6) {
+    const r = C.receita || []; const ant = []; for (let i = m - 1; i >= 0 && ant.length < n; i--) if (+r[i] > 0) ant.push(+r[i]);
+    if (!ant.length && +r[m] > 0) ant.push(+r[m]); return ant.length ? r2(sum(ant) / ant.length) : 0;
+  }
   function livreHoje(o) {
     const C = o.C; const m = o.hoje.mes; const dm = diasNoMes(o.hoje.ano, m); const dias = Math.max(1, dm - (+o.hoje.dia || 1) + 1);
     const orc = +(C.orcamento || [])[m] || 0; const base = orc > 0 ? 'orcamento' : 'sobra';
-    const limite = orc > 0 ? orc : (+C.receita[m] || 0) - (+(C.metaAporteMes || [])[m] || 0);
+    // renda que varia (freelancer): a base é a média dos últimos meses com renda (até 6), não o que entrou neste mês
+    const rendaMes = o.varia ? rendaMedia(C, m) : +C.receita[m] || 0;
+    const limite = orc > 0 ? orc : rendaMes - (+(C.metaAporteMes || [])[m] || 0);
     const restante = r2(limite - (+C.despesas[m] || 0));
     // contas fixas e parcelas do mês já estão inteiras em C.despesas: as não pagas (o.contas = contasMes) já ficam reservadas no restante
-    return { base, limite: r2(limite), restante, contasAPagar: o.contas ? o.contas.falta : null, diasRestantes: dias, porDia: restante > 0 ? r2(Math.floor(restante / dias * 100) / 100) : 0 };
+    return { base, limite: r2(limite), rendaBase: r2(rendaMes), restante, contasAPagar: o.contas ? o.contas.falta : null, diasRestantes: dias, porDia: restante > 0 ? r2(Math.floor(restante / dias * 100) / 100) : 0 };
   }
   // gastos que se repetem nos lançamentos (mesmo estabelecimento em minMeses meses ou mais); assinatura = valor quase igual (até 10%); jaFixo = já existe gasto fixo com esse nome
   function detectarRecorrentes(o) {
@@ -1306,9 +1313,9 @@
   function metaReserva(o) {
     const C = o.C; const ate = o.hoje ? o.hoje.mes + 1 : 12; const fx = (C.despCat && C.despCat.fixa) || z();
     const med = (arr) => { const v = arr.slice(0, ate).filter((x) => x > 0); return v.length ? sum(v) / v.length : 0; };
-    const base = med(fx) > 0 ? med(fx) : med(C.despesas); const n = o.meses || 6; const meta = r2(base * n); const atual = Math.max(0, +(o.reserva != null ? o.reserva : o.patrimonio) || 0);
+    const base = med(fx) > 0 ? med(fx) : med(C.despesas); const n = o.meses || (o.varia ? 12 : 6); /* renda que varia: 12 meses de reserva */ const meta = r2(base * n); const atual = Math.max(0, +(o.reserva != null ? o.reserva : o.patrimonio) || 0);
     return { gastoMedio: r2(base), meta, atual: r2(atual), cobertos: base > 0 ? r2(atual / base) : null, falta: r2(Math.max(0, meta - atual)), pct: meta > 0 ? Math.min(1, atual / meta) : 0,
-      objetivo: { tipo: 'reserva', nome: 'Reserva de emergência', modo: 'marco', valor: meta } };
+      meses: n, objetivo: { tipo: 'reserva', nome: 'Reserva de emergência', modo: 'marco', valor: meta } };
   }
 
   /* dias úteis no Brasil: fim de semana e feriados nacionais (fixos e os que dependem da Páscoa) não contam */
@@ -1397,7 +1404,7 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

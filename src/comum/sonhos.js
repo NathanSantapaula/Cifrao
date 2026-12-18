@@ -271,7 +271,7 @@ function viewFuturo() {
       ${passos ? `<ol class="ft-etapas" aria-label="Etapas do sonho">${passos}</ol>` : ''}
       ${prox ? `<p class="ft-prox">Próxima etapa: <b>${brl0(prox.valor)}</b> em ${esc(quando(prox.previsto))}</p>` : ''}</article>`;
   }).join('');
-  const R = E.metaReserva({ C, patrimonio: C.patrimonio[S.year === NOW_Y ? NOW_M : 11], hoje: { ano: hj.ano, mes: hj.mes } });
+  const R = E.metaReserva({ C, varia: !!S.profile.rendaVaria, patrimonio: C.patrimonio[S.year === NOW_Y ? NOW_M : 11], hoje: { ano: hj.ano, mes: hj.mes } });
   const temRes = objLista().some((g) => g.tipo === 'reserva');
   const res = R && R.meta > 0 ? `<section class="card ft-res"><div class="c-h"><h3>Reserva de emergência</h3></div>
     <p class="ft-num">${R.cobertos >= 6 ? '6+' : (R.cobertos || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} <small>${R.cobertos >= 6 ? 'meses cobertos: reserva completa' : 'de 6 meses cobertos'}</small></p>
@@ -288,6 +288,6 @@ function viewFuturo() {
     <div class="ft-duo">${res}${ano}</div>`;
 }
 function futReserva() {
-  const R = E.metaReserva({ C: S.C, patrimonio: S.C.patrimonio[S.year === NOW_Y ? NOW_M : 11], hoje: { ano: NOW_Y, mes: NOW_M } }); if (!R || !R.objetivo) return;
+  const R = E.metaReserva({ C: S.C, varia: !!S.profile.rendaVaria, patrimonio: S.C.patrimonio[S.year === NOW_Y ? NOW_M : 11], hoje: { ano: NOW_Y, mes: NOW_M } }); if (!R || !R.objetivo) return;
   S.profile.objetivos = (S.profile.objetivos || []).concat([R.objetivo]); objSalvar(); touch('profile'); render(); toast('Reserva criada como sonho.');
 }

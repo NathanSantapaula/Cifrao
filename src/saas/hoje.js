@@ -195,7 +195,7 @@ function hojeHtml() {
   const K = E.contasMes({ despesas: S.plan.despesas, carry: E.carryItems(S.plans, S.year), ano: S.year, mes: m });
   // mês corrente: previsão no ritmo de hoje e quanto dá para gastar por dia (E.previsaoMes / E.livreHoje)
   const agora = S.year === NOW_Y && m === NOW_M && E.previsaoMes; const hj = agora ? { ano: S.year, mes: m, dia: new Date().getDate() } : null;
-  const P = hj ? E.previsaoMes({ C, plan: S.plan, hoje: hj }) : null; const LV = hj ? E.livreHoje({ C, hoje: hj }) : null;
+  const P = hj ? E.previsaoMes({ C, plan: S.plan, hoje: hj }) : null; const LV = hj ? E.livreHoje({ C, varia: !!S.profile.rendaVaria, hoje: hj }) : null;
   const fim = P ? P.mes.saldoFim : sobra;
   const st = fim < 0 ? ['neg', `Atenção: ${mn} fecha no vermelho em ${brl0(-fim)}`] : uso > 1 ? ['warn', `Você passou do orçamento de ${mn}`] : uso > 0.85 ? ['warn', 'Perto do limite do orçamento'] : ['pos', 'Você está no ritmo'];
   const passos = proximosPassos();
