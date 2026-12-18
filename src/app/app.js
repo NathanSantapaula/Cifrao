@@ -65,7 +65,7 @@ const BAS_ANO_FICA = ['cartoes', 'cartao', 'categoria', 'entradas', 'carteira', 
 const basBarra = (f) => `<span class="bas-bar" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, f)) * 100).toFixed(1)}%"></i></span>`;
 const basCard = (corpo, cls) => `<section class="card bas-card${cls ? ' ' + cls : ''}">${corpo}</section>`;
 // estado vazio que ensina: o Cifrão, uma frase e (quando dá) um botão só, que leva a resolver
-const basVazio = (t, bt) => (bt ? `<div class="bas-vz2"><span class="bas-vz2-cif" aria-hidden="true"><span class="cifrao" data-volume></span></span><p>${t}</p><button type="button" class="btn primary bas-vz2-bt" ${bt[1]}>${bt[0]}</button></div>` : `<p class="bas-vz">${t}</p>`);
+const basVazio = (t, bt) => (bt ? `<div class="bas-vz2"><p>${t}</p><button type="button" class="btn primary bas-vz2-bt" ${bt[1]}>${bt[0]}</button></div>` : `<p class="bas-vz">${t}</p>`);
 const basIr = (t, o) => `data-act="bas-abrir" data-t="${t}"${['id', 'area', 'op', 'modo', 'mes', 'ativo'].map((k) => (o && o[k] != null ? ` data-${k}="${esc(o[k])}"` : '')).join('')}`;
 const basNome = (b, s) => `<span class="bas-n"><b>${b}</b>${s ? `<small>${s}</small>` : ''}</span>`;
 const basHoje = () => { const h = new Date(); return `${h.getFullYear()}-${pad2(h.getMonth() + 1)}-${pad2(h.getDate())}`; };
@@ -1459,21 +1459,16 @@ function basGastoPop(id, conta, mm) {
   const vz = l.conta && l.parcela ? { v: `${l.parcela.n}×`, c: `compra de ${brl0((+l.valor || 0) * l.parcela.n)}` }
     : l.conta ? { v: qt(mesesC.length || 1, 'mês', 'meses'), c: `${brl0(mesesC.length ? mesesC.reduce((t, v) => t + (+v || 0), 0) : +l.valor || 0)} no ano` }
     : { v: qt(iguais.length || 1, 'compra', 'compras'), c: `${brl0(iguais.length ? somaIg : +l.valor || 0)} gastos aqui no ano` };
-  const w = document.createElement('div'); w.className = 'bas-gp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Gasto: ${nome}`);
+  const w = document.createElement('div'); w.className = 'bas-gp bas-gp-cp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Gasto: ${nome}`);
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button>
     <div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
       <label class="bas-gp-ic bas-gp-ic-f" aria-label="Escolher uma imagem para ${esc(nome)}"><input type="file" accept="image/*" data-gfoto="${esc(basSemAcento(nome.trim()))}" hidden><span class="bas-gp-ic-cat">${basCatIc(l.area)}</span>${basGfImg(nome)}${basGfFoto(nome) ? `<button type="button" class="bas-gp-ic-x" data-act="bas-gfoto-tira" data-k="${esc(basSemAcento(nome.trim()))}" aria-label="Voltar ao ícone">${I.x}</button>` : '<i class="bas-gp-ic-mais" aria-hidden="true">' + I.plus + '</i>'}</label>
       <p class="bas-gp-q">${esc(nome)} · ${esc(l.area || 'Sem categoria')}</p>
       ${l.estorno ? `<p class="bas-gp-v bas-gp-v-est">${basCent(+l.estorno.valor || 0)}</p><p class="bas-gp-est">Estornado · o dinheiro voltou para a conta</p>` : `<p class="bas-gp-v">${basCent(+l.valor || 0)}</p>`}
-      <div class="bas-gp-fenda"><span class="bas-gp-boca" aria-hidden="true"><i></i></span><div class="bas-gp-saida"><div class="bas-gp-papel">
-        <div class="nf${l.estorno ? ' nf-est' : ''}">${l.estorno ? '<i class="nf-carimbo" aria-hidden="true">Estornado</i>' : ''}
-          <header class="nf-top">${logoMarca('nf-logo')}<small>${l.estorno ? 'Gasto estornado' : 'Comprovante de gasto'}</small></header>
-          <ul class="nf-l">${lin('Data', l.conta ? `${esc(cap(MES_LONGO[l.mm]))} de ${S.year}` : esc(cap(data.replace('-feira', ''))))}${lin('Instituição', inst ? `${instIcone(l.inst)} ${esc(inst[1])}` : 'Não informada')}${lin('Categoria', esc(l.area || 'Sem categoria'))}${lin('Tipo', l.conta ? (l.parcela ? `Parcela ${l.parcela.i} de ${l.parcela.n}` : 'Conta fixa do mês') : fixo ? 'Conta do mês' : 'Gasto do dia')}
-            ${(() => { const o = orgRecibo(l); return `<li class="nf-li-or"><span>Origem</span><b><i class="nf-st ${o.c}">${esc(o.k)}</i>${esc(o.t)}<em>${esc(o.s)}</em></b></li>`; })()}</ul>
-          ${l.estorno ? `<ul class="nf-l nf-l-est">${lin('Enviado', basCent(+l.estorno.valor || 0))}${lin('Voltou em', esc((() => { const ed = String(l.estorno.data || ''); if (ed.length === 7) return cap(MES_LONGO[+ed.slice(5) - 1] || ''); const d2 = new Date(ed + 'T12:00:00'); return isNaN(d2) ? '–' : d2.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); })()), 'nf-pos')}${lin('Conta no seu mês', 'R$ 0,00')}</ul>` : ''}
-          ${l.estorno ? '' : `<div class="nf-num"><span><b>${Math.round(parte * 100)}%</b><small>do total de ${MES_LONGO[m].toLowerCase()}</small></span><span><b>${vz.v}</b><small>${vz.c}</small></span></div>`}
-        </div>
-      </div></div><span class="bas-gp-labio" aria-hidden="true"></span></div>
+      <ul class="card bas-gp-l">${lin('Data', l.conta ? `${esc(cap(MES_LONGO[l.mm]))} de ${S.year}` : esc(cap(data.replace('-feira', ''))))}${lin('Instituição', inst ? `${instIcone(l.inst)} ${esc(inst[1])}` : 'Não informada')}${lin('Categoria', esc(l.area || 'Sem categoria'))}${lin('Tipo', l.conta ? (l.parcela ? `Parcela ${l.parcela.i} de ${l.parcela.n}` : 'Conta fixa do mês') : fixo ? 'Conta do mês' : 'Gasto do dia')}
+        ${(() => { const o = orgRecibo(l); return `<li><span>Origem</span><b>${esc(o.t)}<em>${esc(o.k)}${o.s ? ` · ${esc(o.s)}` : ''}</em></b></li>`; })()}
+        ${l.estorno ? `${lin('Enviado', basCent(+l.estorno.valor || 0))}${lin('Voltou em', esc((() => { const ed = String(l.estorno.data || ''); if (ed.length === 7) return cap(MES_LONGO[+ed.slice(5) - 1] || ''); const d2 = new Date(ed + 'T12:00:00'); return isNaN(d2) ? '–' : d2.toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' }); })()), 'bas-gp-pos')}${lin('Conta no seu mês', 'R$ 0,00')}` : ''}</ul>
+      ${l.estorno ? '' : `<div class="bas-gp-nums"><div class="card"><small>Peso no mês</small><b>${Math.round(parte * 100)}%</b><span>do total de ${MES_LONGO[m].toLowerCase()}</span></div><div class="card"><small>${l.conta && l.parcela ? 'Parcelas' : l.conta ? 'Meses' : 'Compras'}</small><b>${vz.v}</b><span>${vz.c}</span></div></div>`}
       <div class="bas-gp-as">${l.conta ? '' : `<button data-act="bas-estorno" data-id="${esc(l.id)}">${l.estorno ? 'Desfazer estorno' : 'Foi estornado'}</button>`}<button ${l.conta ? basIr('conta', { id: l.id }) : basIr('gasto', { id: l.id })}>${I.edit}Editar</button><button ${basIr('categoria', { area: l.area })}>${I_RAIOX}Ver a categoria</button></div>
     </div>`;
   document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
@@ -4014,7 +4009,7 @@ function basTelaProventos() {
     <div class="bas-pv2-g" role="group" aria-label="Proventos mês a mês. Toque num mês.">${barras}</div>`}
   </div><div class="bas-gt-folha">
     <div class="bas-pg-per bas-gt-acoes">${S.plan.ativos.length ? `<button class="bas-circ bas-en-bt" ${basIr('provento')}>${I.plus}<span>Registrar</span></button>` : `<button class="bas-circ bas-en-bt" data-act="bas-importar">${I_IMP}<span>Importar</span></button>`}</div>
-    ${L.length ? basSecao(`Quem pagou ${frase}`, `<small class="bas-pv2-q">${L.length} ${L.length === 1 ? 'ativo' : 'ativos'}</small>`, `<ul class="card bas-pv2-ls">${L.map(linha).join('')}</ul>`) : basCard(basVazio(`Nenhum provento ${frase}.`, S.plan.ativos.length ? ['Registrar provento', basIr('provento')] : null))}
+    ${L.length ? basSecao(`Quem pagou ${frase}`, `<small class="bas-pv2-q">${L.length} ${L.length === 1 ? 'ativo' : 'ativos'}</small>`, `<ul class="card bas-pv2-ls">${L.map(linha).join('')}</ul>`) : basCard(`<div class="bas-vz2"><p>Nenhum provento ${frase}</p><small>${S.plan.ativos.length ? 'Quando um ativo seu pagar, toque em Registrar.' : 'Cadastre seus ativos na Carteira para anotar o que eles pagam.'}</small></div>`)}
   </div></div>`;
 }
 // aportes mês a mês, no visual dos Proventos: o total do período (ou do mês tocado), as barras do ano (resgate em vermelho)
