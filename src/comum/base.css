@@ -3807,6 +3807,21 @@ button.fam-w { border: 0; }
 .fam-ps-n { flex: 1; display: grid; min-width: 0; } .fam-ps-n small { opacity: .55; font-size: .8rem; }
 .fam-ps-v { display: grid; text-align: right; } .fam-ps-v b { font-variant-numeric: tabular-nums; } .fam-ps-v small { opacity: .5; font-size: .72rem; }
 .fam-mais { --fc: var(--accent); } .fam-mais > .av { font-size: 1.5em; font-weight: 400; }
+/* widget Família pequeno: rostos com o nome embaixo e o + ao lado, centralizados; no topo do Início ficam na emenda do azul com a folha */
+.fam-mini { display: flex; justify-content: center; align-items: flex-start; gap: 10px; padding: 2px 0 4px; }
+.fam-mini-b { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fam-mini-b > .fam-av.g { width: 46px; height: 46px; padding: 2.5px; box-shadow: 0 0 0 2.5px var(--bg), 0 10px 22px -8px rgba(0, 0, 0, .5); transition: transform .2s; }
+.fam-mini-b:active > .fam-av { transform: scale(.94); }
+.fam-mini-b > span:last-child { max-width: 56px; overflow: hidden; font-size: .72rem; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; opacity: .8; }
+.fam-mini-add > .fam-av.g { width: 40px; height: 40px; margin: 3px 0; padding: 0; color: #fff; /* o mesmo vidro do olho e dos ajustes */
+  background: linear-gradient(155deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .08) 42%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .14));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(255, 255, 255, .16), inset 1px 0 0 rgba(255, 255, 255, .2), inset -1px 0 0 rgba(255, 255, 255, .1), inset 0 0 14px rgba(255, 255, 255, .1), 0 8px 20px -10px rgba(0, 0, 30, .55);
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.fam-mini-add > .fam-av > .av { background: none; color: inherit; box-shadow: none; font-size: 1.35em; }
+:root[data-theme="light"] .bas-secs:not(.fam-topo) .fam-mini-add > .fam-av.g { color: var(--ink); background: color-mix(in srgb, var(--ink) 6%, transparent); }
+.bas[data-aba="inicio"] .bas-secs > .bas-sec.t-p[data-sec="familia"] { grid-column: 1 / -1; } /* a fileira de rostos ocupa a largura toda, mesmo pequena */
+.bas-secs.fam-topo > .bas-alca { display: none; }
+.bas-secs.fam-topo > .bas-sec[data-sec="familia"] { position: relative; z-index: 3; margin-top: -45px; }
 .fam-ps-add .fam-ps-n b { color: var(--accent); }
 .fam-modos { margin: 4px 4px 14px; }
 .fam-modo-l { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }

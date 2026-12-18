@@ -108,6 +108,12 @@ function famResumoHtml(de, ate) {
   return `<div class="fam-wt">${famPilha(famMembros(), 4, 'g')}<span class="fam-wt-n"><small>Gastos da família</small><b>${brl0(D.total)}</b></span></div>${famBarraHtml(D)}${famAcertoHtml(D, true)}`;
 }
 
+// widget pequeno: só os rostos com o nome embaixo e o + ao lado, centralizados
+function famMiniHtml() {
+  const ms = famMembros().slice(0, 4); // até 4 rostos e o +: cabe em 360 px
+  return `<div class="fam-mini" role="group" aria-label="Família">${ms.map((m) => `<button class="fam-mini-b" ${m.lig ? basIr('familia') : basIr('familia-pessoa', { id: m.id })}>${famAv(m, 'g')}<span>${esc(famPrim(m))}</span></button>`).join('')}
+    <button class="fam-mini-b fam-mini-add" ${basIr('familia')} aria-label="Adicionar ou ver a família"><span class="fam-av g fam-mais" aria-hidden="true"><span class="av">+</span></span><span>&nbsp;</span></button></div>`;
+}
 /* ---------- Juntar contas (fase 2, migration 012): convite por link, leitura nos dois sentidos, ninguém grava no do outro ---------- */
 const I_FAM_JUNTAR = ic('<g fill="currentColor" stroke="none"><circle cx="9" cy="7.6" r="3.6"/><path d="M2.6 18.6c0-3.5 2.9-6.4 6.4-6.4s6.4 2.9 6.4 6.4c0 .8-.6 1.4-1.4 1.4H4c-.8 0-1.4-.6-1.4-1.4z"/><circle cx="16.6" cy="8.4" r="2.9" opacity=".55"/><path opacity=".55" d="M16.6 12.6c2.7 0 4.8 2.2 4.8 4.9 0 .8-.6 1.4-1.4 1.4h-2.9c.1-.4.1-.8.1-1.2 0-1.9-.7-3.6-1.9-4.9.4-.1.8-.2 1.3-.2z"/></g>');
 // lê as ligações e os planos de quem está ligado; cada conta junta vira uma pessoa da família (só leitura)

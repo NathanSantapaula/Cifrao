@@ -394,11 +394,11 @@ const basOculto = (aba, id) => { if (basIndFixo(id)) return false; if (((S.profi
 const BAS_GRUPOS = [['mes', 'Dinheiro do mês'], ['sonhos', 'Sonhos'], ['inv', 'Investimentos'], ['cart', 'Cartões'], ['atalho', 'Atalhos'], ['cifrao', 'Do Cifrão'], ['mais', 'Para acompanhar']];
 const BAS_WG = { gastomes: ['mes', 'pmg'], entrou: ['mes', 'pm'], proximas: ['mes', 'mp'], resumo: ['mes', 'm'], calendario: ['mes', 'm'], limite: ['mes', 'm'], contas: ['mes', 'm'], semana: ['mes', 'm'], maior: ['mes', 'm'],
   sonho: ['sonhos', 'mp'], disp: ['inv', 'mp'], patrimonio: ['inv', 'pmg'], meta: ['inv', 'm'], historico: ['inv', 'm'], proventos: ['inv', 'm'], cartao: ['cart', 'pm'], cartoes: ['cart', 'm'], adicionar: ['atalho', 'pm'], indique: ['cifrao', 'mg'],
-  saude: ['mais', 'm'], aviso: ['mais', 'm'], globo: ['mais', 'm'], seqinv: ['inv', 'pm'], poupanca: ['mes', 'pm'], limiteuso: ['mes', 'pm'], fluxo: ['mes', 'mp'], categorias: ['mes', 'mp'] };
+  saude: ['mais', 'm'], familia: ['mais', 'mp'], aviso: ['mais', 'm'], globo: ['mais', 'm'], seqinv: ['inv', 'pm'], poupanca: ['mes', 'pm'], limiteuso: ['mes', 'pm'], fluxo: ['mes', 'mp'], categorias: ['mes', 'mp'] };
 const BAS_TAM_N = { p: 'Pequeno', m: 'Médio', g: 'Grande' };
 const basTamDe = (aba, id) => { if (aba !== 'inicio') return 'm'; const t = (BAS_WG[id] || [, 'm'])[1]; const v = ((S.profile.basTam || {})[aba] || {})[id]; return v && t.includes(v) ? v : t[0]; };
 function basOrdenar(aba, html) {
-  const ids = basOrdemDe(aba).filter((id) => html[id] && !basOculto(aba, id)); const ps = ids.filter((id) => basTamDe(aba, id) === 'p'); const so = ps.length % 2 ? ps[ps.length - 1] : null; // pequeno sozinho estica
+  const ids = basOrdemDe(aba).filter((id) => html[id] && !basOculto(aba, id)); const ps = ids.filter((id) => basTamDe(aba, id) === 'p' && id !== 'familia'); const so = ps.length % 2 ? ps[ps.length - 1] : null; // pequeno sozinho estica
   return ids.map((id) => `<div class="bas-sec t-${basTamDe(aba, id)}${id === so ? ' so' : ''}" data-sec="${id}">${html[id]}</div>`).join('');
 }
 // põe ou tira um widget da tela, só no perfil (quem chama cuida da tela); ao pôr, ele vai para o fim dos que estão na tela
@@ -460,9 +460,10 @@ function basSecsInicio() {
   const ativ = ents.concat(basLancJan().slice(0, 6).map(basLancLinha)).slice(0, 7);
   secs.atividade = basSecao(j.n === 1 ? 'Atividade do mês' : 'Atividade do período', '<button class="lnk strong" data-act="bas-aba" data-v="gastos">Ver tudo</button>', ativ.length ? `<ul class="bas-ativ">${ativ.join('')}</ul>` : basCard(basVazio(voz('bas_vazio'), ['Anotar o primeiro gasto', basIr('gasto')])));
   basExtrasInicio(secs); basWidgetsInicio(secs); basWidgetsNovos(secs);
-  secs.familia = famAtiva() ? `<button class="card bas-card fam-w" ${basIr('familia')} aria-label="Família: quem gastou o quê"><span class="fam-w-t"><b>Família</b><small>${j.n === 1 ? esc(MES_LONGO[j.de]) : 'no período'}</small>${I.chev}</span>${famResumoHtml(j.de, j.ate)}</button>` : '';
+  secs.familia = !famAtiva() ? '' : basTamDe('inicio', 'familia') === 'p' ? famMiniHtml() : `<button class="card bas-card fam-w" ${basIr('familia')} aria-label="Família: quem gastou o quê"><span class="fam-w-t"><b>Família</b><small>${j.n === 1 ? esc(MES_LONGO[j.de]) : 'no período'}</small>${I.chev}</span>${famResumoHtml(j.de, j.ate)}</button>`;
   return secs;
 }
+const BAS_SOBE = ['sonho', 'disp', 'sequencia', 'saude', 'globo', 'limite', 'meta', 'historico', 'aviso', 'ritmo', 'maior', 'resumo']; // widgets que sobem sobre o azul quando são o primeiro
 function basInicio() {
   document.documentElement.classList.toggle('bas-sem-arte', S.profile.basArte === false);
   const secs = basSecsInicio(); const hr = new Date().getHours(); const fase = hr >= 5 && hr < 12 ? 'manha' : hr >= 12 && hr < 18 ? 'tarde' : 'noite';
@@ -470,8 +471,9 @@ function basInicio() {
     ${basTopo()}
     ${basFraseHtml()}
     </section>`;
-  const sobe = ['sonho', 'disp', 'sequencia', 'saude', 'globo', 'limite', 'meta', 'historico', 'aviso', 'ritmo', 'maior', 'resumo'].includes(basOrdemDe('inicio').find((id) => !basOculto('inicio', id)));
-  return `${hero.replace('class="bas-noite"', `class="bas-noite${sobe ? ' sobe' : ''}"`)}<div class="bas-secs${sobe ? ' sobe' : ''}"><button class="bas-alca" aria-label="Mostrar ou esconder a frase"></button>${trilhaHtml()}${basOrdenar('inicio', secs)}<button class="bas-addw" data-act="bas-galeria">${I.plus}<span>Adicionar widgets</span></button></div>`;
+  const pri = basOrdemDe('inicio').find((id) => secs[id] && !basOculto('inicio', id)); const famTopo = pri === 'familia' && basTamDe('inicio', 'familia') === 'p'; // a fileira de rostos fica na emenda do azul com o preto
+  const sobe = !famTopo && BAS_SOBE.includes(basOrdemDe('inicio').find((id) => !basOculto('inicio', id)));
+  return `${hero.replace('class="bas-noite"', `class="bas-noite${sobe ? ' sobe' : ''}"`)}<div class="bas-secs${sobe ? ' sobe' : ''}${famTopo ? ' fam-topo' : ''}"><button class="bas-alca" aria-label="Mostrar ou esconder a frase"></button>${trilhaHtml()}${basOrdenar('inicio', secs)}<button class="bas-addw" data-act="bas-galeria">${I.plus}<span>Adicionar widgets</span></button></div>`;
 }
 // frases do Início: uma sorteada a cada vez que o app abre. Cada linha mistura texto e balões ([emojis]); todas alinhadas à esquerda
 const BAS_FRASES = [

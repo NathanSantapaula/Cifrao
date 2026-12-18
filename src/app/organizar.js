@@ -28,7 +28,13 @@
 
   // pinta o modo de edição depois de cada desenho da tela
   // número ímpar de pequenos: o último estica para a largura toda, para não sobrar buraco do lado
-  function solo() { const ps = secs().filter((x) => x.classList.contains('t-p')); ps.forEach((x, i) => x.classList.toggle('so', ps.length % 2 === 1 && i === ps.length - 1)); }
+  // Início: o primeiro widget decide se sobe sobre o azul ou, se for a Família pequena, fica na emenda (como no basInicio)
+  function topo() {
+    const L = lista(); if (!L || aba() !== 'inicio' || !L.classList.contains('bas-secs')) return; const f = secs()[0]; if (!f) return;
+    const ft = f.dataset.sec === 'familia' && f.classList.contains('t-p'); const sb = !ft && BAS_SOBE.includes(f.dataset.sec);
+    L.classList.toggle('fam-topo', ft); L.classList.toggle('sobe', sb); const h = document.querySelector('.bas-noite'); if (h) h.classList.toggle('sobe', sb);
+  }
+  function solo() { topo(); const ps = secs().filter((x) => x.classList.contains('t-p') && x.dataset.sec !== 'familia'); ps.forEach((x, i) => x.classList.toggle('so', ps.length % 2 === 1 && i === ps.length - 1)); }
   function decora() {
     solo(); const on = editando(); document.documentElement.classList.toggle('bas-edita', !!on);
     if (!on) { document.querySelectorAll('.bas-ed-x, .bas-ed-t, .bas-ed-pe').forEach((x) => x.remove()); return; }
