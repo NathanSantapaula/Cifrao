@@ -8,7 +8,7 @@ body {
   --vd-tom: var(--bas-tom-1, var(--accent)); --vd-tom-2: var(--bas-ciano-2, var(--accent-2, var(--accent)));
   --vd-bg: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .3), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .34) 0%, rgba(255, 255, 255, .1) 45%, transparent 70%),
     radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--vd-tom) 6%, transparent), transparent 70%), radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 6%, transparent), transparent 70%), rgba(255, 255, 255, .5);
-  --vd-bt: var(--vd-bg); --vd-borda: rgba(255, 255, 255, .7); --vd-rf: .16;
+  --vd-bt: var(--vd-bg); --vd-borda: rgba(255, 255, 255, .7); --vd-rf: .09;
   --vd-luz: inset 0 1px 1px rgba(255, 255, 255, .9), inset 0 -1px 1px rgba(255, 255, 255, .45), inset 0 0 0 .5px rgba(17, 19, 24, .05);
   --vd-sombra: 0 1px 2px rgba(17, 19, 24, .04), 0 16px 30px -20px color-mix(in srgb, var(--vd-tom) 25%, rgba(17, 19, 24, .25));
   --vd-desfoque: blur(14px) saturate(1.6);
@@ -17,7 +17,7 @@ body {
 :root[data-theme="oled"] body {
   --vd-bg: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .06), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .05) 0%, rgba(255, 255, 255, .01) 40%, transparent 60%),
     radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--vd-tom) 10%, transparent), transparent 70%), radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 6%, transparent), transparent 70%), rgba(24, 27, 38, .5);
-  --vd-borda: rgba(255, 255, 255, .1); --vd-rf: .04;
+  --vd-borda: rgba(255, 255, 255, .1); --vd-rf: .025;
   --vd-luz: inset 0 1px 1px rgba(255, 255, 255, .16), inset 0 -16px 30px -20px color-mix(in srgb, var(--vd-tom) 14%, transparent);
   --vd-sombra: 0 1px 2px rgba(0, 0, 0, .4), 0 18px 36px -26px color-mix(in srgb, var(--vd-tom) 30%, transparent);
   --vd-folha: radial-gradient(38% 18% at 55% 0%, rgba(255, 255, 255, .1), transparent 72%), linear-gradient(170deg, rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .015) 35%, transparent 60%), radial-gradient(70% 40% at 0% 0%, color-mix(in srgb, var(--vd-tom) 16%, transparent), transparent 70%), radial-gradient(60% 40% at 100% 100%, color-mix(in srgb, var(--vd-tom-2) 8%, transparent), transparent 70%), rgba(12, 13, 18, .9);
@@ -25,15 +25,15 @@ body {
 
 /* superfícies: cartões, widgets, janelas e folhas */
 :root body :is(.card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .npop, .infotip, #infotip, .pcal-tip, .toast, .wg-barra, .dr-sec, .adm-grupo, .ob-card, .busca-it, .sa-c, .bas-ap3-gr):not(.bas-hero):not(.v-foto):not(.v-3d):not(.hero-3d):not(.idp):not(.ia-pensa):not([class*="bas-cc"]):not([class*="bas-mx"]):not(.sa-escuro):not(.pop-dlg > .card) {
-  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-bg) !important; border: 1px solid var(--vd-borda) !important; background-clip: padding-box !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), var(--vd-bg) !important; border: 1px solid var(--vd-borda) !important; background-clip: padding-box !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
   box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
 /* a janela inteira já é vidro: o cartão de dentro fica transparente para não dobrar */
 :root body dialog .card, :root body .pop-dlg > .card { background: transparent !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 
 /* botões e campos: a pílula de vidro dos botões redondos */
-:root body :is(.btn:not(.primary):not(.danger):not(.link), .chip, .np-chip, .bas-chip > span, .seg, .year-pill, .hp-btn, .hist-btn, .sa-lk, .sa-seg, .sa-cat, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([data-ia-busca]):not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *), select:not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *), textarea:not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *)) {
-  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-bt) !important; border-color: var(--vd-borda) !important;
+:root body :is(.btn:not(.primary):not(.danger):not(.link), .chip, .np-chip, .bas-chip > span, .seg, .year-pill, .hp-btn, .hist-btn, .sa-lk, .sa-seg, .sa-cat, .bas-mvp-b, input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="color"]):not([type="file"]):not([data-ia-busca]):not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *), select:not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *), textarea:not(:is(.ia-f, .ia-dv-b, .of-busca, .bas-vl-in, .bas-al-in, .bas-jc-in, .bas-meta-m, .bas-dv-b, .bas-iax-f, .bas-gf-vin, .bas-gf-parc, .bas-ef-fn, .bas-oi-v, .bas-oi-in, .bas-mvp-b, .bas-sn2-val, .bas-sm2-v, .bas-ae2-nome, .bas-mt-m, .sa-busca, .obc-in, .topo-busca) *)) {
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), var(--vd-bt) !important; border-color: var(--vd-borda) !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
   box-shadow: var(--vd-luz), 0 1px 2px rgba(0, 0, 0, .06) !important; }
 /* o botão principal: vidro tingido na cor de destaque, com a borda de luz */
@@ -47,29 +47,29 @@ body {
 
 /* folhas que sobem (comprovante do gasto, período, escolhas): vidro mais espesso, porque cobrem a tela */
 :root body :is(.bas-gp-f, .bas-pop-f, .bas-pp-f, .bas-pg2-f, .bas-ef-shf) {
-  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-folha) !important; -webkit-backdrop-filter: blur(60px) saturate(1.6); backdrop-filter: blur(60px) saturate(1.6);
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), var(--vd-folha) !important; -webkit-backdrop-filter: blur(60px) saturate(1.6); backdrop-filter: blur(60px) saturate(1.6);
   box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
 @media (prefers-reduced-transparency: reduce) { :root body :is(.bas-gp-f, .bas-pop-f, .bas-pp-f, .bas-pg2-f, .bas-ef-shf) { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* bolhas e pílulas dentro das folhas (ícone do gasto, anos, fichas de entrou/saiu) */
 :root body :is(.bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span) {
-  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-bt) !important; border: 1px solid var(--vd-borda) !important; background-clip: padding-box !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), var(--vd-bt) !important; border: 1px solid var(--vd-borda) !important; background-clip: padding-box !important;
   -webkit-backdrop-filter: blur(14px) saturate(190%); backdrop-filter: blur(14px) saturate(190%);
   box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
 @media (prefers-reduced-transparency: reduce) { :root body :is(.bas-gp-ic, .bas-ap3-anos, .bas-ap3-ch > span) { background: var(--surface) !important; -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* detalhes redondos (bolhas de ícone das categorias, setas, +, x, fichas): cada um mantém a sua cor e ganha o mesmo
    vidro por cima: luz fraca no alto, borda de luz, o reflexo que passa ao rolar e desfoque */
-:root body :is(.bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) {
-  background-image: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), radial-gradient(60% 40% at 50% 0%, rgba(255, 255, 255, calc(var(--vd-rf) * 1.2)), transparent 75%) !important;
+:root body :is(.obj-ic, .bas-ev-pct, .bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) {
+  background-image: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), radial-gradient(60% 40% at 50% 0%, rgba(255, 255, 255, calc(var(--vd-rf) * 1.2)), transparent 75%) !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
   box-shadow: var(--vd-luz), 0 6px 14px -8px rgba(0, 0, 0, .3) !important; }
-@media (prefers-reduced-transparency: reduce) { :root body :is(.bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) { -webkit-backdrop-filter: none; backdrop-filter: none; } }
+@media (prefers-reduced-transparency: reduce) { :root body :is(.obj-ic, .bas-ev-pct, .bas-catic-i, .bas-ap3-seta, .bas-lim-add button, .an-st i, .bas-ini, .bas-wr-x, .bas-gx-bt, .bas-pm-g button, .bas-ult-ic, .bas-rc-novo i, .bas-pf-pen, .bas-iax-mais, .bas-iax-ca, .bas-pi-b, .bas-dp3-st, .bas-gv-ic, .bas-gp-x, .bas-pp-x, .bas-ccn-b, .bas-gf-parc button, .bas-gf-c > span, .bas-gf-b > span, .bas-pv2-ini, .bas-at-seg, .bas-at-mi, .bas-al-st, .bas-al-seg, .bas-al-at button, .bas-oi-at button, .bas-ct-mais, .bas-inv-mes span, .bas-inv-mais, .bas-ig-como i, .bas-ig-arq label, .bas-ig-pl, .bas-cat-ed, .bas-ef-src-b, .bas-ef-aj, .bas-sa-ic, .bas-ph-ir, .bas-voz-lado, .bas-rl-pill, .bas-pl-st, .bas-sne-del, .bas-rs-seg, .bas-ah2-anos button, .bas-sn2-anos button, .bas-pp-anos button, .bas-sne-pz button, .ent-st, .np-chip, .c-def) { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 
 /* botões da folha (Alvos, Onde investir, Registrar, Proventos, Carteira...), abas internas (Classes | Produtos | Ativos)
    e a lupa: o mesmo vidro das superfícies, sem o brilho que anda sozinho */
 :root:root:root:root body :is(.bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl), .bas-gp-as button, .bas-ct-lupa, .seg button.on, .seg button[aria-pressed="true"]) {
-  color: var(--lg-txt, var(--ink)) !important; border: 1px solid var(--vd-borda) !important; background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 18%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 18%)), var(--vd-bt) !important; background-clip: padding-box !important; animation: none !important;
+  color: var(--lg-txt, var(--ink)) !important; border: 1px solid var(--vd-borda) !important; background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), var(--vd-bt) !important; background-clip: padding-box !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque); box-shadow: var(--vd-luz), var(--vd-sombra) !important; }
 :root:root:root:root body .seg button.on, :root:root:root:root body .seg button[aria-pressed="true"] { background-color: rgba(255, 255, 255, .12) !important; }
 /* tela do cartão: a folha atrás dos cartões de vidro fica transparente (era preto fosco) */
@@ -77,3 +77,26 @@ body {
 
 /* alça das folhas: só o traço; a faixa cinza que ficava atrás dele (::before) cobria o vidro do topo */
 :root body .bas-gp-alca::before { content: none !important; display: none !important; }
+
+/* botões azuis (Salvar, Criar, Usar...): o mesmo vidro, tingido no azul da cor de destaque */
+:root:root:root body .btn.primary { color: #fff !important; border: 1px solid rgba(255, 255, 255, .22) !important; background-clip: padding-box !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), radial-gradient(40% 60% at 50% 0%, rgba(255, 255, 255, .22), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .16) 0%, rgba(255, 255, 255, .03) 45%, transparent 70%), color-mix(in srgb, var(--accent) 84%, transparent) !important;
+  -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .4), inset 0 -12px 22px -14px rgba(0, 0, 40, .4), 0 14px 28px -18px color-mix(in srgb, var(--accent) 60%, transparent) !important; }
+
+/* widgets do Início todos iguais: sem o brilho colorido próprio no canto (Cartão, Gasto e Entrou do mês, Patrimônio) */
+:root body .card.bas-wg::before { content: none !important; }
+
+/* bolhas dos emojis da frase do Início: o mesmo vidro do + da Família */
+:root body .bas-fr-b { background: linear-gradient(155deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .08) 42%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .14)) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(255, 255, 255, .16), inset 1px 0 0 rgba(255, 255, 255, .2), inset -1px 0 0 rgba(255, 255, 255, .1), inset 0 0 14px rgba(255, 255, 255, .1), 0 8px 20px -10px rgba(0, 0, 30, .55) !important;
+  -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+.fam-mais > .av { display: grid; place-items: center; line-height: 0; } .fam-mais > .av svg { display: block; }
+
+/* o reflexo acompanha a rolagem quadro a quadro, pelo próprio navegador (sem atraso); vidro.js só cobre quem não tem isso */
+@property --r { syntax: '<number>'; inherits: false; initial-value: 130; }
+@keyframes vd-rf { from { --r: -30; } to { --r: 130; } }
+@supports (animation-timeline: view()) { @media (prefers-reduced-motion: no-preference) {
+  :root:root:root:root body :is(.card:not(.bas-sdx-i):not(.cart-exp-card), .sa-c, .bas-ap3-gr, .btn, .seg, .chip, .np-chip, .bas-mvp-b, .obj-ic, .bas-ev-pct, .bas-catic-i, .bas-ult-ic, .bas-ini, .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl), .bas-ct-lupa) {
+    animation: vd-rf linear both !important; animation-timeline: view() !important; }
+} }

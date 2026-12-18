@@ -64,7 +64,7 @@ async function pgVolta() {
    Vale só neste navegador (sessionStorage); não muda o plano de ninguém no banco. Para deixar uma mudança de recurso valendo
    para todos, copie o resultado para "recursos" no config.js. */
 const TESTE_K = 'fp:teste';
-const testePermitido = () => (typeof Store !== 'undefined' && Store.mode === 'local') || !!(typeof S !== 'undefined' && S.isAdmin);
+const testePermitido = () => false; // desligado a pedido do Nathan (12/2026): o botão Teste some e nenhuma troca de plano de teste vale
 function testeEstado() { if (!testeEstado.v) { try { testeEstado.v = JSON.parse(sessionStorage.getItem(TESTE_K) || 'null'); } catch (e) { /* ignora */ } testeEstado.v = Object.assign({ plano: '', recursos: {}, aberto: false }, testeEstado.v || {}); } return testeEstado.v; }
 function testeGravar() { try { sessionStorage.setItem(TESTE_K, JSON.stringify(testeEstado())); } catch (e) { /* ignora */ } }
 const TESTE_NOMES = { fluxo: 'Entradas, gastos e Hoje', orcamento: 'Orçamento e limites', ingestao: 'Importar extrato (CSV/OFX)', backup: 'Baixar meus dados', investimentos: 'Aportes e investimentos', proventos: 'Proventos',
