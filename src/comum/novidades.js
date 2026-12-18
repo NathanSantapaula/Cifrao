@@ -234,29 +234,30 @@ function nv4Cena(k, D) {
       } };
   }
   if (k === 'sonho') {
-    // a rota do sonho: o avião (o objeto 3D do app) está hoje; o destino fica na data em que chega; guardar mais traz o destino para perto
+    // roleta de sonhos: os objetos 3D do app passam girando, param na viagem e ela sobe grande; depois, guardar mais faz chegar antes
     const ano = new Date().getFullYear(); const dt = (m) => `${MES_LONGO[((m % 12) + 12) % 12].slice(0, 3)} ${ano + Math.floor(m / 12)}`; const m0 = 38, m1 = 27;
-    const X0 = 60, Y0 = 168, x2 = (m) => 110 + (m / m0) * 172; const rota = (m) => { const x = x2(m); return `M${X0} ${Y0} Q${((X0 + x) / 2).toFixed(1)} ${(Y0 - 230).toFixed(1)} ${x.toFixed(1)} ${Y0}`; };
-    return { h: 'Quanto falta<br>para o seu sonho?', leg: 'Guarde um pouco mais e o seu sonho <em>chega meses antes</em>.', dur: 9400,
-      html: `<div class="nv4-tela sn3"><header><span><small>Seu sonho</small><b>Viagem ao Japão</b></span><em class="nv4-ex">exemplo</em></header>
+    const OB = [['imovel', 'Casa própria'], ['carro', 'Carro novo'], ['viagem', 'Viagem'], ['casamento', 'Casamento'], ['aposentadoria', 'Aposentadoria'], ['educacao', 'Estudos']];
+    const L = Array.from({ length: 24 }, (_, i) => OB[i % OB.length]); const alvo = 20; // L[20] = viagem
+    return { h: 'Quanto falta<br>para o seu sonho?', leg: 'Escolha o sonho e veja <em>quando ele chega</em>. Guardando mais, chega antes.', dur: 10200,
+      html: `<div class="nv4-tela sn3"><header><span><small>Seu sonho</small><b data-sn>Qual é o seu sonho?</b></span><em class="nv4-ex">exemplo</em></header>
         <div class="nv4-sn3-v"><b data-g>${brl0(0)}</b><span>de ${brl0(30000)}</span><em data-pc>0%</em></div><i class="nv4-sn3-bar"><s></s></i>
-        <div class="nv4-sn3-mapa"><svg viewBox="0 0 330 190"><path class="nv4-sn3-r" data-r d="${rota(m0)}"/><path class="nv4-sn3-rv" data-rv d="${rota(m0)}"/></svg>
-          <img class="nv4-sn3-av" src="assets/img/o3/viagem.png?v=4" alt=""><span class="nv4-sn3-hoje">Hoje</span>
-          <span class="nv4-sn3-pin" style="--x:${x2(m0).toFixed(1)}px"><i></i><b>Japão</b><small data-dt>${dt(m0)}</small></span></div>
+        <div class="nv4-sn3-mapa"><i class="nv4-sn3-halo"></i><i class="nv4-sn3-base"></i><div class="nv4-sn3-rol">${L.map(([t, n], i) => `<span data-o="${i}"><img src="assets/img/o3/${t}.png?v=4" alt=""><small>${n}</small></span>`).join('')}</div><i class="nv4-sn3-seta"></i></div>
         <div class="nv4-sn3-p"><span><small>Guardando por mês</small><b data-ap>${brl0(500)}</b></span><span><small>Chega em</small><b data-dt2>${dt(m0)}</b></span></div>
         <button type="button" tabindex="-1" class="nv4-bt" data-mais>Guardar + R$ 300 por mês</button></div>
         <span class="nv4-chip nv4-sn3-chip">${m0 - m1} meses antes ✦</span>${nv4Faisca()}`,
       roda: (F) => {
-        F.em(350, () => { F.liga('.nv4-tela', 'on'); F.som('brilho', { b: 76 }); F.conta('[data-g]', 0, 12600, 1500); F.conta('[data-pc]', 0, 42, 1500, (v) => Math.round(v) + '%'); });
-        F.em(1500, () => { F.liga('.nv4-sn3-mapa', 'on'); F.som('whoosh', { d: 1, v: 0.025, de: 500, para: 1500 }); });
-        F.em(2600, () => { F.liga('.nv4-sn3-pin', 've'); F.som('pop', { f: 760, v: 0.04 }); });
-        F.em(3600, () => F.dedo('[data-mais]'));
-        F.em(4100, () => { F.liga('.nv4-tela', 'antes'); F.conta('[data-ap]', 500, 800, 900); F.som('whoosh', { d: 1.2, v: 0.03, de: 1600, para: 600 }); let ult = m0;
-          const r = F.q('[data-r]'), rv = F.q('[data-rv]'), pin = F.q('.nv4-sn3-pin');
-          F.anda(1400, (p) => { const e = 1 - (1 - p) ** 3; const m = m0 - (m0 - m1) * e; r.setAttribute('d', rota(m)); rv.setAttribute('d', rota(m)); pin.style.setProperty('--x', x2(m).toFixed(1) + 'px');
-            const mm = Math.round(m); if (mm !== ult) { ult = mm; F.q('[data-dt]').textContent = dt(mm); F.q('[data-dt2]').textContent = dt(mm); F.som('tick', { f: 1600 + (m0 - mm) * 130, v: 0.03 }); } }); });
-        F.em(5600, () => { F.liga('.nv4-sn3-chip', 've'); F.liga('.nv4-faisca', 've'); F.som('sonho-ok'); F.vibra(); });
-        F.em(6000, () => F.leg());
+        const O = [...F.q('.nv4-sn3-rol').children]; let ult = -1;
+        const pinta = (pos) => { O.forEach((o, i) => { const d = i - pos; const ad = Math.abs(d); o.style.transform = `translateX(${(d * 92).toFixed(1)}px) scale(${Math.max(0.45, 1 - ad * 0.28).toFixed(3)})`; o.style.opacity = Math.max(0, 1 - ad * 0.38).toFixed(3); o.style.zIndex = 10 - Math.round(ad); });
+          const k = Math.round(pos); if (k !== ult) { ult = k; F.som('tick', { f: 1800 + (k % 6) * 90, v: 0.025 }); } };
+        pinta(2);
+        F.em(300, () => { F.liga('.nv4-tela', 'on'); F.som('whoosh', { d: 2.2, v: 0.03, de: 1800, para: 500 }); F.anda(2600, (p) => pinta(2 + (alvo - 2) * (1 - (1 - p) ** 4))); });
+        F.em(3000, () => { F.liga('.nv4-tela', 'esc'); O[alvo].classList.add('sel'); F.txt('[data-sn]', 'Viagem ao Japão'); F.som('sonho-ok'); F.vibra();
+          F.conta('[data-g]', 0, 12600, 1300); F.conta('[data-pc]', 0, 42, 1300, (v) => Math.round(v) + '%'); });
+        F.em(4900, () => F.dedo('[data-mais]'));
+        F.em(5400, () => { F.liga('.nv4-tela', 'antes'); F.conta('[data-ap]', 500, 800, 900); F.som('whoosh', { d: 1.2, v: 0.03, de: 1600, para: 600 }); let u2 = m0;
+          F.anda(1400, (p) => { const mm = Math.round(m0 - (m0 - m1) * (1 - (1 - p) ** 3)); if (mm !== u2) { u2 = mm; F.q('[data-dt2]').textContent = dt(mm); F.som('tick', { f: 1600 + (m0 - mm) * 130, v: 0.03 }); } }); });
+        F.em(6900, () => { F.liga('.nv4-sn3-chip', 've'); F.liga('.nv4-faisca', 've'); F.som('sonho-ok'); F.vibra(); });
+        F.em(7300, () => F.leg());
       } };
   }
   if (k === 'ia') {

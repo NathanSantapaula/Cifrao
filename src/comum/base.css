@@ -4487,3 +4487,26 @@ img.nv4-hub-c { object-fit: cover; padding: 0; }
 /* tirar alguém da família: a mesma tela do excluir conta, mais leve (luzes azuis da marca, sem vermelho) */
 .bas-pg2-card.suave .bas-pg2-au i { background: radial-gradient(circle, rgba(28, 60, 240, .9), rgba(28, 60, 240, 0) 68%); }
 .bas-pg2-card.suave .bas-pg2-cif { filter: drop-shadow(0 0 calc(6px + 14px * var(--nv)) rgba(28, 60, 240, .55)); }
+
+/* sonho: só o objeto 3D, grande no centro */
+.nv4-sn3-mapa { display: grid; place-items: center; background: none; background-image: none; overflow: visible; }
+.nv4-sn3-halo { position: absolute; width: 230px; height: 230px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pl) 40%, transparent), transparent); opacity: 0; scale: .6; transition: opacity 800ms, scale 1.2s var(--ez); }
+.nv4-sn3-base { position: absolute; bottom: 10px; width: 170px; height: 26px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pl) 45%, transparent), transparent); box-shadow: 0 0 0 1px color-mix(in srgb, var(--pl) 25%, transparent); opacity: 0; transition: opacity 800ms 300ms; }
+.nv4-sn3-av { position: relative; left: auto; top: auto; width: 190px; height: 190px; translate: 0 -8px; }
+.nv4-tela.sn3.on .nv4-sn3-halo { opacity: .8; scale: 1; } .nv4-tela.sn3.on .nv4-sn3-base { opacity: 1; }
+.nv4-tela.sn3.antes .nv4-sn3-halo { opacity: 1; scale: 1.15; } .nv4-tela.sn3.antes .nv4-sn3-av { scale: 1.08; transition: scale 900ms var(--mola); }
+.nv4-sn3-chip { top: 140px; right: 20px; }
+
+/* sonho: roleta de objetivos */
+.nv4-sn3-rol { position: absolute; inset: 0; }
+.nv4-sn3-rol span { position: absolute; left: 50%; top: 50%; width: 120px; margin: -70px 0 0 -60px; display: grid; justify-items: center; gap: 2px; transition: none; }
+.nv4-sn3-rol img { width: 120px; height: 120px; object-fit: contain; filter: drop-shadow(0 12px 14px rgba(0, 4, 40, .6)); }
+.nv4-sn3-rol small { font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .8); white-space: nowrap; }
+.nv4-tela.sn3.esc .nv4-sn3-rol span:not(.sel) { opacity: 0 !important; transition: opacity 400ms; }
+.nv4-sn3-rol span.sel { transition: transform 900ms var(--mola); transform: translateY(-14px) scale(1.5) !important; }
+.nv4-sn3-rol span.sel small { opacity: 0; transition: opacity 300ms; }
+.nv4-tela.sn3.esc .nv4-sn3-rol span.sel img { animation: nv4-sn-flut 3.6s ease-in-out 1s infinite; }
+.nv4-sn3-seta { position: absolute; left: 50%; bottom: 4px; width: 0; height: 0; translate: -50% 0; border: 7px solid transparent; border-bottom-color: var(--pl); filter: drop-shadow(0 0 6px var(--pl)); transition: opacity 400ms; } .nv4-tela.sn3.esc .nv4-sn3-seta { opacity: 0; }
+.nv4-sn3-v, .nv4-sn3-bar, .nv4-sn3-p, .nv4-tela.sn3 [data-mais] { opacity: .25; transition: opacity 600ms; } .nv4-tela.sn3.esc :is(.nv4-sn3-v, .nv4-sn3-bar, .nv4-sn3-p, [data-mais]) { opacity: 1; }
+.nv4-tela.sn3 .nv4-sn3-bar s { transition-delay: 200ms; } .nv4-tela.sn3.esc .nv4-sn3-bar s { width: 42%; } .nv4-tela.sn3.on:not(.esc) .nv4-sn3-bar s { width: 0; }
+.nv4-tela.sn3.esc .nv4-sn3-halo { opacity: 1; scale: 1.1; } .nv4-sn3-av { display: none; }
