@@ -167,7 +167,7 @@ function famContasHtml() {
   const ok = famLigOk(); const nuvem = Store.mode === 'cloud';
   const linha = (l) => `<li class="fam-cj">${famAv(l.m, 'g')}<span class="fam-ps-n"><b>${esc(l.m.nome)}</b><small>${l.dono ? 'Você convidou' : 'Convidou você'}${l.desde ? ` · desde ${esc(famDia(l.desde))}` : ''}</small></span><button type="button" class="fam-cj-x" data-act="fam-lig-del" data-id="${esc(l.id)}">${l.dono ? 'Tirar' : 'Sair'}</button></li>`;
   return `<section class="card fam-sec fam-contas"><header class="fam-cj-h"><span class="fam-cj-ic" aria-hidden="true">${I_FAM_JUNTAR}</span><b>Contas juntas</b></header>
-    ${famMeuPlanoHtml()}${ok.length ? `<ul class="fam-ps">${ok.map(linha).join('')}</ul>` : '<p class="fam-cj-vazio">Vejam a soma da casa. Cada um mexe só no que é seu.</p>'}
+    ${famMeuPlanoHtml()}${ok.length ? `<ul class="fam-ps">${ok.map(linha).join('')}</ul>` : '<p class="fam-cj-vazio">Convide alguém da família para ter a própria conta, ligada à sua. Cada um tem o seu login e os seus dados, e juntos vocês veem a soma da casa.</p>'}
     ${nuvem ? `<button type="button" class="btn primary fam-cj-conv" ${basIr('familia-juntar', {})}><span>Convidar ou usar um código</span></button>` : '<p class="fam-pf-dica">Na demonstração não há contas de verdade para juntar.</p>'}</section>`;
 }
 /* ---------- tela Juntar contas: duas abas (Convidar · Tenho um código) ---------- */
