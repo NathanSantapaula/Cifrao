@@ -80,9 +80,14 @@ async function submitAuth(f) {
     if (m === 'mfa') {
       const cod = String(d.codigo || '').replace(/\D/g, ''); if (cod.length !== 6) return fail('Digite os 6 números do app autenticador.');
       try { await Store.mfaVerificar(S.mfaFator, cod); } catch (e) { S.mfaTreme = true; throw e; }
-      mfaCifrao('destranca'); await new Promise((r) => setTimeout(r, 650));
+      // entrada: as casas acendem em verde, o cadeado abre e a tela se abre para o app
+      const tela = document.querySelector('.mfa-tela'); mfaCifrao('destranca'); if (tela) tela.classList.add('ok');
+      try { if (typeof basSom === 'function') basSom('cadeado'); if (typeof basRetorno === 'function') basRetorno('ok'); } catch (e) { /* sem som */ }
+      await new Promise((r) => setTimeout(r, matchMedia('(prefers-reduced-motion: reduce)').matches ? 200 : 900));
+      if (tela) document.body.append(tela); // fica por cima enquanto o app desenha embaixo
       const u = S.mfaUser; S.mfaUser = null; S.authMode = 'login'; await entrar(u);
-      if (S.authPagar && S.authPlano && !S.isAdmin) { S.authPagar = false; iniciarCheckout(S.authPlano); return; } render(); return;
+      if (S.authPagar && S.authPlano && !S.isAdmin) { S.authPagar = false; tela?.remove(); iniciarCheckout(S.authPlano); return; } render();
+      if (tela) { tela.classList.add('sai'); setTimeout(() => tela.remove(), 700); } return;
     }
     if (m === 'mfa-rec') { // perdeu o celular: senha (já feita) + um código de recuperação desliga o 2FA
       const cod = String(d.codigo || '').toUpperCase().replace(/[^0-9A-Z]/g, ''); if (cod.length !== 10) return fail('O código de recuperação tem 10 letras e números, como ABCDE-12345.');

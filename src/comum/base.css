@@ -4273,3 +4273,19 @@ html[data-facil] :is(small, .bas-pv2-q, .cap) { color: var(--ink); opacity: .82;
 .sm-s { margin: 6px 0 0; font-size: 20px; font-weight: 650; color: #fff; }
 @media (prefers-reduced-motion: no-preference) { .bas-wr-s.on .sm-dias i { animation: sm-sobe .7s calc(var(--k) * 70ms + .2s) cubic-bezier(.2, .9, .25, 1) both; } }
 @keyframes sm-sobe { from { transform: scaleY(0); opacity: 0; } }
+/* tela do código no iPhone: sem rolar de lado, sem o puxão elástico mostrando o que está atrás, rodapé some com o teclado */
+.mfa-tela { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
+html:has(.mfa-tela), body:has(.mfa-tela) { background: #02040f; overflow: hidden; overscroll-behavior: none; }
+.mfa-tela:has(input:focus) .mfa-pe { display: none; }
+@media (max-height: 760px) { .mfa-cif { width: 84px; height: 84px; margin-bottom: 8px; } .mfa-tela h1 { margin-top: 12px; } .mfa-tx { margin-bottom: 18px; } }
+/* entrada depois do código certo: casas em verde, uma a uma, o botão vira um visto e a tela se abre para o app */
+.mfa-tela.ok .otp-c i { color: #fff; background: rgba(48, 209, 88, .22); box-shadow: inset 0 0 0 2px #30d158, 0 0 18px rgba(48, 209, 88, .45); transition: background .25s, box-shadow .25s; }
+.mfa-tela.ok .otp-c i:nth-child(1) { transition-delay: 0s; } .mfa-tela.ok .otp-c i:nth-child(2) { transition-delay: .05s; } .mfa-tela.ok .otp-c i:nth-child(3) { transition-delay: .1s; }
+.mfa-tela.ok .otp-c i:nth-child(4) { transition-delay: .15s; } .mfa-tela.ok .otp-c i:nth-child(5) { transition-delay: .2s; } .mfa-tela.ok .otp-c i:nth-child(6) { transition-delay: .25s; }
+.mfa-tela.ok .mfa-cta { color: transparent; background: #30d158; position: relative; } .mfa-tela.ok .mfa-cta::after { content: "✓"; position: absolute; inset: 0; display: grid; place-items: center; color: #fff; font-size: 26px; font-weight: 800; }
+.mfa-tela.ok .mfa-cif { animation: mfa-pula .6s cubic-bezier(.2, 1.4, .4, 1); }
+@keyframes mfa-pula { 40% { transform: translateY(-14px) scale(1.12); } }
+.mfa-tela.sai { pointer-events: none; animation: mfa-sai .7s cubic-bezier(.6, 0, .2, 1) forwards; }
+@keyframes mfa-sai { to { opacity: 0; transform: scale(1.08); filter: blur(6px); } }
+@media (prefers-reduced-motion: reduce) { .mfa-tela.sai { animation-duration: .2s; } .mfa-tela.ok .mfa-cif { animation: none; } }
+.mfa-pts { inset: 0; } .mfa-aur { left: 0; right: 0; width: auto; margin-left: 0; }
