@@ -451,7 +451,8 @@ const capPlugin = () => { const p = capNativo(); return p && window.Capacitor.ge
 async function capLerFila() {
   const p = capPlugin(); if (!p || !S.profile || !S.plan) return;
   try { const est = await p.estado(); if (S.capAtiva !== est.ativa) { S.capAtiva = est.ativa; ofRepinta(); }
-    const r = await p.pendentes(); (r.itens || []).forEach((it) => capRegistrar({ texto: it.texto, cartao: capInstDoApp(it.app, it.texto), data: it.em ? capData(it.em) : '', origem: 'notificacao' }));
+    if (est.ativa && typeof nativoAndroid === 'function' && nativoAndroid()) nativoAndroid().pedirAvisos().catch(() => {}); // o aviso "Anotar / Ignorar" precisa da permissão
+    const r = await p.pendentes(); (r.itens || []).forEach((it) => { const c = capRegistrar({ texto: it.texto, cartao: capInstDoApp(it.app, it.texto), data: it.em ? capData(it.em) : '', origem: 'notificacao' }); if (c && it.confirmar) capConfirmar(c.id); }); // "Anotar" tocado na notificação
   } catch (e) { /* plugin ausente numa versão antiga do app: segue sem captura */ }
 }
 const capData = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

@@ -1579,14 +1579,14 @@ function basTelaGasto(o, it) {
   const pc = it && it.parcel; const tipo = it ? (pc ? 'parc' : 'mes') : l ? 'uma' : o.modo === 'parc' || o.modo === 'mes' ? o.modo : 'uma';
   const mem = basMemGastos();
   const i0 = l ? l.inst || '' : it ? it.inst || '' : instDe(o.inst || '') ? o.inst : ([...(p.lancamentos || [])].reverse().find((x) => x.inst && instMinhas().includes(x.inst)) || {}).inst || '';
-  const v0 = l ? Math.abs(l.valor) : pc ? pc.total : it ? +it.valores[S.mes] || 0 : 0;
+  const v0 = l ? Math.abs(l.valor) : pc ? pc.total : it ? +it.valores[S.mes] || 0 : +o.valor || 0; // o.valor: veio do Google Assistente
   // data: a do gasto; numa conta que vira "uma vez", o dia 1 do mês dela (nunca pula para hoje); gasto novo, hoje (no mês aberto)
   const d0 = l ? l.data : it ? `${S.year}-${pad2(S.mes + 1)}-01` : basDataMes(S.mes);
   const seg = [['uma', 'Uma vez'], ['mes', 'Todo mês'], ['parc', 'Parcelado']].map(([v, n]) => `<label><input type="radio" name="tipo" value="${v}" ${v === tipo ? 'checked' : ''}><span>${n}</span></label>`).join('');
   const cat = areas.map((a) => `<label class="bas-gf-c"><input type="radio" name="area" value="${esc(a)}" ${a === a0 ? 'checked' : ''}><span><i aria-hidden="true">${basCatIc(a)}</i>${esc(a)}</span></label>`).join('')
     + `<label class="bas-gf-c bas-gf-nova"><input type="radio" name="area" value=""><span><i aria-hidden="true">${I.plus}</i>Nova</span></label>`;
   const bancos = ['', ...new Set(instMinhas().concat(i0 ? [i0] : []))].filter((v) => !v || instDe(v)).map((v) => `<label class="bas-gf-b"><input type="radio" name="inst" value="${v}" ${v === i0 ? 'checked' : ''}><span>${v ? instIcone(v) + esc(instDe(v)[1]) : 'Sem banco'}</span></label>`).join('');
-  return basForm(it ? 'conta' : 'gasto', l || it ? 'Editar gasto' : 'Novo gasto', `<div class="bas-gf">
+  return basForm(it ? 'conta' : 'gasto', l || it ? 'Editar gasto' : 'Novo gasto', `<div class="bas-gf">${!l && !it && typeof nativoAndroid === 'function' && nativoAndroid() ? `<button type="button" class="bas-nota-bt" data-act="nativo-nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h2.5v2.5H14zM18.5 14H21v2.5h-2.5zM16.5 16.5H19V19h-2.5zM14 18.5h2.5V21H14zM18.5 18.5H21V21h-2.5z"/></svg><span><b>Ler nota fiscal</b><small>Aponte para o QR da nota e pronto</small></span></button>` : ''}
     <label class="bas-gf-v"><span class="bas-gf-rot"><b class="r-uma">Quanto foi?</b><b class="r-mes">Quanto por mês?</b><b class="r-parc">Valor total da compra</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v0 ? esc(nf.format(v0)) : ''}" data-foco autocomplete="off"></span></label>
     <input class="bas-gf-nome" name="desc" value="${esc(l ? l.desc : it ? it.nome : '')}" placeholder="Com o quê? Ex.: Mercado, Aluguel" list="bas-dl-desc" autocomplete="off" aria-label="Com o quê?"><datalist id="bas-dl-desc">${[...mem.values()].map((x) => `<option value="${esc(x.desc)}">`).join('')}</datalist>
     <p class="bas-p bas-lembra" aria-live="polite" hidden></p>
@@ -4682,6 +4682,7 @@ function basAcao(act, ds, el) {
     case 'bas-rec-aplicar': basRecAplicar(el); return true;
     case 'bas-excluir-ok': { const al = basExcluirAlvo; basExcluirAlvo = null; basPeriodoFechar(); if (al && al.isConnected) { al.dataset.ok = '1'; basExcluir(al); } return true; }
     case 'nativo-protecao': nativoProtecao(); return true;
+    case 'nativo-nota': basLimpar(); setTimeout(nativoNota, 350); return true;
     case 'bas-sons': S.profile.prefs.sons = !basSomLigado(); touch('profile'); if (basSomLigado()) basSom('ok'); return true;
     case 'bas-importar': basIngAbrir(); return true;
     case 'bas-ig-t': case 'bas-ig-todos': case 'bas-ig-ok': case 'bas-ig-avancado': basIgAcao(act, ds); return true;
