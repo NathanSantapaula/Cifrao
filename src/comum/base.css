@@ -4258,3 +4258,6 @@ html[data-facil] :is(small, .bas-pv2-q, .cap) { color: var(--ink); opacity: .82;
 .bas-ex-n { color: var(--ink); background: var(--surface-2); } .bas-ex-s { color: #fff; background: var(--neg); }
 .bas-varia { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 4px 4px 0; margin: 18px 0 0; background: none; box-shadow: none; }
 .bas-varia small { font-size: 12.5px; color: var(--ink-2); } .bas-varia .bas-cf-sw { transform: scale(.82); transform-origin: right center; }
+.ni-wa { display: inline-flex; align-items: center; gap: 5px; } .ni-wa svg, .bas-av3-oi.wa svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bas-av3-oi.wa { text-decoration: none; color: inherit; }
+.bas-wr.sem .bas-rt-cif { display: none; } .bas-wr.sem .rt-c .bas-sn-bt { margin-top: 18px; }

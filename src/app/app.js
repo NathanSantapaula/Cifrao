@@ -29,7 +29,7 @@ const BAS_IC = {
   entradas: basIcF('bas-me', '<rect x="3.4" y="12.2" width="17.2" height="8.6" rx="3" stroke-width="0"/>', '<path d="M12 4v8.4" stroke-width="6.4"/><path d="M8 11.4 12 15.6 16 11.4" stroke-width="5" fill="none"/>', '<path d="M10.7 3.6a1.3 1.3 0 0 1 2.6 0v7.4h2a.85.85 0 0 1 .64 1.4l-3.3 3.8a.85.85 0 0 1-1.28 0l-3.3-3.8a.85.85 0 0 1 .64-1.4h2Z"/>'),
   investir: basIcF('bas-mp', '<rect x="3.2" y="13" width="4.8" height="8" rx="2.4" stroke-width="0"/><rect x="9.6" y="8.6" width="4.8" height="12.4" rx="2.4" stroke-width="0"/>', '', '<rect x="16" y="3.6" width="4.8" height="17.4" rx="2.4"/>') };
 const BAS_ABAS = [['inicio', 'Início', BAS_IC.inicio], ['gastos', 'Gastos', BAS_IC.gastos], ['investir', 'Patrimônio', BAS_IC.investir]]; // o Perfil abre pelo botão do topo (`basEuBtn`)
-const BAS_FORMS = new Set(['gasto', 'conta', 'conta-f', 'entrada', 'aporte', 'ativo-ed', 'meta', 'objetivo', 'perfil', 'provento', 'limite', 'alvos', 'ponto', 'excluir', 'retro', 'importar', 'sonho-novo', 'sonho-ed', 'voz', 'config-cif']); // telas de formulário (e a retrospectiva, em tela cheia) escondem as abas
+const BAS_FORMS = new Set(['gasto', 'conta', 'conta-f', 'entrada', 'aporte', 'ativo-ed', 'meta', 'objetivo', 'perfil', 'provento', 'limite', 'alvos', 'ponto', 'excluir', 'retro', 'semana', 'importar', 'sonho-novo', 'sonho-ed', 'voz', 'config-cif']); // telas de formulário (e a retrospectiva, em tela cheia) escondem as abas
 const BAS_AREAS = ['Alimentação', 'Moradia', 'Transporte', 'Saúde', 'Lazer', 'Compras', 'Contas', 'Educação'];
 const I_VOLTA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M7.2 10.9l-.2 .4-.2 .5 .1 .7 .2 .4 6.3 6.8 .7 .4 .5 .1 .4-.1 .7-.3 .4-.7 .1-.5-.1-.4-.2-.5-5.3-5.7 5.3-5.7 .2-.5 .1-.4-.1-.5-.4-.7-.7-.3-.4-.1-.5 .1-.5 .2z"/></g>');
 
@@ -646,7 +646,6 @@ function basTelaEntradas() {
     <div class="bas-pg-per bas-gt-acoes bas-en2-acoes"><button class="bas-circ bas-en-bt" ${basIr('entrada')}>${I.plus}<span>Nova entrada</span></button></div>
     <div class="card bas-en2-ks">${k('Média por mês', brl0(R.mediaMes))}${k('Previsível', fontes.length ? pct(prev) : '–', `${brl0(prevMes)}/mês`)}${k('Guardou', R.poupanca != null ? pct(R.poupanca) : '–', `${brl0(R.sobraMes)}/mês`)}</div>
     ${fontes.length ? basSecao('De onde vem', `<small class="bas-pv2-q">${fontes.length} ${fontes.length === 1 ? 'fonte' : 'fontes'}</small>`, `<ul class="card bas-pv2-ls">${fontes.map(fonte).join('')}</ul>`) : basCard(basVazio('Nenhuma entrada neste período. Toque em + Entrada para anotar.'))}
-    <div class="bas-varia"><small>Minha renda varia todo mês${S.profile.rendaVaria ? ' · o app usa a média' : ''}</small>${basCfSw('bas-varia', S.profile.rendaVaria, 'Minha renda varia todo mês: planejar pela média dos últimos meses')}</div>
   </div></div>`;
 }
 
@@ -1170,7 +1169,7 @@ function basAv3Opcoes(id) {
   const it = (act, ic, t, cls) => `<button class="bas-av3-oi${cls ? ' ' + cls : ''}" data-act="${act}" data-id="${esc(id)}"><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg><span>${t}</span></button>`;
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
     <p class="bas-av3-ot"><b>${esc(n.titulo || 'Aviso')}</b><small>${esc(n.texto || '')}</small></p>
-    <div class="bas-av3-ol">${n.cta ? it('bas-av3-opc-ir', '<path d="M7 17 17 7M9 7h8v8"/>', esc(n.cta.rotulo || 'Abrir')) : ''}${it('bas-av3-opc-lida', n.lida ? '<circle cx="12" cy="12" r="4"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>', n.lida ? 'Marcar como não lido' : 'Marcar como lido')}${it('bas-av3-opc-limpa', '<path d="M6 6l12 12M18 6 6 18"/>', 'Limpar este aviso', 'neg')}</div></div>`;
+    <div class="bas-av3-ol">${n.cta ? it('bas-av3-opc-ir', '<path d="M7 17 17 7M9 7h8v8"/>', esc(n.cta.rotulo || 'Abrir')) : ''}${waDigits() ? `<a class="bas-av3-oi wa" href="${esc(notifWa(n))}" ${ext}>${NOTIF_WA_IC}<span>Falar com o ${esc(primeiroNome())} sobre isto</span></a>` : ''}${it('bas-av3-opc-lida', n.lida ? '<circle cx="12" cy="12" r="4"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>', n.lida ? 'Marcar como não lido' : 'Marcar como lido')}${it('bas-av3-opc-limpa', '<path d="M6 6l12 12M18 6 6 18"/>', 'Limpar este aviso', 'neg')}</div></div>`;
   document.body.appendChild(w); basSom('toque'); basGpArrastar(w); requestAnimationFrame(() => w.classList.add('on')); basAv3Cif('curioso');
 }
 // marcar como lidos: os novos descem e somem na pilha, depois a tela se refaz
@@ -1264,6 +1263,8 @@ function basSurpresas() {
   if (S.basSurpresa || (typeof AB !== 'undefined' && AB) || (S.basPilha || []).length || basAba() !== 'inicio' || !S.profile || S.year !== NOW_Y) return; S.basSurpresa = true;
   const chave = `${NOW_Y}-${NOW_M}`; const dia = new Date().getDate();
   if (NOW_M > 0 && dia <= 7 && S.profile.retroVista !== chave) { S.profile.retroVista = chave; touch('profile'); setTimeout(() => basAbrir('retro', { id: NOW_M - 1 }), 900); return; }
+  const sk = basSemanaChave(new Date(Date.now() - (new Date().getDay() === 1 ? 864e5 : 0))); const dw = new Date().getDay();
+  if ((dw === 0 || dw === 1) && S.profile.semanaVista !== sk && E.diasDeConta(S.profile.criadoEm) >= 7) { S.profile.semanaVista = sk; touch('profile'); setTimeout(() => basAbrir('semana'), 900); }
 }
 /* Cifrão do assistente com olhos: olha para o que acontece na tela (o campo enquanto você digita, a sua mensagem,
    a resposta que chega, a ficha tocada, a conversa rolando), pensa enquanto espera e reage ao que a resposta diz. */
@@ -2714,6 +2715,35 @@ const basRtEmo = (t) => { const s = String(t || '').toLowerCase(); const h = BAS
 const basRtKt = (t) => String(t).split(' ').map((p, k) => `<span class="rt-w"><span style="--k:${k}">${p}</span></span>`).join(' ');
 // a retrospectiva só existe para mês já fechado: o mês corrente (ou futuro) vira o último fechado; -1 = nenhum
 const basRtMes = (m) => (S.year > NOW_Y ? -1 : S.year === NOW_Y && m >= NOW_M ? NOW_M - 1 : m);
+// Fechamento da semana (item G): aos domingos e segundas, uma vez por semana, 3 telas na moldura da retrospectiva (o que saiu, para onde foi e a semana que vem)
+const basSemanaChave = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); }; // segunda-feira da semana
+function basSemanaDados() {
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0); const fim = new Date(hoje); if (hoje.getDay() === 1) fim.setDate(fim.getDate() - 1); // na segunda, fecha a semana que passou
+  const ini = new Date(fim); ini.setDate(fim.getDate() - 6); const ini0 = new Date(ini); ini0.setDate(ini.getDate() - 7);
+  const gastos = []; [ini0.getMonth(), fim.getMonth()].filter((m, i, a) => a.indexOf(m) === i).forEach((m) => { if (ini0.getFullYear() !== S.year && m === ini0.getMonth() && ini0.getFullYear() !== fim.getFullYear()) return;
+    entradasMes(m).forEach((e) => { if (e.tipo === 'real' && +e.valor > 0 && e.dia > 0) gastos.push(Object.assign({}, e, { d: new Date(S.year, m, e.dia) })); }); });
+  const em = (a, b) => gastos.filter((g) => g.d >= a && g.d <= b); const sem = em(ini, fim); const fim0 = new Date(ini); fim0.setDate(ini.getDate() - 1); const ant = em(ini0, fim0);
+  const tot = sem.reduce((t, g) => t + g.valor, 0), totA = ant.reduce((t, g) => t + g.valor, 0);
+  const ar = {}; sem.forEach((g) => { ar[g.area] = (ar[g.area] || 0) + g.valor; }); const top = Object.entries(ar).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  const maior = sem.reduce((a, g) => (!a || g.valor > a.valor ? g : a), null);
+  return { ini, fim, tot, totA, n: sem.length, top, maior };
+}
+function basTelaSemana() {
+  if (!S.C) return basSumiu(); const W = basSemanaDados(); const d = (x) => `${x.getDate()}/${String(x.getMonth() + 1).padStart(2, '0')}`;
+  const dif = W.tot - W.totA; const LV = E.livreHoje({ C: S.C, hoje: { ano: NOW_Y, mes: NOW_M, dia: new Date().getDate() } });
+  const ct = basContas(NOW_M); const abertas = (ct.itens || []).filter((i) => !i.pago); const aTot = abertas.reduce((t, i) => t + i.valor, 0);
+  const sl = [
+    ['abre', 'noite', '<i class="rt-ceu"></i><i class="rt-palco"></i>', `<small class="rt-pill">Fechamento da semana</small><h2 class="rt-mes">${d(W.ini)} a ${d(W.fim)}</h2><p class="rt-big">Dois minutos para ver como foi.</p><span class="rt-dica">Toque para avançar</span>`],
+    ['gasto', 'azul', '', `<small>Saiu na semana</small><b class="bas-rt-n">${brl(W.tot)}</b><p>${!W.n ? 'Nenhum gasto anotado nesta semana.' : W.totA > 0 ? (dif <= 0 ? `<em>${brl0(-dif)} a menos</em> que na semana anterior. Bom ritmo.` : `<em class="neg">${brl0(dif)} a mais</em> que na semana anterior.`) : `${W.n} ${W.n === 1 ? 'gasto anotado' : 'gastos anotados'}.`}</p>
+      ${W.top.length ? `<div class="rt-fontes">${W.top.map(([nm, v], k) => `<span style="--k:${k}"><b>${esc(nm)}</b><em>${brl0(v)}</em><i style="--p:${(v / (W.tot || 1)).toFixed(3)}"></i></span>`).join('')}</div>` : ''}${W.maior ? `<p class="rt-sub">Maior gasto: ${esc(W.maior.nome || W.maior.area)}, ${brl0(W.maior.valor)}.</p>` : ''}`],
+    ['prox', 'tinta', '', `<small>A semana que vem</small><h3 class="rt-h">${LV.porDia > 0 ? `Dá para gastar ${brl0(LV.porDia)} por dia` : 'O mês está apertado'}</h3><p>${LV.porDia > 0 ? `até o fim de ${MES_LONGO[NOW_M]}, contando com o que ainda falta pagar.` : 'Segure os gastos que puder até o mês virar.'}</p>
+      <p>${abertas.length ? `${abertas.length} ${abertas.length === 1 ? 'conta ainda em aberto' : 'contas ainda em aberto'} no mês: ${brl0(aTot)}.` : 'Nenhuma conta em aberto no mês.'}</p><button class="bas-sn-bt prim" data-act="bas-voltar">Fechar</button>`],
+  ];
+  return `<section class="bas-wr rt sem" data-n="${sl.length}" style="--n:${sl.length}"><div class="bas-wr-bar">${sl.map((_, i) => `<span><i style="--i:${i}"></i></span>`).join('')}</div>
+    <button class="bas-wr-x" data-act="bas-voltar" aria-label="Fechar">${I.x}</button>${sl.map(([k, bg, cen, h], i) => `<div class="bas-wr-s bas-rt-s${i === sl.length - 1 ? ' fim' : ''}${i ? '' : ' on'}" data-s="${i}" data-k="${k}" data-bg="${bg}"><div class="rt-cen" aria-hidden="true"><i class="rt-luz"></i>${cen}</div><div class="rt-c">${h}</div></div>`).join('')}
+    <span class="bas-rt-cif" aria-hidden="true"><span class="rt-cb"><span class="cifrao" data-sem-giro></span></span></span>
+    <button class="bas-wr-z e" data-act="bas-wr" data-d="-1" aria-label="Anterior"></button><button class="bas-wr-z d" data-act="bas-wr" data-d="1" aria-label="Próxima"></button></section>`;
+}
 function basTelaRetro(o) {
   const m = basRtMes(o.id != null ? +o.id : NOW_M - 1); if (!(m >= 0) || !S.C) return basSumiu(); const C = S.C; const carry = E.carryItems(S.plans, S.year);
   const Mes = cap(MES_LONGO[m]); const ent = +C.receita[m] || 0; const sai = +C.despesas[m] || 0; const sob = +C.investAlocado[m] || 0;
@@ -4359,7 +4389,7 @@ function basPlanoCard() {
     ${topo ? (basAssPode() ? `<button class="bas-pl-bt sec" ${basIr('assessoria')}>Abrir minha assessoria</button>` : `<button class="bas-pl-bt sec" data-act="contact">Falar com o ${esc(primeiroNome())}</button>`) : ped ? '' : `<button class="bas-pl-bt" data-act="upgrade" data-plano="${prox}"><span>Conhecer o ${esc(nomePlano(prox))}</span><small>${esc(precoTxt(prox))}${precoPlano(prox) > 0 ? '/mês' : ''}</small></button>`}</div></section>`;
 }
 
-const BAS_TELAS = { importar: basTelaImportar, contas: () => basTelaContas(), gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
+const BAS_TELAS = { semana: basTelaSemana, importar: basTelaImportar, contas: () => basTelaContas(), gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
   objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: basTelaRetro, conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, privacidade: () => basDet('Privacidade e termos', `<div class="card bas-pol">${politicaHtml(CFG, Store.mode === 'cloud')}</div>`), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
 
 /* ================= gravação (no mesmo formato do Completo) ================= */
@@ -4648,7 +4678,6 @@ function basAcao(act, ds, el) {
     case 'bas-partilhar': basSom('toque'); basPartilhar(ds.m != null ? +ds.m : undefined); return true;
     case 'bas-rec-aplicar': basRecAplicar(el); return true;
     case 'bas-excluir-ok': { const al = basExcluirAlvo; basExcluirAlvo = null; basPeriodoFechar(); if (al && al.isConnected) { al.dataset.ok = '1'; basExcluir(al); } return true; }
-    case 'bas-varia': S.profile.rendaVaria = !S.profile.rendaVaria; touch('profile'); render(); toast(S.profile.rendaVaria ? 'Pronto: o app agora planeja pela média da sua renda.' : 'Pronto: o app volta a usar a renda de cada mês.'); return true;
     case 'bas-sons': S.profile.prefs.sons = !basSomLigado(); touch('profile'); if (basSomLigado()) basSom('ok'); return true;
     case 'bas-importar': basIngAbrir(); return true;
     case 'bas-ig-t': case 'bas-ig-todos': case 'bas-ig-ok': case 'bas-ig-avancado': basIgAcao(act, ds); return true;

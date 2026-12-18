@@ -200,7 +200,7 @@ function notifCorpo(lista) {
   const item = (n) => { const g = NOTIF_GRUPOS[n.grupo] || NOTIF_GRUPOS.lembrete;
     return `<li class="ni ${n.nivel}${n.lida ? '' : ' nova'}"><span class="ni-ic" aria-hidden="true">${g.ic}</span>
       <div class="ni-b" data-act="notif-ler" data-id="${esc(n.id)}"><div class="ni-t"><b>${esc(n.titulo)}</b>${n.lida ? '' : '<i class="ni-dot" title="Não lida"></i>'}</div><p>${esc(n.texto)}</p>
-      <div class="ni-a">${n.cta ? `<button class="btn sm${n.nivel === 'critico' || n.nivel === 'alerta' || n.nivel === 'oportunidade' ? ' primary' : ''}" data-act="notif-go" data-id="${esc(n.id)}">${esc(n.cta.rotulo)}</button>` : ''}<span class="ni-m">${esc(g.nome)} · ${esc(MES_LONGO[+n.periodo.slice(5) - 1])}</span></div></div>
+      <div class="ni-a">${n.cta ? `<button class="btn sm${n.nivel === 'critico' || n.nivel === 'alerta' || n.nivel === 'oportunidade' ? ' primary' : ''}" data-act="notif-go" data-id="${esc(n.id)}">${esc(n.cta.rotulo)}</button>` : ''}${waDigits() ? `<a class="btn sm ghost ni-wa" href="${esc(notifWa(n))}" ${ext}>${NOTIF_WA_IC}Falar com o ${esc(primeiroNome())}</a>` : ''}<span class="ni-m">${esc(g.nome)} · ${esc(MES_LONGO[+n.periodo.slice(5) - 1])}</span></div></div>
       <button class="icon-btn sm ni-x" data-act="notif-ocultar" data-id="${esc(n.id)}" aria-label="Dispensar: ${esc(n.titulo)}" title="Dispensar">${I.x}</button></li>`; };
   const vazio = lista.length ? '<p class="np-vazio">Nada nesta categoria agora.</p>'
     : `<div class="np-vazio"><span class="np-ok" aria-hidden="true">${I.check}</span><b>Tudo em dia</b><p>Eu acompanho o seu planejamento e aviso por aqui sobre orçamento, entradas, aportes e oportunidades na carteira.</p></div>`;
@@ -208,6 +208,10 @@ function notifCorpo(lista) {
     ${vis.length ? `<ul class="np-l">${vis.map(item).join('')}</ul>` : vazio}
     <p class="np-foot">Avisos automáticos, calculados a partir do seu planejamento de ${new Date().getFullYear()}.</p>`;
 }
+
+// ponte com o assessor: o aviso vira o começo de uma conversa no WhatsApp, com o contexto pronto
+const notifWa = (n) => waLink(baseMsg(`Vi este aviso no app e queria conversar: "${n.titulo}${n.texto ? '. ' + n.texto : ''}"`));
+const NOTIF_WA_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1"/></svg>';
 
 /* ---------- ações ---------- */
 const notifPorId = (id) => (S.notifs || []).find((n) => n.id === id);
