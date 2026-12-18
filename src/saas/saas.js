@@ -71,7 +71,7 @@ function saAreasMes(m) { // gastos do mês por área, da mesma análise da aba G
   return Object.entries(A).sort((a, b) => b[1] - a[1]);
 }
 const saPartes = (L, n) => (L.length > n ? L.slice(0, n - 1).concat([['Outros', saSoma(L.slice(n - 1).map((x) => x[1]))]]) : L);
-const saHero = (esq, dir) => `<section class="sa-hero"><div class="sa-hero-e">${famSeletorHtml('fam-sel-bas fam-sel-sa')}${esq}</div><div class="sa-hero-d">${dir}</div></section>`;
+const saHero = (esq, dir) => `<section class="sa-hero"><div class="sa-hero-e">${famAvisoFiltro()}${esq}</div><div class="sa-hero-d">${dir}</div></section>`;
 const saVar = (d, txt) => `<span class="sa-var ${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${txt}</span>`;
 
 /* ---------- Início: a organização da Visão geral antiga, no visual novo ----------
@@ -137,8 +137,8 @@ function saInicio() {
   // 4) patrimônio ano a ano e orçamento e gastos
   const aa = saCard('w6', 'Patrimônio ano a ano', saLk(basIr('historico'), 'Linha do tempo'), saAnoAno());
   const orc = saOrcCard(m, 'w6', 'Orçamento e gastos');
-  const fam = famAtiva() ? saCard('w12 fam-w', 'Família', saLk(basIr('familia'), 'Pessoas'), famResumoHtml(0, m)) : '';
-  const cards = [fam, patr, obj, inds, provC, comp, aa, orc,
+  const fam = famAtiva() ? saCard('w6 fam-w', 'Família', saLk(basIr('familia'), 'Pessoas'), famResumoHtml(m, m)) : '';
+  const cards = [patr, obj, inds, provC, comp].concat(fam ? [fam, orc, aa.replace('class="sa-c w6', 'class="sa-c w12')] : [aa, orc]).concat([
     saCard('w12', 'Atividade recente', saLk('data-act="nav" data-view="despesas"', 'Ver todos os gastos'), saTabela('ativ', SA_COLS_LANC, saLancLinhas(saLancMes(m).slice(0, 8)))),
   ];
   return `<div class="sa2" data-aba="inicio">${hero}<div class="sa-folha2">${trilhaHtml()}<div class="sa-grid">${cards.join('')}</div></div></div>`;

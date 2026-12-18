@@ -179,8 +179,8 @@ function yearControl(extra) {
   const list = ys.map((y) => `<button class="yr-opt${y === S.year ? ' on' : ''}" data-act="year-pick" data-year="${y}">${y}${y === S.year ? I.check : ''}</button>`).join('');
   const globo = typeof aberturaBtnHtml === 'function' ? aberturaBtnHtml() : ''; // o botão do globo em todas as abas; busca e assistente moram no topo da página
   // nas abas com período, ano e período viram um botão só (periodoHtml com o ano dentro)
-  if (PER_TELAS.includes(S.view) && typeof periodoHtml === 'function') return `<div class="htools">${olhoHtml()}${globo}${extra || ''}${famSeletorHtml()}${periodoHtml(ys)}</div>`;
-  return `<div class="htools">${olhoHtml()}${globo}${extra || ''}${famSeletorHtml()}<div class="year"><button class="year-pill" data-act="year-toggle" aria-haspopup="true" aria-expanded="${S.yearOpen}"><span>${S.year}</span>${I.down}</button>
+  if (PER_TELAS.includes(S.view) && typeof periodoHtml === 'function') return `<div class="htools">${olhoHtml()}${globo}${extra || ''}${periodoHtml(ys)}</div>`;
+  return `<div class="htools">${olhoHtml()}${globo}${extra || ''}<div class="year"><button class="year-pill" data-act="year-toggle" aria-haspopup="true" aria-expanded="${S.yearOpen}"><span>${S.year}</span>${I.down}</button>
     ${S.yearOpen ? `<div class="popover" role="dialog" aria-label="Escolher ano"><div class="pop-t">Planejamento de</div><div class="yr-list">${list}</div>
       <form class="yr-new" data-form="year"><label class="pop-t" for="yr-in">Outro ano</label><div class="act-row"><input id="yr-in" name="ano" class="in-s left" inputmode="numeric" maxlength="4" placeholder="Ex.: ${NOW_Y + 1}" autocomplete="off"><button class="btn primary" type="submit">Abrir</button></div><div class="merr" role="alert"></div></form></div>` : ''}</div></div>`;
 }

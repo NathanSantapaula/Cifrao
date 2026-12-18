@@ -413,7 +413,7 @@ function openItem(kind, id, preset) {
   const list = isD ? p.despesas : p.rendas; const cats = isD ? p.catsDesp : p.rendaCats;
   if (!cats.length) { toast('Crie uma categoria primeiro.'); openCats(kind); return; }
   const it = id ? list.find((x) => x.id === id) : null; const cat = it ? it.cat : (preset.cat || cats[0].id); const parc = it && it.parcel;
-  const body = `<label class="fld"><span>Categoria</span>${sel('cat', cats.map((c) => [c.id, c.nome]), cat)}</label>
+  const body = `${famQuemTopo(it, isD, isD ? null : 'De quem é esta renda?')}<label class="fld"><span>Categoria</span>${sel('cat', cats.map((c) => [c.id, c.nome]), cat)}</label>
     ${isD ? `<div class="fld-2"><label class="fld"><span>Área <small>(ex.: Moradia, Pessoal)</small></span><input name="area" list="dl-area" value="${esc(it ? it.area : preset.area || '')}" autocomplete="off"></label>
       <label class="fld"><span>Subárea <small>(opcional)</small></span><input name="sub" list="dl-sub" value="${esc(it ? it.sub || '' : '')}" autocomplete="off"></label></div>` : ''}
     <label class="fld"><span>${isD ? 'Nome do gasto' : 'Nome da renda'}</span><input name="nome" value="${esc(it ? it.nome : '')}" autocomplete="off"></label>
@@ -424,7 +424,7 @@ function openItem(kind, id, preset) {
     <div data-blk="mensal"><div class="fld-2"><label class="fld"><span>Valor mensal fixo <small>(opcional)</small></span><input name="fixo" inputmode="decimal" placeholder="Preenche vários meses de uma vez"></label><label class="fld"><span>A partir de</span>${sel('de', mesOpts(), preset.mes != null ? preset.mes : S.mes)}</label></div></div>
     ${isD ? `<div data-blk="parcelado" hidden><div class="fld-2"><label class="fld"><span>Valor total (R$)</span><input name="total" inputmode="decimal" value="${parc ? esc(String(parc.total).replace('.', ',')) : ''}"></label><label class="fld"><span>Parcelas</span><input name="n" inputmode="numeric" value="${parc ? parc.n : 10}"></label></div>
       <div class="fld-2"><label class="fld"><span>Primeiro mês</span>${sel('pmes', mesOpts(), parc ? parc.mes : preset.mes != null ? preset.mes : S.mes)}</label><label class="fld"><span>Ano</span><input name="pano" inputmode="numeric" maxlength="4" value="${parc ? parc.ano : S.year}"></label></div><p class="mmsg" data-prev></p></div>` : ''}
-    ${famFichasHtml(it, isD)}${isD ? dlist('dl-area', p.despesas.map((x) => x.area)) + dlist('dl-sub', p.despesas.map((x) => x.sub)) : ''}`;
+    ${isD ? dlist('dl-area', p.despesas.map((x) => x.area)) + dlist('dl-sub', p.despesas.map((x) => x.sub)) : ''}`;
   const f = openModal({
     title: it ? (isD ? 'Editar gasto previsto' : 'Editar renda') : (isD ? 'Gasto previsto ou parcelado' : 'Nova renda'), body, danger: it ? 'Excluir' : null,
     onDanger: () => { confirmBox(isD ? 'Excluir este gasto?' : 'Excluir esta renda?', `“${it.nome}” e seus valores serão removidos.`, 'Excluir', () => { const l = isD ? 'despesas' : 'rendas'; p[l] = p[l].filter((x) => x.id !== it.id); commit(); }); return false; },
@@ -599,7 +599,7 @@ function openLanc(id, preset) {
   const catPad = l ? l.cat : it ? it.cat : preset.cat || (p.catsDesp.length ? p.catsDesp[0].id : CAT_NOVA);
   const f = openModal({
     title: l ? 'Editar lançamento' : it ? (parc ? 'Editar parcelamento' : 'Editar gasto previsto') : 'Novo gasto', danger: l || it ? 'Excluir' : null,
-    body: `${escolha}
+    body: `${famQuemTopo(l || it, true)}${escolha}
       <div data-blk="real"><div class="fld-2"><label class="fld"><span>Data</span><input type="date" name="data" value="${esc(dataPad)}"></label><label class="fld"><span>Valor (R$)</span><input name="valor" inputmode="decimal" value="${l ? esc(String(Math.abs(l.valor)).replace('.', ',')) : ''}" placeholder="0,00" autocomplete="off"></label></div></div>
       <div data-blk="mensal"><div class="fld-2"><label class="fld"><span>Valor por mês (R$)${it ? ' <small>(opcional: refaz os meses a partir do escolhido)</small>' : ''}</span><input name="fixo" inputmode="decimal" placeholder="0,00" autocomplete="off"></label><label class="fld"><span>A partir de</span>${sel('de', mesOpts(), mes)}</label></div></div>
       <div data-blk="parcelado"><div class="fld-2"><label class="fld"><span>Valor total (R$)</span><input name="total" inputmode="decimal" value="${parc ? esc(String(parc.total).replace('.', ',')) : ''}" autocomplete="off"></label><label class="fld"><span>Parcelas</span><input name="n" inputmode="numeric" value="${parc ? parc.n : 10}"></label></div>
@@ -608,7 +608,6 @@ function openLanc(id, preset) {
       <fieldset class="fld inst-esc"><legend>Pago com</legend><div class="inst-pills" id="inst-minhas" role="radiogroup" aria-label="Instituição de pagamento">${instOps(instPad)}</div>
         <button type="button" class="lnk" id="inst-editar" aria-expanded="${instMinhas().length ? 'false' : 'true'}" aria-controls="inst-todas">${instMinhas().length ? 'Editar minhas instituições' : 'Escolher as instituições que você usa'}</button>
         <div class="inst-pills inst-todas" id="inst-todas" ${instMinhas().length ? 'hidden' : ''}>${instTodasHtml('data-inst-form')}</div></fieldset>
-      ${famFichasHtml(l || it, true)}
       <div data-blk="real">${l && l.itemId ? '' : '<label class="chk"><input type="checkbox" name="repetir"><span><b>Repetir todo mês</b><small>Vira um gasto fixo com este valor nos meses seguintes, até dezembro. Ao lançar o de cada mês, ele já é conferido com o fixo e não conta duas vezes.</small></span></label>'}
         <label class="chk"><input type="checkbox" name="estorno" ${l && l.valor < 0 ? 'checked' : ''}><span><b>É estorno ou reembolso</b><small>Reduz o gasto do mês em vez de somar.</small></span></label></div>
       <label class="fld"><span>Categoria</span>${sel('cat', p.catsDesp.map((c) => [c.id, c.nome]).concat([[CAT_NOVA, '+ Nova categoria']]), catPad)}</label>

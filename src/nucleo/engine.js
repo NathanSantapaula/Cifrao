@@ -282,11 +282,11 @@
   }
 
   /* ---------- família: filtro por pessoa ----------
-     pessoa: id do membro, 'familia' (só o compartilhado, sem dono) ou vazio (tudo, o próprio plano).
+     pessoa: id do membro, 'familia' (só o compartilhado, sem dono), uma lista deles ou vazio (tudo, o próprio plano).
      Devolve uma cópia rasa: as listas são novas, os itens são os mesmos objetos. */
   function planoDaPessoa(plan, pessoa) {
-    if (!pessoa || !plan) return plan;
-    const ok = (x) => (pessoa === 'familia' ? !x.pessoa : x.pessoa === pessoa);
+    const qs = (Array.isArray(pessoa) ? pessoa : [pessoa]).filter(Boolean); if (!qs.length || !plan) return plan; // várias pessoas: a soma delas
+    const ok = (x) => qs.includes(x.pessoa || 'familia');
     const settings = Object.assign({}, plan.settings); delete settings.patrimonioInicial; // o patrimônio de partida é da família
     return Object.assign({}, plan, { settings, rendas: (plan.rendas || []).filter(ok), despesas: (plan.despesas || []).filter(ok), lancamentos: (plan.lancamentos || []).filter(ok), ativos: (plan.ativos || []).filter(ok) });
   }
