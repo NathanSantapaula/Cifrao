@@ -517,18 +517,6 @@ Object.assign(K, HUMOR, {
   'coracao-respira': [fr(0), fr(900, { scaleX: 1.1, scaleY: 1.1, y: -.02, ...FECHA }), fr(1300, { scaleX: 1.1, scaleY: 1.1, ...FECHA }), fr(2200, { scaleX: .95, scaleY: .95, y: .015, leftEyeScaleY: .6, rightEyeScaleY: .6, leftEyeSmile: .6, rightEyeSmile: .6 }), fr(2600)],
   'coracao-abraco': [fr(0), fr(300, { scaleX: 1.1, scaleY: .88, y: .02, ...FECHA, leftEyeSmile: 1, rightEyeSmile: 1, coracoes: 1 }), fr(700, { scaleX: .92, scaleY: 1.08, ...SORRI, coracoes: 1 }), fr(1000, { scaleX: 1.08, scaleY: .9, ...FECHA, coracoes: 1 }),
     fr(1400, { ...SORRI, coracoes: .3 }), fr(1700)],
-  // ---- ampulheta (retrospectiva) ----
-  'ampulheta-vira': [fr(0), fr(200, { y: .03, scaleX: 1.1, scaleY: .86 }), fr(450, { y: -.12, rotation: Math.PI, ...ARREGALA }), fr(700, { y: -.1, rotation: Math.PI * 2 }), fr(900, { y: .02, rotation: Math.PI * 2, scaleX: 1.08, scaleY: .9 }),
-    fr(1100, { rotation: Math.PI * 2, areia: 1, ...SORRI }), fr(1700, { rotation: Math.PI * 2, areia: 1, gazeY: .05 }), fr(2000, { rotation: Math.PI * 2 })],
-  'ampulheta-areia': [fr(0), fr(300, { areia: 1, gazeY: .04, pitch: .08 }), fr(900, { areia: 1, gazeY: .06, pitch: .12, leftEyeScaleY: .8, rightEyeScaleY: .8 }), fr(1500, { areia: 1, gazeY: .05, ...SORRI }), fr(2000, { areia: .5 }), fr(2300)],
-  'ampulheta-relembra': [fr(0), fr(400, { gazeX: -.04, gazeY: -.05, yaw: -.15, rotation: -.06, leftEyeSmile: .5, rightEyeSmile: .5, leftEyeScaleY: .75, rightEyeScaleY: .75, lid: -.25 }),
-    fr(1200, { gazeX: -.04, gazeY: -.05, yaw: -.15, rotation: -.08, leftEyeSmile: .5, rightEyeSmile: .5, leftEyeScaleY: .75, rightEyeScaleY: .75, lid: -.25, brilho: .7 }), fr(1700, { gazeX: .02, ...SORRI, rotation: .04, brilho: .4 }), fr(2100)],
-  'ampulheta-pressa': [fr(0), ...rep(8, 100, 100, (i) => ({ x: i % 2 ? .012 : -.012, rotation: i % 2 ? .06 : -.06, suor: 1, areia: 1, ...ARREGALA, lid: .2 })), fr(1000, { suor: 1, areia: 1 }), fr(1300)],
-  'ampulheta-espera': [fr(0), ...rep(4, 200, 400, (i) => ({ y: i % 2 ? -.015 : .01, scaleY: i % 2 ? 1.03 : .96, leftEyeScaleY: .45, rightEyeScaleY: .45, areia: .8, zzz: i > 1 ? .8 : 0 })), fr(1900, { leftEyeScaleY: .5, rightEyeScaleY: .5 }), fr(2200)],
-  'ampulheta-rebobina': [fr(0), fr(200, { scaleX: 1.05, scaleY: .95 }), fr(500, { rotation: -Math.PI * 1.2, marcas: 1, ...ARREGALA }), fr(800, { rotation: -Math.PI * 2.6, marcas: 1 }), fr(1000, { rotation: -Math.PI * 4, y: .02, scaleY: .9 }),
-    fr(1250, { rotation: -Math.PI * 4, ...SORRI, rightWink: 1 }), fr(1500, { rotation: -Math.PI * 4 })],
-  'ampulheta-fim': [fr(0), fr(150, { areia: 1, gazeY: .05 }), fr(500, { areia: .2 }), fr(600, { y: -.06, scaleY: 1.08, ...ARREGALA, exclama: 1, marcas: 1 }), fr(900, { y: -.04, ...ARREGALA, exclama: 1, gazeX: -.03 }), fr(1200, { exclama: .6, gazeX: .03 }), fr(1500, SORRI), fr(1800)],
-  'ampulheta-pendulo': [fr(0), ...rep(6, 150, 300, (i) => ({ rotation: (i % 2 ? .3 : -.3) * (1 - i / 8), x: (i % 2 ? .03 : -.03) * (1 - i / 8), gazeX: i % 2 ? -.03 : .03, ...SORRI })), fr(2000)],
   // ---- balão (conversa) ----
   digitando: [fr(0), fr(200, { pontos: 1, gazeY: .03, leftEyeScaleY: .85, rightEyeScaleY: .85 }), ...rep(4, 500, 350, (i) => ({ pontos: 1, gazeY: .03, y: i % 2 ? -.01 : .005, scaleY: i % 2 ? 1.02 : .98, gazeX: i % 2 ? .01 : -.01 })), fr(2000, { pontos: 1 }), fr(2200)],
   'balao-fala': [fr(0), ...rep(7, 100, 140, (i) => ({ scaleY: [1.06, .95, 1.04, .96, 1.07, .97, 1.02][i], scaleX: [.96, 1.05, .97, 1.04, .95, 1.03, .99][i], y: i % 2 ? .005 : -.01, ...SORRI, rotation: Math.sin(i) * .04 })), fr(1200, SORRI), fr(1400)],
@@ -542,21 +530,21 @@ Object.assign(K, HUMOR, {
   'balao-ouve': [fr(0), fr(300, { rotation: -.12, x: -.02, eyeScaleX: 1.25, leftEyeScaleY: 1.08, rightEyeScaleY: 1.08, gazeX: -.03 }),
     ...rep(3, 600, 300, (i) => ({ rotation: -.12, x: -.02, pitch: i % 2 ? -.03 : .12, gazeX: -.03, ...(i > 1 ? SORRI : {}) })), fr(1600, { rotation: -.05 }), fr(1900)],
 });
-// Roteiros das telas: saúde financeira (vira coração e faz o check-up), retrospectiva (ampulheta que relembra o mês) e conversa (balão).
+// Roteiros das telas: saúde financeira (vira coração e faz o check-up), retrospectiva (o Cifrão que relembra o mês) e conversa (balão).
 const ROTEIROS = {
   'saude-scan': ['forma:coracao', 'coracao-checkup'],
   'saude-otima': ['forma:coracao', 'coracao-checkup', 'coracao-forte', 'forma:cifrao', 'campeao'],
   'saude-boa': ['forma:coracao', 'coracao-checkup', 'bate', 'feliz'],
   'saude-atencao': ['forma:coracao', 'coracao-checkup', 'coracao-acelera', 'determinado'],
   'saude-baixa': ['forma:coracao', 'coracao-checkup', 'coracao-partido', 'forma:cifrao', 'determinado'],
-  'retro-abre': ['forma:ampulheta', 'ampulheta-vira', 'ampulheta-relembra'],
+  'retro-abre': ['forma:cifrao', 'aceno', 'feliz'],
   'retro-sobrou': ['forma:moeda', 'moeda-pilha', 'moeda-reluz'],
   'retro-gastos': ['forma:cifrao', 'analisa', 'calculando'],
   'retro-investiu': ['forma:seta', 'seta-zigue'],
   'retro-cresceu': ['forma:seta', 'seta-recorde', 'forma:cifrao', 'campeao'],
   'retro-caiu': ['forma:seta', 'seta-cai', 'forma:cifrao', 'determinado'],
   'retro-estavel': ['forma:cifrao', 'sim', 'feliz'],
-  'retro-fim': ['forma:ampulheta', 'ampulheta-areia', 'forma:cifrao', 'tchau'],
+  'retro-fim': ['forma:cifrao', 'tchau'],
   'chat-oi': ['aceno', 'feliz'],
   'chat-escuta': ['forma:balao', 'balao-ouve'],
   'chat-digitando': ['forma:balao', 'digitando'],
@@ -758,7 +746,7 @@ const redondo = (p) => p.map(([x, y, r], i) => {
 // olho: [x esq, y esq, x dir, y dir, inclinação°, escala]; cad/moe: alça e aro.
 // As formas são desenhadas à mão como o Cifrão (nada reto nem simétrico): a moeda escorre uma gota, o cadeado é uma bolsa que pinga,
 // o mais tem braços em clava e um deles se curva, a seta é uma pincelada com a ponta inclinada; e três novas: coração (saúde),
-// ampulheta (retrospectiva) e balão (conversa).
+// e balão (conversa).
 const FORMAS = {
   cifrao: { d: CORPO.slice(9, -3), olho: [402.4, 433.4, 554.3, 392.6, -18.6, 1] },
   moeda: { d: 'M170 520A295 330 0 1 1 760 520A295 330 0 1 1 170 520Z', olho: [360, 505, 570, 505, 0, 1.3], moe: 1,
@@ -768,7 +756,6 @@ const FORMAS = {
   seta: { d: redondo([[500, 120, 85], [890, 560, 70], [635, 560, 40], [635, 895, 80], [365, 895, 80], [365, 560, 40], [110, 560, 70]]), olho: [418, 470, 582, 470, 0, 1.1],
     gestos: ['sobe', 'seta-foguete', 'seta-aponta', 'seta-mira', 'seta-zigue', 'seta-mola', 'seta-recorde', 'seta-cai'] },
   coracao: { d: 'M500 860C340 745 150 615 150 420C150 280 250 190 365 190C430 190 478 225 500 275C522 225 570 190 635 190C750 190 850 280 850 420C850 615 660 745 500 860Z', olho: [395, 440, 605, 440, 0, 1.2], gestos: ['bate', 'coracao-apaixonado', 'coracao-checkup', 'coracao-acelera', 'coracao-forte', 'coracao-partido', 'coracao-respira', 'coracao-abraco'] },
-  ampulheta: { d: redondo([[250, 150, 90], [750, 150, 90], [565, 520, 70], [750, 890, 90], [250, 890, 90], [435, 520, 70]]), olho: [410, 295, 590, 295, 0, .95], gestos: ['ampulheta-vira', 'ampulheta-areia', 'ampulheta-relembra', 'ampulheta-pressa', 'ampulheta-espera', 'ampulheta-rebobina', 'ampulheta-fim', 'ampulheta-pendulo'] },
   balao: { d: 'M500 170C720 170 870 300 870 470C870 640 720 770 500 770C455 770 415 764 380 754L255 860L290 718C190 662 130 572 130 470C130 300 280 170 500 170Z', olho: [405, 465, 595, 465, 0, 1.15], gestos: ['digitando', 'balao-fala', 'balao-grita', 'balao-sussurra', 'balao-pergunta', 'balao-ri', 'balao-pensa', 'balao-ouve'] },
 };
 const NP = 160;
@@ -1024,7 +1011,7 @@ function montar() {
 preparaFormas();
 montar();
 new MutationObserver((rs) => { if (rs.some((r) => [...r.addedNodes, ...r.removedNodes].some((n) => n.nodeType === 1 && (n.matches('.cifrao') || n.querySelector('.cifrao'))))) montar(); }).observe(document.body, { childList: true, subtree: true });
-const GIROS = new Set(['spin', 'flip', 'derrete', 'tonto', 'erro', 'pirueta', 'mergulho', 'moeda-gira', 'moeda-rola', 'moeda-cara-coroa', 'moeda-cofrinho', 'mais-cata-vento', 'mais-vezes', 'mais-gira', 'ampulheta-vira', 'ampulheta-rebobina', 'seta-cai', 'seta-aponta']);
+const GIROS = new Set(['spin', 'flip', 'derrete', 'tonto', 'erro', 'pirueta', 'mergulho', 'moeda-gira', 'moeda-rola', 'moeda-cara-coroa', 'moeda-cofrinho', 'mais-cata-vento', 'mais-vezes', 'mais-gira', 'seta-cai', 'seta-aponta']);
 // roteiros: sequências encadeadas (com troca de forma) para telas e situações. Cada passo espera o anterior terminar.
 function pararRoteiro(a) { (a.rotT || []).forEach(clearTimeout); a.rotT = []; a.rot = null; }
 function roteiro(a, nome) {

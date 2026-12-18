@@ -15,7 +15,7 @@ await db.exec(`
   create table storage.objects (id uuid, bucket_id text, name text, owner uuid); alter table storage.objects enable row level security;
   create or replace function storage.foldername(name text) returns text[] language sql as $$ select string_to_array(name, '/') $$;
 `);
-for (const f of ['schema.sql', 'schema.sql', 'migrations/012_familia_contas.sql', 'migrations/013_familia_plano.sql'])
+for (const f of ['schema.sql', 'schema.sql', 'migrations/012_familia_contas.sql', 'migrations/013_familia_plano.sql', 'migrations/014_familia_consultor.sql'])
   try { await db.exec(fs.readFileSync(RAIZ + f, 'utf8').replace(/^(create extension if not exists pg_cron|select cron.).*$/gm, '-- (pg_cron fora do teste)')); console.log('ok  ', f); } catch (e) { console.log('ERRO', f, e.message); process.exit(1); }
 await db.exec(`grant usage on schema public to authenticated; grant select, insert, update, delete on all tables in schema public to authenticated;
   revoke insert, update on public.familia_ligacoes from authenticated;`);
@@ -93,6 +93,9 @@ ok(pe.plano === 'investidor' && pe.origem === 'manual', 'saiu da família: o pre
 r = await como(E2, async () => (await q(`select public.familia_aceitar('ZZZZ9999') r`)).rows[0].r);
 for (let i = 0; i < 10; i++) await como(E2, () => q(`select public.familia_aceitar('ZZZZ9999')`));
 r = await como(E2, async () => (await q(`select public.familia_aceitar('ZZZZ9999') r`)).rows[0].r); ok(/tentativas/.test(r.erro || ''), 'mais de 10 códigos errados na hora: bloqueia', r);
+// consultor sem assinatura própria convida como Assessoria
+const K = '6b8a6a3e-1f2d-4c5b-9a7e-123456789abc'; await q(`insert into auth.users values ($1, 'k@x.com')`, [K]); await q(`insert into public.consultores (user_id) values ($1)`, [K]);
+r = await conv(K); ok(typeof r === 'string' && r.length === 8, 'o consultor (sem assinatura) cria convite', r);
 // limite
 for (let i = 0; i < 5; i++) { const u = `3b8a6a3e-1f2d-4c5b-9a7e-12345678900${i}`; await q(`insert into auth.users values ($1, $2)`, [u, i + '@x.com']); await aceita(u, await conv(A)); }
 r = await conv(A); ok(r.erro && /limite/.test(r.erro), 'até 5 contas juntas', r);

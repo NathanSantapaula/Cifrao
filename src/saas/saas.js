@@ -71,7 +71,7 @@ function saAreasMes(m) { // gastos do mês por área, da mesma análise da aba G
   return Object.entries(A).sort((a, b) => b[1] - a[1]);
 }
 const saPartes = (L, n) => (L.length > n ? L.slice(0, n - 1).concat([['Outros', saSoma(L.slice(n - 1).map((x) => x[1]))]]) : L);
-const saHero = (esq, dir) => `<section class="sa-hero"><div class="sa-hero-e">${famAvisoFiltro()}${esq}</div><div class="sa-hero-d">${dir}</div></section>`;
+const saHero = (esq, dir) => `<section class="sa-hero"><div class="sa-hero-e">${esq}</div><div class="sa-hero-d">${dir}</div></section>`;
 const saVar = (d, txt) => `<span class="sa-var ${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${txt}</span>`;
 
 /* ---------- Início: a organização da Visão geral antiga, no visual novo ----------

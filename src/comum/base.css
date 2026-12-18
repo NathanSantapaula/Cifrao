@@ -3822,7 +3822,7 @@ button.fam-w { border: 0; }
 .fam-cj-ic svg { width: 22px; height: 22px; }
 .fam-contas .fam-cj-vazio { opacity: .8; } .fam-contas .fam-ps-n small, .fam-contas .fam-pf-dica { color: rgba(255,255,255,.7); opacity: 1; }
 .fam-contas .fam-cj + .fam-cj { border-color: rgba(255,255,255,.15); } .fam-contas .fam-cj-x { border-color: rgba(255,255,255,.3); }
-body .fam-sec.fam-contas .btn.primary.fam-cj-conv { background: #fff !important; color: #0b1a8f !important; box-shadow: 0 10px 24px -12px rgba(0,0,0,.6); }
+body[data-ui][data-screen] .fam-sec.fam-contas .btn.primary.fam-cj-conv { background: #fff !important; color: #0b1a8f !important; box-shadow: 0 10px 24px -12px rgba(0,0,0,.6); }
 .fam-cj { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
 .fam-cj + .fam-cj { border-top: 1px solid var(--line); }
 .fam-cj-x { border: 1px solid var(--line); background: none; color: inherit; font: inherit; font-size: .78rem; padding: 6px 12px; border-radius: 99px; cursor: pointer; white-space: nowrap; }

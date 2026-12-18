@@ -24,10 +24,10 @@ const famLigOk = () => (S.famLig || []).filter((l) => l.membro && l.plans);
 const famPode = () => temRecurso('familia') || famLigOk().length > 0;
 const famPrim = (m) => String((m && m.nome) || '').split(' ')[0];
 function famFiltro() { if (!famAtiva()) return []; return (S.pessoas || []).filter((v) => famMembro(v)); }
-const I_FAM_CASA = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-6 8 6v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></svg>';
+const I_FAM_CASA = ic('<g fill="currentColor" stroke="none"><path d="M10.6 3.5a2.3 2.3 0 0 1 2.8 0l6.8 5.3c.5.4.8 1 .8 1.7v8.2c0 1.2-1 2.3-2.3 2.3h-3.4v-5.4c0-.6-.5-1.1-1.1-1.1h-4.4c-.6 0-1.1.5-1.1 1.1V21H5.3C4 21 3 20 3 18.7v-8.2c0-.7.3-1.3.8-1.7z"/></g>');
 const I_FAM_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 // avatar com o Cifrão: forma (as do mascote), enquadramento (de perto, espiando, inteiro) e o fundo na cor da pessoa
-const FAM_FORMAS = [['cifrao', 'Cifrão'], ['moeda', 'Moeda'], ['coracao', 'Coração'], ['balao', 'Balão'], ['seta', 'Seta'], ['cadeado', 'Cadeado'], ['mais', 'Mais'], ['ampulheta', 'Ampulheta']];
+const FAM_FORMAS = [['cifrao', 'Cifrão'], ['moeda', 'Moeda'], ['coracao', 'Coração'], ['balao', 'Balão'], ['seta', 'Seta'], ['cadeado', 'Cadeado'], ['mais', 'Mais']];
 const FAM_POSES = [['perto', 'De perto'], ['espia', 'Espiando'], ['inteiro', 'Inteiro']];
 // quem não tem foto (nem é o titular com a foto do perfil) ganha o Cifrão de perto; os avatares antigos em ícone viram o Cifrão
 function famAvDe(m) { const a = m.avatar; if (a && a.tipo === 'foto') return a; if (a && a.tipo === 'cif') return a; if (m.id === 'eu' && a) return a; return { tipo: 'cif', forma: 'cifrao', pose: 'perto' }; }
@@ -67,7 +67,6 @@ function famFiltroHtml() {
 // selinho com os rostos escolhidos sobre o botão do calendário
 function famBadge() { const f = famFiltro(); return f.length ? `<span class="fam-badge" aria-hidden="true">${f.slice(0, 3).map((id) => famAv(famMembro(id))).join('')}</span>` : ''; }
 // faixa discreta lembrando o filtro, com o X para voltar a todos
-function famAvisoFiltro() { const f = famFiltro(); return f.length ? `<button type="button" class="fam-aviso" data-act="fam-filtro" data-v="" aria-label="Voltar a ver todos">${f.slice(0, 3).map((id) => famAv(famMembro(id), 'mini')).join('')}<span>Vendo só <b>${esc(famFiltroNome())}</b></span><i aria-hidden="true">${I.x}</i></button>` : ''; }
 
 /* ---------- "De quem é" no topo de todo formulário ---------- */
 function famQuemTopo(o, gasto, rot) {
@@ -110,7 +109,7 @@ function famResumoHtml(de, ate) {
 }
 
 /* ---------- Juntar contas (fase 2, migration 012): convite por link, leitura nos dois sentidos, ninguém grava no do outro ---------- */
-const I_FAM_JUNTAR = '<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3"/><circle cx="16" cy="9" r="3"/><path d="M3 19c0-3 2-5 5-5M21 19c0-3-2-5-5-5"/></svg>';
+const I_FAM_JUNTAR = ic('<g fill="currentColor" stroke="none"><circle cx="9" cy="7.6" r="3.6"/><path d="M2.6 18.6c0-3.5 2.9-6.4 6.4-6.4s6.4 2.9 6.4 6.4c0 .8-.6 1.4-1.4 1.4H4c-.8 0-1.4-.6-1.4-1.4z"/><circle cx="16.6" cy="8.4" r="2.9" opacity=".55"/><path opacity=".55" d="M16.6 12.6c2.7 0 4.8 2.2 4.8 4.9 0 .8-.6 1.4-1.4 1.4h-2.9c.1-.4.1-.8.1-1.2 0-1.9-.7-3.6-1.9-4.9.4-.1.8-.2 1.3-.2z"/></g>');
 // lê as ligações e os planos de quem está ligado; cada conta junta vira uma pessoa da família (só leitura)
 async function famLigCarregar() {
   if (!S.user || Store.mode !== 'cloud') { S.famLig = []; S.famEstado = {}; return; }
@@ -166,10 +165,10 @@ const famPagarBtn = (pl) => (naLoja() ? `<button type="button" class="btn primar
 // lista das contas juntas na tela Família, com o atalho para a tela Juntar contas
 function famContasHtml() {
   const ok = famLigOk(); const nuvem = Store.mode === 'cloud';
-  const linha = (l) => `<li class="fam-cj">${famAv(l.m, 'g')}<span class="fam-ps-n"><b>${esc(l.m.nome)}</b><small>${l.dono ? 'Você convidou' : 'Convidou você'}${l.desde ? ` · desde ${esc(famDia(l.desde))}` : ''}</small></span><button type="button" class="fam-cj-x${S.famLigDel === l.id ? ' on' : ''}" data-act="fam-lig-del" data-id="${esc(l.id)}">${S.famLigDel === l.id ? (l.dono ? 'Tirar? Toque de novo' : 'Sair? Toque de novo') : l.dono ? 'Tirar' : 'Sair'}</button></li>`;
-  return `<section class="card fam-sec fam-contas"><header class="fam-sec-h"><b>Contas juntas</b><small>Cada um no próprio login</small></header>
-    ${famMeuPlanoHtml()}${ok.length ? `<ul class="fam-ps">${ok.map(linha).join('')}</ul>${S.famLigDel ? `<p class="fam-pf-dica">${(ok.find((l) => l.id === S.famLigDel) || {}).dono ? 'A pessoa sai da família e perde o preço de família.' : 'Você sai da família e o seu preço de família deixa de valer.'}</p>` : ''}` : '<p class="fam-cj-vazio">Junte com a conta de quem já usa o app ou vai criar uma. Vocês veem a soma da casa, e cada um só mexe no que é seu.</p>'}
-    ${nuvem ? `<button type="button" class="btn primary fam-cj-conv" ${basIr('familia-juntar', {})}>${I_FAM_JUNTAR}<span>Convidar ou entrar com um código</span></button>` : '<p class="fam-pf-dica">Na demonstração não há contas de verdade para juntar.</p>'}</section>`;
+  const linha = (l) => `<li class="fam-cj">${famAv(l.m, 'g')}<span class="fam-ps-n"><b>${esc(l.m.nome)}</b><small>${l.dono ? 'Você convidou' : 'Convidou você'}${l.desde ? ` · desde ${esc(famDia(l.desde))}` : ''}</small></span><button type="button" class="fam-cj-x" data-act="fam-lig-del" data-id="${esc(l.id)}">${l.dono ? 'Tirar' : 'Sair'}</button></li>`;
+  return `<section class="card fam-sec fam-contas"><header class="fam-cj-h"><span class="fam-cj-ic" aria-hidden="true">${I_FAM_JUNTAR}</span><b>Contas juntas</b></header>
+    ${famMeuPlanoHtml()}${ok.length ? `<ul class="fam-ps">${ok.map(linha).join('')}</ul>` : '<p class="fam-cj-vazio">Vejam a soma da casa. Cada um mexe só no que é seu.</p>'}
+    ${nuvem ? `<button type="button" class="btn primary fam-cj-conv" ${basIr('familia-juntar', {})}><span>Convidar ou usar um código</span></button>` : '<p class="fam-pf-dica">Na demonstração não há contas de verdade para juntar.</p>'}</section>`;
 }
 /* ---------- tela Juntar contas: duas abas (Convidar · Tenho um código) ---------- */
 function basTelaFamiliaJuntar(o) {
@@ -244,9 +243,9 @@ function basTelaFamilia() {
   const pessoas = `<section class="card fam-sec"><header class="fam-sec-h"><b>Pessoas</b><small>Você anota por elas</small></header><ul class="fam-ps">${ms.map((m) => `<li><button class="fam-ps-b" ${basIr('familia-pessoa', { id: m.id })}>${famAv(m, 'g')}<span class="fam-ps-n"><b>${esc(m.nome)}</b><small>${esc(papel(m))}</small></span>${D ? `<span class="fam-ps-v"><b>${brl0(D.porPessoa[m.id] || 0)}</b><small>em ${esc(MES[S.mes])}</small></span>` : ''}${I.chev}</button></li>`).join('')}
       ${ms.length < 8 ? `<li><button class="fam-ps-b fam-ps-add" ${basIr('familia-pessoa', { id: '' })}><span class="fam-av g fam-mais" aria-hidden="true"><span class="av">+</span></span><span class="fam-ps-n"><b>Adicionar pessoa</b><small>Cônjuge, filhos, pais</small></span></button></li>` : ''}</ul></section>`;
   const quem = D ? `<section class="card fam-sec"><header class="fam-sec-h"><b>Quem gastou o quê</b><small>${esc(MES_LONGO[S.mes])}</small></header>${famQuemHtml(S.mes, S.mes)}</section>` : '';
-  const modos = `<section class="fam-modos"><p class="fam-sec-k">Dois jeitos de usar</p>
-      <div class="fam-modo on"><span class="fam-modo-ic" aria-hidden="true">${I_FAM_CASA}</span><span><b>Pessoas que você cuida</b><small>Você cadastra e anota por elas (filhos, quem não usa o app). Tudo fica na sua conta.</small></span><em>Ativo</em></div>
-      <div class="fam-modo${famLigOk().length ? ' on' : ''}"><span class="fam-modo-ic" aria-hidden="true">${I_FAM_JUNTAR}</span><span><b>Juntar contas</b><small>Cada um com o próprio login; vocês veem a soma, e ninguém mexe nos dados do outro. Convite por link.</small></span><em>${famLigOk().length ? 'Ativo' : 'Novo'}</em></div></section>`;
+  const modos = `<section class="fam-modos"><p class="fam-sec-k">Dois jeitos de usar</p><ul class="fam-modo-l">
+      <li><span class="fam-modo-ic" aria-hidden="true">${I_FAM_CASA}</span><span><b>Pessoas que você cuida</b><small>Você anota por elas, na sua conta.</small></span></li>
+      <li><span class="fam-modo-ic" aria-hidden="true">${I_FAM_JUNTAR}</span><span><b>Contas juntas</b><small>Cada um com o próprio login.</small></span></li></ul></section>`;
   const lig = ms.length > 1 ? `<section class="card fam-sec fam-lig"><label class="bas-op bas-sw">${basNome('Usar a família', f.ligada ? 'Ligada: "de quem é" aparece em todo lançamento.' : 'Desligada: suas telas ficam como antes.')}<span class="wg-sw"><input type="checkbox" data-fam="ligada" ${f.ligada ? 'checked' : ''}><span></span></span></label></section>` : '';
   return basDet('Família', `${hero}${pessoas}${quem}${modos}${famContasHtml()}${lig}`);
 }
@@ -267,7 +266,7 @@ function basTelaFamiliaPessoa(o) {
       <p class="fam-pf-k">Cor do fundo</p>
       <div class="fam-pf-cores" role="radiogroup" aria-label="Cor">${FAM_CORES.map((c) => `<button type="button" class="${c === m.cor ? 'on' : ''}" style="--c:${c}" data-act="fam-cor" data-v="${c}" aria-label="Cor" aria-pressed="${c === m.cor}"></button>`).join('')}</div>
       ${titular ? '' : `<p class="fam-pf-k">Quem é</p><div class="bas-chips fam-pf-papel">${FAM_PAPEIS.map(([v, l]) => `<label class="bas-chip"><input type="radio" name="papel" value="${v}" ${v === (m.papel || 'outro') ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>`}
-      ${m0 && !titular ? `<button type="button" class="fam-pf-del" data-act="fam-del" data-id="${m0.id}">Tirar ${esc(famPrim(m0) || 'esta pessoa')} da família</button><p class="fam-pf-dica">Os lançamentos dela continuam, como da casa.</p>` : ''}
+      ${m0 && !titular ? `<button type="button" class="fam-pf-del" data-act="fam-del" data-id="${m0.id}">Tirar ${esc(famPrim(m0) || 'esta pessoa')} da família</button>` : ''}
     </div>`, { ok: m0 ? 'Salvar' : 'Adicionar' });
 }
 function famSalvarPessoa(f, d, t, ok) {
@@ -300,6 +299,11 @@ function famAdmHtml() {
   return `<section class="dr-sec fam-adm"><h3>Família</h3><p class="mmsg">Separe os gastos, entradas e investimentos de cada pessoa da casa.</p>
     <button class="fam-adm-b" data-act="fam-abrir">${famPilha(ms, 4)}<span><b>${ms.length > 1 ? `${ms.length} pessoas` : 'Adicionar pessoas'}</b><small>${temRecurso('familia') ? 'Pessoas, cores e fotos' : `Plano ${esc(nomePlano('completo'))}`}</small></span>${I.chev}</button></section>`;
 }
+// tirar alguém: a tela de confirmação do excluir conta, com a foto da pessoa ou a forma dela no lugar do Cifrão (sem caixinhas e sem prazo)
+function famConfirmaTirar(m, o, ok) {
+  const a = famAvDe(m); const foto = a.tipo === 'foto' && FOTO_OK.test(a.data || '') ? a.data : '';
+  basPerigo({ t: o.t, alvo: m.nome || 'Esta pessoa', sub: o.sub, ok: o.ok, itens: [], foto: foto || '', forma: a.tipo === 'cif' ? a.forma : '', onOk: ok });
+}
 function famAcao(act, ds) {
   if (!/^fam-/.test(act)) return false;
   if (act === 'fam-filtro') { const v = ds.v || ''; const f = famFiltro(); S.pessoas = !v ? [] : f.includes(v) ? f.filter((x) => x !== v) : f.concat(v); render(); if (typeof basPeriodoRepinta === 'function') basPeriodoRepinta(); return true; }
@@ -313,8 +317,8 @@ function famAcao(act, ds) {
   if (act === 'fam-link-copiar') { (navigator.clipboard ? navigator.clipboard.writeText(famConviteTxt()) : Promise.reject()).then(() => toast('Convite copiado. Cole na conversa com a pessoa.'), () => toast('Não deu para copiar neste aparelho.')); return true; }
   if (act === 'fam-link-enviar') { if (!navigator.share) return famAcao('fam-link-copiar', ds); navigator.share({ title: CFG.marca || 'Cifrão', text: famConviteTxt() }).catch(() => {}); return true; }
   if (act === 'fam-lig-del') {
-    if (S.famLigDel !== ds.id) { S.famLigDel = ds.id; famRepinta(); return true; }
-    S.famLigDel = null; Store.familiaDesfazer(ds.id).then(famLigCarregar).then(() => { S.pessoas = (S.pessoas || []).filter((x) => famMembro(x)); render(); toast('Contas separadas. Cada um volta a ver só o seu.'); }, () => toast('Não deu para desfazer agora. Tente de novo.')); return true;
+    const l = famLigOk().find((x) => x.id === ds.id); if (!l) return true;
+    famConfirmaTirar(l.m, l.dono ? { t: `Tirar ${famPrim(l.m)}`, sub: `${famPrim(l.m)} deixa de ver a soma com você e perde o preço de família.`, ok: 'Tirar' } : { t: 'Sair da família', sub: 'Você deixa de ver a soma da casa e o seu preço de família acaba.', ok: 'Sair' }, () => Store.familiaDesfazer(ds.id).then(famLigCarregar).then(() => { S.pessoas = (S.pessoas || []).filter((x) => famMembro(x)); render(); toast('Contas separadas. Cada um volta a ver só o seu.'); }, () => toast('Não deu para desfazer agora. Tente de novo.'))); return true;
   }
   if (act === 'fam-abrir') { if (typeof closeAdmin === 'function') closeAdmin(); basAbrir('familia'); return true; }
   const f = document.querySelector('form[data-t="familia-pessoa"]');
@@ -327,8 +331,9 @@ function famAcao(act, ds) {
   }
   if (act === 'fam-del') {
     const F = famDados(); const m = F.membros.find((x) => x.id === ds.id); if (!m || m.id === 'eu') return true;
-    if (S.famDel !== m.id) { S.famDel = m.id; toast('Toque de novo para tirar. Os lançamentos continuam, como da casa.'); return true; }
-    F.membros = F.membros.filter((x) => x !== m); S.famDel = null; famSoltar(m.id); S.pessoas = (S.pessoas || []).filter((x) => x !== m.id); touch('profile'); basFechar(); toast('Pessoa tirada da família.'); return true;
+    const mm = famMembros().find((x) => x.id === m.id) || m;
+    famConfirmaTirar(mm, { t: `Tirar ${famPrim(mm) || 'esta pessoa'}`, sub: 'Não tem volta. Os lançamentos continuam, como da casa.', ok: 'Tirar da família' }, () => {
+      F.membros = F.membros.filter((x) => x !== m); famSoltar(m.id); S.pessoas = (S.pessoas || []).filter((x) => x !== m.id); touch('profile'); basFechar(); toast(`${famPrim(mm) || 'A pessoa'} saiu da família.`); }); return true;
   }
   return true;
 }

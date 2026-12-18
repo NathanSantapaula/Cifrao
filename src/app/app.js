@@ -340,7 +340,7 @@ const basIrInv = (o) => (temRecurso('aporte_simples') ? basIr('aporte', o) : `da
 const basRow = (attrs, ini, nome, sub, dir, cor) => `<li><button ${attrs}><span class="bas-ini" aria-hidden="true"${cor ? ` style="--bc:${cor}"` : ''}>${ini}</span>${basNome(nome, sub)}${dir}</button></li>`;
 const basSecao = (titulo, link, corpo) => `<div class="bas-ch bas-ch-f"><h2 class="bas-h2">${titulo}</h2>${link || ''}</div>${corpo}`;
 // barra de cima igual em todas as abas: o avatar e a saudação abrem o Perfil; à direita só o olho
-const basTopo = () => `<header class="bas-noite-h bas-topo"><button class="bas-eu-m${basAvisosNovos() ? ' aviso' : ''}" data-act="bas-aba" data-v="perfil" aria-label="Meu perfil">${avatarHtml(S.profile)}<span class="bas-eu-t"><small>${esc(saudacaoHora())},</small><b>${esc((S.profile.apelido || S.profile.nome || '').split(/\s+/)[0] || 'você')}</b></span></button><span class="bas-noite-r">${['investir', 'carteira', 'proventos'].includes(basAba()) && typeof basFiltroBtn === 'function' ? basFiltroBtn() : `<button class="bell bas-cal-b" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}, ${S.year}" title="Trocar o período">${typeof I_CAL !== 'undefined' ? I_CAL : ''}${famBadge()}</button>`}${olhoHtml()}</span></header>${famAvisoFiltro()}`;
+const basTopo = () => `<header class="bas-noite-h bas-topo"><button class="bas-eu-m${basAvisosNovos() ? ' aviso' : ''}" data-act="bas-aba" data-v="perfil" aria-label="Meu perfil">${avatarHtml(S.profile)}<span class="bas-eu-t"><small>${esc(saudacaoHora())},</small><b>${esc((S.profile.apelido || S.profile.nome || '').split(/\s+/)[0] || 'você')}</b></span></button><span class="bas-noite-r">${['investir', 'carteira', 'proventos'].includes(basAba()) && typeof basFiltroBtn === 'function' ? basFiltroBtn() : `<button class="bell bas-cal-b" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}, ${S.year}" title="Trocar o período">${I_FILTRO}${famBadge()}</button>`}${olhoHtml()}</span></header>`;
 // anel de progresso (SVG): f de 0 a 1, tamanho em px, conteúdo no centro
 function basAnel(f, tam, centro, cls) {
   const r = tam / 2 - 9; const c = 2 * Math.PI * r; const v = Math.max(0, Math.min(1, f || 0));
@@ -492,7 +492,7 @@ const BAS_FRASES = [
   ['', [['Hoje ', ['sol']], ['é dia de'], ['poupar ', ['saco']]]],
   ['', [['Em dia ', ['banco']], ['hoje, livre'], ['amanhã ', ['arcoiris']]]],
   ['', [['Estude ', ['formatura']], ['invista e'], ['comemore ', ['festa']]]],
-  ['', [['O tempo ', ['ampulheta']], ['é o melhor'], ['aliado ', ['estrela']]]],
+  ['', [['O tempo ', ['calendario']], ['é o melhor'], ['aliado ', ['estrela']]]],
   ['', [['Cuide ', ['coracao']], ['do que você'], ['conquistou ', ['trofeu']]]],
   ['', [['Equilíbrio ', ['balanca']], ['é gastar'], ['sem culpa ', ['brilho']]]],
   // independência financeira, investir e hábitos (sem objetivo específico)
@@ -506,19 +506,19 @@ const BAS_FRASES = [
   ['', [['Pouco ', ['moeda']], ['todo mês'], ['vira muito ', ['grafico']]]],
   ['', [['Reserva ', ['escudo']], ['te deixa'], ['livre ', ['dinheiro-asas']]]],
   ['', [['Invista ', ['lampada']], ['no que você'], ['entende ', ['cerebro']]]],
-  ['', [['Liberdade ', ['chave']], ['se constrói'], ['com tempo ', ['ampulheta']]]],
+  ['', [['Liberdade ', ['chave']], ['se constrói'], ['com tempo ', ['calendario']]]],
   ['', [['Patrimônio ', ['banco']], ['se planta'], ['cedo ', ['broto']]]],
   ['', [['Rico é ', ['coroa']], ['quem tem'], ['tempo livre ', ['sol']]]],
   ['', [['Aporte ', ['saco']], ['é meta'], ['batida ', ['trofeu']]]],
   ['', [['Renda ', ['moeda']], ['que pinga'], ['todo mês ', ['calendario']]]],
   ['', [['Proventos'], ['são salário'], ['extra ', ['festa']]]],
-  ['', [['O melhor ', ['ampulheta']], ['momento é'], ['agora ', ['sol']]]],
+  ['', [['O melhor ', ['estrela']], ['momento é'], ['agora ', ['sol']]]],
   ['', [['Gaste ', ['cerebro']], ['menos do'], ['que ganha ', ['brilho']]]],
   ['', [['Seu futuro ', ['estrela']], ['agradece'], ['o aporte ', ['saco']]]],
   ['', [['Calma ', ['cafe']], ['o mercado'], ['oscila ', ['grafico']]]],
   ['', [['Pense ', ['montanha']], ['no longo'], ['prazo ', ['trofeu']]]],
   ['', [['Conheça ', ['lampada']], ['o seu'], ['perfil ', ['alvo']]]],
-  ['', [['Dinheiro ', ['joia']], ['parado'], ['perde valor ', ['ampulheta']]]],
+  ['', [['Dinheiro ', ['joia']], ['parado'], ['perde valor ', ['tartaruga']]]],
   ['', [['Crie ', ['broto']], ['o hábito'], ['de investir ', ['calendario']]]],
   ['', [['Ser livre ', ['dinheiro-asas']], ['é escolha'], ['de todo dia ', ['sol']]]],
   ['', [['Do salário ', ['cartao']], ['uma parte'], ['é sua ', ['coroa']]]],
@@ -531,7 +531,7 @@ const BAS_FRASES = [
   ['', [['Patrimônio ', ['banco']], ['em'], ['construção ', ['brilho']]]],
   ['', [['Invista ', ['tartaruga']], ['sem pressa,'], ['sem pausa ', ['fogo']]]],
   ['', [['Quem poupa'], ['escolhe'], ['o amanhã ', ['sol']]]],
-  ['', [['Faça ', ['ampulheta']], ['o tempo jogar'], ['a seu favor ', ['grafico']]]],
+  ['', [['Faça ', ['calendario']], ['o tempo jogar'], ['a seu favor ', ['grafico']]]],
   ['', [['Seja dono ', ['coroa']], ['do seu'], ['dinheiro ', ['chave']]]],
   ['', [['Cada aporte'], ['é um voto'], ['em você ', ['estrela']]]],
   ['', [['Juros ', ['moeda']], ['a seu'], ['favor ', ['escudo']]]],
@@ -553,7 +553,7 @@ const BAS_FRASES = [
   ['', [['Investidor ', ['coroa']], ['de verdade'], ['não para ', ['fogo']]]]];
 // tocar num balão: cada toque faz um efeito (pulo, giro, balanço, mola); no 3º toque seguido o emoji troca por outro da coleção
 const BAS_EMOS = ['cadeado', 'saco', 'moeda', 'escudo', 'broto', 'grafico', 'cafe', 'foguete', 'alvo', 'casa', 'brilho', 'tartaruga', 'montanha', 'joia', 'aviao', 'globo', 'trofeu', 'chave',
-  'dinheiro-asas', 'banco', 'cartao', 'festa', 'coroa', 'lampada', 'ampulheta', 'estrela', 'fogo', 'trevo', 'praia', 'carro', 'formatura', 'coracao', 'sol', 'arcoiris', 'carrinho', 'presente', 'balanca', 'cerebro', 'calendario'];
+  'dinheiro-asas', 'banco', 'cartao', 'festa', 'coroa', 'lampada', 'estrela', 'fogo', 'trevo', 'praia', 'carro', 'formatura', 'coracao', 'sol', 'arcoiris', 'carrinho', 'presente', 'balanca', 'cerebro', 'calendario'];
 const BAS_EMO_FX = [
   [[{ transform: 'translateY(0)' }, { transform: 'translateY(-14px) scale(1.15)', offset: .4 }, { transform: 'translateY(0) scale(.92)', offset: .75 }, { transform: 'translateY(0)' }], 460],
   [[{ transform: 'rotate(0)' }, { transform: 'rotate(360deg)' }], 520],
@@ -2459,7 +2459,7 @@ function basCcVer() {
 }
 function basTelaCartoes() {
   const insts = basGastoInsts(); const tot = insts.reduce((s, x) => s + x.v, 0);
-  if (!insts.length) return basDet('Seus cartões', basCard(basVazio('Nenhum cartão com gasto no período.', ['Anotar um gasto', basIr('gasto')])), `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_CAL}</button>`);
+  if (!insts.length) return basDet('Seus cartões', basCard(basVazio('Nenhum cartão com gasto no período.', ['Anotar um gasto', basIr('gasto')])), `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_FILTRO}</button>`);
   // roleta vertical: os cartões deitados em fila; a rolagem gira a fila (em loop quando há cartões suficientes)
   const N = insts.length + 1; const K = N >= 4 ? 41 : 1;
   const cards = insts.map((x, i) => `<button class="bas-rol-i" role="listitem" data-i="${i}" style="--cb:${basCcEstilo(x.k).c}${i < 3 ? `;--vtn:bas-ccv${i}` : ''}" ${basIr('cartao', { id: x.k })} aria-label="${esc(instDe(x.k)[1])}: ver os gastos"><span class="bas-rol-f">${basCartaoFace(x.k)}</span></button>`).join('')
@@ -2470,7 +2470,7 @@ function basTelaCartoes() {
   // trilho vertical à esquerda: um traço por cartão, o da frente comprido e na cor dele
   const trilho = `<div class="bas-rol-tr" aria-hidden="true"><b class="bas-rol-num">01</b>${insts.map((x) => `<i style="--cb:${corDe(x.k)}"></i>`).join('')}<i class="add"></i><small>${String(N).padStart(2, '0')}</small></div>`;
   return basDet('Seus cartões', `<div class="bas-rol-w">${trilho}<div class="bas-rol" data-k="${K}"><div class="bas-rol-palco" role="list">${cards}</div></div></div>
-    <div class="bas-rol-info" aria-live="polite">${infos}</div>`, `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_CAL}</button>`);
+    <div class="bas-rol-info" aria-live="polite">${infos}</div>`, `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_FILTRO}</button>`);
 }
 // fila em leque: o cartão do meio fica de frente e os vizinhos giram e encolhem conforme a distância (--d, --a)
 // arrastar o cartão para o lado troca para o cartão vizinho (a mesma ordem de "Seus cartões", em loop), sem empilhar outra tela
@@ -3655,7 +3655,7 @@ function basTelaCartao(o) {
         <div class="card bas-ct2-t"><small>Maior gasto</small><b>${maior ? brl0(maior.valor) : '—'}</b><span>${maior ? esc(maior.nome || maior.area) : 'Nada ainda'}</span></div>
         <div class="card bas-ct2-t"><small>Lançamentos</small><b>${ents.length}</b><span>${la.length} ${la.length === 1 ? 'categoria' : 'categorias'}</span></div></div>
       ${la.length ? `<div class="card bas-ct2-cat"><span class="bas-onde-b" aria-hidden="true">${la.map(([n, v]) => `<i style="flex:${v.toFixed(2)};--bc:${cor(n)}"></i>`).join('')}</span><div class="bas-onde-l">${la.map(([n, v]) => `<button ${basIr('categoria', { area: n })}><i style="--bc:${cor(n)}"></i>${esc(n)} <b>${pct(v / (tot || 1))}</b></button>`).join('')}</div></div>` : ''}
-      ${lis.length ? basSecao('Gastos do cartão', `<small class="bas-raio-t">${ents.length} ${ents.length === 1 ? 'item' : 'itens'}</small>`, `<ul class="bas-tx-l">${lis.join('')}</ul>`) : basCard(basVazio('Nenhum gasto neste cartão no período.'))}</div>`, `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_CAL}</button>`);
+      ${lis.length ? basSecao('Gastos do cartão', `<small class="bas-raio-t">${ents.length} ${ents.length === 1 ? 'item' : 'itens'}</small>`, `<ul class="bas-tx-l">${lis.join('')}</ul>`) : basCard(basVazio('Nenhum gasto neste cartão no período.'))}</div>`, `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_FILTRO}</button>`);
 }
 const I_LIMITE_IC = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M5.6 15.5l.2-.7 .2-.7 .2-.7 .4-.6 .4-.6 .5-.5 .5-.5 .6-.4 .6-.4 .7-.2 .7-.2 .7-.2 .7 0 .7 0 .7 .2 .7 .2 .7 .2 .6 .4 .6 .4 .5 .5 .5 .5 .4 .6 .4 .6 .2 .7 .2 .7 .3 2 .3 .4 .3 .3 .7 .3 .8-.1 .4-.3 .3-.3 .3-.7-.1-1.4-.2-1-.3-1.1-.4-.9-.5-1-.7-.9-.6-.6-.9-.9-.9-.6-.9-.5-1-.4-.9-.2-1-.2-1.1-.1-1.1 .1-1 .1-1.1 .3-1.1 .5-1 .5-.9 .7-.7 .7-.8 .8-.5 .7-.5 1-.5 1.1-.3 1.1-.1 1-.1 1.2 .1 .4 .3 .5 .6 .4 .8 .1 .4-.1 .5-.3 .4-.6 .1-.5z"/><path fill-opacity=".42" d="M16.5 13.1l.1-.6 0-.4-.1-.3-.3-.3-.3-.2-.4-.1-.4 0-.3 .1-.3 .3-2 2.2-.5-.1-.4 0-.4 .1-.7 .4-.5 .5-.4 .7-.1 .4 0 .4 .1 .8 .4 .7 .2 .3 .7 .4 .7 .3 .4 0 .8-.1 .7-.4 .5-.5 .4-.7 .1-.8-.1-.8z"/></g>');
 
@@ -3891,7 +3891,7 @@ function basIaxPulo() {
   // pensando enquanto a resposta não chega
   new MutationObserver(() => { if (log.querySelector('.ia-m.dig')) try { window.Cifrao && window.Cifrao.expressao(cif, Math.random() < .5 ? 'pensando' : 'analisa'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
   // no toque, às vezes vira uma das outras formas (moeda, cadeado, mais, seta) e volta sozinho
-  cif.addEventListener('click', () => { if (Math.random() < .45) try { const F = ['moeda', 'cadeado', 'mais', 'seta', 'coracao', 'balao', 'ampulheta']; window.Cifrao.forma(cif, F[Math.floor(Math.random() * F.length)]); } catch (e) { /* ignora */ } });
+  cif.addEventListener('click', () => { if (Math.random() < .45) try { const F = ['moeda', 'cadeado', 'mais', 'seta', 'coracao', 'balao']; window.Cifrao.forma(cif, F[Math.floor(Math.random() * F.length)]); } catch (e) { /* ignora */ } });
   // parado, de tempos em tempos ele faz um gesto pequeno para parecer vivo
   const vivo = setInterval(() => { if (!cif.isConnected) { clearInterval(vivo); return; } if (quieto || document.hidden || (cif.cifrao && cif.cifrao.seq)) return;
     const G = ['espiada', 'curioso', 'piscadela', 'animado', 'espiando', 'carinho', 'sim', 'feliz', 'cantarola', 'piscada-dupla', 'ideia', 'desconfiado', 'convencido']; try { window.Cifrao.expressao(cif, G[Math.floor(Math.random() * G.length)]); } catch (e) { /* ignora */ } }, 3800);
@@ -4494,7 +4494,7 @@ const I_LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9
 function basPerigo(o) {
   document.querySelector('.bas-pg2')?.remove(); const w = document.createElement('div'); w.className = 'bas-pg2';
   w.innerHTML = `<div class="bas-pg2-f" role="alertdialog" aria-modal="true" aria-labelledby="bas-pg2-t" aria-describedby="bas-pg2-d"><header><b id="bas-pg2-t">${esc(o.t)}</b><button type="button" class="bas-pg2-x" data-pg2="x" aria-label="Fechar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></header>
-    <div class="bas-pg2-voo"><div class="bas-pg2-card"><span class="bas-pg2-au" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${esc(o.alvo || o.t)}</b><small id="bas-pg2-d">${esc(o.sub || 'Não dá para desfazer.')}</small><span class="bas-pg2-cif" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span></div></div>
+    <div class="bas-pg2-voo"><div class="bas-pg2-card"><span class="bas-pg2-au" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${esc(o.alvo || o.t)}</b><small id="bas-pg2-d">${esc(o.sub || 'Não dá para desfazer.')}</small><span class="bas-pg2-cif${o.foto ? ' foto' : ''}" aria-hidden="true">${o.foto ? `<img src="${esc(o.foto)}" alt="">` : `<span class="cifrao"${o.forma ? ` data-forma="${esc(o.forma)}"` : ''} data-sem-giro></span>`}</span></div></div>
     ${o.itens.length ? '' : '<!--'}<ul class="bas-pg2-ls">${o.itens.map((x) => `<li><label><input type="checkbox" data-pg2="i"><i aria-hidden="true"></i><span>${esc(x)}</span></label></li>`).join('')}
       <li class="ag"><label><input type="checkbox" data-pg2="ag" disabled><i aria-hidden="true"></i><span>Li e concordo com tudo acima</span></label></li></ul>${o.itens.length ? '' : '-->'}
     <div class="bas-pg2-bt"><button type="button" class="bas-pg2-v" data-pg2="x">${o.semRisco ? 'Sair' : 'Voltar'}</button><button type="button" class="bas-pg2-ok${o.semRisco ? ' bom' : ''}" data-pg2="ok" ${o.itens.length ? 'disabled' : ''}>${o.semRisco ? '' : I_LIXO}<span>${esc(o.ok || 'Excluir')}</span></button></div></div>`;
