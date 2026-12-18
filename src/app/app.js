@@ -2726,14 +2726,18 @@ function basSemanaDados() {
   const tot = sem.reduce((t, g) => t + g.valor, 0), totA = ant.reduce((t, g) => t + g.valor, 0);
   const ar = {}; sem.forEach((g) => { ar[g.area] = (ar[g.area] || 0) + g.valor; }); const top = Object.entries(ar).sort((a, b) => b[1] - a[1]).slice(0, 3);
   const maior = sem.reduce((a, g) => (!a || g.valor > a.valor ? g : a), null);
-  return { ini, fim, tot, totA, n: sem.length, top, maior };
+  const dias = Array.from({ length: 7 }, (_, k) => { const x = new Date(ini); x.setDate(ini.getDate() + k); return sem.filter((g) => g.d.getTime() === x.getTime()).reduce((t, g) => t + g.valor, 0); });
+  return { ini, fim, tot, totA, n: sem.length, top, maior, dias };
 }
 function basTelaSemana() {
   if (!S.C) return basSumiu(); const W = basSemanaDados(); const d = (x) => `${x.getDate()}/${String(x.getMonth() + 1).padStart(2, '0')}`;
   const dif = W.tot - W.totA; const LV = E.livreHoje({ C: S.C, hoje: { ano: NOW_Y, mes: NOW_M, dia: new Date().getDate() } });
   const ct = basContas(NOW_M); const abertas = (ct.itens || []).filter((i) => !i.pago); const aTot = abertas.reduce((t, i) => t + i.valor, 0);
   const sl = [
-    ['abre', 'noite', '<i class="rt-ceu"></i><i class="rt-palco"></i>', `<small class="rt-pill">Fechamento da semana</small><h2 class="rt-mes">${d(W.ini)} a ${d(W.fim)}</h2><p class="rt-big">Dois minutos para ver como foi.</p><span class="rt-dica">Toque para avançar</span>`],
+    ['abre', 'noite', '<i class="rt-ceu"></i>', `<div class="sm-abre"><small class="rt-pill">Fechamento da semana</small><h2 class="sm-t">Sua semana</h2>
+      <p class="sm-d">${W.ini.getDate()}${W.ini.getMonth() !== W.fim.getMonth() ? ' de ' + MES_LONGO[W.ini.getMonth()] : ''} a ${W.fim.getDate()} de ${MES_LONGO[W.fim.getMonth()]}</p>
+      <div class="sm-dias" aria-hidden="true">${W.dias.map((v, k) => { const x = new Date(W.ini); x.setDate(W.ini.getDate() + k); return `<span style="--k:${k};--h:${v > 0 ? Math.max(0.12, v / Math.max(1, ...W.dias)).toFixed(3) : 0.04}"><i></i><b>${'DSTQQSS'[x.getDay()]}</b></span>`; }).join('')}</div>
+      <p class="sm-s">Uma semana em segundos.</p><span class="rt-dica">Toque para avançar</span></div>`],
     ['gasto', 'azul', '', `<small>Saiu na semana</small><b class="bas-rt-n">${brl(W.tot)}</b><p>${!W.n ? 'Nenhum gasto anotado nesta semana.' : W.totA > 0 ? (dif <= 0 ? `<em>${brl0(-dif)} a menos</em> que na semana anterior. Bom ritmo.` : `<em class="neg">${brl0(dif)} a mais</em> que na semana anterior.`) : `${W.n} ${W.n === 1 ? 'gasto anotado' : 'gastos anotados'}.`}</p>
       ${W.top.length ? `<div class="rt-fontes">${W.top.map(([nm, v], k) => `<span style="--k:${k}"><b>${esc(nm)}</b><em>${brl0(v)}</em><i style="--p:${(v / (W.tot || 1)).toFixed(3)}"></i></span>`).join('')}</div>` : ''}${W.maior ? `<p class="rt-sub">Maior gasto: ${esc(W.maior.nome || W.maior.area)}, ${brl0(W.maior.valor)}.</p>` : ''}`],
     ['prox', 'tinta', '', `<small>A semana que vem</small><h3 class="rt-h">${LV.porDia > 0 ? `Dá para gastar ${brl0(LV.porDia)} por dia` : 'O mês está apertado'}</h3><p>${LV.porDia > 0 ? `até o fim de ${MES_LONGO[NOW_M]}, contando com o que ainda falta pagar.` : 'Segure os gastos que puder até o mês virar.'}</p>
