@@ -4,4 +4,14 @@
     <string name="title_activity_main">Cifrão</string>
     <string name="package_name">br.com.cifrao.app</string>
     <string name="custom_url_scheme">br.com.cifrao.app</string>
+    <string name="widget_desc">Quanto você pode gastar hoje e um toque para anotar um gasto</string>
+    <string name="at_gasto">Novo gasto</string>
+    <string name="at_gasto_l">Anotar um gasto</string>
+    <string name="at_entrada">Nova entrada</string>
+    <string name="at_entrada_l">Anotar dinheiro que entrou</string>
+    <string name="at_investir">Investir</string>
+    <string name="at_investir_l">Registrar um investimento</string>
+    <string name="at_ia">Assistente</string>
+    <string name="at_ia_l">Perguntar ao assistente</string>
+    <string name="tile_gasto">Novo gasto</string>
 </resources>

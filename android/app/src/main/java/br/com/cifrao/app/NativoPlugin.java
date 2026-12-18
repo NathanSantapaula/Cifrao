@@ -1,0 +1,102 @@
+package br.com.cifrao.app;
+
+import android.Manifest;
+import android.app.AlarmManager;
+import android.app.PendingIntent;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.content.pm.PackageManager;
+import android.os.Build;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
+import com.getcapacitor.JSArray;
+import com.getcapacitor.JSObject;
+import com.getcapacitor.Plugin;
+import com.getcapacitor.PluginCall;
+import com.getcapacitor.PluginMethod;
+import com.getcapacitor.annotation.CapacitorPlugin;
+import org.json.JSONObject;
+
+/* O que o Android dá de nativo ao Cifrão (mesmo nome do plugin do iPhone, "Nativo"): vibração de verdade, lembretes de contas,
+   dados do widget, o que o cliente compartilhou com o app e o convite para proteger o app com a digital. */
+@CapacitorPlugin(name = "Nativo")
+public class NativoPlugin extends Plugin {
+    private static NativoPlugin vivo;
+    static JSObject pendente; // compartilhado antes do app estar pronto
+
+    @Override
+    public void load() { vivo = this; }
+
+    // MainActivity recebeu um texto ou arquivo pelo "Compartilhar": entrega agora (app aberto) ou guarda para compartilhado()
+    static void compartilhou(JSObject o) {
+        pendente = o;
+        NativoPlugin p = vivo;
+        if (p != null && p.hasListeners("compartilhou")) { pendente = null; p.notifyListeners("compartilhou", o); }
+    }
+
+    @PluginMethod
+    public void compartilhado(PluginCall call) {
+        JSObject r = pendente != null ? pendente : new JSObject(); pendente = null; call.resolve(r);
+    }
+
+    // no Android a barra e os botões são os do Cifrão (HTML): nada a fazer, existe para o mesmo código servir aos dois sistemas
+    @PluginMethod
+    public void estado(PluginCall call) { call.resolve(); }
+
+    @PluginMethod
+    public void vibrar(PluginCall call) {
+        String f = call.getString("forca", "leve");
+        int k = "selecao".equals(f) ? HapticFeedbackConstants.CLOCK_TICK : "media".equals(f) ? HapticFeedbackConstants.VIRTUAL_KEY : HapticFeedbackConstants.KEYBOARD_TAP;
+        getActivity().runOnUiThread(() -> {
+            View v = getActivity().getWindow().getDecorView();
+            v.performHapticFeedback(k);
+            call.resolve();
+        });
+    }
+
+    @PluginMethod
+    public void widget(PluginCall call) {
+        CifraoWidget.salvar(getContext(), call.getData().toString());
+        call.resolve();
+    }
+
+    @PluginMethod
+    public void biometriaOferta(PluginCall call) {
+        getActivity().runOnUiThread(() -> { if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).oferecerDigital(); call.resolve(); });
+    }
+
+    // lembretes locais (sem servidor): troca todos os agendados pelos recebidos; cada um vira um alarme que mostra a notificação
+    @PluginMethod
+    public void lembretes(PluginCall call) {
+        Context c = getContext();
+        JSArray itens = call.getArray("itens", new JSArray());
+        if (itens.length() > 0 && Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(c, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED)
+            ActivityCompat.requestPermissions(getActivity(), new String[] { Manifest.permission.POST_NOTIFICATIONS }, 71);
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        SharedPreferences p = c.getSharedPreferences("cifrao_lembretes", Context.MODE_PRIVATE);
+        for (String id : p.getString("ids", "").split(",")) if (!id.isEmpty()) am.cancel(pi(c, id, null, null));
+        StringBuilder ids = new StringBuilder();
+        try {
+            for (int i = 0; i < itens.length(); i++) {
+                JSONObject it = itens.getJSONObject(i);
+                String id = it.getString("id"); long quando = it.getLong("quando");
+                if (quando <= System.currentTimeMillis()) continue;
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, quando, pi(c, id, it.optString("titulo"), it.optString("corpo")));
+                ids.append(id).append(',');
+            }
+        } catch (Exception e) { call.reject("lembrete inválido"); return; }
+        p.edit().putString("ids", ids.toString()).apply();
+        LembreteReceiver.canal(c);
+        call.resolve();
+    }
+
+    // shortcut: os alarmes somem se o celular reiniciar; o app reagenda ao abrir. Se pedirem lembrete sem abrir o app, ouvir BOOT_COMPLETED
+    private static PendingIntent pi(Context c, String id, String titulo, String corpo) {
+        Intent i = new Intent(c, LembreteReceiver.class).setAction("lembrete:" + id).putExtra("nid", id.hashCode());
+        if (titulo != null) i.putExtra("titulo", titulo).putExtra("corpo", corpo);
+        return PendingIntent.getBroadcast(c, id.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+}

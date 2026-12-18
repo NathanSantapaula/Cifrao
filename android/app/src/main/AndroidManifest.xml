@@ -30,6 +30,21 @@
                 <data android:scheme="cifrao" />
             </intent-filter>
 
+            <!-- "Compartilhar" de outro app: aviso de compra em texto, extrato ou comprovante -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/*" />
+                <data android:mimeType="application/pdf" />
+                <data android:mimeType="application/vnd.ms-excel" />
+                <data android:mimeType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" />
+                <data android:mimeType="application/x-ofx" />
+                <data android:mimeType="application/octet-stream" />
+            </intent-filter>
+
+            <!-- segurar o ícone: Novo gasto, Nova entrada, Investir e Assistente -->
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+
         </activity>
 
         <!-- captura de gastos: lê as notificações de compra dos bancos; o cliente liga em Acesso a notificações -->
@@ -40,6 +55,29 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- widget da tela inicial: quanto pode gastar hoje -->
+        <receiver android:name=".CifraoWidget" android:label="Cifrão: hoje" android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_info" />
+        </receiver>
+
+        <!-- lembrete das contas do mês -->
+        <receiver android:name=".LembreteReceiver" android:exported="false" />
+
+        <!-- botão "Novo gasto" no painel rápido -->
+        <service
+            android:name=".NovoGastoTile"
+            android:label="@string/tile_gasto"
+            android:icon="@drawable/ic_mais"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
             </intent-filter>
         </service>
 
@@ -57,4 +95,6 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 </manifest>

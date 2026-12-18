@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- segurar o ícone do Cifrão: atalhos para o que o cliente mais faz -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+  <shortcut android:shortcutId="gasto" android:enabled="true" android:icon="@drawable/atalho_mais" android:shortcutShortLabel="@string/at_gasto" android:shortcutLongLabel="@string/at_gasto_l">
+    <intent android:action="android.intent.action.VIEW" android:data="cifrao://abrir/gasto" android:targetPackage="br.com.cifrao.app" android:targetClass="br.com.cifrao.app.MainActivity"/>
+  </shortcut>
+  <shortcut android:shortcutId="entrada" android:enabled="true" android:icon="@drawable/atalho_entrada" android:shortcutShortLabel="@string/at_entrada" android:shortcutLongLabel="@string/at_entrada_l">
+    <intent android:action="android.intent.action.VIEW" android:data="cifrao://abrir/entrada" android:targetPackage="br.com.cifrao.app" android:targetClass="br.com.cifrao.app.MainActivity"/>
+  </shortcut>
+  <shortcut android:shortcutId="investir" android:enabled="true" android:icon="@drawable/atalho_investir" android:shortcutShortLabel="@string/at_investir" android:shortcutLongLabel="@string/at_investir_l">
+    <intent android:action="android.intent.action.VIEW" android:data="cifrao://abrir/investir" android:targetPackage="br.com.cifrao.app" android:targetClass="br.com.cifrao.app.MainActivity"/>
+  </shortcut>
+  <shortcut android:shortcutId="assistente" android:enabled="true" android:icon="@drawable/atalho_brilho" android:shortcutShortLabel="@string/at_ia" android:shortcutLongLabel="@string/at_ia_l">
+    <intent android:action="android.intent.action.VIEW" android:data="cifrao://abrir/assistente" android:targetPackage="br.com.cifrao.app" android:targetClass="br.com.cifrao.app.MainActivity"/>
+  </shortcut>
+</shortcuts>

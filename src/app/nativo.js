@@ -1,23 +1,42 @@
-/* App do iPhone (Capacitor): a barra de abas e os botões do topo continuam os do Cifrão (HTML, com a lente, o arraste e o encolher).
-   Aqui só o que o iOS dá de nativo: vibração de verdade (navigator.vibrate não existe no iPhone), o "tic" de seleção nas abas
-   e os lembretes de contas. A casca (SceneDelegate.swift) cuida do voltar com gesto e do Face ID. No site e no Android nada muda. */
-const nativoIos = () => (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.getPlatform() === 'ios' && window.Capacitor.Plugins && window.Capacitor.Plugins.Nativo) || null;
+/* App das lojas (Capacitor), iPhone e Android: a barra de abas e os botões do topo continuam os do Cifrão (HTML).
+   Aqui só o que o sistema dá de nativo, pelo plugin "Nativo" (SceneDelegate.swift no iPhone, NativoPlugin.java no Android):
+   vibração de verdade e o "tic" de seleção nas abas, lembretes de contas, e no Android o widget da tela inicial, os atalhos
+   do ícone e do painel rápido (cifrao://abrir/...), o que o cliente compartilha com o app e o convite para usar a digital.
+   No site nada muda. */
+const nativoPl = () => (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform() && window.Capacitor.Plugins && window.Capacitor.Plugins.Nativo) || null;
+const nativoIos = () => (nativoPl() && window.Capacitor.getPlatform() === 'ios' ? nativoPl() : null);
+const nativoAndroid = () => (nativoPl() && window.Capacitor.getPlatform() === 'android' ? nativoPl() : null);
 let nativoUlt = '';
 let nativoLembUlt = '';
+let nativoWidUlt = '';
 let nativoSob = null;
 
-// a barra de abas e os botões do topo são os do Cifrão (HTML): a casca nativa só garante que os dela ficam escondidos
+// a cada desenho: esconde a barra nativa do iPhone (uma vez), lembretes, widget e o convite da digital
 function nativoSync() {
-  const P = nativoIos(); if (!P) return;
+  const P = nativoPl(); if (!P) return;
   setTimeout(() => {
-    if (!nativoUlt) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {}); }
-    nativoLembretes();
+    if (!nativoUlt && nativoIos()) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {}); }
+    nativoLembretes(); nativoWidget();
+    if (nativoAndroid() && S.profile && S.screen === 'app' && !S.nativoDigital) { S.nativoDigital = true; setTimeout(() => P.biometriaOferta().catch(() => {}), 4000); } // depois de entrar, sem atropelar a abertura
   }, 0);
+}
+
+// widget do Android: o que cabe no mês e quanto já foi (o "por dia" é refeito no próprio widget a cada dia); sair da conta apaga
+function nativoWidget() {
+  const P = nativoAndroid(); if (!P) return; let d = null;
+  if (!S.user && (S.screen === 'landing' || S.screen === 'auth')) d = { ok: false };
+  else if (S.profile && S.C && S.plan && S.year === NOW_Y) {
+    const m = NOW_M; const LV = E.livreHoje({ C: S.C, hoje: { ano: NOW_Y, mes: m, dia: new Date().getDate() } });
+    const K = E.contasMes({ despesas: S.plan.despesas, carry: E.carryItems(S.plans, S.year), ano: S.year, mes: m });
+    d = { ok: true, ano: NOW_Y, mes: m, restante: LV.restante, limite: LV.limite, gasto: +S.C.despesas[m] || 0, contas: K.itens.filter((i) => !i.pago).length };
+  }
+  const j = d && JSON.stringify(d); if (!j || j === nativoWidUlt) return; nativoWidUlt = j;
+  P.widget(d).catch(() => {});
 }
 
 // lembrete de contas: dia 5 às 10h do mês atual (se ainda não passou) e dos 2 seguintes, sem valores (aparece na tela bloqueada)
 function nativoLembretes() {
-  const P = nativoIos(); if (!P || !S.plans || !S.profile) return;
+  const P = nativoPl(); if (!P || !S.plans || !S.profile) return;
   const hoje = new Date(); const itens = [];
   for (let k = 0; k < 3; k++) {
     const d = new Date(hoje.getFullYear(), hoje.getMonth() + k, 5, 10, 0); if (d <= hoje) continue;
@@ -30,13 +49,50 @@ function nativoLembretes() {
   P.lembretes({ itens }).catch(() => {});
 }
 
-if (nativoIos()) {
-  document.documentElement.classList.add('nativo-ios');
-  const P = nativoIos();
+// atalho do ícone, do painel rápido ou do widget: cifrao://abrir/<gasto|entrada|investir|assistente|inicio>
+function nativoAbrir(acao) {
+  capQuando(() => {
+    if (S.screen !== 'app') return;
+    if (!modoBasico()) { // SaaS no celular de quem paga
+      if (acao === 'gasto') openLanc(); else if (acao === 'investir') openAporte();
+      else if (acao === 'assistente') { const b = document.querySelector('[data-act="notif-toggle"]'); if (b) b.click(); }
+      return;
+    }
+    const vai = () => {
+      if (acao === 'gasto' || acao === 'entrada') basAbrir(acao);
+      else if (acao === 'investir') basAbrir('aporte');
+      else if (acao === 'assistente') { const b = document.querySelector('.bas-ia-fab'); if (b) b.click(); }
+      else if (basAba() !== 'inicio') { const b = document.querySelector('#tabbar [data-act="bas-aba"][data-v="inicio"]'); if (b) b.click(); }
+    };
+    if (basPilha().length) { basLimpar(); setTimeout(vai, 350); } else vai(); // volta ao começo antes de abrir a tela pedida
+  });
+}
+
+// "Compartilhar" de outro app para o Cifrão: texto de aviso de compra vai para A confirmar; arquivo abre a importação
+function nativoRecebeu(o) {
+  if (!o || !o.tipo) return;
+  capQuando(() => {
+    if (o.tipo === 'texto') { if (!capRegistrar({ texto: o.texto, origem: 'compartilhado' })) toast('Não achei um gasto nesse texto. Ele precisa ter o valor em R$.'); return; }
+    if (o.erro) { toast(o.erro === 'grande' ? 'Arquivo acima de 8 MB. Exporte um período menor.' : 'Não consegui abrir esse arquivo.'); return; }
+    const bin = atob(o.base64 || ''); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    const f = new File([b], o.nome || 'arquivo', { type: o.mime || '' });
+    if (modoBasico()) { if (basPilha().length) basLimpar(); setTimeout(() => { basIngAbrir(); setTimeout(() => { S.basIngOk = null; ingLer(f); }, 400); }, 350); }
+    else { abrirIngestao(); ingLer(f); }
+  });
+}
+
+if (nativoPl()) {
+  const P = nativoPl();
+  if (nativoIos()) document.documentElement.classList.add('nativo-ios');
   // shortcut: a força vem só da duração pedida (até 10 ms leve, mais que isso média); afinar por ação se pedirem
   navigator.vibrate = (ms) => { const v = Array.isArray(ms) ? ms[0] : ms; if (v) P.vibrar({ forca: v > 10 ? 'media' : 'leve' }).catch(() => {}); return true; };
-  // toque de seleção do iOS (o "tic" da Apple): ao tocar numa aba ou no Cifrão e a cada aba que a lente cruza no arraste
+  // toque de seleção do sistema (o "tic"): ao tocar numa aba ou no Cifrão e a cada aba que a lente cruza no arraste
   const tic = () => P.vibrar({ forca: 'selecao' }).catch(() => {});
   document.addEventListener('click', (e) => { if (e.isTrusted && e.target.closest('#tabbar .bas-tabs button, .bas-ia-fab')) tic(); }, true);
   document.addEventListener('pointermove', (e) => { if (!e.target.closest || !e.target.closest('#tabbar')) return; const b = document.querySelector('#tabbar .bas-tabs button.sob'); if (b && b !== nativoSob) tic(); nativoSob = b; }, { passive: true });
+  if (nativoAndroid()) {
+    const A = window.Capacitor.Plugins.App; const abre = (u) => { const m = /^cifrao:\/\/abrir\/(\w+)/.exec(u || ''); if (m) nativoAbrir(m[1]); };
+    if (A) { A.addListener('appUrlOpen', (e) => abre(e && e.url)); A.getLaunchUrl().then((r) => abre(r && r.url)).catch(() => {}); }
+    P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
+  }
 }
