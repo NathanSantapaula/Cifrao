@@ -1,0 +1,53 @@
+// Supabase Edge Function: cotacoes
+// Entrada: { tickers: ['ITSA4', 'KNRI11', ...] } (até 60). Saída: { precos: { ITSA4: { preco, em } }, cdi, ipca, em }.
+// Preços: Yahoo Finance (B3, sufixo .SA), sem chave; se BRAPI_TOKEN existir, usa a brapi.dev antes. Cache de 6 h no pregão.
+// Índices oficiais do Banco Central (SGS): CDI ao ano (série 4389) e IPCA em 12 meses (série 13522). Cache de 12 h.
+// Só para quem está logado (JWT ligado): supabase functions deploy cotacoes
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type' };
+const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...CORS, 'content-type': 'application/json' } });
+export const tickerOk = (t: string) => /^[A-Z]{4}\d{1,2}[A-Z]?$/.test(t); // padrão da B3: 4 letras + número (ITSA4, KNRI11, BOVA11, AAPL34)
+const H6 = 6 * 3600e3, H12 = 12 * 3600e3;
+
+async function yahoo(t: string): Promise<number | null> {
+  const r = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${t}.SA?range=1d&interval=1d`, { headers: { 'user-agent': 'Mozilla/5.0' }, signal: AbortSignal.timeout(6000) }).catch(() => null);
+  if (!r || !r.ok) return null; const d = await r.json().catch(() => null); const p = d?.chart?.result?.[0]?.meta?.regularMarketPrice;
+  return Number.isFinite(p) && p > 0 ? p : null;
+}
+async function brapi(ts: string[]): Promise<Record<string, number>> {
+  const tok = Deno.env.get('BRAPI_TOKEN'); if (!tok || !ts.length) return {};
+  const r = await fetch(`https://brapi.dev/api/quote/${ts.join(',')}?token=${tok}`, { signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const d = r && r.ok ? await r.json().catch(() => null) : null; const out: Record<string, number> = {};
+  for (const q of d?.results ?? []) if (q?.symbol && q.regularMarketPrice > 0) out[q.symbol] = q.regularMarketPrice;
+  return out;
+}
+async function sgs(serie: number): Promise<number | null> {
+  const r = await fetch(`https://api.bcb.gov.br/dados/serie/bcdata.sgs.${serie}/dados/ultimos/1?formato=json`, { signal: AbortSignal.timeout(8000) }).catch(() => null);
+  const d = r && r.ok ? await r.json().catch(() => null) : null; const v = Number(String(d?.[0]?.valor ?? '').replace(',', '.'));
+  return Number.isFinite(v) ? v / 100 : null;
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
+  try {
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data: u } = await admin.auth.getUser((req.headers.get('Authorization') ?? '').replace(/^Bearer /i, ''));
+    if (!u?.user) return json({ erro: 'Não autenticado.' }, 401);
+    const p = await req.json().catch(() => ({}));
+    const tickers = [...new Set((Array.isArray(p?.tickers) ? p.tickers : []).map((t: unknown) => String(t).toUpperCase().trim()).filter(tickerOk))].slice(0, 60) as string[];
+    const chaves = tickers.concat(['_cdi', '_ipca']);
+    const { data: cache } = await admin.from('cotacoes_cache').select('chave,valor,em').in('chave', chaves);
+    const agora = Date.now(); const C: Record<string, { valor: number; em: string }> = {};
+    for (const c of cache ?? []) C[c.chave] = { valor: +c.valor, em: c.em };
+    const velho = (k: string, ttl: number) => !C[k] || agora - Date.parse(C[k].em) > ttl;
+    const novos: { chave: string; valor: number; em: string }[] = []; const em = new Date().toISOString();
+    const faltam = tickers.filter((t) => velho(t, H6));
+    const bp = await brapi(faltam);
+    await Promise.all(faltam.map(async (t) => { const v = bp[t] ?? (await yahoo(t)); if (v != null) { C[t] = { valor: v, em }; novos.push({ chave: t, valor: v, em }); } }));
+    for (const [k, s] of [['_cdi', 4389], ['_ipca', 13522]] as [string, number][]) if (velho(k, H12)) { const v = await sgs(s); if (v != null) { C[k] = { valor: v, em }; novos.push({ chave: k, valor: v, em }); } }
+    if (novos.length) await admin.from('cotacoes_cache').upsert(novos, { onConflict: 'chave' });
+    const precos: Record<string, { preco: number; em: string }> = {}; for (const t of tickers) if (C[t]) precos[t] = { preco: C[t].valor, em: C[t].em };
+    return json({ precos, cdi: C._cdi?.valor ?? null, ipca: C._ipca?.valor ?? null, em });
+  } catch (e) { console.error(e); return json({ erro: 'servidor' }, 500); }
+});

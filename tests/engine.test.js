@@ -554,4 +554,18 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(E.trilhaComeco(pl, { objetivos: [{}], capturados: [{ id: 'c' }] }).completa, 'trilhaComeco: com a captura, completa');
   ok(E.trilhaComeco({ 2026: { lancamentos: [], rendas: [{ valores: [0, 0] }], despesas: [{ valores: [0, 80] }] } }, {}).itens[0].feito, 'trilhaComeco: conta fixa também conta como primeiro gasto');
   ok(E.diasDeConta('2026-12-01T00:00:00Z', Date.parse('2026-12-15T12:00:00Z')) === 14 && E.diasDeConta(null) === 9999, 'diasDeConta: dias desde a criação; sem data, conta antiga'); }
+{ const tx = E.taxaDoAtivo;
+  ok(tx('CDB Banco Inter · 110% CDI · dez/2027').p === 1.1 && tx('Tesouro Selic 2029').tipo === 'cdi' && tx('Tesouro IPCA+ 2035', 'IPCA + 6,5%').x === 0.065 && tx('LCI pré 12% a.a.').x === 0.12 && tx('CDB CDI + 1,5%').tipo === 'cdi+' && tx('ITSA4', '', 'Ação') === null, 'taxaDoAtivo: lê CDI, Selic, IPCA+, pré e CDI+ do nome ou do Open Finance');
+  const hoje = Date.parse('2026-12-15T12:00:00Z');
+  const V = E.valorMercado({ cdi: 0.12, ipca: 0.05, hoje, itens: [
+    { k: 'a', nome: 'CDB 100% CDI', custo: 1000, aportes: [{ ym: '2025-12', v: 1000 }] },
+    { k: 'b', nome: 'ITSA4', tipo: 'Ação', custo: 1000, qtd: 100, cotacao: 11, aportes: [{ ym: '2025-12', v: 1000 }] },
+    { k: 'c', nome: 'Fundo X', custo: 500, hoje: 480, aportes: [{ ym: '2026-06', v: 500 }] },
+    { k: 'd', nome: 'Cripto', custo: 300, aportes: [{ ym: '2026-01', v: 300 }] }] });
+  ok(V.itens[0].fonte === 'taxa' && Math.abs(V.itens[0].mercado - 1120) < 0.01, 'valorMercado: renda fixa rende pela taxa (100% do CDI em 12 meses = +12%)');
+  ok(V.itens[1].fonte === 'cotacao' && V.itens[1].mercado === 1100 && V.itens[2].fonte === 'hoje' && V.itens[2].mercado === 480 && V.itens[3].fonte === 'custo' && V.itens[3].mercado === 300, 'valorMercado: cotação × quantidade, valor de hoje digitado e, sem dado, o custo');
+  ok(V.custo === 2800 && V.mercado === 3000 && Math.abs(V.cobertura - 2500 / 2800) < 1e-9, 'valorMercado: totais a custo e a mercado, e quanto da carteira tem valor de mercado');
+  ok(V.pctDoCdi != null && V.pctDoCdi > 0.7 && V.pctDoCdi < 0.8, 'valorMercado: rendimento comparado ao CDI nas mesmas datas (só o que tem valor de mercado)');
+  ok(V.itens[1].precoMedio === 10 && Math.abs(V.itens[1].varPreco - 0.1) < 1e-9 && V.itens[1].origem === 'vivo' && V.itens[2].origem === 'inserido' && V.itens[3].origem === 'custo', 'valorMercado: preço médio, variação contra a cotação e origem (ao vivo, inserido ou custo)');
+  ok(E.valorMercado({ itens: [{ k: 'x', nome: 'ITSA4', custo: 100 }] }).pctDoCdi === null, 'valorMercado: sem CDI ou sem valor de mercado, não inventa comparação'); }
 process.exit(bad ? 1 : 0);

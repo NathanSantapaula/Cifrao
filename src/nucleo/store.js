@@ -34,6 +34,7 @@ const Store = (() => {
     async resetPassword() { throw erro('No modo demonstração não há senha para recuperar.'); },
     async entrarCom() { throw erro('Na demonstração não há login: os dados ficam só neste aparelho.'); },
     async mfaEstado() { return { disponivel: false, ligado: false, pendente: false }; },
+    async cotacoes() { return null; },
     async updatePassword() { throw erro('No modo demonstração não há senha.'); },
     onAuth() { /* sem eventos externos */ },
     async loadAll() {
@@ -152,6 +153,7 @@ const Store = (() => {
         return codigos.map((c) => c.slice(0, 5) + '-' + c.slice(5));
       } catch (e) { throw mapErr(e); }
     },
+    async cotacoes(tickers) { const { data, error } = await sb.functions.invoke('cotacoes', { body: { tickers } }); if (error || !data || data.erro) return null; return data; },
     async mfaCodigosRestantes() { const { data } = await sb.rpc('mfa_codigos_restantes'); return +data || 0; },
     async mfaRecuperar(codigo) {
       const { data, error } = await sb.functions.invoke('recuperar-2fa', { body: { codigo } });

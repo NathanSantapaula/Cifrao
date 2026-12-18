@@ -220,7 +220,8 @@ function cartModel(opt) { // opt (opcional): { plan, C, mes, aporte } para calcu
     // veio do banco, mas o banco não lista mais (vendido): fora da carteira, não a sobra do custo
     // saldo antigo sem origem (gravado por versões antigas, nem do banco nem digitado por você) também não vale mais
     const vivo = bancoLista && typeof orgDoAtivo === 'function' && orgDoAtivo(a) === 'vivo'; const velho = manual && !e.fonte && !e.mao && vivo; const fora = (!manual || velho) && vivo;
-    return { a, k, alvo: +e.alvo || 0, valor: manual && !velho ? Math.max(0, +e.valor) : fora ? 0 : Math.max(0, pos[k] || 0), auto: !manual || velho, fora, preco: e.preco > 0 ? +e.preco : null };
+    const mk = typeof ativoMercado === 'function' ? ativoMercado(a) : null; const aoVivo = !!mk && (mk.fonte === 'cotacao' || mk.fonte === 'taxa'); /* sem saldo anotado: cotação × cotas ou a taxa, se houver */
+    return { a, k, alvo: +e.alvo || 0, valor: manual && !velho ? Math.max(0, +e.valor) : fora ? 0 : aoVivo ? mk.mercado : Math.max(0, pos[k] || 0), auto: !manual || velho, fora, aoVivo, mk, preco: e.preco > 0 ? +e.preco : mk && mk.cotacao ? mk.cotacao : null };
   });
   const sumAlvo = items.reduce((s, i) => s + i.alvo, 0); const total = items.reduce((s, i) => s + i.valor, 0);
   const mes = opt.mes != null ? opt.mes : S.cart.mes == null ? S.mes : S.cart.mes; const D = E.disponivelAporte({ C: Cc, mes, metaMes: Cc.metaAporteMes });
@@ -375,9 +376,10 @@ function viewCart() {
   html.aporte = `<section class="card cart-exp-card" data-exp="aporte"><div class="c-h"><h3>Onde investir${M.aporte > 0 ? ' ' + brl(M.aporte) : ''} em ${MES_LONGO[M.mes]}</h3>${cartExpBtn('aporte')}</div>${entrada}${lista}</section>`;
   html.composicao = `<section class="card cart-exp-card" data-exp="composicao"><div class="c-h"><h3>Composição da carteira</h3>${cartExpBtn('composicao')}</div>${cartComposicaoHtml(K)}</section>`;
   // cada investimento
+  const MK = {}; cartModel().items.forEach((x) => { MK[x.a.nome] = x.mk; });
   const tile = (i) => { const prog = i.pctAlvo > 0 ? Math.min(1, i.pctAtual / i.pctAlvo) : 0; const d = i.desvio;
     const st = semAlvo ? '' : i.pctAlvo <= 0 ? '<span class="ca-st">Sem alvo</span>' : Math.abs(d) < 0.5 ? '<span class="ca-st ok">No alvo</span>' : d < 0 ? `<span class="ca-st under">${fmtPpS(d)} abaixo</span>` : `<span class="ca-st over">${fmtPpS(d)} acima</span>`;
-    return `<li class="ca"><div class="ca-h"><b>${esc(i.nome)}</b><small>${esc(i.classe)}</small></div><b class="ca-v">${brl0(i.v)}</b>
+    return `<li class="ca ca-cot" data-act="cot-abrir" data-v="${esc(i.nome)}" role="button" tabindex="0" aria-label="${esc(i.nome)}: preço e origem do valor"><div class="ca-h"><b>${esc(i.nome)}</b><small>${esc(i.classe)}</small></div><b class="ca-v">${brl0(i.v)}</b>${cotMini(MK[i.nome])}
       <div class="ca-p"><span>${fmtPct(i.pctAtual)} <small>hoje</small></span>${semAlvo ? '' : `<span>${fmtPct(i.pctAlvo)} <small>alvo</small></span>`}</div>
       ${semAlvo ? '' : `<span class="ca-bar" aria-hidden="true"><i style="width:${(prog * 100).toFixed(1)}%"></i></span>`}<div class="ca-f">${st}${i.sug > 0.004 ? `<span class="ca-sug">+${brl0(i.sug)} neste aporte</span>` : ''}</div></li>`; };
   html.ativos = `<section class="card"><div class="c-h"><h3>Cada investimento</h3><small class="c-note">${K.itens.length} ${K.itens.length === 1 ? 'ativo' : 'ativos'}</small></div><ul class="ca-grid">${K.itens.slice().sort((a, b) => b.v - a.v).map(tile).join('')}</ul></section>`;

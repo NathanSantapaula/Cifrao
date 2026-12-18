@@ -10,7 +10,8 @@
    deslizando para a órbita. Zoom pela roda do mouse, pinça, toque duplo, botões + e − e "Aproximar" no detalhe.
    Com "reduzir movimento", o globo fica parado e o título não digita. */
 'use strict';
-const AB_TAXA = 0.12; // simulação do "Ao vivo": 12% ao ano
+const AB_TAXA = 0.12; // "Ao vivo" sem dado de mercado: 12% ao ano. Com a função cotacoes, usa o CDI de hoje (abTaxa)
+const abTaxa = () => { const c = typeof cotDados === 'function' ? cotDados().cdi : null; return c > 0 && c < 1 ? c : AB_TAXA; };
 let AB = null;
 const abRgba = (c, a) => `rgba(${c[0]},${c[1]},${c[2]},${a})`;
 // lê um token do tema já resolvido em [r, g, b] (color-mix chega como "color(srgb …)")
@@ -690,7 +691,7 @@ function abTitulo() {
 const AB_HORARIO = [9, 18];
 function abVivo() {
   const A = AB; const box = A.el.querySelector('.ab-vivo'); const b = A.el.querySelector('.ab-rend'); const desde = A.el.querySelector('.ab-desde'); const pill = A.el.querySelector('.ab-pill');
-  const [h0, h1] = AB_HORARIO; const porSeg = Math.pow(1 + AB_TAXA, 1 / (252 * (h1 - h0) * 3600)) - 1; let estado = null;
+  const [h0, h1] = AB_HORARIO; const porSeg = Math.pow(1 + abTaxa(), 1 / (252 * (h1 - h0) * 3600)) - 1; let estado = null;
   const conta = () => {
     // shortcut: Brasília fixa em UTC−3 (sem horário de verão desde 2019); se voltar, trocar por Intl com America/Sao_Paulo
     const br = new Date(Date.now() - 3 * 3600e3); const h = br.getUTCHours() + br.getUTCMinutes() / 60 + br.getUTCSeconds() / 3600;

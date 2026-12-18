@@ -2033,6 +2033,7 @@ function basTelaAtivoEd(o) {
       <span class="bas-ae2-pos"><b>${ci && ci.valor > 0 ? brl(ci.valor) : 'Sem saldo agora'}</b>${k ? orgPillK(k) : ''}</span></div>
     ${k === 'vivo' ? '<p class="bas-ae-av">Vem do Open Finance: o banco segue atualizando saldo e movimentações. O nome e os valores seguem o banco; aqui você muda a classe e a foto.</p>' : ''}
     <p class="bas-ae2-h">Tipo</p><div class="bas-ae2-ts">${tipo('BOLSA DE VALORES', 'Bolsa', 'Ações, FIIs, ETFs', '<svg viewBox="0 0 24 24"><path d="M4 18l5-6 4 3 7-9"/><path d="M15 6h5v5"/></svg>')}${tipo('RENDA FIXA', 'Renda fixa', 'CDB, Tesouro, LCI', '<svg viewBox="0 0 24 24"><rect x="4" y="6" width="16" height="12" rx="3"/><path d="M4 10h16"/></svg>')}</div>
+    ${rf ? '' : `<p class="bas-ae2-h">Quantas cotas você tem</p>${basCampo('qtd', 'Cotas', (cartEntry(E.ativoKey(a)) || {}).qtd || '', 'inputmode="decimal" placeholder="Ex.: 100"')}<p class="bas-ae2-dica">Com a quantidade, o app calcula o preço médio e mostra o valor ao vivo pela cotação da B3.</p>`}
     <p class="bas-ae2-h">Classe</p><div class="bas-ae2-cs">${classes.map((c) => `<label class="bas-ae2-c"><input type="radio" name="classe" value="${esc(c)}" ${c === (a.classe || '') ? 'checked' : ''}><span><i style="--bc:${cor(c)}"></i>${esc(c)}</span></label>`).join('')}<label class="bas-ae2-c nova"><input type="radio" name="classe" value="__nova"><span><i></i>Nova classe</span></label></div>
     <div class="bas-ae-nova">${basCampo('classeNova', 'Nome da nova classe', '', 'placeholder="Ex.: Debêntures, Cripto"')}</div>`, { excluir: 'Excluir ativo' });
 }
@@ -2042,6 +2043,7 @@ function basSalvarAtivoEd(f, d, t, ok) {
   const nomeF = orgDoAtivo(a0) === 'vivo' ? a0.nome : nome; // ativo do Open Finance: o nome é o do banco (é por ele que a próxima leitura acha o ativo)
   [...new Set([...Object.values(S.plans), S.plan])].forEach((pl) => (pl.ativos || []).forEach((x) => { if (x.id === a0.id) { x.nome = nomeF; x.classe = classe; x.tipo = tipo; if (d.foto) x.foto = d.foto; else if (d.semFoto) delete x.foto; } }));
   const k1 = E.ativoKey(a0); if (k1 !== k0) { (S.profile.carteira || []).forEach((e) => { if (e.k === k0) e.k = k1; }); touch('profile'); }
+  if (d.qtd != null) { const qt = +String(d.qtd).replace(/\./g, '').replace(',', '.'); const e = cartEntry(k1, true); if (qt > 0) e.qtd = qt; else delete e.qtd; touch('profile'); }
   ok('Ativo atualizado.');
 }
 const BAS_CT_VIS = [['classes', 'Classes'], ['produtos', 'Produtos'], ['ativos', 'Ativos']];
@@ -3718,7 +3720,7 @@ function basTelaAtivo(o) {
   const a = S.plan.ativos.find((x) => x.id === o.id); if (!a) return basSumiu();
   // posição: o saldo que a carteira usa (banco pelo Open Finance, relatório ou o que você anotou); sem ele, o custo (aplicado menos resgatado)
   const CA = cartModel().items; const ci = CA.find((i) => i.a.id === a.id);
-  const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && (!ci.auto || ci.fora) ? ci.valor : ult ? Math.max(0, ult.c) : 0; /* saldo informado (até zero, quando vendeu tudo); sem ele, o custo */ const i0 = S.plan.ativos.indexOf(a);
+  const L = basAtSerie(a); const ult = L[L.length - 1]; const pos = ci && (!ci.auto || ci.fora || ci.aoVivo) ? ci.valor : ult ? Math.max(0, ult.c) : 0; /* saldo informado (até zero, quando vendeu tudo); sem ele, o custo */ const i0 = S.plan.ativos.indexOf(a);
   // o banco informa o saldo de hoje, mas nem sempre manda todas as movimentações (vendas, transferências, rendimento): a linha do custo
   // caía a zero e saltava no fim. A diferença entra aos poucos ao longo do histórico, e a linha termina na posição de hoje
   if (ci && !ci.auto && pos > 0 && L.length && Math.abs(pos - L[L.length - 1].c) > 0.5) { let c = pos; const B = L.slice().reverse().map((p) => { const o = c - p.ap; const r = { o, c }; c = o; return r; });
@@ -3768,7 +3770,7 @@ function basTelaAtivo(o) {
   const onde = ondeE ? `<section class="card org-at org-on"><header class="org-on-h"><small class="org-at-t">De onde vem</small><small>${ondeL.length} ${ondeL.length === 1 ? 'lugar' : 'lugares'}</small></header>
     <span class="org-on-bar" aria-hidden="true">${ondeL.map((x) => `<i style="flex:${Math.max(0.02, x.v / ondeT).toFixed(3)};background:${corI(x.k)}"></i>`).join('')}</span>
     <ul class="org-on-ls">${ondeL.map((x) => `<li>${x.k === 'mao' ? `<i class="org-at-ic">${I.edit}</i>` : instIcone(x.k)}<span class="org-on-n"><b>${esc(x.k === 'mao' ? 'Sem instituição' : basInstNome(x.k))}</b>${x.vivo ? orgPillK('vivo') : '<small>Anotado por você</small>'}</span><span class="org-on-v"><b>${basCent(x.v)}</b><small>${pct(x.v / ondeT, 0)}</small></span></li>`).join('')}</ul></section>` : '';
-  const resumo = basDupAviso(a) + (onde || orgAtivoCard(a)) + `<div class="card bas-at-ks">${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
+  const resumo = basDupAviso(a) + (fora ? '' : cotCardHtml(a, ci && ci.mk, basIr('ativo-ed', { id: a.id }))) + (onde || orgAtivoCard(a)) + `<div class="card bas-at-ks">${k('Aplicado', brl0(apl), res > 0 ? `${brl0(res)} resgatado` : '')}${k('Proventos', brl0(prT), pr12 > 0 && pos > 0 ? `${pct(pr12 / pos, 1)} em 12 meses` : '')}${k('Na carteira', tot > 0 ? pct(pos / tot, 1) : '–', 'do que você tem')}${k('Desde', L.length ? esc(basAtMes(L[0])) : '–', `${mesesAp} ${mesesAp === 1 ? 'mês' : 'meses'} com aporte`)}</div>`;
   const u12 = L.slice(-12); const cons = u12.length ? basSecao('Constância', `<small class="bas-pv2-q">${u12.filter((p) => p.ap > 0).length} de ${u12.length} meses</small>`, `<div class="card bas-at-cs">${u12.map((p) => `<span class="${p.ap > 0 ? 'on' : p.ap < 0 ? 'neg' : ''}" title="${esc(basAtMes(p, true))}"><i></i><b>${MES[p.m][0]}</b></span>`).join('')}</div>`) : '';
   // movimentações, da mais nova para a mais antiga (as deste ano abrem a edição daquele mês)
   const mov = []; L.slice().reverse().forEach((p) => { if (p.ap) mov.push({ p, t: p.ap > 0 ? 'ap' : 'rs', v: p.ap }); if (p.pr) mov.push({ p, t: 'pr', v: p.pr }); });
@@ -3788,7 +3790,7 @@ function basTelaAtivo(o) {
     <b class="bas-pv2-t" data-at="v">${basCent(pos)}</b>
     <p class="bas-pv2-var" data-at="s">${fora ? '' : rendP != null ? `<span class="bas-ev-pct${rend >= 0 ? '' : ' neg'}">${rend >= 0 ? '↑' : '↓'} ${pct(Math.abs(rendP), 1)}</span><span>${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} de rentabilidade</span>` : (semCusto ? '<span>Sem o valor aplicado, não dá para calcular a rentabilidade</span>' : '<span>Rentabilidade aparece quando o saldo de hoje for informado</span>')}</p>
     ${graf}
-  </div><div class="bas-gt-folha">${resumo}${cons}${movs}<p class="bas-disc keep">${ci && ci.valor > 0 && (!ult || Math.abs(ci.valor - ult.c) > 0.5) ? 'Posição: o saldo mais recente informado (banco, relatório ou você). O gráfico mostra o custo: aplicado menos resgatado.' : 'Posição a custo: o que você aplicou menos o que resgatou, sem cotação de mercado.'}</p></div>${bar}</div>`;
+  </div><div class="bas-gt-folha">${resumo}${cons}${movs}<p class="bas-disc keep">${ci && ci.valor > 0 && (!ult || Math.abs(ci.valor - ult.c) > 0.5) ? 'Posição: o saldo mais recente informado (banco, relatório ou você). O gráfico mostra o custo: aplicado menos resgatado.' : ci && ci.aoVivo ? 'Posição a mercado: cotação × cotas ou a taxa do título. O gráfico mostra o custo: aplicado menos resgatado.' : 'Posição a custo: o que você aplicou menos o que resgatou, sem cotação de mercado.'}</p></div>${bar}</div>`;
 }
 function basAtLigar() {
   const g = document.querySelector('.bas-at-g[data-d]'); if (!g || g.dataset.on) return; g.dataset.on = '1';

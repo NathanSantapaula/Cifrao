@@ -103,7 +103,7 @@ function render(opts) {
   window.scrollTo(window.scrollX, same ? y : 0); S.lastKey = key;
   drawAll(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
-  if (typeof trilhaSync === 'function') trilhaSync();
+  if (typeof trilhaSync === 'function') trilhaSync(); cotAtualizar();
   if (typeof testeBtn === 'function') testeBtn(); // painel de teste (demonstração e consultor)
   if (scr === 'app' && typeof tourTalvez === 'function') tourTalvez(); // não abre com o globo aberto; o abFechar chama de novo
   if (scr === 'app' && S.lastCount !== key + ':' + S.year) { S.lastCount = key + ':' + S.year; contarNumeros($('#view')); }
@@ -237,7 +237,9 @@ function onClick(e) {
       case 'terms': openTerms(); break;
       case 'trilha-ir': trilhaIr(ds.v); break;
       case 'trilha-esconder': S.profile.trilhaOculta = true; touch('profile'); trilhaFechar(); render(); toast('Pronto. Os passos continuam nos menus do app.'); break;
-      case 'trilha-abrir': trilhaAbrir(); break;
+      case 'cot-abrir': cotAbrir(ds.v); break;
+      case 'cot-foco': document.querySelector('.cot-qtd input')?.focus(); break;
+    case 'trilha-abrir': trilhaAbrir(); break;
       case 'trilha-fechar': trilhaFechar(); break;
       case 'trilha-globo': trilhaFechar(); if (typeof aberturaAbrir === 'function') aberturaAbrir(); break;
       case 'entrar-com': socEntrar(ds.v); break;

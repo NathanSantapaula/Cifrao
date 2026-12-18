@@ -382,3 +382,8 @@ create table if not exists public.mfa_tentativas (
 create index if not exists mfa_tentativas_idx on public.mfa_tentativas (user_id, em);
 alter table public.mfa_tentativas enable row level security;
 revoke all on public.mfa_tentativas from anon, authenticated;
+
+-- 011: cache das cotações (só a Edge Function cotacoes lê e grava)
+create table if not exists public.cotacoes_cache (chave text primary key, valor numeric not null, em timestamptz not null default now());
+alter table public.cotacoes_cache enable row level security;
+revoke all on public.cotacoes_cache from anon, authenticated;

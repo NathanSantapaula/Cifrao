@@ -1363,7 +1363,41 @@
   }
   // dias desde a criação da conta (sem data: conta antiga, conta como veterana)
   const diasDeConta = (criadoEm, hoje = Date.now()) => { const t = Date.parse(criadoEm || ''); return Number.isFinite(t) ? Math.floor((hoje - t) / 864e5) : 9999; };
-  const api = { juntarPlano, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  // taxa da renda fixa lida do nome ou do Open Finance: "110% CDI", "CDI + 1%", "IPCA + 6,5%", "Tesouro Selic", "pré 12% a.a."
+  function taxaDoAtivo(nome, taxaOf, tipo) {
+    const t = `${taxaOf || ''} ${nome || ''} ${tipo || ''}`; const n = (x) => +String(x).replace(',', '.');
+    let m = t.match(/(\d+(?:[.,]\d+)?)\s*%\s*(?:do\s+)?CDI/i); if (m) return { tipo: 'cdi', p: n(m[1]) / 100 };
+    m = t.match(/CDI\s*\+\s*(\d+(?:[.,]\d+)?)\s*%/i); if (m) return { tipo: 'cdi+', x: n(m[1]) / 100 };
+    m = t.match(/IPCA\s*\+\s*(\d+(?:[.,]\d+)?)\s*%/i); if (m) return { tipo: 'ipca', x: n(m[1]) / 100 };
+    if (/selic/i.test(t)) return { tipo: 'cdi', p: 1 };
+    m = t.match(/(?:pr[eé]|prefixad[oa])\D{0,12}(\d+(?:[.,]\d+)?)\s*%|(\d+(?:[.,]\d+)?)\s*%\s*(?:a\.?\s?a\.?|ao ano)/i); if (m) return { tipo: 'pre', x: n(m[1] || m[2]) / 100 };
+    return null;
+  }
+  const taxaAno = (tx, cdi, ipca) => (!tx ? null : tx.tipo === 'cdi' ? cdi * tx.p : tx.tipo === 'cdi+' ? (1 + cdi) * (1 + tx.x) - 1 : tx.tipo === 'ipca' ? (1 + ipca) * (1 + tx.x) - 1 : tx.x);
+  const mesesAte = (ym, hoje) => { const [y, m] = String(ym).split('-').map(Number); const d = new Date(hoje); return Math.max(0, (d.getFullYear() - y) * 12 + (d.getMonth() + 1 - m)); };
+  // valor a mercado da carteira, ativo por ativo, sempre com a fonte: "hoje" (digitado ou do banco) > cotação × quantidade > taxa da renda fixa > custo.
+  // itens: [{ k, nome, tipo, classe, custo, hoje, qtd, cotacao, taxaOf, aportes: [{ ym: 'AAAA-MM', v }] }]; cdi e ipca ao ano (ex.: 0.1065).
+  // Rentabilidade: ganho sobre o custo e quanto isso é do CDI (o mesmo dinheiro, nas mesmas datas, rendendo 100% do CDI). Nada de previsão.
+  function valorMercado(o) {
+    const cdi = +o.cdi || 0, ipca = +o.ipca || 0, hoje = o.hoje || Date.now();
+    const cresce = (aps, r) => (aps || []).reduce((t, a) => t + (+a.v || 0) * Math.pow(1 + r, mesesAte(a.ym, hoje) / 12), 0);
+    const itens = (o.itens || []).map((i) => {
+      const custo = Math.max(0, +i.custo || 0); let mercado = custo, fonte = 'custo';
+      if (i.hoje != null && isFinite(+i.hoje)) { mercado = Math.max(0, +i.hoje); fonte = 'hoje'; }
+      else if (+i.qtd > 0 && +i.cotacao > 0) { mercado = +i.qtd * +i.cotacao; fonte = 'cotacao'; }
+      else { const r = taxaAno(taxaDoAtivo(i.nome, i.taxaOf, i.tipo), cdi, ipca); if (r != null && r > 0 && (i.aportes || []).length) { mercado = Math.max(0, cresce(i.aportes, r)); fonte = 'taxa'; } }
+      // preço médio (o que pagou por cota) e a origem do valor: inserido por você ou ao vivo (cotação, banco ou taxa)
+      const pm = +i.qtd > 0 ? custo / +i.qtd : null; const vivo = fonte === 'cotacao' || fonte === 'taxa' || (fonte === 'hoje' && i.hojeFonte === 'banco');
+      return { k: i.k, nome: i.nome, classe: i.classe, custo: r2(custo), mercado: r2(mercado), fonte, origem: fonte === 'custo' ? 'custo' : vivo ? 'vivo' : 'inserido',
+        qtd: +i.qtd > 0 ? +i.qtd : null, precoMedio: pm != null ? r2(pm) : null, cotacao: +i.cotacao > 0 ? +i.cotacao : null, varPreco: pm && +i.cotacao > 0 ? +i.cotacao / pm - 1 : null,
+        ganho: r2(mercado - custo), cdiEquiv: r2(Math.max(0, cresce(i.aportes, cdi))) };
+    });
+    const custo = r2(sum(itens.map((i) => i.custo))), mercado = r2(sum(itens.map((i) => i.mercado)));
+    const base = itens.filter((i) => i.fonte !== 'custo'); const cb = sum(base.map((i) => i.custo)), gb = sum(base.map((i) => i.ganho)), cdiG = sum(base.map((i) => i.cdiEquiv - i.custo));
+    return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
+      cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
+  }
+  const api = { juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
