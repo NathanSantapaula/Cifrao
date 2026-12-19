@@ -112,27 +112,41 @@
   const max = () => Math.max(120, Math.min(340, window.innerHeight * 0.4));
   const pos = (w, y) => { const m = max(); w.style.setProperty('--py', y.toFixed(1) + 'px'); w.style.setProperty('--pp', Math.max(0, Math.min(1, y / m)).toFixed(3)); };
   const mola = (w, y) => { w.classList.add('mola'); pos(w, y); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove('mola'), 600); };
-  const volta = (w, erro) => { w.classList.remove('feito', 'puxa', 'passou'); mola(w, 0); if (erro) { w.classList.remove('treme'); void w.offsetWidth; w.classList.add('treme'); vib(30); } };
+  // reflexo: cada campo perto da luz ganha um aro aceso do lado de onde ela vem (camadas presas à tela, nada muda nos campos)
+  const RIM = '.bas-gf-nome, .bas-gf-seg, .bas-gf-quando input, .bas-gf-sel, .bas-gf-parc, .bas-gf-imp, .bas-nota-bt, .bas-quem, .bas-lembra:not([hidden])';
+  const rimsMonta = (w) => { const c = w.querySelector('.bas-pu-rims'); const f = w.closest('form'); if (!c || !f) return []; c.textContent = '';
+    return [...f.querySelectorAll(RIM)].map((el) => { const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return null;
+      const i = document.createElement('i'); i.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`; i.innerHTML = '<b></b>'; c.appendChild(i); return { i, r }; }).filter(Boolean); };
+  const rimsLuz = (w, rims, y) => { const b = w.querySelector('.bas-pu-b').getBoundingClientRect(); const by = b.top + b.height / 2, bx = b.left + b.width / 2; const k = Math.min(1, y / 60);
+    rims.forEach(({ i, r }) => { const dy = by - r.bottom; const lu = (dy < -r.height ? 0.85 : Math.max(0, 1 - Math.max(0, dy) / 230)) * k;
+      i.style.setProperty('--lu', lu.toFixed(3)); i.style.setProperty('--lx', ((bx - r.left) / r.width * 100).toFixed(1) + '%'); }); };
+  const volta = (w, erro) => { w.classList.remove('feito', 'puxa', 'passou'); mola(w, 0); setTimeout(() => { if (!w.classList.contains('puxa')) { const c = w.querySelector('.bas-pu-rims'); if (c) c.textContent = ''; } }, 560); if (erro) { w.classList.remove('treme'); void w.offsetWidth; w.classList.add('treme'); vib(30); } };
+  // erro: a luz fica vermelha, a frase curta aparece no lugar de "Arraste para cima" e tudo desce com mola (o .bas-err segue para o leitor de tela)
+  const falha = (w, msg) => { const c = w.querySelector('.bas-pu-t .c'); if (c) c.textContent = (msg || 'Confira os dados.').replace(/,? como .*$/, '.').replace(/\.\.$/, '.');
+    w.classList.remove('feito', 'passou'); w.classList.add('erro'); vib(30); setTimeout(() => vib(30), 120); if (typeof basSom === 'function') basSom('volta');
+    clearTimeout(w._e); setTimeout(() => volta(w, true), 380); w._e = setTimeout(() => w.classList.remove('erro'), 2800); };
   const confirma = (w) => {
-    w.classList.add('feito', 'passou'); mola(w, max()); vib(18); if (typeof basSom === 'function') basSom('ok');
+    w.classList.add('feito', 'passou'); mola(w, max()); vib(18); setTimeout(() => vib(10), 260); if (typeof basSom === 'function') basSom('ok');
     const f = w.closest('form'); const err = f && f.querySelector('.bas-err');
     setTimeout(() => { if (!f || !f.isConnected) return; if (err) err.hidden = true; f.requestSubmit();
-      setTimeout(() => { if (w.isConnected && err && !err.hidden) volta(w, true); }, 60); }, 380);
+      setTimeout(() => { if (w.isConnected && err && !err.hidden) falha(w, err.textContent); }, 60); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 720);
   };
   document.addEventListener('pointerdown', (e) => {
     const b = e.target.closest && e.target.closest('.bas-pu-b'); if (!b || e.button) return; const w = b.closest('.bas-pu'); if (w.classList.contains('feito')) return;
     e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) { /* segue sem captura */ }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // fecha o teclado
-    ar = { w, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0 }; w.classList.remove('mola', 'treme'); w.classList.add('puxa'); vib(6);
+    clearTimeout(w._e); w.classList.remove('erro');
+    ar = { w, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0, rims: rimsMonta(w) }; w.classList.remove('mola', 'treme'); w.classList.add('puxa'); vib(6);
   });
   document.addEventListener('pointermove', (e) => {
     if (!ar || e.pointerId !== ar.id) return; let y = ar.y0 - e.clientY; ar.my = Math.max(ar.my, Math.abs(y));
     y = Math.max(0, y); if (y > ar.m) y = ar.m + (y - ar.m) * 0.18; // passou do topo: resiste, como elástico
-    pos(ar.w, y); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 12 : 4); }
+    pos(ar.w, y); rimsLuz(ar.w, ar.rims, y); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 12 : 4); }
   });
   const solta = (e) => {
     if (!ar || e.pointerId !== ar.id) return; const { w, passou, my } = ar; ar = null; w.classList.remove('puxa');
-    if (passou && e.type === 'pointerup') confirma(w);
+    if (passou && e.type === 'pointerup') { const v = w.closest('form') && w.closest('form').querySelector('[name="valor"]');
+      if (v && typeof parseReais === 'function' && !(parseReais(v.value || '') > 0)) falha(w, 'Falta o valor.'); else confirma(w); } // sem valor: nem anima a gravação
     else if (my < 6) { mola(w, 44); setTimeout(() => mola(w, 0), 220); } // só tocou: mostra o caminho
     else volta(w);
   };
