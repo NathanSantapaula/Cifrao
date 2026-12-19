@@ -2372,7 +2372,8 @@ function basSom(tipo) {
 // gasto registrado: tela cheia com o valor que se forma dígito a dígito (sobe, desfoca para nítido e assenta), o círculo de vidro
 // com o visto verde e o halo que respira, o cartão de vidro com os detalhes e a linha do limite. Fecha por Concluir, Esc,
 // voltar do celular ou arrastando para baixo. Também chamada pela inserção de gasto que sobe (mesmo nome e parâmetros).
-function basGastoFeito({ valor, nome, inst, area, data, quem, nota } = {}) {
+function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg } = {}) {
+  nota = nota || msg; // a inserção que sobe manda o aviso como msg
   document.querySelector('.bas-fe')?.remove(); document.querySelector('.bas-ok')?.remove();
   const v = +valor || 0; const menos = matchMedia('(prefers-reduced-motion: reduce)').matches; const oculto = !!S.privado;
   const dt = E.parseDataISO(data || ''); const m = dt && dt.ano === S.year ? dt.mes : S.mes; const i0 = inst && instDe(inst);
@@ -2417,40 +2418,44 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota } = {}) {
   const solta = () => { if (y0 == null) return; const rapido = dy / Math.max(1, performance.now() - t0) > .6; y0 = null; el.classList.remove('arr');
     if (dy > 120 || (rapido && dy > 30)) { el.style.transform = `translateY(${innerHeight}px)`; fecha(); } else { el.style.transform = ''; el.style.opacity = ''; } };
   el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta);
-  document.body.appendChild(el); basRetorno('pago'); if (!menos && !oculto) basFePoeira(el);
+  document.body.appendChild(el); basRetorno('pago');
   return el;
 }
-// valor do gasto registrado, como o número do vídeo de referência ao contrário: uma nuvem de poeira cai do alto, forma os
-// dígitos, eles acendem em contorno de luz e o número fica sólido (o CSS faz o contorno e o preenchimento); faíscas sobem depois
-function basFePoeira(el) {
-  const v = el.querySelector('.bas-fe-v'); const tx = v && v.querySelector('.bas-fe-vt'); if (!tx || !tx.getClientRects().length) return;
-  const cs = getComputedStyle(tx); const tr = tx.getBoundingClientRect(); const vr = v.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1);
-  const PX = 70, PT = 150, W = vr.width + PX * 2, H = vr.height + PT + 50;
-  const cv = document.createElement('canvas'); cv.className = 'bas-fe-pt'; cv.setAttribute('aria-hidden', 'true'); cv.width = W * dpr; cv.height = H * dpr;
-  cv.style.cssText = `left:${-PX}px;top:${-PT}px;width:${W}px;height:${H}px`; v.appendChild(cv);
-  // amostra os pixels do texto para saber onde cada grão de poeira para
-  const tw = Math.ceil(tr.width), th = Math.ceil(tr.height); const oc = document.createElement('canvas'); oc.width = tw; oc.height = th; const o = oc.getContext('2d');
-  o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; try { o.letterSpacing = cs.letterSpacing; } catch (e) { /* sem letterSpacing no canvas */ }
-  o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(tx.textContent, tw / 2, th / 2 + th * 0.04);
-  const px = o.getImageData(0, 0, tw, th).data; const alvo = []; const passo = tw > 260 ? 3 : 2;
-  for (let y = 0; y < th; y += passo) for (let x = 0; x < tw; x += passo) if (px[(y * tw + x) * 4 + 3] > 120) alvo.push([x, y]);
-  const ox = tr.left - vr.left + PX, oy = tr.top - vr.top + PT; const rnd = Math.random;
-  const grs = alvo.map(([x, y]) => ({ x: ox + x + (rnd() - .5), y: oy + y, sx: ox + tw / 2 + (rnd() - .5) * W * .95, sy: oy - 30 - rnd() * (PT - 20), d: rnd() * 260 + (x / tw) * 120, r: .45 + rnd() * .9, f: rnd() * 6.3 }));
-  const fais = Array.from({ length: 34 }, () => ({ x: ox + rnd() * tw, y: oy + rnd() * th * .5, d: 650 + rnd() * 900, v: 18 + rnd() * 40, r: .6 + rnd() * 1.3, f: rnd() * 6.3 }));
-  const cor = getComputedStyle(el).getPropertyValue('--fe-pt').trim() || '#fff'; const c = cv.getContext('2d'); c.scale(dpr, dpr); const t0 = performance.now();
-  const ease = (k) => 1 - Math.pow(1 - k, 3);
-  const quadro = (now) => {
-    if (!cv.isConnected) return; const t = now - t0; c.clearRect(0, 0, W, H); c.fillStyle = cor;
-    for (const g of grs) { const k = Math.max(0, Math.min(1, (t - g.d) / 620)); if (k <= 0 && t < g.d) { /* ainda no alto, cintilando */ }
-      const e = ease(k); const x = g.sx + (g.x - g.sx) * e, y = g.sy + (g.y - g.sy) * e; const some = t > 820 ? Math.max(0, 1 - (t - 820) / 380) : 1;
-      const a = (.35 + .65 * Math.abs(Math.sin(t / 70 + g.f))) * Math.min(1, t / 160) * some; if (a <= .01) continue;
-      c.globalAlpha = a; c.fillRect(x - g.r / 2, y - g.r / 2, g.r, g.r); }
-    for (const f of fais) { const k = (t - f.d) / 900; if (k <= 0 || k >= 1) continue; const y = f.y - f.v * k; const a = Math.sin(k * Math.PI) * (.5 + .5 * Math.abs(Math.sin(t / 90 + f.f)));
-      c.globalAlpha = a; c.fillRect(f.x - f.r / 2, y - f.r / 2, f.r, f.r); if (f.r > 1.4) { c.globalAlpha = a * .6; c.fillRect(f.x - f.r * 2, y - .3, f.r * 4, .6); c.fillRect(f.x - .3, y - f.r * 2, .6, f.r * 4); } }
-    c.globalAlpha = 1; if (t < 2600) requestAnimationFrame(quadro); else cv.remove();
+// valor que se digita no Novo gasto: o começo do número do vídeo de referência. Faíscas sobem de cima dos dígitos
+// (mais perto do último digitado), cintilam e algumas viram estrelinhas em cruz; uma luz suave fica sobre o número.
+// Um canvas por campo, preso ao .bas-gf-vin; parado com reduzir movimento e com o olho fechado não muda nada (é só enfeite)
+const BAS_FAI = new WeakMap();
+function basFaiscas(inp) {
+  const box = inp.closest('.bas-gf-vin'); if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let st = BAS_FAI.get(box);
+  if (!st || !st.cv.isConnected) {
+    const cv = document.createElement('canvas'); cv.className = 'bas-fai'; cv.setAttribute('aria-hidden', 'true'); box.classList.add('tem-fai'); box.appendChild(cv);
+    st = { cv, c: cv.getContext('2d'), ps: [], raf: 0, W: 0, H: 0 }; BAS_FAI.set(box, st);
+  }
+  const br = box.getBoundingClientRect(), ir = inp.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); const W = Math.round(br.width), H = Math.round(ir.height + 90);
+  if (W !== st.W || H !== st.H) { st.W = W; st.H = H; st.cv.width = W * dpr; st.cv.height = H * dpr; st.cv.style.width = W + 'px'; st.cv.style.height = H + 'px'; st.c.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  st.cv.style.top = (ir.top - br.top - 90) + 'px';
+  // onde está o texto: centrado no campo; o fim é o último dígito
+  const cs = getComputedStyle(inp); const m = document.createElement('canvas').getContext('2d'); m.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  const tw = Math.min(ir.width, m.measureText(inp.value || '').width); const cx = ir.left - br.left + ir.width / 2; const x0 = cx - tw / 2, x1 = cx + tw / 2; const topo = 90 + ir.height * .22;
+  if (!(tw > 0)) return;
+  const rnd = Math.random; const now = performance.now();
+  for (let k = 0; k < 22; k++) { const perto = rnd() < .6; const x = perto ? x1 - rnd() * Math.min(tw, 40) : x0 + rnd() * tw;
+    st.ps.push({ x, y: topo + rnd() * 12, vx: (rnd() - .5) * 10, vy: 22 + rnd() * 46, t0: now + rnd() * 160, vida: 700 + rnd() * 700, r: .7 + rnd() * 1.5, f: rnd() * 6.3, cruz: rnd() < .22 }); }
+  if (st.ps.length > 220) st.ps.splice(0, st.ps.length - 220);
+  if (st.raf) return;
+  const quadro = (t) => {
+    const { c } = st; if (!st.cv.isConnected) { st.raf = 0; return; } c.clearRect(0, 0, st.W, st.H); c.fillStyle = '#fff';
+    st.ps = st.ps.filter((p) => t - p.t0 < p.vida);
+    for (const p of st.ps) { const k = (t - p.t0) / p.vida; if (k < 0) continue; const s = k * p.vida / 1000; const x = p.x + p.vx * s, y = p.y - p.vy * s;
+      const a = Math.sin(Math.min(1, k) * Math.PI) * (.45 + .55 * Math.abs(Math.sin(t / 80 + p.f))); c.globalAlpha = a;
+      c.beginPath(); c.arc(x, y, p.r / 2, 0, 6.283); c.fill();
+      if (p.cruz) { c.globalAlpha = a * .7; c.fillRect(x - p.r * 2.4, y - .35, p.r * 4.8, .7); c.fillRect(x - .35, y - p.r * 2.4, .7, p.r * 4.8); } }
+    c.globalAlpha = 1; if (st.ps.length) st.raf = requestAnimationFrame(quadro); else { st.raf = 0; c.clearRect(0, 0, st.W, st.H); }
   };
-  requestAnimationFrame(quadro);
+  st.raf = requestAnimationFrame(quadro);
 }
+document.addEventListener('input', (e) => { const el = e.target; if (el.matches && el.matches('.bas-form .bas-gf-vin input') && e.inputType !== 'deleteContentBackward' && el.value) requestAnimationFrame(() => basFaiscas(el)); });
 // tela de sucesso, tela cheia azul. Gasto: o Cifrão vem jogado de baixo, gira e vira moeda no alto, pisca e cai de volta.
 // Investimento: jogado para cima, vira seta no meio do caminho e sai por cima. A tela espera o OK. Depois o OK. Movimento reduzido: só o OK.
 let BAS_FESTA_T = 0;
