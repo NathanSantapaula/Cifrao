@@ -1,0 +1,32 @@
+/* Outras contas (conexoes.js). Superfícies .card ganham o vidro de vidro.css. */
+body[data-ui="basico"] .cx { display: grid; gap: 14px; padding: 4px 0 28px; }
+.cx-hero { position: relative; height: 132px; margin: 6px 0 4px; }
+.cx-moeda, .cx-ic { display: grid; place-items: center; border-radius: 50%; color: #fff;
+  background: radial-gradient(70% 60% at 30% 22%, rgba(255, 255, 255, .55), transparent 60%), linear-gradient(160deg, color-mix(in srgb, var(--c) 78%, #fff), var(--c) 55%, color-mix(in srgb, var(--c) 70%, #000));
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .7), inset 0 -3px 6px rgba(0, 0, 0, .22), 0 10px 22px -10px color-mix(in srgb, var(--c) 70%, transparent); }
+.cx-moeda { position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; transform: translate(-50%, -50%) translateX(calc((var(--i) - 2.5) * 30px)); will-change: transform; }
+.cx-moeda svg { width: 40px; height: 40px; }
+.cx-t { margin: 0; text-align: center; font-size: 22px; font-weight: 650; color: var(--ink); }
+.cx-s { margin: -6px 18px 0; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.4; }
+.cx-passos { list-style: none; counter-reset: p; margin: 0; padding: 6px 16px; }
+.cx-passos li { counter-increment: p; position: relative; padding: 12px 0 12px 32px; display: grid; gap: 2px; }
+.cx-passos li + li { border-top: 1px solid var(--line); }
+.cx-passos li::before { content: counter(p); position: absolute; left: 0; top: 13px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: var(--ink); color: var(--bg); }
+.cx-passos b, .cx-nm b { font-size: 15px; color: var(--ink); font-weight: 600; }
+.cx-passos small, .cx-nm small { font-size: 13px; color: var(--muted); }
+.cx-lista { padding: 4px 14px; }
+.cx-it + .cx-it { border-top: 1px solid var(--line); }
+.cx-it summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 0; cursor: pointer; }
+.cx-it summary::-webkit-details-marker { display: none; }
+.cx-it summary > svg:last-child { width: 16px; height: 16px; color: var(--muted); transition: transform .25s; }
+.cx-it[open] summary > svg:last-child { transform: rotate(90deg); }
+.cx-ic { width: 40px; height: 40px; flex: none; }
+.cx-ic svg { width: 21px; height: 21px; }
+.cx-nm { flex: 1; display: grid; gap: 1px; min-width: 0; }
+.cx-det { padding: 0 0 14px 52px; animation: cx-abre .3s ease; }
+.cx-det p { margin: 0 0 8px; font-size: 14px; line-height: 1.45; color: var(--ink); }
+.cx-det .cx-nota { color: var(--muted); font-size: 12.5px; }
+.cx-bt { border: 0; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 600; font-size: 14px; color: #fff; background: var(--bas-tom-1, var(--accent)); cursor: pointer; }
+.cx-bt.on { background: color-mix(in srgb, var(--pos) 18%, transparent); color: var(--pos); }
+@keyframes cx-abre { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .cx-det { animation: none; } .cx-it summary > svg:last-child { transition: none; } }
