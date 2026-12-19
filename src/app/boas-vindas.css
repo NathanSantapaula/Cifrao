@@ -45,24 +45,22 @@
 .bv-moedas::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -6px; height: 26px; border-radius: 50%; z-index: 0;
   background: radial-gradient(closest-side, rgba(120, 150, 255, .45), rgba(28, 60, 240, .18) 55%, transparent); filter: blur(6px); }
 .bv-moeda { --bv-p: 0deg; --a: calc(var(--bv-p) + var(--i) * 45deg); --z: cos(var(--a)); position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px;
-  transform: translate(calc(sin(var(--a)) * 112px), calc(var(--z) * 16px - 6px)) scale(calc(.7 + var(--z) * .3)) rotate(calc(sin(var(--a)) * -8deg));
+  transform: translateX(calc(sin(var(--a)) * 104px)) scale(calc(.68 + var(--z) * .32)); /* fila reta, como a referência: sem subir nem inclinar */
   filter: blur(calc((1 - var(--z)) * 1.6px)) brightness(calc(.86 + var(--z) * .14)); z-index: calc(10 + var(--z) * 10); /* sem round(): o Safari antigo ignora e embaralha a ordem */
   animation: bv-anel 16s linear infinite; }
-.bv-moeda .inst-ic { width: 100%; height: 100%; border-radius: 50%;
+.bv-mc { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%; height: 100%; border-radius: 50%; background: var(--ib);
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28), inset 0 -6px 12px rgba(0, 0, 0, .28), inset 0 3px 5px rgba(255, 255, 255, .4), 0 14px 26px -6px rgba(2, 4, 15, .6), 0 0 0 1px rgba(2, 4, 15, .25); }
 /* moeda de pé: borda de metal fina (aro) e brilho que passa devagar */
 .bv-moeda::before { content: ''; position: absolute; inset: -2px; border-radius: 50%; z-index: -1; background: conic-gradient(from 200deg, #fff8, #fff2, #fff9, #fff1, #fff8); }
-.bv-moeda .inst-ic::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; pointer-events: none;
+.bv-mc::before { content: ''; position: absolute; inset: 0; border-radius: inherit; z-index: 1; pointer-events: none;
   background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, .32) 48%, transparent 60%) -120% 0 / 250% 100% no-repeat; animation: bv-reflexo 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.5s); }
 @keyframes bv-reflexo { 60%, 100% { background-position: 220% 0; } }
 /* navegador sem sin()/cos() no CSS (Safari antes do 16.4): três moedas paradas em leque */
 @supports not (left: calc(1px * sin(1deg))) {
-  .bv-moeda { animation: none; filter: none; transform: translateX(calc((var(--i) - 1) * 72px)) rotate(calc((var(--i) - 1) * 6deg)); z-index: calc(3 - var(--i)); }
+  .bv-moeda { animation: none; filter: none; transform: translateX(calc((var(--i) - 1) * 72px)); z-index: calc(3 - var(--i)); }
   .bv-moeda:nth-child(2) { z-index: 5; transform: scale(1.08); } .bv-moeda:nth-child(n+4) { display: none; } }
-.bv-moeda .inst-ic::after { background: radial-gradient(120% 90% at 30% 18%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 52%); }
-/* logo pelo tamanho da máscara (como as logos vazadas), não pela largura do <i>: no iPhone a largura em % sumia com a logo */
-.bv-moeda .inst-ic i:not(.inv) { width: 100%; height: 100%; box-sizing: border-box; padding: calc((1 - var(--k)) * 50%);
-  -webkit-mask-origin: content-box; mask-origin: content-box; -webkit-mask-clip: content-box; mask-clip: content-box; }
+.bv-mc::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(120% 90% at 30% 18%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 52%); }
+.bv-mc img { display: block; height: auto; max-height: 70%; object-fit: contain; filter: brightness(0) invert(1); }
 @keyframes bv-anel { to { --bv-p: 360deg; } }
 .bv-passos { list-style: none; margin: 10px 0 0; padding: 0; width: 100%; max-width: 360px; text-align: left; border-radius: 22px; overflow: hidden;
   background: linear-gradient(160deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)); border: 1px solid rgba(255, 255, 255, .14);
@@ -71,7 +69,7 @@
 .bv-passos b { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #050a36; font-size: 12px; font-weight: 700; }
 .bv-passos span { display: grid; gap: 2px; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, .72); } .bv-passos strong { font-size: 16px; font-weight: 600; color: #fff; }
 .bv-tela:has(.bv-moedas) h1 { margin-top: 4px; font-size: clamp(22px, 6.4vw, 28px); } .bv-tela:has(.bv-moedas) p { font-size: 15px; }
-@media (prefers-reduced-motion: reduce) { .bv-moeda, .bv-moeda .inst-ic::before { animation: none; } .bv-arte { animation: none; } .bv-pronto, .bv-pc { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bv-moeda, .bv-mc::before { animation: none; } .bv-arte { animation: none; } .bv-pronto, .bv-pc { transition: none; } }
 /* botão principal sobre o azul oficial: branco com texto azul escuro (o azul claro antigo saiu da marca) */
 .bv .btn.primary, .bv-pc > .btn.primary { background: #fff; color: #050a36; border-color: #fff; box-shadow: 0 10px 30px rgba(2, 4, 15, .35); }
 
@@ -147,8 +145,7 @@
    então, com as boas-vindas abertas, a página inteira leva o mesmo azul */
 html:has(.bv), html:has(.bv) body { background: #02040f linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, #1428f5 100%) no-repeat fixed !important; background-size: 100% 100lvh !important; }
 html:has(.bv) body::before, html:has(.bv) body::after { display: none !important; }
-/* logos das moedas: o Safari não pinta a máscara da logo dentro de um elemento com filter animado; profundidade só por opacidade */
-.bv-moeda { filter: none !important; opacity: calc(.62 + var(--z) * .38); }
+
 
 
 

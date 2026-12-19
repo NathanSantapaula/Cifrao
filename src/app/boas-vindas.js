@@ -44,8 +44,10 @@ function bvHtml() {
       <button class="btn ghost lg" data-act="go-auth" data-mode="login">Já tenho conta</button></div></div>`;
 }
 // tela dos bancos: anel de moedas com as logos girando em 3D (as da frente nítidas, as de trás menores e desfocadas)
-const BV_BANCOS = ['nubank', 'itau', 'bradesco', 'inter', 'santander', 'bb', 'caixa', 'btg'];
-const bvMoedas = () => `<div class="bv-moedas" aria-hidden="true">${BV_BANCOS.map((id, i) => `<span class="bv-moeda" style="--i:${i}">${instIcone(id)}</span>`).join('')}</div>`;
+// logo como <img> branca (filtro), não máscara: no iPhone a máscara de var(--m) não pintava dentro do anel
+const BV_BANCOS = ['nubank', 'bradesco', 'inter', 'santander', 'caixa', 'btg', 'c6', 'picpay'];
+const bvMoedas = () => `<div class="bv-moedas" aria-hidden="true">${BV_BANCOS.map((id, i) => { const b = instDe(id);
+  return `<span class="bv-moeda" style="--i:${i};--ib:${b[2]}"><span class="bv-mc"><img src="${new URL(`assets/img/inst/${b[6] || id + '.svg'}`, document.baseURI).href}" alt="" style="width:${Math.round(b[5] * 100)}%"></span></span>`; }).join('')}</div>`;
 const bvPassos = () => `<ol class="bv-passos">${[['Escolha suas instituições', 'Marque os bancos e cartões que você usa no dia a dia.'], ['Veja tudo junto', 'Gastos, saldos e faturas organizados num lugar só.']]
   .map(([t, d], i) => `<li><b>${i + 1}</b><span><strong>${t}</strong>${d}</span></li>`).join('')}</ol>`;
 // pontos acompanham o arraste; chamado no drawAll da tela de entrada
