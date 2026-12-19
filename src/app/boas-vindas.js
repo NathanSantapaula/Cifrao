@@ -38,7 +38,7 @@ function bvHtml() {
     ${b.t ? `<h1>${esc(b.t)}</h1>` : ''}<p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p>${b.k === 'bancos' ? bvPassos() : ''}</section>`;
   return `<div class="bv">
     <div class="bv-trilho" tabindex="0" aria-label="Apresentação do ${esc(CFG.marca)}">${BV_TELAS.map(tela).join('')}</div>
-    <div class="bv-arraste" aria-hidden="true">Arraste para conhecer<i></i></div>
+    <button class="bv-arraste" type="button" data-bv-prox>Arraste para conhecer<i></i></button>
     <div class="bv-pontos" aria-hidden="true">${BV_TELAS.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
     <div class="bv-acoes"><button class="btn primary lg" data-act="go-auth" data-mode="signup">Criar minha conta</button>
       <button class="btn ghost lg" data-act="go-auth" data-mode="login">Já tenho conta</button></div></div>`;
@@ -52,6 +52,7 @@ const bvPassos = () => `<ol class="bv-passos">${[['Escolha suas instituições',
 function bvLigar() {
   const tr = document.querySelector('.bv-trilho'); if (!tr || tr.dataset.lig) return; tr.dataset.lig = 1;
   const pts = [...document.querySelectorAll('.bv-pontos i')];
+  document.querySelector('[data-bv-prox]')?.addEventListener('click', () => tr.scrollBy({ left: tr.clientWidth, behavior: 'smooth' })); // tocar no aviso também avança
   tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); pts.forEach((p, k) => p.classList.toggle('on', k === i)); document.querySelector('.bv-arraste')?.classList.toggle('sai', i > 0); }, { passive: true });
 }
 

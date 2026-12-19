@@ -69,7 +69,7 @@
 @keyframes bv-ab-orb { 0% { transform: translate(0, 0) rotate(-6deg); } 25% { transform: translate(8%, -10%) rotate(4deg); } 50% { transform: translate(0, -18%) rotate(8deg); } 75% { transform: translate(-8%, -8%) rotate(-2deg); } 100% { transform: translate(0, 0) rotate(-6deg); } }
 .bv-ab-logo { width: min(52vw, 220px); margin-bottom: 6px; filter: drop-shadow(0 0 24px rgba(120, 150, 255, .55)); }
 .bv-ab-logo .marca, .bv-ab-logo .marca-w { color: #fff; width: 100%; height: auto; display: block; }
-.bv-arraste { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, .7); transition: opacity .3s; }
+.bv-arraste { background: none; border: 0; font-family: inherit; cursor: pointer; padding: 6px; margin: 0 auto; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, .7); transition: opacity .3s; }
 .bv-arraste i { width: 18px; height: 2px; background: currentColor; border-radius: 2px; position: relative; animation: bv-arr 1.6s ease-in-out infinite; }
 .bv-arraste i::after { content: ''; position: absolute; right: -1px; top: -3px; width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; }
 .bv-arraste.sai { opacity: 0; }
