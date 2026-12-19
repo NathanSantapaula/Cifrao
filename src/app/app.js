@@ -366,7 +366,7 @@ function basPeriodoPop() {
   document.body.appendChild(w); basSom('toque'); w._esc = (e) => { if (e.key === 'Escape') basPeriodoFechar(); }; addEventListener('keydown', w._esc); requestAnimationFrame(() => w.classList.add('on'));
 }
 function basPeriodoFechar() { const w = document.querySelector('.bas-pp'); if (!w) return; S.basPerIni = null; removeEventListener('keydown', w._esc); w.classList.remove('on'); setTimeout(() => w.remove(), 300); }
-const basPeriodoRepinta = () => { const c = document.querySelector('.bas-pp .bas-pp-c'); if (c) c.innerHTML = basPeriodoCorpo(); };
+const basPeriodoRepinta = () => { const c = document.querySelector('.bas-pp .bas-pp-c'); if (c) c.innerHTML = basPeriodoCorpo(); if (document.querySelector('.bas-filt .bas-filt-c')) basFiltroRepinta(); };
 const basTelaPeriodo = () => basDet('Período', basPeriodoCorpo());
 function basPeriodoCorpo() {
   const anos = Object.keys(S.plans).map(Number).sort(); const j = basJan(); const ini = S.basPerIni; const ref = S.year === NOW_Y ? NOW_M : 11;
@@ -1477,14 +1477,31 @@ function basGastoPop(id, conta, mm) {
 }
 // arrastar a alça (ou o topo da folha) para baixo fecha, como a folha da tela inicial; soltar antes volta ao lugar
 function basGpArrastar(w) {
-  const f = w.querySelector('.bas-gp-f'); const fundo = w.querySelector('.bas-gp-fundo'); const ZONA = '.bas-gp-alca, .bas-gp-h, .of-con-t, .bas-gp-ic, .bas-gp-q, .bas-gp-v';
-  let y0 = null; let dy = 0; let t0 = 0;
-  f.addEventListener('pointerdown', (e) => { if (!e.target.closest(ZONA) || e.target.closest('button')) return; y0 = e.clientY; dy = 0; t0 = performance.now(); f.style.transition = 'none'; try { f.setPointerCapture(e.pointerId); } catch (x) { /* sintético */ } });
-  f.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); f.style.transform = `translateY(${dy}px)`; fundo.style.opacity = String(Math.max(0, 1 - dy / 420)); });
-  const solta = () => { if (y0 == null) return; const vel = dy / Math.max(1, performance.now() - t0); y0 = null; fundo.style.opacity = '';
-    if (dy > 120 || (vel > 0.55 && dy > 30)) { f.style.transition = 'transform 260ms cubic-bezier(.4, 0, 1, 1)'; f.style.transform = 'translateY(105%)'; basGastoFechar(); }
-    else { f.style.transition = 'transform 320ms cubic-bezier(.2, .9, .2, 1)'; f.style.transform = ''; setTimeout(() => { f.style.transition = ''; }, 340); } };
-  f.addEventListener('pointerup', solta); f.addEventListener('pointercancel', solta);
+  const f = w.querySelector('.bas-gp-f'); const fundo = w.querySelector('.bas-gp-fundo'); if (!f) return;
+  const ZONA = '.bas-gp-alca, .bas-gp-h, .bas-filt-h, .of-con-t, .bas-gp-ic, .bas-gp-q, .bas-gp-v';
+  // no toque: puxar para baixo de qualquer ponto da folha fecha quando ela está no topo (como as folhas do iPhone);
+  // fora do topo, o mesmo gesto só rola. Fileiras que rolam de lado e controles deslizantes ficam de fora.
+  let y0 = null, x0 = 0, dy = 0, t0 = 0, puxando = false, livre = false;
+  const mover = (v) => { dy = Math.max(0, v); f.style.transform = `translateY(${dy}px)`; if (fundo) fundo.style.opacity = String(Math.max(0, 1 - dy / 420)); };
+  const solta = () => { if (y0 == null) return; const ia = puxando; y0 = null; puxando = false; if (!ia) return;
+    const vel = dy / Math.max(1, performance.now() - t0); if (fundo) fundo.style.opacity = '';
+    if (dy > 110 || (vel > 0.5 && dy > 24)) { f.style.transition = 'transform 260ms cubic-bezier(.4, 0, 1, 1)'; f.style.transform = 'translateY(105%)'; basGastoFechar(); }
+    else { f.style.transition = 'transform 320ms cubic-bezier(.2, .9, .2, 1)'; f.style.transform = ''; setTimeout(() => { f.style.transition = ''; }, 340); }
+    if (dy > 6) { const nada = (e) => { e.stopPropagation(); e.preventDefault(); }; f.addEventListener('click', nada, { capture: true, once: true }); setTimeout(() => f.removeEventListener('click', nada, true), 400); } };
+  f.addEventListener('touchstart', (e) => { if (e.touches.length > 1) { y0 = null; return; } const t = e.touches[0];
+    livre = !!e.target.closest('input[type="range"], textarea, [data-sem-puxar]') || [...document.elementsFromPoint(t.clientX, t.clientY)].some((el) => f.contains(el) && el !== f && el.scrollWidth > el.clientWidth + 2 && /auto|scroll/.test(getComputedStyle(el).overflowX));
+    let a = e.target; while (a && a !== f) { if (a.scrollTop > 0) { y0 = null; return; } a = a.parentElement; } // lista de dentro já rolada: o gesto é dela
+    y0 = t.clientY; x0 = t.clientX; dy = 0; puxando = false; }, { passive: true });
+  f.addEventListener('touchmove', (e) => { if (y0 == null) return; const t = e.touches[0]; const d = t.clientY - y0;
+    if (!puxando) { if (livre && Math.abs(t.clientX - x0) > Math.abs(d)) { y0 = null; return; }
+      if (d < -4 || f.scrollTop > 0) { y0 = null; return; } // rolando para cima, ou a folha não está no topo: deixa rolar
+      if (d < 6) return; puxando = true; t0 = performance.now(); y0 = t.clientY; f.style.transition = 'none'; }
+    e.preventDefault(); mover(t.clientY - y0); }, { passive: false });
+  f.addEventListener('touchend', solta); f.addEventListener('touchcancel', solta);
+  // mouse: pela alça ou pelo topo
+  f.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' || e.button || !e.target.closest(ZONA) || e.target.closest('button')) return; y0 = e.clientY; dy = 0; t0 = performance.now(); puxando = true; f.style.transition = 'none'; try { f.setPointerCapture(e.pointerId); } catch (x) { /* sintético */ } });
+  f.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || y0 == null || !puxando) return; mover(e.clientY - y0); });
+  f.addEventListener('pointerup', (e) => { if (e.pointerType === 'mouse') solta(); }); f.addEventListener('pointercancel', (e) => { if (e.pointerType === 'mouse') solta(); });
 }
 /* Filtro por instituição (Carteira e Proventos): o botão de filtro fica no lugar do calendário e guarda o calendário dentro.
    A instituição do ativo vem do banco (Open Finance) ou das conexões que informam o saldo; sem banco, "Anotado por você". */

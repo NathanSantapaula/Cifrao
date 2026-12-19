@@ -5683,11 +5683,6 @@ body:is([data-ui="basico"], [data-ui="completo"]) .ab .ab-capa-ver, html:root bo
 @media (prefers-reduced-motion: reduce) { .ab-capa-c > * { animation: none; } }
 /* proventos: selos de origem (Ao vivo, À mão, Arquivo) na linha de cada ativo */
 .bas-pg-prov .bas-pv2-n small { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .bas-pg-prov .bas-pv2-n small .org-p { height: 17px; font-size: 10px; }
-/* origem dos proventos na lista: só ponto colorido + nome, sem caixinha */
-.bas-pv2-n small .org-p { height: auto; padding: 0; margin-right: 6px; background: none; border: 0; box-shadow: none; gap: 4px; font-weight: 600; font-size: 10.5px; }
-.bas-pv2-n small .org-p i { display: none; }
-.bas-pv2-n small .org-p::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: currentColor; }
-.bas-pv2-n small .org-p:last-of-type::after { content: "·"; margin-left: 6px; color: var(--muted, #8a8f98); font-weight: 400; }
 /* muitos anos: a fileira rola sozinha em vez de alargar a caixinha (ela andava para o lado) */
 .bas-ap3-anos { max-width: 100%; overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; } .bas-ap3-anos::-webkit-scrollbar { display: none; }
 .bas-ap3-anos button { flex: none; }
@@ -6235,7 +6230,7 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 .bas-mt-m input { width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 16px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
 .bas-mt-m input::placeholder { color: var(--ink-3); opacity: .6; font-weight: 600; }
 .bas-mt-m.pers { background: linear-gradient(160deg, color-mix(in srgb, var(--mt-az) 34%, transparent), color-mix(in srgb, var(--mt-az2) 12%, transparent)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18), inset 0 0 0 1px color-mix(in srgb, var(--mt-az) 65%, transparent), 0 10px 22px -16px var(--mt-az2); }
-.bas-mt-m.pers > span { color: #A9C0FF; }
+.bas-mt-m.pers > span { color: color-mix(in srgb, var(--mt-az) 45%, #fff); }
 .bas-mt-m.pers > span::after { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--mt-az); box-shadow: 0 0 8px var(--mt-az); }
 .bas-mt-m.on:not(.pers) { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 28%, transparent); }
 .bas-mt-m:focus-within { transform: translateY(-1px); box-shadow: inset 0 0 0 2px var(--mt-az), 0 10px 24px -14px var(--mt-az2); }
@@ -6508,3 +6503,12 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
 .bas-gx-bt, .bas-oi-x, .bas-pg2-x, .bas-pp-x { position: relative; }
 :is(.bas-gx-bt, .bas-oi-x, .bas-pg2-x, .bas-pp-x, .bas-wr-x)::after { content: ""; position: absolute; inset: min(-7px, calc((100% - 44px) / 2)); }
 :is(.bas-vl-in, .bas-jc-in, .bas-dv-b, .bas-iax-f, .bas-gf-vin):has(input:focus-visible), .bas-gf-nome:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+/* topo da carteira: o título (até 2 linhas) nunca fica atrás da etiqueta "Faltam" (no iPhone a caixa de 2 linhas encolhia) */
+.bas-ctw-bg .bas-ctw-tx b { min-height: 1.15em; flex: none; } .bas-ctw-bg .bas-ctw-tx em { position: relative; margin-top: 10px; }
+/* Excluir: no claro o Cifrão também é branco; o cartão fica mais vermelho para ele aparecer nítido */
+:root[data-theme="light"] .bas-pg2-card:not(.bravo) .bas-pg2-cif { --cif-body: #fff; --cif-eyes: #000; filter: drop-shadow(0 10px 22px rgba(120, 10, 10, .35)) drop-shadow(0 0 1px rgba(120, 10, 10, .4)); }
+:root[data-theme="light"] .bas-pg2-card:not(.bravo) { background: linear-gradient(170deg, #ff8a80 0%, #ff4d40 55%, #e0261b 100%); color: #fff; }
+:root[data-theme="light"] .bas-pg2-card:not(.bravo) small { color: rgba(255, 255, 255, .9); opacity: 1; }
+:root[data-theme="light"] .bas-pg2-card:not(.bravo) .bas-pg2-au i { background: radial-gradient(circle, rgba(255, 200, 190, .7), rgba(255, 200, 190, 0) 68%); }
+/* Meta: o número grande é o próprio campo; sem a moldura de foco riscando o rótulo (o cursor mostra onde digita) */
+.bas-mt-hero :is(.bas-gf-vin, .bas-gf-vin input, .bas-gf):is(:focus, :focus-visible, :focus-within) { outline: none !important; box-shadow: none !important; }
