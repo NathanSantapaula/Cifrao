@@ -1266,7 +1266,7 @@ function basSurpresas() {
   const chave = `${NOW_Y}-${NOW_M}`; const dia = new Date().getDate();
   if (NOW_M > 0 && dia <= 7 && S.profile.retroVista !== chave) { S.profile.retroVista = chave; touch('profile'); setTimeout(() => basAbrir('retro', { id: NOW_M - 1 }), 900); return; }
   const sk = basSemanaChave(new Date(Date.now() - (new Date().getDay() === 1 ? 864e5 : 0))); const dw = new Date().getDay();
-  if ((dw === 0 || dw === 1) && S.profile.semanaVista !== sk && E.diasDeConta(S.profile.criadoEm) >= 7) { S.profile.semanaVista = sk; touch('profile'); setTimeout(() => basAbrir('semana'), 900); }
+  if ((dw === 0 || dw === 1) && S.year === new Date().getFullYear() && S.profile.semanaVista !== sk && E.diasDeConta(S.profile.criadoEm) >= 7) { S.profile.semanaVista = sk; touch('profile'); setTimeout(() => basAbrir('semana'), 900); }
 }
 /* Cifrão do assistente com olhos: olha para o que acontece na tela (o campo enquanto você digita, a sua mensagem,
    a resposta que chega, a ficha tocada, a conversa rolando), pensa enquanto espera e reage ao que a resposta diz. */
