@@ -12,10 +12,10 @@ const CX_APPS = [
     'Seus backups e relatórios guardados numa pasta sua', ['Backup automático toda semana', 'Relatório do mês em PDF na pasta', 'Você apaga quando quiser']],
   ['planilhas', 'Planilhas', '@',
     'Seus números numa planilha que se atualiza sozinha', ['Gastos, entradas e aportes mês a mês', 'Atualiza quando você anota algo', 'Pronta para os seus próprios gráficos']],
+  ['docs', 'Docs', '@',
+    'O resumo do mês num documento seu', ['Relatório do mês escrito num documento', 'Sonhos e metas num só lugar', 'Atualiza no começo de cada mês']],
   ['chatgpt', 'ChatGPT', '@',
     'Pergunte sobre o seu dinheiro no ChatGPT', ['Só o que você liberar sai do Cifrão', 'Respostas com os seus números de verdade', 'Você desliga com um toque']],
-  ['ias', 'Outras IAs', '<defs><linearGradient id="cxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4C8DFF"/><stop offset=".55" stop-color="#9B6BFF"/><stop offset="1" stop-color="#FF6FB5"/></linearGradient></defs><path fill="url(#cxg)" d="M24 5c1.4 10 5 13.6 15 15-10 1.4-13.6 5-15 15-1.4-10-5-13.6-15-15 10-1.4 13.6-5 15-15z"/><path fill="url(#cxg)" d="M38 31c.5 3.4 1.6 4.5 5 5-3.4.5-4.5 1.6-5 5-.5-3.4-1.6-4.5-5-5 3.4-.5 4.5-1.6 5-5z"/>',
-    'Gemini, Claude e outros assistentes de IA', ['Só o que você liberar sai do Cifrão', 'Funciona no assistente que você preferir', 'Você desliga com um toque']],
 ];
 const cxSvg = (d) => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`;
 // '@' = logo oficial em assets/img/apps/<id>.svg (fontes em CREDITOS.md); senão, o desenho inline
