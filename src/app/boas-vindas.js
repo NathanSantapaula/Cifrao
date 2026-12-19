@@ -19,7 +19,7 @@ const BV_IC = {
 };
 // Abertura (1ª tela do carrossel): o logo escrito no centro e o Cifrão nas suas formas girando em volta, cada forma + cor uma vez só.
 const BV_AB = [ // forma, cor, x %, y %, tamanho (vw), atraso: posições como no original, nas bordas e longe do texto
-  ['balao', '#16C47F', 25, 14, 22, 0], ['coracao', '#FF3D7F', 73, 13, 18, .7], ['moeda', '#B8F35A', 5, 31, 15, 1.4], ['cifrao', '#FFFFFF', 96, 24, 15, .3],
+  ['balao', '#16C47F', 25, 14, 22, 0], ['coracao', '#FF3D7F', 73, 13, 18, .7], ['moeda', '#8B5CF6', 5, 31, 15, 1.4], ['cifrao', '#2F6BFF', 96, 24, 15, .3],
   ['seta', '#FF7A1A', 4, 48, 20, 1.1], ['cadeado', '#E5484D', 96, 46, 15, 1.8], ['mais', '#00B8D9', 18, 70, 17, .5], ['cadeado', '#F5B400', 58, 80, 19, 1.6], ['moeda', '#2FD3A0', 90, 64, 14, 1]];
 // Telas seguintes no mesmo jeito: o Cifrão grande na forma do assunto, com halo, e dois companheiros girando em volta (forma + cor sem repetir).
 const BV_CENA = {
