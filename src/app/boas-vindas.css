@@ -38,6 +38,56 @@
 .bv-op small { color: var(--bas-noite-2); font-size: 13px; line-height: 1.4; }
 .bv-op i { font-style: normal; font-size: 22px; color: #fff; }
 .bv-pc > .btn { width: 100%; justify-content: center; }
-@media (prefers-reduced-motion: reduce) { .bv-arte { animation: none; } .bv-pronto, .bv-pc { transition: none; } }
+/* Tela dos bancos: 8 moedas num anel que gira (16 s a volta, uma moeda a cada 2 s); profundidade por cos(), lado por sin() */
+@property --bv-p { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.bv-moedas { position: relative; width: min(300px, 80vw); height: 128px; flex: none; }
+.bv-moeda { --bv-p: 0deg; --a: calc(var(--bv-p) + var(--i) * 45deg); --z: cos(var(--a)); position: absolute; left: 50%; top: 50%; width: 80px; height: 80px; margin: -40px 0 0 -40px;
+  transform: translate(calc(sin(var(--a)) * 110px), calc(var(--z) * 16px - 4px)) scale(calc(.72 + var(--z) * .28)) rotate(calc(sin(var(--a)) * -8deg));
+  filter: blur(calc((1 - var(--z)) * 1.6px)) brightness(calc(.86 + var(--z) * .14)); z-index: calc(10 + round(var(--z) * 10));
+  animation: bv-anel 16s linear infinite; }
+.bv-moeda .inst-ic { width: 100%; height: 100%; border-radius: 50%; box-shadow: inset 0 -3px 6px rgba(0, 0, 0, .22), inset 0 2px 3px rgba(255, 255, 255, .35), 0 10px 22px rgba(2, 4, 15, .4); }
+.bv-moeda .inst-ic::after { background: radial-gradient(120% 90% at 30% 18%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 52%); }
+@keyframes bv-anel { to { --bv-p: 360deg; } }
+.bv-passos { list-style: none; margin: 10px 0 0; padding: 0; width: 100%; max-width: 360px; text-align: left; border-radius: 22px; overflow: hidden;
+  background: linear-gradient(160deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)); border: 1px solid rgba(255, 255, 255, .14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.bv-passos li { display: flex; gap: 12px; padding: 14px 16px; } .bv-passos li + li { border-top: 1px solid rgba(255, 255, 255, .12); }
+.bv-passos b { flex: none; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #050a36; font-size: 12px; font-weight: 700; }
+.bv-passos span { display: grid; gap: 2px; font-size: 14px; line-height: 1.4; color: rgba(255, 255, 255, .72); } .bv-passos strong { font-size: 16px; font-weight: 600; color: #fff; }
+.bv-tela:has(.bv-moedas) h1 { margin-top: 4px; font-size: clamp(22px, 6.4vw, 28px); } .bv-tela:has(.bv-moedas) p { font-size: 15px; }
+@media (prefers-reduced-motion: reduce) { .bv-moeda { animation: none; } .bv-arte { animation: none; } .bv-pronto, .bv-pc { transition: none; } }
 /* botão principal sobre o azul oficial: branco com texto azul escuro (o azul claro antigo saiu da marca) */
 .bv .btn.primary, .bv-pc > .btn.primary { background: #fff; color: #050a36; border-color: #fff; box-shadow: 0 10px 30px rgba(2, 4, 15, .35); }
+
+/* Abertura (1ª tela): o logo no centro e um anel de Cifrões que gira devagar; cada um fica em pé (contragiro) e flutua. */
+.bv-tela-ab { position: relative; overflow: hidden; }
+.bv-ab-bichos { position: absolute; inset: 0; pointer-events: none; }
+.bv-ab-b { position: absolute; max-width: 96px; aspect-ratio: 1; translate: -50% -50%; animation: bv-ab-orb 12s ease-in-out infinite; }
+.bv-ab-b .cifrao { display: block; width: 100%; height: 100%; font-size: 0; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .35)); }
+.bv-ab-b .cifrao svg { width: 100%; height: 100%; }
+/* cada um gira devagar num pequeno círculo em volta do seu lugar, inclinando de leve */
+@keyframes bv-ab-orb { 0% { transform: translate(0, 0) rotate(-6deg); } 25% { transform: translate(8%, -10%) rotate(4deg); } 50% { transform: translate(0, -18%) rotate(8deg); } 75% { transform: translate(-8%, -8%) rotate(-2deg); } 100% { transform: translate(0, 0) rotate(-6deg); } }
+.bv-ab-logo { width: min(52vw, 220px); margin-bottom: 6px; filter: drop-shadow(0 0 24px rgba(120, 150, 255, .55)); }
+.bv-ab-logo .marca, .bv-ab-logo .marca-w { color: #fff; width: 100%; height: auto; display: block; }
+.bv-arraste { background: none; border: 0; font-family: inherit; cursor: pointer; padding: 6px; margin: 0 auto; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, .7); transition: opacity .3s; }
+.bv-arraste i { width: 18px; height: 2px; background: currentColor; border-radius: 2px; position: relative; animation: bv-arr 1.6s ease-in-out infinite; }
+.bv-arraste i::after { content: ''; position: absolute; right: -1px; top: -3px; width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; }
+.bv-arraste.sai { opacity: 0; }
+@keyframes bv-arr { 50% { translate: 8px 0; } }
+@media (prefers-reduced-motion: reduce) { .bv-ab-b, .bv-arraste i { animation: none; } }
+.bv-tela-ab { gap: 10px; padding-bottom: 12vh; }
+.bv-tela-ab p { font-size: 14px; max-width: 24ch; color: rgba(255, 255, 255, .62); }
+.bv-ab-logo { width: min(48vw, 200px); }
+
+/* Cenas das telas seguintes: Cifrão grande com halo de vidro e dois companheiros em órbita */
+.bv-cena { position: relative; width: min(62vw, 250px); aspect-ratio: 1; display: grid; place-items: center; }
+.bv-cena-halo { position: absolute; inset: 8%; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14);
+  background: radial-gradient(circle at 50% 35%, rgba(140, 170, 255, .38), rgba(60, 90, 255, .14) 60%, rgba(255, 255, 255, .04)); backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 20px 60px rgba(28, 60, 240, .45); }
+.bv-cena .cifrao { display: block; width: 100%; height: 100%; font-size: 0; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .4)); }
+.bv-cena .cifrao svg { width: 100%; height: 100%; }
+.bv-cena-h { width: 52%; aspect-ratio: 1; animation: bv-flutua 5s ease-in-out infinite; }
+.bv-cena-c { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; margin: -11% 0 0 -11%; animation: bv-cena-orb 16s linear infinite; }
+.bv-cena-c > .cifrao { animation: bv-cena-contra 16s linear infinite; }
+@keyframes bv-cena-orb { from { transform: rotate(var(--a)) translateY(-205%) rotate(calc(-1 * var(--a))); } to { transform: rotate(calc(var(--a) + 360deg)) translateY(-205%) rotate(calc(-1 * var(--a) - 360deg)); } }
+@keyframes bv-cena-contra { 0%, 100% { rotate: -8deg; } 50% { rotate: 8deg; } }
+@media (prefers-reduced-motion: reduce) { .bv-cena-h, .bv-cena-c, .bv-cena-c > .cifrao { animation: none; } .bv-cena-c { transform: rotate(var(--a)) translateY(-205%) rotate(calc(-1 * var(--a))); } }
