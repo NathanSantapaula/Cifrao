@@ -6,7 +6,7 @@
    3. Tour do App (BV_TOUR por tourIniciar): as abas de baixo, o assistente, o olho e o perfil. */
 const bvMostra = () => !S.user && ((window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || basTelaPequena());
 const BV_TELAS = [
-  { k: 'cif', t: 'Seu dinheiro, num lugar só', d: 'Gastos, entradas, investimentos e sonhos. Tudo organizado, do jeito simples.' },
+  { k: 'ab', t: 'Seu dinheiro, num lugar só', d: 'Gastos, entradas, investimentos e sonhos. Tudo organizado, do jeito simples.' },
   { k: 'gastos', t: 'Veja para onde vai cada real', d: 'Anote em segundos, importe o extrato ou conecte o banco. O Cifrão separa por categoria e por cartão.' },
   { k: 'bancos', t: 'Seus bancos, num lugar só', d: () => `Junte contas e cartões para ver cada real direto no ${CFG.marca}.` },
   { k: 'sonho', t: 'Seu sonho com data marcada', d: 'Diga o que quer conquistar e quanto consegue guardar. A gente mostra quando você chega lá.' },
@@ -17,29 +17,18 @@ const BV_IC = {
   sonho: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 38 L18 24 L26 30 L40 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="10" r="4.5" fill="currentColor"/></svg>',
   assessor: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="8" fill="currentColor"/><path d="M9 41c2-9 8-13 15-13s13 4 15 13" fill="currentColor" opacity=".6"/></svg>',
 };
-// Abertura: a primeira tela, com o Cifrão e as outras formas dele em 2D espalhados pelas bordas (cada forma + cor uma vez só).
-const BV_AB = [ // forma, cor, x %, y %, tamanho em % da largura, giro, atraso
-  ['balao', '#12B35A', 24, 17, 24, -8, 0], ['coracao', '#F0267E', 74, 17, 18, 10, .7], ['moeda', '#7B3FF2', 4, 31, 15, 14, 1.4],
-  ['cifrao', '#6B3A1E', 95, 24, 14, -12, .3], ['seta', '#FF7A00', 2, 46, 23, 20, 1.1], ['cadeado', '#E5262B', 99, 45, 13, -6, 1.8],
-  ['cadeado', '#1E5BFF', 18, 63, 18, -10, .5], ['mais', '#F04A12', 56, 64, 20, 8, 1.6], ['cifrao', '#0FA38A', 90, 56, 15, -16, .9]];
-function bvAbForma(f, c) {
-  const F = (window.Cifrao && Cifrao.FORMAS[f]) || {}, o = F.olho || [400, 500, 600, 500, 0, 1], s = o[5];
-  const olho = (x, y) => `<rect class="bv-ab-olho" x="${x - 40 * s}" y="${y - 70 * s}" width="${80 * s}" height="${140 * s}" rx="${40 * s}" transform="rotate(${o[4]} ${x} ${y})"/>`;
-  return `<svg viewBox="100 60 860 900" aria-hidden="true"><path d="${F.d || 'M500 120A400 400 0 1 1 499 120Z'}" fill="${c}"/><g fill="#fff">${olho(o[0], o[1])}${olho(o[2], o[3])}</g></svg>`;
-}
-function bvAberturaHtml() {
-  return `<div class="bv-ab"><div class="bv-ab-bichos" aria-hidden="true">${BV_AB.map(([f, c, x, y, t, g, d]) =>
-    `<i style="left:${x}%;top:${y}%;width:${t}vw;--g:${g}deg;animation-delay:-${d}s">${bvAbForma(f, c)}</i>`).join('')}</div>
-    <div class="bv-ab-txt"><h1>${esc(CFG.marca)}</h1><p>Seu dinheiro organizado, do gasto do dia ao sonho de longo prazo.</p></div>
-    <button class="bv-ab-bt" data-act="bv-comecar">Começar</button></div>`;
-}
+// Abertura (1ª tela do carrossel): o logo escrito no centro e o Cifrão nas suas formas girando em volta, cada forma + cor uma vez só.
+const BV_AB = [['cifrao', '#2F6BFF'], ['moeda', '#F5B400'], ['coracao', '#FF3D7F'], ['seta', '#16C47F'], ['balao', '#8B5CF6'], ['mais', '#FF7A1A'], ['cifrao', '#00B8D9'], ['moeda', '#E5484D']];
+const bvAbertura = () => `<div class="bv-ab" aria-hidden="true"><div class="bv-ab-anel">${BV_AB.map(([f, c], i) =>
+  `<span class="bv-ab-b" style="--i:${i};--n:${BV_AB.length}"><span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:#fff"></span></span>`).join('')}</div>
+  <div class="bv-ab-logo">${typeof logoMarca === 'function' ? logoMarca() : esc(CFG.marca)}</div></div>`;
 function bvHtml() {
-  if (!S.bvComecou) return bvAberturaHtml();
   const tela = (b, i) => `<section class="bv-tela" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">
-    ${b.k === 'bancos' ? bvMoedas() : `<div class="bv-arte bv-${b.k}" aria-hidden="true">${b.k === 'cif' ? '<span class="cifrao" data-sem-aviso data-plano></span>' : BV_IC[b.k]}</div>`}
+    ${b.k === 'ab' ? bvAbertura() : b.k === 'bancos' ? bvMoedas() : `<div class="bv-arte bv-${b.k}" aria-hidden="true">${b.k === 'cif' ? '<span class="cifrao" data-sem-aviso data-plano></span>' : BV_IC[b.k]}</div>`}
     <h1>${esc(b.t)}</h1><p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p>${b.k === 'bancos' ? bvPassos() : ''}</section>`;
-  return `<div class="bv"><div class="bv-marca">${typeof logoMarca === 'function' ? logoMarca() : esc(CFG.marca)}</div>
+  return `<div class="bv">
     <div class="bv-trilho" tabindex="0" aria-label="Apresentação do ${esc(CFG.marca)}">${BV_TELAS.map(tela).join('')}</div>
+    <div class="bv-arraste" aria-hidden="true">Arraste para conhecer<i></i></div>
     <div class="bv-pontos" aria-hidden="true">${BV_TELAS.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
     <div class="bv-acoes"><button class="btn primary lg" data-act="go-auth" data-mode="signup">Criar minha conta</button>
       <button class="btn ghost lg" data-act="go-auth" data-mode="login">Já tenho conta</button></div></div>`;
@@ -53,7 +42,7 @@ const bvPassos = () => `<ol class="bv-passos">${[['Escolha suas instituições',
 function bvLigar() {
   const tr = document.querySelector('.bv-trilho'); if (!tr || tr.dataset.lig) return; tr.dataset.lig = 1;
   const pts = [...document.querySelectorAll('.bv-pontos i')];
-  tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); pts.forEach((p, k) => p.classList.toggle('on', k === i)); }, { passive: true });
+  tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); pts.forEach((p, k) => p.classList.toggle('on', k === i)); document.querySelector('.bv-arraste')?.classList.toggle('sai', i > 0); }, { passive: true });
 }
 
 const BV_TOUR = [

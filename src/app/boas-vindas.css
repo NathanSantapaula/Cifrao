@@ -59,19 +59,20 @@
 /* botão principal sobre o azul oficial: branco com texto azul escuro (o azul claro antigo saiu da marca) */
 .bv .btn.primary, .bv-pc > .btn.primary { background: #fff; color: #050a36; border-color: #fff; box-shadow: 0 10px 30px rgba(2, 4, 15, .35); }
 
-/* Abertura (primeira tela): fundo do tema, formas do Cifrão em 2D que flutuam e piscam, título no centro e botão embaixo. */
-.bv-ab { box-sizing: border-box; position: fixed; inset: 0; overflow: hidden; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center;
-  padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
-.bv-ab-bichos i { position: absolute; display: block; max-width: 110px; aspect-ratio: 1; translate: -50% -50%; rotate: var(--g); animation: bv-ab-flut 4.2s ease-in-out infinite; }
-.bv-ab-bichos svg { width: 100%; height: 100%; overflow: visible; }
-.bv-ab-olho { transform-box: fill-box; transform-origin: center; animation: bv-ab-pisca 5s infinite; animation-delay: inherit; }
-.bv-ab-bichos i:nth-child(odd) .bv-ab-olho { animation-duration: 6.3s; }
-@keyframes bv-ab-flut { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6%) rotate(5deg); } }
-@keyframes bv-ab-pisca { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
-.bv-ab-txt { position: absolute; top: 43%; left: 0; right: 0; translate: 0 -50%; text-align: center; padding: 0 64px; }
-.bv-ab-txt h1 { margin: 0; font-size: clamp(26px, 7.5vw, 32px); font-weight: 600; letter-spacing: -0.02em; }
-.bv-ab-txt p { margin: 10px auto 0; max-width: 28ch; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
-.bv-ab-bt { margin-top: auto; width: 100%; max-width: 420px; height: 50px; border: 0; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 600;
-  background: var(--ink); color: var(--bg); cursor: pointer; position: relative; }
-.bv-ab-bt:active { scale: .98; }
-@media (prefers-reduced-motion: reduce) { .bv-ab-bichos i, .bv-ab-olho { animation: none; } }
+/* Abertura (1ª tela): o logo no centro e um anel de Cifrões que gira devagar; cada um fica em pé (contragiro) e flutua. */
+.bv-ab { position: relative; width: min(78vw, 320px); aspect-ratio: 1; display: grid; place-items: center; }
+.bv-ab-anel { position: absolute; inset: 0; animation: bv-ab-gira 40s linear infinite; }
+.bv-ab-b { position: absolute; left: 50%; top: 50%; width: 20%; aspect-ratio: 1; margin: -10% 0 0 -10%;
+  transform: rotate(calc(360deg / var(--n) * var(--i))) translateY(-178%) rotate(calc(-360deg / var(--n) * var(--i))); }
+.bv-ab-b .cifrao { display: block; width: 100%; height: 100%; font-size: 0; animation: bv-ab-contra 40s linear infinite; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .35)); }
+.bv-ab-b .cifrao svg { width: 100%; height: 100%; }
+.bv-ab-logo { width: 40%; filter: drop-shadow(0 0 24px rgba(120, 150, 255, .55)); }
+.bv-ab-logo .marca, .bv-ab-logo .marca-w { color: #fff; width: 100%; height: auto; display: block; }
+@keyframes bv-ab-gira { to { rotate: 360deg; } }
+@keyframes bv-ab-contra { to { rotate: -360deg; } }
+.bv-arraste { display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, .7); transition: opacity .3s; }
+.bv-arraste i { width: 18px; height: 2px; background: currentColor; border-radius: 2px; position: relative; animation: bv-arr 1.6s ease-in-out infinite; }
+.bv-arraste i::after { content: ''; position: absolute; right: -1px; top: -3px; width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; }
+.bv-arraste.sai { opacity: 0; }
+@keyframes bv-arr { 50% { translate: 8px 0; } }
+@media (prefers-reduced-motion: reduce) { .bv-ab-anel, .bv-ab-b .cifrao, .bv-arraste i { animation: none; } }
