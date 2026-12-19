@@ -19,18 +19,18 @@ const BV_IC = {
 };
 // Abertura (1ª tela do carrossel): o logo escrito no centro e o Cifrão nas suas formas girando em volta, cada forma + cor uma vez só.
 const BV_AB = [ // forma, cor, x %, y %, tamanho (vw), atraso: posições como no original, nas bordas e longe do texto
-  ['balao', '#16C47F', 25, 14, 22, 0], ['coracao', '#FF3D7F', 73, 13, 18, .7], ['moeda', '#8B5CF6', 5, 31, 15, 1.4], ['cifrao', '#2F6BFF', 96, 24, 15, .3],
+  ['balao', '#16C47F', 25, 14, 22, 0], ['coracao', '#FF3D7F', 73, 13, 18, .7], ['moeda', '#B8F35A', 5, 31, 15, 1.4], ['cifrao', '#FFFFFF', 96, 24, 15, .3],
   ['seta', '#FF7A1A', 4, 48, 20, 1.1], ['cadeado', '#E5484D', 96, 46, 15, 1.8], ['mais', '#00B8D9', 18, 70, 17, .5], ['cadeado', '#F5B400', 58, 80, 19, 1.6], ['moeda', '#2FD3A0', 90, 64, 14, 1]];
 // Telas seguintes no mesmo jeito: o Cifrão grande na forma do assunto, com halo, e dois companheiros girando em volta (forma + cor sem repetir).
 const BV_CENA = {
-  gastos: [['moeda', '#FFC83D'], ['cifrao', '#FF5C8A'], ['mais', '#4F8CFF']],
+  gastos: [['moeda', '#FFC83D'], ['cifrao', '#FF5C8A'], ['mais', '#FFB86B']],
   sonho: [['seta', '#22D67A'], ['coracao', '#FF8A3D'], ['cifrao', '#19C2E6']],
-  assessor: [['balao', '#A78BFA'], ['cadeado', '#3DDC97'], ['coracao', '#C084FC']] };
-const bvCif = (f, c) => `<span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:#fff"></span>`;
+  assessor: [['balao', '#F9A8D4'], ['cadeado', '#3DDC97'], ['coracao', '#FDE047']] };
+const bvCif = (f, c) => `<span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:${c === '#FFFFFF' ? '#000' : '#fff'}"></span>`;
 const bvCena = (k) => { const [h, ...cs] = BV_CENA[k]; return `<div class="bv-cena" aria-hidden="true"><i class="bv-cena-halo"></i>
   <span class="bv-cena-h">${bvCif(...h)}</span>${cs.map((c, i) => `<span class="bv-cena-c" style="--a:${i * 180}deg">${bvCif(...c)}</span>`).join('')}</div>`; };
 const bvAbertura = () => `<div class="bv-ab-bichos" aria-hidden="true">${BV_AB.map(([f, c, x, y, t, d]) =>
-  `<span class="bv-ab-b" style="left:${x}%;top:${y}%;width:${t}vw;animation-delay:-${d * 3}s"><span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:#fff"></span></span>`).join('')}</div>
+  `<span class="bv-ab-b" style="left:${x}%;top:${y}%;width:${t}vw;animation-delay:-${d * 3}s"><span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:${c === '#FFFFFF' ? '#000' : '#fff'}"></span></span>`).join('')}</div>
   <div class="bv-ab-logo" aria-hidden="true">${typeof logoMarca === 'function' ? logoMarca() : esc(CFG.marca)}</div>`;
 function bvHtml() {
   const tela = (b, i) => `<section class="bv-tela${b.k === 'ab' ? ' bv-tela-ab' : ''}" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">

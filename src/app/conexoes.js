@@ -15,6 +15,7 @@ const CX_APPS = [
   ['claude', 'Claude', 'Pergunte sobre o seu dinheiro no Claude', ['O resumo do mês vai copiado, sem nome nem conta', 'Você cola e pergunta o que quiser', 'Nada é enviado sem o seu toque'], 'Levar para o Claude'],
 ];
 const CX_POS = ['claude', 'chatgpt', 'drive', 'planilhas', 'agenda', 'docs']; // lugar de cada logo no topo (t0 maior e nítido)
+const cxSvg = (d) => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`; // ícone da linha Conexões em Configurações (app.js)
 const cxLogo = (k) => `<img src="assets/img/apps/${k}.svg" alt="" draggable="false">`;
 const cxQuero = () => (S.profile.conexoesQuero = S.profile.conexoesQuero || {});
 const cxUsos = () => (S.profile.conexoes = S.profile.conexoes || {});

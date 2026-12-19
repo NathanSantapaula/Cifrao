@@ -6038,8 +6038,7 @@ html:not([data-theme="light"]) .bas-pg2-card:not(.bravo) .bas-pg2-cif { --cif-bo
 .bas-sx-luz i + i { top: 60px; width: 160px; height: 90px; background: radial-gradient(closest-side, rgba(56, 214, 255, .45), rgba(56, 214, 255, 0)); animation-delay: -2s; }
 @keyframes bas-sx-resp { 50% { transform: scale(1.18); opacity: .7; } }
 .fica .bas-sx-luz i { background: radial-gradient(closest-side, rgba(52, 199, 89, .55), rgba(52, 199, 89, 0)); }
-.bas-sx-cif { position: absolute; left: 50%; top: 4px; width: 150px; height: 150px; translate: -50% 0; --cif-body: #1C47F5; --cif-eyes: #fff; animation: bas-sx-pe 3.6s ease-in-out infinite; }
-html:not([data-theme="light"]) .bas-sx-cif { --cif-body: #fff; --cif-eyes: #000; }
+.bas-sx-cif { position: absolute; left: 50%; top: 4px; width: 150px; height: 150px; translate: -50% 0; --cif-body: #fff; --cif-eyes: #000; animation: bas-sx-pe 3.6s ease-in-out infinite; }
 .bas-sx-cif .cifrao { width: 100%; height: 100%; display: block; }
 @keyframes bas-sx-pe { 50% { transform: translateY(-5px); } }
 .bas-sx-chao { position: absolute; left: 50%; top: 136px; width: 96px; height: 14px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(91, 140, 255, .55), transparent); filter: blur(2px); animation: bas-sx-som 3.6s ease-in-out infinite; }
