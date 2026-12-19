@@ -46,7 +46,7 @@
   background: radial-gradient(closest-side, rgba(120, 150, 255, .45), rgba(28, 60, 240, .18) 55%, transparent); filter: blur(6px); }
 .bv-moeda { --bv-p: 0deg; --a: calc(var(--bv-p) + var(--i) * 45deg); --z: cos(var(--a)); position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px;
   transform: translate(calc(sin(var(--a)) * 112px), calc(var(--z) * 16px - 6px)) scale(calc(.7 + var(--z) * .3)) rotate(calc(sin(var(--a)) * -8deg));
-  filter: blur(calc((1 - var(--z)) * 1.6px)) brightness(calc(.86 + var(--z) * .14)); z-index: calc(10 + round(var(--z) * 10));
+  filter: blur(calc((1 - var(--z)) * 1.6px)) brightness(calc(.86 + var(--z) * .14)); z-index: calc(10 + var(--z) * 10); /* sem round(): o Safari antigo ignora e embaralha a ordem */
   animation: bv-anel 16s linear infinite; }
 .bv-moeda .inst-ic { width: 100%; height: 100%; border-radius: 50%;
   box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .28), inset 0 -6px 12px rgba(0, 0, 0, .28), inset 0 3px 5px rgba(255, 255, 255, .4), 0 14px 26px -6px rgba(2, 4, 15, .6), 0 0 0 1px rgba(2, 4, 15, .25); }
@@ -60,6 +60,9 @@
   .bv-moeda { animation: none; filter: none; transform: translateX(calc((var(--i) - 1) * 72px)) rotate(calc((var(--i) - 1) * 6deg)); z-index: calc(3 - var(--i)); }
   .bv-moeda:nth-child(2) { z-index: 5; transform: scale(1.08); } .bv-moeda:nth-child(n+4) { display: none; } }
 .bv-moeda .inst-ic::after { background: radial-gradient(120% 90% at 30% 18%, rgba(255, 255, 255, .45), rgba(255, 255, 255, 0) 52%); }
+/* logo pelo tamanho da máscara (como as logos vazadas), não pela largura do <i>: no iPhone a largura em % sumia com a logo */
+.bv-moeda .inst-ic i:not(.inv) { width: 100%; height: 100%; box-sizing: border-box; padding: calc((1 - var(--k)) * 50%);
+  -webkit-mask-origin: content-box; mask-origin: content-box; -webkit-mask-clip: content-box; mask-clip: content-box; }
 @keyframes bv-anel { to { --bv-p: 360deg; } }
 .bv-passos { list-style: none; margin: 10px 0 0; padding: 0; width: 100%; max-width: 360px; text-align: left; border-radius: 22px; overflow: hidden;
   background: linear-gradient(160deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .05)); border: 1px solid rgba(255, 255, 255, .14);
