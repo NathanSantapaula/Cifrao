@@ -4428,7 +4428,7 @@ function basSalvar(f) {
     const festa = ['gasto', 'conta', 'conta-f'].includes(t.t) && msg && !/atualizado/.test(msg) ? 'gasto' : t.t === 'aporte' && /^Aporte registrado em/.test(msg || '') ? 'inv' : t.t === 'entrada' && msg === 'Entrada anotada.' ? 'ent' : '';
     if (festa) { const v = val(t.t === 'conta-f' && d.modo === 'parc' ? 'total' : 'valor'); const onde = (d.desc || d.nome || d.area || '').trim();
       // tela de confirmação nova do gasto (outra sessão); sem ela, a festa de sempre
-      if (festa === 'gasto' && typeof basGastoFeito === 'function') { basGastoFeito({ valor: v > 0 ? v : 0, nome: onde, inst: d.inst || '', area: (d.areaNova || '').trim() || d.area || '', msg: msg !== 'Gasto anotado.' ? msg : '' }); return; }
+      if (festa === 'gasto' && typeof basGastoFeito === 'function') { basGastoFeito({ valor: v > 0 ? v : 0, nome: onde, inst: d.inst || '', area: (d.areaNova || '').trim() || d.area || '', data: d.tipo === 'uma' ? d.data || '' : '', quem: d.pessoa && d.pessoa !== 'familia' ? d.pessoa : '', msg: msg !== 'Gasto anotado.' ? msg : '' }); return; }
       basFesta(festa, festa === 'inv' ? 'Investimento registrado' : festa === 'ent' ? (onde ? `Entrada anotada: ${onde}` : 'Entrada anotada') : onde ? `Gasto anotado em ${onde}` : 'Gasto anotado', festa === 'inv' || (festa !== 'ent' && msg !== 'Gasto anotado.') ? msg : festa === 'ent' ? 'Mais dinheiro no seu mês.' : '', v > 0 ? v : 0); } else if (msg) toast(msg); };
   switch (t.t) {
     case 'gasto': case 'conta': return basSalvarGasto(f, d, t, ok);
