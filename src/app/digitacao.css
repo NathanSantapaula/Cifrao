@@ -177,11 +177,12 @@ body .toast:not(.on) { visibility: hidden; -webkit-backdrop-filter: none; backdr
 .bas-pu-aro { position: fixed; z-index: -1; inset: 0; pointer-events: none; border-radius: 0 0 var(--pu-r) var(--pu-r); opacity: calc(.55 + var(--pp) * .45);
   box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pu-1) 85%, transparent), inset 0 0 22px 3px color-mix(in srgb, var(--pu-2) 70%, transparent);
   -webkit-mask: linear-gradient(to top, #000 calc(120px + var(--py) * 1.1), transparent calc(250px + var(--py) * 1.45)); mask: linear-gradient(to top, #000 calc(120px + var(--py) * 1.1), transparent calc(250px + var(--py) * 1.45)); }
-.bas-pu-aro i { position: absolute; bottom: calc(70px + var(--py) * .95); width: 4px; height: 110px; border-radius: 4px; left: 0; background: linear-gradient(transparent, #fff 45%, var(--pu-1) 60%, transparent);
-  box-shadow: 0 0 14px 3px color-mix(in srgb, var(--pu-2) 80%, transparent), 0 0 34px 8px color-mix(in srgb, var(--pu-3) 50%, transparent); opacity: calc(.25 + var(--pp) * .75);
-  animation: bas-pu-gota 2.6s ease-in-out infinite; }
-.bas-pu-aro i + i { left: auto; right: 0; animation-delay: -1.3s; animation-duration: 3s; }
-@keyframes bas-pu-gota { 0%, 100% { transform: translateY(0) scaleY(1); } 30% { transform: translateY(-16px) scaleY(1.25); } 55% { transform: translateY(6px) scaleY(.8); } 80% { transform: translateY(-6px) scaleY(1.1); } }
+.bas-pu-aro i { position: absolute; bottom: 90px; width: 5px; height: 84px; border-radius: 50%; left: -1px; opacity: 0; transform-origin: 50% 50%;
+  background: radial-gradient(50% 50% at 50% 50%, #fff 0%, color-mix(in srgb, #fff 55%, var(--pu-4)) 45%, transparent 100%);
+  box-shadow: 0 0 12px 2px color-mix(in srgb, #c9b8ff 70%, var(--pu-4)), 0 0 30px 6px color-mix(in srgb, var(--pu-4) 55%, transparent);
+  transition: bottom 900ms cubic-bezier(.25, 1.25, .4, 1), opacity 300ms ease; animation: bas-pu-gota 1.9s ease-in-out infinite; }
+.bas-pu-aro i + i { left: auto; right: -1px; animation-delay: -.9s; animation-duration: 2.3s; }
+@keyframes bas-pu-gota { 0%, 100% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(-9px) scale(1.25, 1.35); } 50% { transform: translateY(5px) scale(.85, .8); } 75% { transform: translateY(-3px) scale(1.1, 1.12); } }
 
 /* reflexo nos campos: aro aceso do lado da luz e um brilho por dentro (camadas postas pelo gesto) */
 .bas-pu-rims i { position: fixed; z-index: -1; pointer-events: none; --lu: 0; opacity: var(--lu); background: radial-gradient(80% 130% at var(--lx, 50%) 118%, color-mix(in srgb, var(--pu-2) 34%, transparent), transparent 72%); }
@@ -217,15 +218,24 @@ body .toast:not(.on) { visibility: hidden; -webkit-backdrop-filter: none; backdr
 .bas-pu:not(.puxa):not(.mola):not(.feito):not(.erro) .bas-pu-b { animation: bas-pu-chama 3.2s cubic-bezier(.4, 0, .2, 1) 1.2s infinite; }
 @keyframes bas-pu-chama { 0%, 58%, 100% { transform: none; } 68% { transform: translateY(-16px); } 78% { transform: none; } 85% { transform: translateY(-6px); } 92% { transform: none; } }
 .bas-pu-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
-.bas-pu.feito .bas-pu-b { transition: transform 620ms cubic-bezier(.5, 0, .2, 1), box-shadow 620ms ease; transform: translateY(calc(-1 * (100dvh - 300px))) scale(.28);
+.bas-pu.feito .bas-pu-b { transition: transform 620ms cubic-bezier(.5, 0, .2, 1), box-shadow 620ms ease; transform: translateY(calc(-1 * (100dvh - 215px))) scale(.26);
   box-shadow: 0 0 0 0 transparent, 0 0 40px 18px color-mix(in srgb, var(--pu-1) 80%, transparent), 0 0 90px 40px color-mix(in srgb, var(--pu-4) 45%, transparent); }
 .bas-pu.feito .bas-pu-b svg { opacity: 0; }
-.bas-pu.feito .bas-pu-luz { opacity: 0; transition: opacity 560ms ease 80ms; }
+.bas-pu.feito .bas-pu-luz { opacity: 0; transition: opacity 520ms ease 320ms; }
+.bas-pu.feito .bas-pu-luz::before { opacity: 1; background: radial-gradient(16% 105% at 50% 100%, color-mix(in srgb, #02040f 92%, transparent), color-mix(in srgb, #02040f 55%, transparent) 45%, transparent 85%); filter: blur(6px); animation: bas-pu-abre 560ms cubic-bezier(.3, .7, .2, 1) forwards; }
+@keyframes bas-pu-abre { from { transform: scaleX(.7); opacity: 0; } 35% { opacity: 1; } to { transform: scaleX(2.4); opacity: 1; } }
 .bas-pu.feito .bas-pu-veu { opacity: .94; }
-.bas-pu.feito .bas-pu-aro { opacity: 1; -webkit-mask: none; mask: none; transition: opacity 300ms ease; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pu-4) 60%, transparent), inset 0 0 26px 2px color-mix(in srgb, var(--pu-4) 40%, transparent); }
-.bas-pu.feito .bas-pu-aro i { animation: bas-pu-sobe 820ms cubic-bezier(.4, 0, .3, 1) forwards; }
-.bas-pu.feito .bas-pu-aro i + i { animation-delay: 70ms; }
-@keyframes bas-pu-sobe { 0% { transform: translateY(0) scaleY(1); opacity: 1; } 45% { transform: translateY(calc(-50dvh + 120px)) scaleY(1.7); opacity: 1; } 75% { transform: translateY(calc(-50dvh + 60px)) scaleY(.7); opacity: .9; } 100% { transform: translateY(calc(-50dvh + 90px)) scaleY(1); opacity: .55; } }
+.bas-pu.feito .bas-pu-aro { opacity: 1; -webkit-mask: none; mask: none; border-radius: var(--pu-r); transition: opacity 300ms ease;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pu-4) 55%, transparent), inset 0 0 26px 2px color-mix(in srgb, var(--pu-4) 35%, transparent); }
+/* a luz corre pelas bordas até os cantos de cima */
+.bas-pu-aro::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none;
+  background: radial-gradient(7% 10% at 0% 6%, color-mix(in srgb, #c9b8ff 60%, transparent), transparent 80%), radial-gradient(7% 10% at 100% 6%, color-mix(in srgb, #c9b8ff 60%, transparent), transparent 80%),
+    linear-gradient(90deg, color-mix(in srgb, var(--pu-4) 55%, transparent), transparent 3.5%, transparent 96.5%, color-mix(in srgb, var(--pu-4) 55%, transparent)); }
+.bas-pu.feito .bas-pu-aro::before { animation: bas-pu-cantos 900ms ease-out forwards; }
+@keyframes bas-pu-cantos { 0% { opacity: 0; clip-path: inset(100% 0 0 0); } 35% { opacity: 1; } 60% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: .45; } }
+/* a gota: nasce embaixo, sobe pela borda e fica no meio da tela mexendo como água */
+.bas-pu.feito .bas-pu-aro i { opacity: 1; bottom: 52dvh; }
+.bas-pu.feito .bas-pu-aro i + i { transition-delay: 60ms; }
 .bas-pu.treme .bas-pu-b { animation: bas-pu-treme 380ms ease; }
 @keyframes bas-pu-treme { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
 
@@ -238,5 +248,6 @@ body .toast:not(.on) { visibility: hidden; -webkit-backdrop-filter: none; backdr
 [data-theme="light"] .bas-pu-luz { opacity: calc(.55 + var(--pp) * .45); }
 [data-theme="light"] .bas-pu-b { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(20, 30, 80, .16), 0 0 0 6px color-mix(in srgb, var(--pu-3) 12%, transparent), 0 10px 28px -8px color-mix(in srgb, var(--pu-3) 70%, transparent), 0 0 calc(14px + var(--pp) * 36px) color-mix(in srgb, var(--pu-2) 60%, transparent); }
 @media (prefers-reduced-motion: reduce) {
-  .bas-pu-t .a, .bas-pu-s svg, .bas-pu-luz i, .bas-pu-luz::after, .bas-pu-aro i, .bas-pu .bas-pu-b, .bas-pu.feito .bas-pu-aro i { animation: none !important; }
+  .bas-pu-t .a, .bas-pu-s svg, .bas-pu-luz i, .bas-pu-luz::after, .bas-pu-aro i, .bas-pu .bas-pu-b, .bas-pu.feito .bas-pu-luz::before { animation: none !important; }
+  .bas-pu.feito .bas-pu-aro::before { animation: none !important; opacity: .45; } .bas-pu-aro i { transition: none !important; }
   .bas-pu.mola, .bas-pu.feito .bas-pu-b, .bas-pu.feito .bas-pu-luz, .bas-pu-veu { transition-duration: 1ms !important; } }

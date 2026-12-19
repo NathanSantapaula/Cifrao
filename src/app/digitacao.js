@@ -129,7 +129,7 @@
     w.classList.add('feito', 'passou'); mola(w, max()); vib(18); setTimeout(() => vib(10), 260); if (typeof basSom === 'function') basSom('ok');
     const f = w.closest('form'); const err = f && f.querySelector('.bas-err');
     setTimeout(() => { if (!f || !f.isConnected) return; if (err) err.hidden = true; f.requestSubmit();
-      setTimeout(() => { if (w.isConnected && err && !err.hidden) falha(w, err.textContent); }, 60); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 720);
+      setTimeout(() => { if (w.isConnected && err && !err.hidden) falha(w, err.textContent); }, 60); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 950);
   };
   document.addEventListener('pointerdown', (e) => {
     const b = e.target.closest && e.target.closest('.bas-pu-b'); if (!b || e.button) return; const w = b.closest('.bas-pu'); if (w.classList.contains('feito')) return;
