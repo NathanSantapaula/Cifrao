@@ -18,12 +18,14 @@ const BV_IC = {
   assessor: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="8" fill="currentColor"/><path d="M9 41c2-9 8-13 15-13s13 4 15 13" fill="currentColor" opacity=".6"/></svg>',
 };
 // Abertura (1ª tela do carrossel): o logo escrito no centro e o Cifrão nas suas formas girando em volta, cada forma + cor uma vez só.
-const BV_AB = [['cifrao', '#2F6BFF'], ['moeda', '#F5B400'], ['coracao', '#FF3D7F'], ['seta', '#16C47F'], ['balao', '#8B5CF6'], ['mais', '#FF7A1A'], ['cifrao', '#00B8D9'], ['moeda', '#E5484D']];
-const bvAbertura = () => `<div class="bv-ab" aria-hidden="true"><div class="bv-ab-anel">${BV_AB.map(([f, c], i) =>
-  `<span class="bv-ab-b" style="--i:${i};--n:${BV_AB.length}"><span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:#fff"></span></span>`).join('')}</div>
-  <div class="bv-ab-logo">${typeof logoMarca === 'function' ? logoMarca() : esc(CFG.marca)}</div></div>`;
+const BV_AB = [ // forma, cor, x %, y %, tamanho (vw), atraso
+  ['balao', '#8B5CF6', 22, 12, 22, 0], ['coracao', '#FF3D7F', 76, 10, 18, .7], ['moeda', '#F5B400', 4, 28, 16, 1.4], ['cifrao', '#2F6BFF', 96, 27, 17, .3],
+  ['seta', '#16C47F', 5, 62, 19, 1.1], ['mais', '#FF7A1A', 95, 60, 17, 1.8], ['cifrao', '#00B8D9', 26, 90, 15, .5], ['moeda', '#E5484D', 76, 88, 15, 1.6]];
+const bvAbertura = () => `<div class="bv-ab-bichos" aria-hidden="true">${BV_AB.map(([f, c, x, y, t, d]) =>
+  `<span class="bv-ab-b" style="left:${x}%;top:${y}%;width:${t}vw;animation-delay:-${d * 3}s"><span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:#fff"></span></span>`).join('')}</div>
+  <div class="bv-ab-logo" aria-hidden="true">${typeof logoMarca === 'function' ? logoMarca() : esc(CFG.marca)}</div>`;
 function bvHtml() {
-  const tela = (b, i) => `<section class="bv-tela" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">
+  const tela = (b, i) => `<section class="bv-tela${b.k === 'ab' ? ' bv-tela-ab' : ''}" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">
     ${b.k === 'ab' ? bvAbertura() : b.k === 'bancos' ? bvMoedas() : `<div class="bv-arte bv-${b.k}" aria-hidden="true">${b.k === 'cif' ? '<span class="cifrao" data-sem-aviso data-plano></span>' : BV_IC[b.k]}</div>`}
     <h1>${esc(b.t)}</h1><p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p>${b.k === 'bancos' ? bvPassos() : ''}</section>`;
   return `<div class="bv">
