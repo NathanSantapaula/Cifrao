@@ -34,7 +34,7 @@ function mfaLoginHtml(rec, err) {
   const treme = S.mfaTreme; S.mfaTreme = false;
   setTimeout(() => { mfaCifrao(err ? 'cad-sacode' : 'cad-espia'); const i = document.querySelector('.mfa-tela input'); if (i && !matchMedia('(pointer: coarse)').matches) i.focus(); if (treme) document.querySelector('.mfa-tela .otp')?.classList.add('erro'); }, 120);
   const corpo = rec
-    ? `<h1>Código de recuperação</h1><p class="mfa-tx">Digite um dos 10 códigos que você guardou quando ligou a verificação. Ele desliga o 2FA desta conta para você ligar de novo no celular novo.</p>
+    ? `<h1>Código de recuperação</h1><p class="mfa-tx">Use um dos códigos que você guardou ao ligar a verificação.</p>
       <form id="f-auth" novalidate><label class="mfa-rec"><span class="mfa-rec-ic">${MFA_IC.chave}</span><input name="codigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="11" placeholder="ABCDE-12345" aria-label="Código de recuperação"></label>
         ${err}<button class="mfa-cta" type="submit">Entrar com o código</button></form>
       <button type="button" class="mfa-link" data-act="mfa-modo" data-v="mfa">Voltar para o código do app</button>`

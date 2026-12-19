@@ -124,3 +124,5 @@ body {
 :root:root:root body .bas-cal-d.sel { box-shadow: var(--vd-luz), inset 0 0 0 2px var(--accent), 0 6px 16px -6px var(--accent) !important; }
 /* Contas juntas (Família) é um cartão azul de propósito, com texto branco: o vidro claro deixava o texto sumir */
 :root body :is(.card.fam-sec.fam-contas, #vd-forte):is(.card.fam-sec.fam-contas, #vd-forte) { background: radial-gradient(90% 120% at 100% 0, rgba(80, 120, 255, .45), transparent 60%), linear-gradient(140deg, #050a36 0%, #0b1a8f 60%, #1c3cf0 100%) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .14) !important; }
+/* código de recuperação (2 etapas): o campo já é a pílula escura; o input de dentro fica sem vidro */
+:root body :is(.mfa-rec input, #vd-forte):is(.mfa-rec input, #vd-forte) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #fff !important; padding: 0 !important; height: auto !important; }

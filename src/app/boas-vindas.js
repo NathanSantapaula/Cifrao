@@ -49,23 +49,11 @@ const bvMoedas = () => `<div class="bv-moedas" aria-hidden="true">${BV_BANCOS.ma
 const bvPassos = () => `<ol class="bv-passos">${[['Escolha suas instituições', 'Marque os bancos e cartões que você usa no dia a dia.'], ['Veja tudo junto', 'Gastos, saldos e faturas organizados num lugar só.']]
   .map(([t, d], i) => `<li><b>${i + 1}</b><span><strong>${t}</strong>${d}</span></li>`).join('')}</ol>`;
 // pontos acompanham o arraste; chamado no drawAll da tela de entrada
-// cada Cifrão da abertura reage do seu jeito, um por vez, sem repetir a reação ao lado (nada com "reduzir movimento")
-const BV_REACOES = [['feliz', 'piscada-dupla', 'risada'], ['apaixonado', 'emocionado', 'aceno'], ['uau', 'pirueta', 'ideia'], ['convencido', 'cantarola', 'campeao'],
-  ['investiga', 'desconfiado', 'mergulho'], ['nervoso', 'esconde', 'aliviado'], ['determinado', 'tchau', 'reverencia'], ['bocejo', 'suspiro', 'esperancoso'], ['chuva-de-dinheiro', 'economiza', 'feliz']];
-function bvReacoes() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !window.Cifrao) return;
-  const bs = [...document.querySelectorAll('.bv-ab-b .cifrao')]; let n = 0;
-  const t = setInterval(() => {
-    if (!bs[0]?.isConnected) return clearInterval(t);
-    const i = n % bs.length, r = BV_REACOES[i % BV_REACOES.length]; Cifrao.expressao(bs[i], r[Math.floor(n / bs.length) % r.length]); n++;
-  }, 1300);
-}
 function bvLigar() {
   const tr = document.querySelector('.bv-trilho'); if (!tr || tr.dataset.lig) return; tr.dataset.lig = 1;
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#02040f'); // barra do iPhone no azul escuro da tela, não no cinza do tema claro
   const pts = [...document.querySelectorAll('.bv-pontos i')];
   document.querySelector('[data-bv-prox]')?.addEventListener('click', () => tr.scrollBy({ left: tr.clientWidth, behavior: 'smooth' })); // tocar no aviso também avança
-  bvReacoes();
   tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); pts.forEach((p, k) => p.classList.toggle('on', k === i)); document.querySelector('.bv-arraste')?.classList.toggle('sai', i > 0); }, { passive: true });
 }
 
