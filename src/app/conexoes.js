@@ -24,7 +24,8 @@ const cxEstado = (k) => { const u = cxUsos()[k]; if (u) return ['Usado ' + u.spl
 
 function cxPe(id) {
   if (!id) return `<h2 class="cx-t">Conecte suas outras contas</h2><p class="cx-s">Escolha onde o Cifrão vai trabalhar junto com você.</p>
-    <div class="cx-grade">${CX_APPS.map(([k, nome]) => { const [t, c] = cxEstado(k); return `<button class="card cx-op" data-cx="ir" data-id="${k}"><i class="cx-op-ic">${cxLogo(k)}</i><b>${nome}</b>${t ? `<small${c ? ' class="on"' : ''}>${t}</small>` : ''}</button>`; }).join('')}</div>`;
+    <div class="cx-grade">${CX_APPS.map(([k, nome]) => { const [t, c] = cxEstado(k); return `<button class="card cx-op" data-cx="ir" data-id="${k}"><i class="cx-op-ic">${cxLogo(k)}</i><b>${nome}</b>${t ? `<small${c ? ' class="on"' : ''}>${t}</small>` : ''}</button>`; }).join('')}</div>
+    <p class="cx-priv">${I.lock || ''}Nada sai do Cifrão sem o seu toque.</p>`;
   const [k, nome, sub, itens, acao] = cxApp(id); const lista = `<ul class="card cx-faz">${itens.map((t) => `<li><i>${I.check}</i>${t}</li>`).join('')}</ul>`;
   if (!acao) { const on = !!cxQuero()[k];
     return `<span class="cx-breve">Em breve</span><h2 class="cx-t">Conectar ${nome}</h2><p class="cx-s">${sub}.</p>${lista}

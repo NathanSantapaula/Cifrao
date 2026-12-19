@@ -94,3 +94,8 @@ body[data-ui="basico"] .cx { display: flex; flex-direction: column; gap: 16px; p
 .cx-dia span { flex: 1; display: grid; gap: 2px; } .cx-dia b { font-size: 15px; color: var(--ink); } .cx-dia small { font-size: 13px; color: var(--muted); }
 .cx-dia input { width: 64px; height: 44px; border-radius: 14px; text-align: center; font: inherit; font-size: 18px; font-weight: 650; color: var(--ink); background: var(--vd-bg); border: 1px solid var(--vd-borda); }
 .cx-cta:disabled { opacity: .6; }
+/* escolha: a tela ocupa a altura do celular, sem buraco embaixo (hero e grade distribuídos) */
+body[data-ui="basico"] .main:has(.cx-grade) { padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+body[data-ui="basico"] .cx:has(.cx-grade) { padding-bottom: 0; min-height: calc(100svh - 84px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); justify-content: space-evenly; }
+.cx-priv { margin: 4px 12px 0; display: flex; gap: 8px; align-items: center; justify-content: center; text-align: center; font-size: 13px; line-height: 1.4; color: var(--muted); }
+.cx-priv svg { flex: none; width: 15px; height: 15px; }
