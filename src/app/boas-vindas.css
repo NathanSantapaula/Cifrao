@@ -41,3 +41,20 @@
 @media (prefers-reduced-motion: reduce) { .bv-arte { animation: none; } .bv-pronto, .bv-pc { transition: none; } }
 /* botão principal sobre o azul oficial: branco com texto azul escuro (o azul claro antigo saiu da marca) */
 .bv .btn.primary, .bv-pc > .btn.primary { background: #fff; color: #050a36; border-color: #fff; box-shadow: 0 10px 30px rgba(2, 4, 15, .35); }
+
+/* Abertura (primeira tela): fundo do tema, formas do Cifrão em 2D que flutuam e piscam, título no centro e botão embaixo. */
+.bv-ab { box-sizing: border-box; position: fixed; inset: 0; overflow: hidden; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; align-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 20px max(20px, env(safe-area-inset-bottom)); }
+.bv-ab-bichos i { position: absolute; display: block; max-width: 110px; aspect-ratio: 1; translate: -50% -50%; rotate: var(--g); animation: bv-ab-flut 4.2s ease-in-out infinite; }
+.bv-ab-bichos svg { width: 100%; height: 100%; overflow: visible; }
+.bv-ab-olho { transform-box: fill-box; transform-origin: center; animation: bv-ab-pisca 5s infinite; animation-delay: inherit; }
+.bv-ab-bichos i:nth-child(odd) .bv-ab-olho { animation-duration: 6.3s; }
+@keyframes bv-ab-flut { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6%) rotate(5deg); } }
+@keyframes bv-ab-pisca { 0%, 94%, 100% { scale: 1 1; } 97% { scale: 1 .1; } }
+.bv-ab-txt { position: absolute; top: 43%; left: 0; right: 0; translate: 0 -50%; text-align: center; padding: 0 64px; }
+.bv-ab-txt h1 { margin: 0; font-size: clamp(26px, 7.5vw, 32px); font-weight: 600; letter-spacing: -0.02em; }
+.bv-ab-txt p { margin: 10px auto 0; max-width: 28ch; font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.bv-ab-bt { margin-top: auto; width: 100%; max-width: 420px; height: 50px; border: 0; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 600;
+  background: var(--ink); color: var(--bg); cursor: pointer; position: relative; }
+.bv-ab-bt:active { scale: .98; }
+@media (prefers-reduced-motion: reduce) { .bv-ab-bichos i, .bv-ab-olho { animation: none; } }

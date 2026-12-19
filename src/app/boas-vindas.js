@@ -16,7 +16,24 @@ const BV_IC = {
   sonho: '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8 38 L18 24 L26 30 L40 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="10" r="4.5" fill="currentColor"/></svg>',
   assessor: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="8" fill="currentColor"/><path d="M9 41c2-9 8-13 15-13s13 4 15 13" fill="currentColor" opacity=".6"/></svg>',
 };
+// Abertura: a primeira tela, com o Cifrão e as outras formas dele em 2D espalhados pelas bordas (cada forma + cor uma vez só).
+const BV_AB = [ // forma, cor, x %, y %, tamanho em % da largura, giro, atraso
+  ['balao', '#12B35A', 24, 17, 24, -8, 0], ['coracao', '#F0267E', 74, 17, 18, 10, .7], ['moeda', '#7B3FF2', 4, 31, 15, 14, 1.4],
+  ['cifrao', '#6B3A1E', 95, 24, 14, -12, .3], ['seta', '#FF7A00', 2, 46, 23, 20, 1.1], ['cadeado', '#E5262B', 99, 45, 13, -6, 1.8],
+  ['cadeado', '#1E5BFF', 18, 63, 18, -10, .5], ['mais', '#F04A12', 56, 64, 20, 8, 1.6], ['cifrao', '#0FA38A', 90, 56, 15, -16, .9]];
+function bvAbForma(f, c) {
+  const F = (window.Cifrao && Cifrao.FORMAS[f]) || {}, o = F.olho || [400, 500, 600, 500, 0, 1], s = o[5];
+  const olho = (x, y) => `<rect class="bv-ab-olho" x="${x - 40 * s}" y="${y - 70 * s}" width="${80 * s}" height="${140 * s}" rx="${40 * s}" transform="rotate(${o[4]} ${x} ${y})"/>`;
+  return `<svg viewBox="100 60 860 900" aria-hidden="true"><path d="${F.d || 'M500 120A400 400 0 1 1 499 120Z'}" fill="${c}"/><g fill="#fff">${olho(o[0], o[1])}${olho(o[2], o[3])}</g></svg>`;
+}
+function bvAberturaHtml() {
+  return `<div class="bv-ab"><div class="bv-ab-bichos" aria-hidden="true">${BV_AB.map(([f, c, x, y, t, g, d]) =>
+    `<i style="left:${x}%;top:${y}%;width:${t}vw;--g:${g}deg;animation-delay:-${d}s">${bvAbForma(f, c)}</i>`).join('')}</div>
+    <div class="bv-ab-txt"><h1>${esc(CFG.marca)}</h1><p>Seu dinheiro organizado, do gasto do dia ao sonho de longo prazo.</p></div>
+    <button class="bv-ab-bt" data-act="bv-comecar">Começar</button></div>`;
+}
 function bvHtml() {
+  if (!S.bvComecou) return bvAberturaHtml();
   const tela = (b, i) => `<section class="bv-tela" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">
     <div class="bv-arte bv-${b.k}" aria-hidden="true">${b.k === 'cif' ? '<span class="cifrao" data-sem-aviso data-plano></span>' : BV_IC[b.k]}</div>
     <h1>${esc(b.t)}</h1><p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p></section>`;
