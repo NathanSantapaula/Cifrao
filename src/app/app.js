@@ -2421,41 +2421,64 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg } = {}) 
   document.body.appendChild(el); basRetorno('pago');
   return el;
 }
-// valor que se digita no Novo gasto: o começo do número do vídeo de referência. Faíscas sobem de cima dos dígitos
-// (mais perto do último digitado), cintilam e algumas viram estrelinhas em cruz; uma luz suave fica sobre o número.
-// Um canvas por campo, preso ao .bas-gf-vin; parado com reduzir movimento e com o olho fechado não muda nada (é só enfeite)
-const BAS_FAI = new WeakMap();
-function basFaiscas(inp) {
+// valor que se digita no Novo gasto, como o começo do número do vídeo de referência: um feixe de luz vem de cima, uma
+// "geada" de pontinhos fica colada no topo dos dígitos e deles sobem pontos de luz devagar, se fechando num cone e
+// cintilando. Contínuo enquanto houver valor; cada dígito novo solta mais pontos perto dele. Canvas preso ao .bas-gf-vin,
+// parado com reduzir movimento
+const BAS_FAI = new WeakMap(); const BAS_FAI_A = 150; // altura do campo de faíscas acima do número
+function basFaiscas(inp, novo) {
   const box = inp.closest('.bas-gf-vin'); if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   let st = BAS_FAI.get(box);
   if (!st || !st.cv.isConnected) {
     const cv = document.createElement('canvas'); cv.className = 'bas-fai'; cv.setAttribute('aria-hidden', 'true'); box.classList.add('tem-fai'); box.appendChild(cv);
-    st = { cv, c: cv.getContext('2d'), ps: [], raf: 0, W: 0, H: 0 }; BAS_FAI.set(box, st);
+    st = { cv, c: cv.getContext('2d'), ps: [], raf: 0, W: 0, H: 0, topos: [], txt: null, ult: 0 }; BAS_FAI.set(box, st);
   }
-  const br = box.getBoundingClientRect(), ir = inp.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); const W = Math.round(br.width), H = Math.round(ir.height + 90);
+  const br = box.getBoundingClientRect(), ir = inp.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); const W = Math.round(br.width), H = Math.round(ir.height + BAS_FAI_A);
   if (W !== st.W || H !== st.H) { st.W = W; st.H = H; st.cv.width = W * dpr; st.cv.height = H * dpr; st.cv.style.width = W + 'px'; st.cv.style.height = H + 'px'; st.c.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  st.cv.style.top = (ir.top - br.top - 90) + 'px';
-  // onde está o texto: centrado no campo; o fim é o último dígito
-  const cs = getComputedStyle(inp); const m = document.createElement('canvas').getContext('2d'); m.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-  const tw = Math.min(ir.width, m.measureText(inp.value || '').width); const cx = ir.left - br.left + ir.width / 2; const x0 = cx - tw / 2, x1 = cx + tw / 2; const topo = 90 + ir.height * .22;
-  if (!(tw > 0)) return;
-  const rnd = Math.random; const now = performance.now();
-  for (let k = 0; k < 22; k++) { const perto = rnd() < .6; const x = perto ? x1 - rnd() * Math.min(tw, 40) : x0 + rnd() * tw;
-    st.ps.push({ x, y: topo + rnd() * 12, vx: (rnd() - .5) * 10, vy: 22 + rnd() * 46, t0: now + rnd() * 160, vida: 700 + rnd() * 700, r: .7 + rnd() * 1.5, f: rnd() * 6.3, cruz: rnd() < .22 }); }
-  if (st.ps.length > 220) st.ps.splice(0, st.ps.length - 220);
-  if (st.raf) return;
+  st.cv.style.top = (ir.top - br.top - BAS_FAI_A) + 'px';
+  st.cor = getComputedStyle(inp).color || '#fff'; // da cor do número
+  // topo de cada dígito: desenha o texto num canvas à parte e acha o primeiro pixel de cada coluna
+  if (st.txt !== inp.value) {
+    const ant = st.txt || ''; st.txt = inp.value; const cs = getComputedStyle(inp); const w = Math.ceil(ir.width), h = Math.ceil(ir.height);
+    const oc = document.createElement('canvas'); oc.width = w; oc.height = h; const o = oc.getContext('2d'); o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+    try { o.letterSpacing = cs.letterSpacing; } catch (e) { /* sem letterSpacing no canvas */ } o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(inp.value, w / 2, h / 2 + h * .04);
+    const d = o.getImageData(0, 0, w, h).data; const dx = ir.left - br.left; st.topos = [];
+    // pontos de onde as faíscas saem: a parte de cima de cada traço do número (até ~12 px abaixo da borda), mais perto da borda = mais pontos
+    for (let x = 0; x < w; x += 2) { let y0 = -1; for (let y = 0; y < h; y++) { const on = d[(y * w + x) * 4 + 3] > 100; if (on && y0 < 0) y0 = y; if (!on && y0 >= 0) y0 = -1;
+      if (on && y - y0 < 12) { const q = y - y0 < 3 ? 3 : y - y0 < 7 ? 2 : 1; for (let k = 0; k < q; k++) st.topos.push([dx + x, BAS_FAI_A + y, y - y0]); } } }
+    const tw = o.measureText(inp.value).width; st.cx = dx + w / 2; st.tw = tw;
+    if (novo && inp.value.length > ant.length && st.topos.length) { const xf = st.cx + tw / 2; for (let k = 0; k < 26; k++) basFaiNasce(st, xf - Math.random() * Math.min(tw, 34)); }
+  }
+  st.ult = performance.now();
+  if (st.raf || !st.topos.length) return;
+  let tAnt = 0;
   const quadro = (t) => {
-    const { c } = st; if (!st.cv.isConnected) { st.raf = 0; return; } c.clearRect(0, 0, st.W, st.H); c.fillStyle = '#fff';
-    st.ps = st.ps.filter((p) => t - p.t0 < p.vida);
-    for (const p of st.ps) { const k = (t - p.t0) / p.vida; if (k < 0) continue; const s = k * p.vida / 1000; const x = p.x + p.vx * s, y = p.y - p.vy * s;
-      const a = Math.sin(Math.min(1, k) * Math.PI) * (.45 + .55 * Math.abs(Math.sin(t / 80 + p.f))); c.globalAlpha = a;
-      c.beginPath(); c.arc(x, y, p.r / 2, 0, 6.283); c.fill();
-      if (p.cruz) { c.globalAlpha = a * .7; c.fillRect(x - p.r * 2.4, y - .35, p.r * 4.8, .7); c.fillRect(x - .35, y - p.r * 2.4, .7, p.r * 4.8); } }
-    c.globalAlpha = 1; if (st.ps.length) st.raf = requestAnimationFrame(quadro); else { st.raf = 0; c.clearRect(0, 0, st.W, st.H); }
+    const { c } = st; if (!st.cv.isConnected || !inp.value) { st.raf = 0; box.classList.remove('fai-on'); c.clearRect(0, 0, st.W, st.H); st.ps = []; return; }
+    const dt = Math.min(50, tAnt ? t - tAnt : 16) / 1000; tAnt = t; c.clearRect(0, 0, st.W, st.H);
+    // feixe de luz de cima, estreito no alto e mais largo perto do número
+    const yb = st.topos.reduce((m, p) => Math.min(m, p[1]), st.H); box.classList.add('fai-on'); const lw = Math.max(40, st.tw * .5);
+    const g = c.createLinearGradient(0, 0, 0, yb); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.filter = 'blur(14px)'; c.beginPath(); c.moveTo(st.cx - lw * .35, 0); c.lineTo(st.cx + lw * .35, 0); c.lineTo(st.cx + lw, yb); c.lineTo(st.cx - lw, yb); c.closePath(); c.fill(); c.restore();
+    // nascem pontos sempre: geada colada no topo (curta) e os que sobem (longos)
+    const n = Math.round(320 * dt + Math.random()); for (let k = 0; k < n; k++) basFaiNasce(st);
+    c.fillStyle = st.cor; c.shadowColor = st.cor;
+    st.ps = st.ps.filter((p) => (p.idade += dt) < p.vida);
+    for (const p of st.ps) { const k = p.idade / p.vida; p.y -= p.vy * dt; p.x += p.vx * dt + (st.cx - p.x) * p.conv * dt; // sobe e se fecha no cone
+      const a = Math.min(1, k * 6) * (1 - k) ** 1.3 * (.55 + .45 * Math.abs(Math.sin(t / 110 + p.f))); if (a < .02) continue;
+      c.globalAlpha = a; c.shadowBlur = p.r * 3; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fill(); }
+    c.globalAlpha = 1; c.shadowBlur = 0; st.raf = requestAnimationFrame(quadro);
   };
   st.raf = requestAnimationFrame(quadro);
 }
-document.addEventListener('input', (e) => { const el = e.target; if (el.matches && el.matches('.bas-form .bas-gf-vin input') && e.inputType !== 'deleteContentBackward' && el.value) requestAnimationFrame(() => basFaiscas(el)); });
+function basFaiNasce(st, xPerto) {
+  const r = Math.random; let p = st.topos[(r() * st.topos.length) | 0]; if (xPerto != null) { const q = st.topos.filter((t) => Math.abs(t[0] - xPerto) < 6); if (q.length) p = q[(r() * q.length) | 0]; }
+  const geada = xPerto == null && r() < .66; // geada: sai do traço e fica rente à borda, como o número se desfazendo
+  st.ps.push(geada ? { x: p[0] + (r() - .5) * 2, y: p[1], vy: 8 + r() * 16, vx: (r() - .5) * 6, conv: 0, vida: .35 + r() * .55, idade: 0, r: .5 + r() * .7, f: r() * 6.3 }
+    : { x: p[0] + (r() - .5) * 4, y: p[1], vy: 12 + r() * 34, vx: (r() - .5) * 10, conv: .03 + r() * .09, vida: 1.8 + r() * 2.4, idade: 0, r: .55 + r() * .85, f: r() * 6.3 });
+  if (st.ps.length > 900) st.ps.splice(0, st.ps.length - 900);
+}
+document.addEventListener('input', (e) => { const el = e.target; if (el.matches && el.matches('.bas-form .bas-gf-vin input')) requestAnimationFrame(() => basFaiscas(el, true)); });
+document.addEventListener('focusin', (e) => { const el = e.target; if (el.matches && el.matches('.bas-form .bas-gf-vin input') && el.value) requestAnimationFrame(() => basFaiscas(el)); });
 // tela de sucesso, tela cheia azul. Gasto: o Cifrão vem jogado de baixo, gira e vira moeda no alto, pisca e cai de volta.
 // Investimento: jogado para cima, vira seta no meio do caminho e sai por cima. A tela espera o OK. Depois o OK. Movimento reduzido: só o OK.
 let BAS_FESTA_T = 0;

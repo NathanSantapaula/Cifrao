@@ -6612,7 +6612,8 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
 :root[data-theme="oled"] .bas-fe-c > div + div { border-top-color: rgba(255, 255, 255, .07); }
 :root[data-theme="oled"] .bas-fe-k, :root[data-theme="oled"] .bas-fe-em { color: color-mix(in srgb, var(--fe-cl) 70%, #fff); }
 
-/* faíscas do valor no Novo gasto (basFaiscas): canvas sobre o número, com a luz suave de cima como no vídeo */
+/* faíscas do valor no Novo gasto (basFaiscas): canvas sobre o número (cor dos pontos escolhida no JS pelo contraste) */
 .bas-gf-vin.tem-fai { position: relative; }
-.bas-fai { position: absolute; left: 0; pointer-events: none; z-index: 2; filter: drop-shadow(0 0 2px rgba(255, 255, 255, .9)); }
-:root[data-theme="light"] body:not(:has(.bas-mt-hero)) .bas-fai { filter: drop-shadow(0 0 1.5px var(--accent)) brightness(.85); }
+/* o alto dos dígitos se desfaz nas faíscas: a borda de cima do número fica mais leve, com grão (máscara), e as faíscas saem dali */
+.bas-gf-vin.fai-on input { -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .25) 14%, rgba(0, 0, 0, .7) 30%, #000 46%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .25) 14%, rgba(0, 0, 0, .7) 30%, #000 46%); }
+.bas-fai { position: absolute; left: 0; pointer-events: none; z-index: 2; }
