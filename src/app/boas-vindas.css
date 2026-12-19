@@ -75,7 +75,7 @@
 .bv-arraste.sai { opacity: 0; }
 @keyframes bv-arr { 50% { translate: 8px 0; } }
 @media (prefers-reduced-motion: reduce) { .bv-ab-b, .bv-arraste i { animation: none; } }
-.bv-tela-ab { gap: 10px; padding-bottom: 12vh; }
+.bv-tela-ab { gap: 10px; padding-bottom: 4vh; }
 .bv-tela-ab p { font-size: 14px; max-width: 24ch; color: rgba(255, 255, 255, .62); }
 .bv-ab-logo { width: min(48vw, 200px); }
 
