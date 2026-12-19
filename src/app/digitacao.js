@@ -103,6 +103,43 @@
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-desl-b'); if (b && e.detail === 0 && !b.closest('.feito')) confirma(b.closest('.bas-desl')); });
 })();
 
+// puxar para cima para salvar (gasto): a bola segue o dedo para cima e a luz sobe de baixo; passou do ponto,
+// "Solte para salvar"; ao soltar a luz toma a tela, vibra e salva. Antes do ponto volta com mola. Enter/Espaço também salvam.
+(() => {
+  'use strict';
+  const FIM = 0.62; let ar = null;
+  const vib = (ms) => { if (typeof basVibra === 'function') basVibra(ms); };
+  const max = () => Math.max(120, Math.min(340, window.innerHeight * 0.4));
+  const pos = (w, y) => { const m = max(); w.style.setProperty('--py', y.toFixed(1) + 'px'); w.style.setProperty('--pp', Math.max(0, Math.min(1, y / m)).toFixed(3)); };
+  const mola = (w, y) => { w.classList.add('mola'); pos(w, y); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove('mola'), 600); };
+  const volta = (w, erro) => { w.classList.remove('feito', 'puxa', 'passou'); mola(w, 0); if (erro) { w.classList.remove('treme'); void w.offsetWidth; w.classList.add('treme'); vib(30); } };
+  const confirma = (w) => {
+    w.classList.add('feito', 'passou'); mola(w, max()); vib(18); if (typeof basSom === 'function') basSom('ok');
+    const f = w.closest('form'); const err = f && f.querySelector('.bas-err');
+    setTimeout(() => { if (!f || !f.isConnected) return; if (err) err.hidden = true; f.requestSubmit();
+      setTimeout(() => { if (w.isConnected && err && !err.hidden) volta(w, true); }, 60); }, 380);
+  };
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest && e.target.closest('.bas-pu-b'); if (!b || e.button) return; const w = b.closest('.bas-pu'); if (w.classList.contains('feito')) return;
+    e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) { /* segue sem captura */ }
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // fecha o teclado
+    ar = { w, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0 }; w.classList.remove('mola', 'treme'); w.classList.add('puxa'); vib(6);
+  });
+  document.addEventListener('pointermove', (e) => {
+    if (!ar || e.pointerId !== ar.id) return; let y = ar.y0 - e.clientY; ar.my = Math.max(ar.my, Math.abs(y));
+    y = Math.max(0, y); if (y > ar.m) y = ar.m + (y - ar.m) * 0.18; // passou do topo: resiste, como elástico
+    pos(ar.w, y); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 12 : 4); }
+  });
+  const solta = (e) => {
+    if (!ar || e.pointerId !== ar.id) return; const { w, passou, my } = ar; ar = null; w.classList.remove('puxa');
+    if (passou && e.type === 'pointerup') confirma(w);
+    else if (my < 6) { mola(w, 44); setTimeout(() => mola(w, 0), 220); } // só tocou: mostra o caminho
+    else volta(w);
+  };
+  document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-pu-b'); if (b && e.detail === 0 && !b.closest('.feito')) confirma(b.closest('.bas-pu')); });
+})();
+
 // barra da IA: o microfone dita a pergunta no campo (vazio: voz e microfone; com texto: microfone e enviar, só no CSS)
 (() => {
   let rec = null;

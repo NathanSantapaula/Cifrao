@@ -140,3 +140,49 @@ body .toast:not(.on) { visibility: hidden; -webkit-backdrop-filter: none; backdr
   -webkit-backdrop-filter: blur(20px) saturate(200%); backdrop-filter: blur(20px) saturate(200%);
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(40, 70, 180, .1), inset 1px 0 0 rgba(255, 255, 255, .6), inset -1px 0 0 rgba(255, 255, 255, .4),
     inset 0 0 22px rgba(120, 150, 255, .12), 0 0 0 .5px rgba(30, 50, 140, .16), 0 14px 30px -18px rgba(30, 50, 140, .4) !important; }
+
+/* ===== Puxar para cima para salvar (gasto): bola de vidro que sobe com o dedo e uma luz na cor de destaque que cresce de baixo ===== */
+@property --py { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --pp { syntax: '<number>'; inherits: true; initial-value: 0; }
+.bas-pu { --py: 0px; --pp: 0; position: relative; height: 128px; isolation: isolate; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.bas-pu.mola { transition: --py 520ms cubic-bezier(.2, .9, .25, 1), --pp 520ms cubic-bezier(.2, .9, .25, 1); }
+/* a luz: presa à tela, sobe junto com a bola; no fim cobre tudo */
+.bas-pu-luz { position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(190px + var(--py) * 1.6 + env(safe-area-inset-bottom, 0px)); pointer-events: none; opacity: calc(.6 + var(--pp) * .4);
+  background: radial-gradient(60% 70% at 50% 100%, color-mix(in srgb, var(--accent) 55%, #fff) 0%, transparent 70%),
+    radial-gradient(120% 90% at 50% 100%, color-mix(in srgb, var(--accent) 75%, #1428f5) 0%, color-mix(in srgb, #0b1a8f 70%, var(--accent)) 30%, color-mix(in srgb, #050a36 60%, transparent) 62%, transparent 100%);
+  -webkit-mask: linear-gradient(transparent, #000 55%); mask: linear-gradient(transparent, #000 55%); transition: height 0s; }
+.bas-pu-luz::before { content: ""; position: absolute; inset: 0; background: radial-gradient(30% 50% at 30% 90%, color-mix(in srgb, var(--accent) 60%, transparent), transparent 70%), radial-gradient(28% 46% at 72% 95%, color-mix(in srgb, #7c4dff 45%, var(--accent)), transparent 70%); opacity: .7; animation: bas-pu-aurora 7s ease-in-out infinite alternate; }
+@keyframes bas-pu-aurora { to { transform: translateX(6%) scaleY(1.12); opacity: 1; } }
+.bas-pu.feito .bas-pu-luz { height: 110dvh; opacity: 1; transition: height 420ms cubic-bezier(.3, .7, .2, 1); }
+/* textos: "Arraste para cima" some com o puxar; "Solte para salvar" aparece depois do ponto */
+.bas-pu-t { position: absolute; left: 0; right: 0; top: 6px; display: grid; place-items: center; pointer-events: none; }
+.bas-pu-t em { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; font-style: normal; font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; transition: opacity 200ms ease, transform 260ms ease; }
+.bas-pu-t .a { color: transparent; background: linear-gradient(100deg, var(--ink-2) 38%, var(--ink) 50%, var(--ink-2) 62%) 120% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; animation: bas-desl-brilho 2.8s linear infinite; opacity: calc(1 - var(--pp) * 2.2); }
+.bas-pu-t .b { color: #fff; opacity: 0; transform: translateY(6px); text-shadow: 0 1px 12px rgba(0, 0, 0, .35); }
+.bas-pu.passou .bas-pu-t .b { opacity: 1; transform: none; } .bas-pu.feito .bas-pu-t .b { opacity: 0; }
+.bas-pu-s { display: inline-flex; flex-direction: column; }
+.bas-pu-s svg { width: 14px; height: 14px; margin-top: -7px; fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .25; animation: bas-pu-seta 1.6s ease-in-out infinite; }
+.bas-pu-s svg:first-child { margin-top: 0; animation-delay: .2s; }
+@keyframes bas-pu-seta { 30% { opacity: 1; transform: translateY(-2px); } 60%, 100% { opacity: .25; transform: none; } }
+/* a bola: vidro claro com seta, como uma gota de luz */
+.bas-pu-b { position: absolute; z-index: 2; left: 50%; bottom: 8px; width: 64px; height: 64px; margin-left: -32px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; color: #0b1a8f;
+  background: radial-gradient(120% 120% at 30% 20%, #fff 0%, color-mix(in srgb, #fff 82%, var(--accent)) 60%, color-mix(in srgb, #fff 60%, var(--accent)) 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -6px 12px -6px color-mix(in srgb, var(--accent) 50%, transparent), 0 0 0 6px color-mix(in srgb, #fff 14%, transparent), 0 10px 30px -6px color-mix(in srgb, var(--accent) 80%, transparent), 0 0 calc(18px + var(--pp) * 40px) color-mix(in srgb, var(--accent) 70%, transparent);
+  transform: translateY(calc(var(--py) * -1)) scale(calc(1 + var(--pp) * .06)); }
+.bas-pu-b svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.bas-pu-b .ok { display: none; }
+.bas-pu.puxa .bas-pu-b { cursor: grabbing; }
+.bas-pu:not(.puxa):not(.mola):not(.feito) .bas-pu-b { animation: bas-pu-chama 3.2s cubic-bezier(.4, 0, .2, 1) 1.2s infinite; }
+@keyframes bas-pu-chama { 0%, 58%, 100% { transform: none; } 68% { transform: translateY(-16px); } 78% { transform: none; } 85% { transform: translateY(-6px); } 92% { transform: none; } }
+.bas-pu-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.bas-pu.feito .bas-pu-b { transition: transform 380ms cubic-bezier(.3, 1.5, .5, 1); transform: translateY(calc(var(--py) * -1)) scale(1.12); }
+.bas-pu.feito .bas-pu-b .seta { display: none; } .bas-pu.feito .bas-pu-b .ok { display: block; animation: bas-desl-ok 420ms cubic-bezier(.3, 1.6, .5, 1); }
+.bas-pu.treme .bas-pu-b { animation: bas-pu-treme 380ms ease; }
+@keyframes bas-pu-treme { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+/* a faixa do Salvar do gasto: a bola fica colada no texto de cima */
+.bas-salvar:has(.bas-pu) { padding-top: 20px; background: linear-gradient(transparent, var(--bg) 20px); }
+.kb-on .bas-pu { height: 104px; }
+/* claro: luz mais suave para o texto seguir legível; a bola ganha aro para não sumir no fundo */
+[data-theme="light"] .bas-pu-luz { opacity: calc(.42 + var(--pp) * .58); }
+[data-theme="light"] .bas-pu-b { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(20, 30, 80, .16), 0 0 0 6px color-mix(in srgb, var(--accent) 12%, transparent), 0 10px 28px -8px color-mix(in srgb, var(--accent) 70%, transparent), 0 0 calc(14px + var(--pp) * 36px) color-mix(in srgb, var(--accent) 55%, transparent); }
+@media (prefers-reduced-motion: reduce) { .bas-pu-t .a, .bas-pu-s svg, .bas-pu-luz::before, .bas-pu .bas-pu-b, .bas-pu.feito .bas-pu-b .ok { animation: none !important; } .bas-pu.mola, .bas-pu.feito .bas-pu-luz, .bas-pu.feito .bas-pu-b { transition-duration: 1ms; } }

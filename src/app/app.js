@@ -274,11 +274,13 @@ const basNav = (titulo, form, extra, semOlho) => `<header class="bas-nav"><butto
 const basDet = (titulo, corpo, extra, semOlho) => `${basNav(titulo, false, extra, semOlho)}${corpo}`;
 // arrastar para confirmar (gasto, entrada e investimento); o arrasto, a mola e o salvar estão em basico-ux.js
 const basDesl = (rot) => `<div class="bas-desl" data-desl><span class="bas-desl-fill" aria-hidden="true">${Array.from({ length: 9 }, (_, k) => `<i style="--y:${14 + (k * 41) % 72}%;--s:${1 + (k % 3)}px;--d:${2.2 + (k * 7 % 10) / 5}s;--k:${-((k * 3) % 11) / 4}s"></i>`).join('')}</span><span class="bas-desl-t" aria-hidden="true"><em>${rot}</em><span class="bas-desl-s">${'<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>'.repeat(3)}</span></span><span class="bas-desl-alvo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><button type="button" class="bas-desl-b" aria-label="${rot}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="seta" d="M5 12h13m-5-5 5 5-5 5"/><path class="ok" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div>`;
+// puxar para cima para salvar (gasto): a bola sobe com o dedo, a luz cresce de baixo; o gesto fica em digitacao.js
+const basPuxa = (rot) => `<div class="bas-pu" data-pu><span class="bas-pu-luz" aria-hidden="true"></span><span class="bas-pu-t" aria-hidden="true"><em class="a"><span class="bas-pu-s">${'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>'.repeat(2)}</span>Arraste para cima</em><em class="b">Solte para salvar</em></span><button type="button" class="bas-pu-b" aria-label="${rot}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="seta" d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/><path class="ok" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div>`;
 const basValorG = (rot, v) => `<div class="bas-gf"><label class="bas-gf-v"><span class="bas-gf-rot"><b class="r-sempre">${rot}</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco autocomplete="off"></span></label></div>`;
 function basForm(t, titulo, corpo, o) {
   o = o || {};
   return `<form class="bas-form" data-form="bas" data-t="${t}" novalidate autocomplete="off">${basNav(titulo, true)}${corpo}
-    <div class="bas-salvar"><p class="bas-err" role="alert" hidden></p>${o.desl ? basDesl('Deslize para salvar') : `<button class="btn primary lg bas-cta" type="submit">${o.ok || 'Salvar'}</button>`}${o.excluir ? `<button type="button" class="btn lg bas-cta bas-del" data-act="bas-excluir">${o.excluir}</button>` : ''}</div></form>`;
+    <div class="bas-salvar"><p class="bas-err" role="alert" hidden></p>${o.desl === 'cima' ? basPuxa('Salvar gasto') : o.desl ? basDesl('Deslize para salvar') : `<button class="btn primary lg bas-cta" type="submit">${o.ok || 'Salvar'}</button>`}${o.excluir ? `<button type="button" class="btn lg bas-cta bas-del" data-act="bas-excluir">${o.excluir}</button>` : ''}</div></form>`;
 }
 const basValor = (nome, v, rot) => `<label class="bas-vl"><span>${rot}</span><span class="bas-vl-in"><i aria-hidden="true">R$</i><input name="${nome}" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco></span></label>`;
 const basCampo = (nome, rot, v, extra) => `<label class="bas-fl"><span>${rot}</span><input name="${nome}" value="${esc(v == null ? '' : v)}" ${extra || ''}></label>`;
@@ -956,7 +958,7 @@ function basGuiaIr(aba, tela, o) {
   return () => { const tinha = basPilha().length; basLimpar(); S.basAba = aba; if (!tela) { render(); window.scrollTo(0, 0); return; }
     const abre = () => basAbrir(tela, o || {}); if (tinha) { render(); setTimeout(abre, 260); } else abre(); };
 }
-const BAS_SALVAR = '.bas-salvar :is(.bas-desl, .bas-cta:not(.bas-del))';
+const BAS_SALVAR = '.bas-salvar :is(.bas-desl, .bas-pu, .bas-cta:not(.bas-del))';
 // k: começos de palavra que, numa pergunta de ajuda, apontam para o guia ("escond" vale para esconder e escondo)
 const BAS_GUIAS = [
   { id: 'gasto', t: 'Como registro um gasto?', k: ['gasto', 'gastei', 'despesa', 'compra', 'comprei', 'lancar', 'anotar', 'paguei', 'conta fixa', 'parcel'], passos: [
@@ -1614,7 +1616,7 @@ function basTelaGasto(o, it) {
     <div class="bas-gf-novaq"><input name="areaNova" placeholder="Nome da categoria, ex.: Pets" autocomplete="off" aria-label="Nova categoria">${basCatIcEscolha('outros')}</div>
     <p class="bas-gf-k">Pago com</p><button type="button" class="card bas-inv-sel bas-gf-sel" data-gf-pick="inst" aria-label="Trocar o banco"></button><div class="bas-gf-bs" role="radiogroup" aria-label="Pago com">${bancos}</div>
     ${l || it ? '' : `<button type="button" class="bas-gf-imp" data-act="bas-importar">${I_IMP}Importar do extrato</button>`}
-  </div>`, { excluir: l || it ? 'Excluir gasto' : '', desl: 1 });
+  </div>`, { excluir: l || it ? 'Excluir gasto' : '', desl: 'cima' });
 }
 // uma gravação para os três jeitos, criando, editando ou trocando o tipo (gasto do dia ⇄ conta de todo mês ⇄ parcelado)
 function basSalvarGasto(f, d, t, ok) {
@@ -4426,6 +4428,8 @@ function basSalvar(f) {
     // gasto ou investimento novo ganha a tela de sucesso; edições e o resto seguem no aviso
     const festa = ['gasto', 'conta', 'conta-f'].includes(t.t) && msg && !/atualizado/.test(msg) ? 'gasto' : t.t === 'aporte' && /^Aporte registrado em/.test(msg || '') ? 'inv' : t.t === 'entrada' && msg === 'Entrada anotada.' ? 'ent' : '';
     if (festa) { const v = val(t.t === 'conta-f' && d.modo === 'parc' ? 'total' : 'valor'); const onde = (d.desc || d.nome || d.area || '').trim();
+      // tela de confirmação nova do gasto (outra sessão); sem ela, a festa de sempre
+      if (festa === 'gasto' && typeof basGastoFeito === 'function') { basGastoFeito({ valor: v > 0 ? v : 0, nome: onde, inst: d.inst || '', area: (d.areaNova || '').trim() || d.area || '', msg: msg !== 'Gasto anotado.' ? msg : '' }); return; }
       basFesta(festa, festa === 'inv' ? 'Investimento registrado' : festa === 'ent' ? (onde ? `Entrada anotada: ${onde}` : 'Entrada anotada') : onde ? `Gasto anotado em ${onde}` : 'Gasto anotado', festa === 'inv' || (festa !== 'ent' && msg !== 'Gasto anotado.') ? msg : festa === 'ent' ? 'Mais dinheiro no seu mês.' : '', v > 0 ? v : 0); } else if (msg) toast(msg); };
   switch (t.t) {
     case 'gasto': case 'conta': return basSalvarGasto(f, d, t, ok);
