@@ -2379,7 +2379,6 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota } = {}) {
   const ar = (area || '').trim() || 'Outros'; const nm = (nome || '').trim() || ar;
   // valor: cada caractere num span com atraso próprio; olho fechado mostra só o texto mascarado, sem animar
   const txt = brl(v);
-  const val = oculto || menos ? esc(txt) : [...txt].map((c, j) => `<span class="d" style="--j:${j}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
   // limite: o da categoria no mês; sem ele, o do mês inteiro (orçamento do mês ou o padrão)
   let lim = '';
   try { const st = S.plan.settings || {}; const g = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m);
@@ -2395,7 +2394,7 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota } = {}) {
   const el = document.createElement('div'); el.className = 'bas-fe' + (menos || oculto ? ' parado' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Gasto registrado');
   el.innerHTML = `<div class="bas-fe-in">
     <p class="bas-fe-k">Registrado</p>
-    <p class="bas-fe-v" aria-label="${esc(txt)}"><span aria-hidden="true">${val}</span></p>
+    <p class="bas-fe-v" aria-label="${esc(txt)}"><span class="bas-fe-vt" aria-hidden="true">${esc(txt)}</span></p>
     <p class="bas-fe-em">em ${i0 ? instIcone(inst, 'bas-fe-ic') : `<span class="bas-fe-ic cat">${basCatIc(ar)}</span>`}<b>${esc(nm)}</b></p>
     <i class="bas-fe-esp cima"></i><div class="bas-fe-palco" aria-hidden="true"><i class="bas-fe-halo"></i><i class="bas-fe-aro"></i><span class="bas-fe-bola"><svg viewBox="0 0 52 52"><path d="M15 27l7.5 7.5L38 19"/></svg></span></div>
     <dl class="bas-fe-c">${linha('Categoria', esc(ar))}${linha('Pago com', i0 ? esc(i0[1]) : 'Não informado')}${linha('Data', esc(quando))}${quemM ? linha('De quem', esc(quemM.nome || '')) : ''}</dl>
@@ -2418,8 +2417,39 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota } = {}) {
   const solta = () => { if (y0 == null) return; const rapido = dy / Math.max(1, performance.now() - t0) > .6; y0 = null; el.classList.remove('arr');
     if (dy > 120 || (rapido && dy > 30)) { el.style.transform = `translateY(${innerHeight}px)`; fecha(); } else { el.style.transform = ''; el.style.opacity = ''; } };
   el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta);
-  document.body.appendChild(el); basRetorno('pago');
+  document.body.appendChild(el); basRetorno('pago'); if (!menos && !oculto) basFePoeira(el);
   return el;
+}
+// valor do gasto registrado, como o número do vídeo de referência ao contrário: uma nuvem de poeira cai do alto, forma os
+// dígitos, eles acendem em contorno de luz e o número fica sólido (o CSS faz o contorno e o preenchimento); faíscas sobem depois
+function basFePoeira(el) {
+  const v = el.querySelector('.bas-fe-v'); const tx = v && v.querySelector('.bas-fe-vt'); if (!tx || !tx.getClientRects().length) return;
+  const cs = getComputedStyle(tx); const tr = tx.getBoundingClientRect(); const vr = v.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1);
+  const PX = 70, PT = 150, W = vr.width + PX * 2, H = vr.height + PT + 50;
+  const cv = document.createElement('canvas'); cv.className = 'bas-fe-pt'; cv.setAttribute('aria-hidden', 'true'); cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.cssText = `left:${-PX}px;top:${-PT}px;width:${W}px;height:${H}px`; v.appendChild(cv);
+  // amostra os pixels do texto para saber onde cada grão de poeira para
+  const tw = Math.ceil(tr.width), th = Math.ceil(tr.height); const oc = document.createElement('canvas'); oc.width = tw; oc.height = th; const o = oc.getContext('2d');
+  o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; try { o.letterSpacing = cs.letterSpacing; } catch (e) { /* sem letterSpacing no canvas */ }
+  o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(tx.textContent, tw / 2, th / 2 + th * 0.04);
+  const px = o.getImageData(0, 0, tw, th).data; const alvo = []; const passo = tw > 260 ? 3 : 2;
+  for (let y = 0; y < th; y += passo) for (let x = 0; x < tw; x += passo) if (px[(y * tw + x) * 4 + 3] > 120) alvo.push([x, y]);
+  const ox = tr.left - vr.left + PX, oy = tr.top - vr.top + PT; const rnd = Math.random;
+  const grs = alvo.map(([x, y]) => ({ x: ox + x + (rnd() - .5), y: oy + y, sx: ox + tw / 2 + (rnd() - .5) * W * .95, sy: oy - 30 - rnd() * (PT - 20), d: rnd() * 260 + (x / tw) * 120, r: .45 + rnd() * .9, f: rnd() * 6.3 }));
+  const fais = Array.from({ length: 34 }, () => ({ x: ox + rnd() * tw, y: oy + rnd() * th * .5, d: 650 + rnd() * 900, v: 18 + rnd() * 40, r: .6 + rnd() * 1.3, f: rnd() * 6.3 }));
+  const cor = getComputedStyle(el).getPropertyValue('--fe-pt').trim() || '#fff'; const c = cv.getContext('2d'); c.scale(dpr, dpr); const t0 = performance.now();
+  const ease = (k) => 1 - Math.pow(1 - k, 3);
+  const quadro = (now) => {
+    if (!cv.isConnected) return; const t = now - t0; c.clearRect(0, 0, W, H); c.fillStyle = cor;
+    for (const g of grs) { const k = Math.max(0, Math.min(1, (t - g.d) / 620)); if (k <= 0 && t < g.d) { /* ainda no alto, cintilando */ }
+      const e = ease(k); const x = g.sx + (g.x - g.sx) * e, y = g.sy + (g.y - g.sy) * e; const some = t > 820 ? Math.max(0, 1 - (t - 820) / 380) : 1;
+      const a = (.35 + .65 * Math.abs(Math.sin(t / 70 + g.f))) * Math.min(1, t / 160) * some; if (a <= .01) continue;
+      c.globalAlpha = a; c.fillRect(x - g.r / 2, y - g.r / 2, g.r, g.r); }
+    for (const f of fais) { const k = (t - f.d) / 900; if (k <= 0 || k >= 1) continue; const y = f.y - f.v * k; const a = Math.sin(k * Math.PI) * (.5 + .5 * Math.abs(Math.sin(t / 90 + f.f)));
+      c.globalAlpha = a; c.fillRect(f.x - f.r / 2, y - f.r / 2, f.r, f.r); if (f.r > 1.4) { c.globalAlpha = a * .6; c.fillRect(f.x - f.r * 2, y - .3, f.r * 4, .6); c.fillRect(f.x - .3, y - f.r * 2, .6, f.r * 4); } }
+    c.globalAlpha = 1; if (t < 2600) requestAnimationFrame(quadro); else cv.remove();
+  };
+  requestAnimationFrame(quadro);
 }
 // tela de sucesso, tela cheia azul. Gasto: o Cifrão vem jogado de baixo, gira e vira moeda no alto, pisca e cai de volta.
 // Investimento: jogado para cima, vira seta no meio do caminho e sai por cima. A tela espera o OK. Depois o OK. Movimento reduzido: só o OK.

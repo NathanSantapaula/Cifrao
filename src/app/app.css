@@ -6547,7 +6547,19 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
   padding: calc(40px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); box-sizing: border-box; }
 .bas-fe-k { margin: 0 0 4px; font-size: 1.05rem; font-weight: 500; color: var(--fe); animation: bas-fe-sobe 500ms 80ms ease both; }
 .bas-fe-v { margin: 0; color: var(--fe-tx); font-size: clamp(2.8rem, 15vw, 3.7rem); font-weight: 700; letter-spacing: -.04em; line-height: 1.08; font-variant-numeric: tabular-nums; white-space: nowrap; max-width: 100%; }
-.bas-fe-v .d { display: inline-block; animation: bas-fe-dig 760ms cubic-bezier(.16, 1.2, .3, 1) both; animation-delay: calc(140ms + var(--j) * 45ms); }
+.bas-fe-v { position: relative; } .bas-fe-pt { position: absolute; pointer-events: none; }
+.bas-fe { --fe-pt: var(--fe); --fe-glow: color-mix(in srgb, var(--fe-cl) 70%, var(--fe)); }
+:root[data-theme="oled"] .bas-fe { --fe-pt: color-mix(in srgb, var(--fe-cl) 30%, #fff); --fe-glow: color-mix(in srgb, var(--fe-cl) 45%, #fff); }
+/* o número chega como no vídeo ao contrário: some atrás da poeira, acende em contorno de luz com linhas por dentro e fica sólido */
+@property --fe-ha { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+.bas-fe-vt { display: inline-block; background: repeating-linear-gradient(118deg, color-mix(in srgb, var(--fe-glow) var(--fe-ha), transparent) 0 1px, transparent 1px 6px); -webkit-background-clip: text; background-clip: text;
+  animation: bas-fe-forma 1150ms 380ms cubic-bezier(.4, 0, .2, 1) both; }
+.bas-fe.parado .bas-fe-vt { background: none; }
+@keyframes bas-fe-forma {
+  0%, 18% { color: transparent; -webkit-text-stroke: 1.2px transparent; text-shadow: 0 0 0 transparent; --fe-ha: 0%; }
+  32% { --fe-ha: 75%; color: transparent; -webkit-text-stroke: 1.2px var(--fe-glow); text-shadow: 0 0 6px var(--fe-glow), 0 0 22px color-mix(in srgb, var(--fe-glow) 60%, transparent); }
+  62% { --fe-ha: 75%; color: transparent; -webkit-text-stroke: 1.2px var(--fe-glow); text-shadow: 0 0 5px var(--fe-glow), 0 0 18px color-mix(in srgb, var(--fe-glow) 50%, transparent); }
+  100% { --fe-ha: 0%; color: var(--fe-tx); -webkit-text-stroke: 1.2px transparent; text-shadow: 0 0 0 transparent; } }
 .bas-fe-v .bas-cent { opacity: 1; font-size: 1em; }
 .bas-fe-em { margin: 10px 0 0; display: inline-flex; align-items: center; gap: 8px; font-size: 1.15rem; color: var(--fe); max-width: 100%; animation: bas-fe-sobe 500ms 520ms ease both; }
 .bas-fe-em b { font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -6589,14 +6601,13 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
 .bas-fe-bt:focus-visible { outline: 2px solid var(--fe); outline-offset: 3px; }
 @keyframes bas-fe-in { from { opacity: 0; } }
 @keyframes bas-fe-sobe { from { opacity: 0; transform: translateY(14px); } }
-@keyframes bas-fe-dig { 0% { opacity: 0; transform: translateY(.55em) scale(.7); filter: blur(10px); } 55% { opacity: 1; filter: blur(0); } 100% { opacity: 1; transform: none; filter: blur(0); } }
 @keyframes bas-fe-bola { from { opacity: 0; transform: scale(.5); } }
 @keyframes bas-fe-halo { from { opacity: 0; scale: .6; } }
 @keyframes bas-fe-resp { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
 @keyframes bas-fe-onda { 0% { opacity: .9; transform: scale(.9); } 100% { opacity: 0; transform: scale(2.2); } }
 @keyframes bas-fe-visto { to { stroke-dashoffset: 0; } }
-@media (prefers-reduced-motion: reduce) { .bas-fe, .bas-fe *, .bas-fe-palco::before { animation: none !important; transition: none !important; } .bas-fe-bola svg { stroke-dashoffset: 0; } .bas-fe-aro { display: none; } }
-.bas-fe.parado .bas-fe-v * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .bas-fe, .bas-fe *, .bas-fe-palco::before { animation: none !important; transition: none !important; } .bas-fe-vt { color: var(--fe-tx); background: none; } .bas-fe-bola svg { stroke-dashoffset: 0; } .bas-fe-aro { display: none; } }
+.bas-fe.parado .bas-fe-v * { animation: none !important; } .bas-fe.parado .bas-fe-vt { color: var(--fe-tx); }
 /* gasto registrado no escuro: luz em vez de cor apagada (disco com aro aceso, círculo que brilha, visto claro) */
 :root[data-theme="oled"] .bas-fe { --fe-cl: color-mix(in srgb, var(--bas-tom-1, var(--accent)) 55%, var(--bas-luz-1, #fff)); }
 :root[data-custom][data-theme="oled"] .bas-fe { --fe-cl: color-mix(in srgb, var(--accent) 75%, #fff); }
