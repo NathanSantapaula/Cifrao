@@ -3639,6 +3639,45 @@ function basTelaCartaoEstilo(o) {
         ${o.novo ? `<button class="btn primary lg bas-cta bas-cce-ok" data-act="bas-ccn-ok" data-id="${esc(o.id)}">Adicionar cartão</button>` : '<button class="btn primary lg bas-cta bas-cce-ok" data-act="bas-voltar">Pronto</button>'}</div>
     </div>`).replace(olhoHtml(), '');
 }
+// Cartão novo: folha "Preparando seu cartão" (o desenho em traços e pontinhos se monta da esquerda para a direita com a
+// porcentagem subindo), depois "Seu cartão está pronto" com o cartão de verdade, halo na cor dele, brilho e inclinação.
+// Reduzir movimento: abre direto no cartão pronto.
+function basCartaoPronto(k) {
+  const i = instDe(k); if (!i) return; document.querySelector('.bas-ccp')?.remove();
+  const st = basCcEstilo(k); const nome = (CC_MODELOS.find((x) => x[0] === st.m) || [, ''])[1]; const menos = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const arcos = [34, 46, 58, 70, 82, 94, 106].map((r) => `<circle cx="48" cy="97" r="${r}"/>`).join('');
+  const rascunho = `<svg class="bas-ccp-r" viewBox="0 0 316 200" aria-hidden="true"><defs><pattern id="ccp-pt" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".7"/></pattern>
+    <clipPath id="ccp-cl"><rect x="1" y="1" width="314" height="198" rx="18"/></clipPath></defs>
+    <rect class="bas-ccp-pt" x="1" y="1" width="314" height="198" rx="18" fill="url(#ccp-pt)"/>
+    <g clip-path="url(#ccp-cl)" class="bas-ccp-arc">${arcos}</g>
+    <g class="bas-ccp-tr"><rect x="1" y="1" width="314" height="198" rx="18"/><rect x="19" y="18" width="25" height="25" rx="7"/><rect x="25" y="74" width="47" height="46" rx="8"/><path d="M25 88h14M25 106h14M58 88h14M58 106h14M42 74v46M55 74v46"/><path d="M86 84a9 9 0 0 1 0 13M91 80a15 15 0 0 1 0 21M96 76a21 21 0 0 1 0 29"/><rect x="232" y="158" width="64" height="24" rx="6"/><path d="M214 24h82M244 36h52"/></g></svg>`;
+  const w = document.createElement('div'); w.className = 'bas-gp bas-gp-cp bas-ccp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Preparando seu cartão');
+  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button>
+    <div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><button class="bas-ccp-x" data-act="bas-gp-fechar" aria-label="Fechar">${I.x}</button>
+      <h2 class="bas-ccp-t"><span>Preparando seu cartão</span><span>Seu cartão está pronto</span></h2>
+      <div class="bas-ccp-palco" style="--cb:${st.c}"><i class="bas-ccp-halo" aria-hidden="true"></i>
+        <div class="bas-ccp-c"><div class="bas-ccp-real">${basCartaoFace(k)}</div>${rascunho}<i class="bas-ccp-luz" aria-hidden="true"></i></div></div>
+      <p class="bas-ccp-p" aria-live="polite">Montando <b>0%</b></p>
+      <p class="bas-ccp-n">${instIcone(k)}<span>${esc(i[1])}${nome ? ` · ${esc(nome)}` : ''}</span></p>
+      <button class="btn primary lg bas-cta bas-ccp-ok" data-act="bas-gp-fechar">Continuar</button>
+    </div>`;
+  document.body.appendChild(w); basGpArrastar(w);
+  const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
+  const palco = w.querySelector('.bas-ccp-palco'); const c = w.querySelector('.bas-ccp-c'); const pct = w.querySelector('.bas-ccp-p b');
+  palco.addEventListener('pointermove', (e) => { if (!w.classList.contains('pronto')) return; const r = c.getBoundingClientRect();
+    c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * 16).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-((e.clientY - r.top) / r.height - 0.5) * 12).toFixed(1) + 'deg'); });
+  palco.addEventListener('pointerleave', () => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
+  const pronto = () => { if (!w.isConnected) return; w.classList.add('pronto'); w.setAttribute('aria-label', 'Seu cartão está pronto'); pct.textContent = '100%'; basRetorno('ok'); };
+  requestAnimationFrame(() => w.classList.add('on'));
+  if (menos) { c.style.setProperty('--p', 1); pronto(); return; }
+  // ritmo do vídeo de referência: sobe rápido, segura um pouco em alguns pontos e acelera no fim
+  const P = [[0, 0], [350, .07], [800, .28], [1150, .45], [1650, .64], [2050, .85], [2500, .95], [2750, 1]]; const DUR = 2750; let t0 = 0, ult = 0;
+  const passo = (t) => { if (!w.isConnected) return; t0 = t0 || t; const d = t - t0 + 0; let j = 1; while (j < P.length - 1 && P[j][0] < d) j++;
+    const [a, b] = [P[j - 1], P[j]]; const f = Math.min(1, Math.max(0, (d - a[0]) / (b[0] - a[0]))); const p = a[1] + (b[1] - a[1]) * (f * f * (3 - 2 * f));
+    c.style.setProperty('--p', p.toFixed(4)); const n = Math.round(p * 100); pct.textContent = n + '%'; if (n >= ult + 25 && n < 100) { ult = n - n % 25; basSom('toque'); }
+    if (d < DUR) requestAnimationFrame(passo); else setTimeout(pronto, 220); };
+  setTimeout(() => requestAnimationFrame(passo), 380);
+}
 // escolha do modelo ou da cor: grava no perfil e troca só a prévia e as miniaturas, sem redesenhar
 function basCcGrava(k, campo, v) {
   const est = Object.assign({}, S.profile.cartaoEstilo || {}); est[k] = Object.assign({}, est[k], { [campo]: v }); S.profile.cartaoEstilo = est; touch('profile');
@@ -4636,7 +4675,7 @@ function basAcao(act, ds, el) {
     case 'bas-cat-ed': basUltPop('bas-catic-tpl', 'Ícone da categoria', 'Escolha como ela aparece'); return true;
     case 'bas-cat-ic': basCatIcGrava(ds.area, ds.v); basSom('toque'); render(); return true;
     case 'bas-ccn-banco': if (instDe(ds.v)) { S.basCcNovo = ds.v; basSom('toque'); render(); } return true;
-    case 'bas-ccn-ok': if (instDe(ds.id)) { instMinhaAlternar(ds.id, true); S.basCcNovo = null; basRetorno('ok'); basFechar(); toast(`Cartão ${instDe(ds.id)[1]} adicionado.`); } return true;
+    case 'bas-ccn-ok': if (instDe(ds.id)) { instMinhaAlternar(ds.id, true); S.basCcNovo = null; basFechar(); basCartaoPronto(ds.id); } return true;
     case 'bas-gp-fechar': basGastoFechar(); return true;
     case 'bas-gfoto-tira': { const g = { ...(S.profile.gastoFotos || {}) }; delete g[ds.k]; S.profile.gastoFotos = g; touch('profile'); basSom('toque'); basGfTroca(el.closest('.bas-gp-ic'), '', ds.k); render(); return true; }
     case 'bas-cat-mes': case 'bas-cat-inst': { const t = basPilha()[basPilha().length - 1]; if (t) { if (act === 'bas-cat-mes') t.m = +ds.m; else t.inst = ds.v; } basSom('toque'); render(); return true; }
