@@ -140,3 +140,114 @@ body .toast:not(.on) { visibility: hidden; -webkit-backdrop-filter: none; backdr
   -webkit-backdrop-filter: blur(20px) saturate(200%); backdrop-filter: blur(20px) saturate(200%);
   box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 1), inset 0 -1px 0 rgba(40, 70, 180, .1), inset 1px 0 0 rgba(255, 255, 255, .6), inset -1px 0 0 rgba(255, 255, 255, .4),
     inset 0 0 22px rgba(120, 150, 255, .12), 0 0 0 .5px rgba(30, 50, 140, .16), 0 14px 30px -18px rgba(30, 50, 140, .4) !important; }
+
+/* ===== Puxar para cima para salvar (gasto), como a referência do Nathan: luz larga que sobe de baixo (chão claro, raios em leque
+   que balançam como água, cantos e bordas da tela acesos), reflexo nos campos por onde a luz passa; soltar escurece a tela e a bola
+   sobe virando um ponto de luz enquanto uma gota corre pelas laterais. Erro: a luz fica vermelha e uma frase curta toma o lugar do texto. ===== */
+@property --py { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --pp { syntax: '<number>'; inherits: true; initial-value: 0; }
+@property --pu-1 { syntax: '<color>'; inherits: true; initial-value: #dff6ff; }
+@property --pu-2 { syntax: '<color>'; inherits: true; initial-value: #5aa9ff; }
+@property --pu-3 { syntax: '<color>'; inherits: true; initial-value: #3d5cff; }
+@property --pu-4 { syntax: '<color>'; inherits: true; initial-value: #6247d6; }
+.bas-pu { --py: 0px; --pp: 0; --pu-r: 0px; position: relative; height: 128px; isolation: isolate; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none;
+  --pu-1: color-mix(in oklab, #e4f7ff 85%, var(--accent)); --pu-2: color-mix(in oklab, #58b4ff 72%, var(--accent)); --pu-3: color-mix(in oklab, #3f5cff 65%, var(--accent)); --pu-4: color-mix(in oklab, #6a4bd8 70%, var(--accent));
+  transition: --pu-1 300ms ease, --pu-2 300ms ease, --pu-3 300ms ease, --pu-4 300ms ease; }
+@media (pointer: coarse) { .bas-pu { --pu-r: 44px; } } /* cantos da tela do celular */
+.bas-pu.erro { --pu-1: #ffe3e3; --pu-2: #ff6464; --pu-3: #e0283f; --pu-4: #7d0f2a; }
+.bas-pu.mola { transition: --py 520ms cubic-bezier(.2, .9, .25, 1), --pp 520ms cubic-bezier(.2, .9, .25, 1), --pu-1 300ms ease, --pu-2 300ms ease, --pu-3 300ms ease, --pu-4 300ms ease; }
+
+/* a luz, presa à tela: chão claro, cantos, degradê azul ao roxo e um facho sob a bola */
+.bas-pu-luz { position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(210px + var(--py) * 1.3 + env(safe-area-inset-bottom, 0px)); pointer-events: none; overflow: hidden; opacity: calc(.78 + var(--pp) * .22);
+  background: radial-gradient(75% 16% at 50% 100%, var(--pu-1), transparent 75%),
+    radial-gradient(36% 46% at 0% 100%, var(--pu-2), transparent 72%), radial-gradient(36% 46% at 100% 100%, var(--pu-2), transparent 72%),
+    linear-gradient(to top, var(--pu-2) 0%, var(--pu-3) 24%, color-mix(in srgb, var(--pu-4) 75%, transparent) 56%, transparent 100%);
+  -webkit-mask: linear-gradient(transparent, #000 42%); mask: linear-gradient(transparent, #000 42%); transition: opacity 480ms ease; }
+/* facho: a coluna clara que leva até a bola */
+.bas-pu-luz::before { content: ""; position: absolute; inset: 0; background: radial-gradient(17% 92% at 50% 100%, color-mix(in srgb, #fff 62%, transparent), color-mix(in srgb, var(--pu-2) 40%, transparent) 45%, transparent 78%); opacity: calc(.35 + var(--pp) * .65); }
+/* raios em leque saindo do chão; balançam devagar, como luz na água */
+.bas-pu-luz i { position: absolute; left: -30%; right: -30%; bottom: -8%; height: 130%; transform-origin: 50% 100%; filter: blur(16px); opacity: .95;
+  background: conic-gradient(from -90deg at 50% 100%, transparent 0deg 14deg, rgba(2, 4, 30, .34) 22deg, transparent 30deg 40deg, rgba(255, 255, 255, .12) 47deg, transparent 54deg 63deg, rgba(2, 4, 30, .28) 70deg, transparent 77deg 86deg, rgba(255, 255, 255, .16) 90deg, transparent 95deg 103deg, rgba(2, 4, 30, .26) 110deg, transparent 117deg 126deg, rgba(255, 255, 255, .1) 133deg, transparent 140deg 150deg, rgba(2, 4, 30, .32) 158deg, transparent 166deg 180deg);
+  -webkit-mask: radial-gradient(70% 100% at 50% 100%, #000 40%, transparent 85%); mask: radial-gradient(70% 100% at 50% 100%, #000 40%, transparent 85%); animation: bas-pu-agua 7s ease-in-out infinite alternate; }
+.bas-pu-luz::after { content: ""; position: absolute; inset: 0; filter: blur(14px); background: radial-gradient(26% 34% at 28% 92%, color-mix(in srgb, #fff 40%, transparent), transparent 70%), radial-gradient(24% 30% at 74% 96%, color-mix(in srgb, var(--pu-1) 55%, transparent), transparent 70%); animation: bas-pu-aurora 5.5s ease-in-out infinite alternate; }
+@keyframes bas-pu-agua { 0% { transform: rotate(-2.5deg) scaleX(1); } 50% { transform: rotate(1.5deg) scaleX(1.06); } 100% { transform: rotate(3deg) scaleX(.97); } }
+@keyframes bas-pu-aurora { 0% { transform: translateX(-4%); opacity: .7; } 100% { transform: translateX(5%) scaleY(1.15); opacity: 1; } }
+
+/* bordas da tela acesas (sobem com a luz) e uma gota de luz em cada lateral, mexendo como água */
+.bas-pu-aro { position: fixed; z-index: -1; inset: 0; pointer-events: none; border-radius: 0 0 var(--pu-r) var(--pu-r); opacity: calc(.55 + var(--pp) * .45);
+  box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pu-1) 85%, transparent), inset 0 0 22px 3px color-mix(in srgb, var(--pu-2) 70%, transparent);
+  -webkit-mask: linear-gradient(to top, #000 calc(120px + var(--py) * 1.1), transparent calc(250px + var(--py) * 1.45)); mask: linear-gradient(to top, #000 calc(120px + var(--py) * 1.1), transparent calc(250px + var(--py) * 1.45)); }
+.bas-pu-aro i { position: absolute; bottom: 90px; width: 5px; height: 84px; border-radius: 50%; left: -1px; opacity: 0; transform-origin: 50% 50%;
+  background: radial-gradient(50% 50% at 50% 50%, #fff 0%, color-mix(in srgb, #fff 55%, var(--pu-4)) 45%, transparent 100%);
+  box-shadow: 0 0 12px 2px color-mix(in srgb, #c9b8ff 70%, var(--pu-4)), 0 0 30px 6px color-mix(in srgb, var(--pu-4) 55%, transparent);
+  transition: bottom 900ms cubic-bezier(.25, 1.25, .4, 1), opacity 300ms ease; animation: bas-pu-gota 1.9s ease-in-out infinite; }
+.bas-pu-aro i + i { left: auto; right: -1px; animation-delay: -.9s; animation-duration: 2.3s; }
+@keyframes bas-pu-gota { 0%, 100% { transform: translateY(0) scale(1, 1); } 25% { transform: translateY(-9px) scale(1.25, 1.35); } 50% { transform: translateY(5px) scale(.85, .8); } 75% { transform: translateY(-3px) scale(1.1, 1.12); } }
+
+/* reflexo nos campos: aro aceso do lado da luz e um brilho por dentro (camadas postas pelo gesto) */
+.bas-pu-rims i { position: fixed; z-index: -1; pointer-events: none; --lu: 0; opacity: var(--lu); background: radial-gradient(80% 130% at var(--lx, 50%) 118%, color-mix(in srgb, var(--pu-2) 34%, transparent), transparent 72%); }
+.bas-pu-rims b { position: absolute; inset: 0; border-radius: inherit; border: 1.5px solid transparent; filter: drop-shadow(0 0 4px var(--pu-2));
+  background: radial-gradient(70% 170% at var(--lx, 50%) 125%, #fff, var(--pu-1) 22%, color-mix(in srgb, var(--pu-2) 70%, transparent) 48%, transparent 78%) border-box;
+  -webkit-mask: linear-gradient(#000 0 0) padding-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) padding-box exclude, linear-gradient(#000 0 0); }
+.bas-pu:not(.puxa) .bas-pu-rims i { opacity: 0; transition: opacity 420ms ease; }
+
+/* véu: ao soltar a tela escurece, como na referência */
+.bas-pu-veu { position: fixed; z-index: -1; inset: 0; pointer-events: none; opacity: 0; background: radial-gradient(120% 70% at 50% 0%, #0b1040, #02040f 72%); transition: opacity 420ms ease 100ms; }
+
+/* textos: "Arraste para cima" some com o puxar; "Solte para salvar" depois do ponto; no erro, a frase curta */
+.bas-pu-t { position: absolute; left: 0; right: 0; top: 6px; display: grid; place-items: center; pointer-events: none; }
+.bas-pu-t em { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 8px; font-style: normal; font-size: 15px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; transition: opacity 200ms ease, transform 260ms ease; }
+.bas-pu-t .a { color: transparent; background: linear-gradient(100deg, var(--ink-2) 38%, var(--ink) 50%, var(--ink-2) 62%) 120% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; animation: bas-desl-brilho 2.8s linear infinite; opacity: calc(1 - var(--pp) * 2.2); }
+.bas-pu-t .b { color: #fff; opacity: 0; transform: translateY(6px); text-shadow: 0 1px 12px rgba(0, 0, 20, .45); }
+.bas-pu-t .c { color: #fff; opacity: 0; transform: translateY(6px); padding: 6px 14px; border-radius: 999px; background: color-mix(in srgb, #e0283f 78%, transparent); box-shadow: 0 6px 20px -6px rgba(224, 40, 63, .7), inset 0 1px 0 rgba(255, 255, 255, .25); }
+.bas-pu.passou .bas-pu-t .b { opacity: 1; transform: none; } .bas-pu.feito .bas-pu-t .b { opacity: 0; }
+.bas-pu.erro .bas-pu-t .a, .bas-pu.erro .bas-pu-t .b { opacity: 0; } .bas-pu.erro .bas-pu-t .c { opacity: 1; transform: none; }
+.bas-pu-s { display: inline-flex; flex-direction: column; }
+.bas-pu-s svg { width: 14px; height: 14px; margin-top: -7px; fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; opacity: .25; animation: bas-pu-seta 1.6s ease-in-out infinite; }
+.bas-pu-s svg:first-child { margin-top: 0; animation-delay: .2s; }
+@keyframes bas-pu-seta { 30% { opacity: 1; transform: translateY(-2px); } 60%, 100% { opacity: .25; transform: none; } }
+
+/* a bola: vidro claro com a seta; ao soltar sobe e vira um ponto de luz */
+.bas-pu-b { position: absolute; z-index: 2; left: 50%; bottom: 8px; width: 64px; height: 64px; margin-left: -32px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; color: #0b1a8f;
+  background: radial-gradient(120% 120% at 30% 20%, #fff 0%, color-mix(in srgb, #fff 85%, var(--pu-2)) 60%, color-mix(in srgb, #fff 62%, var(--pu-3)) 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -6px 12px -6px color-mix(in srgb, var(--pu-3) 50%, transparent), 0 0 0 6px color-mix(in srgb, #fff 14%, transparent), 0 10px 30px -6px color-mix(in srgb, var(--pu-3) 80%, transparent), 0 0 calc(18px + var(--pp) * 42px) color-mix(in srgb, var(--pu-2) 75%, transparent);
+  transform: translateY(calc(var(--py) * -1)) scale(calc(1 + var(--pp) * .06)); }
+.bas-pu-b svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; transition: opacity 200ms ease; }
+.bas-pu-b .ok { display: none; }
+.bas-pu.puxa .bas-pu-b { cursor: grabbing; }
+.bas-pu:not(.puxa):not(.mola):not(.feito):not(.erro) .bas-pu-b { animation: bas-pu-chama 3.2s cubic-bezier(.4, 0, .2, 1) 1.2s infinite; }
+@keyframes bas-pu-chama { 0%, 58%, 100% { transform: none; } 68% { transform: translateY(-16px); } 78% { transform: none; } 85% { transform: translateY(-6px); } 92% { transform: none; } }
+.bas-pu-b:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.bas-pu.feito .bas-pu-b { transition: transform 620ms cubic-bezier(.5, 0, .2, 1), box-shadow 620ms ease; transform: translateY(calc(-1 * (100dvh - 215px))) scale(.26);
+  box-shadow: 0 0 0 0 transparent, 0 0 40px 18px color-mix(in srgb, var(--pu-1) 80%, transparent), 0 0 90px 40px color-mix(in srgb, var(--pu-4) 45%, transparent); }
+.bas-pu.feito .bas-pu-b svg { opacity: 0; }
+.bas-pu.feito .bas-pu-luz { opacity: 0; transition: opacity 520ms ease 320ms; }
+.bas-pu.feito .bas-pu-luz::before { opacity: 1; background: radial-gradient(16% 105% at 50% 100%, color-mix(in srgb, #02040f 92%, transparent), color-mix(in srgb, #02040f 55%, transparent) 45%, transparent 85%); filter: blur(6px); animation: bas-pu-abre 560ms cubic-bezier(.3, .7, .2, 1) forwards; }
+@keyframes bas-pu-abre { from { transform: scaleX(.7); opacity: 0; } 35% { opacity: 1; } to { transform: scaleX(2.4); opacity: 1; } }
+.bas-pu.feito .bas-pu-veu { opacity: .94; }
+.bas-pu.feito .bas-pu-aro { opacity: 1; -webkit-mask: none; mask: none; border-radius: var(--pu-r); transition: opacity 300ms ease;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pu-4) 55%, transparent), inset 0 0 26px 2px color-mix(in srgb, var(--pu-4) 35%, transparent); }
+/* a luz corre pelas bordas até os cantos de cima */
+.bas-pu-aro::before { content: ""; position: absolute; inset: 0; border-radius: inherit; opacity: 0; pointer-events: none;
+  background: radial-gradient(7% 10% at 0% 6%, color-mix(in srgb, #c9b8ff 60%, transparent), transparent 80%), radial-gradient(7% 10% at 100% 6%, color-mix(in srgb, #c9b8ff 60%, transparent), transparent 80%),
+    linear-gradient(90deg, color-mix(in srgb, var(--pu-4) 55%, transparent), transparent 3.5%, transparent 96.5%, color-mix(in srgb, var(--pu-4) 55%, transparent)); }
+.bas-pu.feito .bas-pu-aro::before { animation: bas-pu-cantos 900ms ease-out forwards; }
+@keyframes bas-pu-cantos { 0% { opacity: 0; clip-path: inset(100% 0 0 0); } 35% { opacity: 1; } 60% { clip-path: inset(0 0 0 0); opacity: 1; } 100% { clip-path: inset(0 0 0 0); opacity: .45; } }
+/* a gota: nasce embaixo, sobe pela borda e fica no meio da tela mexendo como água */
+.bas-pu.feito .bas-pu-aro i { opacity: 1; bottom: 52dvh; }
+.bas-pu.feito .bas-pu-aro i + i { transition-delay: 60ms; }
+.bas-pu.treme .bas-pu-b { animation: bas-pu-treme 380ms ease; }
+@keyframes bas-pu-treme { 20% { transform: translateX(-7px); } 40% { transform: translateX(6px); } 60% { transform: translateX(-4px); } 80% { transform: translateX(2px); } }
+
+/* faixa do Salvar: o texto fica sobre o fundo; a mensagem de erro vai só para o leitor de tela (a luz vermelha mostra o erro) */
+.bas-salvar:has(.bas-pu) { padding-top: 20px; background: linear-gradient(transparent, var(--bg) 20px); }
+.bas-salvar:has(.bas-pu) .bas-err { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kb-on .bas-pu { height: 104px; }
+.bas-gf-imp-t svg { width: 20px; height: 20px; }
+/* claro: luz um pouco mais contida para os campos seguirem legíveis; a bola ganha aro */
+[data-theme="light"] .bas-pu-luz { opacity: calc(.55 + var(--pp) * .45); }
+[data-theme="light"] .bas-pu-b { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(20, 30, 80, .16), 0 0 0 6px color-mix(in srgb, var(--pu-3) 12%, transparent), 0 10px 28px -8px color-mix(in srgb, var(--pu-3) 70%, transparent), 0 0 calc(14px + var(--pp) * 36px) color-mix(in srgb, var(--pu-2) 60%, transparent); }
+@media (prefers-reduced-motion: reduce) {
+  .bas-pu-t .a, .bas-pu-s svg, .bas-pu-luz i, .bas-pu-luz::after, .bas-pu-aro i, .bas-pu .bas-pu-b, .bas-pu.feito .bas-pu-luz::before { animation: none !important; }
+  .bas-pu.feito .bas-pu-aro::before { animation: none !important; opacity: .45; } .bas-pu-aro i { transition: none !important; }
+  .bas-pu.mola, .bas-pu.feito .bas-pu-b, .bas-pu.feito .bas-pu-luz, .bas-pu-veu { transition-duration: 1ms !important; } }
