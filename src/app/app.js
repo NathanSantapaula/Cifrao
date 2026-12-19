@@ -2719,8 +2719,10 @@ const basSemanaChave = (d) => { const x = new Date(d); x.setHours(0, 0, 0, 0); x
 function basSemanaDados() {
   const hoje = new Date(); hoje.setHours(0, 0, 0, 0); const fim = new Date(hoje); if (hoje.getDay() === 1) fim.setDate(fim.getDate() - 1); // na segunda, fecha a semana que passou
   const ini = new Date(fim); ini.setDate(fim.getDate() - 6); const ini0 = new Date(ini); ini0.setDate(ini.getDate() - 7);
-  const gastos = []; [ini0.getMonth(), fim.getMonth()].filter((m, i, a) => a.indexOf(m) === i).forEach((m) => { if (ini0.getFullYear() !== S.year && m === ini0.getMonth() && ini0.getFullYear() !== fim.getFullYear()) return;
-    entradasMes(m).forEach((e) => { if (e.tipo === 'real' && +e.valor > 0 && e.dia > 0) gastos.push(Object.assign({}, e, { d: new Date(S.year, m, e.dia) })); }); });
+  // lê o ano de cada mês (a semana pode virar o ano e o cliente pode estar vendo outro ano), trocando o plano só durante a leitura
+  const gastos = []; const yms = [[ini0.getFullYear(), ini0.getMonth()], [fim.getFullYear(), fim.getMonth()]].filter((x, i, a) => !i || x.join() !== a[0].join());
+  const P = S.plan, Y = S.year; try { yms.forEach(([y, m]) => { if (!S.plans[y]) return; S.plan = S.plans[y]; S.year = y;
+    entradasMes(m).forEach((e) => { if (e.tipo === 'real' && +e.valor > 0 && e.dia > 0) gastos.push(Object.assign({}, e, { d: new Date(y, m, e.dia) })); }); }); } finally { S.plan = P; S.year = Y; }
   const em = (a, b) => gastos.filter((g) => g.d >= a && g.d <= b); const sem = em(ini, fim); const fim0 = new Date(ini); fim0.setDate(ini.getDate() - 1); const ant = em(ini0, fim0);
   const tot = sem.reduce((t, g) => t + g.valor, 0), totA = ant.reduce((t, g) => t + g.valor, 0);
   const ar = {}; sem.forEach((g) => { ar[g.area] = (ar[g.area] || 0) + g.valor; }); const top = Object.entries(ar).sort((a, b) => b[1] - a[1]).slice(0, 3);
