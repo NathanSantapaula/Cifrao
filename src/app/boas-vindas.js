@@ -45,6 +45,7 @@ const BV_TOUR = [
 // chamada por tourTalvez no App: primeiro a tela Tudo pronto (uma vez), depois o tour
 function bvTalvez() {
   const p = S.profile; if (TOUR || document.querySelector('.bv-pronto')) return;
+  if (p.bvPronto && !bvFaceVisto()) return bvFace(); // conta nova: primeiro o Face ID (uma vez por aparelho), depois o Tudo pronto
   if (p.bvPronto) return bvPronto();
   if (!p.tourPendente) return;
   p.tourPendente = false; touch('profile');
@@ -63,4 +64,43 @@ function bvPronto() {
     if (k === 'cap') fim(() => cap.abrirAjustes().catch(() => toast('Abra Ajustes › Notificações › Acesso a notificações e ligue o Cifrão.')));
     else if (k === 'of') fim(() => ofAbrir()); else fim(); });
   document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); el.querySelector('[data-bv="ir"]').focus({ preventScroll: true });
+}
+
+/* Face ID (depois do cadastro, antes do Tudo pronto): o ícone flutua em vidro, segue o dedo em qualquer direção e volta com mola.
+   No app liga a Proteção ao abrir pela biometria (travaSalvar de nativo.js); no site só explica e segue. Uma vez por aparelho. */
+const bvFaceVisto = () => { try { return !!localStorage.getItem('fp:bvFace') || (typeof travaCfg === 'function' && travaCfg().modo !== 'off'); } catch (e) { return true; } };
+async function bvFace() {
+  if (document.querySelector('.bv-fid')) return; const P = typeof nativoPl === 'function' ? nativoPl() : null;
+  let bio = { ok: false }; if (P) try { bio = await P.biometriaDisponivel(); } catch (e) { /* sem leitor */ }
+  const nome = !P ? 'Face ID' : bio.tipo === 'face' ? 'Face ID' : bio.dedo ? 'a digital' : 'a senha do celular';
+  const el = document.createElement('div'); el.className = 'bv-fid'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bv-fid-t');
+  el.innerHTML = `<div class="bv-fid-topo"><svg class="bv-fid-prog" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle class="on" cx="16" cy="16" r="13" pathLength="100"/></svg>
+      <button type="button" class="bv-fid-pular" data-fid="pular">Pular por agora</button></div>
+    <div class="bv-fid-palco"><div class="bv-fid-ic" role="img" aria-label="Ícone do ${esc(nome)}. Arraste para brincar.">${TRAVA_ROSTO_IC}</div></div>
+    <div class="bv-fid-pe"><h2 id="bv-fid-t">Entrar mais rápido e com segurança.</h2>
+      <p>${P ? `Use ${nome === 'Face ID' ? 'o Face ID' : nome} para entrar num instante e proteger a sua conta.` : 'No app do Cifrão no celular, o Face ID abre a sua conta num instante e protege os seus dados.'}</p>
+      <button type="button" class="bv-fid-b" data-fid="ok">${P && bio.ok ? `Ativar ${nome === 'Face ID' ? 'Face ID' : nome.replace(/^a /, '')}` : 'Continuar'}</button></div>`;
+  const fim = () => { try { localStorage.setItem('fp:bvFace', '1'); } catch (e) { /* segue */ } el.classList.remove('on'); setTimeout(() => { el.remove(); bvTalvez(); }, 280); };
+  el.addEventListener('click', async (e) => { const b = e.target.closest('[data-fid]'); if (!b || el.dataset.ocupado) return;
+    if (b.dataset.fid === 'pular' || !P || !bio.ok) return fim();
+    el.dataset.ocupado = '1'; b.classList.add('carrega'); b.innerHTML = '<i></i><i></i><i></i>'; b.setAttribute('aria-label', 'Aguarde');
+    const r = await P.desbloquear().catch(() => null);
+    if (r && r.ok) { travaSalvar(Object.assign(travaCfg(), { modo: 'digital', pin: null, rosto: bio.tipo === 'face' })); toast('Pronto: o app vai pedir que é você ao abrir.'); }
+    fim(); });
+  document.body.appendChild(el); bvFaceLigar(el.querySelector('.bv-fid-ic')); requestAnimationFrame(() => el.classList.add('on'));
+  el.tabIndex = -1; el.focus({ preventScroll: true });
+}
+// flutua sozinho (inclina e sobe devagar); puxado, segue o dedo com leve resistência e inclina para o lado do puxão; solto, mola de volta
+function bvFaceLigar(ic) {
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; let x = 0; let y = 0; let vx = 0; let vy = 0; let g = null; let ta = 0; const t0 = performance.now();
+  ic.addEventListener('pointerdown', (e) => { g = { x: e.clientX - x / 0.7, y: e.clientY - y / 0.7 }; try { ic.setPointerCapture(e.pointerId); } catch (x0) { /* sintético */ } ic.classList.add('pega'); });
+  ic.addEventListener('pointermove', (e) => { if (!g) return; const nx = (e.clientX - g.x) * 0.7; const ny = (e.clientY - g.y) * 0.7; vx = (nx - x) * 60; vy = (ny - y) * 60; x = nx; y = ny; });
+  const solta = () => { g = null; ic.classList.remove('pega'); }; ic.addEventListener('pointerup', solta); ic.addEventListener('pointercancel', solta);
+  const quadro = (agora) => { if (!ic.isConnected) return; const dt = Math.min(0.032, (agora - (ta || agora)) / 1000) || 0.016; ta = agora; const t = quieto ? 0 : (agora - t0) / 1000;
+    if (!g) { vx += (-x * 170 - vx * 13) * dt; vy += (-y * 170 - vy * 13) * dt; x += vx * dt; y += vy * dt; }
+    const ry = Math.sin(t * 0.9) * 16 + x * 0.22; const rx = Math.cos(t * 0.7) * 12 - y * 0.22; const rz = Math.sin(t * 0.6) * 5 + x * 0.04;
+    ic.style.transform = `translate(${x.toFixed(1)}px, ${(y + Math.sin(t * 1.1) * 7).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotate(${rz.toFixed(2)}deg)`;
+    ic.style.setProperty('--lx', `${(50 - ry * 1.6).toFixed(1)}%`); ic.style.setProperty('--ly', `${(30 + rx * 1.6).toFixed(1)}%`); // o reflexo anda contra a inclinação
+    if (quieto && !g && Math.abs(x) + Math.abs(y) < 0.2) { setTimeout(() => requestAnimationFrame(quadro), 200); return; } requestAnimationFrame(quadro); };
+  requestAnimationFrame(quadro);
 }
