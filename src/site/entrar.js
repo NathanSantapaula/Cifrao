@@ -46,7 +46,7 @@ function authHtml() {
         <div class="cad-meio"><ol class="cad-trilha">${trilha}</ol><div class="cad-prog"><span>Passo ${passo} de 3</span><i><b style="width:${passo * 33.4}%"></b></i></div>${corpo}
           <p class="cap cad-entrar">Já tem conta? <button class="lnk strong" data-act="auth-mode" data-mode="login">Entrar</button></p></div></section></div>`;
   } else {
-    body = `<h2>Entrar</h2><p class="sub">Acesse o seu planejamento.</p>${note}${socialHtml(false)}
+    body = `<h2>Entrar</h2><p class="sub keep">Acesse o ${esc(CFG.marca)}.</p>${socialHtml(false)}
       <form id="f-auth" novalidate><label class="fld"><span>E-mail</span><input name="email" type="email" autocomplete="email" value="${esc(S.authDraft && S.authDraft.email || '')}"></label>
         ${demo ? '' : '<label class="fld"><span>Senha</span><input name="password" type="password" autocomplete="current-password"></label>'}
         ${err}<button class="btn primary lg" type="submit">Entrar</button></form>

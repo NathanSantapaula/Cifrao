@@ -138,7 +138,7 @@ function socialHtml(criar) {
   const v = criar ? 'Criar conta' : 'Continuar';
   const bt = { apple: `<button type="button" class="soc soc-apple" data-act="entrar-com" data-v="apple">${SOC_A}<span>${v} com a Apple</span></button>`,
     google: `<button type="button" class="soc soc-google" data-act="entrar-com" data-v="google">${SOC_G}<span>${v} com o Google</span></button>` };
-  return `<div class="soc-grupo">${ps.map((p) => bt[p]).join('')}</div><p class="soc-termos keep">Ao continuar com ${ps.length > 1 ? 'a Apple ou o Google' : 'o Google'}, você aceita os <button type="button" class="lnk" data-act="terms">termos de uso e a política de privacidade</button>.</p><div class="soc-ou"><span>ou com e-mail</span></div>`;
+  return `<div class="soc-grupo">${ps.map((p) => bt[p]).join('')}</div>${criar ? `<p class="soc-termos keep">Ao continuar com ${ps.length > 1 ? 'a Apple ou o Google' : 'o Google'}, você aceita os <button type="button" class="lnk" data-act="terms">termos de uso e a política de privacidade</button>.</p>` : ''}<div class="soc-ou"><span>ou com e-mail</span></div>`;
 }
 async function socEntrar(p) {
   try { S.authErr = ''; await Store.entrarCom(p); } catch (e) { S.authErr = (e && e.amigavel && e.message) || 'Não foi possível abrir o login agora.'; render(); }
