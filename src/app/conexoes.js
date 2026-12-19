@@ -3,18 +3,18 @@
 // 2) o app escolhido desliza para o lado do Cifrão, com o que ele faz e o botão que faz.
 // O que funciona hoje, sem conta nem servidor: cada app recebe um arquivo pelo compartilhar do aparelho
 // (Agenda: .ics com as contas do ano; Planilhas: .xlsx mês a mês; Docs: documento do mês; Drive: backup) e o
-// ChatGPT recebe o resumo do mês copiado. Nada sai sem o toque do cliente. Gmail precisa da aprovação de
-// segurança do Google para ler e-mails: segue "em breve" e guarda o interesse (S.profile.conexoesQuero).
+// ChatGPT e o Claude recebem o resumo do mês copiado. Nada sai sem o toque do cliente. Um app sem ação (null)
+// mostra "em breve" e guarda o interesse (S.profile.conexoesQuero).
 // Uso de cada um em S.profile.conexoes = { id: 'AAAA-MM-DD' }. A troca de passo não redesenha o topo (cxIr).
 const CX_APPS = [
-  ['gmail', 'Gmail', 'Faturas, boletos e comprovantes que chegam no e-mail', ['Lê só e-mails de bancos, lojas e faturas', 'Cada compra vira um gasto para você confirmar', 'Avisa quando chega uma conta nova'], null],
   ['agenda', 'Agenda', 'As suas contas de todo mês no calendário', ['Cada conta do ano no dia que você escolher', 'Lembrete um dia antes de vencer', 'Funciona no Google Agenda e no calendário do iPhone'], 'Adicionar à agenda'],
   ['drive', 'Drive', 'Uma cópia completa dos seus dados numa pasta sua', ['Backup de todos os anos num arquivo só', 'Volta para o Cifrão em Restaurar backup', 'Você guarda e apaga quando quiser'], 'Salvar no Drive'],
   ['planilhas', 'Planilhas', 'Os seus números numa planilha', ['Entradas, gastos, sobra e aportes mês a mês', 'Os gastos do mês linha a linha', 'Abre no Planilhas Google e no Excel'], 'Criar a planilha'],
   ['docs', 'Docs', 'O resumo do mês num documento seu', ['Quanto entrou, saiu e sobrou', 'Para onde foi o dinheiro, por área', 'As contas do mês e o que falta pagar'], 'Criar o documento'],
   ['chatgpt', 'ChatGPT', 'Pergunte sobre o seu dinheiro no ChatGPT', ['O resumo do mês vai copiado, sem nome nem conta', 'Você cola e pergunta o que quiser', 'Nada é enviado sem o seu toque'], 'Levar para o ChatGPT'],
+  ['claude', 'Claude', 'Pergunte sobre o seu dinheiro no Claude', ['O resumo do mês vai copiado, sem nome nem conta', 'Você cola e pergunta o que quiser', 'Nada é enviado sem o seu toque'], 'Levar para o Claude'],
 ];
-const CX_POS = ['gmail', 'chatgpt', 'drive', 'planilhas', 'agenda', 'docs']; // lugar de cada logo no topo (t0 maior e nítido)
+const CX_POS = ['claude', 'chatgpt', 'drive', 'planilhas', 'agenda', 'docs']; // lugar de cada logo no topo (t0 maior e nítido)
 const cxLogo = (k) => `<img src="assets/img/apps/${k}.svg" alt="" draggable="false">`;
 const cxQuero = () => (S.profile.conexoesQuero = S.profile.conexoesQuero || {});
 const cxUsos = () => (S.profile.conexoes = S.profile.conexoes || {});
@@ -32,7 +32,8 @@ function cxPe(id) {
       <button class="cx-link" data-cx="ir">Escolher outro app</button>`; }
   const dia = (S.profile.prefs && S.profile.prefs.diaContas) || 10;
   const extra = k === 'agenda' ? `<label class="card cx-dia"><span><b>Dia das contas</b><small>Em que dia do mês elas vencem</small></span><input type="number" inputmode="numeric" min="1" max="28" value="${dia}" data-cx-dia aria-label="Dia das contas"></label>` : '';
-  const nota = k === 'chatgpt' ? 'O resumo é copiado e o ChatGPT abre. Cole na conversa e pergunte. Vai sem o seu nome e sem dados de conta.'
+  const ia = { chatgpt: ['ChatGPT', 'https://chatgpt.com/'], claude: ['Claude', 'https://claude.ai/new'] }[k];
+  const nota = ia ? `O resumo é copiado e o ${ia[0]} abre. Cole na conversa e pergunte. Vai sem o seu nome e sem dados de conta.`
     : 'Na tela de compartilhar, escolha ' + ({ agenda: 'Agenda ou Google Agenda', drive: 'Drive', planilhas: 'Planilhas ou Drive', docs: 'Docs ou Drive' }[k]) + '. O arquivo só sai quando você escolhe.';
   return `<span class="cx-breve ok">Funciona agora</span><h2 class="cx-t">${nome} + Cifrão</h2><p class="cx-s">${sub}.</p>${lista}${extra}
     <p class="cx-nota">${nota}</p><button class="cx-cta" data-cx="fazer" data-id="${k}">${acao}</button><button class="cx-link" data-cx="ir">Escolher outro app</button>`;
@@ -122,8 +123,9 @@ async function cxFazer(k, b) {
       ok = await cxEnviar(new Blob([JSON.stringify(E.makeBackup(clone(S.profile), planos), null, 2)], { type: 'application/json' }), `financial-planning-backup-${cxHoje()}.json`, 'Backup do Cifrão'); }
     else if (k === 'planilhas') ok = await cxEnviar(await cxPlanilha(), `cifrao-${S.year}.xlsx`, 'Planilha do Cifrão');
     else if (k === 'docs') ok = await cxEnviar(cxDoc(), `resumo-${nm}.doc`, 'Resumo do mês');
-    else if (k === 'chatgpt') { await navigator.clipboard.writeText(cxResumoTexto()); window.open('https://chatgpt.com/', '_blank', 'noopener'); toast('Resumo copiado. Cole na conversa do ChatGPT.'); ok = true; }
-  } catch (e) { toast(k === 'chatgpt' ? 'Não deu para copiar. Tente de novo.' : 'Não deu para montar o arquivo. Tente de novo.'); }
+    else if (k === 'chatgpt' || k === 'claude') { const [n, url] = k === 'claude' ? ['Claude', 'https://claude.ai/new'] : ['ChatGPT', 'https://chatgpt.com/'];
+      await navigator.clipboard.writeText(cxResumoTexto()); window.open(url, '_blank', 'noopener'); toast(`Resumo copiado. Cole na conversa do ${n}.`); ok = true; }
+  } catch (e) { toast(k === 'chatgpt' || k === 'claude' ? 'Não deu para copiar. Tente de novo.' : 'Não deu para montar o arquivo. Tente de novo.'); }
   finally { b.disabled = false; }
   if (ok) { cxUsos()[k] = cxHoje(); touch('profile'); if (typeof basRetorno === 'function') basRetorno('ok'); }
 }
