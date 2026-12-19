@@ -572,6 +572,8 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(V.itens[1].fonte === 'cotacao' && V.itens[1].mercado === 1100 && V.itens[2].fonte === 'hoje' && V.itens[2].mercado === 480 && V.itens[3].fonte === 'custo' && V.itens[3].mercado === 300, 'valorMercado: cotação × quantidade, valor de hoje digitado e, sem dado, o custo');
   ok(V.custo === 2800 && V.mercado === 3000 && Math.abs(V.cobertura - 2500 / 2800) < 1e-9, 'valorMercado: totais a custo e a mercado, e quanto da carteira tem valor de mercado');
   ok(V.pctDoCdi != null && V.pctDoCdi > 0.7 && V.pctDoCdi < 0.8, 'valorMercado: rendimento comparado ao CDI nas mesmas datas (só o que tem valor de mercado)');
+  { const F = E.valorMercado({ hoje, itens: [{ k: 'f', nome: 'MXRF11', tipo: 'FII', custo: 1000, qtd: 100, cotacao: 9 }] }).itens[0];
+    ok(F.precoMedio === 10 && Math.abs(F.varPreco + 0.1) < 1e-9 && F.ganho === -100 && F.origem === 'vivo', 'valorMercado: FII em queda mostra variação e ganho negativos'); }
   ok(V.itens[1].precoMedio === 10 && Math.abs(V.itens[1].varPreco - 0.1) < 1e-9 && V.itens[1].origem === 'vivo' && V.itens[2].origem === 'inserido' && V.itens[3].origem === 'custo', 'valorMercado: preço médio, variação contra a cotação e origem (ao vivo, inserido ou custo)');
   ok(E.valorMercado({ itens: [{ k: 'x', nome: 'ITSA4', custo: 100 }] }).pctDoCdi === null, 'valorMercado: sem CDI ou sem valor de mercado, não inventa comparação'); }
 { // família: filtro por pessoa e acerto

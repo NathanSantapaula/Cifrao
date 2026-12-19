@@ -1155,7 +1155,7 @@ button.bas-gx-c { width: 100%; border: 0; font: inherit; color: inherit; text-al
 /* ---------- todos os meses: mapa de pontos num céu, uma linha por ano ---------- */
 .card.bas-pm { padding: 16px 14px 14px; border-radius: 26px; color: #fff; background: radial-gradient(120% 90% at 20% 0%, #16204a, transparent 60%), #05060f; box-shadow: var(--shadow); }
 .bas-pm-g { display: grid; grid-template-columns: 34px repeat(12, minmax(0, 1fr)); gap: 6px; align-items: center; }
-.bas-pm-g > span { font-size: 10px; font-weight: 700; text-align: center; color: rgba(255, 255, 255, .42); } .bas-pm-g > span.y { text-align: left; font-size: 12px; color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
+.bas-pm-g > span { font-size: 10px; font-weight: 700; text-align: center; color: rgba(255, 255, 255, .6); } .bas-pm-g > span.y { text-align: left; font-size: 12px; color: rgba(255, 255, 255, .7); font-variant-numeric: tabular-nums; }
 .bas-pm-g button { aspect-ratio: 1; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .07); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bas-pm-g button i { display: block; width: calc(30% + var(--k) * 45%); aspect-ratio: 1; border-radius: 50%; background: #fff; box-shadow: 0 0 calc(3px + var(--k) * 10px) calc(var(--k) * 2px) color-mix(in srgb, var(--accent) calc(40% + var(--k) * 50%), transparent); animation: bas-pm-acende 600ms var(--ease-out) both; }
 .bas-pm-g button.off { background: transparent; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); } .bas-pm-g button.fora { opacity: .25; background: transparent; cursor: default; }
@@ -4217,7 +4217,7 @@ html[data-topo="tema"][data-theme="light"] .bas-rs :is(b, span, small, p) { colo
 @media (prefers-reduced-motion: reduce) { .rt-bolhas > i { opacity: 1; bottom: auto; top: calc(36% + var(--y) * 52%); } .bas-rt-s[data-k="guarda"] .rt-c > * { opacity: 1 !important; } }
 /* o mês dia a dia: calendário de calor */
 .rt-cal { width: 100%; display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
-.rt-cal b { font-size: 11px; font-weight: 700; text-align: center; color: rgba(255, 255, 255, .45); }
+.rt-cal b { font-size: 11px; font-weight: 700; text-align: center; color: rgba(255, 255, 255, .6); }
 .rt-cal i { position: relative; aspect-ratio: 1; border-radius: 10px; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 700; color: rgba(255, 255, 255, .8); background: rgba(255, 255, 255, .07); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1); }
 .rt-cal i::before { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(160deg, #FFC27A, #FF4F8B); opacity: calc(var(--a) * .95); z-index: -1; } .rt-cal i { z-index: 0; isolation: isolate; }
 .rt-cal i.zero { color: rgba(255, 255, 255, .35); } .rt-cal i.v { background: none; box-shadow: none; } .rt-cal i.v::before { display: none; }
@@ -4490,7 +4490,7 @@ html[data-theme="light"] body[data-ui="basico"][data-screen="app"] .tabbar {
   box-shadow: inset 0 1px 0 #fff, inset 0 -1px 1px rgba(255, 255, 255, .7), 0 16px 34px -14px rgba(20, 30, 70, .3), 0 1px 3px rgba(20, 30, 70, .08) !important; }
 html[data-theme="light"] body[data-ui="basico"] .bas-tab-lente { background: rgba(20, 24, 40, .07) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(20, 24, 40, .06) !important; }
 html[data-theme="light"] body.bas-nav-mini .tabbar .bas-tabs button { background: rgba(20, 24, 40, .07) !important; box-shadow: inset 0 1px 0 #fff; }
-html[data-theme="light"] body[data-ui="basico"] .bas-tabs button:has(> svg.bas-ic-f) { color: rgba(20, 24, 40, .4) !important; }
+html[data-theme="light"] body[data-ui="basico"] .bas-tabs button:has(> svg.bas-ic-f) { color: rgba(20, 24, 40, .62) !important; }
 html[data-theme="light"] body[data-ui="basico"] .bas-tabs button[aria-current="page"]:has(> svg.bas-ic-f), html[data-theme="light"] body[data-ui="basico"] .bas-tabs button.sob:has(> svg.bas-ic-f) { color: #12141C !important; }
 html[data-theme="light"] .bas-ins-b { color: #1B1F2E; background: linear-gradient(#F7F8FB, #F7F8FB) padding-box, linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(20, 24, 40, .1)) border-box; }
 html[data-theme="light"] .bas-ins-b svg { stroke: var(--bas-tom-1, #3b6cff); }
@@ -4785,7 +4785,7 @@ body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar:is([data-n=
 #tabbar[data-estilo="rotulo"] .bas-tabs button[aria-current="page"] { flex: 0 0 auto; padding: 0 14px 0 12px; /* do tamanho do nome; as outras dividem o resto */ background: #fff !important; color: #0B0D14 !important; }
 html[data-theme="light"] #tabbar[data-estilo="rotulo"] .bas-tabs button[aria-current="page"] { background: rgba(20, 24, 40, .07) !important; color: #12141C !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), inset 0 0 0 .5px rgba(20, 24, 40, .06); }
 /* tema claro: os ícones das abas extras (Entradas, Carteira, Proventos) seguem a cor dos outros */
-html[data-theme="light"] body[data-ui="basico"] .bas-tabs button:not(:has(> svg.bas-ic-f)) { color: rgba(20, 24, 40, .4) !important; }
+html[data-theme="light"] body[data-ui="basico"] .bas-tabs button:not(:has(> svg.bas-ic-f)) { color: rgba(20, 24, 40, .62) !important; }
 html[data-theme="light"] body[data-ui="basico"] .bas-tabs :is(button[aria-current="page"], button.sob):not(:has(> svg.bas-ic-f)) { color: #12141C !important; }
 .tabbar[data-estilo="rotulo"] .bas-tabs button[aria-current="page"] .bas-tab-n { display: block; font-size: 13.5px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .tabbar[data-estilo="rotulo"] { width: min(300px, calc(100% - 90px)); }
@@ -6504,3 +6504,8 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
 .bas-gp-nums b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .bas-gp-nums span { font-size: 12px; color: var(--ink-3); }
 .bas-gp-l .inst-ic { width: 22px; height: 22px; border-radius: 7px; margin-right: 4px; }
+
+/* Acessibilidade (item F): alvo de toque de 44 px nos botões de ícone pequenos, sem mudar o desenho; foco visível nos campos sem contorno */
+.bas-gx-bt, .bas-oi-x, .bas-pg2-x, .bas-pp-x { position: relative; }
+:is(.bas-gx-bt, .bas-oi-x, .bas-pg2-x, .bas-pp-x, .bas-wr-x)::after { content: ""; position: absolute; inset: min(-7px, calc((100% - 44px) / 2)); }
+:is(.bas-vl-in, .bas-jc-in, .bas-dv-b, .bas-iax-f, .bas-gf-vin):has(input:focus-visible), .bas-gf-nome:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
