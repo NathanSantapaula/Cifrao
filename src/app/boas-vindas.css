@@ -142,3 +142,10 @@
 :root:root:root:root:root:root:root body .bv .bv-acoes .btn.ghost { background: transparent !important; color: #fff !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
 :root:root:root:root:root:root:root body .bv .bv-acoes .btn::before, :root:root:root:root:root:root:root body .bv .bv-acoes .btn::after { display: none !important; }
 
+
+/* iPhone: o Safari pinta as faixas de cima e de baixo com o fundo da página, não com o .bv fixo;
+   então, com as boas-vindas abertas, a página inteira leva o mesmo azul */
+html:has(.bv), html:has(.bv) body { background: #02040f linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, #1428f5 100%) no-repeat fixed !important; background-size: 100% 100lvh !important; }
+html:has(.bv) body::before, html:has(.bv) body::after { display: none !important; }
+/* logos das moedas: o Safari não pinta a máscara da logo dentro de um elemento com filter animado; profundidade só por opacidade */
+.bv-moeda { filter: none !important; opacity: calc(.62 + var(--z) * .38); }
