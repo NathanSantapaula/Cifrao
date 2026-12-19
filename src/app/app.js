@@ -2369,6 +2369,58 @@ function basSom(tipo) {
     else if (tipo === 'apaga') { nota(420, 0, 0.1, 0.05, 'triangle'); nota(300, 0.06, 0.16, 0.045, 'triangle'); }
   } catch (e) { /* sem áudio no aparelho: segue sem som */ }
 }
+// gasto registrado: tela cheia com o valor que se forma dígito a dígito (sobe, desfoca para nítido e assenta), o círculo de vidro
+// com o visto verde e o halo que respira, o cartão de vidro com os detalhes e a linha do limite. Fecha por Concluir, Esc,
+// voltar do celular ou arrastando para baixo. Também chamada pela inserção de gasto que sobe (mesmo nome e parâmetros).
+function basGastoFeito({ valor, nome, inst, area, data, quem, nota } = {}) {
+  document.querySelector('.bas-fe')?.remove(); document.querySelector('.bas-ok')?.remove();
+  const v = +valor || 0; const menos = matchMedia('(prefers-reduced-motion: reduce)').matches; const oculto = !!S.privado;
+  const dt = E.parseDataISO(data || ''); const m = dt && dt.ano === S.year ? dt.mes : S.mes; const i0 = inst && instDe(inst);
+  const ar = (area || '').trim() || 'Outros'; const nm = (nome || '').trim() || ar;
+  // valor: cada caractere num span com atraso próprio; olho fechado mostra só o texto mascarado, sem animar
+  const txt = brl(v);
+  const val = oculto || menos ? esc(txt) : [...txt].map((c, j) => `<span class="d" style="--j:${j}">${c === ' ' ? '&nbsp;' : esc(c)}</span>`).join('');
+  // limite: o da categoria no mês; sem ele, o do mês inteiro (orçamento do mês ou o padrão)
+  let lim = '';
+  try { const st = S.plan.settings || {}; const g = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m);
+    const L = E.analiseLimites(st.limites || {}, g).find((x) => E.norm(x.area) === E.norm(ar));
+    const orc = S.plan.orcamento && S.plan.orcamento[m] != null ? +S.plan.orcamento[m] : +st.orcPadrao || 0;
+    const fr = (falta, de) => falta >= 0 ? `Faltam <b>${brl(falta)}</b> do limite de ${de}` : `<b>${brl(-falta)}</b> acima do limite de ${de}`;
+    if (L) lim = `<p class="bas-fe-lim${L.falta < 0 ? ' passou' : ''}">${fr(L.falta, esc(ar))}</p>`;
+    else if (orc > 0) { const tot = Object.values(g).reduce((s, x) => s + (+x || 0), 0); const f = E.r2(orc - tot); lim = `<p class="bas-fe-lim${f < 0 ? ' passou' : ''}">${fr(f, esc(MES_LONGO[m]))}</p>`; }
+  } catch (e) { lim = ''; }
+  const quemM = quem && famAtiva() ? famMembro(quem) : null;
+  const linha = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
+  const quando = dt ? `${dt.dia} de ${MES_LONGO[dt.mes].toLowerCase()}` : `${MES_LONGO[m]} em diante`;
+  const el = document.createElement('div'); el.className = 'bas-fe' + (menos || oculto ? ' parado' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Gasto registrado');
+  el.innerHTML = `<div class="bas-fe-in">
+    <p class="bas-fe-k">Registrado</p>
+    <p class="bas-fe-v" aria-label="${esc(txt)}"><span aria-hidden="true">${val}</span></p>
+    <p class="bas-fe-em">em ${i0 ? instIcone(inst, 'bas-fe-ic') : `<span class="bas-fe-ic cat">${basCatIc(ar)}</span>`}<b>${esc(nm)}</b></p>
+    <i class="bas-fe-esp cima"></i><div class="bas-fe-palco" aria-hidden="true"><i class="bas-fe-halo"></i><i class="bas-fe-aro"></i><span class="bas-fe-bola"><svg viewBox="0 0 52 52"><path d="M15 27l7.5 7.5L38 19"/></svg></span></div>
+    <dl class="bas-fe-c">${linha('Categoria', esc(ar))}${linha('Pago com', i0 ? esc(i0[1]) : 'Não informado')}${linha('Data', esc(quando))}${quemM ? linha('De quem', esc(quemM.nome || '')) : ''}</dl>
+    ${lim}${nota ? `<p class="bas-fe-lim">${esc(nota)}</p>` : ''}
+    <i class="bas-fe-esp"></i><button type="button" class="bas-fe-bt">Concluir</button></div>`;
+  let pushed = false; let fechado = false;
+  const onPop = () => fecha(true);
+  const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecha(); } };
+  function fecha(doPop) { if (fechado) return; fechado = true; removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true);
+    if (pushed && !doPop && history.state && history.state.basFe) history.back();
+    el.classList.add('sai'); setTimeout(() => el.remove(), menos ? 0 : 320); }
+  el.querySelector('.bas-fe-bt').addEventListener('click', () => { basSom('toque'); fecha(); });
+  addEventListener('keydown', onKey, true);
+  // o voltar do formulário (history.back de basFechar) chega antes; só então a tela ganha a sua entrada no histórico
+  setTimeout(() => { if (fechado) return; history.pushState({ bas: basPilha().length, basFe: 1 }, ''); pushed = true; addEventListener('popstate', onPop); }, 200);
+  // arrastar para baixo: segue o dedo; mais de 120 px ou um puxão rápido fecha, senão volta
+  let y0 = null, t0 = 0, dy = 0;
+  el.addEventListener('pointerdown', (e) => { if (e.target.closest('button')) return; y0 = e.clientY; t0 = performance.now(); dy = 0; el.classList.add('arr'); });
+  el.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); el.style.transform = `translateY(${dy}px)`; el.style.opacity = String(1 - Math.min(.5, dy / 600)); });
+  const solta = () => { if (y0 == null) return; const rapido = dy / Math.max(1, performance.now() - t0) > .6; y0 = null; el.classList.remove('arr');
+    if (dy > 120 || (rapido && dy > 30)) { el.style.transform = `translateY(${innerHeight}px)`; fecha(); } else { el.style.transform = ''; el.style.opacity = ''; } };
+  el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta);
+  document.body.appendChild(el); basRetorno('pago');
+  return el;
+}
 // tela de sucesso, tela cheia azul. Gasto: o Cifrão vem jogado de baixo, gira e vira moeda no alto, pisca e cai de volta.
 // Investimento: jogado para cima, vira seta no meio do caminho e sai por cima. A tela espera o OK. Depois o OK. Movimento reduzido: só o OK.
 let BAS_FESTA_T = 0;
@@ -4426,6 +4478,7 @@ function basSalvar(f) {
     // gasto ou investimento novo ganha a tela de sucesso; edições e o resto seguem no aviso
     const festa = ['gasto', 'conta', 'conta-f'].includes(t.t) && msg && !/atualizado/.test(msg) ? 'gasto' : t.t === 'aporte' && /^Aporte registrado em/.test(msg || '') ? 'inv' : t.t === 'entrada' && msg === 'Entrada anotada.' ? 'ent' : '';
     if (festa) { const v = val(t.t === 'conta-f' && d.modo === 'parc' ? 'total' : 'valor'); const onde = (d.desc || d.nome || d.area || '').trim();
+      if (festa === 'gasto') return basGastoFeito({ valor: v, nome: onde, inst: d.inst || '', area: (d.areaNova || '').trim() || d.area || (t.t === 'conta-f' ? 'Contas' : 'Outros'), data: d.tipo === 'uma' ? d.data : '', quem: d.pessoa || '', nota: /^Conta /.test(msg) ? msg : '' });
       basFesta(festa, festa === 'inv' ? 'Investimento registrado' : festa === 'ent' ? (onde ? `Entrada anotada: ${onde}` : 'Entrada anotada') : onde ? `Gasto anotado em ${onde}` : 'Gasto anotado', festa === 'inv' || (festa !== 'ent' && msg !== 'Gasto anotado.') ? msg : festa === 'ent' ? 'Mais dinheiro no seu mês.' : '', v > 0 ? v : 0); } else if (msg) toast(msg); };
   switch (t.t) {
     case 'gasto': case 'conta': return basSalvarGasto(f, d, t, ok);
