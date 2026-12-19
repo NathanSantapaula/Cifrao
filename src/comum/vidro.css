@@ -84,9 +84,9 @@ body {
     radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, var(--vd-azul) 50%, transparent), transparent 70%), radial-gradient(70% 120% at 100% 100%, color-mix(in srgb, var(--vd-azul) 45%, transparent), transparent 70%), color-mix(in srgb, var(--vd-azul) 40%, rgba(4, 6, 24, .68)) !important;
   -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .3), inset 0 -12px 22px -14px color-mix(in srgb, var(--vd-azul) 45%, transparent), 0 14px 28px -18px color-mix(in srgb, var(--vd-azul) 55%, transparent) !important; }
-:root[data-theme="light"]:root:root:root:root:root:root body :is(.btn.primary, .bas-sn-bt.prim) { color: color-mix(in srgb, var(--vd-azul) 70%, #000) !important; border-color: rgba(255, 255, 255, .8) !important;
-  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, var(--vd-rf)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), radial-gradient(38% 60% at 55% 0%, rgba(255, 255, 255, .7), transparent 72%), radial-gradient(80% 120% at 0% 0%, color-mix(in srgb, var(--vd-azul) 22%, transparent), transparent 70%), color-mix(in srgb, var(--vd-azul) 16%, rgba(255, 255, 255, .55)) !important;
-  box-shadow: inset 0 1px 1px #fff, inset 0 -1px 1px rgba(255, 255, 255, .5), 0 14px 28px -18px color-mix(in srgb, var(--vd-azul) 45%, transparent) !important; }
+:root[data-theme="light"]:root:root:root:root:root:root body :is(.btn.primary, .bas-sn-bt.prim) { color: #fff !important; border-color: color-mix(in srgb, var(--vd-azul) 60%, #fff) !important;
+  background: linear-gradient(115deg, transparent calc(var(--r, 130) * 1% - 30%), rgba(255, 255, 255, calc(var(--vd-rf) * 2)) calc(var(--r, 130) * 1%), transparent calc(var(--r, 130) * 1% + 30%)), linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, 0) 52%), linear-gradient(180deg, color-mix(in srgb, var(--vd-azul) 82%, #6f86ff), var(--vd-azul)) !important;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, .55), inset 0 -8px 16px -10px rgba(2, 4, 15, .45), 0 14px 28px -16px color-mix(in srgb, var(--vd-azul) 70%, transparent) !important; }
 
 /* widgets do Início todos iguais: sem o brilho colorido próprio no canto (Cartão, Gasto e Entrou do mês, Patrimônio) */
 :root body .card.bas-wg::before { content: none !important; }

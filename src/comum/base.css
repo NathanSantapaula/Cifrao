@@ -4787,3 +4787,6 @@ html:has(.mfa-tela), body:has(.mfa-tela) { background: #02040f; overflow: hidden
 @media (prefers-reduced-motion: reduce) { .mfa-tela.sai { animation-duration: .2s; } .mfa-tela.ok .mfa-cif { animation: none; } }
 .mfa-pts { inset: 0; } .mfa-aur { left: 0; right: 0; width: auto; margin-left: 0; }
 
+
+/* Voltar do login e do cadastro: a seta aponta para trás (o estilo tinha sumido) */
+.back-seta { display: inline-grid; margin-right: 6px; } .back-seta svg { width: 16px; height: 16px; transform: rotate(180deg); }
