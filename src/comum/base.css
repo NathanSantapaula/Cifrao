@@ -2514,7 +2514,7 @@ button.wg-ic:active { transform: scale(.92); }
   .card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .cc-empty, .locked, .popover, .sheet, dialog, .wg-barra, .side, .tabbar, .toast, .hero-card, .goal-card { -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
 @media (prefers-contrast: more) {
-  .card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .popover, .sheet, dialog { background: var(--surface); border: 1px solid var(--ink-3); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .card, .stat, .kpi, .lcat, .step, .obj-card, .pf-card, .popover, .sheet, dialog { border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent); }
 }
 /* sem contorno no vidro em nenhum tema (inclusive o personalizado, que define o próprio --rim): a separação fica com a sombra */
 :root { --rim: linear-gradient(transparent, transparent) !important; }
