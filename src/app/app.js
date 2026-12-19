@@ -4281,7 +4281,7 @@ function basTelaConfig() {
     ${basCfH('Alertas')}<ul class="card bas-cf-l">${basCfLi(basIr('config-not'), '#FF9F43', I_CF.not, 'Notificações', c.push ? `${nAv} ${nAv === 1 ? 'aviso ligado' : 'avisos ligados'}` : 'Pausadas')}</ul>
     ${basCfH('Privacidade e segurança')}<ul class="card bas-cf-l">${basCfLi(basIr('config-priv'), '#34C759', I_CF.priv, 'Privacidade', S.privado ? 'Valores escondidos · Seus dados' : 'Valores à mostra · Seus dados')}
       ${basCfLi(basIr('config-seg'), '#5B8CFF', I_CF.seg, 'Segurança', 'Sessão e conta')}</ul>
-    ${basCfH('Conexões')}<ul class="card bas-cf-l">${basCfLi(basIr('conexoes'), '#8B5CF6', CX_ITENS[5][3], 'Outras contas', 'Agenda, e-mail, Drive, Planilhas, Notion e IAs · em breve')}</ul>`;
+    ${basCfH('Conexões')}<ul class="card bas-cf-l">${basCfLi(basIr('conexoes'), '#8B5CF6', CX_IC.brilho, 'Outras contas', 'Outras IAs, Agenda, e-mail, Drive e mais')}</ul>`;
   return basCfPg('', 'Configurações', 'Deixe o Cifrão com a sua cara.', hero, folha);
 }
 // cores: uma fileira de mini telas (todas, cada aba e cada tela) com a cor que cada uma vai ter; toca numa e escolhe a cor embaixo
