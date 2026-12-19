@@ -66,6 +66,28 @@ public class NativoPlugin extends Plugin {
         } catch (Exception e) { call.resolve(); }
     }
 
+    // ícone da tela inicial: liga o alias .Icone<Id> pedido (id vazio = Padrao) e desliga os outros; sem id só diz qual está ligado.
+    // Os aliases vêm do manifesto, então ícone novo não muda este código.
+    @PluginMethod
+    public void icone(PluginCall call) {
+        PackageManager pm = getContext().getPackageManager(); String pkg = getContext().getPackageName(); String base = pkg + ".Icone";
+        String id = call.getString("id"); String quer = id == null ? null : base + (id.isEmpty() ? "Padrao" : id.substring(0, 1).toUpperCase() + id.substring(1));
+        try {
+            android.content.pm.ActivityInfo[] acts = pm.getPackageInfo(pkg, PackageManager.GET_ACTIVITIES | PackageManager.MATCH_DISABLED_COMPONENTS).activities;
+            boolean existe = false; for (android.content.pm.ActivityInfo a : acts) if (a.name.equals(quer)) existe = true;
+            if (quer != null && !existe) { call.reject("ícone desconhecido"); return; }
+            String atual = "";
+            for (android.content.pm.ActivityInfo a : acts) {
+                if (!a.name.startsWith(base)) continue;
+                android.content.ComponentName cn = new android.content.ComponentName(pkg, a.name);
+                if (quer != null) pm.setComponentEnabledSetting(cn, a.name.equals(quer) ? PackageManager.COMPONENT_ENABLED_STATE_ENABLED : PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+                int st = pm.getComponentEnabledSetting(cn);
+                if (st == PackageManager.COMPONENT_ENABLED_STATE_ENABLED || (st == PackageManager.COMPONENT_ENABLED_STATE_DEFAULT && a.enabled)) atual = a.name.substring(base.length());
+            }
+            JSObject r = new JSObject(); r.put("atual", "Padrao".equals(atual) ? "" : atual.toLowerCase()); call.resolve(r);
+        } catch (Exception e) { call.reject("não deu para trocar o ícone"); }
+    }
+
     // permissão de notificação (Android 13+), pedida quando o cliente liga a captura de gastos
     @PluginMethod
     public void pedirAvisos(PluginCall call) {

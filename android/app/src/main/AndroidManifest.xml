@@ -17,11 +17,6 @@
             android:launchMode="singleTask"
             android:exported="true">
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
             <!-- link cifrao://capturar?valor=...&loja=...&cartao=... (captura de gasto por atalho) -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -42,10 +37,43 @@
                 <data android:mimeType="application/octet-stream" />
             </intent-filter>
 
+        </activity>
+
+        <!-- ícone na tela inicial: um alias por ícone (.Icone<Id>), só um ligado; o app troca por NativoPlugin.icone.
+             Ícone novo: python docs/icones/icone_app.py <id> <png> <cor> e mais um alias igual, desligado. -->
+        <activity-alias android:name=".IconePadrao" android:targetActivity=".MainActivity" android:enabled="true" android:exported="true"
+            android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/title_activity_main">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
             <!-- segurar o ícone: Novo gasto, Nova entrada, Investir e Assistente -->
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
-
-        </activity>
+        </activity-alias>
+        <activity-alias android:name=".IconePreto" android:targetActivity=".MainActivity" android:enabled="false" android:exported="true"
+            android:icon="@mipmap/ic_launcher_preto" android:roundIcon="@mipmap/ic_launcher_preto_round" android:label="@string/title_activity_main">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".IconeVidro" android:targetActivity=".MainActivity" android:enabled="false" android:exported="true"
+            android:icon="@mipmap/ic_launcher_vidro" android:roundIcon="@mipmap/ic_launcher_vidro_round" android:label="@string/title_activity_main">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
+        <activity-alias android:name=".IconeBranco" android:targetActivity=".MainActivity" android:enabled="false" android:exported="true"
+            android:icon="@mipmap/ic_launcher_branco" android:roundIcon="@mipmap/ic_launcher_branco_round" android:label="@string/title_activity_main">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
+        </activity-alias>
 
         <!-- captura de gastos: lê as notificações de compra dos bancos; o cliente liga em Acesso a notificações -->
         <service

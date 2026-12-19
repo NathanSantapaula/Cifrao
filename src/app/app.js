@@ -4289,6 +4289,28 @@ const basCeu = (noite) => `<span class="bas-cf-ceu${noite ? ' noite' : ''}" aria
 // ícone do Seu Cifrão: um rostinho (corpo redondo com os dois olhos em pílula vazados)
 const BAS_IC_CIF = ic('<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3c5.1 0 8.5 3.3 8.5 8.7 0 5.6-3.6 9.3-8.5 9.3s-8.5-3.7-8.5-9.3C3.5 6.3 6.9 3 12 3Zm-2.7 6.3c-.75 0-1.35.6-1.35 1.35v2.5a1.35 1.35 0 0 0 2.7 0v-2.5c0-.75-.6-1.35-1.35-1.35Zm5.4 0c-.75 0-1.35.6-1.35 1.35v2.5a1.35 1.35 0 0 0 2.7 0v-2.5c0-.75-.6-1.35-1.35-1.35Z"/>');
 const basCifResumo = () => { const o = cifOpcoes(); return [VOZES[tomAtual()].nome, o.chapeu ? 'Boina' : '', o.gravata ? 'Gravata' : ''].filter(Boolean).join(' · '); };
+// Ícone do app na tela inicial do celular. Ícone novo: python docs/icones/icone_app.py <id> <png> <cor>, um activity-alias
+// .Icone<Id> no AndroidManifest.xml e uma linha aqui (id vazio = o ícone principal; o iPhone acha o conjunto Icone<Id> sozinho)
+const BAS_ICONES = [{ id: '', nome: 'Azul Cifrão', img: 'assets/img/icon-512.png' }, { id: 'preto', nome: 'Preto', img: 'assets/img/icon-preto-512.png' },
+  { id: 'vidro', nome: 'Vidro', img: 'assets/img/icon-vidro-512.png' }, { id: 'branco', nome: 'Branco', img: 'assets/img/icon-branco-512.png' }];
+const I_ICONE = ic('<rect x="4" y="4" width="16" height="16" rx="5"/><path d="M9 9.5h6M9 14.5h4"/>');
+const basIconeNome = () => (S.basIcone == null ? 'Azul Cifrão' : (BAS_ICONES.find((x) => x.id === S.basIcone) || BAS_ICONES[0]).nome);
+const basIconeNativo = () => (typeof nativoPl === 'function' && nativoPl() && nativoPl().icone ? nativoPl() : null);
+const basIconeCorpo = () => { const sel = S.basIconeSel != null ? S.basIconeSel : S.basIcone || ''; return BAS_ICONES.map((o) => `<button class="bas-ico-c" data-act="bas-icone-sel" data-v="${o.id}" aria-pressed="${o.id === sel}"><img src="${o.img}" alt="" width="64" height="64" loading="lazy"><b>${esc(o.nome)}</b></button>`).join(''); };
+function basIconePop() {
+  document.querySelector('.bas-gp')?.remove(); const P = basIconeNativo(); S.basIconeSel = null;
+  const w = document.createElement('div'); w.className = 'bas-gp bas-ico'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Ícone do app');
+  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
+    <h3 class="bas-filt-h">Ícone do app</h3><p class="bas-ico-sub">Escolha como o Cifrão aparece na tela inicial do celular.</p>
+    <div class="bas-ico-g" role="group" aria-label="Ícones">${basIconeCorpo()}</div>
+    <button class="bas-filt-ok bas-ico-ok" data-act="bas-icone-ok">Salvar</button></div>`;
+  document.body.appendChild(w); basSom('toque'); basGpArrastar(w); requestAnimationFrame(() => w.classList.add('on'));
+  if (P) P.icone({}).then((r) => { S.basIcone = r && r.atual || ''; if (S.basIconeSel == null) { const g = w.querySelector('.bas-ico-g'); if (g) g.innerHTML = basIconeCorpo(); } }).catch(() => {});
+}
+async function basIconeSalvar() {
+  const P = basIconeNativo(); const id = S.basIconeSel != null ? S.basIconeSel : S.basIcone || ''; if (!P) { S.basIcone = id; basGastoFechar(); return; } // fora do app (teste) só guarda a escolha na sessão
+  try { const r = await P.icone({ id }); S.basIcone = r && r.atual != null ? r.atual : id; basGastoFechar(); basSom('ok'); toast(`Ícone trocado para ${basIconeNome()}.`); render(); } catch (e) { toast('Não deu para trocar o ícone agora.'); }
+}
 function basTelaConfig() {
   const p = S.profile.prefs; const c = basCf(); const t = p.tema || 'auto'; const noite = basEscuro(); const k = typeof temaCustom === 'function' ? temaCustom() : { cor: '' };
   const cor = (t === 'custom' || (t === 'auto' && p.manual === 'custom')) && k.cor ? ((CORES_DESTAQUE.find(([x]) => x.toLowerCase() === k.cor.toLowerCase()) || [])[1] || 'Sua cor') : 'Azul Cifrão';
@@ -4296,6 +4318,7 @@ function basTelaConfig() {
   const hero = `<button class="bas-cf-modo" data-act="bas-cf-modo" role="switch" aria-checked="${noite}" aria-label="Modo escuro"><span class="bas-cf-mic" aria-hidden="true">${noite ? I_CF.lua : I_CF.sol}</span>
     <span class="bas-cf-mt"><b>${noite ? 'Modo escuro' : 'Modo claro'}</b><small>${t === 'auto' ? 'Automático, segue o celular' : noite ? 'Toque para o claro' : 'Toque para o escuro'}</small></span>${basCeu(noite)}</button>`;
   const folha = `${basCfH('Personalização')}<ul class="card bas-cf-l">${basCfLi(basIr('config-cif'), '#FF8A4C', BAS_IC_CIF, 'Seu Cifrão', basCifResumo())}${basCfLi(basIr('config-barra'), '#3E6BFF', BAS_IC.inicio, 'Barra de navegação', basBarraResumo())}${basCfLi(basIr('config-ap'), '#8B7CFF', I_CF.ap, 'Aparência', `${c.topo === 'tema' ? 'Topo na cor do tema' : 'Topo azul'} · Texto ${BAS_TEXTO.find((x) => x[0] === c.texto)[1].toLowerCase()} · ${BAS_CANTOS.find((x) => x[0] === c.cantos)[1]}`)}
+      ${basCfLi('data-act="bas-icone"', '#1428F5', I_ICONE, 'Ícone do app', basIconeNome())}
       ${basCfLi(basIr('config-id'), '#3EA6FF', I_CF.id, 'Idioma', `<span translate="no">${esc((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1])}</span>`)}</ul>
     ${basCfH('Alertas')}<ul class="card bas-cf-l">${basCfLi(basIr('config-not'), '#FF9F43', I_CF.not, 'Notificações', c.push ? `${nAv} ${nAv === 1 ? 'aviso ligado' : 'avisos ligados'}` : 'Pausadas')}</ul>
     ${basCfH('Privacidade e segurança')}<ul class="card bas-cf-l">${basCfLi(basIr('config-priv'), '#34C759', I_CF.priv, 'Privacidade', S.privado ? 'Valores escondidos · Seus dados' : 'Valores à mostra · Seus dados')}
@@ -4361,7 +4384,8 @@ function basTelaConfigAp() {
     ${basApCores(c)}
     ${basCfH('Tamanho do texto', BAS_TEXTO.find((x) => x[0] === c.texto)[1])}<div class="bas-ap-tx" role="group" aria-label="Tamanho do texto">${BAS_TEXTO.map(([v, n, px]) => `<button data-act="bas-cf" data-k="texto" data-v="${v}" aria-label="${n}" aria-pressed="${c.texto === v}"><span style="font-size:${px}px">Aa</span></button>`).join('')}</div>
     <ul class="card bas-cf-l bas-cf-facil">${basCfLi('', '#34C759', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 18 9 6l5 12M5.8 14h6.4M16 18v-6M16 12a3 3 0 1 1 3 3h-3"/></svg>', 'Leitura fácil', 'Letra maior, botões com nome e sem animação', basCfSw('bas-cf-sw', c.facil, 'Leitura fácil', ' data-k="facil"'))}</ul>
-    ${basCfH('Estilo', BAS_CANTOS.find((x) => x[0] === c.cantos)[1])}<div class="bas-ap-op" role="group" aria-label="Estilo dos cantos">${BAS_CANTOS.map(([v, n]) => `<button data-act="bas-cf" data-k="cantos" data-v="${v}" aria-pressed="${c.cantos === v}"><span class="bas-ap-mk st ${v}" aria-hidden="true"><i class="ac"></i></span>${n}</button>`).join('')}</div>`;
+    ${basCfH('Estilo', BAS_CANTOS.find((x) => x[0] === c.cantos)[1])}<div class="bas-ap-op" role="group" aria-label="Estilo dos cantos">${BAS_CANTOS.map(([v, n]) => `<button data-act="bas-cf" data-k="cantos" data-v="${v}" aria-pressed="${c.cantos === v}"><span class="bas-ap-mk st ${v}" aria-hidden="true"><i class="ac"></i></span>${n}</button>`).join('')}</div>
+    ${basCfH('Ícone do app')}<ul class="card bas-cf-l">${basCfLi('data-act="bas-icone"', '#1428F5', I_ICONE, 'Ícone na tela inicial', basIconeNome())}</ul>`;
   return basCfPg('bas-pg-ap', 'Aparência', 'O app muda na hora, enquanto você escolhe.', hero, folha);
 }
 function basTelaConfigId() {
@@ -4638,6 +4662,9 @@ function basAcao(act, ds, el) {
     case 'bas-ccn-banco': if (instDe(ds.v)) { S.basCcNovo = ds.v; basSom('toque'); render(); } return true;
     case 'bas-ccn-ok': if (instDe(ds.id)) { instMinhaAlternar(ds.id, true); S.basCcNovo = null; basRetorno('ok'); basFechar(); toast(`Cartão ${instDe(ds.id)[1]} adicionado.`); } return true;
     case 'bas-gp-fechar': basGastoFechar(); return true;
+    case 'bas-icone': basIconePop(); return true;
+    case 'bas-icone-sel': S.basIconeSel = el.dataset.v || ''; basSom('toque'); document.querySelectorAll('.bas-ico-c').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.basIconeSel))); return true;
+    case 'bas-icone-ok': basIconeSalvar(); return true;
     case 'bas-gfoto-tira': { const g = { ...(S.profile.gastoFotos || {}) }; delete g[ds.k]; S.profile.gastoFotos = g; touch('profile'); basSom('toque'); basGfTroca(el.closest('.bas-gp-ic'), '', ds.k); render(); return true; }
     case 'bas-cat-mes': case 'bas-cat-inst': { const t = basPilha()[basPilha().length - 1]; if (t) { if (act === 'bas-cat-mes') t.m = +ds.m; else t.inst = ds.v; } basSom('toque'); render(); return true; }
     case 'bas-gm-pop': S.basGmAno = null; S.basGmMes = ds.m != null ? +ds.m : null; basGmPop(); return true;
