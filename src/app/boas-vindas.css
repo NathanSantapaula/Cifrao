@@ -91,7 +91,7 @@
 .bv-arraste.sai { opacity: 0; }
 @keyframes bv-arr { 50% { translate: 8px 0; } }
 @media (prefers-reduced-motion: reduce) { .bv-ab-b, .bv-arraste i { animation: none; } }
-.bv-tela-ab { gap: 10px; padding-bottom: 12vh; }
+.bv-tela-ab { gap: 10px; padding-bottom: 4vh; }
 .bv-tela-ab p { font-size: 14px; max-width: 24ch; color: rgba(255, 255, 255, .62); }
 .bv-ab-logo { width: min(48vw, 200px); }
 
@@ -135,8 +135,10 @@
 @media (prefers-reduced-motion: reduce) { .bv-fid, .bv-fid-prog circle.on, .bv-fid-b.carrega i { transition: none; animation: none; } }
 /* boas-vindas sempre sobre o azul da marca, nos três temas: logo branca e botões fixos (o tema claro apagava os dois) */
 .bv-marca { --ink: #fff; color: #fff; }
-:root:root:root:root:root:root:root body .bv .bv-acoes .btn { height: 54px; border-radius: 999px; font-weight: 600; font-size: 17px; letter-spacing: -0.01em; }
-:root:root:root:root:root:root:root body .bv .bv-acoes .btn.primary { background: linear-gradient(180deg, #fff, #e9edff) !important; color: #050a36 !important; border: 1px solid #fff !important;
-  box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(5, 10, 54, .08), 0 14px 32px -10px rgba(2, 4, 15, .7) !important; }
-:root:root:root:root:root:root:root body .bv .bv-acoes .btn.ghost { background: rgba(255, 255, 255, .1) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .22) !important;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+
+/* Boas-vindas: olhos brancos nos Cifrões coloridos e botões chapados (branco sólido + texto), por cima do vidro do app */
+.bv .cifrao [data-le], .bv .cifrao [data-re] { fill: #fff !important; }
+:root:root:root:root:root:root:root body .bv .bv-acoes .btn.primary { background: #fff !important; color: #0B1020 !important; border: 0 !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .25) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+:root:root:root:root:root:root:root body .bv .bv-acoes .btn.ghost { background: transparent !important; color: #fff !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+:root:root:root:root:root:root:root body .bv .bv-acoes .btn::before, :root:root:root:root:root:root:root body .bv .bv-acoes .btn::after { display: none !important; }
+
