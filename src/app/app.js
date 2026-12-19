@@ -739,7 +739,7 @@ function basInvestir() {
     secs.feitos = basSecao(`Investido ${esc(basJanFrase())}`, '', `<div class="card bas-inv-bl">${ativos.length ? `<ul class="bas-ativ">${top.map(([a, v], i) => basRow(basIr('ativo', { id: a.id }), basSemClasse(a) ? BAS_SC_IC : esc(basIniciais(basNomeAt(a))), esc(basNomeAt(a)), v < 0 ? 'Resgate' : E.norm(a.classe) === E.norm(a.nome) ? '' : esc(a.classe || ''), `<b class="${v < 0 ? 'neg' : 'pos'}">${v < 0 ? '−' : '+'}${basCent(Math.abs(v))}</b>`, PAL[i % 6])).join('')}</ul>` : vazio}${bt}</div>`); }
   // Investimento: pílula compacta na linha do período (aportar, resgatar ou importar ficam na tela que ela abre)
   const patrTopo = secs.patr || ''; delete secs.patr;
-  return `<div class="bas-pg bas-pg-i"><div class="bas-gt-bg bas-pt-bg">${basTopo()}${patrTopo}</div><div class="bas-gt-folha">${extras ? `<div class="bas-pg-per bas-pt-acoes">${extras}</div>` : ''}${basOrdenar('investir', secs)}<p class="bas-disc keep">Valores a custo, sem cotação de mercado.</p></div></div>`;
+  return `<div class="bas-pg bas-pg-i"><div class="bas-gt-bg bas-pt-bg">${basTopo()}${patrTopo}</div><div class="bas-gt-folha">${extras ? `<div class="bas-pg-per bas-pt-acoes">${extras}</div>` : ''}${basOrdenar('investir', secs)}${temRecurso('carteira') && cartModel().items.some((i) => i.aoVivo) ? '' : '<p class="bas-disc keep">Valores a custo, sem cotação de mercado.</p>'}</div></div>`;
 }
 // o gráfico do patrimônio segue o dedo (manipulação direta): o mês mais perto do toque aparece em cima, sem redesenhar
 const BAS_EV_COR = [[0, [61, 139, 255]], [0.55, [56, 214, 255]], [1, [150, 248, 255]]];
