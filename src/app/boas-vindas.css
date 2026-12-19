@@ -45,7 +45,7 @@
 .bv-moedas::after { content: ''; position: absolute; left: 12%; right: 12%; bottom: -6px; height: 26px; border-radius: 50%; z-index: 0;
   background: radial-gradient(closest-side, rgba(120, 150, 255, .45), rgba(28, 60, 240, .18) 55%, transparent); filter: blur(6px); }
 .bv-moeda { --bv-p: 0deg; --a: calc(var(--bv-p) + var(--i) * 45deg); --z: cos(var(--a)); position: absolute; left: 50%; top: 50%; width: 88px; height: 88px; margin: -44px 0 0 -44px;
-  transform: translateX(calc(sin(var(--a)) * 104px)) scale(calc(.68 + var(--z) * .32)); /* fila reta, como a referência: sem subir nem inclinar */
+  transform: translate(calc(sin(var(--a)) * 104px), calc(var(--z) * 16px + sin(var(--a)) * 12px)) rotate(calc(sin(var(--a)) * -8deg)) scale(calc(.68 + var(--z) * .32)); /* órbita em elipse inclinada, como a referência: a da frente desce, as de trás sobem, a da esquerda fica mais alta e cada moeda gira um pouco */
   filter: blur(calc((1 - var(--z)) * 1.6px)) brightness(calc(.86 + var(--z) * .14)); z-index: calc(10 + var(--z) * 10); /* sem round(): o Safari antigo ignora e embaralha a ordem */
   animation: bv-anel 16s linear infinite; }
 .bv-mc { position: relative; display: grid; place-items: center; overflow: hidden; width: 100%; height: 100%; border-radius: 50%; background: var(--ib);
