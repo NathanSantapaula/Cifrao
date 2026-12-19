@@ -201,6 +201,7 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "widget", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "compartilhado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "atalhoPendente", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "icone", returnType: CAPPluginReturnPromise),
     ]
     weak var tela: NativoViewController?
 
@@ -255,6 +256,22 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         let dedo = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         let tipo = ctx.biometryType == .faceID ? "face" : (dedo ? "digital" : "")
         call.resolve(["ok": ok, "dedo": dedo, "tipo": tipo])
+    }
+
+    // ícone da tela inicial: id vazio = o principal (AppIcon); outro = o conjunto Icone<Id> do Assets.xcassets
+    // (entra no app por ASSETCATALOG_COMPILER_INCLUDE_ALL_APPICON_ASSETS). Sem id só diz qual está valendo.
+    @objc func icone(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            let app = UIApplication.shared
+            let atual = { () -> String in let n = app.alternateIconName ?? ""; return n.hasPrefix("Icone") ? String(n.dropFirst(5)).lowercased() : "" }
+            guard let id = call.getString("id") else { call.resolve(["atual": atual()]); return }
+            guard app.supportsAlternateIcons else { call.reject("este aparelho não troca o ícone"); return }
+            let nome: String? = id.isEmpty ? nil : "Icone" + id.prefix(1).uppercased() + id.dropFirst()
+            if app.alternateIconName == nome { call.resolve(["atual": atual()]); return }
+            app.setAlternateIconName(nome) { erro in
+                DispatchQueue.main.async { if let e = erro { call.reject(e.localizedDescription) } else { call.resolve(["atual": atual()]) } }
+            }
+        }
     }
 
     // dados do widget da tela inicial (ver CifraoWidget/CifraoWidget.swift)
