@@ -6630,3 +6630,59 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
 /* o alto dos dígitos se desfaz nas faíscas: a borda de cima do número fica mais leve, com grão (máscara), e as faíscas saem dali */
 .bas-gf-vin.fai-on input { -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .25) 14%, rgba(0, 0, 0, .7) 30%, #000 46%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .25) 14%, rgba(0, 0, 0, .7) 30%, #000 46%); }
 .bas-fai { position: absolute; left: 0; pointer-events: none; z-index: 2; }
+
+/* ===== Cartão novo: "Preparando seu cartão" (basCartaoPronto). O rascunho em traços e pontinhos se monta da esquerda
+   para a direita (--p de 0 a 1), depois o cartão de verdade acende com halo na cor dele, brilho que passa e inclinação. ===== */
+.bas-ccp .bas-gp-f { color: var(--ink); text-align: center; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); overflow-x: hidden; }
+.bas-ccp-x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2);
+  background: color-mix(in srgb, var(--ink) 8%, transparent); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 300ms ease 300ms; }
+.bas-ccp-x svg { width: 14px; height: 14px; }
+.bas-ccp-t { display: grid; margin: 10px 0 0; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
+.bas-ccp-t span { grid-area: 1 / 1; transition: opacity 360ms ease, transform 460ms cubic-bezier(.2, .9, .2, 1), filter 360ms ease; }
+.bas-ccp-t span:first-child { color: var(--ink-2); }
+.bas-ccp-t span + span { opacity: 0; transform: translateY(8px); filter: blur(4px); }
+.bas-ccp-palco { position: relative; display: grid; place-items: center; height: clamp(200px, 56vw, 236px); margin: 6px -18px 0; perspective: 900px; }
+.bas-ccp-c { --p: 0; position: relative; width: min(300px, 74vw); aspect-ratio: 316 / 200; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 500ms cubic-bezier(.2, .9, .2, 1); }
+.bas-ccp-real { position: absolute; left: 50%; top: 50%; width: 63.3%; transform: translate(-50%, -50%) rotate(-90deg); opacity: 0; filter: blur(6px) saturate(.4) brightness(1.6);
+  transition: opacity 520ms ease, filter 700ms cubic-bezier(.2, .9, .2, 1); }
+.bas-ccp-real .bas-cr { border-radius: 16px; }
+/* o rascunho: pontinhos (como gravura) e traços finos, revelados por um corte que anda com --p */
+.bas-ccp-r { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--ink-3); clip-path: inset(-2px calc((1 - var(--p)) * 100%) -2px -2px);
+  transition: opacity 420ms ease, filter 420ms ease; }
+.bas-ccp-pt { fill: url(#ccp-pt); } .bas-ccp-r pattern circle { fill: currentColor; opacity: .75; }
+.bas-ccp-arc circle { fill: none; stroke: currentColor; stroke-width: .7; opacity: .35; }
+.bas-ccp-tr { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; opacity: .9; }
+.bas-ccp-tr > rect:first-child { fill: color-mix(in srgb, var(--surface) 40%, transparent); }
+/* a borda de luz que anda na frente do corte, como o fio que imprime */
+.bas-ccp-luz { position: absolute; top: -6%; bottom: -6%; left: calc(var(--p) * 100%); width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none;
+  background: linear-gradient(transparent, var(--cb) 20%, color-mix(in srgb, var(--cb) 40%, #fff) 50%, var(--cb) 80%, transparent);
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--cb) 60%, transparent); opacity: calc(min(1, var(--p) * 12) * min(1, (1 - var(--p)) * 30)); }
+.bas-ccp-halo { position: absolute; left: 50%; top: 50%; width: min(300px, 74vw); aspect-ratio: 316 / 200; border-radius: 26px; transform: translate(-50%, -50%) scale(.9); opacity: 0; pointer-events: none;
+  background: color-mix(in srgb, var(--cb) 70%, #fff); filter: blur(26px); }
+.bas-ccp-p { margin: 4px 0 0; font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums; transition: opacity 260ms ease; }
+.bas-ccp-p b { color: var(--ink); font-weight: 700; }
+.bas-ccp-n { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -18px 0 0; font-size: 14px; color: var(--ink-2); opacity: 0; transform: translateY(6px);
+  transition: opacity 400ms ease 260ms, transform 500ms cubic-bezier(.2, .9, .2, 1) 260ms; }
+.bas-ccp-n .inst-ic { width: 22px; height: 22px; border-radius: 7px; }
+.bas-ccp-ok { width: 100%; margin-top: 22px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 420ms ease 420ms, transform 520ms cubic-bezier(.2, .9, .2, 1) 420ms; }
+/* pronto */
+.bas-ccp.pronto .bas-ccp-t span:first-child { opacity: 0; transform: translateY(-8px); filter: blur(4px); }
+.bas-ccp.pronto .bas-ccp-t span + span { opacity: 1; transform: none; filter: none; }
+.bas-ccp.pronto .bas-ccp-r { opacity: 0; filter: blur(3px); }
+.bas-ccp.pronto .bas-ccp-real { opacity: 1; filter: none; }
+.bas-ccp.pronto .bas-ccp-halo { animation: bas-ccp-halo 1.6s cubic-bezier(.2, .8, .2, 1) forwards, bas-ccp-respira 3.2s ease-in-out 1.6s infinite; }
+.bas-ccp.pronto .bas-ccp-c { animation: bas-ccp-pousa 900ms cubic-bezier(.2, .9, .25, 1.15); }
+.bas-ccp.pronto .bas-ccp-real::after { content: ""; position: absolute; inset: 0; border-radius: 16px; pointer-events: none; mix-blend-mode: soft-light;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .85) 48%, transparent 60%) no-repeat; background-size: 250% 100%; animation: bas-ccp-brilho 1.3s ease 450ms both; }
+.bas-ccp.pronto .bas-ccp-p { opacity: 0; }
+.bas-ccp.pronto .bas-ccp-n, .bas-ccp.pronto .bas-ccp-ok { opacity: 1; transform: none; pointer-events: auto; }
+.bas-ccp.pronto .bas-ccp-x { opacity: 1; pointer-events: auto; }
+@keyframes bas-ccp-halo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.85); } 30% { opacity: .9; transform: translate(-50%, -50%) scale(1.14); } 100% { opacity: .5; transform: translate(-50%, -50%) scale(1.04); } }
+@keyframes bas-ccp-respira { 50% { opacity: .32; transform: translate(-50%, -50%) scale(1.0); } }
+@keyframes bas-ccp-pousa { 0% { transform: scale(.97); } 35% { transform: scale(1.03) rotateX(6deg) rotateY(-8deg); } 100% { transform: none; } }
+@keyframes bas-ccp-brilho { from { background-position: 120% 0; } to { background-position: -40% 0; } }
+:root[data-theme="oled"] .bas-ccp-halo { background: var(--cb); filter: blur(30px); }
+@media (prefers-reduced-motion: reduce) {
+  .bas-ccp *, .bas-ccp.pronto .bas-ccp-halo, .bas-ccp.pronto .bas-ccp-c { animation: none !important; transition: none !important; }
+  .bas-ccp.pronto .bas-ccp-halo { opacity: .45; transform: translate(-50%, -50%) scale(1.04); }
+}
