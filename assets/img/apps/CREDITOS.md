@@ -1,0 +1,11 @@
+# Logos dos apps (tela Outras contas, `src/app/conexoes.js`)
+
+Marcas dos respectivos donos, usadas só para indicar a conexão.
+
+| Arquivo | Fonte |
+|---|---|
+| gmail.svg | Wikimedia Commons, "Gmail icon (2020).svg" |
+| agenda.svg | Wikimedia Commons, "Google Calendar icon (2020).svg" |
+| drive.svg | Wikimedia Commons, "Google Drive icon (2020).svg" |
+| planilhas.svg | Wikimedia Commons, "Google Sheets 2020 Logo.svg" |
+| chatgpt.svg | Wikimedia Commons, "ChatGPT-Logo.svg" |

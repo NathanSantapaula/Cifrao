@@ -1,71 +1,63 @@
-// Outras contas (App, tela `conexoes`, aberta em Configurações › Conexões). Fiel à referência "traga o que seu
-// assistente sabe": um monte de ícones de outras IAs atrás do ícone do Cifrão, "Copiar pedido" -> "Copiado" com a
-// prancheta, Continuar / Copiar de novo. O pedido copiado é real (funciona em qualquer IA); nada é importado sozinho.
-// Continuar leva às contas (Agenda, e-mail, Drive, Planilhas, Notion): nenhuma existe ainda, cada uma explica e
-// guarda o interesse (S.profile.conexoesQuero = { id: true }). Ícones genéricos, sem logos de terceiros.
-const CX_SVG = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
-const CX_IC = {
-  brilho: CX_SVG('<path d="M12 3c.6 4.4 2.6 6.4 7 7-4.4.6-6.4 2.6-7 7-.6-4.4-2.6-6.4-7-7 4.4-.6 6.4-2.6 7-7z"/>'),
-  raios: CX_SVG('<path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6 5.6 18.4M8 3.8l8 16.4M16 3.8 8 20.2"/>'),
-  onda: CX_SVG('<path d="M3 12h2l2-5 3 10 3-12 3 10 2-5h3"/>'),
-  no: CX_SVG('<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="8" stroke-dasharray="3 3"/>'),
-  prancheta: CX_SVG('<rect x="5" y="4.5" width="14" height="16" rx="2.5"/><path d="M9 4.5V3.5h6v1M9 13l2.2 2.2L15.5 11"/>'),
-  copiar: CX_SVG('<rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
-};
-const CX_ITENS = [
-  ['agenda', 'Agenda', '#3E6BFF', CX_SVG('<rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/><text x="12" y="17.6" font-size="7" text-anchor="middle" fill="currentColor" stroke="none" font-weight="700">31</text>'),
-    'Contas e faturas entram na sua agenda, com aviso antes de vencer.'],
-  ['gmail', 'E-mail', '#EA4335', CX_SVG('<rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="m3.5 7 8.5 6.5L20.5 7"/>'),
-    'Faturas e comprovantes que chegam no e-mail viram gastos para você só confirmar.'],
-  ['drive', 'Drive', '#F5B400', CX_SVG('<path d="M8.5 4h7l5.5 9.5-3.5 6H6.5L3 13.5z"/><path d="M8.5 4 12 10.2M3 13.5h11.5M21 13.5 17.5 19.5"/>'),
-    'Seus backups e relatórios guardados direto numa pasta sua.'],
-  ['planilhas', 'Planilhas', '#1FA463', CX_SVG('<rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 9h8M8 13h8M8 17h8M12 9v8"/>'),
-    'Seus gastos e investimentos numa planilha que se atualiza sozinha.'],
-  ['notion', 'Notion', '#2B2B30', CX_SVG('<rect x="4.5" y="3.5" width="15" height="17" rx="2.5"/><path d="M9 16V8l6 8V8"/>'),
-    'Um resumo do mês na sua página de anotações, para planejar junto.'],
+// Outras contas (App, tela `conexoes`, aberta em Configurações › Conexões). Fiel à referência pedida pelo Nathan:
+// 1) escolher onde conectar: os ícones dos apps em vidro, atrás do ícone do Cifrão, e a grade para escolher;
+// 2) o app escolhido desliza para o lado do Cifrão, com o que a conexão vai fazer.
+// Nenhuma conexão existe ainda: o botão só guarda o interesse (S.profile.conexoesQuero = { id: true }).
+// A troca de passo não redesenha o topo: as peças deslizam por transição CSS (cxIr).
+const CX_APPS = [
+  ['gmail', 'Gmail', '@',
+    'Faturas, boletos e comprovantes que chegam no e-mail', ['Lê só e-mails de bancos, lojas e faturas', 'Cada compra vira um gasto para você confirmar', 'Avisa quando chega uma conta nova']],
+  ['agenda', 'Agenda', '@',
+    'Contas, faturas e metas no seu calendário', ['Cada conta entra no dia do vencimento', 'Lembrete um dia antes de vencer', 'O dia de investir marcado todo mês']],
+  ['drive', 'Drive', '@',
+    'Seus backups e relatórios guardados numa pasta sua', ['Backup automático toda semana', 'Relatório do mês em PDF na pasta', 'Você apaga quando quiser']],
+  ['planilhas', 'Planilhas', '@',
+    'Seus números numa planilha que se atualiza sozinha', ['Gastos, entradas e aportes mês a mês', 'Atualiza quando você anota algo', 'Pronta para os seus próprios gráficos']],
+  ['chatgpt', 'ChatGPT', '@',
+    'Pergunte sobre o seu dinheiro no ChatGPT', ['Só o que você liberar sai do Cifrão', 'Respostas com os seus números de verdade', 'Você desliga com um toque']],
+  ['ias', 'Outras IAs', '<defs><linearGradient id="cxg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4C8DFF"/><stop offset=".55" stop-color="#9B6BFF"/><stop offset="1" stop-color="#FF6FB5"/></linearGradient></defs><path fill="url(#cxg)" d="M24 5c1.4 10 5 13.6 15 15-10 1.4-13.6 5-15 15-1.4-10-5-13.6-15-15 10-1.4 13.6-5 15-15z"/><path fill="url(#cxg)" d="M38 31c.5 3.4 1.6 4.5 5 5-3.4.5-4.5 1.6-5 5-.5-3.4-1.6-4.5-5-5 3.4-.5 4.5-1.6 5-5z"/>',
+    'Gemini, Claude e outros assistentes de IA', ['Só o que você liberar sai do Cifrão', 'Funciona no assistente que você preferir', 'Você desliga com um toque']],
 ];
-const CX_PEDIDO = 'Você é meu assistente. Resuma, em tópicos curtos, o que você sabe sobre mim que ajude a organizar meu dinheiro: renda e de onde vem, gastos fixos, dívidas e parcelas, objetivos e prazos, e como prefiro investir. Não invente nada: deixe de fora o que você não sabe. Não inclua senhas, números de cartão ou de conta.';
+const cxSvg = (d) => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`;
+// '@' = logo oficial em assets/img/apps/<id>.svg (fontes em CREDITOS.md); senão, o desenho inline
+const cxLogo = (k, d) => (d === '@' ? `<img src="assets/img/apps/${k}.svg" alt="" draggable="false">` : cxSvg(d));
 const cxQuero = () => (S.profile.conexoesQuero = S.profile.conexoesQuero || {});
-const cxTile = (cls, ic) => `<i class="cx-tl ${cls}">${ic}</i>`;
+const cxApp = (id) => CX_APPS.find((a) => a[0] === id);
 
-function cxCorpo() {
-  const p = S.cxPasso || 'ia';
-  if (p === 'contas') {
-    const q = cxQuero();
-    return `<p class="cx-s">Estas conexões ainda estão chegando. Toque numa para ver o que ela vai fazer e peça para ser avisado.</p>
-      <div class="card cx-lista">${CX_ITENS.map(([id, nome, cor, ic, txt]) => `<details class="cx-it"><summary><i class="cx-ic" style="--c:${cor}">${ic}</i>
-      <span class="cx-nm"><b>${nome}</b><small>${q[id] ? 'Você pediu · em breve' : 'Em breve'}</small></span>${I.chev}</summary>
-      <div class="cx-det"><p>${txt}</p><p class="cx-nota">Ainda não está disponível. Nada é conectado agora.</p>
-      <button class="cx-bt${q[id] ? ' on' : ''}" data-cx="quero" data-id="${id}" aria-pressed="${!!q[id]}">${q[id] ? 'Você será avisado' : 'Quero quando chegar'}</button></div></details>`).join('')}</div>`;
-  }
-  const ok = p === 'copiado';
-  const hero = `<div class="cx-hero${ok ? ' ok' : ''}" aria-hidden="true">
-    ${cxTile('a', CX_IC.brilho)}${cxTile('b', CX_IC.raios)}${cxTile('c', CX_IC.onda)}${cxTile('d', CX_IC.no)}${cxTile('clip', CX_IC.prancheta)}${cxTile('cif', BAS_IC_CIF)}</div>`;
-  return `${hero}<div class="cx-pe">${ok
-    ? `<h2 class="cx-t">Copiado ${CX_IC.prancheta}</h2><p class="cx-s">Cole o pedido no assistente de IA que você já usa. Ele resume o que sabe sobre o seu dinheiro.</p>
-      <button class="cx-cta" data-cx="seguir">Continuar</button><button class="cx-link" data-cx="copiar">Copiar de novo</button>`
-    : `<h2 class="cx-t">Traga o que seu assistente sabe</h2><p class="cx-s">Copie este pedido e cole no assistente de IA que você já usa, para ele resumir o que sabe sobre o seu dinheiro.</p>
-      <button class="cx-cta" data-cx="copiar">${CX_IC.copiar} Copiar pedido</button>`}</div>`;
+function cxPe(id) {
+  const q = cxQuero();
+  if (!id) return `<h2 class="cx-t">Conecte suas outras contas</h2><p class="cx-s">Escolha onde o Cifrão vai trabalhar junto com você.</p>
+    <div class="cx-grade">${CX_APPS.map(([k, nome, ic]) => `<button class="card cx-op" data-cx="ir" data-id="${k}"><i class="cx-op-ic">${cxLogo(k, ic)}</i><b>${nome}</b><small${q[k] ? ' class="on"' : ''}>${q[k] ? 'Pedido' : 'Em breve'}</small></button>`).join('')}</div>`;
+  const [k, nome, , sub, itens] = cxApp(id); const on = !!q[k];
+  return `<span class="cx-breve">Em breve</span><h2 class="cx-t">Conectar ${nome}</h2><p class="cx-s">${sub}.</p>
+    <ul class="card cx-faz">${itens.map((t) => `<li><i>${I.check}</i>${t}</li>`).join('')}</ul>
+    <p class="cx-nota">Essa conexão ainda não está disponível e nada é conectado agora. Peça e você é avisado primeiro.</p>
+    <button class="cx-cta${on ? ' on' : ''}" data-cx="quero" data-id="${k}" aria-pressed="${on}">${on ? 'Você será avisado' : 'Quero quando chegar'}</button>
+    <button class="cx-link" data-cx="ir">Escolher outro app</button>`;
 }
 function basTelaConexoes() {
-  const pular = (S.cxPasso || 'ia') === 'contas' ? '' : `<button class="cx-pular" data-cx="seguir">Pular</button>`;
-  return basDet('Outras contas', `<div class="cx" data-p="${S.cxPasso || 'ia'}">${cxCorpo()}</div>`, pular);
+  const sel = S.cxSel || '';
+  const tiles = CX_APPS.map(([k, , ic], i) => `<i class="cx-tl t${i}${k === sel ? ' on' : ''}" data-id="${k}" style="--d:${i * 70}ms">${cxLogo(k, ic)}</i>`).join('');
+  return basDet('', `<div class="cx">
+    <div class="cx-hero${sel ? ' sel' : ''}" aria-hidden="true"><span class="cx-aura"></span>${tiles}<span class="cx-elo"><i></i><i></i><i></i></span><i class="cx-tl cif"><img src="assets/img/icon-512.png" alt="" draggable="false"><span class="cx-bri"></span></i></div>
+    <div class="cx-pe">${cxPe(sel)}</div></div>`);
 }
 BAS_TELAS.conexoes = basTelaConexoes; BAS_SEM_OLHO.push('conexoes');
-const cxIr = (p) => { S.cxPasso = p; const c = document.querySelector('.cx'); if (!c) return render();
-  const tela = c.closest('.bas-tela'); if (tela) { tela.outerHTML = `<div class="bas bas-tela" data-t="conexoes">${basTelaConexoes().replace(olhoHtml(), '')}</div>`; } };
 
+function cxIr(id) {
+  S.cxSel = id || ''; const h = document.querySelector('.cx-hero'), pe = document.querySelector('.cx-pe'); if (!h || !pe) return render();
+  h.classList.toggle('sel', !!id); h.querySelectorAll('.cx-tl[data-id]').forEach((t) => t.classList.toggle('on', t.dataset.id === id));
+  pe.classList.remove('entra'); void pe.offsetWidth; pe.innerHTML = cxPe(id); pe.classList.add('entra');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (typeof basSom === 'function') basSom('toque');
+}
 document.addEventListener('click', (e) => {
+  if (e.target.closest('[data-act="bas-abrir"][data-t="conexoes"]')) S.cxSel = ''; // abrir de novo começa da escolha
   const b = e.target.closest('[data-cx]'); if (!b) return; const a = b.dataset.cx;
-  if (a === 'copiar') navigator.clipboard.writeText(CX_PEDIDO).then(() => { if (typeof basRetorno === 'function') basRetorno('ok'); if (S.cxPasso === 'copiado') toast('Copiado de novo.'); else cxIr('copiado'); },
-    () => toast('Não deu para copiar. Tente de novo.'));
-  else if (a === 'seguir') cxIr('contas');
+  if (a === 'ir') cxIr(b.dataset.id);
   else if (a === 'quero') {
     const id = b.dataset.id, q = cxQuero(), on = !q[id]; if (on) q[id] = true; else delete q[id]; touch('profile');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); b.textContent = on ? 'Você será avisado' : 'Quero quando chegar';
-    b.closest('.cx-it').querySelector('.cx-nm small').textContent = on ? 'Você pediu · em breve' : 'Em breve';
-    toast(on ? 'Anotado. Você é avisado quando essa conexão chegar.' : 'Pedido retirado.');
+    if (on && typeof basRetorno === 'function') basRetorno('ok');
+    toast(on ? `Anotado. Avisamos quando ${cxApp(id)[1]} chegar.` : 'Pedido retirado.');
   }
-});
-// abrir a tela de novo começa do primeiro passo (antes do clique da navegação desenhar)
-document.addEventListener('click', (e) => { if (e.target.closest('[data-act="bas-abrir"][data-t="conexoes"]')) S.cxPasso = null; }, true);
+}, true);
