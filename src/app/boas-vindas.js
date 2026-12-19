@@ -6,7 +6,7 @@
    3. Tour do App (BV_TOUR por tourIniciar): as abas de baixo, o assistente, o olho e o perfil. */
 const bvMostra = () => !S.user && ((window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || basTelaPequena());
 const BV_TELAS = [
-  { k: 'ab', t: 'Seu dinheiro, num lugar só', d: 'Gastos, entradas, investimentos e sonhos. Tudo organizado, do jeito simples.' },
+  { k: 'ab', t: '', d: 'Seu dinheiro organizado, do gasto do dia ao sonho.' },
   { k: 'gastos', t: 'Veja para onde vai cada real', d: 'Anote em segundos, importe o extrato ou conecte o banco. O Cifrão separa por categoria e por cartão.' },
   { k: 'bancos', t: 'Seus bancos, num lugar só', d: () => `Junte contas e cartões para ver cada real direto no ${CFG.marca}.` },
   { k: 'sonho', t: 'Seu sonho com data marcada', d: 'Diga o que quer conquistar e quanto consegue guardar. A gente mostra quando você chega lá.' },
@@ -18,16 +18,16 @@ const BV_IC = {
   assessor: '<svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="17" r="8" fill="currentColor"/><path d="M9 41c2-9 8-13 15-13s13 4 15 13" fill="currentColor" opacity=".6"/></svg>',
 };
 // Abertura (1ª tela do carrossel): o logo escrito no centro e o Cifrão nas suas formas girando em volta, cada forma + cor uma vez só.
-const BV_AB = [ // forma, cor, x %, y %, tamanho (vw), atraso
-  ['balao', '#8B5CF6', 22, 12, 22, 0], ['coracao', '#FF3D7F', 76, 10, 18, .7], ['moeda', '#F5B400', 4, 28, 16, 1.4], ['cifrao', '#2F6BFF', 96, 27, 17, .3],
-  ['seta', '#16C47F', 5, 62, 19, 1.1], ['mais', '#FF7A1A', 95, 60, 17, 1.8], ['cifrao', '#00B8D9', 26, 90, 15, .5], ['moeda', '#E5484D', 76, 88, 15, 1.6]];
+const BV_AB = [ // forma, cor, x %, y %, tamanho (vw), atraso: posições como no original, nas bordas e longe do texto
+  ['balao', '#16C47F', 25, 14, 22, 0], ['coracao', '#FF3D7F', 73, 13, 18, .7], ['moeda', '#8B5CF6', 5, 31, 15, 1.4], ['cifrao', '#2F6BFF', 96, 24, 15, .3],
+  ['seta', '#FF7A1A', 4, 52, 20, 1.1], ['cadeado', '#E5484D', 96, 50, 15, 1.8], ['mais', '#00B8D9', 20, 78, 17, .5], ['cadeado', '#F5B400', 56, 82, 19, 1.6], ['moeda', '#2FD3A0', 90, 72, 14, 1]];
 const bvAbertura = () => `<div class="bv-ab-bichos" aria-hidden="true">${BV_AB.map(([f, c, x, y, t, d]) =>
   `<span class="bv-ab-b" style="left:${x}%;top:${y}%;width:${t}vw;animation-delay:-${d * 3}s"><span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:#fff"></span></span>`).join('')}</div>
   <div class="bv-ab-logo" aria-hidden="true">${typeof logoMarca === 'function' ? logoMarca() : esc(CFG.marca)}</div>`;
 function bvHtml() {
   const tela = (b, i) => `<section class="bv-tela${b.k === 'ab' ? ' bv-tela-ab' : ''}" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">
     ${b.k === 'ab' ? bvAbertura() : b.k === 'bancos' ? bvMoedas() : `<div class="bv-arte bv-${b.k}" aria-hidden="true">${b.k === 'cif' ? '<span class="cifrao" data-sem-aviso data-plano></span>' : BV_IC[b.k]}</div>`}
-    <h1>${esc(b.t)}</h1><p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p>${b.k === 'bancos' ? bvPassos() : ''}</section>`;
+    ${b.t ? `<h1>${esc(b.t)}</h1>` : ''}<p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p>${b.k === 'bancos' ? bvPassos() : ''}</section>`;
   return `<div class="bv">
     <div class="bv-trilho" tabindex="0" aria-label="Apresentação do ${esc(CFG.marca)}">${BV_TELAS.map(tela).join('')}</div>
     <div class="bv-arraste" aria-hidden="true">Arraste para conhecer<i></i></div>
