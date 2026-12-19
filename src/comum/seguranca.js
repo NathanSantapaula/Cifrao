@@ -13,7 +13,7 @@ const MFA_IC = {
 };
 
 // campo de 6 casas: um input de verdade (teclado numérico, preencher pelo SMS/app, colar) por cima das casas desenhadas
-const mfaOtp = (id, nome) => `<label class="otp"><input class="otp-in" ${id ? `id="${id}"` : ''} ${nome ? `name="${nome}"` : ''} inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" aria-label="Código de 6 números"><span class="otp-c" aria-hidden="true">${'<i></i>'.repeat(6)}</span></label>`;
+const mfaOtp = (id, nome) => `<label class="otp"><input class="otp-in" ${id ? `id="${id}"` : ''} ${nome ? `name="${nome}"` : ''} inputmode="numeric" autocomplete="one-time-code" maxlength="12" aria-label="Código de 6 números"><span class="otp-c" aria-hidden="true">${'<i></i>'.repeat(6)}</span></label><button type="button" class="otp-colar" data-otp-colar>Colar código</button>`;
 function mfaOtpPinta(inp) {
   const v = inp.value.replace(/\D/g, '').slice(0, 6); if (inp.value !== v) inp.value = v;
   const cx = inp.parentElement.querySelectorAll('.otp-c i'); cx.forEach((c, k) => { c.textContent = v[k] || ''; c.classList.toggle('cheio', !!v[k]); c.classList.toggle('agora', k === Math.min(v.length, 5) && document.activeElement === inp); });
@@ -21,6 +21,14 @@ function mfaOtpPinta(inp) {
   if (v.length === 6) { const f = inp.closest('form'); const bt = inp.closest('.mfa-conf')?.querySelector('[data-act="mfa-confirmar"]'); if (f) f.requestSubmit(); else if (bt) bt.click(); }
 }
 document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('.otp-in')) mfaOtpPinta(e.target); });
+// colar: o código copiado do app autenticador (com espaço ou traço) entra nas 6 casas, pelo botão ou pelo colar do teclado
+const mfaOtpPor = (inp, txt) => { const v = String(txt || '').replace(/\D/g, '').slice(0, 6); if (!v) return false; inp.value = v; mfaOtpPinta(inp); return true; };
+document.addEventListener('paste', (e) => { if (e.target.matches && e.target.matches('.otp-in') && mfaOtpPor(e.target, e.clipboardData?.getData('text'))) e.preventDefault(); });
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest && e.target.closest('[data-otp-colar]'); if (!b) return; e.preventDefault();
+  const inp = b.previousElementSibling?.querySelector('.otp-in'); if (!inp) return;
+  try { if (!mfaOtpPor(inp, await navigator.clipboard.readText())) toast('Não achei um código de 6 números copiado.'); } catch { inp.focus(); toast('Toque e segure nas casas e escolha Colar.'); }
+});
 document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches('.otp-in')) mfaOtpPinta(e.target); });
 document.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('.otp-in')) e.target.parentElement.querySelectorAll('.otp-c i').forEach((c) => c.classList.remove('agora')); });
 
