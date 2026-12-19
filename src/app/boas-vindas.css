@@ -60,7 +60,7 @@
 .bv .btn.primary, .bv-pc > .btn.primary { background: #fff; color: #050a36; border-color: #fff; box-shadow: 0 10px 30px rgba(2, 4, 15, .35); }
 
 /* Abertura (1ª tela): o logo no centro e um anel de Cifrões que gira devagar; cada um fica em pé (contragiro) e flutua. */
-.bv-tela-ab { position: relative; }
+.bv-tela-ab { position: relative; overflow: hidden; }
 .bv-ab-bichos { position: absolute; inset: 0; pointer-events: none; }
 .bv-ab-b { position: absolute; max-width: 96px; aspect-ratio: 1; translate: -50% -50%; animation: bv-ab-orb 12s ease-in-out infinite; }
 .bv-ab-b .cifrao { display: block; width: 100%; height: 100%; font-size: 0; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .35)); }
@@ -78,3 +78,16 @@
 .bv-tela-ab { gap: 10px; padding-bottom: 12vh; }
 .bv-tela-ab p { font-size: 14px; max-width: 24ch; color: rgba(255, 255, 255, .62); }
 .bv-ab-logo { width: min(48vw, 200px); }
+
+/* Cenas das telas seguintes: Cifrão grande com halo de vidro e dois companheiros em órbita */
+.bv-cena { position: relative; width: min(62vw, 250px); aspect-ratio: 1; display: grid; place-items: center; }
+.bv-cena-halo { position: absolute; inset: 8%; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .14);
+  background: radial-gradient(circle at 50% 35%, rgba(140, 170, 255, .38), rgba(60, 90, 255, .14) 60%, rgba(255, 255, 255, .04)); backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), 0 20px 60px rgba(28, 60, 240, .45); }
+.bv-cena .cifrao { display: block; width: 100%; height: 100%; font-size: 0; filter: drop-shadow(0 10px 22px rgba(0, 0, 0, .4)); }
+.bv-cena .cifrao svg { width: 100%; height: 100%; }
+.bv-cena-h { width: 52%; aspect-ratio: 1; animation: bv-flutua 5s ease-in-out infinite; }
+.bv-cena-c { position: absolute; left: 50%; top: 50%; width: 22%; aspect-ratio: 1; margin: -11% 0 0 -11%; animation: bv-cena-orb 16s linear infinite; }
+.bv-cena-c > .cifrao { animation: bv-cena-contra 16s linear infinite; }
+@keyframes bv-cena-orb { from { transform: rotate(var(--a)) translateY(-205%) rotate(calc(-1 * var(--a))); } to { transform: rotate(calc(var(--a) + 360deg)) translateY(-205%) rotate(calc(-1 * var(--a) - 360deg)); } }
+@keyframes bv-cena-contra { 0%, 100% { rotate: -8deg; } 50% { rotate: 8deg; } }
+@media (prefers-reduced-motion: reduce) { .bv-cena-h, .bv-cena-c, .bv-cena-c > .cifrao { animation: none; } .bv-cena-c { transform: rotate(var(--a)) translateY(-205%) rotate(calc(-1 * var(--a))); } }
