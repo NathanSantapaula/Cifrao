@@ -337,3 +337,27 @@ struct CifraoAtalhos: AppShortcutsProvider {
         AppShortcut(intent: AssistenteIntent(), phrases: ["Abrir assistente do \(.applicationName)", "Falar com o \(.applicationName)"])
     }
 }
+
+// MARK: - Siri e Atalhos: "Anotar gasto no Cifrão" abre o app no Novo gasto (mesmo caminho do atalho do ícone)
+@available(iOS 16.0, *)
+struct AnotarGastoIntent: AppIntent {
+    static var title: LocalizedStringResource = "Anotar gasto"
+    static var description = IntentDescription("Abre o Cifrão no formulário de novo gasto.")
+    static var openAppWhenRun = true
+
+    @MainActor
+    func perform() async throws -> some IntentResult {
+        Nativo.atalho("gasto")
+        return .result()
+    }
+}
+
+@available(iOS 16.0, *)
+struct CifraoAtalhos: AppShortcutsProvider {
+    static var appShortcuts: [AppShortcut] {
+        AppShortcut(intent: AnotarGastoIntent(),
+                    phrases: ["Anotar gasto no \(.applicationName)", "Novo gasto no \(.applicationName)"],
+                    shortTitle: "Anotar gasto",
+                    systemImageName: "plus.circle.fill")
+    }
+}
