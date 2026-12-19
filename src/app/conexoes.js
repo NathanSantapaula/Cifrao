@@ -19,11 +19,11 @@ const cxLogo = (k) => `<img src="assets/img/apps/${k}.svg" alt="" draggable="fal
 const cxQuero = () => (S.profile.conexoesQuero = S.profile.conexoesQuero || {});
 const cxUsos = () => (S.profile.conexoes = S.profile.conexoes || {});
 const cxApp = (id) => CX_APPS.find((a) => a[0] === id);
-const cxEstado = (k) => { const u = cxUsos()[k]; if (u) return ['Usado ' + u.split('-').reverse().slice(0, 2).join('/'), 'on']; if (!cxApp(k)[4]) return cxQuero()[k] ? ['Pedido', 'on'] : ['Em breve', '']; return ['Pronto para usar', '']; };
+const cxEstado = (k) => { const u = cxUsos()[k]; if (u) return ['Usado ' + u.split('-').reverse().slice(0, 2).join('/'), 'on']; if (!cxApp(k)[4]) return cxQuero()[k] ? ['Pedido', 'on'] : ['Em breve', '']; return ['', '']; };
 
 function cxPe(id) {
   if (!id) return `<h2 class="cx-t">Conecte suas outras contas</h2><p class="cx-s">Escolha onde o Cifrão vai trabalhar junto com você.</p>
-    <div class="cx-grade">${CX_APPS.map(([k, nome]) => { const [t, c] = cxEstado(k); return `<button class="card cx-op" data-cx="ir" data-id="${k}"><i class="cx-op-ic">${cxLogo(k)}</i><b>${nome}</b><small${c ? ' class="on"' : ''}>${t}</small></button>`; }).join('')}</div>`;
+    <div class="cx-grade">${CX_APPS.map(([k, nome]) => { const [t, c] = cxEstado(k); return `<button class="card cx-op" data-cx="ir" data-id="${k}"><i class="cx-op-ic">${cxLogo(k)}</i><b>${nome}</b>${t ? `<small${c ? ' class="on"' : ''}>${t}</small>` : ''}</button>`; }).join('')}</div>`;
   const [k, nome, sub, itens, acao] = cxApp(id); const lista = `<ul class="card cx-faz">${itens.map((t) => `<li><i>${I.check}</i>${t}</li>`).join('')}</ul>`;
   if (!acao) { const on = !!cxQuero()[k];
     return `<span class="cx-breve">Em breve</span><h2 class="cx-t">Conectar ${nome}</h2><p class="cx-s">${sub}.</p>${lista}
@@ -35,7 +35,7 @@ function cxPe(id) {
   const ia = { chatgpt: ['ChatGPT', 'https://chatgpt.com/'], claude: ['Claude', 'https://claude.ai/new'] }[k];
   const nota = ia ? `O resumo é copiado e o ${ia[0]} abre. Cole na conversa e pergunte. Vai sem o seu nome e sem dados de conta.`
     : 'Na tela de compartilhar, escolha ' + ({ agenda: 'Agenda ou Google Agenda', drive: 'Drive', planilhas: 'Planilhas ou Drive', docs: 'Docs ou Drive' }[k]) + '. O arquivo só sai quando você escolhe.';
-  return `<span class="cx-breve ok">Funciona agora</span><h2 class="cx-t">${nome} + Cifrão</h2><p class="cx-s">${sub}.</p>${lista}${extra}
+  return `<h2 class="cx-t">${nome} + Cifrão</h2><p class="cx-s">${sub}.</p>${lista}${extra}
     <p class="cx-nota">${nota}</p><button class="cx-cta" data-cx="fazer" data-id="${k}">${acao}</button><button class="cx-link" data-cx="ir">Escolher outro app</button>`;
 }
 function basTelaConexoes() {
