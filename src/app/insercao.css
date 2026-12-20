@@ -37,8 +37,11 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .bas-lan-topo > .bas-gf { width: 100%; }
 .bas-lan-pe { background: none !important; }
 .bas-lan-sw .bas-op :is(b, span, strong) { font-weight: 400; color: var(--ink-3); }
-.bas-lan .bas-gf-vin input { text-shadow: 0 0 30px color-mix(in srgb, var(--ti-cl) 40%, transparent), 0 1px 0 rgba(255, 255, 255, .06); caret-color: var(--ti-cl); }
-:root[data-theme="light"] .bas-lan .bas-gf-vin input { text-shadow: 0 10px 30px color-mix(in srgb, var(--ti) 22%, transparent); caret-color: var(--ti); }
+/* brilho do número pelo contorno das letras (text-shadow num campo fica cortado na caixa e desenhava um retângulo) */
+.bas-lan .bas-gf-vin input { caret-color: var(--ti-cl); }
+.bas-lan .bas-gf-vin { filter: drop-shadow(0 0 16px color-mix(in srgb, var(--ti-cl) 32%, transparent)); }
+:root[data-theme="light"] .bas-lan .bas-gf-vin input { caret-color: var(--ti); }
+:root[data-theme="light"] .bas-lan .bas-gf-vin { filter: drop-shadow(0 8px 18px color-mix(in srgb, var(--ti) 20%, transparent)); }
 .bas-lan .bas-gf-vin i { align-self: flex-start; margin-top: .55em; color: color-mix(in srgb, var(--ti-cl) 55%, var(--ink-3)); }
 .bas-lan .bas-gf-vin input { font-size: clamp(46px, 14vw, 60px) !important; letter-spacing: -.04em; }
 .bas-lan .bas-gf-vin i { font-size: clamp(22px, 6vw, 28px); }
@@ -250,3 +253,9 @@ body[data-ui="basico"][data-screen="app"]:has(.bas-lan) .toast { bottom: auto; t
 .bas-lan-quem.aberto .fam-pq { animation: bas-lan-pq 260ms cubic-bezier(.2, .8, .2, 1) both; }
 @keyframes bas-lan-pq { from { opacity: 0; scale: .85; } }
 @media (prefers-reduced-motion: reduce) { .bas-lan-quem.aberto .fam-pq { animation: none; } }
+/* na fileira compacta o rosto fica dentro da pílula: sem o aro duplo e sem crescer (o aro é da pílula) */
+.bas-lan-quem .fam-pq .fam-av { padding: 1.5px; transform: none !important; box-shadow: none !important; }
+.bas-lan-quem .fam-pq input:checked + span .fam-av { opacity: 1; filter: none; }
+.bas-lan-quem .fam-pq > span { min-width: 0; }
+/* o valor grande sem caixa: o vidro geral dos campos (vidro.css) desenhava um retângulo atrás do número */
+:root body :is(.bas-lan .bas-gf-vin input, #vd-forte):is(.bas-lan input) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; border-radius: 0 !important; height: auto !important; }
