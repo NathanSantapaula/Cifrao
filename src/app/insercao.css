@@ -259,3 +259,11 @@ body[data-ui="basico"][data-screen="app"]:has(.bas-lan) .toast { bottom: auto; t
 .bas-lan-quem .fam-pq > span { min-width: 0; }
 /* o valor grande sem caixa: o vidro geral dos campos (vidro.css) desenhava um retângulo atrás do número */
 :root body :is(.bas-lan .bas-gf-vin input, #vd-forte):is(.bas-lan input) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; border-radius: 0 !important; height: auto !important; }
+/* recolhido: uma pílula só de vidro (rosto, nome e seta); o fundo da fileira aparece só quando abre */
+.bas-lan-quem:not(.aberto) .fam-para-l { padding: 0; background: none; box-shadow: none; }
+.bas-lan-quem:not(.aberto) .fam-pq > span, .bas-lan-quem:not(.aberto) .fam-pq input:checked + span { height: 38px; padding: 0 14px 0 4px; gap: 8px; color: var(--ink); font-weight: 600;
+  background: color-mix(in srgb, var(--ink) 8%, transparent); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), inset 0 0 0 .5px rgba(255, 255, 255, .08), 0 8px 20px -12px rgba(0, 0, 0, .6); }
+:root[data-theme="light"] .bas-lan-quem:not(.aberto) .fam-pq > span { background: rgba(255, 255, 255, .7); box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(20, 30, 80, .1), 0 8px 20px -12px rgba(20, 30, 80, .35); }
+.bas-lan-quem .fam-pq .fam-av { width: 30px !important; height: 30px !important; margin: 0; }
+.bas-lan-quem.aberto .fam-pq input:checked + span { background: color-mix(in srgb, var(--ti-cl) 16%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ti-cl) 45%, transparent); }
