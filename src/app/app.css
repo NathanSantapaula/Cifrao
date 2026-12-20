@@ -2377,6 +2377,8 @@ body[data-ui="basico"] .bas-pg { padding-bottom: 0; }
 .bas-gf-vin i { font-style: normal; font-size: 24px; font-weight: 600; color: var(--ink-3); }
 .bas-gf-vin input { width: 7ch; min-width: 0; border: 0; outline: 0; background: none; text-align: center; font: inherit; font-size: 48px; font-weight: 700; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
 .bas-gf-vin input::placeholder { color: color-mix(in srgb, var(--ink) 22%, transparent); }
+.bas-gf-cent { margin-left: -6px; font-variant-numeric: tabular-nums; color: color-mix(in srgb, var(--ink) 22%, transparent); pointer-events: none; } .bas-gf-cent:empty { display: none; }
+.bas-mt-hero .bas-gf-cent { color: rgba(255, 255, 255, .45); }
 .bas-gf-nome { width: 100%; height: 52px; padding: 0 18px; border: 0; border-radius: 18px; font: inherit; font-size: 17px; color: var(--ink); background: var(--surface); box-shadow: 0 6px 18px -14px rgba(20, 30, 80, .35), inset 0 0 0 .5px var(--line); outline: 0; }
 .bas-gf-nome:focus { box-shadow: inset 0 0 0 1.5px var(--accent); }
 .bas-gf-seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 4px; border-radius: 16px; background: var(--surface-2); }
@@ -6568,6 +6570,7 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
 .bas-fe-ic { width: 26px; height: 26px; flex: none; border-radius: 50%; }
 .bas-fe-ic.cat { display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--fe-cl) 70%, #fff), var(--fe-luz)); }
 .bas-fe-ic.cat svg { width: 15px; height: 15px; }
+.bas-fe-em .bas-ct-lg.bas-fe-ic { width: auto; min-width: 30px; height: 30px; padding: 0 4px; border-radius: 9px; font-size: 8.5px; }
 /* disco de luz: centro claro e borda colorida desfocada; o círculo de vidro com o visto no meio */
 .bas-fe-palco { --dz: min(92vw, 360px, 44vh); position: relative; width: 100%; height: var(--dz); margin: 6px 0 calc(var(--dz) * -.3); display: grid; place-items: center; flex: none; }
 .bas-fe-halo { position: absolute; width: var(--dz); aspect-ratio: 1; border-radius: 50%; filter: blur(5px);

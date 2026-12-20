@@ -1886,8 +1886,14 @@ function basTelaProvento(o) {
   const p = S.plan; const m = S.mes; const a = o.id ? p.ativos.find((x) => x.id === o.id) : null; if (o.id && !a) return basSumiu();
   if (a) return basForm('provento', esc(a.nome), basValor('valor', +a.pr[m] || 0, `Quanto pagou em ${MES_LONGO[m]}?`), { excluir: `Apagar o provento de ${MES_LONGO[m]}` });
   if (!p.ativos.length) return basDet('Novo provento', basCard(basVazio('Registre um investimento primeiro.', ['Registrar investimento', basIrInv()])));
-  return basForm('provento', 'Novo provento', `<div class="bas-inv-v">${basValor('valor', 0, 'Quanto recebeu?')}</div>
-    <p class="bas-inv-k">De qual ativo</p>${basAtPick(o.ativo, true)}${basMesFaixa(m)}<button type="button" class="bas-ig-lnk" data-act="bas-importar">${I_IMP}Importar de um arquivo</button>`, { ok: 'Registrar' });
+  // provento novo: a mesma inserção do gasto e do investimento (valor grande, cartão com as escolhas e puxar para registrar)
+  return basForm('provento', 'Provento', `<div class="bas-lan-topo">
+    ${basValorG('Quanto recebeu?', 0)}
+    <div class="bas-lan-c">
+      <div class="bas-lan-l bas-lan-at"><span class="bas-lan-k">Ativo</span>${basAtPick(o.ativo, true).replace('class="card bas-inv-sel"', 'class="bas-inv-sel"')}</div>
+      <label class="bas-lan-l"><span class="bas-lan-k">Data</span><input type="date" name="data" value="${esc(basDataMes(m))}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data"></label>
+    </div>
+  </div>`, { ins: 'pro', navR: `<button type="button" class="bas-circ" data-act="bas-importar" aria-label="Importar de um arquivo">${I_IMP}</button>` });
 }
 // Minha carteira, no jeito dos apps de investimento premium (Robinhood, Wealthsimple, Revolut): uma linha limpa da evolução
 // no topo (a mesma do ativo, que segue o dedo), a alocação numa barra segmentada fina com as classes em lista (tocar abre os
@@ -1920,6 +1926,7 @@ function basGfTroca(lb, d, k) { if (!lb) return; lb.querySelectorAll(':scope > :
 addEventListener('input', (e) => { const inp = e.target; if (!inp.matches || !inp.matches('[data-ct-busca]')) return; const pg = inp.closest('.bas-gt-folha'); const q = basSemAcento(inp.value.trim().toLowerCase());
   const res = pg.querySelector('.bas-ct-res'); const lis = [...res.querySelectorAll('li[data-q]')]; lis.forEach((li) => { li.hidden = !li.dataset.q.includes(q); });
   res.hidden = !q; res.querySelector('.bas-ct-nada').hidden = lis.some((li) => !li.hidden); pg.querySelectorAll('.bas-ct-al:not(.bas-ct-res):not([data-ctw-lista])').forEach((x) => { x.hidden = !!q; }); });
+const basAtTile = (a, cls) => !a ? '' : basSemClasse(a) ? `<span class="bas-ct-lg bas-sc${cls ? ' ' + cls : ''}">${BAS_SC_IC}</span>` : `<span class="bas-ct-lg${cls ? ' ' + cls : ''}" style="--bc:${PAL[Math.max(0, S.plan.ativos.indexOf(a)) % 6]}">${esc(basSigla(basNomeAt(a)))}${basLogoImg(a)}</span>`;
 const basSigla = (n) => { n = String(n || '').trim(); return /\s/.test(n) ? basIniciais(n) : n.slice(0, 4).toUpperCase(); };
 function basSpark(vals) {
   const v = vals.length > 1 ? vals : [0].concat(vals); const lo = Math.min(...v); const hi = Math.max(...v); const d = hi - lo || 1;
@@ -2388,8 +2395,8 @@ function basSom(tipo) {
 // gasto registrado: tela cheia com o valor que se forma dígito a dígito (sobe, desfoca para nítido e assenta), o círculo de vidro
 // com o visto verde e o halo que respira, o cartão de vidro com os detalhes e a linha do limite. Fecha por Concluir, Esc,
 // voltar do celular ou arrastando para baixo. Também chamada pela inserção de gasto que sobe (mesmo nome e parâmetros).
-const BAS_FE_TIPO = { gasto: ['Registrado', 'Gasto registrado'], inv: ['Investido', 'Investimento registrado'], res: ['Resgatado', 'Resgate registrado'], ent: ['Entrada anotada', 'Entrada anotada'] };
-function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, linhas, icone } = {}) {
+const BAS_FE_TIPO = { gasto: ['Registrado', 'Gasto registrado'], inv: ['Investido', 'Investimento registrado'], res: ['Resgatado', 'Resgate registrado'], ent: ['Entrada anotada', 'Entrada anotada'], pro: ['Provento recebido', 'Provento registrado'] };
+function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, linhas, icone, ic: icAt } = {}) {
   tipo = BAS_FE_TIPO[tipo] ? tipo : 'gasto'; const [kick, rotulo] = BAS_FE_TIPO[tipo];
   nota = nota || msg; // a inserção que sobe manda o aviso como msg
   document.querySelector('.bas-fe')?.remove(); document.querySelector('.bas-ok')?.remove();
@@ -2411,14 +2418,14 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
   const linha = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
   const quando = dt ? `${dt.dia} de ${MES_LONGO[dt.mes].toLowerCase()}` : `${MES_LONGO[m]} em diante`;
   const el = document.createElement('div'); el.className = `bas-fe t-${tipo}` + (menos || oculto ? ' parado' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', rotulo);
-  const emIc = tipo === 'ent' ? `<span class="bas-fe-ic cat">${ic(BAS_REN_IC[icone || 'salario'][1])}</span>` : i0 ? instIcone(inst, 'bas-fe-ic') : `<span class="bas-fe-ic cat">${tipo === 'gasto' ? basCatIc(ar) : I_APLICAR}</span>`;
+  const emIc = icAt ? icAt : tipo === 'ent' ? `<span class="bas-fe-ic cat">${ic(BAS_REN_IC[icone || 'salario'][1])}</span>` : i0 ? instIcone(inst, 'bas-fe-ic') : `<span class="bas-fe-ic cat">${tipo === 'gasto' ? basCatIc(ar) : I_APLICAR}</span>`;
   const rows = linhas ? linhas.map(([a, b]) => linha(a, b)).join('') : `${linha('Categoria', esc(ar))}${linha('Pago com', i0 ? esc(i0[1]) : 'Não informado')}${linha('Data', esc(quando))}`;
   el.innerHTML = `<div class="bas-fe-in">
     <p class="bas-fe-k">${kick}</p>
     <p class="bas-fe-v" aria-label="${esc(txt)}"><span class="bas-fe-vt" aria-hidden="true">${esc(txt)}</span></p>
-    <p class="bas-fe-em">${tipo === 'ent' ? 'de' : tipo === 'res' ? 'de' : 'em'} ${emIc}<b>${esc(nm)}</b></p>
+    <p class="bas-fe-em">${['ent', 'res', 'pro'].includes(tipo) ? 'de' : 'em'} ${emIc}<b>${esc(nm)}</b></p>
     <i class="bas-fe-lado" aria-hidden="true"></i><i class="bas-fe-lado d" aria-hidden="true"></i><i class="bas-fe-esp cima"></i><div class="bas-fe-palco" aria-hidden="true"><i class="bas-fe-halo"></i><i class="bas-fe-aro"></i><span class="bas-fe-bola"><svg viewBox="0 0 52 52"><path d="M15 27l7.5 7.5L38 19"/></svg></span></div>
-    <dl class="bas-fe-c">${rows}${quemM ? linha('De quem', esc(quemM.nome || '')) : ''}</dl>
+    <dl class="bas-fe-c">${rows}${quemM ? linha('De quem', `<span class="bas-fe-quem">${famAv(quemM, 'mini')}${esc(quemM.nome || '')}</span>`) : ''}</dl>
     ${lim}${nota ? `<p class="bas-fe-lim">${esc(nota)}</p>` : ''}
     <i class="bas-fe-esp"></i><button type="button" class="bas-fe-bt">Concluir</button></div>`;
   let pushed = false; let fechado = false;
@@ -3829,13 +3836,11 @@ function basAtPick(selId, porProv) {
   const p = S.plan; const { M } = cartAnalise(); const val = new Map(M.items.map((i) => [i.a.id, i.valor])); const pr = (a) => sum12(a.pr);
   const ord = p.ativos.slice().sort((x, y) => (porProv ? pr(y) - pr(x) : 0) || (val.get(y.id) || 0) - (val.get(x.id) || 0));
   const sel = (selId && p.ativos.find((x) => x.id === selId)) || ord[0]; if (!sel) return '';
-  const classes = [...new Set(p.ativos.map((x) => x.classe || ''))]; const cor = (a) => BAS_CT_COR[classes.indexOf(a.classe || '') % BAS_CT_COR.length];
-  const cara = (a) => `<span class="bas-ct-lg" style="--bc:${cor(a)}">${esc(basSigla(a.nome))}</span><span class="bas-ct-an"><b>${esc(a.nome)}</b><small>${esc(a.classe || 'Outros')}${porProv ? (pr(a) > 0 ? ` · ${brl0(pr(a))} no ano` : '') : val.get(a.id) > 0.005 ? ` · ${brl0(val.get(a.id))}` : ''}</small></span>`;
+  const cara = (a) => `${basAtTile(a)}<span class="bas-ct-an"><b>${esc(a.nome)}</b><small>${esc(a.classe || 'Outros')}${porProv ? (pr(a) > 0 ? ` · ${brl0(pr(a))} no ano` : '') : val.get(a.id) > 0.005 ? ` · ${brl0(val.get(a.id))}` : ''}</small></span>`;
   const grupos = {}; ord.forEach((a) => { (grupos[a.classe || 'Outros'] = grupos[a.classe || 'Outros'] || []).push(a); });
   return `<input type="hidden" name="ativo" value="${esc(sel.id)}"><button type="button" class="card bas-inv-sel" data-inv-sel aria-label="Trocar o ativo">${cara(sel)}<em>Trocar</em></button>
     <template id="bas-inv-tpl"><ul class="bas-inv-ls">${Object.keys(grupos).map((c) => `<li class="bas-inv-g" data-q="${esc(c.toLowerCase())}">${esc(c)}</li>${grupos[c].map((a) => `<li data-q="${esc(`${a.nome} ${c}`.toLowerCase())}"><button type="button" class="bas-ct-at" data-inv-id="${esc(a.id)}">${cara(a)}</button></li>`).join('')}`).join('')}</ul></template>`;
 }
-const basMesFaixa = (m0) => `<div class="bas-inv-data"><input type="date" name="data" value="${esc(basDataMes(m0))}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data"></div>`;
 // onde está o investimento (corretora ou banco): mesmo seletor do "Pago com" do gasto; sugere a última que você usou nesse ativo
 function basOndeCampo(id, m, lin) {
   const a = id && S.plan.ativos.find((x) => x.id === id); const i0 = a ? (m != null && (a.apInst || {})[m]) || Object.values(a.apInst || {}).pop() || '' : '';
@@ -4600,15 +4605,19 @@ function basSalvar(f) {
   { const ar = (d.areaNova || '').trim(); if (d.areaIc && ar) basCatIcGrava(ar, d.areaIc); } // ícone só para categoria nova
   const ok = (msg) => { basRetorno(t.t === 'aporte' || t.t === 'provento' ? 'pago' : 'ok'); touch(['perfil', 'objetivo', 'alvos'].includes(t.t) ? 'profile' : 'plan'); basFechar();
     // gasto ou investimento novo ganha a tela de sucesso; edições e o resto seguem no aviso
-    const festa = ['gasto', 'conta', 'conta-f'].includes(t.t) && msg && !/atualizado/.test(msg) ? 'gasto' : t.t === 'aporte' && /^(Aporte|Resgate) registrado em/.test(msg || '') ? (/^Resgate/.test(msg) ? 'res' : 'inv') : t.t === 'entrada' && msg === 'Entrada anotada.' ? 'ent' : '';
+    const festa = ['gasto', 'conta', 'conta-f'].includes(t.t) && msg && !/atualizado/.test(msg) ? 'gasto' : t.t === 'aporte' && /^(Aporte|Resgate) registrado em/.test(msg || '') ? (/^Resgate/.test(msg) ? 'res' : 'inv') : t.t === 'entrada' && msg === 'Entrada anotada.' ? 'ent' : t.t === 'provento' && /^Provento de .* registrado em/.test(msg || '') ? 'pro' : '';
     if (festa) { const v = val(t.t === 'conta-f' && d.modo === 'parc' ? 'total' : 'valor'); const onde = (d.desc || d.nome || d.area || '').trim();
       if (festa === 'gasto' && typeof basGastoFeito === 'function') return basGastoFeito({ valor: v > 0 ? v : 0, nome: onde, inst: d.inst || '', area: (d.areaNova || '').trim() || d.area || (t.t === 'conta-f' ? 'Contas' : 'Outros'), data: d.tipo === 'uma' ? d.data || '' : '', quem: d.pessoa && d.pessoa !== 'familia' ? d.pessoa : '', nota: /^Conta /.test(msg) ? msg : '' });
       const quemF = d.pessoa && d.pessoa !== 'familia' ? d.pessoa : '';
       // investimento e entrada: a mesma tela final, com o texto e a cor de cada tipo
       if ((festa === 'inv' || festa === 'res') && typeof basGastoFeito === 'function') { const at = d.modo === 'novo' || !d.ativo ? (d.nome || '').trim() : ((S.plan.ativos.find((x) => x.id === d.ativo) || {}).nome || '');
         const iO = d.inst && instDe(d.inst); const dt = E.parseDataISO(d.data || '');
-        return basGastoFeito({ tipo: festa, valor: v > 0 ? v : 0, nome: at, inst: d.inst || '', quem: quemF, nota: msg.replace(/^.*?\.\s*/, ''),
+        const aO = S.plan.ativos.find((x) => x.id === d.ativo && d.modo !== 'novo') || S.plan.ativos.find((x) => E.norm(x.nome) === E.norm(at));
+        return basGastoFeito({ tipo: festa, valor: v > 0 ? v : 0, nome: at, inst: d.inst || '', quem: quemF, nota: msg.replace(/^.*?\.\s*/, ''), ic: basAtTile(aO, 'bas-fe-ic'),
           linhas: [['Ativo', esc(at)], ['Onde está', iO ? esc(iO[1]) : 'Não informado'], ['Data', dt ? `${dt.dia} de ${MES_LONGO[dt.mes].toLowerCase()}` : esc(MES_LONGO[S.mes])]] }); }
+      if (festa === 'pro' && typeof basGastoFeito === 'function') { const a = S.plan.ativos.find((x) => x.id === d.ativo) || {}; const dt = E.parseDataISO(d.data || '');
+        return basGastoFeito({ tipo: 'pro', valor: v > 0 ? v : 0, nome: a.nome || '', data: d.data || '', ic: basAtTile(a.id ? a : null, 'bas-fe-ic'),
+          linhas: [['Ativo', esc(a.nome || '')], ['Classe', esc(a.classe || 'Outros')], ['Data', dt ? `${dt.dia} de ${MES_LONGO[dt.mes].toLowerCase()}` : esc(MES_LONGO[S.mes])]] }); }
       if (festa === 'ent' && typeof basGastoFeito === 'function') { const c = (S.plan.rendaCats || []).find((x) => x.id === d.cat);
         return basGastoFeito({ tipo: 'ent', valor: v > 0 ? v : 0, nome: onde, quem: quemF, icone: BAS_REN_IC[d.rendaIc] ? d.rendaIc : basRenIcId({ nome: onde }),
           linhas: [['De onde', esc(onde || 'Entrada')], ['Tipo', esc(c ? c.nome : 'Renda')], ['Quando', d.todo && S.mes < 11 ? `${esc(MES_LONGO[S.mes])} em diante` : `Em ${esc(MES_LONGO[S.mes].toLowerCase())}`]] }); }

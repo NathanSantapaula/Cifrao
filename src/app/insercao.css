@@ -1,14 +1,12 @@
 /* ===== Inserção (gasto, investimento e entrada), no desenho da tela final (basGastoFeito): título curto na cor do tipo,
    valor grande com um halo que respira atrás, cartão de vidro com as escolhas em linhas e o botão de enviar embaixo.
    Tudo cabe na tela sem rolar. Ao enviar, o botão vira o círculo do visto e o resto se apaga; a tela final leva o
-   círculo e o valor para o lugar deles. Cor do tipo: gasto na cor do tema, investimento azul, entrada verde. ===== */
+   círculo e o valor para o lugar deles. Cor: a do tema da página nos três tipos (e na tela final). ===== */
 .bas-lan { --ti: var(--bas-tom-2, var(--accent)); --ti-cl: color-mix(in srgb, var(--bas-tom-1, var(--accent)) 62%, var(--bas-luz-1, #fff));
   position: relative; isolation: isolate; display: flex; flex-direction: column; min-height: 100dvh; padding-top: calc(12px + env(safe-area-inset-top, 0px)); box-sizing: border-box; }
 /* a tela da inserção ocupa a altura exata: sem as margens do painel em volta */
 body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-lan) { padding-top: 0 !important; padding-bottom: 0 !important; }
 :root[data-custom] .bas-lan { --ti: var(--accent); --ti-cl: var(--accent); }
-.bas-lan[data-ins="inv"] { --ti: #2f6bff; --ti-cl: #7fa8ff; }
-.bas-lan[data-ins="ent"] { --ti: #14955a; --ti-cl: #6fd79f; }
 /* halo atrás do valor, como o anel da tela final */
 /* fundo vivo: ondas em anel que saem do valor e vão pulsando na cor do tipo (três, desencontradas) */
 .bas-lan::before, .bas-lan::after, .bas-lan-topo::before { content: ""; position: fixed; z-index: -1; left: 50%; top: var(--halo-y, 30%); width: min(150vw, 640px); aspect-ratio: 1; translate: -50% -50%; border-radius: 50%; pointer-events: none; filter: blur(18px);
@@ -84,7 +82,8 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .bas-lan-ic svg { width: 14px; height: 14px; }
 .bas-lan .bas-lan-l > svg { width: 16px; height: 16px; flex: none; color: var(--ink-3); margin-right: -4px; }
 .bas-lan .bas-lan-l input:not([type="checkbox"]) { min-width: 0; height: auto !important; min-height: 0 !important; margin: 0; padding: 0 !important; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; outline: none; font: inherit; font-weight: 600; color: var(--ink); text-align: right; }
-.bas-lan .bas-lan-l input[type="date"] { flex: 0 1 auto; color-scheme: light dark; }
+.bas-lan .bas-lan-l input[type="date"] { flex: 0 1 auto; color-scheme: dark; }
+:root[data-theme="light"] .bas-lan .bas-lan-l input[type="date"] { color-scheme: light; } /* o ícone do calendário segue o tema da página, não o do aparelho */
 .bas-lan .bas-lan-l input[type="date"]::-webkit-date-and-time-value { text-align: right; }
 .bas-lan .bas-lan-l input:focus-visible { outline: 2px solid var(--ti); outline-offset: 2px; border-radius: 6px; }
 .bas-lan-n { display: inline-flex; align-items: center; gap: 6px; }
@@ -168,10 +167,8 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .kb-on .bas-lan .bas-gf-vin input { font-size: clamp(40px, 12vw, 52px) !important; }
 
 /* tela final por tipo e ondas ao tocar no círculo */
-.bas-fe.t-inv > .bas-fe-in, .bas-fe.t-res > .bas-fe-in { --fe: #2f6bff; --fe-luz: #3d7bff; --fe-cl: #7fa8ff; --fe-tx: #0b1230; }
-.bas-fe.t-ent > .bas-fe-in { --fe: #14955a; --fe-luz: #2fbf71; --fe-cl: #6fd79f; --fe-tx: #06251a; }
-:root[data-theme="oled"] .bas-fe:is(.t-inv, .t-res) > .bas-fe-in { --fe: #5b8dff; --fe-tx: var(--ink); --fe-cl: #8fb2ff; }
-:root[data-theme="oled"] .bas-fe.t-ent > .bas-fe-in { --fe: #3ccf84; --fe-tx: var(--ink); --fe-cl: #7fe0ae; }
+.bas-fe-quem { display: inline-flex; align-items: center; gap: 8px; }
+.bas-fe-quem .fam-av { width: 26px; height: 26px; padding: 1.5px; align-self: center; }
 .bas-fe-bola { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bas-fe-bola:focus-visible { outline: 2px solid var(--fe); outline-offset: 6px; }
 .bas-fe-aro.nova { animation: bas-fe-onda 1.3s ease-out both; pointer-events: none; }
@@ -286,7 +283,11 @@ body[data-ui="basico"][data-screen="app"]:has(.bas-lan) .toast { bottom: auto; t
 .bas-lan-chao::after { content: ""; position: absolute; inset: 0; filter: blur(14px); background: radial-gradient(26% 34% at 28% 92%, color-mix(in srgb, #fff 40%, transparent), transparent 70%), radial-gradient(24% 30% at 74% 96%, color-mix(in srgb, var(--pu-1) 55%, transparent), transparent 70%); animation: bas-lan-aurora 5.5s ease-in-out infinite alternate; }
 @keyframes bas-lan-raios { 0% { transform: rotate(-2.5deg) scaleX(1); } 50% { transform: rotate(1.5deg) scaleX(1.06); } 100% { transform: rotate(3deg) scaleX(.97); } }
 @keyframes bas-lan-aurora { 0% { transform: translateX(-4%); opacity: .7; } 100% { transform: translateX(5%) scaleY(1.15); opacity: 1; } }
-:root[data-theme="light"] .bas-lan-chao { opacity: calc(.5 + var(--pp) * .4); }
+:root[data-theme="light"] .bas-lan-chao { opacity: calc(.8 + var(--pp) * .2); }
+/* claro: a luz é clara (branco tingido pela cor do tema), sem o fundo escuro do tema escuro */
+:root[data-theme="light"] .bas-lan-pu { --pu-1: #fff; --pu-2: color-mix(in oklab, var(--ti-cl) 42%, #fff); --pu-3: color-mix(in oklab, var(--ti) 24%, #fff); --pu-4: color-mix(in oklab, var(--ti) 10%, #fff); }
+:root[data-theme="light"] .bas-lan-chao i { background: conic-gradient(from -90deg at 50% 100%, transparent 0deg 14deg, color-mix(in srgb, var(--ti) 16%, transparent) 22deg, transparent 30deg 40deg, rgba(255, 255, 255, .5) 47deg, transparent 54deg 63deg, color-mix(in srgb, var(--ti) 12%, transparent) 70deg, transparent 77deg 86deg, rgba(255, 255, 255, .6) 90deg, transparent 95deg 103deg, color-mix(in srgb, var(--ti) 12%, transparent) 110deg, transparent 117deg 126deg, rgba(255, 255, 255, .45) 133deg, transparent 140deg 150deg, color-mix(in srgb, var(--ti) 14%, transparent) 158deg, transparent 166deg 180deg); }
+:root[data-theme="light"] .bas-lan-pu.erro { --pu-1: #fff; --pu-2: #f7cdd3; --pu-3: #fbe3e6; --pu-4: #fdf2f3; }
 /* ao soltar, a luz cresce e clareia junto com a bola, e a tela final continua a luz no halo */
 .bas-lan-pu.envia .bas-lan-chao { opacity: 1; transform: scaleY(2.1); transition: opacity 260ms ease, transform 420ms cubic-bezier(.3, .8, .2, 1); }
 @media (prefers-reduced-motion: reduce) { .bas-lan-chao i, .bas-lan-chao::after { animation: none; } .bas-lan-chao { transition: none !important; } }
