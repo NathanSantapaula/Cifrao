@@ -663,8 +663,9 @@ function basTelaEntradas() {
 const basContas = (m) => E.contasMes({ despesas: S.plan.despesas, carry: E.carryItems(S.plans, S.year), ano: S.year, mes: m });
 const basContaLinha = (x) => basRow(basIr('gasto-ver', { id: x.id, op: 'conta', modo: S.mes }), basGfImg(x.nome) || (x.inst ? instIcone(x.inst) : `<span class="bas-catic-i">${basCatIc(x.area)}</span>`), esc(x.nome), `${esc(x.area || 'Outros')} · ${x.parcela ? `parcela ${x.parcela.i} de ${x.parcela.n}` : 'todo mês'}`,
   `<span class="bas-v"><b>${basCent(x.valor)}</b>${S.year > NOW_Y || (S.year === NOW_Y && S.mes > NOW_M) ? '<em class="bas-st">Previsto</em>' : ''}</span>`);
-const basLancLinha = (l) => { const d = E.parseDataISO(l.data);
-  return basRow(basIr('gasto-ver', { id: l.id }), basGfImg(l.desc || l.area) || (l.inst ? instIcone(l.inst) : `<span class="bas-catic-i">${basCatIc(l.area)}</span>`), esc(l.desc || l.area), `${esc(l.area || 'Outros')} · ${pad2(d.dia)}/${pad2(d.mes + 1)}`, l.estorno ? `<span class="bas-v bas-v-est"><b>${basCent(Math.abs(l.estorno.valor))}</b><em class="bas-est-p">Estornado</em></span>` : `<span class="bas-v"><b>${basCent(Math.abs(l.valor))}</b>${orgPill(l)}</span>`); };
+const basLancLinha = (l, sel) => { const d = E.parseDataISO(l.data); // sel: lista de ids marcados (modo seleção)
+  if (!Array.isArray(sel)) sel = null;
+  return basRow(sel ? `class="bas-sel-i" data-act="bas-sel-t" data-id="${esc(l.id)}" aria-pressed="${sel.includes(l.id)}"` : basIr('gasto-ver', { id: l.id }), basGfImg(l.desc || l.area) || (l.inst ? instIcone(l.inst) : `<span class="bas-catic-i">${basCatIc(l.area)}</span>`), esc(l.desc || l.area), `${esc(l.area || 'Outros')} · ${pad2(d.dia)}/${pad2(d.mes + 1)}`, l.estorno ? `<span class="bas-v bas-v-est"><b>${basCent(Math.abs(l.estorno.valor))}</b><em class="bas-est-p">Estornado</em></span>` : `<span class="bas-v"><b>${basCent(Math.abs(l.valor))}</b>${orgPill(l)}</span>`); };
 
 /* ---- Gastos: "Para onde foi". Anel interativo (tocar destaca a categoria e mostra o valor; tocar de novo abre),
    anel fino de fora com o uso do limite, cartões por banco, contas numa linha do tempo e o + flutuante ---- */
@@ -1806,14 +1807,43 @@ function basTelaCategoria(o) {
   const barras = porMes.map((v, i) => `<button class="in${i === m ? ' on' : ''}${i > ult ? ' fut' : ''}" data-act="bas-cat-mes" data-m="${i}" style="--h:${v > 0.005 ? Math.max(6, (v / mx) * 78).toFixed(1) : 3}%" aria-label="${MES_LONGO[i]}: ${esc(brl(v))}" aria-pressed="${i === m}"><i></i><b>${MES[i][0]}</b></button>`).join('');
   const chips = insts.length > 1 ? `<div class="bas-cat-fi" role="group" aria-label="Filtrar por banco"><button data-act="bas-cat-inst" data-v="" aria-pressed="${!fi}">Todos</button>${insts.map((k) => `<button data-act="bas-cat-inst" data-v="${esc(k)}" aria-pressed="${k === fi}">${k === '-' ? 'Sem banco' : `${instIcone(k)}${esc((instDe(k) || [])[1] || k)}`}</button>`).join('')}</div>` : '';
   const ics = `<template id="bas-catic-tpl"><div class="bas-catic-g bas-catic-tela" role="group" aria-label="Ícone da categoria">${Object.keys(BAS_CAT_IC).map((k) => `<button class="${k === basCatIcId(area) ? 'on' : ''}" data-act="bas-cat-ic" data-area="${esc(area)}" data-v="${k}" aria-label="${esc(BAS_CAT_IC[k][0])}" aria-pressed="${k === basCatIcId(area)}">${ic(BAS_CAT_IC[k][1])}</button>`).join('')}</div></template>`;
-  const n = contas.filter((x) => !x.pago).length + lanc.length;
-  return `<div class="bas-pg bas-pg-cat"><div class="bas-gt-bg bas-pt-bg bas-cat-bg">
+  const n = contas.filter((x) => !x.pago).length + lanc.length; const sel = o.sel ? o.sel.filter((id) => lanc.some((l) => l.id === id)) : null; if (sel) o.sel = sel;
+  const selBt = lanc.length ? `<button class="bas-sel-bt" data-act="bas-sel">${sel ? 'Pronto' : 'Selecionar'}</button>` : `<small class="bas-pv2-q">${n}</small>`;
+  const lista = sel ? lanc.map((l) => basLancLinha(l, sel)).join('') : `${contas.filter((x) => !x.pago).map(basContaLinha).join('')}${lanc.map((l) => basLancLinha(l)).join('')}`;
+  const barra = sel ? `<div class="bas-sel-bar" role="toolbar" aria-label="Gastos marcados"><button data-act="bas-sel-todos">${sel.length === lanc.length ? 'Desmarcar' : 'Todos'}</button><b class="bas-sel-n" aria-live="polite" aria-label="marcados">${basSelN(sel.length)}</b>
+    <span><button data-act="bas-sel-inst"${sel.length ? '' : ' disabled'}>Cartão</button><button data-act="bas-sel-cat"${sel.length ? '' : ' disabled'}>Categoria</button><button class="bas-sel-ap" data-act="bas-sel-apagar"${sel.length ? '' : ' disabled'} ">Apagar</button></span></div>` : '';
+  return `<div class="bas-pg bas-pg-cat${sel ? ' selecionando' : ''}"><div class="bas-gt-bg bas-pt-bg bas-cat-bg">
     <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>${esc(area)}</b><span class="bas-noite-r"><button class="bell bas-cal-b" data-act="bas-cat-ed" aria-label="Editar o ícone" title="Editar o ícone">${I.edit}</button>${olhoHtml()}</span></header>
     <div class="bas-cat-top"><span class="bas-cat-ic" aria-hidden="true">${basCatIc(area)}</span><small class="bas-pv2-k">Gastos em ${esc(MES_LONGO[m])}${fi ? ` · ${esc(fi === '-' ? 'sem banco' : (instDe(fi) || [])[1] || fi)}` : ''}</small><b class="bas-pv2-t">${basCent(tot)}</b>
       <div class="bas-pv2-g bas-cat-g" role="group" aria-label="Gastos da categoria mês a mês. Toque num mês.">${barras}</div>${basCatLim(area, porMes[m])}</div>
   </div><div class="bas-gt-folha">${chips}
-    ${n ? basSecao('Gastos', `<small class="bas-pv2-q">${n}</small>`, `<ul class="bas-ativ">${contas.filter((x) => !x.pago).map(basContaLinha).join('')}${lanc.map(basLancLinha).join('')}</ul>`) : basCard(basVazio(`Nenhum gasto em ${esc(area)} em ${esc(MES_LONGO[m])}${fi ? ' nesse banco' : ''}.`))}
-  </div></div>${ics}`;
+    ${n ? basSecao('Gastos', selBt, `<ul class="bas-ativ">${lista}</ul>`) : basCard(basVazio(`Nenhum gasto em ${esc(area)} em ${esc(MES_LONGO[m])}${fi ? ' nesse banco' : ''}.`))}
+  </div></div>${barra}${ics}`;
+}
+const basSelN = (k) => String(k);
+// modo seleção da tela da categoria: a lista marcada fica em t.sel (só enquanto a tela está aberta)
+function basSelAcao(act, ds, el) {
+  const t = basTopoPilha(); if (!t || t.t !== 'categoria') return; const p = S.plan;
+  const marcados = () => p.lancamentos.filter((l) => (t.sel || []).includes(l.id));
+  const feito = (msg, som = 'ok') => { touch('plan'); document.querySelector('.bas-pp')?.remove(); t.sel = null; basRetorno(som); render(); toast(msg); };
+  if (act === 'bas-sel') { t.sel = t.sel ? null : []; basSom('toque'); render(); return; }
+  if (act === 'bas-sel-t') { const on = !t.sel.includes(ds.id); t.sel = on ? t.sel.concat(ds.id) : t.sel.filter((x) => x !== ds.id); el.setAttribute('aria-pressed', on); basSelBarra(t); basSom('toque'); return; }
+  if (act === 'bas-sel-todos') { const ids = [...document.querySelectorAll('.bas-sel-i')].map((b) => b.dataset.id); t.sel = t.sel.length === ids.length ? [] : ids;
+    document.querySelectorAll('.bas-sel-i').forEach((b) => b.setAttribute('aria-pressed', t.sel.includes(b.dataset.id))); basSelBarra(t); basSom('toque'); return; }
+  const k = (t.sel || []).length; if (!k) return; const qt = `${k} ${k === 1 ? 'gasto' : 'gastos'}`;
+  if (act === 'bas-sel-inst') { const ops = ['', ...instMinhas()].filter((v) => !v || instDe(v));
+    basFolha(`Pago com (${qt})`, `<div class="bas-sel-ops">${ops.map((v) => `<button class="bas-gf-b" data-act="bas-sel-inst-ok" data-v="${v}"><span>${v ? instIcone(v) + esc(instDe(v)[1]) : 'Sem banco'}</span></button>`).join('')}</div>`, 'bas-sel-pp'); return; }
+  if (act === 'bas-sel-cat') { const areas = [...new Set(BAS_AREAS.concat(p.despesas.map((x) => x.area), p.lancamentos.map((x) => x.area)).filter(Boolean))];
+    basFolha(`Categoria (${qt})`, `<div class="bas-sel-ops">${areas.map((a) => `<button class="bas-gf-c" data-act="bas-sel-cat-ok" data-v="${esc(a)}"><span><i aria-hidden="true">${basCatIc(a)}</i>${esc(a)}</span></button>`).join('')}</div>`, 'bas-sel-pp'); return; }
+  if (act === 'bas-sel-apagar') { basFolha('Apagar?', `<p class="bas-ex-p">Você vai apagar ${qt}. Isso não pode ser desfeito.</p><div class="bas-ex-bts"><button class="bas-ex-n" data-act="bas-pp-fechar">Cancelar</button><button class="bas-ex-s" data-act="bas-sel-apagar-ok">Sim, apagar</button></div>`, 'bas-ex'); return; }
+  if (act === 'bas-sel-inst-ok') { marcados().forEach((l) => { l.inst = ds.v || ''; }); feito(`${qt} ${ds.v ? `agora em ${instDe(ds.v)[1]}` : 'sem banco'}.`); return; }
+  if (act === 'bas-sel-cat-ok') { marcados().forEach((l) => { l.area = ds.v; }); feito(`${qt} em ${ds.v}.`); return; }
+  if (act === 'bas-sel-apagar-ok') { const ls = marcados(); ls.forEach((l) => desfazerBaixa(l)); p.lancamentos = p.lancamentos.filter((l) => !ls.includes(l)); feito(k === 1 ? 'Gasto apagado.' : `${qt} apagados.`, 'apaga'); }
+}
+function basSelBarra(t) {
+  const b = document.querySelector('.bas-sel-bar'); if (!b) return; const k = t.sel.length; const tot = document.querySelectorAll('.bas-sel-i').length;
+  b.querySelector('.bas-sel-n').textContent = basSelN(k); b.querySelector('[data-act="bas-sel-todos"]').textContent = k === tot ? 'Desmarcar' : 'Todos';
+  b.querySelectorAll('span button').forEach((x) => { x.disabled = !k; });
 }
 const I_CAM = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M9.3 4l-.5 .2-.3 .1-.4 .4-.1 .3-.2 .5 0 1.5-2.2 0-.6 .2-.6 .2-.6 .4-.4 .4-.4 .4-.4 .6-.2 .6-.2 .6 0 .6 0 5.8 0 .6 .2 .6 .2 .6 .4 .6 .4 .4 .4 .4 .6 .4 .6 .2 .6 .2 .6 0 11.6 0 .6 0 .6-.2 .6-.2 .6-.4 .4-.4 .4-.4 .4-.6 .2-.6 .2-.6 0-.6 0-5.8 0-.6-.2-.6-.2-.6-.4-.6-.4-.4-.4-.4-.6-.4-.6-.2-.6-.2-.6 0-1.6 0 0-1.5-.2-.5-.3-.5-.5-.3-.2-.1-.6-.1zM19.2 10.2l0 .3-.3 .4-.2 .2-.5 .1-.5-.1-.2-.2-.3-.4 0-.3 0-.3 .3-.4 .2-.2 .5-.1 .5 .1 .2 .2 .3 .4zM16.6 13.6l-.1 .7-.1 .7-.3 .7-.4 .6-.4 .6-.6 .4-.6 .4-.7 .3-.7 .1-.7 .1-.7-.1-.7-.1-.7-.3-.6-.4-.6-.4-.4-.6-.4-.6-.3-.7-.1-.7-.1-.7 .1-.7 .1-.7 .3-.7 .4-.6 .4-.6 .6-.4 .6-.4 .7-.3 .7-.1 .7-.1 .7 .1 .7 .1 .7 .3 .6 .4 .6 .4 .4 .6 .4 .6 .3 .7 .1 .7z"/><path fill-opacity=".42" d="M15.4 13.6l0-.5-.2-.6-.2-.4-.2-.5-.4-.4-.4-.4-.5-.2-.4-.2-.6-.2-.5 0-.5 0-.6 .2-.4 .2-.5 .2-.4 .4-.4 .4-.2 .5-.2 .4-.2 .6 0 .5 0 .5 .2 .6 .2 .4 .2 .5 .4 .4 .4 .4 .5 .2 .4 .2 .6 .2 .5 0 .5 0 .6-.2 .4-.2 .5-.2 .4-.4 .4-.4 .2-.5 .2-.4 .2-.6z"/></g>');
 // perfil de investidor: a régua dos três perfis com o seu marcado, a sua carteira de hoje contra a referência do perfil e refazer o teste
@@ -4838,6 +4868,7 @@ function basAcao(act, ds, el) {
     case 'bas-icone-sel': S.basIconeSel = el.dataset.v || ''; basSom('toque'); document.querySelectorAll('.bas-ico-c').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.basIconeSel))); return true;
     case 'bas-icone-ok': basIconeSalvar(); return true;
     case 'bas-gfoto-tira': { const g = { ...(S.profile.gastoFotos || {}) }; delete g[ds.k]; S.profile.gastoFotos = g; touch('profile'); basSom('toque'); basGfTroca(el.closest('.bas-gp-ic'), '', ds.k); render(); return true; }
+    case 'bas-sel': case 'bas-sel-t': case 'bas-sel-todos': case 'bas-sel-inst': case 'bas-sel-cat': case 'bas-sel-apagar': case 'bas-sel-inst-ok': case 'bas-sel-cat-ok': case 'bas-sel-apagar-ok': basSelAcao(act, ds, el); return true;
     case 'bas-cat-mes': case 'bas-cat-inst': { const t = basPilha()[basPilha().length - 1]; if (t) { if (act === 'bas-cat-mes') t.m = +ds.m; else t.inst = ds.v; } basSom('toque'); render(); return true; }
     case 'bas-gm-pop': S.basGmAno = null; S.basGmMes = ds.m != null ? +ds.m : null; basGmPop(); return true;
     case 'bas-gm-mes': S.basGmMes = +ds.m; basSom('toque'); basGmPop(); return true;
