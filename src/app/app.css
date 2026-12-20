@@ -630,8 +630,8 @@ button.bas-cc-c { border: 0; font: inherit; text-align: left; cursor: pointer; t
 .bas-pj-i span:not(.inst-ic) { font-size: 12px; font-weight: 600; color: var(--ink-2); line-height: 1.2; } .bas-pj-i .inst-ic { width: 40px; height: 40px; }
 .bas-pj-ok { position: absolute; top: 6px; right: 6px; width: 18px; height: 18px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: var(--on-accent); opacity: 0; transform: scale(.6); transition: opacity 160ms ease, transform 160ms var(--ease-out); }
 .bas-pj-ok svg { width: 11px; height: 11px; stroke-width: 3; }
-.bas-pj-i:has(input:checked) { box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); } .bas-pj-i:has(input:checked) .bas-pj-ok { opacity: 1; transform: none; }
-.bas-pj-i:has(input:checked) span:not(.inst-ic) { color: var(--ink); } .bas-pj-i:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bas-pj-i:has(input:checked) { box-shadow: inset 0 0 0 2px var(--accent); background: color-mix(in srgb, var(--accent) 8%, transparent); } .bas-pj-i input:checked ~ .bas-pj-ok { opacity: 1; transform: none; }
+.bas-pj-i input:checked ~ span:not(.inst-ic) { color: var(--ink); } .bas-pj-i:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (prefers-reduced-motion: reduce) { .card.bas-pj-bt, .bas-pj-t, .bas-pj-i, .bas-pj-ok { transition: none; } }
 .bas-pj-t b.vz { font-size: 15px; font-weight: 650; color: var(--ink-2); }
 
@@ -5696,7 +5696,7 @@ body:is([data-ui="basico"], [data-ui="completo"]) .ab .ab-capa-ver, html:root bo
 .nf-est .nf-l:not(.nf-l-est) { opacity: .55; }
 .nf-l-est { margin-top: 6px; padding-top: 10px; border-top: 1.5px dashed rgba(0, 0, 0, .14); }
 .nf-l-est b.nf-pos { color: #1E9E57; }
-.bas-gp-as:has(> :nth-child(3)) { grid-template-columns: 1fr 1fr; } .bas-gp-as:has(> :nth-child(3)) > :first-child { grid-column: 1 / -1; }
+.bas-gp-as > :first-child:nth-last-child(n+3) { grid-column: 1 / -1; } /* sem :has(nth-child): ele recalculava a página inteira a cada mudança */
 .bas-v-est b { text-decoration: line-through; opacity: .5; }
 .bas-est-p { display: block; font-style: normal; font-size: 10.5px; font-weight: 700; color: var(--pos, #34C77B); text-align: right; }
 /* filtro (Carteira e Proventos): botão de vidro com ponto quando ativo; folha com período e instituições */

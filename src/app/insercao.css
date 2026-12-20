@@ -130,7 +130,8 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 :root[data-theme="light"] .bas-lan-pt .a svg { stroke: var(--ti); }
 @keyframes bas-lan-seta { 0%, 100% { transform: none; opacity: .5; } 40% { transform: translateY(-3px); opacity: 1; } }
 .bas-lan-pt .b { color: var(--ink); font-weight: 600; opacity: 0; transform: translateY(4px); }
-.bas-lan-pt .c { color: #fff; opacity: 0; transform: translateY(4px); padding: 5px 14px; border-radius: 999px; background: color-mix(in srgb, #e0283f 82%, transparent); box-shadow: 0 6px 18px -8px rgba(224, 40, 63, .8); }
+.bas-lan-pt .c { color: #ffa3ab; font-weight: 600; opacity: 0; transform: translateY(4px); }
+:root[data-theme="light"] .bas-lan-pt .c { color: #c4394e; }
 .bas-lan-pu.passou .bas-lan-pt .a { opacity: 0; } .bas-lan-pu.passou .bas-lan-pt .b { opacity: 1; transform: none; }
 .bas-lan-pu.envia .bas-lan-pt .b { opacity: 0; }
 .bas-lan-pu.erro .bas-lan-pt :is(.a, .b) { opacity: 0; } .bas-lan-pu.erro .bas-lan-pt .c { opacity: 1; transform: none; }
@@ -145,20 +146,26 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .bas-lan-pu:not(.puxa):not(.mola):not(.envia):not(.erro) .bas-lan-bt { animation: bas-lan-chama 3.2s cubic-bezier(.4, 0, .2, 1) 1.4s infinite; }
 @keyframes bas-lan-chama { 0%, 60%, 100% { translate: 0 0; } 70% { translate: 0 -12px; } 80% { translate: 0 0; } 87% { translate: 0 -4px; } 94% { translate: 0 0; } }
 .bas-lan-bt:focus-visible { outline: 2px solid var(--ti); outline-offset: 4px; }
-/* enviando: a seta some e um anel gira em volta, a bola fica onde parou até a tela final buscá-la */
-.bas-lan-bt::after { content: ""; position: absolute; inset: 7px; border-radius: 50%; border: 3px solid var(--ti); border-right-color: transparent; border-bottom-color: transparent; opacity: 0; transition: opacity 200ms ease 120ms; }
+/* enviando: a bola cresce um pouco e solta um pulso de luz (um anel que se abre uma vez); a seta some e a tela final busca a bola */
+.bas-lan-bt::after { content: ""; position: absolute; inset: -2px; border-radius: 50%; border: 2px solid color-mix(in srgb, #fff 55%, var(--ti-cl)); opacity: 0; pointer-events: none; }
 .bas-lan-pu.envia .bas-lan-bt > span { opacity: 0; }
-.bas-lan-pu.envia .bas-lan-bt::after { opacity: 1; animation: bas-lan-gira 700ms linear infinite; }
-@keyframes bas-lan-gira { to { transform: rotate(360deg); } }
-.bas-lan-pu.erro .bas-lan-bt { background: radial-gradient(120% 120% at 30% 20%, #ff8a99, #d91f3c 70%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 0 0 6px rgba(224, 40, 63, .22), 0 12px 26px -10px #d91f3c; }
+.bas-lan-pu.envia .bas-lan-bt { scale: 1.12; transition: scale 280ms cubic-bezier(.2, .9, .3, 1.3); }
+.bas-lan-pu.envia .bas-lan-bt::after { animation: bas-lan-pulso 560ms cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes bas-lan-pulso { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
 .bas-lan .bas-err { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* enquanto envia, só o valor e o círculo ficam: o resto se apaga */
-.bas-lan :is(.bas-nav, .bas-tit, .bas-gf-nome, .bas-lembra, .bas-gf-seg, .bas-lan-c, .bas-lan-fonte) { transition: opacity 280ms ease, transform 320ms ease, filter 320ms ease; }
-.bas-lan.enviando :is(.bas-nav, .bas-tit, .bas-gf-nome, .bas-lembra, .bas-gf-seg, .bas-lan-c, .bas-lan-fonte) { opacity: 0; transform: translateY(10px) scale(.98); filter: blur(4px); pointer-events: none; }
+.bas-lan :is(.bas-nav, .bas-tit, .bas-gf-nome, .bas-lembra, .bas-gf-seg, .bas-lan-c, .bas-lan-fonte) { transition: opacity 220ms ease, transform 260ms ease; }
+.bas-lan.enviando :is(.bas-nav, .bas-tit, .bas-gf-nome, .bas-lembra, .bas-gf-seg, .bas-lan-c, .bas-lan-fonte) { opacity: 0; transform: translateY(8px) scale(.98); pointer-events: none; }
 .bas-lan.enviando::before, .bas-lan.enviando::after, .bas-lan.enviando .bas-lan-topo::before { animation-play-state: paused; }
 /* teclado aberto: o essencial (valor, nome e enviar) */
-.kb-on .bas-lan :is(.bas-lan-c, .bas-gf-seg) { display: none; }
-.kb-on .bas-lan-topo { padding-top: 0; }
+.kb-on .bas-lan :is(.bas-lan-c, .bas-gf-seg, .bas-lan-quem) { display: none; }
+/* a tela fica do tamanho da parte visível (acima do teclado): valor e nome no alto, a bola logo acima do teclado */
+.kb-on .bas-lan { --kbo: var(--kb, 0px); --halo-y: calc(var(--vvh, 60vh) * .3); min-height: 0; height: var(--vvh, 100dvh); overflow: hidden; }
+.kb-on .bas-lan-topo { padding-top: 4px; justify-content: center; gap: 8px; }
+.kb-on .bas-lan-topo > :first-child { margin-top: 0; }
+.kb-on .bas-lan .bas-salvar { position: relative; bottom: 0; padding-bottom: 0; }
+.kb-on .bas-lan-pu { height: 100px; }
+.kb-on .bas-lan .bas-gf-vin input { font-size: clamp(40px, 12vw, 52px) !important; }
 
 /* tela final por tipo e ondas ao tocar no círculo */
 .bas-fe.t-inv > .bas-fe-in, .bas-fe.t-res > .bas-fe-in { --fe: #2f6bff; --fe-luz: #3d7bff; --fe-cl: #7fa8ff; --fe-tx: #0b1230; }
@@ -170,6 +177,22 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .bas-fe-aro.nova { animation: bas-fe-onda 1.3s ease-out both; pointer-events: none; }
 /* veio do envio: sem esmaecer a tela; o círculo e o valor chegam voando */
 .bas-fe.de-envio, .bas-fe.de-envio .bas-fe-bola, .bas-fe.de-envio .bas-fe-vt { animation: none; }
+/* durante o voo: sem o desfoque atrás da bola (refazer a cada quadro trava); a bola chega clara como a do formulário e o vidro aparece */
+.bas-fe.voando .bas-fe-bola { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bas-fe.de-envio .bas-fe-bola::after { content: ""; position: absolute; inset: calc(var(--dz) * -.045); border-radius: 50%; pointer-events: none;
+  background: radial-gradient(120% 120% at 30% 20%, #fff 0%, color-mix(in srgb, #fff 85%, var(--fe-cl)) 60%, color-mix(in srgb, #fff 62%, var(--fe-cl)) 100%);
+  box-shadow: 0 0 40px 10px color-mix(in srgb, var(--fe-cl) 55%, transparent); animation: bas-fe-clareia 760ms ease-in both; }
+@keyframes bas-fe-clareia { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
+.bas-fe.de-envio .bas-fe-bola svg { animation-delay: 640ms; }
+.bas-fe.de-envio .bas-fe-halo { animation-delay: 420ms, 1.4s; }
+.bas-fe.de-envio .bas-fe-palco::before { animation-delay: 300ms, 1.4s; }
+.bas-fe.de-envio .bas-fe-aro { animation: bas-fe-onda-ch 1.4s 600ms ease-out both; }
+@keyframes bas-fe-onda-ch { 0% { opacity: 0; transform: scale(.9); } 6% { opacity: .9; transform: scale(.94); } 100% { opacity: 0; transform: scale(2.2); } }
+/* a luz da inserção ainda no fundo por um instante, e se desfaz enquanto a tela final aparece */
+.bas-fe.de-envio > .bas-fe-in::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(90% 45% at 50% 100%, color-mix(in srgb, var(--fe-cl) 45%, transparent), transparent 75%), radial-gradient(60% 40% at 50% 30%, color-mix(in srgb, var(--fe-cl) 16%, transparent), transparent 70%);
+  animation: bas-fe-lavar 900ms ease-out both; }
+@keyframes bas-fe-lavar { from { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) {
   .bas-lan::before, .bas-lan::after, .bas-lan-topo::before, .bas-lan-pu .bas-lan-bt, .bas-lan-bt::after, .bas-lan-pt .a svg { animation: none !important; }
   .bas-lan-pu.mola { transition-duration: 1ms !important; }
@@ -192,13 +215,13 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 /* ===== luz e reflexo, na cor de cada tipo: a luz nasce da bola (não do fundo); os blocos de vidro acendem a borda voltada para
    ela; um filete de luz em cada lateral da tela acompanha a bola e mexe como água. Ao soltar, os filetes sobem até o meio e
    continuam na tela final (.bas-fe-lado), onde o halo do visto assume a luz. ===== */
-.bas-lan-luz { position: fixed; z-index: 1; left: 50%; bottom: calc(52px + env(safe-area-inset-bottom, 0px) + var(--py)); width: calc(150px + var(--pp) * 130px); aspect-ratio: 1; translate: -50% 50%; border-radius: 50%; pointer-events: none;
+.bas-lan-luz { position: fixed; z-index: 1; left: 50%; bottom: calc(52px + env(safe-area-inset-bottom, 0px) + var(--py) + var(--kbo, 0px)); width: calc(150px + var(--pp) * 130px); aspect-ratio: 1; translate: -50% 50%; border-radius: 50%; pointer-events: none;
   background: radial-gradient(circle closest-side, color-mix(in srgb, var(--ti-cl) 50%, transparent), color-mix(in srgb, var(--ti-cl) 16%, transparent) 48%, transparent 100%); filter: blur(10px); opacity: calc(.3 + var(--pp) * .55); }
 :root[data-theme="light"] .bas-lan-luz { background: radial-gradient(circle closest-side, color-mix(in srgb, var(--ti) 32%, transparent), color-mix(in srgb, var(--ti-cl) 14%, transparent) 50%, transparent 100%); }
 .bas-lan-lado, .bas-fe-lado { position: fixed; z-index: 0; left: 0; width: 3px; height: 150px; translate: 0 50%; border-radius: 3px; pointer-events: none;
   background: linear-gradient(transparent, color-mix(in srgb, #fff 65%, var(--ti-cl, var(--fe-cl))) 50%, transparent);
   box-shadow: 0 0 14px 3px color-mix(in srgb, var(--ti-cl, var(--fe-cl)) 70%, transparent), 0 0 42px 10px color-mix(in srgb, var(--ti, var(--fe)) 38%, transparent); }
-.bas-lan-lado { bottom: calc(52px + env(safe-area-inset-bottom, 0px) + var(--py)); opacity: calc(var(--pp) * 1.3); animation: bas-lan-agua 2.2s ease-in-out infinite; }
+.bas-lan-lado { bottom: calc(52px + env(safe-area-inset-bottom, 0px) + var(--py) + var(--kbo, 0px)); opacity: calc(var(--pp) * 1.3); animation: bas-lan-agua 2.2s ease-in-out infinite; }
 .bas-lan-lado.d, .bas-fe-lado.d { left: auto; right: 0; }
 .bas-lan-lado.d { animation-delay: -1.1s; }
 @keyframes bas-lan-agua { 0%, 100% { transform: scaleY(1); } 30% { transform: translateY(-6px) scaleY(1.25); } 60% { transform: translateY(4px) scaleY(.84); } }
@@ -236,15 +259,37 @@ body[data-ui="basico"][data-screen="app"]:has(.bas-lan) .toast { bottom: auto; t
 .bas-lan-quem .fam-pq input:checked + span { color: var(--ink); font-weight: 600; background: color-mix(in srgb, var(--ti-cl) 18%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ti-cl) 55%, transparent); }
 .bas-lan-quem .fam-pq input:focus-visible + span { outline: 2px solid var(--ti); outline-offset: 2px; }
 .bas-lan.enviando .bas-lan-quem { opacity: 0; transition: opacity 280ms ease; }
-/* luz de baixo: um chão de luz suave na cor do tipo que respira e cresce com o puxar (sem facho) */
-.bas-lan-pu::before { content: ""; position: fixed; z-index: -1; left: 0; right: 0; bottom: 0; height: calc(190px + env(safe-area-inset-bottom, 0px) + var(--pp) * 140px); pointer-events: none;
-  background: radial-gradient(55% 9% at 50% 100%, color-mix(in srgb, #fff 55%, var(--ti-cl)), transparent 100%), radial-gradient(28% 40% at 0% 100%, color-mix(in srgb, var(--ti-cl) 45%, transparent), transparent 70%), radial-gradient(28% 40% at 100% 100%, color-mix(in srgb, var(--ti-cl) 45%, transparent), transparent 70%),
-    radial-gradient(85% 100% at 50% 100%, color-mix(in srgb, var(--ti) 40%, transparent), color-mix(in srgb, var(--ti-cl) 12%, transparent) 55%, transparent 80%);
-  opacity: calc(.5 + var(--pp) * .5); animation: bas-lan-chao 5s ease-in-out infinite; transition: opacity 400ms ease; }
-@keyframes bas-lan-chao { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.25); } }
-:root[data-theme="light"] .bas-lan-pu::before { opacity: calc(.4 + var(--pp) * .45); }
-.bas-lan-pu.envia::before { opacity: 0; transition: opacity 500ms ease; }
-@media (prefers-reduced-motion: reduce) { .bas-lan-pu::before { animation: none; } }
+/* luz de baixo (a do primeiro efeito, na cor do tipo): chão claro, cantos acesos, degradê que sobe, o facho sob a bola e raios em
+   leque que balançam como luz na água. Cresce com o puxar (só transform, sem redesenhar); no erro vira um coral suave. */
+@property --pu-1 { syntax: '<color>'; inherits: true; initial-value: #fff; }
+@property --pu-2 { syntax: '<color>'; inherits: true; initial-value: #8ab; }
+@property --pu-3 { syntax: '<color>'; inherits: true; initial-value: #345; }
+@property --pu-4 { syntax: '<color>'; inherits: true; initial-value: #123; }
+.bas-lan-pu { --pu-1: color-mix(in oklab, #fff 78%, var(--ti-cl)); --pu-2: var(--ti-cl); --pu-3: var(--ti); --pu-4: color-mix(in oklab, var(--ti) 62%, #2a1670);
+  transition: --pu-1 500ms ease, --pu-2 500ms ease, --pu-3 500ms ease, --pu-4 500ms ease; }
+.bas-lan-pu.mola { transition: --py 520ms cubic-bezier(.2, .9, .25, 1), --pp 520ms cubic-bezier(.2, .9, .25, 1), --pu-1 500ms ease, --pu-2 500ms ease, --pu-3 500ms ease, --pu-4 500ms ease; }
+.bas-lan-pu.erro { --pu-1: #fff1f2; --pu-2: #f2a6b0; --pu-3: #c25b72; --pu-4: #4e2140; }
+.bas-lan-pu.erro .bas-lan-chao { opacity: .7; }
+.bas-lan-chao { position: fixed; z-index: -1; left: 0; right: 0; bottom: var(--kbo, 0px); height: calc(230px + env(safe-area-inset-bottom, 0px)); pointer-events: none; overflow: hidden;
+  transform-origin: 50% 100%; transform: scaleY(calc(1 + var(--pp) * .9)); opacity: calc(.72 + var(--pp) * .28);
+  background: radial-gradient(75% 16% at 50% 100%, var(--pu-1), transparent 75%),
+    radial-gradient(36% 46% at 0% 100%, var(--pu-2), transparent 72%), radial-gradient(36% 46% at 100% 100%, var(--pu-2), transparent 72%),
+    linear-gradient(to top, var(--pu-2) 0%, var(--pu-3) 24%, color-mix(in srgb, var(--pu-4) 75%, transparent) 56%, transparent 100%);
+  -webkit-mask: linear-gradient(transparent, #000 42%); mask: linear-gradient(transparent, #000 42%); transition: opacity 420ms ease, transform 420ms cubic-bezier(.3, .8, .2, 1); }
+.bas-lan-pu.puxa .bas-lan-chao, .bas-lan-pu.mola .bas-lan-chao { transition: opacity 420ms ease; }
+/* facho: a coluna clara que leva até a bola */
+.bas-lan-chao::before { content: ""; position: absolute; inset: 0; background: radial-gradient(17% 92% at 50% 100%, color-mix(in srgb, #fff 62%, transparent), color-mix(in srgb, var(--pu-2) 40%, transparent) 45%, transparent 78%); opacity: calc(.35 + var(--pp) * .65); }
+/* raios em leque saindo do chão */
+.bas-lan-chao i { position: absolute; left: -30%; right: -30%; bottom: -8%; height: 130%; transform-origin: 50% 100%; filter: blur(16px); opacity: .95;
+  background: conic-gradient(from -90deg at 50% 100%, transparent 0deg 14deg, rgba(2, 4, 30, .34) 22deg, transparent 30deg 40deg, rgba(255, 255, 255, .12) 47deg, transparent 54deg 63deg, rgba(2, 4, 30, .28) 70deg, transparent 77deg 86deg, rgba(255, 255, 255, .16) 90deg, transparent 95deg 103deg, rgba(2, 4, 30, .26) 110deg, transparent 117deg 126deg, rgba(255, 255, 255, .1) 133deg, transparent 140deg 150deg, rgba(2, 4, 30, .32) 158deg, transparent 166deg 180deg);
+  -webkit-mask: radial-gradient(70% 100% at 50% 100%, #000 40%, transparent 85%); mask: radial-gradient(70% 100% at 50% 100%, #000 40%, transparent 85%); animation: bas-lan-raios 7s ease-in-out infinite alternate; }
+.bas-lan-chao::after { content: ""; position: absolute; inset: 0; filter: blur(14px); background: radial-gradient(26% 34% at 28% 92%, color-mix(in srgb, #fff 40%, transparent), transparent 70%), radial-gradient(24% 30% at 74% 96%, color-mix(in srgb, var(--pu-1) 55%, transparent), transparent 70%); animation: bas-lan-aurora 5.5s ease-in-out infinite alternate; }
+@keyframes bas-lan-raios { 0% { transform: rotate(-2.5deg) scaleX(1); } 50% { transform: rotate(1.5deg) scaleX(1.06); } 100% { transform: rotate(3deg) scaleX(.97); } }
+@keyframes bas-lan-aurora { 0% { transform: translateX(-4%); opacity: .7; } 100% { transform: translateX(5%) scaleY(1.15); opacity: 1; } }
+:root[data-theme="light"] .bas-lan-chao { opacity: calc(.5 + var(--pp) * .4); }
+/* ao soltar, a luz cresce e clareia junto com a bola, e a tela final continua a luz no halo */
+.bas-lan-pu.envia .bas-lan-chao { opacity: 1; transform: scaleY(2.1); transition: opacity 260ms ease, transform 420ms cubic-bezier(.3, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { .bas-lan-chao i, .bas-lan-chao::after { animation: none; } .bas-lan-chao { transition: none !important; } }
 /* de quem é, recolhido: só a pessoa escolhida e a seta; tocar abre todas, escolher fecha (serve para muita gente) */
 .bas-lan-quem .fam-para-l { transition: max-width 320ms cubic-bezier(.2, .8, .2, 1); }
 .bas-lan-quem:not(.aberto) .fam-pq:not(:has(input:checked)) { display: none; }

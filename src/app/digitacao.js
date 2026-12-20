@@ -61,7 +61,8 @@
   // teclado aberto: --kb = altura que ele cobre; o Salvar (sticky) sobe junto
   const vv = window.visualViewport;
   if (vv) {
-    const kb = () => { const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); document.documentElement.style.setProperty('--kb', h + 'px'); document.documentElement.classList.toggle('kb-on', h > 80); };
+    const kb = () => { const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); const r = document.documentElement; r.style.setProperty('--kb', h + 'px'); r.style.setProperty('--vvh', Math.round(vv.height) + 'px'); r.classList.toggle('kb-on', h > 80);
+      if (h > 80 && window.scrollY && document.querySelector('.bas-lan')) window.scrollTo(0, 0); }; // inserção: a tela inteira cabe acima do teclado
     vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb);
   }
 })();
@@ -126,7 +127,9 @@
       i.style.setProperty('--lu', lu.toFixed(3)); i.style.setProperty('--lx', (bx - r.left).toFixed(0) + 'px'); i.style.setProperty('--ly', (by - r.top).toFixed(0) + 'px'); }); };
   const falha = (f, w, msg) => { const c = w.querySelector('.bas-lan-pt .c'); if (c) c.textContent = (msg || 'Confira os dados.').replace(/,? como .*$/, '.').replace(/\.\.$/, '.');
     f.classList.remove('enviando'); w.classList.remove('envia', 'passou', 'puxa'); w.classList.add('erro'); mola(w, 0); vib(30); setTimeout(() => vib(30), 120); if (typeof basSom === 'function') basSom('volta');
-    w.querySelector('.bas-lan-bt').animate([{ translate: '0' }, { translate: '-8px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0' }], { duration: 380, delay: 120 });
+    const treme = [{ translate: '0' }, { translate: '-8px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0' }];
+    w.querySelector('.bas-lan-bt').animate(treme, { duration: 380, delay: 120 });
+    const vin = f.querySelector('.bas-gf-vin'); if (vin && /valor/i.test(msg || '')) vin.animate(treme, { duration: 420, delay: 60 }); // falta o valor: o número treme junto
     clearTimeout(w._e); w._e = setTimeout(() => w.classList.remove('erro'), 2600); };
   const envia = (f, w) => {
     if (f.classList.contains('enviando')) return; const v = f.querySelector('[name="valor"]');
@@ -140,7 +143,7 @@
       f.requestSubmit(); const voou = !window.basEnvio; window.basEnvio = null; // a tela final pega o voo (e zera basEnvio)
       if (f.isConnected && err && !err.hidden) falha(f, w, err.textContent);
       else if (f.isConnected && !voou) { f.classList.remove('enviando'); w.classList.remove('envia', 'passou'); mola(w, 0); } // gravou sem tela final (edição)
-    }, menos() ? 0 : 440);
+    }, menos() ? 0 : 120); // curto: o pulso, a luz e o apagar já rodam sozinhos (opacidade e transform) enquanto a tela final é montada
   };
   document.addEventListener('pointerdown', (e) => {
     const b = e.target.closest && e.target.closest('.bas-lan-bt'); if (!b || e.button) return; const w = b.closest('.bas-lan-pu'); const f = b.closest('form'); if (f.classList.contains('enviando')) return;
