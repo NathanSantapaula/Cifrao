@@ -1613,6 +1613,7 @@ function basTelaGasto(o, it) {
   const imp = l || it ? '' : `<button type="button" class="bas-circ" data-act="bas-importar" aria-label="Importar do extrato">${I_IMP}</button>`;
   const quem = famQuemTopo(l || it, true);
   return basForm(it ? 'conta' : 'gasto', l || it ? 'Editar gasto' : 'Novo gasto', `<div class="bas-gf bas-lan-topo">
+    ${quem ? `<div class="bas-lan-quem">${quem}</div>` : ''}
     <label class="bas-gf-v"><span class="bas-gf-rot sr"><b class="r-uma">Quanto foi?</b><b class="r-mes">Quanto por mês?</b><b class="r-parc">Valor total da compra</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v0 ? esc(nf.format(v0)) : ''}" data-foco autocomplete="off"></span></label>
     <input class="bas-gf-nome" name="desc" value="${esc(l ? l.desc : it ? it.nome : '')}" placeholder="Com o quê? Ex.: Mercado" list="bas-dl-desc" autocomplete="off" aria-label="Com o quê?"><datalist id="bas-dl-desc">${[...mem.values()].map((x) => `<option value="${esc(x.desc)}">`).join('')}</datalist>
     <p class="bas-p bas-lembra" aria-live="polite" hidden></p>
@@ -1624,9 +1625,8 @@ function basTelaGasto(o, it) {
       <label class="bas-blk bas-lan-l" data-blk="data"><span class="bas-lan-k">Data</span><input type="date" name="data" value="${esc(d0)}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data do gasto"></label>
       <p class="bas-blk bas-lan-l" data-blk="mesp"><span class="bas-lan-k">Repete</span><span class="bas-lan-vv">${S.mes === 11 ? 'Dezembro' : `${esc(MES_LONGO[S.mes])} em diante`}</span></p>
       <div class="bas-blk bas-lan-l bas-gf-parc" data-blk="parc"><span class="bas-lan-k" data-gf-pt>Parcelas</span><span class="bas-lan-n"><button type="button" data-gf-n="-1" aria-label="Menos parcelas">−</button><input name="n" inputmode="numeric" maxlength="3" value="${pc ? pc.n : 10}" aria-label="Número de parcelas"><button type="button" data-gf-n="1" aria-label="Mais parcelas">+</button></span></div>
-      ${quem ? basInsLinha('De quem', 'data-gf-pick="pessoa" aria-label="Trocar de quem é"') : ''}
     </div>
-    <div class="bas-lan-oculto"><div class="bas-gf-cs" role="radiogroup" aria-label="Categoria">${cat}</div><div class="bas-gf-bs" role="radiogroup" aria-label="Pago com">${bancos}</div>${quem}</div>
+    <div class="bas-lan-oculto"><div class="bas-gf-cs" role="radiogroup" aria-label="Categoria">${cat}</div><div class="bas-gf-bs" role="radiogroup" aria-label="Pago com">${bancos}</div></div>
   </div>`, { ins: 'gasto', excluir: l || it ? 'Excluir gasto' : '', navR: nota + imp });
 }
 // uma gravação para os três jeitos, criando, editando ou trocando o tipo (gasto do dia ⇄ conta de todo mês ⇄ parcelado)
@@ -1710,16 +1710,15 @@ function basTelaEntrada(o) {
   return `<form class="bas-form bas-ef bas-lan" data-form="bas" data-t="entrada" data-ins="ent" novalidate autocomplete="off" data-media="${media.toFixed(2)}" data-meses="${12 - S.mes}">
     ${basNav(r ? 'Editar entrada' : 'Nova entrada', true, r ? `<button type="button" class="bas-circ bas-ef-del" data-act="bas-excluir" aria-label="Excluir entrada">${BAS_LIXO}</button>` : '')}
     <div class="bas-lan-topo">
+    ${quem ? `<div class="bas-lan-quem">${quem}</div>` : ''}
     ${basValorG(`Quanto entra em ${esc(MES_LONGO[S.mes])}?`, v0)}
     <div class="bas-ef-fonte bas-lan-fonte"><span class="bas-ef-ic" data-ef-ic aria-hidden="true">${ic(BAS_REN_IC[ic0][1])}</span><input class="bas-gf-nome" name="nome" value="${esc(r ? r.nome : '')}" placeholder="De onde vem? Ex.: salário" aria-label="De onde veio?" enterkeyhint="done"></div>
     <div class="bas-lan-c">
       ${recentes.length ? `<button type="button" class="bas-lan-l" data-ef-src><span class="bas-lan-k">Fonte</span><span class="bas-lan-vv"><b>Repetir uma</b></span>${I.chev}</button>` : ''}
       <button type="button" class="bas-lan-l" data-ef-mais><span class="bas-lan-k">Tipo</span><span class="bas-lan-vv"><b data-ef-sub></b></span>${I.chev}</button>
       <div class="bas-lan-l bas-lan-sw">${basSw('todo', r ? 'Usar até dezembro' : 'Entra todo mês', '', !r)}</div>
-      ${quem ? basInsLinha('De quem', 'data-gf-pick="pessoa" aria-label="Trocar de quem é"') : ''}
     </div>
     <ul class="bas-ef-num" hidden><li><b data-ef-mes></b></li><li><b data-ef-ano></b></li><li><b data-ef-pct></b></li></ul>
-    <div class="bas-lan-oculto">${quem}</div>
     </div>
     <div class="bas-ef-sh" data-ef-sh="opc" hidden><div class="bas-ef-shf"><span class="bas-pop-al" aria-hidden="true"></span><div class="bas-pop-h"><span><b>Ajustes da entrada</b><small>Tipo, uso e ícone</small></span><button type="button" class="btn primary bas-ef-pronto" data-ef-fecha>Pronto</button></div>
       <div class="bas-ef-opc">
@@ -2453,7 +2452,7 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
   const ev = window.basEnvio; window.basEnvio = null;
   if (ev && performance.now() - ev.t < 1500 && !menos) { el.classList.add('de-envio'); el.style.setProperty('--lado-de', (innerHeight - (ev.bt.top + ev.bt.height / 2)) + 'px');
     const voa = (alvo, de, ms, dl) => { if (!alvo || !de) return; const r = alvo.getBoundingClientRect(); if (!r.width) return; const sx = de.width / r.width, sy = de.height / r.height;
-      alvo.animate([{ transform: `translate(${de.left + de.width / 2 - (r.left + r.width / 2)}px, ${de.top + de.height / 2 - (r.top + r.height / 2)}px) scale(${sx}, ${sy})`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: ms, delay: dl || 0, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); };
+      alvo.animate([{ transform: `translate(${de.left + de.width / 2 - (r.left + r.width / 2)}px, ${de.top + de.height / 2 - (r.top + r.height / 2)}px) scale(${sx}, ${sy})`, opacity: 1, filter: 'brightness(2.2) saturate(.5)' }, { transform: 'none', opacity: 1, filter: 'none' }], { duration: ms, delay: dl || 0, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); };
     voa(bola, ev.bt, 620); const vt = el.querySelector('.bas-fe-vt'); if (vt && ev.v) { const r = vt.getBoundingClientRect(); const s0 = ev.v.height / r.height; vt.animate([{ transform: `translate(${ev.v.left + ev.v.width / 2 - (r.left + r.width / 2)}px, ${ev.v.top + ev.v.height / 2 - (r.top + r.height / 2)}px) scale(${s0})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); } }
   return el;
 }
@@ -3828,7 +3827,9 @@ function basTelaInvest(o) {
   const p = S.plan; const tem = p.ativos.length > 0;
   const classes = [...new Set(p.ativos.map((a) => a.classe).filter(Boolean))].concat(["CDB's", 'Tesouro Direto', 'Ações BR', 'Fundos Imobiliários', "ETF's", 'Criptoativos']).filter((c, i, l) => l.indexOf(c) === i);
   const op = o.op === '-1' ? '-1' : '1';
+  const quemI = famQuemTopo(null, false, 'De quem é este investimento?');
   return basForm('aporte', 'Investimento', `<div class="bas-lan-topo">
+    ${quemI ? `<div class="bas-lan-quem">${quemI}</div>` : ''}
     ${basValorG('Quanto?', 0)}
     <div class="bas-inv-op bas-gf-seg" role="radiogroup" aria-label="O que você quer fazer">${[['1', 'Aplicar'], ['-1', 'Resgatar']].map(([v, l]) => `<label><input type="radio" name="op" value="${v}" ${v === op ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     <input type="hidden" name="modo" value="${tem ? 'ex' : 'novo'}">
@@ -3839,9 +3840,7 @@ function basTelaInvest(o) {
         ${basChips('tipo', [['RENDA FIXA', 'Renda fixa'], ['BOLSA DE VALORES', 'Bolsa']], 'BOLSA DE VALORES', 'Tipo')}</div>
       ${basOndeCampo(o.ativo, undefined, true)}
       <label class="bas-lan-l"><span class="bas-lan-k">Data</span><input type="date" name="data" value="${esc(basDataMes(S.mes))}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data"></label>
-      ${famAtiva() && famDados().membros.length > 1 ? basInsLinha('De quem', 'data-gf-pick="pessoa" aria-label="Trocar de quem é"') : ''}
     </div>
-    <div class="bas-lan-oculto">${famQuemTopo(null, false)}</div>
   </div>`, { ins: 'inv', navR: `<button type="button" class="bas-circ" data-act="bas-importar" aria-label="Importar da B3 ou de um extrato">${I_IMP}</button>` });
 }
 // escolher o ativo numa janela com busca (ou "Ativo novo"), sem a lista longa na tela
