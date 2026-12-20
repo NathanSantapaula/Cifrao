@@ -274,13 +274,19 @@ const basNav = (titulo, form, extra, semOlho) => `<header class="bas-nav"><butto
 const basDet = (titulo, corpo, extra, semOlho) => `${basNav(titulo, false, extra, semOlho)}${corpo}`;
 // arrastar para confirmar (gasto, entrada e investimento); o arrasto, a mola e o salvar estão em basico-ux.js
 const basDesl = (rot) => `<div class="bas-desl" data-desl><span class="bas-desl-fill" aria-hidden="true">${Array.from({ length: 9 }, (_, k) => `<i style="--y:${14 + (k * 41) % 72}%;--s:${1 + (k % 3)}px;--d:${2.2 + (k * 7 % 10) / 5}s;--k:${-((k * 3) % 11) / 4}s"></i>`).join('')}</span><span class="bas-desl-t" aria-hidden="true"><em>${rot}</em><span class="bas-desl-s">${'<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>'.repeat(3)}</span></span><span class="bas-desl-alvo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><button type="button" class="bas-desl-b" aria-label="${rot}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="seta" d="M5 12h13m-5-5 5 5-5 5"/><path class="ok" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div>`;
-// puxar para cima para salvar (gasto): a bola sobe com o dedo, a luz cresce de baixo; o gesto fica em digitacao.js
-const basPuxa = (rot) => `<div class="bas-pu" data-pu><span class="bas-pu-veu" aria-hidden="true"></span><span class="bas-pu-luz" aria-hidden="true"><i></i></span><span class="bas-pu-aro" aria-hidden="true"><i></i><i></i></span><span class="bas-pu-rims" aria-hidden="true"></span><span class="bas-pu-t" aria-hidden="true"><em class="a"><span class="bas-pu-s">${'<svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>'.repeat(2)}</span>Arraste para cima</em><em class="b">Solte para salvar</em><em class="c"></em></span><button type="button" class="bas-pu-b" aria-label="${rot}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="seta" d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/><path class="ok" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div>`;
 const basValorG = (rot, v) => `<div class="bas-gf"><label class="bas-gf-v"><span class="bas-gf-rot"><b class="r-sempre">${rot}</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco autocomplete="off"></span></label></div>`;
+// inserção (gasto, investimento, entrada), no desenho da tela final: título curto na cor do tipo, valor grande, cartão de vidro
+// com as escolhas em linhas e o botão de enviar embaixo; tudo cabe na tela. O envio animado e a ponte com a tela final ficam em digitacao.js
+const BAS_LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>';
+// enviar puxando para cima: a bola de vidro sobe com o dedo; o gesto e o envio ficam em digitacao.js
+const basLanPuxa = (rot) => `<div class="bas-lan-pu"><span class="bas-lan-pt" aria-hidden="true"><em class="a"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>Arraste para cima para ${rot.toLowerCase()}</em><em class="b">Solte para ${rot.toLowerCase()}</em><em class="c"></em></span><button class="bas-lan-bt" type="submit" aria-label="${rot}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg></span></button></div>`;
+const basInsLinha = (k, attrs) => `<button type="button" class="bas-lan-l" data-k="${esc(k)}" ${attrs}><span class="bas-lan-k">${esc(k)}</span></button>`;
 function basForm(t, titulo, corpo, o) {
   o = o || {};
+  if (o.ins) return `<form class="bas-form bas-lan${o.cls ? ' ' + o.cls : ''}" data-form="bas" data-t="${t}" data-ins="${o.ins}" novalidate autocomplete="off"${o.attrs || ''}>${basNav(titulo, true, (o.navR || '') + (o.excluir ? `<button type="button" class="bas-circ" data-act="bas-excluir" aria-label="${esc(o.excluir)}">${BAS_LIXO}</button>` : ''))}${corpo}
+    <div class="bas-salvar bas-lan-pe"><p class="bas-err" role="alert" hidden></p>${basLanPuxa(o.ok || 'Registrar')}</div></form>`;
   return `<form class="bas-form" data-form="bas" data-t="${t}" novalidate autocomplete="off">${basNav(titulo, true, o.navR)}${corpo}
-    <div class="bas-salvar"><p class="bas-err" role="alert" hidden></p>${o.desl === 'cima' ? basPuxa('Salvar gasto') : o.desl ? basDesl('Deslize para salvar') : `<button class="btn primary lg bas-cta" type="submit">${o.ok || 'Salvar'}</button>`}${o.excluir ? `<button type="button" class="btn lg bas-cta bas-del" data-act="bas-excluir">${o.excluir}</button>` : ''}</div></form>`;
+    <div class="bas-salvar"><p class="bas-err" role="alert" hidden></p>${o.desl ? basDesl('Deslize para salvar') : `<button class="btn primary lg bas-cta" type="submit">${o.ok || 'Salvar'}</button>`}${o.excluir ? `<button type="button" class="btn lg bas-cta bas-del" data-act="bas-excluir">${o.excluir}</button>` : ''}</div></form>`;
 }
 const basValor = (nome, v, rot) => `<label class="bas-vl"><span>${rot}</span><span class="bas-vl-in"><i aria-hidden="true">R$</i><input name="${nome}" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco></span></label>`;
 const basCampo = (nome, rot, v, extra) => `<label class="bas-fl"><span>${rot}</span><input name="${nome}" value="${esc(v == null ? '' : v)}" ${extra || ''}></label>`;
@@ -1603,19 +1609,25 @@ function basTelaGasto(o, it) {
   const cat = areas.map((a) => `<label class="bas-gf-c"><input type="radio" name="area" value="${esc(a)}" ${a === a0 ? 'checked' : ''}><span><i aria-hidden="true">${basCatIc(a)}</i>${esc(a)}</span></label>`).join('')
     + `<label class="bas-gf-c bas-gf-nova"><input type="radio" name="area" value=""><span><i aria-hidden="true">${I.plus}</i>Nova</span></label>`;
   const bancos = ['', ...new Set(instMinhas().concat(i0 ? [i0] : []))].filter((v) => !v || instDe(v)).map((v) => `<label class="bas-gf-b"><input type="radio" name="inst" value="${v}" ${v === i0 ? 'checked' : ''}><span>${v ? instIcone(v) + esc(instDe(v)[1]) : 'Sem banco'}</span></label>`).join('');
-  return basForm(it ? 'conta' : 'gasto', l || it ? 'Editar gasto' : 'Novo gasto', `<div class="bas-gf">${!l && !it && typeof nativoAndroid === 'function' && nativoAndroid() ? `<button type="button" class="bas-nota-bt" data-act="nativo-nota"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h2.5v2.5H14zM18.5 14H21v2.5h-2.5zM16.5 16.5H19V19h-2.5zM14 18.5h2.5V21H14zM18.5 18.5H21V21h-2.5z"/></svg><span><b>Ler nota fiscal</b><small>Aponte para o QR da nota e pronto</small></span></button>` : ''}
-    ${famQuemTopo(l || it, true)}
-    <label class="bas-gf-v"><span class="bas-gf-rot"><b class="r-uma">Quanto foi?</b><b class="r-mes">Quanto por mês?</b><b class="r-parc">Valor total da compra</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v0 ? esc(nf.format(v0)) : ''}" data-foco autocomplete="off"></span></label>
-    <input class="bas-gf-nome" name="desc" value="${esc(l ? l.desc : it ? it.nome : '')}" placeholder="Com o quê? Ex.: Mercado, Aluguel" list="bas-dl-desc" autocomplete="off" aria-label="Com o quê?"><datalist id="bas-dl-desc">${[...mem.values()].map((x) => `<option value="${esc(x.desc)}">`).join('')}</datalist>
+  const nota = !l && !it && typeof nativoAndroid === 'function' && nativoAndroid() ? `<button type="button" class="bas-circ" data-act="nativo-nota" aria-label="Ler nota fiscal"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 3h7v7H3zM5 5v3h3V5zM14 3h7v7h-7zM16 5v3h3V5zM3 14h7v7H3zM5 16v3h3v-3zM14 14h2.5v2.5H14zM18.5 14H21v2.5h-2.5zM16.5 16.5H19V19h-2.5zM14 18.5h2.5V21H14zM18.5 18.5H21V21h-2.5z"/></svg></button>` : '';
+  const imp = l || it ? '' : `<button type="button" class="bas-circ" data-act="bas-importar" aria-label="Importar do extrato">${I_IMP}</button>`;
+  const quem = famQuemTopo(l || it, true);
+  return basForm(it ? 'conta' : 'gasto', l || it ? 'Editar gasto' : 'Novo gasto', `<div class="bas-gf bas-lan-topo">
+    <label class="bas-gf-v"><span class="bas-gf-rot sr"><b class="r-uma">Quanto foi?</b><b class="r-mes">Quanto por mês?</b><b class="r-parc">Valor total da compra</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v0 ? esc(nf.format(v0)) : ''}" data-foco autocomplete="off"></span></label>
+    <input class="bas-gf-nome" name="desc" value="${esc(l ? l.desc : it ? it.nome : '')}" placeholder="Com o quê? Ex.: Mercado" list="bas-dl-desc" autocomplete="off" aria-label="Com o quê?"><datalist id="bas-dl-desc">${[...mem.values()].map((x) => `<option value="${esc(x.desc)}">`).join('')}</datalist>
     <p class="bas-p bas-lembra" aria-live="polite" hidden></p>
     <div class="bas-gf-seg" role="radiogroup" aria-label="Como é o gasto">${seg}</div>
-    <div class="bas-blk bas-gf-quando" data-blk="data"><input type="date" name="data" value="${esc(d0)}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data do gasto"></div>
-    <p class="bas-blk bas-gf-info" data-blk="mesp">Todo mês, de ${MES_LONGO[S.mes]} até dezembro.</p>
-    <div class="bas-blk bas-gf-parc" data-blk="parc"><button type="button" data-gf-n="-1" aria-label="Menos parcelas">−</button><input name="n" inputmode="numeric" maxlength="3" value="${pc ? pc.n : 10}" aria-label="Número de parcelas"><button type="button" data-gf-n="1" aria-label="Mais parcelas">+</button><span class="bas-gf-pt" data-gf-pt></span></div>
-    <p class="bas-gf-k">Categoria</p><button type="button" class="card bas-inv-sel bas-gf-sel" data-gf-pick="area" aria-label="Trocar a categoria"></button><div class="bas-gf-cs" role="radiogroup" aria-label="Categoria">${cat}</div>
-    <div class="bas-gf-novaq"><input name="areaNova" placeholder="Nome da categoria, ex.: Pets" autocomplete="off" aria-label="Nova categoria">${basCatIcEscolha('outros')}</div>
-    <p class="bas-gf-k">Pago com</p><button type="button" class="card bas-inv-sel bas-gf-sel" data-gf-pick="inst" aria-label="Trocar o banco"></button><div class="bas-gf-bs" role="radiogroup" aria-label="Pago com">${bancos}</div>
-  </div>`, { excluir: l || it ? 'Excluir gasto' : '', desl: 'cima', navR: l || it ? '' : `<button type="button" class="bas-circ bas-gf-imp-t" data-act="bas-importar" aria-label="Importar do extrato" title="Importar do extrato">${I_IMP}</button>` });
+    <div class="bas-lan-c">
+      ${basInsLinha('Categoria', 'data-gf-pick="area" aria-label="Trocar a categoria"')}
+      <div class="bas-gf-novaq bas-lan-l"><input name="areaNova" placeholder="Nome da categoria nova" autocomplete="off" aria-label="Nova categoria">${basCatIcEscolha('outros')}</div>
+      ${basInsLinha('Pago com', 'data-gf-pick="inst" aria-label="Trocar o banco"')}
+      <label class="bas-blk bas-lan-l" data-blk="data"><span class="bas-lan-k">Data</span><input type="date" name="data" value="${esc(d0)}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data do gasto"></label>
+      <p class="bas-blk bas-lan-l" data-blk="mesp"><span class="bas-lan-k">Repete</span><span class="bas-lan-vv">${esc(MES_LONGO[S.mes])} a dezembro</span></p>
+      <div class="bas-blk bas-lan-l bas-gf-parc" data-blk="parc"><span class="bas-lan-k" data-gf-pt>Parcelas</span><span class="bas-lan-n"><button type="button" data-gf-n="-1" aria-label="Menos parcelas">−</button><input name="n" inputmode="numeric" maxlength="3" value="${pc ? pc.n : 10}" aria-label="Número de parcelas"><button type="button" data-gf-n="1" aria-label="Mais parcelas">+</button></span></div>
+      ${quem ? basInsLinha('De quem', 'data-gf-pick="pessoa" aria-label="Trocar de quem é"') : ''}
+    </div>
+    <div class="bas-lan-oculto"><div class="bas-gf-cs" role="radiogroup" aria-label="Categoria">${cat}</div><div class="bas-gf-bs" role="radiogroup" aria-label="Pago com">${bancos}</div>${quem}</div>
+  </div>`, { ins: 'gasto', excluir: l || it ? 'Excluir gasto' : '', navR: nota + imp });
 }
 // uma gravação para os três jeitos, criando, editando ou trocando o tipo (gasto do dia ⇄ conta de todo mês ⇄ parcelado)
 function basSalvarGasto(f, d, t, ok) {
@@ -1646,7 +1658,7 @@ function basSalvarGasto(f, d, t, ok) {
 function basGfLigar() {
   const f = document.querySelector('.bas-form .bas-gf'); if (!f || f.dataset.lig) return; f.dataset.lig = '1';
   const dt = f.querySelector('[name="data"]'); const n = f.querySelector('[name="n"]'); const val = f.querySelector('[name="valor"]'); const pt = f.querySelector('[data-gf-pt]');
-  const conta = () => { if (!pt) return; const t = parseReais(val.value || ''); const k = parseInt(n.value, 10) || 0; pt.textContent = t > 0 && k > 0 ? `${k}× de ${brl(t / k)}` : 'vezes'; };
+  const conta = () => { if (!pt) return; const t = parseReais(val.value || ''); const k = parseInt(n.value, 10) || 0; pt.textContent = t > 0 && k > 0 ? `${k}× de ${brl(t / k)}` : 'Parcelas'; };
   const dias = () => f.querySelectorAll('[data-gf-dia]').forEach((b) => b.classList.toggle('on', b.dataset.gfDia === dt.value));
   f.addEventListener('click', (e) => { const b = e.target.closest('[data-gf-dia], [data-gf-n]'); if (!b) return; e.preventDefault();
     if (b.dataset.gfDia) { dt.value = b.dataset.gfDia; dias(); } else { n.value = Math.max(1, Math.min(120, (parseInt(n.value, 10) || 0) + +b.dataset.gfN)); conta(); } basSom('toque'); });
@@ -1694,17 +1706,21 @@ function basTelaEntrada(o) {
   const C = S.C; const ult = S.year === NOW_Y ? NOW_M : 11; let soma = 0; for (let m = 0; m <= ult; m++) soma += +C.receita[m] || 0; const media = soma / (ult + 1);
   const vistos = new Set(); const recentes = S.plan.rendas.filter((x) => x !== r && x.nome && !vistos.has(x.nome) && vistos.add(x.nome)).slice(0, 6);
   const cats = S.plan.rendaCats && S.plan.rendaCats.length ? S.plan.rendaCats : E.CATS_RENDA();
-  return `<form class="bas-form bas-ef" data-form="bas" data-t="entrada" novalidate autocomplete="off" data-media="${media.toFixed(2)}" data-meses="${12 - S.mes}">
-    <header class="bas-nav"><button type="button" class="bas-voltar" data-act="bas-voltar">Cancelar</button>${r ? `<span class="bas-nav-r"><button type="button" class="bas-circ bas-ef-del" data-act="bas-excluir" aria-label="Excluir entrada"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg></button></span>` : ''}</header><h1 class="bas-tit">${r ? 'Editar entrada' : 'Nova entrada'}</h1>
-    ${famQuemTopo(r, false, 'De quem é esta entrada?')}
+  const quem = famQuemTopo(r, false, 'De quem é esta entrada?');
+  return `<form class="bas-form bas-ef bas-lan" data-form="bas" data-t="entrada" data-ins="ent" novalidate autocomplete="off" data-media="${media.toFixed(2)}" data-meses="${12 - S.mes}">
+    ${basNav(r ? 'Editar entrada' : 'Nova entrada', true, r ? `<button type="button" class="bas-circ bas-ef-del" data-act="bas-excluir" aria-label="Excluir entrada">${BAS_LIXO}</button>` : '')}
+    <div class="bas-lan-topo">
     ${basValorG(`Quanto entra em ${esc(MES_LONGO[S.mes])}?`, v0)}
-    <section class="card bas-ef-c">
-      <div class="bas-ef-fonte"><span class="bas-ef-ic" data-ef-ic aria-hidden="true">${ic(BAS_REN_IC[ic0][1])}</span>
-        <span class="bas-ef-fn"><input name="nome" value="${esc(r ? r.nome : '')}" placeholder="De onde vem? Ex.: salário" aria-label="De onde veio?" enterkeyhint="done"><small data-ef-sub></small></span>
-        ${recentes.length ? '<button type="button" class="bas-ef-src-b" data-ef-src>Fontes</button>' : ''}</div>
-      <div class="bas-ef-l2">${basSw('todo', r ? 'Usar até dezembro' : 'Entra todo mês', '', !r)}<button type="button" class="bas-ef-aj" data-ef-mais>Ajustes</button></div>
-      <ul class="bas-ef-num" hidden><li><b data-ef-mes></b></li><li><b data-ef-ano></b></li><li><b data-ef-pct></b></li></ul>
-    </section>
+    <div class="bas-ef-fonte bas-lan-fonte"><span class="bas-ef-ic" data-ef-ic aria-hidden="true">${ic(BAS_REN_IC[ic0][1])}</span><input class="bas-gf-nome" name="nome" value="${esc(r ? r.nome : '')}" placeholder="De onde vem? Ex.: salário" aria-label="De onde veio?" enterkeyhint="done"></div>
+    <div class="bas-lan-c">
+      ${recentes.length ? `<button type="button" class="bas-lan-l" data-ef-src><span class="bas-lan-k">Fonte</span><span class="bas-lan-vv"><b>Repetir uma</b></span>${I.chev}</button>` : ''}
+      <button type="button" class="bas-lan-l" data-ef-mais><span class="bas-lan-k">Tipo</span><span class="bas-lan-vv"><b data-ef-sub></b></span>${I.chev}</button>
+      <div class="bas-lan-l bas-lan-sw">${basSw('todo', r ? 'Usar até dezembro' : 'Entra todo mês', '', !r)}</div>
+      ${quem ? basInsLinha('De quem', 'data-gf-pick="pessoa" aria-label="Trocar de quem é"') : ''}
+    </div>
+    <ul class="bas-ef-num" hidden><li><b data-ef-mes></b></li><li><b data-ef-ano></b></li><li><b data-ef-pct></b></li></ul>
+    <div class="bas-lan-oculto">${quem}</div>
+    </div>
     <div class="bas-ef-sh" data-ef-sh="opc" hidden><div class="bas-ef-shf"><span class="bas-pop-al" aria-hidden="true"></span><div class="bas-pop-h"><span><b>Ajustes da entrada</b><small>Tipo, uso e ícone</small></span><button type="button" class="btn primary bas-ef-pronto" data-ef-fecha>Pronto</button></div>
       <div class="bas-ef-opc">
         ${basChips('cat', cats.map((c) => [c.id, c.nome]), r ? r.cat : 'fixa', 'Tipo de renda')}
@@ -1715,7 +1731,7 @@ function basTelaEntrada(o) {
       </div></div></div>
     ${recentes.length ? `<div class="bas-ef-sh" data-ef-sh="src" hidden><div class="bas-ef-shf"><span class="bas-pop-al" aria-hidden="true"></span><div class="bas-pop-h"><span><b>Suas fontes</b><small>Toque para repetir</small></span><button type="button" class="bell" data-ef-fecha aria-label="Fechar">${I.x}</button></div>
       <div class="bas-ef-rec" role="group" aria-label="Fontes que você já tem">${recentes.map((x) => `<button type="button" data-ef-rec data-nome="${esc(x.nome)}" data-ic="${basRenIcId(x)}" data-cat="${esc(x.cat || '')}" data-uso="${x.soGasto ? 'gasto' : 'livre'}" data-v="${esc(nf.format(+((x.valores || [])[S.mes] || (x.valores || []).filter((y) => +y > 0).slice(-1)[0] || 0)))}"><i>${ic(BAS_REN_IC[basRenIcId(x)][1])}</i><span>${esc(x.nome)}</span></button>`).join('')}</div></div></div>` : ''}
-    <div class="bas-salvar bas-ef-pe"><p class="bas-err" role="alert" hidden></p>${basDesl('Deslize para salvar')}</div>
+    <div class="bas-salvar bas-lan-pe"><p class="bas-err" role="alert" hidden></p>${basLanPuxa(r ? 'Salvar' : 'Registrar')}</div>
   </form>`;
 }
 function basEfLigar() {
@@ -2373,7 +2389,9 @@ function basSom(tipo) {
 // gasto registrado: tela cheia com o valor que se forma dígito a dígito (sobe, desfoca para nítido e assenta), o círculo de vidro
 // com o visto verde e o halo que respira, o cartão de vidro com os detalhes e a linha do limite. Fecha por Concluir, Esc,
 // voltar do celular ou arrastando para baixo. Também chamada pela inserção de gasto que sobe (mesmo nome e parâmetros).
-function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg } = {}) {
+const BAS_FE_TIPO = { gasto: ['Registrado', 'Gasto registrado'], inv: ['Investido', 'Investimento registrado'], res: ['Resgatado', 'Resgate registrado'], ent: ['Entrada anotada', 'Entrada anotada'] };
+function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, linhas, icone } = {}) {
+  tipo = BAS_FE_TIPO[tipo] ? tipo : 'gasto'; const [kick, rotulo] = BAS_FE_TIPO[tipo];
   nota = nota || msg; // a inserção que sobe manda o aviso como msg
   document.querySelector('.bas-fe')?.remove(); document.querySelector('.bas-ok')?.remove();
   const v = +valor || 0; const menos = matchMedia('(prefers-reduced-motion: reduce)').matches; const oculto = !!S.privado;
@@ -2383,7 +2401,7 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg } = {}) 
   const txt = brl(v);
   // limite: o da categoria no mês; sem ele, o do mês inteiro (orçamento do mês ou o padrão)
   let lim = '';
-  try { const st = S.plan.settings || {}; const g = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m);
+  if (tipo === 'gasto') try { const st = S.plan.settings || {}; const g = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m);
     const L = E.analiseLimites(st.limites || {}, g).find((x) => E.norm(x.area) === E.norm(ar));
     const orc = S.plan.orcamento && S.plan.orcamento[m] != null ? +S.plan.orcamento[m] : +st.orcPadrao || 0;
     const fr = (falta, de) => falta >= 0 ? `Faltam <b>${brl(falta)}</b> do limite de ${de}` : `<b>${brl(-falta)}</b> acima do limite de ${de}`;
@@ -2393,13 +2411,15 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg } = {}) 
   const quemM = quem && famAtiva() ? famMembro(quem) : null;
   const linha = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
   const quando = dt ? `${dt.dia} de ${MES_LONGO[dt.mes].toLowerCase()}` : `${MES_LONGO[m]} em diante`;
-  const el = document.createElement('div'); el.className = 'bas-fe' + (menos || oculto ? ' parado' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Gasto registrado');
+  const el = document.createElement('div'); el.className = `bas-fe t-${tipo}` + (menos || oculto ? ' parado' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', rotulo);
+  const emIc = tipo === 'ent' ? `<span class="bas-fe-ic cat">${ic(BAS_REN_IC[icone || 'salario'][1])}</span>` : i0 ? instIcone(inst, 'bas-fe-ic') : `<span class="bas-fe-ic cat">${tipo === 'gasto' ? basCatIc(ar) : I_APLICAR}</span>`;
+  const rows = linhas ? linhas.map(([a, b]) => linha(a, b)).join('') : `${linha('Categoria', esc(ar))}${linha('Pago com', i0 ? esc(i0[1]) : 'Não informado')}${linha('Data', esc(quando))}`;
   el.innerHTML = `<div class="bas-fe-in">
-    <p class="bas-fe-k">Registrado</p>
+    <p class="bas-fe-k">${kick}</p>
     <p class="bas-fe-v" aria-label="${esc(txt)}"><span class="bas-fe-vt" aria-hidden="true">${esc(txt)}</span></p>
-    <p class="bas-fe-em">em ${i0 ? instIcone(inst, 'bas-fe-ic') : `<span class="bas-fe-ic cat">${basCatIc(ar)}</span>`}<b>${esc(nm)}</b></p>
+    <p class="bas-fe-em">${tipo === 'ent' ? 'de' : tipo === 'res' ? 'de' : 'em'} ${emIc}<b>${esc(nm)}</b></p>
     <i class="bas-fe-esp cima"></i><div class="bas-fe-palco" aria-hidden="true"><i class="bas-fe-halo"></i><i class="bas-fe-aro"></i><span class="bas-fe-bola"><svg viewBox="0 0 52 52"><path d="M15 27l7.5 7.5L38 19"/></svg></span></div>
-    <dl class="bas-fe-c">${linha('Categoria', esc(ar))}${linha('Pago com', i0 ? esc(i0[1]) : 'Não informado')}${linha('Data', esc(quando))}${quemM ? linha('De quem', esc(quemM.nome || '')) : ''}</dl>
+    <dl class="bas-fe-c">${rows}${quemM ? linha('De quem', esc(quemM.nome || '')) : ''}</dl>
     ${lim}${nota ? `<p class="bas-fe-lim">${esc(nota)}</p>` : ''}
     <i class="bas-fe-esp"></i><button type="button" class="bas-fe-bt">Concluir</button></div>`;
   let pushed = false; let fechado = false;
@@ -2409,6 +2429,12 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg } = {}) 
     if (pushed && !doPop && history.state && history.state.basFe) history.back();
     el.classList.add('sai'); setTimeout(() => el.remove(), menos ? 0 : 320); }
   el.querySelector('.bas-fe-bt').addEventListener('click', () => { basSom('toque'); fecha(); });
+  // tocar no círculo solta novas ondas (e uma vibração leve)
+  const palco = el.querySelector('.bas-fe-palco'); palco.removeAttribute('aria-hidden');
+  const bola = el.querySelector('.bas-fe-bola'); bola.setAttribute('role', 'button'); bola.tabIndex = 0; bola.setAttribute('aria-label', 'Soltar ondas');
+  const onda = () => { if (menos) return; for (let k = 0; k < 2; k++) { const o = document.createElement('i'); o.className = 'bas-fe-aro nova'; o.style.animationDelay = k * 160 + 'ms'; palco.insertBefore(o, bola); o.addEventListener('animationend', () => o.remove()); }
+    bola.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }); basVibra(10); basSom('toque'); };
+  bola.addEventListener('click', onda); bola.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onda(); } });
   addEventListener('keydown', onKey, true);
   // o voltar do formulário (history.back de basFechar) chega antes; só então a tela ganha a sua entrada no histórico
   setTimeout(() => { if (fechado) return; history.pushState({ bas: basPilha().length, basFe: 1 }, ''); pushed = true; addEventListener('popstate', onPop); }, 200);
@@ -2420,66 +2446,14 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg } = {}) 
     if (dy > 120 || (rapido && dy > 30)) { el.style.transform = `translateY(${innerHeight}px)`; fecha(); } else { el.style.transform = ''; el.style.opacity = ''; } };
   el.addEventListener('pointerup', solta); el.addEventListener('pointercancel', solta);
   document.body.appendChild(el); basRetorno('pago');
+  // veio do botão de enviar: o círculo e o valor saem de onde estavam no formulário e deslizam para o lugar deles aqui
+  const ev = window.basEnvio; window.basEnvio = null;
+  if (ev && performance.now() - ev.t < 1500 && !menos) { el.classList.add('de-envio');
+    const voa = (alvo, de, ms, dl) => { if (!alvo || !de) return; const r = alvo.getBoundingClientRect(); if (!r.width) return; const sx = de.width / r.width, sy = de.height / r.height;
+      alvo.animate([{ transform: `translate(${de.left + de.width / 2 - (r.left + r.width / 2)}px, ${de.top + de.height / 2 - (r.top + r.height / 2)}px) scale(${sx}, ${sy})`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: ms, delay: dl || 0, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); };
+    voa(bola, ev.bt, 620); const vt = el.querySelector('.bas-fe-vt'); if (vt && ev.v) { const r = vt.getBoundingClientRect(); const s0 = ev.v.height / r.height; vt.animate([{ transform: `translate(${ev.v.left + ev.v.width / 2 - (r.left + r.width / 2)}px, ${ev.v.top + ev.v.height / 2 - (r.top + r.height / 2)}px) scale(${s0})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); } }
   return el;
 }
-// valor que se digita no Novo gasto, como o começo do número do vídeo de referência: um feixe de luz vem de cima, uma
-// "geada" de pontinhos fica colada no topo dos dígitos e deles sobem pontos de luz devagar, se fechando num cone e
-// cintilando. Contínuo enquanto houver valor; cada dígito novo solta mais pontos perto dele. Canvas preso ao .bas-gf-vin,
-// parado com reduzir movimento
-const BAS_FAI = new WeakMap(); const BAS_FAI_A = 150; // altura do campo de faíscas acima do número
-function basFaiscas(inp, novo) {
-  const box = inp.closest('.bas-gf-vin'); if (!box || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  let st = BAS_FAI.get(box);
-  if (!st || !st.cv.isConnected) {
-    const cv = document.createElement('canvas'); cv.className = 'bas-fai'; cv.setAttribute('aria-hidden', 'true'); box.classList.add('tem-fai'); box.appendChild(cv);
-    st = { cv, c: cv.getContext('2d'), ps: [], raf: 0, W: 0, H: 0, topos: [], txt: null, ult: 0 }; BAS_FAI.set(box, st);
-  }
-  const br = box.getBoundingClientRect(), ir = inp.getBoundingClientRect(); const dpr = Math.min(2, devicePixelRatio || 1); const W = Math.round(br.width), H = Math.round(ir.height + BAS_FAI_A);
-  if (W !== st.W || H !== st.H) { st.W = W; st.H = H; st.cv.width = W * dpr; st.cv.height = H * dpr; st.cv.style.width = W + 'px'; st.cv.style.height = H + 'px'; st.c.setTransform(dpr, 0, 0, dpr, 0, 0); }
-  st.cv.style.top = (ir.top - br.top - BAS_FAI_A) + 'px';
-  st.cor = getComputedStyle(inp).color || '#fff'; // da cor do número
-  // topo de cada dígito: desenha o texto num canvas à parte e acha o primeiro pixel de cada coluna
-  if (st.txt !== inp.value) {
-    const ant = st.txt || ''; st.txt = inp.value; const cs = getComputedStyle(inp); const w = Math.ceil(ir.width), h = Math.ceil(ir.height);
-    const oc = document.createElement('canvas'); oc.width = w; oc.height = h; const o = oc.getContext('2d'); o.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
-    try { o.letterSpacing = cs.letterSpacing; } catch (e) { /* sem letterSpacing no canvas */ } o.textAlign = 'center'; o.textBaseline = 'middle'; o.fillText(inp.value, w / 2, h / 2 + h * .04);
-    const d = o.getImageData(0, 0, w, h).data; const dx = ir.left - br.left; st.topos = [];
-    // pontos de onde as faíscas saem: a parte de cima de cada traço do número (até ~12 px abaixo da borda), mais perto da borda = mais pontos
-    for (let x = 0; x < w; x += 2) { let y0 = -1; for (let y = 0; y < h; y++) { const on = d[(y * w + x) * 4 + 3] > 100; if (on && y0 < 0) y0 = y; if (!on && y0 >= 0) y0 = -1;
-      if (on && y - y0 < 12) { const q = y - y0 < 3 ? 3 : y - y0 < 7 ? 2 : 1; for (let k = 0; k < q; k++) st.topos.push([dx + x, BAS_FAI_A + y, y - y0]); } } }
-    const tw = o.measureText(inp.value).width; st.cx = dx + w / 2; st.tw = tw;
-    if (novo && inp.value.length > ant.length && st.topos.length) { const xf = st.cx + tw / 2; for (let k = 0; k < 26; k++) basFaiNasce(st, xf - Math.random() * Math.min(tw, 34)); }
-  }
-  st.ult = performance.now();
-  if (st.raf || !st.topos.length) return;
-  let tAnt = 0;
-  const quadro = (t) => {
-    const { c } = st; if (!st.cv.isConnected || !inp.value) { st.raf = 0; box.classList.remove('fai-on'); c.clearRect(0, 0, st.W, st.H); st.ps = []; return; }
-    const dt = Math.min(50, tAnt ? t - tAnt : 16) / 1000; tAnt = t; c.clearRect(0, 0, st.W, st.H);
-    // feixe de luz de cima, estreito no alto e mais largo perto do número
-    const yb = st.topos.reduce((m, p) => Math.min(m, p[1]), st.H); box.classList.add('fai-on'); const lw = Math.max(40, st.tw * .5);
-    const g = c.createLinearGradient(0, 0, 0, yb); g.addColorStop(0, 'rgba(255,255,255,.16)'); g.addColorStop(1, 'rgba(255,255,255,0)');
-    c.save(); c.globalCompositeOperation = 'lighter'; c.fillStyle = g; c.filter = 'blur(14px)'; c.beginPath(); c.moveTo(st.cx - lw * .35, 0); c.lineTo(st.cx + lw * .35, 0); c.lineTo(st.cx + lw, yb); c.lineTo(st.cx - lw, yb); c.closePath(); c.fill(); c.restore();
-    // nascem pontos sempre: geada colada no topo (curta) e os que sobem (longos)
-    const n = Math.round(320 * dt + Math.random()); for (let k = 0; k < n; k++) basFaiNasce(st);
-    c.fillStyle = st.cor; c.shadowColor = st.cor;
-    st.ps = st.ps.filter((p) => (p.idade += dt) < p.vida);
-    for (const p of st.ps) { const k = p.idade / p.vida; p.y -= p.vy * dt; p.x += p.vx * dt + (st.cx - p.x) * p.conv * dt; // sobe e se fecha no cone
-      const a = Math.min(1, k * 6) * (1 - k) ** 1.3 * (.55 + .45 * Math.abs(Math.sin(t / 110 + p.f))); if (a < .02) continue;
-      c.globalAlpha = a; c.shadowBlur = p.r * 3; c.beginPath(); c.arc(p.x, p.y, p.r, 0, 6.283); c.fill(); }
-    c.globalAlpha = 1; c.shadowBlur = 0; st.raf = requestAnimationFrame(quadro);
-  };
-  st.raf = requestAnimationFrame(quadro);
-}
-function basFaiNasce(st, xPerto) {
-  const r = Math.random; let p = st.topos[(r() * st.topos.length) | 0]; if (xPerto != null) { const q = st.topos.filter((t) => Math.abs(t[0] - xPerto) < 6); if (q.length) p = q[(r() * q.length) | 0]; }
-  const geada = xPerto == null && r() < .66; // geada: sai do traço e fica rente à borda, como o número se desfazendo
-  st.ps.push(geada ? { x: p[0] + (r() - .5) * 2, y: p[1], vy: 8 + r() * 16, vx: (r() - .5) * 6, conv: 0, vida: .35 + r() * .55, idade: 0, r: .5 + r() * .7, f: r() * 6.3 }
-    : { x: p[0] + (r() - .5) * 4, y: p[1], vy: 12 + r() * 34, vx: (r() - .5) * 10, conv: .03 + r() * .09, vida: 1.8 + r() * 2.4, idade: 0, r: .55 + r() * .85, f: r() * 6.3 });
-  if (st.ps.length > 900) st.ps.splice(0, st.ps.length - 900);
-}
-document.addEventListener('input', (e) => { const el = e.target; if (el.matches && el.matches('.bas-form .bas-gf-vin input')) requestAnimationFrame(() => basFaiscas(el, true)); });
-document.addEventListener('focusin', (e) => { const el = e.target; if (el.matches && el.matches('.bas-form .bas-gf-vin input') && el.value) requestAnimationFrame(() => basFaiscas(el)); });
 // tela de sucesso, tela cheia azul. Gasto: o Cifrão vem jogado de baixo, gira e vira moeda no alto, pisca e cai de volta.
 // Investimento: jogado para cima, vira seta no meio do caminho e sai por cima. A tela espera o OK. Depois o OK. Movimento reduzido: só o OK.
 let BAS_FESTA_T = 0;
@@ -3842,23 +3816,30 @@ function basAtPick(selId, porProv) {
 }
 const basMesFaixa = (m0) => `<div class="bas-inv-data"><input type="date" name="data" value="${esc(basDataMes(m0))}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data"></div>`;
 // onde está o investimento (corretora ou banco): mesmo seletor do "Pago com" do gasto; sugere a última que você usou nesse ativo
-function basOndeCampo(id, m) {
+function basOndeCampo(id, m, lin) {
   const a = id && S.plan.ativos.find((x) => x.id === id); const i0 = a ? (m != null && (a.apInst || {})[m]) || Object.values(a.apInst || {}).pop() || '' : '';
   const ls = ['', ...new Set(instMinhas().concat(typeof ofItens === 'function' ? ofItens().map((x) => ofInstItem(x)) : [], i0 ? [i0] : []))].filter((v) => !v || (instDe(v) && v !== 'dinheiro'));
-  return `<p class="bas-gf-k">Onde está</p><button type="button" class="card bas-inv-sel bas-gf-sel" data-gf-pick="inst" data-tit="Onde está" aria-label="Trocar a instituição"></button><div class="bas-gf-bs" role="radiogroup" aria-label="Onde está">${ls.map((v) => `<label class="bas-gf-b"><input type="radio" name="inst" value="${v}" ${v === i0 ? 'checked' : ''}><span>${v ? instIcone(v) + esc(instDe(v)[1]) : 'Não informar'}</span></label>`).join('')}</div>`;
+  return `${lin ? basInsLinha('Onde está', 'data-gf-pick="inst" data-tit="Onde está" aria-label="Trocar a instituição"') : '<p class="bas-gf-k">Onde está</p><button type="button" class="card bas-inv-sel bas-gf-sel" data-gf-pick="inst" data-tit="Onde está" aria-label="Trocar a instituição"></button>'}<div class="bas-gf-bs${lin ? ' bas-lan-oculto' : ''}" role="radiogroup" aria-label="Onde está">${ls.map((v) => `<label class="bas-gf-b"><input type="radio" name="inst" value="${v}" ${v === i0 ? 'checked' : ''}><span>${v ? instIcone(v) + esc(instDe(v)[1]) : 'Não informar'}</span></label>`).join('')}</div>`;
 }
 function basTelaInvest(o) {
   const p = S.plan; const tem = p.ativos.length > 0;
   const classes = [...new Set(p.ativos.map((a) => a.classe).filter(Boolean))].concat(["CDB's", 'Tesouro Direto', 'Ações BR', 'Fundos Imobiliários', "ETF's", 'Criptoativos']).filter((c, i, l) => l.indexOf(c) === i);
   const op = o.op === '-1' ? '-1' : '1';
-  return basForm('aporte', 'Investimento', `<div class="bas-inv-op" role="radiogroup" aria-label="O que você quer fazer">${[['1', 'Aplicar'], ['-1', 'Resgatar']].map(([v, l]) => `<label><input type="radio" name="op" value="${v}" ${v === op ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+  return basForm('aporte', 'Investimento', `<div class="bas-lan-topo">
     ${basValorG('Quanto?', 0)}
-    <input type="hidden" name="modo" value="${tem ? 'ex' : 'novo'}">${tem ? `<p class="bas-inv-k">Em qual ativo</p>${basAtPick(o.ativo, false)}` : ''}
-    <div class="bas-inv-novo" ${tem ? 'hidden' : ''}>${basCampo('nome', 'Nome do ativo', '', 'placeholder="Ex.: PETR4, CDB Banco X"')}
-      ${basCampo('classe', 'Classe', '', 'list="bas-dl-classe" placeholder="Ex.: Ações, CDB, Fundos imobiliários"')}<datalist id="bas-dl-classe">${classes.map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist>
-      ${basChips('tipo', [['RENDA FIXA', 'Renda fixa'], ['BOLSA DE VALORES', 'Bolsa']], 'BOLSA DE VALORES', 'Tipo')}</div>
-    ${basOndeCampo(o.ativo)}${basMesFaixa(S.mes)}
-    <button type="button" class="bas-inv-imp" data-act="bas-importar">${I_IMP}<span>Importar da B3 ou de um extrato</span>${I.chev}</button>`, { ok: 'Registrar', desl: 1 });
+    <div class="bas-inv-op bas-gf-seg" role="radiogroup" aria-label="O que você quer fazer">${[['1', 'Aplicar'], ['-1', 'Resgatar']].map(([v, l]) => `<label><input type="radio" name="op" value="${v}" ${v === op ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
+    <input type="hidden" name="modo" value="${tem ? 'ex' : 'novo'}">
+    <div class="bas-lan-c">
+      ${tem ? `<div class="bas-lan-l bas-lan-at"><span class="bas-lan-k">Ativo</span>${basAtPick(o.ativo, false)}</div>` : ''}
+      <div class="bas-inv-novo" ${tem ? 'hidden' : ''}>${basCampo('nome', 'Ativo novo', '', 'placeholder="Ex.: PETR4, CDB Banco X"')}
+        ${basCampo('classe', 'Classe', '', 'list="bas-dl-classe" placeholder="Ex.: Ações, CDB"')}<datalist id="bas-dl-classe">${classes.map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist>
+        ${basChips('tipo', [['RENDA FIXA', 'Renda fixa'], ['BOLSA DE VALORES', 'Bolsa']], 'BOLSA DE VALORES', 'Tipo')}</div>
+      ${basOndeCampo(o.ativo, undefined, true)}
+      <label class="bas-lan-l"><span class="bas-lan-k">Data</span><input type="date" name="data" value="${esc(basDataMes(S.mes))}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data"></label>
+      ${famAtiva() && famDados().membros.length > 1 ? basInsLinha('De quem', 'data-gf-pick="pessoa" aria-label="Trocar de quem é"') : ''}
+    </div>
+    <div class="bas-lan-oculto">${famQuemTopo(null, false)}</div>
+  </div>`, { ins: 'inv', navR: `<button type="button" class="bas-circ" data-act="bas-importar" aria-label="Importar da B3 ou de um extrato">${I_IMP}</button>` });
 }
 // escolher o ativo numa janela com busca (ou "Ativo novo"), sem a lista longa na tela
 function basInvLigar() {
@@ -4598,9 +4579,18 @@ function basSalvar(f) {
   { const ar = (d.areaNova || '').trim(); if (d.areaIc && ar) basCatIcGrava(ar, d.areaIc); } // ícone só para categoria nova
   const ok = (msg) => { basRetorno(t.t === 'aporte' || t.t === 'provento' ? 'pago' : 'ok'); touch(['perfil', 'objetivo', 'alvos'].includes(t.t) ? 'profile' : 'plan'); basFechar();
     // gasto ou investimento novo ganha a tela de sucesso; edições e o resto seguem no aviso
-    const festa = ['gasto', 'conta', 'conta-f'].includes(t.t) && msg && !/atualizado/.test(msg) ? 'gasto' : t.t === 'aporte' && /^Aporte registrado em/.test(msg || '') ? 'inv' : t.t === 'entrada' && msg === 'Entrada anotada.' ? 'ent' : '';
+    const festa = ['gasto', 'conta', 'conta-f'].includes(t.t) && msg && !/atualizado/.test(msg) ? 'gasto' : t.t === 'aporte' && /^(Aporte|Resgate) registrado em/.test(msg || '') ? (/^Resgate/.test(msg) ? 'res' : 'inv') : t.t === 'entrada' && msg === 'Entrada anotada.' ? 'ent' : '';
     if (festa) { const v = val(t.t === 'conta-f' && d.modo === 'parc' ? 'total' : 'valor'); const onde = (d.desc || d.nome || d.area || '').trim();
       if (festa === 'gasto' && typeof basGastoFeito === 'function') return basGastoFeito({ valor: v > 0 ? v : 0, nome: onde, inst: d.inst || '', area: (d.areaNova || '').trim() || d.area || (t.t === 'conta-f' ? 'Contas' : 'Outros'), data: d.tipo === 'uma' ? d.data || '' : '', quem: d.pessoa && d.pessoa !== 'familia' ? d.pessoa : '', nota: /^Conta /.test(msg) ? msg : '' });
+      const quemF = d.pessoa && d.pessoa !== 'familia' ? d.pessoa : '';
+      // investimento e entrada: a mesma tela final, com o texto e a cor de cada tipo
+      if ((festa === 'inv' || festa === 'res') && typeof basGastoFeito === 'function') { const at = d.modo === 'novo' || !d.ativo ? (d.nome || '').trim() : ((S.plan.ativos.find((x) => x.id === d.ativo) || {}).nome || '');
+        const iO = d.inst && instDe(d.inst); const dt = E.parseDataISO(d.data || '');
+        return basGastoFeito({ tipo: festa, valor: v > 0 ? v : 0, nome: at, inst: d.inst || '', quem: quemF, nota: msg.replace(/^.*?\.\s*/, ''),
+          linhas: [['Ativo', esc(at)], ['Onde está', iO ? esc(iO[1]) : 'Não informado'], ['Data', dt ? `${dt.dia} de ${MES_LONGO[dt.mes].toLowerCase()}` : esc(MES_LONGO[S.mes])]] }); }
+      if (festa === 'ent' && typeof basGastoFeito === 'function') { const c = (S.plan.rendaCats || []).find((x) => x.id === d.cat);
+        return basGastoFeito({ tipo: 'ent', valor: v > 0 ? v : 0, nome: onde, quem: quemF, icone: BAS_REN_IC[d.rendaIc] ? d.rendaIc : basRenIcId({ nome: onde }),
+          linhas: [['De onde', esc(onde || 'Entrada')], ['Tipo', esc(c ? c.nome : 'Renda')], ['Quando', d.todo ? `${esc(MES_LONGO[S.mes])} a dezembro` : `Só em ${esc(MES_LONGO[S.mes].toLowerCase())}`]] }); }
       basFesta(festa, festa === 'inv' ? 'Investimento registrado' : festa === 'ent' ? (onde ? `Entrada anotada: ${onde}` : 'Entrada anotada') : onde ? `Gasto anotado em ${onde}` : 'Gasto anotado', festa === 'inv' || (festa !== 'ent' && msg !== 'Gasto anotado.') ? msg : festa === 'ent' ? 'Mais dinheiro no seu mês.' : '', v > 0 ? v : 0); } else if (msg) toast(msg); };
   switch (t.t) {
     case 'gasto': case 'conta': return basSalvarGasto(f, d, t, ok);
@@ -5045,12 +5035,13 @@ function basGfPickLigar() {
   const f = document.querySelector('.bas-form [data-gf-pick]') && document.querySelector('[data-gf-pick]').closest('form'); if (!f || f.dataset.pick) return; f.dataset.pick = '1';
   const conteudo = (r) => { const sp = r && r.parentElement.querySelector('span'); if (!sp) return ['', 'Escolha']; const i = sp.querySelector('i, .inst-ic, svg, img'); const ic = i ? (i.tagName === 'I' ? i.innerHTML : i.outerHTML) : ''; return [ic, sp.textContent.trim()]; };
   const pinta = () => f.querySelectorAll('[data-gf-pick]').forEach((b) => { const k = b.dataset.gfPick; const r = f.querySelector(`[name="${k}"]:checked`); const [ic, nome] = conteudo(r);
+    if (b.dataset.k) { b.innerHTML = `<span class="bas-lan-k">${esc(b.dataset.k)}</span><span class="bas-lan-vv">${k === 'area' && ic ? `<i class="bas-lan-ic">${ic}</i>` : k !== 'area' && ic ? ic : ''}<b>${esc(nome || 'Escolha')}</b></span>${I.chev}`; return; }
     b.innerHTML = `<span class="bas-ct-lg bas-gf-lg${k === 'inst' && r && r.value ? ' banco' : ''}" style="--bc:var(--accent)">${ic || (k === 'inst' ? I_CARTAO_GF : I.plus)}</span><span class="bas-ct-an"><b>${esc(nome || 'Escolha')}</b></span><em>Trocar</em>`; });
   f.addEventListener('change', pinta); f.addEventListener('input', () => requestAnimationFrame(pinta)); pinta();
   f.addEventListener('click', (e) => { const b = e.target.closest('[data-gf-pick]'); if (!b) return; const k = b.dataset.gfPick; const rs = [...f.querySelectorAll(`[name="${k}"]`)];
     let tpl = document.getElementById('bas-gf-tpl'); if (!tpl) { tpl = document.createElement('template'); tpl.id = 'bas-gf-tpl'; document.body.appendChild(tpl); }
     tpl.innerHTML = `<div class="bas-gf-grid${k === 'inst' ? ' bancos' : ''}">${rs.map((r, i) => { const [ic, nome] = conteudo(r); return `<button type="button" class="bas-gf-op${r.checked ? ' on' : ''}" data-gf-i="${i}"><span class="bas-gf-oi${k === 'inst' && r.value ? ' banco' : ''}">${ic || (k === 'inst' ? I_CARTAO_GF : I.plus)}</span><b>${esc(nome)}</b></button>`; }).join('')}</div>`;
-    const el = basUltPop('bas-gf-tpl', k === 'area' ? 'Categoria' : b.dataset.tit || 'Pago com', k === 'area' ? 'Onde esse gasto entra' : b.dataset.tit ? 'Corretora ou banco onde está' : 'Banco ou cartão do pagamento'); if (!el) return;
+    const el = basUltPop('bas-gf-tpl', k === 'area' ? 'Categoria' : k === 'pessoa' ? 'De quem é' : b.dataset.tit || 'Pago com', k === 'area' ? 'Onde esse gasto entra' : k === 'pessoa' ? 'Quem da família' : b.dataset.tit ? 'Corretora ou banco onde está' : 'Banco ou cartão do pagamento'); if (!el) return;
     el.addEventListener('click', (ev) => { const o = ev.target.closest('[data-gf-i]'); if (!o) return; const r = rs[+o.dataset.gfI]; r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true }));
       pinta(); basSom('toque'); el.querySelector('[data-pop="x"]').click(); if (k === 'area' && !r.value) setTimeout(() => { const n = f.querySelector('[name="areaNova"], [name="nova"], [data-blk="nova"] input'); if (n) n.focus(); }, 260); }); });
 }

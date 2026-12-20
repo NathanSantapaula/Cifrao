@@ -103,55 +103,58 @@
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-desl-b'); if (b && e.detail === 0 && !b.closest('.feito')) confirma(b.closest('.bas-desl')); });
 })();
 
-// puxar para cima para salvar (gasto): a bola segue o dedo para cima e a luz sobe de baixo; passou do ponto,
-// "Solte para salvar"; ao soltar a luz toma a tela, vibra e salva. Antes do ponto volta com mola. Enter/Espaço também salvam.
+// enviar (gasto, investimento e entrada) puxando para cima: a bola sobe com o dedo por um trilho de vidro que se enche na cor
+// do tipo; passou do ponto, "Solte para ..."; ao soltar, a bola vira o círculo com o anel girando, o resto da tela se apaga e o
+// formulário é gravado. A tela final pega o círculo e o valor de onde estavam (window.basEnvio) e os leva para o lugar deles.
+// Antes do ponto, volta com mola. Erro: a bola fica vermelha, treme e a frase curta toma o lugar do texto.
+// Enter (no botão ou nos campos) e o leitor de tela também enviam.
 (() => {
   'use strict';
-  const FIM = 0.62; let ar = null;
+  const FIM = 0.6; let ar = null;
   const vib = (ms) => { if (typeof basVibra === 'function') basVibra(ms); };
-  const max = () => Math.max(120, Math.min(340, window.innerHeight * 0.4));
-  const pos = (w, y) => { const m = max(); w.style.setProperty('--py', y.toFixed(1) + 'px'); w.style.setProperty('--pp', Math.max(0, Math.min(1, y / m)).toFixed(3)); };
-  const mola = (w, y) => { w.classList.add('mola'); pos(w, y); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove('mola'), 600); };
-  // reflexo: cada campo perto da luz ganha um aro aceso do lado de onde ela vem (camadas presas à tela, nada muda nos campos)
-  const RIM = '.bas-gf-nome, .bas-gf-seg, .bas-gf-quando input, .bas-gf-sel, .bas-gf-parc, .bas-gf-imp, .bas-nota-bt, .bas-quem, .bas-lembra:not([hidden])';
-  const rimsMonta = (w) => { const c = w.querySelector('.bas-pu-rims'); const f = w.closest('form'); if (!c || !f) return []; c.textContent = '';
-    return [...f.querySelectorAll(RIM)].map((el) => { const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return null;
-      const i = document.createElement('i'); i.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`; i.innerHTML = '<b></b>'; c.appendChild(i); return { i, r }; }).filter(Boolean); };
-  const rimsLuz = (w, rims, y) => { const b = w.querySelector('.bas-pu-b').getBoundingClientRect(); const by = b.top + b.height / 2, bx = b.left + b.width / 2; const k = Math.min(1, y / 60);
-    rims.forEach(({ i, r }) => { const dy = by - r.bottom; const lu = (dy < -r.height ? 0.85 : Math.max(0, 1 - Math.max(0, dy) / 230)) * k;
-      i.style.setProperty('--lu', lu.toFixed(3)); i.style.setProperty('--lx', ((bx - r.left) / r.width * 100).toFixed(1) + '%'); }); };
-  const volta = (w, erro) => { w.classList.remove('feito', 'puxa', 'passou'); mola(w, 0); setTimeout(() => { if (!w.classList.contains('puxa')) { const c = w.querySelector('.bas-pu-rims'); if (c) c.textContent = ''; } }, 560); if (erro) { w.classList.remove('treme'); void w.offsetWidth; w.classList.add('treme'); vib(30); } };
-  // erro: a luz fica vermelha, a frase curta aparece no lugar de "Arraste para cima" e tudo desce com mola (o .bas-err segue para o leitor de tela)
-  const falha = (w, msg) => { const c = w.querySelector('.bas-pu-t .c'); if (c) c.textContent = (msg || 'Confira os dados.').replace(/,? como .*$/, '.').replace(/\.\.$/, '.');
-    w.classList.remove('feito', 'passou'); w.classList.add('erro'); vib(30); setTimeout(() => vib(30), 120); if (typeof basSom === 'function') basSom('volta');
-    clearTimeout(w._e); setTimeout(() => volta(w, true), 380); w._e = setTimeout(() => w.classList.remove('erro'), 2800); };
-  const confirma = (w) => {
-    w.classList.add('feito', 'passou'); mola(w, max()); vib(18); setTimeout(() => vib(10), 260); if (typeof basSom === 'function') basSom('ok');
-    const f = w.closest('form'); const err = f && f.querySelector('.bas-err');
-    setTimeout(() => { if (!f || !f.isConnected) return; if (err) err.hidden = true; f.requestSubmit();
-      setTimeout(() => { if (w.isConnected && err && !err.hidden) falha(w, err.textContent); }, 60); }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 120 : 950);
+  const menos = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const max = () => Math.max(110, Math.min(230, innerHeight * 0.28));
+  const pos = (w, y) => { w.style.setProperty('--py', y.toFixed(1) + 'px'); w.style.setProperty('--pp', Math.max(0, Math.min(1, y / max())).toFixed(3)); };
+  const mola = (w, y) => { w.classList.add('mola'); pos(w, y); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove('mola'), 560); };
+  const falha = (f, w, msg) => { const c = w.querySelector('.bas-lan-pt .c'); if (c) c.textContent = (msg || 'Confira os dados.').replace(/,? como .*$/, '.').replace(/\.\.$/, '.');
+    f.classList.remove('enviando'); w.classList.remove('envia', 'passou', 'puxa'); w.classList.add('erro'); mola(w, 0); vib(30); setTimeout(() => vib(30), 120); if (typeof basSom === 'function') basSom('volta');
+    w.querySelector('.bas-lan-bt').animate([{ translate: '0' }, { translate: '-8px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0' }], { duration: 380, delay: 120 });
+    clearTimeout(w._e); w._e = setTimeout(() => w.classList.remove('erro'), 2600); };
+  const envia = (f, w) => {
+    if (f.classList.contains('enviando')) return; const v = f.querySelector('[name="valor"]');
+    if (v && typeof parseReais === 'function' && !(parseReais(v.value || '') > 0) && !f.querySelector('[data-act="bas-excluir"]')) return falha(f, w, 'Falta o valor.');
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    const err = f.querySelector('.bas-err'); if (err) err.hidden = true; clearTimeout(w._e); w.classList.remove('erro');
+    f.classList.add('enviando'); w.classList.add('envia'); vib(16); if (typeof basSom === 'function') basSom('toque');
+    setTimeout(() => {
+      if (!f.isConnected) return; const bt = w.querySelector('.bas-lan-bt'); const vin = f.querySelector('.bas-gf-vin input');
+      window.basEnvio = { t: performance.now(), bt: bt.getBoundingClientRect(), v: vin ? vin.getBoundingClientRect() : null };
+      f.requestSubmit();
+      if (f.isConnected && err && !err.hidden) { window.basEnvio = null; falha(f, w, err.textContent); }
+      else if (f.isConnected) { window.basEnvio = null; f.classList.remove('enviando'); w.classList.remove('envia', 'passou'); mola(w, 0); } // gravou sem tela final (edição)
+    }, menos() ? 0 : 440);
   };
   document.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest && e.target.closest('.bas-pu-b'); if (!b || e.button) return; const w = b.closest('.bas-pu'); if (w.classList.contains('feito')) return;
+    const b = e.target.closest && e.target.closest('.bas-lan-bt'); if (!b || e.button) return; const w = b.closest('.bas-lan-pu'); const f = b.closest('form'); if (f.classList.contains('enviando')) return;
     e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) { /* segue sem captura */ }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // fecha o teclado
-    clearTimeout(w._e); w.classList.remove('erro');
-    ar = { w, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0, rims: rimsMonta(w) }; w.classList.remove('mola', 'treme'); w.classList.add('puxa'); vib(6);
+    clearTimeout(w._e); w.classList.remove('erro', 'mola');
+    ar = { w, f, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0 }; w.classList.add('puxa'); vib(6);
   });
   document.addEventListener('pointermove', (e) => {
     if (!ar || e.pointerId !== ar.id) return; let y = ar.y0 - e.clientY; ar.my = Math.max(ar.my, Math.abs(y));
-    y = Math.max(0, y); if (y > ar.m) y = ar.m + (y - ar.m) * 0.18; // passou do topo: resiste, como elástico
-    pos(ar.w, y); rimsLuz(ar.w, ar.rims, y); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 12 : 4); }
+    y = Math.max(0, y); if (y > ar.m) y = ar.m + (y - ar.m) * 0.2; // passou do topo: resiste, como elástico
+    pos(ar.w, y); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 14 : 4); }
   });
   const solta = (e) => {
-    if (!ar || e.pointerId !== ar.id) return; const { w, passou, my } = ar; ar = null; w.classList.remove('puxa');
-    if (passou && e.type === 'pointerup') { const v = w.closest('form') && w.closest('form').querySelector('[name="valor"]');
-      if (v && typeof parseReais === 'function' && !(parseReais(v.value || '') > 0)) falha(w, 'Falta o valor.'); else confirma(w); } // sem valor: nem anima a gravação
-    else if (my < 6) { mola(w, 44); setTimeout(() => mola(w, 0), 220); } // só tocou: mostra o caminho
-    else volta(w);
+    if (!ar || e.pointerId !== ar.id) return; const { w, f, passou, my } = ar; ar = null; w.classList.remove('puxa');
+    if (passou && e.type === 'pointerup') { mola(w, max()); envia(f, w); }
+    else if (my < 6) { mola(w, 34); setTimeout(() => mola(w, 0), 200); } // só tocou: mostra o caminho
+    else { w.classList.remove('passou'); mola(w, 0); }
   };
   document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-pu-b'); if (b && e.detail === 0 && !b.closest('.feito')) confirma(b.closest('.bas-pu')); });
+  // clique de verdade é o gesto (acima); Enter nos campos, Enter/Espaço no botão e o leitor de tela chegam como clique sem ponteiro
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-lan .bas-lan-bt'); if (!b) return; e.preventDefault(); if (e.detail === 0) { const w = b.closest('.bas-lan-pu'); mola(w, max()); envia(b.closest('form'), w); } }, true);
 })();
 
 // barra da IA: o microfone dita a pergunta no campo (vazio: voz e microfone; com texto: microfone e enviar, só no CSS)
