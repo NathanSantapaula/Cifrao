@@ -1622,7 +1622,7 @@ function basTelaGasto(o, it) {
       <div class="bas-gf-novaq bas-lan-l"><input name="areaNova" placeholder="Nome da categoria nova" autocomplete="off" aria-label="Nova categoria">${basCatIcEscolha('outros')}</div>
       ${basInsLinha('Pago com', 'data-gf-pick="inst" aria-label="Trocar o banco"')}
       <label class="bas-blk bas-lan-l" data-blk="data"><span class="bas-lan-k">Data</span><input type="date" name="data" value="${esc(d0)}" min="${S.year}-01-01" max="${S.year}-12-31" aria-label="Data do gasto"></label>
-      <p class="bas-blk bas-lan-l" data-blk="mesp"><span class="bas-lan-k">Repete</span><span class="bas-lan-vv">${esc(MES_LONGO[S.mes])} a dezembro</span></p>
+      <p class="bas-blk bas-lan-l" data-blk="mesp"><span class="bas-lan-k">Repete</span><span class="bas-lan-vv">${S.mes === 11 ? 'Dezembro' : `${esc(MES_LONGO[S.mes])} em diante`}</span></p>
       <div class="bas-blk bas-lan-l bas-gf-parc" data-blk="parc"><span class="bas-lan-k" data-gf-pt>Parcelas</span><span class="bas-lan-n"><button type="button" data-gf-n="-1" aria-label="Menos parcelas">−</button><input name="n" inputmode="numeric" maxlength="3" value="${pc ? pc.n : 10}" aria-label="Número de parcelas"><button type="button" data-gf-n="1" aria-label="Mais parcelas">+</button></span></div>
       ${quem ? basInsLinha('De quem', 'data-gf-pick="pessoa" aria-label="Trocar de quem é"') : ''}
     </div>
@@ -3830,7 +3830,7 @@ function basTelaInvest(o) {
     <div class="bas-inv-op bas-gf-seg" role="radiogroup" aria-label="O que você quer fazer">${[['1', 'Aplicar'], ['-1', 'Resgatar']].map(([v, l]) => `<label><input type="radio" name="op" value="${v}" ${v === op ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     <input type="hidden" name="modo" value="${tem ? 'ex' : 'novo'}">
     <div class="bas-lan-c">
-      ${tem ? `<div class="bas-lan-l bas-lan-at"><span class="bas-lan-k">Ativo</span>${basAtPick(o.ativo, false)}</div>` : ''}
+      ${tem ? `<div class="bas-lan-l bas-lan-at"><span class="bas-lan-k">Ativo</span>${basAtPick(o.ativo, false).replace('class="card bas-inv-sel"', 'class="bas-inv-sel"')}</div>` : ''}
       <div class="bas-inv-novo" ${tem ? 'hidden' : ''}>${basCampo('nome', 'Ativo novo', '', 'placeholder="Ex.: PETR4, CDB Banco X"')}
         ${basCampo('classe', 'Classe', '', 'list="bas-dl-classe" placeholder="Ex.: Ações, CDB"')}<datalist id="bas-dl-classe">${classes.map((c) => `<option value="${esc(c)}"></option>`).join('')}</datalist>
         ${basChips('tipo', [['RENDA FIXA', 'Renda fixa'], ['BOLSA DE VALORES', 'Bolsa']], 'BOLSA DE VALORES', 'Tipo')}</div>
@@ -4590,7 +4590,7 @@ function basSalvar(f) {
           linhas: [['Ativo', esc(at)], ['Onde está', iO ? esc(iO[1]) : 'Não informado'], ['Data', dt ? `${dt.dia} de ${MES_LONGO[dt.mes].toLowerCase()}` : esc(MES_LONGO[S.mes])]] }); }
       if (festa === 'ent' && typeof basGastoFeito === 'function') { const c = (S.plan.rendaCats || []).find((x) => x.id === d.cat);
         return basGastoFeito({ tipo: 'ent', valor: v > 0 ? v : 0, nome: onde, quem: quemF, icone: BAS_REN_IC[d.rendaIc] ? d.rendaIc : basRenIcId({ nome: onde }),
-          linhas: [['De onde', esc(onde || 'Entrada')], ['Tipo', esc(c ? c.nome : 'Renda')], ['Quando', d.todo ? `${esc(MES_LONGO[S.mes])} a dezembro` : `Só em ${esc(MES_LONGO[S.mes].toLowerCase())}`]] }); }
+          linhas: [['De onde', esc(onde || 'Entrada')], ['Tipo', esc(c ? c.nome : 'Renda')], ['Quando', d.todo && S.mes < 11 ? `${esc(MES_LONGO[S.mes])} em diante` : `Em ${esc(MES_LONGO[S.mes].toLowerCase())}`]] }); }
       basFesta(festa, festa === 'inv' ? 'Investimento registrado' : festa === 'ent' ? (onde ? `Entrada anotada: ${onde}` : 'Entrada anotada') : onde ? `Gasto anotado em ${onde}` : 'Gasto anotado', festa === 'inv' || (festa !== 'ent' && msg !== 'Gasto anotado.') ? msg : festa === 'ent' ? 'Mais dinheiro no seu mês.' : '', v > 0 ? v : 0); } else if (msg) toast(msg); };
   switch (t.t) {
     case 'gasto': case 'conta': return basSalvarGasto(f, d, t, ok);

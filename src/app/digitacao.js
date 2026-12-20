@@ -129,9 +129,9 @@
     setTimeout(() => {
       if (!f.isConnected) return; const bt = w.querySelector('.bas-lan-bt'); const vin = f.querySelector('.bas-gf-vin input');
       window.basEnvio = { t: performance.now(), bt: bt.getBoundingClientRect(), v: vin ? vin.getBoundingClientRect() : null };
-      f.requestSubmit();
-      if (f.isConnected && err && !err.hidden) { window.basEnvio = null; falha(f, w, err.textContent); }
-      else if (f.isConnected) { window.basEnvio = null; f.classList.remove('enviando'); w.classList.remove('envia', 'passou'); mola(w, 0); } // gravou sem tela final (edição)
+      f.requestSubmit(); const voou = !window.basEnvio; window.basEnvio = null; // a tela final pega o voo (e zera basEnvio)
+      if (f.isConnected && err && !err.hidden) falha(f, w, err.textContent);
+      else if (f.isConnected && !voou) { f.classList.remove('enviando'); w.classList.remove('envia', 'passou'); mola(w, 0); } // gravou sem tela final (edição)
     }, menos() ? 0 : 440);
   };
   document.addEventListener('pointerdown', (e) => {

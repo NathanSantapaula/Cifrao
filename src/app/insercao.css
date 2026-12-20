@@ -28,7 +28,11 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 /* valor, nome e o jeito do lançamento */
 .bas-lan-topo { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: clamp(6px, 3.5vh, 34px); }
 .bas-lan .bas-gf-rot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.bas-lan .bas-gf-v { padding: 0; margin-top: auto; }
+.bas-lan .bas-gf-v { padding: 0; }
+.bas-lan-topo > :first-child { margin-top: auto; }
+.bas-lan-topo > .bas-gf { width: 100%; }
+.bas-lan-pe { background: none !important; }
+.bas-lan-sw .bas-op :is(b, span, strong) { font-weight: 400; color: var(--ink-3); }
 .bas-lan .bas-gf-vin input { text-shadow: 0 0 30px color-mix(in srgb, var(--ti-cl) 40%, transparent), 0 1px 0 rgba(255, 255, 255, .06); caret-color: var(--ti-cl); }
 :root[data-theme="light"] .bas-lan .bas-gf-vin input { text-shadow: 0 10px 30px color-mix(in srgb, var(--ti) 22%, transparent); caret-color: var(--ti); }
 .bas-lan .bas-gf-vin i { align-self: flex-start; margin-top: .55em; color: color-mix(in srgb, var(--ti-cl) 55%, var(--ink-3)); }
@@ -41,7 +45,7 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .bas-lan .bas-gf-nome:focus { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ti-cl) 55%, transparent); }
 .bas-lan .bas-lembra { margin: -4px 0 0; font-size: .85rem; color: var(--ti); text-align: center; }
 .bas-lan-fonte { position: relative; width: min(100%, 340px); }
-.bas-lan-fonte .bas-ef-ic { position: absolute; left: 8px; top: 50%; translate: 0 -50%; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ti-cl) 70%, #fff), var(--ti)); pointer-events: none; }
+.bas-lan-fonte .bas-ef-ic { position: absolute; z-index: 1; left: 8px; top: 50%; translate: 0 -50%; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ti-cl) 70%, #fff), var(--ti)); pointer-events: none; }
 .bas-lan-fonte .bas-ef-ic svg { width: 17px; height: 17px; }
 .bas-lan-fonte .bas-gf-nome { width: 100%; padding: 0 44px; }
 .bas-lan .bas-gf-seg { width: min(100%, 340px); height: 40px; padding: 3px; gap: 0; margin: 0; box-sizing: border-box; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-radius: 999px; background: color-mix(in srgb, var(--ink) 6%, transparent); }
@@ -165,7 +169,7 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
   .bas-lan :is(.bas-nav, .bas-tit, .bas-gf-nome, .bas-lembra, .bas-gf-seg, .bas-lan-c, .bas-lan-fonte) { transition: none !important; } }
 
 /* campos dentro das linhas do cartão: sem o vidro geral dos inputs (o cartão já é o vidro) */
-:root body :is(.bas-lan .bas-lan-l input:not([type="checkbox"]), .bas-lan .bas-inv-novo input):is(.bas-lan input) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; height: auto !important; min-height: 0 !important; border-radius: 0 !important; }
+:root body :is(.bas-lan .bas-lan-l input:not([type="checkbox"]), .bas-lan .bas-inv-novo input, #vd-forte):is(.bas-lan input) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; height: auto !important; min-height: 0 !important; border-radius: 0 !important; }
 :root body :is(.bas-lan .bas-gf-nome):is(.bas-lan input) { background: color-mix(in srgb, var(--ink) 6%, transparent) !important; border: 0 !important; border-radius: 999px !important; padding: 0 18px !important; height: 46px !important;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), inset 0 0 0 .5px rgba(255, 255, 255, .06) !important; }
 :root[data-theme="light"] body :is(.bas-lan .bas-gf-nome):is(.bas-lan input) { background: rgba(255, 255, 255, .7) !important; box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(20, 30, 80, .1), 0 8px 20px -14px rgba(20, 30, 80, .35) !important; }
@@ -175,3 +179,5 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .bas-lan-c { position: relative; }
 .bas-lan-c::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(60% 40% at 50% 0%, rgba(255, 255, 255, .07), transparent 70%); }
 :root[data-theme="light"] .bas-lan-bt { box-shadow: inset 0 1px 0 #fff, inset 0 0 0 .5px rgba(20, 30, 80, .16), 0 0 0 6px color-mix(in srgb, var(--ti) 10%, transparent), 0 10px 26px -8px color-mix(in srgb, var(--ti) 65%, transparent), 0 0 calc(12px + var(--pp) * 30px) color-mix(in srgb, var(--ti-cl) 50%, transparent); }
+/* o ativo na linha: sem o vidro de cartão (o cartão já é o vidro) */
+:root body :is(.bas-lan .bas-lan-at .bas-inv-sel, #vd-forte):is(.bas-inv-sel) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; padding: 0 !important; }
