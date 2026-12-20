@@ -279,7 +279,7 @@ const basValorG = (rot, v) => `<div class="bas-gf"><label class="bas-gf-v"><span
 // com as escolhas em linhas e o botão de enviar embaixo; tudo cabe na tela. O envio animado e a ponte com a tela final ficam em digitacao.js
 const BAS_LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>';
 // enviar puxando para cima: a bola de vidro sobe com o dedo; o gesto e o envio ficam em digitacao.js
-const basLanPuxa = (rot) => `<div class="bas-lan-pu"><span class="bas-lan-pt" aria-hidden="true"><em class="a"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>Arraste para cima para ${rot.toLowerCase()}</em><em class="b">Solte para ${rot.toLowerCase()}</em><em class="c"></em></span><button class="bas-lan-bt" type="submit" aria-label="${rot}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg></span></button></div>`;
+const basLanPuxa = (rot) => `<div class="bas-lan-pu"><span class="bas-lan-luz" aria-hidden="true"></span><i class="bas-lan-lado" aria-hidden="true"></i><i class="bas-lan-lado d" aria-hidden="true"></i><span class="bas-lan-rims" aria-hidden="true"></span><span class="bas-lan-pt" aria-hidden="true"><em class="a"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>Arraste para cima para ${rot.toLowerCase()}</em><em class="b">Solte para ${rot.toLowerCase()}</em><em class="c"></em></span><button class="bas-lan-bt" type="submit" aria-label="${rot}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg></span></button></div>`;
 const basInsLinha = (k, attrs) => `<button type="button" class="bas-lan-l" data-k="${esc(k)}" ${attrs}><span class="bas-lan-k">${esc(k)}</span></button>`;
 function basForm(t, titulo, corpo, o) {
   o = o || {};
@@ -2418,14 +2418,14 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
     <p class="bas-fe-k">${kick}</p>
     <p class="bas-fe-v" aria-label="${esc(txt)}"><span class="bas-fe-vt" aria-hidden="true">${esc(txt)}</span></p>
     <p class="bas-fe-em">${tipo === 'ent' ? 'de' : tipo === 'res' ? 'de' : 'em'} ${emIc}<b>${esc(nm)}</b></p>
-    <i class="bas-fe-esp cima"></i><div class="bas-fe-palco" aria-hidden="true"><i class="bas-fe-halo"></i><i class="bas-fe-aro"></i><span class="bas-fe-bola"><svg viewBox="0 0 52 52"><path d="M15 27l7.5 7.5L38 19"/></svg></span></div>
+    <i class="bas-fe-lado" aria-hidden="true"></i><i class="bas-fe-lado d" aria-hidden="true"></i><i class="bas-fe-esp cima"></i><div class="bas-fe-palco" aria-hidden="true"><i class="bas-fe-halo"></i><i class="bas-fe-aro"></i><span class="bas-fe-bola"><svg viewBox="0 0 52 52"><path d="M15 27l7.5 7.5L38 19"/></svg></span></div>
     <dl class="bas-fe-c">${rows}${quemM ? linha('De quem', esc(quemM.nome || '')) : ''}</dl>
     ${lim}${nota ? `<p class="bas-fe-lim">${esc(nota)}</p>` : ''}
     <i class="bas-fe-esp"></i><button type="button" class="bas-fe-bt">Concluir</button></div>`;
   let pushed = false; let fechado = false;
   const onPop = () => fecha(true);
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecha(); } };
-  function fecha(doPop) { if (fechado) return; fechado = true; removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true);
+  function fecha(doPop) { if (fechado) return; fechado = true; clearInterval(tOnda); removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true);
     if (pushed && !doPop && history.state && history.state.basFe) history.back();
     el.classList.add('sai'); setTimeout(() => el.remove(), menos ? 0 : 320); }
   el.querySelector('.bas-fe-bt').addEventListener('click', () => { basSom('toque'); fecha(); });
@@ -2435,6 +2435,9 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
   const onda = () => { if (menos) return; for (let k = 0; k < 2; k++) { const o = document.createElement('i'); o.className = 'bas-fe-aro nova'; o.style.animationDelay = k * 160 + 'ms'; palco.insertBefore(o, bola); o.addEventListener('animationend', () => o.remove()); }
     bola.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }); basVibra(10); basSom('toque'); };
   bola.addEventListener('click', onda); bola.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onda(); } });
+  // ondas sozinhas, de tempos em tempos, enquanto a tela está aberta (tocar solta mais)
+  const ondaAuto = () => { if (fechado || menos || document.hidden) return; for (let k = 0; k < 2; k++) { const o = document.createElement('i'); o.className = 'bas-fe-aro nova'; o.style.animationDelay = k * 220 + 'ms'; palco.insertBefore(o, bola); o.addEventListener('animationend', () => o.remove()); } };
+  const tOnda = setInterval(ondaAuto, 2600); setTimeout(ondaAuto, 1300);
   addEventListener('keydown', onKey, true);
   // o voltar do formulário (history.back de basFechar) chega antes; só então a tela ganha a sua entrada no histórico
   setTimeout(() => { if (fechado) return; history.pushState({ bas: basPilha().length, basFe: 1 }, ''); pushed = true; addEventListener('popstate', onPop); }, 200);
@@ -2448,7 +2451,7 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
   document.body.appendChild(el); basRetorno('pago');
   // veio do botão de enviar: o círculo e o valor saem de onde estavam no formulário e deslizam para o lugar deles aqui
   const ev = window.basEnvio; window.basEnvio = null;
-  if (ev && performance.now() - ev.t < 1500 && !menos) { el.classList.add('de-envio');
+  if (ev && performance.now() - ev.t < 1500 && !menos) { el.classList.add('de-envio'); el.style.setProperty('--lado-de', (innerHeight - (ev.bt.top + ev.bt.height / 2)) + 'px');
     const voa = (alvo, de, ms, dl) => { if (!alvo || !de) return; const r = alvo.getBoundingClientRect(); if (!r.width) return; const sx = de.width / r.width, sy = de.height / r.height;
       alvo.animate([{ transform: `translate(${de.left + de.width / 2 - (r.left + r.width / 2)}px, ${de.top + de.height / 2 - (r.top + r.height / 2)}px) scale(${sx}, ${sy})`, opacity: 1 }, { transform: 'none', opacity: 1 }], { duration: ms, delay: dl || 0, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); };
     voa(bola, ev.bt, 620); const vt = el.querySelector('.bas-fe-vt'); if (vt && ev.v) { const r = vt.getBoundingClientRect(); const s0 = ev.v.height / r.height; vt.animate([{ transform: `translate(${ev.v.left + ev.v.width / 2 - (r.left + r.width / 2)}px, ${ev.v.top + ev.v.height / 2 - (r.top + r.height / 2)}px) scale(${s0})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); } }

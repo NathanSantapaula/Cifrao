@@ -116,6 +116,14 @@
   const max = () => Math.max(110, Math.min(230, innerHeight * 0.28));
   const pos = (w, y) => { w.style.setProperty('--py', y.toFixed(1) + 'px'); w.style.setProperty('--pp', Math.max(0, Math.min(1, y / max())).toFixed(3)); };
   const mola = (w, y) => { w.classList.add('mola'); pos(w, y); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove('mola'), 560); };
+  // reflexo: cada bloco de vidro perto da bola ganha um aro aceso do lado dela (camadas presas à tela; os blocos não mudam)
+  const RIM = '.bas-lan-c, .bas-gf-nome, .bas-gf-seg, .bas-nav .bas-circ, .bas-nav .bas-voltar';
+  const rimsMonta = (w) => { const c = w.querySelector('.bas-lan-rims'); const f = w.closest('form'); if (!c || !f) return []; c.textContent = '';
+    return [...f.querySelectorAll(RIM)].filter((el) => !el.closest('.bas-lan-oculto')).map((el) => { const r = el.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.top > innerHeight) return null;
+      const i = document.createElement('i'); i.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;border-radius:${getComputedStyle(el).borderRadius}`; i.innerHTML = '<b></b>'; c.appendChild(i); return { i, r }; }).filter(Boolean); };
+  const rimsLuz = (w, rims, pp) => { const b = w.querySelector('.bas-lan-bt').getBoundingClientRect(); const bx = b.left + b.width / 2, by = b.top + b.height / 2;
+    rims.forEach(({ i, r }) => { const nx = Math.max(r.left, Math.min(bx, r.right)), ny = Math.max(r.top, Math.min(by, r.bottom)); const lu = Math.max(0, 1 - Math.hypot(bx - nx, by - ny) / 240) * (0.3 + pp * 0.7);
+      i.style.setProperty('--lu', lu.toFixed(3)); i.style.setProperty('--lx', (bx - r.left).toFixed(0) + 'px'); i.style.setProperty('--ly', (by - r.top).toFixed(0) + 'px'); }); };
   const falha = (f, w, msg) => { const c = w.querySelector('.bas-lan-pt .c'); if (c) c.textContent = (msg || 'Confira os dados.').replace(/,? como .*$/, '.').replace(/\.\.$/, '.');
     f.classList.remove('enviando'); w.classList.remove('envia', 'passou', 'puxa'); w.classList.add('erro'); mola(w, 0); vib(30); setTimeout(() => vib(30), 120); if (typeof basSom === 'function') basSom('volta');
     w.querySelector('.bas-lan-bt').animate([{ translate: '0' }, { translate: '-8px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0' }], { duration: 380, delay: 120 });
@@ -139,12 +147,12 @@
     e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) { /* segue sem captura */ }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // fecha o teclado
     clearTimeout(w._e); w.classList.remove('erro', 'mola');
-    ar = { w, f, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0 }; w.classList.add('puxa'); vib(6);
+    ar = { w, f, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0, rims: rimsMonta(w) }; w.classList.add('puxa'); vib(6); rimsLuz(w, ar.rims, 0);
   });
   document.addEventListener('pointermove', (e) => {
     if (!ar || e.pointerId !== ar.id) return; let y = ar.y0 - e.clientY; ar.my = Math.max(ar.my, Math.abs(y));
     y = Math.max(0, y); if (y > ar.m) y = ar.m + (y - ar.m) * 0.2; // passou do topo: resiste, como elástico
-    pos(ar.w, y); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 14 : 4); }
+    pos(ar.w, y); rimsLuz(ar.w, ar.rims, Math.min(1, y / ar.m)); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 14 : 4); }
   });
   const solta = (e) => {
     if (!ar || e.pointerId !== ar.id) return; const { w, f, passou, my } = ar; ar = null; w.classList.remove('puxa');
