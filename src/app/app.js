@@ -279,7 +279,7 @@ const basValorG = (rot, v) => `<div class="bas-gf"><label class="bas-gf-v"><span
 // com as escolhas em linhas e o botão de enviar embaixo; tudo cabe na tela. O envio animado e a ponte com a tela final ficam em digitacao.js
 const BAS_LIXO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V5h4v2M7 7l1 13h8l1-13"/></svg>';
 // enviar puxando para cima: a bola de vidro sobe com o dedo; o gesto e o envio ficam em digitacao.js
-const basLanPuxa = (rot) => `<div class="bas-lan-pu"><span class="bas-lan-luz" aria-hidden="true"></span><i class="bas-lan-lado" aria-hidden="true"></i><i class="bas-lan-lado d" aria-hidden="true"></i><span class="bas-lan-rims" aria-hidden="true"></span><span class="bas-lan-pt" aria-hidden="true"><em class="a"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>Arraste para cima para ${rot.toLowerCase()}</em><em class="b">Solte para ${rot.toLowerCase()}</em><em class="c"></em></span><button class="bas-lan-bt" type="submit" aria-label="${rot}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg></span></button></div>`;
+const basLanPuxa = (rot) => `<div class="bas-lan-pu"><span class="bas-lan-luz" aria-hidden="true"></span><span class="bas-lan-chao" aria-hidden="true"><i></i></span><i class="bas-lan-lado" aria-hidden="true"></i><i class="bas-lan-lado d" aria-hidden="true"></i><span class="bas-lan-rims" aria-hidden="true"></span><span class="bas-lan-pt" aria-hidden="true"><em class="a"><svg viewBox="0 0 24 24"><path d="m6 15 6-6 6 6"/></svg>Arraste para cima para ${rot.toLowerCase()}</em><em class="b">Solte para ${rot.toLowerCase()}</em><em class="c"></em></span><button class="bas-lan-bt" type="submit" aria-label="${rot}"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5m-6.5 6.5L12 5l6.5 6.5"/></svg></span></button></div>`;
 const basInsLinha = (k, attrs) => `<button type="button" class="bas-lan-l" data-k="${esc(k)}" ${attrs}><span class="bas-lan-k">${esc(k)}</span></button>`;
 function basForm(t, titulo, corpo, o) {
   o = o || {};
@@ -2424,7 +2424,7 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
   let pushed = false; let fechado = false;
   const onPop = () => fecha(true);
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecha(); } };
-  function fecha(doPop) { if (fechado) return; fechado = true; clearInterval(tOnda); removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true);
+  function fecha(doPop) { if (fechado) return; fechado = true; clearInterval(tOnda); if (window.basRenderPend) window.basRenderPend(); // a tela de baixo fica pronta antes de aparecer removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true);
     if (pushed && !doPop && history.state && history.state.basFe) history.back();
     el.classList.add('sai'); setTimeout(() => el.remove(), menos ? 0 : 320); }
   el.querySelector('.bas-fe-bt').addEventListener('click', () => { basSom('toque'); fecha(); });
@@ -2450,10 +2450,13 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
   document.body.appendChild(el); basRetorno('pago');
   // veio do botão de enviar: o círculo e o valor saem de onde estavam no formulário e deslizam para o lugar deles aqui
   const ev = window.basEnvio; window.basEnvio = null;
-  if (ev && performance.now() - ev.t < 1500 && !menos) { el.classList.add('de-envio'); el.style.setProperty('--lado-de', (innerHeight - (ev.bt.top + ev.bt.height / 2)) + 'px');
+  if (ev && performance.now() - ev.t < 1500 && !menos) { el.classList.add('de-envio', 'voando'); el.style.setProperty('--lado-de', (innerHeight - (ev.bt.top + ev.bt.height / 2)) + 'px');
     const voa = (alvo, de, ms, dl) => { if (!alvo || !de) return; const r = alvo.getBoundingClientRect(); if (!r.width) return; const sx = de.width / r.width, sy = de.height / r.height;
-      alvo.animate([{ transform: `translate(${de.left + de.width / 2 - (r.left + r.width / 2)}px, ${de.top + de.height / 2 - (r.top + r.height / 2)}px) scale(${sx}, ${sy})`, opacity: 1, filter: 'brightness(2.2) saturate(.5)' }, { transform: 'none', opacity: 1, filter: 'none' }], { duration: ms, delay: dl || 0, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); };
-    voa(bola, ev.bt, 620); const vt = el.querySelector('.bas-fe-vt'); if (vt && ev.v) { const r = vt.getBoundingClientRect(); const s0 = ev.v.height / r.height; vt.animate([{ transform: `translate(${ev.v.left + ev.v.width / 2 - (r.left + r.width / 2)}px, ${ev.v.top + ev.v.height / 2 - (r.top + r.height / 2)}px) scale(${s0})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); } }
+      // sobe num arco leve e cresce até o tamanho do visto, com um assento suave no fim (só transform: roda fora da linha principal)
+      const dx = de.left + de.width / 2 - (r.left + r.width / 2), dy = de.top + de.height / 2 - (r.top + r.height / 2);
+      return alvo.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` }, { transform: `translate(${dx * .35}px, ${dy * .28 - 24}px) scale(${.55 + sx * .45})`, offset: .45 },
+        { transform: 'translate(0, -4px) scale(1.04)', offset: .8 }, { transform: 'none' }], { duration: ms, delay: dl || 0, easing: 'cubic-bezier(.33, .1, .25, 1)', fill: 'backwards' }); };
+    const vb = voa(bola, ev.bt, 720); const fim = () => el.classList.remove('voando'); if (vb) vb.finished.then(fim, fim); else fim(); const vt = el.querySelector('.bas-fe-vt'); if (vt && ev.v) { const r = vt.getBoundingClientRect(); const s0 = ev.v.height / r.height; vt.animate([{ transform: `translate(${ev.v.left + ev.v.width / 2 - (r.left + r.width / 2)}px, ${ev.v.top + ev.v.height / 2 - (r.top + r.height / 2)}px) scale(${s0})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); } }
   return el;
 }
 // tela de sucesso, tela cheia azul. Gasto: o Cifrão vem jogado de baixo, gira e vira moeda no alto, pisca e cai de volta.
@@ -2506,6 +2509,10 @@ function basFesta(tipo, titulo, msg, valor) {
 const basRetorno = (tipo) => { basSom(tipo); if (tipo !== 'toque' && tipo !== 'volta') basHaptico(); };
 // transições entre telas (View Transitions): empilhar desliza da direita, voltar desliza de volta, trocar de aba esmaece
 function basTransicao(dir, fn) {
+  // vindo do puxar para cima, a tela final assume a animação: a transição de tela congelaria a imagem por cima do voo
+  // e o redesenho da tela de baixo espera a tela final assentar (ela cobre tudo; redesenhar no meio do voo trava o celular)
+  if (window.basEnvio) { requestAnimationFrame(() => { if (!document.querySelector('.bas-fe.voando')) { fn(); return; }
+    let feito = false; const vai = () => { if (feito) return; feito = true; window.basRenderPend = null; fn(); }; window.basRenderPend = vai; setTimeout(vai, 1300); }); return; }
   const pode = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!pode) { fn(); return; }
   // garantia: se o navegador não desenhar o próximo quadro (aba em segundo plano, aparelho ocupado), a tela troca sem animação
