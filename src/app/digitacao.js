@@ -165,6 +165,14 @@
   document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-lan .bas-lan-bt'); if (!b) return; e.preventDefault(); if (e.detail === 0) { const w = b.closest('.bas-lan-pu'); mola(w, max()); envia(b.closest('form'), w); } }, true);
 })();
 
+// "De quem é" nas inserções: recolhido mostra só a pessoa escolhida; o toque abre todas e escolher fecha de novo
+document.addEventListener('click', (e) => {
+  const q = e.target.closest && e.target.closest('.bas-lan-quem'); if (!q) return; const lb = e.target.closest('.fam-pq');
+  if (!q.classList.contains('aberto')) { e.preventDefault(); q.classList.add('aberto'); if (typeof basSom === 'function') basSom('toque'); return; }
+  if (lb) setTimeout(() => q.classList.remove('aberto'), 160);
+});
+document.addEventListener('keydown', (e) => { const q = e.target.closest && e.target.closest('.bas-lan-quem.aberto'); if (q && e.key === 'Escape') { e.stopPropagation(); q.classList.remove('aberto'); } }, true);
+
 // barra da IA: o microfone dita a pergunta no campo (vazio: voz e microfone; com texto: microfone e enviar, só no CSS)
 (() => {
   let rec = null;
