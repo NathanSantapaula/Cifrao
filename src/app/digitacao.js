@@ -25,7 +25,15 @@
   }, true);
 
   // valor grande do Gasto: a caixa cresce com o número, então o "R$" fica colado nele
-  const larg = (el) => { el.style.width = Math.max(4, (el.value || el.placeholder || '').length) + 0.4 + 'ch'; };
+  // os centavos que faltam aparecem apagados logo depois ("2" mostra 2,00), assim o número não fica solto
+  const medir = document.createElement('canvas').getContext('2d');
+  const larg = (el) => {
+    const cs = getComputedStyle(el); const t = el.value || el.placeholder || ''; medir.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; // cs.font vem vazio com tabular-nums
+    const ls = parseFloat(cs.letterSpacing) || 0; el.style.width = Math.ceil(medir.measureText(t).width + ls * t.length + 4) + 'px';
+    let g = el.nextElementSibling; if (!g || !g.classList.contains('bas-gf-cent')) { g = document.createElement('b'); g.className = 'bas-gf-cent'; g.setAttribute('aria-hidden', 'true'); el.after(g); }
+    const v = el.value; const c = v.indexOf(','); g.textContent = !v ? '' : c < 0 ? ',00' : '00'.slice(Math.min(2, v.length - c - 1));
+    g.style.fontSize = cs.fontSize; g.style.fontWeight = cs.fontWeight; g.style.letterSpacing = cs.letterSpacing;
+  };
   document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('.bas-gf-vin input')) larg(e.target); });
   const view = document.getElementById('view');
   if (view) new MutationObserver(() => { const el = view.querySelector('.bas-gf-vin input'); if (el && !el.style.width) larg(el); }).observe(view, { childList: true, subtree: true });
@@ -61,10 +69,19 @@
   // teclado aberto: --kb = altura que ele cobre; o Salvar (sticky) sobe junto
   const vv = window.visualViewport;
   if (vv) {
-    const kb = () => { const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); const r = document.documentElement; r.style.setProperty('--kb', h + 'px'); r.style.setProperty('--vvh', Math.round(vv.height) + 'px'); r.classList.toggle('kb-on', h > 80);
-      if (h > 80 && window.scrollY && document.querySelector('.bas-lan')) window.scrollTo(0, 0); }; // inserção: a tela inteira cabe acima do teclado
+    const kb = () => { const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); const r = document.documentElement; r.style.setProperty('--kb', h + 'px'); r.style.setProperty('--vvh', Math.round(vv.height) + 'px'); const mudou = r.classList.contains('kb-on') !== (h > 80); r.classList.toggle('kb-on', h > 80);
+      if (!document.querySelector('.bas-lan')) return;
+      if (window.scrollY) window.scrollTo(0, 0); // inserção: a tela fica parada, com ou sem teclado
+      if (mudou) { const el = document.querySelector('.bas-lan .bas-gf-vin input'); if (el) larg(el); } }; // o valor muda de tamanho com o teclado
     vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb);
+    document.addEventListener('focusout', () => setTimeout(kb, 350)); // o iPhone às vezes não avisa o fim do fechamento
   }
+  // inserção: a tela é parada (não rola nem puxa); só listas que rolam de verdade, como as de escolha, rolam
+  let trava = false;
+  document.addEventListener('touchstart', (e) => { trava = false; if (!document.querySelector('.bas-lan')) return;
+    for (let n = e.target; n && n !== document.body; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return;
+    trava = true; }, { passive: true });
+  document.addEventListener('touchmove', (e) => { if (trava && e.cancelable) e.preventDefault(); }, { passive: false });
 })();
 
 // arrastar para confirmar (gasto, entrada e investimento): o botão segue o dedo; antes do fim volta com mola,
