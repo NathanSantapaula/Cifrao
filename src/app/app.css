@@ -6686,3 +6686,6 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
   .bas-ccp *, .bas-ccp.pronto .bas-ccp-halo, .bas-ccp.pronto .bas-ccp-c { animation: none !important; transition: none !important; }
   .bas-ccp.pronto .bas-ccp-halo { opacity: .45; transform: translate(-50%, -50%) scale(1.04); }
 }
+/* Excluir cartão (Personalizar cartão): botão discreto em vermelho embaixo do Pronto; a confirmação é a folha basPerigo */
+.bas-cce-del { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 6px; border: 0; background: none; color: var(--neg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.bas-cce-del svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

@@ -3723,7 +3723,7 @@ function basTelaCartaoEstilo(o) {
       <div class="bas-cce-t"><h2 data-cce-n>${esc(nome(E0.m))}</h2><p data-cce-d>${esc(CC_DESC[E0.m] || '')}</p>
         <div class="bas-cce-cores${CC_COM_COR.includes(E0.m) ? '' : ' fora'}" data-cce-cores><small>Cor</small><div class="bas-cores" role="group" aria-label="Cor do cartão">${cores.map(([c, n]) => `<button style="--c:${c}" data-act="bas-cc-cor" data-id="${esc(o.id)}" data-v="${c}" aria-label="${esc(n)}" aria-pressed="${c.toLowerCase() === E0.c.toLowerCase()}"></button>`).join('')}</div></div>
         <div class="bas-cce-bands" role="group" aria-label="Bandeira do cartão"><small>Bandeira</small><div>${[['visa', 'Visa'], ['master', 'Mastercard'], ['elo', 'Elo']].map(([b, n]) => `<button class="bas-cce-b${basBand(o.id) === b ? ' on' : ''} ${b}" data-act="bas-cc-band" data-id="${esc(o.id)}" data-v="${b}" aria-pressed="${basBand(o.id) === b}" aria-label="${n}">${CC_BAND[b]}</button>`).join('')}</div></div>
-        ${o.novo ? `<button class="btn primary lg bas-cta bas-cce-ok" data-act="bas-ccn-ok" data-id="${esc(o.id)}">Adicionar cartão</button>` : '<button class="btn primary lg bas-cta bas-cce-ok" data-act="bas-voltar">Pronto</button>'}</div>
+        ${o.novo ? `<button class="btn primary lg bas-cta bas-cce-ok" data-act="bas-ccn-ok" data-id="${esc(o.id)}">Adicionar cartão</button>` : `<button class="btn primary lg bas-cta bas-cce-ok" data-act="bas-voltar">Pronto</button><button class="bas-cce-del" data-act="bas-cc-excluir" data-id="${esc(o.id)}">${I_LIXO}Excluir cartão</button>`}</div>
     </div>`).replace(olhoHtml(), '');
 }
 // Cartão novo: folha "Preparando seu cartão" (o desenho em traços e pontinhos se monta da esquerda para a direita com a
@@ -3764,6 +3764,18 @@ function basCartaoPronto(k) {
     c.style.setProperty('--p', p.toFixed(4)); const n = Math.round(p * 100); pct.textContent = n + '%'; if (n >= ult + 25 && n < 100) { ult = n - n % 25; basSom('toque'); }
     if (d < DUR) requestAnimationFrame(passo); else setTimeout(pronto, 220); };
   setTimeout(() => requestAnimationFrame(passo), 380);
+}
+// Excluir um cartão: sai dos seus cartões e perde o visual; os gastos ficam todos, só sem o cartão (o campo inst é limpo em
+// todos os anos, senão o cartão voltaria pelo gasto). Rendas de benefício (soGasto) não são mexidas.
+function basCartaoExcluir(k) {
+  const i = instDe(k); if (!i) return; const anos = Object.keys(S.plans || {});
+  const usa = (x) => (x.inst || '') === k; const n = anos.reduce((t, y) => t + (S.plans[y].lancamentos || []).filter(usa).length + (S.plans[y].despesas || []).filter(usa).length, 0);
+  basPerigo({ t: 'Excluir cartão', alvo: `Cartão ${i[1]}`, sub: n ? `${n} ${n === 1 ? 'gasto continua' : 'gastos continuam'} anotado${n === 1 ? '' : 's'}, só sem o cartão.` : 'Nenhum gasto usa este cartão.', ok: 'Excluir cartão', suave: true,
+    itens: [`Entendo que o cartão ${i[1]} sai dos meus cartões, com o modelo e a cor que escolhi.`, n ? 'Entendo que os gastos feitos com ele continuam no app, mas ficam sem cartão.' : 'Entendo que posso adicionar o cartão de novo quando quiser.'],
+    onOk: () => { for (const y of anos) { const pl = S.plans[y]; let mudou = false; ['lancamentos', 'despesas'].forEach((c) => (pl[c] || []).forEach((x) => { if (usa(x)) { delete x.inst; mudou = true; } }));
+        if (mudou && pl !== S.plan) savePlanNow(+y).catch(() => {}); }
+      touch('plan'); instMinhaAlternar(k, false); const est = Object.assign({}, S.profile.cartaoEstilo || {}); delete est[k]; S.profile.cartaoEstilo = est; touch('profile');
+      basRetorno('apaga'); basLimpar(); render(); toast(`Cartão ${i[1]} excluído.`); } });
 }
 // escolha do modelo ou da cor: grava no perfil e troca só a prévia e as miniaturas, sem redesenhar
 function basCcGrava(k, campo, v) {
@@ -4805,6 +4817,7 @@ function basAcao(act, ds, el) {
     case 'bas-ccn-banco': if (instDe(ds.v)) { S.basCcNovo = ds.v; basSom('toque'); render(); } return true;
     case 'bas-ccn-ok': if (instDe(ds.id)) { instMinhaAlternar(ds.id, true); S.basCcNovo = null; basFechar(); basCartaoPronto(ds.id); } return true;
     case 'bas-gp-fechar': basGastoFechar(); return true;
+    case 'bas-cc-excluir': basCartaoExcluir(ds.id); return true;
     case 'bas-icone': basIconePop(); return true;
     case 'bas-icone-sel': S.basIconeSel = el.dataset.v || ''; basSom('toque'); document.querySelectorAll('.bas-ico-c').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.basIconeSel))); return true;
     case 'bas-icone-ok': basIconeSalvar(); return true;
