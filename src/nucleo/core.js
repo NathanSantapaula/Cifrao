@@ -165,7 +165,7 @@ async function entrar(user) {
   if (S.profile.patrimonioAno == null && Object.keys(S.plans).length) { S.profile.patrimonioAno = Math.min(...Object.keys(S.plans).map(Number)); touch('profile'); }
   aplicarTema(S.profile.prefs.tema, false);
   // política de privacidade nova: avisa uma vez, com um atalho para ler (a versão vista fica no perfil)
-  if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms), 1500); }
+  if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => (modoBasico() && typeof chegaAviso === 'function' ? chegaAviso({ titulo: 'Política de privacidade atualizada', texto: 'Toque para ler o que mudou.', grupo: 'lembrete', ir: () => basAbrir('privacidade') }) : toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms)), 1500); }
   S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year);
   S.view = 'geral'; S.clients = null; S.mesesAbertos = new Set([defaultMes(S.year)]);
   S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') initOb();

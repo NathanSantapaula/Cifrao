@@ -1,0 +1,35 @@
+/* O que chega sozinho no App (chega.js): aviso no alto e cartão de novidade. A onda é a de insercao.css (.bas-onda, z-index 430); --ti e --ti-cl são as cores dela. */
+.chega, .chega-n { --mola: linear(0, .1, .318, .563, .777, .936, 1.035, 1.083, 1.095, 1.084, 1.063, 1.04, 1.02, 1.005, .996, .992, .991, .992, .994, .996, 1); }
+.chega { position: fixed; z-index: 910; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; width: min(420px, calc(100% - 20px)); translate: -50% 0; opacity: 0; scale: .8; pointer-events: none; }
+.chega.on { opacity: 1; scale: 1; pointer-events: auto; transition: scale .62s var(--mola), opacity .16s ease-out; }
+.chega.sai { opacity: 0; scale: 1.03; filter: blur(10px); pointer-events: none; transition: scale .15s ease-out, opacity .15s ease-out, filter .15s ease-out; }
+.chega-c { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 66px; padding: 12px 16px 12px 12px; border: 0; border-radius: 26px; font: inherit; text-align: left; color: var(--ink); touch-action: none; cursor: pointer;
+  background: var(--reflexo), color-mix(in srgb, var(--surface) 84%, transparent); -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), var(--shadow-lg); transition: translate .35s var(--ease); }
+.chega-c:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chega-tx { flex: 1; min-width: 0; display: grid; gap: 1px; }
+.chega-tx > span:first-child { display: flex; align-items: baseline; gap: 8px; }
+.chega-tx b { flex: 1; min-width: 0; font-size: 15px; font-weight: 650; line-height: 1.25; }
+.chega-tx small { flex: none; font-size: 13px; color: var(--ink-2); }
+.chega-tx > span:last-child { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 14px; line-height: 1.32; color: var(--ink-2); }
+.bas-av3-sw.veio { animation: chega-veio 1s ease-in-out 2; }
+@keyframes chega-veio { 50% { scale: 1.025; filter: brightness(1.35); } }
+
+.chega-n { --ti: var(--bas-tom-2, var(--accent)); --ti-cl: color-mix(in srgb, var(--bas-tom-1, var(--accent)) 62%, var(--bas-luz-1, #fff)); position: fixed; inset: 0; z-index: 910; display: grid; place-items: center; padding: 24px; background: transparent; transition: background .5s ease; }
+:root[data-custom] .chega-n { --ti: var(--accent); --ti-cl: var(--accent); }
+.chega-n.on:not(.espera) { background: rgba(2, 4, 15, .42); }
+.chega-n-c { position: relative; width: min(340px, 100%); padding: 30px 24px 22px; border-radius: 32px; text-align: center; color: var(--ink); opacity: 0; scale: .7;
+  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%), color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), var(--shadow-lg); }
+.chega-n.on .chega-n-c { opacity: 1; scale: 1; transition: scale .62s var(--mola), opacity .2s ease-out; }
+/* o fundo só escurece depois que a onda passou, para não apagar a luz dela */
+.chega-n.sai { background: transparent; pointer-events: none; transition: background .2s ease; } .chega-n.sai .chega-n-c { opacity: 0; scale: 1.03; filter: blur(10px); transition: scale .2s ease-out, opacity .2s ease-out, filter .2s ease-out; }
+.chega-n-x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--ink-2); background: none; }
+.chega-n-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.chega-n-ic { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 16px; border-radius: 22px; color: var(--on-accent); background: var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 12px 30px -8px var(--accent); }
+.chega-n-ic svg { width: 34px; height: 34px; fill: currentColor; }
+.chega-n-c > em { display: block; font-style: normal; font-size: 13px; font-weight: 650; color: var(--accent); }
+.chega-n-c > b { display: block; margin: 4px 0 8px; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.chega-n-c > p { margin: 0 0 20px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
+.chega-n-b { width: 100%; min-height: 50px; border: 0; border-radius: var(--r-pill); font: inherit; font-size: 16px; font-weight: 650; color: var(--on-accent); background: var(--accent); }
+.chega-n :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .chega-n .chega-n-c:focus { outline: 0; }
+@media (prefers-reduced-motion: reduce) { .chega, .chega-n-c { scale: 1 !important; } .chega.sai, .chega-n.sai .chega-n-c { filter: none; } .bas-av3-sw.veio { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { .chega-c, .chega-n-c { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }

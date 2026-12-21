@@ -104,6 +104,7 @@ function renderTela(opts) {
   window.scrollTo(window.scrollX, same ? y : 0); S.lastKey = key;
   drawAll(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
+  if (scr === 'app' && typeof chegaSync === 'function') chegaSync(); // aviso no alto do App, pouco depois de entrar
   if (typeof trilhaSync === 'function') trilhaSync(); cotAtualizar(); document.documentElement.toggleAttribute('data-facil', !!(S.profile && S.profile.prefs && S.profile.prefs.cf && S.profile.prefs.cf.facil)); /* leitura fácil: vale no App e no computador */
   if (typeof testeBtn === 'function') testeBtn(); // painel de teste (demonstração e consultor)
   if (scr === 'app' && typeof tourTalvez === 'function') tourTalvez(); // não abre com o globo aberto; o abFechar chama de novo

@@ -84,6 +84,27 @@ const basOnda = (() => {
     });
     raizes.forEach((raiz) => logos(x, raiz)); r.setScreen(pic, E.vw, E.vh, E.s.blur, qual);
   }
+  // a mesma onda, passando pela página como ela está (chega.js): sai de r (um círculo) e a tela volta ao normal atrás dela.
+  // alvo: de onde vêm as cores (--ti e --ti-cl); fora: seletor do que chega, que não entra na imagem; ao(onda): chamada uma vez, com a imagem pronta (true) ou sem onda (false); muda: ajustes do estilo
+  function passa(r, alvo, fora, ao, muda) {
+    if (vivo || P || !pode()) { ao(false); return; } para(); let E, src, tot, ini = 0, t0 = 0, feito = 0, passou = 0;
+    const este = vivo = { solta() { alvo.classList.remove('espera'); ['scroll', 'click'].forEach((q) => removeEventListener(q, acaba, true)); } }, acaba = () => { if (vivo === este) para(); };
+    // ícones e logos só entram na imagem depois de lidos uma vez: um ensaio pede todos e a imagem de verdade vem logo depois
+    try { OndaLib.drawDom(document.createElement('canvas').getContext('2d'), document.body, { origin: { left: 0, top: 0 }, region: { left: 0, top: 0, right: innerWidth, bottom: innerHeight }, skip: (el) => el.matches(fora) }); document.querySelectorAll('.inst-ic > i').forEach(arquivo); } catch (e) { acaba(); ao(false); return; }
+    setTimeout(() => { if (vivo !== este || !alvo.isConnected) { acaba(); ao(false); return; }
+      try { E = estilo(alvo); Object.assign(E.s, muda); prepara(E, true); src = caixa(r, E.k); tot = OndaLib.duration(E.s) * 1000;
+        const limpa = brilhos([...document.querySelectorAll('.bas-noite, .bas-gt-bg')].flatMap((el) => [[el, '::before'], [el, '::after']])); // o fundo do topo é desenhado em ::before/::after
+        try { fotografa([document.body], E, 'content', fora); } finally { limpa(); } W.r.setScreen(W.pic, E.vw, E.vh, E.s.blur, 'revealed');
+      } catch (e) { acaba(); ao(false); return; }
+      ['scroll', 'click'].forEach((q) => addEventListener(q, acaba, true)); quadro = requestAnimationFrame((t) => { passo(t); ao(true); }); // rolou ou tocou: a imagem é da página como ela estava
+    }, 140);
+    const passo = (t) => {
+      if (vivo !== este) return; ini = ini || t; feito += Math.min(40, t - (t0 || t)); t0 = t; const p = feito / tot; if (!W || W.r.lost || p >= 1 || t - ini > tot * 1.6) { para(); return; } // aparelho lento: não arrasta a onda
+      const f = E.f; OndaLib.waveFront(p, src, E.vw, E.vh, E.s, null, f); if (f.hasCleared && !passou) { passou = feito; alvo.classList.remove('espera'); } const g = passou ? Math.max(0, 1 - (feito - passou) / 800) : 1;
+      graos(E, src); W.r.render(f, E.s, OndaLib.rimLumps(feito / 1000, E.vw, E.vh, 0, E.s.rimPulse), E.dots, { floor: 0, gain: g * g * (3 - 2 * g), round: true, light: E.luz, core: E.luz ? 0 : 0.7, release: OndaLib.COVER_ZONE + E.s.swell + 12 });
+      quadro = requestAnimationFrame(passo);
+    };
+  }
   function para() { cancelAnimationFrame(quadro); quadro = 0; if (vivo) { const v = vivo; vivo = null; v.solta(); if (v.fim) v.fim(); } if (W) { if (!W.r.lost) { W.r.clear(); W.r.clearScreen('content'); W.r.clearScreen('revealed'); } W.c.remove(); } }
 
   let P = null; // o puxar em curso
@@ -156,7 +177,7 @@ const basOnda = (() => {
     quadro = requestAnimationFrame(passo);
   }
   // aquece quando uma inserção abre (o toque que a abriu): os shaders ficam prontos antes do gesto
-  const aquece = () => { if ((W && W.ok) || !document.querySelector('.bas-lan')) return; if (!pode() && !falhou && !menos()) setTimeout(aquece, 400); };
-  let tA = 0; document.addEventListener('pointerup', () => { if (W && W.ok) return; clearTimeout(tA); tA = setTimeout(aquece, 450); }, { passive: true });
-  return { pode, puxa, move, desiste, vai, abre, para };
+  const aquece = (ja) => { if ((W && W.ok) || !(ja || document.querySelector('.bas-lan'))) return; if (!pode() && !falhou && !menos()) setTimeout(() => aquece(ja), 400); };
+  let tA = 0; document.addEventListener('pointerup', () => { if (W && W.ok) return; clearTimeout(tA); tA = setTimeout(() => aquece(), 450); }, { passive: true });
+  return { passa, pode, puxa, move, desiste, vai, abre, para, aquece };
 })();

@@ -9,6 +9,7 @@ const nativoAndroid = () => (nativoPl() && window.Capacitor.getPlatform() === 'a
 // trava, widget, convite e compartilhar valem nos dois sistemas (iPhone: SceneDelegate.swift; Android: NativoPlugin.java)
 let nativoUlt = '';
 let nativoLembUlt = '';
+let nativoLembT = 0;
 let nativoWidUlt = '';
 let nativoSob = null;
 
@@ -91,6 +92,9 @@ function nativoLembretes() {
   }
   const j = JSON.stringify(itens); if (j === nativoLembUlt) return; nativoLembUlt = j;
   P.lembretes({ itens }).catch(() => {});
+  // o iPhone não mostra o lembrete com o app aberto: nessa hora ele chega no alto do App
+  clearTimeout(nativoLembT); const p = itens[0]; if (!p || !nativoIos() || p.quando - Date.now() > 864e5) return;
+  nativoLembT = setTimeout(() => { if (Date.now() - p.quando < 60e3 && !document.hidden && modoBasico() && S.screen === 'app') chegaAviso({ titulo: p.titulo, texto: p.corpo, grupo: 'lembrete', ir: () => nativoAbrir('contas') }); }, p.quando - Date.now());
 }
 
 // atalho do ícone, do painel rápido ou do widget: cifrao://abrir/<gasto|entrada|investir|assistente|inicio>
