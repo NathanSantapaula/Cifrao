@@ -736,7 +736,8 @@ function basInvestir() {
   const C = S.C; const j = basJan(); const D = E.disponivelAporte({ C, mes: j.de, ate: j.ate, metaMes: C.metaAporteMes }); const pode = temRecurso('aporte_simples'); const V = basVarPatr(C); const secs = {};
   const ultAno = S.year === NOW_Y ? NOW_M : 11; const comPer = !!S.basPer; const jan = 12;
   const ult = Math.min(j.ate, ultAno); const ini = comPer && j.n > 1 ? Math.max(0, Math.min(ult, j.de)) : 0; /* um mês escolhido (ex.: outubro): mostra do início do ano até ele */ const PAT = basFiltrosOn() ? basPatFiltrado() : C.patrimonio; const serie = PAT.slice(ini, ult + 1); const mn = Math.min(...serie); const mx = Math.max(...serie); const W = 320; const H = 170; const P = 16;
-  const xs = (i) => (serie.length > 1 ? P + (i / (serie.length - 1)) * (W - 2 * P) : W / 2); const ys = (v) => (mx > mn ? H - 26 - ((v - mn) / (mx - mn)) * (H - 40) : H * 0.4);
+  const TETO = 42; // a curva nunca passa daqui: o gráfico sobe 22px por baixo da pílula da variação, e a bolinha (15px de raio) cabe inteira abaixo dela
+  const xs = (i) => (serie.length > 1 ? P + (i / (serie.length - 1)) * (W - 2 * P) : W / 2); const ys = (v) => (mx > mn ? H - 26 - ((v - mn) / (mx - mn)) * (H - 26 - TETO) : H * 0.4);
   const pts = serie.map((v, i) => [xs(i), ys(v)]);
   // curva suave (Catmull-Rom para Bézier), a área com degradê e a faixa do período escolhido
   const curva = basCurva([[0, pts[0][1]], ...pts, [W, pts[pts.length - 1][1]]]); // a linha entra e sai pelas bordas, como no gráfico de referência

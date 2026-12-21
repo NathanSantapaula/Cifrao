@@ -39,8 +39,8 @@
     if (cor || emenda) el.style.setProperty('--glass-tint', cor || '#6f76a0');
     // ícone escuro = fundo claro: vidro mais branco, senão a lente fica cinza na página clara
     const escuro = (c.color.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v < 110);
-    // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos; except: o Cifrão se mexe sem parar, a cópia dele no vidro ficaria sempre atrasada
-    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao' };
+    // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos; except: o Cifrão se mexe sem parar, a cópia dele no vidro ficaria sempre atrasada; e o gráfico do patrimônio atrapalhava ler a pílula em cima dele
+    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
   }
   if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS));
 
