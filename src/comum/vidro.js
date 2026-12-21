@@ -10,8 +10,8 @@
   const PILULA = '.bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob';
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
   const ABAS = '.seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
-  // redondos que têm desenho próprio: aba da barra, o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
-  const FORA = '.bas-aba, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"]';
+  // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
+  const FORA = '.bas-aba, .bas-tabs button, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"]';
   function redondo(el) {
     const l = el.offsetWidth, a = el.offsetHeight;
     if (el.matches(PILULA)) return l > 0;
@@ -30,13 +30,13 @@
   }
   function opcoes(el) {
     if (!redondo(el)) return null;
-    // preso à tela com a página rolando por baixo: a cópia do fundo é refeita em vez de levada junto
-    for (let e = el; e && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) { el.setAttribute('data-glass-preso', ''); break; }
-    const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor);
+    // botão cheio (o de voz do assistente): a cor de destaque também pode vir no fim de um degradê
+    const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor) || corViva((c.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) || []).pop() || '');
     if (cor) el.style.setProperty('--glass-tint', cor);
     // ícone escuro = fundo claro: vidro mais branco, senão a lente fica cinza na página clara
     const escuro = (c.color.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v < 110);
-    return { tint: cor ? 0.7 : escuro ? 0.75 : 0.14 };
+    // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos, que se mexem
+    return { tint: cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 } };
   }
   if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS));
 
