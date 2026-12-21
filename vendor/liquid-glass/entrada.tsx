@@ -17,7 +17,7 @@ const ligados = new Map<HTMLElement, HTMLElement>()
 const opcoesDe = new WeakMap<HTMLElement, Opcoes>()
 const religado = new WeakMap<HTMLElement, number>() // quando foi religado pela última vez
 
-type Opcoes = { material?: 'clear' | 'tinted'; tint?: number; blur?: number; swell?: boolean; pull?: boolean; live?: boolean }
+type Opcoes = { material?: 'clear' | 'tinted'; tint?: number; blur?: number; swell?: boolean; pull?: boolean; live?: boolean; backdrop?: string; except?: string; optics?: { mirror?: number } }
 
 // O Preact desenha num "pai" de mentira que insere tudo no começo do botão: o <canvas> já nasce
 // dentro dele, antes de os efeitos da camada rodarem (ela acha o botão por canvas.parentElement).
@@ -168,14 +168,22 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
       document.querySelectorAll<HTMLElement>(selAbas).forEach(abas)
     }
     limpar()
-    // a tela mudou (janela fechou, aba trocou): cada vidro tira uma nova cópia do que tem atrás
-    for (const host of ligados.keys()) host.dispatchEvent(new Event('glass-measure'))
     for (const el of document.querySelectorAll<HTMLElement>(sel)) {
       if (ligados.has(el) || el.closest('[data-glass-skip]')) continue
       const op = opcoes(el)
       if (op) ligar(el, op)
     }
-    setTimeout(reavivar, 700)
+    assentar()
+  }
+  // A tela mudou ou parou de rolar: cada vidro tira UMA cópia nova do que tem atrás, só depois de tudo parar.
+  // Durante a animação ele fica com a cópia que tem: refazer a cada mudança travava o celular.
+  let quieto = 0
+  const assentar = () => {
+    clearTimeout(quieto)
+    quieto = window.setTimeout(() => {
+      for (const host of ligados.keys()) host.dispatchEvent(new Event('glass-measure'))
+      reavivar()
+    }, 350)
   }
   let pendente = false
   // só o que o app muda: o <canvas> que o próprio vidro põe ou tira não conta (senão um religa o outro sem fim)
@@ -188,8 +196,7 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   }).observe(document.body, { childList: true, subtree: true })
   passar()
   for (const ms of [1200, 3000, 6000]) setTimeout(reavivar, ms)
-  let parou = 0
-  addEventListener('scroll', () => { clearTimeout(parou); parou = window.setTimeout(reavivar, 250) }, { passive: true, capture: true })
+  addEventListener('scroll', assentar, { passive: true, capture: true })
 }
 
 ;(window as unknown as { LiquidGlass: unknown }).LiquidGlass = { iniciar, ligar, desligar, reavivar }

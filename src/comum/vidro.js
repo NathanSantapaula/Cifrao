@@ -32,11 +32,13 @@
     if (!redondo(el)) return null;
     // botão cheio (o de voz do assistente): a cor de destaque também pode vir no fim de um degradê
     const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor) || corViva((c.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) || []).pop() || '');
-    if (cor) el.style.setProperty('--glass-tint', cor);
+    // o + da família no tema claro: metade no azul, metade na folha branca, com o ícone branco; o tom do meio deixa o ícone legível nos dois
+    const emenda = el.matches(':root[data-theme="light"] .fam-topo .fam-av');
+    if (cor || emenda) el.style.setProperty('--glass-tint', cor || '#6f76a0');
     // ícone escuro = fundo claro: vidro mais branco, senão a lente fica cinza na página clara
     const escuro = (c.color.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v < 110);
-    // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos, que se mexem
-    return { tint: cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 } };
+    // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos; except: o Cifrão se mexe sem parar, a cópia dele no vidro ficaria sempre atrasada
+    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao' };
   }
   if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS));
 
