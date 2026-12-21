@@ -1,5 +1,5 @@
-/* O que chega sozinho no App (chega.js): aviso no alto e cartão de novidade. A onda é a de insercao.css (.bas-onda, z-index 430); --ti e --ti-cl são as cores dela. */
-.chega, .chega-n { --mola: linear(0, .1, .318, .563, .777, .936, 1.035, 1.083, 1.095, 1.084, 1.063, 1.04, 1.02, 1.005, .996, .992, .991, .992, .994, .996, 1); }
+/* O que chega sozinho no App (chega.js): aviso no alto, pop-up de novidade e as telas Novidades. A onda é a de insercao.css (.bas-onda, z-index 430); --ti e --ti-cl são as cores dela. */
+.chega { --mola: linear(0, .1, .318, .563, .777, .936, 1.035, 1.083, 1.095, 1.084, 1.063, 1.04, 1.02, 1.005, .996, .992, .991, .992, .994, .996, 1); }
 .chega { position: fixed; z-index: 910; top: calc(10px + env(safe-area-inset-top, 0px)); left: 50%; width: min(420px, calc(100% - 20px)); translate: -50% 0; opacity: 0; scale: .8; pointer-events: none; }
 .chega.on { opacity: 1; scale: 1; pointer-events: auto; transition: scale .62s var(--mola), opacity .16s ease-out; }
 .chega.sai { opacity: 0; scale: 1.03; filter: blur(10px); pointer-events: none; transition: scale .15s ease-out, opacity .15s ease-out, filter .15s ease-out; }
@@ -14,22 +14,50 @@
 .bas-av3-sw.veio { animation: chega-veio 1s ease-in-out 2; }
 @keyframes chega-veio { 50% { scale: 1.025; filter: brightness(1.35); } }
 
-.chega-n { --ti: var(--bas-tom-2, var(--accent)); --ti-cl: color-mix(in srgb, var(--bas-tom-1, var(--accent)) 62%, var(--bas-luz-1, #fff)); position: fixed; inset: 0; z-index: 910; display: grid; place-items: center; padding: 24px; background: transparent; transition: background .5s ease; }
-:root[data-custom] .chega-n { --ti: var(--accent); --ti-cl: var(--accent); }
-.chega-n.on:not(.espera) { background: rgba(2, 4, 15, .42); }
-.chega-n-c { position: relative; width: min(340px, 100%); padding: 30px 24px 22px; border-radius: 32px; text-align: center; color: var(--ink); opacity: 0; scale: .7;
-  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--accent) 26%, transparent), transparent 70%), color-mix(in srgb, var(--surface) 82%, transparent); -webkit-backdrop-filter: blur(28px) saturate(180%); backdrop-filter: blur(28px) saturate(180%); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent), var(--shadow-lg); }
-.chega-n.on .chega-n-c { opacity: 1; scale: 1; transition: scale .62s var(--mola), opacity .2s ease-out; }
-/* o fundo só escurece depois que a onda passou, para não apagar a luz dela */
-.chega-n.sai { background: transparent; pointer-events: none; transition: background .2s ease; } .chega-n.sai .chega-n-c { opacity: 0; scale: 1.03; filter: blur(10px); transition: scale .2s ease-out, opacity .2s ease-out, filter .2s ease-out; }
-.chega-n-x { position: absolute; top: 10px; right: 10px; display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--ink-2); background: none; }
-.chega-n-x svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
-.chega-n-ic { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto 16px; border-radius: 22px; color: var(--on-accent); background: var(--accent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 12px 30px -8px var(--accent); }
-.chega-n-ic svg { width: 34px; height: 34px; fill: currentColor; }
-.chega-n-c > em { display: block; font-style: normal; font-size: 13px; font-weight: 650; color: var(--accent); }
-.chega-n-c > b { display: block; margin: 4px 0 8px; font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
-.chega-n-c > p { margin: 0 0 20px; font-size: 15px; line-height: 1.45; color: var(--ink-2); }
-.chega-n-b { width: 100%; min-height: 50px; border: 0; border-radius: var(--r-pill); font: inherit; font-size: 16px; font-weight: 650; color: var(--on-accent); background: var(--accent); }
-.chega-n :focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; } .chega-n .chega-n-c:focus { outline: 0; }
-@media (prefers-reduced-motion: reduce) { .chega, .chega-n-c { scale: 1 !important; } .chega.sai, .chega-n.sai .chega-n-c { filter: none; } .bas-av3-sw.veio { animation: none; } }
-@media (prefers-reduced-transparency: reduce) { .chega-c, .chega-n-c { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+/* pop-up da novidade: a folha do app (.bas-gp), por cima da onda; o fundo só escurece depois que ela passou, para não apagar a luz dela */
+.bas-gp.chega-n { --ti: var(--bas-tom-2, var(--accent)); --ti-cl: color-mix(in srgb, var(--bas-tom-1, var(--accent)) 62%, var(--bas-luz-1, #fff)); z-index: 910; }
+:root[data-custom] .bas-gp.chega-n { --ti: var(--accent); --ti-cl: var(--accent); }
+.bas-gp.chega-n.espera .bas-gp-fundo { opacity: 0; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.chega-n .bas-gp-f { display: flex; flex-direction: column; height: auto; max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); padding-top: 10px; border-radius: 34px 34px 0 0; color: var(--ink); } .chega-n .bas-gp-f:focus { outline: 0; }
+.chega-n .bas-gp-f > * { flex: none; } .chega-n .bas-gp-alca { margin-bottom: 4px; background: color-mix(in srgb, var(--ink) 25%, transparent); }
+.chega-n-h { display: flex; align-items: center; justify-content: space-between; margin: 0 -8px 8px 2px; font-size: 15px; font-weight: 600; color: var(--ink-2); }
+.chega-n-x { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; color: var(--ink-2); background: none; }
+.chega-n-x svg { width: 28px; height: 28px; padding: 6px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 12%, transparent); fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.chega-n .nov-tags { margin-top: 16px; }
+.chega-n-t { margin: 12px 0 6px; font-size: 24px; font-weight: 650; line-height: 1.2; letter-spacing: -.02em; text-wrap: balance; }
+.chega-n p { margin: 0 0 20px; font-size: 16px; line-height: 1.45; color: var(--ink-2); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.chega-n .btn.lg { width: 100%; min-height: 52px; justify-content: center; } .chega-n .btn.lg + .btn.lg { margin-top: 10px; }
+
+/* capa de uma novidade: azul oficial da marca, medidas em cqw para servir na folha, na lista e na página */
+.nov-capa { container-type: inline-size; position: relative; display: block; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 22px; color: #fff; text-align: left; isolation: isolate;
+  background: radial-gradient(60% 90% at 88% 100%, rgba(90, 130, 255, .75), transparent 70%), linear-gradient(135deg, #02040f 0%, #050a36 30%, #0b1a8f 66%, #1c3cf0 100%); }
+.nov-tx { position: absolute; z-index: 1; left: 5.5cqw; top: 0; bottom: 0; width: 50cqw; display: flex; flex-direction: column; justify-content: center; gap: 1.2cqw; }
+.nov-mk { display: flex; align-items: center; gap: 2.4cqw; margin-bottom: 1.4cqw; } .nov-mk .marca { display: block; line-height: 0; color: #fff; } .nov-mk .marca-w { width: 14cqw; height: auto; } .nov-mk .marca-s { display: none; }
+.nov-mk > i { padding: 1cqw 2.4cqw; border-radius: 999px; font-style: normal; font-size: 2.9cqw; font-weight: 650; color: #0b1a8f; background: #fff; }
+.nov-tx > small { font-size: 3.1cqw; line-height: 1.35; color: rgba(255, 255, 255, .8); }
+.nov-tx > b { font-size: 6.1cqw; font-weight: 700; line-height: 1.14; letter-spacing: -.025em; text-wrap: balance; } .nov-tx > b em { font-style: normal; color: #8fb0ff; }
+.nov-tela { position: absolute; left: 60cqw; top: 9cqw; width: 34cqw; height: 60cqw; padding: 4cqw 3cqw; display: flex; flex-direction: column; gap: 2.2cqw; border-radius: 5cqw; color: #0b1230; background: #f2f5fc; box-shadow: 0 0 0 .9cqw rgba(255, 255, 255, .22), 0 4cqw 10cqw rgba(0, 0, 0, .45); rotate: 4deg; }
+.nov-tela > * { position: relative; }
+.nov-tela > u { display: block; flex: none; height: 8cqw; border-radius: 2.4cqw; background: linear-gradient(90deg, #dfe6f7 62%, transparent 62%) 2.4cqw 50% / 70% 1.8cqw no-repeat, #fff; } .nov-tela > u.c { height: 5cqw; background-color: #e5ebfa; }
+.nov-tela b, .nov-tela em { font-style: normal; }
+.nov-av { display: flex; align-items: center; gap: 1.8cqw; margin: 0 -5cqw 2cqw; padding: 2cqw; border-radius: 3.6cqw; background: #fff; box-shadow: 0 1.6cqw 5cqw rgba(11, 26, 143, .35); }
+.nov-av > i { flex: none; width: 7cqw; height: 7cqw; border-radius: 2cqw; background: linear-gradient(160deg, #5a8bff, #1c3cf0); } .nov-av > span { flex: 1; display: grid; gap: 1.2cqw; }
+.nov-av b { height: 1.7cqw; width: 80%; border-radius: 9px; background: #0b1230; } .nov-av em { height: 1.4cqw; border-radius: 9px; background: #c4cde4; }
+.nov-tela > .nov-o { position: absolute; left: 50%; top: 8cqw; width: 34cqw; aspect-ratio: 1; border-radius: 50%; translate: -50% -50%; border: 1cqw solid rgba(28, 60, 240, .32); filter: blur(.35cqw); } .nov-tela > .nov-o.b { width: 56cqw; border-color: rgba(28, 60, 240, .16); }
+.nov-vz { flex: none; display: grid; place-items: center; height: 24cqw; } .nov-vz i { width: 17cqw; height: 17cqw; border-radius: 50%; background: radial-gradient(circle at 32% 26%, #c9d8ff, #4a7bff 42%, #0b1a8f 100%); box-shadow: 0 0 0 1.6cqw rgba(28, 60, 240, .14), 0 0 0 3.6cqw rgba(28, 60, 240, .07); }
+.nov-on { flex: none; display: flex; align-items: center; justify-content: center; gap: 1.3cqw; height: 11cqw; } .nov-on i { width: 1.2cqw; border-radius: 9px; background: #1c3cf0; }
+.nov-tela.nov-ceu, .nov-tela.nov-globo { background: radial-gradient(90% 60% at 50% 30%, #15226e, #050a26 80%); } .nov-tela.nov-ceu svg { width: 28cqw !important; height: 42cqw !important; overflow: visible; } .nov-ceu path { fill: none; stroke: rgba(160, 190, 255, .6); stroke-width: 1.4; } .nov-ceu circle { fill: #fff; filter: drop-shadow(0 0 4px #8fb0ff); }
+.nov-gl { flex: none; width: 24cqw; height: 24cqw; margin: 6cqw auto 0; border-radius: 50%; background: radial-gradient(circle at 34% 26%, #b9ccff, #3d63ff 38%, #0b1a8f 78%); box-shadow: 0 0 7cqw rgba(90, 130, 255, .7); } .nov-gl i { position: absolute; inset: 50% auto auto 50%; width: 38cqw; height: 13cqw; border: .4cqw solid rgba(170, 195, 255, .6); border-radius: 50%; translate: -50% -50%; rotate: -18deg; } .nov-gl i:nth-child(2) { width: 46cqw; height: 18cqw; rotate: 14deg; opacity: .5; } .nov-gl i:nth-child(3) { width: 3cqw; height: 3cqw; margin: -7cqw 0 0 15cqw; background: #fff; border: 0; }
+.nov-cc { flex: none; height: 21cqw; margin: 0 -7cqw 1cqw; border-radius: 3cqw; background: linear-gradient(120deg, #0a0c18, #26335f 60%, #0d1022); box-shadow: 0 2cqw 5cqw rgba(0, 0, 0, .4); } .nov-cc i { position: absolute; left: 3cqw; top: 7cqw; width: 5.4cqw; height: 4.2cqw; border-radius: 1cqw; background: linear-gradient(135deg, #ffe9b0, #c79a3b); } .nov-cc b { position: absolute; left: 3cqw; bottom: 3cqw; width: 14cqw; height: 1.6cqw; border-radius: 9px; background: rgba(255, 255, 255, .55); }
+.nov-cc.t { height: 9cqw; margin-bottom: -9cqw; border: .5cqw dashed #1c3cf0; background: rgba(28, 60, 240, .1); box-shadow: none; }
+.nov-ap { display: grid; grid-template-columns: 1fr 1fr; gap: 2.6cqw; } .nov-ap .inst-ic { width: 100% !important; height: auto !important; aspect-ratio: 1; border-radius: 3.4cqw !important; box-shadow: 0 1cqw 2.6cqw rgba(11, 26, 143, .2); }
+
+.nov-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; font-size: 14px; } .nov-tags > i { padding: 5px 12px; border-radius: 999px; font-style: normal; font-weight: 600; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); } .nov-tags time { margin-left: 2px; color: var(--ink-2); }
+.nov-l { display: grid; gap: 18px; margin: 6px 0 0; padding: 0; list-style: none; }
+.card.nov-c { display: block; width: 100%; padding: 0; overflow: hidden; border-radius: 26px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; transition: scale .2s var(--ease); } .card.nov-c:active { scale: .985; } .nov-c .nov-capa { border-radius: 0; }
+.nov-ct { display: grid; gap: 10px; padding: 16px 18px 20px; } .nov-ct > b { font-size: 19px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; }
+.nov-art > .nov-tags { margin-top: 16px; }
+.nov-art h1 { margin: 10px 0 12px; font-size: 27px; font-weight: 700; line-height: 1.18; letter-spacing: -.02em; text-wrap: balance; } .nov-art p, .nov-art li { font-size: 17px; line-height: 1.5; } .nov-art p { margin: 0; } .nov-art h2 { margin: 26px 0 10px; font-size: 20px; font-weight: 650; }
+.nov-art ul { display: grid; gap: 12px; margin: 0; padding-left: 20px; } .nov-art .bas-cta { width: 100%; justify-content: center; margin-top: 28px; }
+@media (prefers-reduced-motion: reduce) { .chega { scale: 1 !important; } .chega.sai { filter: none; } .bas-av3-sw.veio { animation: none; } }
+@media (prefers-reduced-transparency: reduce) { .chega-c { background: var(--surface); -webkit-backdrop-filter: none; backdrop-filter: none; } }
