@@ -128,3 +128,15 @@ body {
 :root body :is(.mfa-rec input, #vd-forte):is(.mfa-rec input, #vd-forte) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #fff !important; padding: 0 !important; height: auto !important; }
 /* ícone de banco ou foto dentro da bolha da linha: o próprio ícone já é a forma; o vidro quadrado ficava como moldura atrás */
 :root body .bas-ini:has(> .inst-ic, > img) { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Liquid Glass nos botões redondos: quando a lente em WebGL desenha (data-glass-ready), o vidro do CSS sai do botão */
+:root:root:root body [data-glass-host][data-glass-ready] { background: transparent !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+[data-glass-host] { --glass-tint: #fff; }
+/* seletores: a marca da escolha fica atrás do texto e some enquanto a lente viaja (glass-lens.tsx) */
+[data-glass-abas], [data-glass-op] { position: relative; isolation: isolate; }
+[data-glass-highlight] { position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none; }
+[data-glass-moving] [data-glass-highlight] { opacity: 0; }
+[data-glass-traveling] [data-glass-op] { color: var(--glass-op) !important; }
+html:not([data-topo="tema"][data-theme="light"]) :is(.bas-gt-bg, .bas-noite) [data-glass-abas] { --glass-chao: var(--bas-tom-1, #3b6cff); }
+/* roleta dos proventos: o arco precisa ter tamanho para a lente enxergar os traços; o ponteiro em pé ganha um fio de luz em volta */
+.bas-rl-arco { position: absolute; inset: 0; pointer-events: none; }
+.bas-rl-knob[data-glass-ready]::before { inset: 0; height: auto; border-radius: inherit; background: none; opacity: 1; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 1.5px 1px rgba(255, 255, 255, .5); }

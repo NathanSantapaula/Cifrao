@@ -3,6 +3,43 @@
   const SEL = '.cot-or, .org-p, .fam-fsel-t, .bas-ctw-tx em, .bas-ph-d b, .bas-ph-ir, .bas-ph-c, .bas-dp-tag, .bas-qa-o > span, .bas-qa-t em, .bas-mais, .bas-addw, .obj-ic, .bas-ev-pct, .bas-mvp-b, .card, .stat, .kpi, .popover, .sheet, dialog, .toast, .sa-c, .sa-lk, .sa-seg, .bas-catic-i, .bas-ap3-seta, .bas-ult-ic, .bas-gp-x, .bas-ini, .ent-st, .bas-ap3-gr, .btn:not(.primary), .seg, .chip, .np-chip, .bas-gp-f, .bas-pop-f, .bas-pp-f, .bas-gp-as button, .bas-gp-ic, .bas-ap3-ch > span, .bas-ap3-anos, .bas-ct-lupa, .bas-gt-folha .bas-pg-per .bas-circ, .bas-gt-folha .bas-pg-per .bas-inv-pl';
   const parado = matchMedia('(prefers-reduced-motion: reduce)');
 
+  // Liquid Glass (liquid-glass.js), como a Apple: só nos controles (botões redondos, Cancelar/Voltar, pílula de ícones e a escolha dos seletores).
+  // Todo o resto fica no vidro do CSS;
+  // sem WebGL2, ou até o primeiro quadro, o botão também fica no vidro do CSS.
+  const BOTAO = 'button, a, label, [role="button"], [data-act], .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob';
+  const PILULA = '.bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob';
+  // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
+  const ABAS = '.seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
+  // redondos que têm desenho próprio: aba da barra, o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
+  const FORA = '.bas-aba, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"]';
+  function redondo(el) {
+    const l = el.offsetWidth, a = el.offsetHeight;
+    if (el.matches(PILULA)) return l > 0;
+    if (el.closest('.bas-iax-pl') || el.closest(ABAS)) return false;
+    if (l < 26 || l > 72 || Math.abs(l - a) > 2 || el.matches(FORA) || el.querySelector('img, .inst-ic, canvas:not([data-glass])')) return false;
+    const c = getComputedStyle(el), raio = parseFloat(c.borderTopLeftRadius) * (/%/.test(c.borderTopLeftRadius) ? l / 100 : 1);
+    if (raio < l / 2 - 1) return false;
+    const fundo = (c.backgroundColor.match(/[\d.]+(?=\)$)/) || [1])[0];
+    return c.backgroundImage !== 'none' || !/^rgba|\/ /.test(c.backgroundColor) || +fundo > 0;
+  }
+  // cor própria (saturada e quase opaca): o vidro é tingido nela
+  function corViva(c) {
+    const n = (c.match(/[\d.]+/g) || []).map(Number); if (n.length < 3) return '';
+    const k = c.startsWith('color(') ? 255 : 1, [r, g, b] = n.map((v) => v * k), a = n[3] === undefined ? 1 : n[3];
+    return a >= 0.5 && Math.max(r, g, b) - Math.min(r, g, b) > 60 ? c : '';
+  }
+  function opcoes(el) {
+    if (!redondo(el)) return null;
+    // preso à tela com a página rolando por baixo: a cópia do fundo é refeita em vez de levada junto
+    for (let e = el; e && e !== document.body; e = e.parentElement) if (/fixed|sticky/.test(getComputedStyle(e).position)) { el.setAttribute('data-glass-preso', ''); break; }
+    const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor);
+    if (cor) el.style.setProperty('--glass-tint', cor);
+    // ícone escuro = fundo claro: vidro mais branco, senão a lente fica cinza na página clara
+    const escuro = (c.color.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v < 110);
+    return { tint: cor ? 0.7 : escuro ? 0.75 : 0.14 };
+  }
+  if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS));
+
   // onde o navegador liga a animação à rolagem (vidro.css, animation-timeline: view()), ele mesmo faz, sem atraso
   if (window.CSS && CSS.supports('animation-timeline: view()')) return;
   function reflexo() {

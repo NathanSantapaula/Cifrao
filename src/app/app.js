@@ -4167,7 +4167,8 @@ function basRlLigar() {
   const arco = el.querySelector('.bas-rl-arco'); const GH = []; for (let k = 1; k <= 16; k++) for (const i of [-k, Math.max(0, n) - 1 + k]) { const g = document.createElement('i'); g.className = 'g'; arco.appendChild(g); GH.push([g, i]); }
   const lim = (v, a, b) => Math.max(a, Math.min(b, v));
   const gc = (a) => { if (cr >= 1) return 1; const x = lim((cr - Math.abs(a) / 112 * 0.45) / 0.55, 0, 1); return 1 - (1 - x) ** 3; };
-  const pinta = () => {
+  const knob = el.querySelector('.bas-rl-knob');
+  const pinta = () => { knob.dispatchEvent(new Event('glass-measure')); // a lente (vidro.js) redesenha os traços que passam por baixo
     T.forEach((t, i) => { const a = (pos - i) * st; const o = Math.abs(a) > 112 ? 0 : 1 - (Math.abs(a) / 112) ** 3; const c = gc(a); t.style.transform = `rotate(${a.toFixed(2)}deg) translateY(${R - L[i] * c}px) scaleY(${c.toFixed(3)})`; t.style.opacity = (o * Math.min(1, c * 1.6)).toFixed(3); });
     GH.forEach(([g, i]) => { const a = (pos - i) * st; const o = Math.abs(a) > 112 ? 0 : 1 - (Math.abs(a) / 112) ** 3; const c = gc(a); g.style.transform = `rotate(${a.toFixed(2)}deg) translateY(${R - 14 * c}px) scaleY(${c.toFixed(3)})`; g.style.opacity = (o * 0.28 * Math.min(1, c * 1.6)).toFixed(3); });
     const k = n ? lim(Math.round(pos), 0, n - 1) : -1; pill.hidden = k < 0; if (k === sel) return; const pri = sel < 0; if (T[sel]) T[sel].classList.remove('on'); sel = k; if (T[k]) T[k].classList.add('on');
@@ -4215,7 +4216,7 @@ function basTelaProventos() {
       <span class="bas-rl-luz" aria-hidden="true"></span>
       <div class="bas-rl-c"><small>Recebido ${esc(basJanFrase())}</small><b>${basCent(rlTot)}</b>${rlE.length ? `<em>${rlE.length} ${rlE.length === 1 ? 'provento' : 'proventos'}</em>` : ''}</div>
       <div class="bas-rl-arco" aria-hidden="true">${rlE.map((e) => `<i style="--l:${(16 + 22 * (e[4] / rlMx)).toFixed(1)}px"></i>`).join('')}</div>
-      <span class="bas-rl-knob" aria-hidden="true"></span></div>
+      <span class="bas-rl-knob" data-glass-rapido aria-hidden="true"></span></div>
     <div class="bas-rl-pill" data-rl-pill aria-hidden="true"></div>`;
   const vis = S.basProvVis === 'hist' ? 'hist' : 'roleta';
   const seg = `<div class="bas-rl-seg" role="group" aria-label="Visualização">${[['roleta', 'Roleta'], ['hist', 'Evolução']].map(([v, t]) => `<button data-act="bas-prov-vis" data-v="${v}" aria-pressed="${vis === v}">${t}</button>`).join('')}</div>`;
