@@ -1081,7 +1081,7 @@ export function GlassLayer({
                   // phone. It takes one once the scroll has ended instead, for what the scroll brought in.
                   // (Glass inside its picture takes the next one where it comes to rest, or at once
                   // when the colour of the page itself has changed: a theme.)
-                  const aged = now - page.at > (live || 'glassRapido' in host.dataset ? 12 : 120) /* Cifrão: o ponteiro da roleta acompanha os traços que passam */
+                  const aged = now - page.at > (live ? 12 : 'glassRapido' in host.dataset ? 30 : 120) /* Cifrão: o ponteiro da roleta acompanha os traços que passam */
                   const carried = rides && byScroll
                   const again = !!page.ctx && (page.stale || (holds ? recoloured : (moved && !rides) || (aged && !carried)))
                   clearTimeout(page.timer)
@@ -1284,8 +1284,7 @@ export function GlassLayer({
     // box that scrolls beside it is the engine's to take again: see `around` on GlassView.)
     const onScroll = (e: Event) => {
       const box = e.target instanceof Element ? e.target : null
-      // Cifrão: vidro preso à tela (fixed/sticky) não anda com a página: a cópia do fundo é refeita (a cada 120 ms) em vez de levada junto
-      if (!box) { if (!host.closest('[data-glass-preso]')) page.scrolled = true }
+      if (!box) page.scrolled = true
       else if (box.contains(host)) page.stale = true
       else {
         const a = box.getBoundingClientRect()
@@ -1295,7 +1294,8 @@ export function GlassLayer({
       view.repaint = true
       engine.wake()
     }
-    if (clear) addEventListener('scroll', onScroll, { passive: true, capture: true })
+    // Cifrão: rolar não redesenha nada (travava o celular): o <canvas> anda com o botão e a cópia do fundo é refeita quando a rolagem para (assentar, entrada.tsx)
+    void onScroll
     engine.add(view)
 
     return () => {
@@ -1306,7 +1306,6 @@ export function GlassLayer({
       ro.disconnect()
       host.removeEventListener('glass-measure', dirty)
       mo.disconnect()
-      removeEventListener('scroll', onScroll, { capture: true })
       target.removeEventListener('pointerdown', onDown)
       target.removeEventListener('pointerup', onUp)
       target.removeEventListener('pointercancel', onUp)

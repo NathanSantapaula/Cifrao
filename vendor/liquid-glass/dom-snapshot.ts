@@ -798,7 +798,12 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
     const opacity = parentOpacity * Number(style.opacity)
     if (opacity < 0.01) return
     const position = isDeferred || element === root ? '' : style.position
-    if (position === 'fixed' || position === 'sticky') {
+    // Cifrão: o sticky é desenhado na ordem dele (o topo do Início fica por baixo da folha), só o fixed vai por último
+    if (position === 'sticky') {
+      found?.pinned.push(element)
+      if (found) found.touched = true
+    }
+    if (position === 'fixed') {
       deferred.push({ element, opacity: parentOpacity })
       found?.pinned.push(element)
       return
