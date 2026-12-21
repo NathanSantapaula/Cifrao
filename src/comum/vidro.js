@@ -21,18 +21,32 @@
     const k = c.startsWith('color(') ? 255 : 1, [r, g, b] = n.map((v) => v * k), a = n[3] === undefined ? 1 : n[3];
     return a >= 0.5 && Math.max(r, g, b) - Math.min(r, g, b) > 60 ? c : '';
   }
-  function opcoes(el) {
-    if (SEM_FILHOS.test(el.tagName)) return null;
-    // fundo de cor própria (botão principal, dia marcado): o vidro é tingido na cor dele
-    const cor = el.matches('.btn.primary, .bas-sn-bt.prim') ? 'var(--accent)' : corViva(getComputedStyle(el).backgroundColor);
-    if (cor) { el.style.setProperty('--glass-tint', cor); return { tint: 0.8 }; }
-    const r = el.getBoundingClientRect();
-    const grande = r.width > 140 && r.height > 90;
-    if (grande) return { tint: 0.06, blur: r.height > 300 ? 24 : 10, swell: false, pull: false };
-    const toca = el.matches('button, a, label, [data-act], [role="button"]') || !!el.closest('button, a, [data-act]');
-    return toca ? { tint: 0.14 } : { tint: 0.14, swell: false, pull: false };
+  // Como a Apple: o Liquid Glass é da camada que flutua sobre o conteúdo (barra de abas, botões do topo e
+  // flutuantes, folhas, menus, avisos, barras de ação). Cartões, listas e calendário são conteúdo: ficam no vidro do CSS.
+  const PAINEIS = '.tabbar, .bas-gp-f, .bas-pop-f, .bas-pp-f, .bas-pg2-f, .bas-ef-shf, .popover, .sheet, dialog, .npop, .toast, #infotip, .pcal-tip, .bas-sel-bar, .bas-at-bar, .bas-ig-bar, .bas-salvar';
+  const FOLHAS = '.bas-gp, .bas-pp, .bas-pop, .bas-ef-sh, .bas-pg2, .bas-wr, dialog, .modal';
+  const FECHAR = '.bas-gp-x, .bas-pp-x, .bas-wr-x, .bas-voltar, .bas-av3-volta, [aria-label="Fechar"], [aria-label="Voltar"]';
+  const recusados = new WeakSet();
+  function flutua(el) {
+    for (let e = el; e && e !== document.body; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') return e; }
+    return null;
   }
-  if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => { const sel = vidroSel(); if (sel) LiquidGlass.iniciar(sel, opcoes); });
+  function opcoes(el) {
+    if (recusados.has(el) || SEM_FILHOS.test(el.tagName)) return null;
+    const painel = el.matches(PAINEIS), base = flutua(el);
+    const r = el.getBoundingClientRect(), grande = r.width > 140 && r.height > 90;
+    // dentro de uma folha, o que ela mostra é conteúdo: só a folha e o fechar/voltar ganham a lente
+    const naFolha = !!base && (base.matches(FOLHAS) || !!base.closest(FOLHAS));
+    if (!painel && (!base || grande || !el.matches('button, a, label, [data-act], [role="button"]') || (naFolha && !el.matches(FECHAR)))) { recusados.add(el); return null; }
+      // preso à tela com a página rolando por baixo (barra de abas, topo): a cópia do fundo acompanha a rolagem
+    if (el.matches('.tabbar') || (!!base && !naFolha)) el.setAttribute('data-glass-preso', '');
+    // fundo de cor própria (botão principal, escolhido): o vidro é tingido na cor dele
+    const cor = el.matches('.btn.primary, .bas-sn-bt.prim') ? 'var(--accent)' : corViva(getComputedStyle(el).backgroundColor);
+    if (cor) { el.style.setProperty('--glass-tint', cor); return { tint: 0.8, }; }
+    if (grande) return { tint: 0.06, blur: r.height > 300 ? 24 : 10, swell: false, pull: false };
+    return { tint: 0.14, };
+  }
+  if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => { const sel = vidroSel(); LiquidGlass.iniciar(sel ? sel + ', ' + PAINEIS : PAINEIS, opcoes); });
 
   // onde o navegador liga a animação à rolagem (vidro.css, animation-timeline: view()), ele mesmo faz, sem atraso
   if (window.CSS && CSS.supports('animation-timeline: view()')) return;

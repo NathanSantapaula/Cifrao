@@ -1284,7 +1284,8 @@ export function GlassLayer({
     // box that scrolls beside it is the engine's to take again: see `around` on GlassView.)
     const onScroll = (e: Event) => {
       const box = e.target instanceof Element ? e.target : null
-      if (!box) page.scrolled = true
+      // Cifrão: vidro preso à tela (fixed/sticky) não anda com a página: a cópia do fundo é refeita (a cada 120 ms) em vez de levada junto
+      if (!box) { if (!host.closest('[data-glass-preso]')) page.scrolled = true }
       else if (box.contains(host)) page.stale = true
       else {
         const a = box.getBoundingClientRect()
