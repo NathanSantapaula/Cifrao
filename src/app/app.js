@@ -87,12 +87,17 @@ function basicoBarra() {
   const av = basAvisosNovos();
   // botão da IA separado, à esquerda da barra: fundo em degradê neon que se move, vidro por cima e o Cifrão dentro
   const tbH = basBarraHtml(a, av);
-  { const tb = $('#tabbar'); const bc = basBarraCf(); tb.dataset.estilo = bc.estilo; tb.classList.toggle('meio', basMeio()); tb.dataset.n = basAbas().length; if (tb._h !== tbH || !tb.querySelector(':scope > .bas-tabs')) { tb.innerHTML = tbH; tb._h = tbH; } } // só redesenha a barra quando ela muda de verdade
+  { const tb = $('#tabbar'); const bc = basBarraCf(); tb.dataset.estilo = bc.estilo; tb.classList.toggle('meio', basMeio()); tb.dataset.n = basAbas().length; const molde = basBarraHtml('', av), tabs = tb.querySelector(':scope > .bas-tabs');
+    if (tabs && tb._m === molde) { // só mudou a aba: a barra fica no lugar, para a lente de vidro deslizar da antiga até a nova
+      tabs.querySelectorAll('button').forEach((b) => { if (b.dataset.v === a) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+      if (tb._h !== tbH) { const x = tb.querySelector(':scope > .bas-ins'); if (x) x.remove(); tabs.insertAdjacentHTML('beforebegin', basInsHtml(a)); }
+    } else { if (tb._lente) { tb._lente.tira(); tb._lente = null; } tb.innerHTML = tbH; }
+    tb._h = tbH; tb._m = molde; } // só redesenha a barra quando ela muda de verdade
   basTabLigar(); basIaFabLigar(); basNavMiniLigar(); basTopoAplicar(); basNbForma();
   setTimeout(() => document.querySelectorAll('.bas-nb-real').forEach((t) => basNbForma(t)), 0); // prévia em Barra de navegação: mesma forma da barra
 }
 // HTML da barra; pv = prévia (sem caixa de inserir nem gota, lente parada na primeira aba)
-const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>${pv ? '' : BAS_GOTA}`;
+const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>${pv ? '' : BAS_GOTA}`;
 // Cifrão no meio: a barra é uma forma só, com uma elevação suave em volta dele (arco + cantos arredondados),
 // e a caixa de inserir em cima ganha um recorte paralelo. As formas são SVG feitos na largura real e usados como máscara.
 function basNbForma(tb = document.querySelector('#tabbar')) {
@@ -132,15 +137,16 @@ function basInsHtml(a) {
 function basNavMiniLigar() {
   const a0 = () => (document.querySelector('#tabbar .bas-tabs button[aria-current]') || {}).dataset?.v || '';
   const b = document.body; const tb = document.querySelector('#tabbar'); if (!tb) return;
+  const L = tb._lente; tb._espera = !!(L && L.ativa()); if (tb._espera) return; /* a lente chega à aba antes de a barra mudar de jeito (chegou chama de novo) */
   const ins = !!tb.querySelector('.bas-ins'); const liq = ins && basBarraCf().ins === 'liquido'; const mini = ins && !liq; if (tb.dataset.liq === '1' && !liq) { b.classList.add('bas-nav-liq-volta'); clearTimeout(tb._lv); tb._lv = setTimeout(() => b.classList.remove('bas-nav-liq-volta'), 720); } /* a gota volta para dentro da barra */ tb.dataset.liq = liq ? '1' : ''; b.classList.toggle('bas-nav-liq', liq); const chave = `${mini}|${liq}|${mini ? a0() : ''}`;
   // anima só quando a barra muda de jeito ou de aba (ela é redesenhada a cada render)
-  if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), liq ? 1000 : 520); } // a gota dura ~1 s: tirar a classe antes cortava a animação
+  if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.remove('abre'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), liq ? 1000 : 520); } // a gota dura ~1 s: tirar a classe antes cortava a animação
   b.classList.toggle('bas-nav-mini', mini);
   if (!tb.dataset.mini) { tb.dataset.mini = '1';
-    tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }, true);
+    tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca', 'abre'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca', 'abre'), 520); }, true);
     // descer a tela encolhe a barra; subir volta ao tamanho normal
     let y0 = scrollY; addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - y0) > 6) { b.classList.toggle('bas-nav-enc', y > y0 && y > 40); y0 = y; }
-      if (!b.classList.contains('bas-nav-mini') && tb.querySelector('.bas-ins') && basBarraCf().ins !== 'liquido') b.classList.add('bas-nav-mini'); }, { passive: true }); }
+      if (!tb._espera && !b.classList.contains('bas-nav-mini') && tb.querySelector('.bas-ins') && basBarraCf().ins !== 'liquido') b.classList.add('bas-nav-mini'); }, { passive: true }); }
 }
 // barra de abas no jeito do iPhone: uma lente de vidro marca a aba e desliza até a nova; segurar e arrastar leva a lente
 // com o dedo (ou o mouse) por cima das abas, e soltar abre a aba onde ela parou
@@ -245,27 +251,47 @@ function basCifSolta(fab, px, py, alvo) {
   const volta = (destino) => { voltando = true; corrida = null; removeEventListener('scroll', naRota); const f = destino || document.querySelector('.bas-ia-fab') || fab; const r = f.getBoundingClientRect(); tx = r.left + r.width / 2 - T / 2; ty = r.top + r.height / 2 - T / 2; setTimeout(() => { vivo = false; w.remove(); document.querySelectorAll('.bas-ia-fab').forEach((x) => x.classList.remove('vazia')); document.querySelectorAll('.bas-iax-orb.espera').forEach((x) => x.classList.remove('espera')); S.basCifPasseio = false; S.basCifVolta = null; }, 650); };
   // o toque que solta o toque longo não abre o assistente (S.basCifEm)
 }
+// lente de vidro das abas (GlassTabs, em onda-lib.js): tocar faz a lente sair da aba, inchar e deslizar entortando os ícones por onde passa;
+// segurar abre a lente ali, arrastar a leva com o dedo e soltar escolhe. Sem WebGL2 ou com reduzir movimento, fica a lente em CSS de baixo.
+// Os shaders são montados depois que a tela assenta (ou no primeiro toque na barra), para não pesar na abertura.
+function basLenteLigar(tb, bar) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const claro = () => document.documentElement.dataset.theme === 'light', nome = () => tb.dataset.estilo === 'rotulo';
+  // o fundo que aparece dentro da lente: o tom do vidro da barra
+  const fundo = (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); (claro() ? ['#FFFFFF', '#FAFBFD', '#F6F7FB'] : ['#34353A', '#26272B', '#2B2C30']).forEach((c, i) => g.addColorStop(i / 2, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+  const monta = () => {
+    clearTimeout(t); if (tb._lente || !bar.isConnected) return; const st = window.OndaLib ? OndaLib.glassEngineState() : 'building'; if (st === 'building') { t = setTimeout(monta, 250); return; } bar.removeEventListener('pointerdown', monta, true); if (st === 'none') return; // montando: até lá vale a lente em CSS
+    const L = OndaLib.ligaLente(bar, { itens: 'button', escolhido: () => bar.querySelector('button[aria-current]'), marca: (b) => (nome() ? b : bar.querySelector('.bas-tab-lente')), fundo, pode: () => !document.body.classList.contains('bas-nav-mini'),
+      cores: () => (claro() ? { cor: '#E9EBF0', pista: '#F8F9FB', texto: '#12141C' } : nome() ? { cor: '#fff', pista: '#2B2C31', texto: '#0B0D14' } : { cor: '#5B5C62', pista: '#2B2C31', texto: '#fff' }),
+      sobre: (b) => { const y = bar.querySelector('[data-sob]'); if (y !== b) { if (y) y.removeAttribute('data-sob'); if (b) b.dataset.sob = ''; } },
+      chegou: () => { if (tb._espera) setTimeout(() => { if (tb._lente !== L) return; L.para(); basNavMiniLigar(); basNbForma(); }, 0); } });
+    if (!L) return; tb._lente = L; bar.classList.add('vidro'); L.aquece();
+  };
+  let t = setTimeout(monta, 1500); bar.addEventListener('pointerdown', monta, true);
+}
 function basTabLigar() {
-  const bar = document.querySelector('#tabbar .bas-tabs'); if (!bar || bar.dataset.lig) return; bar.dataset.lig = '1';
+  const tb = $('#tabbar'), bar = tb && tb.querySelector('.bas-tabs'); if (!bar) return;
   const lente = bar.querySelector('.bas-tab-lente'); const bts = [...bar.querySelectorAll('button')]; const n = bts.length;
   const mz = bar.querySelector('.bas-tab-meio') ? 1 : 0; const N = n + mz; const sl = (i) => i + (mz && i >= 2 ? 1 : 0); const bi = (s) => (mz && s >= 2 ? Math.max(2, s - 1) : s); // espaço do Cifrão no meio
   const i0 = Math.max(0, bts.findIndex((b) => b.hasAttribute('aria-current')));
   // a lente anda por índice (--i, só transform no CSS): não mede nada, então nunca para no lugar errado se a barra ainda está mudando de largura
   const vai = (i) => bar.style.setProperty('--i', sl(i)); bar.style.setProperty('--n', N);
   // sai da aba de antes e desliza até a nova
-  if (S.basTabI != null && S.basTabI !== i0 && S.basTabI < n) { bar.style.setProperty('--de', sl(S.basTabI)); bar.classList.add('voa'); setTimeout(() => bar.classList.remove('voa'), 400); }
+  if (!tb._lente && S.basTabI != null && S.basTabI !== i0 && S.basTabI < n) { bar.style.setProperty('--de', sl(S.basTabI)); bar.classList.add('voa'); setTimeout(() => bar.classList.remove('voa'), 400); }
   vai(i0);
   S.basTabI = i0;
+  if (tb._lente) { tb._lente.sync(true); return; }
+  if (bar.dataset.lig) return; bar.dataset.lig = '1'; basLenteLigar(tb, bar);
   let x0 = null, ox = 0, w = 0, arr = false;
   const idx = (cx) => bi(Math.max(0, Math.min(N - 1, Math.floor(cx / (w / N)))));
-  bar.addEventListener('pointerdown', (e) => { x0 = e.clientX; const r = bar.getBoundingClientRect(); ox = r.left + 5; w = r.width - 10; arr = false; bar.classList.add('aperta'); });
+  bar.addEventListener('pointerdown', (e) => { if (tb._lente) return; x0 = e.clientX; const r = bar.getBoundingClientRect(); ox = r.left + 5; w = r.width - 10; arr = false; bar.classList.add('aperta'); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach((t) => bar.addEventListener(t, () => bar.classList.remove('aperta')));
   bar.addEventListener('pointermove', (e) => { if (x0 == null) return; if (!arr && Math.abs(e.clientX - x0) > 6) { arr = true; bar.classList.add('arrasta'); bar.setPointerCapture(e.pointerId); lente.style.transition = 'none'; }
     if (!arr) return; const m = w / N / 2, cx = Math.max(m, Math.min(w - m, e.clientX - ox)); lente.style.transform = `translateX(${cx - m}px)`;
     const i = idx(cx); bts.forEach((x, k) => x.classList.toggle('sob', k === i)); });
   const solta = (e) => { if (x0 == null) return; x0 = null; if (!arr) return; bar.classList.remove('arrasta'); bts.forEach((x) => x.classList.remove('sob'));
     const i = idx(e.clientX - ox); lente.style.transition = ''; lente.style.transform = ''; vai(i);
-    if (i !== i0) { S.basTabI = i; bts[i].click(); } };
+    if (i !== S.basTabI) { S.basTabI = i; bts[i].click(); } };
   bar.addEventListener('pointerup', solta); bar.addEventListener('pointercancel', solta);
   bar.addEventListener('click', (e) => { if (arr) { arr = false; if (!e.isTrusted) return; e.stopPropagation(); e.preventDefault(); } }, true);
 }
@@ -2565,6 +2591,8 @@ function basTransicao(dir, fn) {
     let feito = false; const vai = () => { if (feito) return; feito = true; window.basRenderPend = null; fn(); }; window.basRenderPend = vai; setTimeout(vai, document.querySelector('.bas-fe.com-onda') ? 9000 : 1300); }); return; }
   const pode = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!pode) { fn(); return; }
+  // com a lente de vidro, a barra precisa seguir viva: a transição de tela a congelaria num print
+  if (dir === 'aba' && $('#tabbar')._lente && !basPilha().length) { fn(); $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); return; }
   // garantia: se o navegador não desenhar o próximo quadro (aba em segundo plano, aparelho ocupado), a tela troca sem animação
   let feito = false; const uma = () => { if (feito) return; feito = true; fn(); };
   document.documentElement.dataset.vt = dir;
