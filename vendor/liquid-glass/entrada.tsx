@@ -16,7 +16,7 @@ const ligados = new Map<HTMLElement, HTMLElement>()
 const opcoesDe = new WeakMap<HTMLElement, Opcoes>()
 const religado = new WeakMap<HTMLElement, number>() // quando foi religado pela última vez
 
-type Opcoes = { material?: 'clear' | 'tinted'; tint?: number; blur?: number; swell?: boolean; pull?: boolean; live?: boolean }
+type Opcoes = { material?: 'clear' | 'tinted'; tint?: number; blur?: number; swell?: boolean; pull?: boolean }
 
 // O Preact desenha num "pai" de mentira que insere tudo no começo do botão: o <canvas> já nasce
 // dentro dele, antes de os efeitos da camada rodarem (ela acha o botão por canvas.parentElement).
