@@ -6723,3 +6723,5 @@ html:root body #tabbar .bas-tabs[data-glass-traveling] button[aria-current="page
 html[data-theme="light"]:root body #tabbar .bas-tabs[data-glass-traveling] button[aria-current="page"] { color: rgba(20, 24, 40, .62) !important; }
 /* as abas só surgem uma a uma quando a barra resumida abre; ao trocar de aba quem se move é a lente */
 html body:not(.bas-nav-mini)[data-ui="basico"][data-screen="app"] #tabbar.troca:not(.abre):has(> .bas-tabs.vidro), body:not(.bas-nav-mini) #tabbar.troca:not(.abre) .bas-tabs.vidro button { animation: none !important; }
+/* com a lente, o ícone não faz a animação própria: a lente já é o movimento (e o fotografa parado) */
+#tabbar .bas-tabs.vidro button :is(svg, svg *) { animation: none !important; }
