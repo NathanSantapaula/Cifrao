@@ -2562,7 +2562,7 @@ function basTransicao(dir, fn) {
   // vindo do puxar para cima, a tela final assume a animação: a transição de tela congelaria a imagem por cima do voo
   // e o redesenho da tela de baixo espera a tela final assentar (ela cobre tudo; redesenhar no meio do voo trava o celular)
   if (window.basEnvio) { requestAnimationFrame(() => { if (!document.querySelector('.bas-fe.voando')) { fn(); return; }
-    let feito = false; const vai = () => { if (feito) return; feito = true; window.basRenderPend = null; fn(); }; window.basRenderPend = vai; setTimeout(vai, document.querySelector('.bas-fe.ondando') ? 6000 : 1300); }); return; }
+    let feito = false; const vai = () => { if (feito) return; feito = true; window.basRenderPend = null; fn(); }; window.basRenderPend = vai; setTimeout(vai, document.querySelector('.bas-fe.com-onda') ? 9000 : 1300); }); return; }
   const pode = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!pode) { fn(); return; }
   // garantia: se o navegador não desenhar o próximo quadro (aba em segundo plano, aparelho ocupado), a tela troca sem animação
