@@ -7,13 +7,10 @@
     "test": "node tests/engine.test.js && node tests/ingest.test.js && node tests/loja.test.js && node tests/pagamento.test.js",
     "start": "npx serve .",
     "www": "node scripts/www.js",
-    "app:sync": "node scripts/www.js && npx cap sync",
-    "vidro": "esbuild vendor/liquid-glass/entrada.tsx --bundle --minify --format=iife --target=es2020,safari15 --jsx=automatic --jsx-import-source=preact --alias:react=preact/compat --alias:react-dom=preact/compat --alias:react/jsx-runtime=preact/jsx-runtime --outfile=src/comum/liquid-glass.js"
+    "app:sync": "node scripts/www.js && npx cap sync"
   },
   "devDependencies": {
     "@capacitor/cli": "^8.6.3",
-    "esbuild": "^0.28.2",
-    "preact": "^11.3.0",
     "xlsx": "0.18.5"
   },
   "dependencies": {
