@@ -6712,3 +6712,14 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
 .bas-sel-ops button { border: 0; padding: 0; background: none; font: inherit; }
 @media (prefers-reduced-motion: reduce) { .bas-sel-i::before { transition: none; } }
 .bas-pg-cat [data-lanc], .bas-sel-i { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+
+/* ===== Lente de vidro das abas (GlassTabs, WebGL em basLenteLigar): enquanto ela anda, a marca parada some e a aba escolhida aparece apagada fora dela ===== */
+#tabbar .bas-tabs.vidro { isolation: isolate; -webkit-tap-highlight-color: transparent; }
+#tabbar .bas-tabs.vidro :is(.bas-tab-lente, button) { transition: none !important; }
+#tabbar .bas-tabs.vidro button { transform: none !important; }
+#tabbar .bas-tabs[data-glass-moving] .bas-tab-lente { opacity: 0; }
+#tabbar[data-estilo] .bas-tabs[data-glass-moving] button[aria-current="page"] { background: none !important; box-shadow: none !important; animation: none !important; }
+html:root body #tabbar .bas-tabs[data-glass-traveling] button[aria-current="page"] { color: rgba(255, 255, 255, .5) !important; }
+html[data-theme="light"]:root body #tabbar .bas-tabs[data-glass-traveling] button[aria-current="page"] { color: rgba(20, 24, 40, .62) !important; }
+/* as abas só surgem uma a uma quando a barra resumida abre; ao trocar de aba quem se move é a lente */
+html body:not(.bas-nav-mini)[data-ui="basico"][data-screen="app"] #tabbar.troca:not(.abre):has(> .bas-tabs.vidro), body:not(.bas-nav-mini) #tabbar.troca:not(.abre) .bas-tabs.vidro button { animation: none !important; }

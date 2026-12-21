@@ -266,7 +266,7 @@ if (nativoPl()) {
   // toque de seleção do sistema (o "tic"): ao tocar numa aba ou no Cifrão e a cada aba que a lente cruza no arraste
   const tic = () => P.vibrar({ forca: 'selecao' }).catch(() => {});
   document.addEventListener('click', (e) => { if (e.isTrusted && e.target.closest('#tabbar .bas-tabs button, .bas-ia-fab')) tic(); }, true);
-  document.addEventListener('pointermove', (e) => { if (!e.target.closest || !e.target.closest('#tabbar')) return; const b = document.querySelector('#tabbar .bas-tabs button.sob'); if (b && b !== nativoSob) tic(); nativoSob = b; }, { passive: true });
+  document.addEventListener('pointermove', (e) => { if (!e.target.closest || !e.target.closest('#tabbar')) return; const b = document.querySelector('#tabbar .bas-tabs button:is(.sob, [data-sob])'); if (b && b !== nativoSob) tic(); nativoSob = b; }, { passive: true });
   // atalhos (ícone, painel rápido, widget): iPhone manda o evento 'atalho'; Android e iPhone também abrem cifrao://abrir/<acao>
   const abre = (u) => { const m = /^cifrao:\/\/abrir\/(\w+)(?:\?(.*))?/.exec(u || ''); if (m) nativoAbrir(m[1], +(new URLSearchParams(m[2] || '').get('valor') || '').replace(',', '.') || 0); };
   const A = window.Capacitor.Plugins.App; if (A) { A.addListener('appUrlOpen', (e) => abre(e && e.url)); A.getLaunchUrl().then((r) => abre(r && r.url)).catch(() => {}); }
