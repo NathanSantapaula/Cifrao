@@ -1,6 +1,6 @@
 /* O que chega sozinho no App (celular), com a mesma onda de quando um gasto é anotado (basOnda.passa, onda.js):
    - chegaAviso: aviso no alto da tela, com uma onda curta na cor do assunto; tocar leva até ele. chegaSync mostra os avisos do cliente pouco depois de entrar.
-   - chegaNova: novidade do app, num cartão no meio, com a onda inteira na cor do tema. Novidade nova: uma linha em CHEGA_NOVAS.
+   - chegaNova: pop-up da novidade mais recente, com a onda inteira na cor do tema; a lista e a página de cada uma também ficam aqui (CHEGA_NOVAS).
    Sem WebGL2 ou com "reduzir movimento", o que chega só aparece. */
 const chegaCalmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const chegaPonto = (el, d) => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; return { left: x - d / 2, top: y - d / 2, width: d, height: d }; }; // o círculo de onde a onda sai
@@ -27,21 +27,73 @@ function chegaAviso(n) {
   basOnda.passa(chegaPonto(el, 44), el, '.chega, .toast', () => { if (fora) return; el.classList.add('on'); basRetorno('toque'); conta(); }, { amplitude: 22, lensWidth: 90, blur: 9, strength: 0.8, particleCount: 45 });
 }
 
-/* ---------- novidade do app ---------- */
-// em: dia em que saiu (conta criada depois não vê); ir (opcional): o que o botão abre. A mais recente fica em cima; cada cliente vê só ela, uma vez.
+/* ---------- novidades do app ---------- */
+/* Para anunciar uma novidade: um item novo no ALTO da lista. O pop-up mostra só o primeiro, uma vez por conta (S.profile.novaVista); a lista completa fica
+   em Perfil › Configurações › Novidades (tela "novidades") e cada uma tem a sua página (tela "novidade").
+   id: não muda depois de publicado. em: dia em que saiu (conta criada depois não vê o pop-up). tags: Novidade, Melhoria ou Correção. capa: o título da capa, com o
+   trecho em destaque entre *asteriscos*. sub: a linha da capa. arte: desenho da capa (NOV_ARTE). resumo: o parágrafo do pop-up e da página.
+   novo / melhor / certo: listas de [título, explicação]. ir: [botão, função] (opcional), o que o cliente abre para experimentar. */
 const CHEGA_NOVAS = [
-  { id: 'avisos-topo', em: '2026-12-21', titulo: 'Avisos que chegam até você', texto: 'Quando algo pedir a sua atenção, o aviso aparece no alto da tela. Toque nele para abrir ou arraste para cima para dispensar.', botao: 'Ver meus avisos', ir: () => basAbrir('avisos-tela') },
+  { id: 'avisos-topo', em: '2026-12-21', tags: ['Novidade', 'Melhoria'], titulo: 'Avisos que chegam até você', capa: '*Avisos* que chegam até você', sub: 'No alto da tela, na hora certa.', arte: 'aviso',
+    resumo: 'Quando algo pedir a sua atenção, o aviso aparece no alto da tela. E toda novidade do app agora tem um lugar só dela.',
+    novo: [['Aviso no alto da tela.', 'Aparece pouco depois de você entrar. Toque para abrir ou arraste para cima para dispensar.'], ['Página de Novidades.', 'Tudo o que muda no app fica em Perfil, Configurações, Novidades.']],
+    melhor: [['Barra de abas.', 'A aba escolhida virou uma lente de vidro que desliza e segue o dedo.'], ['Botões.', 'Voltar, Cancelar e os botões redondos ganharam vidro com reflexo.']],
+    ir: ['Ver meus avisos', () => basAbrir('avisos-tela')] },
+  { id: 'anotar-puxar', em: '2026-12-20', tags: ['Novidade', 'Melhoria'], titulo: 'Anotar um gasto ficou mais rápido', capa: 'Puxe para cima e *está anotado*', sub: 'Gasto, entrada e investimento.', arte: 'puxar',
+    resumo: 'Gasto, entrada, investimento e provento agora são anotados numa tela só, sem rolar. Preencha o valor e puxe a bola para cima para registrar.',
+    novo: [['Puxar para registrar.', 'Arraste a bola para cima e o app mostra na hora o que foi anotado.'], ['Vários gastos de uma vez.', 'Dentro de uma categoria, segure um gasto para selecionar vários e trocar o cartão, trocar a categoria ou apagar.']],
+    melhor: [['Centavos no valor.', 'O valor aceita centavos enquanto você digita.'], ['De quem é.', 'Para quem usa a Família, a escolha da pessoa fica recolhida numa pílula no alto.']],
+    ir: ['Anotar um gasto', () => basAbrir('gasto')] },
+  { id: 'cartoes-seus', em: '2026-12-19', tags: ['Novidade'], titulo: 'Seus cartões do seu jeito', capa: 'Seus cartões, *do seu jeito*', sub: 'Crie, personalize e exclua.', arte: 'cartao',
+    resumo: 'O cartão novo é montado na sua frente, e agora você também pode excluir um cartão que não usa mais.',
+    novo: [['Cartão montado na hora.', 'Ao adicionar um cartão, você vê o desenho se formar até ele ficar pronto.'], ['Excluir cartão.', 'Abra o cartão, toque na engrenagem e em Excluir cartão. Os seus gastos continuam anotados, só ficam sem o cartão.']],
+    ir: ['Adicionar um cartão', () => basAbrir('cartao-novo')] },
+  { id: 'outras-contas', em: '2026-12-19', tags: ['Novidade'], titulo: 'Leve o Cifrão para os seus apps', capa: 'O Cifrão nos *seus apps*', sub: 'Agenda, Drive, Planilhas e mais.', arte: 'apps',
+    resumo: 'Leve as suas contas para a agenda, guarde uma cópia dos seus dados e abra o seu mês numa planilha.',
+    novo: [['Agenda.', 'As contas do mês viram eventos, com lembrete.'], ['Drive e Planilhas.', 'Uma cópia de segurança dos seus dados ou uma planilha pronta para abrir.'], ['Docs, ChatGPT e Claude.', 'O resumo do mês pronto para guardar ou para fazer perguntas.']],
+    ir: ['Abrir Outras contas', () => basAbrir('conexoes')] },
+  { id: 'familia-junta', em: '2026-12-18', tags: ['Novidade'], titulo: 'A família no mesmo planejamento', capa: 'A *família* no mesmo planejamento', sub: 'Cada gasto com o seu dono.', arte: 'familia',
+    resumo: 'Separe os gastos, as entradas e os investimentos de cada pessoa da casa. A Família faz parte do plano Assessoria.',
+    novo: [['Pessoas que você cuida.', 'Crie um perfil para cada pessoa e anote por ela.'], ['Contas juntas.', 'Convide quem já usa o app com um código. Cada um continua com o próprio login e só ele muda os próprios dados.'], ['De quem é.', 'Cada lançamento mostra o dono, e você filtra por pessoa.']],
+    ir: ['Conhecer a Família', () => basAbrir('familia')] },
 ];
+// desenhos das capas, em CSS (nada de imagem para baixar); valores sempre escondidos, porque são só ilustração
+const NOV_ARTE = {
+  aviso: () => '<i class="nov-o"></i><i class="nov-o b"></i><span class="nov-av"><i></i><span><b></b><em></em></span></span><u></u><u class="c"></u><u></u>',
+  puxar: () => '<small>Gasto</small><strong>R$ ••••</strong><u></u><span class="nov-pux"><i></i><i></i><i></i><b></b></span>',
+  cartao: () => '<span class="nov-cc t"></span><span class="nov-cc"><i></i><b></b></span><u class="c"></u><u></u>',
+  apps: () => `<span class="nov-ap">${['agenda', 'drive', 'planilhas', 'docs', 'chatgpt', 'claude'].map((a) => `<img src="assets/img/apps/${a}.svg" alt="" loading="lazy">`).join('')}</span>`,
+  familia: () => ['A', 'B', 'C'].map((x) => `<span class="nov-fa"><i>${x}</i><span><b></b><em></em></span><strong>R$ •••</strong></span>`).join(''),
+};
+const novData = (d, longa) => `${+d.slice(8)} de ${longa ? MES_LONGO[+d.slice(5, 7) - 1].toLowerCase() : MES_LONGO[+d.slice(5, 7) - 1].slice(0, 3).toLowerCase() + '.'} de ${d.slice(0, 4)}`;
+const novCapa = (n) => `<span class="nov-capa" aria-hidden="true"><span class="nov-tx"><span class="nov-mk">${logoMarca()}<i>${esc(n.tags[0])}</i></span><small>${novData(n.em, true)}</small><b>${esc(n.capa).replace(/\*(.+?)\*/g, '<em>$1</em>')}</b><small class="s">${esc(n.sub)}</small></span><span class="nov-tela nov-${n.arte}">${NOV_ARTE[n.arte] ? NOV_ARTE[n.arte]() : ''}</span></span>`;
+const novTags = (n) => `<span class="nov-tags">${n.tags.map((t) => `<i>${esc(t)}</i>`).join('')}<time datetime="${n.em}">${novData(n.em)}</time></span>`;
+// tela com todas as novidades, da mais nova para a mais antiga
+const basTelaNovidades = () => basCfPg('nov-pg', 'Novidades', 'Tudo o que mudou no app.', '', `<ul class="nov-l">${CHEGA_NOVAS.map((n) => `<li><button type="button" class="card nov-c" ${basIr('novidade', { id: n.id })}>${novCapa(n)}<span class="nov-ct">${novTags(n)}<b>${esc(n.titulo)}</b></span></button></li>`).join('')}</ul>`);
+// a página de uma novidade
+function basTelaNovidade(o) {
+  const n = CHEGA_NOVAS.find((x) => x.id === o.id); if (!n) return basSumiu();
+  const sec = (t, L) => (L && L.length ? `<h2>${t}</h2><ul>${L.map(([a, b]) => `<li><b>${esc(a)}</b> ${esc(b)}</li>`).join('')}</ul>` : '');
+  return basPgAzul('bas-pg-cf nov-pg nov-det', 'Novidades', '', `<article class="nov-art">${novCapa(n)}${novTags(n)}
+    <h1>${esc(n.titulo)}</h1><p>${esc(n.resumo)}</p>${sec('Novo', n.novo)}${sec('Melhorou', n.melhor)}${sec('Corrigido', n.certo)}
+    ${n.ir ? `<button type="button" class="btn primary lg bas-cta" data-nov="ir" data-id="${esc(n.id)}">${esc(n.ir[0])}</button>` : ''}</article>`, `<button class="bell bas-cal-b" data-nov="partilhar" data-id="${esc(n.id)}" aria-label="Compartilhar esta novidade">${I_PARTILHA}</button>`);
+}
+BAS_TELAS.novidades = basTelaNovidades; BAS_TELAS.novidade = basTelaNovidade; BAS_SEM_OLHO.push('novidades', 'novidade');
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-nov]'); if (!b) return; const n = CHEGA_NOVAS.find((x) => x.id === b.dataset.id); if (!n) return;
+  if (b.dataset.nov === 'ir') return void n.ir[1]();
+  const txt = `${n.titulo}. ${n.resumo}`; if (navigator.share) return void navigator.share({ title: `Novidade no ${CFG.marca || 'app'}`, text: txt }).catch(() => {});
+  (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).then(() => toast('Novidade copiada. É só colar onde quiser.'), () => toast('Não deu para compartilhar neste aparelho.'));
+});
+// pop-up ao entrar: a mesma folha do app (arrastar para baixo fecha), chegando com a onda
 function chegaNova(n) {
-  document.querySelectorAll('.chega-n').forEach((x) => x.remove()); const antes = document.activeElement;
-  const el = document.createElement('div'); el.className = 'chega-n'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', n.titulo);
-  el.innerHTML = `<div class="chega-n-c" tabindex="-1"><button type="button" class="chega-n-x" aria-label="Fechar">${I.x}</button><span class="chega-n-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M11 3.5l1.7 4.8 4.8 1.7-4.8 1.7L11 16.5l-1.7-4.8L4.5 10l4.8-1.7zM18 15l.8 2.2 2.2.8-2.2.8L18 21l-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
-    <em>Novidade</em><b>${esc(n.titulo)}</b><p>${esc(n.texto)}</p><button type="button" class="chega-n-b">${esc(n.botao || 'Entendi')}</button></div>`;
-  document.body.appendChild(el); let fora = false;
-  const sai = (ir) => { if (fora) return; fora = true; removeEventListener('keydown', tecla); el.classList.add('sai'); setTimeout(() => { el.remove(); if (ir) ir(); else if (antes && antes.isConnected) antes.focus({ preventScroll: true }); }, 240); };
-  const tecla = (e) => { if (e.key === 'Escape') sai(); else if (e.key === 'Tab') { const bs = [...el.querySelectorAll('button')]; e.preventDefault(); bs[(bs.indexOf(document.activeElement) + 1) % bs.length].focus(); } }; addEventListener('keydown', tecla);
-  el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('.chega-n-x')) sai(); else if (e.target.closest('.chega-n-b')) { basSom('toque'); sai(n.ir); } });
-  basOnda.passa(chegaPonto(el, 72), el, '.chega-n, .toast', (onda) => { if (fora) return; el.classList.toggle('espera', onda); el.classList.add('on'); basRetorno('ok'); el.querySelector('.chega-n-c').focus({ preventScroll: true }); });
+  document.querySelector('.bas-gp')?.remove(); const w = document.createElement('div'); w.className = 'bas-gp chega-n'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Novidade: ${n.titulo}`);
+  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar" tabindex="-1"></button><div class="bas-gp-f" tabindex="-1"><i class="bas-gp-alca" aria-hidden="true"></i>
+    <div class="chega-n-h"><span>Novidade</span><button type="button" class="chega-n-x" data-act="bas-gp-fechar" aria-label="Fechar">${I.x}</button></div>${novCapa(n)}${novTags(n)}<b class="chega-n-t">${esc(n.titulo)}</b><p>${esc(n.resumo)}</p>
+    <button type="button" class="btn primary lg" ${basIr('novidade', { id: n.id })}>Ver novidade</button><button type="button" class="btn lg chega-n-nao" data-act="bas-gp-fechar">Agora não</button></div>`;
+  document.body.appendChild(w); basGpArrastar(w); const f = w.querySelector('.bas-gp-f');
+  w._esc = (e) => { if (e.key === 'Escape') return basGastoFechar(); if (e.key !== 'Tab') return; const bs = [...f.querySelectorAll('button')]; e.preventDefault(); bs[(bs.indexOf(document.activeElement) + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus(); }; addEventListener('keydown', w._esc);
+  basOnda.passa({ left: innerWidth / 2 - 36, top: innerHeight - 72, width: 72, height: 72 }, w, '.chega-n, .toast', (onda) => { if (!w.isConnected || w.classList.contains('sai')) return; w.classList.toggle('espera', onda); w.classList.add('on'); basRetorno('ok'); f.focus({ preventScroll: true }); });
 }
 
 /* ---------- quando chega ---------- */
