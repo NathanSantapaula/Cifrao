@@ -128,3 +128,7 @@ body {
 :root body :is(.mfa-rec input, #vd-forte):is(.mfa-rec input, #vd-forte) { background: none !important; border: 0 !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; color: #fff !important; padding: 0 !important; height: auto !important; }
 /* ícone de banco ou foto dentro da bolha da linha: o próprio ícone já é a forma; o vidro quadrado ficava como moldura atrás */
 :root body .bas-ini:has(> .inst-ic, > img) { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* Liquid Glass: quando a lente em WebGL desenha (data-glass-ready), o vidro do CSS sai do botão */
+:root:root:root body [data-glass-host][data-glass-ready] { background: transparent !important; border-color: transparent !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+/* a cor do vidro: branco translúcido, como o vidro do CSS (o padrão do motor é preto na página escura) */
+[data-glass-host] { --glass-tint: #fff; }
