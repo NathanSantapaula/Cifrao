@@ -2504,6 +2504,8 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
       const dx = de.left + de.width / 2 - (r.left + r.width / 2), dy = de.top + de.height / 2 - (r.top + r.height / 2);
       return alvo.animate([{ transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` }, { transform: `translate(${dx * .35}px, ${dy * .28 - 24}px) scale(${.55 + sx * .45})`, offset: .45 },
         { transform: 'translate(0, -4px) scale(1.04)', offset: .8 }, { transform: 'none' }], { duration: ms, delay: dl || 0, easing: 'cubic-bezier(.33, .1, .25, 1)', fill: 'backwards' }); };
+    // a bola voa até o círculo do visto e, dele, a onda abre a tela final; a tela de baixo só é refeita quando a onda passou
+    if (basOnda.abre(el, () => { if (window.basRenderPend) window.basRenderPend(); })) return el;
     const vb = voa(bola, ev.bt, 720); const fim = () => el.classList.remove('voando'); if (vb) vb.finished.then(fim, fim); else fim(); const vt = el.querySelector('.bas-fe-vt'); if (vt && ev.v) { const r = vt.getBoundingClientRect(); const s0 = ev.v.height / r.height; vt.animate([{ transform: `translate(${ev.v.left + ev.v.width / 2 - (r.left + r.width / 2)}px, ${ev.v.top + ev.v.height / 2 - (r.top + r.height / 2)}px) scale(${s0})` }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.3, .9, .2, 1)', fill: 'backwards' }); } }
   return el;
 }
@@ -2560,7 +2562,7 @@ function basTransicao(dir, fn) {
   // vindo do puxar para cima, a tela final assume a animação: a transição de tela congelaria a imagem por cima do voo
   // e o redesenho da tela de baixo espera a tela final assentar (ela cobre tudo; redesenhar no meio do voo trava o celular)
   if (window.basEnvio) { requestAnimationFrame(() => { if (!document.querySelector('.bas-fe.voando')) { fn(); return; }
-    let feito = false; const vai = () => { if (feito) return; feito = true; window.basRenderPend = null; fn(); }; window.basRenderPend = vai; setTimeout(vai, 1300); }); return; }
+    let feito = false; const vai = () => { if (feito) return; feito = true; window.basRenderPend = null; fn(); }; window.basRenderPend = vai; setTimeout(vai, document.querySelector('.bas-fe.ondando') ? 6000 : 1300); }); return; }
   const pode = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (!pode) { fn(); return; }
   // garantia: se o navegador não desenhar o próximo quadro (aba em segundo plano, aparelho ocupado), a tela troca sem animação
