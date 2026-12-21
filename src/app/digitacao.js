@@ -30,6 +30,7 @@
   const larg = (el) => {
     const cs = getComputedStyle(el); const t = el.value || el.placeholder || ''; medir.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; // cs.font vem vazio com tabular-nums
     const ls = parseFloat(cs.letterSpacing) || 0; el.style.width = Math.ceil(medir.measureText(t).width + ls * t.length + 4) + 'px';
+    if (el.scrollWidth > el.clientWidth) el.style.width = el.scrollWidth + 2 + 'px'; // algarismos de largura igual são mais largos que os medidos: sem isto o último ficava cortado
     let g = el.nextElementSibling; if (!g || !g.classList.contains('bas-gf-cent')) { g = document.createElement('b'); g.className = 'bas-gf-cent'; g.setAttribute('aria-hidden', 'true'); el.after(g); }
     const v = el.value; const c = v.indexOf(','); g.textContent = !v ? '' : c < 0 ? ',00' : '00'.slice(Math.min(2, v.length - c - 1));
     g.style.fontSize = cs.fontSize; g.style.fontWeight = cs.fontWeight; g.style.letterSpacing = cs.letterSpacing;
@@ -142,7 +143,7 @@
   const rimsLuz = (w, rims, pp) => { const b = w.querySelector('.bas-lan-bt').getBoundingClientRect(); const bx = b.left + b.width / 2, by = b.top + b.height / 2;
     rims.forEach(({ i, r }) => { const nx = Math.max(r.left, Math.min(bx, r.right)), ny = Math.max(r.top, Math.min(by, r.bottom)); const lu = Math.max(0, 1 - Math.hypot(bx - nx, by - ny) / 240) * (0.3 + pp * 0.7);
       i.style.setProperty('--lu', lu.toFixed(3)); i.style.setProperty('--lx', (bx - r.left).toFixed(0) + 'px'); i.style.setProperty('--ly', (by - r.top).toFixed(0) + 'px'); }); };
-  const falha = (f, w, msg) => { const c = w.querySelector('.bas-lan-pt .c'); if (c) c.textContent = (msg || 'Confira os dados.').replace(/,? como .*$/, '.').replace(/\.\.$/, '.');
+  const falha = (f, w, msg) => { basOnda.para(); f.classList.remove('onda'); const c = w.querySelector('.bas-lan-pt .c'); if (c) c.textContent = (msg || 'Confira os dados.').replace(/,? como .*$/, '.').replace(/\.\.$/, '.');
     f.classList.remove('enviando'); w.classList.remove('envia', 'passou', 'puxa'); w.classList.add('erro'); mola(w, 0); vib(30); setTimeout(() => vib(30), 120); if (typeof basSom === 'function') basSom('volta');
     const treme = [{ translate: '0' }, { translate: '-8px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0' }];
     w.querySelector('.bas-lan-bt').animate(treme, { duration: 380, delay: 120 });
@@ -153,13 +154,13 @@
     if (v && typeof parseReais === 'function' && !(parseReais(v.value || '') > 0) && !f.querySelector('[data-act="bas-excluir"]')) return falha(f, w, 'Falta o valor.');
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
     const err = f.querySelector('.bas-err'); if (err) err.hidden = true; clearTimeout(w._e); w.classList.remove('erro');
-    f.classList.add('enviando'); w.classList.add('envia'); vib(16); if (typeof basSom === 'function') basSom('toque');
+    basOnda.vai(f); f.classList.add('enviando'); w.classList.add('envia'); vib(16); if (typeof basSom === 'function') basSom('toque');
     setTimeout(() => {
       if (!f.isConnected) return; const bt = w.querySelector('.bas-lan-bt'); const vin = f.querySelector('.bas-gf-vin input');
       window.basEnvio = { t: performance.now(), bt: bt.getBoundingClientRect(), v: vin ? vin.getBoundingClientRect() : null };
       f.requestSubmit(); const voou = !window.basEnvio; window.basEnvio = null; // a tela final pega o voo (e zera basEnvio)
       if (f.isConnected && err && !err.hidden) falha(f, w, err.textContent);
-      else if (f.isConnected && !voou) { f.classList.remove('enviando'); w.classList.remove('envia', 'passou'); mola(w, 0); } // gravou sem tela final (edição)
+      else if (!voou) { basOnda.para(); f.classList.remove('enviando', 'onda'); w.classList.remove('envia', 'passou'); mola(w, 0); } // gravou sem tela final (edição)
     }, menos() ? 0 : 120); // curto: o pulso, a luz e o apagar já rodam sozinhos (opacidade e transform) enquanto a tela final é montada
   };
   document.addEventListener('pointerdown', (e) => {
@@ -167,22 +168,22 @@
     e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) { /* segue sem captura */ }
     if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // fecha o teclado
     clearTimeout(w._e); w.classList.remove('erro', 'mola');
-    ar = { w, f, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0, rims: rimsMonta(w) }; w.classList.add('puxa'); vib(6); rimsLuz(w, ar.rims, 0);
+    ar = { w, f, y0: e.clientY, m: max(), id: e.pointerId, passou: false, my: 0, rims: rimsMonta(w) }; w.classList.add('puxa'); vib(6); rimsLuz(w, ar.rims, 0); basOnda.puxa(f, b);
   });
   document.addEventListener('pointermove', (e) => {
     if (!ar || e.pointerId !== ar.id) return; let y = ar.y0 - e.clientY; ar.my = Math.max(ar.my, Math.abs(y));
     y = Math.max(0, y); if (y > ar.m) y = ar.m + (y - ar.m) * 0.2; // passou do topo: resiste, como elástico
-    pos(ar.w, y); rimsLuz(ar.w, ar.rims, Math.min(1, y / ar.m)); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 14 : 4); }
+    pos(ar.w, y); basOnda.move(Math.min(1, y / ar.m)); rimsLuz(ar.w, ar.rims, Math.min(1, y / ar.m)); const p = y / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; ar.w.classList.toggle('passou', p); vib(p ? 14 : 4); }
   });
   const solta = (e) => {
     if (!ar || e.pointerId !== ar.id) return; const { w, f, passou, my } = ar; ar = null; w.classList.remove('puxa');
-    if (passou && e.type === 'pointerup') { mola(w, max()); envia(f, w); }
-    else if (my < 6) { mola(w, 34); setTimeout(() => mola(w, 0), 200); } // só tocou: mostra o caminho
+    if (passou && e.type === 'pointerup') { if (!basOnda.pode()) mola(w, max()); envia(f, w); } // com a onda, a bola segue de onde o dedo a soltou
+    else if (basOnda.desiste(), my < 6) { mola(w, 34); setTimeout(() => mola(w, 0), 200); } // só tocou: mostra o caminho
     else { w.classList.remove('passou'); mola(w, 0); }
   };
   document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
   // clique de verdade é o gesto (acima); Enter nos campos, Enter/Espaço no botão e o leitor de tela chegam como clique sem ponteiro
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-lan .bas-lan-bt'); if (!b) return; e.preventDefault(); if (e.detail === 0) { const w = b.closest('.bas-lan-pu'); mola(w, max()); envia(b.closest('form'), w); } }, true);
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-lan .bas-lan-bt'); if (!b) return; e.preventDefault(); if (e.detail === 0) { const w = b.closest('.bas-lan-pu'); if (!basOnda.pode()) mola(w, max()); envia(b.closest('form'), w); } }, true);
 })();
 
 // "De quem é" nas inserções: recolhido mostra só a pessoa escolhida; o toque abre todas e escolher fecha de novo

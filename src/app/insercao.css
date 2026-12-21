@@ -152,7 +152,34 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .bas-lan-pu.envia .bas-lan-bt::after { animation: bas-lan-pulso 560ms cubic-bezier(.2, .7, .3, 1) both; }
 @keyframes bas-lan-pulso { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(2.6); } }
 .bas-lan .bas-err { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* enquanto envia, só o valor e o círculo ficam: o resto se apaga */
+/* a onda que sai da bola (onda.js): por cima de tudo, sem pegar toque; enquanto corre, a tela final fica sem desfoque de vidro e inteira */
+.bas-onda { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 430; pointer-events: none; }
+.bas-fe.ondando *, .bas-fe.ondando *::before { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.bas-fe.com-onda :is(.bas-fe-k, .bas-fe-em, .bas-fe-c, .bas-fe-lim, .bas-fe-bt, .bas-fe-bola) { animation: none; }
+.bas-fe.com-onda:not(.chegou) .bas-fe-bola::after, .bas-fe.com-onda > .bas-fe-in::before, .bas-fe.com-onda .bas-fe-lado { display: none; }
+.bas-fe.com-onda .bas-fe-bola svg { animation: none; } .bas-fe.com-onda.chegou .bas-fe-bola svg { animation: bas-fe-visto 480ms 60ms cubic-bezier(.6, 0, .3, 1) forwards; }
+.bas-fe.com-onda .bas-fe-aro:not(.nova) { display: none; }
+.bas-fe.com-onda .bas-fe-v { font-variant-numeric: normal; } /* a imagem da onda não desenha algarismos de largura igual: sem isto o valor aparecia dobrado */
+.bas-fe.com-onda.chegou:not(.bas-fe-voo) .bas-fe-bola::after { animation: bas-fe-lavar 500ms ease-in-out both; } .bas-fe.com-onda.chegou .bas-fe-c { animation: bas-fe-in 320ms ease-out both; }
+/* a cópia que voa: só o círculo, que sobe aceso e passa a luz para a onda quando ela sai; fica embaixo da onda até ela passar */
+.bas-fe-voo { z-index: 425; pointer-events: none; background: none; } .bas-fe-voo, .bas-fe-voo * { visibility: hidden; }
+.bas-fe-voo :is(.bas-fe-bola, .bas-fe-bola svg) { visibility: visible; } .bas-fe-voo .bas-fe-bola { background-color: var(--bg); } .bas-fe-voo.bas-fe.com-onda .bas-fe-bola::after { display: block; animation: bas-fe-clareia 1120ms ease-in-out both !important; }
+/* no formulário, enquanto a bola sobe: o valor se recolhe com os campos e a bola daqui dá lugar à que voa */
+.bas-lan.onda .bas-lan-pu.envia .bas-lan-bt { scale: 1; } .bas-lan.voa .bas-lan-bt { visibility: hidden; }
+.bas-lan.voa .bas-lan-chao i, .bas-lan.voa .bas-lan-chao::after { animation-play-state: paused; } /* parada durante o voo: a luz tem desfoque e refazer a cada quadro pesa no celular */
+.bas-lan .bas-gf-vin { transition: opacity 220ms ease, transform 260ms ease; } .bas-lan.voa .bas-gf-vin { opacity: 0; transform: translateY(8px) scale(.98); }
+.bas-lan.voa .bas-lan-pu.envia > :is(.bas-lan-luz, .bas-lan-lado, .bas-lan-rims, .bas-lan-pt) { opacity: 0; transition: opacity 420ms ease; }
+/* névoa: sombra forte que se junta atrás da bola (preta no escuro, na cor do tema no claro); a luz da página continua aparecendo pelas bordas */
+.bas-nevoa { --nc: color-mix(in srgb, var(--ti) 5%, #000); --na: 1; position: fixed; inset: 0; z-index: 60; pointer-events: none; animation: bas-nevoa 620ms cubic-bezier(.3, 0, .2, 1) both; background:
+  radial-gradient(ellipse 300px 230px at 50% var(--ny), color-mix(in srgb, var(--nc) calc(97% * var(--na)), transparent) 0%, color-mix(in srgb, var(--nc) calc(80% * var(--na)), transparent) 45%, color-mix(in srgb, var(--nc) 0%, transparent) 100%),
+  radial-gradient(ellipse 260px 190px at 12% calc(var(--ny) - 130px), color-mix(in srgb, var(--nc) calc(82% * var(--na)), transparent) 0%, color-mix(in srgb, var(--nc) 0%, transparent) 100%),
+  radial-gradient(ellipse 280px 200px at 90% calc(var(--ny) - 90px), color-mix(in srgb, var(--nc) calc(82% * var(--na)), transparent) 0%, color-mix(in srgb, var(--nc) 0%, transparent) 100%),
+  radial-gradient(ellipse 250px 170px at 24% calc(var(--ny) + 170px), color-mix(in srgb, var(--nc) calc(78% * var(--na)), transparent) 0%, color-mix(in srgb, var(--nc) 0%, transparent) 100%),
+  radial-gradient(ellipse 270px 190px at 82% calc(var(--ny) + 190px), color-mix(in srgb, var(--nc) calc(72% * var(--na)), transparent) 0%, color-mix(in srgb, var(--nc) 0%, transparent) 100%); }
+:root[data-theme="light"] .bas-nevoa { --nc: color-mix(in srgb, var(--ti) 62%, #0a1230); --na: .5; }
+@keyframes bas-nevoa { from { opacity: 0; transform: translateY(18%) scale(1.25); } }
+.bas-fe.com-onda .bas-fe-halo, .bas-fe.com-onda .bas-fe-palco::before { animation: bas-fe-resp 4s 1.4s ease-in-out infinite; }
+/* enquanto envia (sem a onda), só o valor e o círculo ficam: o resto se apaga */
 .bas-lan :is(.bas-nav, .bas-tit, .bas-gf-nome, .bas-lembra, .bas-gf-seg, .bas-lan-c, .bas-lan-fonte) { transition: opacity 220ms ease, transform 260ms ease; }
 .bas-lan.enviando :is(.bas-nav, .bas-tit, .bas-gf-nome, .bas-lembra, .bas-gf-seg, .bas-lan-c, .bas-lan-fonte) { opacity: 0; transform: translateY(8px) scale(.98); pointer-events: none; }
 .bas-lan.enviando::before, .bas-lan.enviando::after, .bas-lan.enviando .bas-lan-topo::before { animation-play-state: paused; }
