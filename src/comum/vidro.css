@@ -140,3 +140,9 @@ html:not([data-topo="tema"][data-theme="light"]) :is(.bas-gt-bg, .bas-noite) [da
 /* roleta dos proventos: o arco precisa ter tamanho para a lente enxergar os traços; o ponteiro em pé ganha um fio de luz em volta */
 .bas-rl-arco { position: absolute; inset: 0; pointer-events: none; }
 .bas-rl-knob[data-glass-ready]::before { inset: 0; height: auto; border-radius: inherit; background: none; opacity: 1; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), inset 0 1.5px 1px rgba(255, 255, 255, .5); }
+
+/* Interruptor em Liquid Glass (chave.ts): pronto o vidro, o trilho e a bolinha do CSS saem (sem WebGL2 eles ficam) */
+.bas-cf-sw { --glass-sw-on: var(--bas-tom-1, #1F45FF); }
+.wg-sw span { --glass-sw-on: var(--pos); }
+.bas-cf-sw[data-glass-sw-pronto] { background: none !important; box-shadow: none !important; overflow: visible; }
+.bas-cf-sw[data-glass-sw-pronto] > i, .wg-sw[data-glass-sw-pronto] > span { visibility: hidden; }

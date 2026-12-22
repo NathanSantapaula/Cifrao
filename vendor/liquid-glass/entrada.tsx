@@ -6,6 +6,7 @@ import { h, options, render } from 'preact'
 import { GLASS_CSS, GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { COHESION } from './engine'
+import { chaves } from './chave'
 
 // no app os vidros ficam colados (dias do calendário, botões numa fileira): cada um com a sua forma, sem derreter no vizinho
 COHESION.on = false
@@ -106,6 +107,8 @@ function escolher(root: HTMLElement) {
   const i = a.ops.findIndex(ligada)
   a.ops.forEach((o, k) => {
     for (const p of ['background', 'box-shadow', 'backdrop-filter', '-webkit-backdrop-filter']) k === i ? o.style.setProperty(p, 'none', 'important') : o.style.removeProperty(p)
+    // a borda da escolhida vai na marca: na opção ela ficava como um segundo contorno parado enquanto a lente viaja
+    k === i ? o.style.setProperty('border-color', 'transparent', 'important') : o.style.removeProperty('border-color')
   })
   if (i < 0) a.marca.remove()
   else if (a.marca.parentElement !== a.ops[i]) a.ops[i].prepend(a.marca)
@@ -118,7 +121,8 @@ function abas(root: HTMLElement) {
   const c = getComputedStyle(on), marca = document.createElement('span')
   marca.setAttribute('data-glass-highlight', '')
   marca.setAttribute('aria-hidden', 'true')
-  marca.style.cssText = `background:${c.background};box-shadow:${c.boxShadow}`
+  const borda = parseFloat(c.borderTopWidth) > 0 && c.borderTopStyle !== 'none' ? `inset 0 0 0 ${c.borderTopWidth} ${c.borderTopColor}` : ''
+  marca.style.cssText = `background:${c.background};box-shadow:${[c.boxShadow === 'none' ? '' : c.boxShadow, borda].filter(Boolean).join(',') || 'none'}`
   root.setAttribute('data-glass-abas', '')
   for (const o of ops) o.setAttribute('data-glass-op', '')
   // enquanto a lente viaja, a opção escolhida fica na cor das outras (só fica na cor dela dentro da lente)
@@ -155,7 +159,7 @@ function reaproveitar(sel: string) {
   }
 }
 
-function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAbas = '') {
+function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAbas = '', selChaves = '') {
   if (!document.getElementById('lg-css')) {
     const st = document.createElement('style')
     st.id = 'lg-css'
@@ -168,6 +172,8 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
       document.querySelectorAll<HTMLElement>(selAbas).forEach(abas)
     }
     limpar()
+    // um interruptor que falha não pode parar os outros vidros
+    if (selChaves) try { chaves(selChaves) } catch (e) { console.error('[vidro]', e) }
     for (const el of document.querySelectorAll<HTMLElement>(sel)) {
       if (ligados.has(el) || el.closest('[data-glass-skip]')) continue
       const op = opcoes(el)
@@ -188,12 +194,17 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   let pendente = false
   // só o que o app muda: o <canvas> que o próprio vidro põe ou tira não conta (senão um religa o outro sem fim)
   const nosso = (n: Node) => n.nodeName === 'CANVAS' || n.nodeName === 'STYLE' || (n instanceof Element && n.hasAttribute('data-glass-highlight'))
-  new MutationObserver((ms) => {
-    if (ms.every((m) => [...m.addedNodes, ...m.removedNodes].every(nosso))) return
+  const pedir = () => {
     if (pendente) return
     pendente = true
     requestAnimationFrame(() => { pendente = false; passar() })
+  }
+  new MutationObserver((ms) => {
+    if (ms.every((m) => [...m.addedNodes, ...m.removedNodes].every(nosso))) return
+    pedir()
   }).observe(document.body, { childList: true, subtree: true })
+  // um controle que estava escondido ou entrando animado (a caixa de inserir da barra) só tem tamanho depois da animação
+  addEventListener('animationend', pedir, { capture: true })
   passar()
   for (const ms of [1200, 3000, 6000]) setTimeout(reavivar, ms)
   addEventListener('scroll', assentar, { passive: true, capture: true })

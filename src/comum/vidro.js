@@ -9,11 +9,11 @@
   // pílulas do topo colorido (variação, limite do mês); a da tela do ativo é refeita a cada movimento do dedo no gráfico: fica no CSS
   const TOPO = ':is(.bas-gt-bg, .bas-noite) :is(.bas-ev-pct, .bas-gt-chip, .bas-var-p):not([data-at] *)';
   const BOTAO = 'button, a, label, [role="button"], [data-act], .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
-  const PILULA = '.bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  const PILULA = '.bas-ins-b, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
   const ABAS = '.seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
-  const FORA = '.bas-aba, .bas-tabs button, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"]';
+  const FORA = '.bas-cf-sw, .wg-sw, .bas-aba, .bas-tabs button, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"]';
   function redondo(el) {
     const l = el.offsetWidth, a = el.offsetHeight;
     if (el.matches(PILULA)) return l > 0;
@@ -32,6 +32,11 @@
   }
   function opcoes(el) {
     if (!redondo(el)) return null;
+    // caixa de inserir da barra (Inserir gasto, Investir): o mesmo desenho, num vidro mais fechado, na cor da gota
+    if (el.matches('.bas-ins-b')) {
+      el.style.setProperty('--glass-tint', getComputedStyle(el).getPropertyValue('--gota-cor').trim() || (document.documentElement.dataset.theme === 'light' ? '#F7F8FB' : '#1c1e26'));
+      return { tint: 0.6, optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao' };
+    }
     // botão cheio (o de voz do assistente): a cor de destaque também pode vir no fim de um degradê
     const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor) || corViva((c.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) || []).pop() || '');
     // o + da família no tema claro: metade no azul, metade na folha branca, com o ícone branco; o tom do meio deixa o ícone legível nos dois
@@ -39,10 +44,12 @@
     if (cor || emenda) el.style.setProperty('--glass-tint', cor || '#6f76a0');
     // ícone escuro = fundo claro: vidro mais branco, senão a lente fica cinza na página clara
     const escuro = (c.color.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v < 110);
+    // página clara fora do topo colorido (ícone na cor de destaque sobre o cartão branco): vidro branco também, senão vira uma bolha cinza apagada
+    const claro = !el.closest('.bas-gt-bg, .bas-noite') && (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v > 200);
     // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos; except: o Cifrão se mexe sem parar, a cópia dele no vidro ficaria sempre atrasada; e o gráfico do patrimônio atrapalhava ler a pílula em cima dele
-    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
+    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro || claro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
   }
-  if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS));
+  if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS, '.bas-cf-sw, .wg-sw'));
 
   // onde o navegador liga a animação à rolagem (vidro.css, animation-timeline: view()), ele mesmo faz, sem atraso
   if (window.CSS && CSS.supports('animation-timeline: view()')) return;

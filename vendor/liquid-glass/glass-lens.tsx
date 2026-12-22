@@ -195,6 +195,9 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     let leaving = false
     let holdTimer = 0
     let graceTimer = 0
+    // Cifrão: no iPhone o soltar do dedo às vezes não chega (a tela é refeita no toque): a lente não pode ficar presa no meio
+    let guard = 0
+    let lastTouch = 0
     /** The selected highlight, faded out while the glass is apart from it. */
     let fade: Animation | null = null
     let color: Rgb = [0, 0, 0]
@@ -537,6 +540,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
     }
     const onMove = (e: PointerEvent) => {
       if (e.pointerId !== finger) return
+      lastTouch = performance.now()
       const x = localX(e)
       const y = localY(e)
       if (!moved && Math.abs(vertical ? y - downY : x - downX) < 4) return
@@ -574,9 +578,28 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       }
       dragX = dragY = null
       engine.wake()
+      clearTimeout(guard)
+      guard = window.setTimeout(() => {
+        if (active && !pressed) stop()
+        engine.wake()
+      }, 1200)
+    }
+    const release = () => {
+      finger = -1
+      removeEventListener('pointermove', onMove)
+      removeEventListener('pointerup', onUp)
+      removeEventListener('pointercancel', onUp)
+      clearTimeout(holdTimer)
+      holdTimer = 0
+      pressed = false
+      dragX = dragY = null
+      stop()
+      engine.wake()
     }
     const onDown = (e: PointerEvent) => {
       byKey = false
+      // a press whose release never came (iPhone) is let go now, so this one works
+      if (finger !== -1 && performance.now() - lastTouch > 800) release()
       if (e.button !== 0 || finger !== -1 || reduced.matches || !target || !view.visible) return
       const option = e.target instanceof Element ? e.target.closest('[data-glass-op]') : null
       if (!option) return
@@ -587,6 +610,14 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       syncOrientation()
       pressed = true
       finger = e.pointerId
+      lastTouch = performance.now()
+      clearTimeout(guard)
+      // held still with no release for this long: it was lost
+      guard = window.setTimeout(function watch() {
+        if (finger === -1) return
+        if (performance.now() - lastTouch > 4000) release()
+        else guard = window.setTimeout(watch, 1000)
+      }, 1000)
       moved = false
       downX = localX(e)
       downY = localY(e)
@@ -639,6 +670,7 @@ export function GlassLens({ value, orientation, disabled = false }: GlassLensPro
       removeEventListener('pointercancel', onUp)
       clearTimeout(holdTimer)
       clearTimeout(graceTimer)
+      clearTimeout(guard)
       fade?.cancel()
       root.style.touchAction = touchAction
       syncRef.current = null
