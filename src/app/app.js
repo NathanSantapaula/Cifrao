@@ -4651,6 +4651,8 @@ function basTpcPinta() {
   const e = pv.clientWidth / inn.offsetWidth; const h = Math.min(inn.offsetHeight * e, 360); inn.style.transform = `scale(${e})`; pv.style.height = `${h}px`;
   const m = `linear-gradient(180deg, #000 ${Math.round(h / e - 70)}px, transparent ${Math.round(h / e)}px)`; inn.style.webkitMaskImage = m; inn.style.maskImage = m; // a tela continua embaixo: some aos poucos em vez de cortar
 }
+// troca de tema ou de cor: a página nova se inclina até o toque e solta a onda, a mesma do aviso que chega (liquid-glass.js). Sem o segundo argumento só diz se dá
+function basOndaCor(r, ja) { const ok = !!(window.LiquidGlass && LiquidGlass.onda) && !matchMedia('(prefers-reduced-motion: reduce)').matches; if (ok && ja) requestAnimationFrame(() => LiquidGlass.onda(r.left + r.width / 2, r.top + r.height / 2)); return ok; }
 function basTpcAplicar() {
   const s = S.basTpc; if (!s) return; const c = basCf();
   if (!s.k) { c.topo = s.v; c.topoAba = {}; } else { const ta = Object.assign({}, c.topoAba); if (s.v) ta[s.k] = s.v; else delete ta[s.k]; c.topoAba = ta; }
@@ -5058,7 +5060,7 @@ function basAcao(act, ds, el) {
       if (c.acao === 'ingest') { basFechar(); if (typeof abrirIngestao === 'function') abrirIngestao(); return true; }
       basLimpar(); S.basAba = c.acao === 'nav' ? ({ despesas: 'gastos', inv: 'investir', pro: 'investir', cart: 'investir' }[c.view] || 'inicio') : 'inicio'; if (c.mes != null) S.mes = +c.mes; render(); window.scrollTo(0, 0); return true; }
     case 'bas-mes-ir': S.mes = Math.max(0, Math.min(11, +ds.m)); render(); return true;
-    case 'bas-cor': definirCor('cor', ds.v); render(); return true;
+    case 'bas-cor': definirCor('cor', ds.v); render(); basOndaCor(el.getBoundingClientRect(), true); return true;
     case 'ia-copiar': { const t = iaTxtDe(el); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Resposta copiada.'), () => toast('Não deu para copiar neste aparelho.')); return true; }
     case 'ia-nota': iaNotaMenu(el); return true;
     case 'ia-nota-v': { const m = iaEstado().msgs[+ds.i]; if (m) m.nota = +ds.v; const b = el.closest('.ia-acs').querySelector('[data-act="ia-nota"]'); b.classList.add('on'); b.innerHTML = +ds.v < 0 ? I_IA_DOWN : I_IA_UP; /* depois de avaliar, fica só o polegar escolhido */ el.closest('.ia-nota-m').remove(); toast(+ds.v > 0 ? 'Obrigado! Que bom que ajudou.' : 'Obrigado. Vou melhorar essa resposta.'); return true; }
@@ -5102,7 +5104,7 @@ function basAcao(act, ds, el) {
     case 'bas-tpc-abrir': basTpcAbrir(ds.k || ''); return true;
     case 'bas-tpc-cor': if (S.basTpc) { S.basTpc.v = ds.v; basSom('toque'); basTpcPinta(); } return true;
     case 'bas-tpc-tela': if (S.basTpc) { S.basTpc.ver = ds.k; basTpcPinta(); } return true;
-    case 'bas-tpc-ok': basTpcAplicar(); return true;
+    case 'bas-tpc-ok': { const r = el.getBoundingClientRect(); basTpcAplicar(); basOndaCor(r, true); return true; }
     case 'bas-tpc-todas': { const c = basCf(); c.topo = ds.v; c.topoAba = {}; touch('profile'); basAplicarAp(); basSom('toque'); render(); return true; }
     case 'bas-tpc-igualar': { const c = basCf(); c.topoAba = {}; touch('profile'); basAplicarAp(); basSom('ok'); render(); return true; }
     case 'bas-barra': { const b = basBarraCf();
@@ -5123,6 +5125,7 @@ function basAcao(act, ds, el) {
       // primeiro o céu da chave vira (dia -> noite), depois o app inteiro troca num círculo que abre a partir da chave
       const r = (ceu || el).getBoundingClientRect(); const h = document.documentElement; h.style.setProperty('--vt-x', `${r.left + r.width / 2}px`); h.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
       setTimeout(() => { if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { aplica(); return; }
+        if (basOndaCor(r)) { aplica(); basOndaCor(r, true); return; } /* a mesma onda do aviso que chega */
         h.dataset.vt = 'tema'; const vt = document.startViewTransition(aplica); vt.ready.catch(() => {}); vt.finished.finally(() => { if (h.dataset.vt === 'tema') delete h.dataset.vt; }); }, 650); return true; }
     case 'bas-sair': basSairConfirma(); return true;
     case 'bas-tema': if (ds.v !== 'auto') S.profile.prefs.tema = ds.v; definirTema(ds.v === 'auto' ? 'auto-on' : ds.v); render(); return true;

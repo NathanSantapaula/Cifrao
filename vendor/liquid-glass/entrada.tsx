@@ -224,4 +224,10 @@ function chegar(el: HTMLElement) {
   return 40 + 180
 }
 
-;(window as unknown as { LiquidGlass: unknown }).LiquidGlass = { iniciar, ligar, desligar, reavivar, chegar }
+// A mesma inclinação e onda, a partir de um ponto da tela (troca de tema e de cor). false: não deu (sem WebGL2, reduzir movimento)
+function onda(x: number, y: number) {
+  if (!canGather()) return false
+  return !!gatherPage({ x, y }, { haze: 40 })
+}
+
+;(window as unknown as { LiquidGlass: unknown }).LiquidGlass = { iniciar, ligar, desligar, reavivar, chegar, onda }
