@@ -113,8 +113,9 @@ function montar(host: HTMLElement, cor: string) {
         const b = stepSpring(press, pressed || indo ? 1 : 0, PRESS.omega, PRESS.zeta, dt)
         return a || b
       },
-      draw(ctx, fg, tokens) {
-        drawTrack(ctx, { x: MARGIN.x * unit, y: (MARGIN.top + H / 2) * unit, length: w, height: h, fillEnd: MARGIN.x * unit + w, track: modo ? '#d9dade' : tokens.track, accent: cor, fillOpacity: modo ? 0 : saturate(pos.x) })
+      draw(ctx, fg, tokens, tema) {
+        const escuro = tema === 'dark'
+        drawTrack(ctx, { x: MARGIN.x * unit, y: (MARGIN.top + H / 2) * unit, length: w, height: h, fillEnd: MARGIN.x * unit + w, track: modo ? (escuro ? '#2b2c33' : '#d9dade') : tokens.track, accent: cor, fillOpacity: modo ? 0 : saturate(pos.x) })
         if (modo) {
           const t = saturate(pos.x), cx = (MARGIN.x + PAD + KW / 2 + pos.x * travel) * unit, cy = (MARGIN.top + H / 2) * unit, r = KNOB_H * unit * 0.34
           brilho(ctx, MARGIN.x * unit, cy, w, h, cx, mistura(DIA.c, NOITE.c, t))
@@ -125,7 +126,7 @@ function montar(host: HTMLElement, cor: string) {
         const lens = pressedLens(press.x, { w: KW, h: KNOB_H }, { w: KW * 1.55, h: KNOB_H * 1.55 }, 1, o)
         const t = saturate(pos.x)
         return { ...lens, x: MARGIN.x + PAD + KW / 2 + pos.x * travel, y: MARGIN.top + H / 2, stretchX: 1, stretchY: 1, shiftX: 0,
-          frostCenter: modo ? mistura(DIA.c, NOITE.c, t) : '#ffffff', frostEdge: modo ? mistura(DIA.e, NOITE.e, t) : '#e9ebef' }
+          frostCenter: modo ? mistura(DIA.c, NOITE.c, t) : escuro ? '#8a8e9a' : '#ffffff', frostEdge: modo ? mistura(DIA.e, NOITE.e, t) : escuro ? '#5b5e69' : '#e9ebef' } // no escuro a bolinha é grafite, não branca
       },
     })))
     .then((v) => {
