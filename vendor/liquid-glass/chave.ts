@@ -18,13 +18,14 @@ const chave = (el: HTMLElement) => `${dono(el).dataset.act || ''}|${dono(el).get
 const ligado = (el: HTMLElement) => (dono(el).getAttribute('aria-checked') ?? String(!!el.querySelector<HTMLInputElement>('input')?.checked)) === 'true'
 const mistura = (a: string, b: string, t: number) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, '0')).join('')
 // Modo escuro: bolinha de vidro amarela com o sol (dia) que vira azul com a lua e a estrela (noite), mudando junto com o caminho
-const DIA = { c: '#fbf65a', e: '#c4c000' }, NOITE = { c: '#3f86ff', e: '#0636d6' }
+const DIA = { c: '#ffe81a', e: '#d9a800' }, NOITE = { c: '#2f7bff', e: '#0430c8' }
 // a luz da bolinha se espalha pelo trilho (como na referência): um brilho da cor dela que vai sumindo para o outro lado
 function brilho(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: number, h: number, cx: number, cor: string) {
   ctx.save()
   ctx.beginPath(); ctx.roundRect(x0, y0 - h / 2, w, h, h / 2); ctx.clip()
-  const g = ctx.createRadialGradient(cx, y0, h * 0.2, cx, y0, w * 0.85)
-  g.addColorStop(0, cor + 'cc'); g.addColorStop(0.45, cor + '55'); g.addColorStop(1, cor + '00')
+  // luz contida perto da bolinha: espalhada, ela tingia o trilho inteiro de amarelo ou azul
+  const g = ctx.createRadialGradient(cx, y0, h * 0.35, cx, y0, w * 0.5)
+  g.addColorStop(0, cor + '66'); g.addColorStop(0.5, cor + '22'); g.addColorStop(1, cor + '00')
   ctx.fillStyle = g; ctx.fillRect(x0, y0 - h / 2, w, h)
   ctx.restore()
 }
