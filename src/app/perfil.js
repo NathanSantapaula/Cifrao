@@ -137,22 +137,17 @@ const pfOndeAssina = () => (typeof naLoja === 'function' && naLoja() ? (window.C
 const pfCodigo = () => { const base = String((S.user && S.user.id) || S.profile.email || S.profile.nome || 'cifrao'); let h = 2166136261; for (const ch of base) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) { s += A[h % A.length]; h = Math.floor(h / A.length) || (h ^ 0x9e3779b9) >>> 0; } return s; };
 const pfIndLink = () => `${CFG.siteUrl || location.origin + location.pathname}?ind=${pfCodigo()}`;
 // a recompensa só aparece com CFG.indicacao = { amigos, meses } (decisão do Nathan): sem ela, o cartão convida sem prometer nada
-// Personalização: quatro cartões com a prévia de verdade de cada escolha (o Cifrão, a barra, as cores e o ícone)
+// Personalização: no jeito de Conexões, um cartão por item com a escolha de agora numa etiqueta e o que ele muda
 function basTelaPerso() {
   const c = basCf(); const noite = basEscuro(); const ic = (BAS_ICONES.find((x) => x.id === (S.basIcone || '')) || BAS_ICONES[0]);
-  const n = basAbas().length; const v = tomAtual ? tomAtual() : '';
-  const tile = (attrs, prev, nome, sub, cls) => `<button type="button" class="card pp-pz${cls ? ' ' + cls : ''}" ${attrs}><span class="pp-pz-pv" aria-hidden="true">${prev}</span><span class="pp-pz-t"><b>${nome}</b><small>${sub}</small></span></button>`;
-  const cif = `<span class="pp-pz-cif">${BAS_IC_CIF}</span><i class="pp-pz-brilho"></i>`;
-  const barra = `<span class="pp-pz-bar">${Array.from({ length: n }, (_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}${basMeio() ? '<b></b>' : ''}</span>`;
-  const cores = `<span class="pp-pz-ap"><i class="bas-ap-cor pp-pz-topo" data-c="${esc(c.topo)}"></i><span class="pp-pz-aa">Aa</span><span class="pp-pz-sol">${noite ? I_CF.lua : I_CF.sol}</span></span>`;
-  const icone = `<img class="pp-pz-icon" src="${esc(ic.img)}" alt="">`;
+  const tag = (t) => `<span class="pp-cx-st on pp-pz-tag">${t}</span>`;
+  const card = (attrs, icone, nome, st, desc, pe) => `<button type="button" class="card pp-cx" ${attrs}><span class="pp-cx-h"><span class="pp-ic" aria-hidden="true">${icone}</span><b>${nome}</b>${st}${PF_CHEV}</span><small>${desc}</small>${pe ? `<span class="pp-cx-pe">${pe}</span>` : ''}</button>`;
+  const cores = `<span class="pp-pz-cores">${BAS_TOPOS.slice(0, 6).map(([v]) => `<i class="bas-ap-cor${v === c.topo ? ' on' : ''}" data-c="${esc(v)}"></i>`).join('')}</span>`;
   return pfDet('Personalização', `<p class="pp-intro">Deixe o ${esc(CFG.marca || 'Cifrão')} com a sua cara. Tudo muda na hora.</p>
-    <div class="pp-pz-g">
-      ${tile(basIr('config-cif'), cif, 'Seu Cifrão', esc(basCifResumo()), 'cif')}
-      ${tile(basIr('config-barra'), barra, 'Barra', esc(basBarraResumo()))}
-      ${tile(basIr('config-ap'), cores, 'Aparência', `${noite ? 'Escuro' : 'Claro'} · ${esc(basTopoNome(c.topo, true))}`)}
-      ${tile('data-act="bas-icone"', icone, 'Ícone do app', esc(basIconeNome()))}
-    </div>`);
+    ${card(basIr('config-cif'), BAS_IC_CIF, 'Seu Cifrão', tag(esc(basCifResumo())), 'Quem conversa com você e os acessórios dele.')}
+    ${card(basIr('config-barra'), PF_IC.barra, 'Barra de navegação', tag(esc(basBarraResumo())), 'As abas que ficam embaixo e a ordem delas.')}
+    ${card(basIr('config-ap'), PF_IC.aparencia, 'Aparência', tag(noite ? 'Escuro' : 'Claro'), 'O tema, a cor do topo, o tamanho do texto e os cantos.', cores)}
+    ${card('data-act="bas-icone"', PF_IC.icone, 'Ícone do app', tag(esc(basIconeNome())), 'O ícone que fica na tela inicial do celular.', `<img class="pp-pz-mini" src="${esc(ic.img)}" alt="">`)}`);
 }
 // Conexões: o que liga o Cifrão ao resto, cada uma num cartão com o estado e quem está ligado
 function basTelaConexoesPf() {
