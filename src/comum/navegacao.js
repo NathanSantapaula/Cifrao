@@ -106,6 +106,7 @@ function renderTela(opts) {
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
   if (scr === 'app' && typeof chegaSync === 'function') chegaSync(); // aviso no alto do App, pouco depois de entrar
   if (typeof trilhaSync === 'function') trilhaSync(); cotAtualizar(); document.documentElement.toggleAttribute('data-facil', !!(S.profile && S.profile.prefs && S.profile.prefs.cf && S.profile.prefs.cf.facil)); /* leitura fácil: vale no App e no computador */
+  if (typeof pfSync === 'function') pfSync(); // Perfil: quem indicou e a trava do site
   if (typeof testeBtn === 'function') testeBtn(); // painel de teste (demonstração e consultor)
   if (scr === 'app' && typeof tourTalvez === 'function') tourTalvez(); // não abre com o globo aberto; o abFechar chama de novo
   if (scr === 'app' && S.lastCount !== key + ':' + S.year) { S.lastCount = key + ':' + S.year; contarNumeros($('#view')); }

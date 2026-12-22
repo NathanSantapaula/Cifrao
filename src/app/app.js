@@ -800,35 +800,7 @@ const BAS_SIT = { ok: 'Em dia', atencao: 'Atenção', baixo: 'Cuidar', sem: 'Sem
 const BAS_OBJ_ST = { concluido: 'concluído', 'no-prazo': 'no prazo', atrasado: 'atrasado', fora: 'fora do alcance', 'sem-prazo': 'sem prazo', 'sem-divisao': 'sem parte do patrimônio', 'sem-valor': 'sem valor' };
 
 /* ---- Perfil: o cartão de membro (inclina com o dedo e vira com um toque, com os seus números atrás), saúde financeira, cor, voz e ajustes ---- */
-function basPerfil() {
-  const p = S.profile; const t = p.prefs.tema; const k = typeof temaCustom === 'function' ? temaCustom() : { cor: '' }; const custom = t === 'custom' || (t === 'auto' && p.prefs.manual === 'custom');
-  const desde = (p.criadoEm && /^\d{4}/.test(p.criadoEm)) ? p.criadoEm.slice(0, 4) : String(S.year); const C = S.C; const ult = S.year === NOW_Y ? NOW_M : 11;
-  const H = basSaude(ult);
-  const num = String((p.email || p.nome || 'cifrao').split('').reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % 10000).padStart(4, '0');
-  const membro = `<div class="bas-membro-w"><div class="bas-membro${S.basVirado ? ' virado' : ''}" data-act="bas-virar" role="button" tabindex="0" aria-label="Cartão de membro. Toque para virar.">
-    <div class="bas-membro-in"><div class="bas-membro-f"><span class="bas-membro-holo" aria-hidden="true"></span><span class="bas-membro-t"><span class="bas-membro-m" aria-hidden="true">${LOGO}</span><span class="bas-membro-pl${basPago() ? ' foil' : ''}">${esc(planLabel().replace(/^Plano /, ''))}</span></span>
-      <span class="bas-membro-chip" aria-hidden="true"></span><span class="bas-membro-num" aria-hidden="true">•••• •••• •••• ${num}</span><span class="bas-membro-n">${esc(p.nome || 'Minha conta')}</span>
-      <span class="bas-membro-pe"><span><small>Membro desde</small><b>${esc(desde)}</b></span><span><small>Saúde</small><b>${H.nota == null ? '–' : H.nota}</b></span><span class="bas-membro-nfc" aria-hidden="true">${CC_NFC}</span></span></div>
-    <div class="bas-membro-v"><span class="bas-membro-faixa" aria-hidden="true"></span><div class="bas-membro-st"><span><small>Patrimônio</small><b>${brl0(C.patrimonio[ult])}</b></span><span><small>Guardou no ano</small><b>${C.T.poupanca != null ? pct(C.T.poupanca) : '–'}</b></span>
-      <span><small>Investido no ano</small><b>${brl0(C.T.aplicado)}</b></span><span><small>Sonhos</small><b>${objLista().length}</b></span></div><span class="bas-membro-dica">Toque para virar</span></div></div></div></div>`;
-  const conq = basSaudeResumo(H);
-  const cores = `<div class="bas-cores" role="group" aria-label="Cor do app">${CORES_DESTAQUE.map(([c, n]) => `<button style="--c:${c}" data-act="bas-cor" data-v="${c}" aria-label="${n}" aria-pressed="${custom && k.cor && k.cor.toLowerCase() === c.toLowerCase()}"></button>`).join('')}</div>`;
-  const temas = [['auto', 'Automático'], ['light', 'Claro'], ['oled', 'Escuro']].map(([v, l]) => `<button${t === v ? ' class="on"' : ''} data-act="bas-tema" data-v="${v}" aria-pressed="${t === v}">${l}</button>`).join('');
-  const vozes = Object.keys(VOZES).map((v) => `<button class="bas-voz${tomAtual() === v ? ' on' : ''}" data-act="voz" data-voz="${v}" aria-pressed="${tomAtual() === v}"><b>${VOZES[v].nome}</b><small>${esc(VOZ[v].bas_disp_sim || '')}</small></button>`).join('');
-  const modo = basEscolhe() ? basCard(`<div class="bas-op">${basNome('Versão do Cifrão', `${BAS_NOMES.basico}: no jeito de celular. ${BAS_NOMES.completo}: o painel completo, com todas as telas.`)}${basTrocaHtml()}</div>`) : '';
-  const st = S.plan.settings; const plano = `<button class="card bas-pj-bt" ${basIr('planejamento')}><span class="bas-pj-bic" aria-hidden="true">${I_PLANO}</span><span class="bas-n"><b>Planejamento</b><small>Metas, limites, minhas instituições e anos</small></span>${I.chev}
-    <span class="bas-pj-res"><span><small>Investir</small><b>${+st.metaAporte > 0 ? brl0(st.metaAporte) : '–'}</b></span><span><small>Gastar até</small><b>${+st.orcPadrao > 0 ? brl0(st.orcPadrao) : '–'}</b></span><span><small>Instituições</small><b>${instMinhas().length}</b></span></span></button>`;
-  const cli = S.isAdmin && Store.mode === 'cloud' ? basSecao('Consultor', '', `<ul class="bas-ativ">${basRow(basIr('clientes'), I.clientes, 'Clientes', 'Cadastros e planos', I.chev)}</ul>`) : '';
-  // Perfil no jeito de app: degradê azul no alto com fechar, a foto com a câmera, o nome e "Editar perfil"; embaixo, a folha com as opções em lista
-  const lin = (a, icone, nome, dir) => `<li><button class="bas-pf-li" ${a}><span class="bas-pf-ic" aria-hidden="true">${icone}</span><span class="bas-pf-nm">${nome}</span>${dir || ''}${I.chev}</button></li>`;
-  const topoPf = `<div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button class="bas-circ bas-pf-volta" data-act="bas-aba" data-v="${esc(S.basAbaAntes || 'inicio')}" aria-label="Fechar">${I.x}</button><span class="bas-pf-hr"><button class="bas-circ bas-pf-sino${basAvisosNovos() ? ' toca' : ''}" ${basIr('avisos-tela')} aria-label="Avisos${basAvisosNovos() ? `: ${basAvisosNovos()} novos` : ''}">${I_IA_SINO}${basAvisosNovos() ? '<i class="bas-iax-pt"></i>' : ''}</button><button class="bas-circ bas-pf-duv" ${basIr('duvidas')} aria-label="Dúvidas">?</button></span></header>
-    <div class="bas-pf-eu"><div class="bas-pf-av abre"><span class="bas-pf-foto">${avatarHtml(p)}</span><label class="bas-pf-pen" for="av-file" aria-label="Trocar a foto de perfil">${I_CAM}</label><span class="bas-pf-bo">${basPfBolhas()}</span></div><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-      <b>${esc(p.nome || 'Você')}</b>${p.email ? `<small>${esc(p.email)}</small>` : ''}</div></div>`;
-  const lista = `<ul class="card bas-pf-l">${lin(basIr('perfil'), I.user, 'Dados pessoais')}${temRecurso('familia') || planoAtual() !== 'completo' ? lin(basIr('familia'), I_FAM_IC, 'Família', famAtiva() ? `<span class="fam-pf-avs">${famMembros().slice(0, 4).map((m) => famAv(m, 'mini')).join('')}</span>` : '') : ''}${lin(basIr('perfil-inv'), I.inv, 'Perfil de investidor', `<small>${esc((S.profile.perfilInvestidor && E.PERFIS[S.profile.perfilInvestidor.resultado] || {}).nome || 'Fazer o teste')}</small>`)}${lin(basIr('planejamento'), I_PLANO, 'Planejamento', `<small>${instMinhas().length} ${instMinhas().length === 1 ? 'banco' : 'bancos'}</small>`)}${lin(basIr('anotar'), AN_IC.raio, 'Anotar gastos sozinho', anPerfilInfo())}${lin(basIr('config'), I_ENG, 'Configurações')}${typeof nativoPl === 'function' && nativoPl() ? lin('data-act="nativo-protecao"', I.lock, 'Proteção ao abrir', `<small>${travaNome()}</small>`) : ''}</ul>`; // no app do celular (iPhone e Android)
-  return `<div class="bas-pg bas-pg-p">${topoPf}<div class="bas-gt-folha bas-pf-folha">${lista}${basPlanoCard()}
-    ${modo ? basSecao('Versão', '', modo) : ''}
-    ${cli}<ul class="bas-ativ bas-sair"><li><button data-act="bas-sair">${basNome('Sair')}</button></li></ul></div></div>`;
-}
+// a aba Perfil fica em perfil.js (basPerfil)
 
 // bolhas em órbita em volta da foto do Perfil (sempre abertas), cada uma leva a uma tela
 const I_PF_SAUDE = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M4.3 11.4l.3 .5 6.7 8.1 .4 .2 .2 .1 .3 0 .3-.2 .2-.1 6.7-8.3 .3-.3 .3-.8 .2-.7 .1-.7-.1-.8-.2-.7-.3 .2-.4 0-.4-.1-.4-.2-.3-.5-.4-1.1-.9-.3-.4-.2-.3-.3-.3-.5-.9 .1-.6 .2-.7 .2-.5 .3-.5 .5-.7 .9-.7-.9-.5-.5-.6-.3-.7-.3-.7-.1-.7-.1-.7 .1-.5 .1-.7 .3-.7 .4-.5 .5-.4 .4-.4 .7-.3 .7-.1 .5-.1 .8 .1 .6 .1 .7z"/><path fill-opacity=".42" d="M17 4.4l.1 .1 .1 .1 1.1 .3 .3 .2 .2 .3 .4 1.3 .2 .1 .2-.1 .4-1.3 .2-.3 .3-.2 1.1-.3 .1-.1 .1-.1-.1-.1-.1-.1-1.1-.3-.3-.2-.2-.3-.4-1.3-.2-.1-.2 .1-.4 1.3-.2 .3-.3 .2-1.1 .3-.1 .1z"/></g>');
@@ -1026,7 +998,7 @@ const BAS_GUIAS = [
   { id: 'limite', t: 'Como defino um limite de gastos?', k: ['limite', 'orcamento', 'teto', 'gastar menos', 'controlar gastos'], passos: [
     { ir: basGuiaIr('gastos'), s: '.bas-roda-lim', t: 'Limite do mês', d: 'Em Gastos, toque em Definir limite. O anel de fora mostra quanto já usou.' },
     { s: '.bas-onde-a', t: 'Por categoria', d: 'Toque numa categoria para ver os gastos dela e definir um limite só para ela.' },
-    { ir: basGuiaIr('perfil'), s: '.bas-pj-bt', t: 'Planejamento', d: 'Todos os limites, a meta de investimento e os bancos também ficam em Perfil › Planejamento.' }] },
+    { ir: basGuiaIr('perfil'), s: '[data-t="planejamento"]', t: 'Planejamento', d: 'Todos os limites, a meta de investimento e os bancos também ficam em Perfil › Planejamento.' }] },
   { id: 'sonho', t: 'Como crio um sonho?', k: ['sonho', 'objetivo', 'meta de', 'viagem', 'casa propria', 'carro', 'juntar', 'guardar para'], passos: [
     { ir: basGuiaIr('investir'), s: '.bas-sn.novo', t: 'Novo sonho', d: 'Em Investir, no carrossel Seus sonhos, toque em Novo sonho.' },
     { ir: basGuiaIr('investir', 'objetivo'), s: '.bas-fs:has([name="tipo"])', t: 'Qual é o sonho', d: 'Escolha o tipo: viagem, casa, carro, aposentadoria e outros.' },
@@ -1047,9 +1019,9 @@ const BAS_GUIAS = [
   { id: 'organizar', t: 'Como organizo a tela inicial?', k: ['organizar', 'widget', 'ordem', 'tirar bloco', 'personalizar', 'mudar o inicio', 'adicionar bloco'], passos: [
     { ir: basGuiaIr('inicio'), s: '.bas-addw', t: 'Widgets do Início', d: 'Segure um widget até ele balançar: arraste para mudar a ordem, toque no − para tirar e no tamanho para trocar. Adicionar widgets, no fim da tela, mostra todos.' }] },
   { id: 'cor', t: 'Como mudo a cor ou o tema?', k: ['cor', 'tema', 'modo escuro', 'modo claro', 'aparencia', 'jeito de falar', 'voz'], passos: [
-    { ir: basGuiaIr('perfil'), s: '.bas-pf-cfg', t: 'Configurações', d: 'A engrenagem no alto do Perfil.' },
-    { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-ap-seg', t: 'Aparência', d: 'O tema, a cor do topo, o tamanho do texto e o estilo dos cantos.' },
-    { s: '.bas-voz', t: 'Jeito de falar', d: 'Consultivo, Direto ou Acolhedor. Muda os textos; os números são sempre os mesmos.' }] },
+    { ir: basGuiaIr('perfil'), s: '[data-t="config-ap"]', t: 'Aparência', d: 'Em Personalização, no Perfil.' },
+    { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-cf-modo', t: 'Tema e cores', d: 'O modo escuro, a cor do topo, o tamanho do texto e o estilo dos cantos.' },
+    { ir: basGuiaIr('perfil'), s: '[data-t="config-cif"]', t: 'Jeito de falar', d: 'Em Seu Cifrão você escolhe quem conversa com você. Os números são sempre os mesmos.' }] },
   { id: 'saude', t: 'O que é a saúde financeira?', k: ['saude', 'nota', 'rostinho', 'reserva de emergencia', 'estou bem'], passos: [
     { ir: basGuiaIr('inicio', 'saude'), s: '.bas-sdx', t: 'Saúde financeira', d: 'Uma nota de 0 a 100 pela reserva, pela sobra do ano, pelas contas fixas e pelo seu sonho. Toque para ver cada ponto e o que fazer.' }] },
   { id: 'globo', t: 'O que é o globo?', k: ['globo', 'universo', 'patrimonio total'], passos: [
@@ -1062,9 +1034,9 @@ const BAS_GUIAS = [
   { id: 'cartao', t: 'Como personalizo o cartão do banco?', k: ['cartao', 'modelo do cartao', 'personalizar cartao', 'cor do cartao'], passos: [
     { ir: basGuiaIr('gastos'), s: '.bas-cc-c', t: 'Seus cartões', d: 'Toque num cartão para ver os gastos dele. Lá, a engrenagem ao lado do olho escolhe o modelo e a cor.' }] },
   { id: 'dados', t: 'Como baixo ou apago os meus dados?', k: ['baixar', 'backup', 'excluir', 'apagar', 'meus dados', 'lgpd', 'privacidade', 'cancelar conta'], passos: [
-    { ir: basGuiaIr('perfil', 'config-priv'), s: '[data-act="backup"]', t: 'Baixar meus dados', d: 'Uma cópia de tudo, num arquivo.' },
-    { s: '[data-t="privacidade"]', t: 'Privacidade e termos', d: 'O que fazemos com os seus dados.' },
-    { ir: basGuiaIr('perfil', 'config-seg'), s: '[data-t="excluir"]', t: 'Excluir minha conta', d: 'Apaga a conta e todos os dados, depois de confirmar.' }] },
+    { ir: basGuiaIr('perfil'), s: '.pp [data-act="backup"]', t: 'Baixar meus dados', d: 'Uma cópia de tudo, num arquivo. Fica em Informações do app.' },
+    { s: '.pp [data-act="pf-doc"][data-v="politica"]', t: 'Política de privacidade', d: 'O que fazemos com os seus dados.' },
+    { s: '.pp [data-act="bas-excluir-conta"]', t: 'Excluir conta', d: 'No fim do Perfil. Apaga a conta e todos os dados, depois de confirmar.' }] },
 ];
 const basGuias = () => BAS_GUIAS.filter((g) => !g.pago || basPago());
 const basSemAcento = (t) => String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -4705,14 +4677,14 @@ function basTelaConfigAp() {
   const p = S.profile.prefs; const c = basCf(); const t = p.tema || 'auto'; const k = typeof temaCustom === 'function' ? temaCustom() : { cor: '' }; const custom = t === 'custom' || (t === 'auto' && p.manual === 'custom');
   const tm = (v) => (t === 'custom' ? (p.custom && p.custom.base === 'oled' ? 'oled' : 'light') : t) === v;
   const hero = `<div class="bas-ap-prev" aria-hidden="true"><span class="bas-ap-pk">Entrou em novembro</span><b>R$ 13.237<span>,00</span></b><span class="bas-ap-pg"><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i class="on" style="--h:88%"></i><i style="--h:30%"></i></span><span class="bas-ap-pb">Nova entrada</span></div>`;
-  const ti = Math.max(0, ['auto', 'light', 'oled'].findIndex(tm));
   // tema: uma pílula com a marca que desliza até a opção; cor do topo: o degradê azul ou a cor do tema (um tom acima do fundo)
-  const folha = `${basCfH('Tema', t === 'auto' ? 'Automático' : basEscuro() ? 'Escuro' : 'Claro')}<div class="bas-ap-seg" role="radiogroup" aria-label="Tema" style="--i:${ti}"><span class="bas-ap-th" aria-hidden="true"></span>${[['auto', 'Automático', '<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/>'], ['light', 'Claro', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M16.9 12l-.1-.8-.1-.7-.3-.7-.4-.7-.5-.6-.6-.5-.7-.4-.7-.3-.7-.1-.8-.1-.8 .1-.7 .1-.7 .3-.7 .4-.6 .5-.5 .6-.4 .7-.3 .7-.1 .7-.1 .8 .1 .8 .1 .7 .3 .7 .4 .7 .5 .6 .6 .5 .7 .4 .7 .3 .7 .1 .8 .1 .8-.1 .7-.1 .7-.3 .7-.4 .6-.5 .5-.6 .4-.7 .3-.7 .1-.7z"/><path fill-opacity=".42" d="M13.1 1.8l-.2-.3-.3-.2-.6-.1-.4 0-.3 .2-.3 .3-.2 .3-.1 .4 .1 2.4 .2 .5 .3 .3 .3 .2 .4 0 .6-.1 .3-.2 .3-.5 0-.4 0-2.2zM20 5.6l0-.4 0-.4-.2-.3-.3-.3-.5-.2-.4 0-.4 .1-.3 .2-1.7 1.7-.2 .4 0 .4 .1 .5 .4 .5 .3 .2 .4 0 .6-.1 .3-.2 1.6-1.6zM5.6 4l-.4 0-.4 0-.3 .2-.3 .3-.2 .5 0 .4 .1 .4 .2 .3 1.7 1.7 .6 .2 .4 0 .3-.1 .4-.2 .3-.5 0-.4-.1-.6-.2-.3-1.6-1.6zM22.2 13.1l.3-.2 .2-.3 .1-.4 0-.4-.2-.5-.3-.3-.3-.2-.4 0-2.4 0-.5 .2-.3 .3-.2 .3 0 .6 .1 .4 .4 .4 .3 .2 .4 0 2.2 0zM1.8 10.9l-.3 .2-.2 .3-.1 .6 0 .4 .2 .3 .3 .3 .3 .2 .4 .1 2.4-.1 .5-.2 .3-.3 .2-.3 0-.4-.1-.6-.2-.3-.5-.3-.4 0-2.2 0zM4 18.4l0 .4 0 .4 .2 .3 .3 .3 .5 .2 .4 0 .4-.1 .3-.2 1.7-1.7 .2-.6 0-.4-.1-.3-.4-.5-.3-.2-.4 0-.6 .1-.3 .2-1.6 1.6zM18.4 20l.4 0 .4 0 .3-.2 .3-.3 .2-.5 0-.4-.1-.4-.2-.3-1.7-1.7-.4-.2-.4 0-.5 .1-.5 .4-.2 .3 0 .4 .1 .6 .2 .3 1.6 1.6zM10.9 22.2l.2 .3 .3 .2 .4 .1 .4 0 .5-.2 .3-.3 .2-.3 0-.4 0-2.4-.2-.5-.3-.3-.3-.2-.6 0-.4 .1-.4 .4-.2 .3 0 .4 0 2.2z"/></g>'], ['oled', 'Escuro', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M9.5 4.3l-1.4 .3-1.2 .5-1.2 .7-1 .9-.9 1-.7 1.2-.5 1.2-.3 1.4-.1 1.3 .1 1.3 .3 1.4 .5 1.2 .7 1.2 .9 1 1 .9 1.2 .7 1.2 .5 1.4 .3 1.3 .1 1.3-.1 1.4-.3 1.2-.5 1.2-.7 1-.9 .9-1 .7-1.2 .5-1.2 .3-1.3-.7 .3-1 .2-1 .1-1-.1-1-.2-1-.4-.9-.6-.8-.6-.6-.8-.6-.9-.4-1-.2-1-.1-1 .1-1 .2-1 .4-1 .6-1-.5 0z"/><path fill-opacity=".42" d="M15.1 6.4l.1 .2 1.4 .4 .3 .2 .1 .4 .3 1.2 .1 .1 .2 0 .2 0 .1-.1 .3-1.2 .1-.4 .3-.2 1.4-.4 .1-.2-.1-.2-1.4-.4-.3-.2-.1-.4-.3-1.2-.1-.1-.2 0-.2 0-.1 .1-.3 1.2-.1 .4-.3 .2-1.4 .4z"/></g>']].map(([v, n, d], i) => `<button role="radio" data-act="bas-ap-tema" data-v="${v}" data-i="${i}" aria-checked="${i === ti}">${ic(d)}<span>${n}</span></button>`).join('')}</div>
+  const noite = basEscuro(); const modo = `<button class="bas-cf-modo" data-act="bas-cf-modo" role="switch" aria-checked="${noite}" aria-label="Modo escuro"><span class="bas-cf-mic" aria-hidden="true">${noite ? I_CF.lua : I_CF.sol}</span><span class="bas-cf-mt"><b>${noite ? 'Modo escuro' : 'Modo claro'}</b><small>${t === 'auto' ? 'Automático, segue o celular' : noite ? 'Toque para o claro' : 'Toque para o escuro'}</small></span>${basCeu(noite)}</button>`;
+  // tema: a chave de sol e lua (o mesmo controle de antes, agora só aqui) e "seguir o celular"
+  const folha = `${basCfH('Tema', t === 'auto' ? 'Automático' : noite ? 'Escuro' : 'Claro')}${modo}<ul class="card bas-cf-l bas-ap-auto">${basCfLi('', '#3E6BFF', '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>', 'Seguir o celular', 'Claro de dia, escuro à noite, como o sistema', basCfSw('bas-tema', t === 'auto', 'Seguir o celular', ` data-v="${t === 'auto' ? (noite ? 'oled' : 'light') : 'auto'}"`))}</ul>
     ${basApCores(c)}
     ${basCfH('Tamanho do texto', BAS_TEXTO.find((x) => x[0] === c.texto)[1])}<div class="bas-ap-tx" role="group" aria-label="Tamanho do texto">${BAS_TEXTO.map(([v, n, px]) => `<button data-act="bas-cf" data-k="texto" data-v="${v}" aria-label="${n}" aria-pressed="${c.texto === v}"><span style="font-size:${px}px">Aa</span></button>`).join('')}</div>
     <ul class="card bas-cf-l bas-cf-facil">${basCfLi('', '#34C759', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 18 9 6l5 12M5.8 14h6.4M16 18v-6M16 12a3 3 0 1 1 3 3h-3"/></svg>', 'Leitura fácil', 'Letra maior, botões com nome e sem animação', basCfSw('bas-cf-sw', c.facil, 'Leitura fácil', ' data-k="facil"'))}</ul>
-    ${basCfH('Estilo', BAS_CANTOS.find((x) => x[0] === c.cantos)[1])}<div class="bas-ap-op" role="group" aria-label="Estilo dos cantos">${BAS_CANTOS.map(([v, n]) => `<button data-act="bas-cf" data-k="cantos" data-v="${v}" aria-pressed="${c.cantos === v}"><span class="bas-ap-mk st ${v}" aria-hidden="true"><i class="ac"></i></span>${n}</button>`).join('')}</div>
-    ${basCfH('Ícone do app')}<ul class="card bas-cf-l">${basCfLi('data-act="bas-icone"', '#1428F5', I_ICONE, 'Ícone na tela inicial', basIconeNome())}</ul>`;
+    ${basCfH('Estilo', BAS_CANTOS.find((x) => x[0] === c.cantos)[1])}<div class="bas-ap-op" role="group" aria-label="Estilo dos cantos">${BAS_CANTOS.map(([v, n]) => `<button data-act="bas-cf" data-k="cantos" data-v="${v}" aria-pressed="${c.cantos === v}"><span class="bas-ap-mk st ${v}" aria-hidden="true"><i class="ac"></i></span>${n}</button>`).join('')}</div>`;
   return basCfPg('bas-pg-ap', 'Aparência', 'O app muda na hora, enquanto você escolhe.', hero, folha);
 }
 function basTelaConfigId() {
@@ -4733,7 +4705,7 @@ function basTelaConfigNot() {
   const hero = `<div class="bas-nt-ls${vivo ? '' : ' off'}" aria-hidden="true"><span class="bas-nt-hora">${String(ag.getHours()).padStart(2, '0')}:${String(ag.getMinutes()).padStart(2, '0')}</span><span class="bas-nt-dia">${esc(ag.toLocaleDateString(document.documentElement.lang || 'pt-BR', { weekday: 'long', day: 'numeric', month: 'long' }))}</span>
     <div class="bas-nt-pilha">${pilha}</div></div>`;
   const folha = `<ul class="card bas-cf-l">${basCfLi('', '#FF9F43', I_CF.not, 'Notificações no celular', c.push ? 'Ligadas neste aparelho' : nega ? 'Bloqueadas nos ajustes do celular' : 'Pausadas. Você não recebe nenhum aviso.', basCfSw('bas-cf-push', c.push, 'Notificações no celular'))}</ul>
-    ${basCfH('Me avise sobre')}<ul class="card bas-cf-l${c.push ? '' : ' apagada'}">${BAS_AVISOS.map(([k, n, s, cor, d]) => basCfLi('', cor, ic(d), n, s, basCfSw('bas-cf-sw', c.avisos[k], n, ` data-k="avisos.${k}"`))).join('')}</ul>
+    ${basCfH('Me avise sobre', c.push ? '' : 'Ligue acima para escolher')}<ul class="card bas-cf-l${c.push ? '' : ' apagada'}">${BAS_AVISOS.map(([k, n, s, cor, d]) => basCfLi('', cor, ic(d), n, c.push ? s : 'Desligado enquanto as notificações estão pausadas', basCfSw('bas-cf-sw', c.push && c.avisos[k], n, ` data-k="avisos.${k}"${c.push ? '' : ' disabled'}`))).join('')}</ul>
     ${basCfH('Toque')}<ul class="card bas-cf-l">${basCfLi('', '#5B8CFF', I_CF.vib, 'Vibração', 'Um toque leve a cada ação', basCfSw('bas-cf-sw', c.vibrar, 'Vibração', ' data-k="vibrar"'))}</ul>`;
   return basCfPg('bas-pg-not', 'Notificações', 'Escolha o que merece um aviso.', hero, folha);
 }
@@ -5156,7 +5128,7 @@ function basAcao(act, ds, el) {
     case 'bas-sair': basSairConfirma(); return true;
     case 'bas-tema': if (ds.v !== 'auto') S.profile.prefs.tema = ds.v; definirTema(ds.v === 'auto' ? 'auto-on' : ds.v); render(); return true;
     case 'bas-ui': try { localStorage.setItem('fp:interface', ds.v === 'basico' ? 'basico' : 'completo'); } catch (e) { S.profile.interface = ds.v === 'basico' ? 'basico' : 'completo'; touch('profile'); } basLimpar(); if (S.screen === 'app') { closeAdmin(); S.basAba = 'inicio'; window.scrollTo(0, 0); } render(); toast(`${BAS_NOMES[ds.v === 'basico' ? 'basico' : 'completo']} ligado.`); return true;
-    default: return false;
+    default: return typeof pfAcao === 'function' && pfAcao(act, el); // ações do Perfil novo (perfil.js)
   }
 }
 
