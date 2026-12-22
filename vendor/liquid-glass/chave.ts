@@ -44,6 +44,11 @@ function montar(host: HTMLElement, cor: string) {
   const pos: Spring = { x: ultimo.has(k) ? ultimo.get(k)! : on() ? 1 : 0, v: 0 }
   const press: Spring = { x: 0, v: 0 }
   let pressed = false
+  // arrastar a bolinha com o dedo: ela segue o dedo e, ao soltar, fica do lado mais perto (ou do lado do puxão rápido)
+  let arrasto: { id: number; x0: number; p0: number; mexeu: boolean; rastro: { x: number; t: number }[] } | null = null
+  let dedo: number | null = null
+  let engolir = 0
+  let pular = false
   const bg = fundo(host)
   host.setAttribute('data-glass-tema', claro(bg) ? 'light' : 'dark')
   host.style.setProperty('--glass-surface', hex(bg))
@@ -61,16 +66,16 @@ function montar(host: HTMLElement, cor: string) {
       unit,
       cursorLight: true,
       step(dt, reduced) {
-        const alvo = on() ? 1 : 0
-        ultimo.set(k, alvo)
+        const alvo = dedo ?? (on() ? 1 : 0)
         if (reduced) {
           pos.x = alvo
           pos.v = 0
           press.x = pressed ? 1 : 0
           return false
         }
-        const indo = Math.abs(pos.x - alvo) > 0.08
-        const a = stepSpring(pos, alvo, 15, 0.7, dt)
+        const indo = dedo === null && Math.abs(pos.x - alvo) > 0.08
+        const a = dedo !== null ? stepSpring(pos, alvo, 40, 1, dt) : stepSpring(pos, alvo, 15, 0.7, dt)
+        ultimo.set(k, pos.x)
         const b = stepSpring(press, pressed || indo ? 1 : 0, PRESS.omega, PRESS.zeta, dt)
         return a || b
       },
@@ -91,10 +96,59 @@ function montar(host: HTMLElement, cor: string) {
     pressed = false
     handle?.invalidate()
   }
-  const aperta = () => {
+  const px = (e: PointerEvent) => e.clientX - host.getBoundingClientRect().left
+  const aperta = (e: PointerEvent) => {
     pressed = true
+    if (!arrasto && e.button === 0) {
+      arrasto = { id: e.pointerId, x0: px(e), p0: on() ? 1 : 0, mexeu: false, rastro: [{ x: px(e), t: e.timeStamp }] }
+      try { host.setPointerCapture(e.pointerId) } catch { /* sem captura, segue pelo window */ }
+    }
     handle?.invalidate()
   }
+  const move = (e: PointerEvent) => {
+    const d = arrasto
+    if (!d || e.pointerId !== d.id) return
+    d.rastro.push({ x: px(e), t: e.timeStamp })
+    while (d.rastro.length > 2 && e.timeStamp - d.rastro[0].t > 80) d.rastro.shift()
+    const dx = px(e) - d.x0
+    if (!d.mexeu && Math.abs(dx) < 4) return
+    d.mexeu = true
+    dedo = saturate(d.p0 + dx / (travel * unit))
+    handle?.invalidate()
+  }
+  const larga = (e: PointerEvent) => {
+    const d = arrasto
+    if (!d || e.pointerId !== d.id) return
+    arrasto = null
+    pressed = false
+    if (!d.mexeu) return handle?.invalidate()
+    const p = dedo ?? d.p0
+    dedo = null
+    // o clique que o navegador manda depois de arrastar não pode inverter de novo
+    engolir = performance.now() + 450
+    if (e.type === 'pointerup') {
+      const f = d.rastro[0], dt = e.timeStamp - f.t
+      const vel = dt > 0 && dt <= 160 ? (px(e) - f.x) / dt : 0
+      const quer = Math.abs(vel) >= 0.11 ? vel > 0 : p > 0.5
+      ultimo.set(k, p)
+      if (quer !== on()) {
+        pular = true
+        ;(host.querySelector<HTMLInputElement>('input') || host).click()
+      }
+    }
+    handle?.invalidate()
+  }
+  host.style.touchAction = 'pan-y'
+  host.addEventListener('pointermove', move)
+  host.addEventListener('pointerup', larga)
+  host.addEventListener('pointercancel', larga)
+  host.addEventListener('click', (e) => {
+    if (pular) { pular = false; return }
+    if (performance.now() < engolir) {
+      e.preventDefault()
+      e.stopImmediatePropagation()
+    }
+  }, true)
   const olho = new MutationObserver(() => handle?.invalidate())
   olho.observe(host, { attributes: true, attributeFilter: ['aria-checked'] })
   host.addEventListener('pointerdown', aperta)

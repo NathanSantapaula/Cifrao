@@ -24,7 +24,10 @@ function chegaAviso(n) {
   b.addEventListener('pointermove', (e) => { if (!preso) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.abs(dx) + Math.abs(dy) > 8) moveu = true; if (moveu) b.style.translate = `${dx}px ${dy > 0 ? dy / 4 : dy}px`; });
   const solta = (e) => { if (!preso) return; preso = false; if (moveu && (e.clientY - y0 < -28 || Math.abs(e.clientX - x0) > 90)) return sai(); b.style.translate = ''; conta(); };
   b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('focus', () => clearTimeout(t)); b.addEventListener('blur', conta);
-  basOnda.passa(chegaPonto(el, 44), el, '.chega, .toast', () => { if (fora) return; el.classList.add('on'); basRetorno('toque'); conta(); }, { amplitude: 22, lensWidth: 90, blur: 9, strength: 0.8, particleCount: 45 });
+  // Toast de vidro (liquid-glass.js): a página se inclina até o aviso, ele sobe de dentro dela e a onda corre ao largar; sem WebGL2, só sobe
+  const entra = () => { if (fora) return; el.classList.add('on'); basRetorno('toque'); conta(); };
+  const espera = window.LiquidGlass ? LiquidGlass.chegar(b) : 0;
+  setTimeout(entra, espera);
 }
 
 /* ---------- novidades do app ---------- */

@@ -7,6 +7,7 @@ import { GLASS_CSS, GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { COHESION } from './engine'
 import { chaves } from './chave'
+import { canGather, gatherPage } from './glass-gather'
 
 // no app os vidros ficam colados (dias do calendário, botões numa fileira): cada um com a sua forma, sem derreter no vizinho
 COHESION.on = false
@@ -210,4 +211,17 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   addEventListener('scroll', assentar, { passive: true, capture: true })
 }
 
-;(window as unknown as { LiquidGlass: unknown }).LiquidGlass = { iniciar, ligar, desligar, reavivar }
+;// Aviso que chega (Toast de vidro, sem React): a página se inclina até onde ele vai ficar e solta uma onda ao largá-lo.
+// Devolve quanto o aviso deve esperar para subir (ms): 0 quando não há a inclinação (sem WebGL2, reduzir movimento).
+function chegar(el: HTMLElement, op: Opcoes = {}) {
+  ligar(el, { material: 'clear', tint: 0.6, blur: 10.25, swell: false, ...op })
+  if (!canGather()) return 0
+  const r = el.getBoundingClientRect()
+  const caixa = el.parentElement || el
+  setTimeout(() => {
+    if (el.isConnected) gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, { skip: (x) => x === caixa, haze: 40 })
+  }, 40)
+  return 40 + 180
+}
+
+;(window as unknown as { LiquidGlass: unknown }).LiquidGlass = { iniciar, ligar, desligar, reavivar, chegar }
