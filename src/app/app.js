@@ -859,6 +859,8 @@ function iaNotaMenu(el) {
   el.closest('.ia-acs').appendChild(m);
   setTimeout(() => document.addEventListener('pointerdown', function fora(e) { if (!m.contains(e.target)) { m.remove(); document.removeEventListener('pointerdown', fora, true); } }, true), 0);
 }
+// o Cifrão da conversa fala junto: vira o balão que fala enquanto a leitura não termina
+function iaFalaJunto(el) { if (typeof basCifFaz !== 'function' || !document.querySelector('.bas-iax')) return; const bate = () => { if (!el.classList.contains('on') || !el.isConnected) return; basCifFaz('balao-fala'); setTimeout(bate, 1400); }; basCifFala('Lendo para você'); try { window.Cifrao.forma(basCifHost(), 'balao'); } catch (e) { /* sem mascote */ } bate(); } // vira balão e fala; ao terminar ele volta a ser o Cifrão sozinho
 function iaOuvir(el) {
   const fala = window.speechSynthesis; if (!fala || typeof SpeechSynthesisUtterance !== 'function') { toast('Este aparelho não lê em voz alta.'); return; }
   const ja = el.classList.contains('on'); document.querySelectorAll('.ia-ac.on[data-act="ia-ouvir"]').forEach((b) => b.classList.remove('on'));
@@ -866,7 +868,7 @@ function iaOuvir(el) {
   const t = iaTxtDe(el); if (!t) return;
   if (typeof vozNeuralFalar === 'function' && typeof VOZN !== 'undefined' && VOZN.estado === 'pronto') { /* voz natural já baixada: toca por WebAudio, que sai mesmo no silencioso */
     const pausa = { disabled: false }; const est = (e) => { el.dataset.est = e; if (e === 'parado') el.classList.remove('on'); };
-    if (vozNeuralFalar(t, { acende: () => {}, est, pausa, cif: () => {}, w: el })) { el.classList.add('on'); return; } }
+    if (vozNeuralFalar(t, { acende: () => {}, est, pausa, cif: () => {}, w: el })) { el.classList.add('on'); iaFalaJunto(el); return; } }
   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* sem controle de áudio */ } // toca mesmo com o iPhone no silencioso
   // frase a frase: no iPhone e no Chrome, uma fala longa de uma vez sai muda ou para no meio
   const frases = String(t).split(/(?<=[.!?])\s+|\n+/).map((x) => x.trim()).filter(Boolean); /* corta no fim da frase (o ponto de "R$ 1.234" não conta) */ const v = typeof basVozEscolhida === 'function' ? basVozEscolhida() : null;
@@ -875,6 +877,7 @@ function iaOuvir(el) {
   let foi = false; us[0].onstart = () => { foi = true; }; us[us.length - 1].onend = fim; us.forEach((u) => { u.onerror = (e) => { if (e && e.error !== 'interrupted' && e.error !== 'canceled') toast('Não deu para ler em voz alta agora.'); fim(); }; });
   window.iaFalaAtual = us; // guarda as falas: no iPhone, se o objeto some da memória, a voz para no meio
   el.classList.add('on');
+  iaFalaJunto(el);
   const vai = () => { if (window.iaFalaAtual !== us) return; try { fala.resume(); } catch (e) { /* ok */ } us.forEach((u) => fala.speak(u)); };
   setTimeout(() => { if (!foi && window.iaFalaAtual === us && !fala.speaking) { fim(); toast('A voz não saiu. Confira se o iPhone está no silencioso e o volume.'); } }, 2500);
   if (tocando) { try { fala.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* ok */ } setTimeout(vai, 120); } else vai(); /* a fala vazia segura a liberação do toque no iPhone */ // logo depois de cancelar, o iPhone engole a fala nova: espera um instante
@@ -1305,7 +1308,7 @@ function basSurpresas() {
 }
 /* Cifrão do assistente com olhos: olha para o que acontece na tela (o campo enquanto você digita, a sua mensagem,
    a resposta que chega, a ficha tocada, a conversa rolando), pensa enquanto espera e reage ao que a resposta diz. */
-const basCifHost = () => document.querySelector('.bas-iax-orb .cifrao');
+const basCifHost = () => document.querySelector('.bas-iax-orb .cifrao, .bas-iax-av .cifrao'); // depois da 1ª resposta ele mora na conversa (`basIaxPulo`)
 function basCifOlha(el, corpo) { const h = basCifHost(); if (!h || !el) return; const r = el.getBoundingClientRect ? el.getBoundingClientRect() : el;
   h.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: { x: r.left + (r.width || 0) / 2, y: r.top + (r.height || 0) / 2, corpo } })); }
 const basCifFaz = (nome) => { const h = basCifHost(); if (h && h.cifrao) h.cifrao.tocar(nome); };
@@ -1340,7 +1343,7 @@ function basCifConversa() {
     basCifPend = false; const m = st.msgs[n - 1]; const resp = [...document.querySelectorAll('.bas-iax-log .ia-m.ia')].pop();
     const t = basSemAcento(m.ai || (m.r ? voz(m.r.chave, iaVars(m.r.vars)) : m.t || ''));
     const h = BAS_CIF_HUMOR.find(([, re]) => re.test(t)); const ops = h ? h[2] : ['chat-responde', 'piscadela', 'feliz', 'animado', 'curioso'];
-    basCifOlha(resp, .8); setTimeout(() => basCifFaz(ops[basCifVez++ % ops.length]), 260); basCifFala(h ? BAS_CIF_FALA[h[0]] : 'Pronto');
+    basCifOlha(resp, .8); setTimeout(() => basCifFaz(ops[basCifVez++ % ops.length]), document.querySelector('.bas-iax-av') ? 1150 : 260); /* na conversa, espera o pulo até a resposta */ basCifFala(h ? BAS_CIF_FALA[h[0]] : 'Pronto');
   }
   basCifN = n;
 }
@@ -1393,6 +1396,8 @@ function basIaxLigar() {
   const tela = document.querySelector('.bas-iax'); if (!tela || tela.dataset.cif) return; tela.dataset.cif = '1'; basCifN = iaEstado().msgs.length; basCifPend = false;
   let parado = 0; const acorda = () => { clearTimeout(parado); parado = setTimeout(() => { basCifFaz('dormindo'); basCifFala('Zzz… me chame quando quiser'); }, 25000); }; acorda();
   basCifStI = 0; basCifStT = setTimeout(() => basCifFala(basCifDicas()[basCifStI++], true), 3500);
+  // ditando pelo microfone: ele vira o balão que escuta (com a mão na orelha) e segue escutando até o ditado acabar
+  const fm = tela.querySelector('.bas-iax-f'); if (fm) { let ouve = 0; new MutationObserver(() => { const on = fm.classList.contains('ditando'); if (on && !ouve) { acorda(); basCifFala('Estou ouvindo…'); const vez = () => { if (!fm.classList.contains('ditando') || !fm.isConnected) { ouve = 0; return; } basCifFaz(ouve ? 'balao-ouve' : 'chat-escuta'); ouve = setTimeout(vez, 1500); }; vez(); } }).observe(fm, { attributes: true, attributeFilter: ['class'] }); }
   const selo = tela.querySelector('.bas-iax-orb'); if (selo) selo.addEventListener('click', () => { acorda(); basCifFala(['Oi!', 'Hehe', 'Faz cócegas', 'Estou aqui'][basCifVez++ % 4]); });
   const inp = tela.querySelector('.bas-iax-f input'); let ult = 0;
   if (inp) {
@@ -3675,6 +3680,18 @@ function basTelaSonhoNovo(o) {
 const I_MIC = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M15.7 5.9l0-.6-.2-.5-.2-.6-.3-.5-.4-.4-.4-.4-.5-.3-.6-.2-.5-.2-.6 0-.6 0-.5 .2-.6 .2-.5 .3-.4 .4-.4 .4-.3 .5-.2 .6-.2 .5 0 .6 0 5.2 0 .6 .2 .5 .2 .6 .3 .5 .4 .4 .4 .4 .5 .3 .6 .2 .5 .2 .6 0 .6 0 .5-.2 .6-.2 .5-.3 .4-.4 .4-.4 .3-.5 .2-.6 .2-.5 0-.6z"/><path fill-opacity=".42" d="M16.9 12.3l-.3 .5-.6 1-.7 .8-.6 .4-.6 .4-.7 .3-.6 .1-.7 .1-.9-.1-.8-.2-.5-.2-.6-.4-.6-.4-.7-.8-.4-.5-.5-1-.2-1.1-.1-.8-.1-.4-.2-.3-.5-.2-.4 0-.3 0-.5 .3-.2 .3 0 .4 0 .9 .2 .9 .2 .8 .3 .8 .8 1.3 .7 .7 .6 .6 .7 .4 1.4 .7 1.3 .4 0 1.9-2.2 0-.4 0-.3 .2-.3 .4-.2 .5 .2 .5 .2 .3 .3 .2 .5 .1 6.8 0 .5-.1 .3-.2 .3-.4 0-.6-.2-.5-.2-.2-.3-.2-.4 0-2.2 0 0-1.9 1.3-.4 1.4-.7 .8-.5 .6-.6 .6-.6 .4-.7 .4-.7 .4-.8 .2-.8 .1-.8 0-.9 0-.4-.4-.4-.5-.2-.3 0-.4 0-.4 .4-.2 .5-.1 .8z"/></g>');
 const I_TECLADO = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M4.8 5.2l-.5 .2-.5 .2-.5 .3-.4 .4-.4 .4-.3 .5-.2 .5-.2 .5 0 .6 0 6.4 0 .6 .2 .5 .2 .5 .3 .5 .4 .4 .4 .4 .5 .3 .5 .2 .5 .2 .6 0 13.2 0 .6 0 .5-.2 .5-.2 .5-.3 .4-.4 .4-.4 .3-.5 .2-.5 .2-.5 0-.6 0-6.4 0-.6-.2-.5-.2-.5-.3-.5-.4-.4-.4-.4-.5-.3-.5-.2-.5-.2-.6 0-13.2 0zM7.9 16.5l-.6-.1-.8-.4-.4-.5-.2-.8 0-.7 .3-.8 .5-.5 .7-.4 .6-.1 8.3 .1 .4 .1 .6 .3 .5 .5 .3 .6 0 .9-.2 .8-.6 .6-.7 .4-.6 .1zM7.5 9.4l0 .4-.2 .5-.2 .2-.5 .2-.4 0-.5-.2-.2-.2-.2-.5 0-.4 .2-.5 .4-.3 .3-.1 .6 0 .3 .2 .2 .2zM11.2 9.4l0 .4-.2 .5-.2 .2-.5 .2-.4 0-.5-.2-.3-.4-.1-.3 0-.4 .2-.5 .4-.3 .3-.1 .4 0 .5 .2 .3 .4zM15 9.4l0 .4-.2 .5-.2 .2-.5 .2-.4 0-.5-.2-.3-.4-.1-.3 0-.4 .2-.5 .4-.3 .3-.1 .4 0 .5 .2 .3 .4zM18.7 9.4l0 .4-.2 .5-.4 .3-.3 .1-.6 0-.3-.2-.3-.4-.1-.3 0-.4 .2-.5 .2-.2 .5-.2 .6 0 .3 .2 .3 .4z"/><path fill-opacity=".42" d="M16 15.5l.3-.1 .4-.3 .2-.2 .2-.5-.2-.5-.2-.2-.2-.2-.3-.1-8.4 0-.3 .1-.2 .2-.2 .2-.1 .3 0 .4 .2 .4 .2 .2 .4 .2z"/></g>');
 const I_PAUSA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M7.6 4.2l-.7 .3-.6 .4-.4 .6-.3 .7 0 11.2 .1 .7 .4 .7 .2 .3 .6 .4 .7 .3 .4 0 .7-.1 .7-.4 .5-.5 .4-.7 .1-.3 0-11.2 0-.4-.3-.7-.4-.6-.3-.2-.7-.4-.3-.1zM15.6 4.2l-.7 .3-.6 .4-.4 .6-.3 .7 0 11.2 .1 .7 .2 .4 .4 .6 .6 .4 .7 .3 .4 0 .7-.1 .7-.4 .5-.5 .4-.7 .1-.3 0-11.2 0-.4-.3-.7-.4-.6-.3-.2-.7-.4-.3-.1z"/></g>');
+/* Bolinha do modo de voz: o Cifrão de bem perto (o rosto enche a bola, sem o corpo inteiro). Ele não tem boca: falando,
+   quica e estica no ritmo da voz (--vn). Ouvindo, ele escuta (cabeça de lado, de tempos em tempos); depois da resposta, reage
+   ao humor dela (`BAS_CIF_HUMOR`: festa, dinheiro, alerta, dúvida, aperto). */
+const basOlhosHtml = () => '<span class="bas-voz-perto" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span>';
+const basPertoFaz = (orb, g) => { const h = orb && orb.querySelector('.cifrao'); if (h && h.cifrao && g) h.cifrao.tocar(g); };
+function basOlhosHumor(orb, txt) { const t = basSemAcento(String(txt || '')); const h = BAS_CIF_HUMOR.find(([, re]) => re.test(t));
+  const ops = (h ? h[2] : ['feliz', 'piscadela', 'sim']).filter((g) => !/^chat-/.test(g)); basPertoFaz(orb, ops[Math.floor(Math.random() * ops.length)]); }
+function basOlhosVoz(w, v) { if (!w) return; w._vp = Math.max(w._vp || 0, v * (.7 + Math.random() * .3)); if (w._vl) return;
+  const passo = () => { if (!w.isConnected) { w._vl = 0; return; } w._vp *= .86; const fala = w.dataset.est === 'falando' ? .25 + .35 * Math.abs(Math.sin(performance.now() / 95)) * Math.random() : 0;
+    w.style.setProperty('--vn', Math.min(1, Math.max(w._vp, fala * (w._vp > .05 ? 1 : .6))).toFixed(3)); if (w._vp > .02 || w.dataset.est === 'falando') w._vl = requestAnimationFrame(passo); else { w._vl = 0; w.style.setProperty('--vn', '0'); } };
+  w._vl = requestAnimationFrame(passo); }
+function basOlhosBoca(w) { basOlhosVoz(w, .6); }
 function basTelaVoz() {
   const nome = String(S.profile.apelido || S.profile.nome || '').trim().split(' ')[0];
   return `<div class="bas-voz" data-est="parado">
@@ -3684,7 +3701,7 @@ function basTelaVoz() {
       <p class="bas-voz-t" data-voz-t><span class="oi">Olá${nome ? `, ${esc(nome)}` : ''}</span><span class="cm">Como posso ajudar?</span></p><div class="bas-voz-cta" data-voz-cta></div><p class="bas-voz-dica" data-voz-dica>Toque no Cifrão e fale</p></div>
     <div class="bas-voz-pe">
       <button class="bas-voz-lado" data-act="bas-voltar" aria-label="Escrever em vez de falar">${I_TECLADO}</button>
-      <button class="bas-voz-orb" data-voz-orb aria-label="Falar com o Cifrão"><span class="bas-voz-ondas" aria-hidden="true"><i></i><i></i><i></i></span><span class="cifrao" data-sem-giro></span></button>
+      <button class="bas-voz-orb" data-voz-orb aria-label="Falar com o Cifrão"><span class="bas-voz-ondas" aria-hidden="true"><i></i><i></i><i></i></span>${basOlhosHtml()}</button>
       <button class="bas-voz-lado" data-voz-pausa aria-label="Parar a fala" disabled>${I_PAUSA}</button></div></div>`;
 }
 let basVozAtivo = null; // reconhecimento em andamento (para parar ao sair da tela)
@@ -3696,7 +3713,7 @@ function basVozLigar() {
   const w = document.querySelector('.bas-voz'); if (!w) { if (basVozAtivo) basVozParar(); return; } if (w.dataset.lig) return; w.dataset.lig = '1';
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const fala = window.speechSynthesis;
   const q$ = (x) => w.querySelector(x); const t = q$('[data-voz-t]'); const dica = q$('[data-voz-dica]'); const num = q$('[data-voz-num]'); const cta = q$('[data-voz-cta]'); const orb = q$('[data-voz-orb]'); const pausa = q$('[data-voz-pausa]');
-  const cif = (g) => { const h = orb.querySelector('.cifrao'); if (h && h.cifrao && g) h.cifrao.tocar(g); };
+  const cif = (g) => basPertoFaz(orb, g);
   const est = (e, d) => { w.dataset.est = e; if (d != null) dica.textContent = d; };
   let ouvindo = false; let fim = ''; if (typeof vozNeuralPreparar === 'function') vozNeuralPreparar(w);
   // a resposta em palavras (que acendem enquanto ele fala); dinheiro e porcentagem viram fichas; o primeiro valor em destaque, contando
@@ -3717,8 +3734,8 @@ function basVozLigar() {
     if (!fala) { acende(1e9); est('parado', 'Toque no Cifrão para continuar'); return; }
     fala.cancel(); const u = new SpeechSynthesisUtterance((typeof vozNDizer === 'function' ? vozNDizer : String)(oculto() ? txt.replace(/R\$\s?•+/g, 'um valor escondido') : txt)); const v = basVozEscolhida(); if (v) u.voice = v; u.lang = 'pt-BR'; u.rate = 1.03; u.pitch = 1.12;
     let viuLimite = false; let tm = 0; let n = 0;
-    u.onboundary = (e) => { viuLimite = true; acende(e.charIndex); if (++n % 6 === 0) cif('sim'); };
-    u.onstart = () => { est('falando', 'Falando…'); pausa.disabled = false;
+    u.onboundary = (e) => { viuLimite = true; acende(e.charIndex); basOlhosVoz(w, 1); if (++n % 6 === 0) cif('sim'); };
+    u.onstart = () => { est('falando', 'Falando…'); pausa.disabled = false; basOlhosBoca(w);
       // sem eventos de palavra (alguns aparelhos), as palavras acendem num ritmo estimado
       setTimeout(() => { if (viuLimite) return; let i = 0; tm = setInterval(() => { if (i >= ws.length) { clearInterval(tm); return; } ws[i++].classList.add('lido'); }, 300); }, 400); };
     u.onend = u.onerror = () => { clearInterval(tm); acende(1e9); pausa.disabled = true; if (w.dataset.est === 'falando') est('parado', 'Toque no Cifrão para continuar'); };
@@ -3728,15 +3745,15 @@ function basVozLigar() {
     const espera = () => { if (!w.isConnected) return; if (st.pend && Date.now() - t0 < 60000) { setTimeout(espera, 120); return; }
       const i = st.msgs.length - 1; const m = st.msgs[i]; if (!m || m.de !== 'ia') { est('parado', 'Não consegui responder. Tente de novo.'); return; }
       const tmp = document.createElement('div'); tmp.innerHTML = iaMsgHtml(m, i); const txt = (tmp.querySelector('p') ? tmp.querySelector('p').textContent : '').replace(/\s+/g, ' ').trim(); const bt = m.acoes ? null : tmp.querySelector('button:not([data-act^="iar-"])');
-      mostra(txt); cta.innerHTML = bt ? bt.outerHTML : ''; if (typeof vozVisual === 'function') vozVisual(w, m, i); cif('animado'); falar(txt); };
+      mostra(txt); basOlhosHumor(orb, txt); cta.innerHTML = bt ? bt.outerHTML : ''; if (typeof vozVisual === 'function') vozVisual(w, m, i); cif('animado'); falar(txt); };
     espera(); };
   const ouvir = () => {
     if (!SR) { est('parado', 'Este aparelho não liberou a fala no navegador. Use o teclado para escrever.'); return; }
     if (fala) { try { fala.cancel(); fala.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* sem voz */ } } // no iPhone a voz precisa de um toque para ser liberada
     if (typeof vozNeuralDestravar === 'function') { vozNeuralParar(); vozNeuralDestravar(); }
     const rec = new SR(); basVozAtivo = rec; rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; fim = '';
-    rec.onstart = () => { ouvindo = true; est('ouvindo', 'Estou ouvindo…'); t.innerHTML = '<span class="cm">Pode falar</span>'; num.hidden = true; cta.innerHTML = ''; cif('curioso'); basVibra(12); };
-    rec.onresult = (e) => { let fin = ''; let tmp = ''; for (const r of e.results) { if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } fim = (fin || tmp).trim();
+    rec.onstart = () => { ouvindo = true; est('ouvindo', 'Estou ouvindo…'); { const escuta = () => { if (!ouvindo || !w.isConnected) return; cif('escuta'); setTimeout(escuta, 1700); }; setTimeout(escuta, 300); } t.innerHTML = '<span class="cm">Pode falar</span>'; num.hidden = true; cta.innerHTML = ''; cif('curioso'); basVibra(12); };
+    rec.onresult = (e) => { basOlhosVoz(w, .9); let fin = ''; let tmp = ''; for (const r of e.results) { if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } fim = (fin || tmp).trim();
       t.innerHTML = `<span class="eu">${esc(fin)}</span><span class="eu int">${esc(tmp)}</span>`; };
     rec.onerror = (e) => { ouvindo = false; basVozAtivo = null; est('parado', e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Libere o microfone e o ditado do iPhone para este site e tente de novo.' : e.error === 'no-speech' ? 'Não ouvi nada. Toque e fale de novo.' : 'Não consegui ouvir. Toque e tente de novo.'); };
     rec.onend = () => { ouvindo = false; basVozAtivo = null; if (fim) pergunta(fim); else if (w.dataset.est === 'ouvindo') est('parado', 'Não ouvi nada. Toque e fale de novo.'); };
@@ -4136,14 +4153,12 @@ function basIaxPulo() {
     const meio = Math.min(de, ny) - 46;
     const a = av.animate([{ transform: `translateY(${de}px) scale(1)` }, { transform: `translateY(${de + 6}px) scale(1.08, .86)`, offset: .14 }, { transform: `translateY(${meio}px) scale(.62)`, offset: .52 }, { transform: `translateY(${ny + 4}px) scale(1.1, .88)`, offset: .86 }, { transform: `translateY(${ny}px) scale(1)` }], { duration: 720, easing: 'cubic-bezier(.35, .1, .3, 1)' });
     av.style.transform = `translateY(${ny}px)`;
-    a.finished.then(() => { try { window.Cifrao && window.Cifrao.forma(cif, 'cifrao'); } catch (e) { /* ignora */ } setTimeout(() => reage(ult), 380); }, () => {});
+    a.finished.then(() => { try { window.Cifrao && window.Cifrao.forma(cif, 'cifrao'); } catch (e) { /* ignora */ } }, () => {}); // a reação à resposta vem de `basCifConversa`, depois do pulo
   };
-  // reage ao que respondeu: comemora o que é bom, estranha o que passou do ponto, concorda no resto
-  const reage = (m) => { const t = (m && m.textContent || '').toLowerCase(); const C = window.Cifrao; if (!C) return;
-    const nome = /passou|além|estour|caiu|negativ|ainda não tem|cuidado|atenção|acima do/.test(t) ? ['confuso', 'susto', 'nervoso', 'uau'][Math.floor(Math.random() * 4)] : /sobr|parabéns|conclu|subiu|bateu|ótimo|dá para|disponíveis|livres|cresceu/.test(t) ? ['festa', 'comemorando', 'campeao', 'chuva-de-dinheiro'][Math.floor(Math.random() * 4)] : ['sim', 'piscadela', 'feliz', 'piscada-dupla'][Math.floor(Math.random() * 4)];
-    try { C.expressao(cif, nome); } catch (e) { /* ignora */ } };
   // pensando enquanto a resposta não chega
-  new MutationObserver(() => { if (log.querySelector('.ia-m.dig')) try { window.Cifrao && window.Cifrao.expressao(cif, Math.random() < .5 ? 'pensando' : 'analisa'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
+  // uma vez por resposta: depois da primeira o Cifrão mora dentro da conversa, e cada mudança dele refazia o "pensando" sem parar (ele congelava)
+  let pensou = null;
+  new MutationObserver(() => { const d = log.querySelector('.ia-m.dig'); if (!d || d === pensou) return; pensou = d; try { window.Cifrao && window.Cifrao.expressao(cif, Math.random() < .5 ? 'pensando' : 'analisa'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
   // no toque, às vezes vira uma das outras formas (moeda, cadeado, mais, seta) e volta sozinho
   cif.addEventListener('click', () => { if (Math.random() < .45) try { const F = ['moeda', 'cadeado', 'mais', 'seta', 'coracao', 'balao']; window.Cifrao.forma(cif, F[Math.floor(Math.random() * F.length)]); } catch (e) { /* ignora */ } });
   // parado, de tempos em tempos ele faz um gesto pequeno para parecer vivo

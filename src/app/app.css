@@ -3416,6 +3416,13 @@ body[data-ui="basico"] .bas-sn2-val input { font-size: 52px !important; font-wei
 /* o Cifrão dentro do botão de voz: as cores dele (a regra geral do App tira o preenchimento dos desenhos) */
 .bas-voz-orb { --cif-size: 64px; --cif-body: #fff; --cif-eyes: #06122A; }
 .bas .bas-voz-orb .cifrao svg { fill: initial; stroke: none; display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 3px 6px rgba(0, 20, 90, .45)); }
+/* bolinha do modo de voz: o Cifrão de bem perto (`basOlhosHtml`): o rosto enche a bola, recortado nela; os olhos ficam um pouco acima do meio.
+   As ondas ficam fora do recorte. */
+.bas-voz-perto { position: absolute; inset: 0; z-index: 1; border-radius: 50%; overflow: hidden; pointer-events: none; }
+.bas .bas-voz-orb .bas-voz-perto .cifrao { position: absolute; width: 132px; height: 132px; left: calc(50% - 63px); top: calc(47% - 55px); z-index: 1; transform-origin: 48% 41%; }
+.bas .bas-voz-orb .bas-voz-perto .cifrao svg { filter: drop-shadow(0 4px 10px rgba(0, 20, 90, .35)); }
+.bas .bas-voz-orb .bas-voz-perto .cifrao { transform: translateY(calc(var(--vn, 0) * -3px)) scale(calc(1 - var(--vn, 0) * .05), calc(1 + var(--vn, 0) * .1)); transition: transform 70ms linear; } /* falando: quica e estica com cada sílaba (ele não tem boca) */
+@media (prefers-reduced-motion: reduce) { .bas .bas-voz-orb .bas-voz-perto .cifrao { transform: none; } }
 .bas-voz-dica { bottom: calc(176px + env(safe-area-inset-bottom, 0px)); }
 .bas-voz-c { padding-bottom: calc(196px + env(safe-area-inset-bottom, 0px)); }
 .bas-voz-dica { bottom: calc(154px + env(safe-area-inset-bottom, 0px)); }
