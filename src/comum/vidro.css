@@ -150,3 +150,10 @@ html:not([data-topo="tema"][data-theme="light"]) :is(.bas-gt-bg, .bas-noite) [da
 .lg-chave .bas-cf-modo .bas-cf-ceu, .bas-cf-ceu[data-glass-sw-pronto] { background: none !important; overflow: visible !important; }
 .lg-chave .bas-cf-modo .bas-cf-ceu::before, .lg-chave .bas-cf-modo .bas-cf-ceu::after, .bas-cf-ceu[data-glass-sw-pronto]::before, .bas-cf-ceu[data-glass-sw-pronto]::after { display: none !important; }
 .lg-chave .bas-cf-modo .bas-cf-ceu > i, .bas-cf-ceu[data-glass-sw-pronto] > i { visibility: hidden; }
+/* Celular: rolar rápido deixava cartões pretos e vidros vazios (o iPhone não dava conta de repintar). O reflexo que passa
+   ao rolar (vd-rf, animado pela rolagem) repintava o fundo de todo cartão e ficha a cada quadro; e as fichas dentro de um
+   cartão desfocavam de novo o que o cartão já desfoca. No toque, o reflexo fica parado e só o cartão desfoca. */
+@media (pointer: coarse) {
+  :root:root:root:root body :is(.card:not(.bas-sdx-i):not(.cart-exp-card), .sa-c, .bas-ap3-gr, .btn, .seg, .chip, .np-chip, .bas-mvp-b, .obj-ic, .bas-ev-pct, .bas-catic-i, .bas-ult-ic, .bas-ini, .bas-gt-folha .bas-pg-per :is(.bas-circ, .bas-inv-pl), .bas-ct-lupa) { animation: none !important; }
+  :root:root body :is(.card, .bas-card, .sa-c) * { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}
