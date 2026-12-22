@@ -1018,6 +1018,8 @@ const vis = new IntersectionObserver((es) => { for (const e of es) for (const a 
 function montar() {
   for (const a of atores) if (!a.host.isConnected) { vis.unobserve(a.host); atores.delete(a); }
   document.querySelectorAll('.cifrao:not([data-mounted])').forEach((h) => { h.dataset.mounted = '1'; criar(h); });
+  // um Cifrão que saiu da página e voltou (a conversa redesenha e o recoloca) volta a ser animado; antes ficava congelado
+  document.querySelectorAll('.cifrao[data-mounted]').forEach((h) => { if (h.cifrao && !atores.has(h.cifrao)) { atores.add(h.cifrao); vis.observe(h); } });
 }
 preparaFormas();
 montar();

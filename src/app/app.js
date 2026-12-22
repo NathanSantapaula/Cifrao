@@ -1307,7 +1307,7 @@ function basSurpresas() {
 }
 /* Cifrão do assistente com olhos: olha para o que acontece na tela (o campo enquanto você digita, a sua mensagem,
    a resposta que chega, a ficha tocada, a conversa rolando), pensa enquanto espera e reage ao que a resposta diz. */
-const basCifHost = () => document.querySelector('.bas-iax-orb .cifrao');
+const basCifHost = () => document.querySelector('.bas-iax-orb .cifrao, .bas-iax-av .cifrao'); // depois da 1ª resposta ele mora na conversa (`basIaxPulo`)
 function basCifOlha(el, corpo) { const h = basCifHost(); if (!h || !el) return; const r = el.getBoundingClientRect ? el.getBoundingClientRect() : el;
   h.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: { x: r.left + (r.width || 0) / 2, y: r.top + (r.height || 0) / 2, corpo } })); }
 const basCifFaz = (nome) => { const h = basCifHost(); if (h && h.cifrao) h.cifrao.tocar(nome); };
@@ -1342,7 +1342,7 @@ function basCifConversa() {
     basCifPend = false; const m = st.msgs[n - 1]; const resp = [...document.querySelectorAll('.bas-iax-log .ia-m.ia')].pop();
     const t = basSemAcento(m.ai || (m.r ? voz(m.r.chave, iaVars(m.r.vars)) : m.t || ''));
     const h = BAS_CIF_HUMOR.find(([, re]) => re.test(t)); const ops = h ? h[2] : ['chat-responde', 'piscadela', 'feliz', 'animado', 'curioso'];
-    basCifOlha(resp, .8); setTimeout(() => basCifFaz(ops[basCifVez++ % ops.length]), 260); basCifFala(h ? BAS_CIF_FALA[h[0]] : 'Pronto');
+    basCifOlha(resp, .8); setTimeout(() => basCifFaz(ops[basCifVez++ % ops.length]), document.querySelector('.bas-iax-av') ? 1150 : 260); /* na conversa, espera o pulo até a resposta */ basCifFala(h ? BAS_CIF_FALA[h[0]] : 'Pronto');
   }
   basCifN = n;
 }
@@ -4138,14 +4138,12 @@ function basIaxPulo() {
     const meio = Math.min(de, ny) - 46;
     const a = av.animate([{ transform: `translateY(${de}px) scale(1)` }, { transform: `translateY(${de + 6}px) scale(1.08, .86)`, offset: .14 }, { transform: `translateY(${meio}px) scale(.62)`, offset: .52 }, { transform: `translateY(${ny + 4}px) scale(1.1, .88)`, offset: .86 }, { transform: `translateY(${ny}px) scale(1)` }], { duration: 720, easing: 'cubic-bezier(.35, .1, .3, 1)' });
     av.style.transform = `translateY(${ny}px)`;
-    a.finished.then(() => { try { window.Cifrao && window.Cifrao.forma(cif, 'cifrao'); } catch (e) { /* ignora */ } setTimeout(() => reage(ult), 380); }, () => {});
+    a.finished.then(() => { try { window.Cifrao && window.Cifrao.forma(cif, 'cifrao'); } catch (e) { /* ignora */ } }, () => {}); // a reação à resposta vem de `basCifConversa`, depois do pulo
   };
-  // reage ao que respondeu: comemora o que é bom, estranha o que passou do ponto, concorda no resto
-  const reage = (m) => { const t = (m && m.textContent || '').toLowerCase(); const C = window.Cifrao; if (!C) return;
-    const nome = /passou|além|estour|caiu|negativ|ainda não tem|cuidado|atenção|acima do/.test(t) ? ['confuso', 'susto', 'nervoso', 'uau'][Math.floor(Math.random() * 4)] : /sobr|parabéns|conclu|subiu|bateu|ótimo|dá para|disponíveis|livres|cresceu/.test(t) ? ['festa', 'comemorando', 'campeao', 'chuva-de-dinheiro'][Math.floor(Math.random() * 4)] : ['sim', 'piscadela', 'feliz', 'piscada-dupla'][Math.floor(Math.random() * 4)];
-    try { C.expressao(cif, nome); } catch (e) { /* ignora */ } };
   // pensando enquanto a resposta não chega
-  new MutationObserver(() => { if (log.querySelector('.ia-m.dig')) try { window.Cifrao && window.Cifrao.expressao(cif, Math.random() < .5 ? 'pensando' : 'analisa'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
+  // uma vez por resposta: depois da primeira o Cifrão mora dentro da conversa, e cada mudança dele refazia o "pensando" sem parar (ele congelava)
+  let pensou = null;
+  new MutationObserver(() => { const d = log.querySelector('.ia-m.dig'); if (!d || d === pensou) return; pensou = d; try { window.Cifrao && window.Cifrao.expressao(cif, Math.random() < .5 ? 'pensando' : 'analisa'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
   // no toque, às vezes vira uma das outras formas (moeda, cadeado, mais, seta) e volta sozinho
   cif.addEventListener('click', () => { if (Math.random() < .45) try { const F = ['moeda', 'cadeado', 'mais', 'seta', 'coracao', 'balao']; window.Cifrao.forma(cif, F[Math.floor(Math.random() * F.length)]); } catch (e) { /* ignora */ } });
   // parado, de tempos em tempos ele faz um gesto pequeno para parecer vivo
