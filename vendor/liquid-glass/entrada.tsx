@@ -211,10 +211,10 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   addEventListener('scroll', assentar, { passive: true, capture: true })
 }
 
-;// Aviso que chega (Toast de vidro, sem React): a página se inclina até onde ele vai ficar e solta uma onda ao largá-lo.
+;// Aviso que chega (efeito do Toast de vidro, sem React): a página se inclina até onde ele vai ficar e solta uma onda ao largá-lo.
 // Devolve quanto o aviso deve esperar para subir (ms): 0 quando não há a inclinação (sem WebGL2, reduzir movimento).
-function chegar(el: HTMLElement, op: Opcoes = {}) {
-  ligar(el, { material: 'clear', tint: 0.6, blur: 10.25, swell: false, ...op })
+// O aviso fica no desenho dele (sem lente): só a página se mexe.
+function chegar(el: HTMLElement) {
   if (!canGather()) return 0
   const r = el.getBoundingClientRect()
   const caixa = el.parentElement || el
