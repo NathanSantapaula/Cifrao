@@ -70,10 +70,16 @@
   // teclado aberto: --kb = altura que ele cobre; o Salvar (sticky) sobe junto
   const vv = window.visualViewport;
   if (vv) {
-    const kb = () => { const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); const r = document.documentElement; r.style.setProperty('--kb', h + 'px'); r.style.setProperty('--vvh', Math.round(vv.height) + 'px'); const mudou = r.classList.contains('kb-on') !== (h > 80); r.classList.toggle('kb-on', h > 80);
-      if (!document.querySelector('.bas-lan')) return;
-      if (window.scrollY) window.scrollTo(0, 0); // inserção: a tela fica parada, com ou sem teclado
-      if (mudou) { const el = document.querySelector('.bas-lan .bas-gf-vin input'); if (el) larg(el); } }; // o valor muda de tamanho com o teclado
+    // um quadro por vez e só grava o que mudou: o iPhone manda dezenas de avisos enquanto o teclado anima, e cada gravação no <html> refaz o estilo da página
+    let ped = 0; const ult = {};
+    const pon = (r, k, v) => { if (ult[k] !== v) { ult[k] = v; r.style.setProperty(k, v); } };
+    const mede = () => { ped = 0; const h = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)); const r = document.documentElement; const on = h > 80;
+      pon(r, '--kb', h + 'px'); pon(r, '--vvh', Math.round(vv.height) + 'px'); pon(r, '--vvt', Math.round(vv.offsetTop) + 'px');
+      const mudou = r.classList.contains('kb-on') !== on; if (!mudou) return; r.classList.toggle('kb-on', on);
+      // telas paradas (inserção e assistente): o iPhone deixa a página rolada quando o teclado fecha; volta ao topo só nessa hora (rolar a cada aviso brigava com o iPhone e travava)
+      if (!on && window.scrollY && document.querySelector('.bas-lan, .bas-iax')) window.scrollTo(0, 0);
+      const el = document.querySelector('.bas-lan .bas-gf-vin input'); if (el) larg(el); }; // o valor muda de tamanho com o teclado
+    const kb = () => { if (!ped) ped = requestAnimationFrame(mede); };
     vv.addEventListener('resize', kb); vv.addEventListener('scroll', kb);
     document.addEventListener('focusout', () => setTimeout(kb, 350)); // o iPhone às vezes não avisa o fim do fechamento
   }
@@ -83,43 +89,6 @@
     for (let n = e.target; n && n !== document.body; n = n.parentElement) if (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY)) return;
     trava = true; }, { passive: true });
   document.addEventListener('touchmove', (e) => { if (trava && e.cancelable) e.preventDefault(); }, { passive: false });
-})();
-
-// arrastar para confirmar (gasto, entrada e investimento): o botão segue o dedo; antes do fim volta com mola,
-// no fim vira um "ok", vibra e salva. Enter/Espaço e o toque do VoiceOver no botão também confirmam.
-(() => {
-  'use strict';
-  const FIM = 0.82; let ar = null;
-  const vib = (ms) => { if (typeof basVibra === 'function') basVibra(ms); };
-  const max = (w) => { const b = w.querySelector('.bas-desl-b'); return Math.max(1, w.clientWidth - b.offsetWidth - 2 * b.offsetLeft); };
-  const pos = (w, x) => { w.style.setProperty('--dmax', max(w) + 'px'); w.style.setProperty('--dx', x.toFixed(1) + 'px'); w.style.setProperty('--dp', Math.max(0, Math.min(1, x / max(w))).toFixed(3)); };
-  const mola = (w, x) => { w.classList.add('mola'); pos(w, x); clearTimeout(w._t); w._t = setTimeout(() => w.classList.remove('mola'), 560); };
-  const volta = (w, erro) => { w.classList.remove('feito', 'puxa'); mola(w, 0); if (erro) { w.classList.remove('treme'); void w.offsetWidth; w.classList.add('treme'); vib(30); } };
-  const confirma = (w) => {
-    w.classList.add('feito'); mola(w, max(w)); vib(18); if (typeof basSom === 'function') basSom('toque');
-    const f = w.closest('form'); const err = f && f.querySelector('.bas-err');
-    setTimeout(() => { if (!f || !f.isConnected) return; if (err) err.hidden = true; f.requestSubmit();
-      setTimeout(() => { if (w.isConnected && err && !err.hidden) volta(w, true); }, 60); }, 260);
-  };
-  document.addEventListener('pointerdown', (e) => {
-    const b = e.target.closest && e.target.closest('.bas-desl-b'); if (!b || e.button) return; const w = b.closest('.bas-desl'); if (w.classList.contains('feito')) return;
-    e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (er) { /* segue sem captura */ }
-    if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // fecha o teclado para ver o fim do trilho
-    ar = { w, x0: e.clientX, m: max(w), id: e.pointerId, passou: false, mx: 0 }; w.classList.remove('mola', 'treme'); w.classList.add('puxa'); vib(6);
-  });
-  document.addEventListener('pointermove', (e) => {
-    if (!ar || e.pointerId !== ar.id) return; let x = e.clientX - ar.x0; ar.mx = Math.max(ar.mx, Math.abs(x));
-    x = Math.max(0, Math.min(ar.m, x)); // nunca passa das pontas
-    pos(ar.w, x); const p = x / ar.m >= FIM; if (p !== ar.passou) { ar.passou = p; vib(p ? 12 : 4); }
-  });
-  const solta = (e) => {
-    if (!ar || e.pointerId !== ar.id) return; const { w, passou, mx } = ar; ar = null; w.classList.remove('puxa');
-    if (passou && e.type === 'pointerup') confirma(w);
-    else if (mx < 6) { mola(w, 46); setTimeout(() => mola(w, 0), 200); } // só tocou: mostra o caminho
-    else volta(w);
-  };
-  document.addEventListener('pointerup', solta); document.addEventListener('pointercancel', solta);
-  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.bas-desl-b'); if (b && e.detail === 0 && !b.closest('.feito')) confirma(b.closest('.bas-desl')); });
 })();
 
 // enviar (gasto, investimento e entrada) puxando para cima: a bola sobe com o dedo por um trilho de vidro que se enche na cor

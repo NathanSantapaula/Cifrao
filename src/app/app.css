@@ -1993,6 +1993,14 @@ body[data-bas-ia="1"] .bas-ia-fab { display: none !important; }
    com conversa, o selo encolhe no alto para sobrar espaço */
 html:has(body[data-bas-ia="1"]), body[data-bas-ia="1"] { overflow: hidden; overscroll-behavior: none; height: 100%; }
 .bas-iax { height: 100dvh; min-height: 0; box-sizing: border-box; }
+/* presa na tela (sem depender do 100dvh nem da rolagem que o iPhone deixa depois do teclado): o campo fica sempre colado embaixo;
+   com teclado, ocupa só a parte visível e o campo encosta no teclado */
+.bas-iax { position: fixed; z-index: 1; inset: 0; height: auto; max-width: 592px; margin: 0 auto; }
+.kb-on .bas-iax { top: var(--vvt, 0px); bottom: auto; height: var(--vvh, 100dvh); padding-bottom: 10px; }
+.kb-on .bas-iax :is(.bas-iax-ola, .bas-iax-mq, .bas-iax-cs, .bas-iax-fi) { display: none !important; } /* com teclado: a conversa e o campo */
+.kb-on .bas-iax-topo { flex-direction: row; justify-content: center; gap: 10px; margin: 6px 0 12px; }
+.kb-on .bas-iax-orb { width: 44px; height: 42px; --cif-size: 48px; }
+.kb-on .bas-iax-f { margin-top: auto; }
 .bas-iax-log { flex: 1 1 0; min-height: 0; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
 .bas-iax:has(.bas-iax-log:not(:empty)) .bas-iax-topo { flex-direction: row; justify-content: center; gap: 10px; margin: 6px 0 12px; }
 .bas-iax:has(.bas-iax-log:not(:empty)) .bas-iax-orb { width: 44px; height: 42px; --cif-size: 48px; }
