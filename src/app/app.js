@@ -4547,7 +4547,7 @@ const basCfLi = (abre, cor, icone, nome, sub, dir) => { const tag = abre ? 'butt
 const basCfH = (t, dir) => `<div class="bas-cf-hh"><h3 class="bas-cf-h">${t}</h3>${dir ? `<span>${dir}</span>` : ''}</div>`;
 const basCfPg = (cls, tit, sub, hero, folha) => basPgAzul(`bas-pg-cf ${cls}`, tit, `<p class="bas-cf-sub">${sub}</p>${hero}`, folha);
 // o céu do modo: sol e nuvens de dia, lua e estrelas à noite (a troca anima antes de redesenhar)
-const basCeu = (noite) => `<span class="bas-cf-ceu${noite ? ' noite' : ''}" aria-hidden="true"><i class="e1"></i><i class="e2"></i><i class="e3"></i><i class="n1"></i><i class="n2"></i><i class="astro"></i></span>`;
+const basCeu = (noite) => `<span class="bas-cf-ceu${noite ? ' noite' : ''}" aria-hidden="true"><i class="e1"></i><i class="e2"></i><i class="e3"></i><i class="n1"></i><i class="n2"></i><i class="astro"><i class="sombra"></i></i></span>`;
 // Seu Cifrão: ícone (um cifrão sorrindo) e o resumo da escolha, para a lista dos Ajustes e do Perfil
 // ícone do Seu Cifrão: um rostinho (corpo redondo com os dois olhos em pílula vazados)
 const BAS_IC_CIF = ic('<path fill="currentColor" stroke="none" fill-rule="evenodd" d="M12 3c5.1 0 8.5 3.3 8.5 8.7 0 5.6-3.6 9.3-8.5 9.3s-8.5-3.7-8.5-9.3C3.5 6.3 6.9 3 12 3Zm-2.7 6.3c-.75 0-1.35.6-1.35 1.35v2.5a1.35 1.35 0 0 0 2.7 0v-2.5c0-.75-.6-1.35-1.35-1.35Zm5.4 0c-.75 0-1.35.6-1.35 1.35v2.5a1.35 1.35 0 0 0 2.7 0v-2.5c0-.75-.6-1.35-1.35-1.35Z"/>');
@@ -4665,11 +4665,12 @@ function basTpcPinta() {
     if (!d.mexeu && Math.abs(dx) < 4) return; d.mexeu = true;
     const curso = d.ceu.clientWidth - d.astro.offsetWidth - 10; d.curso = curso;
     d.dx = d.noite ? Math.max(-curso, Math.min(0, dx)) : Math.max(0, Math.min(curso, dx));
-    d.astro.style.transition = 'none'; d.astro.style.translate = `${d.dx}px 0`;
+    // o desenho inteiro segue o dedo: --p vai de 0 (dia) a 1 (noite), com o eclipse no meio
+    d.ceu.classList.add('arrasta'); d.ceu.style.setProperty('--p', ((d.noite ? 1 : 0) + d.dx / curso).toFixed(3));
   }, true);
   const solta = (e) => {
     if (!d || e.pointerId !== d.id) return; const x = d; d = null; if (!x.mexeu) return;
-    engole = performance.now() + 450; x.astro.style.transition = ''; x.astro.style.translate = '';
+    engole = performance.now() + 450; x.ceu.classList.remove('arrasta'); x.ceu.style.removeProperty('--p'); /* volta (ou segue) com mola até o lado escolhido */
     const fica = Math.abs(x.dx) > (x.curso || 36) / 2 ? !x.noite : x.noite;
     if (e.type === 'pointerup' && fica !== x.noite) { engole = 0; x.ceu.closest('.bas-cf-modo').click(); engole = performance.now() + 450; }
   };

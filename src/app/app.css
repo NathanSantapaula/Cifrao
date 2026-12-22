@@ -6790,3 +6790,29 @@ html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b, html body.bas-nav-liq:not(.b
 html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b, html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"] { background-image: linear-gradient(180deg, #FFFFFF, #F6F7FA) !important; }
 html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::after { display: none !important; }
 .bas-cf-modo .bas-cf-ceu { touch-action: pan-y; } /* arrastar o sol/lua de lado (basModoArrasta) sem a página rolar */
+
+/* ===== Chave do Modo escuro: um só --p (0 = dia, 1 = noite) comanda o céu, as nuvens, as estrelas e o astro.
+   No meio a lua passa na frente do sol (eclipse, com a coroa de luz) e depois vira a lua crescente. Arrastar move --p ao vivo (basModoArrasta). ===== */
+@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
+.bas-cf-ceu.bas-cf-ceu { --p: 0; --e: calc(4 * var(--p) * (1 - var(--p))); transition: --p 900ms cubic-bezier(.45, 0, .2, 1); }
+.bas-cf-ceu.bas-cf-ceu.noite { --p: 1; }
+.bas-cf-ceu.bas-cf-ceu.arrasta { transition: none; }
+.bas-cf-ceu.bas-cf-ceu i, .bas-cf-ceu.bas-cf-ceu .astro::before, .bas-cf-ceu.bas-cf-ceu .astro::after, .bas-cf-ceu.bas-cf-ceu::before { transition: none !important; animation: none; }
+.bas-cf-ceu.bas-cf-ceu::before { opacity: var(--p); }
+/* escurece um pouco mais no eclipse */
+.bas-cf-ceu.bas-cf-ceu::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255, 190, 110, .18), rgba(4, 6, 24, .55) 70%); opacity: calc(var(--e) * .9); }
+.bas-cf-ceu.bas-cf-ceu .astro { z-index: 2; transform: translateX(calc(var(--p) * 36px)) rotate(calc(var(--p) * 200deg)); overflow: visible;
+  box-shadow: 0 0 calc(4px + var(--e) * 14px) calc(var(--e) * 3px) rgba(255, 226, 160, calc(var(--e) * .95)); border-radius: 50%; }
+.bas-cf-ceu.bas-cf-ceu .astro::before { opacity: clamp(0, calc(1 - (var(--p) - .5) * 4), 1); }
+.bas-cf-ceu.bas-cf-ceu .astro::after { opacity: clamp(0, calc((var(--p) - .55) * 3), 1); }
+/* a lua escura que cruza o sol: entra pela direita, cobre o sol no meio e sai para a esquerda (girando junto com o astro) */
+.bas-cf-ceu.bas-cf-ceu .sombra { inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #1B2150, #070A22 70%);
+  transform: translateX(calc((.5 - var(--p)) * 64px)); opacity: clamp(0, calc(var(--e) * 1.6 - .2), 1); }
+.bas-cf-ceu.bas-cf-ceu .n1 { transform: translate(calc(var(--p) * 10px), calc(var(--p) * 26px)); opacity: clamp(0, calc(1 - var(--p) * 1.6), 1); }
+.bas-cf-ceu.bas-cf-ceu .n2 { transform: translate(calc(var(--p) * -8px), calc(var(--p) * 30px)); opacity: clamp(0, calc(1 - var(--p) * 1.8), 1); }
+.bas-cf-ceu.bas-cf-ceu :is(.e1, .e2, .e3) { transform: translateY(calc((1 - var(--p)) * -14px)); opacity: clamp(0, calc((var(--p) - .35) * 1.6), 1); }
+.bas-cf-ceu.bas-cf-ceu.noite:not(.arrasta) .e1 { animation: bas-estrela 2.4s ease-in-out 1s infinite; } .bas-cf-ceu.bas-cf-ceu.noite:not(.arrasta) .e3 { animation: bas-estrela 3s ease-in-out 1.4s infinite; }
+@media (prefers-reduced-motion: reduce) { .bas-cf-ceu.bas-cf-ceu { transition: none; } .bas-cf-ceu.bas-cf-ceu :is(.e1, .e3) { animation: none !important; } }
+/* lua cheia (não crescente): disco claro com crateras suaves e brilho frio; a lua escura do eclipse acende nela */
+.bas-cf-ceu.bas-cf-ceu .astro::after { box-shadow: 0 0 8px 1px rgba(205, 215, 255, .55); filter: none;
+  background: radial-gradient(circle at 30% 34%, rgba(150, 160, 200, .45) 0 12%, transparent 13%), radial-gradient(circle at 62% 62%, rgba(150, 160, 200, .4) 0 9%, transparent 10%), radial-gradient(circle at 66% 30%, rgba(150, 160, 200, .3) 0 6%, transparent 7%), radial-gradient(circle at 38% 34%, #FFFFFF, #E4E9FA 60%, #BCC5E8); }
