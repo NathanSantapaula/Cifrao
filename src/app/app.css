@@ -6780,14 +6780,3 @@ html body:not(.bas-nav-mini)[data-ui="basico"][data-screen="app"] #tabbar.troca:
 .bas-tpc-as button { height: 50px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 650; color: inherit; background: rgba(127, 127, 127, .18); cursor: pointer; }
 .bas-tpc-as button.ok { color: #fff; background: linear-gradient(180deg, #1c3cf0, #0b1a8f); }
 @media (prefers-reduced-motion: reduce) { .bas-tpc-b .bas-ap-cor { transition: none; } }
-/* ===== Botão de inserir de vidro líquido (basInsVidroAbre, GlassPopup): o vidro só faz o movimento (sai da elevação do Cifrão
-   como uma célula que se divide) e dá lugar ao botão de sempre; ao fechar, o botão some e o vidro volta para dentro ===== */
-#tabbar.ins-vidro :is(.bas-gota, .bas-gota-f) { display: none !important; }
-body.bas-nav-liq #tabbar.ins-vidro, body.bas-nav-liq #tabbar.ins-vidro .bas-ins { animation: none !important; }
-#tabbar .bas-ins.ins-esp { opacity: 0 !important; pointer-events: none; }
-#tabbar .bas-ins.ins-mostra { transition: opacity .24s ease; }
-.bas-ins-v { position: absolute; z-index: 2; border-radius: 23px; pointer-events: none; transition: opacity .24s ease; -webkit-tap-highlight-color: transparent; }
-.bas-ins-v.some { opacity: 0; }
-.bas-ins-anc { position: absolute; border-radius: 999px; pointer-events: none; visibility: hidden; background: rgb(33, 34, 39); } /* data-glass-fill: o vidro toma o tom da barra (a cor só é lida) */
-html[data-theme="light"] .bas-ins-anc { background: #F6F7FA; }
-.bas-ins-anc[data-glass-ready] { background: transparent !important; } /* a elevação fica sendo a própria barra: o vidro aparece só do lado de fora dela */
