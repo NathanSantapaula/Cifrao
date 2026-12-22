@@ -4472,7 +4472,6 @@ body:is([data-ui="basico"], [data-ui="completo"]) { --bas-tom-1: #3b6cff; --bas-
 :root[data-topo="vermelho"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-tom-1: #F0434F; --bas-tom-2: #B5121F; --accent: #FF6B75; --accent-2: #E11D2E; --c2: #E11D2E; --bas-azul: #F0434F; --bas-ciano: #FFC2C6; --bas-marca: #D91F2E; --bas-azul-1: #E3263A; --bas-azul-2: #A10F1E; --bas-azul-3: #22030A; --bas-luz-1: #F05A66; --bas-luz-2: #E3263A; --bas-luz-3: #4A0710; }
 :root[data-topo="pink"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-tom-1: #F23D8E; --bas-tom-2: #B80F5C; --accent: #FF6FAE; --accent-2: #E0157A; --c2: #E0157A; --bas-azul: #F23D8E; --bas-ciano: #FFC0DD; --bas-marca: #D81B72; --bas-azul-1: #E0187A; --bas-azul-2: #A00C52; --bas-azul-3: #22020F; --bas-luz-1: #F0559B; --bas-luz-2: #E0187A; --bas-luz-3: #4A0626; }
 :root[data-topo="oceano"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-tom-1: #22B0F0; --bas-tom-2: #0A6A96; --accent: #38BDF8; --accent-2: #0284C7; --c2: #0284C7; --bas-azul: #1AA3D9; --bas-ciano: #9BE3FF; --bas-marca: #0B83B8; --bas-azul-1: #0B9BE0; --bas-azul-2: #0565A8; --bas-azul-3: #021821; --bas-luz-1: #0B9BE0; --bas-luz-2: #0E7FB0; --bas-luz-3: #06364B; }
-:root[data-topo="vinho"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-tom-1: #D83A6C; --bas-tom-2: #8A1C3E; --accent: #F06A92; --accent-2: #C2335E; --c2: #C2335E; --bas-azul: #D8467A; --bas-ciano: #FFC2D4; --bas-marca: #B02A55; --bas-azul-1: #C0184F; --bas-azul-2: #7E0A32; --bas-azul-3: #1F040B; --bas-luz-1: #C0184F; --bas-luz-2: #A3264D; --bas-luz-3: #4A0A1F; }
 html[data-topo="tema"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-luz-1: var(--bas-azul-1); --bas-luz-2: var(--bas-azul-2); --bas-luz-3: var(--bas-azul-3); }
 /* respiração: a cor inteira (de cima a baixo) clareia e muda de tom junto, e volta; só opacity, leve no iPhone */
 :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { background: linear-gradient(180deg, var(--bas-luz-1) 0%, var(--bas-luz-2) 42%, var(--bas-luz-3) 100%); animation: bas-cor-respira 7s ease-in-out infinite; }
@@ -4488,7 +4487,7 @@ html[data-topo="tema"] :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::afte
 .bas-ap-cor[data-c="azul"] { --c1: #3b6cff; --c2: #1428f5; } .bas-ap-cor[data-c="agua"] { --c1: #0FB3A3; --c2: #067A70; } .bas-ap-cor[data-c="verde"] { --c1: #1FAE55; --c2: #0B7A36; }
 .bas-ap-cor[data-c="coral"] { --c1: #DC5530; --c2: #A8321C; }
 .bas-ap-cor[data-c="vermelho"] { --c1: #E3263A; --c2: #A10F1E; } .bas-ap-cor[data-c="pink"] { --c1: #E0187A; --c2: #A00C52; }
-.bas-ap-cor[data-c="oceano"] { --c1: #0B9BE0; --c2: #0565A8; } .bas-ap-cor[data-c="vinho"] { --c1: #C0184F; --c2: #7E0A32; }
+.bas-ap-cor[data-c="oceano"] { --c1: #0B9BE0; --c2: #0565A8; }
 .bas-ap-cor[data-c="tema"] { --c1: var(--surface-2, #2a2a30); --c2: var(--bg); }
 .bas-ap-cor.pad { width: 62%; height: 62%; outline: 1.5px dashed var(--ink-3); outline-offset: 4px; }
 .bas-ap-aba { display: grid; gap: 8px; margin: 0 0 14px; } .bas-ap-aba > span { font-size: 14px; font-weight: 600; color: var(--ink-2); }
@@ -4571,7 +4570,6 @@ body:is([data-ui="basico"], [data-ui="completo"]) { --bas-ciano-1: #B8FBFF; --ba
 :root[data-topo="vermelho"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-ciano-1: #FFD9DC; --bas-ciano-2: #FF8A92; --bas-tinta: #3D0A10; }
 :root[data-topo="pink"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-ciano-1: #FFD6E9; --bas-ciano-2: #FF8CC0; --bas-tinta: #3D0720; }
 :root[data-topo="oceano"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-ciano-1: #CFF2FF; --bas-ciano-2: #5CCBF5; --bas-tinta: #042A3B; }
-:root[data-topo="vinho"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-ciano-1: #FFD6E2; --bas-ciano-2: #F28AA8; --bas-tinta: #3A0716; }
 /* tela do ativo: nas outras cores, o selo do ativo vira vidro na cor do topo (no azul fica a cor da classe) */
 html[data-topo]:not([data-topo="azul"]):not([data-topo="tema"]) .bas-at-logo { background: linear-gradient(150deg, color-mix(in srgb, var(--bas-ciano-1) 55%, rgba(255, 255, 255, .35)), color-mix(in srgb, var(--bas-tom-2) 70%, transparent)) !important; color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 .5px rgba(255, 255, 255, .4), 0 8px 18px -10px color-mix(in srgb, var(--bas-tom-2) 80%, #000) !important; }
 
