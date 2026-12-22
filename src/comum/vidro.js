@@ -9,7 +9,7 @@
   // pílulas do topo colorido (variação, limite do mês); a da tela do ativo é refeita a cada movimento do dedo no gráfico: fica no CSS
   const TOPO = ':is(.bas-gt-bg, .bas-noite) :is(.bas-ev-pct, .bas-gt-chip, .bas-var-p):not([data-at] *)';
   const BOTAO = 'button, a, label, [role="button"], [data-act], .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
-  const PILULA = '.bas-ins-b, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  const PILULA = '.bas-addw, .bas-ins-b, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
   const ABAS = '.seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
