@@ -121,8 +121,9 @@ m = Mesa(2.8); m.poe(canta(MI - 24, MI - 24, 2.5, .4), 0, .6, .5).poe(canta(SI -
 m = Mesa(1.4); m.poe(bolha(500, 1300, .1), 0, .4, .2); [m.poe(vidro(n, .9, .6), .03 + k * .05, .5 - .06 * k, .55, [-.3, .35, -.1, .2][k]) for k, n in enumerate([82, 87, 91, 94])]; grava('mi-estrela', m, -24.5, .5)
 m = Mesa(.3); m.poe(bolha(260, 480, .08), 0, .8, .1).poe(clique(.003, 900, 3500), 0, .3, .05); grava('mi-pega', m, -27, .1)
 m = Mesa(.4); m.poe(massa(200, 98, .12), 0, .95, .08).poe(clique(.004, 800, 3400), 0, .45, .08).poe(vidro(MI - 12, .28, .3), .005, .22, .25); grava('mi-encaixa', m, -26, .12)
-for i, (a, b, c) in enumerate([(210, 430, 300), (180, 360, 460), (250, 520, 340)], 1):  # o Cifrão tocado: massinha que cede e volta
-    m = Mesa(.5); m.poe(massa(a, a * .66, .09, 1.2), 0, .7, .06).poe(bolha(a, b, .11), .05, .7, .15, -.1).poe(bolha(b, c, .13), .15, .5, .15, .1); grava(f'mi-cifrao_{i}', m, -25, .15)
+def feltro(m, d=.4): t = tempo(d); f = hz(m); return sum(a * np.sin(2 * np.pi * f * k * t) * np.exp(-t * q / d) for k, a, q in ((1, 1, 6), (2.01, .16, 11), (3.93, .2, 26))) * (1 - np.exp(-t / .0025)) * .6  # tecla de madeira com feltro: seca e quente, sem vidro nem bolha
+for i, (a, b) in enumerate([(SI - 12, MI - 12), (MI - 12, 67), (67, SI)], 1):  # o Cifrão tocado: a massinha cede e ele diz o nome dele em miniatura, 'ci-frão'
+    m = Mesa(.62); m.poe(massa(hz(a) * .75, hz(a) * .42, .12, 1.2), 0, .85, .05).poe(feltro(a, .2), .012, .5, .08, -.1).poe(feltro(b, .42), .115, .8, .12, .1).poe(massa(hz(b) * .5, hz(b) * .47, .16), .115, .4, .05); grava(f'mi-cifrao_{i}', m, -24, .15)
 for i, (a, b, n) in enumerate([(150, 330, 63), (170, 300, 67), (140, 360, 70)], 1):  # a bolha das boas-vindas tocada: o vidro mole balança e canta baixo
     m = Mesa(1.); m.poe(bolha(a, b, .16), 0, .8, .12).poe(bolha(b, a * 1.15, .2), .13, .5, .15).poe(vidro(n, .8, .25), .015, .6, .45).poe(vidro(n + 12, .5, .3), .05, .22, .5); grava(f'mi-bolha_{i}', m, -23.5, .3)
 m = Mesa(1.6); [m.poe(vidro(87 + (k % 2) * 2, .28, 1.), .02 + .62 * (k / 7) ** .8, .22 + .06 * (k % 2), .3, .35 * (-1) ** k) for k in range(8)]; m.poe(ar(.7, 500, 3000, .3), 0, .4, .15).poe(vidro(MI, .7, .7), .84, .6, .4).poe(massa(190, 130, .12), .84, .4, .05); grava('mi-moeda', m, -25, .5)

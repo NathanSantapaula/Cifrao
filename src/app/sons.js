@@ -34,9 +34,11 @@
   window.basSomPrepara = (onde) => busca(onde === 'abertura' ? DA_ABERTURA : DO_APP);
   function arquivo(n, em, out, alt) { const s = AC.createBufferSource(); s.buffer = PRONTO[n].b; if (alt) s.playbackRate.value = Math.pow(2, alt / 12); if (!ALTO) { ALTO = AC.createGain(); ALTO.gain.value = 0.9; ALTO.connect(AC.destination); } s.connect(out || ALTO); s.start(AC.currentTime + em, PRONTO[n].ini); }
 
-  // iOS só libera o áudio dentro de um toque: destrava no primeiro gesto
-  const destrava = () => { const ac = ctx(); if (ac) { const b = ac.createBuffer(1, 1, 22050); const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } if (S && S.screen === 'app') setTimeout(() => busca(DO_APP), 1200); };
-  ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, destrava, { once: true, capture: true, passive: true }));
+  // O iPhone só libera o áudio num toque parado: arrastar não vale (WebKit 248265). Tenta a cada gesto até soar; se a abertura passou muda, a assinatura toca aí
+  const GESTOS = ['pointerdown', 'touchend', 'click', 'keydown']; let PERDEU = null, PEDIU = false; // PERDEU: último som da abertura que o áudio travado engoliu
+  const soou = () => { if (AC.state !== 'running') return; GESTOS.forEach((ev) => document.removeEventListener(ev, destrava, true)); const p = PERDEU; PERDEU = null; if (p && PRONTO[p.n] && document.querySelector('.bvg') && (p.n === 'ab-marca' || performance.now() - p.t < 400)) arquivo(p.n, 0); };
+  const destrava = () => { const ac = ctx(); if (ac && !ac.onstatechange) ac.onstatechange = soou; if (ac) { const b = ac.createBuffer(1, 1, 22050); const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } if (S && S.screen === 'app' && !PEDIU) { PEDIU = true; setTimeout(() => busca(DO_APP), 1200); } if (ac) soou(); };
+  GESTOS.forEach((ev) => document.addEventListener(ev, destrava, { capture: true, passive: true }));
 
   const ruido = (ac) => { if (RUIDO) return RUIDO; const n = ac.sampleRate; RUIDO = ac.createBuffer(1, n, n); const d = RUIDO.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return RUIDO; };
   // nota com envelope exponencial; f pode ser [de, para] (glissando)
@@ -93,7 +95,7 @@
   let GRANDE = 0; // instante do último som de momento: o "ok" de salvar não toca junto
   function toca(tipo, em = 0, x, out) {
     if (!ligado()) return; const ac = ctx(); if (!ac) return;
-    if (/^ab-/.test(tipo)) { if (ac.state === 'running' && PRONTO[tipo]) arquivo(tipo, em); return; } // sem áudio liberado, a abertura segue muda (senão tudo tocaria junto depois)
+    if (/^ab-/.test(tipo)) { if (ac.state === 'running' && PRONTO[tipo]) arquivo(tipo, em); else if (ac.state !== 'running') PERDEU = { n: tipo, t: performance.now() }; return; } // sem áudio liberado, a abertura segue muda (senão tudo tocaria junto depois)
     if (!SONS[tipo] && !PRONTO[tipo]) return;
     if (/^(gasto|entrada|invest|sonho|sonho-ok|conquista)$/.test(tipo)) GRANDE = performance.now();
     if (PRONTO[tipo] && !x) { try { arquivo(tipo, em, out); return; } catch (e) { /* cai na versão sintetizada */ } }

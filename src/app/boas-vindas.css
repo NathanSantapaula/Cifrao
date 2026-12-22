@@ -117,6 +117,7 @@ html:has(.bv), html:has(.bv) body { background: #1428f5 !important; height: 100%
 .bv { touch-action: pan-x; overscroll-behavior: none; }
 /* o azul fica numa camada que passa do fim da tela: quando a barra do Safari muda de tamanho, nenhuma faixa preta aparece */
 .bv::before { content: ''; position: fixed; inset: 0 0 auto; height: calc(100lvh + 160px); pointer-events: none; background: #1428f5 linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, #1428f5 100%) no-repeat 0 0 / 100% 100lvh; }
+.bv::after { content: ''; position: fixed; inset: 0 0 auto; height: 12px; pointer-events: none; background: #02040f; } /* o Safari tinge a faixa do relógio com o que está preso no alto: escuro como o começo do degradê, não o azul do pé */
 .bv-tela:not(.viva) * { animation-play-state: paused !important; }
 html:has(.bv) body::before, html:has(.bv) body::after { display: none !important; }
 

@@ -1,5 +1,5 @@
 /* Abertura das boas-vindas do App (1ª tela do carrossel, boas-vindas.js): um globo de vidro limpo, como os botões de vidro do app, espera embaixo;
-   deslizar para cima (ou tocar) o leva ao lugar final já pequeno, com um reflexo de cor correndo por dentro. O Cifrão aparece rápido nele, de perto,
+   tocar (ou deslizar para cima) o leva ao lugar final já pequeno, com um reflexo de cor correndo por dentro. O Cifrão aparece rápido nele, de perto,
    e já sai encolhendo para o tamanho certo; pousa em cima e o impacto empurra as outras formas para fora. As luzes no aro só acendem no fim.
    Tudo é física simples (gravidade, molas), sem brilhos nem enfeites (pedido do Nathan). No fim chama `fim` (rolagem automática).
    Camadas: .bvg-voo (o Cifrão vivo, recortado no globo enquanto está dentro, e as formas em imagem) e, por cima, o canvas WebGL (só o vidro).
@@ -32,7 +32,7 @@ const bvgHtml = (titulo) => {
     <div class="bvg-voo bvg-janela" aria-hidden="true"><span class="bvg-v bvg-eu"><span class="cifrao" data-sem-aviso data-scroll-suspended data-forma="cifrao" style="--cif-body:#FFFFFF;--cif-eyes:#06122A"></span></span></div>
     <canvas class="bvg-gl" aria-hidden="true"></canvas>
     <h1 class="bvg-tit">${esc(titulo)}</h1>
-    <button type="button" class="bvg-dica">Deslize para cima para conhecer</button></div>`;
+    <button type="button" class="bvg-dica">Toque para conhecer</button></div>`;
 };
 
 const BVG_VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -138,10 +138,12 @@ function bvgLigar(raiz, pe, pronto, fim) {
     return { yaw: .16 * (1 - bvgVai(T, 9)) - .3 * v, pitch: -.2 * sobe + .22 * cai, gazeX: -.034 * v, gazeY: -.026 * sobe + .034 * cai - .012 * Math.abs(v), leftWink: w, rightWink: w, eyeScaleX: 1 + .08 * sobe, leftEyeScaleY: 1 + .06 * sobe, rightEyeScaleY: 1 + .06 * sobe }; };
 
   const mola = (m, k, c, dt) => { m[1] += (-k * m[0] - c * m[1]) * dt; m[0] += m[1] * dt; };
+  // só salta de pé na bolha, empurrando-a para baixo; tocado no ar, guarda a vontade e salta de novo quando pousar
+  const salta = (v) => { const j = B.pulo; if (j[0] > 0) { B.quer = [v, B.t]; return; } j[1] = v; B.by[1] += v * .12; B.cede[1] += v / 35; };
   // o que os toques puseram em movimento; o Cifrão que saltou cai de volta e empurra a bolha ao pousar
   const molas = (dt) => {
     mola(B.bx, 55, 6.5, dt); mola(B.by, 55, 6.5, dt); mola(B.onda, 380, 6, dt); mola(B.cede, 420, 15, dt); mola(B.incl, 70, 6.5, dt); B.f.forEach((f) => { mola(f.x, 60, 7, dt); mola(f.y, 60, 7, dt); mola(f.g, 75, 6, dt); mola(f.q, 330, 10, dt); });
-    const j = B.pulo; if (j[0] > 0 || j[1] > 0) { j[1] -= 1150 * dt; j[0] += j[1] * dt; if (j[0] <= 0) { const v = -j[1]; j[0] = 0; j[1] = v > 110 ? v * .3 : 0; B.by[1] += v * .28; B.cede[1] += v * .05; if (v > 110) { B.eixo = [0, 1]; B.onda[1] -= v * .004; } } }
+    const j = B.pulo; if (j[0] > 0 || j[1] > 0) { j[1] -= 1150 * dt; j[0] += j[1] * dt; if (j[0] <= 0) { const v = -j[1]; j[0] = 0; j[1] = v > 110 ? v * .3 : 0; if (B.quer && B.t - B.quer[1] < .3) salta(B.quer[0]); B.quer = null; B.by[1] += v * .28; B.cede[1] += v * .05; if (v > 110) { B.eixo = [0, 1]; B.onda[1] -= v * .004; } } }
   };
   // toque num ponto da tela (coordenadas da cena): quem estiver mais perto reage, e o Cifrão olha para lá
   B.toca = (x, y) => {
@@ -149,8 +151,8 @@ function bvgLigar(raiz, pe, pronto, fim) {
     const i = G.f.findIndex((f) => Math.hypot(x - f.x, y - f.y) < Math.max(26, f.s * .62)); const olha = () => cif.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: { x: x + raiz.getBoundingClientRect().left, y: y + raiz.getBoundingClientRect().top, corpo: .5 } }));
     if (i >= 0) { const f = B.f[i], g = G.f[i], dx = g.x - x, dy = g.y - y, d = Math.max(8, Math.hypot(dx, dy)); f.x[1] += dx / d * 95; f.y[1] += dy / d * 60 - 70; f.g[1] += (dx >= 0 ? 1 : -1) * 150; f.q[1] -= 3.4; som('f' + i)(); olha();
       const el = voam[i]; el.classList.add('toca'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('toca'), 420); }
-    else if (Math.abs(x - bx) < G.eu * .42 && y > G.pouso - G.eu * .55 && y < by - r * .8) { B.pulo[1] = Math.max(B.pulo[1], 150); B.cede[1] += 5; B.incl[1] += (x < bx ? 1 : -1) * 45; ex(sorte(['cocegas', 'piscadela', 'feliz', 'timido'])); if (typeof basSom === 'function') basSom('cifrao'); }
-    else if (Math.hypot(x - bx, y - by) < r * 1.12) { const dx = x - bx, dy = y - by, d = Math.max(6, Math.hypot(dx, dy)); B.eixo = [dx / d, dy / d]; B.onda[1] -= 1.5; B.bx[1] -= dx / r * 60; B.by[1] += 34 - dy / r * 40; B.pulo[1] = Math.max(B.pulo[1], 175); B.cede[1] += 4; B.incl[1] += dx / r * 60; olha(); if (typeof basSom === 'function') basSom('bolha'); }
+    else if (Math.abs(x - B.eu.x) < G.eu * .42 && Math.abs(y - B.eu.y) < G.eu * .52) { salta(150); B.incl[1] += (x < bx ? 1 : -1) * 45; ex(sorte(['cocegas', 'piscadela', 'feliz', 'timido'])); if (typeof basSom === 'function') basSom('cifrao'); }
+    else if (Math.hypot(x - bx, y - by) < r * 1.12) { const dx = x - bx, dy = y - by, d = Math.max(6, Math.hypot(dx, dy)); B.eixo = [dx / d, dy / d]; B.onda[1] -= 1.5; B.bx[1] -= dx / r * 60; B.by[1] += 34 - dy / r * 40; salta(175); B.incl[1] += dx / r * 60; olha(); if (typeof basSom === 'function') basSom('bolha'); }
     else return false;
     B.agita = B.t + 2; if (typeof basVibra === 'function') basVibra(8); return true;
   };
@@ -183,7 +185,7 @@ function bvgLigar(raiz, pe, pronto, fim) {
         // em pé na bolha: o pé anda um nada pela curva, o corpo gira em volta do pé e se inclina para se equilibrar
         const fi = (Math.sin(t * .62 + .5) * .035 + .02) * sol, h = G.eu * .43, q1 = bvgLim(B.cede[0], -.2, .2); rot = (-1.6 + Math.sin(t * .9) * 1.9 - Math.cos(t * .62) * 1.1) * sol + bvgLim(B.incl[0], -9, 9); const a = rot * Math.PI / 180;
         ey -= q1; ex += q1 * .7; vx = x + r * Math.sin(fi) + h * Math.sin(a); vy += r * (1 - Math.cos(fi)) + h * (1 - Math.cos(a)) + q1 * h + (G.rf * .052 * peso + 1.1) * sol - B.pulo[0]; }
-      e /= 1.2; eu.style.transform = `translate(${vx.toFixed(2)}px,${vy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(e * ex).toFixed(4)},${(e * ey).toFixed(4)})`;
+      B.eu = { x: vx, y: vy }; e /= 1.2; eu.style.transform = `translate(${vx.toFixed(2)}px,${vy.toFixed(2)}px) rotate(${rot.toFixed(2)}deg) scale(${(e * ex).toFixed(4)},${(e * ey).toFixed(4)})`;
       const abre = s / .16; const X = x.toFixed(1), Y = y.toFixed(1), R = Math.max(1, r - 1).toFixed(1); let rec = 'none';
       if (T < 0) rec = `circle(1px at ${X}px ${Y}px)`; // já desenhado antes de aparecer, para não travar na entrada
       else if (abre <= 0) rec = `circle(${R}px at ${X}px ${Y}px)`;
