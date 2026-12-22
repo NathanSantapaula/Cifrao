@@ -9,7 +9,7 @@
   // pílulas do topo colorido (variação, limite do mês); a da tela do ativo é refeita a cada movimento do dedo no gráfico: fica no CSS
   const TOPO = ':is(.bas-gt-bg, .bas-noite) :is(.bas-ev-pct, .bas-gt-chip, .bas-var-p):not([data-at] *)';
   const BOTAO = 'button, a, label, [role="button"], [data-act], .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
-  const PILULA = '.bas-addw, .bas-ins-b, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  const PILULA = '.bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
   const ABAS = '.seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
@@ -32,11 +32,6 @@
   }
   function opcoes(el) {
     if (!redondo(el)) return null;
-    // caixa de inserir da barra (Inserir gasto, Investir): o mesmo desenho, num vidro mais fechado, na cor da gota
-    if (el.matches('.bas-ins-b')) {
-      el.style.setProperty('--glass-tint', getComputedStyle(el).getPropertyValue('--gota-cor').trim() || (document.documentElement.dataset.theme === 'light' ? '#F7F8FB' : '#1c1e26'));
-      return { tint: 0.6, optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao' };
-    }
     // botão cheio (o de voz do assistente): a cor de destaque também pode vir no fim de um degradê
     const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor) || corViva((c.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) || []).pop() || '');
     // o + da família no tema claro: metade no azul, metade na folha branca, com o ícone branco; o tom do meio deixa o ícone legível nos dois
