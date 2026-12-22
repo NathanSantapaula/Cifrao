@@ -4678,7 +4678,7 @@ function basTpcPinta() {
   addEventListener('click', (e) => { if (performance.now() < engole && e.target.closest && e.target.closest('.bas-cf-modo')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 })();
 // troca de tema ou de cor: a página de agora se inclina até o toque e a troca entra quando ela solta a onda, a mesma do aviso que chega (liquid-glass.js). false: sem a onda (quem chama troca direto)
-function basOndaCor(r, troca) { return !!(window.LiquidGlass && LiquidGlass.onda) && !matchMedia('(prefers-reduced-motion: reduce)').matches && LiquidGlass.onda(r.left + r.width / 2, r.top + r.height / 2, troca); }
+function basOndaCor(r, troca, botao) { return !!(window.LiquidGlass && LiquidGlass.onda) && !matchMedia('(prefers-reduced-motion: reduce)').matches && LiquidGlass.onda(r.left + r.width / 2, r.top + r.height / 2, troca, botao); }
 function basTpcAplicar() {
   const s = S.basTpc; if (!s) return; const c = basCf();
   if (!s.k) { c.topo = s.v; c.topoAba = {}; } else { const ta = Object.assign({}, c.topoAba); if (s.v) ta[s.k] = s.v; else delete ta[s.k]; c.topoAba = ta; }
@@ -5086,7 +5086,7 @@ function basAcao(act, ds, el) {
       if (c.acao === 'ingest') { basFechar(); if (typeof abrirIngestao === 'function') abrirIngestao(); return true; }
       basLimpar(); S.basAba = c.acao === 'nav' ? ({ despesas: 'gastos', inv: 'investir', pro: 'investir', cart: 'investir' }[c.view] || 'inicio') : 'inicio'; if (c.mes != null) S.mes = +c.mes; render(); window.scrollTo(0, 0); return true; }
     case 'bas-mes-ir': S.mes = Math.max(0, Math.min(11, +ds.m)); render(); return true;
-    case 'bas-cor': { const troca = () => { definirCor('cor', ds.v); render(); }; if (!basOndaCor(el.getBoundingClientRect(), troca)) troca(); return true; }
+    case 'bas-cor': { const troca = () => { definirCor('cor', ds.v); render(); }; if (!basOndaCor(el.getBoundingClientRect(), troca, el)) troca(); return true; }
     case 'ia-copiar': { const t = iaTxtDe(el); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Resposta copiada.'), () => toast('Não deu para copiar neste aparelho.')); return true; }
     case 'ia-nota': iaNotaMenu(el); return true;
     case 'ia-nota-v': { const m = iaEstado().msgs[+ds.i]; if (m) m.nota = +ds.v; const b = el.closest('.ia-acs').querySelector('[data-act="ia-nota"]'); b.classList.add('on'); b.innerHTML = +ds.v < 0 ? I_IA_DOWN : I_IA_UP; /* depois de avaliar, fica só o polegar escolhido */ el.closest('.ia-nota-m').remove(); toast(+ds.v > 0 ? 'Obrigado! Que bom que ajudou.' : 'Obrigado. Vou melhorar essa resposta.'); return true; }
@@ -5151,7 +5151,7 @@ function basAcao(act, ds, el) {
       // primeiro o céu da chave vira (dia -> noite), depois o app inteiro troca num círculo que abre a partir da chave
       const r = (ceu || el).getBoundingClientRect(); const h = document.documentElement; h.style.setProperty('--vt-x', `${r.left + r.width / 2}px`); h.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
       setTimeout(() => { if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { aplica(); return; }
-        if (basOndaCor(r, aplica)) return; /* a mesma onda do aviso que chega */
+        if (basOndaCor(el.getBoundingClientRect(), aplica, el)) return; /* a mesma onda do aviso que chega, saindo do cartão inteiro */
         h.dataset.vt = 'tema'; const vt = document.startViewTransition(aplica); vt.ready.catch(() => {}); vt.finished.finally(() => { if (h.dataset.vt === 'tema') delete h.dataset.vt; }); }, 650); return true; }
     case 'bas-sair': basSairConfirma(); return true;
     case 'bas-tema': if (ds.v !== 'auto') S.profile.prefs.tema = ds.v; definirTema(ds.v === 'auto' ? 'auto-on' : ds.v); render(); return true;

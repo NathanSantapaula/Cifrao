@@ -7,7 +7,7 @@ import { GLASS_CSS, GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { COHESION } from './engine'
 import { chaves } from './chave'
-import { GATHER, canGather, gatherPage, leanPage } from './glass-gather'
+import { GATHER, canGather, gatherPage } from './glass-gather'
 
 // no app os vidros ficam colados (dias do calendário, botões numa fileira): cada um com a sua forma, sem derreter no vizinho
 COHESION.on = false
@@ -229,25 +229,11 @@ function chegar(el: HTMLElement) {
 
 // A mesma inclinação e onda, a partir de um ponto da tela (troca de tema e de cor). false: não deu (sem WebGL2, reduzir movimento)
 // Com `troca`: a página de agora se inclina primeiro e a troca entra quando ela solta a onda.
-// Só a onda, sem a página se inclinar até o ponto (no botão parecia um funil): a foto da página de agora é tirada,
-// a troca entra e um anel corre do toque para fora levando a página antiga embora.
-function onda(x: number, y: number, troca?: () => void) {
-  if (!canGather()) return false
-  const pg = leanPage({ x, y }, { skip: foraDaFoto })
-  if (!pg) return false
-  const suave = (t: number) => t * t * (3 - 2 * t)
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    pg.still()
-    troca?.()
-    const t0 = performance.now(), dur = GATHER.run
-    const passo = (agora: number) => {
-      const k = Math.min(1, (agora - t0) / dur)
-      pg.ripple(GATHER.peek + (1 - GATHER.peek) * (1 - (1 - k) ** 2.4), (1 - k) ** 1.2 * suave(Math.min(1, (agora - t0) / GATHER.ramp)))
-      if (k < 1) requestAnimationFrame(passo)
-      else pg.end()
-    }
-    requestAnimationFrame(passo)
-  }))
+// A mesma inclinação e onda do aviso, saindo do botão inteiro: ele fica como está (keep) e a página se inclina em volta dele,
+// em vez de afunilar num ponto. A troca entra quando a página solta a onda.
+function onda(x: number, y: number, troca?: () => void, botao?: Element | null) {
+  if (!canGather() || !gatherPage({ x, y }, { skip: foraDaFoto, haze: 40, ...(botao ? { keep: botao } : {}) })) return false
+  if (troca) setTimeout(troca, GATHER.in)
   return true
 }
 
