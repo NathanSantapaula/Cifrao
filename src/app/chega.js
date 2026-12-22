@@ -25,7 +25,7 @@ function chegaAviso(n) {
   const solta = (e) => { if (!preso) return; preso = false; if (moveu && (e.clientY - y0 < -28 || Math.abs(e.clientX - x0) > 90)) return sai(); b.style.translate = ''; conta(); };
   b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('focus', () => clearTimeout(t)); b.addEventListener('blur', conta);
   // efeito do Toast de vidro (liquid-glass.js), com o aviso no desenho dele: a página se inclina até o aviso, ele sobe de dentro dela e a onda corre ao largar; sem WebGL2, só sobe
-  const entra = () => { if (fora) return; el.classList.add('on'); basRetorno('toque'); conta(); };
+  const entra = () => { if (fora) return; el.classList.add('on'); basRetorno('toque'); basSom(n.nivel === 'critico' ? 'serio' : n.grupo === 'conquista' ? 'bom' : 'aviso'); conta(); };
   const espera = window.LiquidGlass ? LiquidGlass.chegar(b) : 0;
   setTimeout(entra, espera);
 }
@@ -101,7 +101,7 @@ function chegaNova(n) {
     <button type="button" class="btn primary lg" ${basIr('novidade', { id: n.id })}>Ver novidade</button><button type="button" class="btn lg chega-n-nao" data-act="bas-gp-fechar">Agora não</button></div>`;
   document.body.appendChild(w); basGpArrastar(w); const f = w.querySelector('.bas-gp-f');
   w._esc = (e) => { if (e.key === 'Escape') return basGastoFechar(); if (e.key !== 'Tab') return; const bs = [...f.querySelectorAll('button')]; e.preventDefault(); bs[(bs.indexOf(document.activeElement) + (e.shiftKey ? bs.length - 1 : 1) + bs.length) % bs.length].focus(); }; addEventListener('keydown', w._esc);
-  basOnda.passa({ left: innerWidth / 2 - 36, top: innerHeight - 72, width: 72, height: 72 }, w, '.chega-n, .toast', (onda) => { if (!w.isConnected || w.classList.contains('sai')) return; w.classList.toggle('espera', onda); w.classList.add('on'); basRetorno('ok'); f.focus({ preventScroll: true }); });
+  basOnda.passa({ left: innerWidth / 2 - 36, top: innerHeight - 72, width: 72, height: 72 }, w, '.chega-n, .toast', (onda) => { if (!w.isConnected || w.classList.contains('sai')) return; w.classList.toggle('espera', onda); w.classList.add('on'); basHaptico(); basSom('nova'); f.focus({ preventScroll: true }); });
 }
 
 /* ---------- quando chega ---------- */

@@ -235,7 +235,7 @@ function notifRefresh(foco) {
 function notifAcao(act, ds) {
   switch (act) {
     case 'notif-toggle': {
-      const abrir = !S.notifOpen; S.notifOpen = abrir; S.notifAnim = abrir;
+      const abrir = !S.notifOpen; S.notifOpen = abrir; S.notifAnim = abrir; if (typeof basSom === 'function') basSom(abrir ? 'ia-abre' : 'fecha');
       if (S.yearOpen) { S.yearOpen = false; render(); } else notifRefresh(abrir ? '.npop' : '.bell');
       return true;
     }

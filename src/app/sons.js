@@ -1,4 +1,6 @@
-/* ---- sons e háptico dos momentos que importam (Web Audio sintetizado, sem arquivos) ----
+/* ---- sons e háptico dos momentos que importam ----
+   Os sons próprios do Cifrão (vidro + massinha, assinatura de duas notas "ci-frão") são arquivos de assets/sons, sintetizados por scripts/sons.py;
+   enquanto um arquivo não chega, ou na retrospectiva (que afina cada nota), vale a versão sintetizada na hora, abaixo.
    Carrega depois de basico.js e basico-org.js: estende basSom com tipos novos e envolve funções globais (não edita o basico). */
 (() => {
   if (typeof basSom !== 'function') return;
@@ -13,12 +15,27 @@
       if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)();
         const cp = AC.createDynamicsCompressor(); cp.threshold.value = -18; cp.ratio.value = 4; cp.connect(AC.destination);
         MESTRE = AC.createGain(); MESTRE.gain.value = 0.55; MESTRE.connect(cp); }
-      if (AC.state === 'suspended') AC.resume();
-      return AC;
+      if (AC.state !== 'running') AC.resume(); // 'interrupted' no iPhone, depois de uma ligação ou do ditado
+      abre(); return AC;
     } catch (e) { return null; }
   }
+  /* arquivos: baixados sem pressa e abertos quando o áudio existe. O mp3 traz um silêncio na frente: a leitura começa no primeiro som (ini) */
+  const BASE = 'assets/sons/', BRUTO = {}, PRONTO = {}; let ALTO = null;
+  const DO_APP = ['ok', 'pago', 'apaga', 'aviso', 'moeda', 'cadeado', 'gasto', 'entrada', 'invest', 'sonho', 'sonho-ok', 'conquista', 'widget'];
+  /* movimentos pequenos (arquivos mi-*): [variações, intervalo mínimo em ms, altura varia sozinha (0 a 1)]. A nota do gráfico segue o valor */
+  const MI = { vidrinho: [1, 45, 0], dente: [3, 34, 1], carta: [3, 70, 1], vira: [1, 200, 0.4], cor: [1, 140, 0], dia: [1, 1500, 0], noite: [1, 1500, 0], 'ia-abre': [1, 900, 0], 'ia-pensa': [1, 700, 1], 'ia-fala': [3, 300, 0], 'ia-ouve': [1, 500, 0],
+    serio: [1, 500, 0], bom: [1, 500, 0], nova: [1, 900, 0], recado: [1, 400, 0], abre: [1, 160, 1], fecha: [1, 160, 1], esconde: [1, 200, 0], mostra: [1, 200, 0], liga: [1, 90, 0], desliga: [1, 90, 0], globo: [1, 1500, 0], estrela: [1, 160, 0.4],
+    pega: [1, 120, 0.4], encaixa: [1, 120, 0.6], cifrao: [3, 120, 1], bolha: [3, 110, 0.6], 'moeda-gira': [1, 1500, 0], erro: [1, 400, 0] };
+  const miArq = (t) => { const n = t === 'moeda-gira' ? 'moeda' : t; return MI[t][0] > 1 ? Array.from({ length: MI[t][0] }, (_, i) => `mi-${n}_${i + 1}`) : [`mi-${n}`]; };
+  DO_APP.push(...Object.keys(MI).flatMap(miArq));
+  const DA_ABERTURA = ['ab-sobe', 'ab-surge', 'ab-salta', 'ab-pousa', 'ab-f0', 'ab-f1', 'ab-f2', 'ab-f3', 'ab-f4', 'ab-f5', 'ab-marca', ...miArq('bolha'), ...miArq('cifrao')];
+  const abre = () => { if (AC) Object.keys(BRUTO).forEach((n) => { const p = BRUTO[n]; delete BRUTO[n]; p.then((d) => d && AC.decodeAudioData(d, (b) => { const c = b.getChannelData(0); let i = 0; while (i < c.length && Math.abs(c[i]) < 0.0006) i++; PRONTO[n] = { b, ini: Math.max(0, i / b.sampleRate - 0.002) }; }, () => {})); }); };
+  const busca = (L) => { if (!ligado()) return; L.forEach((n) => { if (BRUTO[n] || PRONTO[n]) return; BRUTO[n] = fetch(BASE + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null); }); abre(); };
+  window.basSomPrepara = (onde) => busca(onde === 'abertura' ? DA_ABERTURA : DO_APP);
+  function arquivo(n, em, out, alt) { const s = AC.createBufferSource(); s.buffer = PRONTO[n].b; if (alt) s.playbackRate.value = Math.pow(2, alt / 12); if (!ALTO) { ALTO = AC.createGain(); ALTO.gain.value = 0.9; ALTO.connect(AC.destination); } s.connect(out || ALTO); s.start(AC.currentTime + em, PRONTO[n].ini); }
+
   // iOS só libera o áudio dentro de um toque: destrava no primeiro gesto
-  const destrava = () => { const ac = ctx(); if (ac) { const b = ac.createBuffer(1, 1, 22050); const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } };
+  const destrava = () => { const ac = ctx(); if (ac) { const b = ac.createBuffer(1, 1, 22050); const s = ac.createBufferSource(); s.buffer = b; s.connect(ac.destination); s.start(0); } if (S && S.screen === 'app') setTimeout(() => busca(DO_APP), 1200); };
   ['pointerdown', 'touchend', 'keydown'].forEach((ev) => document.addEventListener(ev, destrava, { once: true, capture: true, passive: true }));
 
   const ruido = (ac) => { if (RUIDO) return RUIDO; const n = ac.sampleRate; RUIDO = ac.createBuffer(1, n, n); const d = RUIDO.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; return RUIDO; };
@@ -73,12 +90,53 @@
     conquista: (ac, o, t) => SONS.fanfarra(ac, o, t),
   };
   // toca um som; out = barramento (retrospectiva) ou o mestre; em = atraso em segundos
+  let GRANDE = 0; // instante do último som de momento: o "ok" de salvar não toca junto
   function toca(tipo, em = 0, x, out) {
-    if (!ligado() || !SONS[tipo]) return; const ac = ctx(); if (!ac) return;
+    if (!ligado()) return; const ac = ctx(); if (!ac) return;
+    if (/^ab-/.test(tipo)) { if (ac.state === 'running' && PRONTO[tipo]) arquivo(tipo, em); return; } // sem áudio liberado, a abertura segue muda (senão tudo tocaria junto depois)
+    if (!SONS[tipo] && !PRONTO[tipo]) return;
+    if (/^(gasto|entrada|invest|sonho|sonho-ok|conquista)$/.test(tipo)) GRANDE = performance.now();
+    if (PRONTO[tipo] && !x) { try { arquivo(tipo, em, out); return; } catch (e) { /* cai na versão sintetizada */ } }
+    if (!SONS[tipo]) return;
     try { SONS[tipo](ac, out || MESTRE, ac.currentTime + 0.01 + em, x); } catch (e) { /* sem áudio: segue */ }
   }
+  // movimento pequeno: sorteia a variação (nunca a mesma duas vezes seguidas) e afina. x: { h: 0 a 1 } ou { pts, i } (ponto do gráfico: mais alto = mais agudo) ou { el } (barra com --h)
+  const EM = {}, ANT = {}; let ULTIMO = 0, MIUDO = null;
+  const altura = (x) => { if (x.pts) { const y = x.pts.map((p) => p[1]), a = Math.min(...y), b = Math.max(...y); return b > a ? (b - y[x.i]) / (b - a) : 0.5; } if (x.el) return (parseFloat(x.el.style.getPropertyValue('--h') || (x.el.querySelector('i') || x.el).style.getPropertyValue('--h')) || 0) / 80; return x.h; };
+  function mini(tipo, x) {
+    if (!ligado()) return; const ac = ctx(); const t = performance.now(); const [n, gap, var1] = MI[tipo];
+    if (!ac || ac.state !== 'running' || t - (EM[tipo] || -1e9) < gap) return; const L = miArq(tipo); let k = Math.floor(Math.random() * n); if (n > 1 && k === ANT[tipo]) k = (k + 1) % n; if (!PRONTO[L[k]]) return;
+    EM[tipo] = ULTIMO = t; ANT[tipo] = k; const h = x ? altura(x) : null;
+    if (!MIUDO) { MIUDO = ac.createGain(); MIUDO.gain.value = 1.4; MIUDO.connect(ac.destination); }
+    arquivo(L[k], 0, MIUDO, h != null ? PENTA[Math.round(Math.max(0, Math.min(1, h || 0)) * 10)] : (Math.random() * 2 - 1) * 1.2 * var1);
+  }
   const velhoSom = basSom; // os tipos antigos ficam iguais (toque, volta, ok, pago, apaga)
-  basSom = function (tipo, em, x) { if (SONS[tipo]) return toca(tipo, em || 0, x); return velhoSom.apply(this, arguments); };
+  basSom = function (tipo, em, x) {
+    if (MI[tipo]) return mini(tipo, x);
+    if (tipo !== 'toque' && tipo !== 'volta') ULTIMO = performance.now();
+    if (/^(ok|pago)$/.test(tipo)) { setTimeout(() => { if (performance.now() - GRANDE > 700) toca(tipo); }, 45); return; }
+    if (SONS[tipo] || PRONTO[tipo] || /^ab-/.test(tipo)) return toca(tipo, em || 0, x); return velhoSom.apply(this, arguments); };
+
+  /* ---------- movimentos que passam por uma função só ---------- */
+  const envolve = (nome, som) => { const v = window[nome]; if (typeof v === 'function') window[nome] = function () { const r = v.apply(this, arguments); try { som.apply(null, arguments); } catch (e) { /* sem som */ } return r; }; };
+  // tema e cor (App e computador): claro sobe, escuro desce, e cada cor tem a sua nota, pelo tom dela no círculo
+  const doTema = (n) => basSom(n); // na chave do Modo escuro o som já saiu no toque: o intervalo mínimo não deixa repetir
+  envolve('definirTema', (p) => { if (p === 'light') doTema('dia'); else if (p === 'oled') doTema('noite'); else basSom('cor', 0, { h: 0.4 }); });
+  envolve('definirCor', (campo, v) => { if (campo === 'base') return doTema(v === 'oled' ? 'noite' : 'dia'); const c = [1, 3, 5].map((i) => parseInt(String(v).slice(i, i + 2), 16) / 255), a = Math.max(...c), d = a - Math.min(...c);
+    const tom = !d ? 0 : a === c[0] ? ((c[1] - c[2]) / d + 6) % 6 : a === c[1] ? (c[2] - c[0]) / d + 2 : (c[0] - c[1]) / d + 4; basSom('cor', 0, { h: tom / 12 }); });
+  envolve('definirFundo', () => basSom('cor', 0, { h: 0.3 }));
+  envolve('alternarPrivado', () => basSom(S.privado ? 'esconde' : 'mostra'));
+  ['basPeriodoFechar', 'basGastoFechar'].forEach((n) => { const v = window[n]; if (typeof v === 'function') window[n] = function () { if (document.querySelector(n === 'basGastoFechar' ? '.bas-gp:not(.sai)' : '.bas-pp')) basSom('fecha'); return v.apply(this, arguments); }; });
+  envolve('abAbrir', () => basSom('globo')); envolve('abFechar', () => basSom('fecha')); envolve('abTocar', (a) => { if (a) basSom('vidrinho', 0, { h: Math.random() }); });
+  // recado curto (toast): só quando nada mais tocou junto
+  const recado = () => { const t = performance.now(); setTimeout(() => { if (ULTIMO < t - 500) basSom('recado'); }, 70); }; envolve('toast', recado); envolve('toastAcao', recado);
+  // assistente: bolhas baixas enquanto pensa e duas sílabas quando responde (na conversa por voz quem responde é a voz)
+  let PENSA = 0; const pensa = (on) => { if (on && !PENSA) { let n = 0; const b = () => { if (++n > 7 || !S.ia || !S.ia.pend || document.hidden) return pensa(false); basSom('ia-pensa'); }; PENSA = setInterval(b, 1150); b(); } else if (!on && PENSA) { clearInterval(PENSA); PENSA = 0; } };
+  let IAP = false; envolve('iaRefresh', () => { const p = !!(S.ia && S.ia.pend); if (p === IAP) return; IAP = p; pensa(p); const u = S.ia && S.ia.msgs[S.ia.msgs.length - 1]; if (!p && u && u.de === 'ia' && !document.querySelector('.bas-voz')) basSom('ia-fala'); });
+  // interruptores (o estado lido antes do clique) e controles deslizantes
+  document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('button[role="switch"]'); if (!b || b.disabled || /^bas-(cf-modo|cf-priv|sons)$/.test(b.dataset.act || '')) return; basSom(b.getAttribute('aria-checked') === 'true' ? 'desliga' : 'liga'); }, true);
+  document.addEventListener('change', (e) => { const t = e.target; if (t.matches && t.matches('.wg-sw input')) basSom(t.checked ? 'liga' : 'desliga'); }, true);
+  document.addEventListener('input', (e) => { const t = e.target; if (!t.matches || !t.matches('input[type="range"]')) return; const a = +t.min || 0, b = +(t.max || 100), k = Math.round(((t.value - a) / (b - a || 1)) * 24); if (t._som !== k) { t._som = k; basSom('dente'); } }, true);
 
   /* ---------- háptico ---------- */
   // Android: navigator.vibrate. iPhone (iOS 18+): tocar no <label> de um <input switch> dá um tique; só funciona dentro de um gesto

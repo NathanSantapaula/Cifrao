@@ -145,6 +145,7 @@ html:has(.bv) body::before, html:has(.bv) body::after { display: none !important
 .bvg-v { position: absolute; left: 0; top: 0; display: none; will-change: transform; } .bvg-eu { display: block; }
 .bvg-v img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; }
 .bvg-v img + img { opacity: 0; animation: bvg-pisca 5.2s linear infinite; animation-delay: calc(var(--i) * -1.7s); }
+.bvg-v.toca img + img { opacity: 1; animation: none; }
 @keyframes bvg-pisca { 0%, 96.9% { opacity: 0; } 97%, 99.9% { opacity: 1; } 100% { opacity: 0; } }
 .bvg .cifrao { display: block; width: 100%; height: 100%; font-size: 0; }
 .bvg .cifrao svg { display: block; width: 100%; height: 100%; overflow: visible; }

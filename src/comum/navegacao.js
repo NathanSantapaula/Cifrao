@@ -386,7 +386,7 @@ function topoBuscaDesenhar(inp) {
 function topoBuscaFechar(inp) { if (inp) inp.value = ''; const ul = document.querySelector('.tb-res'); if (ul) ul.remove(); TB.achados = []; const b = document.querySelector('.topo-ic.buscando'); if (b) b.classList.remove('buscando'); }
 // tocar no campo abre o painel do assistente como antes (abertura, Dúvidas, Avisos) sem tirar o cursor do campo: o painel entra ao lado, sem redesenhar o campo
 function topoBuscaAbrirPainel(inp) {
-  if (S.notifOpen) return; const n = inp.closest('.notif'); if (!n) return;
+  if (S.notifOpen) return; const n = inp.closest('.notif'); if (!n) return; basSom('ia-abre');
   S.notifOpen = true; S.notifAnim = true; n.insertAdjacentHTML('beforeend', iaPainelHtml(S.notifs || notifLista())); S.notifAnim = false;
   const b = n.querySelector('.ia-btn'); if (b) b.setAttribute('aria-expanded', 'true'); if (typeof iaDvLigar === 'function') iaDvLigar();
 }

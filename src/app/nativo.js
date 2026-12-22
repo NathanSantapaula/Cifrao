@@ -187,9 +187,9 @@ function nativoTrava() {
   document.body.appendChild(w);
   const h = () => w.querySelector('.cifrao'); const C = window.Cifrao || {}; const ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
   const tit = w.querySelector('#cif-tv-t'); const sub = w.querySelector('#cif-tv-d'); const bt = w.querySelector('.cif-tv-bt');
-  const nervoso = (msg) => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); basVibraSeguro(40);
+  const nervoso = (msg) => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); basVibraSeguro(40); basSom('erro');
     tit.textContent = pin ? 'Código errado' : senha ? 'Senha errada' : 'Hmm, não reconheci'; sub.textContent = msg || (pin ? 'Confira os números e tente de novo.' : senha ? 'Confira e tente de novo.' : rosto ? 'Tente de novo com o Face ID ou o código do iPhone.' : 'Tente de novo com a digital ou a senha do celular.'); };
-  const feliz = () => { w.classList.remove('erro'); w.classList.add('ok'); try { C.bravo(h(), false); } catch (e) { /* sem mascote */ } ex('feliz'); tit.textContent = nome ? `Tudo certo, ${nome}!` : 'Tudo certo!'; sub.textContent = 'Seus números estão aqui.';
+  const feliz = () => { w.classList.remove('erro'); w.classList.add('ok'); try { C.bravo(h(), false); } catch (e) { /* sem mascote */ } ex('feliz'); tit.textContent = nome ? `Tudo certo, ${nome}!` : 'Tudo certo!'; sub.textContent = 'Seus números estão aqui.'; basSom('cadeado');
     try { localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } S.pfTravaOk = true; P.travaLiberada().catch(() => {}); setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); };
   const pedir = () => { if (bt) bt.disabled = true; P.desbloquear().then((r) => { if (bt) bt.disabled = false; if (r && r.ok) feliz(); else if (!pin) nervoso(); }).catch(() => { if (bt) bt.disabled = false; }); };
   w._nervoso = () => nervoso();

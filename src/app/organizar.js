@@ -101,14 +101,14 @@
   // a posição do widget sem o deslocamento do dedo (na página, para não errar quando a tela rola)
   const casa = (s) => { const tr = s.style.translate; s.style.translate = ''; const r = s.getBoundingClientRect(); s.style.translate = tr; return { x: r.left + scrollX, y: r.top + scrollY }; };
   function comeca(s, x, y) {
-    toque = null; engoleClique = true; vibra(8); const r = s.getBoundingClientRect();
+    toque = null; engoleClique = true; vibra(8); basSom('pega'); const r = s.getBoundingClientRect();
     arr = { s, ox: x - r.left, oy: y - r.top, px: x, py: y, h: casa(s), trava: 0, rolar: 0, vel: 0 }; s.classList.add('bas-ed-pega');
   }
   function move() {
     const s = arr.s; const agora = performance.now();
     if (agora > arr.trava) {
       const o = secs().find((x) => { if (x === s) return false; const r = x.getBoundingClientRect(); return arr.px > r.left && arr.px < r.right && arr.py > r.top && arr.py < r.bottom; });
-      if (o) { const depois = secs().indexOf(s) < secs().indexOf(o); flip(() => { if (depois) o.after(s); else o.before(s); solo(); }, s); arr.h = casa(s); arr.trava = agora + 220; vibra(4); }
+      if (o) { const depois = secs().indexOf(s) < secs().indexOf(o); flip(() => { if (depois) o.after(s); else o.before(s); solo(); }, s); arr.h = casa(s); arr.trava = agora + 220; vibra(4); basSom('dente'); }
     }
     s.style.translate = `${arr.px - arr.ox - (arr.h.x - scrollX)}px ${arr.py - arr.oy - (arr.h.y - scrollY)}px`;
     // perto da borda, a página rola sozinha
@@ -117,7 +117,7 @@
   }
   function solta() {
     const s = arr.s; cancelAnimationFrame(arr.rolar); arr = null; s.classList.remove('bas-ed-pega'); s.classList.add('bas-ed-cai'); s.style.translate = '';
-    solo(); setTimeout(() => s.classList.remove('bas-ed-cai'), 320); setTimeout(() => { engoleClique = false; }, 350); salva(); som();
+    solo(); setTimeout(() => s.classList.remove('bas-ed-cai'), 320); setTimeout(() => { engoleClique = false; }, 350); salva(); basSom('encaixa');
   }
 
   document.addEventListener('click', (e) => {
@@ -155,7 +155,7 @@
 
 // Cartão: a pilha dos próximos cartões atrás do atual mostra que dá para passar (tocar ou arrastar passa)
 (() => {
-  const vai = (d) => { try { const ks = basGastoInsts().map((x) => x.k); const t = basPilha()[basPilha().length - 1]; const i = ks.indexOf(t.id); if (ks.length < 2 || i < 0) return; t.id = ks[(i + d + ks.length) % ks.length]; S.basCtDir = d; basSom('toque'); render(); } catch (e) { /* ignora */ } };
+  const vai = (d) => { try { const ks = basGastoInsts().map((x) => x.k); const t = basPilha()[basPilha().length - 1]; const i = ks.indexOf(t.id); if (ks.length < 2 || i < 0) return; t.id = ks[(i + d + ks.length) % ks.length]; S.basCtDir = d; basSom('carta'); render(); } catch (e) { /* ignora */ } };
   // os próximos cartões (até 2) ficam atrás do atual, só a borda direita aparece; tocar na pilha passa para o próximo
   const poe = () => { const c = document.querySelector('.bas-ct2-card'); if (!c || c.parentElement.querySelector('.bas-ct2-pilha')) return; let ks = []; try { ks = basGastoInsts().map((x) => x.k); } catch (e) { return; }
     const i = ks.indexOf(c.dataset.id); const n = ks.length; if (n < 2 || i < 0) return; const nm = (k) => { try { return instDe(k)[1]; } catch (e) { return ''; } };

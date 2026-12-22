@@ -19,6 +19,7 @@ const PF_IC = {
   notif: pfI('<path d="M12 2.8a6.2 6.2 0 0 0-6.2 6.2v3.6L4.2 16.3h15.6l-1.6-3.7V9A6.2 6.2 0 0 0 12 2.8z"/><path class="s" d="M9.3 18h5.4a2.7 2.7 0 0 1-5.4 0z"/>'),
   banco: pfI('<path d="M12 2.4 2.8 7.1v2.2h18.4V7.1z"/><path class="s" d="M5 10.6h2.8v7H5zM10.6 10.6h2.8v7h-2.8zM16.2 10.6H19v7h-2.8z"/><rect x="2.8" y="18.6" width="18.4" height="2.8" rx="1.1"/>'),
   outras: pfI('<path d="M12 2.6c.7 4.8 2.5 6.6 7.3 7.3-4.8.7-6.6 2.5-7.3 7.3-.7-4.8-2.5-6.6-7.3-7.3 4.8-.7 6.6-2.5 7.3-7.3z"/><path class="s" d="M18.6 14.6c.3 2.1 1.1 2.9 3.2 3.2-2.1.3-2.9 1.1-3.2 3.2-.3-2.1-1.1-2.9-3.2-3.2 2.1-.3 2.9-1.1 3.2-3.2z"/>'),
+  sons: pfI('<path class="s" d="M4 9.2h3.6L12.6 5v14l-5-4.2H4z"/><path d="M15.4 8.6a4.8 4.8 0 0 1 0 6.8l1.4 1.4a6.8 6.8 0 0 0 0-9.6zM18.2 5.8a8.8 8.8 0 0 1 0 12.4l1.4 1.4a10.8 10.8 0 0 0 0-15.2z"/>'),
   beta: pfI('<path class="s" d="M9.2 3.4h5.6v5.4l5.1 9.2A2.2 2.2 0 0 1 18 21.3H6a2.2 2.2 0 0 1-1.9-3.3l5.1-9.2z"/><path d="M6.7 14.2h10.6l2.6 3.8A2.2 2.2 0 0 1 18 21.3H6a2.2 2.2 0 0 1-1.9-3.3z"/><rect x="7.8" y="2" width="8.4" height="2.4" rx="1.2"/>'),
   cadeado: pfI('<path class="s" d="M7.3 10.4V7.6a4.7 4.7 0 0 1 9.4 0v2.8h-2.4V7.6a2.3 2.3 0 0 0-4.6 0v2.8z"/><rect x="4.4" y="10.2" width="15.2" height="11.2" rx="3.2"/>'),
   escudo: pfI('<path class="s" d="M12 2.4 4.4 5.5v6.1c0 4.7 3.1 8.5 7.6 10 4.5-1.5 7.6-5.3 7.6-10V5.5z"/><path d="m10.8 15.6-3.3-3.3 1.6-1.6 1.7 1.7 4.1-4.1 1.6 1.6z"/>'),
@@ -89,6 +90,7 @@ function basPerfil() {
     pfLi(basIr('pf-conexoes'), PF_IC.banco, 'Conexões', of ? `${pfQtd(of, 'banco conectado', 'bancos conectados')} · outras contas` : 'Open Finance, outras contas e anotar gastos'),
     pfLi(basIr('config-not'), PF_IC.notif, 'Notificações', c.push ? pfQtd(Object.values(c.avisos).filter(Boolean).length, 'aviso ligado', 'avisos ligados') : 'Pausadas'),
     pfLi(basIr('config-id'), PF_IC.idioma, 'Idioma', null, `<span class="pp-val" translate="no">${esc(((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1]).replace(/\s*\(.*\)/, ''))}</span>${PF_CHEV}`),
+    pfLi('', PF_IC.sons, 'Sons', 'Ao salvar, investir, conquistar e nos avisos', sw('bas-sons', p.prefs.sons !== false, 'Sons')),
     pfLi('', PF_IC.beta, 'Recursos beta', 'Teste novidades antes de todo mundo', sw('pf-beta', !!p.prefs.beta, 'Recursos beta')),
     basEscolhe() ? pfLi('', PF_IC.icone, 'Versão do Cifrão', `${BAS_NOMES.basico} no celular · ${BAS_NOMES.completo} no computador`, '') + `<li class="pp-troca">${basTrocaHtml()}</li>` : ''
   ]);

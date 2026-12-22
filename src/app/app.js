@@ -325,7 +325,7 @@ function basAbrir(t, o) {
   if (t === 'periodo') { basPeriodoPop(); return; }
   if (t === 'gasto-ver' && o && o.id) { basGastoPop(o.id, o.op === 'conta', o.modo); return; }
   if (document.querySelector('.bas-gp')) { document.querySelector('.bas-gp').remove(); }
-  basPilha().push(Object.assign({ t, volta: window.scrollY }, o)); history.pushState({ bas: basPilha().length }, ''); basSom('toque');
+  basPilha().push(Object.assign({ t, volta: window.scrollY }, o)); history.pushState({ bas: basPilha().length }, ''); basSom(t === 'ia' || t === 'voz' ? 'ia-abre' : 'toque');
   if (t === 'ia') basIaOrigem();
   basTransicao(t === 'ia' ? 'ia' : t === 'cartao-estilo' ? 'cc' : t === 'cartoes' ? 'ccv' : 'vai', () => { render(); window.scrollTo(0, 0); const f = $('#view [data-foco]'); if (f && matchMedia('(pointer: coarse)').matches === false) f.focus({ preventScroll: true }); });
 }
@@ -395,7 +395,7 @@ function basPeriodoPop() {
   document.querySelector('.bas-pp')?.remove();
   const w = document.createElement('div'); w.className = 'bas-pp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Período');
   w.innerHTML = `<button class="bas-pp-fundo" data-act="bas-pp-fechar" aria-label="Fechar"></button><div class="bas-pp-f"><i class="bas-pp-alca" aria-hidden="true"></i><header class="bas-pp-h"><b>${famAtiva() ? 'Filtrar' : 'Período'}</b><button class="bas-pp-x" data-act="bas-pp-fechar" aria-label="Fechar">${I.x}</button></header><div class="bas-pp-c">${basPeriodoCorpo()}</div></div>`;
-  document.body.appendChild(w); basSom('toque'); w._esc = (e) => { if (e.key === 'Escape') basPeriodoFechar(); }; addEventListener('keydown', w._esc); requestAnimationFrame(() => w.classList.add('on'));
+  document.body.appendChild(w); basSom('abre'); w._esc = (e) => { if (e.key === 'Escape') basPeriodoFechar(); }; addEventListener('keydown', w._esc); requestAnimationFrame(() => w.classList.add('on'));
 }
 function basPeriodoFechar() { const w = document.querySelector('.bas-pp'); if (!w) return; S.basPerIni = null; removeEventListener('keydown', w._esc); w.classList.remove('on'); setTimeout(() => w.remove(), 300); }
 const basPeriodoRepinta = () => { const c = document.querySelector('.bas-pp .bas-pp-c'); if (c) c.innerHTML = basPeriodoCorpo(); if (document.querySelector('.bas-filt .bas-filt-c')) basFiltroRepinta(); };
@@ -446,7 +446,7 @@ function basFolha(tit, html, cls) {
   document.querySelector('.bas-pp')?.remove();
   const w = document.createElement('div'); w.className = `bas-pp${cls ? ` ${cls}` : ''}`; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', tit);
   w.innerHTML = `<button class="bas-pp-fundo" data-act="bas-pp-fechar" aria-label="Fechar"></button><div class="bas-pp-f"><i class="bas-pp-alca" aria-hidden="true"></i><header class="bas-pp-h"><b>${esc(tit)}</b><button class="bas-pp-x" data-act="bas-pp-fechar" aria-label="Fechar">${I.x}</button></header><div class="bas-pp-c">${html}</div></div>`;
-  document.body.appendChild(w); basSom('toque'); w._esc = (e) => { if (e.key === 'Escape') basPeriodoFechar(); }; addEventListener('keydown', w._esc); requestAnimationFrame(() => w.classList.add('on'));
+  document.body.appendChild(w); basSom('abre'); w._esc = (e) => { if (e.key === 'Escape') basPeriodoFechar(); }; addEventListener('keydown', w._esc); requestAnimationFrame(() => w.classList.add('on'));
 }
 // Adicione widgets: a prévia real de cada widget que ainda não está na tela, no tamanho em que ele entra, separados por grupo
 function basGaleria() {
@@ -599,7 +599,7 @@ document.addEventListener('click', (e) => { const b = e.target.closest('.bas-fr-
   else im.forEach((i) => { const at = (i.src.match(/emoji\/([\w-]+)\.png/) || [])[1]; const prox = BAS_EMOS[(BAS_EMOS.indexOf(at) + 1 + Math.floor(Math.random() * 6)) % BAS_EMOS.length];
     i.animate([{ transform: 'rotate(0) scale(1)' }, { transform: 'rotate(200deg) scale(.3)', offset: .45 }, { transform: 'rotate(360deg) scale(1)' }], { duration: 440, easing: 'ease-out' });
     setTimeout(() => { i.src = `assets/img/emoji/${prox}.png`; }, 200); });
-  try { basSom('toque'); } catch (er) { /* ignora */ } });
+  try { basSom('cifrao'); } catch (er) { /* ignora */ } });
 function basFraseHtml() {
   if (S.basFraseN == null) S.basFraseN = Math.floor(Math.random() * BAS_FRASES.length);
   const [cls, L] = BAS_FRASES[S.basFraseN];
@@ -629,7 +629,7 @@ function basCifTopo() {
   const n = document.querySelector('.bas-noite'); if (!n || !n.querySelector('.bas-fr')) return;
   let c = n.querySelector(':scope > .bas-fr-cif'); if (!c) { c = document.createElement('span'); c.className = 'bas-fr-cif'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<span class="cifrao"></span>'; n.appendChild(c);
     c.addEventListener('click', () => { const E = ['festa', 'piscadela', 'giro', 'cambalhota', 'gelatina', 'cocegas', 'danca', 'animado', 'carinho', 'feliz'];
-      try { window.Cifrao.expressao(c.firstChild, E[Math.floor(Math.random() * E.length)]); basSom('toque'); } catch (e) { /* ignora */ } }); }
+      try { window.Cifrao.expressao(c.firstChild, E[Math.floor(Math.random() * E.length)]); basSom('cifrao'); } catch (e) { /* ignora */ } }); }
   basCifVazia();
   if (!window.basCifTopoOn) { window.basCifTopoOn = 1; addEventListener('scroll', basCifVazia, { passive: true }); }
 }
@@ -717,7 +717,7 @@ function basGastos() {
 function basArco(el) {
   const box = document.querySelector('.bas-roda'); if (!box) return; const area = el.dataset.area;
   if (box.dataset.sel === area) { basAbrir('categoria', { area }); return; }
-  box.dataset.sel = area; box.classList.add('sel'); basSom('toque');
+  box.dataset.sel = area; box.classList.add('sel'); basSom('vidrinho', 0, { h: 1 - [...document.querySelectorAll('.bas-arco')].findIndex((x) => x.dataset.area === area) / 8 });
   document.querySelectorAll('.bas-arco, .bas-leg button').forEach((x) => x.classList.toggle('on', x.dataset.area === area));
   const c = box.querySelector('.bas-roda-cat'); c.querySelector('[data-r="n"]').textContent = area; c.querySelector('[data-r="v"]').textContent = el.dataset.v; c.querySelector('[data-r="p"]').textContent = `${el.dataset.p} dos gastos`;
 }
@@ -787,7 +787,7 @@ function basEvLigar() {
   const k0 = k.textContent; const v0 = v.innerHTML; let ult = -1; const corEm = (i) => { const c0 = basEvCor(pts[i][0] / W); ev.style.setProperty('--ev-cor', /^(azul|tema)?$/.test(document.documentElement.dataset.topo || '') ? c0 : `color-mix(in srgb, ${c0} 20%, var(--bas-ciano-1))`); }; // nas outras cores, o cursor puxa para o brilho da cor const topo = pts.reduce((b, p, n) => (p[1] < pts[b][1] ? n : b), 0);
   const mover = (e) => { const r = g.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * W; let i = 0; pts.forEach((p, n) => { if (Math.abs(p[0] - x) < Math.abs(pts[i][0] - x)) i = n; });
     if (i === ult) return; ult = i; const L = (pts[i][0] / W) * 100; ponto.style.left = L + '%'; ponto.style.top = (pts[i][1] / H) * 100 + '%'; guia.style.left = L + '%'; guia.style.top = (pts[i][1] / H) * 100 + '%'; ev.classList.add('arrasta'); corEm(i);
-    k.textContent = `Patrimônio em ${dd[i][0]}`; v.textContent = dd[i][1]; basSom('toque'); ponto.classList.toggle('topo', i === topo); if (i === topo) basVibra(14); };
+    k.textContent = `Patrimônio em ${dd[i][0]}`; v.textContent = dd[i][1]; if (e.buttons) basSom('vidrinho', 0, { pts, i }); ponto.classList.toggle('topo', i === topo); if (i === topo) basVibra(14); };
   const l0 = ponto.style.left; const t0 = ponto.style.top; const soltar = () => { ev.classList.remove('arrasta'); ult = -1; k.textContent = k0; v.innerHTML = v0; ponto.style.left = guia.style.left = l0; ponto.style.top = guia.style.top = t0; corEm(pts.length - 1); };
   corEm(pts.length - 1);
   g.addEventListener('pointerdown', (e) => { g.setPointerCapture(e.pointerId); mover(e); }); g.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') mover(e); });
@@ -1138,7 +1138,7 @@ function basAv3Pilha(el, e) {
    puxando mais, o Limpar cresce e ocupa o espaço; soltando lá (ou num gesto rápido), o aviso sai e some da lista. */
 function basAv3Limpar(li) {
   if (!li || li.dataset.saindo) return; li.dataset.saindo = '1'; basAv3Cif('susto'); basAv3Cif('piscadela', 900); const c = li.querySelector('.bas-av3-c'); const W = li.offsetWidth;
-  c.style.transition = 'transform .28s cubic-bezier(.4, 0, .9, .6)'; c.style.transform = `translateX(${-W - 40}px)`; li.classList.add('limpo'); basSom('toque');
+  c.style.transition = 'transform .28s cubic-bezier(.4, 0, .9, .6)'; c.style.transform = `translateX(${-W - 40}px)`; li.classList.add('limpo'); basSom('fecha');
   li.style.height = `${li.offsetHeight}px`; requestAnimationFrame(() => { li.style.transition = 'height .32s cubic-bezier(.2,.9,.2,1) .18s, margin .32s ease .18s, opacity .2s ease .18s'; li.style.height = '0px'; li.style.marginTop = '-10px'; li.style.opacity = '0'; });
   setTimeout(() => { const id = li.dataset.id; li.remove(); notifMarcar('ocultas', [id]); notifMarcar('lidas', [id]); if (!document.querySelector('.bas-av3-sw')) render(); }, 560);
 }
@@ -1182,7 +1182,7 @@ function basAv3Opcoes(id) {
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
     <p class="bas-av3-ot"><b>${esc(n.titulo || 'Aviso')}</b><small>${esc(n.texto || '')}</small></p>
     <div class="bas-av3-ol">${n.cta ? it('bas-av3-opc-ir', '<path d="M7 17 17 7M9 7h8v8"/>', esc(n.cta.rotulo || 'Abrir')) : ''}${waDigits() ? `<a class="bas-av3-oi wa" href="${esc(notifWa(n))}" ${ext}>${NOTIF_WA_IC}<span>Falar com o ${esc(primeiroNome())} sobre isto</span></a>` : ''}${it('bas-av3-opc-lida', n.lida ? '<circle cx="12" cy="12" r="4"/>' : '<path d="m5 12.5 4.5 4.5L19 7.5"/>', n.lida ? 'Marcar como não lido' : 'Marcar como lido')}${it('bas-av3-opc-limpa', '<path d="M6 6l12 12M18 6 6 18"/>', 'Limpar este aviso', 'neg')}</div></div>`;
-  document.body.appendChild(w); basSom('toque'); basGpArrastar(w); requestAnimationFrame(() => w.classList.add('on')); basAv3Cif('curioso');
+  document.body.appendChild(w); basSom('abre'); basGpArrastar(w); requestAnimationFrame(() => w.classList.add('on')); basAv3Cif('curioso');
 }
 // marcar como lidos: os novos descem e somem na pilha, depois a tela se refaz
 function basAv3Lidos() {
@@ -1370,7 +1370,7 @@ function basIaxLigar() {
   basCifStI = 0; basCifStT = setTimeout(() => basCifFala(basCifDicas()[basCifStI++], true), 3500);
   // ditando pelo microfone: ele vira o balão que escuta (com a mão na orelha) e segue escutando até o ditado acabar
   const fm = tela.querySelector('.bas-iax-f'); if (fm) { let ouve = 0; new MutationObserver(() => { const on = fm.classList.contains('ditando'); if (on && !ouve) { acorda(); basCifFala('Estou ouvindo…'); const vez = () => { if (!fm.classList.contains('ditando') || !fm.isConnected) { ouve = 0; return; } basCifFaz(ouve ? 'balao-ouve' : 'chat-escuta'); ouve = setTimeout(vez, 1500); }; vez(); } }).observe(fm, { attributes: true, attributeFilter: ['class'] }); }
-  const selo = tela.querySelector('.bas-iax-orb'); if (selo) selo.addEventListener('click', () => { acorda(); basCifFala(['Oi!', 'Hehe', 'Faz cócegas', 'Estou aqui'][basCifVez++ % 4]); });
+  const selo = tela.querySelector('.bas-iax-orb'); if (selo) selo.addEventListener('click', () => { acorda(); basSom('cifrao'); basCifFala(['Oi!', 'Hehe', 'Faz cócegas', 'Estou aqui'][basCifVez++ % 4]); });
   const inp = tela.querySelector('.bas-iax-f input'); let ult = 0;
   if (inp) {
     inp.addEventListener('focus', () => { basCifOlha(inp, .6); basCifFaz('chat-escuta'); acorda(); basCifFala('Estou ouvindo'); });
@@ -1484,7 +1484,7 @@ function basGastoPop(id, conta, mm) {
       ${l.estorno ? '' : `<div class="bas-gp-nums"><div class="card"><small>Peso no mês</small><b>${Math.round(parte * 100)}%</b><span>do total de ${MES_LONGO[m].toLowerCase()}</span></div><div class="card"><small>${l.conta && l.parcela ? 'Parcelas' : l.conta ? 'Meses' : 'Compras'}</small><b>${vz.v}</b><span>${vz.c}</span></div></div>`}
       <div class="bas-gp-as">${l.conta ? '' : `<button data-act="bas-estorno" data-id="${esc(l.id)}">${l.estorno ? 'Desfazer estorno' : 'Foi estornado'}</button>`}<button ${l.conta ? basIr('conta', { id: l.id }) : basIr('gasto', { id: l.id })}>${I.edit}Editar</button><button ${basIr('categoria', { area: l.area })}>${I_RAIOX}Ver a categoria</button></div>
     </div>`;
-  document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
+  document.body.appendChild(w); basSom('abre'); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   requestAnimationFrame(() => w.classList.add('on'));
 }
@@ -1569,7 +1569,7 @@ function basFiltroPop() {
   const w = document.createElement('div'); w.className = 'bas-gp bas-filt'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Filtros');
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
     <h3 class="bas-filt-h">Filtros</h3><div class="bas-filt-c">${basFiltroCorpo()}</div></div>`;
-  document.body.appendChild(w); basSom('toque'); basGpArrastar(w); requestAnimationFrame(() => w.classList.add('on'));
+  document.body.appendChild(w); basSom('abre'); basGpArrastar(w); requestAnimationFrame(() => w.classList.add('on'));
 }
 // muda a tela de trás e redesenha só o miolo da folha (sem fechar nem piscar)
 function basFiltroRepinta() { render(); const c = document.querySelector('.bas-filt .bas-filt-c'); if (c) { const y = c.closest('.bas-gp-f').scrollTop; c.innerHTML = basFiltroCorpo(); c.closest('.bas-gp-f').scrollTop = y; } }
@@ -1858,7 +1858,7 @@ function basSelAcao(act, ds, el) {
   let tm = null; let ini = null; let pegou = false; const alvo = (e) => e.target.closest && e.target.closest('#view [data-sel-lista] [data-lanc]');
   const cancela = () => { clearTimeout(tm); tm = null; };
   addEventListener('pointerdown', (e) => { pegou = false; const b = alvo(e); if (!b || e.button) return; ini = [e.clientX, e.clientY]; cancela();
-    tm = setTimeout(() => { tm = null; if (!b.isConnected) return; pegou = true; S.basSel = { k: basSelK(), ids: [b.dataset.lanc] }; basHaptico(); basSom('toque'); render(); }, 450); }, { passive: true });
+    tm = setTimeout(() => { tm = null; if (!b.isConnected) return; pegou = true; S.basSel = { k: basSelK(), ids: [b.dataset.lanc] }; basHaptico(); basSom('pega'); render(); }, 450); }, { passive: true });
   addEventListener('pointermove', (e) => { if (tm && Math.hypot(e.clientX - ini[0], e.clientY - ini[1]) > 10) cancela(); }, { passive: true });
   addEventListener('pointerup', cancela); addEventListener('pointercancel', cancela);
   addEventListener('click', (e) => { if (pegou) { pegou = false; e.preventDefault(); e.stopPropagation(); } }, true);
@@ -1931,7 +1931,7 @@ function basProvPop(id, de, ate) {
     <ul class="bas-pp-ls">${ms.map((m) => partes(m).map(([k, v]) => `<li><span><b>${esc(cap(MES_LONGO[m]))}</b><small>${dia(m) ? `Caiu em ${dia(m)}` : 'Dia não informado'}</small></span>${k ? orgPillK(k) : org(m)}<b class="bas-pp-mv">${basCent(v)}</b></li>`).join('')).join('')}</ul>
     <div class="bas-pp-o"><small>De onde veio</small>${ehOf ? `<button type="button" class="org-at-o org-at-lk2" data-act="bas-pp-of" aria-label="Abrir Contas conectadas">${fonte}<svg class="bas-pp-ir" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>` : `<div class="org-at-o">${fonte}</div>`}</div>
     <div class="bas-gp-as"><button ${basIr('ativo', { id: a.id })}>${I_RAIOX}Ver o ativo</button><button ${basIr('provento', { id: a.id })}>${I.edit}Editar</button></div></div>`;
-  document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
+  document.body.appendChild(w); basSom('abre'); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   requestAnimationFrame(() => w.classList.add('on'));
 }
@@ -2030,7 +2030,7 @@ function basCtwLigar() {
     const t = q('[data-ctw-t]'); t.hidden = !(d && d.t); t.textContent = d ? d.t : ''; t.className = d ? d.tk : '';
     const pg = w.closest('.bas-pg'); if (pg) { pg.querySelectorAll('.bas-ct-vis, .bas-ct-al:not(.bas-ct-so)').forEach((x) => { x.hidden = !!d; });
       pg.querySelectorAll('[data-ctw-lista]').forEach((x) => { x.hidden = +x.dataset.ctwLista !== i; }); const h = pg.querySelector('[data-ctw-h]'); if (h) h.textContent = d ? d.n : 'Minha carteira'; }
-    if (typeof basSom === 'function') basSom('toque'); if (typeof basVibra === 'function') basVibra(8); };
+    if (typeof basSom === 'function') basSom('vidrinho', 0, { h: i < 0 ? 0 : 1 - i / 8 }); if (typeof basVibra === 'function') basVibra(8); };
   const toca = (i) => vai(i === sel ? -1 : i); // tocar de novo na mesma parte volta ao anel inteiro
   w.addEventListener('click', (e) => { const g = e.target.closest('.bas-ctw-s'); const b = e.target.closest('[data-ctw-i]'); if (g) toca(+g.dataset.i); else if (b) toca(+b.dataset.ctwI); });
   w.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') vai((sel + 1) % D.length); else if (e.key === 'ArrowLeft') vai((sel - 1 + D.length) % D.length); else if (e.key === 'Enter' && e.target.matches('.bas-ctw-s')) toca(+e.target.dataset.i); });
@@ -2429,7 +2429,7 @@ function basRecAplicar(el) {
 
 /* ---- sons e transições: efeitos curtos gerados no aparelho (Web Audio, sem arquivos), só nos momentos que importam ---- */
 let BAS_AC = null;
-const basSomLigado = () => false; // sons desligados a pedido do Nathan (o efeito continua em basSom, caso volte)
+const basSomLigado = () => false; // o clique de cada toque segue mudo, a pedido do Nathan; os sons dos momentos (sons.js) têm o interruptor em Perfil › Preferências
 // tipos: toque (trocar de aba, abrir tela), ok (salvar), pago (conta paga, investimento), apaga (excluir), volta (voltar)
 function basSom(tipo) {
   if (!basSomLigado()) return;
@@ -2656,7 +2656,7 @@ function basUltPop(id = 'bas-ult-tpl', tit = 'Todos os gastos', sub0) {
   const fechar = () => { document.removeEventListener('keydown', tecla); el.classList.add('sai'); setTimeout(() => el.remove(), 240); };
   const tecla = (e) => { if (e.key === 'Escape') fechar(); };
   el.addEventListener('click', (e) => { if (e.target === el || e.target.closest('[data-pop="x"]')) fechar(); else if (e.target.closest('[data-act]')) { document.removeEventListener('keydown', tecla); setTimeout(() => el.remove(), 0); } });
-  document.addEventListener('keydown', tecla); document.body.appendChild(el); basSom('toque'); return el;
+  document.addEventListener('keydown', tecla); document.body.appendChild(el); basSom('abre'); return el;
 }
 // extrato do ativo: no topo, o resumo do período em vidro (líquido aplicado, a curva do acumulado e uma leitura); embaixo, pílulas de tipo e a lista por ano
 function basMovPop() {
@@ -2723,7 +2723,7 @@ function basCtLigar() {
   c.addEventListener('pointerdown', (e) => { x0 = e.clientX; dx = 0; c.setPointerCapture(e.pointerId); c.classList.add('arrasta'); });
   c.addEventListener('pointermove', (e) => { if (x0 == null) return; dx = e.clientX - x0; c.style.setProperty('--dx', `${ks.length > 1 ? dx : dx * 0.25}px`); });
   const solta = () => { if (x0 == null) return; x0 = null; c.classList.remove('arrasta'); const n = ks.length < 2 || Math.abs(dx) <= 70 ? -1 : (i + (dx < 0 ? 1 : -1) + ks.length) % ks.length; // em loop: depois do último vem o primeiro
-    if (n >= 0) { basSom('toque'); const t = basPilha()[basPilha().length - 1]; t.id = ks[n]; S.basCtDir = dx < 0 ? 1 : -1; render(); window.scrollTo(0, 0); } else c.style.setProperty('--dx', '0px'); };
+    if (n >= 0) { basSom('carta'); const t = basPilha()[basPilha().length - 1]; t.id = ks[n]; S.basCtDir = dx < 0 ? 1 : -1; render(); window.scrollTo(0, 0); } else c.style.setProperty('--dx', '0px'); };
   c.addEventListener('pointerup', solta); c.addEventListener('pointercancel', solta);
 }
 // a logo do banco usa máscara CSS; dentro da roleta 3D o Safari às vezes não a pinta (pisca ou fica branca).
@@ -2755,7 +2755,7 @@ function basRcLigar() {
       const ad = Math.abs(d); const t = `perspective(900px) translateZ(${(-210 - Math.min(ad, 1.5) * 90).toFixed(1)}px) rotateX(${(d * 25).toFixed(2)}deg) translateZ(210px) scale(${(1 - Math.min(ad, 1.5) * .02).toFixed(3)}) translate(-50%, -50%)`; // a perspectiva vai em cada cartão (origem no centro do palco): no Safari um cartão às vezes saía do 3D do palco e aparecia achatado // os de trás recuam inteiros: no Safari a ordem é pela profundidade real, não pelo z-index
       const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = 50 - Math.round(ad * 10); e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', ad.toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : ''; e.classList.toggle('frente', ad < 0.5);
     });
-    if (k !== atual) { atual = k; S.basRolAt = k; inf.forEach((n, i) => n.classList.toggle('on', i === k)); pts.forEach((x, i) => x.classList.toggle('on', i === k)); if (num) num.textContent = String(k + 1).padStart(2, '0'); f.style.setProperty('--g', it[k].style.getPropertyValue('--cb') || 'var(--accent)'); }
+    if (k !== atual) { if (atual >= 0) basSom('carta'); atual = k; S.basRolAt = k; inf.forEach((n, i) => n.classList.toggle('on', i === k)); pts.forEach((x, i) => x.classList.toggle('on', i === k)); if (num) num.textContent = String(k + 1).padStart(2, '0'); f.style.setProperty('--g', it[k].style.getPropertyValue('--cb') || 'var(--accent)'); }
   };
   // mola até o alvo (amortecida, sem quicar demais)
   let alvo = p, vel = 0, raf = 0, tAnt = 0;
@@ -2842,7 +2842,7 @@ function basAhLigar() {
     pg.querySelectorAll('[data-ahk]').forEach((e) => { e.innerHTML = v[e.dataset.ahk]; if (e.dataset.ahk === 'sob') e.classList.toggle('neg', !!v.neg); });
     const vt = pg.querySelector('[data-act="bas-ah-ano-todo"]'); if (vt) vt.hidden = m == null; };
   const pega = (e) => { const r = g.getBoundingClientRect(); const i = Math.max(0, Math.min(11, Math.floor(((e.clientX - r.left) / r.width) * 12)));
-    const m = ms.reduce((b, x) => (Math.abs(x - i) < Math.abs(b - i) ? x : b), ms[0]); if (m !== atual) { mostra(m); if (typeof basVibra === 'function') basVibra(); } };
+    const m = ms.reduce((b, x) => (Math.abs(x - i) < Math.abs(b - i) ? x : b), ms[0]); if (m !== atual) { mostra(m); basSom('vidrinho', 0, { h: m / 11 }); if (typeof basVibra === 'function') basVibra(); } };
   g.addEventListener('pointerdown', (e) => { arr = true; try { g.setPointerCapture(e.pointerId); } catch (x) { /* sem captura */ } pega(e); });
   g.addEventListener('pointermove', (e) => { if (arr) pega(e); });
   ['pointerup', 'pointercancel'].forEach((t) => g.addEventListener(t, () => { arr = false; }));
@@ -2856,7 +2856,7 @@ function basHlLigar() {
     const mostra = (e) => { const r = g.getBoundingClientRect(); const xv = ((e.clientX - r.left) / r.width) * W; let i = 0; pts.forEach((q, k) => { if (Math.abs(q[0] - xv) < Math.abs(pts[i][0] - xv)) i = k; });
       if (i === ultI) return; ultI = i; const xp = (pts[i][0] / W) * 100; const yp = (pts[i][1] / H) * 100;
       guia.style.left = xp + '%'; g.classList.add('ativo'); dots.forEach((d, k) => d.classList.toggle('on', k === i));
-      tip.innerHTML = tips[i]; tip.hidden = false; tip.style.left = Math.min(78, Math.max(22, xp)) + '%'; tip.style.top = Math.max(0, yp - 6) + '%'; tip.classList.toggle('topo', i === topo); if (i === topo) basVibra(14); };
+      tip.innerHTML = tips[i]; tip.hidden = false; tip.style.left = Math.min(78, Math.max(22, xp)) + '%'; tip.style.top = Math.max(0, yp - 6) + '%'; tip.classList.toggle('topo', i === topo); if (i === topo) basVibra(14); if (e.buttons) basSom('vidrinho', 0, { pts, i }); };
     g.addEventListener('pointerdown', (e) => { try { g.setPointerCapture(e.pointerId); } catch (er) { /* sintético */ } ultI = -1; mostra(e); });
     g.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || g.hasPointerCapture && g.hasPointerCapture(e.pointerId)) mostra(e); });
     g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { g.classList.remove('ativo'); tip.hidden = true; ultI = -1; } });
@@ -3217,7 +3217,7 @@ function basMedalhaLigar() {
     va += ((alvo - a) * 160 - va * 18) * dt; a += va * dt; t += -t * Math.min(1, dt * 9); pinta(); // mola com leve balanço (amortecimento ~0.7)
     if (Math.abs(alvo - a) > 0.08 || Math.abs(va) > 0.5 || Math.abs(t) > 0.08) raf = requestAnimationFrame(mola); else { a = alvo; t = 0; pinta(); raf = 0; } };
   const ir = (novo, vel) => { alvo = novo; if (vel != null) va = vel; if (calmo) { a = alvo; t = 0; pinta(); return; } if (!raf) { tq = 0; raf = requestAnimationFrame(mola); } };
-  const virar = () => { ir((Math.round(a / 180) + 1) * 180, 0); basSom('toque'); basVibra(8); };
+  const virar = () => { ir((Math.round(a / 180) + 1) * 180, 0); basSom('vira'); basVibra(8); };
   w.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); raf = 0; w.setPointerCapture(e.pointerId); g = { x: e.clientX, y: e.clientY, a, t, h: [[e.clientX, e.timeStamp]], mov: false }; });
   w.addEventListener('pointermove', (e) => { if (!g) return; const dx = e.clientX - g.x; const dy = e.clientY - g.y; if (!g.mov && Math.hypot(dx, dy) > 8) g.mov = true; if (!g.mov) return;
     a = g.a + dx * 0.75; t = Math.max(-28, Math.min(28, g.t - dy * 0.3)); g.h.push([e.clientX, e.timeStamp]); if (g.h.length > 6) g.h.shift(); pinta(); });
@@ -3721,7 +3721,7 @@ function basVozLigar() {
     espera(); };
   const ouvir = () => {
     if (!SR) { est('parado', 'Este aparelho não liberou a fala no navegador. Use o teclado para escrever.'); return; }
-    if (fala) { try { fala.cancel(); fala.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* sem voz */ } } // no iPhone a voz precisa de um toque para ser liberada
+    basSom('ia-ouve'); if (fala) { try { fala.cancel(); fala.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* sem voz */ } } // no iPhone a voz precisa de um toque para ser liberada
     if (typeof vozNeuralDestravar === 'function') { vozNeuralParar(); vozNeuralDestravar(); }
     const rec = new SR(); basVozAtivo = rec; rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; fim = '';
     rec.onstart = () => { ouvindo = true; est('ouvindo', 'Estou ouvindo…'); { const escuta = () => { if (!ouvindo || !w.isConnected) return; cif('escuta'); setTimeout(escuta, 1700); }; setTimeout(escuta, 300); } t.innerHTML = '<span class="cm">Pode falar</span>'; num.hidden = true; cta.innerHTML = ''; cif('curioso'); basVibra(12); };
@@ -4086,7 +4086,7 @@ function basAtLigar() {
   const mover = (e) => { const r = g.getBoundingClientRect(); const lin = g.dataset.m === 'l' && dd.length > 1; const fx = (e.clientX - r.left) / (r.width * 0.84);
     const i = Math.max(0, Math.min(dd.length - 1, lin ? Math.round(fx * (dd.length - 1)) : Math.floor(fx * dd.length))); if (i === ult) return; ult = i;
     mira.style.left = (lin ? (i / (dd.length - 1)) * 84 : ((i + 0.5) / dd.length) * 84) + '%'; g.classList.add('arrasta'); g.querySelectorAll('.bas-at-v').forEach((x, n) => x.classList.toggle('sel', n === i));
-    k.textContent = `Posição em ${dd[i][0]}`; v.innerHTML = dd[i][1]; s.innerHTML = `<span class="bas-at-mvs ${dd[i][3]}">${esc(dd[i][2])}</span>`; basSom('toque'); };
+    k.textContent = `Posição em ${dd[i][0]}`; v.innerHTML = dd[i][1]; s.innerHTML = `<span class="bas-at-mvs ${dd[i][3]}">${esc(dd[i][2])}</span>`; if (e.buttons) basSom('vidrinho', 0, { h: i / dd.length }); };
   const soltar = () => { g.classList.remove('arrasta'); ult = -1; k.textContent = k0; v.innerHTML = v0; s.innerHTML = s0; g.querySelectorAll('.bas-at-v.sel').forEach((x) => x.classList.remove('sel')); };
   g.addEventListener('pointerdown', (e) => { g.setPointerCapture(e.pointerId); mover(e); }); g.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') mover(e); });
   g.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') soltar(); }); g.addEventListener('pointercancel', soltar); g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') soltar(); });
@@ -4204,7 +4204,7 @@ function basRlLigar() {
     if (k < 0) return; // sem proventos: sem pílula (a lista abaixo já avisa)
     const e = E[k]; pill.innerHTML = `<span class="bas-pv2-ini" style="--bc:${PAL[k % 6]}">${esc(e[3])}</span><span class="bas-rl-pt"><b>${esc(e[0])}</b><small>${esc(e[1])}</small></span><b class="bas-rl-pv">${e[2]}</b>`;
     el.setAttribute('aria-valuenow', k + 1); el.setAttribute('aria-valuetext', `${e[0]}, ${e[1]}`);
-    if (!pri) { try { if (navigator.vibrate && !menos && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(4); } catch (er) { /* ignora */ } }
+    if (!pri) { basSom('dente'); try { if (navigator.vibrate && !menos && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(4); } catch (er) { /* ignora */ } }
   };
   const vai = (alvo) => { cancelAnimationFrame(raf); alvo = lim(alvo, 0, Math.max(0, n - 1)); if (menos) { pos = alvo; pinta(); return; }
     const anda = () => { pos += (alvo - pos) * 0.2; if (Math.abs(alvo - pos) < 0.003) { pos = alvo; pinta(); return; } pinta(); raf = requestAnimationFrame(anda); }; anda(); };
@@ -4300,7 +4300,7 @@ function basApPop() {
   document.querySelector('.bas-gp')?.remove();
   const w = document.createElement('div'); w.className = 'bas-gp bas-pp bas-ap'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Aportes do ano');
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><div class="bas-ap-c">${html}</div></div>`; anoVis();
-  document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
+  document.body.appendChild(w); basSom('abre'); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   requestAnimationFrame(() => w.classList.add('on'));
 }
@@ -4328,7 +4328,7 @@ function basGmPop() {
   document.querySelector('.bas-gp')?.remove();
   const w = document.createElement('div'); w.className = 'bas-gp bas-pp bas-ap bas-gm'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Entradas e gastos do ano');
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><div class="bas-ap-c">${html}</div></div>`; anoVis();
-  document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
+  document.body.appendChild(w); basSom('abre'); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   requestAnimationFrame(() => w.classList.add('on'));
 }
@@ -4539,7 +4539,7 @@ function basIconePop() {
     <h3 class="bas-filt-h">Ícone do app</h3><p class="bas-ico-sub">Escolha como o Cifrão aparece na tela inicial do celular.</p>
     <div class="bas-ico-g" role="group" aria-label="Ícones">${basIconeCorpo()}</div>
     <button class="bas-filt-ok bas-ico-ok" data-act="bas-icone-ok">Salvar</button></div>`;
-  document.body.appendChild(w); basSom('toque'); basGpArrastar(w); requestAnimationFrame(() => w.classList.add('on'));
+  document.body.appendChild(w); basSom('abre'); basGpArrastar(w); requestAnimationFrame(() => w.classList.add('on'));
   if (P) P.icone({}).then((r) => { S.basIcone = r && r.atual || ''; if (S.basIconeSel == null) { const g = w.querySelector('.bas-ico-g'); if (g) g.innerHTML = basIconeCorpo(); } }).catch(() => {});
 }
 async function basIconeSalvar() {
@@ -4604,7 +4604,7 @@ function basTpcAbrir(k) {
       <div class="bas-tpc-cores" role="radiogroup" aria-label="Cor">${bolas}</div>
       <div class="bas-tpc-as"><button data-act="bas-gp-fechar">Cancelar</button><button class="ok" data-act="bas-tpc-ok">Aplicar</button></div>
     </div>`;
-  document.body.appendChild(w); basSom('toque'); basGpArrastar(w);
+  document.body.appendChild(w); basSom('abre'); basGpArrastar(w);
   w._fecha = () => { S.basTpc = null; basTopoAplicar(); }; // fechar sem aplicar devolve a cor de antes
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
   basTpcPinta(); requestAnimationFrame(() => w.classList.add('on'));
@@ -4958,11 +4958,11 @@ function basAcao(act, ds, el) {
     case 'bas-voltar': basFechar(); return true;
     case 'ia-novo': iaNovoChat(); basSom('toque'); if ((basPilha().slice(-1)[0] || {}).t === 'ia-hist') basFechar(); else render(); return true;
     case 'ia-hist-abrir': if (iaHistAbrir(ds.id)) { basSom('toque'); basFechar(); } return true;
-    case 'bas-sq-dia': { const w = el.closest('.bas-sq-fila'); if (w) { w.querySelectorAll('.bas-sq-dia').forEach((b) => b.classList.toggle('sel', b === el)); w.querySelector('.bas-sq-fila-r').textContent = el.dataset.r; basSom('toque'); } return true; }
+    case 'bas-sq-dia': { const w = el.closest('.bas-sq-fila'); if (w) { w.querySelectorAll('.bas-sq-dia').forEach((b) => b.classList.toggle('sel', b === el)); w.querySelector('.bas-sq-fila-r').textContent = el.dataset.r; basSom('vidrinho', 0, { h: 1 - [...w.querySelectorAll('.bas-sq-dia')].indexOf(el) / 12 }); } return true; }
     case 'bas-gx': { const id = el.getAttribute('aria-controls'); const w = document.getElementById(id); if (w) { S.basFech = S.basFech || {}; const f = S.basFech[id] = !S.basFech[id]; w.classList.toggle('fechada', f); el.setAttribute('aria-expanded', String(!f)); el.setAttribute('aria-label', `${f ? 'Expandir' : 'Recolher'} ${ds.nome}`); basSom('toque'); } return true; }
     case 'bas-cs-ir': { const t = basTopoPilha(); if (t && t.t === 'constelacao') { t.id = String((+t.id || 0) + +ds.d); basSom('toque'); render(); } return true; }
-    case 'bas-an-mes': { const w = el.closest('.bas-pm'); if (w) { w.querySelectorAll('.bas-pm-g button').forEach((p) => p.classList.toggle('sel', p === el)); w.querySelector('.bas-an-r').textContent = el.dataset.r; basSom('toque'); } return true; }
-    case 'bas-sq-astro': { const a = document.querySelector('.bas-sqx-astro'); if (a && !matchMedia('(prefers-reduced-motion: reduce)').matches) { a.classList.remove('festa'); void a.offsetWidth; a.classList.add('festa'); basVibra(12); basSom('ok'); } return true; }
+    case 'bas-an-mes': { const w = el.closest('.bas-pm'); if (w) { w.querySelectorAll('.bas-pm-g button').forEach((p) => p.classList.toggle('sel', p === el)); w.querySelector('.bas-an-r').textContent = el.dataset.r; basSom('vidrinho', 0, { h: Math.random() }); } return true; }
+    case 'bas-sq-astro': { const a = document.querySelector('.bas-sqx-astro'); if (a && !matchMedia('(prefers-reduced-motion: reduce)').matches) { a.classList.remove('festa'); void a.offsetWidth; a.classList.add('festa'); basVibra(12); basSom('estrela'); } return true; }
     case 'bas-wr-de': { const w = el.closest('.bas-wr'); if (w) { basWrIr(w, 0); basSom('toque'); } return true; }
     case 'bas-wr': { const w = el.closest('.bas-wr'); if (w) { basWrIr(w, (+w.dataset.i || 0) + (+ds.d || 1)); basSom('toque'); } return true; }
     case 'bas-retro-share': { const m = +ds.m; basFechar(); setTimeout(() => basAbrir('resumo', { id: m }), 320); return true; }
@@ -5005,9 +5005,9 @@ function basAcao(act, ds, el) {
       const pr = S.profile; pr.objetivos = objLista().filter((x) => x.id !== st.ed); if (pr.objetivoFoco === st.ed) pr.objetivoFoco = pr.objetivos[0] ? pr.objetivos[0].id : null; objSalvar();
       const pl = basPilha(); const ant = pl[pl.length - 2]; if (ant && ant.t === 'sonho-det') pl.splice(pl.length - 2, 1); basRetorno('apaga'); basFechar(); toast('Sonho excluído.'); return true; }
     case 'bas-sn2-ver': { const id = ds.id; basFechar(); setTimeout(() => basAbrir('sonho-det', { id }), 380); return true; }
-    case 'bas-ah-mes': S.basAhMes = S.basAhMes === +ds.m ? null : +ds.m; basSom('toque'); render(); return true;
+    case 'bas-ah-mes': S.basAhMes = S.basAhMes === +ds.m ? null : +ds.m; basSom('vidrinho', 0, { h: +ds.m / 11 }); render(); return true;
     case 'bas-ah-ano': { const t = basTopoPilha(); if (t && t.t === 'ano-hist') { t.id = String(ds.y); S.basAhMes = null; basSom('toque'); render(); } return true; }
-    case 'bas-prov-mes': S.basProvMes = S.basProvMes === +ds.m ? null : +ds.m; basSom('toque'); render(); return true;
+    case 'bas-prov-mes': S.basProvMes = S.basProvMes === +ds.m ? null : +ds.m; basSom('vidrinho', 0, { el }); render(); return true;
     case 'bas-prov-vis': S.basProvVis = ds.v; S.basProvMes = null; basSom('toque'); render(); return true;
     case 'bas-prov-ano': if (+ds.y !== S.year && S.plans[+ds.y]) { S.basProvMes = null; switchYear(+ds.y); } return true;
     case 'bas-al-passo': case 'bas-al-igual': case 'bas-al-100': case 'bas-al-zero': basAlAcao(act, el); return true;
@@ -5016,7 +5016,7 @@ function basAcao(act, ds, el) {
     case 'bas-dia': { const w = el.closest('.bas-w-cal'); if (w) { w.querySelectorAll('.bas-cal-d.sel').forEach((x) => x.classList.remove('sel')); el.classList.add('sel'); w.querySelector('.bas-cal-sel').textContent = el.dataset.r; basSom('toque'); } return true; }
     case 'bas-foco': { if (!objLista().some((x) => x.id === ds.id)) return true; S.profile.objetivoFoco = ds.id; objSalvar(); basRetorno('ok'); if (ds.volta) basFechar(); else render(); toast('Sonho principal trocado.'); return true; }
     case 'bas-en-vis': S.basEnVis = ds.v; basSom('toque'); render(); return true;
-    case 'bas-en-mes': S.basPer = null; S.mes = Math.max(0, Math.min(11, +ds.m)); basSom('toque'); render(); return true;
+    case 'bas-en-mes': S.basPer = null; S.mes = Math.max(0, Math.min(11, +ds.m)); basSom('vidrinho', 0, { el }); render(); return true;
     case 'bas-per-at': { const n = +ds.n; const ref = S.year === NOW_Y ? NOW_M : 11; S.basPerIni = null;
       if (n <= 1) { S.basPer = null; S.mes = ref; } else if (n >= 12) { S.basPer = { de: 0, ate: 11 }; S.mes = ref; } else { S.basPer = { de: Math.max(0, ref - n + 1), ate: ref }; S.mes = ref; }
       if (document.querySelector('.bas-filt')) { basSom('toque'); basFiltroRepinta(); return true; } /* calendário dentro dos Filtros: ajusta aqui mesmo */
@@ -5042,13 +5042,13 @@ function basAcao(act, ds, el) {
     case 'bas-arco-abrir': { const b = document.querySelector('.bas-roda'); if (b && b.dataset.sel) basAbrir('categoria', { area: b.dataset.sel }); return true; }
     case 'bas-ia-aba': S.basIaAba = ['avisos', 'duvidas'].includes(ds.v) ? ds.v : 'conversa'; basSom('toque'); render(); return true;
     case 'bas-guia': basGuiaIniciar(ds.id); return true;
-    case 'bas-virar': S.basVirado = !S.basVirado; el.classList.toggle('virado', S.basVirado); basSom('toque'); return true;
+    case 'bas-virar': S.basVirado = !S.basVirado; el.classList.toggle('virado', S.basVirado); basSom('vira'); return true;
     case 'bas-partilhar': basSom('toque'); basPartilhar(ds.m != null ? +ds.m : undefined); return true;
     case 'bas-rec-aplicar': basRecAplicar(el); return true;
     case 'bas-excluir-ok': { const al = basExcluirAlvo; basExcluirAlvo = null; basPeriodoFechar(); if (al && al.isConnected) { al.dataset.ok = '1'; basExcluir(al); } return true; }
     case 'nativo-protecao': nativoProtecao(); return true;
     case 'nativo-nota': basLimpar(); setTimeout(nativoNota, 350); return true;
-    case 'bas-sons': S.profile.prefs.sons = !basSomLigado(); touch('profile'); if (basSomLigado()) basSom('ok'); return true;
+    case 'bas-sons': S.profile.prefs.sons = S.profile.prefs.sons === false; touch('profile'); if (S.profile.prefs.sons) basSom('ok'); render(); return true;
     case 'bas-importar': basIngAbrir(); return true;
     case 'bas-ig-t': case 'bas-ig-todos': case 'bas-ig-ok': case 'bas-ig-avancado': basIgAcao(act, ds); return true;
     case 'bas-avisos-lidos': notifMarcar('lidas', notifLista().filter((n) => !n.lida).map((n) => n.id)); render(); return true;
@@ -5073,7 +5073,7 @@ function basAcao(act, ds, el) {
     case 'bas-av3-opc-ir': { basGastoFechar(); const b = document.querySelector(`.bas-av3-c[data-id="${CSS.escape(ds.id)}"]`); setTimeout(() => b && b.click(), 200); return true; }
     case 'bas-av3-opc-lida': { const st = notifEstado(); if (st.lidas[ds.id]) { delete st.lidas[ds.id]; touch('profile'); } else notifMarcar('lidas', [ds.id]); basGastoFechar(); basAv3Cif('piscadela'); setTimeout(render, 220); return true; }
     case 'bas-av3-opc-limpa': { basGastoFechar(); const li = document.querySelector(`.bas-av3-sw[data-id="${CSS.escape(ds.id)}"]`); setTimeout(() => basAv3Limpar(li), 220); return true; }
-    case 'bas-av3-cif': { const E = ['piscadela', 'carinho', 'cocegas', 'gelatina', 'timido', 'feliz', 'danca', 'curioso']; basAv3Cif(E[Math.floor(Math.random() * E.length)]); basSom('toque'); return true; }
+    case 'bas-av3-cif': { const E = ['piscadela', 'carinho', 'cocegas', 'gelatina', 'timido', 'feliz', 'danca', 'curioso']; basAv3Cif(E[Math.floor(Math.random() * E.length)]); basSom('cifrao'); return true; }
     case 'bas-filtro-set': { const k = { inst: 'basFiltInst', cls: 'basFiltCls', org: 'basFiltOrg' }[ds.f]; if (!k) return true; S[k] = S[k] === (ds.v || '') ? '' : ds.v || ''; basSom('toque'); basFiltroRepinta(); return true; }
     case 'bas-filtro-limpar': S.basFiltInst = S.basFiltCls = S.basFiltOrg = ''; S.basPer = null; S.basPerIni = null; S.mes = S.year === NOW_Y ? NOW_M : 11; basSom('toque'); basFiltroRepinta(); return true;
     case 'bas-estorno': { const l = (S.plan.lancamentos || []).find((x) => x.id === ds.id); if (!l) return true; /* marcar à mão: o gasto voltou (ou não) */
@@ -5118,7 +5118,7 @@ function basAcao(act, ds, el) {
       el.setAttribute('aria-checked', 'true'); if (typeof Notification === 'undefined' || Notification.permission === 'granted') { setTimeout(liga, 260); return true; }
       Notification.requestPermission().then((r) => { if (r === 'granted') liga(); else { toast('O celular não deixou. Libere as notificações do Cifrão nos ajustes dele.'); render(); } }, () => render()); return true; }
     case 'bas-cf-priv': el.setAttribute('aria-checked', String(!S.privado)); setTimeout(alternarPrivado, 260); return true;
-    case 'bas-cf-modo': { const noite = !basEscuro(); el.setAttribute('aria-checked', String(noite)); const ceu = el.querySelector('.bas-cf-ceu'); if (ceu) ceu.classList.toggle('noite', noite);
+    case 'bas-cf-modo': { const noite = !basEscuro(); el.setAttribute('aria-checked', String(noite)); const ceu = el.querySelector('.bas-cf-ceu'); if (ceu) ceu.classList.toggle('noite', noite); basSom(noite ? 'noite' : 'dia');
       const aplica = () => { const p = S.profile.prefs; if (p.tema === 'custom' || (p.tema === 'auto' && p.manual === 'custom')) { p.tema = 'custom'; definirCor('base', noite ? 'oled' : 'light'); } else definirTema(noite ? 'oled' : 'light'); render(); };
       // primeiro o céu da chave vira (dia -> noite), depois o app inteiro troca num círculo que abre a partir da chave
       const r = (ceu || el).getBoundingClientRect(); const h = document.documentElement; h.style.setProperty('--vt-x', `${r.left + r.width / 2}px`); h.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
@@ -5280,7 +5280,7 @@ document.addEventListener('focusout', (e) => { if (!e.target.matches || !e.targe
   addEventListener('touchend', () => { if (y0 == null || indo) return; y0 = null; app.style.transition = 'transform 260ms cubic-bezier(.2, .8, .3, 1)';
     { const k = cg(); if (k) k.style.transition = 'translate 260ms cubic-bezier(.2, .8, .3, 1)'; }
     if (d < PONTO) { poe(0, 0); return; }
-    indo = true; w.classList.remove('pronto'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ignora */ }
+    indo = true; w.classList.remove('pronto'); basSom('moeda-gira'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ignora */ }
     const y = desce(d) / 2 - 17, g = d * 3; const vira = (de, ate, ms, ease) => m.animate([{ rotate: `x ${de}deg` }, { rotate: `x ${ate}deg` }], { duration: ms, easing: ease, fill: 'forwards' });
     const g1 = Math.ceil((g + 1080) / 360) * 360; // para de frente depois de umas três viradas
     app.style.transform = 'translateY(120px)'; { const k = cg(); if (k) k.style.translate = '0 120px'; } // o espaço abre para a moeda ter onde subir

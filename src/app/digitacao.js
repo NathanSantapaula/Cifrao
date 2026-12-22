@@ -113,7 +113,7 @@
     rims.forEach(({ i, r }) => { const nx = Math.max(r.left, Math.min(bx, r.right)), ny = Math.max(r.top, Math.min(by, r.bottom)); const lu = Math.max(0, 1 - Math.hypot(bx - nx, by - ny) / 240) * (0.3 + pp * 0.7);
       i.style.setProperty('--lu', lu.toFixed(3)); i.style.setProperty('--lx', (bx - r.left).toFixed(0) + 'px'); i.style.setProperty('--ly', (by - r.top).toFixed(0) + 'px'); }); };
   const falha = (f, w, msg) => { basOnda.para(); f.classList.remove('onda'); const c = w.querySelector('.bas-lan-pt .c'); if (c) c.textContent = (msg || 'Confira os dados.').replace(/,? como .*$/, '.').replace(/\.\.$/, '.');
-    f.classList.remove('enviando'); w.classList.remove('envia', 'passou', 'puxa'); w.classList.add('erro'); mola(w, 0); vib(30); setTimeout(() => vib(30), 120); if (typeof basSom === 'function') basSom('volta');
+    f.classList.remove('enviando'); w.classList.remove('envia', 'passou', 'puxa'); w.classList.add('erro'); mola(w, 0); vib(30); setTimeout(() => vib(30), 120); if (typeof basSom === 'function') basSom('erro');
     const treme = [{ translate: '0' }, { translate: '-8px 0' }, { translate: '7px 0' }, { translate: '-4px 0' }, { translate: '0' }];
     w.querySelector('.bas-lan-bt').animate(treme, { duration: 380, delay: 120 });
     const vin = f.querySelector('.bas-gf-vin'); if (vin && /valor/i.test(msg || '')) vin.animate(treme, { duration: 420, delay: 60 }); // falta o valor: o número treme junto
