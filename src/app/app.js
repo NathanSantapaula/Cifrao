@@ -298,8 +298,6 @@ function basTabLigar() {
 // cabeçalho das telas empilhadas: voltar (ou cancelar, nos formulários) e o título grande
 const basNav = (titulo, form, extra, semOlho) => `<header class="bas-nav"><button type="button" class="bas-voltar" data-act="bas-voltar">${form ? 'Cancelar' : I_VOLTA + '<span>Voltar</span>'}</button>${form ? (extra ? `<span class="bas-nav-r">${extra}</span>` : '') : `<span class="bas-nav-r">${extra || ''}${semOlho ? '' : olhoHtml()}</span>`}</header><h1 class="bas-tit">${titulo}</h1>`;
 const basDet = (titulo, corpo, extra, semOlho) => `${basNav(titulo, false, extra, semOlho)}${corpo}`;
-// arrastar para confirmar (gasto, entrada e investimento); o arrasto, a mola e o salvar estão em basico-ux.js
-const basDesl = (rot) => `<div class="bas-desl" data-desl><span class="bas-desl-fill" aria-hidden="true">${Array.from({ length: 9 }, (_, k) => `<i style="--y:${14 + (k * 41) % 72}%;--s:${1 + (k % 3)}px;--d:${2.2 + (k * 7 % 10) / 5}s;--k:${-((k * 3) % 11) / 4}s"></i>`).join('')}</span><span class="bas-desl-t" aria-hidden="true"><em>${rot}</em><span class="bas-desl-s">${'<svg viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></svg>'.repeat(3)}</span></span><span class="bas-desl-alvo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span><button type="button" class="bas-desl-b" aria-label="${rot}"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="seta" d="M5 12h13m-5-5 5 5-5 5"/><path class="ok" d="m5 12.5 4.5 4.5L19 7.5"/></svg></button></div>`;
 const basValorG = (rot, v) => `<div class="bas-gf"><label class="bas-gf-v"><span class="bas-gf-rot"><b class="r-sempre">${rot}</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco autocomplete="off"></span></label></div>`;
 // inserção (gasto, investimento, entrada), no desenho da tela final: título curto na cor do tipo, valor grande, cartão de vidro
 // com as escolhas em linhas e o botão de enviar embaixo; tudo cabe na tela. O envio animado e a ponte com a tela final ficam em digitacao.js
@@ -312,7 +310,7 @@ function basForm(t, titulo, corpo, o) {
   if (o.ins) return `<form class="bas-form bas-lan${o.cls ? ' ' + o.cls : ''}" data-form="bas" data-t="${t}" data-ins="${o.ins}" novalidate autocomplete="off"${o.attrs || ''}>${basNav(titulo, true, (o.navR || '') + (o.excluir ? `<button type="button" class="bas-circ" data-act="bas-excluir" aria-label="${esc(o.excluir)}">${BAS_LIXO}</button>` : ''))}${corpo}
     <div class="bas-salvar bas-lan-pe"><p class="bas-err" role="alert" hidden></p>${basLanPuxa(o.ok || 'Registrar')}</div></form>`;
   return `<form class="bas-form" data-form="bas" data-t="${t}" novalidate autocomplete="off">${basNav(titulo, true, o.navR)}${corpo}
-    <div class="bas-salvar"><p class="bas-err" role="alert" hidden></p>${o.desl ? basDesl('Deslize para salvar') : `<button class="btn primary lg bas-cta" type="submit">${o.ok || 'Salvar'}</button>`}${o.excluir ? `<button type="button" class="btn lg bas-cta bas-del" data-act="bas-excluir">${o.excluir}</button>` : ''}</div></form>`;
+    <div class="bas-salvar"><p class="bas-err" role="alert" hidden></p><button class="btn primary lg bas-cta" type="submit">${o.ok || 'Salvar'}</button>${o.excluir ? `<button type="button" class="btn lg bas-cta bas-del" data-act="bas-excluir">${o.excluir}</button>` : ''}</div></form>`;
 }
 const basValor = (nome, v, rot) => `<label class="bas-vl"><span>${rot}</span><span class="bas-vl-in"><i aria-hidden="true">R$</i><input name="${nome}" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco></span></label>`;
 const basCampo = (nome, rot, v, extra) => `<label class="bas-fl"><span>${rot}</span><input name="${nome}" value="${esc(v == null ? '' : v)}" ${extra || ''}></label>`;
@@ -993,7 +991,7 @@ function basGuiaIr(aba, tela, o) {
   return () => { const tinha = basPilha().length; basLimpar(); S.basAba = aba; if (!tela) { render(); window.scrollTo(0, 0); return; }
     const abre = () => basAbrir(tela, o || {}); if (tinha) { render(); setTimeout(abre, 260); } else abre(); };
 }
-const BAS_SALVAR = '.bas-salvar :is(.bas-desl, .bas-pu, .bas-cta:not(.bas-del))';
+const BAS_SALVAR = '.bas-salvar :is(.bas-pu, .bas-cta:not(.bas-del))';
 // k: começos de palavra que, numa pergunta de ajuda, apontam para o guia ("escond" vale para esconder e escondo)
 const BAS_GUIAS = [
   { id: 'gasto', t: 'Como registro um gasto?', k: ['gasto', 'gastei', 'despesa', 'compra', 'comprei', 'lancar', 'anotar', 'paguei', 'conta fixa', 'parcel'], passos: [
