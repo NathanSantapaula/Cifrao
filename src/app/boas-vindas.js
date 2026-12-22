@@ -25,13 +25,14 @@ function bvHtml() {
   const tela = (b, i) => (b.k === 'ab' ? `<section class="bv-tela bv-tela-ab" aria-roledescription="tela" aria-label="1 de ${BV_TELAS.length}">${bvgHtml(b.t)}</section>` : `<section class="bv-tela" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">
     ${b.k === 'bancos' ? bvMoedas() : bvCena(b.k)}
     <h1>${esc(b.t)}</h1><p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p>${b.k === 'bancos' ? bvPassos() : ''}</section>`);
-  const ps = socProvedores(); const doc = (t) => `<button type="button" data-act="terms">${t}</button>`;
+  // Google e Apple sempre aparecem; enquanto o provedor não estiver ligado (CFG.loginSocial), o toque avisa e aponta o e-mail
+  const pl = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web'; const on = socProvedores();
+  const soc = (v, ic, nome) => `<button type="button" ${on.includes(v) ? `data-act="entrar-com" data-v="${v}"` : `data-bv-breve="${nome}"`}>${ic}Continuar com ${nome}</button>`; const doc = (t) => `<button type="button" data-act="terms">${t}</button>`;
   return `<div class="bv bv-espera">
     <div class="bv-trilho" tabindex="0" aria-label="Apresentação do ${esc(CFG.marca)}">${BV_TELAS.map(tela).join('')}</div>
     <div class="bv-pe"><div class="bv-pontos" aria-hidden="true">${BV_TELAS.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
-      <div class="bv-ent">${ps.includes('google') ? `<button type="button" data-act="entrar-com" data-v="google">${SOC_G}Continuar com Google</button>` : ''}
-        ${ps.includes('apple') ? `<button type="button" data-act="entrar-com" data-v="apple">${SOC_A}Continuar com Apple</button>` : ''}
-        <button type="button" class="${ps.length ? 'fraco' : ''}" data-act="go-auth" data-mode="signup">Continuar com e-mail</button></div>
+      <div class="bv-ent">${soc('google', SOC_G, 'Google')}${pl === 'android' ? '' : soc('apple', SOC_A, 'Apple')}
+        <button type="button" class="fraco" data-act="go-auth" data-mode="signup">Continuar com e-mail</button></div>
       <p class="bv-leg">Ao continuar, você concorda com nossos ${doc('Termos de uso')} e declara estar ciente da nossa ${doc('Política de privacidade')}.</p></div></div>`;
 }
 // tela dos bancos: anel de moedas com as logos girando em 3D (as da frente nítidas, as de trás menores e desfocadas)
@@ -48,6 +49,9 @@ function bvLigar() {
   const pts = [...document.querySelectorAll('.bv-pontos i')]; const qual = () => Math.round(tr.scrollLeft / tr.clientWidth);
   tr.addEventListener('scroll', () => { const i = qual(); pts.forEach((p, k) => p.classList.toggle('on', k === i)); }, { passive: true });
   const altura = () => bv.style.setProperty('--bv-pe', pe.offsetHeight + 'px'); altura(); new ResizeObserver(altura).observe(pe); // as telas terminam acima dos botões
+  bv.querySelectorAll('[data-bv-breve]').forEach((el) => el.addEventListener('click', () => toast(`Entrar com ${el.dataset.bvBreve} ainda não está disponível. Continue com e-mail.`)));
+  // só a tela à vista se mexe: as moedas e os Cifrões das outras pesavam na abertura
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('viva', e.isIntersecting)), { root: tr, threshold: .02 }); tr.querySelectorAll('.bv-tela').forEach((el) => io.observe(el));
   // passa sozinho a partir de alguns segundos depois da animação; qualquer toque no carrossel para de vez
   let t = 0; const para = () => { clearTimeout(t); t = -1; }; ['pointerdown', 'wheel', 'keydown'].forEach((e) => tr.addEventListener(e, () => { if (!bv.classList.contains('bv-espera')) para(); }, { passive: true }));
   const anda = () => { if (t === -1 || !tr.isConnected) return; const i = qual(); if (i >= pts.length - 1) return; if (!document.hidden && !document.querySelector('dialog[open]')) tr.scrollTo({ left: (i + 1) * tr.clientWidth, behavior: 'smooth' }); t = setTimeout(anda, 5500); };

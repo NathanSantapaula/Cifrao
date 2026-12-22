@@ -1,6 +1,5 @@
 /* Onboarding do App: boas-vindas (carrossel) e Tudo pronto. Fundo escuro fixo do App (--bas-noite) nos três temas. */
-.bv { position: fixed; inset: 0; display: flex; flex-direction: column; color: #fff; /* azul oficial da marca: o mesmo degradê da tela de abertura do App (.bas-ok) */
-  background: linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, var(--bas-tom-2, #1428f5) 100%); }
+.bv { position: fixed; inset: 0; display: flex; flex-direction: column; color: #fff; /* azul oficial da marca: o mesmo degradê da tela de abertura do App (.bas-ok) */ }
 .bv-marca { display: flex; justify-content: center; padding: 8px 16px; color: var(--bas-noite-ink); }
 .bv-trilho { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .bv-trilho::-webkit-scrollbar { display: none; }
@@ -113,8 +112,12 @@
 /* Boas-vindas: olhos brancos nos Cifrões coloridos */
 .bv .cifrao:not([style*="#FFFFFF"]) [data-le], .bv .cifrao:not([style*="#FFFFFF"]) [data-re] { fill: #fff !important; }
 /* iPhone: o Safari pinta as faixas de cima e de baixo com o fundo da página, não com o .bv fixo;
-   então, com as boas-vindas abertas, a página inteira leva o mesmo azul */
-html:has(.bv), html:has(.bv) body { background: #02040f linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, #1428f5 100%) no-repeat fixed !important; background-size: 100% 100lvh !important; }
+   então a página leva o azul do pé e o degradê fica numa camada fixa (.bv::before) */
+html:has(.bv), html:has(.bv) body { background: #1428f5 !important; height: 100%; overflow: hidden; overscroll-behavior: none; }
+.bv { touch-action: pan-x; overscroll-behavior: none; }
+/* o azul fica numa camada que passa do fim da tela: quando a barra do Safari muda de tamanho, nenhuma faixa preta aparece */
+.bv::before { content: ''; position: fixed; inset: 0 0 auto; height: calc(100lvh + 160px); pointer-events: none; background: #1428f5 linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, #1428f5 100%) no-repeat 0 0 / 100% 100lvh; }
+.bv-tela:not(.viva) * { animation-play-state: paused !important; }
 html:has(.bv) body::before, html:has(.bv) body::after { display: none !important; }
 
 /* Pé das boas-vindas: pontos, Google, Apple e e-mail, e os termos; entra quando o Cifrão já saiu do globo */
@@ -136,11 +139,13 @@ html:has(.bv) body::before, html:has(.bv) body::after { display: none !important
 .bvg:not(.foi) { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
 .bvg-logo { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 4px); translate: -50% 0; width: 84px; }
 .bvg-logo .marca, .bvg-logo .marca-w { display: block; width: 100%; height: auto; color: #fff; }
-.bvg-bola { position: absolute; left: 0; top: 0; border-radius: 50%; overflow: hidden; will-change: transform; background: radial-gradient(110% 95% at 50% 4%, #3358ff 0%, #1c34d8 26%, #0a1670 58%, #040930 88%); }
-.bvg-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bvg-bola { display: none; }
+.bvg-gl { position: absolute; left: 0; top: 0; pointer-events: none; }
 .bvg-voo { position: absolute; inset: 0; pointer-events: none; }
-.bvg-v, .bvg-dentro { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
-.bvg-dentro { width: 154%; height: 154%; left: -25%; top: -25%; }
+.bvg-v { position: absolute; left: 0; top: 0; display: none; will-change: transform; } .bvg-eu { display: block; }
+.bvg-v img { position: absolute; inset: 0; width: 100%; height: 100%; -webkit-user-drag: none; }
+.bvg-v img + img { opacity: 0; animation: bvg-pisca 5.2s linear infinite; animation-delay: calc(var(--i) * -1.7s); }
+@keyframes bvg-pisca { 0%, 96.9% { opacity: 0; } 97%, 99.9% { opacity: 1; } 100% { opacity: 0; } }
 .bvg .cifrao { display: block; width: 100%; height: 100%; font-size: 0; }
 .bvg .cifrao svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .bv .bvg-tit { position: absolute; left: 50%; top: 0; width: min(88%, 400px); margin: 0; font-size: clamp(23px, 7.2vw, 30px); line-height: 1.2; font-weight: 500; text-align: center; text-wrap: balance; pointer-events: none; }
@@ -149,8 +154,8 @@ html:has(.bv) body::before, html:has(.bv) body::after { display: none !important
 @keyframes bvg-luz { 0% { background-position: 130% 0; } 75%, 100% { background-position: -30% 0; } }
 /* sem WebGL: o vidro do CSS */
 .bvg.sem-gl .bvg-gl { display: none; }
-.bvg.sem-gl .bvg-bola::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(60% 40% at 32% 10%, rgba(255, 255, 255, .55), transparent 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 8px 18px rgba(255, 255, 255, .35), inset 0 -10px 22px rgba(80, 130, 255, .5); }
-@media (prefers-reduced-motion: reduce) { .bvg-dica { animation: none; } .bv-pe { transition: none; } }
+.bvg.sem-gl .bvg-bola { display: block; position: absolute; left: 0; top: 0; border-radius: 50%; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), inset -3px 0 6px rgba(255, 255, 255, .22), inset 0 8px 16px rgba(0, 0, 20, .18), 0 10px 22px -8px rgba(0, 0, 20, .4); }
+@media (prefers-reduced-motion: reduce) { .bvg-dica, .bvg-v img + img { animation: none; } .bv-pe { transition: none; } }
 /* o aviso (erro do login) aparece no alto: embaixo cobriria os botões */
 html:has(.bv) .toast { top: calc(max(14px, env(safe-area-inset-top)) + 44px); bottom: auto; }
 /* telas baixas (iPhone SE): desenhos menores e só o título de cada passo, para caber acima dos botões */
