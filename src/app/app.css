@@ -6735,7 +6735,8 @@ html body:not(.bas-nav-mini)[data-ui="basico"][data-screen="app"] #tabbar.troca:
 .bas-tpc-seg button { height: 38px; border: 0; border-radius: 999px; background: none; font: inherit; font-size: 14px; font-weight: 650; color: var(--ink-2); cursor: pointer; transition: background 200ms, color 200ms; }
 .bas-tpc-seg button[aria-selected="true"] { color: var(--ink); background: color-mix(in srgb, var(--ink) 14%, var(--surface)); box-shadow: 0 2px 8px -3px rgba(0, 0, 0, .3), inset 0 0 0 .5px var(--line); }
 :root[data-theme="light"] .bas-tpc-seg button[aria-selected="true"] { background: #fff; }
-.bas-tpc-cores { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px 4px; }
+.bas-tpc-cores { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px 4px; }
+.bas-tpc-cores:has(.igual) { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .bas-tpc-b { display: grid; justify-items: center; gap: 6px; padding: 4px 0; border: 0; background: none; font: inherit; color: var(--ink-2); cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .bas-tpc-b .bas-ap-cor { width: 40px; height: 40px; transition: transform 160ms var(--ease-out), box-shadow 160ms; }
 .bas-tpc-b span { font-size: 11.5px; font-weight: 600; white-space: nowrap; }
@@ -6770,6 +6771,7 @@ html body:not(.bas-nav-mini)[data-ui="basico"][data-screen="app"] #tabbar.troca:
 .bas-tpc-pv { position: relative; width: 76%; max-width: 300px; margin: 0 auto 14px; overflow: hidden; border-radius: 26px; background: var(--bg); box-shadow: 0 0 0 5px #0B0C10, 0 0 0 6px rgba(255, 255, 255, .14), 0 24px 40px -20px rgba(0, 0, 0, .7); pointer-events: none; }
 .bas-tpc-in { width: 390px; transform-origin: 0 0; }
 .bas-tpc-in > .bas { padding: 16px 16px 0; min-height: 0; }
+.bas-tpc-in :is(.bas-gt-bg, .bas-noite) { padding-top: 34px !important; } /* o lugar da barra de status, como no celular */
 .bas-tpc-sem { margin: 0; padding: 60px 20px; text-align: center; color: var(--ink-3); }
 .bas-tpc-nota { margin: -4px 0 12px; font-size: 13px; text-align: center; opacity: .75; }
 .bas-tpc .bas-tpc-b { color: inherit; } .bas-tpc .bas-tpc-b span { opacity: .7; } .bas-tpc .bas-tpc-b[aria-checked="true"] span { opacity: 1; }
