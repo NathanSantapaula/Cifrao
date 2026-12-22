@@ -137,7 +137,7 @@ function basInsHtml(a) {
 function basNavMiniLigar() {
   const a0 = () => (document.querySelector('#tabbar .bas-tabs button[aria-current]') || {}).dataset?.v || '';
   const b = document.body; const tb = document.querySelector('#tabbar'); if (!tb) return;
-  const L = tb._lente; tb._espera = !!(L && L.ativa()); if (tb._espera) return; /* a lente chega à aba antes de a barra mudar de jeito (chegou chama de novo) */
+  const L = tb._lente; tb._espera = !!(L && L.ativa()) && basBarraCf().ins !== 'liquido'; if (tb._espera) return; /* resumida: a lente chega à aba antes de a barra mudar de jeito (chegou chama de novo); na líquida a caixa entra e sai no toque, como antes */
   const ins = !!tb.querySelector('.bas-ins'); const liq = ins && basBarraCf().ins === 'liquido'; const mini = ins && !liq; if (tb.dataset.liq === '1' && !liq) { b.classList.add('bas-nav-liq-volta'); clearTimeout(tb._lv); tb._lv = setTimeout(() => b.classList.remove('bas-nav-liq-volta'), 720); } /* a gota volta para dentro da barra */ tb.dataset.liq = liq ? '1' : ''; b.classList.toggle('bas-nav-liq', liq); const chave = `${mini}|${liq}|${mini ? a0() : ''}`;
   // anima só quando a barra muda de jeito ou de aba (ela é redesenhada a cada render)
   if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.remove('abre'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), liq ? 1000 : 520); } // a gota dura ~1 s: tirar a classe antes cortava a animação
