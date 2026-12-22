@@ -149,7 +149,7 @@ function socialHtml(criar) {
   return `<div class="soc-grupo">${ps.map((p) => bt[p]).join('')}</div>${criar ? `<p class="soc-termos keep">Ao continuar com ${ps.length > 1 ? 'a Apple ou o Google' : 'o Google'}, você aceita os <button type="button" class="lnk" data-act="terms">termos de uso e a política de privacidade</button>.</p>` : ''}<div class="soc-ou"><span>ou com e-mail</span></div>`;
 }
 async function socEntrar(p) {
-  try { S.authErr = ''; await Store.entrarCom(p); } catch (e) { S.authErr = (e && e.amigavel && e.message) || 'Não foi possível abrir o login agora.'; render(); }
+  try { S.authErr = ''; await Store.entrarCom(p); } catch (e) { S.authErr = (e && e.amigavel && e.message) || 'Não foi possível abrir o login agora.'; if (S.screen === 'landing') toast(S.authErr); else render(); }
 }
 // app das lojas: a volta do navegador chega por cifrao://auth
 (function socVolta() {

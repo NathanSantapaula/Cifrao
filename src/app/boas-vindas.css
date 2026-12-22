@@ -1,11 +1,10 @@
 /* Onboarding do App: boas-vindas (carrossel) e Tudo pronto. Fundo escuro fixo do App (--bas-noite) nos três temas. */
 .bv { position: fixed; inset: 0; display: flex; flex-direction: column; color: #fff; /* azul oficial da marca: o mesmo degradê da tela de abertura do App (.bas-ok) */
-  background: linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, var(--bas-tom-2, #1428f5) 100%);
-  padding: max(16px, env(safe-area-inset-top)) 0 max(20px, env(safe-area-inset-bottom)); }
+  background: linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, var(--bas-tom-2, #1428f5) 100%); }
 .bv-marca { display: flex; justify-content: center; padding: 8px 16px; color: var(--bas-noite-ink); }
-.bv-trilho { flex: 1; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
+.bv-trilho { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
 .bv-trilho::-webkit-scrollbar { display: none; }
-.bv-tela { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 0 28px; gap: 14px; }
+.bv-tela { flex: 0 0 100%; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: max(16px, env(safe-area-inset-top)) 28px var(--bv-pe, 290px); gap: 14px; }
 .bv-tela h1 { margin: 18px 0 0; font-size: clamp(26px, 7.5vw, 34px); line-height: 1.12; letter-spacing: -0.02em; font-weight: 700; }
 .bv-tela p { margin: 0; max-width: 32ch; font-size: 16px; line-height: 1.5; color: rgba(255, 255, 255, .72); }
 .bv-arte { width: 148px; height: 148px; border-radius: 42px; display: grid; place-items: center; color: #fff;
@@ -14,12 +13,9 @@
 .bv-arte { --cif-body: #fff; --cif-eyes: #06122A; }
 .bv-arte svg { width: 62%; height: 62%; }
 .bv-arte .cifrao { font-size: 96px; }
-.bv-pontos { display: flex; justify-content: center; gap: 8px; padding: 18px 0; }
+.bv-pontos { display: flex; justify-content: center; gap: 8px; padding: 14px 0 18px; }
 .bv-pontos i { width: 7px; height: 7px; border-radius: 99px; background: var(--bas-noite-2); opacity: .45; transition: width .25s var(--ease-out), opacity .25s; }
 .bv-pontos i.on { width: 22px; opacity: 1; background: #fff; }
-.bv-acoes { display: grid; gap: 8px; padding: 0 20px; }
-.bv-acoes .btn { width: 100%; justify-content: center; }
-.bv-acoes .btn.ghost { color: var(--bas-noite-ink); }
 @keyframes bv-flutua { 50% { transform: translateY(-8px); } }
 
 .bv-pronto { position: fixed; inset: 0; z-index: 8900; display: grid; place-items: end center; background: var(--scrim); opacity: 0; transition: opacity .3s; }
@@ -71,27 +67,7 @@
 .bv-tela:has(.bv-moedas) h1 { margin-top: 4px; font-size: clamp(22px, 6.4vw, 28px); } .bv-tela:has(.bv-moedas) p { font-size: 15px; }
 @media (prefers-reduced-motion: reduce) { .bv-moeda, .bv-mc::before { animation: none; } .bv-arte { animation: none; } .bv-pronto, .bv-pc { transition: none; } }
 /* botão principal sobre o azul oficial: branco com texto azul escuro (o azul claro antigo saiu da marca) */
-.bv .btn.primary, .bv-pc > .btn.primary { background: #fff; color: #050a36; border-color: #fff; box-shadow: 0 10px 30px rgba(2, 4, 15, .35); }
-
-/* Abertura (1ª tela): o logo no centro e um anel de Cifrões que gira devagar; cada um fica em pé (contragiro) e flutua. */
-.bv-tela-ab { position: relative; overflow: hidden; }
-.bv-ab-bichos { position: absolute; inset: 0; pointer-events: none; }
-.bv-ab-b { position: absolute; max-width: 96px; aspect-ratio: 1; translate: -50% -50%; animation: bv-ab-orb 12s ease-in-out infinite; }
-.bv-ab-b .cifrao { display: block; width: 100%; height: 100%; font-size: 0; filter: drop-shadow(0 8px 18px rgba(0, 0, 0, .35)); }
-.bv-ab-b .cifrao svg { width: 100%; height: 100%; }
-/* cada um gira devagar num pequeno círculo em volta do seu lugar, inclinando de leve */
-@keyframes bv-ab-orb { 0% { transform: translate(0, 0) rotate(-6deg); } 25% { transform: translate(8%, -10%) rotate(4deg); } 50% { transform: translate(0, -18%) rotate(8deg); } 75% { transform: translate(-8%, -8%) rotate(-2deg); } 100% { transform: translate(0, 0) rotate(-6deg); } }
-.bv-ab-logo { width: min(52vw, 220px); margin-bottom: 6px; filter: drop-shadow(0 0 24px rgba(120, 150, 255, .55)); }
-.bv-ab-logo .marca, .bv-ab-logo .marca-w { color: #fff; width: 100%; height: auto; display: block; }
-.bv-arraste { background: none; border: 0; font-family: inherit; cursor: pointer; padding: 6px; margin: 0 auto; display: flex; justify-content: center; align-items: center; gap: 8px; font-size: 13px; color: rgba(255, 255, 255, .7); transition: opacity .3s; }
-.bv-arraste i { width: 18px; height: 2px; background: currentColor; border-radius: 2px; position: relative; animation: bv-arr 1.6s ease-in-out infinite; }
-.bv-arraste i::after { content: ''; position: absolute; right: -1px; top: -3px; width: 6px; height: 6px; border: solid currentColor; border-width: 2px 2px 0 0; rotate: 45deg; }
-.bv-arraste.sai { opacity: 0; }
-@keyframes bv-arr { 50% { translate: 8px 0; } }
-@media (prefers-reduced-motion: reduce) { .bv-ab-b, .bv-arraste i { animation: none; } }
-.bv-tela-ab { gap: 10px; padding-bottom: 4vh; }
-.bv-tela-ab p { font-size: 14px; max-width: 24ch; color: rgba(255, 255, 255, .62); }
-.bv-ab-logo { width: min(48vw, 200px); }
+.bv-pc > .btn.primary { background: #fff; color: #050a36; border-color: #fff; box-shadow: 0 10px 30px rgba(2, 4, 15, .35); }
 
 /* Cenas das telas seguintes: Cifrão grande com halo de vidro e dois companheiros em órbita */
 .bv-cena { position: relative; width: min(62vw, 250px); aspect-ratio: 1; display: grid; place-items: center; }
@@ -134,21 +110,51 @@
 /* boas-vindas sempre sobre o azul da marca, nos três temas: logo branca e botões fixos (o tema claro apagava os dois) */
 .bv-marca { --ink: #fff; color: #fff; }
 
-/* Boas-vindas: olhos brancos nos Cifrões coloridos e botões chapados (branco sólido + texto), por cima do vidro do app */
+/* Boas-vindas: olhos brancos nos Cifrões coloridos */
 .bv .cifrao:not([style*="#FFFFFF"]) [data-le], .bv .cifrao:not([style*="#FFFFFF"]) [data-re] { fill: #fff !important; }
-:root:root:root:root:root:root:root body .bv .bv-acoes .btn.primary { background: #fff !important; color: #0B1020 !important; border: 0 !important; box-shadow: 0 10px 30px rgba(0, 0, 0, .25) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-:root:root:root:root:root:root:root body .bv .bv-acoes .btn.ghost { background: transparent !important; color: #fff !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
-:root:root:root:root:root:root:root body .bv .bv-acoes .btn::before, :root:root:root:root:root:root:root body .bv .bv-acoes .btn::after { display: none !important; }
-
-
 /* iPhone: o Safari pinta as faixas de cima e de baixo com o fundo da página, não com o .bv fixo;
    então, com as boas-vindas abertas, a página inteira leva o mesmo azul */
 html:has(.bv), html:has(.bv) body { background: #02040f linear-gradient(180deg, #02040f 0%, #050a36 30%, #0b1a8f 62%, #1c3cf0 88%, #1428f5 100%) no-repeat fixed !important; background-size: 100% 100lvh !important; }
 html:has(.bv) body::before, html:has(.bv) body::after { display: none !important; }
 
+/* Pé das boas-vindas: pontos, Google, Apple e e-mail, e os termos; entra quando o Cifrão já saiu do globo */
+.bv-pe { position: absolute; inset: auto 0 0; padding: 0 18px max(18px, env(safe-area-inset-bottom)); transition: opacity .6s var(--ease-out), transform .7s var(--ease-out); }
+.bv-espera .bv-pe { opacity: 0; transform: translateY(36px); visibility: hidden; }
+.bv-espera .bv-trilho { overflow: hidden; }
+.bv-ent { display: grid; gap: 9px; max-width: 420px; margin: 0 auto; }
+.bv-ent button { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; min-height: 50px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: #0B1020; font: 500 16px/1.2 var(--font); letter-spacing: -.01em; cursor: pointer; transition: transform .15s var(--ease-out), opacity .15s; }
+.bv-ent button:active { transform: scale(.98); opacity: .9; }
+.bv-ent button.fraco { background: rgba(2, 4, 15, .36); color: #fff; }
+.bv-ent svg { width: 20px; height: 20px; margin-top: -3px; flex: none; }
+.bv-ent button:focus-visible, .bv-leg button:focus-visible, .bvg-dica:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.bv-leg { max-width: 330px; margin: 14px auto 0; font-size: 12px; line-height: 1.45; text-align: center; color: rgba(255, 255, 255, .72); }
+.bv-leg button { padding: 0; border: 0; background: none; color: #fff; font: inherit; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
 
-
-
-/* seta do "Arraste para conhecer": desenho único (a de traço + ponta em CSS ficava torta) */
-.bv-arraste .bv-arr { width: 18px; height: 18px; flex: none; animation: bv-arr 1.6s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .bv-arraste .bv-arr { animation: none; } }
+/* Abertura: o globo de vidro (boas-vindas-globo.js põe cada camada no lugar a cada quadro) */
+.bv-tela-ab { padding: 0; }
+.bvg { position: absolute; inset: 0 auto 0 0; width: 100%; overflow: hidden; }
+.bvg:not(.foi) { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.bvg-logo { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 4px); translate: -50% 0; width: 84px; }
+.bvg-logo .marca, .bvg-logo .marca-w { display: block; width: 100%; height: auto; color: #fff; }
+.bvg-bola { position: absolute; left: 0; top: 0; border-radius: 50%; overflow: hidden; will-change: transform; background: radial-gradient(110% 95% at 50% 4%, #3358ff 0%, #1c34d8 26%, #0a1670 58%, #040930 88%); }
+.bvg-gl { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.bvg-voo { position: absolute; inset: 0; pointer-events: none; }
+.bvg-v, .bvg-dentro { position: absolute; left: 0; top: 0; display: none; will-change: transform; }
+.bvg-dentro { width: 154%; height: 154%; left: -25%; top: -25%; }
+.bvg .cifrao { display: block; width: 100%; height: 100%; font-size: 0; }
+.bvg .cifrao svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.bv .bvg-tit { position: absolute; left: 50%; top: 0; width: min(88%, 400px); margin: 0; font-size: clamp(23px, 7.2vw, 30px); line-height: 1.2; font-weight: 500; text-align: center; text-wrap: balance; pointer-events: none; }
+/* a luz atravessa o texto com as bordas coloridas, como na lente das abas */
+.bvg-dica { position: absolute; left: 50%; top: 0; padding: 14px 18px; border: 0; background: linear-gradient(100deg, rgba(255, 255, 255, .74) 40%, #7fe9ff 46%, #fff 50%, #b9a2ff 54%, rgba(255, 255, 255, .74) 60%) 130% 0 / 260% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; font: 400 15px/1.3 var(--font); white-space: nowrap; cursor: pointer; animation: bvg-luz 2.9s linear infinite; }
+@keyframes bvg-luz { 0% { background-position: 130% 0; } 75%, 100% { background-position: -30% 0; } }
+/* sem WebGL: o vidro do CSS */
+.bvg.sem-gl .bvg-gl { display: none; }
+.bvg.sem-gl .bvg-bola::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(60% 40% at 32% 10%, rgba(255, 255, 255, .55), transparent 70%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5), inset 0 8px 18px rgba(255, 255, 255, .35), inset 0 -10px 22px rgba(80, 130, 255, .5); }
+@media (prefers-reduced-motion: reduce) { .bvg-dica { animation: none; } .bv-pe { transition: none; } }
+/* o aviso (erro do login) aparece no alto: embaixo cobriria os botões */
+html:has(.bv) .toast { top: calc(max(14px, env(safe-area-inset-top)) + 44px); bottom: auto; }
+/* telas baixas (iPhone SE): desenhos menores e só o título de cada passo, para caber acima dos botões */
+@media (max-height: 720px) {
+  .bv-tela { gap: 9px; } .bv-cena { width: min(42vw, 170px); } .bv-tela:not(.bv-tela-ab) h1 { margin-top: 6px; font-size: 24px; } .bv-tela p { font-size: 14px; }
+  .bv-moedas { height: 112px; scale: .82; margin: -10px 0 0; } .bv-passos { margin-top: 4px; } .bv-passos li { padding: 9px 14px; } .bv-passos span { font-size: 0; }
+  .bv-ent { gap: 7px; } .bv-ent button { min-height: 46px; } .bv-leg { margin-top: 10px; } .bv-pontos { padding: 10px 0 12px; } }
