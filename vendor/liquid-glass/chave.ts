@@ -12,8 +12,40 @@ const MARGIN = { x: 60, top: 50, bottom: 130 }
 const ultimo = new Map<string, number>()
 const vivos = new Map<HTMLElement, () => void>()
 
-const chave = (el: HTMLElement) => `${el.dataset.act || ''}|${el.getAttribute('aria-label') || ''}|${el.querySelector('input')?.getAttribute('name') || ''}`
-const ligado = (el: HTMLElement) => (el.getAttribute('aria-checked') ?? String(!!el.querySelector<HTMLInputElement>('input')?.checked)) === 'true'
+// o estado vem do próprio interruptor ou do botão em volta (a chave do Modo escuro desenha num <span> dentro do botão)
+const dono = (el: HTMLElement) => el.closest<HTMLElement>('[aria-checked]') || el
+const chave = (el: HTMLElement) => `${dono(el).dataset.act || ''}|${dono(el).getAttribute('aria-label') || ''}|${el.querySelector('input')?.getAttribute('name') || ''}`
+const ligado = (el: HTMLElement) => (dono(el).getAttribute('aria-checked') ?? String(!!el.querySelector<HTMLInputElement>('input')?.checked)) === 'true'
+const mistura = (a: string, b: string, t: number) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.slice(1 + i, 3 + i), 16) * (1 - t) + parseInt(b.slice(1 + i, 3 + i), 16) * t).toString(16).padStart(2, '0')).join('')
+// Modo escuro: bolinha de vidro amarela com o sol (dia) que vira azul com a lua e a estrela (noite), mudando junto com o caminho
+const DIA = { c: '#fbf65a', e: '#c4c000' }, NOITE = { c: '#3f86ff', e: '#0636d6' }
+// a luz da bolinha se espalha pelo trilho (como na referência): um brilho da cor dela que vai sumindo para o outro lado
+function brilho(ctx: CanvasRenderingContext2D, x0: number, y0: number, w: number, h: number, cx: number, cor: string) {
+  ctx.save()
+  ctx.beginPath(); ctx.roundRect(x0, y0 - h / 2, w, h, h / 2); ctx.clip()
+  const g = ctx.createRadialGradient(cx, y0, h * 0.2, cx, y0, w * 0.85)
+  g.addColorStop(0, cor + 'cc'); g.addColorStop(0.45, cor + '55'); g.addColorStop(1, cor + '00')
+  ctx.fillStyle = g; ctx.fillRect(x0, y0 - h / 2, w, h)
+  ctx.restore()
+}
+function sol(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number) {
+  if (a <= 0) return
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = ctx.fillStyle = '#ffffff'; ctx.lineCap = 'round'; ctx.lineWidth = r * 0.22
+  ctx.beginPath(); ctx.arc(x, y, r * 0.42, 0, Math.PI * 2); ctx.fill()
+  for (let k = 0; k < 8; k++) { const t = (k * Math.PI) / 4; ctx.beginPath(); ctx.moveTo(x + Math.cos(t) * r * 0.68, y + Math.sin(t) * r * 0.68); ctx.lineTo(x + Math.cos(t) * r, y + Math.sin(t) * r); ctx.stroke() }
+  ctx.restore()
+}
+function lua(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, a: number) {
+  if (a <= 0) return
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'
+  // a lua: um disco menos outro (o recorte só apaga dentro dela, o resto do fg está vazio ali)
+  ctx.beginPath(); ctx.arc(x - r * 0.12, y + r * 0.06, r * 0.74, 0, Math.PI * 2); ctx.fill()
+  ctx.globalCompositeOperation = 'destination-out'; ctx.beginPath(); ctx.arc(x + r * 0.26, y - r * 0.24, r * 0.6, 0, Math.PI * 2); ctx.fill()
+  ctx.globalCompositeOperation = 'source-over'
+  const sx = x + r * 0.62, sy = y - r * 0.55, q = r * 0.26 // a estrela de quatro pontas
+  ctx.beginPath(); ctx.moveTo(sx, sy - q); ctx.quadraticCurveTo(sx, sy, sx + q, sy); ctx.quadraticCurveTo(sx, sy, sx, sy + q); ctx.quadraticCurveTo(sx, sy, sx - q, sy); ctx.quadraticCurveTo(sx, sy, sx, sy - q); ctx.fill()
+  ctx.restore()
+}
 
 function hex(c: string) {
   const n = (c.match(/[\d.]+/g) || []).map(Number)
@@ -37,7 +69,8 @@ function montar(host: HTMLElement, cor: string) {
   const w = host.offsetWidth, h = host.offsetHeight
   const unit = h / H
   const TW = w / unit
-  const KW = Math.min(TW * 0.59, TW - PAD * 2 - 8)
+  const modo = host.matches('.bas-cf-ceu')
+  const KW = Math.min(TW * (modo ? 0.62 : 0.59), TW - PAD * 2 - 8)
   const travel = TW - KW - PAD * 2
   const k = chave(host)
   const on = () => ligado(host)
@@ -79,11 +112,19 @@ function montar(host: HTMLElement, cor: string) {
         const b = stepSpring(press, pressed || indo ? 1 : 0, PRESS.omega, PRESS.zeta, dt)
         return a || b
       },
-      draw(ctx, _fg, tokens) {
-        drawTrack(ctx, { x: MARGIN.x * unit, y: (MARGIN.top + H / 2) * unit, length: w, height: h, fillEnd: MARGIN.x * unit + w, track: tokens.track, accent: cor, fillOpacity: saturate(pos.x) })
+      draw(ctx, fg, tokens) {
+        drawTrack(ctx, { x: MARGIN.x * unit, y: (MARGIN.top + H / 2) * unit, length: w, height: h, fillEnd: MARGIN.x * unit + w, track: modo ? '#d9dade' : tokens.track, accent: cor, fillOpacity: modo ? 0 : saturate(pos.x) })
+        if (modo) {
+          const t = saturate(pos.x), cx = (MARGIN.x + PAD + KW / 2 + pos.x * travel) * unit, cy = (MARGIN.top + H / 2) * unit, r = KNOB_H * unit * 0.34
+          brilho(ctx, MARGIN.x * unit, cy, w, h, cx, mistura(DIA.c, NOITE.c, t))
+          sol(fg, cx, cy, r, 1 - t * 2)
+          lua(fg, cx, cy, r, t * 2 - 1)
+        }
         const o = { ...scaleOptics(sliderOptics, (KNOB_H * 1.55) / 120), refraction: 26, cornerRadius: 999 }
         const lens = pressedLens(press.x, { w: KW, h: KNOB_H }, { w: KW * 1.55, h: KNOB_H * 1.55 }, 1, o)
-        return { ...lens, x: MARGIN.x + PAD + KW / 2 + pos.x * travel, y: MARGIN.top + H / 2, stretchX: 1, stretchY: 1, shiftX: 0, frostCenter: '#ffffff', frostEdge: '#e9ebef' }
+        const t = saturate(pos.x)
+        return { ...lens, x: MARGIN.x + PAD + KW / 2 + pos.x * travel, y: MARGIN.top + H / 2, stretchX: 1, stretchY: 1, shiftX: 0,
+          frostCenter: modo ? mistura(DIA.c, NOITE.c, t) : '#ffffff', frostEdge: modo ? mistura(DIA.e, NOITE.e, t) : '#e9ebef' }
       },
     })))
     .then((v) => {
@@ -133,7 +174,7 @@ function montar(host: HTMLElement, cor: string) {
       ultimo.set(k, p)
       if (quer !== on()) {
         pular = true
-        ;(host.querySelector<HTMLInputElement>('input') || host).click()
+        ;(host.querySelector<HTMLInputElement>('input') || dono(host)).click()
       }
     }
     handle?.invalidate()
@@ -150,7 +191,7 @@ function montar(host: HTMLElement, cor: string) {
     }
   }, true)
   const olho = new MutationObserver(() => handle?.invalidate())
-  olho.observe(host, { attributes: true, attributeFilter: ['aria-checked'] })
+  olho.observe(dono(host), { attributes: true, attributeFilter: ['aria-checked'] })
   host.addEventListener('pointerdown', aperta)
   host.addEventListener('change', () => handle?.invalidate())
   addEventListener('pointerup', solta)
@@ -171,7 +212,7 @@ export function chaves(sel: string) {
   for (const host of document.querySelectorAll<HTMLElement>(sel)) {
     if (vivos.has(host) || !host.offsetHeight || host.closest('[data-glass-skip]')) continue
     // a cor de ligado é a do próprio app (destaque ou verde), lida do CSS do interruptor ligado
-    const trilho = host.matches('button') ? host : host.querySelector<HTMLElement>('span')
+    const trilho = host.matches('button, .bas-cf-ceu') ? host : host.querySelector<HTMLElement>('span')
     if (!trilho) continue
     let cor = getComputedStyle(trilho).getPropertyValue('--glass-sw-on').trim()
     if (!cor) {

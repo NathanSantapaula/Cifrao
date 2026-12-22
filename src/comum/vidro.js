@@ -44,7 +44,9 @@
     // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos; except: o Cifrão se mexe sem parar, a cópia dele no vidro ficaria sempre atrasada; e o gráfico do patrimônio atrapalhava ler a pílula em cima dele
     return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro || claro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
   }
-  if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS, '.bas-cf-sw, .wg-sw'));
+  // com WebGL2 os interruptores são de vidro (chave.ts): o desenho do CSS some já, e não só quando o vidro fica pronto; senão ele piscava a cada tela refeita (a troca de tema)
+  try { if (window.LiquidGlass && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lg-chave'); } catch (e) { /* sem WebGL2: fica o CSS */ }
+  if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS, '.bas-cf-sw, .wg-sw, .bas-cf-modo .bas-cf-ceu'));
 
   // onde o navegador liga a animação à rolagem (vidro.css, animation-timeline: view()), ele mesmo faz, sem atraso
   if (window.CSS && CSS.supports('animation-timeline: view()')) return;

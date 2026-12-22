@@ -213,13 +213,16 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
 
 ;// Aviso que chega (efeito do Toast de vidro, sem React): a página se inclina até onde ele vai ficar e solta uma onda ao largá-lo.
 // Devolve quanto o aviso deve esperar para subir (ms): 0 quando não há a inclinação (sem WebGL2, reduzir movimento).
+// Os interruptores de vidro ficam fora da foto da página: nela eles sairiam com o desenho antigo do CSS
+const foraDaFoto = (el: Element) => el.hasAttribute('data-glass-sw-pronto')
+
 // O aviso fica no desenho dele (sem lente): só a página se mexe.
 function chegar(el: HTMLElement) {
   if (!canGather()) return 0
   const r = el.getBoundingClientRect()
   const caixa = el.parentElement || el
   setTimeout(() => {
-    if (el.isConnected) gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, { skip: (x) => x === caixa, haze: 40 })
+    if (el.isConnected) gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, { skip: (x) => x === caixa || foraDaFoto(x), haze: 40 })
   }, 40)
   return 40 + 180
 }
@@ -227,7 +230,7 @@ function chegar(el: HTMLElement) {
 // A mesma inclinação e onda, a partir de um ponto da tela (troca de tema e de cor). false: não deu (sem WebGL2, reduzir movimento)
 // Com `troca`: a página de agora se inclina primeiro e a troca entra quando ela solta a onda.
 function onda(x: number, y: number, troca?: () => void) {
-  if (!canGather() || !gatherPage({ x, y }, { haze: 40 })) return false
+  if (!canGather() || !gatherPage({ x, y }, { skip: foraDaFoto, haze: 40 })) return false
   if (troca) setTimeout(troca, GATHER.in)
   return true
 }

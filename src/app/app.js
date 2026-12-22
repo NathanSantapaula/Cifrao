@@ -4545,7 +4545,7 @@ const basCfSw = (act, on, rot, extra) => `<button class="bas-cf-sw" role="switch
 // linha da lista: ícone num quadrado colorido, nome e resumo; à direita a seta (linha que abre) ou um controle (linha fixa)
 const basCfLi = (abre, cor, icone, nome, sub, dir) => { const tag = abre ? 'button' : 'div'; return `<li><${tag} class="bas-cf-li" ${abre || ''}><span class="bas-cf-ic" style="--c:${cor}" aria-hidden="true">${icone}</span><span class="bas-cf-nm"><b>${nome}</b>${sub ? `<small>${sub}</small>` : ''}</span>${dir == null ? I.chev : dir}</${tag}></li>`; };
 const basCfH = (t, dir) => `<div class="bas-cf-hh"><h3 class="bas-cf-h">${t}</h3>${dir ? `<span>${dir}</span>` : ''}</div>`;
-const basCfPg = (cls, tit, sub, hero, folha) => basPgAzul(`bas-pg-cf ${cls}`, tit, `<p class="bas-cf-sub">${sub}</p>${hero}`, folha);
+const basCfPg = (cls, tit, sub, hero, folha) => basPgAzul(`bas-pg-cf ${cls} bas-pg-liso`, tit, `<p class="bas-cf-sub">${sub}</p>${hero}`, folha); /* Configurações inteira no fundo do app: sem topo colorido e sem a folha separada (pedido do Nathan) */
 // o céu do modo: sol e nuvens de dia, lua e estrelas à noite (a troca anima antes de redesenhar)
 const basCeu = (noite) => `<span class="bas-cf-ceu${noite ? ' noite' : ''}" aria-hidden="true"><i class="e1"></i><i class="e2"></i><i class="e3"></i><i class="n1"></i><i class="n2"></i><i class="astro"><i class="sombra"></i></i></span>`;
 // Seu Cifrão: ícone (um cifrão sorrindo) e o resumo da escolha, para a lista dos Ajustes e do Perfil
@@ -4655,7 +4655,7 @@ function basTpcPinta() {
 (function basModoArrasta() {
   let d = null, engole = 0;
   addEventListener('pointerdown', (e) => {
-    const ceu = e.target.closest && e.target.closest('.bas-cf-modo .bas-cf-ceu'); if (!ceu || e.button) return;
+    const ceu = e.target.closest && e.target.closest('.bas-cf-modo .bas-cf-ceu'); if (!ceu || e.button || ceu.hasAttribute('data-glass-sw-pronto')) return; /* com a chave de vidro, quem arrasta é ela (chave.ts) */
     const astro = ceu.querySelector('.astro'); if (!astro) return;
     d = { id: e.pointerId, x0: e.clientX, ceu, astro, noite: ceu.classList.contains('noite'), mexeu: false, dx: 0 };
     try { ceu.setPointerCapture(e.pointerId); } catch (er) { /* segue sem prender */ }

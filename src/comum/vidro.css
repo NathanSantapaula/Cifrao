@@ -144,5 +144,9 @@ html:not([data-topo="tema"][data-theme="light"]) :is(.bas-gt-bg, .bas-noite) [da
 /* Interruptor em Liquid Glass (chave.ts): pronto o vidro, o trilho e a bolinha do CSS saem (sem WebGL2 eles ficam) */
 .bas-cf-sw { --glass-sw-on: var(--bas-tom-1, #1F45FF); }
 .wg-sw span { --glass-sw-on: var(--pos); }
-.bas-cf-sw[data-glass-sw-pronto] { background: none !important; box-shadow: none !important; overflow: visible; }
-.bas-cf-sw[data-glass-sw-pronto] > i, .wg-sw[data-glass-sw-pronto] > span { visibility: hidden; }
+.lg-chave .bas-cf-sw, .bas-cf-sw[data-glass-sw-pronto] { background: none !important; box-shadow: none !important; overflow: visible; }
+.lg-chave .bas-cf-sw > i, .lg-chave .wg-sw > span, .bas-cf-sw[data-glass-sw-pronto] > i, .wg-sw[data-glass-sw-pronto] > span { visibility: hidden; }
+/* Modo escuro na chave de vidro (chave.ts): pronto o vidro, o céu desenhado em CSS sai (sem WebGL2 ele fica, com o eclipse) */
+.lg-chave .bas-cf-modo .bas-cf-ceu, .bas-cf-ceu[data-glass-sw-pronto] { background: none !important; overflow: visible !important; }
+.lg-chave .bas-cf-modo .bas-cf-ceu::before, .lg-chave .bas-cf-modo .bas-cf-ceu::after, .bas-cf-ceu[data-glass-sw-pronto]::before, .bas-cf-ceu[data-glass-sw-pronto]::after { display: none !important; }
+.lg-chave .bas-cf-modo .bas-cf-ceu > i, .bas-cf-ceu[data-glass-sw-pronto] > i { visibility: hidden; }

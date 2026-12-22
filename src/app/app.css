@@ -6816,3 +6816,17 @@ html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::after { display: none !impor
 /* lua cheia (não crescente): disco claro com crateras suaves e brilho frio; a lua escura do eclipse acende nela */
 .bas-cf-ceu.bas-cf-ceu .astro::after { box-shadow: 0 0 8px 1px rgba(205, 215, 255, .55); filter: none;
   background: radial-gradient(circle at 30% 34%, rgba(150, 160, 200, .45) 0 12%, transparent 13%), radial-gradient(circle at 62% 62%, rgba(150, 160, 200, .4) 0 9%, transparent 10%), radial-gradient(circle at 66% 30%, rgba(150, 160, 200, .3) 0 6%, transparent 7%), radial-gradient(circle at 38% 34%, #FFFFFF, #E4E9FA 60%, #BCC5E8); }
+/* Configurações (a primeira e as de dentro): sem o topo colorido e sem a folha separada, tudo num fundo só (pedido do Nathan) */
+html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg { background: var(--bg) !important; color: var(--ink);
+  --lg-bg: initial; --lg-bg-on: initial; --lg-aro: initial; --lg-aro-b: initial; --lg-txt: var(--ink); }
+html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg::before, html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg::after { display: none !important; }
+html body .bas-pg-liso > .bas-gt-bg :is(.olho, .bell, .bas-circ) { color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), inset 0 0 0 .5px var(--line); }
+html body .bas-pg-liso > .bas-gt-bg :is(.bas-cf-sub, .bas-pv2-h b) { color: var(--ink); } html body .bas-pg-liso > .bas-gt-bg .bas-cf-sub { color: var(--ink-2); }
+html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg { padding-bottom: 8px; }
+html body .bas-pg-liso > .bas-gt-folha { margin-top: 0; padding-top: 6px; border-radius: 0; box-shadow: none; background: var(--bg); }
+/* nas Configurações sem topo colorido, os cartões de cima (Modo escuro, prévias de Aparência, Idioma, Segurança) viram cartões do app */
+html body .bas-pg-liso :is(.bas-cf-modo, .bas-ap-prev, .bas-id-hero, .bas-sg-hero) { color: var(--ink); margin: 14px 0 22px; background: var(--surface);
+  box-shadow: inset 0 0 0 .5px var(--line), 0 10px 26px -18px rgba(0, 0, 0, .35); -webkit-backdrop-filter: none; backdrop-filter: none; }
+html body .bas-pg-liso :is(.bas-cf-modo, .bas-id-hero, .bas-sg-hero) small, html body .bas-pg-liso .bas-cf-mt small { color: var(--ink-3); }
+html body .bas-pg-liso :is(.bas-cf-mic, .bas-sg-ic) { background: color-mix(in srgb, var(--bas-tom-1, #3b6cff) 12%, transparent); box-shadow: none; }
+html body .bas-pg-liso :is(.bas-cf-mic, .bas-sg-ic) svg { stroke: var(--bas-tom-1, #3b6cff); }
