@@ -266,8 +266,3 @@ html body .pp .pp-busca input { height: 100%; margin: 0; padding: 0; border: 0 !
 .pp-cx .pp-insts > * { width: 30px !important; height: 30px !important; }
 .pp-nota svg { width: 13px; height: 13px; vertical-align: -2px; }
 @media (prefers-reduced-motion: reduce) { .pp-pz-cif, .pp-cx-o { animation: none; } }
-
-/* Personalização no jeito de Conexões: etiqueta na cor da marca, bolinhas das cores e o ícone pequeno */
-.pp-pz-tag.on { color: var(--pp-ac); background: color-mix(in srgb, var(--pp-ac) 14%, transparent); max-width: 46%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.pp-pz-cores { display: flex; gap: 6px; } .pp-pz-cores .bas-ap-cor { width: 22px !important; height: 22px !important; } .pp-pz-cores .bas-ap-cor.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--pp-ac) !important; }
-.pp-pz-mini { width: 34px; height: 34px; border-radius: 9px; box-shadow: 0 6px 12px -6px rgba(0, 0, 30, .5); }
