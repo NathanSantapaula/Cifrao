@@ -219,3 +219,50 @@ html body .pp .pp-busca input { height: 100%; margin: 0; padding: 0; border: 0 !
 .pp-b6 { gap: 10px; }
 .pp-li .bas-cf-sw { transform: scale(.92); transform-origin: right center; }
 .pp-fr .pp-nm small { font-size: 12.5px; } .pp-fr .pp-nm input { font-size: 16px; }
+
+/* Personalização: grade 2×2, cada cartão com a prévia da escolha */
+.pp-pz-g { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.pp-pz.card { display: flex; flex-direction: column; padding: 8px; border-radius: 24px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pp-pz:active { transform: scale(.98); }
+.pp-pz-pv { position: relative; height: 112px; border-radius: 17px; display: grid; place-items: center; overflow: hidden; background: var(--pp-tile); }
+.pp-pz-t { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px 6px; }
+.pp-pz-t b { font-size: 16px; font-weight: 600; } .pp-pz-t small { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-pz.cif .pp-pz-pv { background: radial-gradient(80% 70% at 50% 20%, rgba(255, 255, 255, .28), transparent 70%), linear-gradient(160deg, var(--bas-tom-1), var(--bas-tom-2) 70%, #050a36); }
+.pp-pz-cif { width: 64px; height: 64px; display: grid; place-items: center; color: #fff; filter: drop-shadow(0 8px 14px rgba(0, 0, 30, .45)); animation: pp-pz-flu 4s ease-in-out infinite; }
+.pp-pz-cif svg { width: 64px !important; height: 64px !important; }
+.pp-pz-brilho { position: absolute; left: 50%; bottom: 14px; width: 54px; height: 8px; margin-left: -27px; border-radius: 50%; background: rgba(0, 0, 20, .35); filter: blur(3px); }
+@keyframes pp-pz-flu { 50% { transform: translateY(-5px); } }
+.pp-pz-bar { position: relative; display: flex; align-items: center; justify-content: space-around; width: 82%; height: 40px; padding: 0 8px; border-radius: 20px; background: var(--pp-card); box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .45), inset 0 0 0 1px var(--line); }
+.pp-pz-bar i { width: 13px; height: 13px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
+.pp-pz-bar i.on { width: 30px; height: 26px; border-radius: 13px; background: var(--pp-ac); box-shadow: 0 0 12px color-mix(in srgb, var(--pp-ac) 60%, transparent); }
+.pp-pz-bar b { position: absolute; left: 50%; top: -12px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: linear-gradient(160deg, var(--bas-tom-1), var(--bas-tom-2)); box-shadow: 0 0 0 3px var(--pp-card); }
+.pp-pz-ap { position: relative; width: 82%; height: 78px; border-radius: 16px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
+.pp-pz-ap .pp-pz-topo { position: absolute; inset: 0 0 auto; width: auto !important; height: 34px !important; border-radius: 0 !important; box-shadow: none !important; }
+.pp-pz-aa { position: absolute; left: 10px; bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
+.pp-pz-sol { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: linear-gradient(160deg, #ffcf3a, #f59e0b); }
+:root[data-theme="oled"] .pp-pz-sol { background: linear-gradient(160deg, #6ea2ff, #1e3fd6); }
+.pp-pz-sol svg { width: 16px; height: 16px; }
+.pp-pz-icon { width: 70px; height: 70px; border-radius: 17px; box-shadow: 0 12px 22px -10px rgba(0, 0, 30, .55); }
+
+/* Conexões: o ícone do app no centro, com os apps em órbita, e um cartão por conexão */
+.pp-cx-hero { position: relative; height: 190px; display: grid; place-items: center; }
+.pp-cx-app { position: relative; z-index: 2; width: 78px; height: 78px; border-radius: 20px; box-shadow: 0 16px 30px -12px var(--bas-tom-2, #1428f5); }
+.pp-cx-aro { position: absolute; left: 50%; top: 50%; border-radius: 50%; border: 1px dashed color-mix(in srgb, var(--pp-ac) 40%, transparent); transform: translate(-50%, -50%); }
+.pp-cx-aro.a1 { width: 150px; height: 150px; } .pp-cx-aro.a2 { width: 230px; height: 186px; border-style: solid; border-color: color-mix(in srgb, var(--pp-ac) 14%, transparent); }
+.pp-cx-o { position: absolute; z-index: 1; width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; background: var(--pp-card); box-shadow: 0 8px 16px -8px rgba(0, 0, 0, .4), inset 0 0 0 1px var(--line); animation: pp-pz-flu 5s ease-in-out infinite; }
+.pp-cx-o img { width: 22px; height: 22px; }
+.pp-cx-o.o0 { left: calc(50% - 118px); top: 70px; } .pp-cx-o.o1 { left: calc(50% - 82px); top: 10px; animation-delay: -1s; } .pp-cx-o.o2 { left: calc(50% + 44px); top: 6px; animation-delay: -2s; }
+.pp-cx-o.o3 { left: calc(50% + 82px); top: 74px; animation-delay: -3s; } .pp-cx-o.o4 { left: calc(50% + 40px); top: 142px; animation-delay: -1.5s; } .pp-cx-o.o5 { left: calc(50% - 86px); top: 138px; animation-delay: -2.5s; }
+.pp-cx-tt { display: flex; flex-direction: column; align-items: center; gap: 2px; margin: 4px 0 18px; text-align: center; }
+.pp-cx-tt b { font-size: 20px; font-weight: 700; letter-spacing: -.02em; } .pp-cx-tt small { font-size: 14px; color: var(--ink-3); }
+.pp-cx.card { width: 100%; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; padding: 14px 16px; border-radius: 22px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pp-cx:active { transform: scale(.985); }
+.pp-cx-h { display: flex; align-items: center; gap: 12px; } .pp-cx-h > b { flex: 1; font-size: 16.5px; font-weight: 600; }
+.pp-cx > small { font-size: 14px; line-height: 1.4; color: var(--ink-2); }
+.pp-cx-st { flex: none; padding: 4px 10px; border-radius: 99px; font-size: 12.5px; font-weight: 600; color: var(--ink-3); background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.pp-cx-st.on { color: var(--pos); background: color-mix(in srgb, var(--pos) 14%, transparent); }
+.pp-cx-pe { display: flex; align-items: center; padding-top: 2px; }
+.pp-cx-apps { display: flex; gap: 6px; } .pp-cx-apps i { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--pp-tile); } .pp-cx-apps img { width: 18px; height: 18px; }
+.pp-cx .pp-insts > * { width: 30px !important; height: 30px !important; }
+.pp-nota svg { width: 13px; height: 13px; vertical-align: -2px; }
+@media (prefers-reduced-motion: reduce) { .pp-pz-cif, .pp-cx-o { animation: none; } }

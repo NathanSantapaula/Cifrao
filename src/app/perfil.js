@@ -137,22 +137,41 @@ const pfOndeAssina = () => (typeof naLoja === 'function' && naLoja() ? (window.C
 const pfCodigo = () => { const base = String((S.user && S.user.id) || S.profile.email || S.profile.nome || 'cifrao'); let h = 2166136261; for (const ch of base) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) { s += A[h % A.length]; h = Math.floor(h / A.length) || (h ^ 0x9e3779b9) >>> 0; } return s; };
 const pfIndLink = () => `${CFG.siteUrl || location.origin + location.pathname}?ind=${pfCodigo()}`;
 // a recompensa só aparece com CFG.indicacao = { amigos, meses } (decisão do Nathan): sem ela, o cartão convida sem prometer nada
-// Personalização: Seu Cifrão, barra de navegação, aparência e ícone do app, numa tela própria (dentro de Preferências)
+// Personalização: quatro cartões com a prévia de verdade de cada escolha (o Cifrão, a barra, as cores e o ícone)
 function basTelaPerso() {
-  const c = basCf(); const ap = `${c.topo === 'tema' ? 'Topo na cor do tema' : `Topo ${basTopoNome(c.topo, true).toLowerCase()}`} · Texto ${BAS_TEXTO.find((x) => x[0] === c.texto)[1].toLowerCase()} · ${BAS_CANTOS.find((x) => x[0] === c.cantos)[1]}`;
-  return pfDet('Personalização', `<p class="pp-intro">Deixe o ${esc(CFG.marca || 'Cifrão')} com a sua cara.</p>${pfG('', [
-    pfLi(basIr('config-cif'), BAS_IC_CIF, 'Seu Cifrão', basCifResumo()),
-    pfLi(basIr('config-barra'), PF_IC.barra, 'Barra de navegação', basBarraResumo()),
-    pfLi(basIr('config-ap'), PF_IC.aparencia, 'Aparência', ap),
-    pfLi('data-act="bas-icone"', PF_IC.icone, 'Ícone do app', basIconeNome())])}`);
+  const c = basCf(); const noite = basEscuro(); const ic = (BAS_ICONES.find((x) => x.id === (S.basIcone || '')) || BAS_ICONES[0]);
+  const n = basAbas().length; const v = tomAtual ? tomAtual() : '';
+  const tile = (attrs, prev, nome, sub, cls) => `<button type="button" class="card pp-pz${cls ? ' ' + cls : ''}" ${attrs}><span class="pp-pz-pv" aria-hidden="true">${prev}</span><span class="pp-pz-t"><b>${nome}</b><small>${sub}</small></span></button>`;
+  const cif = `<span class="pp-pz-cif">${BAS_IC_CIF}</span><i class="pp-pz-brilho"></i>`;
+  const barra = `<span class="pp-pz-bar">${Array.from({ length: n }, (_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}${basMeio() ? '<b></b>' : ''}</span>`;
+  const cores = `<span class="pp-pz-ap"><i class="bas-ap-cor pp-pz-topo" data-c="${esc(c.topo)}"></i><span class="pp-pz-aa">Aa</span><span class="pp-pz-sol">${noite ? I_CF.lua : I_CF.sol}</span></span>`;
+  const icone = `<img class="pp-pz-icon" src="${esc(ic.img)}" alt="">`;
+  return pfDet('Personalização', `<p class="pp-intro">Deixe o ${esc(CFG.marca || 'Cifrão')} com a sua cara. Tudo muda na hora.</p>
+    <div class="pp-pz-g">
+      ${tile(basIr('config-cif'), cif, 'Seu Cifrão', esc(basCifResumo()), 'cif')}
+      ${tile(basIr('config-barra'), barra, 'Barra', esc(basBarraResumo()))}
+      ${tile(basIr('config-ap'), cores, 'Aparência', `${noite ? 'Escuro' : 'Claro'} · ${esc(basTopoNome(c.topo, true))}`)}
+      ${tile('data-act="bas-icone"', icone, 'Ícone do app', esc(basIconeNome()))}
+    </div>`);
 }
-// Conexões: Open Finance, outras contas (Agenda, Drive, IAs) e a captura de gastos pelo celular
+// Conexões: o que liga o Cifrão ao resto, cada uma num cartão com o estado e quem está ligado
 function basTelaConexoesPf() {
-  const p = S.profile; const of = (p.pluggyItens || []).length; const cloud = Store.mode === 'cloud';
-  return pfDet('Conexões', `<p class="pp-intro">O que o ${esc(CFG.marca || 'Cifrão')} busca sozinho para você.</p>${pfG('', [
-    temRecurso('open_finance') || !cloud ? pfLi(basIr('contas'), PF_IC.banco, 'Open Finance', of ? pfQtd(of, 'banco conectado', 'bancos conectados') : 'Conecte seus bancos') : pfLi('data-act="upgrade" data-plano="investidor"', PF_IC.banco, 'Open Finance', `No ${esc(nomePlano('investidor'))}`),
-    pfLi(basIr('conexoes'), PF_IC.outras, 'Outras contas', 'Agenda, Drive, Planilhas, ChatGPT e Claude'),
-    pfLi(basIr('anotar'), PF_IC.raio, 'Anotar gastos sozinho', typeof anPerfilInfo === 'function' ? anPerfilInfo().replace(/<\/?small[^>]*>/g, '') : '')])}`);
+  const p = S.profile; const its = p.pluggyItens || []; const cloud = Store.mode === 'cloud'; const pode = temRecurso('open_finance') || !cloud;
+  const usos = Object.keys(p.conexoes || {}).length; const cap = typeof anLigado === 'function' && anLigado(); const capN = typeof capLista === 'function' ? capLista().length : 0;
+  const ativos = (its.length ? 1 : 0) + (usos ? 1 : 0) + (cap ? 1 : 0);
+  const ic = (BAS_ICONES.find((x) => x.id === (S.basIcone || '')) || BAS_ICONES[0]);
+  const orb = ['agenda', 'drive', 'planilhas', 'chatgpt', 'claude', 'docs'];
+  const hero = `<div class="pp-cx-hero" aria-hidden="true"><span class="pp-cx-aro a1"></span><span class="pp-cx-aro a2"></span>
+    <img class="pp-cx-app" src="${esc(ic.img)}" alt="">${orb.map((k, n) => `<i class="pp-cx-o o${n}">${cxLogo(k)}</i>`).join('')}</div>
+    <div class="pp-cx-tt"><b>${ativos ? `${ativos} de 3 conexões ativas` : 'Nada conectado ainda'}</b><small>O que o ${esc(CFG.marca || 'Cifrão')} busca sozinho para você</small></div>`;
+  const pill = (on, t) => `<span class="pp-cx-st${on ? ' on' : ''}">${t}</span>`;
+  const card = (attrs, icone, nome, st, desc, pe) => `<button type="button" class="card pp-cx" ${attrs}><span class="pp-cx-h"><span class="pp-ic" aria-hidden="true">${icone}</span><b>${nome}</b>${st}${PF_CHEV}</span><small>${desc}</small>${pe ? `<span class="pp-cx-pe">${pe}</span>` : ''}</button>`;
+  const bancos = its.map((x) => x.inst).filter(Boolean);
+  return pfDet('Conexões', `${hero}
+    ${card(pode ? basIr('contas') : 'data-act="upgrade" data-plano="investidor"', PF_IC.banco, 'Open Finance', pode ? pill(its.length, its.length ? `${its.length} ${its.length === 1 ? 'banco' : 'bancos'}` : 'Desligado') : pill(false, esc(nomePlano('investidor'))), its.length ? 'Gastos, saldos e investimentos chegam sozinhos dos seus bancos.' : 'Conecte seus bancos e os gastos chegam sozinhos, sem digitar.', bancos.length ? `<span class="pp-insts">${bancos.slice(0, 5).map((k) => instIcone(k)).join('')}</span>` : '')}
+    ${card(basIr('conexoes'), PF_IC.outras, 'Outras contas', pill(usos, usos ? `${usos} em uso` : 'Escolher'), 'Agenda, Drive, Planilhas, Docs, ChatGPT e Claude trabalhando junto.', `<span class="pp-cx-apps">${orb.map((k) => `<i>${cxLogo(k)}</i>`).join('')}</span>`)}
+    ${card(basIr('anotar'), PF_IC.raio, 'Anotar gastos', pill(cap, capN ? `${capN} a confirmar` : cap ? 'Ligado' : 'Desligado'), 'Comprou, o aviso do banco vira gasto anotado. Você só confirma.')}
+    <p class="pp-nota">${I.lock || ''} Nada sai do ${esc(CFG.marca || 'Cifrão')} sem o seu toque.</p>`);
 }
 function pfIndicarCard(grande) {
   const R = CFG.indicacao; const n = Math.max(0, (S.profile.indicacoes || []).length);
