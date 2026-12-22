@@ -6830,3 +6830,4 @@ html body .bas-pg-liso :is(.bas-cf-modo, .bas-ap-prev, .bas-id-hero, .bas-sg-her
 html body .bas-pg-liso :is(.bas-cf-modo, .bas-id-hero, .bas-sg-hero) small, html body .bas-pg-liso .bas-cf-mt small { color: var(--ink-3); }
 html body .bas-pg-liso :is(.bas-cf-mic, .bas-sg-ic) { background: color-mix(in srgb, var(--bas-tom-1, #3b6cff) 12%, transparent); box-shadow: none; }
 html body .bas-pg-liso :is(.bas-cf-mic, .bas-sg-ic) svg { stroke: var(--bas-tom-1, #3b6cff); }
+html body .bas-pg-liso .bas-pv2-h > .bell, html body .bas-pg-liso .bas-pv2-h > .bell svg { color: var(--ink) !important; stroke: currentColor; } /* Voltar das Configurações: seta escura no claro e clara no escuro (era sempre branca, do topo colorido) */
