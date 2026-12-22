@@ -182,7 +182,7 @@ function aparenciaTroca(fn) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fn(); return; }
   const [x, y] = apPonto || [innerWidth / 2, innerHeight / 2];
   // a mesma animação do aviso que chega (liquid-glass.js): a página nova se inclina até o toque e solta a onda; sem WebGL2, o círculo de antes
-  if (window.LiquidGlass && LiquidGlass.onda) { fn(); requestAnimationFrame(() => LiquidGlass.onda(x, y)); return; }
+  if (window.LiquidGlass && LiquidGlass.onda && LiquidGlass.onda(x, y, fn)) return;
   if (!document.startViewTransition) { fn(); return; } const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   h.classList.add('vt-ap');
   const t = document.startViewTransition(() => { fn(); });

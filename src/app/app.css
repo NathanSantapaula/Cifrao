@@ -6789,3 +6789,4 @@ html[data-theme="light"] body #tabbar { --gota-cor: #F6F7FA; }
 html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b, html body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"] { background-color: var(--gota-cor) !important; background-image: linear-gradient(180deg, rgba(255, 255, 255, .08), rgba(255, 255, 255, .02) 30%, transparent 60%) !important; }
 html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b, html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"] { background-image: linear-gradient(180deg, #FFFFFF, #F6F7FA) !important; }
 html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::after { display: none !important; }
+.bas-cf-modo .bas-cf-ceu { touch-action: pan-y; } /* arrastar o sol/lua de lado (basModoArrasta) sem a página rolar */

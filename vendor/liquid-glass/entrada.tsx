@@ -7,7 +7,7 @@ import { GLASS_CSS, GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
 import { COHESION } from './engine'
 import { chaves } from './chave'
-import { canGather, gatherPage } from './glass-gather'
+import { GATHER, canGather, gatherPage } from './glass-gather'
 
 // no app os vidros ficam colados (dias do calendário, botões numa fileira): cada um com a sua forma, sem derreter no vizinho
 COHESION.on = false
@@ -225,9 +225,11 @@ function chegar(el: HTMLElement) {
 }
 
 // A mesma inclinação e onda, a partir de um ponto da tela (troca de tema e de cor). false: não deu (sem WebGL2, reduzir movimento)
-function onda(x: number, y: number) {
-  if (!canGather()) return false
-  return !!gatherPage({ x, y }, { haze: 40 })
+// Com `troca`: a página de agora se inclina primeiro e a troca entra quando ela solta a onda.
+function onda(x: number, y: number, troca?: () => void) {
+  if (!canGather() || !gatherPage({ x, y }, { haze: 40 })) return false
+  if (troca) setTimeout(troca, GATHER.in)
+  return true
 }
 
 ;(window as unknown as { LiquidGlass: unknown }).LiquidGlass = { iniciar, ligar, desligar, reavivar, chegar, onda }
