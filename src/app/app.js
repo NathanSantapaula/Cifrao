@@ -4507,15 +4507,15 @@ const I_CF = { ap: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd">
 function basCf() {
   const p = S.profile.prefs; p.cf = Object.assign({ texto: 'm', cantos: 'redondo', topo: 'azul', vibrar: true, push: false }, p.cf);
   p.cf.avisos = Object.assign({ contas: true, resumo: true, prov: true, dicas: false }, p.cf.avisos);
-  // cores que saíram da paleta (lilás, rosa e azul-noite) passam para a mais próxima; o que não existe mais volta ao padrão
+  // cores que saíram da paleta (lilás, rosa, azul-noite, âmbar e grafite) passam para a mais próxima; o que não existe mais volta ao padrão
   const nv = (v) => { v = BAS_TOPO_VELHO[v] || v; return BAS_TOPOS.some((x) => x[0] === v) ? v : ''; };
   p.cf.topo = nv(p.cf.topo) || 'azul'; if (p.cf.topoAba) for (const k of Object.keys(p.cf.topoAba)) { const v = nv(p.cf.topoAba[k]); if (v) p.cf.topoAba[k] = v; else delete p.cf.topoAba[k]; }
   return p.cf;
 }
 // cor do topo: a de todas as telas (`topo`) ou a própria de uma tela (`topoAba`: a aba pelo id, a tela empilhada por `t:<tela>`); sem cor própria vale a de todas
 // paleta curta, com o texto branco do topo legível em todas: [id, nome, nome curto]
-const BAS_TOPOS = [['azul', 'Azul Cifrão', 'Azul'], ['oceano', 'Azul-oceano', 'Oceano'], ['agua', 'Verde-água', 'Água'], ['verde', 'Verde', 'Verde'], ['ambar', 'Âmbar', 'Âmbar'], ['coral', 'Coral', 'Coral'], ['vinho', 'Vinho', 'Vinho'], ['grafite', 'Grafite', 'Grafite'], ['tema', 'Neutro (segue o tema)', 'Neutro']];
-const BAS_TOPO_VELHO = { lilas: 'azul', rosa: 'vinho', noite: 'azul' };
+const BAS_TOPOS = [['azul', 'Azul Cifrão', 'Azul'], ['oceano', 'Azul-oceano', 'Oceano'], ['agua', 'Verde-água', 'Água'], ['verde', 'Verde', 'Verde'], ['coral', 'Coral', 'Coral'], ['vermelho', 'Vermelho', 'Vermelho'], ['pink', 'Pink', 'Pink'], ['vinho', 'Vinho', 'Vinho'], ['tema', 'Neutro (segue o tema)', 'Neutro']];
+const BAS_TOPO_VELHO = { lilas: 'azul', rosa: 'vinho', noite: 'azul', ambar: 'coral', grafite: 'tema' };
 const BAS_TELAS_COR = [['entradas', 'Entradas'], ['carteira', 'Carteira'], ['proventos', 'Proventos'], ['sonhos', 'Sonhos']];
 const basTelaCor = (t) => (!t ? '' : /^(sonho|objetivo)/.test(t.t) ? 'sonhos' : BAS_TELAS_COR.some((x) => x[0] === t.t) ? t.t : '');
 function basTopoAplicar() { if (!S.profile || !S.profile.prefs || S.basTpc) return; /* com a prévia aberta, vale a cor dela */ const c = basCf(); const t = basTopoPilha(); const ta = c.topoAba || {}; const k = basTelaCor(t || (BAS_ABAS_X().some((x) => x[0] === basAba()) ? { t: basAba() } : null)); const globo = typeof AB !== 'undefined' && AB && AB.el && AB.el.isConnected; const v = (globo || (t && /^config/.test(t.t)) ? '' : k ? ta['t:' + k] : ta[basAba()]) || c.topo; /* nas configurações e no globo vale a padrão */ if (document.documentElement.dataset.topo !== v) document.documentElement.dataset.topo = v; }
