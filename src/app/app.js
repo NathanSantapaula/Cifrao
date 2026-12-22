@@ -4590,7 +4590,7 @@ function basTelaConfig() {
     ${basCfH('Sobre o app')}<ul class="card bas-cf-l">${basCfLi(basIr('novidades'), '#5B8CFF', ic('<path fill="currentColor" stroke="none" d="M10.5 4l1.8 5.2 5.2 1.8-5.2 1.8-1.8 5.2-1.8-5.2L3.5 11l5.2-1.8zM18 14.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/>'), 'Novidades', esc(CHEGA_NOVAS[0].titulo))}</ul>`;
   return basCfPg('', 'Configurações', 'Deixe o Cifrão com a sua cara.', hero, folha);
 }
-// cores do topo em Aparência: "Todas as telas" pinta todas as que não têm cor própria; "Uma tela" lista só as telas com topo colorido
+// cores do topo em Aparência: "Todas as telas" pinta todas (e tira a cor própria de quem tinha); "Uma tela" lista só as telas com topo colorido
 // e abre a folha de prévia (`basTpcAbrir`) com o painel de verdade daquela tela, para escolher vendo o resultado
 const BAS_COR_TELAS = () => [['inicio', 'Início'], ['gastos', 'Gastos'], ['investir', 'Patrimônio']].concat(BAS_TELAS_COR.filter(([t]) => !['carteira', 'proventos'].includes(t) || typeof temRecurso !== 'function' || temRecurso(t)).map(([t, n]) => ['t:' + t, n]));
 const basTopoNome = (v, curto) => (BAS_TOPOS.find((x) => x[0] === v) || BAS_TOPOS[0])[curto ? 2 : 1];
@@ -4600,8 +4600,8 @@ function basApCores(c) {
   const ta = c.topoAba || {}; const uma = S.basTpcModo === 'uma'; const prop = basTpcProprias(c);
   const seg = `<div class="bas-tpc-seg" role="tablist" aria-label="O que pintar">${[['todas', 'Todas as telas'], ['uma', 'Uma tela']].map(([v, n]) => `<button role="tab" data-act="bas-tpc-modo" data-v="${v}" aria-selected="${(v === 'uma') === uma}">${n}</button>`).join('')}</div>`;
   if (!uma) {
-    const aviso = prop.length ? `<div class="bas-tpc-av"><p>${prop.map((x) => `<b>${x[1]}</b>`).join(', ').replace(/, ([^,]*)$/, ' e $1')} ${prop.length === 1 ? 'tem cor própria e não muda' : 'têm cor própria e não mudam'}.</p><button data-act="bas-tpc-igualar">Igualar todas</button></div>` : '';
-    return `${basCfH('Cor do topo', basTopoNome(c.topo))}${seg}<div class="bas-tpc-cores" role="radiogroup" aria-label="Cor de todas as telas">${BAS_TOPOS.map(([v, , n]) => basTpcBola(v, c.topo === v, `data-act="bas-cf" data-k="topo" data-v="${v}"`, n)).join('')}</div>${aviso}<button class="bas-tpc-ver" data-act="bas-tpc-abrir" data-k="">${I_TEMA}Ver como fica nas telas${I.chev}</button>`;
+    const aviso = prop.length ? `<div class="bas-tpc-av"><p>${prop.map((x) => `<b>${x[1]}</b>`).join(', ').replace(/, ([^,]*)$/, ' e $1')} ${prop.length === 1 ? 'tem cor própria' : 'têm cor própria'}. Escolher uma cor aqui pinta todas, inclusive ${prop.length === 1 ? 'ela' : 'elas'}.</p></div>` : '';
+    return `${basCfH('Cor do topo', basTopoNome(c.topo))}${seg}<div class="bas-tpc-cores" role="radiogroup" aria-label="Cor de todas as telas">${BAS_TOPOS.map(([v, , n]) => basTpcBola(v, c.topo === v && !prop.length, `data-act="bas-tpc-todas" data-v="${v}"`, n)).join('')}</div>${aviso}<button class="bas-tpc-ver" data-act="bas-tpc-abrir" data-k="">${I_TEMA}Ver como fica nas telas${I.chev}</button>`;
   }
   const lin = BAS_COR_TELAS().map(([k, n]) => { const v = ta[k] || c.topo; return `<li><button class="bas-tpc-li" data-act="bas-tpc-abrir" data-k="${k}"><i class="bas-ap-cor${ta[k] ? '' : ' igual'}" data-c="${v}" aria-hidden="true"></i><span><b>${n}</b><small>${ta[k] ? `Cor própria · ${basTopoNome(v)}` : `Igual às outras · ${basTopoNome(v)}`}</small></span>${I.chev}</button></li>`; }).join('');
   return `${basCfH('Cor do topo', prop.length ? `${prop.length} com cor própria` : '')}${seg}<ul class="card bas-tpc-l">${lin}</ul><p class="bas-tpc-dica">Toque numa tela para ver e escolher a cor só dela.</p>`;
@@ -4614,6 +4614,7 @@ function basTpcPrev(k) {
     else { h = k === 'gastos' ? basGastos(S.mes) : k === 'investir' ? basInvestir(S.mes) : basInicio(S.mes); abre = `<div class="bas" data-aba="${k}">`; }
   } catch (e) { return ''; }
   const d = document.createElement('div'); d.innerHTML = h; const p = d.querySelector('.bas-gt-bg, .bas-noite'); if (!p) return '';
+  if (p.matches('.bas-noite') && p.querySelector('.bas-fr') && !p.querySelector('.bas-fr-cif')) p.insertAdjacentHTML('beforeend', '<span class="bas-fr-cif" aria-hidden="true"><span class="cifrao"></span></span>'); // o Cifrão do Início entra depois do desenho (basCifTopo)
   return `${abre}${p.outerHTML}</div>`;
 }
 // folha de prévia: k = '' (todas as telas) ou a chave de uma tela; a cor escolhida pinta o app inteiro na hora (data-topo) e só grava no Aplicar
@@ -4626,7 +4627,7 @@ function basTpcAbrir(k) {
   const bolas = (k ? [basTpcBola(c.topo, false, 'data-act="bas-tpc-cor" data-v=""', 'Igual às outras', 'igual')] : []).concat(BAS_TOPOS.map(([v, , n]) => basTpcBola(v, false, `data-act="bas-tpc-cor" data-v="${v}"`, n))).join('');
   w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Cancelar"></button>
     <div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
-      <div class="bas-gp-h bas-tpc-h"><b>${k ? esc(it[1]) : 'Todas as telas'}</b><small>${k ? 'Cor só desta tela' : 'As telas com cor própria não mudam'}</small></div>
+      <div class="bas-gp-h bas-tpc-h"><b>${k ? esc(it[1]) : 'Todas as telas'}</b><small>${k ? 'Cor só desta tela' : 'A cor vale para todas as telas'}</small></div>
       ${telas}<div class="bas-tpc-pv" inert aria-hidden="true" data-glass-skip><div class="bas-tpc-in"></div></div><p class="bas-tpc-nota" hidden></p>
       <div class="bas-tpc-cores" role="radiogroup" aria-label="Cor">${bolas}</div>
       <div class="bas-tpc-as"><button data-act="bas-gp-fechar">Cancelar</button><button class="ok" data-act="bas-tpc-ok">Aplicar</button></div>
@@ -4638,18 +4639,21 @@ function basTpcAbrir(k) {
 }
 function basTpcPinta() {
   const w = document.querySelector('.bas-tpc'); const s = S.basTpc; if (!w || !s) return; const c = basCf(); const ta = c.topoAba || {};
-  const propria = !s.k && ta[s.ver]; const v = s.k ? s.v || c.topo : propria || s.v;
+  const prop = s.k ? [] : basTpcProprias(c); const v = s.k ? s.v || c.topo : s.v; // em Todas as telas, a cor nova vale até para quem tinha cor própria
   document.documentElement.dataset.topo = v;
   w.querySelectorAll('[data-act="bas-tpc-cor"]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === s.v)));
   w.querySelectorAll('[data-act="bas-tpc-tela"]').forEach((b) => { const on = b.dataset.k === s.ver; b.setAttribute('aria-selected', String(on)); if (on) { const r = b.parentElement; r.scrollLeft = Math.max(0, b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2); } });
-  const nota = w.querySelector('.bas-tpc-nota'); nota.hidden = !propria; if (propria) nota.textContent = `Esta tela tem cor própria (${basTopoNome(propria)}) e fica assim.`;
+  const nota = w.querySelector('.bas-tpc-nota'); nota.hidden = !prop.length; if (prop.length) nota.textContent = `Aplicar também tira a cor própria de ${prop.map((x) => x[1]).join(', ').replace(/, ([^,]*)$/, ' e $1')}.`;
   const pv = w.querySelector('.bas-tpc-pv'); const inn = pv.firstElementChild;
-  if (inn.dataset.k !== s.ver) { inn.dataset.k = s.ver; inn.innerHTML = basTpcPrev(s.ver) || '<p class="bas-tpc-sem">Sem prévia desta tela agora.</p>'; }
-  const e = pv.clientWidth / inn.offsetWidth; inn.style.transform = `scale(${e})`; pv.style.height = `${Math.min(inn.offsetHeight * e, 360)}px`;
+  if (inn.dataset.k !== s.ver) { inn.dataset.k = s.ver; inn.innerHTML = basTpcPrev(s.ver) || '<p class="bas-tpc-sem">Sem prévia desta tela agora.</p>';
+    // a roleta dos proventos e o arco das entradas são desenhados por JS, que acha o primeiro da página: só liga quando o único é o da prévia
+    [['.bas-rl[data-e]', basRlLigar], ['.bas-gg[data-f]', basArLigar]].forEach(([q, f]) => { if (inn.querySelector(q) && document.querySelectorAll(q).length === 1) try { f(); } catch (er) { /* prévia sem o desenho */ } }); }
+  const e = pv.clientWidth / inn.offsetWidth; const h = Math.min(inn.offsetHeight * e, 360); inn.style.transform = `scale(${e})`; pv.style.height = `${h}px`;
+  const m = `linear-gradient(180deg, #000 ${Math.round(h / e - 70)}px, transparent ${Math.round(h / e)}px)`; inn.style.webkitMaskImage = m; inn.style.maskImage = m; // a tela continua embaixo: some aos poucos em vez de cortar
 }
 function basTpcAplicar() {
   const s = S.basTpc; if (!s) return; const c = basCf();
-  if (!s.k) c.topo = s.v; else { const ta = Object.assign({}, c.topoAba); if (s.v) ta[s.k] = s.v; else delete ta[s.k]; c.topoAba = ta; }
+  if (!s.k) { c.topo = s.v; c.topoAba = {}; } else { const ta = Object.assign({}, c.topoAba); if (s.v) ta[s.k] = s.v; else delete ta[s.k]; c.topoAba = ta; }
   touch('profile'); basSom('ok'); basGastoFechar(); render();
 }
 // Barra de navegação: quais abas (até 5), o estilo, o Cifrão no meio e como a caixa de inserir aparece
@@ -5099,6 +5103,7 @@ function basAcao(act, ds, el) {
     case 'bas-tpc-cor': if (S.basTpc) { S.basTpc.v = ds.v; basSom('toque'); basTpcPinta(); } return true;
     case 'bas-tpc-tela': if (S.basTpc) { S.basTpc.ver = ds.k; basTpcPinta(); } return true;
     case 'bas-tpc-ok': basTpcAplicar(); return true;
+    case 'bas-tpc-todas': { const c = basCf(); c.topo = ds.v; c.topoAba = {}; touch('profile'); basAplicarAp(); basSom('toque'); render(); return true; }
     case 'bas-tpc-igualar': { const c = basCf(); c.topoAba = {}; touch('profile'); basAplicarAp(); basSom('ok'); render(); return true; }
     case 'bas-barra': { const b = basBarraCf();
       if (ds.k === 'aba') { const on = b.abas.includes(ds.v); if (on) b.abas = b.abas.filter((x) => x !== ds.v); else if (basAbas().length < 5) b.abas = b.abas.concat(ds.v); }
