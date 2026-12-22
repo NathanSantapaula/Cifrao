@@ -25,7 +25,7 @@ const basIcF = (id, forma, corte, peca) => `<svg class="bas-ic-f" viewBox="0 0 2
 const BAS_IC = {
   inicio: basIcF('bas-mi', '<path d="M12 5 19.2 10.2 17.9 18.9H6.1L4.8 10.2Z" stroke-width="4"/>', '<rect x="8.6" y="14.4" width="6.8" height="2.5" rx="1.25" stroke-width="2.2"/>', '<rect x="8.6" y="14.4" width="6.8" height="2.5" rx="1.25"/>'),
   gastos: basIcF('bas-mg', '<rect x="3.6" y="6.4" width="14.8" height="10.4" rx="2" stroke-width="3"/>', '<rect x="6.2" y="9.2" width="4.2" height="1.9" rx=".95" stroke-width="0"/><circle cx="18.4" cy="17" r="5.5" stroke-width="0"/>', '<circle cx="18.4" cy="17" r="3.9"/>'),
-  entradas: basIcF('bas-me', '<rect x="3.4" y="12.2" width="17.2" height="8.6" rx="3" stroke-width="0"/>', '<path d="M12 4v8.4" stroke-width="6.4"/><path d="M8 11.4 12 15.6 16 11.4" stroke-width="5" fill="none"/>', '<path d="M10.7 3.6a1.3 1.3 0 0 1 2.6 0v7.4h2a.85.85 0 0 1 .64 1.4l-3.3 3.8a.85.85 0 0 1-1.28 0l-3.3-3.8a.85.85 0 0 1 .64-1.4h2Z"/>'),
+  entradas: basIcF('bas-me', '<rect x="2.6" y="9" width="18.8" height="12.2" rx="3.4" stroke-width="0"/>', '<circle cx="12" cy="7.4" r="6" stroke-width="0"/><rect x="15.6" y="14.2" width="7" height="3.4" rx="1.7" stroke-width="0"/>', '<path fill-rule="evenodd" d="M12 2.9a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9Zm-.85 2.1v3.1H9.9l2.1 2.4 2.1-2.4h-1.25V5Z"/>'), // carteira com uma moeda entrando (seta para baixo recortada na moeda)
   investir: basIcF('bas-mp', '<rect x="3.2" y="13" width="4.8" height="8" rx="2.4" stroke-width="0"/><rect x="9.6" y="8.6" width="4.8" height="12.4" rx="2.4" stroke-width="0"/>', '', '<rect x="16" y="3.6" width="4.8" height="17.4" rx="2.4"/>') };
 const BAS_ABAS = [['inicio', 'Início', BAS_IC.inicio], ['gastos', 'Gastos', BAS_IC.gastos], ['investir', 'Patrimônio', BAS_IC.investir]]; // o Perfil abre pelo botão do topo (`basEuBtn`)
 const BAS_FORMS = new Set(['gasto', 'conta', 'conta-f', 'entrada', 'aporte', 'ativo-ed', 'meta', 'objetivo', 'perfil', 'provento', 'limite', 'alvos', 'ponto', 'excluir', 'retro', 'semana', 'importar', 'sonho-novo', 'sonho-ed', 'voz', 'config-cif']); // telas de formulário (e a retrospectiva, em tela cheia) escondem as abas
@@ -847,7 +847,7 @@ const iaIcT = (d) => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" st
 const I_IA_COP = iaIcT('<rect x="8.5" y="8.5" width="11.5" height="11.5" rx="3"/><path d="M15.5 8.5V6.5a2.5 2.5 0 0 0-2.5-2.5H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5h2"/>');
 const I_IA_UP = iaIcT('<path d="M7.5 10.5v9h-3v-9zM7.5 10.5 11 3.6a1.9 1.9 0 0 1 3.4 1.5l-.9 3.9h4.9a2 2 0 0 1 2 2.3l-1.1 6.6a2 2 0 0 1-2 1.6H7.5"/>');
 const I_IA_DOWN = iaIcT('<path d="M7.5 13.5v-9h-3v9zM7.5 13.5 11 20.4a1.9 1.9 0 0 0 3.4-1.5l-.9-3.9h4.9a2 2 0 0 0 2-2.3l-1.1-6.6a2 2 0 0 0-2-1.6H7.5"/>');
-const I_IA_NOTA = iaIcT('<g transform="translate(1.4 .6) scale(.7)" stroke-width="2.4"><path d="M7.5 10.5v9h-3v-9zM7.5 10.5 11 3.6a1.9 1.9 0 0 1 3.4 1.5l-.9 3.9h4.9a2 2 0 0 1 2 2.3l-1.1 6.6a2 2 0 0 1-2 1.6H7.5"/></g><g transform="translate(9.2 6.6) scale(.62)" stroke-width="2.7"><path d="M7.5 13.5v-9h-3v9zM7.5 13.5 11 20.4a1.9 1.9 0 0 0 3.4-1.5l-.9-3.9h4.9a2 2 0 0 0 2-2.3l-1.1-6.6a2 2 0 0 0-2-1.6H7.5"/></g>'); // polegar para cima e para baixo juntos (ainda sem nota)
+const I_IA_NOTA = I_IA_UP; // um polegar só, no mesmo traço dos vizinhos (avaliar abre a escolha de cima ou de baixo)
 const I_IA_SOM = iaIcT('<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9.2a4 4 0 0 1 0 5.6M18.3 6.6a7.6 7.6 0 0 1 0 10.8"/>');
 const I_IA_PART = iaIcT('<path d="M12 3.5v11M8 7.3l4-3.8 4 3.8M5.5 12v6.5a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2V12"/>');
 const iaAcsHtml = (i, nota) => `<div class="ia-acs" role="group" aria-label="Ações da resposta">${[['ia-copiar', 'Copiar a resposta', I_IA_COP], ['ia-nota', 'Avaliar a resposta', nota < 0 ? I_IA_DOWN : nota > 0 ? I_IA_UP : I_IA_NOTA], ['ia-ouvir', 'Ouvir a resposta', I_IA_SOM], ['ia-partilhar', 'Compartilhar a resposta', I_IA_PART]]
@@ -4158,16 +4158,20 @@ function basArLigar() {
   const el = document.querySelector('.bas-gg[data-f]'); if (!el || el.dataset.on) return; el.dataset.on = '1';
   const F = JSON.parse(el.dataset.f); const q = el.dataset.q; const svg = el.querySelector('svg'); const NS = 'http://www.w3.org/2000/svg';
   // medidor: arco de 270° aberto embaixo; cada fonte é uma parte branca, separada da seguinte por um corte; o resto é o trilho inteiro, liso
-  const CX = 170, CY = 158, R = 140, A0 = 225, SW = 270, W = 22, GAP = 6.4; const CAP = (W / 2 / R) * 180 / Math.PI;
+  const CX = 170, CY = 158, R = 140, A0 = 225, SW = 270, W = 22; const CAP = (W / 2 / R) * 180 / Math.PI;
   const ang = (f) => A0 - SW * f; const pt = (g, r) => [CX + r * Math.cos((g * Math.PI) / 180), CY - r * Math.sin((g * Math.PI) / 180)];
   const arc = (g0, g1, r = R) => { if (g0 - g1 < 0.3) return ''; const [x0, y0] = pt(g0, r), [x1, y1] = pt(g1, r); return `M${x0.toFixed(2)} ${y0.toFixed(2)}A${r} ${r} 0 ${g0 - g1 > 180 ? 1 : 0} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}`; };
   const poe = (tag, at) => { const n = document.createElementNS(NS, tag); Object.entries(at).forEach(([a, b]) => n.setAttribute(a, b)); svg.appendChild(n); return n; };
   // o arco sempre fecha: as fontes dividem os 270° inteiros, sem trilho de fundo (só aparece vazio, sem entradas)
-  const wt = F.map((f) => Math.max(f[4], 0.06)); const sw = wt.reduce((x, y) => x + y, 0) || 1; const ini = [0]; wt.forEach((w, i) => ini.push(ini[i] + w / sw)); const fim = ini[F.length];
+  // cada fonte ganha um mínimo visível e o resto pelo valor; o vão entre as pontas redondas é sempre o mesmo (VAO graus)
+  const VAO = 5, nF = F.length, VIS = SW + 2 * CAP; const MIN = Math.min(2 * CAP + 5, nF ? (VIS - (nF - 1) * VAO) / nF : 0); const livre = Math.max(0, VIS - (nF - 1) * VAO - nF * MIN);
+  const sv = F.reduce((x, f) => x + f[4], 0) || 1; const vis = F.map((f) => MIN + livre * (f[4] / sv)); const comeco = [A0 + CAP]; vis.forEach((w, i) => comeco.push(comeco[i] - w - VAO));
+  // ini: onde cada fonte começa no arco (fração de 0 a 1), com a divisa no meio do vão; usado pelo toque
+  const ini = comeco.map((g, i) => (i === 0 ? 0 : i === nF ? 1 : (A0 - (g + VAO / 2)) / SW)); const fim = 1;
   if (!F.length) poe('path', { d: arc(A0, A0 - SW), style: `fill:none;stroke:rgba(255,255,255,.2);stroke-width:${W};stroke-linecap:round` });
   // cada parte: corpo branco que esfria para um azul-gelo embaixo, com um fio de luz na borda de fora
   poe('defs', {}).innerHTML = `<linearGradient id="bas-gg-gr" gradientUnits="userSpaceOnUse" x1="0" y1="${CY - R - W}" x2="0" y2="${CY + R}"><stop offset="0" stop-color="#FFFFFF"/><stop offset=".5" stop-color="#F4F7FF"/><stop offset="1" style="stop-color:var(--bas-luz-1, #AFC4FF)"/></linearGradient><pattern id="bas-gg-lis" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><line x1="1" y1="0" x2="1" y2="7" style="stroke:#fff;stroke-width:1.8;stroke-opacity:.92"/></pattern>`;
-  const SG = F.map((_, i) => { const g0 = ang(ini[i]) - (i ? GAP : 0), g1 = ang(ini[i + 1]) + (i < F.length - 1 ? GAP : 0); const mg = ((g0 + g1) / 2) * Math.PI / 180; const gr = poe('g', { class: 'bas-gg-sg', style: `--dx:${(Math.cos(mg) * 9).toFixed(1)}px;--dy:${(-Math.sin(mg) * 9).toFixed(1)}px` });
+  const SG = F.map((_, i) => { const g0 = comeco[i] - CAP, g1 = comeco[i] - vis[i] + CAP; const mg = ((g0 + g1) / 2) * Math.PI / 180; const gr = poe('g', { class: 'bas-gg-sg', style: `--dx:${(Math.cos(mg) * 5).toFixed(1)}px;--dy:${(-Math.sin(mg) * 5).toFixed(1)}px` });
     // c: corpo, b: fio de luz, l: listras (só aparecem nas partes apagadas, como na Carteira)
     [[arc(g0, g1), W, 'url(#bas-gg-gr)', 'c'], [arc(g0 - 2, g1 + 2, R + W * 0.2), W * 0.2, 'rgba(255,255,255,.75)', 'b'], [arc(g0, g1), W, 'url(#bas-gg-lis)', 'l']].forEach(([d, w, c, cl]) => { const p = document.createElementNS(NS, 'path'); p.setAttribute('class', cl); p.setAttribute('d', d); p.setAttribute('style', `fill:none;stroke:${c};stroke-width:${w};stroke-linecap:round`); gr.appendChild(p); });
     return gr; });
@@ -4181,7 +4185,7 @@ function basArLigar() {
   const escolhe = (i) => {
     i = (i + F.length) % F.length; sel = i; const f = F[i]; SG.forEach((p, j) => { p.classList.toggle('apaga', j !== i); p.classList.toggle('on', j === i); });
     k.textContent = `${f[2]} do que entrou`; v.textContent = f[5];
-    s.innerHTML = `${esc(f[0])}${f[3] == null || !q ? '' : f[3] === 0 ? `, igual a ${esc(q)}` : `, ${f[3] > 0 ? 'subiu' : 'caiu'} <b class="${f[3] > 0 ? 'up' : 'dn'}">${f[3] > 0 ? '↑' : '↓'} ${Math.abs(f[3])}%</b> contra ${esc(q)}`}`;
+    s.innerHTML = `${esc(f[0])}${f[3] == null || !q ? '' : f[3] === 0 ? ` · igual a ${esc(q)}` : ` · <b class="${f[3] > 0 ? 'up' : 'dn'}">${f[3] > 0 ? '↑' : '↓'} ${Math.abs(f[3])}%</b> contra ${esc(q)}`}`;
     el.setAttribute('aria-valuenow', i + 1); el.setAttribute('aria-valuetext', `${f[0]}, ${f[5]}, ${f[2]}`);
     try { if (navigator.vibrate && (!navigator.userActivation || navigator.userActivation.hasBeenActive)) navigator.vibrate(4); } catch (e) { /* ignora */ }
   };

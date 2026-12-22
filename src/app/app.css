@@ -3697,6 +3697,9 @@ body:is([data-ui="basico"], [data-ui="completo"]) .ab .ab-card .ab-zbtn { border
 .bas-en3-fx { flex: 1; background: linear-gradient(180deg, var(--bas-ciano-1, #B8FBFF), var(--bas-ciano-2, #38D6FF) 55%, var(--bas-tom-1, #3D8BFF)); }
 .bas-en3-g button.on i.dv .bas-en3-fx { background: linear-gradient(180deg, #FFFFFF, var(--bas-ciano-1, #B8FBFF) 30%, var(--bas-ciano-2, #38D6FF) 70%, var(--bas-tom-1, #3D8BFF)); }
 .bas-en3-g button.on i.dv > * { box-shadow: 0 0 0 2px #fff, 0 0 26px color-mix(in srgb, var(--bas-ciano-1, rgb(184, 251, 255)) 90%, transparent), 0 0 50px color-mix(in srgb, var(--bas-ciano-2, rgb(56, 214, 255)) 40%, transparent); }
+/* letras dos meses sempre legíveis: a barra é posicionada (pinta por cima das letras vizinhas), então as letras vão numa camada acima, mais longe da barra, e o brilho da escolhida sobe em vez de se espalhar embaixo */
+.bas-pv2-g { gap: 6px; } .bas-pv2-g button { gap: 12px; } .bas-pv2-g b { position: relative; z-index: 2; line-height: 1; }
+.bas-pv2-g button.on i, .bas-pv2-g button.fora.on i, .bas-en3-g button.on i.dv > * { box-shadow: 0 0 0 2px #fff, 0 -8px 22px color-mix(in srgb, var(--bas-ciano-1, rgb(184, 251, 255)) 70%, transparent); }
 
 /* ===== Configurações (engrenagem do Perfil) ===== */
 .bas-pf-hr { display: flex; gap: 10px; margin-left: auto; }
@@ -3716,6 +3719,7 @@ button.bas-cf-li { cursor: pointer; } button.bas-cf-li:active { opacity: .7; }
 .bas-cf-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--c);
   background: color-mix(in srgb, var(--c) 17%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--c) 32%, transparent); }
 .bas-cf-ic svg { width: 21px !important; height: 21px !important; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.bas-cf-ic svg.bas-ic-f { width: 24px !important; height: 24px !important; } .bas-cf-ic svg.bas-ic-f .s { fill: currentColor; fill-opacity: .5; } /* ícones das abas (dois tons): a peça clara não herda o fill:none da lista */
 .bas-cf-nm { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
 .bas-cf-nm b { font-size: 16px; font-weight: 600; letter-spacing: -.01em; }
 .bas-cf-nm small { font-size: 13.5px; color: var(--ink-3); line-height: 1.3; }
@@ -3859,6 +3863,14 @@ html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) { color: 
 .bas-nt-ls .bas-nt-tx b { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .7); }
 .bas-nt-ls .bas-nt-tx b small { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .5); }
 .bas-nt-ls .bas-nt-tx em { font-style: normal; font-size: 15px; font-weight: 700; color: #fff; }
+/* como uma tela de bloqueio de verdade: o fundo é sempre o papel de parede azul da marca (não segue a cor do topo) e os avisos são vidro do iOS: escuro com letra branca no tema escuro, claro com letra preta no claro; o :not(#_) só vence a regra do topo na cor do tema, que pinta todo texto do topo */
+html[data-theme] body .bas-nt-ls:not(#_) { background: radial-gradient(120% 70% at 50% 0%, rgba(120, 150, 255, .45), transparent 62%), linear-gradient(180deg, #1c3cf0, #0b1a8f 55%, #050a36); }
+html[data-theme] body .bas-nt-ls:not(#_) :is(.bas-nt-dia) { color: rgba(255, 255, 255, .9) !important; } html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-hora { background: linear-gradient(180deg, #FFFFFF, #D7E0FF); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
+html[data-theme] body .bas-nt-ls:not(#_) :is(.bas-nt-n, .bas-nt-zz) { background: rgba(22, 24, 40, .52); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16); }
+html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx :is(b, em) { color: #fff !important; } html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx > span { color: rgba(255, 255, 255, .86) !important; } html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx b small { color: rgba(255, 255, 255, .6) !important; }
+html[data-theme="light"] body .bas-nt-ls:not(#_) :is(.bas-nt-n, .bas-nt-zz) { background: rgba(246, 247, 252, .84); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .6), 0 6px 16px -10px rgba(0, 0, 30, .5); }
+html[data-theme="light"] body .bas-nt-ls:not(#_) .bas-nt-tx :is(b, em) { color: #0B0C10 !important; } html[data-theme="light"] body .bas-nt-ls:not(#_) .bas-nt-tx > span { color: rgba(11, 12, 16, .78) !important; } html[data-theme="light"] body .bas-nt-ls:not(#_) .bas-nt-tx b small { color: rgba(11, 12, 16, .5) !important; }
+html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx b { font-weight: 600; } .bas-nt-n[style*="--i:1"], .bas-nt-n[style*="--i:2"] { opacity: 1; }
 .bas-nt-zz .bas-nt-tx b { font-size: 15px; color: #fff; } .bas-nt-ls.off .bas-nt-ico { filter: grayscale(1) brightness(.85); }
 @media (prefers-reduced-motion: reduce) { .bas-nt-n, .bas-nt-zz { animation: none; } .bas-ap-th { transition: none; } }
 .bas-ap-op.bas-ap-topo { grid-template-columns: repeat(2, 1fr); } .bas-ap-topo .bas-ap-tp { height: 78px; }
@@ -3950,6 +3962,10 @@ html.tema-anim body[data-ui="basico"], html.tema-anim body[data-ui="basico"] *, 
 .bas-gg-s b { font-weight: 500; } .bas-gg-s b.up { color: #5FD47A; } .bas-gg-s b.dn { color: #FF6B6B; }
 .bas-gg .bas-ar-bt { pointer-events: auto; }
 .bas-gg-tx { left: 20%; right: 20%; gap: 6px; } .bas-gg-k { font-size: 14px; } .bas-gg-v { font-size: min(32px, 8.4vw); font-weight: 650; letter-spacing: -.015em; } .bas-gg-s { font-size: 13.5px; max-width: 200px; }
+/* o texto do centro cabe sempre dentro do anel (o vão de dentro tem 76% da largura): medidas pela largura do próprio anel */
+.bas-gg { container-type: inline-size; }
+.bas-gg-tx { left: 22%; right: 22%; } .bas-gg-k { font-size: min(14px, 3.8cqw); } .bas-gg-v { font-size: min(32px, 8.6cqw); }
+.bas-gg-s { max-width: 100%; font-size: min(13.5px, 3.6cqw); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; } .bas-gg-s b { white-space: nowrap; }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-gg-svg { filter: url(#bas-tinta); }
 .bas-gg-sg.apaga { opacity: 1; }
 /* Entradas como a Carteira: a parte escolhida sai um pouco para fora e brilha; as outras ficam em vidro com listras */
