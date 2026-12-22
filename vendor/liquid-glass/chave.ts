@@ -126,7 +126,7 @@ function montar(host: HTMLElement, cor: string) {
         const lens = pressedLens(press.x, { w: KW, h: KNOB_H }, { w: KW * 1.55, h: KNOB_H * 1.55 }, 1, o)
         const t = saturate(pos.x)
         return { ...lens, x: MARGIN.x + PAD + KW / 2 + pos.x * travel, y: MARGIN.top + H / 2, stretchX: 1, stretchY: 1, shiftX: 0,
-          frostCenter: modo ? mistura(DIA.c, NOITE.c, t) : escuro ? '#8a8e9a' : '#ffffff', frostEdge: modo ? mistura(DIA.e, NOITE.e, t) : escuro ? '#5b5e69' : '#e9ebef' } // no escuro a bolinha é grafite, não branca
+          frostCenter: modo ? mistura(DIA.c, NOITE.c, t) : '#ffffff', frostEdge: modo ? mistura(DIA.e, NOITE.e, t) : escuro ? '#d4d7de' : '#e9ebef' } // bolinha branca nos dois temas, como no iPhone (pedido do Nathan); no escuro o trilho é que escurece. Era grafite: parecia cinzaa
       },
     })))
     .then((v) => {

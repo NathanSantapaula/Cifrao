@@ -141,6 +141,7 @@ const TRAVA_DIGITAL_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill
 const TRAVA_ROSTO_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M9 9.5v1M15 9.5v1M12 9.5v3.5h-1M9.5 15.5a4 4 0 0 0 5 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>'; // Face ID
 const TRAVA_PIN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="6" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="18" cy="5" r="1.9"/><circle cx="6" cy="11" r="1.9"/><circle cx="12" cy="11" r="1.9"/><circle cx="18" cy="11" r="1.9"/><circle cx="6" cy="17" r="1.9"/><circle cx="12" cy="17" r="1.9"/><circle cx="18" cy="17" r="1.9"/><circle cx="12" cy="22" r="1.6"/></g></svg>';
 const TRAVA_OFF_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 9.6-2M5 11h14v10H5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const basVibraSeguro = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração (iPhone) */ } }; // no iPhone navigator.vibrate não existe: chamar direto travava o teclado da senha
 const TRAVA_ERROS = 5; // erros de senha seguidos antes de esperar
 const travaCfg = () => { try { const c = JSON.parse(localStorage.getItem('fp:trava') || '{}'); return { modo: c.modo || 'off', pin: c.pin || null, senha: c.senha || null, apos: +c.apos || 0, perguntou: !!c.perguntou, rosto: !!c.rosto }; } catch (e) { return { modo: 'off', pin: null, senha: null, apos: 0, perguntou: false, rosto: false }; } };
 const travaSalvar = (c) => { try { localStorage.setItem('fp:trava', JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem proteção */ } const P = nativoPl(); if (P) P.travaConfig({ ligada: c.modo !== 'off' }).catch(() => {}); };
@@ -165,7 +166,7 @@ function travaTecladoHtml(tipo) {
 function travaTecladoLigar(w, fim, olhar) {
   let pares = []; const pts = () => w.querySelectorAll('.cif-tc-pts i').forEach((p, i) => p.classList.toggle('on', i < pares.length));
   w._tcLimpa = () => { pares = []; pts(); };
-  w.querySelector('.cif-tc').addEventListener('click', (e) => { const k = e.target.closest('.cif-tc-k'); if (!k || w.classList.contains('espera')) return; navigator.vibrate(8);
+  w.querySelector('.cif-tc').addEventListener('click', (e) => { const k = e.target.closest('.cif-tc-k'); if (!k || w.classList.contains('espera')) return; basVibraSeguro(8);
     if (k.hasAttribute('data-apaga')) { pares.pop(); pts(); return; }
     if (pares.length >= 4) return; pares.push([...k.dataset.par]); pts(); if (olhar) olhar(k);
     if (pares.length === 4) { const p = pares; setTimeout(() => fim(p), 140); } });
@@ -186,7 +187,7 @@ function nativoTrava() {
   document.body.appendChild(w);
   const h = () => w.querySelector('.cifrao'); const C = window.Cifrao || {}; const ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
   const tit = w.querySelector('#cif-tv-t'); const sub = w.querySelector('#cif-tv-d'); const bt = w.querySelector('.cif-tv-bt');
-  const nervoso = (msg) => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); navigator.vibrate(40);
+  const nervoso = (msg) => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); basVibraSeguro(40);
     tit.textContent = pin ? 'Código errado' : senha ? 'Senha errada' : 'Hmm, não reconheci'; sub.textContent = msg || (pin ? 'Confira os números e tente de novo.' : senha ? 'Confira e tente de novo.' : rosto ? 'Tente de novo com o Face ID ou o código do iPhone.' : 'Tente de novo com a digital ou a senha do celular.'); };
   const feliz = () => { w.classList.remove('erro'); w.classList.add('ok'); try { C.bravo(h(), false); } catch (e) { /* sem mascote */ } ex('feliz'); tit.textContent = nome ? `Tudo certo, ${nome}!` : 'Tudo certo!'; sub.textContent = 'Seus números estão aqui.';
     try { localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } S.pfTravaOk = true; P.travaLiberada().catch(() => {}); setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); };
@@ -265,7 +266,7 @@ function travaFolha(titulo, tipo) {
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
   w._fecha = () => { w.classList.remove('on'); setTimeout(() => w.remove(), 300); };
   w._tit = (t) => { w.querySelector('.cif-pf-t').textContent = t; };
-  w._erro = (t) => { const d = w.querySelector('.cif-pf-d'); d.textContent = t; d.classList.add('erro'); const f = w.querySelector('.cif-pr-f'); f.classList.remove('treme'); void f.offsetWidth; f.classList.add('treme'); navigator.vibrate(40); };
+  w._erro = (t) => { const d = w.querySelector('.cif-pf-d'); d.textContent = t; d.classList.add('erro'); const f = w.querySelector('.cif-pr-f'); f.classList.remove('treme'); void f.offsetWidth; f.classList.add('treme'); basVibraSeguro(40); };
   w.querySelector('[data-pf-x]').addEventListener('click', () => { w._fecha(); if (w._cancela) w._cancela(); });
   return w;
 }

@@ -54,7 +54,7 @@ const PF_IC = {
 const PF_CHEV = '<svg class="pp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';
 
 // peças: grupo (título fora do cartão) e linha (quadrado com o ícone, nome, valor embaixo, seta ou o que vier à direita)
-const pfG = (titulo, linhas, cls) => (linhas.filter(Boolean).length ? `<section class="pp-g${cls ? ' ' + cls : ''}">${titulo ? `<h2 class="pp-gh">${titulo}</h2>` : ''}<ul class="pp-l">${linhas.filter(Boolean).join('')}</ul></section>` : '');
+const pfG = (titulo, linhas, cls) => (linhas.filter(Boolean).length ? `<section class="pp-g${cls ? ' ' + cls : ''}">${titulo ? `<h2 class="pp-gh">${titulo}</h2>` : ''}<ul class="card pp-l">${linhas.filter(Boolean).join('')}</ul></section>` : '');
 function pfLi(attrs, icone, nome, sub, dir, cls) {
   const tag = attrs ? 'button' : 'div';
   return `<li><${tag} class="pp-li${cls ? ' ' + cls : ''}"${attrs ? ' ' + attrs : ''}${tag === 'button' ? ' type="button"' : ''}><span class="pp-ic" aria-hidden="true">${icone}</span><span class="pp-nm"><b>${nome}</b>${sub ? `<small>${sub}</small>` : ''}</span>${dir == null ? (attrs ? PF_CHEV : '') : dir}</${tag}></li>`;
@@ -85,12 +85,8 @@ function basPerfil() {
     pfLi(basIr('anotar'), PF_IC.raio, 'Anotar gastos sozinho', typeof anPerfilInfo === 'function' ? anPerfilInfo().replace(/<\/?small[^>]*>/g, '') : '')
   ]);
   // 2. Personalização e Preferências
-  const b2 = pfG('Personalização', [
-    pfLi(basIr('config-cif'), BAS_IC_CIF, 'Seu Cifrão', basCifResumo()),
-    pfLi(basIr('config-barra'), PF_IC.barra, 'Barra de navegação', basBarraResumo()),
-    pfLi(basIr('config-ap'), PF_IC.aparencia, 'Aparência', ap),
-    pfLi('data-act="bas-icone"', PF_IC.icone, 'Ícone do app', basIconeNome())
-  ]) + pfG('Preferências', [
+  const b2 = pfG('Preferências', [
+    pfLi(basIr('pf-perso'), PF_IC.aparencia, 'Personalização', 'Seu Cifrão, barra, aparência e ícone'),
     pfLi(basIr('config-not'), PF_IC.notif, 'Notificações', c.push ? pfQtd(Object.values(c.avisos).filter(Boolean).length, 'aviso ligado', 'avisos ligados') : 'Pausadas'),
     temRecurso('open_finance') || !cloud ? pfLi(basIr('contas'), PF_IC.banco, 'Open Finance', of ? `${pfQtd(of, 'banco conectado', 'bancos conectados')}` : 'Conecte seus bancos') : pfLi('data-act="upgrade" data-plano="investidor"', PF_IC.banco, 'Open Finance', `No ${esc(nomePlano('investidor'))}`),
     pfLi(basIr('conexoes'), PF_IC.outras, 'Outras contas', 'Agenda, Drive, Planilhas, ChatGPT e Claude'),
@@ -122,15 +118,15 @@ function basPerfil() {
     `<li><div class="pp-li pp-ver"><span class="pp-nm"><b>Versão</b></span><span class="pp-val">${esc(pfVersao())}</span></div></li>`
   ]);
   // 5. Indicar, parceria e exportar
-  const b5 = `<section class="pp-g pp-b5">${pfIndicarCard(false)}
-    <ul class="pp-l pp-solto">${pfLi('data-act="pf-afiliado"', PF_IC.megafone, 'Seja parceiro', CFG.afiliadoPct ? `Ganhe ${esc(String(CFG.afiliadoPct))}% por assinatura que você trouxer` : `Fale com o ${esc(primeiroNome())} sobre indicar clientes`)}</ul>
-    <ul class="pp-l pp-solto">${pfLi(basIr('pf-exportar'), PF_IC.exportar, 'Exportar transações', 'Excel ou CSV, com filtros')}</ul></section>`;
+  const b5 = `<section class="pp-g pp-b5"><ul class="card pp-l">${pfLi(basIr('pf-indicar'), PF_IC.presente, CFG.indicacao ? 'Indique e ganhe' : `Indique o ${esc(CFG.marca || 'Cifrão')}`, CFG.indicacao ? `${esc(String(CFG.indicacao.meses))} meses grátis indicando amigos` : 'Compartilhe o seu link com um amigo')}</ul>
+    <ul class="card pp-l pp-solto">${pfLi('data-act="pf-afiliado"', PF_IC.megafone, 'Seja parceiro', CFG.afiliadoPct ? `Ganhe ${esc(String(CFG.afiliadoPct))}% por assinatura que você trouxer` : `Fale com o ${esc(primeiroNome())} sobre indicar clientes`)}</ul>
+    <ul class="card pp-l pp-solto">${pfLi(basIr('pf-exportar'), PF_IC.exportar, 'Exportar transações', 'Excel ou CSV, com filtros')}</ul></section>`;
   // consultor: clientes
   const cli = S.isAdmin && cloud ? pfG('Consultor', [pfLi(basIr('clientes'), PF_IC.familia, 'Clientes', 'Cadastros e planos')]) : '';
   // 6. Sair, recomeçar e excluir
-  const b6 = `<section class="pp-g pp-b6"><button type="button" class="pp-red" data-act="bas-sair">${PF_IC.sair}<span>Sair</span></button>
-    <button type="button" class="pp-red" data-act="pf-recomecar">${PF_IC.recomecar}<span>Recomeçar do zero</span></button>
-    <button type="button" class="pp-red" data-act="bas-excluir-conta">${PF_IC.lixo}<span>Excluir conta</span></button></section>`;
+  const b6 = `<section class="pp-g pp-b6"><button type="button" class="card pp-red" data-act="bas-sair">${PF_IC.sair}<span>Sair</span></button>
+    <button type="button" class="card pp-red" data-act="pf-recomecar">${PF_IC.recomecar}<span>Recomeçar do zero</span></button>
+    <button type="button" class="card pp-red" data-act="bas-excluir-conta">${PF_IC.lixo}<span>Excluir conta</span></button></section>`;
   return `<div class="bas-pg bas-pg-p">${topo}<div class="bas-gt-folha bas-pf-folha pp">${b1}${b2}${b3}${b4}${b5}${cli}${b6}</div></div>`;
 }
 
@@ -143,6 +139,15 @@ const pfOndeAssina = () => (typeof naLoja === 'function' && naLoja() ? (window.C
 const pfCodigo = () => { const base = String((S.user && S.user.id) || S.profile.email || S.profile.nome || 'cifrao'); let h = 2166136261; for (const ch of base) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) { s += A[h % A.length]; h = Math.floor(h / A.length) || (h ^ 0x9e3779b9) >>> 0; } return s; };
 const pfIndLink = () => `${CFG.siteUrl || location.origin + location.pathname}?ind=${pfCodigo()}`;
 // a recompensa só aparece com CFG.indicacao = { amigos, meses } (decisão do Nathan): sem ela, o cartão convida sem prometer nada
+// Personalização: Seu Cifrão, barra de navegação, aparência e ícone do app, numa tela própria (dentro de Preferências)
+function basTelaPerso() {
+  const c = basCf(); const ap = `${c.topo === 'tema' ? 'Topo na cor do tema' : `Topo ${basTopoNome(c.topo, true).toLowerCase()}`} · Texto ${BAS_TEXTO.find((x) => x[0] === c.texto)[1].toLowerCase()} · ${BAS_CANTOS.find((x) => x[0] === c.cantos)[1]}`;
+  return pfDet('Personalização', `<p class="pp-intro">Deixe o ${esc(CFG.marca || 'Cifrão')} com a sua cara.</p>${pfG('', [
+    pfLi(basIr('config-cif'), BAS_IC_CIF, 'Seu Cifrão', basCifResumo()),
+    pfLi(basIr('config-barra'), PF_IC.barra, 'Barra de navegação', basBarraResumo()),
+    pfLi(basIr('config-ap'), PF_IC.aparencia, 'Aparência', ap),
+    pfLi('data-act="bas-icone"', PF_IC.icone, 'Ícone do app', basIconeNome())])}`);
+}
 function pfIndicarCard(grande) {
   const R = CFG.indicacao; const n = Math.max(0, (S.profile.indicacoes || []).length);
   const tot = R && +R.amigos > 0 ? +R.amigos : 0; const falta = Math.max(0, tot - n);
@@ -180,7 +185,7 @@ function basTelaTrava() {
   const hero = `<div class="pp-tv-hero" aria-hidden="true"><div class="pp-tv-cel"><span class="pp-tv-ic">${c.modo === 'off' ? PF_IC.cadeado.replace('<path class="s"', '<path class="s" transform="translate(5 -2) rotate(18 12 8)"') : c.modo === 'digital' ? (rosto ? TRAVA_ROSTO_IC : TRAVA_DIGITAL_IC) : c.modo === 'pin' ? TRAVA_PIN_IC : PF_IC.chave || PF_IC.cadeado}</span><b>${tela[0]}</b><small>${tela[1]}</small>
     ${c.modo === 'pin' ? '<span class="pp-tv-pts"><i></i><i></i><i></i><i></i></span>' : c.modo === 'senha' ? '<span class="pp-tv-campo">••••••••</span>' : ''}</div></div>`;
   return pfDet('Bloqueio do app', `${hero}
-    <section class="pp-g"><h2 class="pp-gh">Como confirmar que é você</h2><ul class="pp-l" role="radiogroup" aria-label="Bloqueio do app">
+    <section class="pp-g"><h2 class="pp-gh">Como confirmar que é você</h2><ul class="card pp-l" role="radiogroup" aria-label="Bloqueio do app">
       ${op('digital', rosto ? TRAVA_ROSTO_IC : TRAVA_DIGITAL_IC, nat ? (bio.dedo ? (rosto ? 'Face ID' : 'Digital') : 'Face ID ou digital') : 'Face ID ou digital', nat ? (bio.ok ? (bio.dedo ? (rosto ? 'É só olhar para o celular' : 'É só encostar o dedo') : 'A mesma senha que desbloqueia o celular') : 'Este celular não tem bloqueio de tela') : 'Só no app do celular, baixado da loja', !nat || !bio.ok)}
       ${op('pin', TRAVA_PIN_IC, 'Código de 4 números', 'Como no app do banco, com os números trocando de lugar')}
       ${op('senha', PF_IC.chave, 'Senha escrita', 'Letras e números, com pelo menos 6')}
@@ -358,9 +363,9 @@ function basTelaDados() {
   return basForm('perfil', 'Dados pessoais', `<div class="pp pp-dp">
     <div class="pp-dp-eu"><label class="pp-dp-av" for="av-file" aria-label="Trocar a foto de perfil">${avatarHtml(p, 'lg')}<span class="pp-dp-cam" aria-hidden="true">${I_CAM}</span></label><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <b>${esc(p.apelido || p.nome || 'Seu nome')}</b><small>${desde ? `No ${esc(CFG.marca || 'Cifrão')} desde ${desde}` : 'Toque na foto para trocar'}</small></div>
-    <section class="pp-g"><h2 class="pp-gh">Como você aparece</h2><ul class="pp-l">${pfCampo('nome', 'Nome completo', p.nome, PF_IC.user, 'autocomplete="name" maxlength="80" required')}${pfCampo('apelido', 'Como prefere ser chamado', p.apelido, PF_IC.tag, 'maxlength="80" placeholder="Opcional"')}</ul></section>
-    <section class="pp-g"><h2 class="pp-gh">Contato</h2><ul class="pp-l"><li><div class="pp-li pp-fr pp-fixo"><span class="pp-ic" aria-hidden="true">${PF_IC.email}</span><span class="pp-nm"><small>E-mail${cloud ? ' · é o seu login' : ''}</small><b>${esc(p.email || 'Sem e-mail')}</b></span><span class="pp-cad" aria-label="Não muda aqui">${PF_IC.cadeado}</span></div></li>${pfCampo('whatsapp', 'WhatsApp', p.whatsapp, PF_IC.tel, 'type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(11) 90000-0000"')}</ul></section>
-    <section class="pp-g"><h2 class="pp-gh">Sobre você</h2><ul class="pp-l">${pfCampo('profissao', 'Profissão', p.profissao, PF_IC.pasta, 'maxlength="60" autocomplete="organization-title" placeholder="Opcional"')}${pfCampo('cidade', 'Cidade', p.cidade, PF_IC.pino, 'maxlength="60" autocomplete="address-level2" placeholder="Opcional"')}</ul></section>
+    <section class="pp-g"><h2 class="pp-gh">Como você aparece</h2><ul class="card pp-l">${pfCampo('nome', 'Nome completo', p.nome, PF_IC.user, 'autocomplete="name" maxlength="80" required')}${pfCampo('apelido', 'Como prefere ser chamado', p.apelido, PF_IC.tag, 'maxlength="80" placeholder="Opcional"')}</ul></section>
+    <section class="pp-g"><h2 class="pp-gh">Contato</h2><ul class="card pp-l"><li><div class="pp-li pp-fr pp-fixo"><span class="pp-ic" aria-hidden="true">${PF_IC.email}</span><span class="pp-nm"><small>E-mail${cloud ? ' · é o seu login' : ''}</small><b>${esc(p.email || 'Sem e-mail')}</b></span><span class="pp-cad" aria-label="Não muda aqui">${PF_IC.cadeado}</span></div></li>${pfCampo('whatsapp', 'WhatsApp', p.whatsapp, PF_IC.tel, 'type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(11) 90000-0000"')}</ul></section>
+    <section class="pp-g"><h2 class="pp-gh">Sobre você</h2><ul class="card pp-l">${pfCampo('profissao', 'Profissão', p.profissao, PF_IC.pasta, 'maxlength="60" autocomplete="organization-title" placeholder="Opcional"')}${pfCampo('cidade', 'Cidade', p.cidade, PF_IC.pino, 'maxlength="60" autocomplete="address-level2" placeholder="Opcional"')}</ul></section>
     <p class="pp-nota">O seu assessor vê esses dados para falar com você.</p></div>`, { ok: 'Salvar alterações' });
 }
 // perfil de investidor sem o teste: o que é, quanto leva e o que muda
@@ -379,7 +384,7 @@ function basTelaPlanejamentoPf() {
   const ent = +((C.rendas || [])[m]) || 0; const sai = +((C.despesas || [])[m]) || 0; const inv = Math.max(0, +((C.aplicado || [])[m]) || 0); // o que foi de fato aplicado no mês (investAlocado é a sobra e pode ser negativa)
   const sobra = ent - (orc || sai) - meta;
   const bar = (f, cls) => `<span class="pp-bar${cls ? ' ' + cls : ''}"><i style="width:${Math.max(0, Math.min(1, f)) * 100}%"></i></span>`;
-  const resumo = `<div class="pp-pl-hero"><small>Plano de ${MS} · ${S.year}</small>${ent ? `<b class="${sobra < 0 ? 'neg' : ''}">${brl0(sobra)}</b><p>${sobra >= 0 ? 'devem sobrar livres no fim do mês' : 'faltam para fechar o mês'}</p>` : '<b class="vz">Comece pela renda</b><p>Anote quanto entra e o app mostra quanto sobra.</p>'}
+  const resumo = `<div class="card pp-pl-hero"><small>Plano de ${MS} · ${S.year}</small>${ent ? `<b class="${sobra < 0 ? 'neg' : ''}">${brl0(sobra)}</b><p>${sobra >= 0 ? 'devem sobrar livres no fim do mês' : 'faltam para fechar o mês'}</p>` : '<b class="vz">Comece pela renda</b><p>Anote quanto entra e o app mostra quanto sobra.</p>'}
     <div class="pp-pl-tr"><button ${basIr('entradas')}><small>Entra</small><b>${ent ? brl0(ent) : 'Anotar'}</b></button><button ${basIr('limite')}><small>Gastar até</small><b>${orc ? brl0(orc) : 'Definir'}</b></button><button ${basIr('meta')}><small>Investir</small><b>${meta ? brl0(meta) : 'Definir'}</b></button></div></div>`;
   const fL = orc ? sai / orc : 0; const fM = meta ? inv / meta : 0;
   const metas = pfG('Metas', [
@@ -390,7 +395,7 @@ function basTelaPlanejamentoPf() {
   const lim = st.limites || {}; const g = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m); const L = E.analiseLimites(lim, g);
   const tem = (a) => L.some((x) => E.norm(x.area) === E.norm(a));
   const livres = Object.keys(g).sort((a, b) => g[b] - g[a]).concat(BAS_AREAS).filter((a, i, arr) => !tem(a) && arr.findIndex((b) => E.norm(b) === E.norm(a)) === i);
-  const limites = `<section class="pp-g"><h2 class="pp-gh">Limites por categoria${L.length ? ` <span>${L.length}</span>` : ''}</h2><ul class="pp-l">${L.map((x) => pfLi(basIr('limite', { area: x.area }), `<span class="pp-cat">${basCatIc(x.area)}</span>`, esc(x.area), `${x.sit === 'passou' ? `Passou ${brl0(-x.falta)}` : `Cabem ${brl0(x.falta)}`}${bar(x.uso, x.sit === 'passou' ? 'neg' : x.sit === 'perto' ? 'warn' : '')}`, `<span class="pp-val">${brl0(x.limite)}</span>${PF_CHEV}`)).join('')}
+  const limites = `<section class="pp-g"><h2 class="pp-gh">Limites por categoria${L.length ? ` <span>${L.length}</span>` : ''}</h2><ul class="card pp-l">${L.map((x) => pfLi(basIr('limite', { area: x.area }), `<span class="pp-cat">${basCatIc(x.area)}</span>`, esc(x.area), `${x.sit === 'passou' ? `Passou ${brl0(-x.falta)}` : `Cabem ${brl0(x.falta)}`}${bar(x.uso, x.sit === 'passou' ? 'neg' : x.sit === 'perto' ? 'warn' : '')}`, `<span class="pp-val">${brl0(x.limite)}</span>${PF_CHEV}`)).join('')}
     ${livres.length ? `<li class="pp-add"><small>${L.length ? 'Pôr limite em' : 'Escolha uma categoria para pôr limite'}</small><div class="pp-chips rola">${livres.map((a) => `<button type="button" ${basIr('limite', { area: a })}>${I.plus}${esc(a)}</button>`).join('')}</div></li>` : ''}</ul></section>`;
   const mi = instMinhas();
   const bancos = pfG('Bancos e cartões', [pfLi(basIr('pf-inst'), PF_IC.banco, 'Minhas instituições', mi.length ? esc(mi.slice(0, 3).map((k) => (instDe(k) || [0, k])[1]).join(', ') + (mi.length > 3 ? ` e mais ${mi.length - 3}` : '')) : 'Marque os bancos que você usa', `<span class="pp-insts">${mi.slice(0, 3).map((k) => instIcone(k)).join('')}</span>${PF_CHEV}`)]);
@@ -443,5 +448,5 @@ function pfSync() {
   pfTravaSync();
 }
 
-Object.assign(BAS_TELAS, { perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-cancelar': basTelaCancelar, 'pf-suporte': basTelaSuporte, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar });
-BAS_SEM_OLHO.push('pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-cancelar', 'pf-suporte', 'pf-feedback', 'pf-exportar', 'pf-indicar');
+Object.assign(BAS_TELAS, { 'pf-perso': basTelaPerso, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-cancelar': basTelaCancelar, 'pf-suporte': basTelaSuporte, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar });
+BAS_SEM_OLHO.push('pf-perso', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-cancelar', 'pf-suporte', 'pf-feedback', 'pf-exportar', 'pf-indicar');
