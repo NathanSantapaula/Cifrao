@@ -203,3 +203,19 @@ html body .pp .pp-fr .pp-nm input { height: auto; min-height: 0; margin: 0; padd
 html body .pp .pp-pi-arco svg { width: 230px !important; height: 127px !important; }
 .pp-sp-ic { color: var(--pp-ac); background: var(--pp-tile); }
 html body .pp .pp-busca input { height: 100%; margin: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; }
+
+/* tamanho de base das referências (Ajustes do iPhone): linha de 60, quadrado de 34, título de 16 */
+.pp-li { min-height: 60px; gap: 13px; padding: 10px 16px; }
+.pp-l > li + li::before { left: 63px; right: 16px; }
+.pp-ic { width: 34px; height: 34px; border-radius: 10px; }
+.pp-ic svg { width: 19px; height: 19px; }
+.pp-nm { gap: 1px; } .pp-nm b { font-size: 16px; font-weight: 500; } .pp-nm small { font-size: 13.5px; }
+.pp-val { font-size: 15px; } .pp-chev { width: 15px; height: 15px; }
+.pp-gh { margin: 0 16px 8px; font-size: 12.5px; font-weight: 500; }
+.pp-g { margin-top: 26px; }
+.pp-l.card { border-radius: 22px; }
+.pp-ver { min-height: 50px; }
+.pp-red.card { min-height: 54px; gap: 13px; padding: 0 18px; border-radius: 18px; font-size: 16px; } .pp-red svg { width: 22px; height: 22px; }
+.pp-b6 { gap: 10px; }
+.pp-li .bas-cf-sw { transform: scale(.92); transform-origin: right center; }
+.pp-fr .pp-nm small { font-size: 12.5px; } .pp-fr .pp-nm input { font-size: 16px; }

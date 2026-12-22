@@ -81,15 +81,13 @@ function basPerfil() {
     pfLi(basIr('perfil'), PF_IC.user, 'Dados pessoais', esc(p.apelido || p.nome || 'Seu nome e contato')),
     pfLi(basIr('perfil-inv'), PF_IC.perfil, 'Perfil de investidor', pi ? esc(pi.nome) : '<span class="pp-dest">Fazer o teste · 2 min</span>'),
     temRecurso('familia') || planoAtual() !== 'completo' ? pfLi(basIr('familia'), PF_IC.familia, 'Família', fam ? pfQtd(fam.length, 'pessoa', 'pessoas') : 'Planejem juntos', fam ? `<span class="fam-pf-avs">${fam.slice(0, 3).map((m) => famAv(m, 'mini')).join('')}</span>${PF_CHEV}` : null) : '',
-    pfLi(basIr('planejamento'), PF_IC.plano, 'Planejamento', meta || orc ? `${meta ? `Investir ${brl0(meta)}` : ''}${meta && orc ? ' · ' : ''}${orc ? `Gastar até ${brl0(orc)}` : ''}` : 'Metas, limites e bancos'),
-    pfLi(basIr('anotar'), PF_IC.raio, 'Anotar gastos sozinho', typeof anPerfilInfo === 'function' ? anPerfilInfo().replace(/<\/?small[^>]*>/g, '') : '')
+    pfLi(basIr('planejamento'), PF_IC.plano, 'Planejamento', meta || orc ? `${meta ? `Investir ${brl0(meta)}` : ''}${meta && orc ? ' · ' : ''}${orc ? `Gastar até ${brl0(orc)}` : ''}` : 'Metas, limites e bancos')
   ]);
   // 2. Personalização e Preferências
   const b2 = pfG('Preferências', [
     pfLi(basIr('pf-perso'), PF_IC.aparencia, 'Personalização', 'Seu Cifrão, barra, aparência e ícone'),
+    pfLi(basIr('pf-conexoes'), PF_IC.banco, 'Conexões', of ? `${pfQtd(of, 'banco conectado', 'bancos conectados')} · outras contas` : 'Open Finance, outras contas e anotar gastos'),
     pfLi(basIr('config-not'), PF_IC.notif, 'Notificações', c.push ? pfQtd(Object.values(c.avisos).filter(Boolean).length, 'aviso ligado', 'avisos ligados') : 'Pausadas'),
-    temRecurso('open_finance') || !cloud ? pfLi(basIr('contas'), PF_IC.banco, 'Open Finance', of ? `${pfQtd(of, 'banco conectado', 'bancos conectados')}` : 'Conecte seus bancos') : pfLi('data-act="upgrade" data-plano="investidor"', PF_IC.banco, 'Open Finance', `No ${esc(nomePlano('investidor'))}`),
-    pfLi(basIr('conexoes'), PF_IC.outras, 'Outras contas', 'Agenda, Drive, Planilhas, ChatGPT e Claude'),
     pfLi(basIr('config-id'), PF_IC.idioma, 'Idioma', null, `<span class="pp-val" translate="no">${esc(((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1]).replace(/\s*\(.*\)/, ''))}</span>${PF_CHEV}`),
     pfLi('', PF_IC.beta, 'Recursos beta', 'Teste novidades antes de todo mundo', sw('pf-beta', !!p.prefs.beta, 'Recursos beta')),
     basEscolhe() ? pfLi('', PF_IC.icone, 'Versão do Cifrão', `${BAS_NOMES.basico} no celular · ${BAS_NOMES.completo} no computador`, '') + `<li class="pp-troca">${basTrocaHtml()}</li>` : ''
@@ -147,6 +145,14 @@ function basTelaPerso() {
     pfLi(basIr('config-barra'), PF_IC.barra, 'Barra de navegação', basBarraResumo()),
     pfLi(basIr('config-ap'), PF_IC.aparencia, 'Aparência', ap),
     pfLi('data-act="bas-icone"', PF_IC.icone, 'Ícone do app', basIconeNome())])}`);
+}
+// Conexões: Open Finance, outras contas (Agenda, Drive, IAs) e a captura de gastos pelo celular
+function basTelaConexoesPf() {
+  const p = S.profile; const of = (p.pluggyItens || []).length; const cloud = Store.mode === 'cloud';
+  return pfDet('Conexões', `<p class="pp-intro">O que o ${esc(CFG.marca || 'Cifrão')} busca sozinho para você.</p>${pfG('', [
+    temRecurso('open_finance') || !cloud ? pfLi(basIr('contas'), PF_IC.banco, 'Open Finance', of ? pfQtd(of, 'banco conectado', 'bancos conectados') : 'Conecte seus bancos') : pfLi('data-act="upgrade" data-plano="investidor"', PF_IC.banco, 'Open Finance', `No ${esc(nomePlano('investidor'))}`),
+    pfLi(basIr('conexoes'), PF_IC.outras, 'Outras contas', 'Agenda, Drive, Planilhas, ChatGPT e Claude'),
+    pfLi(basIr('anotar'), PF_IC.raio, 'Anotar gastos sozinho', typeof anPerfilInfo === 'function' ? anPerfilInfo().replace(/<\/?small[^>]*>/g, '') : '')])}`);
 }
 function pfIndicarCard(grande) {
   const R = CFG.indicacao; const n = Math.max(0, (S.profile.indicacoes || []).length);
@@ -448,5 +454,5 @@ function pfSync() {
   pfTravaSync();
 }
 
-Object.assign(BAS_TELAS, { 'pf-perso': basTelaPerso, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-cancelar': basTelaCancelar, 'pf-suporte': basTelaSuporte, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar });
-BAS_SEM_OLHO.push('pf-perso', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-cancelar', 'pf-suporte', 'pf-feedback', 'pf-exportar', 'pf-indicar');
+Object.assign(BAS_TELAS, { 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-cancelar': basTelaCancelar, 'pf-suporte': basTelaSuporte, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar });
+BAS_SEM_OLHO.push('pf-perso', 'pf-conexoes', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-cancelar', 'pf-suporte', 'pf-feedback', 'pf-exportar', 'pf-indicar');
