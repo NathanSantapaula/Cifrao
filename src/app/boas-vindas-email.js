@@ -1,26 +1,17 @@
-/* Entrar e Criar conta (boas-vindas do App): a palavra "Entrar" vira uma folha fosca que ocupa a tela, com as bordas à mostra e a tela das boas-vindas viva atrás.
-   Abertura: as molas e a conta da forma são as do GlassMenu (liquidglass.onemorethink.dev, MIT, opening 'grow'): a borda que lidera e o tamanho correm em
-   molas separadas, a forma vai como pílula e só ganha os cantos da folha no fim; aqui a pílula também afina no caminho, porque o botão já nasce largo.
-   A própria palavra tocada voa até virar o título da folha (B.voa) e volta ao fechar.
-   O desenho é o do Face ID (a mesma placa de vidro, bvmPlaca, que flutua por bvFaceLigar) e o de Dados pessoais (cartão com linhas). Passos em B.passo: 'email' (Entrar) → 'senha' (tem conta)
-   ou 'nova' (Criar conta: e-mail e senha juntos; com a senha pronta, desce o campo de confirmar); quem responde se há conta é Store.contaExiste
-   (migration 016); sem resposta, 'talvez' pede a senha. "Não tem conta? Criar agora" leva de um ao outro com as letras rolando (bvRola).
-   Conta criada segue para o Começo da jornada ou, se o diagnóstico já foi respondido, para o fim dele.
-   Duas partes: .bvm-a (ícone, campos e Continuar, que com o teclado encolhe para caber acima dele) e .bvm-z (ou, Google, Apple e a troca, que ficam atrás dele). */
+/* Entrar e Criar conta do App: uma folha fosca que sobe da borda de baixo, com a cena das boas-vindas viva atrás.
+   Entrar é a segunda opção: quem chega agora vai pelo "Descobrir meu plano" e só cria a conta no fim do diagnóstico (abre aqui direto em Criar conta).
+   As duas telas têm a mesma planta (ícone, título, e-mail, senha, botão, Google e Apple): ao trocar, só as palavras rolam (bvRola).
+   Nada some nem muda de lugar: os campos moram na metade de cima, então o teclado abre sem empurrar a página (no iOS 26, empurrar deixava uma faixa preta
+   embaixo). A ajuda mora dentro do campo da senha (lado): "Esqueceu?" ou "8+ caracteres" com ele vazio, Mostrar com algo escrito. Só um erro abre uma linha acima do botão. Sem "repita a senha": o Mostrar resolve, e o iPhone preenche os dois campos de uma vez.
+   Passos em B.passo: 'email' (Entrar), 'nova' (Criar conta) e 'verifica' (código por e-mail, só se a confirmação estiver ligada no Supabase).
+   O quadrado do alto é o do Face ID (bvmPlaca, que flutua por bvFaceLigar) e reage ao que acontece. */
 'use strict';
 let BVM = null;
 // os ícones cheios de dois tons do Perfil (PF_IC), em relevo: cópias empilhadas em profundidade (translateZ), então a espessura aparece quando o quadrado inclina
-const BVM_ICS = { email: 'email', senha: 'cadeado', nova: 'user', verifica: 'email' };
+const BVM_ICS = { email: 'cadeado', nova: 'user', verifica: 'email' };
 const bvmRelevo = (svg) => `<i class="sb">${svg}</i>${[0, 2].map((k) => `<i style="--z:${k}">${svg}</i>`).join('')}<i class="tp">${svg}</i>`;
 const bvmPlaca = (svg) => `${[7, 4.7, 2.4].map((k) => `<b style="--z:${k}"></b>`).join('')}<span>${svg ? bvmRelevo(svg) : ''}</span>`; // a placa de vidro com espessura (aqui e na tela do Face ID)
-const BVM_VAI = { email: 'Conferindo', senha: 'Entrando', talvez: 'Entrando', nova: 'Criando a conta', verifica: 'Conferindo' };
-const BVM_T = {
-  email: ['Entrar', 'Que bom ter você por aqui.', 'Continuar'],
-  senha: ['Que bom te ver de novo', 'Digite a sua senha para entrar.', 'Entrar'],
-  nova: ['Criar conta', 'Só um e-mail e uma senha.', 'Criar conta'],
-  talvez: ['Agora, a sua senha', 'Digite a sua senha para entrar.', 'Entrar'],
-  verifica: ['Confirme seu e-mail', '', 'Criar conta'] };
-const BVM_MOLA = { k: [.66, .14], ea: [.38, .2], sa: [.33, 0], ex: [.42, .24], sx: [.44, .16], fecha: [.46, .08] }; // período (s) e balanço, uns 25% mais rápidos que o original; ea balança menos que o original (.47) porque a folha encosta no alto da tela
+const BVM_T = { email: ['Que bom te ver', 'Entrar', 'Entrando'], nova: ['Crie a sua conta', 'Criar conta', 'Criando a conta'], verifica: ['Confirme seu e-mail', 'Confirmar', 'Conferindo'] };
 // as palavras rolam: cada letra sobe e sai enquanto a nova chega de baixo, uma logo depois da outra (nas frases, palavra por palavra; em "Não tem conta? Criar agora", o convite depois do ? fica forte)
 function bvRola(n, t, seco) {
   const frase = n.tagName === 'P' || n.classList.contains('bvm-tr'), forte = (x) => (frase ? esc(x).replace(/\? (.+)$/, '? <b>$1</b>') : esc(x));
@@ -31,143 +22,128 @@ function bvRola(n, t, seco) {
   novo.querySelectorAll('i').forEach((c, k) => { ult = c.animate([{ transform: 'translateY(95%)', opacity: 0 }, { transform: 'translateY(0)', opacity: 1 }], { duration: 460, delay: 70 + k * passo, easing: 'cubic-bezier(.23, 1, .32, 1)', fill: 'both' }); });
   ult.onfinish = () => { if (velho.parentNode === n) { n.classList.remove('bvm-ro'); n.innerHTML = forte(t); } };
 }
+// iOS 26: ao fechar o teclado, a tela pode ficar mais curta (faixa preta embaixo) até alguém rolar; como aqui a página não rola, rolamos 1 px por ela e voltamos
+function bvSolta() {
+  const r = document.documentElement; [80, 450].forEach((ms) => setTimeout(() => { if (document.activeElement && document.activeElement.tagName === 'INPUT') return; r.classList.add('bv-solta'); scrollTo(0, 1); requestAnimationFrame(() => requestAnimationFrame(() => { scrollTo(0, 0); r.classList.remove('bv-solta'); })); }, ms));
+}
 // ensaio: a primeira abertura engasgava (o navegador prepara desfoque, camadas e fontes na hora). Logo que a tela assenta, a folha abre uma vez invisível; no toque, já está tudo pronto
 function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   if (BVM && BVM.ensaio && !ensaio) BVM.some(); if (BVM) return; const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; const bv = bt.closest('.bv') || document.getElementById('view'); // fora das boas-vindas (fim do diagnóstico) a folha é opaca: atrás dela há texto
-  const pal = bt.querySelector('b'), marca = pal || bt; // a palavra que voa
-  const el = document.createElement('div'); el.className = bv.id ? 'bvm solida' : 'bvm'; el.dataset.passo = 'email'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bvm-t');
+  const el = document.createElement('div'); el.className = bv.id ? 'bvm solida' : 'bvm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bvm-t');
   const linha = (cls, inp, fim) => `<label class="bvm-li bvm-mt ${cls}"><i class="bvm-corre" aria-hidden="true"><b></b></i>${inp}${fim}</label>`;
-  el.innerHTML = `<div class="bvm-fora"></div><div class="bvm-pele" data-glass-skip><i class="bvm-cor"></i><i class="bvm-brilho"></i><i class="bvm-cheia"></i><i class="bvm-luz"></i><span class="bvm-rot" aria-hidden="true">${pal ? '' : bt.textContent.trim()}</span>
+  el.innerHTML = `<div class="bvm-fora"></div><div class="bvm-pele" data-glass-skip><i class="bvm-cor"></i><i class="bvm-cheia"></i><i class="bvm-luz"></i>
     <form class="bvm-f" novalidate><i class="bvm-alca" aria-hidden="true"></i><button type="button" class="bvm-x bvm-mt" aria-label="Voltar">${I.chev}</button>
-      <div class="bvm-a"><div class="bvm-palco" style="--i:0"><div class="bvm-vira"><div class="bv-fid-ic bvm-ic" aria-hidden="true">${bvmPlaca()}</div></div></div>
-      <div class="bvm-tx" style="--i:1"><h2 id="bvm-t"></h2><p></p></div>
-      <div class="bvm-cd" style="--i:2">${linha('bvm-m', '<input name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="Seu e-mail" aria-label="E-mail">', `<i class="bvm-ok" aria-hidden="true">${I.check}</i>`)}
-        <div class="bvm-abre"><div>${linha('bvm-s', '<input name="password" type="password" enterkeyhint="go" tabindex="-1">', '<button type="button" class="bvm-ver" tabindex="-1" aria-pressed="false">Mostrar</button>')}</div></div>
-        <div class="bvm-abre bvm-conf"><div>${linha('bvm-c', '<input name="password2" type="password" autocomplete="new-password" enterkeyhint="go" tabindex="-1" placeholder="Repita a senha" aria-label="Confirmar senha">', '')}</div></div>
-        <div class="bvm-abre bvm-rg"><div><p><i>${I.check}</i>Pelo menos 8 caracteres</p><p><i>${I.check}</i>As senhas coincidem</p></div></div></div>
-      <div class="bvm-cod">${mfaOtp('', 'codigo')}</div>
-      <p class="bvm-e" role="alert"></p>
-      <div class="bvm-pe" style="--i:3"><div class="bvm-lk"><div><button type="button" class="bvm-l"></button></div></div><button type="submit" class="bvm-b bvm-mt"><span></span></button>
-        <div class="bvm-ree"><button type="button"></button><p>Não chegou? Confira a caixa de spam.</p></div></div></div>
-      <div class="bvm-z"><div class="bvm-so" style="--i:4"><div><p class="bvm-ou">ou</p>${bvSoc('bvm-mt')}</div></div><button type="button" class="bvm-tr" style="--i:5"></button>
-        <p class="bvm-nota">Ao continuar, você concorda com os <button type="button" data-act="terms">Termos de uso</button> e a <button type="button" data-act="terms">Política de privacidade</button>.</p></div></form></div>${pal ? `<span class="bvm-voa" aria-hidden="true">${pal.textContent}</span>` : ''}<i class="bv-topo bvm-topo" aria-hidden="true"></i>`;
-  const q = (s) => el.querySelector(s), pele = q('.bvm-pele'), form = q('.bvm-f'), rot = q('.bvm-rot'), cheia = q('.bvm-cheia'), vira = q('.bvm-vira'), ba = q('.bvm-a'), bz = q('.bvm-z'), im = form.elements.email, is = form.elements.password, cf = form.elements.password2, cod = form.elements.codigo, voa = q('.bvm-voa'), cta = q('.bvm-b'); const vv = window.visualViewport;
-  const som = (n, x) => { if (typeof basSom === 'function') basSom(n, 0, x); }, vibra = (ms) => { if (typeof basVibra === 'function') basVibra(ms); };
-  const L = (v) => Math.max(0, Math.min(1, v)), S3 = (a, b, v) => { v = L((v - a) / (b - a)); return v * v * (3 - 2 * v); }, mix = (a, b, k) => a + (b - a) * k;
+      <div class="bvm-palco"><div class="bvm-vira"><div class="bv-fid-ic bvm-ic" aria-hidden="true">${bvmPlaca()}</div></div></div>
+      <h2 id="bvm-t" tabindex="-1"></h2>
+      <div class="bvm-cp"><div class="bvm-cd">${linha('bvm-m', '<input name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="Seu e-mail" aria-label="E-mail">', '')}
+          ${linha('bvm-s', '<input name="password" type="password" enterkeyhint="go" placeholder="Sua senha" aria-label="Senha">', `<i class="bvm-ok" aria-hidden="true">${I.check}</i><button type="button" class="bvm-ver"></button>`)}</div>
+        <div class="bvm-cod"><p></p>${mfaOtp('', 'codigo')}<div class="bvm-re" role="status"></div></div></div>
+      <div class="bvm-aj" role="status"></div>
+      ${bvBotao('', '').replace('type="button"', 'type="submit"')}
+      <div class="bvm-so"><p class="bvm-ou">ou continue com</p><div>${bvSoc('bvm-mt', true)}</div></div><p class="bvm-spam">Não chegou? Confira a caixa de spam.</p>
+      <div class="bvm-z"><button type="button" class="bvm-tr"></button>
+        <p class="bvm-nota"><button type="button" data-act="terms">Termos de uso</button><span aria-hidden="true">·</span><button type="button" data-act="terms">Privacidade</button></p></div></form></div><i class="bv-topo bvm-topo" aria-hidden="true"></i>`;
+  const q = (s) => el.querySelector(s), pele = q('.bvm-pele'), form = q('.bvm-f'), vira = q('.bvm-vira'), ic = q('.bvm-ic'), aj = q('.bvm-aj'), im = form.elements.email, is = form.elements.password, cod = form.elements.codigo, cta = q('.bv-b'), ver = q('.bvm-ver'), re = q('.bvm-re'), trilho = bv.querySelector('.bv-trilho'); const vv = window.visualViewport;
+  const som = (n, x) => { if (typeof basSom === 'function') basSom(n, 0, x); }, vibra = (ms) => { if (typeof basVibra === 'function') basVibra(ms); }, pulso = (o) => { if (ic._pulso) ic._pulso(o); };
+  const L = (v) => Math.max(0, Math.min(1, v)); const B = BVM = { ensaio: !!ensaio, el, passo: '', vivo: true, alvo: 1, y: 1, v: 0 };
 
-  /* ---- a forma ---- */
-  const B = BVM = { ensaio: !!ensaio, el, passo: 'email', voa: !!pal, alvo: 1, vivo: true, q: 0, ms: 0, puxa: [0, 0], z: [0, 0] }; ['k', 'ea', 'sa', 'ex', 'sx'].forEach((n) => { B[n] = [0, 0]; });
-  const mola = (m, a, [per, bal], dt) => { const o = 2 * Math.PI / per, z = 1 - bal; for (let i = 0; i < 4; i++) { const d = dt / 4; m[1] += (o * o * (a - m[0]) - 2 * z * o * m[1]) * d; m[0] += m[1] * d; } if (Math.abs(m[0] - a) < .0008 && Math.abs(m[1]) < .01) { m[0] = a; m[1] = 0; return false; } return true; };
-  const lg = bv.querySelector('.bvg-logo'), lt = lg ? parseFloat(getComputedStyle(lg).top) || 14 : 14; const alto = lt > 24 ? lt : 8; // abaixo do relógio no app; no navegador, a 8 px da barra
-  let A; const mede0 = () => { const r = marca.getBoundingClientRect(); A = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width / 2, h: r.height / 2 }; }; mede0();
-  // onde o título mora dentro da folha, medido com ela já montada
-  let tH = 0; const medeT = () => { if (!voa) return; const r = q('h2').getBoundingClientRect(); tH = r.top + r.height / 2 - form.getBoundingClientRect().top; };
-  const casa = () => { const w = Math.min(innerWidth - 16, 440) / 2, h = (innerHeight - alto - 8) / 2; return { x: innerWidth / 2, y: alto + h, w, h }; };
-  const eixo = (c0, h0, c1, h1, e, s) => { const dh = h1 - h0, w = L(Math.abs(c1 - c0) / Math.max(Math.abs(dh), 1)), qq = mix(e, s, w); return [c0 + (c1 - c0) * e + w * Math.sign(c1 - c0) * dh * (e - qq), Math.max(h0 + dh * qq, 10)]; };
-  const pinta = () => {
-    const C = casa(), k = B.k[0], z = B.z[0]; let [x, w] = eixo(A.x, A.w, C.x, C.w, B.ex[0], B.sx[0]), [y, h] = eixo(A.y, A.h, C.y, C.h, B.ea[0], B.sa[0]);
-    { const mais = 150 * S3(.5, 1, L(k)); y += mais / 2; h += mais / 2; } // no fim ela passa do fim da tela: nenhum vão embaixo, com ou sem a barra do Safari
-    const u = L(B.sa[0]); w *= 1 - .36 * Math.pow(4 * u * (1 - u), .8); // gota: o que sobe em altura sai da largura
-    y += B.puxa[0] * (1 - z); const ap = 1 - Math.min(.06, Math.max(0, B.puxa[0]) / 4000); w *= ap;
-    if (z) { x = mix(x, innerWidth / 2, z); y = mix(y, innerHeight / 2 + 75, z); w = mix(w, innerWidth / 2 + 2, z); h = mix(h, innerHeight / 2 + 80, z); }
-    const meia = Math.min(w, h), own = mix(A.h, Math.min(40, meia), L(k)), r = Math.min(meia, mix(own, meia, 1 - S3(.55, .85, L(k)))) * (1 - L(z));
-    pele.style.width = (w * 2).toFixed(1) + 'px'; pele.style.height = (h * 2).toFixed(1) + 'px'; pele.style.borderRadius = r.toFixed(1) + 'px'; pele.style.transform = `translate(${(x - w).toFixed(2)}px,${(y - h).toFixed(2)}px)`;
-    if (voa) { pele.style.opacity = S3(.0, .16, B.ea[0]); if (B.voa) { const e = L(B.ea[0]), s = mix(16 / 28, 1, e); voa.style.transform = `translate(${mix(A.x, x, S3(0, 1, e)).toFixed(2)}px,${mix(A.y, y - h + tH, e).toFixed(2)}px) translate(-50%,-50%) scale(${s.toFixed(4)})`; } }
-    const a = S3(.01, .12, k); rot.style.opacity = 1 - a; rot.style.filter = a > 0 && a < 1 ? `blur(${(3 * a).toFixed(1)}px)` : 'none';
-    if (B.alvo) { if (k > .34 && !B.entrou) { B.entrou = true; form.classList.add('entra'); } } else form.style.opacity = B.c = Math.max(0, B.c);
-    cheia.style.opacity = z ? S3(0, .7, z) : 0;
+  /* ---- subir e descer: uma mola só (y: 1 embaixo, 0 no lugar); a cena de trás recua um pouco enquanto a folha sobe ---- */
+  const lg = bv.querySelector('.bvg-logo'), lt = lg ? parseFloat(getComputedStyle(lg).top) || 14 : 14, alto = lt > 24 ? lt : 8; // abaixo do relógio no app; no navegador, a 8 px da barra
+  const H = () => innerHeight - alto; const pinta = () => { const f = 1 - L(B.y); pele.style.transform = `translate3d(0,${(Math.max(-.02, B.y) * H()).toFixed(1)}px,0)`; q('.bvm-fora').style.opacity = f; if (trilho) trilho.style.transform = f ? `scale(${(1 - f * .07).toFixed(4)})` : ''; };
+  let ant = 0; const quadro = (t) => {
+    if (!B.vivo) return; const dt = Math.min(.08, (t - (ant || t - 8)) / 1000); if (ant) { B.q = (B.q || 0) + 1; B.ms = (B.ms || 0) + t - ant; } ant = t; const a = B.alvo ? 0 : 1, w = 2 * Math.PI / (B.alvo ? .46 : .38), z = B.alvo ? .84 : 1;
+    if (!B.dedo) for (let i = 0; i < 8; i++) { const d = dt / 8; B.v += (w * w * (a - B.y) - 2 * z * w * B.v) * d; B.y += B.v * d; }
+    const fim = !B.dedo && (B.alvo ? Math.abs(B.y) < .0006 && Math.abs(B.v) < .01 : B.y > .985); if (fim) B.y = a; pinta(); if (!fim) { B.raf = requestAnimationFrame(quadro); return; } B.raf = 0; ant = 0; if (!(B.alvo && B.q > 6 && B.ms / B.q > 30)) bv.classList.remove('bv-para'); /* aparelho lento: a cena de trás fica parada enquanto a folha está aberta */ if (!B.alvo) some();
   };
-  const parou = () => { if (!B.alvo || B.q < 6 || B.ms / B.q < 30) { bv.classList.remove('bv-para'); } /* aparelho lento: a cena de trás fica parada enquanto a folha está aberta, e o fosco não é recalculado */ if (!B.alvo) some(); else { el.classList.add('assentou'); el.classList.remove('voa'); } };
-  let ant = 0; const quadro = (agora) => {
-    if (!B.vivo) return; const dt = Math.min(.05, (agora - (ant || agora - 8)) / 1000); if (ant) { B.q++; B.ms += agora - ant; } ant = agora; let m = false; const go = B.alvo;
-    ['k', 'ea', 'sa', 'ex', 'sx'].forEach((n) => { m = mola(B[n], go, go ? BVM_MOLA[n] : BVM_MOLA.fecha, dt) || m; }); if (!B.dedo) m = mola(B.puxa, 0, [.42, .12], dt) || m; if (B.cheio) m = mola(B.z, 1, [.5, 0], dt) || m; if (!go) B.c -= dt / .12;
-    pinta(); if (B.cheio && B.chegou && B.z[0] > .97) { const f = B.chegou; B.chegou = null; f(); }
-    if (m || B.dedo) B.raf = requestAnimationFrame(quadro); else { B.raf = 0; ant = 0; parou(); }
-  };
-  const anda = () => { if (calmo) { ['k', 'ea', 'sa', 'ex', 'sx'].forEach((n) => { B[n] = [B.alvo, 0]; }); B.puxa = [0, 0]; if (B.cheio) B.z = [1, 0]; pinta(); if (B.chegou) { const f = B.chegou; B.chegou = null; f(); } parou(); } else if (!B.raf) { if (!ensaio) bv.classList.add('bv-para'); B.raf = requestAnimationFrame(quadro); } }; // a cena de trás congela só durante o movimento
+  const anda = () => { if (calmo) { B.y = B.alvo ? 0 : 1; pinta(); if (!B.alvo) some(); } else if (!B.raf) { if (!ensaio) bv.classList.add('bv-para'); /* em movimento, a cena congela: o fosco não é refeito à toa */ B.raf = requestAnimationFrame(quadro); } };
+  const some = () => { if (!B.vivo) return; B.vivo = false; cancelAnimationFrame(B.raf); clearInterval(tRee); if (vv) { vv.removeEventListener('resize', cabe); vv.removeEventListener('scroll', cabe); } removeEventListener('resize', cabe); el.remove(); if (trilho) trilho.style.transform = ''; if (BVM === B) BVM = null; if (tinha) bvSolta(); if (!ensaio) bv.classList.remove('bv-para'); if (!ensaio && !toque && bt.isConnected && !B.foi) bt.focus({ preventScroll: true }); };
+  const fecha = () => { if (!B.alvo || B.ocupado) return; B.alvo = 0; document.activeElement?.blur(); bv.inert = false; bv.classList.remove('bv-atras'); som('fecha'); anda(); };
 
-  /* ---- o teclado: a folha não muda, só o que está dentro sobe para caber acima dele ---- */
-  const toque = matchMedia('(pointer: coarse)').matches; const ler = () => { try { return +localStorage.getItem('fp:teclado') || 0; } catch (e) { return 0; } };
-  // o teclado só aparece quando a pessoa toca num campo (pedido do Nathan): aqui o cursor só muda de campo se ele já estiver aberto
-  const aberto = () => !toque || (form.contains(document.activeElement) && document.activeElement.tagName === 'INPUT'), foca = (i) => { if (aberto()) i.focus({ preventScroll: true }); };
-  let tecl = 0, subiu = false, semTeclado = 0; // a folha abre sem teclado; no toque do campo, já se arruma pela altura da última vez
-  const espera = () => { if (!toque || subiu || B.alvo === 0) return; tecl = ler() || Math.round(innerHeight * .42); cabe(); clearTimeout(semTeclado); semTeclado = setTimeout(() => { if (!subiu && B.alvo) { tecl = 0; cabe(); } }, 1100); };
-  // tudo é medido pela parte visível (visualViewport): se o iPhone empurra a página ao abrir o teclado, a folha acompanha e o botão encosta nele
-  const cabe = () => { const C = casa(), pan = vv ? Math.round(vv.offsetTop) : 0; let vh = vv ? Math.min(innerHeight, vv.height) : innerHeight; if (!subiu && tecl) vh = Math.min(vh, innerHeight - tecl); const te = vh < innerHeight - 60; el.style.translate = pan > 0 ? `0 ${pan}px` : ''; form.style.width = C.w * 2 + 'px'; form.style.height = innerHeight - alto + 'px'; { const cheio = innerHeight - alto - 8 - (bz.offsetHeight - q('.bvm-so').offsetHeight + (comSenha() || B.passo === 'verifica' ? 0 : q('.bvm-so > div').scrollHeight)); /* a altura final, mesmo no meio da troca */ ba.style.height = Math.max(250, te ? vh - alto - 12 : cheio - (B.passo === 'nova' ? 0 : Math.max(0, cheio - 460) * .4)) + 'px'; } q('.bvm-cor').style.width = q('.bvm-brilho').style.width = C.w * 2 + 'px'; el.classList.toggle('com-teclado', te); };
-  const mede = () => { if (!vv) return; const t = Math.round(innerHeight - vv.height); if (t > 120) { tecl = t; subiu = true; try { localStorage.setItem('fp:teclado', t); } catch (e) { /* sem espaço */ } } else if (subiu) { tecl = 0; subiu = false; } if (B.alvo && !B.cheio) { cabe(); if (!B.raf) pinta(); } };
-  if (vv) { vv.addEventListener('resize', mede); vv.addEventListener('scroll', mede); } addEventListener('resize', mede);
-  const some = () => { if (!B.vivo) return; B.vivo = false; clearTimeout(semTeclado); cancelAnimationFrame(B.raf); if (vv) { vv.removeEventListener('resize', mede); vv.removeEventListener('scroll', mede); } removeEventListener('resize', mede); el.remove(); if (BVM === B) BVM = null; if (ensaio) return; marca.style.visibility = ''; if (bt.isConnected && !B.cheio) bt.focus({ preventScroll: true }); };
-  const fecha = () => { if (!B.alvo || B.ocupado) return; B.alvo = 0; B.c = 1; el.classList.remove('assentou'); document.activeElement?.blur(); el.classList.remove('on'); bv.inert = false; bv.classList.remove('bv-atras'); som('fecha'); mede0(); medeT(); B.voa = B.passo === 'email'; if (voa) { el.classList.toggle('voa', B.voa); voa.style.display = B.voa ? '' : 'none'; } anda(); };
-
-  // puxar a folha para baixo (alça ou qualquer lugar sem campo): ela segue o dedo e, solta com força ou longe, volta a ser o botão
+  // puxar para baixo (alça ou qualquer lugar sem campo): a folha segue o dedo e, solta com força ou longe, desce
   form.addEventListener('pointerdown', (e) => { if (e.target.closest('input, button, .bvm-ic') || !B.alvo || B.ocupado) return; B.toca = { y: e.clientY, u: e.clientY, t: e.timeStamp, v: 0, id: e.pointerId }; });
-  form.addEventListener('pointermove', (e) => { const d = B.toca; if (!d) return; const dy = e.clientY - d.y; if (!B.dedo && Math.abs(dy) < 6) return; if (!B.dedo) { B.dedo = true; try { form.setPointerCapture(d.id); } catch (x) { /* sintético */ } anda(); }
-    d.v = mix(d.v, (e.clientY - d.u) / Math.max(1, e.timeStamp - d.t), .5); d.u = e.clientY; d.t = e.timeStamp; B.puxa = [dy > 0 ? dy : dy * .12, 0]; });
-  const larga = () => { const d = B.toca; B.toca = null; if (d && !B.dedo) document.activeElement?.blur(); /* tocar no vazio recolhe o teclado e mostra o resto */ if (!d || !B.dedo) return; B.dedo = false; B.puxa[1] = d.v * 1000; if (B.puxa[0] > 120 || (d.v > .55 && B.puxa[0] > 24)) fecha(); else anda(); }; form.addEventListener('pointerup', larga); form.addEventListener('pointercancel', larga);
+  form.addEventListener('pointermove', (e) => { const d = B.toca; if (!d) return; const dy = e.clientY - d.y; if (!B.dedo && Math.abs(dy) < 6) return; if (!B.dedo) { B.dedo = true; try { form.setPointerCapture(d.id); } catch (x) { /* sintético */ } }
+    d.v += ((e.clientY - d.u) / Math.max(1, e.timeStamp - d.t) - d.v) * .5; d.u = e.clientY; d.t = e.timeStamp; B.y = (dy > 0 ? dy : dy * .1) / H(); if (!B.raf) pinta(); });
+  const larga = () => { const d = B.toca; B.toca = null; if (d && !B.dedo) document.activeElement?.blur(); /* tocar no vazio recolhe o teclado */ if (!d || !B.dedo) return; B.dedo = false; B.v = d.v * 1000 / H(); if (B.y * H() > 120 || (d.v > .55 && B.y * H() > 24)) fecha(); else anda(); }; form.addEventListener('pointerup', larga); form.addEventListener('pointercancel', larga);
+
+  /* ---- o teclado: os campos ficam parados; se faltar altura para o botão, só o espaço do ícone cede ---- */
+  const PAL = 154; let tinha = false;
+  const cabe = () => {
+    if (B.foi) return; const pan = vv ? Math.round(vv.offsetTop) : 0, te = !!vv && innerHeight - vv.height > 120; const util = (te ? vv.height - 12 : innerHeight - 8) - alto; el.style.translate = te && pan > 0 ? `0 ${pan}px` : '';
+    if (tinha && !te) bvSolta(); tinha = te; el.classList.toggle('com-teclado', te); el.classList.remove('aperta'); form.style.height = innerHeight - alto + 'px'; const y0 = q('h2').offsetTop, num = (e, k) => parseFloat(getComputedStyle(e)[k]) || 0, on = aj.classList.contains('on'); // do título ao pé do botão, já com os respiros do fim da animação (CSS: 20, 14 e 24 com o teclado; 28, 16 e 30 sem)
+    const alvo = (te ? [20, 14, 24] : [28, 16, 30]), vao = num(q('h2'), 'marginBottom') + num(q('.bvm-cd'), 'rowGap') + (on ? 0 : num(aj, 'height')); const pe = cta.offsetTop + cta.offsetHeight - y0 - vao + alvo[0] + alvo[1] + (on ? 0 : alvo[2]);
+    const resto = q('.bvm-so').offsetHeight + q('.bvm-z').offsetHeight + 14, sobra = util - PAL - pe - (te ? 0 : resto); const pal = Math.max(80, PAL + (te ? Math.min(0, sobra) : Math.min(34, sobra > 0 ? sobra * .3 : sobra)));
+    el.style.setProperty('--pal', pal.toFixed(0) + 'px'); el.style.setProperty('--ic', Math.min(1, (pal - 33) / 108).toFixed(3)); el.classList.toggle('aperta', sobra < -(PAL - 80) - 2);
+  };
+  if (vv) { vv.addEventListener('resize', cabe); vv.addEventListener('scroll', cabe); } addEventListener('resize', cabe);
+  // o teclado só aparece quando a pessoa toca num campo (pedido do Nathan): aqui o cursor só muda de campo se ele já estiver aberto
+  const toque = matchMedia('(pointer: coarse)').matches, aberto = () => !toque || (form.contains(document.activeElement) && document.activeElement.tagName === 'INPUT'), foca = (i) => { if (aberto()) i.focus({ preventScroll: true }); };
 
   /* ---- os passos ---- */
-  const valido = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(im.value.trim()); const comSenha = () => B.passo === 'senha' || B.passo === 'nova' || B.passo === 'talvez';
-  const ic = q('.bvm-ic'), pulso = (o) => { if (ic._pulso) ic._pulso(o); };
-  // o vidro tem expressões: olha para o que está sendo escrito, vira o rosto enquanto a senha é digitada, olha em volta enquanto confere e, parado, espia de vez em quando
-  const humor = () => { const f = document.activeElement; ic._pose = B.ocupado ? { pensa: 1, y: -3 } : f === is || f === cf ? (is.type === 'password' && is.value ? { ry: -30, rz: -5, x: -5 } : { rx: -14, y: 5 }) : f === im && im.value ? { rx: -13, ry: Math.min(22, im.value.length * 1.9) - 18, y: 5, x: Math.min(8, im.value.length * .7) - 6 } : {}; };
-  const espia = setInterval(() => { if (!el.isConnected) return clearInterval(espia); if (B.ocupado || !B.alvo || Object.keys(ic._pose || {}).length || calmo) return; const l = Math.random() < .5 ? -1 : 1; ic._pose = { ry: 26 * l, rz: 7 * l, rx: -4, x: 5 * l }; setTimeout(humor, 1000); }, 4300);
-  const oito = () => is.value.length > 7, igual = () => cf.value === is.value;
-  // com a senha pronta, desce o campo de confirmar; preenchida de uma vez (senha forte do iPhone, colada), a confirmação já vem junto
-  const confirma = (de) => { const ab = B.passo === 'nova' && (el.classList.contains('com-conf') ? is.value.length > 0 : oito()); if (ab && !el.classList.contains('com-conf')) { if (!cf.value && is.value.length - de > 7) cf.value = is.value; som('mostra'); vibra(6); } else if (!ab) cf.value = ''; el.classList.toggle('com-conf', ab); cf.tabIndex = ab ? 0 : -1; };
-  let eraBom = false; const pronto = () => { const bom = valido(); if (bom && !eraBom) pulso({ rx: -190, y: 90, q: 1.2 }); eraBom = bom; humor(); cta.classList.toggle('ap', !(B.passo === 'verifica' ? cod.value.length === 6 : (valido() && (B.passo === 'email' || (B.passo === 'nova' ? oito() && igual() : is.value.length > 0))))); const [r1, r2] = el.querySelectorAll('.bvm-rg p'); r1.classList.toggle('ok', oito()); r2.classList.toggle('ok', oito() && igual()); };
-  const link = (t, f) => { const b = q('.bvm-l'); el.classList.toggle('com-link', !!t); b.tabIndex = t ? 0 : -1; if (t) b.textContent = t; b.onclick = f || null; };
-  const linkPadrao = () => (B.passo === 'verifica' || B.passo === 'nova' ? link('') : link('Esqueceu a senha?', esqueci));
-  const erro = (t, l, campo) => { q('.bvm-e').textContent = t || ''; el.classList.toggle('com-erro', !!t); [im, is, cf, cod].forEach((i) => i.removeAttribute('aria-invalid')); if (t) { pulso({ q: 1.6 }); som('erro'); vibra(20); (campo || (B.passo === 'email' ? im : is)).setAttribute('aria-invalid', 'true'); if (!calmo) vira.animate([0, -16, 13, -9, 5, 0].map((x) => ({ transform: `rotateY(${x * 1.6}deg) translateX(${x * .5}px)` })), { duration: 460, easing: 'ease-out' }); } if (l) link(...l); else if (t) linkPadrao(); }; // o ícone faz que não
-  const icone = (n) => { const s = q('.bvm-ic > span'); if (B.ic === n) return; const troca = () => { /* sempre o passo mais novo */ s.innerHTML = bvmRelevo(PF_IC[BVM_ICS[B.ic]]); }; const primeiro = !B.ic; B.ic = n; if (primeiro || calmo) return troca(); // vira como uma moeda e volta com o desenho novo
+  const valido = () => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(im.value.trim()), oito = () => is.value.length > 7; const rola = (n, t) => bvRola(n, t, calmo || ensaio || !B.abriu);
+  // o vidro tem expressões: olha para o que está sendo escrito, vira o rosto enquanto a senha é digitada e olha em volta enquanto confere
+  const humor = () => { const f = document.activeElement; ic._pose = B.ocupado ? { pensa: 1, y: -3 } : f === is ? (is.type === 'password' && is.value ? { ry: -30, rz: -5, x: -5 } : { rx: -14, y: 5 }) : f === im && im.value ? { rx: -13, ry: Math.min(22, im.value.length * 1.9) - 18, y: 5 } : {}; };
+  const icone = (n) => { const s = q('.bvm-ic > span'), troca = () => { s.innerHTML = bvmRelevo(PF_IC[BVM_ICS[B.passo]]); }; if (!B.abriu || calmo) return troca(); // vira como uma moeda e volta com o desenho novo
     vira.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg) scale(.92)' }], { duration: 150, easing: 'cubic-bezier(.5, 0, .9, .5)' }).onfinish = () => { troca(); vira.animate([{ transform: 'rotateY(-90deg) scale(.92)' }, { transform: 'rotateY(16deg) scale(1.05)', offset: .55 }, { transform: 'rotateY(-5deg) scale(1)', offset: .8 }, { transform: 'rotateY(0)' }], { duration: 520, easing: 'cubic-bezier(.2, .8, .3, 1)' }); }; };
-  const rola = (n, t) => bvRola(n, t, calmo || ensaio || !B.abriu); const textos = () => BVM_T[B.passo];
-  const esqueci = async () => { if (B.ocupado) return; if (!valido()) { foca(im); return erro('Digite o seu e-mail para receber o link.'); } ocupa(1); try { await Store.resetPassword(im.value.trim()); erro(''); rola(q('.bvm-tx p'), 'Enviamos um link para o seu e-mail.'); link(''); icone('verifica'); som('recado'); } catch (e) { erro(e && e.amigavel ? e.message : 'Não foi possível enviar agora. Tente de novo.'); } ocupa(0); };
-  const vai = (p, foco, sub) => {
-    const ab = aberto(); B.passo = p; el.dataset.passo = p; if (p === 'verifica' && ab) cod.focus({ preventScroll: true }); /* antes de o campo antigo sumir, senão o teclado fecharia */ const nova = p === 'nova', [t, s, b] = textos(), cs = comSenha(); erro(''); el.classList.toggle('com-senha', cs);
-    is.tabIndex = q('.bvm-ver').tabIndex = cs ? 0 : -1; is.autocomplete = p === 'nova' ? 'new-password' : 'current-password'; is.placeholder = p === 'nova' ? 'Crie uma senha' : 'Sua senha'; is.setAttribute('aria-label', is.placeholder); if (p === 'email' || nova) is.value = ''; confirma(0);
-    rola(q('h2'), t); rola(q('.bvm-tx p'), p === 'verifica' ? `Enviamos um código para ${im.value.trim()}.` : sub || s); rola(q('.bvm-b span'), b); rola(q('.bvm-tr'), nova ? 'Já tem conta? Entrar' : 'Não tem conta? Criar agora'); icone(p === 'talvez' ? 'senha' : p);
-    linkPadrao(); B.abriu = true; if (el.isConnected) cabe();
-    if (cs && foco !== false) { foca(is); som('mostra'); vibra(8); } else if (p === 'verifica') { cod.value = ''; mfaOtpPinta(cod); som('recado'); conta(); } pronto();
+  // o canto do campo da senha: vazio, ajuda (esqueci a senha ou a regra dos 8); com algo escrito, mostra ou oculta
+  const lado = () => { const nova = B.passo === 'nova', v = !!is.value; ver.textContent = v ? (is.type === 'password' ? 'Mostrar' : 'Ocultar') : nova ? '8+ caracteres' : 'Esqueceu?'; ver.disabled = !v && nova; ver.setAttribute('aria-label', v || nova ? (v ? ver.textContent + ' a senha' : 'Use 8 caracteres ou mais') : 'Esqueci a senha'); q('.bvm-ok').classList.toggle('on', nova && oito()); };
+  // aviso acima do botão (só quando há o que dizer) e a linha do reenvio, embaixo do código
+  let tRee = 0, ate = 0; const linhaDe = (t, l, cls) => { const n = B.passo === 'verifica' ? re : aj; n.innerHTML = t ? `<span class="${cls || ''}">${esc(t)}${l ? ` <button type="button">${esc(l[0])}</button>` : ''}</span>` : ''; if (l) n.querySelector('button').onclick = l[1]; if (n === aj) { aj.classList.toggle('on', !!t); if (el.isConnected) cabe(); } };
+  const ajuda = () => {
+    B.erro = false; [im, is, cod].forEach((i) => i.removeAttribute('aria-invalid')); clearInterval(tRee); if (B.passo !== 'verifica') return linhaDe('');
+    const conta = () => { const s = Math.ceil((ate - Date.now()) / 1000); re.innerHTML = s > 0 ? `Reenviar código em ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : '<button type="button">Reenviar código</button>'; if (s <= 0) { clearInterval(tRee); re.firstChild.onclick = reenvia; } }; conta(); tRee = setInterval(conta, 1000);
   };
-  // Reenviar código: libera depois de um minuto
-  const ree = q('.bvm-ree button'); let tRee = 0; const conta = () => { clearInterval(tRee); const fim = Date.now() + 60000; const diz = () => { const s = Math.ceil((fim - Date.now()) / 1000); ree.disabled = s > 0; ree.textContent = s > 0 ? `Reenviar código em ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : 'Reenviar código'; if (s <= 0 || !el.isConnected || B.passo !== 'verifica') clearInterval(tRee); }; diz(); tRee = setInterval(diz, 1000); };
-  ree.addEventListener('click', async () => { if (B.ocupado) return; erro(''); conta(); foca(cod); try { await Store.reenviaCodigo(im.value.trim()); rola(q('.bvm-tx p'), `Enviamos outro código para ${im.value.trim()}.`); som('recado'); } catch (e) { erro(e && e.amigavel ? e.message : 'Não foi possível enviar agora. Tente de novo.', null, cod); } });
-  const ocupa = (v) => { B.ocupado = !!v; el.classList.toggle('ocupa', !!v); form.setAttribute('aria-busy', !!v); rola(q('.bvm-b span'), v ? BVM_VAI[B.passo] : textos()[2]); humor(); };
-  const respiro = () => new Promise((r) => setTimeout(r, calmo ? 0 : 620)); // a luz dá ao menos meia volta, para não piscar quando a resposta vem na hora
-  // entrou: o cadeado abre, a folha cresce até tomar a tela e some mostrando o que vem depois (a jornada ou o app)
+  const erro = (t, l, campo) => { clearInterval(tRee); B.erro = true; linhaDe(t, l, 'erro'); if (campo) campo.setAttribute('aria-invalid', 'true'); pulso({ q: 1.6 }); som('erro'); vibra(20);
+    if (!calmo) vira.animate([0, -16, 13, -9, 5, 0].map((x) => ({ transform: `rotateY(${x * 1.6}deg) translateX(${x * .5}px)` })), { duration: 460, easing: 'ease-out' }); }; // o ícone faz que não
+  const diz = (e, padrao) => (e && e.amigavel ? e.message : padrao);
+  const esqueci = async () => { if (B.ocupado) return; if (!valido()) { foca(im); return erro('Escreva o seu e-mail para receber o link.', null, im); } ocupa(1); try { await Store.resetPassword(im.value.trim()); ajuda(); linhaDe('Pronto, o link está no seu e-mail.'); som('recado'); } catch (e) { erro(diz(e, 'Não foi possível enviar agora. Tente de novo.')); } ocupa(0); };
+  const reenvia = async () => { if (B.ocupado) return; ate = Date.now() + 60000; ajuda(); foca(cod); try { await Store.reenviaCodigo(im.value.trim()); som('recado'); } catch (e) { erro(diz(e, 'Não foi possível enviar agora. Tente de novo.')); } };
+  let eraBom = false; const pronto = () => { const bom = valido(); if (bom && !eraBom) pulso({ rx: -190, y: 90, q: 1.2 }); eraBom = bom; humor(); cta.classList.toggle('ap', B.passo === 'verifica' ? cod.value.length < 6 : !(bom && (B.passo === 'nova' ? oito() : is.value))); lado(); };
+  const vai = (p) => {
+    const ab = aberto(); B.passo = p; el.dataset.passo = p; const nova = p === 'nova', [t, b] = BVM_T[p]; if (p === 'verifica') { if (ab) cod.focus({ preventScroll: true }); cod.value = ''; mfaOtpPinta(cod); q('.bvm-cod p').textContent = `Digite o código enviado para ${im.value.trim()}`; ate = Date.now() + 60000; som('recado'); }
+    is.autocomplete = nova ? 'new-password' : 'current-password'; rola(q('h2'), nova && bv.id ? 'Guarde o seu plano' : t); rola(cta.firstElementChild, b); rola(q('.bvm-tr'), nova ? 'Já tem conta? Entrar' : 'Não tem conta? Criar agora'); is.placeholder = nova ? 'Crie uma senha' : 'Sua senha'; is.setAttribute('aria-label', is.placeholder);
+    icone(); ajuda(); B.abriu = true; if (el.isConnected) cabe(); pronto();
+  };
+  const ocupa = (v) => { B.ocupado = !!v; el.classList.toggle('ocupa', !!v); form.setAttribute('aria-busy', !!v); rola(cta.firstElementChild, BVM_T[B.passo][v ? 2 : 1]); humor(); };
+  // entrou: o cadeado abre, a folha cobre a tela e some mostrando o que vem depois (a jornada, o fim do diagnóstico ou o app)
   const entra = async (user, nova) => {
     const ok = await entrarSeguro(user); if (nova && ok) { S.profile.consentimento = { versao: POLITICA_VERSAO, em: new Date().toISOString() }; S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); }
-    el.classList.add('abriu'); ic._pose = {}; pulso({ y: -420, q: -2.4, rx: 120 }); som('ok'); vibra(12); document.activeElement?.blur(); await new Promise((r) => setTimeout(r, calmo ? 0 : 300)); el.classList.add('sai'); B.cheio = true; el.classList.remove('on');
-    B.chegou = () => { render(); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calmo ? 1 : 420, easing: 'ease', fill: 'forwards' }).onfinish = some; }; anda();
+    B.foi = true; el.classList.add('abriu'); ic._pose = {}; pulso({ y: -420, q: -2.4, rx: 120 }); som('ok'); vibra(12); document.activeElement?.blur(); await new Promise((r) => setTimeout(r, calmo ? 0 : 320)); el.classList.add('sai'); await new Promise((r) => setTimeout(r, calmo ? 0 : 340)); el.style.translate = '';
+    render(); el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: calmo ? 1 : 420, easing: 'ease', fill: 'forwards' }).onfinish = some;
   };
-  const falta = (r) => { if (r.needsVerify) vai('verifica'); return r.needsVerify; };
-  const criar = async () => { const r = await Store.signUp({ nome: '', email: im.value.trim(), whatsapp: '', password: is.value }); if (!falta(r)) await entra(r.user, true); };
+  const existe = async (mail) => (B.novo === mail ? 'nao' : Store.contaExiste(mail));
+  const naoTem = (mail) => { B.novo = mail; erro('Ainda não há conta com este e-mail.', ['Criar agora', () => vai('nova')], im); };
   form.addEventListener('submit', async (e) => {
-    e.preventDefault(); if (B.ocupado || !B.alvo) return; const mail = im.value.trim(), p = B.passo; erro('');
-    if (!valido()) return erro('Confira o e-mail, ele parece incompleto.');
-    if (p !== 'email' && p !== 'verifica' && !is.value) { foca(is); return erro(p === 'nova' ? 'Crie uma senha para continuar.' : 'Digite a sua senha.'); }
-    if (p === 'nova' && !oito()) { foca(is); return erro('Use pelo menos 8 caracteres.'); } if (p === 'nova' && !igual()) { foca(cf); return erro(cf.value ? 'As senhas estão diferentes.' : 'Repita a senha para confirmar.', null, cf); }
-    if (p === 'verifica' && cod.value.length < 6) { foca(cod); return erro('Digite os 6 números do código.', null, cod); }
-    ocupa(1);
+    e.preventDefault(); if (B.ocupado || !B.alvo) return; const mail = im.value.trim(), p = B.passo;
+    if (p !== 'verifica') {
+      if (!valido()) { foca(im); return erro(mail ? 'Confira o e-mail, ele parece incompleto.' : 'Escreva o seu e-mail.', null, im); } if (!is.value) { foca(is); return document.activeElement === is && !B.pediu ? (B.pediu = true) : erro(p === 'nova' ? 'Crie uma senha.' : 'Digite a sua senha.', null, is); }
+      if (p === 'nova' && !oito()) { foca(is); return erro('A senha precisa de pelo menos 8 caracteres.', null, is); }
+    } else if (cod.value.length < 6) { foca(cod); return erro('Digite os 6 números do código.', null, cod); }
+    ajuda(); ocupa(1);
     try {
-      if (p === 'verifica') { const { user } = await Store.confirmaEmail(mail, cod.value); await entra(user, true); } else
-      if (p === 'email') { const [r] = await Promise.all([Store.contaExiste(mail), respiro()]); B.mail = mail; if (im.value.trim() !== mail) { ocupa(0); return; } /* mudou o e-mail enquanto conferia */ if (r === 'social') erro('Esta conta entra com Google ou Apple. Toque no botão deles, logo abaixo.', ['Criar uma senha para ela', esqueci]); else if (r === 'nao') { B.novo = mail; vai('nova', true, 'Seu e-mail é novo por aqui. Crie uma senha.'); } else vai(r === 'senha' ? 'senha' : 'talvez'); }
-      else if (p === 'nova') { const r = B.novo === mail ? 'nao' : await Store.contaExiste(mail); B.mail = mail; if (r === 'senha') erro('Este e-mail já tem conta.', ['Entrar com ela', () => vai('senha')], im); else if (r === 'social') erro('Esta conta entra com Google ou Apple.', ['Ir para Entrar', () => vai('email')], im); else await criar(); }
-      else { const { user } = await Store.signIn({ email: mail, password: is.value }); await entra(user); }
-    } catch (x) { const t = x && x.amigavel ? x.message : 'Não foi possível concluir agora. Tente de novo.'; if (p === 'talvez' && /incorret|Não encontramos/.test(t)) erro('Não encontramos essa conta com essa senha.', ['Ainda não tenho conta: criar agora', () => vai('nova')]); else if (p === 'verifica') { cod.value = ''; mfaOtpPinta(cod); cod.closest('.otp').classList.add('erro'); foca(cod); erro(t, null, cod); } else if (x && x.confirmar) { vai('verifica'); Store.reenviaCodigo(mail).catch(() => {}); } /* conta criada e nunca confirmada: manda outro código */ else erro(t); }
-    ocupa(0);
+      if (p === 'verifica') await entra((await Store.confirmaEmail(mail, cod.value)).user, true);
+      else if (p === 'email') await entra((await Store.signIn({ email: mail, password: is.value })).user);
+      else { const r = await existe(mail); // já tem conta: se a senha for a dela, entra direto
+        if (r === 'senha') { let u = null; try { u = (await Store.signIn({ email: mail, password: is.value })).user; } catch (x) { if (x && x.confirmar) throw x; } if (u) await entra(u); else erro('Este e-mail já tem conta.', ['Entrar', () => { is.value = ''; vai('email'); }], im); }
+        else if (r === 'social') erro('Esta conta entra com Google ou Apple.', null, im);
+        else { const c = await Store.signUp({ nome: '', email: mail, whatsapp: '', password: is.value }); if (c.needsVerify) vai('verifica'); else await entra(c.user, true); } }
+    } catch (x) {
+      const t = diz(x, 'Não foi possível concluir agora. Tente de novo.');
+      if (p === 'verifica') { cod.value = ''; mfaOtpPinta(cod); cod.closest('.otp').classList.add('erro'); foca(cod); erro(t, null, cod); }
+      else if (x && x.confirmar) { vai('verifica'); Store.reenviaCodigo(mail).catch(() => {}); } // conta criada e nunca confirmada: manda outro código
+      else if (p === 'email' && /incorret|Não encontramos/.test(t)) { const r = await existe(mail); if (r === 'nao') naoTem(mail); else if (r === 'social') erro('Esta conta entra com Google ou Apple.', null, im); else erro('E-mail ou senha não conferem.', ['Recuperar', esqueci], is); }
+      else erro(t);
+    }
+    if (B.vivo && !B.foi) ocupa(0);
   });
-  const digitou = () => { if (el.classList.contains('com-erro')) erro(''); if ((B.passo === 'senha' || B.passo === 'talvez') && im.value.trim() !== B.mail) vai('email'); pronto(); };
-  let tam = 0; is.addEventListener('input', () => { confirma(tam); tam = is.value.length; });
-  [im, is, cf, cod].forEach((i) => { i.addEventListener('input', () => { pulso({ q: .55, y: 26 }); digitou(); }); i.addEventListener('focus', () => { humor(); espera(); }); i.addEventListener('blur', humor); });
-  q('.bvm-ver').addEventListener('click', (e) => { const v = is.type === 'password'; is.type = cf.type = v ? 'text' : 'password'; e.currentTarget.textContent = v ? 'Ocultar' : 'Mostrar'; e.currentTarget.setAttribute('aria-pressed', v); som('esconde'); humor(); foca(is); });
+  [im, is, cod].forEach((i) => { i.addEventListener('input', () => { pulso({ q: .55, y: 26 }); if (B.erro || aj.classList.contains('on')) ajuda(); pronto(); }); i.addEventListener('focus', humor); i.addEventListener('blur', humor); });
+  ver.addEventListener('click', () => { if (!is.value) return esqueci(); is.type = is.type === 'password' ? 'text' : 'password'; lado(); som('esconde'); humor(); });
   form.addEventListener('mousedown', (e) => { if (!e.target.closest('input')) e.preventDefault(); }); // o teclado não desce ao tocar nos botões, arrastar o quadrado ou puxar a folha
-  form.addEventListener('touchstart', (e) => { if (!e.target.closest('.bvm-li, button') && e.cancelable) e.preventDefault(); }, { passive: false });
-  // Entrar ↔ Criar conta: abre sem teclado, para a pessoa ver a tela inteira; o e-mail já escrito fica
-  q('.bvm-tr').addEventListener('click', () => { if (B.ocupado || !B.alvo) return; vibra(6); som('mostra'); tam = 0; vai(B.passo === 'nova' ? 'email' : 'nova', false); if (form.contains(document.activeElement) && document.activeElement !== im && el.classList.contains('com-teclado')) foca(im); });
-  q('.bvm-x').addEventListener('click', () => (B.passo === 'verifica' && !B.ocupado ? vai('nova', false) : fecha())); // no código, Voltar corrige o e-mail q('.bvm-fora').addEventListener('click', fecha); el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fecha(); } });
+  form.addEventListener('touchstart', (e) => { if (!e.target.closest('.bvm-li, button, .otp') && e.cancelable) e.preventDefault(); }, { passive: false });
+  q('.bvm-tr').addEventListener('click', () => { if (B.ocupado || !B.alvo) return; vibra(6); som('mostra'); vai(B.passo === 'nova' ? 'email' : 'nova'); });
+  q('.bvm-x').addEventListener('click', () => (B.passo === 'verifica' && !B.ocupado ? vai('nova') : fecha())); // no código, Voltar corrige o e-mail
+  q('.bvm-fora').addEventListener('click', fecha); el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fecha(); } });
 
-  B.some = some; if (ensaio) { el.classList.add('ensaio', 'on'); el.setAttribute('aria-hidden', 'true'); el.classList.add('voa'); document.body.appendChild(el); vai('email'); cabe(); medeT(); pinta(); bvFaceLigar(ic); anda(); setTimeout(some, 900); return; }
-  bv.inert = true; bv.classList.add('bv-atras', 'bv-para'); marca.style.visibility = 'hidden'; if (voa) el.classList.add('voa'); document.body.appendChild(el); vai(abreEm, false, abreEm === 'nova' && 'Guarde o seu plano e abra em qualquer aparelho.'); cabe(); medeT(); pinta(); bvFaceLigar(q('.bvm-ic')); q('h2').tabIndex = -1; q('h2').focus({ preventScroll: true }); // abre sem teclado: primeiro a pessoa vê todas as formas de entrar
-  requestAnimationFrame(() => el.classList.add('on')); som('abre'); vibra(8); anda();
+  B.some = some; vai(abreEm); document.body.appendChild(el); cabe(); pinta(); bvFaceLigar(ic);
+  if (ensaio) { el.classList.add('ensaio'); el.setAttribute('aria-hidden', 'true'); anda(); setTimeout(some, 900); return; }
+  bv.inert = true; bv.classList.add('bv-atras'); q('h2').focus({ preventScroll: true }); som('abre'); vibra(8); anda(); if (!calmo) setTimeout(() => pulso({ y: -210, ry: 260, q: -.8 }), 210); // a placa chega depois da folha, com o próprio peso
 }

@@ -140,7 +140,7 @@ const OB_VALOR_SUG = { independencia: [1000000, 2000000, 5000000], aposentadoria
   filhos: [100000, 300000, 500000], educacao: [50000, 120000, 250000], reserva: [20000, 50000, 100000], casamento: [40000, 80000, 150000], negocio: [50000, 150000, 400000], outro: [10000, 50000, 100000] };
 const brlCurto = (v) => (S.privado ? brl0(v) : v >= 1e6 ? 'R$ ' + String(+(v / 1e6).toFixed(1)).replace('.', ',') + ' mi' : v >= 1000 ? 'R$ ' + Math.round(v / 1000) + ' mil' : brl0(v));
 const OB_CONV = [
-  { id: 'nome', tipo: 'texto', ph: 'Seu nome ou apelido', p: () => `Oi! Em poucas perguntas, seu painel fica pronto. Como posso te chamar?`,
+  { id: 'nome', tipo: 'texto', ph: 'Seu nome ou apelido', p: (o) => (o.sonho ? 'Boa escolha. Vou montar um plano para isso com você. Como posso te chamar?' : 'Oi! Em poucas perguntas, seu painel fica pronto. Como posso te chamar?'),
     ok: (o, v) => { v = String(v || '').trim(); if (v.length < 2) return 'Me diga pelo menos duas letras.'; o.nome = v; return ''; }, r: (o) => o.nome },
   // quem entrou só com e-mail, Google ou Apple ainda não deu o WhatsApp (o assessor fala por ele); quem já deu não vê esta pergunta
   { id: 'zap', tipo: 'tel', ph: '(11) 99999-9999', pula: () => !!S.profile.whatsapp && !S.ob.zap, chips: () => [['Prefiro não informar', '-']],
@@ -152,11 +152,12 @@ const OB_CONV = [
   { id: 'renda', tipo: 'valor', ph: 'Ex.: 8.000', chips: () => [['Prefiro não dizer', '-']],
     p: () => 'E quanto entra por mês, já líquido? É opcional, mas me ajuda a sugerir quanto guardar.',
     ok: (o, v) => { if (v === '-') { o.renda = 0; return ''; } const n = obNum(v); if (Number.isNaN(n) || n < 0) return 'Use um número, como 8.000.'; o.renda = n; return ''; }, r: (o) => (+o.renda ? brl0(+o.renda) + ' por mês' : 'Prefiro não dizer') },
-  { id: 'objetivo', tipo: 'chips', grade: true, chips: () => E.OBJ_TIPOS.filter(([k]) => k !== 'outro').map(([k, n]) => [n, k, k]),
+  { id: 'objetivo', tipo: 'chips', grade: true, pula: () => !!S.ob.sonho, // já escolhido no Começo (App)
+    chips: () => E.OBJ_TIPOS.filter(([k]) => k !== 'outro').map(([k, n]) => [n, k, k]),
     p: () => 'Agora a parte boa. Qual é o seu maior objetivo com o dinheiro?',
     ok: (o, v) => { const g = obObj(o); if (g.tipo !== v) { g.tipo = v; g.valor = ''; g.ano = NOW_Y + (OBJ_PRAZO[v] || 5); } return ''; }, r: (o) => objNome(obObj(o).tipo) },
   { id: 'valor', tipo: 'valor', ph: 'Ex.: 500.000', chips: (o) => (OB_VALOR_SUG[obObj(o).tipo] || OB_VALOR_SUG.outro).map((v) => [brlCurto(v), String(v)]),
-    p: (o) => `Ótima escolha. Quanto você imagina para ${objNome(obObj(o).tipo).toLowerCase()}?`,
+    p: (o) => `${o.sonho ? 'Agora o seu sonho.' : 'Ótima escolha.'} Quanto você imagina para ${objNome(obObj(o).tipo).toLowerCase()}?`,
     ok: (o, v) => { const n = obNum(v); if (!(n > 0)) return 'Me diga um valor, como 500.000 ou 500 mil.'; obObj(o).valor = n; return ''; }, r: (o) => brl0(+obObj(o).valor) },
   { id: 'ano', tipo: 'ano', ph: 'Ano, ex.: ' + (NOW_Y + 10), chips: () => [2, 5, 10, 20].map((n) => [`${NOW_Y + n} · ${n} anos`, String(NOW_Y + n)]),
     p: () => 'Para quando?',
@@ -214,11 +215,11 @@ function onboardingHtml() {
       <div class="diag"><div class="dg"><small>Patrimônio hoje</small><b>${brl0(+o.patrimonio || 0)}</b></div><div class="dg"><small>Perfil</small><b>${pf.nome}</b></div>
       <div class="dg"><small>Objetivo</small><b>${A.itens.length ? brlCurto(A.valorTotal) : 'a definir'}</b></div><div class="dg"><small>Aporte mensal</small><b>${+o.metaAporte ? brl0(+o.metaAporte) : 'a definir'}</b></div></div>
       <p class="cap">Projeção com retorno hipotético de ${ret}% ao ano, não é promessa de rentabilidade. Você ajusta objetivos e metas no painel quando quiser.</p>
-      ${!S.user ? '<div class="btn-row center"><button class="btn primary lg" data-act="ob-conta">Criar conta e guardar meu plano</button></div>' : (typeof basObHtml === 'function' ? basObHtml() : '') + obPlanosHtml(o, A)}</div>`;
+      ${!S.user ? bvBotao('Guardar meu plano', 'data-act="ob-conta"') : (typeof basObHtml === 'function' ? basObHtml() : '') + obPlanosHtml(o, A)}</div>`;
   }
   const pct = Math.round((o.i / N) * 100);
-  return `<div class="obc" data-glass-skip><header class="obc-top"><div class="obc-top-in">
-      <button type="button" class="obc-volta" data-act="ob-back"${o.i ? '' : ' disabled'} aria-label="Voltar uma pergunta">${I.chev}</button>
+  return `<div class="obc${basTelaPequena() && !(S.profile && S.profile.onboarded) ? ' obc-azul' : ''}" data-glass-skip><header class="obc-top"><div class="obc-top-in">
+      <button type="button" class="obc-volta" data-act="ob-back"${o.i || o.sonho ? '' : ' disabled'} aria-label="Voltar uma pergunta">${I.chev}</button>
       <div class="obc-prog"><div class="obc-prog-t"><b>Seu diagnóstico</b><span>${fim ? 'Completo' : `${o.i} de ${N} · cada resposta desbloqueia algo`}</span></div>
         <span class="obc-barra" role="progressbar" aria-label="Progresso do diagnóstico" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span></div><span class="obc-cnt" aria-hidden="true">${fim ? 'Pronto' : `${o.i + 1}<small>/${N}</small>`}</span></div></header>
     <div class="obc-chat" aria-live="polite">${hist}${atual}</div></div>`;
@@ -233,7 +234,7 @@ function obResponder(v) {
   const e = p.ok(o, v); if (e) { const el = $('#oerr'); if (el) { el.textContent = e; el.classList.add('show'); } return; }
   do o.i += 1; while (OB_CONV[o.i] && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); obGuarda(); render(); obFoco();
 }
-function obBack() { const o = S.ob; do o.i = Math.max(0, (o.i || 0) - 1); while (o.i && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); o.on = true; obGuarda(); render(); obFoco(); }
+function obBack() { const o = S.ob; if (!o.i) { o.on = false; render(); return; } do o.i = Math.max(0, (o.i || 0) - 1); while (o.i && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); o.on = true; obGuarda(); render(); obFoco(); }
 
 // objetivos com valor viram a lista final, com fatias: 100% se for um só, ou divididas pelo prazo
 function obObjetivosFinais(o, ret) {

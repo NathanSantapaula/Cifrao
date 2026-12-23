@@ -171,3 +171,14 @@ html:has(body[data-screen="onboarding"]), body[data-screen="onboarding"] { backg
 .obc-cnt { display: inline-flex; align-items: baseline; justify-content: center; line-height: 34px; }
 :root[data-theme="light"] .obc-cnt { background: #F1F4FA; }
 .obc-volta svg { width: 18px; height: 18px; stroke-width: 2.2; }
+
+/* No celular, quem ainda não tem painel vem do azul das boas-vindas: a conversa continua nele, nos três temas */
+:root .obc.obc-azul.obc { --ink: #fff; --ink-2: rgba(255, 255, 255, .82); --ink-3: rgba(255, 255, 255, .66); --line: rgba(255, 255, 255, .16); --accent: #8fb4ff; --accent-soft: rgba(143, 180, 255, .18); --obc-fundo: #0b1a8f; --obc-card: rgba(255, 255, 255, .12); --obc-vidro: rgba(255, 255, 255, .12); --obc-aro: rgba(255, 255, 255, .26); --obc-sombra: 0 14px 30px -20px rgba(2, 4, 40, .8);
+  --card: rgba(255, 255, 255, .12); --surface: rgba(255, 255, 255, .1); --surface-2: rgba(255, 255, 255, .12); --muted: rgba(255, 255, 255, .72); background: linear-gradient(180deg, #02040f 0%, #050a36 26%, #0b1a8f 64%, #1c3cf0 100%) fixed; }
+html:has(.obc-azul), html:has(.obc-azul) body[data-screen="onboarding"] { background: #02040f; }
+:root .obc.obc-azul .obc-top-in { background: rgba(5, 10, 54, .55); } :root .obc.obc-azul .obc-barra { background: rgba(255, 255, 255, .18); } :root .obc.obc-azul .obc-barra i { background: linear-gradient(90deg, #8fb4ff, #fff); }
+:root .obc.obc-azul .obc-u p { background: #fff; color: #0b1a8f; box-shadow: 0 10px 22px -14px rgba(2, 4, 40, .8); } :root .obc.obc-azul :is(.obc-pr-k, .obc-chip-ic) { color: #b9ceff; }
+:root .obc.obc-azul .obc-ring { background: radial-gradient(closest-side, #14258f 78%, transparent 80%), conic-gradient(#fff calc(var(--p) * 1%), rgba(255, 255, 255, .18) 0); } :root .obc.obc-azul .obc-in button { background: #fff; color: #1428f5; }
+:root .obc.obc-azul .obc-in input { color: #fff !important; -webkit-text-fill-color: #fff; } :root .obc.obc-azul .obc-in input::placeholder { color: rgba(255, 255, 255, .62); -webkit-text-fill-color: rgba(255, 255, 255, .62); }
+:root .obc.obc-azul .obc-cnt { background: rgba(255, 255, 255, .14); color: #fff; box-shadow: none; } :root .obc.obc-azul .obc-cnt small { color: rgba(255, 255, 255, .72); }
+:root body .obc.obc-azul.obc .btn:not(.primary) { background: rgba(255, 255, 255, .14); color: #fff; } .obc-azul .obc-fim .bv-b { margin: 6px auto 24px; }
