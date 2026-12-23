@@ -28,7 +28,7 @@ function tourTalvez() {
 function tourIniciar(passos, fim) {
   if (TOUR) tourFim();
   const el = document.createElement('div'); el.className = 'tour'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'tour-t');
-  el.innerHTML = '<div class="tour-luz" aria-hidden="true"></div><div class="tour-card"><small class="tour-n"></small><h3 id="tour-t"></h3><p></p><div class="tour-b"><button class="btn tour-pular" type="button">Pular</button><span></span><button class="btn tour-volta" type="button">Voltar</button><button class="btn primary tour-ir" type="button"></button></div></div>';
+  el.innerHTML = '<div class="tour-luz" aria-hidden="true"></div><div class="tour-card"><small class="tour-n"></small><h3 id="tour-t"></h3><p></p><div class="tour-b"><button class="btn tour-pular" type="button" data-glass-skip>Pular</button><span></span><button class="btn tour-volta" type="button">Voltar</button><button class="btn primary tour-ir" type="button"></button></div></div>';
   document.body.appendChild(el); window.scrollTo(0, 0);
   const pos = () => tourPos(); const tecla = (e) => { if (e.key === 'Escape') { e.preventDefault(); tourFim(); } };
   TOUR = { el, passos, i: 0, pos, tecla, fim };
@@ -62,5 +62,5 @@ function tourPos() {
   card.style.left = Math.max(m, Math.min(W - cw - m, x)) + 'px'; card.style.top = Math.max(m, Math.min(H - ch - m, y)) + 'px';
 }
 function tourFim() {
-  const T = TOUR; if (!T) return; TOUR = null; removeEventListener('resize', T.pos); removeEventListener('scroll', T.pos, true); document.removeEventListener('keydown', T.tecla, true); T.el.remove();
+  const T = TOUR; if (!T) return; TOUR = null; removeEventListener('resize', T.pos); removeEventListener('scroll', T.pos, true); document.removeEventListener('keydown', T.tecla, true); T.el.remove(); trilhaSync(); // a jornada espera o tour acabar
 }

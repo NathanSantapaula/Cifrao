@@ -261,6 +261,9 @@ function onClick(e) {
       case 'open-app': S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding' && !S.ob) initOb(); render(); break;
       case 'scroll': { const t = document.getElementById(ds.to); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
       case 'ob-back': obBack(); break;
+      case 'ob-comecar': S.ob.on = true; render(); obFoco(); break;
+      case 'ob-sair': S.ob = null; S.profile = null; S.screen = 'landing'; render(); { const t = document.querySelector('.bv-trilho'); if (t) t.scrollLeft = t.scrollWidth; } break; // voltou à última tela das boas-vindas, ainda sem conta
+      case 'ob-conta': bvEmailAbrir(el, false, 'nova'); break;
       case 'ob-cv': obResponder(ds.v); break;
       case 'ob-finish': finishOb(); break;
       case 'ob-finish-pay': { const pl = ['investidor', 'completo'].includes(ds.plano) ? ds.plano : S.profile.planoSolicitado; if (pl) S.profile.planoSolicitado = pl; finishOb(); iniciarCheckout(pl); break; }

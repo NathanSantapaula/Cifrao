@@ -1,7 +1,8 @@
 /* Onboarding do App (celular e app das lojas), em três momentos:
    1. Boas-vindas (bvHtml): no lugar da página inicial do site, um carrossel de tela cheia. A 1ª tela é o globo de vidro (boas-vindas-globo.js);
-      quando ele termina, entram os pontos e os botões Google, Apple e e-mail, e o carrossel passa sozinho até alguém tocar nele.
-      Depois vem o cadastro e o diagnóstico de sempre (entrar.js).
+      quando ele termina, entram os pontos, o Continuar (uma tela por toque; na última vira "Descobrir meu plano") e "Já tem conta? Entrar".
+      Quem chega agora não cria conta aqui: vai para o Começo (bvComecoHtml, o estado inicial da tela 'onboarding'), responde o diagnóstico
+      (entrar.js) e só no fim cria a conta. Entrar abre a folha de boas-vindas-email.js, onde também dá para criar a conta antes.
    2. Tudo pronto (bvTalvez): conta nova (S.profile.bvPronto, marcado em finishOb no App) ganha uma tela de comemoração
       com os atalhos opcionais: capturar gastos na hora (só Android) e conectar o banco (Open Finance).
    3. Tour do App (BV_TOUR por tourIniciar): as abas de baixo, o assistente, o olho e o perfil. */
@@ -21,19 +22,20 @@ const BV_CENA = {
 const bvCif = (f, c) => `<span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:${c === '#FFFFFF' ? '#000' : '#fff'}"></span>`;
 const bvCena = (k) => { const [h, ...cs] = BV_CENA[k]; return `<div class="bv-cena" aria-hidden="true"><i class="bv-cena-halo"></i>
   <span class="bv-cena-h">${bvCif(...h)}</span>${cs.map((c, i) => `<span class="bv-cena-c" style="--a:${i * 180}deg">${bvCif(...c)}</span>`).join('')}</div>`; };
+// Google e Apple ficam na folha de Entrar; enquanto o provedor não estiver ligado (CFG.loginSocial), o toque avisa e aponta o e-mail
+const bvSoc = (cls = '') => { const pl = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web'; const on = socProvedores();
+  const soc = (v, ic, nome) => `<button type="button" class="${cls}" ${on.includes(v) ? `data-act="entrar-com" data-v="${v}"` : `data-bv-breve="${nome}"`}>${ic}Continuar com ${nome}</button>`;
+  return `${soc('google', SOC_G, 'Google')}${pl === 'android' ? '' : soc('apple', SOC_A, 'Apple')}`; };
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-bv-breve]'); if (b) toast(`Entrar com ${b.dataset.bvBreve} ainda não está disponível. Use o seu e-mail.`); });
+const bvBotao = (t, at) => `<button type="button" class="bv-b" ${at}><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M13 6.6c0-.9 1-1.4 1.700-.8l6 5.400a1.100 1.100 0 0 1 0 1.600l-6 5.400c-.7.6-1.700.1-1.700-.8z" fill="currentColor"/></svg></button>`;
 function bvHtml() {
   const tela = (b, i) => (b.k === 'ab' ? `<section class="bv-tela bv-tela-ab" aria-roledescription="tela" aria-label="1 de ${BV_TELAS.length}">${bvgHtml(b.t)}</section>` : `<section class="bv-tela" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">
     ${b.k === 'bancos' ? bvMoedas() : bvCena(b.k)}
     <h1>${esc(b.t)}</h1><p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p>${b.k === 'bancos' ? bvPassos() : ''}</section>`);
-  // Google e Apple sempre aparecem; enquanto o provedor não estiver ligado (CFG.loginSocial), o toque avisa e aponta o e-mail
-  const pl = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web'; const on = socProvedores();
-  const soc = (v, ic, nome) => `<button type="button" ${on.includes(v) ? `data-act="entrar-com" data-v="${v}"` : `data-bv-breve="${nome}"`}>${ic}Continuar com ${nome}</button>`; const doc = (t) => `<button type="button" data-act="terms">${t}</button>`;
   return `<div class="bv bv-espera">
     <div class="bv-trilho" tabindex="0" aria-label="Apresentação do ${esc(CFG.marca)}">${BV_TELAS.map(tela).join('')}</div>
     <div class="bv-pe"><div class="bv-pontos" aria-hidden="true">${BV_TELAS.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
-      <div class="bv-ent">${soc('google', SOC_G, 'Google')}${pl === 'android' ? '' : soc('apple', SOC_A, 'Apple')}
-        <button type="button" class="fraco" data-bv-mail>Continuar com e-mail</button></div>
-      <p class="bv-leg">Ao continuar, você concorda com nossos ${doc('Termos de uso')} e declara estar ciente da nossa ${doc('Política de privacidade')}.</p></div><i class="bv-topo" aria-hidden="true"></i><i class="bv-chao" aria-hidden="true"></i></div>`;
+      ${bvBotao('Continuar', 'data-bv-vai')}<button type="button" class="bv-tem" data-bv-entra>Já tem conta? <b>Entrar</b></button></div><i class="bv-topo" aria-hidden="true"></i><i class="bv-chao" aria-hidden="true"></i></div>`;
 }
 // tela dos bancos: anel de moedas com as logos girando em 3D (as da frente nítidas, as de trás menores e desfocadas)
 // logo como <img> branca (filtro), não máscara: no iPhone a máscara de var(--m) não pintava dentro do anel
@@ -47,16 +49,34 @@ function bvLigar() {
   const tr = document.querySelector('.bv-trilho'); if (!tr || tr.dataset.lig) return; tr.dataset.lig = 1; const bv = tr.parentElement; const pe = bv.querySelector('.bv-pe');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#02040f'); // barra do iPhone no azul escuro da tela, não no cinza do tema claro
   const pts = [...document.querySelectorAll('.bv-pontos i')]; const qual = () => Math.round(tr.scrollLeft / tr.clientWidth);
-  tr.addEventListener('scroll', () => { const i = qual(); pts.forEach((p, k) => p.classList.toggle('on', k === i)); }, { passive: true });
+  const vai = pe.querySelector('[data-bv-vai]'), ult = pts.length - 1; let alvo = -1, tAlvo = 0;
+  tr.addEventListener('scroll', () => { const i = qual(); pts.forEach((p, k) => p.classList.toggle('on', k === i)); vai.classList.toggle('fim', i === ult); bvRola(vai.firstElementChild, i === ult ? 'Descobrir meu plano' : 'Continuar'); }, { passive: true });
+  // cada toque passa uma tela; toques seguidos somam, e o último passo só vale com o botão já trocado
+  vai.addEventListener('click', () => { if (qual() === ult) return bvComeca(vai); alvo = Math.min(ult, (alvo < 0 ? qual() : alvo) + 1); clearTimeout(tAlvo); tAlvo = setTimeout(() => { alvo = -1; }, 700); tr.scrollTo({ left: alvo * tr.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   const altura = () => bv.style.setProperty('--bv-pe', pe.offsetHeight + 'px'); altura(); new ResizeObserver(altura).observe(pe); // as telas terminam acima dos botões
-  bv.querySelectorAll('[data-bv-breve]').forEach((el) => el.addEventListener('click', () => toast(`Entrar com ${el.dataset.bvBreve} ainda não está disponível. Continue com e-mail.`)));
-  bv.querySelector('[data-bv-mail]').addEventListener('click', (e) => { para(); bvEmailAbrir(e.currentTarget); });
+  const entra = pe.querySelector('[data-bv-entra]'); entra.addEventListener('click', () => bvEmailAbrir(entra));
   // só a tela à vista se mexe: as moedas e os Cifrões das outras pesavam na abertura
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('viva', e.isIntersecting)), { root: tr, threshold: .02 }); tr.querySelectorAll('.bv-tela').forEach((el) => io.observe(el));
-  // passa sozinho a partir de alguns segundos depois da animação; qualquer toque no carrossel para de vez
-  let t = 0; const para = () => { clearTimeout(t); t = -1; }; ['pointerdown', 'wheel', 'keydown'].forEach((e) => tr.addEventListener(e, () => { if (!bv.classList.contains('bv-espera')) para(); }, { passive: true }));
-  const anda = () => { if (t === -1 || !tr.isConnected) return; const i = qual(); if (i >= pts.length - 1) return; if (!document.hidden && !document.querySelector('dialog[open]')) tr.scrollTo({ left: (i + 1) * tr.clientWidth, behavior: 'smooth' }); t = setTimeout(anda, 5500); };
-  bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => { const b = bv.querySelector('[data-bv-mail]'); if (b && b.isConnected && !document.hidden) bvEmailAbrir(b, true); }, 2600); }, () => { if (t !== -1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) t = setTimeout(anda, 4000); });
+  bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => { if (entra.isConnected && !document.hidden && !document.querySelector('.bvc')) bvEmailAbrir(entra, true); }, 2600); }, () => {});
+}
+
+/* Começo da jornada: a primeira tela do diagnóstico no celular (S.ob ainda sem resposta), para quem chega sem conta e para quem acabou de criar uma.
+   Sem conta, S.profile é um perfil vazio só da memória e as respostas ficam no aparelho (obGuarda, core.js) até a conta nascer no fim. */
+const bvComecoMostra = () => !!S.ob && !S.ob.on && !S.ob.i && (basTelaPequena() || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()));
+// sem a lente WebGL no Voltar (data-glass-skip, aqui e no diagnóstico): prepará-la na hora congelava a entrada por segundos
+const bvComecoHtml = () => `<div class="bv bvc">${S.user ? '' : `<button type="button" class="bvc-x bvm-mt" data-glass-skip data-act="ob-sair" aria-label="Voltar">${I.chev}</button>`}
+  <div class="bvc-meio"><div class="bv-cena" aria-hidden="true"><i class="bv-cena-halo"></i><span class="bv-cena-h">${bvCif('cifrao', '#FFFFFF')}</span></div>
+    <h1>Oi, eu sou o ${esc(CFG.marca)}.</h1><p>Me conte um pouco de você e veja, na hora, quando o seu sonho pode chegar.</p></div>
+  <div class="bvc-pe">${bvBotao('Vamos lá', 'data-act="ob-comecar"')}${S.user ? '' : '<p>Você só cria a conta no final.</p>'}</div><i class="bv-topo" aria-hidden="true"></i><i class="bv-chao" aria-hidden="true"></i></div>`;
+// o botão cresce até virar a página; no fim ela entra no lugar da antiga sem ser redesenhada
+function bvComeca(bt) {
+  if (document.querySelector('.bvc')) return; S.profile = S.profile || hydrateProfile({}); initOb(); const abre = () => { S.screen = 'onboarding'; render(); };
+  if (!bvComecoMostra() || matchMedia('(prefers-reduced-motion: reduce)').matches) return abre();
+  if (typeof BVM !== 'undefined' && BVM) BVM.some(); if (typeof basSom === 'function') basSom('abre'); if (typeof basVibra === 'function') basVibra(8);
+  const r = bt.getBoundingClientRect(), cx = document.createElement('div'); cx.innerHTML = bvComecoHtml(); const el = cx.firstElementChild; el.classList.add('nasce'); document.body.append(el);
+  el.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 29px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 620, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'backwards' })
+    .onfinish = () => { abre(); const n = document.querySelector('#view .bvc'); if (!n) { el.remove(); return; } n.classList.add('pronta'); n.addEventListener('click', () => el.remove(), { capture: true, once: true }); // a página de verdade já recebe os toques embaixo
+      setTimeout(() => { if (el.isConnected && n.isConnected) { el.classList.remove('nasce'); el.classList.add('pronta'); n.replaceWith(el); } else el.remove(); }, 500); }; // e a desenhada toma o lugar dela quando o conteúdo entrou
 }
 
 const BV_TOUR = [

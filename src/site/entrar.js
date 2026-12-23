@@ -194,6 +194,7 @@ function obPremio(o, k) {
   return '';
 }
 function onboardingHtml() {
+  if (bvComecoMostra()) return bvComecoHtml(); // no celular, a jornada abre pela página de boas-vindas
   const o = S.ob; const N = OB_CONV.length; o.i = Math.max(0, Math.min(N, o.i || 0)); const fim = o.i >= N;
   // quem fala é o Cifrão, só na pergunta atual; o que já foi dito fica como texto limpo, sem ícone
   const fala = (t, novo) => `<div class="obc-a${novo ? ' novo' : ''}">${novo ? '<span class="obc-cif" aria-hidden="true"><span class="cifrao"></span></span>' : ''}<p><span class="obc-dig" aria-hidden="true"><i></i><i></i><i></i></span><span class="obc-t">${esc(t)}</span></p></div>`;
@@ -213,10 +214,10 @@ function onboardingHtml() {
       <div class="diag"><div class="dg"><small>Patrimônio hoje</small><b>${brl0(+o.patrimonio || 0)}</b></div><div class="dg"><small>Perfil</small><b>${pf.nome}</b></div>
       <div class="dg"><small>Objetivo</small><b>${A.itens.length ? brlCurto(A.valorTotal) : 'a definir'}</b></div><div class="dg"><small>Aporte mensal</small><b>${+o.metaAporte ? brl0(+o.metaAporte) : 'a definir'}</b></div></div>
       <p class="cap">Projeção com retorno hipotético de ${ret}% ao ano, não é promessa de rentabilidade. Você ajusta objetivos e metas no painel quando quiser.</p>
-      ${typeof basObHtml === 'function' ? basObHtml() : ''}${obPlanosHtml(o, A)}</div>`;
+      ${!S.user ? '<div class="btn-row center"><button class="btn primary lg" data-act="ob-conta">Criar conta e guardar meu plano</button></div>' : (typeof basObHtml === 'function' ? basObHtml() : '') + obPlanosHtml(o, A)}</div>`;
   }
   const pct = Math.round((o.i / N) * 100);
-  return `<div class="obc"><header class="obc-top"><div class="obc-top-in">
+  return `<div class="obc" data-glass-skip><header class="obc-top"><div class="obc-top-in">
       <button type="button" class="obc-volta" data-act="ob-back"${o.i ? '' : ' disabled'} aria-label="Voltar uma pergunta">${I.chev}</button>
       <div class="obc-prog"><div class="obc-prog-t"><b>Seu diagnóstico</b><span>${fim ? 'Completo' : `${o.i} de ${N} · cada resposta desbloqueia algo`}</span></div>
         <span class="obc-barra" role="progressbar" aria-label="Progresso do diagnóstico" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span></div><span class="obc-cnt" aria-hidden="true">${fim ? 'Pronto' : `${o.i + 1}<small>/${N}</small>`}</span></div></header>
@@ -230,9 +231,9 @@ function obFoco() {
 function obResponder(v) {
   const o = S.ob; const p = OB_CONV[o.i]; if (!p) return;
   const e = p.ok(o, v); if (e) { const el = $('#oerr'); if (el) { el.textContent = e; el.classList.add('show'); } return; }
-  do o.i += 1; while (OB_CONV[o.i] && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); render(); obFoco();
+  do o.i += 1; while (OB_CONV[o.i] && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); obGuarda(); render(); obFoco();
 }
-function obBack() { const o = S.ob; do o.i = Math.max(0, (o.i || 0) - 1); while (o.i && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); render(); obFoco(); }
+function obBack() { const o = S.ob; do o.i = Math.max(0, (o.i || 0) - 1); while (o.i && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); o.on = true; obGuarda(); render(); obFoco(); }
 
 // objetivos com valor viram a lista final, com fatias: 100% se for um só, ou divididas pelo prazo
 function obObjetivosFinais(o, ret) {

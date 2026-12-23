@@ -32,6 +32,8 @@ const Store = (() => {
     },
     async signOut() { lsSet('fp:out', '1'); /* mantém os dados; só encerra a sessão */ },
     async contaExiste(email) { const u = parse(lsGet('fp:user')); return u && u.email.toLowerCase() === String(email).trim().toLowerCase() ? 'senha' : 'nao'; },
+    async confirmaEmail() { return { user: parse(lsGet('fp:user')) }; },
+    async reenviaCodigo() {},
     async resetPassword() { throw erro('No modo demonstração não há senha para recuperar.'); },
     async entrarCom() { throw erro('Na demonstração não há login: os dados ficam só neste aparelho.'); },
     async mfaEstado() { return { disponivel: false, ligado: false, pendente: false }; },
@@ -82,7 +84,7 @@ const Store = (() => {
     if (/Invalid login credentials/i.test(m)) return erro('E-mail ou senha incorretos.');
     if (/provider is not enabled|Unsupported provider/i.test(m)) return erro('Esse jeito de entrar ainda não foi ligado. Use o e-mail e a senha por enquanto.');
     if (/mfa_verification_failed|mfa_challenge_expired/.test(code) || /invalid (totp|mfa)|challenge.*expired/i.test(m)) return erro('Código incorreto ou vencido. Confira o app autenticador e digite o código que está na tela agora.');
-    if (/Email not confirmed/i.test(m)) return erro('Confirme seu e-mail antes de entrar. Procure a mensagem de confirmação na sua caixa de entrada.');
+    if (/Email not confirmed/i.test(m)) return Object.assign(erro('Confirme seu e-mail antes de entrar. Procure a mensagem de confirmação na sua caixa de entrada.'), { confirmar: true });
     if (/already registered|already been registered/i.test(m)) return erro('Este e-mail já tem conta. Entre ou recupere a senha.');
     if (/Password should be at least|weak/i.test(m)) return erro('Use uma senha com pelo menos 8 caracteres.');
     if (/rate limit|too many/i.test(m) || (e && e.status === 429)) return erro('Muitas tentativas seguidas deste aparelho. Aguarde alguns minutos e tente de novo.');
@@ -118,6 +120,12 @@ const Store = (() => {
     async signIn({ email, password }) {
       try { const d = need(await sb.auth.signInWithPassword({ email, password })); return { user: U(d.user) }; } catch (e) { throw mapErr(e); }
     },
+    // código de 6 números do e-mail de confirmação ({{ .Token }} no modelo do Supabase, docs/seguranca.md)
+    async confirmaEmail(email, codigo) {
+      let r; try { r = await sb.auth.verifyOtp({ email, token: codigo, type: 'email' }); } catch (e) { throw mapErr(e); }
+      if (r.error) throw /expired|invalid/i.test(r.error.message || '') ? erro('Código errado ou vencido. Tente de novo.') : mapErr(r.error); return { user: U(r.data.user) };
+    },
+    async reenviaCodigo(email) { try { need(await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: siteUrl() } })); } catch (e) { throw mapErr(e); } },
     // 'senha', 'social' ou 'nao'; null = não deu para saber (limite, sem rede ou função ainda não publicada) e a tela pede a senha
     async contaExiste(email) { try { return await Promise.race([sb.rpc('conta_existe', { p_email: String(email).trim() }).then(({ data, error }) => (error ? null : data)), new Promise((r) => setTimeout(r, 5000, null))]); } catch (e) { return null; } },
     async signOut() { await sb.auth.signOut(); },

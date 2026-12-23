@@ -119,7 +119,7 @@ function statusText() {
 }
 function setStatus(s) { S.save = s; $$('.save').forEach((el) => { el.dataset.s = s; el.textContent = statusText(); }); }
 function touch(kind) {
-  kind = kind || 'plan'; const o = kind === 'plan' ? S.plan : S.profile; if (!o) return;
+  kind = kind || 'plan'; const o = kind === 'plan' ? S.plan : S.profile; if (!o || !S.user) return; // sem conta (diagnóstico antes do cadastro) não há onde salvar
   o.updatedAt = Date.now(); SV[kind].dirty = true; setStatus('pending');
   clearTimeout(SV[kind].timer); SV[kind].timer = setTimeout(() => flush(kind), 700);
 }
@@ -244,21 +244,27 @@ async function deletePlan(year) {
 }
 
 /* ---------- onboarding e diagnóstico ---------- */
+// respostas no aparelho até o painel nascer: quem ainda não tem conta, recarregou a página ou foi confirmar o e-mail continua de onde parou.
+// Vencem em 7 dias e só voltam para quem respondeu (de = id da conta; vazio = respondeu antes de criar uma)
+const obGuarda = () => { try { if (S.ob && !(S.profile && S.profile.onboarded)) localStorage.setItem('fp:diag', JSON.stringify({ em: Date.now(), de: S.user ? S.user.id : '', ob: S.ob })); } catch (e) { /* sem espaço */ } };
+const obGuardado = () => { try { const r = JSON.parse(localStorage.getItem('fp:diag')); return r && Date.now() - r.em < 6048e5 && (!r.de || (S.user && S.user.id === r.de)) ? r.ob : null; } catch (e) { return null; } };
 function initOb() {
   const p = S.profile; const pl = S.plans[p.anoRef];
   S.ob = { step: 0, q: 0, nome: p.nome || '', anoRef: p.anoRef || NOW_Y, patrimonio: p.patrimonioInicial || '', renda: p.rendaMensal || '',
     resp: (p.perfilInvestidor && p.perfilInvestidor.respostas) || [], perfil: p.perfilInvestidor || null,
     objs: (p.objetivos || []).length ? p.objetivos.map((g) => ({ tipo: g.tipo, nome: g.nome, valor: g.valor || '', ano: g.ano || NOW_Y + 10 })) : [{ tipo: 'independencia', nome: '', valor: '', ano: NOW_Y + 20 }],
     metaAporte: (pl && pl.settings.metaAporte) || '', metaInvAno: (pl && pl.settings.metaInvAno) || '' };
+  const r = !p.onboarded && obGuardado(); if (r) { Object.assign(S.ob, r); if (r.zap && r.zap !== '-' && !p.whatsapp) { p.whatsapp = r.zap; touch('profile'); } }
 }
 function finishOb() {
   const o = S.ob; const perfil = o.perfil || { resultado: 'moderado', pontos: 0 };
   Object.assign(S.profile, { nome: o.nome.trim(), anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
     perfilInvestidor: { resultado: perfil.resultado, pontos: perfil.pontos, respostas: o.resp }, objetivos: obObjetivosFinais(o, E.RETORNO_PADRAO[perfil.resultado]),
-    retornoAnual: E.RETORNO_PADRAO[perfil.resultado], onboarded: true, tourPendente: true, bvPronto: modoBasico() }); // conta nova: tour de boas-vindas na primeira entrada
+    retornoAnual: E.RETORNO_PADRAO[perfil.resultado], onboarded: true, tourPendente: true, bvPronto: basInterface() === 'basico' }); // conta nova: tour de boas-vindas na primeira entrada
   S.profile.objetivoFoco = S.profile.objetivos[0] ? S.profile.objetivos[0].id : null; objSalvar();
   if (!S.plans[o.anoRef]) createPlan(+o.anoRef, null); else { S.year = +o.anoRef; S.plan = S.plans[S.year]; S.mes = defaultMes(S.year); }
   S.plan.settings.metaAporte = +o.metaAporte || 0; S.plan.settings.metaInvAno = +o.metaInvAno || 0; touch('plan');
+  try { localStorage.removeItem('fp:diag'); } catch (e) { /* ignora */ }
   S.ob = null; S.screen = 'app'; S.view = 'geral'; render(); flush(); // o diagnóstico é salvo na hora, sem esperar a pausa de digitação
 }
 

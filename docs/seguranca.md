@@ -42,6 +42,14 @@ Ao ligar o 2FA, o cliente recebe 10 códigos de uso único (só o SHA-256 fica n
 desliga o 2FA (limite de 5 tentativas por hora). Publicar: rodar a 010 e `supabase functions deploy recuperar-2fa`.
 Testado em 18/12/2026 no projeto de teste: 37 de 37 (tests/banco/2fa-supabase.mjs) e o fluxo inteiro no app.
 
+## Código de confirmação do e-mail (pronto e desligado)
+O App já tem a tela das 6 casas (`boas-vindas-email.js`, passo `verifica`; `Store.confirmaEmail`/`reenviaCodigo`). Hoje a produção cria a conta sem confirmar.
+Para ligar, nesta ordem, no painel do Supabase de produção:
+1. Authentication › Emails › SMTP Settings: um servidor próprio (Resend, Brevo...). O envio padrão do Supabase só entrega para a equipe do projeto.
+2. Authentication › Emails › Confirm sign up: cole `supabase/templates/confirmar-email.html` (o código é `{{ .Token }}`).
+3. Authentication › Sign In / Providers › Email: código com **6 números** (Email OTP length) e, por último, **Confirm email** ligado.
+4. Crie uma conta de teste no celular e outra no computador (lá a confirmação é pelo link do mesmo e-mail).
+
 ## Entrar ou criar conta com Google e Apple
 Código pronto (`seguranca.js`, `Store.entrarCom`). Site e iPhone mostram os dois; o app Android, só o Google. Os botões só aparecem
 com `loginSocial: { google: true, apple: true }` em `config.js`, depois de configurar no Supabase (Authentication › Providers):
