@@ -156,7 +156,7 @@ html:has(.bv) body::before, html:has(.bv) body::after { display: none !important
 .bv-tela-ab { padding: 0; }
 .bvg { position: absolute; inset: 0 auto 0 0; width: 100%; overflow: hidden; }
 .bvg:not(.foi) { touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
-.bvg-logo { position: absolute; left: 50%; top: calc(max(14px, env(safe-area-inset-top)) + 4px); translate: -50% 0; width: 84px; }
+.bvg-logo { position: absolute; left: 50%; top: calc(max(28px, env(safe-area-inset-top)) + 4px); /* no Safari, o esfumado da barra do relógio cobria o alto do logo */ translate: -50% 0; width: 84px; }
 .bvg-logo .marca, .bvg-logo .marca-w { display: block; width: 100%; height: auto; color: #fff; }
 .bvg-bola { display: none; }
 .bvg-gl { position: absolute; left: 0; top: 0; pointer-events: none; }
@@ -188,7 +188,7 @@ html:has(.bv) .toast { top: calc(max(14px, env(safe-area-inset-top)) + 44px); bo
 /* Entrar e Criar conta (boas-vindas-email.js): a folha fosca que sobe da borda de baixo. Cores fixas claras sobre o azul da marca, nos três temas */
 .bvm { position: fixed; inset: 0; z-index: 60; color: #fff; --m: cubic-bezier(.23, 1, .32, 1); --s: cubic-bezier(.3, 1.3, .4, 1); }
 .bvm-fora { position: absolute; inset: -200px 0; background: rgba(2, 4, 15, .34); opacity: 0; }
-.bvm.ensaio { pointer-events: none; } .bvm.ensaio > * { opacity: .012 !important; }
+.bvm.ensaio { pointer-events: none; } .bvm.ensaio > * { opacity: .001 !important; } /* bem menos de um tom de cor: pintado, mas invisível */
 .bvm-topo { opacity: .12; } /* a mesma dica de cor para o relógio enquanto a folha está aberta */
 .bvm-pele { position: absolute; inset: auto 8px -160px; top: auto; bottom: -160px; margin: 0 auto; max-width: 440px; border-radius: 40px 40px 0 0; overflow: hidden; overflow: clip; touch-action: none; will-change: transform; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); padding-bottom: 160px; } /* passa do fim da tela: nenhum vão embaixo */
 .bvm-cor { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(160, 188, 255, .2), transparent 34px), linear-gradient(180deg, rgba(44, 66, 205, .36), rgba(18, 34, 176, .4) 45%, rgba(16, 32, 200, .5)); }

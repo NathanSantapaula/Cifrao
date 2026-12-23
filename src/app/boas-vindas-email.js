@@ -43,12 +43,12 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
       <div class="bvm-so"><p class="bvm-ou">ou continue com</p><div>${bvSoc('bvm-mt', true)}</div></div><p class="bvm-spam">Não chegou? Confira a caixa de spam.</p>
       <div class="bvm-z"><button type="button" class="bvm-tr"></button>
         <p class="bvm-nota"><button type="button" data-act="terms">Termos de uso</button><span aria-hidden="true">·</span><button type="button" data-act="terms">Privacidade</button></p></div></form></div><i class="bv-topo bvm-topo" aria-hidden="true"></i>`;
-  const q = (s) => el.querySelector(s), pele = q('.bvm-pele'), form = q('.bvm-f'), vira = q('.bvm-vira'), ic = q('.bvm-ic'), aj = q('.bvm-aj'), im = form.elements.email, is = form.elements.password, cod = form.elements.codigo, cta = q('.bv-b'), ver = q('.bvm-ver'), re = q('.bvm-re'), trilho = bv.querySelector('.bv-trilho'); const vv = window.visualViewport;
+  const q = (s) => el.querySelector(s), pele = q('.bvm-pele'), form = q('.bvm-f'), vira = q('.bvm-vira'), ic = q('.bvm-ic'), aj = q('.bvm-aj'), im = form.elements.email, is = form.elements.password, cod = form.elements.codigo, cta = q('.bv-b'), ver = q('.bvm-ver'), re = q('.bvm-re'), trilho = ensaio ? null : bv.querySelector('.bv-trilho'); /* o ensaio não encosta na cena: ela encolhia e voltava sozinha logo depois da abertura */ const vv = window.visualViewport;
   const som = (n, x) => { if (typeof basSom === 'function') basSom(n, 0, x); }, vibra = (ms) => { if (typeof basVibra === 'function') basVibra(ms); }, pulso = (o) => { if (ic._pulso) ic._pulso(o); };
   const L = (v) => Math.max(0, Math.min(1, v)); const B = BVM = { ensaio: !!ensaio, el, passo: '', vivo: true, alvo: 1, y: 1, v: 0 };
 
   /* ---- subir e descer: uma mola só (y: 1 embaixo, 0 no lugar); a cena de trás recua um pouco enquanto a folha sobe ---- */
-  const lg = bv.querySelector('.bvg-logo'), lt = lg ? parseFloat(getComputedStyle(lg).top) || 14 : 14, alto = lt > 24 ? lt : 8; // abaixo do relógio no app; no navegador, a 8 px da barra
+  const lg = bv.querySelector('.bvg-logo'), lt = lg ? parseFloat(getComputedStyle(lg).top) || 14 : 14, alto = lt > 44 ? lt : 8; // abaixo do relógio no app; no navegador, a 8 px da barra
   const H = () => innerHeight - alto; const pinta = () => { const f = 1 - L(B.y); pele.style.transform = `translate3d(0,${(Math.max(-.02, B.y) * H()).toFixed(1)}px,0)`; q('.bvm-fora').style.opacity = f; if (trilho) trilho.style.transform = f ? `scale(${(1 - f * .07).toFixed(4)})` : ''; };
   let ant = 0; const quadro = (t) => {
     if (!B.vivo) return; const dt = Math.min(.08, (t - (ant || t - 8)) / 1000); if (ant) { B.q = (B.q || 0) + 1; B.ms = (B.ms || 0) + t - ant; } ant = t; const a = B.alvo ? 0 : 1, w = 2 * Math.PI / (B.alvo ? .46 : .38), z = B.alvo ? .84 : 1;
