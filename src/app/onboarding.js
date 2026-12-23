@@ -48,6 +48,8 @@ const ONB_POSE = {
   atras: [{ x: .94, y: .84, s: .86, ry: -.26, rx: .05, rz: .54 }, { x: .84, y: .42, s: .98, ry: -.2, rx: .04, rz: .56 }],
 };
 const onbLugar = (n) => { const p = ONB_POSE[n][+onbLargo()]; return innerHeight < 720 && !onbLargo() ? Object.assign({}, p, { y: p.y + .1, s: p.s * .9 }) : p; }; // tela baixa: menor e mais alto, para o braço não passar atrás da fala
+// onde a fala começa na tela (px): a cena mantém o Cifrão acima disso. No computador ela fica ao lado dele
+const onbTopo = () => { if (!ONB || onbLargo()) return 0; let m = 1e9; for (const h of [ONB.fala, ONB.sob, ONB.uso]) for (const x of h.children) if (!x.classList.contains('sai') && !x.inert && x.offsetHeight) m = Math.min(m, x.getBoundingClientRect().top); return m === 1e9 ? 0 : m - ONB.el.getBoundingClientRect().top; };
 const onbPose = (n, k) => ONB.cena.pose(onbLugar(n), k);
 
 /* ---------- roteiro: cada passo fala, pede e guarda ---------- */
@@ -80,7 +82,7 @@ const onbLista = () => (S.ob.quiz ? ONB_QUIZ : ONB_PASSOS);
 async function onbVerdade(c) {
   const C = ONB.cena, P = onbMapa(), fica = P.em(S.ob.hoje), passa = P.passa, bom = passa ? fica >= passa * .4 : S.ob.hoje >= 1500; onbPose('centro'); C.some(0); C.clima('fundo'); C.expr('serio'); await c.diz('Deixa eu fazer uma conta.'); await c.pausa(700); let de = 0;
   if (passa) { await c.diz('Em 10 anos, *passam* por você'); C.expr('surpreso'); await c.numero(0, passa, 1500); de = passa; await c.pausa(1300); }
-  await c.diz(passa ? 'No ritmo de hoje, *ficam*' : 'No ritmo de hoje, em 10 anos eu viro', { fica: true }); if (!bom) { C.clima('brasa'); C.expr('chora'); onbSom('serio'); C.some(Math.max(.45, Math.min(.86, 1 - (passa ? fica / passa : S.ob.hoje / 2500))), 1.1); onbPose('cai', 8); } else C.expr('feliz'); onbVibra(24);
+  await c.diz(passa ? 'No ritmo de hoje, *ficam*' : 'No ritmo de hoje, em 10 anos eu viro', { fica: true }); if (!bom) { C.clima('brasa'); C.expr('chora'); onbSom('serio'); C.some(Math.max(.4, Math.min(.68, 1 - (passa ? fica / passa : S.ob.hoje / 2500))), 1.1); onbPose('cai', 8); } else C.expr('feliz'); onbVibra(24);
   await c.numero(de, fica, 1900, bom ? 'bom' : 'mau'); await c.pausa(500); await c.botao(bom ? 'Dá para ir além?' : 'Dá para mudar isso?', { nota: onbSim() });
 }
 const onbSim = () => `Simulação a ${ONB_RET}% ao ano. Não é promessa de rentabilidade.`;
@@ -107,11 +109,11 @@ function onbVolta() {
   if (i >= 0) { onbSom('volta'); ONB.cena.some(0); ONB.cena.perto(0); return onbVai(L[i].id); }
   if (S.ob.quiz) { onbSome(); S.ob = null; S.screen = 'app'; render(); } else if (!S.user) { onbSome(); S.ob = null; S.profile = null; S.screen = 'landing'; render(); const t = document.querySelector('.bv-trilho'); if (t) t.scrollLeft = t.scrollWidth; }
 }
-function onbUsoSai() { onbDesliza(() => [ONB.uso, ONB.sob].forEach((h) => [...h.children].forEach((x) => { if (!onbCalmo()) { x.style.bottom = `${h.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom}px`; } x.inert = true; if (onbCalmo()) return x.remove(); x.style.pointerEvents = 'none'; x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => x.remove(); }))); }
+function onbUsoSai() { onbDesliza(() => { ONB.el.classList.remove('meio'); [ONB.uso, ONB.sob].forEach((h) => [...h.children].forEach((x) => { if (!onbCalmo()) { x.style.bottom = `${h.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom}px`; } x.inert = true; if (onbCalmo()) return x.remove(); x.style.pointerEvents = 'none'; x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => x.remove(); })); }); }
 // o que cada passo pode fazer. Toda espera confere se a conversa ainda é a mesma
 function onbCtx(v) {
   const vivo = async (pr) => { const r = await pr; if (!ONB || v !== ONB.vez) throw ONB_PAROU; return r; };
-  const poe = (html, onde = ONB.uso) => { const d = document.createElement('div'); d.className = 'onb-u'; d.innerHTML = html; onbDesliza(() => onde.append(d)); 
+  const poe = (html, onde = ONB.uso) => { const d = document.createElement('div'); d.className = 'onb-u'; d.innerHTML = html; onbDesliza(() => { ONB.el.classList.toggle('meio', !!d.querySelector('.onb-obs, .onb-bcs')); onde.append(d); }); 
     if (!onbCalmo()) (d.querySelectorAll('[data-e]').length ? [...d.querySelectorAll('[data-e]')] : [d]).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(26px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: i * 65, easing: ONB_CURVA, fill: 'backwards' })); return d; };
   const espera = (d, liga) => vivo(new Promise((ok) => liga(d, ok)).then((r) => { if (ONB && v === ONB.vez) onbUsoSai(); return r; }));
   const ir = `<button type="button" class="onb-ir" data-e aria-label="Continuar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></button>`;
@@ -240,7 +242,7 @@ function onbLigar() {
   const lug = document.getElementById('onb-lugar'); if (!lug) return; if (ONB && ONB.ob !== S.ob) onbSome(); if (!ONB) onbMonta(); if (ONB.el.parentNode !== lug) lug.append(ONB.el);
   if (ONB.ligou) return; ONB.ligou = true; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#02040f'); const eu = ONB, L = onbLista(); let p = L.find((x) => x.id === S.ob.passo) || L[0]; if (p.id === 'nome') p = L[0]; while (p.pula && p.pula()) p = L[L.indexOf(p) + 1];
   const semCena = () => { eu.el.classList.add('sem-3d'); eu.el.querySelector('.onb-svg').innerHTML = bvCif('cifrao', '#FFFFFF'); return ONB_NADA; }; // biblioteca lenta ou aparelho sem WebGL: a conversa não espera
-  Promise.race([oncCria(eu.el.querySelector('canvas'), onbCalmo()).catch(() => null), new Promise((ok) => setTimeout(() => ok('tarde'), 5000))]).then((cena) => { if (ONB !== eu || !S.ob) { if (cena && cena.fim) cena.fim(); return; } eu.cena = cena && cena !== 'tarde' ? cena : semCena(); eu.el.classList.add('viva'); onbVai(p.id); });
+  Promise.race([oncCria(eu.el.querySelector('canvas'), onbCalmo()).catch(() => null), new Promise((ok) => setTimeout(() => ok('tarde'), 5000))]).then((cena) => { if (ONB !== eu || !S.ob) { if (cena && cena.fim) cena.fim(); return; } eu.cena = cena && cena !== 'tarde' ? cena : semCena(); eu.cena.texto = onbTopo; eu.el.classList.add('viva'); onbVai(p.id); });
 }
 function onbSome() { if (!ONB) return; ONB.vez++; if (ONB.cena.fim) ONB.cena.fim(); document.removeEventListener('keydown', ONB.tecla); ONB.el.remove(); ONB = null; }
 function onbMonta() {

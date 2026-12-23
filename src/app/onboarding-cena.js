@@ -21,7 +21,7 @@ float ru(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h
 async function oncCria(cv, calmo) {
   let T, ab; try { [T, ab] = await oncPrepara(); } catch (e) { return null; }
   let R; try { R = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { return null; }
-  R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.3; let dpr = Math.min(window.devicePixelRatio || 1, 2); R.setPixelRatio(dpr);
+  R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.3; let dpr = Math.min(window.devicePixelRatio || 1, 2.5); R.setPixelRatio(dpr);
   const cena = new T.Scene(); const cam = new T.PerspectiveCamera(30, 1, .1, 40); cam.position.z = 6; const MEIA = 6 * Math.tan(Math.PI / 12); // meia altura vista em z = 0
   const cor = (h) => new T.Color(h), U = { t: { value: 0 }, some: { value: 0 }, luz: { value: 0 }, asp: { value: 1 }, foco: { value: new T.Vector2(.5, .5) }, forca: { value: 0 }, a: { value: cor('#010208') }, b: { value: cor('#010208') }, c: { value: cor('#02040f') }, d: { value: cor('#050a36') }, aro: { value: cor('#1c3cf0') }, bra: { value: cor('#8fdcff') } };
   const CORES = ['a', 'b', 'c', 'd', 'aro', 'bra'];
@@ -62,7 +62,7 @@ async function oncCria(cv, calmo) {
   const eua = alma.cifrao, bon = Cif3D.boneco(T, eua, '#FFFFFF', '#000'); let pose3 = null, gesto = 0, humor = 'dormindo'; bon.balanco = 0; eu.add(bon.raiz); bon.giro.add(corpo); eua.pele = (act, f) => { pose3 = [act, f]; }; eua.svg.remove();
   eua.junta = (p) => { const [ab, so, br] = ol.e, u = ab < .5 ? 1 - ab : 0, li = (v) => Math.max(-.03, Math.min(.03, v)); eua.sono = u; const a = 1 + (ab - 1) * .8; eua.gestoEm = 1e15; // os gestos de espera são escolhidos aqui, e não pelo motor
     return Object.assign({}, p, { gazeX: li(p.gazeX * .5 + ol.x * .026), gazeY: li(p.gazeY * .5 - ol.y * .022), eyeScaleX: Math.min(1.12, p.eyeScaleX), leftEyeSmile: Math.max(p.leftEyeSmile, so), rightEyeSmile: Math.max(p.rightEyeSmile, so), leftEyeScaleY: p.leftEyeScaleY * a, rightEyeScaleY: p.rightEyeScaleY * a, lid: p.lid - br * 3, zzz: Math.max(p.zzz, u > .5 ? 1 : 0) }); };
-  const faz = (n) => { if (!calmo && n) eua.tocar(n); }, um = (L) => L[Math.floor(Math.random() * L.length)];
+  const faz = (n) => { if (!calmo && n) eua.tocar(n); }, um = (L) => { const M = L.filter((n) => n !== um.antes || L.length < 2); return (um.antes = M[Math.floor(Math.random() * M.length)]); }; // nunca o mesmo duas vezes seguidas
 
   /* o que sai dele: cada grão espera a borda passar pelo seu ponto e então flutua para longe; subindo `some` ele se desfaz, descendo ele se refaz */
   const N = Math.floor(nv / 3), gp = new Float32Array(N * 3), gs = new Float32Array(N); for (let i = 0; i < N; i++) { const k = i * 3; gp.set(pos.subarray(k * 3, k * 3 + 3), i * 3); gs[i] = Math.random(); }
@@ -82,21 +82,25 @@ async function oncCria(cv, calmo) {
   const ol = { x: 0, y: 0, ax: 0, ay: 0, ab: 1, ar: 0, bs: 0, e: ONC_EXPR.dormindo.slice(), alvo: ONC_EXPR.dormindo }, sm = { v: 0, a: 0, k: 2.4 }, lz = { v: 0, a: 0, k: 1.2 }, fo = { v: 0, a: 0 }, pu = { v: 0, q: 0 }; let fala = 0, falaA = 0, larg = 1, alt = 1, raf = 0, ant = 0, t0 = 0, vivo = true, lento = 0, quadros = 0; const CA = {}; CORES.forEach((k, i) => { CA[k] = cor(ONC_CLIMA.escuro[i]); });
   const rel = (dt, k) => 1 - Math.exp(-dt * k), mouse = { x: 0, y: 0, ax: 0, ay: 0 };
   const mede = () => { const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h || (w === larg && h === alt)) return; larg = w; alt = h; R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); U.asp.value = w / h; };
+  /* o corpo nunca passa por cima da fala: `api.texto()` diz onde ela começa (px) e ele sobe até ficar livre; se a cabeça sairia demais da tela, também diminui. O ponto mais baixo sai do contorno, já inclinado */
+  const BORDA = Array.from({ length: 64 }, (_, i) => { const a = i / 64 * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a); let m = -9, b = 0; for (let k = 0; k < nv; k++) { const v = pos[k * 3] * dx + pos[k * 3 + 1] * dy; if (v > m) { m = v; b = k; } } return [pos[b * 3], pos[b * 3 + 1]]; }), sub = { y: 0, s: 1, lin: 0, n: 0 };
+  const livra = (dt) => { if (sub.n++ % 5 === 0) { const px = api.texto ? api.texto() : 0; sub.lin = px > 0 ? MEIA * (1 - 2 * px / alt) + .07 : -9; } let lo = 9, hi = -9; const si = Math.sin(at.rz), co = Math.cos(at.rz); for (const [x, y] of BORDA) { const v = x * si + y * co; if (v < lo) lo = v; if (v > hi) hi = v; }
+    const s = at.s * Math.min(1, Math.max(.5, (MEIA + .12 - sub.lin) / (hi - lo) / at.s)), falta = Math.max(0, sub.lin - (at.y + s * lo)), k = calmo ? 1 : rel(dt, 11); sub.y += (falta - sub.y) * k; sub.s += ((falta > 0 || s < at.s ? s / at.s : 1) - sub.s) * k; };
   function anda(dt) {
-    const t = U.t.value; EIXO.forEach((k) => { ve[k] += ((al[k] - at[k]) * duro - ve[k] * Math.sqrt(duro) * 1.62) * dt; at[k] += ve[k] * dt; });
+    const t = U.t.value; EIXO.forEach((k) => { ve[k] += ((al[k] - at[k]) * duro - ve[k] * Math.sqrt(duro) * 1.62) * dt; at[k] += ve[k] * dt; }); livra(dt);
     sm.v += (sm.a - sm.v) * rel(dt, sm.k); lz.v += (lz.a - lz.v) * rel(dt, lz.k); fo.v += (fo.a - fo.v) * rel(dt, 5); falaA += (fala - falaA) * rel(dt, 9); mouse.x += (mouse.ax - mouse.x) * rel(dt, 4); mouse.y += (mouse.ay - mouse.y) * rel(dt, 4);
     ol.x += (ol.ax - ol.x) * rel(dt, 11); ol.y += (ol.ay - ol.y) * rel(dt, 11); for (let i = 0; i < 3; i++) ol.e[i] += (ol.alvo[i] - ol.e[i]) * rel(dt, 12); pu.q += (-pu.v * 210 - pu.q * 13) * dt; pu.v += pu.q * dt;
     CORES.forEach((k) => U[k].value.lerp(CA[k], rel(dt, 1.9))); U.some.value = sm.v < .002 ? 0 : sm.v; U.luz.value = lz.v; U.forca.value = fo.v; if (LUSTRO) { LUZ[1].color.copy(U.aro.value); LUZ[2].color.copy(U.d.value); [1.5, 3 + fo.v * 3, 1.1, .72].forEach((x, i) => { LUZ[i].intensity = x * lz.v; }); }
-    const meiaL = MEIA * cam.aspect, resp = Math.sin(t * 1.35) * .009, voz = falaA * (Math.sin(t * 17) * .5 + Math.sin(t * 11.3) * .5) * .011, sq = resp + voz + pu.v; eu.position.set(at.x * meiaL + Math.sin(t * .5) * .018, at.y + Math.sin(t * .8) * .024 + Math.max(0, pu.v) * .5, 0); eu.scale.set(at.s * (1 - sq * .55), at.s * (1 + sq), at.s);
+    const meiaL = MEIA * cam.aspect, resp = Math.sin(t * 1.35) * .009, voz = falaA * (Math.sin(t * 17) * .5 + Math.sin(t * 11.3) * .5) * .011, sq = resp + voz + pu.v; eu.position.set(at.x * meiaL + Math.sin(t * .5) * .018, at.y + sub.y + Math.sin(t * .8) * .024 + Math.max(0, pu.v) * .5, 0); const es = at.s * sub.s; eu.scale.set(es * (1 - sq * .55), es * (1 + sq), es);
     eu.rotation.set(at.rx + Math.sin(t * .61) * .025 - ol.y * .07 + mouse.y * .07 + falaA * Math.sin(t * 5.2) * .014, at.ry + Math.sin(t * .43) * .055 + ol.x * .13 + mouse.x * .12, at.rz + Math.sin(t * .37) * .014);
     bon.luz.value = .03 + .97 * lz.v; if (pose3) bon.vai(pose3[0], pose3[1], t); if ((gesto -= dt) < 0) { gesto = 6 + Math.random() * 5; if (!eua.seq && sm.v < .3) faz(um(ONC_GESTO.espera[humor] || ONC_GESTO.espera.calmo)); }
     const f = new T.Vector3(-.03, .1, 0).applyMatrix4(eu.matrixWorld).project(cam); U.foco.value.set(f.x * .5 + .5, f.y * .5 + .5);
   }
   const quadro = (agora) => { if (!vivo) return; raf = requestAnimationFrame(quadro); if (document.hidden || !cv.isConnected) { ant = 0; return; } const real = (agora - (ant || agora - 16)) / 1000; ant = agora; mede(); U.t.value += Math.min(.05, real); let d = Math.min(.1, real); while (d > 0) { anda(Math.min(.016, d)); d -= .016; } R.render(cena, cam);
-    // tela pesada para o aparelho: perde nitidez, nunca a fluidez
-    if (++quadros > 20 && real < .2) { lento += real > .024 ? 1 : -.6; lento = Math.max(0, lento); if (lento > 26 && dpr > 1) { dpr = Math.max(1, dpr - .35); DP.value = dpr; R.setPixelRatio(dpr); larg = 0; lento = 0; } } };
+    // só um aparelho lento de verdade (33 ms é o modo de pouca energia do iPhone) desce a nitidez, e nunca abaixo de 2
+    if (++quadros > 20 && real < .2) { lento += real > .046 ? 1 : -.6; lento = Math.max(0, lento); if (lento > 40 && dpr > 2) { dpr = Math.max(2, dpr - .5); DP.value = dpr; R.setPixelRatio(dpr); larg = 0; lento = 0; } } };
   const desenha = () => { if (!calmo) return; for (let i = 0; i < 160; i++) anda(.016); alma.dispatchEvent(new CustomEvent('cifrao:scroll-pose', { detail: eua.junta(window.Cifrao.REPOUSO) })); anda(.001); mede(); R.render(cena, cam); }; // com reduzir movimento, só o estado final de cada ordem
-  const api = { calmo,
+  const api = { calmo, texto: null,
     pose(p, k) { duro = k || 30; Object.assign(al, p); desenha(); }, ja(p) { EIXO.forEach((k) => { if (p[k] != null) { at[k] = al[k] = p[k]; ve[k] = 0; } }); },
     clima(n, luz = 1, vel) { ONC_CLIMA[n].forEach((h, i) => CA[CORES[i]].set(h)); lz.a = luz; if (vel) lz.k = vel; desenha(); }, expr(n) { ol.alvo = ONC_EXPR[n] || ONC_EXPR.calmo; const novo = n !== humor; humor = n; window.Cifrao.tristeza(alma, n === 'chora' ? .95 : n === 'triste' ? .55 : 0); if (novo) { faz(um(ONC_GESTO[n] || [''])); gesto = 6 + Math.random() * 4; } desenha(); }, gesto: faz, fala(v) { fala = v ? 1 : 0; },
     olha(px, py) { const r = cv.getBoundingClientRect(), fx = U.foco.value.x * r.width, fy = (1 - U.foco.value.y) * r.height, k = Math.min(r.width, r.height) * .55; ol.ax = Math.max(-1, Math.min(1, (px - r.left - fx) / k)); ol.ay = Math.max(-1, Math.min(1, -(py - r.top - fy) / k)); desenha(); }, frente() { ol.ax = ol.ay = 0; },

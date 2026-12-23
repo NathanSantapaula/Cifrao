@@ -222,7 +222,8 @@ function chegar(el: HTMLElement) {
   const r = el.getBoundingClientRect()
   const caixa = el.parentElement || el
   setTimeout(() => {
-    if (el.isConnected) gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, { skip: (x) => x === caixa || foraDaFoto(x), haze: 40 })
+    GATHER.wake = 0
+    if (el.isConnected) gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, { skip: (x) => x === caixa || foraDaFoto(x), haze: 0 }) // só ondula, sem desfoque: borrava o Cifrão e os textos por mais de um segundo
   }, 40)
   return 40 + 180
 }
@@ -232,6 +233,7 @@ function chegar(el: HTMLElement) {
 // A mesma inclinação e onda do aviso, saindo do botão inteiro: ele fica como está (keep) e a página se inclina em volta dele,
 // em vez de afunilar num ponto. A troca entra quando a página solta a onda.
 function onda(x: number, y: number, troca?: () => void, botao?: Element | null) {
+  GATHER.wake = 14
   if (!canGather() || !gatherPage({ x, y }, { skip: foraDaFoto, haze: 40, ...(botao ? { keep: botao } : {}) })) return false
   if (troca) setTimeout(troca, GATHER.in)
   return true

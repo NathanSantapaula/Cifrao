@@ -827,24 +827,25 @@ function preparaFormas() {
   s.remove();
 }
 const snap = (n) => { const F = FORMAS[n]; return { pts: F.pts, olho: F.olho, cad: F.cad, moe: F.moe, esp: F.esp, mk: F.mk }; };
-/* Transformação de massinha (0 a 1 em TROCA ms): ele se abaixa, se enrola numa bolinha de olhos fechados, sobe num saltinho e se abre já na outra forma, passando um nada do ponto.
-   bola: quanto é bolinha (negativo = passou do ponto); y, sx, sy: o corpo; ri: olhos fechados sorrindo. O SVG interpola o contorno; a pele 3D, a malha (uB). */
-const TROCA = 880, BOLA = 232, BOLA_OLHO = [418, 508, 582, 508, 0, .84];
-function massinha(t) {
-  const p = (a, b) => ease((t - a) / (b - a)), v = Math.max(0, (t - .52) / .3), abre = v >= 1 ? 1 : 1 + 2.1 * (v - 1) ** 3 + 1.1 * (v - 1) ** 2, bola = t < .52 ? p(.1, .4) : 1 - abre;
-  const abaixa = p(0, .12) * (1 - p(.12, .3)), sobe = p(.14, .42) * (1 - p(.5, .74)), cai = p(.68, .78) * (1 - p(.78, 1)), geleia = Math.sin((t - .34) * 34) * .05 * p(.32, .4) * (1 - p(.48, .56));
-  return { bola, y: .02 * abaixa - .075 * sobe + .012 * cai, sx: 1 + .1 * abaixa - .03 * sobe + .06 * cai + geleia, sy: 1 - .13 * abaixa + .04 * sobe - .07 * cai - geleia, ri: p(.05, .16) * (1 - p(.66, .8)) };
+/* Troca de forma (0 a 1 em TROCA ms): uma silhueta escorre direto para a outra, com mola (passa um nada do ponto e assenta), um impulso para cima e uma piscada rápida enquanto os olhos vão para o lugar novo.
+   ida: quanto já é a forma nova. O SVG interpola o contorno; a pele 3D mistura os relevos (campo, em cifrao-3d.js). */
+const TROCA = 460;
+function molda(t) {
+  const on = (a, b) => Math.sin(Math.PI * Math.max(0, Math.min(1, (t - a) / (b - a)))), p = (a, b) => ease((t - a) / (b - a)), w = 9.4, z = .64, d = w * Math.sqrt(1 - z * z);
+  return { ida: t >= 1 ? 1 : 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)), y: .014 * on(0, .2) - .05 * on(.1, .62) + .01 * on(.62, 1), sx: 1 + .05 * on(0, .2) - .045 * on(.12, .56) + .04 * on(.56, .95), sy: 1 - .06 * on(0, .2) + .075 * on(.12, .56) - .05 * on(.56, .95), pisca: p(.02, .16) * (1 - p(.26, .5)), reto: p(0, .15) * (1 - p(.75, 1)) };
 }
 function estadoForma(a) {
   const F = FORMAS[a.forma], t = Math.min(1, a.mt), D = a.de;
   if (t >= 1) return snap(a.forma);
-  const ida = t < .46, O = ida ? D : F, b = a.bola = massinha(t).bola, M = (x, y) => x + (y - x) * b, n = O.pts.length, k = Math.max(0, Math.min(1, 1 - b * 1.6));
-  return { pts: O.pts.map((p, i) => { const an = i / n * Math.PI * 2 - Math.PI / 2; return [M(p[0], 500 + Math.cos(an) * BOLA), M(p[1], 520 + Math.sin(an) * BOLA)]; }), olho: O.olho.map((v, i) => M(v, BOLA_OLHO[i])), cad: O.cad * k, moe: O.moe * k, esp: O.esp * k, mk: O.mk };
+  const b = a.ida, M = (x, y) => x + (y - x) * b, k = Math.max(0, Math.min(1, b));
+  return { pts: a.pele ? F.pts : D.pts.map((p, i) => [M(p[0], F.pts[i][0]), M(p[1], F.pts[i][1])]), olho: D.olho.map((v, i) => M(v, F.olho[i])), cad: D.cad + (F.cad - D.cad) * k, moe: D.moe + (F.moe - D.moe) * k, esp: D.esp + (F.esp - D.esp) * k, mk: D.mk.map((v, i) => M(v, F.mk[i])) };
 }
 const pedir = (a, nome) => { if (nome === a.pedido) return; a.pedido = nome; virar(a, nome); };
-function virar(a, nome) {
-  if (!FORMAS[nome] || nome === a.forma) return;
-  a.tForma = 0; a.de = a.vis || snap(a.forma); a.forma = nome; a.pedido = nome; a.mt = menos.matches ? 1 : 0; a.dFeito = '';
+function virar(a, nome, veio) {
+  if (!FORMAS[nome]) return; a.pedido = nome; if (nome === a.forma) { a.fila = null; return; }
+  if (a.mt < 1) { a.fila = nome; return; } // termina a troca que está correndo e segue para esta
+  if (a.pele && !veio && !Cif3D.tem(nome)) { Cif3D.carrega(nome).then(() => { if (a.pedido === nome) virar(a, nome, true); }); return; } // só começa com a forma nova na mão
+  a.tForma = 0; a.de = snap(a.forma); a.forma = nome; a.mt = menos.matches ? 1 : 0; a.dFeito = '';
   desenhar(a, a.atual);
 }
 function criar(host) {
@@ -910,7 +911,7 @@ function criar(host) {
   </g>`;
   host.appendChild(svg);
   const q = (s) => svg.querySelector(s);
-  const ator = { host, svg, atencao: novaAtencao(20261111 + serial * 327), visivel: true, elapsed: 0, seq: host.hasAttribute('data-sem-aviso') ? null : 'notice', seqT: 0, gestoEm: 6500 + serial * 1700, gestoI: 0,
+  const ator = { host, svg, atencao: novaAtencao(1 + Math.floor(Math.random() * 2e9)), fase: Math.random() * 20, visivel: true, elapsed: 0, seq: null, seqT: 0, gestoEm: 6500 + serial * 1700, gestoI: 0,
     atual: { ...REPOUSO }, origem: { ...REPOUSO }, grupo: q('[data-ator]'), volume: q('[data-volume]'), cifrao: q('[data-cifrao]'), dot: q('[data-dot]'), face: q('[data-face]'),
     marcas: q('[data-marcas]'), aro: q('[data-aro]'), brilhos: q('[data-brilhos]'), duvida: q('[data-duvida]'), left: q('[data-left]'), right: q('[data-right]'), le: q('[data-le]'), re: q('[data-re]'), lb: q('[data-lb]'), rb: q('[data-rb]'), lc: q('[data-lc]'), rc: q('[data-rc]'),
     corpo: q('[data-cifrao] path'), clip: q('clipPath path'), alca: q('[data-alca]'), borda: q('[data-borda]'), anel: q('[data-anel]'), painel: q('[data-painel]'), base: q('[data-base]'), forma: 'cifrao', mt: 1, dFeito: '',
@@ -941,13 +942,14 @@ function criar(host) {
   ator.tocar = (nome, interno) => {
     if (ROTEIROS[nome]) { roteiro(ator, nome); return; }
     if (!interno && ator.rot) pararRoteiro(ator);
-    let s = EXPRESSOES[nome] ?? nome; if (semGiro(host) && GIROS.has(s)) { s = host.hasAttribute('data-sem-giro') ? '' : NO_LUGAR[s]; } if (!K[s]) return; ator.dorme = false; ator.origem = { ...ator.atual }; ator.seq = s; ator.seqT = 0; };
+    let s = EXPRESSOES[nome] ?? nome; if (semGiro(host) && GIROS.has(s)) { s = host.hasAttribute('data-sem-giro') ? '' : NO_LUGAR[s]; } if (!K[s]) return; ator.dorme = false; ator.origem = { ...ator.atual }; ator.seq = s; ator.seqT = 0; anota(ator, s); };
   host.addEventListener('cifrao:expressao', (e) => ator.tocar(e.detail));
   host.addEventListener('cifrao:forma', (e) => pedir(ator, e.detail));
   // olhar um ponto da tela: detail = { x, y } em pixels da janela (o olhar e o corpo viram para lá)
   host.addEventListener('cifrao:olhar', (e) => { const r = host.getBoundingClientRect(); const d = e.detail || {}; ator.atencao = dirigeAtencao(ator.atencao, { x: lim(((d.x - r.left - r.width / 2) / (innerWidth / 2)) * 1.6), y: lim(((d.y - r.top - r.height / 2) / (innerHeight / 2)) * 1.6), bodyFollow: d.corpo ?? .75 }); });
   host.addEventListener('cifrao:read-pose', (e) => { e.detail.pose = { ...ator.atual }; });
   host.addEventListener('cifrao:scroll-pose', (e) => { ator.atual = { ...REPOUSO, ...e.detail }; ator.seq = null; desenhar(ator, ator.atual); });
+  if (!host.hasAttribute('data-sem-aviso') && !repete(ator, 'notice')) { ator.seq = 'notice'; anota(ator, 'notice'); }
   host.cifrao = ator; if (window.Cif3D && !host.hasAttribute('data-alma')) Cif3D.veste(ator);
   atores.add(ator); vis.observe(host);
   desenhar(ator, REPOUSO);
@@ -957,7 +959,15 @@ function criar(host) {
 const semGiro = (h) => h.hasAttribute('data-sem-giro') || h.hasAttribute('data-frente') || !!(h.cifrao && h.cifrao.pele && h.cifrao.forma === 'cifrao');
 const NO_LUGAR = { spin: 'estrelinha', pirueta: 'estrelinha', flip: 'estrelinha-esq', tonto: 'revira', erro: 'confuso', derrete: 'sonolento', mergulho: 'hop' };
 const claro = (c) => { const h = c.trim().match(/^#([0-9a-f]{6})$/i), v = h ? [0, 8, 16].map((k) => (parseInt(h[1], 16) >> (16 - k)) & 255) : (c.match(/\d+(\.\d+)?/g) || []).map(Number); return v.length >= 3 && v[0] * .3 + v[1] * .59 + v[2] * .11 > 140; };
+/* Um efeito por vez: risquinhos, estrelas, lágrimas, corações... nunca aparecem juntos. Quem começou termina; o seguinte só entra, crescendo, quando o anterior sumiu */
+const EFEITOS = ['raiva', 'lagrima', 'zzz', 'coracoes', 'moedas', 'notas', 'suor', 'duvida', 'marcas', 'brilho'];
+function soUm(a, act) {
+  if (a.fxN && !(act[a.fxN] > .04)) a.fxN = null;
+  if (!a.fxN) { const n = EFEITOS.find((k) => act[k] > .04); if (!n) return act; a.fxN = n; a.fxT = RELOGIO; }
+  const o = { ...act }; for (const k of EFEITOS) o[k] = k === a.fxN ? act[k] * (menos.matches ? 1 : ease((RELOGIO - a.fxT + 16) / 130)) : 0; return o;
+}
 function desenhar(a, act) {
+  act = soUm(a, act);
   if ((a.nq = (a.nq || 0) + 1) % 20 === 1 || a.reler) { a.reler = false;
     a.op = { gravata: opcao(a, 'gravata'), chapeu: opcao(a, 'chapeu'), orbita: opcao(a, 'orbita') }; a.olhos = persoDe(a).olhos || '';
     // olho claro (Cifrão preto) e as personalidades de olho liso ou em pílula ficam sem o reflexo
@@ -968,13 +978,13 @@ function desenhar(a, act) {
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
   if (a.forma === 'cifrao' && (a.pele || a.host.hasAttribute('data-frente'))) act = { ...act, yaw: lim(act.yaw, .34), pitch: lim(act.pitch, .16), skew: lim(act.skew || 0, .12) }; // rosto sempre para a frente, mas livre para inclinar e dar cambalhota
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
-  if (a.mt < 1) { const m = massinha(a.mt); act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, rotation: act.rotation * (1 - Math.max(0, m.bola)), yaw: act.yaw * (1 - m.ri), pitch: act.pitch * (1 - m.ri), gazeX: act.gazeX * (1 - m.ri), gazeY: act.gazeY * (1 - m.ri), eyeSpacing: 1 + (act.eyeSpacing - 1) * (1 - m.ri), eyeTilt: act.eyeTilt * (1 - m.ri), leftWink: act.leftWink * (1 - m.ri), rightWink: act.rightWink * (1 - m.ri), leftEyeSmile: Math.max(act.leftEyeSmile, m.ri), rightEyeSmile: Math.max(act.rightEyeSmile, m.ri) }; } else a.bola = 0;
+  if (a.mt < 1) { const m = molda(a.mt), r = 1 - m.reto; a.ida = m.ida; act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, yaw: act.yaw * r, pitch: act.pitch * r, leftWink: Math.max(act.leftWink, m.pisca), rightWink: Math.max(act.rightWink, m.pisca), leftEyeSmile: act.leftEyeSmile * r, rightEyeSmile: act.rightEyeSmile * r }; } else a.ida = 1;
   const f = estadoForma(a);
   a.vis = f;
   const T = RELOGIO / 1000;
-  if (a.mt < 1) { const d = suave(f.pts); a.corpo.setAttribute('d', d); a.clip.setAttribute('d', d); if (f.esp > .01) a.base.querySelectorAll('[data-bp]').forEach((x) => x.setAttribute('d', d)); a.dFeito = ''; }
+  if (a.mt < 1 && !a.pele) { const d = suave(f.pts); a.corpo.setAttribute('d', d); a.clip.setAttribute('d', d); if (f.esp > .01) a.base.querySelectorAll('[data-bp]').forEach((x) => x.setAttribute('d', d)); a.dFeito = ''; }
   else if (a.dFeito !== a.forma) { a.corpo.setAttribute('d', FORMAS[a.forma].d); a.clip.setAttribute('d', FORMAS[a.forma].d); a.base.querySelectorAll('[data-bp]').forEach((x) => x.setAttribute('d', FORMAS[a.forma].d)); a.dFeito = a.forma; }
-  efeitos(a, act, T, f);
+  efeitos(a, act, T + a.fase, f);
   // escondido = fora do desenho (display), não só transparente: no Safari o que tem opacidade 0 ainda entra no relevo do filtro e vira marca no corpo
   const mostra = mostraEl;
   mostra(a.alca, f.cad > .01); a.alca.setAttribute('opacity', '1'); a.alca.setAttribute('stroke-dashoffset', String(1 - f.cad));
@@ -1056,6 +1066,9 @@ function suave(p) {
     s += `C${f(p1[0] + (p2[0] - p0[0]) / 6)} ${f(p1[1] + (p2[1] - p0[1]) / 6)} ${f(p2[0] - (p3[0] - p1[0]) / 6)} ${f(p2[1] - (p3[1] - p1[1]) / 6)} ${f(p2[0])} ${f(p2[1])}`; }
   return s + 'Z';
 }
+/* Dois Cifrões na tela nunca fazem a mesma coisa juntos: um gesto automático que outro esteja fazendo (ou acabou de fazer) dá a vez a outro.
+   "percebeu algo" (ao aparecer) é de um só por vez: quando a tela é redesenhada, todos nasciam com ele ao mesmo tempo. */
+const FEITOS = new Map(), repete = (a, n) => { const f = FEITOS.get(n); return !!f && f.a !== a && f.a.host.isConnected && performance.now() - f.t < (n === 'notice' ? 9000 : 5000); }, anota = (a, n) => FEITOS.set(n, { a, t: performance.now() });
 // efeitos que nascem do personagem; cada canal da pose é a intensidade, o movimento corre no relógio
 function efeitos(a, act, t, f) {
   const fx = (el, v) => { const on = v > .01; mostraEl(el, on); if (on) el.setAttribute('opacity', String(Math.min(1, v))); return on; };
@@ -1121,7 +1134,7 @@ let prev = 0, ultimaAcao = performance.now();
 for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, () => { for (const a of atores) a.aperto = false; }, { passive: true, capture: true });
 for (const ev of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart']) addEventListener(ev, () => {
   ultimaAcao = performance.now();
-  for (const a of atores) if (a.dorme) { a.dorme = false; a.seq = null; a.tocar('acordando'); }
+  let um = true; for (const a of atores) if (a.dorme) { a.dorme = false; a.seq = null; a.origem = { ...a.atual }; if (um && a.visivel) { um = false; a.tocar('acordando'); } else { a.gestoEm = a.elapsed + 3000 + Math.random() * 5000; } }
 }, { passive: true, capture: true });
 function quadro(t) {
   const dt = Math.max(0, Math.min(prev ? t - prev : 16.67, 40)) * LENTO;
@@ -1134,7 +1147,7 @@ function passoAtor(a, dt) {
   {
     if (!a.visivel) return;
     // A troca de forma corre no relógio, mesmo quando a rolagem dirige a pose.
-    if (a.mt < 1) { a.mt = Math.min(1, a.mt + dt / TROCA); if (a.host.hasAttribute('data-scroll-suspended')) desenhar(a, a.atual); }
+    if (a.mt < 1) { a.mt = Math.min(1, a.mt + dt / TROCA); if (a.mt === 1 && a.fila) { const n = a.fila; a.fila = null; virar(a, n); } if (a.host.hasAttribute('data-scroll-suspended')) desenhar(a, a.atual); }
     else if (a.forma !== 'cifrao' && !a.seq && !a.fixa && !a.rot && (a.tForma += dt) > 1800) virar(a, 'cifrao');
     if (a.host.hasAttribute('data-scroll-suspended')) return;
     if (menos.matches) { const pv = privado() ? 2 : 1; a.fechaL = a.fechaR = pv - 1; if (a.reduzido !== pv) desenhar(a, REPOUSO); a.reduzido = pv; return; }
@@ -1142,12 +1155,13 @@ function passoAtor(a, dt) {
     a.atencao = passoAtencao(a.atencao, dt);
     let act = a.atencao.pose;
     // muito tempo sem ninguém mexer: cochila (e acorda num susto quando alguém volta)
-    if (!a.seq && !a.rot && !a.tristeza && !a.bravo && a.gestoEm < 1e14 && performance.now() - ultimaAcao > 45000) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
+    if (!a.seq && !a.rot && !a.tristeza && !a.bravo && a.gestoEm < 1e14 && performance.now() - ultimaAcao > 45000 + a.fase * 700) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
     const gs = FORMAS[a.forma].gestos;
     if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = gs && a.gestoI % 2 ? gs[(a.gestoI >> 1) % gs.length] : atoa(a); a.gestoI++;
       // data-sem-giro: o Cifrão fica de pé (sem giros, cambalhota ou derreter), como no selo do assistente
       if (semGiro(a.host)) while (GIROS.has(g)) g = atoa(a);
-      a.seq = g; a.seqT = 0; }
+      for (let i = 0; i < 6 && repete(a, g); i++) g = gs && !a.fixa ? gs[Math.floor(Math.random() * gs.length)] : atoa(a);
+      if (semGiro(a.host) && GIROS.has(g)) g = 'espreita'; if (repete(a, g)) a.gestoEm = a.elapsed + 1500 + Math.random() * 2500; else { a.seq = g; a.seqT = 0; anota(a, g); } }
     if (a.seq) {
       a.seqT += dt;
       const dur = DURACAO[a.seq] || 900, l = a.seqT, cena = seq(a.seq, l);

@@ -5264,28 +5264,28 @@ document.addEventListener('focusout', (e) => { if (!e.target.matches || !e.targe
 // passou do ponto e soltou, a moeda é jogada para cima virando, para de frente, dá uma piscadinha, cai virando e a tela recarrega
 (function basPuxaAtualiza() {
   if (!('ontouchstart' in window)) return;
-  const w = document.createElement('div'); w.className = 'bas-ptr'; w.setAttribute('aria-hidden', 'true'); // moeda de verdade: a cara é o Cifrão; atrás dele, fatias finas empilhadas em profundidade fazem a borda e o verso, então ao virar ela tem corpo
-  w.innerHTML = `<span class="bas-ptr-m">${'<i></i>'.repeat(22)}<span class="cifrao costas"></span><span class="cifrao"></span></span>`; document.body.appendChild(w);
-  const m = w.firstChild, h = m.lastChild;
-  m.querySelectorAll('i').forEach((f, i) => { f.style.setProperty('--z', `${(-2.6 + i * .25).toFixed(2)}px`); if (!i) f.className = 'verso'; else f.style.setProperty('--l', `${62 + 22 * Math.sin(Math.PI * i / 21)}%`); }); const app = document.getElementById('app'); const PONTO = 80; let y0 = null, d = 0, indo = false;
-  const forma = () => { try { window.Cifrao && [h, m.querySelector('.costas')].forEach((k) => window.Cifrao.forma(k, 'moeda', true)); } catch (e) { /* ignora */ } };
+  // a moeda é um Cifrão só (cifrao-3d.js), com a pose dirigida daqui: parada, não gasta nada; a coroa e a borda são da própria malha
+  const w = document.createElement('div'); w.className = 'bas-ptr'; w.setAttribute('aria-hidden', 'true');
+  w.innerHTML = '<span class="cifrao" data-forma="moeda" data-sem-aviso data-scroll-suspended></span>'; document.body.appendChild(w); const h = w.firstChild;
+  const pose = (g, mais) => h.dispatchEvent(new CustomEvent('cifrao:scroll-pose', { detail: Object.assign({ pitch: -g * Math.PI / 180 }, mais) }));
+  const app = document.getElementById('app'); const PONTO = 80; let y0 = null, d = 0, indo = false;
   const desce = (t) => Math.min(t * 0.55, 96); // a tela desce menos que o dedo, como uma mola
   const cg = () => document.querySelector('body > .bas-fr-cif');
-  const poe = (t, op) => { app.style.transform = t ? `translateY(${desce(t)}px)` : ''; app.classList.toggle('bas-puxa', !!t); const k = cg(); if (k) k.style.translate = t ? `0 ${desce(t)}px` : ''; w.style.transform = `translate(-50%, ${desce(t) / 2 - 17}px)`; w.style.opacity = op; m.style.rotate = `x ${t * 3}deg`; };
-  addEventListener('touchstart', (e) => { if (indo || S.screen !== 'app' || scrollY > 8 || S.basEdita || e.touches.length > 1 || document.body.dataset.basFolha === '1' || document.querySelector('.bas-gp, .bas-pp') || e.target.closest('.bas-tabs, .bas-ia-fab, .tabbar, input, textarea, [data-desl]')) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; app.style.transition = 'none'; app.style.willChange = 'transform'; const k = cg(); if (k) k.style.transition = 'none'; forma(); }, { passive: true });
+  const poe = (t, op) => { app.style.transform = t ? `translateY(${desce(t)}px)` : ''; app.classList.toggle('bas-puxa', !!t); const k = cg(); if (k) k.style.translate = t ? `0 ${desce(t)}px` : ''; w.style.transform = `translate(-50%, ${desce(t) / 2 - 17}px)`; w.style.opacity = op; pose(t * 3); };
+  addEventListener('touchstart', (e) => { if (indo || S.screen !== 'app' || scrollY > 8 || S.basEdita || e.touches.length > 1 || document.body.dataset.basFolha === '1' || document.querySelector('.bas-gp, .bas-pp') || e.target.closest('.bas-tabs, .bas-ia-fab, .tabbar, input, textarea, [data-desl]')) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; app.style.transition = 'none'; app.style.willChange = 'transform'; const k = cg(); if (k) k.style.transition = 'none'; }, { passive: true });
   addEventListener('touchmove', (e) => { if (y0 == null || indo) return; d = Math.max(0, e.touches[0].clientY - y0); if (scrollY > 8) d = 0; // o app pode parar uns px abaixo do topo
     poe(d, Math.min(1, d / PONTO)); w.classList.toggle('pronto', d >= PONTO); }, { passive: true });
   addEventListener('touchend', () => { if (y0 == null || indo) return; y0 = null; app.style.transition = 'transform 260ms cubic-bezier(.2, .8, .3, 1)';
     { const k = cg(); if (k) k.style.transition = 'translate 260ms cubic-bezier(.2, .8, .3, 1)'; }
     if (d < PONTO) { poe(0, 0); return; }
     indo = true; w.classList.remove('pronto'); basSom('moeda-gira'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ignora */ }
-    const y = desce(d) / 2 - 17, g = d * 3; const vira = (de, ate, ms, ease) => m.animate([{ rotate: `x ${de}deg` }, { rotate: `x ${ate}deg` }], { duration: ms, easing: ease, fill: 'forwards' });
+    const y = desce(d) / 2 - 17, g = d * 3; const vira = (de, ate, ms, ease) => { const t0 = performance.now(), q = (t) => { const x = Math.max(0, Math.min(1, (t - t0) / ms)); pose(de + (ate - de) * ease(x)); if (x < 1) requestAnimationFrame(q); }; requestAnimationFrame(q); };
     const g1 = Math.ceil((g + 1080) / 360) * 360; // para de frente depois de umas três viradas
     app.style.transform = 'translateY(120px)'; { const k = cg(); if (k) k.style.translate = '0 120px'; } // o espaço abre para a moeda ter onde subir
-    vira(g, g1, 820, 'cubic-bezier(.2, .5, .35, 1)');
+    vira(g, g1, 780, (x) => 1 - (1 - x) ** 2.6);
     w.animate([{ transform: `translate(-50%, ${y}px)` }, { transform: 'translate(-50%, 84px)', offset: .25, easing: 'cubic-bezier(.15, .7, .35, 1)' }, { transform: 'translate(-50%, 14px)' }], { duration: 820, fill: 'forwards' }).finished
-      .then(() => { try { window.Cifrao.expressao(h, 'piscadela'); } catch (e) { /* ignora */ } return new Promise((r) => setTimeout(r, 650)); })
-      .then(() => { vira(g1, g1 + 900, 480, 'cubic-bezier(.55, 0, .85, .45)'); app.style.transition = 'transform 480ms cubic-bezier(.55, 0, .85, .45)'; app.style.transform = ''; { const k = cg(); if (k) { k.style.transition = 'translate 480ms cubic-bezier(.55, 0, .85, .45)'; k.style.translate = ''; } }
+      .then(() => { try { pose(0); h.removeAttribute('data-scroll-suspended'); window.Cifrao.expressao(h, 'piscadela'); } catch (e) { /* ignora */ } return new Promise((r) => setTimeout(r, 650)); })
+      .then(() => { h.setAttribute('data-scroll-suspended', ''); vira(0, 900, 480, (x) => x ** 2.4); app.style.transition = 'transform 480ms cubic-bezier(.55, 0, .85, .45)'; app.style.transform = ''; { const k = cg(); if (k) { k.style.transition = 'translate 480ms cubic-bezier(.55, 0, .85, .45)'; k.style.translate = ''; } }
         return w.animate([{ transform: 'translate(-50%, 14px)', opacity: 1 }, { transform: 'translate(-50%, 90px)', opacity: 0 }], { duration: 480, easing: 'cubic-bezier(.55, 0, .85, .45)', fill: 'forwards' }).finished; })
       .then(() => location.reload());
   });

@@ -4405,15 +4405,9 @@ body[data-ui="basico"] .bas-gt-folha .bas-gt-acoes > .bas-en-bt:only-child { gri
 @media (prefers-reduced-motion: reduce) { .bas-ins-b::after { animation: none; opacity: 0; } .bas-ins-b:active { transform: none; } }
 /* puxar para atualizar: o Cifrão moeda, bem pequeno, no topo */
 html, body { overscroll-behavior-y: contain; }
-.bas-ptr { position: fixed; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 4px); z-index: 200; width: 34px; height: 34px; opacity: 0; pointer-events: none; transform: translate(-50%, 0); perspective: 200px; perspective-origin: 50% -60%; }
-.bas-ptr-m { position: relative; display: block; width: 34px; height: 34px; transform-style: preserve-3d; transition: scale 160ms var(--ease-out); }
-.bas-ptr .cifrao { position: relative; display: block; width: 34px; height: 34px; --cif-size: 34px; --cif-body: #fff; --cif-eyes: #06122A; transform: translateZ(2.8px); filter: drop-shadow(0 2px 4px rgba(0, 0, 0, .35)); }
-/* borda e verso: discos do tamanho da moeda do desenho (elipse 295x330 em 1000, centro 465,520), sombreados mais escuros no meio da espessura */
-.bas-ptr-m i { position: absolute; left: 5.8px; top: 6.5px; width: 20.1px; height: 22.4px; border-radius: 50%; background: repeating-conic-gradient(hsl(232 55% var(--l, 80%)) 0 6deg, hsl(232 45% calc(var(--l, 80%) + 12%)) 6deg 12deg); transform: translateZ(var(--z)); } /* serrilhado azul da borda, igual ao da forma moeda */
-.bas-ptr-m i.verso { background: radial-gradient(circle at 42% 38%, #fff, #dfe2ee 70%); box-shadow: inset 0 0 0 1.6px #c3c8db; }
-/* verso: o mesmo rosto de moeda, virado para quem olha de trás */
-.bas-ptr-m .cifrao.costas { position: absolute; left: 0; top: 0; transform: translateZ(-2.8px) rotateX(180deg); }
-.bas-ptr.pronto .bas-ptr-m { scale: 1.15; }
+.bas-ptr { position: fixed; left: 50%; top: env(safe-area-inset-top, 0px); z-index: 200; width: 46px; height: 46px; opacity: 0; pointer-events: none; transform: translate(-50%, 0); }
+.bas-ptr .cifrao { display: block; width: 46px; height: 46px; --cif-size: 46px; --cif-body: #fff; --cif-eyes: #06122A; transition: scale 200ms cubic-bezier(.3, 1.6, .4, 1); }
+.bas-ptr.pronto .cifrao { scale: 1.14; } .bas-ptr .cifrao > svg { filter: drop-shadow(0 3px 6px rgba(20, 40, 160, .34)); }
 .bas-fr-b { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Cifrão grande, na diagonal, no espaço à direita da frase do Início */
 .bas-fr-cif { position: absolute; right: -14px; top: auto; bottom: 0; z-index: 1; width: 160px; height: 160px; cursor: pointer; -webkit-tap-highlight-color: transparent; transform: rotate(-8deg); }
@@ -4587,9 +4581,9 @@ html[data-topo]:not([data-topo="azul"]):not([data-topo="tema"]) .bas-at-logo { b
 :root[data-theme="light"] .bas-iax-log .ia-m.ia { position: relative; z-index: 1; margin: 34px 0 0; max-width: 100%; padding: 16px 18px !important; border-radius: 26px !important; border: 1px solid rgba(255, 255, 255, .85) !important;
   background: linear-gradient(160deg, rgba(255, 255, 255, .75) 0%, rgba(255, 255, 255, .18) 38%, rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 0% 0%, rgba(96, 140, 255, .42), transparent 70%), radial-gradient(60% 70% at 100% 100%, rgba(50, 210, 195, .38), transparent 70%), radial-gradient(50% 50% at 85% 10%, rgba(170, 140, 255, .30), transparent 70%), rgba(236, 243, 255, .16) !important;
   background-image: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .6), transparent 72%), radial-gradient(26% 20% at 92% 96%, rgba(255, 255, 255, .8), transparent 72%), radial-gradient(22% 40% at 100% 40%, rgba(255, 255, 255, .55), transparent 70%), linear-gradient(115deg, transparent 30%, rgba(255, 255, 255, .45) 42%, transparent 54%), linear-gradient(160deg, rgba(255, 255, 255, .4) 0%, rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 0% 0%, rgba(96, 140, 255, .2), transparent 70%), radial-gradient(60% 70% at 100% 100%, rgba(50, 210, 195, .22), transparent 70%), radial-gradient(50% 50% at 85% 10%, rgba(170, 140, 255, .18), transparent 70%) !important;
-  -webkit-backdrop-filter: blur(3px) saturate(2.2) brightness(1.05); backdrop-filter: blur(3px) saturate(2.2) brightness(1.05);
+  -webkit-backdrop-filter: saturate(2.2) brightness(1.05); backdrop-filter: saturate(2.2) brightness(1.05); /* sem desfoque: o Cifrão fica atrás do cartão e nítido */
   box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, 1), inset 0 -1px 1px rgba(255, 255, 255, .6), inset 1.5px 0 1px rgba(255, 255, 255, .7), inset -1px 0 1px rgba(120, 150, 255, .25), inset 0 18px 26px -18px rgba(255, 255, 255, .95), inset 0 -16px 30px -16px rgba(80, 120, 255, .28), 0 24px 44px -24px rgba(40, 80, 230, .6), 0 10px 24px -14px rgba(40, 200, 200, .4) !important; }
-:root[data-theme="light"] .bas-iax-av { z-index: 0; left: -4px; width: 100px; height: 100px; margin-top: -63px; --cif-size: 92px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 110, 255, .16), rgba(60, 200, 210, .06) 60%, transparent); box-shadow: none; }
+:root[data-theme="light"] .bas-iax-av { z-index: 0; left: -4px; width: 100px; height: 100px; margin-top: -74px; --cif-size: 92px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 110, 255, .16), rgba(60, 200, 210, .06) 60%, transparent); box-shadow: none; }
 :root[data-theme="light"] .bas-iax-av .cifrao { width: 92px; height: 92px; }
 :root[data-theme="light"] .bas-iax-av .cifrao > svg { filter: drop-shadow(0 6px 10px rgba(30, 60, 200, .2)) drop-shadow(0 0 1px rgba(70, 110, 230, .32)); }
 :root[data-theme="light"] .bas-iax-log .ia-m.ia .btn { background: rgba(255, 255, 255, .55) !important; -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: inset 0 1px 1px #fff, inset 0 0 0 1px rgba(255, 255, 255, .7), 0 8px 18px -10px rgba(40, 80, 220, .45) !important; }
@@ -4598,9 +4592,9 @@ html[data-topo]:not([data-topo="azul"]):not([data-topo="tema"]) .bas-at-logo { b
 :root[data-theme="oled"] .bas-iax:has(.bas-iax-log .ia-m) .bas-iax-log { padding-top: 40px; }
 :root[data-theme="oled"] .bas-iax-log .ia-m.ia { position: relative; z-index: 1; margin: 34px 0 0; max-width: 100%; padding: 16px 18px !important; border-radius: 26px !important; border: 1px solid rgba(255, 255, 255, .14) !important; color: #F5F5F7 !important;
   background: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .14), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .02) 40%, transparent 60%), radial-gradient(70% 60% at 0% 0%, rgba(96, 140, 255, .26), transparent 70%), radial-gradient(60% 70% at 100% 100%, rgba(50, 210, 195, .18), transparent 70%), radial-gradient(50% 50% at 85% 10%, rgba(170, 140, 255, .16), transparent 70%), rgba(22, 26, 44, .4) !important;
-  -webkit-backdrop-filter: blur(3px) saturate(1.8); backdrop-filter: blur(3px) saturate(1.8);
+  -webkit-backdrop-filter: saturate(1.8); backdrop-filter: saturate(1.8); /* sem desfoque: o Cifrão fica atrás do cartão e nítido */
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -16px 30px -16px rgba(80, 120, 255, .25), 0 24px 44px -24px rgba(40, 80, 230, .55) !important; }
-:root[data-theme="oled"] .bas-iax-av { z-index: 0; left: -4px; width: 100px; height: 100px; margin-top: -63px; --cif-size: 92px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 110, 255, .2), rgba(60, 200, 210, .07) 60%, transparent); box-shadow: none; }
+:root[data-theme="oled"] .bas-iax-av { z-index: 0; left: -4px; width: 100px; height: 100px; margin-top: -74px; --cif-size: 92px; border-radius: 50%; background: radial-gradient(closest-side, rgba(70, 110, 255, .2), rgba(60, 200, 210, .07) 60%, transparent); box-shadow: none; }
 :root[data-theme="oled"] .bas-iax-av .cifrao { width: 92px; height: 92px; }
 :root[data-theme="oled"] .bas-iax-av .cifrao > svg { filter: drop-shadow(0 6px 12px rgba(60, 100, 255, .4)); }
 :root[data-theme="oled"] .bas-iax-log .ia-m.ia .btn { color: #fff !important; background: rgba(255, 255, 255, .1) !important; -webkit-backdrop-filter: blur(14px) saturate(1.8); backdrop-filter: blur(14px) saturate(1.8); box-shadow: inset 0 1px 1px rgba(255, 255, 255, .25), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 18px -10px rgba(0, 0, 0, .6) !important; }
