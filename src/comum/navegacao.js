@@ -86,7 +86,7 @@ function renderTela(opts) {
   if (scr === 'app' && !AREAS_EXTRA.includes(S.view) && !navItems().some((i) => i[0] === S.view)) S.view = 'geral';
   if (scr !== 'app' || !alvoDaTela() || S.view !== S.wgView) { S.wgEdit = false; S.wgAdd = false; }
   S.wgView = S.view; // organizar vale nas telas com widgets e sai ao trocar de tela
-  const key = scr + ':' + (scr === 'app' ? S.view : scr === 'onboarding' ? 'conversa' : scr === 'auth' ? S.authMode : '');
+  const key = scr + ':' + (scr === 'app' ? S.view : scr === 'onboarding' ? 'jornada' : scr === 'auth' ? S.authMode : '');
   const same = S.lastKey === key;
   if (soft && scr !== 'app' && same) return;
   S.needsRender = false; document.body.dataset.screen = scr; document.documentElement.dataset.icones = modoBasico() ? 'cor' : (S.profile && S.profile.instEstilo) || 'auto'; document.body.dataset.ui = modoBasico() ? 'basico' : 'completo'; cifAplicar(); aplicarFundo(); S.renderSeq = (S.renderSeq || 0) + 1;
@@ -117,7 +117,7 @@ function renderTela(opts) {
   if (S.pendingFocus) { const c = findCell(S.pendingFocus.ri, S.pendingFocus.m); if (c) c.focus(); S.pendingFocus = null; }
   const ad = $('#admin'); if (S.adminOpen && ad && ad.open) { const ae = document.activeElement; if (!(ae && ad.contains(ae) && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) renderAdmin(); }
 }
-function drawAll() { if (S.screen === 'landing') { if (bvMostra()) bvLigar(); else drawLanding(); } else if (S.screen === 'app') { if (modoBasico() || (SA_VISTA[S.view] && !basTelaPequena())) { basDesenhar(); if (!modoBasico()) basIaFabLigar(); return; } if (typeof basTelaPequena === 'function' && basTelaPequena()) return; drawDashboard(); drawLedger(); drawAssets(); drawRelatorio(); } }
+function drawAll() { if (S.screen === 'onboarding') return onbLigar(); if (ONB) onbSome(); if (S.screen === 'landing') { if (bvMostra()) bvLigar(); else drawLanding(); } else if (S.screen === 'app') { if (modoBasico() || (SA_VISTA[S.view] && !basTelaPequena())) { basDesenhar(); if (!modoBasico()) basIaFabLigar(); return; } if (typeof basTelaPequena === 'function' && basTelaPequena()) return; drawDashboard(); drawLedger(); drawAssets(); drawRelatorio(); } }
 function renderLater() { S.stale = true; clearTimeout(S.staleT); S.staleT = setTimeout(() => { if (S.stale) { S.stale = false; render(); } }, 450); }
 
 /* ---------- eventos ---------- */
@@ -260,16 +260,6 @@ function onClick(e) {
       case 'goto-landing': closeAdmin(); S.screen = 'landing'; render(); break;
       case 'open-app': S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding' && !S.ob) initOb(); render(); break;
       case 'scroll': { const t = document.getElementById(ds.to); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); break; }
-      case 'ob-back': obBack(); break;
-      case 'ob-comecar': bvComecar(); break;
-      case 'ob-sonho': bvSonho(el); break;
-      case 'ob-sair': S.ob = null; S.profile = null; S.screen = 'landing'; render(); { const t = document.querySelector('.bv-trilho'); if (t) t.scrollLeft = t.scrollWidth; } break; // voltou à última tela das boas-vindas, ainda sem conta
-      case 'ob-conta': bvEmailAbrir(el, false, 'nova'); break;
-      case 'ob-cv': obResponder(ds.v); break;
-      case 'ob-finish': finishOb(); break;
-      case 'ob-finish-pay': { const pl = ['investidor', 'completo'].includes(ds.plano) ? ds.plano : S.profile.planoSolicitado; if (pl) S.profile.planoSolicitado = pl; finishOb(); iniciarCheckout(pl); break; }
-      case 'ob-plano': if (['gratis', 'investidor', 'completo'].includes(ds.plano)) { S.ob.plano = ds.plano; S.profile.planoSolicitado = ds.plano === 'gratis' ? null : ds.plano; touch('profile'); render(); } break;
-      case 'ob-finish-talk': finishOb(); openContact(); break;
       case 'admin-open': S.maisOpen = false; openAdmin(); break;
       case 'admin-close': closeAdmin(); break;
       case 'ab-quando': aberturaQuando(ds.v, el); break;
@@ -305,7 +295,6 @@ function onSubmit(e) {
   if (f.id === 'f-auth') { e.preventDefault(); submitAuth(f); }
   else if (f.id === 'lp-comeco') { e.preventDefault(); lpComecar(); }
   else if (f.dataset.form === 'ia') { e.preventDefault(); iaSubmit(f); }
-  else if (f.id === 'f-ob') { e.preventDefault(); obResponder(new FormData(f).get('v')); }
   else if (f.dataset.form === 'year') { e.preventDefault(); const v = parseInt(new FormData(f).get('ano'), 10); if (!anoValido(v)) { const m = $('.merr', f); if (m) { m.textContent = 'Informe um ano entre 1990 e 2100.'; m.classList.add('show'); } toast('Informe um ano entre 1990 e 2100.'); return; } S.yearOpen = false; abrirAno(v); }
 }
 

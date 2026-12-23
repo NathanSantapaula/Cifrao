@@ -593,4 +593,12 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   const D = E.divisaoFamilia(P, ['a', 'b'], 2, 2);
   ok(D.porPessoa.a === 300 && D.porPessoa.b === 100 && D.compartilhado === 1000 && D.acertos.length === 1 && D.acertos[0].de === 'b' && D.acertos[0].para === 'a' && D.acertos[0].valor === 150, 'divisaoFamilia: quem gastou e quem deve a quem nos divididos');
 }
+{ // onboarding: mapa financeiro
+  const M = E.mapaFinanceiro({ patrimonio: 1500, hoje: 600, renda: 6000, valor: 15000, retorno: 8 });
+  ok(M.taxa === 0.1 && M.passa === 720000 && M.em(900) > M.em(600) && Math.abs(M.em(600) - E.jurosCompostos({ inicial: 1500, aporte: 600, taxa: 8, meses: 120 }).final) < 0.01, 'mapaFinanceiro: taxa, o que passa pela conta e 10 anos iguais aos juros compostos');
+  ok(M.lista.every((v) => v > 600 && v <= 4200) && M.lista.includes(M.sugerido) && M.sugerido >= 900 && M.meses(900) < M.meses(600), 'mapaFinanceiro: opções acima do que guarda hoje, até 70% da renda, e o sonho chega antes');
+  const Z = E.mapaFinanceiro({ patrimonio: 0, hoje: 0, renda: 0, retorno: 8 }); ok(Z.taxa === null && Z.meses(500) === null && Z.em(0) === 0 && Z.lista.length > 5, 'mapaFinanceiro: sem renda e sem sonho não inventa taxa nem data');
+  const A = E.mapaFinanceiro({ hoje: 5000, renda: 6000, retorno: 8 }); ok(A.lista.length > 5 && A.sugerido > 5000, 'mapaFinanceiro: quem já guarda muito ainda tem para onde ir');
+  ok(E.scorePerfil([3, null, 3, 3]).resultado === 'agressivo' && E.scorePerfil([0, null, 0, 0]).resultado === 'conservador' && E.scorePerfil([]).resultado === 'conservador', 'scorePerfil: vale com parte das perguntas');
+}
 process.exit(bad ? 1 : 0);

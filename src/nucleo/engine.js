@@ -153,8 +153,9 @@
     moderado: { nome: 'Moderado', desc: 'Você busca equilíbrio entre proteção e crescimento e aceita oscilações moderadas em nome de um retorno maior no longo prazo.', alvo: { rendaFixa: 60, bolsa: 40 } },
     agressivo: { nome: 'Agressivo', desc: 'Você foca em crescimento no longo prazo e tolera oscilações relevantes, entendendo que perdas temporárias fazem parte do caminho.', alvo: { rendaFixa: 30, bolsa: 70 } },
   };
+  // vale também com parte das perguntas respondidas (o onboarding faz três das sete)
   function scorePerfil(resp) {
-    const min = QUIZ.length; const max = QUIZ.length * 4;
+    const min = QUIZ.filter((q, k) => q.o[resp[k]]).length || 1; const max = min * 4;
     const pontos = resp.reduce((s, i, q) => s + (QUIZ[q] && QUIZ[q].o[i] ? QUIZ[q].o[i][1] : 0), 0);
     const f = (pontos - min) / (max - min);
     return { pontos, resultado: f < 0.34 ? 'conservador' : f < 0.67 ? 'moderado' : 'agressivo' };
@@ -1311,6 +1312,24 @@
       return { pct, valor, atingido: saldo >= valor, falta: r2(Math.max(0, valor - saldo)), meses, esperado: esp, atraso: esp != null && meses != null ? meses - esp : null, previsto: meses == null ? null : { ano: h.ano + Math.floor((h.mes + meses) / 12), mes: (h.mes + meses) % 12 } }; });
   }
 
+  /* ---------- onboarding: o mapa financeiro ----------
+     degraus: valores "redondos" entre min e max, para as réguas. mapaFinanceiro: quanto a pessoa terá em 10 anos guardando "ap" por mês (em),
+     em quantos meses o sonho chega (meses; null sem sonho ou fora de alcance), os valores maiores que o de hoje que dá para guardar
+     (até 70% da renda) e a sugestão inicial (10% da renda ou 1,5x o de hoje). */
+  function degraus(min, max) {
+    const out = []; const M = [1, 1.2, 1.5, 1.8, 2, 2.5, 3, 3.5, 4, 5, 6, 7, 8, 9];
+    for (let p = 10; p <= max; p *= 10) M.forEach((m) => { const v = Math.round(m * p); if (v >= min && v <= max && v !== out[out.length - 1]) out.push(v); });
+    return out;
+  }
+  function mapaFinanceiro(o) {
+    const saldo = +o.patrimonio || 0; const hoje = +o.hoje || 0; const renda = +o.renda || 0; const valor = +o.valor || 0; const tx = +o.retorno || 0;
+    const teto = renda ? Math.max(renda * 0.7, hoje * 1.3, 200) : Math.max(20000, hoje * 6);
+    const st = degraus(10, 1e6).find((x) => /^(1|2|25|5)0*$/.test(x) && x >= (teto - hoje) / 60) || 10; // umas 40 paradas, em valores redondos
+    const lista = []; for (let v = (Math.floor(hoje / st) + 1) * st; v <= teto; v += st) lista.push(v); const alvo = Math.max(renda * 0.1, hoje * 1.5, renda ? 0 : 300);
+    return { em: (ap) => r2(projetar(saldo, +ap || 0, tx, 120)[119]), meses: (ap) => (valor > 0 ? mesesAteMeta(saldo, +ap || 0, tx, valor, 1200) : null),
+      taxa: renda ? hoje / renda : null, passa: renda * 120, lista, sugerido: lista.find((v) => v >= alvo) || lista[lista.length - 1] || hoje };
+  }
+
   // sobra mês a mês até dezembro: meses passados realizados, o mês de hoje pela previsaoMes, os seguintes pelo previsto; com o acumulado
   function previsaoAno(o) {
     const C = o.C; const m = o.hoje.mes; const pm = previsaoMes(o); let ac = 0;
@@ -1434,7 +1453,7 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { degraus, mapaFinanceiro, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

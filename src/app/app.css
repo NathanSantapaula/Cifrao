@@ -60,7 +60,6 @@ body[data-ui="basico"][data-screen="app"] .toast { bottom: calc(96px + env(safe-
 .bas-op > svg:last-child:not(:first-child) { width: 18px; height: 18px; color: var(--ink-3); }
 .bas-op.neg b { color: var(--neg); }
 .bas-op .seg { margin-left: auto; }
-.bas-ob { margin: 18px 0 6px; text-align: left; }
 
 /* telas empilhadas: voltar, título grande, formulários em tela cheia */
 body[data-bas-folha="1"] .tabbar { display: none !important; }

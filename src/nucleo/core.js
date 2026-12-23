@@ -168,7 +168,7 @@ async function entrar(user) {
   if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => (modoBasico() && typeof chegaAviso === 'function' ? chegaAviso({ titulo: 'Política de privacidade atualizada', texto: 'Toque para ler o que mudou.', grupo: 'lembrete', ir: () => basAbrir('privacidade') }) : toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms)), 1500); }
   S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year);
   S.view = 'geral'; S.clients = null; S.mesesAbertos = new Set([defaultMes(S.year)]);
-  S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') initOb();
+  S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') { initOb(); if (S.ob.quer) finishOb(S.ob.quer); } // escolheu o plano antes de criar a conta: grava e segue daqui (quem chamou desenha)
   if (/[?&]assinatura=(ok|pendente)/.test(location.search)) setTimeout(pgVolta, 300); // voltou do Mercado Pago (pendente = Pix ou boleto ainda não compensou)
   else if (/[?&]assinatura=falhou/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignora */ } setTimeout(() => toast('O pagamento não foi concluído. Nada foi cobrado.'), 600); }
   if (S.profile.exclusao) setTimeout(() => { if (typeof basExclusaoPendente === 'function') basExclusaoPendente(); }, 900); // conta marcada para exclusão (30 dias)
@@ -256,16 +256,19 @@ function initOb() {
     metaAporte: (pl && pl.settings.metaAporte) || '', metaInvAno: (pl && pl.settings.metaInvAno) || '' };
   const r = !p.onboarded && obGuardado(); if (r) { Object.assign(S.ob, r); if (r.zap && r.zap !== '-' && !p.whatsapp) { p.whatsapp = r.zap; touch('profile'); } }
 }
-function finishOb() {
-  const o = S.ob; const perfil = o.perfil || { resultado: 'moderado', pontos: 0 };
+// grava o onboarding no perfil e no plano do ano; com um plano pago escolhido, a próxima tela é o pagamento. Quem chama desenha (render) e salva (flush)
+function finishOb(quer) {
+  const o = S.ob;
   Object.assign(S.profile, { nome: o.nome.trim(), anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
-    perfilInvestidor: { resultado: perfil.resultado, pontos: perfil.pontos, respostas: o.resp }, objetivos: obObjetivosFinais(o, E.RETORNO_PADRAO[perfil.resultado]),
-    retornoAnual: E.RETORNO_PADRAO[perfil.resultado], onboarded: true, tourPendente: true, bvPronto: basInterface() === 'basico' }); // conta nova: tour de boas-vindas na primeira entrada
+    objetivos: obObjetivosFinais(o), focos: o.focos || [], trava: o.trava || '', pesa: o.pesa || [], gastosMes: +o.gastos || 0, compromisso: o.firmou || null,
+    retornoAnual: ONB_RET, onboarded: true, tourPendente: true, bvPronto: basInterface() === 'basico' }); // conta nova: tour de boas-vindas na primeira entrada
+  if (o.perfil && o.perfil.resultado) S.profile.perfilInvestidor = { resultado: o.perfil.resultado, pontos: o.perfil.pontos, respostas: o.resp }; // inicial (três das sete perguntas); o teste completo fica no Perfil
   S.profile.objetivoFoco = S.profile.objetivos[0] ? S.profile.objetivos[0].id : null; objSalvar();
   if (!S.plans[o.anoRef]) createPlan(+o.anoRef, null); else { S.year = +o.anoRef; S.plan = S.plans[S.year]; S.mes = defaultMes(S.year); }
-  S.plan.settings.metaAporte = +o.metaAporte || 0; S.plan.settings.metaInvAno = +o.metaInvAno || 0; touch('plan');
+  S.plan.settings.metaAporte = +o.metaAporte || 0; S.plan.settings.metaInvAno = +o.metaInvAno || 0; if (+o.renda > +o.metaAporte && !S.plan.settings.orcPadrao) S.plan.settings.orcPadrao = Math.round(+o.renda - +o.metaAporte); touch('plan'); // o limite de gastos que a pessoa firmou
   try { localStorage.removeItem('fp:diag'); } catch (e) { /* ignora */ }
-  S.ob = null; S.screen = 'app'; S.view = 'geral'; render(); flush(); // o diagnóstico é salvo na hora, sem esperar a pausa de digitação
+  S.ob = null; S.view = 'geral'; S.screen = 'app';
+  if (quer === 'investidor' || quer === 'completo') { S.profile.planoSolicitado = quer; S.checkoutPlano = quer; S.screen = 'checkout'; if (naLoja()) lojaCarregar(); }
 }
 
 /* ---------- avisos ---------- */

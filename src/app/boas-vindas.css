@@ -134,23 +134,7 @@ html:has(.bv) body::before, html:has(.bv) body::after { display: none !important
 .bv-b:active { transform: scale(.97); } .bv-b:active svg { transform: translateX(5px); }
 .bv-tem { display: block; min-height: 44px; margin: 8px auto 0; padding: 0 18px; border: 0; background: none; color: rgba(255, 255, 255, .78); font: 400 16px/1.25 var(--font); letter-spacing: -.012em; cursor: pointer; }
 .bv-tem b { display: inline-block; margin-left: 3px; color: #fff; font-weight: 700; letter-spacing: -.026em; } .bv-tem:active { opacity: .6; }
-:is(.bv-b, .bv-tem, .bvc-x, .bvg-dica):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-
-/* Começo da jornada (bvComecoHtml): o botão das boas-vindas cresce até virar esta página (.nasce), que depois fica no lugar da antiga (.pronta) */
-.bvc { z-index: 40; padding: max(14px, env(safe-area-inset-top)) 0 max(18px, env(safe-area-inset-bottom)); }
-.bvc-x { position: absolute; z-index: 2; left: 18px; top: max(14px, env(safe-area-inset-top)); width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; cursor: pointer; } .bvc-x svg { width: 18px; height: 18px; rotate: 180deg; margin-right: 2px; }
-.bvc-meio { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; padding: 0 24px 20px; text-align: center; }
-.bvc-cif { flex: 0 1 132px; min-height: 0; aspect-ratio: 1; transform-origin: 50% 100%; } .bvc-cif .cifrao { display: block; width: 100%; height: 100%; font-size: 0; filter: drop-shadow(0 14px 26px rgba(0, 0, 0, .45)); } .bvc-cif .cifrao svg { width: 100%; height: 100%; }
-.bvc h1 { margin: 14px 0 0; max-width: 13em; font-size: clamp(25px, 7.4vw, 30px); line-height: 1.16; font-weight: 700; letter-spacing: -.026em; text-wrap: balance; } .bvc p { margin: 8px 0 0; font-size: 16px; line-height: 1.4; color: rgba(255, 255, 255, .78); text-wrap: balance; }
-.bvc-gr { position: relative; flex: none; display: grid; grid: repeat(2, clamp(88px, 14.6vh, 118px)) / auto-flow 118px; gap: 10px; overflow-x: auto; scrollbar-width: none; padding: 6px 18px; scroll-padding: 18px; overscroll-behavior-x: contain; } .bvc-gr::-webkit-scrollbar { display: none; }
-.bvc-so { position: relative; overflow: hidden; padding: 0; border: 0; border-radius: 22px; background: #0b1a8f; color: #fff; cursor: pointer; transition: transform .45s cubic-bezier(.3, 1.4, .4, 1), opacity .3s; } .bvc-so img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: scale .6s var(--ease-out); }
-.bvc-so::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(180deg, rgba(5, 10, 54, 0) 30%, rgba(5, 10, 54, .82)); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22); transition: box-shadow .25s; }
-.bvc-so span { position: absolute; z-index: 1; left: 11px; right: 8px; bottom: 9px; font: 600 14px/1.18 var(--font); letter-spacing: -.012em; text-align: left; } .bvc-so i { position: absolute; z-index: 1; right: 8px; top: 8px; width: 24px; height: 24px; display: grid; place-items: center; border-radius: 50%; background: #fff; color: #1428f5; scale: 0; transition: scale .4s cubic-bezier(.3, 1.5, .4, 1); } .bvc-so i svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
-.bvc-so:active { transform: scale(.96); } .bvc.tem .bvc-so:not([aria-checked="true"]) { opacity: .55; } .bvc-so[aria-checked="true"]::after { box-shadow: inset 0 0 0 3px #fff; } .bvc-so[aria-checked="true"] i { scale: 1; } .bvc-so[aria-checked="true"] img { scale: 1.1; } .bvc-so:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-.bvc-pe { position: relative; flex: none; padding: 18px 18px 0; } .bvc-pe p { margin: 12px 0 0; min-height: 20px; font-size: 14px; text-align: center; } .bvc .bv-b { transition: opacity .3s, transform .35s cubic-bezier(.3, 1.3, .4, 1); } .bvc:not(.tem) .bv-b { opacity: .62; } .bvc:not(.tem) .bv-b svg { opacity: 0; } .bvc.tem .bv-b::before { opacity: 1; transform: scale(1.5, 1.12); }
-.bvc.nasce::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: #2f5ffb; animation: bvc-tinta .55s .1s cubic-bezier(.4, 0, .2, 1) both; } @keyframes bvc-tinta { to { opacity: 0; } }
-.bvc:not(.pronta) :is(.bvc-cif, h1, .bvc-meio p, .bvc-gr, .bvc-pe, .bvc-x) { animation: bvc-entra .62s cubic-bezier(.23, 1, .32, 1) both; } .bvc.nasce :is(.bvc-cif, h1, .bvc-meio p, .bvc-gr, .bvc-pe, .bvc-x) { animation-delay: .2s; } .bvc.nasce h1 { animation-delay: .26s; } .bvc.nasce .bvc-meio p { animation-delay: .3s; } .bvc.nasce .bvc-gr { animation-delay: .36s; } .bvc.nasce .bvc-pe { animation-delay: .42s; }
-@keyframes bvc-entra { from { opacity: 0; transform: translateY(26px) scale(.97); } to { opacity: 1; transform: none; } }
+:is(.bv-b, .bv-tem, .bvg-dica):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 
 /* Abertura: o globo de vidro (boas-vindas-globo.js põe cada camada no lugar a cada quadro) */
 .bv-tela-ab { padding: 0; }
@@ -175,14 +159,13 @@ html:has(.bv) body::before, html:has(.bv) body::after { display: none !important
 /* sem WebGL: o vidro do CSS */
 .bvg.sem-gl .bvg-gl { display: none; }
 .bvg.sem-gl .bvg-bola { display: block; position: absolute; left: 0; top: 0; border-radius: 50%; background: rgba(255, 255, 255, .06); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4), inset -3px 0 6px rgba(255, 255, 255, .22), inset 0 8px 16px rgba(0, 0, 20, .18), 0 10px 22px -8px rgba(0, 0, 20, .4); }
-@media (prefers-reduced-motion: reduce) { .bvg-dica, .bvg-v img + img, .bvc :is(.bvc-cif, h1, p, .bvc-gr, .bvc-pe, .bvc-x) { animation: none !important; } .bv-pe, .bv-b, .bv-b::before { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bvg-dica, .bvg-v img + img { animation: none !important; } .bv-pe, .bv-b, .bv-b::before { transition: none; } }
 /* o aviso (erro do login) aparece no alto: embaixo cobriria os botões */
 html:has(.bv) .toast { top: calc(max(14px, env(safe-area-inset-top)) + 44px); bottom: auto; }
 /* telas baixas (iPhone SE): desenhos menores e só o título de cada passo, para caber acima dos botões */
 @media (max-height: 720px) {
   .bv-tela { gap: 9px; } .bv-cena { width: min(42vw, 170px); } .bv-tela:not(.bv-tela-ab) h1 { margin-top: 6px; font-size: 24px; } .bv-tela p { font-size: 14px; }
   .bv-moedas { height: 112px; scale: .82; margin: -10px 0 0; } .bv-passos { margin-top: 4px; } .bv-passos li { padding: 9px 14px; } .bv-passos span { font-size: 0; }
-  .bvc-meio { padding-bottom: 12px; } .bvc h1 { font-size: 22px; margin-top: 6px; } .bvc-meio p { font-size: 14px; } .bvc-pe { padding-top: 10px; } .bvc-pe p { margin-top: 8px; }
   .bv-b { height: 52px; } .bv-tem { margin-top: 4px; } .bv-pontos { padding: 10px 0 12px; } }
 
 /* Entrar e Criar conta (boas-vindas-email.js): a folha fosca que sobe da borda de baixo. Cores fixas claras sobre o azul da marca, nos três temas */

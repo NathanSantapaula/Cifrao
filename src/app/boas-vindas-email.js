@@ -1,5 +1,5 @@
 /* Entrar e Criar conta do App: uma folha fosca que sobe da borda de baixo, com a cena das boas-vindas viva atrás.
-   Entrar é a segunda opção: quem chega agora vai pelo "Descobrir meu plano" e só cria a conta no fim do diagnóstico (abre aqui direto em Criar conta).
+   Entrar é a segunda opção: quem chega agora vai pelo "Descobrir meu plano" e só cria a conta no fim do onboarding (abre aqui direto em Criar conta).
    As duas telas têm a mesma planta (ícone, título, e-mail, senha, botão, Google e Apple): ao trocar, só as palavras rolam (bvRola).
    Nada some nem muda de lugar: os campos moram na metade de cima, então o teclado abre sem empurrar a página (no iOS 26, empurrar deixava uma faixa preta
    embaixo). A ajuda mora dentro do campo da senha (lado): "Esqueceu?" ou "8+ caracteres" com ele vazio, Mostrar com algo escrito. Só um erro abre uma linha acima do botão. Sem "repita a senha": o Mostrar resolve, e o iPhone preenche os dois campos de uma vez.
@@ -28,8 +28,8 @@ function bvSolta() {
 }
 // ensaio: a primeira abertura engasgava (o navegador prepara desfoque, camadas e fontes na hora). Logo que a tela assenta, a folha abre uma vez invisível; no toque, já está tudo pronto
 function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
-  if (BVM && BVM.ensaio && !ensaio) BVM.some(); if (BVM) return; const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; const bv = bt.closest('.bv') || document.getElementById('view'); // fora das boas-vindas (fim do diagnóstico) a folha é opaca: atrás dela há texto
-  const el = document.createElement('div'); el.className = bv.id ? 'bvm solida' : 'bvm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bvm-t');
+  if (BVM && BVM.ensaio && !ensaio) BVM.some(); if (BVM) return; const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; const bv = bt.closest('.bv'), jornada = bv.classList.contains('onb');
+  const el = document.createElement('div'); el.className = jornada ? 'bvm solida' : 'bvm'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bvm-t');
   const linha = (cls, inp, fim) => `<label class="bvm-li bvm-mt ${cls}"><i class="bvm-corre" aria-hidden="true"><b></b></i>${inp}${fim}</label>`;
   el.innerHTML = `<div class="bvm-fora"></div><div class="bvm-pele" data-glass-skip><i class="bvm-cor"></i><i class="bvm-cheia"></i><i class="bvm-luz"></i>
     <form class="bvm-f" novalidate><i class="bvm-alca" aria-hidden="true"></i><button type="button" class="bvm-x bvm-mt" aria-label="Voltar">${I.chev}</button>
@@ -100,11 +100,11 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   let eraBom = false; const pronto = () => { const bom = valido(); if (bom && !eraBom) pulso({ rx: -190, y: 90, q: 1.2 }); eraBom = bom; humor(); cta.classList.toggle('ap', B.passo === 'verifica' ? cod.value.length < 6 : !(bom && (B.passo === 'nova' ? oito() : is.value))); lado(); };
   const vai = (p) => {
     const ab = aberto(); B.passo = p; el.dataset.passo = p; const nova = p === 'nova', [t, b] = BVM_T[p]; if (p === 'verifica') { if (ab) cod.focus({ preventScroll: true }); cod.value = ''; mfaOtpPinta(cod); q('.bvm-cod p').textContent = `Digite o código enviado para ${im.value.trim()}`; ate = Date.now() + 60000; som('recado'); }
-    is.autocomplete = nova ? 'new-password' : 'current-password'; rola(q('h2'), nova && bv.id ? 'Guarde o seu plano' : t); rola(cta.firstElementChild, b); rola(q('.bvm-tr'), nova ? 'Já tem conta? Entrar' : 'Não tem conta? Criar agora'); is.placeholder = nova ? 'Crie uma senha' : 'Sua senha'; is.setAttribute('aria-label', is.placeholder);
+    is.autocomplete = nova ? 'new-password' : 'current-password'; rola(q('h2'), nova && jornada ? 'Guarde o seu plano' : t); rola(cta.firstElementChild, b); rola(q('.bvm-tr'), nova ? 'Já tem conta? Entrar' : 'Não tem conta? Criar agora'); is.placeholder = nova ? 'Crie uma senha' : 'Sua senha'; is.setAttribute('aria-label', is.placeholder);
     icone(); ajuda(); B.abriu = true; if (el.isConnected) cabe(); pronto();
   };
   const ocupa = (v) => { B.ocupado = !!v; el.classList.toggle('ocupa', !!v); form.setAttribute('aria-busy', !!v); rola(cta.firstElementChild, BVM_T[B.passo][v ? 2 : 1]); humor(); };
-  // entrou: o cadeado abre, a folha cobre a tela e some mostrando o que vem depois (a jornada, o fim do diagnóstico ou o app)
+  // entrou: o cadeado abre, a folha cobre a tela e some mostrando o que vem depois (o onboarding, o pagamento ou o app)
   const entra = async (user, nova) => {
     const ok = await entrarSeguro(user); if (nova && ok) { S.profile.consentimento = { versao: POLITICA_VERSAO, em: new Date().toISOString() }; S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); }
     B.foi = true; el.classList.add('abriu'); ic._pose = {}; pulso({ y: -420, q: -2.4, rx: 120 }); som('ok'); vibra(12); document.activeElement?.blur(); await new Promise((r) => setTimeout(r, calmo ? 0 : 320)); el.classList.add('sai'); await new Promise((r) => setTimeout(r, calmo ? 0 : 340)); el.style.translate = '';

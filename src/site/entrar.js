@@ -125,122 +125,8 @@ async function submitAuth(f) {
     if (r.needsVerify) { try { if (plano) localStorage.setItem('fp:plano', plano); if (pagar) localStorage.setItem('fp:pagar', '1'); } catch (e) { /* ignora */ } S.authMode = 'verify'; S.authMsg = email; render(); return; }
     await entrar(r.user);
     S.profile.nome = nome; S.profile.whatsapp = String(d.whatsapp || '').trim(); S.profile.consentimento = { versao: POLITICA_VERSAO, em: new Date().toISOString() }; S.profile.politicaVista = POLITICA_VERSAO; S.profile.planoSolicitado = plano; touch('profile');
-    S.ob.nome = nome; if (pagar) { iniciarCheckout(plano); return; } render();
+    if (S.ob) S.ob.nome = nome; if (pagar) { iniciarCheckout(plano); return; } render();
   } catch (e) { fail(e && e.amigavel ? e.message : 'Não foi possível concluir agora. Tente novamente.', !!(e && e.email)); }
-}
-
-/* ---------- onboarding: diagnóstico em conversa ----------
-   O assistente faz uma pergunta por vez (OB_CONV); cada resposta desbloqueia um pedaço do painel já com os números da pessoa
-   (cartões de obPremio e as conquistas no topo). Grava nos mesmos campos de S.ob que finishOb (core.js) já usava. */
-const obPn = (o) => String(o.nome || '').trim().split(/\s+/)[0] || '';
-const obObj = (o) => (o.objs[0] = o.objs[0] || { tipo: 'independencia', nome: '', valor: '', ano: NOW_Y + 20 });
-// "150.000", "150 mil" e "10k" valem
-const obNum = (v) => { const raw = String(v == null ? '' : v).trim(); if (raw === '') return 0; if (/mil|k\b/i.test(raw)) { const n = E.iaValor(raw); return n == null ? NaN : n; } return parseReais(raw); };
-const OB_VALOR_SUG = { independencia: [1000000, 2000000, 5000000], aposentadoria: [1000000, 2000000, 3000000], imovel: [300000, 600000, 1000000], carro: [60000, 100000, 180000], viagem: [10000, 25000, 50000],
-  filhos: [100000, 300000, 500000], educacao: [50000, 120000, 250000], reserva: [20000, 50000, 100000], casamento: [40000, 80000, 150000], negocio: [50000, 150000, 400000], outro: [10000, 50000, 100000] };
-const brlCurto = (v) => (S.privado ? brl0(v) : v >= 1e6 ? 'R$ ' + String(+(v / 1e6).toFixed(1)).replace('.', ',') + ' mi' : v >= 1000 ? 'R$ ' + Math.round(v / 1000) + ' mil' : brl0(v));
-const OB_CONV = [
-  { id: 'nome', tipo: 'texto', ph: 'Seu nome ou apelido', p: (o) => (o.sonho ? 'Boa escolha. Vou montar um plano para isso com você. Como posso te chamar?' : 'Oi! Em poucas perguntas, seu painel fica pronto. Como posso te chamar?'),
-    ok: (o, v) => { v = String(v || '').trim(); if (v.length < 2) return 'Me diga pelo menos duas letras.'; o.nome = v; return ''; }, r: (o) => o.nome },
-  // quem entrou só com e-mail, Google ou Apple ainda não deu o WhatsApp (o assessor fala por ele); quem já deu não vê esta pergunta
-  { id: 'zap', tipo: 'tel', ph: '(11) 99999-9999', pula: () => !!S.profile.whatsapp && !S.ob.zap, chips: () => [['Prefiro não informar', '-']],
-    p: (o) => `Prazer, ${obPn(o)}! Qual é o seu WhatsApp, com DDD? É por ele que o ${primeiroNome()} fala com você.`,
-    ok: (o, v) => { if (v === '-') { o.zap = '-'; return ''; } v = String(v || '').trim(); if (!/^\d{10,13}$/.test(v.replace(/\D/g, ''))) return 'Confira o número com o DDD.'; o.zap = v; S.profile.whatsapp = v; touch('profile'); return ''; }, r: (o) => (o.zap && o.zap !== '-' ? o.zap : 'Prefiro não informar') },
-  { id: 'patrimonio', tipo: 'valor', ph: 'Ex.: 150.000', chips: () => [['Ainda não invisto', '0'], ['Uns R$ 10 mil', '10000'], ['Uns R$ 100 mil', '100000']],
-    p: (o) => `${S.ob.zap ? 'Certo.' : `Prazer, ${obPn(o)}!`} Quanto você já tem guardado ou investido hoje? Somando reserva, renda fixa, ações e fundos. Uma estimativa serve.`,
-    ok: (o, v) => { const n = obNum(v); if (Number.isNaN(n) || n < 0) return 'Use um número, como 150.000 ou 150 mil.'; o.patrimonio = n; return ''; }, r: (o) => (+o.patrimonio ? brl0(+o.patrimonio) : 'Ainda não invisto') },
-  { id: 'renda', tipo: 'valor', ph: 'Ex.: 8.000', chips: () => [['Prefiro não dizer', '-']],
-    p: () => 'E quanto entra por mês, já líquido? É opcional, mas me ajuda a sugerir quanto guardar.',
-    ok: (o, v) => { if (v === '-') { o.renda = 0; return ''; } const n = obNum(v); if (Number.isNaN(n) || n < 0) return 'Use um número, como 8.000.'; o.renda = n; return ''; }, r: (o) => (+o.renda ? brl0(+o.renda) + ' por mês' : 'Prefiro não dizer') },
-  { id: 'objetivo', tipo: 'chips', grade: true, pula: () => !!S.ob.sonho, // já escolhido no Começo (App)
-    chips: () => E.OBJ_TIPOS.filter(([k]) => k !== 'outro').map(([k, n]) => [n, k, k]),
-    p: () => 'Agora a parte boa. Qual é o seu maior objetivo com o dinheiro?',
-    ok: (o, v) => { const g = obObj(o); if (g.tipo !== v) { g.tipo = v; g.valor = ''; g.ano = NOW_Y + (OBJ_PRAZO[v] || 5); } return ''; }, r: (o) => objNome(obObj(o).tipo) },
-  { id: 'valor', tipo: 'valor', ph: 'Ex.: 500.000', chips: (o) => (OB_VALOR_SUG[obObj(o).tipo] || OB_VALOR_SUG.outro).map((v) => [brlCurto(v), String(v)]),
-    p: (o) => `${o.sonho ? 'Agora o seu sonho.' : 'Ótima escolha.'} Quanto você imagina para ${objNome(obObj(o).tipo).toLowerCase()}?`,
-    ok: (o, v) => { const n = obNum(v); if (!(n > 0)) return 'Me diga um valor, como 500.000 ou 500 mil.'; obObj(o).valor = n; return ''; }, r: (o) => brl0(+obObj(o).valor) },
-  { id: 'ano', tipo: 'ano', ph: 'Ano, ex.: ' + (NOW_Y + 10), chips: () => [2, 5, 10, 20].map((n) => [`${NOW_Y + n} · ${n} anos`, String(NOW_Y + n)]),
-    p: () => 'Para quando?',
-    ok: (o, v) => { const n = parseInt(v, 10); if (!anoValido(n) || n < NOW_Y) return `Escolha um ano a partir de ${NOW_Y}.`; obObj(o).ano = n; return ''; }, r: (o) => String(obObj(o).ano) },
-  { id: 'aporte', tipo: 'valor', ph: 'Ex.: 2.000',
-    chips: (o) => (+o.renda ? [10, 20, 30].map((p) => [`${brl0(Math.round((+o.renda * p) / 100))} · ${p}%`, String(Math.round((+o.renda * p) / 100))]) : [500, 1000, 3000].map((v) => [brl0(v), String(v)])),
-    p: (o) => `E quanto você consegue investir por mês para chegar lá?${+o.renda ? ` Quem guarda uns 20% da renda costuma andar bem: seriam ${brl0(Math.round(+o.renda * 0.2))}.` : ''}`,
-    ok: (o, v) => { const n = obNum(v); if (Number.isNaN(n) || n < 0) return 'Use um número, como 2.000.'; o.metaAporte = n; return ''; }, r: (o) => (+o.metaAporte ? brl0(+o.metaAporte) + ' por mês' : 'Por enquanto, nada') },
-].concat(E.QUIZ.map((q, k) => ({ id: 'q' + k, tipo: 'chips', lista: true, chips: () => q.o.map(([t], i) => [t, String(i)]),
-  p: (o) => (k === 0 ? `Falta pouco, ${obPn(o)}. São ${E.QUIZ.length} perguntas rápidas para eu entender o seu perfil de investidor. ` : '') + q.q,
-  ok: (o, v) => { o.resp[k] = +v; if (k === E.QUIZ.length - 1) o.perfil = E.scorePerfil(o.resp); return ''; }, r: (o) => (q.o[o.resp[k]] || [''])[0] })));
-const OB_PREMIO_DE = { nome: 'painel', patrimonio: 'partida', renda: 'guardar', ano: 'objetivo', aporte: 'chegada', ['q' + (E.QUIZ.length - 1)]: 'perfil' };
-function obAnalise(o) {
-  const pf = (o.perfil && o.perfil.resultado) || 'moderado'; const ret = E.RETORNO_PADRAO[pf];
-  return { ret, A: E.analiseObjetivos({ objetivos: obObjetivosFinais(o, ret), patrimonio: +o.patrimonio || 0, aporte: +o.metaAporte || 0, retorno: ret, hoje: new Date() }) };
-}
-// cartão que aparece na conversa logo depois da resposta que o desbloqueia
-function obPremio(o, k) {
-  const cab = (t) => `<span class="obc-pr-k"><i aria-hidden="true">✦</i>Desbloqueado · ${t}</span>`;
-  if (k === 'painel') return `<div class="obc-pr">${cab('Seu painel')}<div class="obc-pr-row"><span class="obc-av">${esc(lpIniciais(o.nome))}</span><span><b>Painel de ${esc(obPn(o))}</b><small>${esc(CFG.marca)} ${esc(CFG.submarca || '')} · ${NOW_Y}</small></span></div></div>`;
-  if (k === 'partida') return `<div class="obc-pr">${cab('Ponto de partida')}<b class="obc-big">${brl0(+o.patrimonio || 0)}</b><small>${+o.patrimonio ? 'É daqui que o gráfico do seu patrimônio começa.' : 'Todo patrimônio começa no zero. O primeiro aporte já conta.'}</small></div>`;
-  if (k === 'guardar') { if (!(+o.renda > 0)) return ''; const g = Math.round(+o.renda * 0.2);
-    return `<div class="obc-pr">${cab('Quanto guardar')}<b class="obc-big">${brl0(g)}<em>/mês</em></b><small>20% da sua renda. Em um ano, ${brl0(g * 12)} só de aportes.</small><span class="obc-barra"><i style="width:20%"></i></span></div>`; }
-  if (k === 'objetivo') { const g = obObj(o); const n = Math.max(0, g.ano - NOW_Y);
-    return `<div class="obc-pr">${cab('Seu objetivo')}<div class="obc-pr-row">${objIcone(g, 0)}<span><b>${esc(objNome(g.tipo))}</b><small>${brl0(+g.valor)} até ${g.ano}${n ? ` · daqui a ${n} ${n === 1 ? 'ano' : 'anos'}` : ''}</small></span></div></div>`; }
-  if (k === 'chegada') { const { ret, A } = obAnalise(o); const g = A.itens[0]; if (!g) return '';
-    const pct = Math.round((g.progresso || 0) * 100); const prev = g.previsto ? `${MES_LONGO[g.previsto.mes].toLowerCase()} de ${g.previsto.ano}` : '';
-    const frase = g.status === 'concluido' ? 'Você já tem o suficiente. Agora é proteger e fazer render.' : g.status === 'no-prazo' ? `No prazo, com ${g.folga} ${g.folga === 1 ? 'mês' : 'meses'} de folga.`
-      : g.status === 'atrasado' ? `Passa ${g.atraso} ${g.atraso === 1 ? 'mês' : 'meses'} do prazo. Com ${brl0(g.necessario)} por mês, chega em ${g.ano}.` : 'Com algum aporte por mês, eu calculo quando você chega lá.';
-    return `<div class="obc-pr obc-hero">${cab('Quando chega')}<div class="obc-pr-row"><span class="obc-ring" style="--p:${pct}"><b>${pct}%</b></span><span><small>No seu ritmo, você chega em</small><b class="obc-big">${prev ? esc(prev) : 'defina um aporte'}</b></span></div><small>${esc(frase)}</small><small class="obc-leg">Simulação com retorno hipotético de ${ret}% ao ano, não é promessa de rentabilidade.</small></div>`; }
-  if (k === 'perfil') { const pf = E.PERFIS[o.perfil.resultado];
-    return `<div class="obc-pr">${cab('Seu perfil')}<b class="obc-big">${esc(pf.nome)}</b><small>${esc(pf.desc)}</small>
-      <div class="pbar big" role="img" aria-label="Referência: ${pf.alvo.rendaFixa}% renda fixa e ${pf.alvo.bolsa}% renda variável"><i style="width:${pf.alvo.rendaFixa}%"></i><b style="width:${pf.alvo.bolsa}%"></b></div>
-      <div class="pleg"><span><i class="d1"></i>Renda fixa ${pf.alvo.rendaFixa}%</span><span><i class="d2"></i>Renda variável ${pf.alvo.bolsa}%</span></div><small class="obc-leg">Questionário simplificado; não substitui a análise de adequação da assessoria.</small></div>`; }
-  return '';
-}
-function onboardingHtml() {
-  if (bvComecoMostra()) return bvComecoHtml(); // no celular, a jornada abre pela página de boas-vindas
-  const o = S.ob; const N = OB_CONV.length; o.i = Math.max(0, Math.min(N, o.i || 0)); const fim = o.i >= N;
-  // quem fala é o Cifrão, só na pergunta atual; o que já foi dito fica como texto limpo, sem ícone
-  const fala = (t, novo) => `<div class="obc-a${novo ? ' novo' : ''}">${novo ? '<span class="obc-cif" aria-hidden="true"><span class="cifrao"></span></span>' : ''}<p><span class="obc-dig" aria-hidden="true"><i></i><i></i><i></i></span><span class="obc-t">${esc(t)}</span></p></div>`;
-  let hist = '';
-  OB_CONV.slice(0, o.i).filter((p) => !(p.pula && p.pula())).forEach((p) => { hist += fala(p.p(o)) + `<div class="obc-u"><p>${esc(p.r(o))}</p></div>`; const pr = OB_PREMIO_DE[p.id]; if (pr) hist += obPremio(o, pr); });
-  let atual;
-  if (!fim) {
-    const p = OB_CONV[o.i]; const chips = p.chips ? p.chips(o) : [];
-    const ch = chips.length ? `<div class="obc-chips${p.grade ? ' grade' : ''}${p.lista ? ' lista' : ''}">${chips.map(([t, v, ic]) => `<button type="button" class="obc-chip" data-act="ob-cv" data-v="${esc(v)}">${ic && OBJ_ICONES[ic] ? `<span class="obc-chip-ic" aria-hidden="true">${OBJ_ICONES[ic]}</span>` : ''}${esc(t)}</button>`).join('')}</div>` : '';
-    const campo = p.tipo === 'chips' ? '' : `<form id="f-ob" class="obc-in" novalidate autocomplete="off"><label class="hp-sr" for="obc-v">Sua resposta</label>
-      <input id="obc-v" name="v" ${p.tipo === 'texto' ? 'autocomplete="given-name"' : p.tipo === 'tel' ? 'type="tel" autocomplete="tel"' : 'inputmode="decimal"'} placeholder="${esc(p.ph || '')}" value="${p.id === 'nome' ? esc(o.nome || '') : ''}">
-      <button type="submit" aria-label="Enviar">${I.chev}</button></form>`;
-    atual = fala(p.p(o), true) + `<div class="obc-resp">${ch}${campo}<div class="merr" id="oerr" role="alert"></div></div>`;
-  } else {
-    const { ret, A } = obAnalise(o); const pf = E.PERFIS[o.perfil.resultado];
-    atual = fala(`Pronto, ${obPn(o)}. Seu diagnóstico está completo e o seu painel já nasce com tudo isso.`, true) + `<div class="obc-fim">
-      <div class="diag"><div class="dg"><small>Patrimônio hoje</small><b>${brl0(+o.patrimonio || 0)}</b></div><div class="dg"><small>Perfil</small><b>${pf.nome}</b></div>
-      <div class="dg"><small>Objetivo</small><b>${A.itens.length ? brlCurto(A.valorTotal) : 'a definir'}</b></div><div class="dg"><small>Aporte mensal</small><b>${+o.metaAporte ? brl0(+o.metaAporte) : 'a definir'}</b></div></div>
-      <p class="cap">Projeção com retorno hipotético de ${ret}% ao ano, não é promessa de rentabilidade. Você ajusta objetivos e metas no painel quando quiser.</p>
-      ${!S.user ? bvBotao('Guardar meu plano', 'data-act="ob-conta"') : (typeof basObHtml === 'function' ? basObHtml() : '') + obPlanosHtml(o, A)}</div>`;
-  }
-  const pct = Math.round((o.i / N) * 100);
-  return `<div class="obc${basTelaPequena() && !(S.profile && S.profile.onboarded) ? ' obc-azul' : ''}" data-glass-skip><header class="obc-top"><div class="obc-top-in">
-      <button type="button" class="obc-volta" data-act="ob-back"${o.i || o.sonho ? '' : ' disabled'} aria-label="Voltar uma pergunta">${I.chev}</button>
-      <div class="obc-prog"><div class="obc-prog-t"><b>Seu diagnóstico</b><span>${fim ? 'Completo' : `${o.i} de ${N} · cada resposta desbloqueia algo`}</span></div>
-        <span class="obc-barra" role="progressbar" aria-label="Progresso do diagnóstico" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></span></div><span class="obc-cnt" aria-hidden="true">${fim ? 'Pronto' : `${o.i + 1}<small>/${N}</small>`}</span></div></header>
-    <div class="obc-chat" aria-live="polite">${hist}${atual}</div></div>`;
-}
-// leva a conversa até a pergunta nova e põe o cursor no campo (só com mouse: no celular o teclado cobriria a conversa)
-function obFoco() {
-  requestAnimationFrame(() => { const n = document.querySelector('.obc-a.novo'); if (n) n.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-    const i = $('#obc-v'); if (i && matchMedia('(pointer: fine)').matches) i.focus({ preventScroll: true }); });
-}
-function obResponder(v) {
-  const o = S.ob; const p = OB_CONV[o.i]; if (!p) return;
-  const e = p.ok(o, v); if (e) { const el = $('#oerr'); if (el) { el.textContent = e; el.classList.add('show'); } return; }
-  do o.i += 1; while (OB_CONV[o.i] && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); obGuarda(); render(); obFoco();
-}
-function obBack() { const o = S.ob; if (!o.i) { o.on = false; render(); return; } do o.i = Math.max(0, (o.i || 0) - 1); while (o.i && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); o.on = true; obGuarda(); render(); obFoco(); }
-
-// objetivos com valor viram a lista final, com fatias: 100% se for um só, ou divididas pelo prazo
-function obObjetivosFinais(o, ret) {
-  const L = (o.objs || []).filter((g) => +g.valor > 0).map((g) => ({ id: uid(), tipo: g.tipo, nome: g.nome || '', valor: +g.valor, ano: +g.ano || null, pct: 0 }));
-  if (L.length === 1) L[0].pct = 100; else if (L.length > 1) { const sug = E.sugerirDivisao({ objetivos: L, retorno: ret, hoje: new Date() }); L.forEach((g) => { g.pct = sug[g.id]; }); }
-  return E.normObjetivos({ objetivos: L }, uid);
 }
 
 /* ---------- checkout (Investidor ou Assessoria) ---------- */
@@ -272,14 +158,4 @@ function checkoutHtml() {
       <div class="price2">${id === 'completo' && !naLoja() && CFG.precoRegular > precoPlano(id) ? `<s class="hp-antes"><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : ''}<b>${esc(precoTxt(id))}</b></div>${id === 'completo' && !naLoja() ? '<p class="launch">Condição de lançamento.</p>' : ''}
       <ul>${info.itens.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>${id === 'completo' ? `<p class="cap">Na Assessoria, o ${esc(primeiroNome())} passa a ver o seu planejamento para acompanhar você. Os termos explicam isso.</p>` : ''}</div>
       <div class="co-steps">${steps}</div></div></div>`;
-}
-
-// escolha do plano no fim do diagnóstico (saiu do cadastro): logo depois do resultado, com o plano que combina com ele em destaque
-function obPlanoRec(o, A) { const pat = +o.patrimonio || 0; return pat >= 300000 ? 'completo' : (A.itens.length || +o.metaAporte || pat > 0) ? 'investidor' : 'gratis'; }
-function obPlanosHtml(o, A) {
-  const rec = obPlanoRec(o, A); const sel = o.plano || rec;
-  const motivo = { completo: 'Seu patrimônio pede acompanhamento de perto, com carteira recomendada e revisão com o assessor.', investidor: 'Você já investe ou quer investir: acompanhe aportes, proventos e a carteira no mesmo lugar.', gratis: 'Comece organizando rendas e gastos. Dá para mudar de plano quando quiser.' }[rec];
-  const card = (id) => `<button type="button" class="ob-pl-c${id === sel ? ' on' : ''}" data-act="ob-plano" data-plano="${id}" aria-pressed="${id === sel}">${id === rec ? '<em class="ob-rec">Recomendado para você</em>' : ''}<b>${esc(nomePlano(id))}</b><small>${esc(infoPlano(id).resumo)}</small><span>${esc(precoTxt(id))}</span></button>`;
-  return `<section class="ob-planos"><h3>Escolha como continuar</h3><p class="sub">${esc(motivo)}</p><div class="ob-pl">${['gratis', 'investidor', 'completo'].map(card).join('')}</div></section>
-    <div class="btn-row center">${sel === 'gratis' ? '<button class="btn primary lg" data-act="ob-finish">Abrir meu painel</button>' : `<button class="btn primary lg" data-act="ob-finish-pay" data-plano="${sel}">Assinar o ${esc(nomePlano(sel))}</button><button class="btn lg" data-act="ob-finish">Começar no gratuito por enquanto</button>`}<button class="btn ghost lg" data-act="ob-finish-talk">Revisar com o ${esc(primeiroNome())}</button></div>`;
 }

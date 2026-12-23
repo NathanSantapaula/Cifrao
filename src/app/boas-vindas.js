@@ -1,8 +1,8 @@
 /* Onboarding do App (celular e app das lojas), em três momentos:
    1. Boas-vindas (bvHtml): no lugar da página inicial do site, um carrossel de tela cheia. A 1ª tela é o globo de vidro (boas-vindas-globo.js);
       quando ele termina, entram os pontos, o Continuar (uma tela por toque; na última vira "Descobrir meu plano") e "Já tem conta? Entrar".
-      Quem chega agora não cria conta aqui: vai para o Começo (bvComecoHtml, o estado inicial da tela 'onboarding'), responde o diagnóstico
-      (entrar.js) e só no fim cria a conta. Entrar abre a folha de boas-vindas-email.js, onde também dá para criar a conta antes.
+      Quem chega agora não cria conta aqui: vai para o onboarding (onboarding.js), que monta o mapa financeiro, mostra os planos e só no fim pede
+      a conta. Entrar abre a folha de boas-vindas-email.js, onde também dá para criar a conta antes.
    2. Tudo pronto (bvTalvez): conta nova (S.profile.bvPronto, marcado em finishOb no App) ganha uma tela de comemoração
       com os atalhos opcionais: capturar gastos na hora (só Android) e conectar o banco (Open Finance).
    3. Tour do App (BV_TOUR por tourIniciar): as abas de baixo, o assistente, o olho e o perfil. */
@@ -52,47 +52,12 @@ function bvLigar() {
   const vai = pe.querySelector('[data-bv-vai]'), ult = pts.length - 1; let alvo = -1, tAlvo = 0;
   tr.addEventListener('scroll', () => { const i = qual(); pts.forEach((p, k) => p.classList.toggle('on', k === i)); vai.classList.toggle('fim', i === ult); bvRola(vai.firstElementChild, i === ult ? 'Descobrir meu plano' : 'Continuar'); }, { passive: true });
   // cada toque passa uma tela; toques seguidos somam, e o último passo só vale com o botão já trocado
-  vai.addEventListener('click', () => { if (qual() === ult) return bvComeca(vai); alvo = Math.min(ult, (alvo < 0 ? qual() : alvo) + 1); clearTimeout(tAlvo); tAlvo = setTimeout(() => { alvo = -1; }, 700); tr.scrollTo({ left: alvo * tr.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
+  vai.addEventListener('click', () => { if (qual() === ult) return onbComeca(vai); alvo = Math.min(ult, (alvo < 0 ? qual() : alvo) + 1); clearTimeout(tAlvo); tAlvo = setTimeout(() => { alvo = -1; }, 700); tr.scrollTo({ left: alvo * tr.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
   const altura = () => bv.style.setProperty('--bv-pe', pe.offsetHeight + 'px'); altura(); new ResizeObserver(altura).observe(pe); // as telas terminam acima dos botões
   const entra = pe.querySelector('[data-bv-entra]'); entra.addEventListener('click', () => bvEmailAbrir(entra));
   // só a tela à vista se mexe: as moedas e os Cifrões das outras pesavam na abertura
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('viva', e.isIntersecting)), { root: tr, threshold: .02 }); tr.querySelectorAll('.bv-tela').forEach((el) => io.observe(el));
-  bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => { if (entra.isConnected && !document.hidden && !document.querySelector('.bvc')) bvEmailAbrir(entra, true); }, 2600); }, () => {});
-}
-
-/* Começo da jornada: a primeira tela do diagnóstico no celular (S.ob ainda sem resposta), para quem chega sem conta e para quem acabou de criar uma.
-   Já é a primeira pergunta: a pessoa toca no sonho (S.ob.sonho, que responde o "objetivo" da conversa) e o Cifrão reage; nada para ler antes de começar.
-   Sem conta, S.profile é um perfil vazio só da memória e as respostas ficam no aparelho (obGuarda, core.js) até a conta nascer no fim. */
-const BV_SONHOS = [['viagem', 'Viagem', 'minha viagem'], ['imovel', 'Imóvel', 'meu imóvel'], ['carro', 'Veículo', 'meu carro'], ['independencia', 'Independência financeira', 'minha liberdade'], ['casamento', 'Casamento', 'meu casamento'], ['negocio', 'Negócio próprio', 'meu negócio'],
-  ['filhos', 'Filhos', 'o futuro dos filhos'], ['aposentadoria', 'Aposentadoria', 'minha aposentadoria'], ['educacao', 'Educação', 'meus estudos'], ['reserva', 'Reserva de emergência', 'minha reserva']];
-const bvSonhoTxt = (v) => { const x = BV_SONHOS.find((k) => k[0] === v); return x ? 'Planejar ' + x[2] : 'Escolha um sonho'; };
-const bvComecoMostra = () => !!S.ob && !S.ob.on && !S.ob.i && !(S.profile && S.profile.onboarded) && (basTelaPequena() || !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()));
-// sem a lente WebGL no Voltar (data-glass-skip, aqui e no diagnóstico): prepará-la na hora congelava a entrada por segundos
-const bvComecoHtml = () => `<div class="bv bvc${S.ob.sonho ? ' tem' : ''}">${S.user ? '' : `<button type="button" class="bvc-x bvm-mt" data-glass-skip data-act="ob-sair" aria-label="Voltar">${I.chev}</button>`}
-  <div class="bvc-meio"><div class="bvc-cif" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</div>
-    <h1>O que você quer conquistar primeiro?</h1><p>Escolha um sonho e veja quando ele pode chegar.</p></div>
-  <div class="bvc-gr" role="radiogroup" aria-label="Seu sonho">${BV_SONHOS.map(([k, n]) => `<button type="button" role="radio" aria-checked="${S.ob.sonho === k}" class="bvc-so" data-act="ob-sonho" data-v="${k}"><img src="${objFoto(k)}" alt="" draggable="false"><span>${n}</span><i aria-hidden="true">${I.check}</i></button>`).join('')}</div>
-  <div class="bvc-pe">${bvBotao(bvSonhoTxt(S.ob.sonho), 'data-act="ob-comecar"')}${S.user ? '' : '<p>Leva poucos minutos. A conta só vem no final.</p>'}</div><i class="bv-topo" aria-hidden="true"></i><i class="bv-chao" aria-hidden="true"></i></div>`;
-// tocar num sonho: a foto acende, as outras recuam, o Cifrão pula e o botão passa a falar dele (sem redesenhar a tela)
-function bvSonho(b) {
-  const el = b.closest('.bvc'), v = b.dataset.v, novo = S.ob.sonho !== v; S.ob.sonho = v; obGuarda(); el.classList.add('tem'); el.querySelectorAll('.bvc-so').forEach((x) => x.setAttribute('aria-checked', x === b));
-  bvRola(el.querySelector('.bv-b > span'), bvSonhoTxt(v), matchMedia('(prefers-reduced-motion: reduce)').matches); if (!novo) return; if (typeof basSom === 'function') basSom('sonho'); if (typeof basVibra === 'function') basVibra(8);
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return; b.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
-  el.querySelector('.bvc-cif').animate([{ transform: 'none' }, { transform: 'translateY(3px) scale(1.07, .9)', offset: .16 }, { transform: 'translateY(-24px) scale(.96, 1.06)', offset: .46, easing: 'cubic-bezier(.5, 0, .9, .6)' }, { transform: 'translateY(0) scale(1.08, .9)', offset: .74 }, { transform: 'none' }], { duration: 560, easing: 'cubic-bezier(.2, .7, .3, 1)' });
-}
-function bvComecar() {
-  if (S.ob.sonho) { obObj(S.ob); OB_CONV.find((p) => p.id === 'objetivo').ok(S.ob, S.ob.sonho); S.ob.on = true; obGuarda(); render(); obFoco(); return; }
-  document.querySelector('.bvc-gr')?.animate([0, -9, 7, -4, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 380, easing: 'ease-out' }); // falta escolher
-}
-// o botão cresce até virar a página; no fim ela entra no lugar da antiga sem ser redesenhada
-function bvComeca(bt) {
-  if (document.querySelector('.bvc')) return; S.profile = S.profile || hydrateProfile({}); initOb(); const abre = () => { S.screen = 'onboarding'; render(); };
-  if (!bvComecoMostra() || matchMedia('(prefers-reduced-motion: reduce)').matches) return abre();
-  if (typeof BVM !== 'undefined' && BVM) BVM.some(); if (typeof basSom === 'function') basSom('abre'); if (typeof basVibra === 'function') basVibra(8);
-  const r = bt.getBoundingClientRect(), cx = document.createElement('div'); cx.innerHTML = bvComecoHtml(); const el = cx.firstElementChild; el.classList.add('nasce'); document.body.append(el);
-  el.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 29px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 620, easing: 'cubic-bezier(.32, .72, 0, 1)', fill: 'backwards' })
-    .onfinish = () => { abre(); const n = document.querySelector('#view .bvc'); if (!n) { el.remove(); return; } n.classList.add('pronta'); n.addEventListener('click', () => el.remove(), { capture: true, once: true }); // a página de verdade já recebe os toques embaixo
-      setTimeout(() => { if (el.isConnected && n.isConnected) { el.classList.remove('nasce'); el.classList.add('pronta'); n.replaceWith(el); } else el.remove(); }, 500); }; // e a desenhada toma o lugar dela quando o conteúdo entrou
+  bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => { if (entra.isConnected && !document.hidden && !document.querySelector('.onb')) bvEmailAbrir(entra, true); }, 2600); }, () => {});
 }
 
 const BV_TOUR = [

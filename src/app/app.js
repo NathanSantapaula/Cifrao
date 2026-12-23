@@ -4933,7 +4933,6 @@ function basAdmHtml() {
     : `<p class="mmsg">Você está no ${BAS_NOMES.basico}. O ${BAS_NOMES.completo} e o ${BAS_NOMES.basico} completo vêm com o plano ${esc(nomePlano('investidor'))}.</p><div class="btn-row"><button class="btn" data-act="upgrade" data-plano="investidor">Conhecer o plano ${esc(nomePlano('investidor'))}</button></div>`;
   return `<section class="dr-sec"><h3>Versão do Cifrão</h3>${corpo}</section>`;
 }
-function basObHtml() { return basEscolhe() ? `<div class="bas-ob"><p class="qn">Como você quer usar o Cifrão?</p>${basAdmHtml().replace(/<\/?section[^>]*>|<h3>.*?<\/h3>/g, '')}</div>` : ''; }
 
 // ações data-act do modo Básico (chamadas pelo default do onClick em main.js)
 function basAcao(act, ds, el) {
