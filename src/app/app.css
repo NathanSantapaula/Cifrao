@@ -4773,7 +4773,7 @@ html:has(.bas-at-bar), html:has(.bas-at-bar) body { background: var(--bg) !impor
 
 /* ===== Barra de navegação configurável (Configurações › Barra de navegação) =====
    encolhe ao descer a tela; estilos Atual, Com nome e Com legenda; o Cifrão no meio com 4 abas; a caixa de inserir em gota líquida */
-.bas-tab-n, .bas-tab-meio, .bas-gota, .bas-gota-f { display: none; }
+.bas-tab-n, .bas-tab-meio { display: none; }
 body[data-ui="basico"][data-screen="app"] .tabbar { transform-origin: 50% 100%; transition: scale 320ms cubic-bezier(.3, 1.25, .5, 1), translate 320ms cubic-bezier(.3, 1.25, .5, 1) !important; }
 body.bas-nav-enc[data-ui="basico"][data-screen="app"] .tabbar { scale: .86; }
 /* encolhe em volta do centro do conjunto barra + Cifrão (o Cifrão fica 10px + 52px à direita), não só da barra */
@@ -4834,27 +4834,10 @@ body.bas-nav-mini .tabbar .bas-tab-n { display: none !important; }
 /* gota líquida: a caixa de inserir fica em cima da barra, com todas as abas à mostra */
 body.bas-nav-liq .tabbar .bas-ins { display: block !important; position: absolute; left: 50%; bottom: calc(100% + 10px); width: 62%; min-width: 170px; translate: -50% 0; z-index: 2; }
 body.bas-nav-liq .tabbar .bas-ins-b { height: 44px; font-size: 14.5px; justify-content: center; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 16px 30px -14px rgba(0, 0, 0, .75); }
-body.bas-nav-liq .tabbar .bas-gota, body.bas-nav-liq .tabbar .bas-gota-f { display: block; }
-.bas-gota-f { position: absolute; width: 0; height: 0; }
-.bas-gota { position: absolute; inset: -80px -20px 0; z-index: -1; pointer-events: none; filter: url(#bas-goo); opacity: 0; }
-.bas-gota i { position: absolute; display: block; background: var(--nb-fundo, rgb(30, 31, 38)); border-radius: 999px; }
-.bas-gota .g1 { left: 20px; right: 20px; bottom: 0; height: 58px; }
-.bas-gota .g2 { left: 50%; bottom: 4px; width: calc((100% - 40px) * .62); min-width: 170px; height: 44px; translate: -50% 0; }
 /* ao abrir Gastos ou Patrimônio: a gota estica para cima, faz o pescoço, se solta e assenta com mola; a caixa de verdade aparece no fim */
-body.bas-nav-liq .tabbar.troca .bas-gota { animation: bas-gota-vis 1050ms linear both; }
-body.bas-nav-liq .tabbar.troca .bas-gota .g2 { animation: bas-gota-sobe 1050ms cubic-bezier(.45, 0, .55, 1) both; }
-body.bas-nav-liq .tabbar.troca .bas-gota .g1 { animation: bas-gota-base 1050ms ease-in-out both; }
-body.bas-nav-liq .tabbar.troca .bas-ins { animation: bas-gota-caixa 1050ms cubic-bezier(.3, 1.3, .5, 1) both; }
-@keyframes bas-gota-vis { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes bas-gota-sobe {
-  0% { bottom: 6px; scale: .28 .55; } 12% { bottom: 12px; scale: .42 .72; } 24% { bottom: 22px; scale: .52 .9; }
-  36% { bottom: 36px; scale: .6 1.06; } 48% { bottom: 52px; scale: .72 1.1; } 58% { bottom: 64px; scale: .88 .94; }
-  68% { bottom: 71px; scale: 1.05 .88; } 78% { bottom: 69px; scale: 1.02 1.02; } 88% { bottom: 67.5px; scale: .99 1.01; } 100% { bottom: 68px; scale: 1 1; } }
-@keyframes bas-gota-base { 0% { scale: 1 1; } 30% { scale: .985 1.06; } 55% { scale: 1.01 .97; } 75%, 100% { scale: 1 1; } }
-@keyframes bas-gota-caixa { 0%, 56% { opacity: 0; scale: .86 .8; filter: blur(4px); } 72% { opacity: 1; scale: 1.04 .97; filter: blur(0); } 86% { scale: .99 1.01; } 100% { opacity: 1; scale: 1; filter: none; } }
 /* o conteúdo não fica por baixo da caixa em cima da barra */
 body.bas-nav-liq #app { padding-bottom: 70px; }
-@media (prefers-reduced-motion: reduce) { body[data-ui="basico"][data-screen="app"] .tabbar { transition: none !important; } body.bas-nav-liq .tabbar.troca :is(.bas-gota, .bas-gota .g2, .bas-ins) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { body[data-ui="basico"][data-screen="app"] .tabbar { transition: none !important; } }
 /* abas extras (Entradas, Carteira, Proventos) abertas pela barra: sem o Voltar, a barra fica */
 .bas-tela-aba [data-act="bas-voltar"] { display: none !important; }
 
@@ -4884,13 +4867,6 @@ body.bas-nav-liq #app { padding-bottom: 70px; }
 .bas-nb-mv:disabled { opacity: .25; cursor: default; }
 .bas-nb-mv:not(:disabled):active { transform: scale(.92); }
 /* volta: ao sair de Gastos ou Patrimônio a gota desce e se funde de novo na barra */
-body.bas-nav-liq-volta .tabbar :is(.bas-gota, .bas-gota-f) { display: block; }
-body.bas-nav-liq-volta .tabbar .bas-gota { animation: bas-gota-vis 620ms linear both; }
-body.bas-nav-liq-volta .tabbar .bas-gota .g2 { animation: bas-gota-desce 620ms cubic-bezier(.45, 0, .55, 1) both; }
-@keyframes bas-gota-desce {
-  0% { bottom: 68px; scale: 1 1; } 18% { bottom: 70px; scale: .96 1.03; } 36% { bottom: 60px; scale: .8 1.08; }
-  54% { bottom: 44px; scale: .66 1.06; } 72% { bottom: 24px; scale: .5 .9; } 88% { bottom: 10px; scale: .38 .7; } 100% { bottom: 4px; scale: .3 .55; } }
-@media (prefers-reduced-motion: reduce) { body.bas-nav-liq-volta .tabbar .bas-gota { display: none; } }
 #tabbar[data-estilo="rotulo"][data-n="5"] .bas-tabs button[aria-current="page"] { padding: 0 10px 0 9px; gap: 5px; } /* 5 abas: sobra mais para os ícones */
 #tabbar[data-estilo="rotulo"][data-n="5"] .bas-tabs button { padding-left: 0; padding-right: 0; }
 
@@ -4918,82 +4894,13 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 200ms cubic-bezier(.
 @keyframes bas-vt-aba2 { from { opacity: 0; transform: translateY(6px); } }
 
 /* ===== Gota líquida refeita para ficar fluida: só translate e scale (rodam na GPU, sem refazer o layout), mola suave, sem desfoque ===== */
-.bas-gota { --gy: 68px; --gh: 44px; }
-body.bas-nav-liq:not(.bas-nav-mini) .tabbar.meio .bas-gota { --gy: 64px; --gh: 52px; }
-.bas-gota { inset: -90px -10px 0; } .bas-gota .g1 { left: 10px; right: 10px; }
-.bas-gota .g2 { bottom: var(--gy); height: var(--gh); transform-origin: 50% 100%; will-change: translate, scale; }
-body.bas-nav-liq .tabbar.troca .bas-gota { animation: bas-gota-vis 900ms linear both; }
-body.bas-nav-liq .tabbar.troca .bas-gota .g2 { animation: bas-gota-sobe2 900ms both; }
-body.bas-nav-liq .tabbar.troca .bas-gota .g1 { animation: bas-gota-base 900ms ease-in-out both; }
-body.bas-nav-liq .tabbar.troca .bas-ins { animation: bas-gota-caixa2 900ms both; }
-@keyframes bas-gota-sobe2 {
-  0% { translate: -50% calc(var(--gy) - 6px); scale: .3 .55; animation-timing-function: cubic-bezier(.5, 0, .7, .4); }
-  30% { translate: -50% calc(var(--gy) * .62); scale: .5 1.08; animation-timing-function: cubic-bezier(.25, .6, .35, 1); }
-  58% { translate: -50% -4px; scale: 1.05 .9; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  76% { translate: -50% 1.5px; scale: .98 1.03; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  90% { translate: -50% -.5px; scale: 1.005 .995; }
-  100% { translate: -50% 0; scale: 1 1; } }
-@keyframes bas-gota-caixa2 { 0%, 52% { opacity: 0; scale: .9 .82; } 66% { opacity: 1; scale: 1.04 .94; animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 82% { scale: .99 1.02; } 100% { opacity: 1; scale: 1; } }
-body.bas-nav-liq-volta .tabbar .bas-gota .g2 { animation: bas-gota-desce2 560ms both; }
-@keyframes bas-gota-desce2 {
-  0% { translate: -50% 0; scale: 1 1; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  20% { translate: -50% -3px; scale: .96 1.04; animation-timing-function: cubic-bezier(.55, 0, .8, .5); }
-  100% { translate: -50% calc(var(--gy) - 6px); scale: .3 .55; } }
-@media (prefers-reduced-motion: reduce) { body.bas-nav-liq .tabbar.troca :is(.bas-gota, .bas-gota .g1, .bas-gota .g2, .bas-ins) { animation: none !important; } }
 
 /* ===== Gota líquida 3: uma gota de verdade (anima o tamanho, não estica a curva) =====
    sai: o líquido sobe da barra, puxa um fio, vira gotinha redonda, se solta, uma gotinha menor vem atrás e se junta,
    e no alto ela se espalha até virar a caixa, com um balanço. volta: o caminho inverso, caindo na barra com um respingo */
-#tabbar { --gy: 68px; --gh: 44px; --gota-cor: rgb(30, 31, 38); }
-#tabbar.meio { --gy: 67px; --gh: 46px; }
-html[data-theme="light"] #tabbar { --gota-cor: #F7F8FB; }
-#tabbar .bas-gota { inset: -100px -10px 0; --gw: max(170px, calc((100% - 20px) * .62)); }
-#tabbar .bas-gota i { background: var(--gota-cor); will-change: translate, width, height; }
-#tabbar .bas-gota .g1 { left: 50%; right: auto; bottom: 40px; width: 96px; height: 26px; translate: -50% 0; scale: 0; }
-#tabbar .bas-gota .g2 { min-width: 0; max-width: none; left: 50%; bottom: var(--gy); width: var(--gw); height: var(--gh); translate: -50% 0; scale: 1; transform-origin: 50% 100%; }
-#tabbar .bas-gota .g3 { left: 50%; bottom: var(--gy); width: 18px; height: 18px; translate: -50% 0; scale: 0; }
-body.bas-nav-liq #tabbar.troca .bas-gota { animation: bas-gt3-vis 1100ms linear both; }
-body.bas-nav-liq #tabbar.troca .bas-gota .g1 { animation: bas-gt3-base 1100ms both; }
-body.bas-nav-liq #tabbar.troca .bas-gota .g2 { animation: bas-gt3-sobe 1100ms both; }
-body.bas-nav-liq #tabbar.troca .bas-gota .g3 { animation: bas-gt3-rasto 1100ms both; }
-body.bas-nav-liq #tabbar.troca .bas-ins { animation: bas-gt3-caixa 1100ms linear both; }
-@keyframes bas-gt3-vis { 0%, 84% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes bas-gt3-caixa { 0%, 74% { opacity: 0; } 86%, 100% { opacity: 1; } }
 /* o líquido incha no topo da barra e é puxado para cima */
-@keyframes bas-gt3-base {
-  0% { scale: .3 .2; animation-timing-function: cubic-bezier(.3, .7, .4, 1); } 12% { scale: 1 1; animation-timing-function: cubic-bezier(.5, 0, .5, 1); }
-  30% { scale: .62 .7; animation-timing-function: cubic-bezier(.6, 0, .8, .4); } 44%, 100% { scale: 0; } }
-@keyframes bas-gt3-sobe {
-  0% { translate: -50% calc(var(--gy) - 20px); width: 28px; height: 26px; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  14% { translate: -50% calc(var(--gy) - 34px); width: 32px; height: 40px; animation-timing-function: cubic-bezier(.35, .1, .5, 1); }
-  32% { translate: -50% calc(var(--gy) * .42); width: 36px; height: 50px; animation-timing-function: cubic-bezier(.3, .4, .4, 1); }
-  46% { translate: -50% 5px; width: 46px; height: 44px; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  54% { translate: -50% -1px; width: 48px; height: 46px; animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
-  68% { translate: -50% 0; width: calc(var(--gw) * 1.035); height: calc(var(--gh) * .88); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  80% { width: calc(var(--gw) * .99); height: calc(var(--gh) * 1.05); animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  91% { width: calc(var(--gw) * 1.004); height: calc(var(--gh) * .99); }
-  100% { translate: -50% 0; width: var(--gw); height: var(--gh); } }
 /* a gotinha que vem atrás e se junta à de cima */
-@keyframes bas-gt3-rasto {
-  0%, 12% { translate: -50% calc(var(--gy) - 24px); scale: 0; animation-timing-function: cubic-bezier(.3, .6, .4, 1); }
-  26% { translate: -50% calc(var(--gy) - 34px); scale: 1; animation-timing-function: cubic-bezier(.35, .2, .45, 1); }
-  44% { translate: -50% calc(var(--gy) * .45); scale: .85; animation-timing-function: cubic-bezier(.5, 0, .7, .6); }
-  56% { translate: -50% 18px; scale: .5; } 62%, 100% { translate: -50% 12px; scale: 0; } }
 /* volta: a caixa se recolhe numa gota, que cai e mergulha na barra com um respingo */
-body.bas-nav-liq-volta #tabbar .bas-gota { animation: bas-gt3-vis-v 700ms linear both; }
-body.bas-nav-liq-volta #tabbar .bas-gota .g2 { animation: bas-gt3-desce 700ms both; }
-body.bas-nav-liq-volta #tabbar .bas-gota .g1 { animation: bas-gt3-respingo 700ms both; }
-body.bas-nav-liq-volta #tabbar .bas-gota .g3 { animation: none; scale: 0; }
-@keyframes bas-gt3-vis-v { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes bas-gt3-desce {
-  0% { translate: -50% 0; width: var(--gw); height: var(--gh); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
-  26% { translate: -50% -3px; width: 50px; height: 48px; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  38% { translate: -50% -5px; width: 44px; height: 46px; animation-timing-function: cubic-bezier(.55, 0, .85, .45); }
-  66% { translate: -50% calc(var(--gy) * .5); width: 34px; height: 50px; animation-timing-function: cubic-bezier(.4, .3, .6, 1); }
-  84% { translate: -50% calc(var(--gy) - 28px); width: 32px; height: 36px; animation-timing-function: cubic-bezier(.4, 0, .6, 1); }
-  100% { translate: -50% calc(var(--gy) - 14px); width: 24px; height: 14px; } }
-@keyframes bas-gt3-respingo { 0%, 70% { scale: 0; } 84% { scale: 1.05 .9; animation-timing-function: cubic-bezier(.3, .7, .4, 1); } 100% { scale: .2 .1; } }
-@media (prefers-reduced-motion: reduce) { :is(body.bas-nav-liq #tabbar.troca, body.bas-nav-liq-volta #tabbar) :is(.bas-gota, .bas-gota i, .bas-ins) { animation: none !important; } }
 
 /* ===== Gota 4: o líquido sai da própria barra =====
    a cor da gota e a da caixa são a mesma; a parte da gota sobre a barra fica escondida (só aparece o que sai da borda),
@@ -5004,30 +4911,10 @@ body.bas-nav-liq #tabbar .bas-ins-b { background: linear-gradient(var(--gota-cor
 html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b { background: linear-gradient(var(--gota-cor), var(--gota-cor)) padding-box, linear-gradient(115deg, color-mix(in srgb, var(--bas-azul-1) 85%, transparent), color-mix(in srgb, var(--bas-ciano) 70%, transparent) 50%, rgba(20, 24, 40, .1)) border-box !important; }
 /* com recorte: a borda é só a linha da forma (sem a borda original por baixo, que dobrava nas pontas) */
 body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] { background: var(--gota-cor) !important; border-color: transparent !important; }
-#tabbar .bas-gota { clip-path: inset(0 0 54px 0); }
-#tabbar.meio .bas-gota { clip-path: inset(0 0 calc(50px + var(--nb-t, 0px)) 0); }
-#tabbar .bas-gota .g1 { bottom: 34px; width: 120px; height: 40px; }
-body.bas-nav-liq #tabbar.troca { animation: bas-gt4-mola 950ms both; }
-body.bas-nav-liq #tabbar.troca .bas-gota { animation: bas-gt3-vis 950ms linear both; }
-body.bas-nav-liq #tabbar.troca .bas-gota .g1 { animation: bas-gt4-puxa 950ms both; }
-body.bas-nav-liq #tabbar.troca .bas-gota .g2 { animation: bas-gt3-sobe 950ms both; }
-body.bas-nav-liq #tabbar.troca .bas-gota .g3 { animation: bas-gt3-rasto 950ms both; }
-body.bas-nav-liq #tabbar.troca .bas-ins { animation: bas-gt3-caixa 950ms linear both; }
 /* a borda da barra é puxada para cima junto com a gota e volta com mola quando ela se solta */
-@keyframes bas-gt4-puxa {
-  0% { scale: .5 .3; animation-timing-function: cubic-bezier(.3, .6, .4, 1); } 16% { scale: 1 .9; animation-timing-function: cubic-bezier(.45, 0, .55, 1); }
-  32% { scale: .7 1.15; animation-timing-function: cubic-bezier(.6, 0, .9, .5); } 42% { scale: .45 1.2; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
-  52% { scale: 1.15 .45; animation-timing-function: cubic-bezier(.45, 0, .55, 1); } 64% { scale: .9 .62; } 76% { scale: 1.02 .5; } 100% { scale: 1 .5; } }
-@keyframes bas-gt4-mola { 0%, 40% { translate: 0 0; } 46% { translate: 0 -2.5px; } 56% { translate: 0 1.5px; } 68% { translate: 0 -.6px; } 80%, 100% { translate: 0 0; } }
 /* volta: a gota cai, a borda da barra a recebe e balança */
-body.bas-nav-liq-volta #tabbar { animation: bas-gt4-mola-v 720ms both; }
-body.bas-nav-liq-volta #tabbar .bas-gota .g1 { animation: bas-gt4-recebe 720ms both; }
-@keyframes bas-gt4-recebe { 0%, 52% { scale: .5 .5; } 70% { scale: .7 1.15; animation-timing-function: cubic-bezier(.3, .7, .4, 1); } 84% { scale: 1.12 .55; } 94% { scale: .95 .55; } 100% { scale: 1 .5; } }
-@keyframes bas-gt4-mola-v { 0%, 74% { translate: 0 0; } 80% { translate: 0 2px; } 88% { translate: 0 -1px; } 100% { translate: 0 0; } }
-@media (prefers-reduced-motion: reduce) { body.bas-nav-liq #tabbar.troca, body.bas-nav-liq-volta #tabbar { animation: none !important; } }
-#tabbar.meio .bas-gota .g1 { bottom: calc(30px + var(--nb-t, 0px)); width: 90px; } /* no meio, a gota sai do alto da elevação */
+@media (prefers-reduced-motion: reduce) { body.bas-nav-liq #tabbar.troca { animation: none !important; } }
 /* a gota só existe enquanto anima: parada, o Safari ainda a desenhava como uma borda em volta da caixa */
-body.bas-nav-liq:not(.bas-nav-liq-volta) #tabbar:not(.troca) :is(.bas-gota, .bas-gota-f) { display: none !important; }
 
 /* ===== Caixa de inserir (gota): borda fina e uniforme, brilho suave no alto e sombra que segue a forma, inclusive o recorte ===== */
 body.bas-nav-liq #tabbar .bas-ins-b { background: linear-gradient(var(--gota-cor), var(--gota-cor)) padding-box, linear-gradient(180deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1) 45%, rgba(255, 255, 255, .07)) border-box !important; box-shadow: none !important; }
@@ -5060,7 +4947,6 @@ html[data-theme="light"] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-i
 @media (prefers-reduced-motion: reduce) { body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq #tabbar .bas-ins-b::before { animation: none !important; } }
 
 /* ===== Caixa de inserir no mesmo estilo do botão Carteira (vidro com brilho da cor da aba), com o cometa girando no aro ===== */
-#tabbar { --gota-cor: rgb(26, 28, 36); } html[data-theme="light"] #tabbar { --gota-cor: #F7F8FB; }
 body.bas-nav-liq #tabbar .bas-ins-b, body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b[style*="--nb-forma"] { overflow: visible; color: #F5F5F7 !important;
   background: radial-gradient(55% 60% at 50% 115%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 26%, transparent), transparent 72%) 0 0 / 160% 100%, radial-gradient(38% 60% at 55% 0%, rgba(255, 255, 255, .12), transparent 72%),
     linear-gradient(160deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .02) 40%, transparent 60%), radial-gradient(70% 120% at 0% 0%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 18%, transparent), transparent 70%), rgba(22, 24, 30, .9) !important;
@@ -5110,11 +4996,6 @@ html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="l
 .bas-tela-aba:is([data-t="entradas"], [data-t="proventos"]) .bas-gt-folha > .bas-gt-acoes:is(.bas-en2-acoes, :has(.bas-en-bt)) + * { margin-top: 0 !important; } /* sem o botão, o primeiro bloco sobe */
 
 /* ===== Gota com a cara da barra: o começo (fio e base) tem a cor do alto da barra e o mesmo aro de luz; o corpo passa para a cor da caixa ===== */
-#tabbar { --gota-ini: rgb(43, 44, 49); --gota-aro: drop-shadow(0 -1px 0 rgba(255, 255, 255, .3)) drop-shadow(0 0 .6px rgba(255, 255, 255, .22)); }
-html[data-theme="light"] #tabbar { --gota-ini: #FFFFFF; --gota-aro: drop-shadow(0 -1px 0 #fff) drop-shadow(0 0 .6px rgba(20, 30, 70, .22)) drop-shadow(0 6px 10px rgba(20, 30, 70, .14)); }
-#tabbar .bas-gota { filter: url(#bas-goo) var(--gota-aro); }
-#tabbar .bas-gota :is(.g1, .g3) { background: var(--gota-ini); }
-#tabbar .bas-gota .g2 { background: linear-gradient(0deg, var(--gota-ini), var(--gota-cor)); }
 
 /* ===== Prévia da Barra de navegação: a barra de verdade (mesmo HTML e CSS), parada no lugar e sem toque ===== */
 .bas-nb-hero { padding: 26px 0 14px; }
@@ -6791,7 +6672,12 @@ body[data-ui="basico"] { --nb-fundo: #1C1C1E; --nb-luz: linear-gradient(180deg, 
   --nb-aro: linear-gradient(120deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .13) 26%, rgba(255, 255, 255, .11) 58%, rgba(255, 255, 255, .22) 78%, rgba(255, 255, 255, .55)); }
 html[data-theme="light"] body[data-ui="basico"] { --nb-fundo: #FAFAFA; --nb-luz: linear-gradient(180deg, #fff, transparent 60%); --nb-ic: rgba(0, 0, 0, .74);
   --nb-aro: linear-gradient(120deg, rgba(0, 0, 0, .07), rgba(0, 0, 0, .12) 40%, rgba(0, 0, 0, .1) 60%, rgba(0, 0, 0, .2)); }
-html body #tabbar { --gota-cor: var(--nb-fundo); --gota-ini: var(--nb-fundo); }
+html body #tabbar { --gota-cor: var(--nb-fundo); }
+/* saída e volta da caixa: o corpo é desenhado por gota.js no material da barra; enquanto isso a caixa só mostra o texto, que surge quando a gota se abre */
+.bas-gota { position: absolute; z-index: 1; pointer-events: none; }
+html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.gota .bas-ins-b.bas-ins-b.bas-ins-b.bas-ins-b { background: none !important; -webkit-mask: none !important; mask: none !important; animation: bas-ins-surge 420ms 210ms cubic-bezier(.22, 1, .36, 1) both !important; }
+html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.gota .bas-ins-b.bas-ins-b.bas-ins-b.bas-ins-b::before { opacity: 0; }
+@keyframes bas-ins-surge { from { opacity: 0; transform: translateY(7px) scale(.9); } }
 html[data-theme] body[data-ui="basico"][data-screen] :is(#tabbar, .bas-nb-real).tabbar { background: var(--nb-luz) padding-box, linear-gradient(var(--nb-fundo), var(--nb-fundo)) padding-box, var(--nb-aro) border-box, var(--nb-fundo) border-box !important;
   border: 1px solid transparent !important; box-shadow: inset 0 0 7px rgba(255, 255, 255, .07), 0 14px 28px -14px rgba(0, 0, 0, .55) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html[data-theme] body[data-ui="basico"][data-screen]:not(.bas-nav-mini) :is(#tabbar, .bas-nb-real).tabbar.meio[style*="--nb-forma"] { background: var(--nb-fundo) !important; box-shadow: 0 14px 28px -14px rgba(0, 0, 0, .55) !important; }
@@ -6800,7 +6686,8 @@ html[data-theme] body:not(.bas-nav-mini) :is(#tabbar, .bas-nb-real).meio[style*=
 html[data-theme] body:not(.bas-nav-mini) :is(#tabbar, .bas-nb-real).meio[style*="--nb-forma"]::after { background: var(--nb-aro) !important; }
 html[data-theme] body[data-ui="basico"] .bas-tabs button:not([aria-current="page"]):not(.sob):is(:has(> svg.bas-ic-f), *) { color: var(--nb-ic) !important; }
 html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b, html body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"] { background: var(--nb-luz), var(--nb-fundo) !important; border-color: transparent !important; box-shadow: none !important; animation: none !important; }
-html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::before, html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"]::before { background: var(--nb-aro) !important; animation: none !important; }
+html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::before, html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"]::before { background: var(--nb-cometa), var(--nb-aro) !important; animation: bas-nb-gira 5s linear infinite !important; } /* a luz na cor da aba gira sobre a borda de vidro */
+@media (prefers-reduced-motion: reduce) { html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::before, html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"]::before { animation: none !important; } }
 html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::after { display: none !important; }
 .bas-cf-modo .bas-cf-ceu { touch-action: pan-y; } /* arrastar o sol/lua de lado (basModoArrasta) sem a página rolar */
 

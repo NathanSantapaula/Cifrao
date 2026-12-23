@@ -97,18 +97,18 @@ function basicoBarra() {
   setTimeout(() => document.querySelectorAll('.bas-nb-real').forEach((t) => basNbForma(t)), 0); // prévia em Barra de navegação: mesma forma da barra
 }
 // HTML da barra; pv = prévia (sem caixa de inserir nem gota, lente parada na primeira aba)
-const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>${pv ? '' : BAS_GOTA}`;
+const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>`;
 // Cifrão no meio: a barra é uma forma só, com uma elevação suave em volta dele (arco + cantos arredondados),
 // e a caixa de inserir em cima ganha um recorte paralelo. As formas são SVG feitos na largura real e usados como máscara.
 function basNbForma(tb = document.querySelector('#tabbar')) {
   if (!tb) return; const svg = (w, h, d, linha) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${linha ? `<clipPath id='c'><path d='${d}'/></clipPath><g clip-path='url(#c)' fill='none' stroke='#000'>${[[14, .1], [8, .14], [2.6, 1]].map(([l, o]) => `<path d='${d}' stroke-width='${l}' stroke-opacity='${o}'/>`).join('')}</g>` : `<path d='${d}'/>`}</svg>`)}")`; // linha = a borda de vidro: fio de luz de 1,3 px e um halo que some para dentro, recortados na forma
-  const f = (n) => n.toFixed(2); const ins = tb.querySelector('.bas-ins-b');
-  if (!tb.classList.contains('meio') || document.body.classList.contains('bas-nav-mini')) { tb.style.removeProperty('--nb-forma'); if (ins) ins.style.removeProperty('--nb-forma'); return; }
+  const f = (n) => n.toFixed(2); const ins = tb.querySelector('.bas-ins-b'); BAS_NB_RO.observe(tb); if (ins) BAS_NB_RO.observe(ins);
+  if (!tb.classList.contains('meio') || document.body.classList.contains('bas-nav-mini')) { tb._nb = null; tb.style.removeProperty('--nb-forma'); if (ins) ins.style.removeProperty('--nb-forma'); return; }
   const W = tb.offsetWidth, H = tb.offsetHeight; if (!W) return;
   // elevação: arco de raio r centrado no Cifrão (cy abaixo do topo da barra), cantos de raio k onde encontra a linha de cima
   const fr = tb.querySelector('.bas-ia-fab').getBoundingClientRect(), tr = tb.getBoundingClientRect(), esc = tr.height / H || 1; // medido no Cifrão de verdade
   const cyL = ((fr.top + fr.bottom) / 2 - tr.top) / esc, r = fr.width / esc / 2 + 8, k = 9, T = Math.ceil(r - cyL + 2), cx = W / 2, cy = T + cyL, R = H / 2;
-  tb.style.setProperty('--nb-t', `${T + 1}px`);
+  tb.style.setProperty('--nb-t', `${T + 1}px`); tb._nb = { r, k, cy: cyL };
   const dy = cy - (T - k), dx = Math.sqrt((r + k) ** 2 - dy ** 2), px = dx * r / (r + k), py = cy - dy * r / (r + k);
   const d = `M${R} ${T}H${f(cx - dx)}A${k} ${k} 0 0 0 ${f(cx - px)} ${f(py)}A${r} ${r} 0 0 1 ${f(cx + px)} ${f(py)}A${k} ${k} 0 0 0 ${f(cx + dx)} ${T}H${W - R}A${R} ${R} 0 0 1 ${W - R} ${T + H}H${R}A${R} ${R} 0 0 1 ${R} ${T}Z`;
   tb.style.setProperty('--nb-forma', svg(W, H + T, d)); tb.style.setProperty('--nb-linha', svg(W, H + T, d, true));
@@ -121,9 +121,8 @@ function basNbForma(tb = document.querySelector('#tabbar')) {
   const d2 = `M${hr} 0H${P - hr}A${hr} ${hr} 0 0 1 ${P - hr} ${h}H${f(ex + qx)}A${k2} ${k2} 0 0 1 ${f(ex + ux)} ${f(uy)}A${r2} ${r2} 0 0 0 ${f(ex - ux)} ${f(uy)}A${k2} ${k2} 0 0 1 ${f(ex - qx)} ${h}H${hr}A${hr} ${hr} 0 0 1 ${hr} 0Z`;
   ins.style.setProperty('--nb-forma', svg(P, h, d2)); ins.style.setProperty('--nb-linha', svg(P, h, d2, true));
 }
-addEventListener('resize', () => { if (typeof basNbForma === 'function') basNbForma(); }, { passive: true });
-// gota líquida: a caixa de inserir sai da barra como líquido (duas formas unidas por um filtro gooey) e fica em cima dela
-const BAS_GOTA = '<span class="bas-gota" aria-hidden="true"><i class="g1"></i><i class="g2"></i><i class="g3"></i></span><svg class="bas-gota-f" aria-hidden="true" width="0" height="0"><filter id="bas-goo"><feGaussianBlur in="SourceGraphic" stdDeviation="6"/><feColorMatrix values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 22 -10"/></filter></svg>';
+// refaz a forma quando o tamanho de verdade muda: ao girar o iPhone, o `resize` chega antes da medida final e a forma ficava esticada
+const BAS_NB_RO = new ResizeObserver((es) => new Set(es.map((e) => e.target.closest('.tabbar'))).forEach((tb) => { if (tb) basNbForma(tb); }));
 // caixa de inserir da aba (Gastos e Patrimônio); o Início fica só com as abas
 function basInsHtml(a) {
   // Entradas e Proventos, quando estão na barra, também ganham a caixa (o botão de dentro da tela some)
@@ -138,9 +137,9 @@ function basNavMiniLigar() {
   const a0 = () => (document.querySelector('#tabbar .bas-tabs button[aria-current]') || {}).dataset?.v || '';
   const b = document.body; const tb = document.querySelector('#tabbar'); if (!tb) return;
   const L = tb._lente; tb._espera = !!(L && L.ativa()) && basBarraCf().ins !== 'liquido'; if (tb._espera) return; /* resumida: a lente chega à aba antes de a barra mudar de jeito (chegou chama de novo); na líquida a caixa entra e sai no toque, como antes */
-  const ins = !!tb.querySelector('.bas-ins'); const liq = ins && basBarraCf().ins === 'liquido'; const mini = ins && !liq; if (tb.dataset.liq === '1' && !liq) { b.classList.add('bas-nav-liq-volta'); clearTimeout(tb._lv); tb._lv = setTimeout(() => b.classList.remove('bas-nav-liq-volta'), 720); } /* a gota volta para dentro da barra */ tb.dataset.liq = liq ? '1' : ''; b.classList.toggle('bas-nav-liq', liq); const chave = `${mini}|${liq}|${mini ? a0() : ''}`;
+  const ins = !!tb.querySelector('.bas-ins'); const liq = ins && basBarraCf().ins === 'liquido'; const mini = ins && !liq; if ((tb.dataset.liq === '1') !== liq) basGota(tb, liq); /* a caixa sai da barra como líquido e volta para dentro dela (gota.js) */ tb.dataset.liq = liq ? '1' : ''; b.classList.toggle('bas-nav-liq', liq); const chave = `${mini}|${liq}|${mini ? a0() : ''}`;
   // anima só quando a barra muda de jeito ou de aba (ela é redesenhada a cada render)
-  if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.remove('abre'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), liq ? 1000 : 520); } // a gota dura ~1 s: tirar a classe antes cortava a animação
+  if (tb.dataset.estado !== chave) { tb.dataset.estado = chave; tb.classList.remove('abre'); tb.classList.add('troca'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca'), 520); }
   b.classList.toggle('bas-nav-mini', mini);
   if (!tb.dataset.mini) { tb.dataset.mini = '1';
     tb.addEventListener('click', (e) => { if (!b.classList.contains('bas-nav-mini') || !e.target.closest('.bas-tabs button')) return; e.stopPropagation(); e.preventDefault(); b.classList.remove('bas-nav-mini'); tb.classList.add('troca', 'abre'); clearTimeout(tb._tr); tb._tr = setTimeout(() => tb.classList.remove('troca', 'abre'), 520); }, true);
@@ -626,14 +625,14 @@ function basFraseSobe() {
 // o Cifrão grande, na diagonal, no topo do Início. Mora dentro do topo azul (e não no body): assim a folha dos widgets e a barra
 // sempre passam por cima dele, mesmo quando o #app ganha transform (puxar para atualizar). Enquanto ele está no topo, a bolinha fica vazia
 function basCifTopo() {
-  const n = document.querySelector('.bas-noite'); if (!n || !n.querySelector('.bas-fr')) return;
+  const n = document.querySelector('.bas-noite'); if (!n || !n.querySelector('.bas-fr')) { basCifVazia(); return; }
   let c = n.querySelector(':scope > .bas-fr-cif'); if (!c) { c = document.createElement('span'); c.className = 'bas-fr-cif'; c.setAttribute('aria-hidden', 'true'); c.innerHTML = '<span class="cifrao"></span>'; n.appendChild(c);
     c.addEventListener('click', () => { const E = ['festa', 'piscadela', 'giro', 'cambalhota', 'gelatina', 'cocegas', 'danca', 'animado', 'carinho', 'feliz'];
       try { window.Cifrao.expressao(c.firstChild, E[Math.floor(Math.random() * E.length)]); basSom('cifrao'); } catch (e) { /* ignora */ } }); }
   basCifVazia();
   if (!window.basCifTopoOn) { window.basCifTopoOn = 1; addEventListener('scroll', basCifVazia, { passive: true }); }
 }
-function basCifVazia() { const f = document.querySelector('.bas-ia-fab'); if (f && document.querySelector('.bas-noite > .bas-fr-cif') && !document.querySelector('.bas-cif-solto')) f.classList.toggle('vazia', scrollY < 90); }
+function basCifVazia() { const f = document.querySelector('.bas-ia-fab'); if (f && !document.querySelector('.bas-cif-solto')) f.classList.toggle('vazia', !!document.querySelector('.bas-noite > .bas-fr-cif') && scrollY < 90); } // fora do Início ele volta para a bolinha (a barra não é refeita na troca de aba)
 // entradas do período: lista e a nova entrada (o botão Entrou do Início abre aqui)
 // Entradas: o total do período, o mês a mês, o que é previsível, a renda passiva, cada fonte com a sua parte e leituras automáticas
 // (E.analiseRenda, a mesma análise da aba Rendas do SaaS); tocar numa fonte edita, e o + cria
