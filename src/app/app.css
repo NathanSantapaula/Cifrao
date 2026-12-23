@@ -4979,7 +4979,7 @@ html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="l
   box-shadow: inset 0 -1px 1px color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent) !important; }
 body.bas-nav-liq #tabbar .bas-ins-b::after { display: none !important; }
 /* cometa discreto: cauda curta e suave na cor da aba, ponta clara sem branco puro, volta lenta */
-#tabbar .bas-ins-b, #tabbar .bas-ins-b::before { --nb-cometa: conic-gradient(from var(--nb-ang), transparent 0deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 12%, transparent) 70deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 60%, transparent) 125deg, color-mix(in srgb, var(--bas-ciano, #4fd1ff) 55%, transparent) 145deg, transparent 162deg, transparent 360deg);
+#tabbar .bas-ins-b, #tabbar .bas-ins-b::before, #tabbar .bas-ins-b::after { --nb-cometa: conic-gradient(from var(--nb-ang), transparent 0deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 12%, transparent) 70deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 60%, transparent) 125deg, color-mix(in srgb, var(--bas-ciano, #4fd1ff) 55%, transparent) 145deg, transparent 162deg, transparent 360deg);
   --nb-base: linear-gradient(color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent), color-mix(in srgb, var(--bas-tom-1, #3b6cff) 25%, transparent)); }
 body.bas-nav-liq #tabbar .bas-ins-b::before { animation-duration: 5s !important; }
 body.bas-nav-liq #tabbar .bas-ins-b:not([style*="--nb-forma"])::before { padding: 1.5px; }
@@ -6675,8 +6675,9 @@ html[data-theme="light"] body[data-ui="basico"] { --nb-fundo: #FAFAFA; --nb-luz:
 html body #tabbar { --gota-cor: var(--nb-fundo); }
 /* saída e volta da caixa: o corpo é desenhado por gota.js no material da barra; enquanto isso a caixa só mostra o texto, que surge quando a gota se abre */
 .bas-gota { position: absolute; z-index: 1; pointer-events: none; }
+body.bas-nav-liq .tabbar#tabbar .bas-ins { width: round(62%, 2px); } /* largura inteira: a gota e a caixa caem nos mesmos pixels */
 html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.gota .bas-ins-b.bas-ins-b.bas-ins-b.bas-ins-b { background: none !important; -webkit-mask: none !important; mask: none !important; animation: bas-ins-surge 420ms 210ms cubic-bezier(.22, 1, .36, 1) both !important; }
-html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.gota .bas-ins-b.bas-ins-b.bas-ins-b.bas-ins-b::before { opacity: 0; }
+html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.gota .bas-ins-b.bas-ins-b.bas-ins-b.bas-ins-b:is(*, #tabbar *)::before, html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.gota .bas-ins-b.bas-ins-b.bas-ins-b.bas-ins-b:is(*, #tabbar *)::after { display: none !important; }
 @keyframes bas-ins-surge { from { opacity: 0; transform: translateY(7px) scale(.9); } }
 html[data-theme] body[data-ui="basico"][data-screen] :is(#tabbar, .bas-nb-real).tabbar { background: var(--nb-luz) padding-box, linear-gradient(var(--nb-fundo), var(--nb-fundo)) padding-box, var(--nb-aro) border-box, var(--nb-fundo) border-box !important;
   border: 1px solid transparent !important; box-shadow: inset 0 0 7px rgba(255, 255, 255, .07), 0 14px 28px -14px rgba(0, 0, 0, .55) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -6685,10 +6686,12 @@ html[data-theme="light"] body[data-ui="basico"][data-screen] :is(#tabbar, .bas-n
 html[data-theme] body:not(.bas-nav-mini) :is(#tabbar, .bas-nb-real).meio[style*="--nb-forma"]::before { background: var(--nb-luz), var(--nb-fundo) !important; }
 html[data-theme] body:not(.bas-nav-mini) :is(#tabbar, .bas-nb-real).meio[style*="--nb-forma"]::after { background: var(--nb-aro) !important; }
 html[data-theme] body[data-ui="basico"] .bas-tabs button:not([aria-current="page"]):not(.sob):is(:has(> svg.bas-ic-f), *) { color: var(--nb-ic) !important; }
-html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b, html body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"] { background: var(--nb-luz), var(--nb-fundo) !important; border-color: transparent !important; box-shadow: none !important; animation: none !important; }
-html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::before, html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"]::before { background: var(--nb-cometa), var(--nb-aro) !important; animation: bas-nb-gira 5s linear infinite !important; } /* a luz na cor da aba gira sobre a borda de vidro */
-@media (prefers-reduced-motion: reduce) { html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::before, html[data-theme] body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"]::before { animation: none !important; } }
-html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b::after { display: none !important; }
+html body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b, html body.bas-nav-liq:not(.bas-nav-mini) #tabbar.meio .bas-ins-b.bas-ins-b[style*="--nb-forma"] { background: var(--nb-luz), var(--nb-fundo) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; border-color: transparent !important; box-shadow: none !important; animation: none !important; }
+html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b:is(*, #tabbar *)::before { content: ""; display: block !important; position: absolute; inset: -1px !important; z-index: 1; transform: none; pointer-events: none; padding: 0; border-radius: 0; -webkit-mask: var(--nb-linha) 0 0 / 100% 100% no-repeat; mask: var(--nb-linha) 0 0 / 100% 100% no-repeat; background: var(--nb-aro) !important; animation: none !important; }
+/* a luz na cor da aba gira sobre a borda de vidro, numa camada só dela: acende aos poucos quando a caixa assenta (gota.js entrega a caixa sem ela) */
+html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b:is(*, #tabbar *)::after { content: ""; display: block !important; position: absolute; inset: -1px !important; z-index: 1; transform: none; pointer-events: none; padding: 0; border-radius: 0; -webkit-mask: var(--nb-linha) 0 0 / 100% 100% no-repeat; mask: var(--nb-linha) 0 0 / 100% 100% no-repeat; background: var(--nb-cometa); animation: bas-nb-gira 5s linear infinite, bas-ins-acende 900ms ease-out both; }
+@keyframes bas-ins-acende { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b:is(*, #tabbar *)::after { animation: none; } }
 .bas-cf-modo .bas-cf-ceu { touch-action: pan-y; } /* arrastar o sol/lua de lado (basModoArrasta) sem a página rolar */
 
 /* ===== Chave do Modo escuro: um só --p (0 = dia, 1 = noite) comanda o céu, as nuvens, as estrelas e o astro.

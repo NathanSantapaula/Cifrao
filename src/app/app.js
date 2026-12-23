@@ -103,11 +103,11 @@ const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.
 function basNbForma(tb = document.querySelector('#tabbar')) {
   if (!tb) return; const svg = (w, h, d, linha) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${linha ? `<clipPath id='c'><path d='${d}'/></clipPath><g clip-path='url(#c)' fill='none' stroke='#000'>${[[14, .1], [8, .14], [2.6, 1]].map(([l, o]) => `<path d='${d}' stroke-width='${l}' stroke-opacity='${o}'/>`).join('')}</g>` : `<path d='${d}'/>`}</svg>`)}")`; // linha = a borda de vidro: fio de luz de 1,3 px e um halo que some para dentro, recortados na forma
   const f = (n) => n.toFixed(2); const ins = tb.querySelector('.bas-ins-b'); BAS_NB_RO.observe(tb); if (ins) BAS_NB_RO.observe(ins);
-  if (!tb.classList.contains('meio') || document.body.classList.contains('bas-nav-mini')) { tb._nb = null; tb.style.removeProperty('--nb-forma'); if (ins) ins.style.removeProperty('--nb-forma'); return; }
+  if (!tb.classList.contains('meio') || document.body.classList.contains('bas-nav-mini')) { tb._nb = null; tb.style.removeProperty('--nb-forma'); if (ins) { const P = ins.offsetWidth, h = ins.offsetHeight, a = h / 2, d = `M${a} 0H${P - a}A${a} ${a} 0 0 1 ${P - a} ${h}H${a}A${a} ${a} 0 0 1 ${a} 0Z`; ins.style.setProperty('--nb-forma', 'none'); ins.style.setProperty('--nb-linha', svg(P, h, d, true)); } return; } // sem a elevação, a caixa é uma pílula lisa com a mesma borda de vidro
   const W = tb.offsetWidth, H = tb.offsetHeight; if (!W) return;
   // elevação: arco de raio r centrado no Cifrão (cy abaixo do topo da barra), cantos de raio k onde encontra a linha de cima
-  const fr = tb.querySelector('.bas-ia-fab').getBoundingClientRect(), tr = tb.getBoundingClientRect(), esc = tr.height / H || 1; // medido no Cifrão de verdade
-  const cyL = ((fr.top + fr.bottom) / 2 - tr.top) / esc, r = fr.width / esc / 2 + 8, k = 9, T = Math.ceil(r - cyL + 2), cx = W / 2, cy = T + cyL, R = H / 2;
+  const fab = tb.querySelector('.bas-ia-fab'), fr = fab.getBoundingClientRect(), tr = tb.getBoundingClientRect(), esc = tr.height / H || 1; // medido no Cifrão de verdade
+  const cyL = ((fr.top + fr.bottom) / 2 - tr.top) / esc, r = fab.offsetWidth / 2 + 8 /* o tamanho sem as animações da bolinha, que mudavam o recorte no meio do caminho */, k = 9, T = Math.ceil(r - cyL + 2), cx = W / 2, cy = T + cyL, R = H / 2;
   tb.style.setProperty('--nb-t', `${T + 1}px`); tb._nb = { r, k, cy: cyL };
   const dy = cy - (T - k), dx = Math.sqrt((r + k) ** 2 - dy ** 2), px = dx * r / (r + k), py = cy - dy * r / (r + k);
   const d = `M${R} ${T}H${f(cx - dx)}A${k} ${k} 0 0 0 ${f(cx - px)} ${f(py)}A${r} ${r} 0 0 1 ${f(cx + px)} ${f(py)}A${k} ${k} 0 0 0 ${f(cx + dx)} ${T}H${W - R}A${R} ${R} 0 0 1 ${W - R} ${T + H}H${R}A${R} ${R} 0 0 1 ${R} ${T}Z`;
