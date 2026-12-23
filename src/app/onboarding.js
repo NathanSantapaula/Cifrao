@@ -1,361 +1,266 @@
-/* Onboarding: do mapa financeiro à compra. Vale para quem toca em "Descobrir meu plano" (ainda sem conta) e para quem acabou de criar uma.
-   A ideia: um mapa das finanças que se revela. A pessoa diz o que quer resolver (gastos, patrimônio, investimentos, um sonho), o que atrapalha,
-   quanto entra e sai, o que já tem e como lida com risco; o app devolve quanto ela terá em 10 anos no ritmo de hoje e com um pouco mais. Uma névoa
-   azul cobre a tela, abre um pouco a cada resposta e se rompe quando a pessoa segura o selo para firmar o plano: do outro lado está o mapa.
-   No fim vem a oferta; quem não tem conta cria uma ali (bvEmailAbrir) e segue direto para o pagamento. Sonho só aparece para quem marcou "Realizar um sonho".
-   Os objetos são os 3D do app: o vivo (sonhos-3d.js) na vitrine de sonhos e no mapa; no resto, a imagem dele (assets/img/o3).
+/* Onboarding: uma conversa com o Cifrão, do primeiro "Oi" à compra. Vale para quem toca em "Descobrir meu plano" (ainda sem conta) e para quem acabou de criar uma.
+   A ideia: ele fala pelo dinheiro da pessoa. É gigante, sai pelo canto da tela, digita o que diz e muda com o que ouve: quanto mais dinheiro fica com ela, mais inteiro ele é.
+   Conta quanto vai passar por ela em 10 anos e quanto fica (e se desfaz), refaz-se quando ela deixa ficar mais, fecha um acordo, pede para enxergar os bancos,
+   monta o app dela na frente dela e mostra o que falta destravar. Quem não tem conta cria uma ali (bvEmailAbrir) e segue para o pagamento.
+   Regras da tela (pedido do Nathan): ele espia inclinado pela borda, texto e controles embaixo, fundo quase preto com a luz vindo dele; uma frase curta por vez, sem subtítulo, sem barra de progresso e sem botão de voltar à vista (voltar = arrastar para a direita, Esc ou o botão do leitor de tela).
+   O corpo, o clima e a luz são da cena (onboarding-cena.js); aqui ficam o roteiro (ONB_PASSOS), a digitação e os controles.
    Respostas em S.ob (core.js: obGuarda guarda no aparelho, initOb traz de volta, finishOb grava no perfil). Cálculo em E.mapaFinanceiro (testado).
    A tela (ONB.el) é uma só e sobrevive ao render(): onboardingHtml desenha só o lugar e onbLigar, no drawAll, põe a tela nele.
-   Dois atores também não são refeitos: o Cifrão (cif) e o objeto 3D do que ela quer resolver (obj). Cada passo marca o lugar deles com <i data-ator>, e eles vão até lá.
-   Com S.ob.quiz, a mesma tela faz só o teste de perfil de investidor (refazerPerfil, em painel.js). */
+   O teste de perfil de investidor não faz parte dele: com S.ob.quiz, a mesma conversa faz só o teste (refazerPerfil, em painel.js). */
 'use strict';
-// tipo: [nome no cartão, "sua viagem", "minha viagem", feminino, "Quanto..." (custa ou juntar), [mínimo, sugerido, máximo] em reais]
-const ONB_SONHOS = {
-  imovel: ['Casa própria', 'sua casa', 'minha casa', 1, 'custa', [50000, 400000, 5e6]], viagem: ['Viagem', 'sua viagem', 'minha viagem', 1, 'custa', [2000, 15000, 3e5]],
-  independencia: ['Liberdade financeira', 'sua liberdade', 'minha liberdade', 1, 'juntar', [1e5, 1e6, 2e7]], carro: ['Carro', 'seu carro', 'meu carro', 0, 'custa', [10000, 80000, 1e6]],
-  casamento: ['Casamento', 'seu casamento', 'meu casamento', 0, 'custa', [5000, 50000, 1e6]], negocio: ['Negócio próprio', 'seu negócio', 'meu negócio', 0, 'custa', [5000, 80000, 3e6]],
-  filhos: ['Filhos', 'o futuro dos seus filhos', 'o futuro dos meus filhos', 0, 'juntar', [10000, 200000, 3e6]], aposentadoria: ['Aposentadoria', 'sua aposentadoria', 'minha aposentadoria', 1, 'juntar', [1e5, 1e6, 2e7]],
-  educacao: ['Estudos', 'seu curso', 'meu curso', 0, 'custa', [2000, 50000, 1e6]], reserva: ['Reserva de emergência', 'sua reserva', 'minha reserva', 1, 'juntar', [2000, 20000, 5e5]] };
-// o que resolver primeiro: [título, detalhe, objeto 3D]
-const ONB_FOCOS = { gastos: ['Organizar meus gastos', 'Saber para onde vai', 'reserva'], patrimonio: ['Ver meu patrimônio', 'Tudo num lugar só', 'reserva-cofre'],
-  investir: ['Investir melhor', 'Com o meu perfil', 'independencia-grafico'], sonho: ['Realizar um sonho', 'Com data para chegar', 'viagem'] };
-const ONB_PESA = ['Moradia', 'Mercado', 'Delivery', 'Transporte', 'Parcelas', 'Lazer', 'Compras', 'Assinaturas'];
-const ONB_RISCO = [0, 2, 3]; // perguntas do teste de perfil (E.QUIZ) feitas aqui: prazo, reação a uma queda e experiência; o teste inteiro continua no Perfil
-// o que atrapalha: [resposta, o que o Cifrão devolve no passo seguinte, plano que resolve, título e motivo da oferta]
+// o que acontece com o dinheiro: [resposta dela, o que ele responde, plano que resolve, a linha da oferta]
 const ONB_TRAVAS = {
-  gasto: ['O dinheiro some e eu não vejo onde', 'Então eu começo por aí: mostrar para onde vai cada real.', 'investidor', 'Nunca mais pergunte para onde foi o dinheiro', 'Você disse que o dinheiro some. Com os bancos conectados, cada gasto aparece sozinho.'],
-  sobra: ['Nunca sobra para guardar', 'Quando o dinheiro tem destino, sobrar fica mais fácil.', 'investidor', 'Faça sobrar para o que importa', 'Você disse que nunca sobra. Vendo tudo junto, dá para achar de onde sai o valor do seu plano.'],
-  para: ['Começo a controlar e paro', 'Planilha depende de você lembrar. Eu não.', 'investidor', 'Desta vez, não depende de você lembrar', 'Você disse que começa e para. Com os bancos conectados, o controle continua sem você anotar.'],
-  onde: ['Guardo, mas não sei onde investir', 'Guardar você já sabe. Falta direção, e isso se resolve.', 'completo', 'Direção para o dinheiro que você já guarda', 'Você disse que falta direção. Na Assessoria, a carteira é montada com você e revisada de perto.'] };
-const ONB_RET = 8; // hipótese conservadora do rendimento, em % ao ano: quem ainda não fez o teste de perfil não recebe projeção otimista
+  gasto: ['Some e eu nem vejo', 'Eu sei. Eu *sumo* rápido.', 'investidor', 'Nenhum gasto some de novo.'],
+  sobra: ['Paga as contas e acaba', 'Falta alguém me dar um *destino*.', 'investidor', 'Tudo à vista, para sobrar todo mês.'],
+  para: ['Começo a cuidar e paro', 'Desta vez, *eu* cuido.', 'investidor', 'Funciona mesmo quando você esquece.'],
+  onde: ['Fica parado', 'Parado, eu *não cresço*.', 'completo', 'Seu dinheiro sai do lugar.'] };
+// para quê: [rótulo, objeto 3D, "o seu..." no app montado]
+const ONB_QUERO = { calma: ['Ter calma', 'reserva', 'Sua reserva'], casa: ['Minha casa', 'imovel', 'Sua casa'], viagem: ['Viajar', 'viagem', 'Sua viagem'], livre: ['Ser livre', 'independencia', 'Sua liberdade'], familia: ['Minha família', 'filhos', 'Sua família'] };
+const ONB_BANCOS = ['nubank', 'itau', 'inter', 'bradesco', 'santander', 'bb', 'caixa', 'c6', 'picpay', 'mercadopago', 'btg', 'xp'];
+const ONB_RET = 8; // hipótese conservadora do rendimento, em % ao ano
 const ONB_CURVA = 'cubic-bezier(.22, 1, .32, 1)';
 let ONB = null;
+const ONB_PAROU = {}; // a conversa mudou de rumo no meio de uma fala (voltar, sair): quem esperava para aqui
 const onbImg = (k) => `assets/img/o3/${k}.png?v=4`;
 const onbCalmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const onbLargo = () => innerWidth >= 900;
 const onbSom = (n, x) => { if (typeof basSom === 'function') basSom(n, 0, x); };
 const onbVibra = (ms) => { if (typeof basVibra === 'function') basVibra(ms); };
-const onbSonho = () => ONB_SONHOS[S.ob.sonho] || ONB_SONHOS.viagem;
-const onbValor = () => +obObj(S.ob).valor || 0;
-const onbQuer = (f) => (S.ob.focos || []).includes(f);
-const onbObjeto = () => (S.ob.sonho && ((S.ob.focos || [])[0] === 'sonho' || ['sonho', 'valor'].includes(S.ob.passo)) ? S.ob.sonho : (ONB_FOCOS[(S.ob.focos || [])[0]] || ONB_FOCOS.gastos)[2]);
-const onbMapa = () => E.mapaFinanceiro({ valor: onbQuer('sonho') ? onbValor() : 0, patrimonio: S.ob.patrimonio, hoje: S.ob.hoje, renda: S.ob.renda, retorno: ONB_RET });
-const onbMil = (v) => (v >= 1e6 ? `R$ ${String(+(v / 1e6).toFixed(1)).replace('.', ',')} ${v >= 1.95e6 ? 'milhões' : 'milhão'}` : v >= 10000 ? `R$ ${nf0(v / 1000)} mil` : onbR(v));
-const onbData = (n) => { const d = new Date(); const m = d.getMonth() + n; return { ano: d.getFullYear() + Math.floor(m / 12), mes: m % 12 }; };
-const onbDataTxt = (n) => { const d = onbData(n); return `${MES_LONGO[d.mes].toLowerCase()} de ${d.ano}`; };
-const onbTempo = (n, tudo) => { const a = Math.floor(n / 12), m = n % 12; const A = a ? `${a} ${a === 1 ? 'ano' : 'anos'}` : '', M = m ? `${m} ${m === 1 ? 'mês' : 'meses'}` : ''; return (a >= 3 && !tudo) || !M ? A || M : A ? `${A} e ${M}` : M; };
-// quanto do trabalho da pessoa um valor custa (220 horas por mês, dias de 8 horas)
-const onbTrabalho = (v) => { const h = v / (S.ob.renda / 220); if (h < 1) return `${Math.max(1, Math.round(h * 60))} min`; if (h < 8) { const m = Math.round((h % 1) * 60); return m === 60 ? `${Math.floor(h) + 1}h` : `${Math.floor(h)}h${m ? String(m).padStart(2, '0') : ''}`; }
-  if (h < 220) { const d = Math.round(h / 8); return `${d} ${d === 1 ? 'dia' : 'dias'}`; } const m = Math.round(h / 220); return m < 24 ? `${m} ${m === 1 ? 'mês' : 'meses'}` : `${Math.round(m / 12)} anos`; };
-
-/* ---------- respostas (S.ob) ---------- */
-const obObj = (o) => (o.objs[0] = o.objs[0] || { tipo: 'viagem', nome: '', valor: '', ano: NOW_Y + 5 });
-function obObjetivosFinais(o) { const g = obObj(o); return E.normObjetivos({ objetivos: (o.focos || []).includes('sonho') && +g.valor > 0 ? [{ id: uid(), tipo: g.tipo, nome: g.nome || '', valor: +g.valor, ano: +g.ano || null, pct: 100 }] : [] }, uid); }
-
-/* ---------- passos ---------- */
-const onbRisco = (k, i) => ({ id: 'risco' + i, nev: .68 - i * .04, html: () => onbPergunta(E.QUIZ[k].q, i ? '' : `${obPn(S.ob) ? `${obPn(S.ob)}, a` : 'A'}gora o seu jeito de investir. São só três.`) + onbOpcoes(E.QUIZ[k].o.map(([t], n) => [String(n), t]), S.ob.resp[k] == null ? '' : String(S.ob.resp[k])),
-  escolhe: (v) => { S.ob.resp[k] = +v; if (i === ONB_RISCO.length - 1) S.ob.perfil = E.scorePerfil(S.ob.resp); } });
-const ONB_PASSOS = [
-  { id: 'foco', nev: 0, html: onbFocoHtml, botao: 'Montar meu mapa', nota: 'Dois minutos. Sem criar conta agora.', liga: onbFocoVe, ok: () => (S.ob.focos || []).length > 0 },
-  { id: 'trava', nev: .96, html: () => onbPergunta('O que mais atrapalha hoje?', 'Escolha o que mais pesa. Eu começo por aí.', false, true) + onbOpcoes(Object.entries(ONB_TRAVAS).map(([k, t]) => [k, t[0]]), S.ob.trava), escolhe: (v) => { S.ob.trava = v; } },
-  { id: 'nome', nev: .93, pula: () => !!(S.profile && S.profile.nome) && !S.ob.pediuNome, html: () => onbPergunta('Como posso te chamar?', (ONB_TRAVAS[S.ob.trava] || [])[1]) +
-      `<div class="onb-campo"><input data-onb-nome type="text" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" maxlength="40" placeholder="Seu nome" aria-label="Seu nome" value="${esc(S.ob.nome || '')}"></div>`,
-    botao: 'Continuar', liga: onbNomeLiga, ok: () => { const v = ONB.el.querySelector('[data-onb-nome]').value.trim(); if (v.length < 2) return false; S.ob.nome = v; S.ob.pediuNome = 1; return true; } },
-  { id: 'renda', nev: .9, html: () => onbPergunta(`${obPn(S.ob) ? `${obPn(S.ob)}, quanto` : 'Quanto'} entra por mês?`, 'Pode arredondar. É só para montar o seu mapa.') + onbRegua('renda'), botao: 'Continuar', pular: ['Prefiro não dizer', () => { S.ob.renda = 0; }],
-    regua: () => ({ lista: onbFaixas([1000, 10000, 250], [10000, 30000, 1000], [30000, 200000, 5000]), v: +S.ob.renda || 5000, usa: (v) => { S.ob.renda = v; } }) },
-  { id: 'gastos', nev: .86, pula: () => !(S.ob.renda > 0), html: () => onbPergunta('E quanto sai?', 'Conte tudo: contas, cartão e dia a dia.') + onbRegua('gastos') + '<div class="onb-vidro onb-div"><div class="onb-div-b"><i></i><b></b></div><p><span><small>Sai</small><b class="s"></b></span><span><small class="t"></small><b class="f"></b></span></p></div>', botao: 'Continuar',
-    regua: () => { const r = S.ob.renda, st = E.degraus(10, 1e6).find((x) => /^(1|2|25|5)0*$/.test(x) && x >= r / 80) || 10; return { lista: Array.from({ length: Math.ceil(r * 1.3 / st) + 1 }, (_, i) => i * st), v: S.ob.gastos == null ? Math.round(r * .85 / st) * st : +S.ob.gastos, usa: onbGastosMuda }; } },
-  { id: 'pesa', nev: .82, html: () => onbPergunta('Onde o dinheiro mais vai?', 'Escolha até três.') + `<div class="onb-pesa">${ONB_PESA.map((n) => `<button type="button" role="checkbox" aria-checked="${(S.ob.pesa || []).includes(n)}" class="onb-op" data-onb="pesa" data-v="${n}">${typeof basCatIc === 'function' ? `<span class="ic" aria-hidden="true">${basCatIc({ Delivery: 'Restaurante', Parcelas: 'Contas' }[n] || n)}</span>` : ''}<span>${n}</span></button>`).join('')}</div>`, botao: 'Continuar' },
-  { id: 'hora', nev: .8, pula: () => !(S.ob.renda > 0), html: onbHoraHtml, botao: 'Faz sentido', liga: onbHoraLiga },
-  { id: 'hoje', nev: .78, pula: () => S.ob.renda > 0, html: () => onbPergunta('Quanto você guarda por mês hoje?', 'O valor de um mês comum, sem cobrança.') + onbRegua('hoje'), botao: 'Continuar',
-    regua: () => ({ lista: [0].concat(E.degraus(50, 5e4)), v: +S.ob.hoje || 0, zero: 'Ainda não consigo', usa: (v) => { S.ob.hoje = v; } }) },
-  { id: 'guardado', nev: .74, html: () => onbPergunta('Quanto você tem hoje?', 'Some contas, poupança e investimentos. É o seu patrimônio de partida.') + onbRegua('guardado'), botao: 'Continuar',
-    regua: () => ({ lista: [0].concat(E.degraus(100, 5e6)), v: +S.ob.patrimonio || 0, zero: 'Começando do zero', usa: (v) => { S.ob.patrimonio = v; } }) },
-].concat(ONB_RISCO.map(onbRisco), [
-  { id: 'sonho', nev: .9, pula: () => !onbQuer('sonho'), html: onbSonhoHtml, liga: onbSonhoLiga, botao: ' ' },
-  { id: 'valor', nev: .6, pula: () => !onbQuer('sonho'), html: () => { const s = onbSonho(); return onbPergunta(s[4] === 'custa' ? `Quanto custa ${onbComArtigo()}?` : `Quanto juntar para ${onbComArtigo()}?`, 'Um valor aproximado já serve.', false, true) + onbRegua('valor'); },
-    botao: 'Ver onde eu chego', regua: () => { const [a, b, c] = onbSonho()[5]; return { lista: E.degraus(a, c), v: onbValor() || b, usa: (v) => { obObj(S.ob).valor = v; } }; }, ok: () => onbValor() > 0 },
-  { id: 'ma', nev: .97, html: onbMaHtml, botao: 'Quero mudar isso', liga: onbMaLiga },
-  { id: 'boa', nev: .5, html: onbBoaHtml, botao: 'Esse é o meu ritmo', regua: () => { const P = onbMapa(); return { lista: P.lista, v: P.lista.includes(+S.ob.metaAporte) ? +S.ob.metaAporte : P.sugerido, usa: onbBoaMuda }; } },
-  { id: 'firma', nev: .8, html: onbFirmaHtml, liga: onbFirmaLiga },
-  { id: 'mapa', nev: 0, limpo: true, html: onbMapaHtml, botao: 'Ver como chegar lá', liga: (el) => { onbSom('conquista'); const p = el.querySelector('.onb-3d'); onb3d(p, onbObjeto(), () => p.classList.add('vivo')); } },
-  { id: 'oferta', nev: 0, limpo: true, html: onbOfertaHtml, liga: onbOfertaLiga },
-]);
-const ONB_QUIZ = E.QUIZ.map((q, k) => ({ id: 'q' + k, html: () => onbPergunta(q.q, k ? '' : 'Sete perguntas rápidas. Não há resposta certa.') + onbOpcoes(q.o.map(([t], i) => [String(i), t]), S.ob.resp[k] == null ? '' : String(S.ob.resp[k])), escolhe: (v) => { S.ob.resp[k] = +v; } }))
-  .concat([{ id: 'perfil', html: () => { const pf = E.PERFIS[(S.ob.perfil = E.scorePerfil(S.ob.resp)).resultado]; return onbPergunta(`Seu perfil é ${pf.nome.toLowerCase()}`, pf.desc) +
-    `<div class="onb-vidro onb-pf"><div class="onb-pf-b" role="img" aria-label="Referência: ${pf.alvo.rendaFixa}% renda fixa e ${pf.alvo.bolsa}% renda variável"><i style="flex:${pf.alvo.rendaFixa}"></i><b style="flex:${pf.alvo.bolsa}"></b></div><p><span>Renda fixa <b>${pf.alvo.rendaFixa}%</b></span><span>Renda variável <b>${pf.alvo.bolsa}%</b></span></p></div><p class="onb-nota">Questionário simplificado. Não substitui a análise de adequação da assessoria.</p>`; }, botao: 'Salvar meu perfil', ok: () => { onbPerfilSalva(); return false; } }]);
-const onbLista = () => (S.ob.quiz ? ONB_QUIZ : ONB_PASSOS);
+const nf0 = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+const onbR = (v) => 'R$ ' + nf0(v); // aqui o olho não vale: são os números que a pessoa acabou de escolher
+const onbMil = (v) => (v >= 999500 ? `R$ ${String(+(v / 1e6).toFixed(1)).replace('.', ',')} ${v >= 1.95e6 ? 'milhões' : 'milhão'}` : v >= 10000 ? `R$ ${nf0(v / 1000)} mil` : onbR(v));
+const onbMapa = () => E.mapaFinanceiro({ valor: 0, patrimonio: S.ob.patrimonio, hoje: S.ob.hoje, renda: S.ob.renda, retorno: ONB_RET });
+// quanto do trabalho da pessoa um valor custa (220 horas por mês)
+const onbTrabalho = (v) => { const h = v / (S.ob.renda / 220); return h < 1 ? `${Math.max(1, Math.round(h * 60))} minutos` : h < 1.5 ? '1 hora' : `${Math.round(h)} horas`; };
 const obPn = (o) => String(o.nome || '').trim().split(/\s+/)[0] || '';
-const onbComArtigo = () => { const s = onbSonho(); return S.ob.sonho === 'filhos' ? s[1] : `${s[3] ? 'a' : 'o'} ${s[1]}`; };
 
-const onbMinha = () => { const s = onbSonho(); return S.ob.sonho === 'filhos' ? s[2] : `${s[3] ? 'a' : 'o'} ${s[2]}`; };
+/* ---------- onde ele fica: inclinado no canto, no tamanho em que dá para entender a forma dele inteira (posição escolhida pelo Nathan: `espia`).
+   Não repete lugar tela após tela e não aparece em todas: sai de cena (`fora`) quando o foco são os objetos, os bancos ou o celular montado.
+   x em meias larguras da tela, y em unidades da cena (a tela tem 3,2 de altura), s = tamanho. [celular, computador] ---------- */
+const ONB_POSE = {
+  fora: [{ x: 2.2, y: 1.05, s: .74, ry: -.7, rx: .05, rz: 1.1 }, { x: 1.4, y: .5, s: 1.1, ry: -.7, rx: .05, rz: 1 }],
+  espia: [{ x: .7, y: .82, s: .73, ry: -.16, rx: .05, rz: .56 }, { x: .62, y: .16, s: 1.12, ry: -.16, rx: .04, rz: .5 }],
+  oi: [{ x: .08, y: .5, s: .92, ry: -.08, rx: .04, rz: .1 }, { x: .5, y: 0, s: 1.24, ry: -.1, rx: .03, rz: .12 }], // de frente, inteiro
+  outro: [{ x: -.5, y: .84, s: .72, ry: .16, rx: .05, rz: -.42 }, { x: .4, y: .3, s: 1.02, ry: .06, rx: .04, rz: -.3 }], // do outro lado
+  timido: [{ x: .98, y: .74, s: .73, ry: -.34, rx: .04, rz: .78 }, { x: .82, y: .1, s: 1.12, ry: -.32, rx: .04, rz: .7 }], // recua
+  centro: [{ x: .2, y: .62, s: .86, ry: -.1, rx: .04, rz: .22 }, { x: .5, y: .05, s: 1.24, ry: -.12, rx: .03, rz: .22 }],
+  cai: [{ x: .06, y: .5, s: .98, ry: -.1, rx: 0, rz: .12 }, { x: .5, y: 0, s: 1.3, ry: -.12, rx: 0, rz: .12 }],
+  atras: [{ x: .94, y: .84, s: .86, ry: -.26, rx: .05, rz: .54 }, { x: .84, y: .42, s: .98, ry: -.2, rx: .04, rz: .56 }],
+};
+const onbLugar = (n) => { const p = ONB_POSE[n][+onbLargo()]; return innerHeight < 720 && !onbLargo() ? Object.assign({}, p, { y: p.y + .1, s: p.s * .9 }) : p; }; // tela baixa: menor e mais alto, para o braço não passar atrás da fala
+const onbPose = (n, k) => ONB.cena.pose(onbLugar(n), k);
 
-/* ---------- peças ---------- */
-const onbPergunta = (t, sub, cru, entre) => `<div class="onb-q">${entre ? '<div class="onb-entre"><i class="onb-lug" data-ator="cif"></i><span></span><i class="onb-lug" data-ator="obj"></i></div>' : '<i class="onb-lug" data-ator="cif"></i>'}<h1 tabindex="-1">${esc(t)}</h1>${sub ? `<p>${cru ? sub : esc(sub)}</p>` : ''}</div>`;
-const onbOpcoes = (L, sel) => `<div class="onb-ops" role="radiogroup">${L.map(([v, t]) => `<button type="button" role="radio" aria-checked="${v === sel}" class="onb-op" data-onb="escolhe" data-v="${v}"><span>${esc(t)}</span><i aria-hidden="true">${I.check}</i></button>`).join('')}</div>`;
-const onbRegua = (k) => `<div class="onb-rg"><label class="onb-num"><small>R$</small><input inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="Valor em reais" data-k="${k}"></label><span class="onb-zero"></span>
-  <div class="onb-tr" role="slider" tabindex="0" aria-label="Arraste para mudar o valor"><div class="onb-tk"></div></div></div>`;
+/* ---------- roteiro: cada passo fala, pede e guarda ---------- */
+const ONB_PASSOS = [
+  { id: 'oi', faz: async (c) => { const C = ONB.cena, n = obPn(S.ob); C.ja(ONB_POSE.fora[+onbLargo()]); C.expr('dormindo'); C.clima('fundo', 1, .9); await c.pausa(500); onbSom('ab-sobe'); onbPose('oi', 11); await c.pausa(1250); C.expr('surpreso'); onbSom('cifrao'); C.salta(.6); await c.pausa(650);
+    C.expr('calmo'); C.clima('azul'); await c.diz(n && S.user ? `Oi, ${n}.` : 'Oi.'); await c.pausa(620); onbPose('espia', 14); await c.diz('Eu sou o *Cifrão*.'); await c.pausa(800); await c.diz('Hoje eu falo pelo *seu dinheiro*.'); await c.pausa(1150); } },
+  { id: 'nome', pula: () => !!(S.profile && S.profile.nome) && !S.ob.pediuNome, faz: async (c) => { onbPose('espia'); ONB.cena.expr('curioso'); await c.diz('Como eu te chamo?'); S.ob.nome = await c.campo(); S.ob.pediuNome = 1; ONB.cena.expr('feliz'); ONB.cena.salta(); onbSom('bom'); await c.diz(`Prazer, *${obPn(S.ob)}*.`); await c.pausa(900); } },
+  { id: 'trava', faz: async (c) => { onbPose('outro'); ONB.cena.expr('atento'); await c.diz('Quando eu chego na sua conta, *o\u00a0que acontece?*'); S.ob.trava = await c.opcoes(Object.entries(ONB_TRAVAS).map(([k, t]) => [k, t[0]])); onbPose('timido'); ONB.cena.expr('serio'); await c.diz(ONB_TRAVAS[S.ob.trava][1]); await c.pausa(1250); } },
+  { id: 'renda', faz: async (c) => { onbPose('espia'); ONB.cena.expr('calmo'); await c.diz('Quanto de mim *chega* todo mês?'); await c.regua({ lista: onbFaixas([1000, 10000, 250], [10000, 30000, 1000], [30000, 200000, 5000]), v: +S.ob.renda || 5000, min: 100, usa: (v) => { S.ob.renda = v; }, mes: 1 }, ['Prefiro não dizer', () => { S.ob.renda = 0; }]); } },
+  { id: 'fica', faz: async (c) => { onbPose('centro'); ONB.cena.expr('curioso'); const r = S.ob.renda; await c.diz('E quanto *fica* com você?');
+    const st = r ? E.degraus(10, 1e6).find((x) => /^(1|2|25|5)0*$/.test(x) && x >= r / 60) || 10 : 0;
+    await c.regua({ lista: r ? Array.from({ length: Math.floor(r * .9 / st) + 1 }, (_, i) => i * st) : [0].concat(E.degraus(50, 5e4)), v: S.ob.hoje == null || S.ob.hoje === '' ? (r ? Math.round(r * .15 / st) * st : 0) : +S.ob.hoje, zero: 'Nada, por enquanto', mes: 1, usa: (v) => { S.ob.hoje = v; if (r) S.ob.gastos = Math.max(0, r - v); const f = Math.min(1, v / ((r || 6000) * .3)); ONB.cena.some((1 - f) * .56, 5); ONB.cena.expr(f < .12 ? 'triste' : f > .75 ? 'feliz' : 'curioso'); } }); ONB.cena.some(0); } },
+  { id: 'guardado', faz: async (c) => { onbPose('outro'); ONB.cena.some(0); ONB.cena.expr('calmo'); await c.diz('E já tem algo *guardado?*'); await c.regua({ lista: [0].concat(E.degraus(100, 5e6)), v: +S.ob.patrimonio || 0, zero: 'Começando do zero', usa: (v) => { S.ob.patrimonio = v; } }); } },
+  { id: 'quero', faz: async (c) => { onbPose('fora', 16); ONB.cena.expr('atento'); await c.diz('E você me quer *para quê?*'); S.ob.quero = await c.objetos(); S.ob.focos = [S.ob.quero]; onbPose('centro'); ONB.cena.expr('feliz'); ONB.cena.salta(); await c.diz('Gostei.'); await c.pausa(800); } },
+  { id: 'verdade', faz: onbVerdade },
+  { id: 'virada', faz: onbVirada },
+  { id: 'acordo', faz: async (c) => { onbPose('oi', 16); ONB.cena.clima('azul'); ONB.cena.some(0); ONB.cena.expr('calmo'); await c.diz(`${obPn(S.ob) ? `${obPn(S.ob)}, é` : 'É'} um *acordo?*`); await c.segura(); ONB.cena.expr('feliz'); ONB.cena.salta(1.6); ONB.cena.clima('vira'); S.ob.firmou = Date.now(); await c.diz('*Fechado.*'); await c.pausa(1300); ONB.cena.perto(0); } },
+  { id: 'ver', faz: async (c) => { onbPose('espia', 22); ONB.cena.clima('azul'); ONB.cena.expr('curioso'); await c.diz('Agora me deixa *enxergar*.');
+    const sim = await c.cartao({ t: 'Ver os seus bancos', d: 'Assim eu vejo cada gasto sem você anotar nada.', sim: 'Permitir', nao: 'Agora não', nota: 'Só leitura. Eu nunca mexo no seu dinheiro.', mais: ['Saiba mais', 'É o Open Finance, regulado pelo Banco Central. Você autoriza no app do banco e desliga quando quiser. A conexão automática é do plano Investidor.'] });
+    S.ob.ver = sim; if (!sim) { S.ob.inst = []; ONB.cena.expr('triste'); await c.diz('Tudo bem. Você liga depois.'); await c.pausa(900); } } },
+  { id: 'bancos', pula: () => !S.ob.ver, faz: async (c) => { onbPose('fora', 16); ONB.cena.expr('atento'); await c.diz('Quais são os *seus?*'); await c.bancos(); ONB.cena.expr('feliz'); } },
+  { id: 'monta', faz: onbMontaApp },
+  { id: 'oferta', faz: onbOferta },
+];
+const ONB_QUIZ = E.QUIZ.map((q, k) => ({ id: 'q' + k, faz: async (c) => { onbPose(k % 2 ? 'outro' : 'espia'); if (!k) ONB.cena.clima('azul'); ONB.cena.expr(k % 2 ? 'curioso' : 'atento'); await c.diz(q.q, { menor: true }); S.ob.resp[k] = +await c.opcoes(q.o.map(([t], i) => [String(i), t])); } }))
+  .concat([{ id: 'perfil', faz: async (c) => { const pf = E.PERFIS[(S.ob.perfil = E.scorePerfil(S.ob.resp)).resultado]; onbPose('espia'); ONB.cena.expr('feliz'); ONB.cena.salta(); await c.diz(`Seu perfil é *${pf.nome.toLowerCase()}*.`); await c.pausa(500); await c.diz(pf.desc, { mais: true, menor: true }); await c.botao('Salvar meu perfil', { nota: 'Questionário simplificado. Não substitui a análise de adequação da assessoria.' }); onbPerfilSalva(); throw ONB_PAROU; } }]);
+const onbLista = () => (S.ob.quiz ? ONB_QUIZ : ONB_PASSOS);
+
+/* a verdade: o que vai passar por ela em 10 anos e o que fica. O número cai e ele se desfaz junto, na mesma proporção */
+async function onbVerdade(c) {
+  const C = ONB.cena, P = onbMapa(), fica = P.em(S.ob.hoje), passa = P.passa, bom = passa ? fica >= passa * .4 : S.ob.hoje >= 1500; onbPose('centro'); C.some(0); C.clima('fundo'); C.expr('serio'); await c.diz('Deixa eu fazer uma conta.'); await c.pausa(700); let de = 0;
+  if (passa) { await c.diz('Em 10 anos, *passam* por você'); C.expr('surpreso'); await c.numero(0, passa, 1500); de = passa; await c.pausa(1300); }
+  await c.diz(passa ? 'No ritmo de hoje, *ficam*' : 'No ritmo de hoje, em 10 anos eu viro', { fica: true }); if (!bom) { C.clima('brasa'); C.expr('triste'); onbSom('serio'); C.some(Math.max(.45, Math.min(.86, 1 - (passa ? fica / passa : S.ob.hoje / 2500))), 1.1); onbPose('cai', 8); } else C.expr('feliz'); onbVibra(24);
+  await c.numero(de, fica, 1900, bom ? 'bom' : 'mau'); await c.pausa(500); await c.botao(bom ? 'Dá para ir além?' : 'Dá para mudar isso?', { nota: onbSim() });
+}
+const onbSim = () => `Simulação a ${ONB_RET}% ao ano. Não é promessa de rentabilidade.`;
+/* a virada: cada real a mais que fica o refaz na hora */
+async function onbVirada(c) {
+  const C = ONB.cena, P = onbMapa(), L = P.lista, topo = L[L.length - 1] || 1, sug = P.sugerido; C.clima('azul'); C.expr('curioso'); C.some(.4, 1.6); onbPose('espia', 14); await c.diz('*Dá.*'); await c.pausa(700); await c.diz('Quanto você me deixa *ficar?*');
+  await c.regua({ lista: L, v: L.includes(+S.ob.metaAporte) ? +S.ob.metaAporte : sug, min: 10, mes: 1, futuro: (v) => onbMil(P.em(v)), usa: (v) => { S.ob.metaAporte = v; const f = Math.min(1, v / Math.max(sug * 1.4, 1)); C.some((1 - f) * .66, 5); C.expr(v >= sug ? 'feliz' : 'curioso'); C.clima(v >= sug ? 'vira' : 'azul'); } }, null, onbSim()); if (topo) C.some(0);
+}
+
+/* ---------- o motor da conversa ---------- */
+function onbDesliza(muda) {
+  const L = [ONB.fala, ONB.sob], de = L.map((x) => x.getBoundingClientRect().top); muda(); if (onbCalmo()) return;
+  L.forEach((x, i) => { const d = de[i] - x.getBoundingClientRect().top; if (Math.abs(d) > 1) x.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 640, easing: ONB_CURVA }); });
+}
+const onbDe = (id) => onbLista().find((p) => p.id === id);
+async function onbVai(id) {
+  const v = ++ONB.vez, p = onbDe(id); ONB.id = id; S.ob.passo = id; obGuarda(); ONB.el.dataset.passo = id; onbUsoSai(); if (!['monta', 'oferta'].includes(id)) { ONB.el.classList.remove('com-cel', 'vende', 'par'); ONB.cel.innerHTML = ''; }
+  if (id !== 'oi' && !ONB.acesa) ONB.cena.clima('azul'); ONB.acesa = true;
+  try { await p.faz(onbCtx(v)); if (ONB && v === ONB.vez) onbSegue(); } catch (e) { if (e !== ONB_PAROU) throw e; }
+}
+function onbSegue() { const L = onbLista(); let i = L.findIndex((p) => p.id === ONB.id) + 1; while (L[i] && L[i].pula && L[i].pula()) i++; if (L[i]) onbVai(L[i].id); }
+function onbVolta() {
+  const L = onbLista(); let i = L.findIndex((p) => p.id === ONB.id) - 1; while (i >= 0 && L[i].pula && L[i].pula()) i--; if (i === 0 && !S.ob.quiz) i = -1; // a abertura não se repete
+  if (i >= 0) { onbSom('volta'); ONB.cena.some(0); ONB.cena.perto(0); return onbVai(L[i].id); }
+  if (S.ob.quiz) { onbSome(); S.ob = null; S.screen = 'app'; render(); } else if (!S.user) { onbSome(); S.ob = null; S.profile = null; S.screen = 'landing'; render(); const t = document.querySelector('.bv-trilho'); if (t) t.scrollLeft = t.scrollWidth; }
+}
+function onbUsoSai() { onbDesliza(() => [ONB.uso, ONB.sob].forEach((h) => [...h.children].forEach((x) => { if (!onbCalmo()) { x.style.bottom = `${h.getBoundingClientRect().bottom - x.getBoundingClientRect().bottom}px`; } x.inert = true; if (onbCalmo()) return x.remove(); x.style.pointerEvents = 'none'; x.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(14px)' }], { duration: 220, easing: 'ease-in', fill: 'forwards' }).onfinish = () => x.remove(); }))); }
+// o que cada passo pode fazer. Toda espera confere se a conversa ainda é a mesma
+function onbCtx(v) {
+  const vivo = async (pr) => { const r = await pr; if (!ONB || v !== ONB.vez) throw ONB_PAROU; return r; };
+  const poe = (html, onde = ONB.uso) => { const d = document.createElement('div'); d.className = 'onb-u'; d.innerHTML = html; onbDesliza(() => onde.append(d)); 
+    if (!onbCalmo()) (d.querySelectorAll('[data-e]').length ? [...d.querySelectorAll('[data-e]')] : [d]).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(26px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: i * 65, easing: ONB_CURVA, fill: 'backwards' })); return d; };
+  const espera = (d, liga) => vivo(new Promise((ok) => liga(d, ok)).then((r) => { if (ONB && v === ONB.vez) onbUsoSai(); return r; }));
+  const ir = `<button type="button" class="onb-ir" data-e aria-label="Continuar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></button>`;
+  return {
+    diz: (t, o) => vivo(onbDiz(v, t, o)),
+    pausa: (ms) => vivo(new Promise((ok) => { const f = () => { clearTimeout(k); if (ONB) ONB.toque = null; ok(); }, k = setTimeout(f, onbCalmo() ? Math.min(ms, 500) : ms); ONB.toque = f; })),
+    numero: (de, ate, ms, cls = '') => { let n = ONB.fala.querySelector('.onb-mega'); if (!n) { n = document.createElement('p'); n.className = 'onb-mega'; ONB.fala.append(n); } else ONB.fala.append(n); n.dataset.k = cls; return vivo(onbConta(n, de, ate, ms)); },
+    campo: () => espera(poe(`<form class="onb-campo"><input type="text" autocomplete="given-name" autocapitalize="words" enterkeyhint="go" maxlength="40" placeholder="Seu nome" aria-label="Seu nome" value="${esc(S.ob.nome || '')}">${ir}</form>`, ONB.sob), (d, ok) => { const f = d.firstElementChild, i = f.firstElementChild, ve = () => { f.classList.toggle('tem', i.value.trim().length > 1); const r = i.getBoundingClientRect(); ONB.cena.olha(r.left + Math.min(r.width, i.value.length * 20), r.top); };
+      i.addEventListener('input', () => { ve(); onbSom('dente', i.value.length); }); i.addEventListener('focus', ve); i.addEventListener('blur', () => { if (typeof bvSolta === 'function') bvSolta(); }); ve(); if (matchMedia('(pointer: fine)').matches) i.focus({ preventScroll: true });
+      f.querySelector('.onb-ir').addEventListener('click', () => f.requestSubmit()); f.addEventListener('submit', (e) => { e.preventDefault(); const x = i.value.trim(); if (x.length < 2) { onbSom('erro'); onbNega(f); return i.focus(); } i.blur(); onbSom('ok'); ok(x); }); }),
+    opcoes: (L) => espera(poe(`<div class="onb-ops" role="group" aria-label="Respostas">${L.map(([k, t]) => `<button type="button" class="onb-op" data-e data-v="${k}"><span>${esc(t)}</span><i aria-hidden="true">${I.check}</i></button>`).join('')}</div>`), onbUm),
+    objetos: () => espera(poe(`<div class="onb-obs" role="group" aria-label="Para quê">${Object.entries(ONB_QUERO).map(([k, o], i) => `<button type="button" class="onb-ob" data-e data-v="${k}" style="--i:${i}"><img src="${onbImg(o[1])}" alt="" draggable="false"><b>${o[0]}</b></button>`).join('')}</div>`), onbUm),
+    botao: (t, o = {}) => espera(poe(`${onbBt(t)}${o.nota ? `<p class="onb-nota" data-e>${o.nota}</p>` : ''}`), (d, ok) => { d.querySelector('button').addEventListener('click', () => { onbSom('ok'); onbVibra(8); ok(); }, { once: true }); }),
+    regua: (R, pular, nota) => { const n = poe(`<label class="onb-num"><small>R$</small><input inputmode="numeric" autocomplete="off" enterkeyhint="done" aria-label="Valor em reais">${R.mes ? '<small class="m">/mês</small>' : ''}</label><span class="onb-zero"></span>`, ONB.sob);
+      return espera(poe(`${R.futuro ? '<p class="onb-fut" data-e aria-live="polite">Em 10 anos <b></b></p>' : ''}<div class="onb-rg" data-e><div class="onb-tr" role="slider" tabindex="0" aria-label="Arraste para mudar o valor"><div class="onb-tk"></div></div></div><div class="onb-pe2">${pular ? `<button type="button" class="onb-lk" data-e data-pula>${esc(pular[0])}</button>` : nota ? `<p class="onb-nota" data-e>${nota}</p>` : '<span></span>'}${ir}</div>`), (d, ok) => { onbReguaLiga(ONB.el, n, d, R);
+        d.querySelector('.onb-ir').addEventListener('click', () => { onbSom('ok'); onbVibra(8); ok(); }); if (pular) d.querySelector('[data-pula]').addEventListener('click', () => { pular[1](); onbSom('vira'); ok(); }); }); },
+    segura: () => espera(poe(`<button type="button" class="onb-selo" data-e aria-label="Segure para fechar o acordo"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56"/><circle class="v" cx="60" cy="60" r="56" pathLength="100"/></svg><b>${onbR(S.ob.metaAporte)}</b><small>por mês</small></button><p class="onb-seg" data-e aria-hidden="true">Segure para fechar</p>`), onbSegura),
+    cartao: (o) => espera(poe(onbCartaoHtml(o)), onbCartaoLiga),
+    bancos: () => espera(poe(`<div class="onb-bcs" role="group" aria-label="Seus bancos">${ONB_BANCOS.map((k) => `<button type="button" class="onb-bc" data-e role="checkbox" aria-checked="${(S.ob.inst || []).includes(k)}" data-v="${k}" aria-label="${esc(instDe(k)[1])}">${instIcone(k)}</button>`).join('')}</div>${onbBt('São esses', 'data-ok')}`), (d, ok) => { const go = d.querySelector('[data-ok]'), ve = () => go.classList.toggle('ap', !(S.ob.inst || []).length); ve();
+      d.addEventListener('click', (e) => { const b = e.target.closest('.onb-bc'); if (b) { const L = S.ob.inst = S.ob.inst || [], i = L.indexOf(b.dataset.v); if (i < 0) L.push(b.dataset.v); else L.splice(i, 1); b.setAttribute('aria-checked', i < 0); onbSom(i < 0 ? 'encaixa' : 'desliga'); onbVibra(6); const r = b.getBoundingClientRect(); ONB.cena.olha(r.left, r.top); obGuarda(); return ve(); }
+        if (e.target.closest('[data-ok]')) { if (!(S.ob.inst || []).length) { onbSom('erro'); return onbNega(d.firstElementChild); } onbSom('ok'); ok(); } }); }),
+    poe, vivo,
+  };
+}
+const onbBt = (t, at) => `<button type="button" class="onb-cta" data-e ${at || ''}>${esc(t)}</button>`;
+const onbNega = (el) => el.animate([0, -8, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 340 });
+// escolha única: a tocada acende, as outras apagam e a conversa segue
+function onbUm(d, ok) {
+  d.addEventListener('pointerover', (e) => { const b = e.target.closest('[data-v]'); if (b) { const r = b.getBoundingClientRect(); ONB.cena.olha(r.left + r.width / 2, r.top + r.height / 2); } });
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-v]'); if (!b || d.dataset.ja) return; d.dataset.ja = 1; b.classList.add('eleita'); d.firstElementChild.classList.add('tem'); onbSom('ok'); onbVibra(10); ONB.cena.aperta(); const r = b.getBoundingClientRect(); ONB.cena.olha(r.left + r.width / 2, r.top); setTimeout(() => ok(b.dataset.v), onbCalmo() ? 60 : 430); });
+}
+/* a digitação: a frase inteira já ocupa o lugar dela (nada pula de linha) e as letras acendem no ritmo de quem fala, com pausa na pontuação. Tocar na tela termina a frase */
+function onbDiz(v, txt, o = {}) {
+  const F = ONB.fala, calmo = onbCalmo(); [...F.children].forEach((x) => { if (o.fica && x.classList.contains('onb-mega')) return; if (o.mais) return x.classList.add('foi'); if (calmo || x.classList.contains('sai')) return x.remove(); x.classList.add('sai'); const r = x.offsetTop; x.style.top = r + 'px'; x.animate([{ opacity: getComputedStyle(x).opacity, transform: 'none' }, { opacity: 0, transform: 'translateY(-18px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = () => x.remove(); });
+  const p = document.createElement('p'); p.className = 'onb-l' + (o.menor ? ' menor' : o.oferta ? ' of' : ''); let forte = false; const limpo = txt.replace(/\*/g, '');
+  p.innerHTML = `<span class="hp-sr">${esc(limpo)}</span><span aria-hidden="true">${txt.split(' ').map((w) => { let h = ''; for (const ch of w) { if (ch === '*') { forte = !forte; continue; } h += `<i${forte ? ' class="f"' : ''}>${esc(ch)}</i>`; } return `<u>${h}</u>`; }).join(' ')}</span><em class="onb-cur" aria-hidden="true"></em>`;
+  const m = F.querySelector('.onb-mega:not(.sai)'); onbDesliza(() => { if (o.fica && m) F.insertBefore(p, m); else F.append(p); }); const L = [...p.querySelectorAll('i')], cur = p.querySelector('.onb-cur'); const tempo = []; let t = calmo ? 0 : 200;
+  L.forEach((i) => { tempo.push(t); t += calmo ? 0 : (o.menor ? 17 : 31) + (/[.?!:]/.test(i.textContent) ? 150 : i.textContent === ',' ? 170 : 0) + ((i.textContent.charCodeAt(0) * 7) % 13); });
+  const leva = (i) => { cur.style.transform = `translate(${i.offsetLeft + i.offsetWidth + 3}px, ${i.offsetTop}px)`; cur.style.height = i.offsetHeight + 'px'; }; cur.style.height = L[0].offsetHeight + 'px'; cur.style.transform = `translate(${L[0].offsetLeft}px, ${L[0].offsetTop}px)`;
+  return new Promise((ok) => { let k = 0, t0 = 0, corre = false; ONB.toque = () => { corre = true; }; ONB.cena.fala(1); onbSom('ia-fala');
+    const fim = () => { ONB.cena.fala(0); if (ONB) ONB.toque = null; p.classList.add('dito'); if (!o.mais) ONB.cena.frente(); ok(); };
+    const anda = (agora) => { if (!ONB || v !== ONB.vez) return ok(); t0 = t0 || agora; const de = k; while (k < L.length && (corre || calmo || agora - t0 >= tempo[k])) L[k++].classList.add('on'); if (k > de) { leva(L[k - 1]); const r = L[k - 1].getBoundingClientRect(); ONB.cena.olha(r.left, r.top); } if (k >= L.length) return setTimeout(fim, corre || calmo ? 0 : 120); requestAnimationFrame(anda); }; requestAnimationFrame(anda); });
+}
+function onbConta(n, de, ate, ms) {
+  return new Promise((ok) => { if (onbCalmo()) { n.textContent = onbMil(ate); return ok(); } let t0 = 0, corre = false, d = 0; ONB.toque = () => { corre = true; };
+    const q = (t) => { if (!ONB || !n.isConnected) return ok(); t0 = t0 || t; const x = corre ? 1 : Math.min(1, (t - t0) / ms), e = 1 - Math.pow(1 - x, 4); n.textContent = onbMil(de + (ate - de) * e); const k = Math.floor(e * 14); if (k !== d) { d = k; onbSom('vidrinho', { h: ate > de ? e : 1 - e }); onbVibra(3); } if (x < 1) return requestAnimationFrame(q); ONB.toque = null; n.classList.remove('bate'); void n.offsetWidth; n.classList.add('bate'); ok(); }; requestAnimationFrame(q); });
+}
+const onbFaixas = (...F) => F.flatMap(([a, b, st], k) => Array.from({ length: Math.round((b - a) / st) + (k === F.length - 1 ? 1 : 0) }, (_, i) => a + i * st));
 // a régua: rolagem do próprio celular (com inércia) encaixando em cada traço; o número também pode ser digitado
-function onbReguaLiga(el, R) {
-  const tr = el.querySelector('.onb-tr'), tk = tr.firstElementChild, inp = el.querySelector('.onb-num input'), zero = el.querySelector('.onb-zero'); const P = 13, L = R.lista; let i = -1, surdo = 0;
+function onbReguaLiga(raiz, num, d, R) {
+  const tr = d.querySelector('.onb-tr'), tk = tr.firstElementChild, inp = num.querySelector('input'), zero = num.querySelector('.onb-zero'), fut = d.querySelector('.onb-fut b'), L = R.lista, P = 13; let i = -1, surdo = 0;
   tk.innerHTML = L.map((v) => `<i${/^[125]0*$/.test(String(v)) || !v ? ' class="g"' : ''}></i>`).join('');
-  const mostra = (v) => { const t = nf0(v); inp.value = t; inp.style.width = `${Math.max(1, t.length) * .6 + .1}em`; el.querySelector('.onb-num').style.setProperty('--n', Math.max(5, t.length)); if (zero) zero.textContent = v || !R.zero ? '' : R.zero; tr.setAttribute('aria-valuetext', v || !R.zero ? `R$ ${t}` : R.zero); };
+  const mostra = (v) => { const t = nf0(v); inp.value = t; inp.style.width = `${t.replace(/\./g, '').length * .58 + (t.split('.').length - 1) * .25 + .1}em`; num.querySelector('.onb-num').style.setProperty('--n', Math.max(6, t.length)); zero.textContent = v || !R.zero ? '' : R.zero; if (fut) fut.textContent = R.futuro(v); tr.setAttribute('aria-valuetext', v || !R.zero ? `R$ ${t}` : R.zero); };
   const perto = (v) => { let b = 0; L.forEach((x, k) => { if (Math.abs(x - v) < Math.abs(L[b] - v)) b = k; }); return b; };
   const vai = (k, suave) => { surdo = performance.now() + 60; tr.scrollTo({ left: k * P, behavior: suave && !onbCalmo() ? 'smooth' : 'auto' }); };
-  const pega = (k, som) => { if (k === i) return; i = k; mostra(L[k]); R.usa(L[k], true); if (som) { onbSom('dente', L[k]); onbVibra(3); } };
+  const pega = (k, som) => { if (k === i) return; i = k; mostra(L[k]); R.usa(L[k]); if (som) { onbSom('dente', L[k]); onbVibra(3); } };
   tr.setAttribute('aria-valuemin', 0); tr.setAttribute('aria-valuemax', L.length - 1); i = perto(R.v); mostra(R.v); R.usa(R.v); vai(i); requestAnimationFrame(() => vai(i)); // a largura só existe depois de entrar na página
   tr.addEventListener('scroll', () => { const k = Math.max(0, Math.min(L.length - 1, Math.round(tr.scrollLeft / P))); tr.setAttribute('aria-valuenow', k); if (performance.now() < surdo || document.activeElement === inp) return; pega(k, true); }, { passive: true });
-  tr.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (!d) return; e.preventDefault(); const k = Math.max(0, Math.min(L.length - 1, i + d)); pega(k, true); vai(k); });
+  tr.addEventListener('keydown', (e) => { const p = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 5, PageDown: -5 }[e.key]; if (!p) return; e.preventDefault(); const k = Math.max(0, Math.min(L.length - 1, i + p)); pega(k, true); vai(k); });
   let m = null; tr.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') return; m = { x: e.clientX, s: tr.scrollLeft }; tr.setPointerCapture(e.pointerId); tr.classList.add('pega'); }); // no computador, arrasta com o mouse
   tr.addEventListener('pointermove', (e) => { if (m) tr.scrollLeft = m.s + m.x - e.clientX; }); const solta = () => { if (!m) return; m = null; tr.classList.remove('pega'); vai(i, true); }; tr.addEventListener('pointerup', solta); tr.addEventListener('pointercancel', solta);
   inp.addEventListener('focus', () => inp.select()); inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') inp.blur(); });
   inp.addEventListener('input', () => { const v = Math.min(1e8, +inp.value.replace(/\D/g, '') || 0); mostra(v); R.usa(v); i = -1; vai(perto(v)); });
   inp.addEventListener('blur', () => { if (R.min && +inp.value.replace(/\D/g, '') < R.min) { mostra(R.min); R.usa(R.min); vai(perto(R.min)); } if (typeof bvSolta === 'function') bvSolta(); });
 }
-const onbFaixas = (...F) => F.flatMap(([a, b, st], k) => Array.from({ length: Math.round((b - a) / st) + (k === F.length - 1 ? 1 : 0) }, (_, i) => a + i * st));
-const nf0 = (v) => String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
-const onbR = (v) => 'R$ ' + nf0(v); // aqui o olho não vale: são os números que a pessoa acabou de escolher
-
-/* ---------- o que resolver: quatro frentes do app, quantas quiser ---------- */
-function onbFocoHtml() {
-  return `<div class="onb-q onb-q-s"><h1 tabindex="-1">O que você quer resolver primeiro?</h1><p>Marque quantos quiser, em ordem.</p></div>
-    <div class="onb-focos">${Object.entries(ONB_FOCOS).map(([k, f], i) => `<button type="button" role="checkbox" aria-checked="${onbQuer(k)}" class="onb-fo" data-onb="foco" data-v="${k}" style="--i:${i}"><img src="${onbImg(f[2])}" alt="" draggable="false"><b>${f[0]}</b><small>${f[1]}</small><i aria-hidden="true"></i></button>`).join('')}</div>`;
-}
-function onbFocoVe() {
-  const L = S.ob.focos || []; ONB.passo.querySelectorAll('.onb-fo').forEach((b) => { const n = L.indexOf(b.dataset.v); b.setAttribute('aria-checked', n >= 0); if (n >= 0) b.lastElementChild.textContent = n + 1; }); ONB.pe.querySelector('.bv-b').classList.toggle('ap', !L.length);
-}
-// a régua dos gastos mostra na hora quanto sobra: é o que a pessoa consegue guardar hoje
-function onbGastosMuda(v) {
-  const r = S.ob.renda, s = r - v, q = (x) => ONB.passo.querySelector('.onb-div ' + x); S.ob.gastos = v; S.ob.hoje = Math.max(0, s); const f = Math.max(0, Math.min(1, v / r));
-  q('i').style.flexGrow = f; q('.onb-div-b b').style.flexGrow = 1 - f; q('.s').textContent = `${Math.round((v / r) * 100)}% do que entra`; q('.t').textContent = s < 0 ? 'Falta por mês' : 'Sobra por mês'; q('.f').textContent = onbR(Math.abs(s)); q('.f').parentNode.classList.toggle('neg', s <= 0);
-}
-
-/* ---------- o sonho: os objetos 3D numa vitrine ---------- */
-function onbSonhoHtml() {
-  return `<div class="onb-q onb-q-s"><h1 tabindex="-1">E o sonho, qual é?</h1><p>Escolha o primeiro. Ele entra no seu mapa.</p></div>
-    <div class="onb-vit"><i class="onb-luz" aria-hidden="true"></i><div class="onb-leque" role="radiogroup" aria-label="Seu sonho">${Object.entries(ONB_SONHOS).map(([k, s]) => `<button type="button" role="radio" aria-checked="false" class="onb-ct" data-onb="cartao" data-v="${k}"><img src="${onbImg(k)}" alt="" draggable="false"><b>${esc(s[0])}</b></button>`).join('')}</div>
-      <div class="onb-3d" data-o3m="1" aria-hidden="true">${obj3dHtml('viagem')}</div></div>`;
-}
-function onbSonhoLiga(el) {
-  const lq = el.querySelector('.onb-leque'), cs = [...lq.children], vivo = el.querySelector('.onb-3d'); let at = -1, raf = 0, para = 0;
-  // parou num objeto: o 3D de verdade entra no lugar da imagem; ao deslizar de novo, volta a imagem
-  const acende = () => { if (!el.isConnected || !ONB || ONB.passo !== el) return; onb3d(vivo, S.ob.sonho, () => { if (cs[at].dataset.v === S.ob.sonho && !raf) { el.classList.add('vivo'); } }); };
-  const pinta = () => { raf = 0; const meio = lq.scrollLeft + lq.clientWidth / 2; let b = 0, bd = 1e9;
-    cs.forEach((c, i) => { const d = (c.offsetLeft + c.offsetWidth / 2 - meio) / c.offsetWidth, a = Math.min(1, Math.abs(d)); if (Math.abs(d) < bd) { bd = Math.abs(d); b = i; } if (Math.abs(d) > 2.5) return;
-      const im = c.firstElementChild; im.style.transform = onbCalmo() ? '' : `translate3d(${(-d * 20).toFixed(1)}%, ${(a * 9).toFixed(1)}%, 0) rotate(${(d * 7).toFixed(1)}deg) scale(${(1.36 - a * .66).toFixed(3)})`; im.style.opacity = (1 - a * .62).toFixed(2); c.lastElementChild.style.opacity = Math.max(0, 1 - a * 1.9).toFixed(2); });
-    if (bd > .03) { el.classList.remove('vivo'); } clearTimeout(para); para = setTimeout(acende, at < 0 ? 1000 : 140); // na chegada, o 3D espera a tela entrar: prepará-lo ocupa o navegador
-    if (b === at) return; const primeira = at < 0; at = b; cs.forEach((c, i) => c.setAttribute('aria-checked', i === b)); const k = cs[b].dataset.v; if (S.ob.sonho !== k) { S.ob.sonho = k; const g = obObj(S.ob); if (g.tipo !== k) { g.tipo = k; g.valor = ''; } obGuarda(); }
-    bvRola(ONB.pe.querySelector('.bv-b > span'), `Quero ${onbMinha()}`, onbCalmo() || primeira); if (!primeira) { onbSom('carta'); onbVibra(5); } };
-  lq.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(pinta); }, { passive: true });
-  const c = cs[Math.max(0, cs.findIndex((x) => x.dataset.v === (S.ob.sonho || 'viagem')))]; lq.scrollLeft = c.offsetLeft + c.offsetWidth / 2 - lq.clientWidth / 2; pinta();
-}
-// liga o 3D num palco do onboarding (um renderizador só no app); sem WebGL, a imagem continua
-function onb3d(palco, tipo, pronto) {
-  if (typeof o3Ligar !== 'function') return; const d = palco.querySelector('.ob3d'); d.dataset.tipo = tipo; if (typeof O3 !== 'undefined' && O3) O3.tipo = ''; // repete a entrada do objeto
-  o3Ligar(palco, tipo, () => palco.classList.add('sem-3d')); let n = 0; const ve = () => { if (!palco.isConnected || n++ > 160) return; if (d.classList.contains('gl-ok') && O3 && O3.tipo === tipo) return pronto && pronto(); requestAnimationFrame(ve); }; ve();
-}
-
-/* ---------- 2. nome ---------- */
-function onbNomeLiga(el) {
-  const i = el.querySelector('input'); const ve = () => ONB.pe.querySelector('.bv-b').classList.toggle('ap', i.value.trim().length < 2); ve(); i.addEventListener('input', ve);
-  i.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); onbAvanca(); } }); i.addEventListener('blur', () => { if (typeof bvSolta === 'function') bvSolta(); }); if (matchMedia('(pointer: fine)').matches) i.focus({ preventScroll: true });
-}
-
-/* ---------- 3. a hora de trabalho ---------- */
-function onbHoraHtml() {
-  const L = [['Um delivery', 45], ['Uma corrida de app', 28], ['Um tênis', 300]]; const g = S.ob.gastos || S.ob.renda; const lg = (v) => Math.max(.06, Math.min(1, Math.log(1 + v) / Math.log(1 + g)));
-  return `<div class="onb-q"><i class="onb-lug" data-ator="cif"></i><h1 tabindex="-1">Uma hora do seu trabalho vale</h1><b class="onb-big" data-conta="${(S.ob.renda / 220).toFixed(2)}">${brl0(S.ob.renda / 220)}</b></div>
-    <ul class="onb-vidro onb-hs">${L.map(([n, v]) => `<li><span>${n} de ${onbR(v)}</span><b>${onbTrabalho(v)}</b><i style="--w:${lg(v).toFixed(3)}"></i></li>`).join('')}<li class="s"><span>Tudo o que sai no mês</span><b>${onbTrabalho(g)}</b><i style="--w:1"></i></li></ul>
-    <p class="onb-nota">Conta com 220 horas por mês, na renda que você informou.</p>`;
-}
-function onbHoraLiga(el) { const b = el.querySelector('[data-conta]'); onbConta(b, +b.dataset.conta, (v) => `R$ ${v < 100 ? v.toFixed(2).replace('.', ',') : nf0(v)}`, 900); }
-function onbConta(n, ate, f, ms) { if (onbCalmo()) { n.textContent = f(ate); return; } const t0 = performance.now(); const q = (t) => { if (!n.isConnected) return; const p = Math.min(1, (t - t0) / ms); n.textContent = f(ate * (1 - (1 - p) ** 4)); if (p < 1) requestAnimationFrame(q); }; requestAnimationFrame(q); }
-
-/* ---------- a má notícia: de tudo o que passa pela conta, o que fica ---------- */
-function onbMaHtml() {
-  const P = onbMapa(), h = +S.ob.hoje || 0, bom = P.taxa != null ? P.taxa >= .2 : h >= 1000, n = P.meses(h); const cem = P.taxa == null ? 0 : Math.round(P.taxa * 100);
-  const frase = P.taxa == null ? (h ? 'Dá para chegar bem mais longe do que isso.' : 'Sem guardar por mês, ele quase não sai do lugar.') : cem < 1 ? 'Do que entra hoje, nada fica com você.' : bom ? `De cada R$ 100 que entram, R$ ${cem} ficam. Você já guarda bem, e dá para ir mais longe.` : `De cada R$ 100 que entram, só R$ ${cem} ${cem === 1 ? 'fica' : 'ficam'} com você.`;
-  const sonho = onbQuer('sonho') && onbValor() ? (n === 0 ? `E você já tem o valor para ${onbComArtigo()}.` : n == null ? `E ${onbComArtigo()} fica sem data.` : `E ${onbComArtigo()} ${n > 24 ? 'só ' : ''}chega em ${onbDataTxt(n)}.`) : '';
-  return `<div class="onb-q onb-ma"><i class="onb-lug" data-ator="cif"></i><h1 tabindex="-1">No ritmo de hoje, em 10 anos você terá</h1><b class="onb-big" data-v="${P.em(h)}">R$ 0</b>
-    ${P.passa ? `<div class="onb-vidro onb-pass"><p><small>Vai passar pela sua conta</small><b>${onbMil(P.passa)}</b></p><div class="onb-pass-b"><i style="--f:${Math.max(.012, Math.min(1, P.taxa)).toFixed(3)}"></i></div></div>` : ''}
-    <p class="onb-ma-p">${esc(frase)}${sonho ? ` ${esc(sonho)}` : ''}</p><p class="onb-nota">Simulação com rendimento hipotético de ${ONB_RET}% ao ano. Não é promessa de rentabilidade.</p></div>`;
-}
-function onbMaLiga(el) {
-  const b = el.querySelector('.onb-big'), pe = ONB.pe, v = +b.dataset.v, P = onbMapa(), fim = () => { if (!ONB || ONB.passo !== el) return; el.classList.add('fim'); pe.classList.remove('espera'); }; if (onbCalmo()) { b.textContent = onbMil(v); return fim(); }
-  pe.classList.add('espera'); setTimeout(() => { if (!b.isConnected) return; el.classList.add('corre'); let u = 0; onbConta(b, v, (x) => { const k = Math.floor((x / (v || 1)) * 14); if (k !== u) { u = k; onbSom('dente'); onbVibra(3); } return onbMil(x); }, 1500); }, 520);
-  setTimeout(() => { const bom = P.taxa != null && P.taxa >= .2; if (ONB && ONB.passo === el) { onbSom(bom ? 'bom' : 'serio'); onbVibra(16); try { window.Cifrao.tristeza(ONB.cif.querySelector('.cifrao'), bom ? 0 : 1); } catch (e) { /* sem mascote */ } } fim(); }, 2100);
-}
-
-/* ---------- a boa notícia: a régua muda os próximos 10 anos ---------- */
-function onbBoaHtml() {
-  return `<div class="onb-q onb-boa"><h1 tabindex="-1">E se você guardasse um pouco mais?</h1></div>
-    <div class="onb-vidro onb-gf"><div class="onb-gf-t"><small>Em 10 anos</small><span class="onb-an"></span><b class="onb-dt"></b></div>
-      <div class="onb-gf-c"><svg viewBox="0 0 300 120" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="onb-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fdcff" stop-opacity=".42"/><stop offset="1" stop-color="#8fdcff" stop-opacity="0"/></linearGradient></defs><path class="h"/><path class="a" fill="url(#onb-g)"/><path class="n"/></svg><i class="onb-lug bola" data-ator="obj"></i><span class="onb-gf-h">Hoje</span><span class="onb-gf-h f">${NOW_Y + 10}</span></div>
-      ${onbQuer('sonho') && onbValor() ? '<p class="onb-gf-s"></p>' : ''}</div>
-    ${onbRegua('boa')}<p class="onb-de"></p>`;
-}
-function onbBoaMuda(v) {
-  const el = ONB.passo, P = onbMapa(), h = +S.ob.hoje || 0, tot = P.em(v), hj = P.em(h); S.ob.metaAporte = v; el.querySelector('.onb-dt').textContent = onbMil(tot); el.querySelector('.onb-an').textContent = `+ ${onbMil(tot - hj)}`;
-  const pesa = (S.ob.pesa || []).map((x) => x.toLowerCase()); const de = pesa.length > 1 ? `${pesa.slice(0, -1).join(', ')} e ${pesa[pesa.length - 1]}` : pesa[0]; el.querySelector('.onb-de').textContent = `por mês. São ${onbR(v - h)} a mais${de ? `, e dá para tirar de ${de}` : ' do que hoje'}.`;
-  const s = el.querySelector('.onb-gf-s'); if (s) { const n = P.meses(v), a = P.meses(h); s.innerHTML = n === 0 ? `Você já tem o valor para <b>${esc(onbComArtigo())}</b>.` : n == null ? `${esc(cap(onbSonho()[1]))}: guarde mais para ter data.` : `${esc(cap(onbSonho()[1]))} em <b>${onbDataTxt(n)}</b>${a == null ? '' : a > n ? `, ${onbTempo(a - n)} antes` : ''}`; }
-  const topo = P.em(Math.min(P.lista[P.lista.length - 1], v * 1.7)) || 1, i = Math.pow(1 + ONB_RET / 100, 1 / 12) - 1, ini = +S.ob.patrimonio || 0; const Y = (x) => 114 - Math.pow(x / topo, .62) * 92; // raiz: a curva de hoje continua visível ao lado da nova
-  const linha = (ap) => { let d = ''; for (let k = 0; k <= 30; k++) { const t = k * 4, q = Math.pow(1 + i, t); d += `${k ? 'L' : 'M'}${k * 10} ${Y(ini * q + (ap * (q - 1)) / i).toFixed(1)}`; } return d; };
-  const nova = linha(v); el.querySelector('.n').setAttribute('d', nova); el.querySelector('.a').setAttribute('d', `${nova}L300 120L0 120Z`); el.querySelector('.h').setAttribute('d', linha(h));
-  el.querySelector('.bola').style.top = `${((Y(tot) / 120) * 100).toFixed(1)}%`; if (ONB.assentou) onbAtores(true); onbNevoa(.7 - Math.max(0, P.lista.indexOf(v)) / Math.max(1, P.lista.length - 1) * .4);
-}
-
-/* ---------- 6. firmar: segurar o selo rompe a névoa ---------- */
-function onbFirmaHtml() {
-  const P = onbMapa(), nome = obPn(S.ob), v = +S.ob.metaAporte, n = P.meses(v), sonho = onbQuer('sonho') && onbValor();
-  const L = [S.ob.renda > v ? `Vou gastar até <b>${onbR(S.ob.renda - v)}</b> por mês.` : '', `Vou guardar <b>${onbR(v)}</b> por mês.`, sonho ? (n ? `Vou realizar <b>${esc(onbMinha())}</b> em <b>${onbDataTxt(n)}</b>.` : `Vou cuidar do valor para <b>${esc(onbMinha())}</b>.`) : `Em 10 anos, quero ter <b>${onbMil(P.em(v))}</b>.`];
-  return `<div class="onb-q onb-q-f"><h1 tabindex="-1">Agora é com você${nome ? `, ${esc(nome)}` : ''}.</h1><p>Firme o plano para abrir o seu mapa financeiro.</p></div>
-    <div class="onb-vidro onb-doc"><small>Meu compromisso</small>${L.filter(Boolean).map((x) => `<p>${x}</p>`).join('')}<span class="onb-carimbo" aria-hidden="true">Firmado<i>${new Date().toLocaleDateString('pt-BR')}</i></span></div>
-    <button type="button" class="onb-selo" aria-label="Segure para firmar o plano"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="55"/><circle class="v" cx="60" cy="60" r="55" pathLength="100"/></svg><i class="onb-lug" data-ator="cif"></i></button><p class="onb-seg" aria-hidden="true">Segure para firmar</p>`;
-}
-function onbFirmaLiga(el) {
-  const b = el.querySelector('.onb-selo'), arco = b.querySelector('.v'), seg = el.querySelector('.onb-seg'); let p = 0, on = false, raf = 0, ant = 0, passo = 0, feito = false;
-  const luz = () => { const r = b.getBoundingClientRect(), o = ONB.el.getBoundingClientRect(); const x = r.left - o.left + r.width / 2, y = r.top - o.top + r.height / 2; const R = Math.hypot(Math.max(x, o.width - x), y) + 40; const k = feito ? 1 : p * p * .5; const raio = 56 + (R - 56) * k;
-    ONB.viva.style.clipPath = p ? `circle(${raio.toFixed(1)}px at ${x.toFixed(1)}px ${y.toFixed(1)}px)` : 'circle(0px at 50% 80%)'; ONB.anel.style.cssText = p && !feito ? `left:${x}px;top:${y}px;width:${raio * 2}px;height:${raio * 2}px;opacity:${Math.min(1, p * 3)}` : 'opacity:0'; };
-  const pinta = () => { arco.style.strokeDashoffset = 100 - p * 100; el.style.setProperty('--p', p.toFixed(3)); luz(); };
-  const fecha = () => { feito = true; cancelAnimationFrame(raf); S.ob.firmou = Date.now(); el.classList.add('firmado'); seg.textContent = 'Firmado'; onbSom('sonho-ok'); onbVibra(40); arco.style.strokeDashoffset = 0; ONB.anel.style.opacity = 0;
-    const de = ONB.viva.style.clipPath; const r = b.getBoundingClientRect(), o = ONB.el.getBoundingClientRect(); const c = `at ${r.left - o.left + r.width / 2}px ${r.top - o.top + r.height / 2}px`; ONB.viva.style.clipPath = 'none'; ONB.el.classList.add('aberta');
-    if (!onbCalmo()) { ONB.viva.animate([{ clipPath: de.startsWith('circle') ? de : `circle(56px ${c})` }, { clipPath: `circle(${Math.hypot(o.width, o.height)}px ${c})` }], { duration: 900, easing: 'cubic-bezier(.5, 0, .1, 1)' }); el.querySelector('.onb-carimbo').animate([{ opacity: 0, transform: 'rotate(-20deg) scale(2.4)' }, { opacity: 1, transform: 'rotate(-9deg) scale(.94)', offset: .6 }, { opacity: 1, transform: 'rotate(-9deg) scale(1)' }], { duration: 380, delay: 120, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'backwards' }); onbExpr('comemorando'); }
-    setTimeout(() => { if (ONB && ONB.passo === el) onbAvanca(); }, onbCalmo() ? 700 : 1500); };
-  const quadro = (t) => { if (!ONB || ONB.passo !== el) return; const dt = Math.min(120, t - (ant || t)); ant = t; p = Math.max(0, Math.min(1, p + (on ? dt / 1500 : -dt / 420))); const k = Math.floor(p * 12); if (on && k > passo) { onbSom('vidrinho', { h: p }); onbVibra(4 + k); } passo = k; pinta(); if (p >= 1) return fecha(); raf = on || p > 0 ? requestAnimationFrame(quadro) : 0; if (!raf) ant = 0; };
-  const aperta = (v) => { if (feito || on === v) return; on = v; b.classList.toggle('aperta', v); seg.textContent = v ? 'Continue segurando' : 'Segure para firmar'; ant = 0; if (!raf) raf = requestAnimationFrame(quadro); if (v) onbSom('pega'); };
+/* fechar o acordo: enquanto a pessoa segura, ele se aproxima e a luz cresce */
+function onbSegura(d, ok) {
+  const b = d.querySelector('.onb-selo'), arco = b.querySelector('.v'), seg = d.querySelector('.onb-seg'), base = onbLugar('oi'); let p = 0, on = false, raf = 0, ant = 0, passo = 0, feito = false;
+  const fecha = () => { feito = true; cancelAnimationFrame(raf); arco.style.strokeDashoffset = 0; b.classList.add('ok'); seg.textContent = 'Fechado'; onbSom('sonho-ok'); onbVibra(40); setTimeout(ok, onbCalmo() ? 200 : 520); };
+  const quadro = (t) => { if (!ONB || !b.isConnected) return; const dt = Math.min(120, t - (ant || t)); ant = t; p = Math.max(0, Math.min(1, p + (on ? dt / 1400 : -dt / 420))); const k = Math.floor(p * 12); if (on && k > passo) { onbSom('vidrinho', { h: p }); onbVibra(4 + k); } passo = k; arco.style.strokeDashoffset = 100 - p * 100; ONB.cena.perto(p); ONB.cena.pose({ s: base.s * (1 + p * .16) }, 40); if (p >= 1) return fecha(); raf = on || p > 0 ? requestAnimationFrame(quadro) : 0; if (!raf) ant = 0; };
+  const aperta = (v) => { if (feito || on === v) return; on = v; b.classList.toggle('aperta', v); seg.textContent = v ? 'Continue' : 'Segure para fechar'; ONB.cena.expr(v ? 'atento' : 'calmo'); ant = 0; if (!raf) raf = requestAnimationFrame(quadro); if (v) onbSom('pega'); };
   b.addEventListener('pointerdown', (e) => { if (e.button) return; b.setPointerCapture(e.pointerId); aperta(true); }); ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((x) => b.addEventListener(x, () => aperta(false))); b.addEventListener('contextmenu', (e) => e.preventDefault()); b.addEventListener('touchstart', (e) => e.preventDefault(), { passive: false });
-  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aperta(true); } }); b.addEventListener('keyup', () => aperta(false)); b.addEventListener('click', (e) => { if (!e.detail && !feito && !on) { p = 1; fecha(); } }); // leitor de tela: um toque firma
+  b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); aperta(true); } }); b.addEventListener('keyup', () => aperta(false)); b.addEventListener('click', (e) => { if (!e.detail && !feito && !on) fecha(); }); // leitor de tela: um toque fecha
 }
 
-/* ---------- o mapa: tudo o que ela contou, junto ---------- */
-function onbMapaHtml() {
-  const P = onbMapa(), v = +S.ob.metaAporte, n = P.meses(v), pf = E.PERFIS[(S.ob.perfil || {}).resultado], k = onbObjeto(), sonho = onbQuer('sonho') && onbValor(); let i = 0;
-  const q = (t, b, s, cls = '') => `<div class="onb-vidro ${cls}" style="--i:${i++}"><small>${t}</small><b>${b}</b>${s ? `<span>${s}</span>` : ''}</div>`; const pesa = (S.ob.pesa || []).slice(0, 2).join(' e ');
-  return `<div class="onb-3d grande" aria-hidden="true">${obj3dHtml(k)}<img src="${onbImg(k)}" alt=""></div><div class="onb-pl"><h1 tabindex="-1">${obPn(S.ob) ? `${esc(obPn(S.ob))}, este` : 'Este'} é o seu mapa</h1><div class="onb-bento">
-    ${q('Em 10 anos', onbMil(P.em(v)), `Guardando ${onbR(v)} por mês`, 'g')}
-    ${q('Patrimônio hoje', onbMil(+S.ob.patrimonio || 0), +S.ob.patrimonio ? 'Seu ponto de partida' : 'Começa agora')}${S.ob.renda ? q('Limite de gastos', onbR(Math.max(0, S.ob.renda - v)), pesa ? `De olho em ${esc(pesa.toLowerCase())}` : 'Por mês') : q('Meta por mês', onbR(v), 'Para guardar')}
-    ${pf ? q('Perfil inicial', esc(pf.nome), `${pf.alvo.rendaFixa}% em renda fixa`) : ''}${sonho ? q(esc(onbSonho()[0]), n ? `${MES[onbData(n).mes].toLowerCase()} ${onbData(n).ano}` : 'Já dá', onbMil(onbValor())) : q('Reserva ideal', onbMil((S.ob.gastos || S.ob.renda || v * 5) * 6), '6 meses de gastos')}</div>
-    <p class="onb-nota">Simulação com rendimento hipotético de ${ONB_RET}% ao ano. Não é promessa de rentabilidade.</p></div>`;
+/* ---------- pedido de permissão: cartão com o anel aceso e a seta no botão que resolve (usado aqui e depois da conta, em bvPronto) ---------- */
+function onbCartaoHtml(o) {
+  return `<div class="onb-pd"><div class="onb-pd-c" data-e><i class="onb-pd-an" aria-hidden="true"></i><b>${esc(o.t)}</b><p>${esc(o.d)}</p><div class="onb-pd-b"><button type="button" data-pd="nao">${esc(o.nao)}</button><button type="button" class="s" data-pd="sim">${esc(o.sim)}</button></div>
+      <svg class="onb-pd-s" viewBox="0 0 90 84" aria-hidden="true"><path pathLength="100" d="M6 78C40 80 66 58 66 14"/><path pathLength="100" d="M52 26 66 10 79 27"/></svg></div>
+    <p class="onb-pd-n" data-e>${esc(o.nota)}${o.mais ? ` <button type="button" class="onb-lk" data-pd="mais" aria-expanded="false">${esc(o.mais[0])}</button>` : ''}</p>${o.mais ? `<p class="onb-pd-m" hidden>${esc(o.mais[1])}</p>` : ''}</div>`;
+}
+function onbCartaoLiga(d, ok) {
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-pd]'); if (!b || d.dataset.ja) return; if (b.dataset.pd === 'mais') { const m = d.querySelector('.onb-pd-m'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); return; } d.dataset.ja = 1; const sim = b.dataset.pd === 'sim'; b.classList.add('foi'); onbSom(sim ? 'ok' : 'vira'); onbVibra(10); setTimeout(() => ok(sim), onbCalmo() ? 0 : 260); });
 }
 
-/* ---------- 8. a oferta ---------- */
+/* ---------- ele monta o app dela, peça por peça ---------- */
+const ONB_CAD = '<svg class="onb-cd" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="9.500" rx="3"/></svg>';
+function onbCelHtml() {
+  const P = onbMapa(), v = +S.ob.metaAporte || 0, q = ONB_QUERO[S.ob.quero] || ONB_QUERO.calma, L = (S.ob.inst || []).length ? S.ob.inst : ONB_BANCOS.slice(0, 4); const pc = (k, h, pago) => `<div class="onb-pc" data-pc="${k}">${h}${pago ? ONB_CAD : ''}</div>`;
+  return `<div class="onb-cel" aria-hidden="true"><div class="onb-cel-t"><i></i>${pc('oi', `<small>Oi${obPn(S.ob) ? ',' : ''}</small><b>${esc(obPn(S.ob) || 'você')}</b>`)}
+    ${pc('lim', S.ob.renda > v ? `<small>Pode gastar no mês</small><b>${onbR(S.ob.renda - v)}</b><span><i></i></span>` : `<small>Guardar no mês</small><b>${onbR(v)}</b><span><i></i></span>`)}
+    ${pc('bco', `<small>Seus bancos</small><div>${L.slice(0, 5).map((k) => instIcone(k)).join('')}</div>`, 1)}
+    ${pc('fut', `<small>${esc(q[2])}</small><b>${onbMil(P.em(v))}</b><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path pathLength="100" d="M0 56C60 53 118 44 200 6"/></svg><img src="${onbImg(q[1])}" alt="">`, 1)}
+    ${pc('car', '<small>Sua carteira</small><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" pathLength="100" stroke="#8fdcff" stroke-dasharray="44 56"/><circle cx="30" cy="30" r="22" pathLength="100" stroke="#fff" stroke-dasharray="26 74" stroke-dashoffset="-48"/><circle cx="30" cy="30" r="22" pathLength="100" stroke="#22d6b4" stroke-dasharray="18 82" stroke-dashoffset="-78"/></svg><b>Onde investir</b>', 1)}</div></div>`;
+}
+function onbCelPoe() { ONB.cel.innerHTML = onbCelHtml(); ONB.el.classList.add('com-cel'); return [...ONB.cel.querySelectorAll('.onb-pc')]; }
+async function onbMontaApp(c) {
+  const C = ONB.cena; onbPose('fora', 18); C.some(0); C.clima('fundo'); C.expr('atento'); C.perto(0); const L = onbCelPoe(), cel = ONB.cel.firstElementChild; ONB.el.classList.remove('vende', 'par'); await c.diz('Estou montando o *seu* Cifrão.');
+  for (const p of L) { p.classList.add('on'); onbSom('encaixa'); onbVibra(8); const r = p.getBoundingClientRect(); C.olha(r.left + r.width / 2, r.top); if (!onbCalmo()) cel.animate([{ scale: 1 }, { scale: .985 }, { scale: 1 }], { duration: 260, delay: 300 }); await c.pausa(620); }
+  ONB.el.classList.add('par'); onbPose('atras', 18); C.expr('feliz'); C.salta(); C.clima('azul'); onbSom('conquista'); await c.diz(`Pronto${obPn(S.ob) ? `, *${obPn(S.ob)}*` : ''}. É todo seu.`); await c.pausa(1300);
+  C.expr('serio'); L.filter((p) => p.querySelector('.onb-cd')).forEach((p, i) => setTimeout(() => { p.classList.add('tranca'); onbSom('cadeado'); onbVibra(12); }, onbCalmo() ? 0 : i * 170)); C.clima('ouro'); await c.pausa(700);
+}
+
+/* ---------- a oferta ---------- */
 const onbPlanoRec = () => (+S.ob.patrimonio >= 300000 ? 'completo' : (ONB_TRAVAS[S.ob.trava] || ONB_TRAVAS.gasto)[2]);
-const onbVoce = { investidor: ['Tudo entra sozinho', 'Bancos e cartões conectados. Você não anota nada.'], completo: [`${primeiroNome()} do seu lado`, 'Um assessor de verdade revisa o seu plano com você.'] };
-function onbRosca() { const f = [[46, '#8fdcff'], [28, '#5b7cff'], [16, '#22D67A'], [10, '#FFC83D']]; let a = 0; return `<svg class="onb-rosca" viewBox="0 0 120 120" aria-hidden="true">${f.map(([p, c], i) => { const s = `<circle cx="60" cy="60" r="44" pathLength="100" stroke="${c}" stroke-dasharray="${p - 3} ${103 - p}" stroke-dashoffset="${-a}" style="--i:${i}"/>`; a += p; return s; }).join('')}</svg>`; }
-function onbCenas(id) {
-  const s = onbSonho(); const banco = ['Seus bancos num lugar só', 'Conecte uma vez. Cada gasto aparece sozinho.', bvMoedas()];
-  const cart = id === 'completo' ? ['Carteira recomendada', 'Montada para o seu perfil e revisada com você.', onbRosca()] : ['Onde investir agora', 'A carteira mostra para onde vai o próximo aporte.', onbRosca()];
-  const sonho = ['Seu patrimônio, mês a mês', onbQuer('sonho') ? `Crescendo até ${s[2]}.` : 'Tudo o que você tem, sempre atualizado.', `<div class="onb-mini"><svg viewBox="0 0 200 100" aria-hidden="true"><path pathLength="100" d="M4 94C60 90 120 70 176 20"/></svg><img src="${onbImg(onbObjeto())}" alt=""></div>`];
-  const ass = [`O ${primeiroNome()} do seu lado`, 'Um assessor de verdade acompanha o seu planejamento.', `<div class="onb-ass"><img src="${esc(CFG.foto)}" alt=""></div>`];
-  return id === 'completo' ? [ass, cart, banco] : [banco, sonho, cart];
-}
-function onbOfertaHtml() {
-  const rec = onbPlanoRec(), sel = S.ob.plano || rec, t = ONB_TRAVAS[S.ob.trava] || ONB_TRAVAS.gasto; const L = rec === 'completo' ? ['completo', 'investidor'] : ['investidor', 'completo'];
-  const linha = (id) => { const de = id === 'completo' && !naLoja() && CFG.precoRegular > precoPlano(id); return `<button type="button" role="radio" aria-checked="${id === sel}" class="onb-of-p" data-onb="plano" data-v="${id}"><i aria-hidden="true">${I.check}</i><span><b>${esc(nomePlano(id))}${id === rec ? '<em>Para o seu plano</em>' : ''}</b><small>${esc(id === 'completo' ? `Tudo do Investidor e o ${primeiroNome()} com você` : 'Bancos conectados, carteira e patrimônio')}</small></span><strong>${de ? `<s><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : ''}${esc(precoTxt(id))}<small>por mês</small></strong></button>`; };
-  return `<div class="onb-of"><h1 tabindex="-1">${esc(t[3])}</h1><div class="onb-cenas" data-n="0"></div>
-    <div class="onb-vidro onb-of-c"><p class="onb-of-m">${esc(+S.ob.patrimonio >= 300000 && t[2] !== 'completo' ? 'Com o que você já juntou, vale ter alguém revisando o plano com você.' : t[4])}</p><div role="radiogroup" aria-label="Escolha o plano">${L.map(linha).join('')}</div><p class="onb-of-d"></p></div></div>`;
-}
-function onbOfertaLiga(el) {
-  const pe = ONB.pe; pe.innerHTML = `${bvBotao('', 'data-onb="assina"')}<button type="button" class="bv-tem" data-onb="gratis">Começar pelo gratuito</button>`; pe.querySelector('.bv-b').classList.add('fim'); onbOfertaMuda(el, true);
-}
-function onbOfertaMuda(el, seco) {
-  const id = S.ob.plano || onbPlanoRec(); el.querySelectorAll('.onb-of-p').forEach((b) => b.setAttribute('aria-checked', b.dataset.v === id)); const preco = precoPlano(id), d = el.querySelector('.onb-of-d');
-  d.textContent = naLoja() && !lojaPacotes[id] ? 'Cancele quando quiser.' : preco > 0 ? `${brl(preco / 30)} por dia${S.ob.renda > 0 ? `, ou ${onbTrabalho(preco)} do seu trabalho por mês` : ''}.` : '';
-  bvRola(ONB.pe.querySelector('.bv-b > span'), `Quero o ${nomePlano(id)}`.replace('o Assessoria', 'a Assessoria'), seco || onbCalmo());
-  const cx = el.querySelector('.onb-cenas'); if (cx.dataset.de === id) return; cx.dataset.de = id; clearInterval(ONB.tCena); const C = onbCenas(id);
-  cx.innerHTML = `<div class="onb-cn-t">${C.map(([t, s, a], i) => `<figure class="${i ? '' : 'on'}"><div class="onb-cn-a">${a}</div><figcaption><b>${esc(t)}</b><span>${esc(s)}</span></figcaption></figure>`).join('')}</div><div class="onb-cn-p" aria-hidden="true">${C.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>`;
-  if (seco && !onbCalmo()) { cx.classList.add('espera'); setTimeout(() => cx.classList.remove('espera'), 760); } // os desenhos entram depois da tela: juntos, as moedas de vidro travavam a chegada
-  const tr = cx.firstElementChild; const vai = (i) => { cx.dataset.n = i; [...tr.children].forEach((f, k) => f.classList.toggle('on', k === i)); [...cx.lastElementChild.children].forEach((f, k) => f.classList.toggle('on', k === i)); };
-  tr.addEventListener('scroll', () => { const i = Math.round(tr.scrollLeft / tr.clientWidth); if (i !== +cx.dataset.n) vai(i); }, { passive: true }); vai(0);
-  if (!onbCalmo()) { ONB.tCena = setInterval(() => { if (!tr.isConnected) return clearInterval(ONB.tCena); if (document.hidden || BVM) return; tr.scrollTo({ left: ((+cx.dataset.n + 1) % C.length) * tr.clientWidth, behavior: 'smooth' }); }, 4200); tr.addEventListener('pointerdown', () => clearInterval(ONB.tCena), { once: true }); }
+async function onbOferta(c) {
+  const C = ONB.cena; if (!ONB.cel.firstElementChild) onbCelPoe().forEach((p) => { p.classList.add('on'); if (p.querySelector('.onb-cd')) p.classList.add('tranca'); }); onbPose('atras', 18); C.clima('ouro'); C.expr('calmo'); C.some(0); ONB.el.classList.add('vende', 'par'); await c.diz(`${(ONB_TRAVAS[S.ob.trava] || ONB_TRAVAS.gasto)[3]} Só falta *destravar*.`, { oferta: true }); C.expr('curioso'); S.ob.plano = S.ob.plano || onbPlanoRec();
+  const linha = (id, sub) => { const de = id === 'completo' && !naLoja() && CFG.precoRegular > precoPlano(id); return `<button type="button" role="radio" class="onb-pl" data-e data-v="${id}"><i aria-hidden="true">${I.check}</i><span><b>${esc(nomePlano(id))}</b><small>${esc(sub)}</small></span><strong>${de ? `<s><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : ''}${esc(precoTxt(id))}<small>/mês</small></strong></button>`; };
+  const d = c.poe(`<div class="onb-pls" role="radiogroup" aria-label="Escolha o plano">${linha('investidor', 'Bancos e carteira')}${linha('completo', `Com o ${primeiroNome()} do lado`)}</div>${onbBt('Destravar tudo', 'data-ok')}<p class="onb-of-n" data-e></p><button type="button" class="onb-lk" data-e data-gratis>Ficar no básico, grátis</button>`);
+  const muda = (id, som) => { S.ob.plano = id; obGuarda(); d.querySelectorAll('[role="radio"]').forEach((b) => b.setAttribute('aria-checked', b.dataset.v === id)); const preco = precoPlano(id);
+    d.querySelector('.onb-of-n').textContent = `${S.ob.renda > 0 && preco / (S.ob.renda / 220) < 40 && !naLoja() ? `${onbTrabalho(preco)} do seu trabalho. ` : ''}Cancele quando quiser.`; if (som) { onbSom('cor'); onbVibra(6); C.salta(.5); C.expr(id === 'completo' ? 'feliz' : 'curioso'); } };
+  muda(S.ob.plano); d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) return muda(b.dataset.v, true); if (b.hasAttribute('data-gratis')) return onbFim('gratis', b);
+    ONB.cel.querySelectorAll('.tranca').forEach((p) => p.classList.add('abriu')); C.expr('feliz'); C.salta(1.4); onbFim(S.ob.plano, b); });
+  await new Promise(() => {}); // a conversa termina aqui: daqui em diante é a conta ou o pagamento
 }
 // a escolha fica guardada: sem conta, cria uma e o entrar() (core.js) termina daqui; com conta, termina agora
 function onbFim(plano, bt) {
-  S.ob.quer = plano; S.ob.plano = plano === 'gratis' ? S.ob.plano : plano; obGuarda(); onbVibra(12); onbSom(plano === 'gratis' ? 'abre' : 'ok');
-  if (!S.user) return bvEmailAbrir(bt, false, 'nova'); finishOb(plano); render(); flush();
+  S.ob.quer = plano; obGuarda(); onbVibra(12); onbSom(plano === 'gratis' ? 'abre' : 'cadeado');
+  setTimeout(() => { if (!S.ob) return; if (!S.user) return bvEmailAbrir(bt, false, 'nova'); finishOb(plano); render(); flush(); }, plano === 'gratis' || onbCalmo() ? 0 : 480);
 }
 
-/* ---------- palco: fundo, atores e a troca de passo ---------- */
+/* ---------- palco ---------- */
+const ONB_NADA = new Proxy({}, { get: () => () => {} }); // sem WebGL: as mesmas ordens, sem cena (o corpo é o SVG do mascote, no canto)
 function onboardingHtml() { return '<div id="onb-lugar"></div>'; }
 function onbLigar() {
   const lug = document.getElementById('onb-lugar'); if (!lug) return; if (ONB && ONB.ob !== S.ob) onbSome(); if (!ONB) onbMonta(); if (ONB.el.parentNode !== lug) lug.append(ONB.el);
-  if (!ONB.id) { document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#02040f'); const L = onbLista(); let p = L.find((x) => x.id === S.ob.passo) || L[0]; if (!S.ob.quiz && !(S.ob.focos || []).length) p = L[0]; if (!S.ob.quiz && p.id !== 'foco') onbFundo(); onbMostra(p, 0); }
+  if (ONB.ligou) return; ONB.ligou = true; document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#02040f'); const eu = ONB, L = onbLista(); let p = L.find((x) => x.id === S.ob.passo) || L[0]; if (p.id === 'nome') p = L[0]; while (p.pula && p.pula()) p = L[L.indexOf(p) + 1];
+  const semCena = () => { eu.el.classList.add('sem-3d'); eu.el.querySelector('.onb-svg').innerHTML = bvCif('cifrao', '#FFFFFF'); return ONB_NADA; }; // biblioteca lenta ou aparelho sem WebGL: a conversa não espera
+  Promise.race([oncCria(eu.el.querySelector('canvas'), onbCalmo()).catch(() => null), new Promise((ok) => setTimeout(() => ok('tarde'), 5000))]).then((cena) => { if (ONB !== eu || !S.ob) { if (cena && cena.fim) cena.fim(); return; } eu.cena = cena && cena !== 'tarde' ? cena : semCena(); eu.el.classList.add('viva'); onbVai(p.id); });
 }
-function onbSome() { if (!ONB) return; clearInterval(ONB.tCena); removeEventListener('resize', ONB.mede); ONB.el.remove(); ONB = null; }
+function onbSome() { if (!ONB) return; ONB.vez++; if (ONB.cena.fim) ONB.cena.fim(); document.removeEventListener('keydown', ONB.tecla); ONB.el.remove(); ONB = null; }
 function onbMonta() {
   const el = document.createElement('div'); el.className = 'bv onb'; el.dataset.glassSkip = '';
-  el.innerHTML = `<i class="bv-chao" aria-hidden="true"></i><div class="onb-fd" aria-hidden="true"><canvas width="32" height="64"></canvas><i class="onb-nv"></i><div class="onb-viva"><i class="r"></i><i class="p"></i><i class="p b"></i></div><i class="onb-anel"></i></div>
-    <header class="onb-top"><button type="button" class="onb-x bvm-mt" data-onb="volta" aria-label="Voltar">${I.chev}</button><span class="onb-pg" role="progressbar" aria-label="Progresso" aria-valuemin="0" aria-valuemax="100"><i></i></span></header>
-    <main class="onb-meio"></main><footer class="onb-pe"></footer>
-    <div class="onb-at onb-cif" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</div><div class="onb-at onb-obj" aria-hidden="true"><img alt=""></div><i class="bv-topo" aria-hidden="true"></i>`;
-  const q = (s) => el.querySelector(s); ONB = { el, ob: S.ob, meio: q('.onb-meio'), pe: q('.onb-pe'), cif: q('.onb-cif'), obj: q('.onb-obj'), viva: q('.onb-viva'), nev: q('.onb-nv'), anel: q('.onb-anel'), id: '', mede: () => onbAtores(true) };
-  addEventListener('resize', ONB.mede);
-  el.addEventListener('click', (e) => { const b = e.target.closest('[data-onb]'); if (!b || ONB.troca) return; const v = b.dataset.v;
-    switch (b.dataset.onb) {
-      case 'volta': return onbVolta();
-      case 'vai': return onbAvanca();
-      case 'pular': { const p = onbDe(ONB.id); p.pular[1](); return onbAvanca(true); }
-      case 'cartao': { const lq = b.parentNode; if (b.getAttribute('aria-checked') === 'true') return onbAvanca(); return lq.scrollTo({ left: b.offsetLeft + b.offsetWidth / 2 - lq.clientWidth / 2, behavior: onbCalmo() ? 'auto' : 'smooth' }); }
-      case 'escolhe': { b.parentNode.querySelectorAll('[role="radio"]').forEach((x) => x.setAttribute('aria-checked', x === b)); b.parentNode.classList.add('tem'); onbDe(ONB.id).escolhe(v); onbSom('ok'); onbVibra(8); onbExpr('sim'); ONB.troca = true; return setTimeout(() => { if (!ONB) return; ONB.troca = false; onbAvanca(); }, onbCalmo() ? 60 : 460); }
-      case 'foco': { const L = S.ob.focos = S.ob.focos || [], i = L.indexOf(v); if (i < 0) L.push(v); else L.splice(i, 1); obGuarda(); onbFocoVe(); onbSom(i < 0 ? 'encaixa' : 'desliga'); return onbVibra(8); }
-      case 'pesa': { const L = S.ob.pesa = S.ob.pesa || [], i = L.indexOf(v); if (i >= 0) L.splice(i, 1); else { if (L.length > 2) { const t = L.shift(); b.parentNode.querySelector(`[data-v="${t}"]`).setAttribute('aria-checked', 'false'); } L.push(v); } b.setAttribute('aria-checked', i < 0); obGuarda(); onbSom(i < 0 ? 'encaixa' : 'desliga'); return onbVibra(6); }
-      case 'plano': S.ob.plano = v; obGuarda(); onbSom('cor'); onbVibra(6); return onbOfertaMuda(ONB.passo);
-      case 'assina': return onbFim(S.ob.plano || onbPlanoRec(), b);
-      case 'gratis': return onbFim('gratis', b);
-    } });
-}
-const onbDe = (id) => onbLista().find((p) => p.id === id);
-const onbExpr = (n) => { try { window.Cifrao.expressao(ONB.cif.querySelector('.cifrao'), n); } catch (e) { /* sem mascote */ } };
-function onbAvanca(pulou) {
-  if (!ONB || ONB.troca) return; const L = onbLista(), p = onbDe(ONB.id); if (document.activeElement && ONB.el.contains(document.activeElement)) document.activeElement.blur();
-  if (!pulou && p.ok && !p.ok()) { if (ONB && !S.ob.quiz) { onbSom('erro'); onbVibra(20); ONB.passo.animate([0, -8, 6, -3, 0].map((x) => ({ transform: `translateX(${x}px)` })), { duration: 340 }); } return; }
-  let i = L.indexOf(p) + 1; while (L[i] && L[i].pula && L[i].pula()) i++; if (!L[i]) return; if (p.id === 'foco' || p.id === 'sonho') onbAbre();
-  if (L[i].id === 'firma') { const n = onbMapa().meses(+S.ob.metaAporte); obObj(S.ob).ano = onbData(n || 0).ano; }
-  S.ob.passo = L[i].id; obGuarda(); onbSom('vira'); onbMostra(L[i], 1);
-}
-function onbVolta() {
-  const L = onbLista(); let i = L.findIndex((p) => p.id === ONB.id) - 1; while (i >= 0 && L[i].pula && L[i].pula()) i--;
-  if (i < 0) { if (S.ob.quiz) { onbSome(); S.ob = null; S.screen = 'app'; render(); } else if (!S.user) { onbSome(); S.ob = null; S.profile = null; S.screen = 'landing'; render(); const t = document.querySelector('.bv-trilho'); if (t) t.scrollLeft = t.scrollWidth; } return; }
-  S.ob.passo = L[i].id; obGuarda(); onbSom('volta'); onbMostra(L[i], -1);
-}
-// a luz do sonho na névoa: o próprio objeto em 32 x 64 px, ampliado até a tela toda (um filtro de desfoque desse tamanho pesava no iPhone)
-function onbFundo() {
-  const url = onbImg(onbObjeto()); if (ONB.fundo === url) return; ONB.fundo = url; const im = ONB.obj.querySelector('img'); im.src = url;
-  const c = ONB.el.querySelector('canvas').getContext('2d'), p = document.createElement('canvas'); p.width = 7; p.height = 14; const pinta = () => { const q = p.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(im, -5, 1, 17, 17); c.imageSmoothingQuality = 'high'; c.clearRect(0, 0, 32, 64); c.drawImage(p, 0, 0, 32, 64); }; if (im.complete && im.naturalWidth) pinta(); else im.onload = pinta;
-}
-const onbNevoa = (v) => { ONB.nev.style.opacity = v; };
-// o objeto escolhido sai do cartão (ou da vitrine) e vai para o lugar dele no passo seguinte
-function onbAbre() {
-  ONB.fundo = ''; const im = ONB.passo.querySelector(ONB.id === 'foco' ? `.onb-fo[data-v="${S.ob.focos[0]}"] img` : '[aria-checked="true"] img'); ONB.obj.querySelector('img').src = im.src; if (onbCalmo()) return; const r = ONB.passo.querySelector(ONB.id === 'foco' ? `.onb-fo[data-v="${S.ob.focos[0]}"] img` : '[aria-checked="true"] img').getBoundingClientRect(), o = ONB.el.getBoundingClientRect(); ONB.passo.classList.add('foi'); ONB.passo.classList.remove('vivo');
-  ONB.obj.style.transition = 'none'; ONB.obj.style.transform = `translate3d(${r.left - o.left}px, ${r.top - o.top}px, 0) scale(${r.width / 100})`; ONB.obj.style.opacity = 1; void ONB.obj.offsetWidth;
-}
-function onbMostra(p, dir) {
-  const velho = ONB.passo, calmo = onbCalmo(); const el = document.createElement('section'); el.className = `onb-p onb-p-${p.id}`; el.innerHTML = p.html(); ONB.passo = el; ONB.id = p.id; ONB.assentou = false; ONB.el.dataset.passo = p.id; ONB.el.classList.toggle('limpo', !!p.limpo);
-  if (p.id === 'foco') ONB.el.classList.remove('tem-sonho'); else if (!S.ob.quiz) { ONB.el.classList.add('tem-sonho'); onbFundo(); }
-  if (!p.limpo) { ONB.el.classList.remove('aberta'); ONB.viva.style.clipPath = 'circle(0px at 50% 80%)'; } else { ONB.el.classList.add('aberta'); ONB.viva.style.clipPath = 'none'; } ONB.anel.style.opacity = 0; if (p.nev != null) onbNevoa(p.nev);
-  const L = onbLista(), i = L.indexOf(p), pct = Math.round(((i + 1) / L.length) * 100); const pg = ONB.el.querySelector('.onb-pg'); pg.setAttribute('aria-valuenow', pct); pg.firstElementChild.style.transform = `scaleX(${pct / 100})`;
-  ONB.pe.className = 'onb-pe'; ONB.pe.innerHTML = (p.botao ? bvBotao(p.botao, 'data-onb="vai"') : '') + (p.pular ? `<button type="button" class="bv-tem" data-onb="pular">${esc(p.pular[0])}</button>` : p.nota && !S.user ? `<p class="onb-pe-n">${p.nota}</p>` : '');
-  if (velho) { velho.inert = true; if (calmo) velho.remove(); else velho.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translate3d(${dir * -46}px, 0, 0) scale(.97)` }], { duration: 220, easing: 'cubic-bezier(.4, 0, 1, 1)', fill: 'forwards' }).onfinish = () => velho.remove(); }
-  ONB.meio.append(el); if (p.regua) onbReguaLiga(el, Object.assign({ min: ['valor', 'renda'].includes(p.id) ? 100 : p.id === 'boa' ? 10 : 0 }, p.regua())); if (p.liga) p.liga(el);
-  const entra = [...el.querySelectorAll('.onb-q > :not(.onb-lug, .onb-ma-p), .onb-op, .onb-campo, .onb-rg, .onb-vidro, .onb-vit, .onb-fo, .onb-de, .onb-nota, .onb-selo, .onb-seg, .onb-3d.grande, .onb-pl > :not(.onb-vidro), .onb-of > h1, .onb-cenas')]; if (p.id !== 'ma') entra.push(...ONB.pe.children);
-  if (!calmo) entra.forEach((x, k) => x.animate([{ opacity: 0, transform: dir < 0 ? 'translate3d(-34px, 0, 0)' : `translate3d(${dir ? 34 : 0}px, ${dir ? 8 : 26}px, 0)` }, { opacity: 1, transform: 'none' }], { duration: 620, delay: (velho ? 130 : 60) + Math.min(k, 8) * 48, easing: ONB_CURVA, fill: 'backwards' }));
-  onbAtores(false, !velho); try { window.Cifrao.tristeza(ONB.cif.querySelector('.cifrao'), 0); } catch (e) { /* sem mascote */ } if (velho && p.id !== 'ma') setTimeout(() => { if (ONB && ONB.id === p.id) onbExpr({ boa: 'animado', firma: 'confiante', perfil: 'comemorando', hora: 'calculando', guardado: 'plim', risco1: 'susto' }[p.id] || 'curioso'); }, 520);
-  setTimeout(() => { if (ONB && ONB.passo === el) { ONB.assentou = true; onbAtores(true); } }, calmo ? 0 : 760); if (dir) el.querySelector('h1')?.focus({ preventScroll: true });
-}
-// leva o Cifrão e a foto pequena até o lugar marcado no passo; sem lugar, somem. seco: acompanha sem animar (a régua movendo a data, a tela mudando de tamanho)
-function onbAtores(seco, primeira) {
-  if (!ONB || !ONB.passo) return; 
-  [['cif', ONB.cif], ['obj', ONB.obj]].forEach(([k, a]) => { const l = ONB.passo.querySelector(`[data-ator="${k}"]`); if (!l) { a.style.opacity = 0; return; } let x = 0, y = 0; for (let n = l; n && n !== ONB.el; n = n.offsetParent) { x += n.offsetLeft - (n.scrollLeft || 0); y += n.offsetTop - (n.scrollTop || 0); } const w = l.offsetWidth; const some = a.style.opacity !== '1';
-    a.style.transition = seco || primeira || some || onbCalmo() ? (seco && !some ? 'transform .28s cubic-bezier(.2, .8, .3, 1)' : 'opacity .4s .2s') : 'transform .74s cubic-bezier(.3, 1.18, .4, 1), opacity .3s'; a.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${w / 100})`; a.style.opacity = 1; });
+  el.innerHTML = `<i class="bv-chao" aria-hidden="true"></i><canvas class="onb-cv" aria-hidden="true"></canvas><div class="onb-svg" aria-hidden="true"></div><div class="onb-celp"></div><i class="onb-veu" aria-hidden="true"></i>
+    <main class="onb-m"><div class="onb-fala" role="log" aria-live="polite"></div><div class="onb-sob"></div><div class="onb-uso"></div></main><button type="button" class="onb-vt">Voltar</button><i class="bv-topo" aria-hidden="true"></i>`;
+  const q = (s) => el.querySelector(s); ONB = { el, ob: S.ob, vez: 0, cena: ONB_NADA, fala: q('.onb-fala'), sob: q('.onb-sob'), uso: q('.onb-uso'), cel: q('.onb-celp'), toque: null, tecla: (e) => { if (e.key === 'Escape' && ONB && !(typeof BVM !== 'undefined' && BVM)) onbVolta(); } };
+  document.addEventListener('keydown', ONB.tecla); q('.onb-vt').addEventListener('click', () => onbVolta()); let g = null;
+  el.addEventListener('pointerdown', (e) => { g = e.target.closest('.onb-tr, input, .onb-selo') ? null : { x: e.clientX, y: e.clientY }; }); el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ONB.cena.ponteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); });
+  el.addEventListener('pointerup', (e) => { if (!g || !ONB) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null; if (dx > 90 && Math.abs(dy) < 50) return onbVolta(); if (Math.hypot(dx, dy) > 12 || e.target.closest('button, input, label')) return; if (ONB.toque) return ONB.toque(); ONB.cena.salta(.6); onbSom('cifrao'); });
 }
 // o botão das boas-vindas cresce até virar o onboarding; a cena antiga fica embaixo até ele cobrir tudo
 function onbComeca(bt) {
   if (ONB) return; S.profile = S.profile || hydrateProfile({}); initOb(); S.ob.quer = ''; S.screen = 'onboarding'; if (typeof BVM !== 'undefined' && BVM) BVM.some(); onbSom('abre'); onbVibra(8); const calmo = onbCalmo(), velho = document.querySelector('.bv'); const r = bt.getBoundingClientRect(); render(); if (calmo || !ONB) return;
-  if (velho) { velho.inert = true; velho.style.zIndex = 0; document.body.append(velho); } ONB.el.style.zIndex = 40; ONB.el.classList.add('nasce');
-  ONB.el.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 29px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 640, easing: 'cubic-bezier(.32, .72, 0, 1)' }).onfinish = () => { if (velho) velho.remove(); if (ONB) ONB.el.classList.remove('nasce'); };
+  if (velho) { velho.inert = true; velho.style.zIndex = 0; document.body.append(velho); } ONB.el.style.zIndex = 40; const el = ONB.el;
+  el.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 29px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 640, easing: 'cubic-bezier(.32, .72, 0, 1)' }).onfinish = () => { if (velho) velho.remove(); };
 }
 
 /* ---------- teste de perfil (refazer) ---------- */
-function refazerPerfil() { closeAdmin(); initOb(); Object.assign(S.ob, { quiz: true, resp: [], perfil: null, passo: '', sonho: '' }); S.screen = 'onboarding'; render(); }
+function refazerPerfil() { closeAdmin(); initOb(); Object.assign(S.ob, { quiz: true, resp: [], perfil: null, passo: '' }); S.screen = 'onboarding'; render(); }
 function onbPerfilSalva() {
   const r = S.ob.perfil; S.profile.perfilInvestidor = { resultado: r.resultado, pontos: r.pontos, respostas: S.ob.resp }; S.profile.retornoAnual = E.RETORNO_PADRAO[r.resultado]; touch('profile'); onbSome(); S.ob = null; S.screen = 'app'; render(); flush(); toast('Perfil de investidor salvo.');
 }

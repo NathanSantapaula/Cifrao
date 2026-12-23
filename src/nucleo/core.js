@@ -260,9 +260,8 @@ function initOb() {
 function finishOb(quer) {
   const o = S.ob;
   Object.assign(S.profile, { nome: o.nome.trim(), anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
-    objetivos: obObjetivosFinais(o), focos: o.focos || [], trava: o.trava || '', pesa: o.pesa || [], gastosMes: +o.gastos || 0, compromisso: o.firmou || null,
+    objetivos: S.profile.objetivos || [], instituicoes: o.inst && o.inst.length ? o.inst.slice() : S.profile.instituicoes || [], focos: o.focos || [], trava: o.trava || '', gastosMes: +o.gastos || 0, compromisso: o.firmou || null,
     retornoAnual: ONB_RET, onboarded: true, tourPendente: true, bvPronto: basInterface() === 'basico' }); // conta nova: tour de boas-vindas na primeira entrada
-  if (o.perfil && o.perfil.resultado) S.profile.perfilInvestidor = { resultado: o.perfil.resultado, pontos: o.perfil.pontos, respostas: o.resp }; // inicial (três das sete perguntas); o teste completo fica no Perfil
   S.profile.objetivoFoco = S.profile.objetivos[0] ? S.profile.objetivos[0].id : null; objSalvar();
   if (!S.plans[o.anoRef]) createPlan(+o.anoRef, null); else { S.year = +o.anoRef; S.plan = S.plans[S.year]; S.mes = defaultMes(S.year); }
   S.plan.settings.metaAporte = +o.metaAporte || 0; S.plan.settings.metaInvAno = +o.metaInvAno || 0; if (+o.renda > +o.metaAporte && !S.plan.settings.orcPadrao) S.plan.settings.orcPadrao = Math.round(+o.renda - +o.metaAporte); touch('plan'); // o limite de gastos que a pessoa firmou

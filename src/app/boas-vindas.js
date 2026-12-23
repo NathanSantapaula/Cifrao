@@ -3,8 +3,8 @@
       quando ele termina, entram os pontos, o Continuar (uma tela por toque; na última vira "Descobrir meu plano") e "Já tem conta? Entrar".
       Quem chega agora não cria conta aqui: vai para o onboarding (onboarding.js), que monta o mapa financeiro, mostra os planos e só no fim pede
       a conta. Entrar abre a folha de boas-vindas-email.js, onde também dá para criar a conta antes.
-   2. Tudo pronto (bvTalvez): conta nova (S.profile.bvPronto, marcado em finishOb no App) ganha uma tela de comemoração
-      com os atalhos opcionais: capturar gastos na hora (só Android) e conectar o banco (Open Finance).
+   2. Pedidos (bvPronto, por bvTalvez): conta nova (S.profile.bvPronto, marcado em finishOb no App) vê um cartão por vez: ligar os avisos e
+      fazer o gasto entrar sozinho (banco no plano pago, leitura dos avisos no Android, Apple Pay com o Atalhos no iPhone).
    3. Tour do App (BV_TOUR por tourIniciar): as abas de baixo, o assistente, o olho e o perfil. */
 const bvMostra = () => !S.user && ((window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || basTelaPequena());
 const BV_TELAS = [
@@ -57,7 +57,7 @@ function bvLigar() {
   const entra = pe.querySelector('[data-bv-entra]'); entra.addEventListener('click', () => bvEmailAbrir(entra));
   // só a tela à vista se mexe: as moedas e os Cifrões das outras pesavam na abertura
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('viva', e.isIntersecting)), { root: tr, threshold: .02 }); tr.querySelectorAll('.bv-tela').forEach((el) => io.observe(el));
-  bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => { if (entra.isConnected && !document.hidden && !document.querySelector('.onb')) bvEmailAbrir(entra, true); }, 2600); }, () => {});
+  bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => oncPrepara().catch(() => {}), 1200); setTimeout(() => { if (entra.isConnected && !document.hidden && !document.querySelector('.onb')) bvEmailAbrir(entra, true); }, 2600); }, () => {});
 }
 
 const BV_TOUR = [
@@ -78,19 +78,23 @@ function bvTalvez() {
   p.tourPendente = false; touch('profile');
   const passos = BV_TOUR.filter((x) => !x.s || tourAlvo(x.s)); if (passos.length >= 2) tourIniciar(passos, 'Começar');
 }
+// depois da conta, um pedido por vez no cartão do onboarding (onbCartaoHtml): os avisos e o que faz o gasto entrar sozinho neste aparelho. O que sai da tela fica por último
+function bvPedidos() {
+  const P = typeof nativoPl === 'function' ? nativoPl() : null, cap = capPlugin(), pl = anPlat(), L = [], liga = () => { basCf().push = true; touch('profile'); };
+  const nota = 'Você muda isso quando quiser no Perfil.', nao = 'Agora não';
+  if (P || (typeof Notification !== 'undefined' && Notification.permission === 'default')) L.push({ q: ['Posso te', 'avisar?'], t: 'Receber os avisos', d: 'Conta perto de vencer, limite no fim e meta batida.', sim: 'Permitir', nao, nota, nega: () => { S.profile.prefs.avisosNao = true; touch('profile'); }, faz: async () => { try { if (P) { await (P.pedirAvisos ? P.pedirAvisos() : P.lembretes({ itens: [] })); liga(); } else if (await Notification.requestPermission() === 'granted') liga(); } catch (e) { /* o aparelho recusou */ } } });
+  if (temRecurso('open_finance')) L.push({ q: ['Me liga no', 'seu banco.'], t: 'Conectar o banco', d: 'Os gastos entram sozinhos, com valor e loja.', sim: 'Conectar', nao, nota: 'Só leitura. Eu nunca mexo no seu dinheiro.', sai: () => ofAbrir() });
+  else if (cap) L.push({ q: ['Você paga,', 'eu anoto.'], t: 'Ler o aviso do banco', d: 'Comprou, o gasto aparece aqui para você confirmar.', sim: 'Permitir', nao, nota: 'Leio só avisos de compra. Nada sai do celular.', sai: () => { S.anEspera = true; cap.abrirAjustes().catch(() => toast('Abra Ajustes › Notificações › Acesso a notificações e ligue o Cifrão.')); } });
+  else if (pl === 'ios' || pl === 'ios-web') L.push({ q: ['Você paga,', 'eu anoto.'], t: 'Ligar o Apple Pay', d: 'Pagou com o iPhone, o gasto aparece aqui. São 2 minutos, uma vez só.', sim: 'Configurar', nao, nota, sai: () => basAbrir('anotar') });
+  return L;
+}
 function bvPronto() {
-  const of = temRecurso('open_finance'); const cap = typeof capPlugin === 'function' && capPlugin();
-  const item = (k, t, d) => `<button type="button" class="bv-op" data-bv="${k}"><span><b>${t}</b><small>${d}</small></span><i aria-hidden="true">›</i></button>`;
-  const el = document.createElement('div'); el.className = 'bv-pronto'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bv-pt');
-  el.innerHTML = `<div class="bv-pc"><div class="bv-arte bv-cif" aria-hidden="true"><span class="cifrao" data-sem-aviso data-plano></span></div>
-    <h2 id="bv-pt">Tudo pronto, ${esc((S.profile.nome || '').split(/\s+/)[0] || 'você')}!</h2><p>Seu painel já nasceu com o seu diagnóstico. ${cap || of ? 'Quer deixar o app anotando por você?' : 'Agora é só começar.'}</p>
-    ${cap || of ? `<div class="bv-ops">${cap ? item('cap', 'Capturar gastos na hora', 'O Cifrão lê o aviso do banco no celular e guarda o gasto para você confirmar.') : ''}${of ? item('of', 'Conectar meu banco', 'Os lançamentos entram sozinhos pelo Open Finance.') : ''}</div>` : ''}
-    <button type="button" class="btn primary lg" data-bv="ir">${cap || of ? 'Agora não, entrar' : 'Entrar no meu Cifrão'}</button></div>`;
-  const fim = (depois) => { S.profile.bvPronto = false; touch('profile'); el.remove(); if (depois) depois(); else bvTalvez(); };
-  el.addEventListener('click', (e) => { const b = e.target.closest('[data-bv]'); if (!b) return; const k = b.dataset.bv;
-    if (k === 'cap') fim(() => cap.abrirAjustes().catch(() => toast('Abra Ajustes › Notificações › Acesso a notificações e ligue o Cifrão.')));
-    else if (k === 'of') fim(() => ofAbrir()); else fim(); });
-  document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on')); el.querySelector('[data-bv="ir"]').focus({ preventScroll: true });
+  const L = bvPedidos(), fim = (depois) => { S.profile.bvPronto = false; touch('profile'); if (el) { el.classList.remove('on'); setTimeout(() => { if (cena) cena.fim(); el.remove(); }, 260); } if (depois) depois(); else setTimeout(bvTalvez, el ? 280 : 0); }; let el = null, cena = null; if (!L.length) return fim();
+  el = document.createElement('div'); el.className = 'bv-pronto pede'; el.dataset.glassSkip = ''; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bv-pt'); el.innerHTML = `<canvas aria-hidden="true"></canvas><div class="bv-pd-cif" aria-hidden="true"></div><h2 id="bv-pt" tabindex="-1"></h2><div class="onb-cartoes"></div>`; document.body.appendChild(el); requestAnimationFrame(() => el.classList.add('on'));
+  oncCria(el.querySelector('canvas'), onbCalmo()).catch(() => null).then((c) => { if (!el.isConnected) { if (c) c.fim(); return; } if (!c) { el.querySelector('.bv-pd-cif').innerHTML = bvCif('cifrao', '#FFFFFF'); return; } cena = c; el.classList.add('em-3d'); c.ja(ONB_POSE.fora[+onbLargo()]); c.clima('azul', 1, 4); c.expr('curioso'); c.pose(ONB_POSE.espia[+onbLargo()], 16); c.olha(innerWidth * .4, innerHeight * .8); });
+  const h = el.querySelector('h2'), cx = el.lastElementChild, mostra = (i) => { const p = L[i]; if (cena && i) { cena.pose(ONB_POSE.outro[+onbLargo()], 16); cena.expr('atento'); } h.innerHTML = `${esc(p.q[0])}<br><b>${esc(p.q[1])}</b>`; cx.innerHTML = ''; const d = document.createElement('div'); d.innerHTML = onbCartaoHtml(p); cx.append(d);
+    if (!onbCalmo()) [h, d].forEach((x, k) => x.animate([{ opacity: 0, transform: 'translateY(26px)' }, { opacity: 1, transform: 'none' }], { duration: 620, delay: k * 90, easing: ONB_CURVA, fill: 'backwards' })); h.focus({ preventScroll: true });
+    onbCartaoLiga(d, async (sim) => { if (sim && p.sai) return fim(p.sai); if (sim) { await p.faz(); if (cena) { cena.expr('feliz'); cena.salta(); } } else if (p.nega) p.nega(); if (L[i + 1]) mostra(i + 1); else fim(); }); }; mostra(0);
 }
 
 /* Face ID (depois do cadastro, antes do Tudo pronto): o ícone flutua em vidro, segue o dedo em qualquer direção e volta com mola.

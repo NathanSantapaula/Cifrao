@@ -82,6 +82,7 @@ async function nativoNota() {
 // lembrete de contas: dia 5 às 10h do mês atual (se ainda não passou) e dos 2 seguintes, sem valores (aparece na tela bloqueada)
 function nativoLembretes() {
   const P = nativoPl(); if (!P || !S.plans || !S.profile) return;
+  if (S.profile.bvPronto || (S.profile.prefs.avisosNao && !basCf().push)) return; // no iPhone, esta chamada abre a permissão do sistema: quem pede é o cartão (bvPedidos)
   const hoje = new Date(); const itens = [];
   for (let k = 0; k < 3; k++) {
     const d = new Date(hoje.getFullYear(), hoje.getMonth() + k, 5, 10, 0); if (d <= hoje) continue;
