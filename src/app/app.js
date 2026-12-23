@@ -93,11 +93,11 @@ function basicoBarra() {
       if (tb._h !== tbH) { const x = tb.querySelector(':scope > .bas-ins'); if (x) x.remove(); tabs.insertAdjacentHTML('beforebegin', basInsHtml(a)); }
     } else { if (tb._lente) { tb._lente.tira(); tb._lente = null; } tb.innerHTML = tbH; }
     tb._h = tbH; tb._m = molde; } // só redesenha a barra quando ela muda de verdade
-  basTabLigar(); basIaFabLigar(); basNavMiniLigar(); basTopoAplicar(); basNbForma();
+  basTabLigar(); basIaFabLigar(); basCifVazia(); basNavMiniLigar(); basTopoAplicar(); basNbForma();
   setTimeout(() => document.querySelectorAll('.bas-nb-real').forEach((t) => basNbForma(t)), 0); // prévia em Barra de navegação: mesma forma da barra
 }
 // HTML da barra; pv = prévia (sem caixa de inserir nem gota, lente parada na primeira aba)
-const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela."><span class="cifrao" aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>`;
+const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela.">${BAS_FAB_VAGA}<span class="cifrao" aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>`;
 // Cifrão no meio: a barra é uma forma só, com uma elevação suave em volta dele (arco + cantos arredondados),
 // e a caixa de inserir em cima ganha um recorte paralelo. As formas são SVG feitos na largura real e usados como máscara.
 function basNbForma(tb = document.querySelector('#tabbar')) {
@@ -158,7 +158,7 @@ function basIaFabLigar() {
   // só aquieta quando a reação acabou: aquietar no meio dela deixava o Cifrão parado numa pose torta
   const calmo = () => { const h = b.querySelector('.cifrao'); if (!h || !h.cifrao) { setTimeout(calmo, 120); return; } h.cifrao.gestoEm = 1e15;
     const quieto = () => { if (!h.isConnected) return; if (h.cifrao.seq || h.cifrao.aperto) { setTimeout(quieto, 250); return; } h.setAttribute('data-scroll-suspended', ''); };
-    const pisca = () => { if (!h.isConnected) return; h.removeAttribute('data-scroll-suspended'); h.cifrao.tocar('wink'); setTimeout(quieto, 300); setTimeout(pisca, 6000 + Math.random() * 4000); };
+    const pisca = () => { if (!h.isConnected) return; if (b.classList.contains('vazia')) { setTimeout(pisca, 4000); return; } h.removeAttribute('data-scroll-suspended'); h.cifrao.tocar('wink'); setTimeout(quieto, 300); setTimeout(pisca, 6000 + Math.random() * 4000); };
     b.addEventListener('pointerdown', () => { h.removeAttribute('data-scroll-suspended'); setTimeout(quieto, 400); }); // tocar: ele reage por inteiro e depois sossega
     quieto(); setTimeout(pisca, 3000); }; calmo();
   b.addEventListener('pointerdown', (e) => { clearTimeout(t); const id = e.pointerId; t = setTimeout(() => { S.basCifPasseio = true; if (typeof basVibra === 'function') basVibra(20); b.setPointerCapture(id); basCifSolta(b, e.clientX, e.clientY, b); }, 420); });

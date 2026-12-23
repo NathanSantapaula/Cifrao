@@ -151,9 +151,14 @@ const Cif3D = (() => {
   }
 
   /* ---- o pintor: um quadro para todos ---- */
+  // o iPhone derruba o WebGL de quem fica em segundo plano: a última imagem continua na tela (é um canvas 2D) e o pintor é refeito. O desenho antigo só volta se isso falhar
+  function pintor() { const cv = document.createElement('canvas'), r = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); r.setClearColor(0, 0); r.setPixelRatio(1); r.setSize(LADO, LADO, false); r.outputEncoding = T.sRGBEncoding; r.autoClear = false; r.setScissorTest(true);
+    cv.addEventListener('webglcontextlost', () => { if (R === r) { R = null; refaz(0); } }); return r; }
+  function refaz(n) { if (document.hidden) return void document.addEventListener('visibilitychange', () => refaz(n), { once: true });
+    try { const r = pintor(); if (r.getContext().isContextLost()) throw 0; R = r; for (const h of document.querySelectorAll('.cifrao.tres')) if (h.cifrao && h.cifrao.pele) h.cifrao.pele(h.cifrao.atual, h.cifrao.vis); } // os parados também são redesenhados
+    catch (e) { if (n < 4) return void setTimeout(() => refaz(n + 1), 400 * (n + 1)); morto = true; document.querySelectorAll('.cifrao.tres').forEach((h) => { if (h.cifrao) { h.cifrao.pele = null; volta2d(h.cifrao); } }); } }
   const prepara = () => pedida || (pedida = o3Biblioteca().then((t) => {
-    T = t; const cv = document.createElement('canvas'); R = new T.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); R.setClearColor(0, 0); R.setPixelRatio(1); R.setSize(LADO, LADO, false); R.outputEncoding = T.sRGBEncoding; R.autoClear = false; R.setScissorTest(true);
-    cv.addEventListener('webglcontextlost', () => { morto = true; document.querySelectorAll('.cifrao.tres').forEach((h) => { if (h.cifrao) { h.cifrao.pele = null; volta2d(h.cifrao); } }); });
+    T = t; R = pintor();
     cena = new T.Scene(); cam = new T.PerspectiveCamera(30, 1, .1, 20); cam.position.set(0, .04, MARGEM / Math.tan(Math.PI / 12)); forma('cifrao'); return T; }).catch((e) => { pedida = null; throw e; }));
   function veste(a) { // chamado por cifrao.js ao criar cada Cifrão. O desenho em SVG não aparece mais: só se a pele não puder vir (sem WebGL, sem internet) ou demorar demais
     const espera = (v) => a.host.classList.toggle('cif-espera', v); if (morto) return; espera(true); setTimeout(() => espera(false), 3000);
@@ -166,15 +171,14 @@ const Cif3D = (() => {
   // nitidez: um ponto do canvas para cada ponto da tela, contando a ampliação que a página der por transform. Nunca baixa: quem economiza é o ritmo (em pinta)
   const mede = (a) => { const s = getComputedStyle(a.host), n = (k) => parseFloat(s[k]) || 0, D = Math.min(3, window.devicePixelRatio || 1); a.l3 = a.host.clientWidth - n('paddingLeft') - n('paddingRight'); if (!(a.l3 > 0)) return; const am = a.host.offsetWidth ? Math.max(1, Math.min(2.2, a.host.getBoundingClientRect().width / a.host.offsetWidth)) : 1; a.am3 = am < 1.04 ? 1 : am; a.n3 = Math.max(24, Math.min(1200, Math.round(a.l3 * MARGEM * D * a.am3)));
     if (!a.c3) return; const c = a.c3.style, g = (v) => `${Math.round(v * D) / D}px`, l = g(n('paddingLeft') - a.l3 / 4), t = g(n('paddingTop') - a.l3 / 4), w = `${Math.round(a.l3 * MARGEM * D) / D}px`; if (c.left !== l || c.top !== t || c.width !== w) { c.left = l; c.top = t; c.width = c.height = w; } const f = a.fica && a.fica.isConnected ? getComputedStyle(a.fica).filter : 'none'; if (a.f3 !== f) { a.f3 = f; c.filter = f === 'none' ? '' : f; } };
-  const vazado = (c) => c === 'transparent' || /^rgba\(.*,\s*(0?\.\d+|0)\)$/.test(c); // silhueta (o lugar marcado de quem saiu): essa é do SVG
-  const cores = (a) => { const s = getComputedStyle(a.host), c = s.getPropertyValue('--cif-body').trim(), o = s.getPropertyValue('--cif-eyes').trim(); a.oco = vazado(c) || vazado(o); if (a.oco) return volta2d(a); if (a.b3 && a.cores3 === c + o) return; a.cores3 = c + o; if (a.b3) a.b3.fim(); a.b3 = boneco(a, c, o, true); cena.add(a.b3.raiz); a.b3.raiz.visible = false; };
+  const cores = (a) => { const s = getComputedStyle(a.host), c = s.getPropertyValue('--cif-body').trim(), o = s.getPropertyValue('--cif-eyes').trim(); if (a.b3 && a.cores3 === c + o) return; a.cores3 = c + o; if (a.b3) a.b3.fim(); a.b3 = boneco(a, c, o, true); cena.add(a.b3.raiz); a.b3.raiz.visible = false; };
   function copia(L) { for (const [a, x, y, m] of L) { const c = a.c3, n = a.n3; if (c.width !== n) c.width = c.height = n; const k = a.x3; k.clearRect(0, 0, n, n); k.imageSmoothingQuality = 'high'; k.drawImage(R.domElement, x, y, m, m, 0, 0, n, n); if (!a.fica) { a.host.classList.add('tres'); a.host.classList.remove('cif-espera'); if (performance.now() - a.desde > 250) a.c3.classList.add('cif-3d-nasce'); a.fica = a.svg.cloneNode(false); a.svg.replaceWith(a.fica); } } // o SVG segue sendo movido pelo motor, mas fora da página: não custa estilo nem diagramação
     L.length = 0; }
   // de quanto em quanto tempo cada um é desenhado: em gesto, troca de forma ou pose dirigida, sempre; à toa, os pequenos (e quem divide a tela com muitos) andam mais devagar
   const ritmo = (a, i, muitos) => { if (a.mt < 1 || a.aperto || !a.fica || a.host.hasAttribute('data-scroll-suspended')) return 0; const t = a.l3 * a.am3, r = a.seq ? 0 : t <= 64 ? 48 : t <= 120 ? 32 : 0; return Math.max(r, muitos && i ? 32 : 0, lento > 30 ? (i ? 66 : 48) : 0); };
   function pinta(agora) { // chamado por cifrao.js no fim de cada quadro
-    if (!sujos.size || morto) { ant = 0; return; } const real = ant ? agora - ant : 16; ant = agora; if (real < 300) lento = Math.max(0, Math.min(60, lento + (real > 44 ? 1 : -.4))); // 33 ms é o modo de pouca energia do iPhone, não lentidão
-    for (const a of sujos) { a.t3 += Math.min(.05, real / 1000); a.nm = (a.nm || 0) + 1; if (a.nm % 24 === 1 || a.nm === 3) mede(a); if (a.nm % 8 === 1 || !a.b3) cores(a); if (!a.host.isConnected || a.oco || !(a.l3 > 0)) sujos.delete(a); }
+    if (!sujos.size || morto || !R) { ant = 0; return; } const real = ant ? agora - ant : 16; ant = agora; if (real < 300) lento = Math.max(0, Math.min(60, lento + (real > 44 ? 1 : -.4))); // 33 ms é o modo de pouca energia do iPhone, não lentidão
+    for (const a of sujos) { a.t3 += Math.min(.05, real / 1000); a.nm = (a.nm || 0) + 1; if (a.nm % 24 === 1 || a.nm === 3) mede(a); if (a.nm % 8 === 1 || !a.b3) cores(a); if (!a.host.isConnected || !(a.l3 > 0)) sujos.delete(a); }
     const lista = [...sujos].sort((a, b) => b.l3 - a.l3), faz = lista.filter((a, i) => agora - (a.u3 || 0) >= ritmo(a, i, lista.length > 4) - 6); if (!faz.length) return;
     const lado = (a) => (a.n3 <= 256 ? a.n3 * 2 : a.n3); // os pequenos são desenhados no dobro e reduzidos: borda lisa
     const maior = Math.max(...faz.map(lado)) > 512 ? 1200 : 512; if (maior > LADO || (maior < LADO && ++folga > 600)) { LADO = maior; R.setSize(LADO, LADO, false); } if (maior === 1200) folga = 0;
