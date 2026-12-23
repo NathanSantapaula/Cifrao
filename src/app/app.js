@@ -4877,7 +4877,7 @@ function basSairConfirma() {
   setTimeout(() => tri(.45), 450);
   const fecha = (dep) => { removeEventListener('keydown', esc_); setTimeout(() => { w.classList.remove('on'); setTimeout(() => w.remove(), 300); }, dep || 0); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
   const sai = w.querySelector('[data-sx="sair"]');
-  sai.addEventListener('pointerdown', () => tri(1)); sai.addEventListener('pointerleave', () => tri(.45)); sai.addEventListener('focus', () => tri(.8));
+  sai.addEventListener('pointerdown', () => tri(.72)); sai.addEventListener('pointerleave', () => tri(.45)); sai.addEventListener('focus', () => tri(.65));
   w.addEventListener('click', (e) => { const b = e.target.closest('[data-sx]'); if (e.target === w) return fecha(); if (!b) return;
     if (b.dataset.sx === 'ficar') { tri(0); ex('comemorando'); basSom('ok'); w.querySelector('.bas-sx-f').classList.add('fica'); return fecha(900); }
     tri(0); ex('tchau'); w.querySelector('.bas-sx-f').classList.add('vai'); setTimeout(() => { fecha(); basLimpar(); sair(); }, 1000); });

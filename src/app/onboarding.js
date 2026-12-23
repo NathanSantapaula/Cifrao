@@ -52,7 +52,7 @@ const onbPose = (n, k) => ONB.cena.pose(onbLugar(n), k);
 
 /* ---------- roteiro: cada passo fala, pede e guarda ---------- */
 const ONB_PASSOS = [
-  { id: 'oi', faz: async (c) => { const C = ONB.cena, n = obPn(S.ob); C.ja(ONB_POSE.fora[+onbLargo()]); C.expr('dormindo'); C.clima('fundo', 1, .9); await c.pausa(500); onbSom('ab-sobe'); onbPose('oi', 11); await c.pausa(1250); C.expr('surpreso'); onbSom('cifrao'); C.salta(.6); await c.pausa(650);
+  { id: 'oi', faz: async (c) => { const C = ONB.cena, n = obPn(S.ob); C.ja(ONB_POSE.fora[+onbLargo()]); C.expr('dormindo'); C.clima('fundo', 1, .9); await c.pausa(500); onbSom('ab-sobe'); onbPose('oi', 11); await c.pausa(1250); C.expr('calmo'); C.gesto('desperta'); await c.pausa(820); onbSom('cifrao'); await c.pausa(700);
     C.expr('calmo'); C.clima('azul'); await c.diz(n && S.user ? `Oi, ${n}.` : 'Oi.'); await c.pausa(620); onbPose('espia', 14); await c.diz('Eu sou o *Cifrão*.'); await c.pausa(800); await c.diz('Hoje eu falo pelo *seu dinheiro*.'); await c.pausa(1150); } },
   { id: 'nome', pula: () => !!(S.profile && S.profile.nome) && !S.ob.pediuNome, faz: async (c) => { onbPose('espia'); ONB.cena.expr('curioso'); await c.diz('Como eu te chamo?'); S.ob.nome = await c.campo(); S.ob.pediuNome = 1; ONB.cena.expr('feliz'); ONB.cena.salta(); onbSom('bom'); await c.diz(`Prazer, *${obPn(S.ob)}*.`); await c.pausa(900); } },
   { id: 'trava', faz: async (c) => { onbPose('outro'); ONB.cena.expr('atento'); await c.diz('Quando eu chego na sua conta, *o\u00a0que acontece?*'); S.ob.trava = await c.opcoes(Object.entries(ONB_TRAVAS).map(([k, t]) => [k, t[0]])); onbPose('timido'); ONB.cena.expr('serio'); await c.diz(ONB_TRAVAS[S.ob.trava][1]); await c.pausa(1250); } },
@@ -64,7 +64,7 @@ const ONB_PASSOS = [
   { id: 'quero', faz: async (c) => { onbPose('fora', 16); ONB.cena.expr('atento'); await c.diz('E você me quer *para quê?*'); S.ob.quero = await c.objetos(); S.ob.focos = [S.ob.quero]; onbPose('centro'); ONB.cena.expr('feliz'); ONB.cena.salta(); await c.diz('Gostei.'); await c.pausa(800); } },
   { id: 'verdade', faz: onbVerdade },
   { id: 'virada', faz: onbVirada },
-  { id: 'acordo', faz: async (c) => { onbPose('oi', 16); ONB.cena.clima('azul'); ONB.cena.some(0); ONB.cena.expr('calmo'); await c.diz(`${obPn(S.ob) ? `${obPn(S.ob)}, é` : 'É'} um *acordo?*`); await c.segura(); ONB.cena.expr('feliz'); ONB.cena.salta(1.6); ONB.cena.clima('vira'); S.ob.firmou = Date.now(); await c.diz('*Fechado.*'); await c.pausa(1300); ONB.cena.perto(0); } },
+  { id: 'acordo', faz: async (c) => { onbPose('oi', 16); ONB.cena.clima('azul'); ONB.cena.some(0); ONB.cena.expr('calmo'); await c.diz(`${obPn(S.ob) ? `${obPn(S.ob)}, é` : 'É'} um *acordo?*`); await c.segura(); ONB.cena.expr('feliz'); ONB.cena.gesto('estrelinha'); ONB.cena.clima('vira'); S.ob.firmou = Date.now(); await c.diz('*Fechado.*'); await c.pausa(1300); ONB.cena.perto(0); } },
   { id: 'ver', faz: async (c) => { onbPose('espia', 22); ONB.cena.clima('azul'); ONB.cena.expr('curioso'); await c.diz('Agora me deixa *enxergar*.');
     const sim = await c.cartao({ t: 'Ver os seus bancos', d: 'Assim eu vejo cada gasto sem você anotar nada.', sim: 'Permitir', nao: 'Agora não', nota: 'Só leitura. Eu nunca mexo no seu dinheiro.', mais: ['Saiba mais', 'É o Open Finance, regulado pelo Banco Central. Você autoriza no app do banco e desliga quando quiser. A conexão automática é do plano Investidor.'] });
     S.ob.ver = sim; if (!sim) { S.ob.inst = []; ONB.cena.expr('triste'); await c.diz('Tudo bem. Você liga depois.'); await c.pausa(900); } } },
@@ -80,7 +80,7 @@ const onbLista = () => (S.ob.quiz ? ONB_QUIZ : ONB_PASSOS);
 async function onbVerdade(c) {
   const C = ONB.cena, P = onbMapa(), fica = P.em(S.ob.hoje), passa = P.passa, bom = passa ? fica >= passa * .4 : S.ob.hoje >= 1500; onbPose('centro'); C.some(0); C.clima('fundo'); C.expr('serio'); await c.diz('Deixa eu fazer uma conta.'); await c.pausa(700); let de = 0;
   if (passa) { await c.diz('Em 10 anos, *passam* por você'); C.expr('surpreso'); await c.numero(0, passa, 1500); de = passa; await c.pausa(1300); }
-  await c.diz(passa ? 'No ritmo de hoje, *ficam*' : 'No ritmo de hoje, em 10 anos eu viro', { fica: true }); if (!bom) { C.clima('brasa'); C.expr('triste'); onbSom('serio'); C.some(Math.max(.45, Math.min(.86, 1 - (passa ? fica / passa : S.ob.hoje / 2500))), 1.1); onbPose('cai', 8); } else C.expr('feliz'); onbVibra(24);
+  await c.diz(passa ? 'No ritmo de hoje, *ficam*' : 'No ritmo de hoje, em 10 anos eu viro', { fica: true }); if (!bom) { C.clima('brasa'); C.expr('chora'); onbSom('serio'); C.some(Math.max(.45, Math.min(.86, 1 - (passa ? fica / passa : S.ob.hoje / 2500))), 1.1); onbPose('cai', 8); } else C.expr('feliz'); onbVibra(24);
   await c.numero(de, fica, 1900, bom ? 'bom' : 'mau'); await c.pausa(500); await c.botao(bom ? 'Dá para ir além?' : 'Dá para mudar isso?', { nota: onbSim() });
 }
 const onbSim = () => `Simulação a ${ONB_RET}% ao ano. Não é promessa de rentabilidade.`;

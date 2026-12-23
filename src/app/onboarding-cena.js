@@ -7,12 +7,12 @@ const ONC_CLIMA = {
   escuro: ['#010207', '#010207', '#010207', '#0b1a8f', '#1c3cf0', '#8fdcff'], azul: ['#02040f', '#050a36', '#02040f', '#1c3cf0', '#8fb4ff', '#8fdcff'],
   fundo: ['#02040f', '#030720', '#02040f', '#1a2fb8', '#7f9dff', '#8fdcff'], brasa: ['#050206', '#1a060d', '#050206', '#c8340f', '#ff9a5c', '#ff7a2e'],
   vira: ['#02040f', '#04203c', '#02040f', '#12b09c', '#9ff5e2', '#6ff0d8'], ouro: ['#02040f', '#050a36', '#02040f', '#2a4af0', '#ffcf7a', '#ffd98a'] };
-const ONC_EXPR = { calmo: [1, 0, 0], curioso: [1.06, 0, .08], atento: [1.1, 0, 0], serio: [.62, 0, -.16], triste: [.8, 0, 0], feliz: [1, 1, 0], surpreso: [1.18, 0, .04], dormindo: [.05, 0, 0] }; // o que fica no rosto: abertura, sorriso, pálpebra
+const ONC_EXPR = { calmo: [1, 0, 0], curioso: [1.06, 0, .08], atento: [1.1, 0, 0], serio: [.62, 0, -.16], triste: [1, 0, 0], chora: [1, 0, 0], feliz: [1, 1, 0], surpreso: [1.18, 0, .04], dormindo: [.05, 0, 0] }; // o que fica no rosto: abertura, sorriso, pálpebra
 // o gesto que cada expressão nova dispara, e os de quando ele espera a pessoa responder (nomes de cifrao.js; sem giros: ele está encostado no canto)
-const ONC_GESTO = { curioso: ['analisa', 'confuso', 'glance-left'], atento: ['notice', 'ideia', 'aceno'], serio: ['conta'], feliz: ['feliz', 'milestone', 'apaixonado', 'proud'], surpreso: ['uau', 'susto'],
-  espera: { calmo: ['glance-left', 'wink', 'hop', 'cantarola', 'piscada-dupla', 'estica', 'brilha', 'carinho'], serio: ['conta', 'analisa'], triste: ['glance-left'], dormindo: [''] } };
-// os dois visuais aprovados pelo Nathan: 'brilho' (porcelana com luz de estúdio, o oficial) e 'massinha' (fosco, como o da página inicial). Trocar aqui muda o onboarding inteiro
-const ONC_VISUAL = 'brilho';
+const ONC_GESTO = { curioso: ['espreita', 'revira'], atento: ['notice', 'ei'], serio: ['conta'], feliz: ['feliz', 'milestone', 'wink'], surpreso: ['uau'],
+  espera: { calmo: ['wink', 'espreita', 'revira', 'hop', 'cantarola', 'piscada-dupla', 'estica'], curioso: ['espreita', 'wink', 'revira', 'ei'], atento: ['espreita', 'ei', 'piscada-dupla'], feliz: ['wink', 'brilha', 'cantarola', 'piscada-dupla'], serio: ['espreita'], triste: [''], chora: [''], dormindo: [''] } }; // choro só na conta dos 10 anos que assusta; cambalhota só no acordo fechado
+// os dois visuais aprovados pelo Nathan: 'massinha' (fosco, sombra azul-lilás, o oficial, igual ao de cifrao-3d.js) e 'brilho' (porcelana com luz de estúdio)
+const ONC_VISUAL = 'massinha';
 let ONC_MALHA = null;
 const oncMalha = () => ONC_MALHA || (ONC_MALHA = fetch('assets/3d/cifrao.bin?v=2').then((r) => { if (!r.ok) throw new Error('malha'); return r.arrayBuffer(); }).catch((e) => { ONC_MALHA = null; throw e; }));
 const oncPrepara = () => Promise.all([o3Biblioteca(), oncMalha()]); // chamada antes da hora pelas boas-vindas: a conversa começa sem espera
@@ -36,7 +36,8 @@ async function oncCria(cv, calmo) {
 
   /* o corpo */
   const [nv, ni] = new Uint32Array(ab, 0, 2), p16 = new Int16Array(ab, 8, nv * 3), n8 = new Int8Array(ab, 8 + nv * 6, nv * 3), ix = new Uint16Array(ab, ab.byteLength - ni * 2, ni);
-  const geo = new T.BufferGeometry(), pos = Float32Array.from(p16, (x) => x / 32767); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(Float32Array.from(n8, (x) => x / 127), 3)); geo.setIndex(new T.BufferAttribute(ix, 1));
+  const geo = new T.BufferGeometry(), pos = Float32Array.from(p16, (x, i) => x / 32767 * (i % 3 === 2 ? Cif3D.FINO : 1)); geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(Float32Array.from(n8, (x) => x / 127), 3)); geo.setIndex(new T.BufferAttribute(ix, 1));
+  const VERT = 'varying vec3 vO,vN,vP;void main(){vO=position;vN=normalize(normalMatrix*normal);vec4 m=modelViewMatrix*vec4(position,1.);vP=m.xyz;gl_Position=projectionMatrix*m;}';
   // MASSINHA: acabamento próprio e leve, fosco com sombra lilás, igual ao da página inicial
   const massinha = () => new T.ShaderMaterial({ uniforms: U, side: T.DoubleSide, vertexShader: VERT, fragmentShader: `precision highp float;varying vec3 vO,vN,vP;uniform float t,some,luz,forca;uniform vec3 aro,bra,c,d;${ONC_RUIDO}
     void main(){float borda=0.;if(some>.001){float q=length((vO.xy-vec2(-.04,.21))*vec2(1.,.82))*.62+(ru(vO*7.)*.7+ru(vO*19.)*.3)*.34;float f=1.12-some*1.02;if(q>f)discard;borda=smoothstep(f-.075,f,q);}
@@ -57,7 +58,7 @@ async function oncCria(cv, calmo) {
   const eu = new T.Group(), corpo = new T.Mesh(geo, pele); corpo.frustumCulled = false; eu.add(corpo); cena.add(eu);
 
   /* rosto, gestos e efeitos: os mesmos do mascote (cifrao.js), vestidos em 3D por cifrao-3d.js. A alma é um Cifrão invisível: o motor dele cria cada pose e a cena a soma à dela */
-  await Cif3D.carrega('cifrao', T); const alma = document.createElement('span'); alma.className = 'cifrao'; ['data-sem-aviso', 'data-sem-giro'].forEach((x) => alma.setAttribute(x, '')); alma.dataset.forma = 'cifrao'; alma.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;--cif-body:#FFFFFF;--cif-eyes:#000'; cv.after(alma); window.Cifrao.montar();
+  await Cif3D.carrega('cifrao', T); const alma = document.createElement('span'); alma.className = 'cifrao'; ['data-sem-aviso', 'data-frente'].forEach((x) => alma.setAttribute(x, '')); alma.dataset.forma = 'cifrao'; alma.style.cssText = 'position:absolute;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:0;pointer-events:none;--cif-body:#FFFFFF;--cif-eyes:#000'; cv.after(alma); window.Cifrao.montar();
   const eua = alma.cifrao, bon = Cif3D.boneco(T, eua, '#FFFFFF', '#000'); let pose3 = null, gesto = 0, humor = 'dormindo'; bon.balanco = 0; eu.add(bon.raiz); bon.giro.add(corpo); eua.pele = (act, f) => { pose3 = [act, f]; }; eua.svg.remove();
   eua.junta = (p) => { const [ab, so, br] = ol.e, u = ab < .5 ? 1 - ab : 0, li = (v) => Math.max(-.03, Math.min(.03, v)); eua.sono = u; const a = 1 + (ab - 1) * .8; eua.gestoEm = 1e15; // os gestos de espera são escolhidos aqui, e não pelo motor
     return Object.assign({}, p, { gazeX: li(p.gazeX * .5 + ol.x * .026), gazeY: li(p.gazeY * .5 - ol.y * .022), eyeScaleX: Math.min(1.12, p.eyeScaleX), leftEyeSmile: Math.max(p.leftEyeSmile, so), rightEyeSmile: Math.max(p.rightEyeSmile, so), leftEyeScaleY: p.leftEyeScaleY * a, rightEyeScaleY: p.rightEyeScaleY * a, lid: p.lid - br * 3, zzz: Math.max(p.zzz, u > .5 ? 1 : 0) }); };
@@ -88,7 +89,7 @@ async function oncCria(cv, calmo) {
     CORES.forEach((k) => U[k].value.lerp(CA[k], rel(dt, 1.9))); U.some.value = sm.v < .002 ? 0 : sm.v; U.luz.value = lz.v; U.forca.value = fo.v; if (LUSTRO) { LUZ[1].color.copy(U.aro.value); LUZ[2].color.copy(U.d.value); [1.5, 3 + fo.v * 3, 1.1, .72].forEach((x, i) => { LUZ[i].intensity = x * lz.v; }); }
     const meiaL = MEIA * cam.aspect, resp = Math.sin(t * 1.35) * .009, voz = falaA * (Math.sin(t * 17) * .5 + Math.sin(t * 11.3) * .5) * .011, sq = resp + voz + pu.v; eu.position.set(at.x * meiaL + Math.sin(t * .5) * .018, at.y + Math.sin(t * .8) * .024 + Math.max(0, pu.v) * .5, 0); eu.scale.set(at.s * (1 - sq * .55), at.s * (1 + sq), at.s);
     eu.rotation.set(at.rx + Math.sin(t * .61) * .025 - ol.y * .07 + mouse.y * .07 + falaA * Math.sin(t * 5.2) * .014, at.ry + Math.sin(t * .43) * .055 + ol.x * .13 + mouse.x * .12, at.rz + Math.sin(t * .37) * .014);
-    if (pose3) bon.vai(pose3[0], pose3[1], t); if ((gesto -= dt) < 0) { gesto = 6 + Math.random() * 5; if (!eua.seq && sm.v < .3) faz(um(ONC_GESTO.espera[humor] || ONC_GESTO.espera.calmo)); }
+    bon.luz.value = .03 + .97 * lz.v; if (pose3) bon.vai(pose3[0], pose3[1], t); if ((gesto -= dt) < 0) { gesto = 6 + Math.random() * 5; if (!eua.seq && sm.v < .3) faz(um(ONC_GESTO.espera[humor] || ONC_GESTO.espera.calmo)); }
     const f = new T.Vector3(-.03, .1, 0).applyMatrix4(eu.matrixWorld).project(cam); U.foco.value.set(f.x * .5 + .5, f.y * .5 + .5);
   }
   const quadro = (agora) => { if (!vivo) return; raf = requestAnimationFrame(quadro); if (document.hidden || !cv.isConnected) { ant = 0; return; } const real = (agora - (ant || agora - 16)) / 1000; ant = agora; mede(); U.t.value += Math.min(.05, real); let d = Math.min(.1, real); while (d > 0) { anda(Math.min(.016, d)); d -= .016; } R.render(cena, cam);
@@ -97,7 +98,7 @@ async function oncCria(cv, calmo) {
   const desenha = () => { if (!calmo) return; for (let i = 0; i < 160; i++) anda(.016); alma.dispatchEvent(new CustomEvent('cifrao:scroll-pose', { detail: eua.junta(window.Cifrao.REPOUSO) })); anda(.001); mede(); R.render(cena, cam); }; // com reduzir movimento, só o estado final de cada ordem
   const api = { calmo,
     pose(p, k) { duro = k || 30; Object.assign(al, p); desenha(); }, ja(p) { EIXO.forEach((k) => { if (p[k] != null) { at[k] = al[k] = p[k]; ve[k] = 0; } }); },
-    clima(n, luz = 1, vel) { ONC_CLIMA[n].forEach((h, i) => CA[CORES[i]].set(h)); lz.a = luz; if (vel) lz.k = vel; desenha(); }, expr(n) { ol.alvo = ONC_EXPR[n] || ONC_EXPR.calmo; const novo = n !== humor; humor = n; window.Cifrao.tristeza(alma, n === 'triste' ? .9 : 0); if (novo) { faz(um(ONC_GESTO[n] || [''])); gesto = 6 + Math.random() * 4; } desenha(); }, gesto: faz, fala(v) { fala = v ? 1 : 0; },
+    clima(n, luz = 1, vel) { ONC_CLIMA[n].forEach((h, i) => CA[CORES[i]].set(h)); lz.a = luz; if (vel) lz.k = vel; desenha(); }, expr(n) { ol.alvo = ONC_EXPR[n] || ONC_EXPR.calmo; const novo = n !== humor; humor = n; window.Cifrao.tristeza(alma, n === 'chora' ? .95 : n === 'triste' ? .55 : 0); if (novo) { faz(um(ONC_GESTO[n] || [''])); gesto = 6 + Math.random() * 4; } desenha(); }, gesto: faz, fala(v) { fala = v ? 1 : 0; },
     olha(px, py) { const r = cv.getBoundingClientRect(), fx = U.foco.value.x * r.width, fy = (1 - U.foco.value.y) * r.height, k = Math.min(r.width, r.height) * .55; ol.ax = Math.max(-1, Math.min(1, (px - r.left - fx) / k)); ol.ay = Math.max(-1, Math.min(1, -(py - r.top - fy) / k)); desenha(); }, frente() { ol.ax = ol.ay = 0; },
     some(v, k) { sm.a = v; sm.k = k || 2.4; desenha(); }, perto(v) { fo.a = v; }, salta(f = 1) { if (!calmo) pu.q += 1.9 * f; }, aperta() { if (!calmo) pu.q -= 1.2; }, ponteiro(x, y) { mouse.ax = x; mouse.ay = y; }, rosto() { return [U.foco.value.x * larg, (1 - U.foco.value.y) * alt]; },
     fim() { vivo = false; cancelAnimationFrame(raf); alma.remove(); bon.fim(); cena.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); }); R.dispose(); if (R.forceContextLoss) R.forceContextLoss(); }, get dpr() { return dpr; } };

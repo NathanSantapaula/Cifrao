@@ -560,6 +560,50 @@ const ROTEIROS = {
   'privado-on': ['forma:cadeado', 'cad-tranca', 'cad-segredo'],
   'privado-off': ['forma:cadeado', 'destranca'],
 };
+/* Lapidadas em 23/12/2026 (pedido do Nathan): antecipação, pose que segura, assentamento. Choro e raiva não entram em sorteio nenhum: só quando a tela pede. */
+const DOCE = { lid: -.62, leftEyeScaleY: 1.1, rightEyeScaleY: 1.1, eyeScaleX: 1.12, gazeY: .008 }, ZANGA = { lid: .72, leftEyeScaleY: .86, rightEyeScaleY: .86, eyeScaleX: 1.05 }, ABRE = (v) => ({ leftEyeScaleY: v, rightEyeScaleY: v }), PISCA = (v) => ({ leftWink: v, rightWink: v }), RI = (v) => ({ leftEyeSmile: v, rightEyeSmile: v });
+const volta = (s) => [fr(0), fr(210, { y: .03, scaleX: 1.1, scaleY: .86, rotation: -.14 * s, ...ABRE(.85) }), fr(430, { y: -.085, rotation: Math.PI * .62 * s, scaleX: .96, scaleY: 1.06, ...RI(1) }), fr(640, { y: -.11, rotation: Math.PI * 1.32 * s, ...RI(1) }),
+  fr(850, { y: .022, rotation: (Math.PI * 2 + .09) * s, scaleX: 1.1, scaleY: .87, ...RI(1) }), fr(1020, { y: -.018, rotation: (Math.PI * 2 - .03) * s, scaleX: .98, scaleY: 1.03, brilho: 1, ...RI(1) }), fr(1350, { rotation: Math.PI * 2 * s, brilho: .7, ...RI(1) }), fr(1650, { rotation: Math.PI * 2 * s })];
+const LAPIDADAS = {
+  // piscadinha: inclina, fecha um olho sorrindo, segura com uma faísca e volta
+  wink: [fr(0), fr(150, { rotation: -.045, y: .012, scaleX: 1.035, scaleY: .965, gazeX: -.01 }), fr(330, { rotation: .11, x: .012, y: -.026, scaleX: .985, scaleY: 1.03, rightWink: 1, leftEyeScaleY: 1.06, gazeX: .01 }),
+    fr(720, { rotation: .125, x: .013, y: -.022, rightWink: 1, leftEyeScaleY: 1.04, gazeX: .01, brilho: .8 }), fr(900, { rotation: .02, y: .008, scaleX: 1.02, scaleY: .98 }), fr(1150)],
+  'piscada-dupla': [fr(0), fr(190, { rotation: .085, x: .009, y: -.016, rightWink: 1 }), fr(380, { rotation: .09, x: .009, y: -.014, rightWink: 1 }), fr(520, { y: .01, scaleX: 1.03, scaleY: .97 }), fr(690, { rotation: -.085, x: -.009, y: -.016, leftWink: 1 }), fr(880, { rotation: -.09, x: -.009, y: -.014, leftWink: 1 }),
+    fr(1030, { y: .01, scaleX: 1.03, scaleY: .97 }), fr(1230, { y: -.016, brilho: .8, ...RI(1) }), fr(1600, { y: -.01, brilho: .5, ...RI(1) }), fr(1850)],
+  // percebeu algo: olha de lado, congela, e se vira para a pessoa num salto curto de olhos abertos
+  notice: [fr(0), fr(200, { gazeX: -.036, rotation: -.035 }), fr(500, { gazeX: -.042, gazeY: -.006, rotation: -.05, ...ABRE(.94) }), fr(620, { y: .018, scaleX: 1.05, scaleY: .93, ...PISCA(.7) }), fr(780, { y: -.05, scaleX: .965, scaleY: 1.065, rotation: .03, marcas: 1, eyeScaleX: 1.12, ...ABRE(1.17) }),
+    fr(980, { y: .004, scaleX: 1.025, scaleY: .98, marcas: 1, eyeScaleX: 1.1, ...ABRE(1.14) }), fr(1320, { y: -.006, marcas: .8, ...ABRE(1.08) }), fr(1700)],
+  // "ei, aqui!": dois pulinhos tombando de lado e um sorriso
+  ei: [fr(0), fr(150, { y: .02, scaleX: 1.07, scaleY: .91 }), fr(310, { y: -.05, scaleX: .96, scaleY: 1.06, rotation: .1, marcas: 1, ...ABRE(1.12) }), fr(460, { y: .018, scaleX: 1.07, scaleY: .92, rotation: .02, marcas: .8 }), fr(620, { y: -.045, scaleX: .96, scaleY: 1.06, rotation: -.09, marcas: 1, ...ABRE(1.12) }),
+    fr(780, { y: .016, scaleX: 1.06, scaleY: .94, rotation: -.02, marcas: .4 }), fr(980, { y: -.008, rotation: .04, ...RI(1) }), fr(1400, { rotation: .045, ...RI(1) }), fr(1650)],
+  susto: [fr(0), fr(80, { y: .022, scaleX: 1.07, scaleY: .9, ...ABRE(.8) }), fr(200, { y: -.058, scaleX: .94, scaleY: 1.08, marcas: 1, eyeScaleX: 1.12, ...ABRE(1.22) }), ...rep(5, 270, 55, (i) => ({ x: (i % 2 ? .008 : -.008) * (1 - i / 6), y: -.03 + i * .006, scaleX: .97, scaleY: 1.03, marcas: 1, eyeScaleX: 1.1, ...ABRE(1.2) })),
+    fr(700, { y: .012, scaleX: 1.03, scaleY: .97, marcas: .5, ...ABRE(1.12) }), fr(840, { y: .008, ...PISCA(1) }), fr(980, { ...ABRE(1.04) }), fr(1350)],
+  // dorme respirando fundo; o laço volta aos 400 ms, por isso o primeiro e o último quadro são iguais
+  dormindo: [fr(0), fr(400, { ...FECHA, zzz: 1, rotation: .07, y: .024, scaleY: .955, scaleX: 1.035 }), fr(1700, { ...FECHA, zzz: 1, rotation: .085, y: .008, scaleY: 1.015, scaleX: .995 }), fr(3200, { ...FECHA, zzz: 1, rotation: .07, y: .024, scaleY: .955, scaleX: 1.035 })],
+  // acorda com calma: espia com um olho, desiste, espreguiça de olhos fechados e abre os dois
+  acordando: [fr(0, { ...FECHA, rotation: .07, y: .024, scaleY: .955, scaleX: 1.035 }), fr(420, { leftWink: .3, rightWink: 1, rotation: .055, y: .018, scaleY: .97, scaleX: 1.02 }), fr(760, { leftWink: .35, rightWink: 1, rotation: .055, y: .018, gazeX: .012, scaleY: .97, scaleX: 1.02 }), fr(960, { ...FECHA, rotation: .04, y: .026, scaleY: .94, scaleX: 1.05 }),
+    fr(1350, { ...FECHA, y: -.045, rotation: -.035, scaleY: 1.12, scaleX: .93 }), fr(1750, { ...FECHA, y: -.05, rotation: .035, scaleY: 1.13, scaleX: .925 }), fr(1980, { y: .016, scaleY: .95, scaleX: 1.05, ...ABRE(1.06) }), fr(2120, { y: .004, ...PISCA(1) }), fr(2280, { y: -.006, ...ABRE(1.06) }), fr(2700)],
+  // o mesmo, rápido (abertura do onboarding)
+  desperta: [fr(0, { ...FECHA, rotation: .06, y: .02, scaleY: .96, scaleX: 1.03 }), fr(260, { leftWink: .25, rightWink: 1, rotation: .045, y: .014 }), fr(620, { leftWink: .3, rightWink: 1, rotation: .045, y: .014, gazeX: .012 }), fr(760, { ...FECHA, y: .028, scaleY: .92, scaleX: 1.06 }),
+    fr(960, { y: -.045, scaleY: 1.07, scaleX: .96, marcas: 1, ...ABRE(1.14) }), fr(1160, { y: .008, scaleY: .975, scaleX: 1.025, marcas: .7, ...ABRE(1.08) }), fr(1300, { ...PISCA(1) }), fr(1440, { ...ABRE(1.03) }), fr(1800)],
+  // cabeceia de sono e se segura
+  sonolento: [fr(0), fr(600, { y: .008, gazeY: .016, ...PISCA(.4) }), fr(900, { ...PISCA(.3), y: .006 }), fr(1450, { ...FECHA, y: .036, rotation: .085, scaleY: .955, scaleX: 1.03 }), fr(1700, { ...FECHA, y: .042, rotation: .1, scaleY: .945, scaleX: 1.035 }), fr(1860, { y: -.018, rotation: -.02, scaleY: 1.045, scaleX: .975, ...ABRE(1.1) }), fr(2100, { ...ABRE(1.05) }), fr(2240, { ...PISCA(1) }), fr(2380), fr(2600)],
+  bocejo: [fr(0), fr(350, { y: .014, scaleY: .96, scaleX: 1.02, ...PISCA(.45) }), fr(900, { y: -.04, scaleY: 1.11, scaleX: .93, rotation: -.035, ...FECHA }), fr(1450, { y: -.045, scaleY: 1.12, scaleX: .925, rotation: .03, ...FECHA }), fr(1720, { y: .02, scaleY: .95, scaleX: 1.045, ...FECHA }), fr(1950, { ...PISCA(.4) }), fr(2080, { ...PISCA(.9) }), fr(2250), fr(2500)],
+  triste: [fr(0), fr(450, { ...DOCE, y: .022, rotation: .03, scaleY: .965, scaleX: 1.025 }), fr(1300, { ...DOCE, y: .03, rotation: .045, scaleY: .955, scaleX: 1.03, gazeX: -.012, gazeY: .02 }), fr(1600, { ...DOCE, y: .03, rotation: .04, scaleY: .955, scaleX: 1.03, ...PISCA(.9) }), fr(1780, { ...DOCE, y: .026, rotation: .035, scaleY: .96, scaleX: 1.025 }), fr(2500, { ...DOCE, y: .022, rotation: .03, scaleY: .965, scaleX: 1.02, gazeY: -.004 }), fr(3000)],
+  // choro contido: os olhos enchem, dois soluços curtos e as lágrimas escorrem
+  chorando: [fr(0), fr(450, { ...DOCE, y: .018, scaleY: .97, scaleX: 1.02 }), fr(900, { ...DOCE, y: .022, scaleY: .965, scaleX: 1.025, lagrima: .6 }), ...[0, 1, 2].flatMap((i) => [fr(1150 + i * 620, { ...DOCE, y: .004, scaleY: 1.02, scaleX: .985, lagrima: 1 }), fr(1300 + i * 620, { ...DOCE, y: .036, scaleY: .945, scaleX: 1.04, lagrima: 1, ...PISCA(.55) }), fr(1560 + i * 620, { ...DOCE, y: .024, scaleY: .965, scaleX: 1.025, lagrima: 1 })]),
+    fr(3300, { ...DOCE, y: .02, scaleY: .97, lagrima: .4 }), fr(3800)],
+  // bravo: infla, treme, bufa virando o rosto de olhos fechados e espia para ver se deu certo
+  bravo: [fr(0), fr(180, { y: .016, scaleX: 1.04, scaleY: .95, lid: .3 }), fr(420, { ...ZANGA, y: -.012, scaleX: 1.075, scaleY: .985, raiva: 1 }), ...rep(7, 500, 55, (i) => ({ ...ZANGA, x: (i % 2 ? .008 : -.008) * (1 - i / 8), y: -.01, scaleX: 1.075, scaleY: .98, raiva: 1 })), fr(1100, { ...ZANGA, scaleX: 1.05, scaleY: .98, raiva: 1 }),
+    fr(1360, { ...FECHA, rotation: -.085, x: -.014, y: -.01, scaleX: 1.02, raiva: .5 }), fr(1900, { ...FECHA, rotation: -.09, x: -.014, y: -.006 }), fr(2100, { leftWink: 1, rightWink: .15, rotation: -.075, x: -.012, gazeX: .02 }), fr(2500, { leftWink: 1, rightWink: .15, rotation: -.07, x: -.012, gazeX: .022 }), fr(2850)],
+  irritado: [fr(0), fr(220, { lid: .4, ...ABRE(.78), y: .006 }), fr(700, { lid: .45, ...ABRE(.74), gazeX: .03, rotation: .02 }), fr(900, { ...FECHA, y: -.012, scaleY: 1.03, scaleX: .985 }), fr(1250, { ...FECHA, y: .02, scaleY: .95, scaleX: 1.04 }), fr(1450, { lid: .15, ...ABRE(.9) }), fr(1750)],
+  // olhos: volta inteira, e espreitar de um lado e do outro
+  revira: [fr(0), ...rep(9, 180, 95, (i) => ({ gazeX: .032 * Math.sin(i / 8 * Math.PI * 2), gazeY: -.028 * Math.cos(i / 8 * Math.PI * 2), rotation: .03 * Math.sin(i / 8 * Math.PI * 2), ...ABRE(1.04) })), fr(1090, { ...PISCA(1), y: .006 }), fr(1220, { ...ABRE(1.02) }), fr(1500)],
+  espreita: [fr(0), fr(170, { gazeX: -.038, rotation: -.02, ...ABRE(.88) }), fr(600, { gazeX: -.04, rotation: -.024, ...ABRE(.86) }), fr(720, { gazeX: .038, rotation: .02, ...ABRE(.88) }), fr(1150, { gazeX: .04, rotation: .024, ...ABRE(.86) }), fr(1290, { ...PISCA(1), y: .006 }), fr(1430, { ...ABRE(1.06), y: -.008 }), fr(1900, { ...ABRE(1.03) }), fr(2100)],
+  // cambalhota de lado, com o rosto sempre para a frente
+  estrelinha: volta(1), 'estrelinha-esq': volta(-1),
+};
+Object.assign(K, LAPIDADAS); for (const k of Object.keys(LAPIDADAS)) delete DURACAO[k];
 for (const k of Object.keys(K)) if (DURACAO[k] == null) DURACAO[k] = K[k][K[k].length - 1].at;
 // Nomes da cartilha → sequências.
 const EXPRESSOES = { neutro: null, plim: 'moeda', calculando: 'conta', susto: 'susto', festa: 'pulinhos', sim: 'sim', nao: 'nao', carinho: 'carinho', espiada: 'olhada', orgulho: 'estica', frio: 'tremor', curioso: 'glance-right', animado: 'hop', sonolento: 'sonolento', confuso: 'confuso', irritado: 'irritado', surpreso: 'notice', confiante: 'proud', comemorando: 'milestone', pensando: 'focus', espiando: 'glance-left', desorientado: 'erro', piscadela: 'wink', giro: 'spin', cambalhota: 'flip', gelatina: 'gelatina', cocegas: 'cocegas', timido: 'timido', espreguica: 'espreguica', danca: 'danca', espirro: 'espirro', soluco: 'soluco', derrete: 'derrete', segue: 'segue', brilha: 'brilha', tonto: 'tonto' };
@@ -577,11 +621,13 @@ function seq(nome, t) {
   const el = Math.max(0, Math.min(total, t));
   let a = frames[0], b = frames[frames.length - 1];
   for (let i = 1; i < frames.length; i++) if (frames[i].at >= el) { a = frames[i - 1]; b = frames[i]; break; }
-  const span = b.at - a.at, raw = span <= 0 ? 1 : (el - a.at) / span, w = raw * raw * (3 - 2 * raw);
-  const out = {};
+  // curva que passa pelos quadros sem parar em cada um (Hermite monótona): só freia onde o movimento muda de sentido ou segura
+  const span = b.at - a.at, raw = span <= 0 ? 1 : (el - a.at) / span, w = raw * raw * (3 - 2 * raw), ia = frames.indexOf(a), z0 = frames[ia - 1], z1 = frames[frames.indexOf(b) + 1], r1 = raw * (1 - raw) * (1 - raw), r2 = raw * raw * (raw - 1);
+  const out = {}, V = (f, k) => f.pose[k] ?? REPOUSO[k], inc = (d, e) => (d * e <= 0 ? 0 : 2 * d * e / (d + e));
   for (const k of CHAVES) {
-    const from = a.pose[k] ?? REPOUSO[k], to = b.pose[k] ?? REPOUSO[k];
-    out[k] = from + (to - from) * w;
+    const from = V(a, k), to = V(b, k); if (from === to || span <= 0) { out[k] = to; continue; }
+    const d = (to - from) / span, m0 = z0 && a.at > z0.at ? inc((from - V(z0, k)) / (a.at - z0.at), d) : 0, m1 = z1 && z1.at > b.at ? inc(d, (V(z1, k) - to) / (z1.at - b.at)) : 0;
+    out[k] = from + (to - from) * w + span * (m0 * r1 + m1 * r2);
   }
   return out;
 }
@@ -598,7 +644,7 @@ function mistura(from, to, amount) {
 /* Atenção: olha para alvos, corrige o olhar, troca expressão, respira e pisca.
    Avança só em fronteiras de atenção; a taxa de quadros nunca escolhe nada. */
 const ALVOS = [{ id: 'f', x: 0, y: 0 }, { id: 'u', x: 0, y: -1 }, { id: 'd', x: 0, y: 1 }, { id: 'ul', x: -.8, y: -.85 }, { id: 'ur', x: .8, y: -.85 }, { id: 'dl', x: -.8, y: .85 }, { id: 'dr', x: .8, y: .85 }, { id: 'l', x: -1, y: 0 }, { id: 'r', x: 1, y: 0 }];
-const EXPR = ['open', 'smile', 'surprised', 'soft', 'skeptical'];
+const EXPR = ['open', 'smile', 'surprised', 'soft']; // o olhar de desconfiança (um olho menor) saiu do sorteio: só em gestos que pedem
 const olhos = (p) => ({ eyeScaleX: p.eyeScaleX, leftEyeScaleY: p.leftEyeScaleY, rightEyeScaleY: p.rightEyeScaleY, eyeSpacing: p.eyeSpacing, eyeTilt: p.eyeTilt, leftEyeSmile: p.leftEyeSmile, rightEyeSmile: p.rightEyeSmile });
 const sorteio = (r) => { r.seed = (r.seed * 16807) % 2147483647; return (r.seed - 1) / 2147483646; };
 const lim = (v, l = 1) => Math.min(l, Math.max(-l, v));
@@ -718,7 +764,7 @@ let serial = 0;
 const CORPO = `<path d="M532.0 108.0 C543.2 107.0 555.1 106.1 566.0 108.1 C576.9 110.1 589.8 113.3 597.4 120.3 C604.9 127.2 610.3 139.6 611.5 150.0 C612.6 160.5 606.2 172.1 604.1 183.0 C601.9 193.9 594.4 208.4 598.5 215.7 C602.7 222.9 618.1 224.9 628.8 226.6 C639.5 228.3 651.5 225.5 662.8 225.7 C674.2 225.9 685.6 226.2 696.8 227.9 C708.0 229.6 719.3 232.1 729.8 236.1 C740.3 240.1 750.9 245.3 759.8 252.0 C768.8 258.7 777.2 267.2 783.3 276.5 C789.5 285.7 794.4 296.8 796.7 307.6 C798.9 318.4 799.1 330.6 796.9 341.4 C794.6 352.2 789.3 363.1 783.0 372.2 C776.6 381.3 767.8 389.3 758.7 395.9 C749.7 402.5 739.0 407.2 728.7 411.9 C718.4 416.7 707.3 419.7 697.0 424.4 C686.7 429.1 673.4 432.5 666.9 440.0 C660.3 447.6 654.9 461.5 657.8 469.8 C660.8 478.1 675.0 484.1 684.6 489.9 C694.2 495.7 705.3 499.2 715.4 504.5 C725.4 509.7 735.6 514.9 744.9 521.3 C754.3 527.7 763.6 534.7 771.3 542.8 C779.0 551.0 786.0 560.4 791.3 570.3 C796.6 580.2 800.8 591.2 803.2 602.1 C805.7 613.1 806.6 624.7 806.0 636.0 C805.4 647.2 802.9 658.6 799.7 669.4 C796.4 680.2 791.9 690.9 786.4 700.7 C780.8 710.5 773.9 719.8 766.3 728.1 C758.7 736.4 749.9 744.0 740.7 750.5 C731.5 757.0 721.2 762.2 711.1 767.3 C700.9 772.3 690.2 776.3 679.8 780.7 C669.3 785.2 658.4 788.7 648.3 793.8 C638.2 798.9 627.0 803.6 619.3 811.3 C611.7 819.1 607.1 830.2 602.3 840.4 C597.6 850.6 596.1 862.5 590.8 872.4 C585.5 882.3 578.6 891.9 570.6 899.6 C562.5 907.2 552.5 913.6 542.4 918.4 C532.3 923.2 521.0 926.4 509.9 928.7 C498.9 930.9 487.4 932.2 476.1 932.0 C464.9 931.8 452.2 931.9 442.4 927.6 C432.7 923.3 421.0 915.3 417.5 906.3 C414.0 897.2 418.3 883.9 421.5 873.3 C424.7 862.8 438.0 851.1 436.7 843.0 C435.4 834.8 423.2 827.1 413.8 824.3 C404.3 821.6 391.1 826.0 379.8 826.6 C368.4 827.1 357.1 827.7 345.7 827.4 C334.4 827.1 322.9 826.7 311.8 824.7 C300.7 822.7 289.4 819.9 279.1 815.5 C268.8 811.1 258.4 805.4 250.0 798.1 C241.5 790.8 233.7 781.6 228.6 771.8 C223.5 762.0 220.0 750.2 219.5 739.3 C218.9 728.3 221.3 716.3 225.3 706.0 C229.2 695.6 235.9 685.6 243.3 677.3 C250.8 669.0 260.2 661.9 269.8 656.1 C279.4 650.3 290.2 645.7 301.0 642.5 C311.7 639.3 323.2 637.4 334.4 636.7 C345.7 636.1 357.2 637.1 368.4 638.5 C379.6 640.0 390.7 643.0 401.7 645.6 C412.7 648.3 423.5 652.2 434.6 654.6 C445.6 657.0 457.0 660.0 468.1 659.9 C479.3 659.8 492.5 659.3 501.3 654.0 C510.2 648.7 520.9 637.0 521.2 628.3 C521.4 619.5 511.2 608.0 502.8 601.6 C494.5 595.1 481.9 592.7 471.1 589.5 C460.2 586.4 448.9 584.5 437.7 582.6 C426.5 580.7 415.2 579.3 404.0 577.9 C392.7 576.4 381.4 575.4 370.1 573.9 C358.9 572.4 347.6 571.0 336.4 569.0 C325.3 567.0 314.0 565.0 303.1 561.8 C292.3 558.7 281.4 555.0 271.2 550.1 C261.0 545.3 250.8 539.7 242.0 532.7 C233.1 525.8 224.8 517.5 218.1 508.5 C211.4 499.6 205.7 489.3 201.6 478.8 C197.6 468.4 195.0 456.9 194.0 445.8 C193.0 434.6 193.6 422.9 195.6 411.9 C197.5 400.8 201.3 389.8 205.9 379.5 C210.6 369.2 216.7 359.4 223.5 350.3 C230.2 341.3 238.1 332.9 246.4 325.2 C254.6 317.5 263.8 310.5 273.0 304.0 C282.3 297.5 292.2 291.9 302.0 286.0 C311.7 280.2 322.1 275.3 331.5 269.0 C340.9 262.8 351.1 256.7 358.5 248.5 C365.9 240.2 370.8 229.6 375.7 219.5 C380.5 209.4 382.3 197.5 387.8 187.8 C393.3 178.0 400.7 168.9 408.7 161.0 C416.7 153.1 426.3 146.5 435.9 140.5 C445.5 134.5 455.8 129.5 466.2 125.1 C476.7 120.7 487.5 117.1 498.5 114.2 C509.5 111.4 520.7 109.0 532.0 108.0 Z"/>`;
 // olho em pílula (personalidade séria): retângulo de pontas redondas; a piscada só achata
 const pilula = (cx, cy, w, h) => { const r = Math.min(w, h) / 2, t = cy - h / 2, b = cy + h / 2; return `M${cx - w / 2} ${t + r}A${r} ${r} 0 0 1 ${cx + w / 2} ${t + r}V${b - r}A${r} ${r} 0 0 1 ${cx - w / 2} ${b - r}Z`; };
-function olhoP(cx, cy, w, h, smile, lid = 0, inner = 1) { // os 12 pontos do contorno: o SVG faz deles um caminho e a pele 3D, uma malha
+function olhoD(cx, cy, w, h, smile, lid = 0, inner = 1) {
   const a = Math.min(1, Math.max(0, smile)), hw = w / 2 * (1 + a * .5), hh = h / 2;
   const side = hh * a * .32, top = -hh * (1 - a * .42), bottom = hh * (1 - a * 1.12), up = -hh * (.552 - a * .26), lo = hh * (.552 - a * .06);
   const P = [[cx - hw, cy + side], [cx - hw, cy + up], [cx - hw * .552, cy + top], [cx, cy + top], [cx + hw * .552, cy + top], [cx + hw, cy + up], [cx + hw, cy + side],
@@ -726,10 +772,7 @@ function olhoP(cx, cy, w, h, smile, lid = 0, inner = 1) { // os 12 pontos do con
   // pálpebra: corta o alto do olho em diagonal (lid > 0 baixa o lado de dentro = bravo; lid < 0 baixa o de fora = triste)
   if (Math.abs(lid) > .005) { const k = Math.min(1, Math.abs(lid)), dir = (lid > 0 ? 1 : -1) * inner;
     for (let i = 1; i <= 5; i++) { const q = Math.min(1, Math.max(0, ((P[i][0] - cx) / hw) * dir * .5 + .5)), lift = cy - P[i][1]; if (lift > 0) P[i][1] += lift * k * (.22 + .66 * q); } }
-  return P;
-}
-function olhoD(...o) {
-  const P = olhoP(...o), f = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
+  const f = ([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`;
   return `M${f(P[0])} C${f(P[1])} ${f(P[2])} ${f(P[3])} C${f(P[4])} ${f(P[5])} ${f(P[6])} C${f(P[7])} ${f(P[8])} ${f(P[9])} C${f(P[10])} ${f(P[11])} ${f(P[0])} Z`;
 }
 // olho fechado (olho oculto): um arco fino para baixo, como quem dorme; t > 1 aperta mais (o susto depois de espiar)
@@ -784,12 +827,19 @@ function preparaFormas() {
   s.remove();
 }
 const snap = (n) => { const F = FORMAS[n]; return { pts: F.pts, olho: F.olho, cad: F.cad, moe: F.moe, esp: F.esp, mk: F.mk }; };
+/* Transformação de massinha (0 a 1 em TROCA ms): ele se abaixa, se enrola numa bolinha de olhos fechados, sobe num saltinho e se abre já na outra forma, passando um nada do ponto.
+   bola: quanto é bolinha (negativo = passou do ponto); y, sx, sy: o corpo; ri: olhos fechados sorrindo. O SVG interpola o contorno; a pele 3D, a malha (uB). */
+const TROCA = 880, BOLA = 232, BOLA_OLHO = [418, 508, 582, 508, 0, .84];
+function massinha(t) {
+  const p = (a, b) => ease((t - a) / (b - a)), v = Math.max(0, (t - .52) / .3), abre = v >= 1 ? 1 : 1 + 2.1 * (v - 1) ** 3 + 1.1 * (v - 1) ** 2, bola = t < .52 ? p(.1, .4) : 1 - abre;
+  const abaixa = p(0, .12) * (1 - p(.12, .3)), sobe = p(.14, .42) * (1 - p(.5, .74)), cai = p(.68, .78) * (1 - p(.78, 1)), geleia = Math.sin((t - .34) * 34) * .05 * p(.32, .4) * (1 - p(.48, .56));
+  return { bola, y: .02 * abaixa - .075 * sobe + .012 * cai, sx: 1 + .1 * abaixa - .03 * sobe + .06 * cai + geleia, sy: 1 - .13 * abaixa + .04 * sobe - .07 * cai - geleia, ri: p(.05, .16) * (1 - p(.66, .8)) };
+}
 function estadoForma(a) {
   const F = FORMAS[a.forma], t = Math.min(1, a.mt), D = a.de;
   if (t >= 1) return snap(a.forma);
-  const w = 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2, l = ease(t), M = (x, y, k) => x + (y - x) * k; // w: ease-out-back, passa do ponto e assenta.
-  return { pts: D.pts.map((p, i) => [M(p[0], F.pts[i][0], w), M(p[1], F.pts[i][1], w)]), olho: D.olho.map((v, i) => M(v, F.olho[i], l)),
-    cad: M(D.cad, F.cad, l), moe: M(D.moe, F.moe, l), esp: M(D.esp, F.esp, l), mk: [M(D.mk[0], F.mk[0], l), M(D.mk[1], F.mk[1], l)] };
+  const ida = t < .46, O = ida ? D : F, b = a.bola = massinha(t).bola, M = (x, y) => x + (y - x) * b, n = O.pts.length, k = Math.max(0, Math.min(1, 1 - b * 1.6));
+  return { pts: O.pts.map((p, i) => { const an = i / n * Math.PI * 2 - Math.PI / 2; return [M(p[0], 500 + Math.cos(an) * BOLA), M(p[1], 520 + Math.sin(an) * BOLA)]; }), olho: O.olho.map((v, i) => M(v, BOLA_OLHO[i])), cad: O.cad * k, moe: O.moe * k, esp: O.esp * k, mk: O.mk };
 }
 const pedir = (a, nome) => { if (nome === a.pedido) return; a.pedido = nome; virar(a, nome); };
 function virar(a, nome) {
@@ -870,15 +920,16 @@ function criar(host) {
   if (host.dataset.corpo) { const im = document.createElementNS(NS, 'image'); im.setAttribute('href', host.dataset.corpo); im.setAttribute('width', '1000'); im.setAttribute('height', '1000'); const c = ator.cifrao.parentNode; c.parentNode.insertBefore(im, c); [c, ator.borda, ator.base, ator.anel, ator.painel].forEach((n) => { if (n) n.style.display = 'none'; }); }
   if (FORMAS[host.dataset.forma]) { ator.forma = host.dataset.forma; ator.fixa = true; } // forma pedida no HTML (avatar da família) não volta ao cifrão
   ator.de = snap(ator.forma); ator.pedido = ator.forma; ator.tForma = 0;
-  const TOQUE = ['feliz', 'apaixonado', 'risada', 'aceno', 'piscada-dupla', 'uau', 'cantarola', 'pirueta', 'esconde', 'convencido', 'ideia', 'moeda', 'pulinhos', 'carinho', 'olhada', 'estica', 'sim', 'nao', 'tremor', 'susto', 'conta', 'gelatina', 'wink', 'hop', 'brilha', 'spin', 'timido', 'milestone', 'flip', 'proud', 'confuso', 'danca', 'espirro', 'soluco', 'derrete', 'segue', 'notice', 'glance-right'];
+  // tocar nele é carinho: só reações alegres (confusão, tremor, tédio e cálculo ficam para quando a tela pede)
+  const TOQUE = ['feliz', 'apaixonado', 'risada', 'aceno', 'wink', 'estrelinha', 'uau', 'carinho', 'piscada-dupla', 'pulinhos', 'estica', 'gelatina', 'hop', 'timido', 'estrelinha-esq', 'milestone', 'proud', 'danca', 'brilha', 'cantarola', 'ei', 'convencido', 'espirro', 'pirueta', 'spin', 'flip', 'esconde', 'moeda'];
   let ultimo = 0, serie = 0, saco = [], antes = '';
   // Cada toque tira uma reação de um saco embaralhado: todas aparecem antes de repetir. Séries rápidas e o toque depois de muito tempo parado têm reação própria.
-  const sorteia = () => { if (!saco.length) { saco = TOQUE.filter((n) => !(host.hasAttribute('data-sem-giro') && GIROS.has(n))).sort(() => Math.random() - .5); if (saco[0] === antes) saco.push(saco.shift()); } return (antes = saco.shift()); };
+  const sorteia = () => { if (!saco.length) { saco = TOQUE.filter((n) => !(semGiro(host) && GIROS.has(n))).sort(() => Math.random() - .5); if (saco[0] === antes) saco.push(saco.shift()); } return (antes = saco.shift()); };
   host.addEventListener('click', () => {
     const agora = performance.now(), parado = ultimo > 0 && agora - ultimo > 20000;
     serie = agora - ultimo < 450 ? serie + 1 : 1; ultimo = agora;
     let s;
-    if (serie >= 6) { s = 'tonto'; serie = 0; } else if (serie === 4) s = 'cocegas';
+    if (serie >= 6) { s = semGiro(host) ? 'bravo' : 'tonto'; serie = 0; } /* cutucou demais */ else if (serie === 4) s = 'cocegas';
     else if (serie > 1 && ator.seq) return;
     else if (parado || ator.seq === 'sonolento') s = 'espreguica';
     else { const gs = FORMAS[ator.forma].gestos; s = gs && ator.forma !== 'cifrao' && Math.random() < .7 ? gs[Math.floor(Math.random() * gs.length)] : sorteia(); }
@@ -890,7 +941,7 @@ function criar(host) {
   ator.tocar = (nome, interno) => {
     if (ROTEIROS[nome]) { roteiro(ator, nome); return; }
     if (!interno && ator.rot) pararRoteiro(ator);
-    const s = EXPRESSOES[nome] ?? nome; if (!K[s] || (host.hasAttribute('data-sem-giro') && GIROS.has(s))) return; ator.dorme = false; ator.origem = { ...ator.atual }; ator.seq = s; ator.seqT = 0; };
+    const s = EXPRESSOES[nome] ?? nome; if (!K[s] || (semGiro(host) && GIROS.has(s))) return; ator.dorme = false; ator.origem = { ...ator.atual }; ator.seq = s; ator.seqT = 0; };
   host.addEventListener('cifrao:expressao', (e) => ator.tocar(e.detail));
   host.addEventListener('cifrao:forma', (e) => pedir(ator, e.detail));
   // olhar um ponto da tela: detail = { x, y } em pixels da janela (o olhar e o corpo viram para lá)
@@ -902,6 +953,7 @@ function criar(host) {
   desenhar(ator, REPOUSO);
 }
 // Olho claro (Cifrão preto): o reflexo branco viraria uma segunda bolinha, então some. A cor pode mudar com o tema, por isso relê de tempos em tempos.
+const semGiro = (h) => h.hasAttribute('data-sem-giro') || h.hasAttribute('data-frente');
 const claro = (c) => { const h = c.trim().match(/^#([0-9a-f]{6})$/i), v = h ? [0, 8, 16].map((k) => (parseInt(h[1], 16) >> (16 - k)) & 255) : (c.match(/\d+(\.\d+)?/g) || []).map(Number); return v.length >= 3 && v[0] * .3 + v[1] * .59 + v[2] * .11 > 140; };
 function desenhar(a, act) {
   if ((a.nq = (a.nq || 0) + 1) % 20 === 1 || a.reler) { a.reler = false;
@@ -912,8 +964,10 @@ function desenhar(a, act) {
     if (a.lb) for (const o of [a.le, a.re]) o.setAttribute('fill', a.semReflexo || a.bravo ? 'var(--cif-eyes)' : `url(#${a.id}-o)`); }
   // de pé (data-sem-giro): sem inclinar nem virar de lado; só os olhos, pulos e expressões
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
+  if (a.host.hasAttribute('data-frente')) act = { ...act, yaw: lim(act.yaw, .34), pitch: lim(act.pitch, .16), skew: lim(act.skew || 0, .12) }; // rosto sempre para a frente, mas livre para inclinar e dar cambalhota
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
-  const f = estadoForma(a), pop = Math.sin(Math.PI * Math.min(1, a.mt));
+  if (a.mt < 1) { const m = massinha(a.mt); act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, rotation: act.rotation * (1 - Math.max(0, m.bola)), yaw: act.yaw * (1 - m.ri), pitch: act.pitch * (1 - m.ri), gazeX: act.gazeX * (1 - m.ri), gazeY: act.gazeY * (1 - m.ri), eyeSpacing: 1 + (act.eyeSpacing - 1) * (1 - m.ri), eyeTilt: act.eyeTilt * (1 - m.ri), leftWink: act.leftWink * (1 - m.ri), rightWink: act.rightWink * (1 - m.ri), leftEyeSmile: Math.max(act.leftEyeSmile, m.ri), rightEyeSmile: Math.max(act.rightEyeSmile, m.ri) }; } else a.bola = 0;
+  const f = estadoForma(a);
   a.vis = f;
   const T = RELOGIO / 1000;
   if (a.mt < 1) { const d = suave(f.pts); a.corpo.setAttribute('d', d); a.clip.setAttribute('d', d); if (f.esp > .01) a.base.querySelectorAll('[data-bp]').forEach((x) => x.setAttribute('d', d)); a.dFeito = ''; }
@@ -932,7 +986,7 @@ function desenhar(a, act) {
   mostra(a.painel, f.cad > .01); a.painel.setAttribute('opacity', String(f.cad)); mostra(a.base, f.esp > .01); a.base.setAttribute('opacity', String(f.esp));
   a.borda.setAttribute('opacity', String(f.moe));
   a.anel.setAttribute('opacity', String(f.moe));
-  a.grupo.setAttribute('transform', `translate(${act.x * 1000} ${act.y * 1000}) translate(500 520) rotate(${act.rotation * 180 / Math.PI}) skewX(${(act.skew || 0) * 57.3}) scale(${Math.min(1.13, act.scaleX) * (1 + .1 * pop)} ${Math.min(1.13, act.scaleY) * (1 - .13 * pop)}) translate(-500 -520)`);
+  a.grupo.setAttribute('transform', `translate(${act.x * 1000} ${act.y * 1000}) translate(500 520) rotate(${act.rotation * 180 / Math.PI}) skewX(${(act.skew || 0) * 57.3}) scale(${Math.min(1.16, act.scaleX)} ${Math.min(1.16, act.scaleY)}) translate(-500 -520)`);
   // Giro em torno do eixo vertical: a silhueta estreita até o perfil; de costas, os olhos somem.
   a.volume.setAttribute('transform', `translate(0 ${-90 * (1 - cp)}) translate(500 520) scale(${.3 + .7 * Math.abs(cy)} ${.94 + .06 * Math.abs(cp)}) translate(-500 -520)`);
   a.cifrao.setAttribute('opacity', String(1 - dot));
@@ -954,7 +1008,7 @@ function desenhar(a, act) {
   const bo = (persoDe(a).bochecha || 0) * (1 - (act.leftWink + act.rightWink) * .2); mostraEl(a.bl, bo > .01); mostraEl(a.br, bo > .01);
   if (bo > .01) { a.bl.setAttribute('transform', `translate(${lx - 40 * k} ${ly + 120 * k}) rotate(${tilt})`); a.br.setAttribute('transform', `translate(${rx + 40 * k} ${ry + 120 * k}) rotate(${tilt})`); a.bl.setAttribute('opacity', String(.5 * bo)); a.br.setAttribute('opacity', String(.5 * bo)); }
   itens(a, act, f, dot);
-  for (let [side, cx, oy, wink, smile, ey] of [['left', lx, ly, act.leftWink, act.leftEyeSmile, act.leftEyeScaleY], ['right', rx, ry, Math.max(act.rightWink, Math.min(1, act.marcas * 1.2)), act.rightEyeSmile, act.rightEyeScaleY]]) {
+  for (let [side, cx, oy, wink, smile, ey] of [['left', lx, ly, act.leftWink, act.leftEyeSmile, act.leftEyeScaleY], ['right', rx, ry, act.rightWink, act.rightEyeSmile, act.rightEyeScaleY]]) {
     const fc = (side === 'left' ? a.fechaL : a.fechaR) || 0; wink = Math.max(wink, Math.min(1, fc / .55));
     const w = Math.max(.5, 90 * k * act.eyeScaleX), h = Math.max(.5, 154 * k * ey * Math.max(.06, 1 - wink * .94));
     const sp2 = (side === 'left' ? -70 : 70) * (act.eyeSpacing - 1);
@@ -963,11 +1017,11 @@ function desenhar(a, act) {
     if (pil) { a[side].setAttribute('transform', `translate(${sp2 + act.gazeX * 1000} ${act.gazeY * 1000}) rotate(${tilt + 24 + act.eyeTilt * 180 / Math.PI} ${cx} ${oy})`); }
     a[side === 'left' ? 'le' : 're'].setAttribute('d', fc > .55 ? fechadoD(cx, oy, w, (fc - .55) / .45, k) : pil ? pilula(cx, oy, w * .78, h * .92) : olhoD(cx, oy, w, h, smile, act.lid || 0, side === 'left' ? 1 : -1));
     // triste: olho de "quase chorando" (o brilho cresce e ganha uma segunda bolinha, como o emoji); bravo: olho liso, sem brilho
-    if (a.pele) { const tipo = fc > .55 ? 'fecha' : pil ? 'pil' : '', t = (fc - .55) / .45, dep = (12 + 26 * t) * k, W = w * (a.semReflexo ? 1.05 : 1.15 - .35 * Math.min(1, Math.max(0, smile)));
-      (a.olho3 ||= {})[side] = { cx, oy, k, tipo, w: W * (pil ? .7 : 1), h: h * (pil ? .92 : 1), dep, th: Math.min(dep * .9, (9 + 9 * t) * k), P: tipo ? null : olhoP(cx, oy, W, Math.max(h, 17 * k), smile, act.lid || 0, side === 'left' ? 1 : -1), rot: (tilt + (pil ? 24 : 0)) * Math.PI / 180 + act.eyeTilt, dx: sp2 + act.gazeX * 1000, dy: act.gazeY * 1000, tri: a.tristeza || 0, bri: a.semReflexo || a.bravo ? 0 : Math.max(0, (1 - wink * 1.6) * (1 - smile * 1.4) * Math.min(1, ey)) }; }
+    if (a.pele) (a.olho3 ||= {})[side] = { cx, oy, k, smile, w: w * (.5 + .5 / act.eyeScaleX) * (a.semReflexo ? 1.05 : 1.15) * (pil ? .7 : 1), h: h * (pil ? .92 : 1), tipo: fc > .55 ? 'fecha' : pil ? 'pil' : '', lid: act.lid || 0, dentro: side === 'left' ? 1 : -1, so: Math.abs(act.rightWink - act.leftWink) > .5, fecha: Math.min(1, wink),
+      rot: (tilt + (pil ? 24 : 0)) * Math.PI / 180 + act.eyeTilt, dx: sp2 + act.gazeX * 1000, dy: act.gazeY * 1000, tri: a.tristeza || 0, bri: a.semReflexo ? 0 : 1 };
     const tri = a.tristeza || 0; const bri = a[side === 'left' ? 'lb' : 'rb']; const bri2 = a[side === 'left' ? 'lc' : 'rc'];
-    if (bri) { const vis = a.semReflexo || a.bravo ? 0 : Math.max(0, (1 - wink * 1.6) * (1 - smile * 1.4) * Math.min(1, ey));
-      bri.setAttribute('transform', `translate(${cx - 20 * k - 8 * tri * k} ${oy - 43 * k + 6 * tri * k}) scale(${k * (1 + .75 * tri)})`); bri.setAttribute('opacity', String(vis));
+    if (bri) { const ab = h / (154 * k), li = Math.abs(act.lid || 0), vis = a.semReflexo || a.bravo ? 0 : ease((ab - .5) / .3) * Math.max(0, 1 - smile * 2.2) * (1 - ease((li - .55) / .3) * (tri ? 0 : 1)), tm = Math.min(1, ab);
+      bri.setAttribute('transform', `translate(${cx - 20 * k - 8 * tri * k} ${oy - 43 * k * tm + (6 * tri + 26 * li) * k}) scale(${k * tm * (1 + .75 * tri)})`); bri.setAttribute('opacity', String(vis));
       if (bri2) { bri2.setAttribute('transform', `translate(${cx + 24 * k} ${oy + 22 * k}) scale(${k * (.6 + tri)})`); bri2.setAttribute('opacity', String(vis * Math.min(1, tri * 1.4))); } }
   }
   if (a.pele) a.pele(act, f);
@@ -1004,8 +1058,8 @@ function suave(p) {
 function efeitos(a, act, t, f) {
   const fx = (el, v) => { const on = v > .01; mostraEl(el, on); if (on) el.setAttribute('opacity', String(Math.min(1, v))); return on; };
   const ciclo = (x) => ((x % 1) + 1) % 1, onda = (c) => Math.sin(Math.PI * c);
-  if (fx(a.lagr, act.lagrima)) { const [lx, ly, rx, ry] = f.olho; [...a.lagr.children].forEach((g, i) => { const c = ciclo(t * .85 + i * .47);
-    g.setAttribute('transform', `translate(${i ? rx + 28 : lx - 28} ${(i ? ry : ly) + 80 + c * 250}) scale(${(.5 + c * .5) * (i && act.lagrima < .5 ? 0 : 1)})`); g.setAttribute('opacity', String(1 - c * c)); }); }
+  if (fx(a.lagr, act.lagrima)) { const [lx, ly, rx, ry, , k] = f.olho; [...a.lagr.children].forEach((g, i) => { const c = ciclo(t * .42 + i * .53), n = ease(c / .3), u = Math.max(0, (c - .26) / .74), some = 1 - ease((u - .72) / .28); // nasce na pálpebra, escorre devagar e só então cai
+    g.setAttribute('transform', `translate(${(i ? rx + 8 : lx - 8) * 1} ${(i ? ry : ly) + (84 + 46 * u + 190 * u ** 3) * k}) scale(${(n * (.92 - .12 * u)).toFixed(3)} ${(n * (.86 + .3 * u)).toFixed(3)})`); g.setAttribute('opacity', String(n * some * (i && act.lagrima < .5 ? 0 : 1))); }); }
   if (fx(a.suor, act.suor)) { const c = ciclo(t * .7); a.suor.setAttribute('transform', `translate(760 ${215 + c * 110}) scale(${.75 + .15 * onda(c)})`); }
   if (fx(a.raiva, act.raiva)) a.raiva.setAttribute('transform', `translate(800 205) rotate(${Math.sin(t * 3) * 8}) scale(${1 + .16 * Math.abs(Math.sin(t * 9))})`);
   if (fx(a.coracoes, act.coracoes)) [...a.coracoes.children].forEach((h, i) => { const c = ciclo(t * .55 + i / 3);
@@ -1038,10 +1092,16 @@ function pararRoteiro(a) { (a.rotT || []).forEach(clearTimeout); a.rotT = []; a.
 function roteiro(a, nome) {
   pararRoteiro(a); a.rot = nome; let t = 0;
   for (const x of ROTEIROS[nome]) { a.rotT.push(setTimeout(() => { if (x.startsWith('forma:')) pedir(a, x.slice(6)); else a.tocar(x, true); }, t / LENTO));
-    t += x.startsWith('forma:') ? 420 : Math.max(300, (DURACAO[EXPRESSOES[x] ?? x] || 800) - 90); }
+    t += x.startsWith('forma:') ? TROCA - 120 : Math.max(300, (DURACAO[EXPRESSOES[x] ?? x] || 800) - 90); }
   a.rotT.push(setTimeout(() => { a.rot = null; a.tForma = 0; }, t / LENTO));
 }
-const GESTOS = ['conta', 'glance-left', 'carinho', 'feliz', 'wink', 'gelatina', 'cantarola', 'hop', 'glance-right', 'brilha', 'ideia', 'proud', 'spin', 'desconfiado', 'confuso', 'sonolento', 'bocejo', 'espreguica', 'notice', 'piscada-dupla', 'danca', 'flip', 'analisa', 'derrete', 'entediado', 'irritado', 'milestone'];
+/* À toa: na maior parte das vezes só os olhos se mexem; de vez em quando o corpo; raramente uma cambalhota. Sono, só de noite ou com ninguém mexendo há um tempo.
+   Choro, raiva, confusão, tédio, susto e cálculo nunca saem daqui: são da tela que os pede. Cada grupo é um saco embaralhado, para não repetir. */
+const ATOA = { olhos: ['espreita', 'wink', 'revira', 'glance-left', 'piscada-dupla', 'glance-right'], corpo: ['hop', 'feliz', 'gelatina', 'cantarola', 'aceno', 'brilha', 'estica', 'proud', 'danca', 'carinho'], festa: ['estrelinha', 'estrelinha-esq'], sono: ['sonolento', 'bocejo', 'espreguica'] };
+function atoa(a) {
+  const h = new Date().getHours(), tarde = h >= 22 || h < 6, parado = performance.now() - ultimaAcao > 25000, x = Math.random();
+  const g = (parado || tarde) && x < (parado ? .45 : .2) ? 'sono' : x > .9 && !a.host.hasAttribute('data-sem-giro') ? 'festa' : Math.random() < .6 ? 'olhos' : 'corpo', S = (a.sacos ||= {}); if (!(S[g] || []).length) S[g] = ATOA[g].slice().sort(() => Math.random() - .5); return S[g].pop();
+}
 // O olhar segue o ponteiro: cada ator olha na direção do cursor em relação ao próprio centro.
 let ultimoPonteiro = 0;
 addEventListener('pointermove', (e) => {
@@ -1072,7 +1132,7 @@ function passoAtor(a, dt) {
   {
     if (!a.visivel) return;
     // A troca de forma corre no relógio, mesmo quando a rolagem dirige a pose.
-    if (a.mt < 1) { a.mt = Math.min(1, a.mt + dt / 520); if (a.host.hasAttribute('data-scroll-suspended')) desenhar(a, a.atual); }
+    if (a.mt < 1) { a.mt = Math.min(1, a.mt + dt / TROCA); if (a.host.hasAttribute('data-scroll-suspended')) desenhar(a, a.atual); }
     else if (a.forma !== 'cifrao' && !a.seq && !a.fixa && !a.rot && (a.tForma += dt) > 1800) virar(a, 'cifrao');
     if (a.host.hasAttribute('data-scroll-suspended')) return;
     if (menos.matches) { const pv = privado() ? 2 : 1; a.fechaL = a.fechaR = pv - 1; if (a.reduzido !== pv) desenhar(a, REPOUSO); a.reduzido = pv; return; }
@@ -1082,9 +1142,9 @@ function passoAtor(a, dt) {
     // muito tempo sem ninguém mexer: cochila (e acorda num susto quando alguém volta)
     if (!a.seq && !a.rot && !a.tristeza && !a.bravo && a.gestoEm < 1e14 && performance.now() - ultimaAcao > 45000) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
     const gs = FORMAS[a.forma].gestos;
-    if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = gs && a.gestoI % 2 ? gs[(a.gestoI >> 1) % gs.length] : GESTOS[a.gestoI % GESTOS.length]; a.gestoI++;
+    if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = gs && a.gestoI % 2 ? gs[(a.gestoI >> 1) % gs.length] : atoa(a); a.gestoI++;
       // data-sem-giro: o Cifrão fica de pé (sem giros, cambalhota ou derreter), como no selo do assistente
-      if (a.host.hasAttribute('data-sem-giro')) while (GIROS.has(g)) g = GESTOS[a.gestoI++ % GESTOS.length];
+      if (semGiro(a.host)) while (GIROS.has(g)) g = atoa(a);
       a.seq = g; a.seqT = 0; }
     if (a.seq) {
       a.seqT += dt;
@@ -1093,19 +1153,20 @@ function passoAtor(a, dt) {
       act = l < 150 ? mistura(a.origem, cena, l / 150) : l > dur - 190 && !laco ? mistura(cena, act, (l - dur + 190) / 190) : cena;
       // nas telas de sucesso a animação manda sozinha: sem piscadas e olhares automáticos por cima
       const e = a.seq.startsWith('celebra') ? { gazeX: act.gazeX, gazeY: act.gazeY, leftWink: 0, rightWink: 0, leftEyeSmile: 0, rightEyeSmile: 0, eyeScaleX: 1 } : a.atencao.pose;
-      act.gazeX = act.gazeX * .55 + e.gazeX * .45; act.gazeY = act.gazeY * .55 + e.gazeY * .45;
-      act.leftWink = Math.max(act.leftWink, e.leftWink); act.rightWink = Math.max(act.rightWink, e.rightWink);
-      act.leftEyeSmile = Math.max(act.leftEyeSmile, e.leftEyeSmile); act.rightEyeSmile = Math.max(act.rightEyeSmile, e.rightEyeSmile);
+      const olho = Math.abs(act.gazeX) + Math.abs(act.gazeY) > .008 ? .12 : .45; // gesto que dirige o olhar manda nele
+      act.gazeX = act.gazeX * (1 - olho) + e.gazeX * olho; act.gazeY = act.gazeY * (1 - olho) + e.gazeY * olho;
+      // a piscada automática só entra com os dois olhos abertos; o sorriso sorteado nunca passa por cima de um gesto (virava piscadinha com os dois olhos e sorriso no meio do sono)
+      if (Math.max(act.leftWink, act.rightWink, act.leftEyeSmile, act.rightEyeSmile) < .08) { act.leftWink = e.leftWink; act.rightWink = e.rightWink; }
       act.eyeScaleX *= .75 + e.eyeScaleX * .25;
       if (l >= dur) { if (laco) a.seqT = 400; else { a.seq = null; a.gestoEm = a.elapsed + 4300 + (a.gestoI % 4) * 1300; } }
     }
     // tristeza que fica (0 a 1, ex.: excluir a conta): olhos de cachorrinho, grandes e para cima, pálpebra caída, cabeça baixa e, no fim, lágrima
     if (a.tristeza > 0) { const t = a.tristeza; a.gestoEm = Math.max(a.gestoEm, a.elapsed + 3000);
-      act = { ...act, lid: Math.min(act.lid, -.4 - .6 * t), eyeScaleX: act.eyeScaleX * (1 + .3 * t), leftEyeScaleY: act.leftEyeScaleY * (1 + .24 * t), rightEyeScaleY: act.rightEyeScaleY * (1 + .24 * t),
-        gazeX: act.gazeX * (1 - .8 * t), gazeY: -.04 * t, pitch: .16 * t, y: act.y + .03 * t, scaleY: act.scaleY * (1 - .06 * t), scaleX: act.scaleX * (1 + .03 * t), rotation: act.rotation * (1 - t), lagrima: t > .7 ? Math.min(1, (t - .55) * 2.2) : 0 }; }
+      act = { ...act, leftEyeSmile: act.leftEyeSmile * (1 - Math.min(1, t * 3)), rightEyeSmile: act.rightEyeSmile * (1 - Math.min(1, t * 3)), lid: Math.min(act.lid, -.3 - .4 * t), eyeScaleX: 1 + (act.eyeScaleX - 1) * (1 - t) + .16 * t, leftEyeScaleY: (1 + (act.leftEyeScaleY - 1) * (1 - t)) * (1 + .14 * t), rightEyeScaleY: (1 + (act.rightEyeScaleY - 1) * (1 - t)) * (1 + .14 * t),
+        gazeX: act.gazeX * (1 - .8 * t), gazeY: -.04 * t, pitch: .16 * t, y: act.y + .03 * t, scaleY: act.scaleY * (1 - .06 * t), scaleX: act.scaleX * (1 + .03 * t), rotation: act.rotation * (1 - t), lagrima: t > .75 ? Math.min(1, (t - .75) * 5) : 0 }; }
     // bravo que fica (ex.: concordou em excluir a conta): sobrancelha baixa, raiva e um tremor
-    if (a.bravo) { a.gestoEm = Math.max(a.gestoEm, a.elapsed + 3000); const tr = Math.sin(a.elapsed / 28) * .01;
-      act = { ...act, ...BRAVO, lid: 1, leftEyeScaleY: .62, rightEyeScaleY: .62, raiva: 1, x: act.x + tr, rotation: tr * 2, scaleX: act.scaleX * 1.04, scaleY: act.scaleY * .97, gazeY: .02, pitch: .08, lagrima: 0 }; }
+    if (a.bravo) { a.gestoEm = Math.max(a.gestoEm, a.elapsed + 3000); const tr = Math.sin(a.elapsed / 26) * .006 * Math.max(0, Math.sin(a.elapsed / 650)); // treme em ondas, não sem parar
+      act = { ...act, ...ZANGA, leftEyeSmile: 0, rightEyeSmile: 0, lid: .8, leftEyeScaleY: .84, rightEyeScaleY: .84, raiva: 1, x: act.x + tr, rotation: tr * 2, scaleX: act.scaleX * 1.04, scaleY: act.scaleY * .97, gazeY: .02, pitch: .08, lagrima: 0 }; }
     if (a.junta) act = a.junta(act); // quem dirige a cena soma o que quiser à pose (onboarding: olhar, sorriso que fica)
     // apertar e segurar: ele afunda no dedo e fecha os olhos; ao soltar, o clique faz a reação
     if (a.aperto) act = { ...act, scaleX: act.scaleX * 1.1, scaleY: act.scaleY * .86, y: act.y + .025, leftEyeScaleY: act.leftEyeScaleY * .55, rightEyeScaleY: act.rightEyeScaleY * .55, leftEyeSmile: Math.max(act.leftEyeSmile, .5), rightEyeSmile: Math.max(act.rightEyeSmile, .5) };
@@ -1126,7 +1187,8 @@ function passoAtor(a, dt) {
           fr = t < 860 ? 1 - .62 * o : Math.min(1, .38 + (t - 860) / 60) + .3 * e; fl = 1 + .3 * e;
           act = { ...act, gazeX: act.gazeX + .02 * o, gazeY: act.gazeY - .012 * o, y: act.y - .012 * o + .018 * e, rotation: act.rotation + .05 * o - .04 * e,
             x: act.x + Math.sin(t / 22) * .008 * e, scaleX: act.scaleX * (1 + .07 * e), scaleY: act.scaleY * (1 - .09 * e), marcas: Math.max(act.marcas, .9 * e) }; } } }
-    a.fechaL = Math.max(fl, a.sono || 0); a.fechaR = Math.max(fr, a.sono || 0);
+    const sn = Math.max(a.sono || 0, a.pele && a.seq === 'dormindo' ? Math.min(1, a.seqT / 400) : 0); // quem dorme fecha os olhos em arco
+    a.fechaL = Math.max(fl, sn); a.fechaR = Math.max(fr, sn);
     const next = { ...act };
     for (const k of CHAVES) {
       const follow = 1 - Math.exp(-52 * dt / 1000), raw = act[k] - a.atual[k];
