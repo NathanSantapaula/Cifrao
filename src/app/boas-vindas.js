@@ -102,7 +102,7 @@ async function bvFace() {
   const el = document.createElement('div'); el.className = 'bv-fid'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bv-fid-t');
   el.innerHTML = `<div class="bv-fid-topo"><svg class="bv-fid-prog" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle class="on" cx="16" cy="16" r="13" pathLength="100"/></svg>
       <button type="button" class="bv-fid-pular" data-fid="pular">Pular por agora</button></div>
-    <div class="bv-fid-palco"><div class="bv-fid-ic" role="img" aria-label="Ícone do ${esc(nome)}. Arraste para brincar.">${TRAVA_ROSTO_IC}</div></div>
+    <div class="bv-fid-palco"><div class="bv-fid-ic bvm-ic" role="img" aria-label="Ícone do ${esc(nome)}. Arraste para brincar.">${bvmPlaca(TRAVA_ROSTO_IC)}</div></div>
     <div class="bv-fid-pe"><h2 id="bv-fid-t">Entrar mais rápido e com segurança.</h2>
       <p>${P ? `Use ${nome === 'Face ID' ? 'o Face ID' : nome} para entrar num instante e proteger a sua conta.` : 'No app do Cifrão no celular, o Face ID abre a sua conta num instante e protege os seus dados.'}</p>
       <button type="button" class="bv-fid-b" data-fid="ok">${P && bio.ok ? `Ativar ${nome === 'Face ID' ? 'Face ID' : nome.replace(/^a /, '')}` : 'Continuar'}</button></div>`;

@@ -91,12 +91,8 @@
 @keyframes bv-fid-arco { from { stroke-dasharray: 50 100; } }
 .bv-fid-pular { position: absolute; right: 0; top: 50%; transform: translateY(-50%); border: 0; background: none; padding: 8px 4px; font: inherit; font-size: 14px; color: var(--ink-3, color-mix(in srgb, var(--ink) 50%, transparent)); cursor: pointer; }
 .bv-fid-palco { flex: 1; display: grid; place-items: center; perspective: 700px; padding-bottom: 12vh; }
-.bv-fid-ic { position: relative; width: 150px; height: 150px; border-radius: 40px; display: grid; place-items: center; color: var(--ink); touch-action: none; cursor: grab; user-select: none; will-change: transform;
-  background: radial-gradient(70% 60% at var(--lx, 50%) var(--ly, 30%), rgba(255, 255, 255, .22), transparent 70%), var(--vd-bg); border: 1px solid var(--vd-borda);
-  -webkit-backdrop-filter: var(--vd-desfoque); backdrop-filter: var(--vd-desfoque);
-  box-shadow: var(--vd-luz), inset 0 -10px 18px -10px rgba(0, 0, 0, .25), 0 26px 40px -18px rgba(0, 0, 0, .55), 0 14px 40px -10px color-mix(in srgb, var(--bas-tom-2, #1428f5) 35%, transparent); }
+.bv-fid-ic { position: relative; width: 150px; height: 150px; border-radius: 40px; display: grid; place-items: center; color: var(--ink); touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; will-change: transform; } /* o vidro é a placa .bvm-ic, mais abaixo */
 .bv-fid-ic.pega { cursor: grabbing; }
-.bv-fid-ic svg { width: 76px; height: 76px; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
 .bv-fid-pe { display: grid; gap: 8px; text-align: center; }
 .bv-fid-pe h2 { margin: 0; font-size: 20px; font-weight: 600; letter-spacing: -.01em; }
 .bv-fid-pe p { margin: 0 auto 14px; max-width: 32ch; font-size: 14px; line-height: 1.45; color: var(--ink-3, color-mix(in srgb, var(--ink) 55%, transparent)); }
@@ -192,17 +188,29 @@ html:has(.bv) .toast { top: calc(max(14px, env(safe-area-inset-top)) + 44px); bo
 .bvm-x { position: absolute; z-index: 2; left: 14px; top: 14px; width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; cursor: pointer; } .bvm-x:active { scale: 1.08; background: rgba(255, 255, 255, .24); } .bvm-x svg { width: 18px; height: 18px; rotate: 180deg; margin-right: 2px; }
 /* o quadrado do Face ID: vidro transparente que flutua, segue o dedo e vira quando o passo muda. O fosco vem da folha; aqui só luz, borda e sombra */
 .bvm-palco { position: relative; z-index: 1; flex: 1 1 0; min-height: 0; max-height: 240px; display: grid; place-items: center; perspective: 620px; padding-top: 24px; }
-.bvm-vira, .bvm .bvm-ic, .bvm-ic > span { transform-style: preserve-3d; }
+.bvm-vira, .bvm-ic, .bvm-ic > span { transform-style: preserve-3d; }
 .bvm .bvm-ic { width: 108px; height: 108px; border-radius: 31px; -webkit-backdrop-filter: none; backdrop-filter: none; border: 1px solid rgba(255, 255, 255, .42);
   background: radial-gradient(70% 60% at var(--lx, 50%) var(--ly, 30%), rgba(255, 255, 255, .42), transparent 72%), linear-gradient(150deg, rgba(255, 255, 255, .34), rgba(196, 210, 255, .14) 55%, rgba(176, 196, 255, .28));
   box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .7), inset 1px 0 1px rgba(255, 255, 255, .25), inset 0 -12px 20px -12px rgba(6, 12, 80, .55), inset 0 -1px 1px rgba(255, 255, 255, .3), 0 30px 36px -18px rgba(2, 4, 40, .7), 0 0 70px 6px rgba(120, 150, 255, .42); }
 /* a espessura do vidro: bordas empilhadas atrás da face; inclinado, aparece a lateral da placa */
-.bvm-ic > b { position: absolute; inset: -1px; border-radius: inherit; border: 2px solid rgba(150, 176, 255, .24); transform: translateZ(calc(var(--z) * -2px)); pointer-events: none; } .bvm-ic > b:first-child { border: 1px solid rgba(214, 226, 255, .5); background: rgba(120, 150, 255, .1); }
-.bvm-ic > span { position: absolute; inset: 0; display: block; } .bvm-ic > span > i { position: absolute; inset: 0; display: grid; place-items: center; transform: translateZ(calc(2px + var(--z, 0) * 1.45px)); color: rgba(26, 56, 222, .9); }
+.bvm-ic > b { position: absolute; inset: -1px; border-radius: inherit; border: 2px solid rgba(150, 176, 255, .24); transform: translateZ(calc(var(--z) * -2px * var(--e, 1))); pointer-events: none; } .bvm-ic > b:first-child { border: 1px solid rgba(214, 226, 255, .5); background: rgba(120, 150, 255, .1); }
+.bvm-ic > span { position: absolute; inset: 0; display: block; } .bvm-ic > span > i { position: absolute; inset: 0; display: grid; place-items: center; transform: translateZ(calc((2px + var(--z, 0) * 1.45px) * var(--e, 1))); color: rgba(26, 56, 222, .9); }
 .bvm .bvm-ic svg { width: 60px; height: 60px; filter: none; } .bvm .bvm-ic svg.pp-i .s { opacity: .55; }
 .bvm-ic > span > .sb { transform: translate3d(0, 3px, 1px); color: rgba(3, 8, 70, .5); filter: blur(4px); }
-.bvm-ic > span > .tp { transform: translateZ(7.7px); color: #E9EEFF; } .bvm-ic > span > .tp svg { filter: drop-shadow(0 1px .5px rgba(70, 96, 220, .55)); }
+.bvm-ic > span > .tp { transform: translateZ(calc(7.7px * var(--e, 1))); color: #E9EEFF; } .bvm-ic > span > .tp svg { filter: drop-shadow(0 1px .5px rgba(70, 96, 220, .55)); }
 .bvm .bvm-ic .tp svg.pp-i .s { opacity: 1; fill: #3B6CFF; } /* azul vivo da marca (o --bas-tom-1 padrão), pedido do Nathan */
+/* a mesma placa na tela do Face ID, maior e sobre o fundo do tema: no claro o ícone é azul com o rosto escuro, no escuro é claro com o rosto azul (como no e-mail) */
+.bv-fid .bvm-ic { --e: 1.35; --t1: var(--bas-tom-1, #3b6cff); --t2: var(--bas-tom-2, #1428f5);
+  border: 1px solid rgba(255, 255, 255, .95); background: radial-gradient(70% 60% at var(--lx, 50%) var(--ly, 30%), rgba(255, 255, 255, .95), transparent 72%), linear-gradient(150deg, rgba(255, 255, 255, .85), color-mix(in srgb, var(--t1) 16%, rgba(255, 255, 255, .6)) 55%, color-mix(in srgb, var(--t1) 26%, rgba(255, 255, 255, .6)));
+  box-shadow: inset 0 2px 1px #fff, inset 0 -16px 26px -14px color-mix(in srgb, var(--t2) 42%, transparent), inset 0 -1px 1px rgba(255, 255, 255, .8), 0 40px 44px -22px color-mix(in srgb, var(--t2) 55%, transparent), 0 0 80px 6px color-mix(in srgb, var(--t1) 26%, transparent); }
+.bv-fid .bvm-ic > b { border: 3px solid color-mix(in srgb, var(--t1) 34%, transparent); } .bv-fid .bvm-ic > b:first-child { border: 1px solid color-mix(in srgb, var(--t1) 55%, transparent); background: color-mix(in srgb, var(--t1) 14%, transparent); }
+.bv-fid .bvm-ic svg { width: 98px; height: 98px; } .bv-fid .bvm-ic path { stroke-width: 2; } .bv-fid .bvm-ic .rosto { stroke-width: 1.6; }
+.bv-fid .bvm-ic > span > i { color: color-mix(in srgb, var(--t2) 82%, #000); } .bv-fid .bvm-ic > span > .sb { color: color-mix(in srgb, var(--t2) 45%, transparent); }
+.bv-fid .bvm-ic > span > .tp { color: var(--t1); } .bv-fid .bvm-ic .tp .rosto { stroke: color-mix(in srgb, var(--t2) 45%, #05081f); }
+:root:not([data-theme="light"]) .bv-fid .bvm-ic { border-color: rgba(255, 255, 255, .42);
+  background: radial-gradient(70% 60% at var(--lx, 50%) var(--ly, 30%), rgba(255, 255, 255, .36), transparent 72%), linear-gradient(150deg, rgba(255, 255, 255, .26), color-mix(in srgb, var(--t1) 22%, transparent) 55%, color-mix(in srgb, var(--t1) 34%, transparent));
+  box-shadow: inset 0 2px 1px rgba(255, 255, 255, .65), inset 0 -16px 26px -14px rgba(4, 8, 60, .6), inset 0 -1px 1px rgba(255, 255, 255, .3), 0 40px 44px -22px #000, 0 0 90px 8px color-mix(in srgb, var(--t1) 36%, transparent); }
+:root:not([data-theme="light"]) .bv-fid .bvm-ic > span > .sb { color: rgba(3, 6, 50, .6); } :root:not([data-theme="light"]) .bv-fid .bvm-ic > span > .tp { color: #E9EEFF; } :root:not([data-theme="light"]) .bv-fid .bvm-ic .tp .rosto { stroke: color-mix(in srgb, var(--t1) 82%, #fff); }
 .bvm[data-passo="senha"] .bvm-ic .s, .bvm[data-passo="talvez"] .bvm-ic .s { transition: translate .4s var(--s), rotate .4s var(--s); transform-box: fill-box; transform-origin: 100% 100%; } .bvm.abriu:is([data-passo="senha"], [data-passo="talvez"]) .bvm-ic .s { translate: 0 -2.2px; rotate: 22deg; }
 .bvm-tx { flex: none; padding: 12px 6px 16px; } .bvm-tx h2 { margin: 0; font-size: 25px; line-height: 1.18; font-weight: 700; letter-spacing: -.024em; } .bvm-tx p { margin: 5px auto 0; max-width: 34ch; font-size: 15.5px; line-height: 1.38; color: rgba(255, 255, 255, .74); text-wrap: balance; }
 /* o cartão de linhas de Dados pessoais */

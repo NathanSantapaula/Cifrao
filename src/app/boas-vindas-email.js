@@ -1,14 +1,15 @@
 /* Continuar com e-mail (boas-vindas do App): o botão vira uma folha fosca que ocupa a tela, com as bordas à mostra e a tela das boas-vindas viva atrás.
    Abertura: as molas e a conta da forma são as do GlassMenu (liquidglass.onemorethink.dev, MIT, opening 'grow'): a borda que lidera e o tamanho correm em
    molas separadas, a forma vai como pílula e só ganha os cantos da folha no fim; aqui a pílula também afina no caminho, porque o botão já nasce largo.
-   O desenho é o do Face ID (ícone que flutua, bvFaceLigar) e o de Dados pessoais (cartão com linhas). Passos em B.passo: e-mail → 'senha' (tem conta)
+   O desenho é o do Face ID (a mesma placa de vidro, bvmPlaca, que flutua por bvFaceLigar) e o de Dados pessoais (cartão com linhas). Passos em B.passo: e-mail → 'senha' (tem conta)
    ou 'nova' (cria a conta e segue para o diagnóstico); quem responde é Store.contaExiste (migration 016); sem resposta, 'talvez' pede a senha e
    oferece criar a conta. */
 'use strict';
 let BVM = null;
 // os ícones cheios de dois tons do Perfil (PF_IC), em relevo: cópias empilhadas em profundidade (translateZ), então a espessura aparece quando o quadrado inclina
 const BVM_ICS = { email: 'email', senha: 'cadeado', nova: 'user', verifica: 'email' };
-const bvmRelevo = (n) => `<i class="sb">${PF_IC[BVM_ICS[n]]}</i>${[0, 2].map((k) => `<i style="--z:${k}">${PF_IC[BVM_ICS[n]]}</i>`).join('')}<i class="tp">${PF_IC[BVM_ICS[n]]}</i>`;
+const bvmRelevo = (svg) => `<i class="sb">${svg}</i>${[0, 2].map((k) => `<i style="--z:${k}">${svg}</i>`).join('')}<i class="tp">${svg}</i>`;
+const bvmPlaca = (svg) => `${[7, 4.7, 2.4].map((k) => `<b style="--z:${k}"></b>`).join('')}<span>${svg ? bvmRelevo(svg) : ''}</span>`; // a placa de vidro com espessura (aqui e na tela do Face ID)
 const BVM_VAI = { email: 'Conferindo', senha: 'Entrando', talvez: 'Entrando', nova: 'Criando a conta', verifica: 'Conferindo' };
 const BVM_T = {
   email: ['Entre ou crie sua conta', 'Comece pelo seu e-mail.', 'Continuar'],
@@ -24,7 +25,7 @@ function bvEmailAbrir(bt, ensaio) {
   const linha = (cls, rot, inp, fim) => `<label class="bvm-li ${cls}"><span class="bvm-nm"><small>${rot}</small>${inp}</span>${fim}</label>`;
   el.innerHTML = `<div class="bvm-fora"></div><div class="bvm-pele" data-glass-skip><i class="bvm-cor"></i><i class="bvm-brilho"></i><i class="bvm-cheia"></i><i class="bvm-luz"></i><span class="bvm-rot" aria-hidden="true">${bt.textContent.trim()}</span>
     <form class="bvm-f" novalidate><i class="bvm-alca" aria-hidden="true"></i><button type="button" class="bvm-x bvm-mt" aria-label="Voltar">${I.chev}</button>
-      <div class="bvm-palco" style="--i:0"><div class="bvm-vira"><div class="bv-fid-ic bvm-ic" aria-hidden="true">${[7, 4.7, 2.4].map((k) => `<b style="--z:${k}"></b>`).join('')}<span></span></div></div></div>
+      <div class="bvm-palco" style="--i:0"><div class="bvm-vira"><div class="bv-fid-ic bvm-ic" aria-hidden="true">${bvmPlaca()}</div></div></div>
       <div class="bvm-tx" style="--i:1"><h2 id="bvm-t"></h2><p></p></div>
       <div class="bvm-cd bvm-mt" style="--i:2"><i class="bvm-corre" aria-hidden="true"><b></b></i>${linha('bvm-m', 'E-mail', '<input name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="go" placeholder="voce@email.com">', `<i class="bvm-ok" aria-hidden="true">${I.check}</i>`)}
         <div class="bvm-abre"><div>${linha('bvm-s', '<span class="bvm-rs">Senha</span>', '<input name="password" type="password" enterkeyhint="go" placeholder="Digite aqui" tabindex="-1">', '<button type="button" class="bvm-ver" tabindex="-1" aria-pressed="false">Mostrar</button>')}<i class="bvm-forca" aria-hidden="true"><b></b></i></div></div></div>
@@ -87,7 +88,7 @@ function bvEmailAbrir(bt, ensaio) {
   let eraBom = false; const pronto = () => { const bom = valido(); if (bom && !eraBom) pulso({ rx: -190, y: 90, q: 1.2 }); eraBom = bom; humor(); cta.classList.toggle('ap', !(B.passo === 'verifica' || (valido() && (B.passo === 'email' || (B.passo === 'nova' ? is.value.length > 7 : is.value.length > 0))))); const n = Math.min(8, is.value.length); q('.bvm-forca b').style.scale = `${n / 8} 1`; q('.bvm-forca').classList.toggle('ok', n > 7); };
   const link = (t, f) => { const b = q('.bvm-l'); b.textContent = t || ''; b.hidden = !t; b.onclick = f || null; };
   const erro = (t, l) => { q('.bvm-e').textContent = t || ''; el.classList.toggle('com-erro', !!t); [im, is].forEach((i) => i.removeAttribute('aria-invalid')); if (t) { pulso({ q: 1.6 }); som('erro'); vibra(20); (B.passo === 'email' ? im : is).setAttribute('aria-invalid', 'true'); if (!calmo) vira.animate([0, -16, 13, -9, 5, 0].map((x) => ({ transform: `rotateY(${x * 1.6}deg) translateX(${x * .5}px)` })), { duration: 460, easing: 'ease-out' }); } if (l) link(...l); }; // o ícone faz que não
-  const icone = (n) => { const s = q('.bvm-ic > span'); if (B.ic === n) return; const troca = () => { /* sempre o passo mais novo */ s.innerHTML = bvmRelevo(B.ic); }; const primeiro = !B.ic; B.ic = n; if (primeiro || calmo) return troca(); // vira como uma moeda e volta com o desenho novo
+  const icone = (n) => { const s = q('.bvm-ic > span'); if (B.ic === n) return; const troca = () => { /* sempre o passo mais novo */ s.innerHTML = bvmRelevo(PF_IC[BVM_ICS[B.ic]]); }; const primeiro = !B.ic; B.ic = n; if (primeiro || calmo) return troca(); // vira como uma moeda e volta com o desenho novo
     vira.animate([{ transform: 'rotateY(0)' }, { transform: 'rotateY(90deg) scale(.92)' }], { duration: 150, easing: 'cubic-bezier(.5, 0, .9, .5)' }).onfinish = () => { troca(); vira.animate([{ transform: 'rotateY(-90deg) scale(.92)' }, { transform: 'rotateY(16deg) scale(1.05)', offset: .55 }, { transform: 'rotateY(-5deg) scale(1)', offset: .8 }, { transform: 'rotateY(0)' }], { duration: 520, easing: 'cubic-bezier(.2, .8, .3, 1)' }); }; };
   const escreve = (n, t) => { if (n._t === t) return; const some1 = n._t && n.textContent !== n._t; n._t = t; if (!n.textContent || calmo) { n.textContent = t; return; } if (some1) return; /* já está saindo: entra com o texto mais novo */ n.animate([{ opacity: 1, filter: 'blur(0)', translate: '0 0' }, { opacity: 0, filter: 'blur(6px)', translate: '0 -8px' }], { duration: 140, easing: 'ease-in', fill: 'forwards' }).onfinish = (e) => { n.textContent = n._t; n.animate([{ opacity: 0, filter: 'blur(6px)', translate: '0 10px' }, { opacity: 1, filter: 'blur(0)', translate: '0 0' }], { duration: 380, easing: 'cubic-bezier(.23, 1, .32, 1)' }); e.target.cancel(); }; };
   const esqueci = async () => { if (B.ocupado) return; ocupa(1); try { await Store.resetPassword(im.value.trim()); erro(''); escreve(q('.bvm-tx p'), 'Enviamos um link para criar uma senha nova. Confira o seu e-mail.'); link(''); icone('verifica'); som('recado'); } catch (e) { erro(e && e.amigavel ? e.message : 'Não foi possível enviar agora. Tente de novo.'); } ocupa(0); };
