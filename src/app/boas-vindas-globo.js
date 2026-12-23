@@ -3,8 +3,8 @@
    e já sai encolhendo para o tamanho certo; pousa em cima e o impacto empurra as outras formas para fora. As luzes no aro só acendem no fim.
    Tudo é física simples (gravidade, molas), sem brilhos nem enfeites (pedido do Nathan). No fim chama `fim` (rolagem automática).
    Camadas: .bvg-voo (o Cifrão vivo, recortado no globo enquanto está dentro, e as formas em imagem) e, por cima, o canvas WebGL (só o vidro).
-   As formas são imagens (assets/img/formas, olhos abertos e fechados, desenhadas em 3D por scripts/formas3d.js com o acabamento do onboarding): o relevo SVG saía serrilhado no Safari.
-   O Cifrão usa o corpo 3D em imagem (data-corpo) com os olhos vivos do mascote.
+   O Cifrão e as formas vestem a pele 3D (data-tres, src/mascote/cifrao-3d.js) e têm todos os gestos do mascote; até ela carregar, ou sem WebGL, valem o corpo
+   em imagem com olhos vivos (data-corpo) e as formas em imagem (assets/img/formas, por scripts/formas3d.js).
    No lugar, a bolha flutua e o Cifrão fica em pé nela: o vidro cede de leve sob o pé (uPeso) e ele se equilibra. Tocar na bolha, nele ou numa forma
    faz cada um reagir (B.toca): molas de verdade, somadas ao movimento de sempre.
    Duas grandezas mandam: B.p (0 embaixo, 1 no lugar) e B.T (segundos desde que chegou; -1 antes). */
@@ -29,8 +29,8 @@ const bvgHtml = (titulo) => {
   return `<div class="bvg" data-glass-skip>
     <div class="bvg-logo" aria-hidden="true">${logoMarca()}</div>
     <div class="bvg-bola" aria-hidden="true"></div>
-    <div class="bvg-voo" aria-hidden="true">${BVG_FORMAS.map(([f], i) => `<span class="bvg-v" style="--i:${i}">${img(f)}${img(f + '-pisca')}</span>`).join('')}</div>
-    <div class="bvg-voo bvg-janela" aria-hidden="true"><span class="bvg-v bvg-eu"><span class="cifrao" data-sem-aviso data-scroll-suspended data-forma="cifrao"${bvCorpo('cifrao', '#FFFFFF')} style="--cif-body:#FFFFFF;--cif-eyes:#06122A"></span></span></div>
+    <div class="bvg-voo" aria-hidden="true">${BVG_FORMAS.map(([f, c, , , , l], i) => `<span class="bvg-v" style="--i:${i}">${img(f)}${img(f + '-pisca')}<span class="cifrao" data-tres data-sem-aviso data-scroll-suspended data-forma="${f}" data-vira="${l * -.3}" style="--cif-body:${c};--cif-eyes:#fff"></span></span>`).join('')}</div>
+    <div class="bvg-voo bvg-janela" aria-hidden="true"><span class="bvg-v bvg-eu"><span class="cifrao" data-tres data-sem-aviso data-scroll-suspended data-forma="cifrao"${bvCorpo('cifrao', '#FFFFFF')} style="--cif-body:#FFFFFF;--cif-eyes:#06122A"></span></span></div>
     <canvas class="bvg-gl" aria-hidden="true"></canvas>
     <h1 class="bvg-tit">${esc(titulo)}</h1>
     <button type="button" class="bvg-dica">Deslize para cima para conhecer</button></div>`;
@@ -114,6 +114,8 @@ function bvgLigar(raiz, pe, pronto, fim) {
   if (BVG) BVG.sai(); const q = (s) => raiz.querySelector(s); const cv = q('.bvg-gl'); const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const voam = [...raiz.querySelectorAll('.bvg-v')]; const eu = voam[6], cif = eu.firstElementChild, janela = q('.bvg-janela'); const B = BVG = { raiz, p: 0, vp: 0, T: -1, t: 0, alvo: 0, feitos: 0, raf: 0, par: 0,
     agita: 0, bx: [0, 0], by: [0, 0], onda: [0, 0], eixo: [0, 1], pulo: [0, 0], cede: [0, 0], incl: [0, 0], f: BVG_FORMAS.map(() => ({ x: [0, 0], y: [0, 0], g: [0, 0], q: [0, 0] })) }; // toques: cada mola é [valor, velocidade]
+  // o Cifrão 3D entra assim que carrega, nunca no meio do voo (compilar ali travaria a cena)
+  const formas = voam.slice(0, 6).map((el) => el.querySelector('.cifrao')); let livre = false; // os gestos ficam presos durante a cena e soltos depois dela
   let V = null; try { V = bvgVidro(cv); } catch (e) { /* sem WebGL */ } if (!V) raiz.classList.add('sem-gl'); cv.addEventListener('webglcontextlost', () => { V = null; raiz.classList.add('sem-gl'); });
   raiz.querySelectorAll('img').forEach((i) => { if (i.decode) i.decode().catch(() => {}); }); // prontas antes da hora de sair
   const b = new Float32Array(28), bc = new Float32Array(21); BVG_FORMAS.forEach(([, c], i) => bc.set(bvgCor(c), i * 3)); bc.set([.9, .95, 1], 18);
@@ -148,11 +150,11 @@ function bvgLigar(raiz, pe, pronto, fim) {
   };
   // toque num ponto da tela (coordenadas da cena): quem estiver mais perto reage, e o Cifrão olha para lá
   B.toca = (x, y) => {
-    if (!G || B.T < BVG_FIM - .6 || !B.lug) return false; const r = G.rf, bx = B.lug.x, by = B.lug.y; const ex = (n) => { try { window.Cifrao.expressao(cif, n); } catch (e) { /* sem mascote */ } }; const sorte = (L) => L[Math.floor(Math.random() * L.length)];
-    const i = G.f.findIndex((f) => Math.hypot(x - f.x, y - f.y) < Math.max(26, f.s * .62)); const olha = () => cif.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: { x: x + raiz.getBoundingClientRect().left, y: y + raiz.getBoundingClientRect().top, corpo: .5 } }));
-    if (i >= 0) { const f = B.f[i], g = G.f[i], dx = g.x - x, dy = g.y - y, d = Math.max(8, Math.hypot(dx, dy)); f.x[1] += dx / d * 95; f.y[1] += dy / d * 60 - 70; f.g[1] += (dx >= 0 ? 1 : -1) * 150; f.q[1] -= 3.4; som('f' + i)(); olha();
+    if (!G || B.T < BVG_FIM - .6 || !B.lug) return false; const r = G.rf, bx = B.lug.x, by = B.lug.y; const ex = (n, quem) => { try { window.Cifrao.expressao(quem || cif, n); } catch (e) { /* sem mascote */ } }; const sorte = (L) => L[Math.floor(Math.random() * L.length)];
+    const i = G.f.findIndex((f) => Math.hypot(x - f.x, y - f.y) < Math.max(26, f.s * .62)); const olha = () => { B.olhaEm = B.t + 2.6; cif.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: { x: x + raiz.getBoundingClientRect().left, y: y + raiz.getBoundingClientRect().top, corpo: .5 } })); };
+    if (i >= 0) { const f = B.f[i], g = G.f[i], dx = g.x - x, dy = g.y - y, d = Math.max(8, Math.hypot(dx, dy)); f.x[1] += dx / d * 95; f.y[1] += dy / d * 60 - 70; f.g[1] += (dx >= 0 ? 1 : -1) * 150; f.q[1] -= 3.4; som('f' + i)(); olha(); ex(sorte(window.Cifrao ? Cifrao.FORMAS[BVG_FORMAS[i][0]].gestos : ['feliz']), formas[i]);
       const el = voam[i]; el.classList.add('toca'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('toca'), 420); }
-    else if (Math.abs(x - B.eu.x) < G.eu * .42 && Math.abs(y - B.eu.y) < G.eu * .52) { salta(150); B.incl[1] += (x < bx ? 1 : -1) * 45; ex(sorte(['cocegas', 'piscadela', 'feliz', 'timido'])); if (typeof basSom === 'function') basSom('cifrao'); }
+    else if (Math.abs(x - B.eu.x) < G.eu * .42 && Math.abs(y - B.eu.y) < G.eu * .52) { salta(150); B.incl[1] += (x < bx ? 1 : -1) * 45; ex(sorte(['cocegas', 'piscadela', 'feliz', 'timido', 'giro', 'apaixonado', 'risada', 'danca', 'aceno', 'brilha', 'cambalhota'])); if (typeof basSom === 'function') basSom('cifrao'); }
     else if (Math.hypot(x - bx, y - by) < r * 1.12) { const dx = x - bx, dy = y - by, d = Math.max(6, Math.hypot(dx, dy)); B.eixo = [dx / d, dy / d]; B.onda[1] -= 1.5; B.bx[1] -= dx / r * 60; B.by[1] += 34 - dy / r * 40; salta(175); B.incl[1] += dx / r * 60; olha(); if (typeof basSom === 'function') basSom('bolha'); }
     else return false;
     B.agita = B.t + 2; if (typeof basVibra === 'function') basVibra(8); return true;
@@ -179,7 +181,9 @@ function bvgLigar(raiz, pe, pronto, fim) {
     if (!V) q('.bvg-bola').style.transform = `translate(${x - G.rf}px,${y - G.rf}px) scale(${r / G.rf * sx},${r / G.rf * sy})`;
     b.fill(0); const cede = (vx, vy, m) => { const d = (Math.hypot(vx - x, vy - y) - r) / (r * .42); return m * Math.exp(-d * d); }; // quanto o vidro estica quando alguém o atravessa
     // o Cifrão: aparece de perto, recortado no globo; no salto o recorte se abre por cima e ele já sai encolhendo; cai e pousa com peso
-    if (T < BVG_FIM) { cif.setAttribute('data-scroll-suspended', ''); cif.dispatchEvent(new CustomEvent('cifrao:scroll-pose', { detail: pose(T) })); } else cif.removeAttribute('data-scroll-suspended');
+    if (T < BVG_FIM) { cif.setAttribute('data-scroll-suspended', ''); cif.dispatchEvent(new CustomEvent('cifrao:scroll-pose', { detail: pose(T) })); }
+    else { if (!livre) { livre = true; [cif, ...formas].forEach((h) => h.removeAttribute('data-scroll-suspended')); B.olhaEm = t + 1.2; }
+      if (t > B.olhaEm) { const f = G.f[Math.floor(Math.random() * 6)], c = raiz.getBoundingClientRect(); cif.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: { x: f.x + c.left, y: f.y + c.top, corpo: .6 } })); B.olhaEm = t + 2.4 + Math.random() * 3; } } // olha para quem está em volta
     { const ch = bvgVai(T, 13), ab = bvgSuave((s + .15) / .13) * (1 - bvgLim(s / .06)), y1 = G.cy + G.rf * .12, alto = G.pouso - G.eu * .5; let vx = x, vy, ex = 1, ey = 1, rot = 0, e = 1, m = 0;
       if (T < P) { const k = bvgLim(s / BVG_T.sobe), c = bvgLim((s - BVG_T.sobe) / BVG_T.cai), vel = s <= 0 ? 0 : c > 0 ? c : 1 - k;
         vy = s <= 0 ? y1 + G.rf * 2.3 * (1 - ch) + ab * G.rf * .1 + (y - G.cy) : c > 0 ? alto + (G.pouso - alto) * c * c : alto + (y1 + G.rf * .1 - alto) * (1 - k) * (1 - k);
@@ -195,11 +199,11 @@ function bvgLigar(raiz, pe, pronto, fim) {
       else if (abre < 1) { const k = abre * abre; const ux = r + k * G.W * .6, uy = r + k * G.H * .6; rec = `path("M${(x - r).toFixed(1)} ${Y}A${R} ${R} 0 0 0 ${(x + r).toFixed(1)} ${Y}L${(x + ux).toFixed(1)} ${Y}A${ux.toFixed(1)} ${uy.toFixed(1)} 0 0 0 ${(x - ux).toFixed(1)} ${Y}Z")`; }
       if (B.rec !== rec) { B.rec = rec; janela.style.webkitClipPath = janela.style.clipPath = rec; }
       if (T > 0) b.set([(vx - x) / r, (vy - y) / r, T >= P ? .35 : 0, cede(x, vy, m)], 24); }
-    voam.forEach((el, i) => { if (i === 6) return; const d = T - BVG_T.forma - BVG_T.passo * i; if (d < 0) { if (el.style.display !== 'none') el.style.display = 'none'; return; }
+    voam.forEach((el, i) => { if (i === 6) return; const d = T - BVG_T.forma - BVG_T.passo * i; if (d < 0) { if (el.style.visibility !== 'hidden') el.style.visibility = 'hidden'; return; }
       const f = G.f[i], u = bvgVai(d, 5.2), v = 1 - u, a = bvgLim((d - BVG_T.dur) / 1.6); let [vx, vy] = arco(f, u); const e = bvgMix(.3, 1, bvgSuave(u * 1.7)) + .16 * Math.sin(Math.PI * u) * u; // sai pequena de dentro, passa perto da câmera e assenta
       const rot = -f.l * 46 * v * bvgLim(u * 5) + Math.sin(t * .6 + i) * 4 * a; vx += Math.sin(t * .7 + i * 1.7) * 4 * a; vy += Math.sin(t * .95 + i * 2.3) * 6 * a;
       const k = B.f[i], q2 = bvgLim(k.q[0], -.22, .22); vx += k.x[0]; vy += k.y[0];
-      if (el.style.display !== 'block') el.style.display = 'block'; el.style.transform = `translate(${vx.toFixed(2)}px,${vy.toFixed(2)}px) rotate(${(rot + k.g[0]).toFixed(2)}deg) scale(${(e * Math.cos(1.05 * v) * (1 - q2 * .7)).toFixed(4)},${(e * (1 + q2)).toFixed(4)})`;
+      if (el.style.visibility) el.style.visibility = ''; el.style.transform = `translate(${vx.toFixed(2)}px,${vy.toFixed(2)}px) rotate(${(rot + k.g[0]).toFixed(2)}deg) scale(${(e * Math.cos(1.05 * v) * (1 - q2 * .7)).toFixed(4)},${(e * (1 + q2)).toFixed(4)})`;
       b.set([(vx - x) / r, (vy - y) / r, 1, cede(vx, vy, .12)], i * 4); });
     const tit = q('.bvg-tit'), dica = q('.bvg-dica'), some = bvgLim(1 - p * 2.2), volta = bvgSuave((T - .3) / .55), sobeT = T < 0; // o título some borrado enquanto o globo sobe e volta no lugar final
     const o = sobeT ? some * texto : volta; if (B.o !== o || !dt) { B.o = o; tit.style.opacity = o; tit.style.filter = o > .99 || o < .01 ? 'none' : `blur(${((1 - o) * 7).toFixed(1)}px)`; tit.style.transform = `translate(-50%,${sobeT ? G.H * .53 - p * 26 + (1 - texto) * 14 : G.ty + (1 - volta) * 14}px)`; }
@@ -208,7 +212,7 @@ function bvgLigar(raiz, pe, pronto, fim) {
     B.par ^= 1; if (V && (B.par || T < BVG_FIM + 1 || t < B.agita || !dt)) V.desenha({ px: G.px, x, y, r, q: bvgLim(p * 1.02), i: Math.pow(Math.sin(Math.PI * bvgLim(p, .001, .999)), .7) * bvgLim(p * 8), luz: bvgSuave((T - BVG_FIM + .7) / 1.4), b, bc, sx, sy, t: onda, peso });
   };
   let ant = 0; const quadro = (agora) => { if (BVG !== B) return; if (!raiz.isConnected) return B.sai(); B.raf = requestAnimationFrame(quadro); const dt = Math.min(.034, (agora - (ant || agora)) / 1000); ant = agora;
-    if (raiz.getBoundingClientRect().right < 4 || raiz.closest('.bv-para')) { cif.setAttribute('data-scroll-suspended', ''); return; } B.passo(dt); B.desenha(dt); }; // rolou para outra tela: para de desenhar
+    if (raiz.getBoundingClientRect().right < 4 || raiz.closest('.bv-para')) { if (livre) { livre = false; [cif, ...formas].forEach((h) => h.setAttribute('data-scroll-suspended', '')); } return; } B.passo(dt); B.desenha(dt); }; // rolou para outra tela: para de desenhar
   const vai = () => { B.alvo = 1; if (!B.cantou) { B.cantou = true; setTimeout(som('sobe'), 70); } }; // o iPhone só libera o áudio quando o dedo sai da tela
   B.sobe = () => { if (B.T < 0) { vai(); B.dedo = null; } };
   B.muda = () => { B.mede(); B.desenha(0); }; const ro = new ResizeObserver(B.muda); // a barra do Safari muda a altura no meio da cena: mede de novo pelo tamanho de verdade

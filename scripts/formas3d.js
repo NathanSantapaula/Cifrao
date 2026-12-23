@@ -2,13 +2,13 @@
    Imagem porque ali cada forma é pequena e a tela já tem o globo em WebGL: fica nítida no iPhone e não custa nada por quadro.
    - <forma>.webp e <forma>-pisca.webp: as seis que voam em volta do globo, um pouco viradas, com os olhos.
    - corpo-<forma>-<cor>.webp: só o corpo, de frente, nas coordenadas do SVG do mascote; os olhos continuam vivos (data-corpo em cifrao.js).
-   Uso: python scripts/cifrao3d.py <pasta> && node scripts/formas3d.js <pasta das malhas> <pasta do playwright-core> (precisa do site em http://localhost:5174 e do Chrome). */
+   Uso: python scripts/cifrao3d.py && node scripts/formas3d.js <pasta temporária> <pasta do playwright-core> (precisa do site em http://localhost:5174 e do Chrome). */
 const fs = require('fs'), [, , MALHAS, PW] = process.argv, { chromium } = require(PW);
 const VOAM = [['moeda', '#FFC31F', -.42, .1], ['coracao', '#FF3D7F', .3, .1], ['cadeado', '#8B5CF6', -.3, .1], ['mais', '#00B8D9', .32, .1], ['balao', '#16C47F', -.3, .1], ['seta', '#FF7A1A', .32, .12]];
 const CORPOS = [['cifrao', '#FFFFFF'], ['moeda', '#FFC83D'], ['cifrao', '#FF5C8A'], ['mais', '#FFB86B'], ['seta', '#22D67A'], ['coracao', '#FF8A3D'], ['cifrao', '#19C2E6'], ['balao', '#F9A8D4'], ['cadeado', '#3DDC97'], ['coracao', '#FDE047']];
 (async () => {
   const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage(); p.on('pageerror', (e) => console.log(e.message)); await p.goto('http://localhost:5174/politica.html'); await p.setContent('<canvas></canvas>'); await p.addScriptTag({ url: 'http://localhost:5174/src/comum/sonhos-3d.js' });
-  const M = {}; for (const f of ['cifrao', 'mais', 'seta', 'coracao', 'balao']) M[f] = fs.readFileSync(f === 'cifrao' ? 'assets/3d/cifrao.bin' : `${MALHAS}/${f}.bin`).toString('base64');
+  const M = {}; for (const f of ['cifrao', 'mais', 'seta', 'coracao', 'balao']) M[f] = fs.readFileSync(`assets/3d/${f}.bin`).toString('base64');
   await p.evaluate(async (M) => {
     const T = await o3Biblioteca(), R = new T.WebGLRenderer({ canvas: document.querySelector('canvas'), antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setClearColor(0, 0); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping;
     const lin = (h) => new T.Color(h).convertSRGBToLinear(), malha = (f) => { const u = Uint8Array.from(atob(M[f]), (c) => c.charCodeAt(0)).buffer, [nv, ni] = new Uint32Array(u, 0, 2), g = new T.BufferGeometry(); g.setAttribute('position', new T.BufferAttribute(Float32Array.from(new Int16Array(u, 8, nv * 3), (x) => x / 32767), 3)); g.setAttribute('normal', new T.BufferAttribute(Float32Array.from(new Int8Array(u, 8 + nv * 6, nv * 3), (x) => x / 127), 3)); g.setIndex(new T.BufferAttribute(new Uint16Array(u, u.byteLength - ni * 2, ni), 1)); return g; };
