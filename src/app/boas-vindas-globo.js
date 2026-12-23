@@ -3,7 +3,7 @@
    e já sai encolhendo para o tamanho certo; pousa em cima e o impacto empurra as outras formas para fora. As luzes no aro só acendem no fim.
    Tudo é física simples (gravidade, molas), sem brilhos nem enfeites (pedido do Nathan). No fim chama `fim` (rolagem automática).
    Camadas: .bvg-voo (o Cifrão vivo, recortado no globo enquanto está dentro, e as formas em imagem) e, por cima, o canvas WebGL (só o vidro).
-   O Cifrão e as formas vestem a pele 3D (data-tres, src/mascote/cifrao-3d.js) e têm todos os gestos do mascote; até ela carregar, ou sem WebGL, valem o corpo
+   O Cifrão e as formas vestem a pele 3D (src/mascote/cifrao-3d.js) e têm todos os gestos do mascote; até ela carregar, ou sem WebGL, valem o corpo
    em imagem com olhos vivos (data-corpo) e as formas em imagem (assets/img/formas, por scripts/formas3d.js).
    No lugar, a bolha flutua e o Cifrão fica em pé nela: o vidro cede de leve sob o pé (uPeso) e ele se equilibra. Tocar na bolha, nele ou numa forma
    faz cada um reagir (B.toca): molas de verdade, somadas ao movimento de sempre.
@@ -25,12 +25,12 @@ const bvgVai = (t, c) => (t <= 0 ? 0 : 1 - (1 + c * t) * Math.exp(-c * t)); // m
 const bvgCor = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
 
 const bvgHtml = (titulo) => {
-  const img = (f) => `<img src="assets/img/formas/${f}.webp?v=2" alt="" decoding="async" draggable="false">`;
+  const img = (f) => `<img src="assets/img/formas/${f}.webp?v=3" alt="" decoding="async" draggable="false">`;
   return `<div class="bvg" data-glass-skip>
     <div class="bvg-logo" aria-hidden="true">${logoMarca()}</div>
     <div class="bvg-bola" aria-hidden="true"></div>
-    <div class="bvg-voo" aria-hidden="true">${BVG_FORMAS.map(([f, c], i) => `<span class="bvg-v" style="--i:${i}">${img(f)}${img(f + '-pisca')}<span class="cifrao" data-tres data-frente data-sem-aviso data-scroll-suspended data-forma="${f}" style="--cif-body:${c};--cif-eyes:#fff"></span></span>`).join('')}</div>
-    <div class="bvg-voo bvg-janela" aria-hidden="true"><span class="bvg-v bvg-eu"><span class="cifrao" data-tres data-frente data-sem-aviso data-scroll-suspended data-forma="cifrao"${bvCorpo('cifrao', '#FFFFFF')} style="--cif-body:#FFFFFF;--cif-eyes:#06122A"></span></span></div>
+    <div class="bvg-voo" aria-hidden="true">${BVG_FORMAS.map(([f, c], i) => `<span class="bvg-v" style="--i:${i}">${img(f)}${img(f + '-pisca')}<span class="cifrao" data-frente data-sem-aviso data-scroll-suspended data-forma="${f}" style="--cif-body:${c};--cif-eyes:#fff"></span></span>`).join('')}</div>
+    <div class="bvg-voo bvg-janela" aria-hidden="true"><span class="bvg-v bvg-eu"><span class="cifrao" data-frente data-sem-aviso data-scroll-suspended data-forma="cifrao"${bvCorpo('cifrao', '#FFFFFF')} style="--cif-body:#FFFFFF;--cif-eyes:#06122A"></span></span></div>
     <canvas class="bvg-gl" aria-hidden="true"></canvas>
     <h1 class="bvg-tit">${esc(titulo)}</h1>
     <button type="button" class="bvg-dica">Deslize para cima para conhecer</button></div>`;

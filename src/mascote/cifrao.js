@@ -941,19 +941,21 @@ function criar(host) {
   ator.tocar = (nome, interno) => {
     if (ROTEIROS[nome]) { roteiro(ator, nome); return; }
     if (!interno && ator.rot) pararRoteiro(ator);
-    const s = EXPRESSOES[nome] ?? nome; if (!K[s] || (semGiro(host) && GIROS.has(s))) return; ator.dorme = false; ator.origem = { ...ator.atual }; ator.seq = s; ator.seqT = 0; };
+    let s = EXPRESSOES[nome] ?? nome; if (semGiro(host) && GIROS.has(s)) { s = host.hasAttribute('data-sem-giro') ? '' : NO_LUGAR[s]; } if (!K[s]) return; ator.dorme = false; ator.origem = { ...ator.atual }; ator.seq = s; ator.seqT = 0; };
   host.addEventListener('cifrao:expressao', (e) => ator.tocar(e.detail));
   host.addEventListener('cifrao:forma', (e) => pedir(ator, e.detail));
   // olhar um ponto da tela: detail = { x, y } em pixels da janela (o olhar e o corpo viram para lá)
   host.addEventListener('cifrao:olhar', (e) => { const r = host.getBoundingClientRect(); const d = e.detail || {}; ator.atencao = dirigeAtencao(ator.atencao, { x: lim(((d.x - r.left - r.width / 2) / (innerWidth / 2)) * 1.6), y: lim(((d.y - r.top - r.height / 2) / (innerHeight / 2)) * 1.6), bodyFollow: d.corpo ?? .75 }); });
   host.addEventListener('cifrao:read-pose', (e) => { e.detail.pose = { ...ator.atual }; });
   host.addEventListener('cifrao:scroll-pose', (e) => { ator.atual = { ...REPOUSO, ...e.detail }; ator.seq = null; desenhar(ator, ator.atual); });
-  host.cifrao = ator; if (host.hasAttribute('data-tres') && window.Cif3D) Cif3D.veste(ator);
+  host.cifrao = ator; if (window.Cif3D && !host.hasAttribute('data-alma')) Cif3D.veste(ator);
   atores.add(ator); vis.observe(host);
   desenhar(ator, REPOUSO);
 }
 // Olho claro (Cifrão preto): o reflexo branco viraria uma segunda bolinha, então some. A cor pode mudar com o tema, por isso relê de tempos em tempos.
-const semGiro = (h) => h.hasAttribute('data-sem-giro') || h.hasAttribute('data-frente');
+// na pele nova o Cifrão fica sempre de frente (de lado ele é fino): os giros viram gestos que mostram o rosto. As outras formas giram à vontade
+const semGiro = (h) => h.hasAttribute('data-sem-giro') || h.hasAttribute('data-frente') || !!(h.cifrao && h.cifrao.pele && h.cifrao.forma === 'cifrao');
+const NO_LUGAR = { spin: 'estrelinha', pirueta: 'estrelinha', flip: 'estrelinha-esq', tonto: 'revira', erro: 'confuso', derrete: 'sonolento', mergulho: 'hop' };
 const claro = (c) => { const h = c.trim().match(/^#([0-9a-f]{6})$/i), v = h ? [0, 8, 16].map((k) => (parseInt(h[1], 16) >> (16 - k)) & 255) : (c.match(/\d+(\.\d+)?/g) || []).map(Number); return v.length >= 3 && v[0] * .3 + v[1] * .59 + v[2] * .11 > 140; };
 function desenhar(a, act) {
   if ((a.nq = (a.nq || 0) + 1) % 20 === 1 || a.reler) { a.reler = false;
@@ -964,7 +966,7 @@ function desenhar(a, act) {
     if (a.lb) for (const o of [a.le, a.re]) o.setAttribute('fill', a.semReflexo || a.bravo ? 'var(--cif-eyes)' : `url(#${a.id}-o)`); }
   // de pé (data-sem-giro): sem inclinar nem virar de lado; só os olhos, pulos e expressões
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
-  if (a.host.hasAttribute('data-frente')) act = { ...act, yaw: lim(act.yaw, .34), pitch: lim(act.pitch, .16), skew: lim(act.skew || 0, .12) }; // rosto sempre para a frente, mas livre para inclinar e dar cambalhota
+  if (a.forma === 'cifrao' && (a.pele || a.host.hasAttribute('data-frente'))) act = { ...act, yaw: lim(act.yaw, .34), pitch: lim(act.pitch, .16), skew: lim(act.skew || 0, .12) }; // rosto sempre para a frente, mas livre para inclinar e dar cambalhota
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
   if (a.mt < 1) { const m = massinha(a.mt); act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, rotation: act.rotation * (1 - Math.max(0, m.bola)), yaw: act.yaw * (1 - m.ri), pitch: act.pitch * (1 - m.ri), gazeX: act.gazeX * (1 - m.ri), gazeY: act.gazeY * (1 - m.ri), eyeSpacing: 1 + (act.eyeSpacing - 1) * (1 - m.ri), eyeTilt: act.eyeTilt * (1 - m.ri), leftWink: act.leftWink * (1 - m.ri), rightWink: act.rightWink * (1 - m.ri), leftEyeSmile: Math.max(act.leftEyeSmile, m.ri), rightEyeSmile: Math.max(act.rightEyeSmile, m.ri) }; } else a.bola = 0;
   const f = estadoForma(a);

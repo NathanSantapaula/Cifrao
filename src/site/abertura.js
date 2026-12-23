@@ -155,7 +155,7 @@ const AB_IC_IR = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 
 function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
   const D = abDados(); const el = document.createElement('div'); el.className = 'ab' + (capa ? ' ab-capa' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Boas-vindas ao seu universo financeiro');
   const intro = capa && !semIntro && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
-  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><div class="ab-i-cif"><span class="cifrao" data-sem-giro data-sem-aviso${document.documentElement.dataset.theme === 'light' ? ' data-plano' : ''}></span></div></div>` : ''}
+  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><div class="ab-i-cif"><span class="cifrao" data-sem-giro data-sem-aviso></span></div></div>` : ''}
     <div class="ab-marca">${logoMarca()}</div>
     <div class="ab-esq"><p class="ab-saud">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}.</p>
       <h1 class="ab-tit" aria-live="polite"><span class="ab-tt"></span><span class="ab-cur" aria-hidden="true"></span></h1>

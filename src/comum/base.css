@@ -4778,3 +4778,8 @@ html:has(.mfa-tela), body:has(.mfa-tela) { background: #02040f; overflow: hidden
 .back-seta { display: inline-grid; margin-right: 6px; } .back-seta svg { width: 16px; height: 16px; transform: rotate(180deg); }
 /* botão Colar código embaixo das 6 casas (2 etapas) */
 .otp-colar { display: block; margin: 10px auto 0; padding: 8px 16px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, .1); color: inherit; font: 600 14px/1 inherit; cursor: pointer; }
+
+/* Cifrão em massinha (src/mascote/cifrao-3d.js), em todo o app: o canvas cobre 1,5 vez a caixa dele, para caberem os efeitos em volta. O SVG vazio só guarda o lugar */
+:where(.cifrao.tres) { position: relative; } .cifrao.tres > svg, .cifrao.cif-espera > svg { visibility: hidden; }
+.cifrao > .cif-3d { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; max-width: none; pointer-events: none; } .cif-3d-nasce { animation: cif-chega .32s cubic-bezier(.2, 1.3, .4, 1) backwards; } .cifrao:not(.tres) > .cif-3d { display: none; }
+@keyframes cif-chega { from { opacity: 0; transform: scale(.86); } } @media (prefers-reduced-motion: reduce) { .cif-3d-nasce { animation: none; } }

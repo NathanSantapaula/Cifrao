@@ -252,5 +252,3 @@ html:has(.bv) .toast { top: calc(max(14px, env(safe-area-inset-top)) + 44px); bo
 /* contorno de foco é para teclado e leitor de tela; no toque ele ficava desenhado em volta do botão */
 @media (pointer: coarse) { :is(.bv, .bvm) :is(button, a):focus-visible { outline: none; } }
 
-/* a pele 3D do Cifrão (src/mascote/cifrao-3d.js): o canvas cobre 1,5 vez a caixa dele, para caberem os efeitos em volta */
-.cifrao.tres { position: relative; } .cifrao.tres > svg { display: none !important; } .cifrao > .cif-3d { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; max-width: none; pointer-events: none; } .cifrao:not(.tres) > .cif-3d { display: none; }
