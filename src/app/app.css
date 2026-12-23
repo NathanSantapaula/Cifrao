@@ -2019,10 +2019,9 @@ html:has(body[data-bas-ia="1"]), body[data-bas-ia="1"] { overflow: hidden; overs
 :root[data-theme="light"] .bas-cif-solto .cifrao { filter: drop-shadow(0 6px 12px rgba(6, 18, 42, .32)) !important; }
 /* a bolinha: a sombra e o molde são um desenho só, parado (BAS_FAB_VAGA), no mesmo lugar do Cifrão. Com ele ali, uma sombra macia no fundo da bola;
    quando ele sai, o molde dele afundado, com luz na borda de baixo. Nada disso se mexe */
-.bas-fab-vg { position: absolute; left: -6px; top: -4px; width: var(--cif-size); height: var(--cif-size); rotate: -8deg; overflow: visible; pointer-events: none; }
-.bas-fab-vg path { stroke-linejoin: round; } .bas-fab-vg .s { fill: rgba(0, 14, 96, .5); transform: translate(-14px, 44px); filter: blur(26px); transition: opacity 220ms; }
-.bas-fab-vg .m { opacity: 0; transition: opacity 220ms; } .bas-fab-vg .l { fill: rgba(255, 255, 255, .42); transform: translate(7px, 13px); } .bas-fab-vg .f { fill: color-mix(in srgb, var(--bas-azul) 66%, #00125c); } .bas-fab-vg .d { fill: none; stroke: rgba(0, 8, 58, .42); transform: translate(12px, 26px); filter: blur(24px); }
-.bas-ia-fab .cifrao { filter: none; } .bas-ia-fab.vazia .cifrao { opacity: 0; transform: scale(.7); } .bas-ia-fab.vazia .bas-fab-vg .m { opacity: 1; } .bas-ia-fab.vazia .bas-fab-vg .s { opacity: 0; }
+.bas-fab-vg { position: absolute; left: -6px; top: -4px; width: var(--cif-size); height: var(--cif-size); rotate: -8deg; pointer-events: none; }
+.bas-fab-vg::before, .bas-fab-vg::after { content: ""; position: absolute; inset: 0; background: url(../../assets/img/bola-sombra.png) 0 0 / 100% 100% no-repeat; transition: opacity 220ms; } .bas-fab-vg::after { background-image: url(../../assets/img/bola-molde.png); opacity: 0; }
+.bas-ia-fab .cifrao { filter: none; } .bas-ia-fab.vazia .cifrao { opacity: 0; transform: scale(.7); } .bas-ia-fab.vazia .bas-fab-vg::before { opacity: 0; } .bas-ia-fab.vazia .bas-fab-vg::after { opacity: 1; }
 /* ===== Entrada do assistente: a tela nasce da bolinha (círculo que cresce a partir dela) e o conteúdo chega em ondas;
    ao voltar, a tela se recolhe para a bolinha ===== */
 html[data-vt="ia"]::view-transition-old(root) { animation: 420ms ease both bas-vt-some; }
