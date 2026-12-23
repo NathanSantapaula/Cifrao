@@ -101,7 +101,7 @@ const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.
 // Cifrão no meio: a barra é uma forma só, com uma elevação suave em volta dele (arco + cantos arredondados),
 // e a caixa de inserir em cima ganha um recorte paralelo. As formas são SVG feitos na largura real e usados como máscara.
 function basNbForma(tb = document.querySelector('#tabbar')) {
-  if (!tb) return; const svg = (w, h, d, linha) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'><path d='${d}' ${linha ? `fill='none' stroke='#000' stroke-width='${linha}'` : "fill='#000'"}/></svg>`)}")`;
+  if (!tb) return; const svg = (w, h, d, linha) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='${w}' height='${h}' viewBox='0 0 ${w} ${h}'>${linha ? `<clipPath id='c'><path d='${d}'/></clipPath><g clip-path='url(#c)' fill='none' stroke='#000'>${[[14, .1], [8, .14], [2.6, 1]].map(([l, o]) => `<path d='${d}' stroke-width='${l}' stroke-opacity='${o}'/>`).join('')}</g>` : `<path d='${d}'/>`}</svg>`)}")`; // linha = a borda de vidro: fio de luz de 1,3 px e um halo que some para dentro, recortados na forma
   const f = (n) => n.toFixed(2); const ins = tb.querySelector('.bas-ins-b');
   if (!tb.classList.contains('meio') || document.body.classList.contains('bas-nav-mini')) { tb.style.removeProperty('--nb-forma'); if (ins) ins.style.removeProperty('--nb-forma'); return; }
   const W = tb.offsetWidth, H = tb.offsetHeight; if (!W) return;
@@ -111,7 +111,7 @@ function basNbForma(tb = document.querySelector('#tabbar')) {
   tb.style.setProperty('--nb-t', `${T + 1}px`);
   const dy = cy - (T - k), dx = Math.sqrt((r + k) ** 2 - dy ** 2), px = dx * r / (r + k), py = cy - dy * r / (r + k);
   const d = `M${R} ${T}H${f(cx - dx)}A${k} ${k} 0 0 0 ${f(cx - px)} ${f(py)}A${r} ${r} 0 0 1 ${f(cx + px)} ${f(py)}A${k} ${k} 0 0 0 ${f(cx + dx)} ${T}H${W - R}A${R} ${R} 0 0 1 ${W - R} ${T + H}H${R}A${R} ${R} 0 0 1 ${R} ${T}Z`;
-  tb.style.setProperty('--nb-forma', svg(W, H + T, d)); tb.style.setProperty('--nb-linha', svg(W, H + T, d, 2));
+  tb.style.setProperty('--nb-forma', svg(W, H + T, d)); tb.style.setProperty('--nb-linha', svg(W, H + T, d, true));
   if (!ins || !document.body.classList.contains('bas-nav-liq')) return;
   // caixa de cima: recorte de raio r + 8 com o mesmo centro, cantos de raio 8
   const P = ins.offsetWidth, h = ins.offsetHeight, g = ins.parentElement.getBoundingClientRect().bottom; const gap = tb.getBoundingClientRect().top - g;
@@ -119,7 +119,7 @@ function basNbForma(tb = document.querySelector('#tabbar')) {
   if (!(qx > 0) || C - r2 >= h) { ins.style.removeProperty('--nb-forma'); return; }
   const ux = qx * r2 / (r2 + k2), uy = C - ey * r2 / (r2 + k2), hr = h / 2;
   const d2 = `M${hr} 0H${P - hr}A${hr} ${hr} 0 0 1 ${P - hr} ${h}H${f(ex + qx)}A${k2} ${k2} 0 0 1 ${f(ex + ux)} ${f(uy)}A${r2} ${r2} 0 0 0 ${f(ex - ux)} ${f(uy)}A${k2} ${k2} 0 0 1 ${f(ex - qx)} ${h}H${hr}A${hr} ${hr} 0 0 1 ${hr} 0Z`;
-  ins.style.setProperty('--nb-forma', svg(P, h, d2)); ins.style.setProperty('--nb-linha', svg(P, h, d2, 4)); /* o traço fica na beirada e metade é cortada: 4 deixa 2 px à vista, a mesma grossura da borda da barra */
+  ins.style.setProperty('--nb-forma', svg(P, h, d2)); ins.style.setProperty('--nb-linha', svg(P, h, d2, true));
 }
 addEventListener('resize', () => { if (typeof basNbForma === 'function') basNbForma(); }, { passive: true });
 // gota líquida: a caixa de inserir sai da barra como líquido (duas formas unidas por um filtro gooey) e fica em cima dela
@@ -258,11 +258,11 @@ function basLenteLigar(tb, bar) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   const claro = () => document.documentElement.dataset.theme === 'light', nome = () => tb.dataset.estilo === 'rotulo';
   // o fundo que aparece dentro da lente: o tom do vidro da barra
-  const fundo = (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); (claro() ? ['#FFFFFF', '#FAFBFD', '#F6F7FB'] : ['#34353A', '#26272B', '#2B2C30']).forEach((c, i) => g.addColorStop(i / 2, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); };
+  const fundo = (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); (claro() ? ['#FFFFFF', '#FAFAFA', '#FAFAFA'] : ['#232325', '#1C1C1E', '#1C1C1E']).forEach((c, i) => g.addColorStop(i / 2, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); };
   const monta = () => {
     clearTimeout(t); if (tb._lente || !bar.isConnected) return; const st = window.OndaLib ? OndaLib.glassEngineState() : 'building'; if (st === 'building') { t = setTimeout(monta, 250); return; } bar.removeEventListener('pointerdown', monta, true); if (st === 'none') return; // montando: até lá vale a lente em CSS
     const L = OndaLib.ligaLente(bar, { itens: 'button', escolhido: () => bar.querySelector('button[aria-current]'), marca: (b) => (nome() ? b : bar.querySelector('.bas-tab-lente')), fundo, pode: () => !document.body.classList.contains('bas-nav-mini'),
-      cores: () => (claro() ? { cor: '#E9EBF0', pista: '#F8F9FB', texto: '#12141C' } : nome() ? { cor: '#fff', pista: '#2B2C31', texto: '#0B0D14' } : { cor: '#5B5C62', pista: '#2B2C31', texto: '#fff' }),
+      cores: () => { const m = getComputedStyle(bar.querySelector('.bas-tab-lente')); return { cor: m.backgroundColor, pista: claro() ? '#FAFAFA' : '#1C1C1E', texto: m.color }; },
       sobre: (b) => { const y = bar.querySelector('[data-sob]'); if (y !== b) { if (y) y.removeAttribute('data-sob'); if (b) b.dataset.sob = ''; } },
       chegou: () => { if (tb._espera) setTimeout(() => { if (tb._lente !== L) return; L.para(); basNavMiniLigar(); basNbForma(); }, 0); } });
     if (!L) return; tb._lente = L; bar.classList.add('vidro'); L.aquece();
