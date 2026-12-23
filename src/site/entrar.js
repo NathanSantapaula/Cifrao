@@ -142,8 +142,12 @@ const brlCurto = (v) => (S.privado ? brl0(v) : v >= 1e6 ? 'R$ ' + String(+(v / 1
 const OB_CONV = [
   { id: 'nome', tipo: 'texto', ph: 'Seu nome ou apelido', p: () => `Oi! Em poucas perguntas, seu painel fica pronto. Como posso te chamar?`,
     ok: (o, v) => { v = String(v || '').trim(); if (v.length < 2) return 'Me diga pelo menos duas letras.'; o.nome = v; return ''; }, r: (o) => o.nome },
+  // quem entrou só com e-mail, Google ou Apple ainda não deu o WhatsApp (o assessor fala por ele); quem já deu não vê esta pergunta
+  { id: 'zap', tipo: 'tel', ph: '(11) 99999-9999', pula: () => !!S.profile.whatsapp && !S.ob.zap, chips: () => [['Prefiro não informar', '-']],
+    p: (o) => `Prazer, ${obPn(o)}! Qual é o seu WhatsApp, com DDD? É por ele que o ${primeiroNome()} fala com você.`,
+    ok: (o, v) => { if (v === '-') { o.zap = '-'; return ''; } v = String(v || '').trim(); if (!/^\d{10,13}$/.test(v.replace(/\D/g, ''))) return 'Confira o número com o DDD.'; o.zap = v; S.profile.whatsapp = v; touch('profile'); return ''; }, r: (o) => (o.zap && o.zap !== '-' ? o.zap : 'Prefiro não informar') },
   { id: 'patrimonio', tipo: 'valor', ph: 'Ex.: 150.000', chips: () => [['Ainda não invisto', '0'], ['Uns R$ 10 mil', '10000'], ['Uns R$ 100 mil', '100000']],
-    p: (o) => `Prazer, ${obPn(o)}! Quanto você já tem guardado ou investido hoje? Somando reserva, renda fixa, ações e fundos. Uma estimativa serve.`,
+    p: (o) => `${S.ob.zap ? 'Certo.' : `Prazer, ${obPn(o)}!`} Quanto você já tem guardado ou investido hoje? Somando reserva, renda fixa, ações e fundos. Uma estimativa serve.`,
     ok: (o, v) => { const n = obNum(v); if (Number.isNaN(n) || n < 0) return 'Use um número, como 150.000 ou 150 mil.'; o.patrimonio = n; return ''; }, r: (o) => (+o.patrimonio ? brl0(+o.patrimonio) : 'Ainda não invisto') },
   { id: 'renda', tipo: 'valor', ph: 'Ex.: 8.000', chips: () => [['Prefiro não dizer', '-']],
     p: () => 'E quanto entra por mês, já líquido? É opcional, mas me ajuda a sugerir quanto guardar.',
@@ -194,13 +198,13 @@ function onboardingHtml() {
   // quem fala é o Cifrão, só na pergunta atual; o que já foi dito fica como texto limpo, sem ícone
   const fala = (t, novo) => `<div class="obc-a${novo ? ' novo' : ''}">${novo ? '<span class="obc-cif" aria-hidden="true"><span class="cifrao"></span></span>' : ''}<p><span class="obc-dig" aria-hidden="true"><i></i><i></i><i></i></span><span class="obc-t">${esc(t)}</span></p></div>`;
   let hist = '';
-  OB_CONV.slice(0, o.i).forEach((p) => { hist += fala(p.p(o)) + `<div class="obc-u"><p>${esc(p.r(o))}</p></div>`; const pr = OB_PREMIO_DE[p.id]; if (pr) hist += obPremio(o, pr); });
+  OB_CONV.slice(0, o.i).filter((p) => !(p.pula && p.pula())).forEach((p) => { hist += fala(p.p(o)) + `<div class="obc-u"><p>${esc(p.r(o))}</p></div>`; const pr = OB_PREMIO_DE[p.id]; if (pr) hist += obPremio(o, pr); });
   let atual;
   if (!fim) {
     const p = OB_CONV[o.i]; const chips = p.chips ? p.chips(o) : [];
     const ch = chips.length ? `<div class="obc-chips${p.grade ? ' grade' : ''}${p.lista ? ' lista' : ''}">${chips.map(([t, v, ic]) => `<button type="button" class="obc-chip" data-act="ob-cv" data-v="${esc(v)}">${ic && OBJ_ICONES[ic] ? `<span class="obc-chip-ic" aria-hidden="true">${OBJ_ICONES[ic]}</span>` : ''}${esc(t)}</button>`).join('')}</div>` : '';
     const campo = p.tipo === 'chips' ? '' : `<form id="f-ob" class="obc-in" novalidate autocomplete="off"><label class="hp-sr" for="obc-v">Sua resposta</label>
-      <input id="obc-v" name="v" ${p.tipo === 'texto' ? 'autocomplete="given-name"' : 'inputmode="decimal"'} placeholder="${esc(p.ph || '')}" value="${p.id === 'nome' ? esc(o.nome || '') : ''}">
+      <input id="obc-v" name="v" ${p.tipo === 'texto' ? 'autocomplete="given-name"' : p.tipo === 'tel' ? 'type="tel" autocomplete="tel"' : 'inputmode="decimal"'} placeholder="${esc(p.ph || '')}" value="${p.id === 'nome' ? esc(o.nome || '') : ''}">
       <button type="submit" aria-label="Enviar">${I.chev}</button></form>`;
     atual = fala(p.p(o), true) + `<div class="obc-resp">${ch}${campo}<div class="merr" id="oerr" role="alert"></div></div>`;
   } else {
@@ -226,9 +230,9 @@ function obFoco() {
 function obResponder(v) {
   const o = S.ob; const p = OB_CONV[o.i]; if (!p) return;
   const e = p.ok(o, v); if (e) { const el = $('#oerr'); if (el) { el.textContent = e; el.classList.add('show'); } return; }
-  o.i += 1; render(); obFoco();
+  do o.i += 1; while (OB_CONV[o.i] && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); render(); obFoco();
 }
-function obBack() { const o = S.ob; o.i = Math.max(0, (o.i || 0) - 1); render(); obFoco(); }
+function obBack() { const o = S.ob; do o.i = Math.max(0, (o.i || 0) - 1); while (o.i && OB_CONV[o.i].pula && OB_CONV[o.i].pula()); render(); obFoco(); }
 
 // objetivos com valor viram a lista final, com fatias: 100% se for um só, ou divididas pelo prazo
 function obObjetivosFinais(o, ret) {

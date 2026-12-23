@@ -32,8 +32,8 @@ function bvHtml() {
     <div class="bv-trilho" tabindex="0" aria-label="Apresentação do ${esc(CFG.marca)}">${BV_TELAS.map(tela).join('')}</div>
     <div class="bv-pe"><div class="bv-pontos" aria-hidden="true">${BV_TELAS.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
       <div class="bv-ent">${soc('google', SOC_G, 'Google')}${pl === 'android' ? '' : soc('apple', SOC_A, 'Apple')}
-        <button type="button" class="fraco" data-act="go-auth" data-mode="signup">Continuar com e-mail</button></div>
-      <p class="bv-leg">Ao continuar, você concorda com nossos ${doc('Termos de uso')} e declara estar ciente da nossa ${doc('Política de privacidade')}.</p></div></div>`;
+        <button type="button" class="fraco" data-bv-mail>Continuar com e-mail</button></div>
+      <p class="bv-leg">Ao continuar, você concorda com nossos ${doc('Termos de uso')} e declara estar ciente da nossa ${doc('Política de privacidade')}.</p></div><i class="bv-topo" aria-hidden="true"></i></div>`;
 }
 // tela dos bancos: anel de moedas com as logos girando em 3D (as da frente nítidas, as de trás menores e desfocadas)
 // logo como <img> branca (filtro), não máscara: no iPhone a máscara de var(--m) não pintava dentro do anel
@@ -50,6 +50,7 @@ function bvLigar() {
   tr.addEventListener('scroll', () => { const i = qual(); pts.forEach((p, k) => p.classList.toggle('on', k === i)); }, { passive: true });
   const altura = () => bv.style.setProperty('--bv-pe', pe.offsetHeight + 'px'); altura(); new ResizeObserver(altura).observe(pe); // as telas terminam acima dos botões
   bv.querySelectorAll('[data-bv-breve]').forEach((el) => el.addEventListener('click', () => toast(`Entrar com ${el.dataset.bvBreve} ainda não está disponível. Continue com e-mail.`)));
+  bv.querySelector('[data-bv-mail]').addEventListener('click', (e) => { para(); bvEmailAbrir(e.currentTarget); });
   // só a tela à vista se mexe: as moedas e os Cifrões das outras pesavam na abertura
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('viva', e.isIntersecting)), { root: tr, threshold: .02 }); tr.querySelectorAll('.bv-tela').forEach((el) => io.observe(el));
   // passa sozinho a partir de alguns segundos depois da animação; qualquer toque no carrossel para de vez

@@ -1,5 +1,5 @@
 /* Abertura das boas-vindas do App (1ª tela do carrossel, boas-vindas.js): um globo de vidro limpo, como os botões de vidro do app, espera embaixo;
-   tocar (ou deslizar para cima) o leva ao lugar final já pequeno, com um reflexo de cor correndo por dentro. O Cifrão aparece rápido nele, de perto,
+   deslizar para cima (ou tocar) o leva ao lugar final já pequeno, com um reflexo de cor correndo por dentro. O Cifrão aparece rápido nele, de perto,
    e já sai encolhendo para o tamanho certo; pousa em cima e o impacto empurra as outras formas para fora. As luzes no aro só acendem no fim.
    Tudo é física simples (gravidade, molas), sem brilhos nem enfeites (pedido do Nathan). No fim chama `fim` (rolagem automática).
    Camadas: .bvg-voo (o Cifrão vivo, recortado no globo enquanto está dentro, e as formas em imagem) e, por cima, o canvas WebGL (só o vidro).
@@ -32,7 +32,7 @@ const bvgHtml = (titulo) => {
     <div class="bvg-voo bvg-janela" aria-hidden="true"><span class="bvg-v bvg-eu"><span class="cifrao" data-sem-aviso data-scroll-suspended data-forma="cifrao" style="--cif-body:#FFFFFF;--cif-eyes:#06122A"></span></span></div>
     <canvas class="bvg-gl" aria-hidden="true"></canvas>
     <h1 class="bvg-tit">${esc(titulo)}</h1>
-    <button type="button" class="bvg-dica">Toque para conhecer</button></div>`;
+    <button type="button" class="bvg-dica">Deslize para cima para conhecer</button></div>`;
 };
 
 const BVG_VS = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
@@ -166,11 +166,13 @@ function bvgLigar(raiz, pe, pronto, fim) {
   };
   B.desenha = (dt) => {
     if (!G) return; const { T, t } = B; const p = B.p, S = BVG_T.salta, P = BVG_T.pousa, s = T - S;
-    const chama = T < 0 && !B.dedo && B.alvo === 0 ? Math.pow(Math.max(0, Math.sin(t * 1.9)), 6) * 9 : 0; // de tempos em tempos o globo dá um pulinho: chama para deslizar
+    // ao abrir, a bolha sobe de fora da tela com peso, passa um nada do lugar e assenta; os textos vêm depois dela
+    const e0 = B.pronta ? 9 : t - .2, entra = e0 <= 0 ? 0 : 1 - Math.exp(-4.6 * e0) * (Math.cos(3.4 * e0) + 1.35 * Math.sin(3.4 * e0)), texto = bvgSuave((e0 - .55) / .6);
+    const chama = T < 0 && e0 > 2.2 && !B.dedo && B.alvo === 0 ? Math.pow(Math.max(0, Math.sin(t * 1.9)), 6) * 9 : 0; // de tempos em tempos o globo dá um pulinho: chama para deslizar
     // o globo sente tudo: o impulso do salto o empurra para baixo, o pouso o afunda e achata, e ele volta como mola pesada
-    const imp = bvgBate(s, 15, 6), pou = bvgBate(T - P, 16, 6), ac = .07 * imp + .15 * pou, sx = 1 + ac * .75, sy = 1 - ac;
+    const imp = bvgBate(s, 15, 6), pou = bvgBate(T - P, 16, 6), ac = .07 * imp + .15 * pou + .035 * bvgBate(e0 - .5, 11, 4.5), sx = 1 + ac * .75, sy = 1 - ac;
     const sol = bvgSuave((T - P - .7) / 1.8); // solta no ar: flutua devagar, nunca no mesmo caminho, e respira como bolha
-    const r = bvgMix(G.r0, G.rf, p), x = G.x + (Math.sin(t * .62) * 3.4 + Math.sin(t * 1.07 + 1) * 1.2) * sol + B.bx[0], y = bvgMix(G.y0, G.cy, p) - chama + 7 * imp + G.rf * .26 * pou + (Math.sin(t * 1.15) * 4.6 + Math.sin(t * .47 + 2) * 1.8) * sol + B.by[0]; B.lug = { x, y };
+    const r = bvgMix(G.r0, G.rf, p), x = G.x + (Math.sin(t * .62) * 3.4 + Math.sin(t * 1.07 + 1) * 1.2) * sol + B.bx[0], y = bvgMix(G.y0, G.cy, p) + (1 - entra) * (G.H - G.y0 + G.r0 + 24) - chama + 7 * imp + G.rf * .26 * pou + (Math.sin(t * 1.15) * 4.6 + Math.sin(t * .47 + 2) * 1.8) * sol + B.by[0]; B.lug = { x, y };
     const peso = T < P ? 0 : B.pulo[0] > .5 ? 0 : bvgLim(1 + 4 * bvgBate(T - P, 14, 5) + B.cede[0] * 4 - Math.sin(t * 1.15) * .16 * sol, 0, 1.7); // quanto o pé afunda o vidro: mais no pouso e quando a bolha sobe
     const respira = Math.sin(t * 1.9) * .011 * sol, onda = [B.eixo[0], B.eixo[1], bvgLim(B.onda[0], -.1, .1)]; if (Math.abs(onda[2]) < .012) { onda[0] = 0; onda[1] = 1; onda[2] = Math.abs(B.onda[1]) > .15 ? B.onda[0] : respira; }
     if (!V) q('.bvg-bola').style.transform = `translate(${x - G.rf}px,${y - G.rf}px) scale(${r / G.rf * sx},${r / G.rf * sy})`;
@@ -199,18 +201,18 @@ function bvgLigar(raiz, pe, pronto, fim) {
       if (el.style.display !== 'block') el.style.display = 'block'; el.style.transform = `translate(${vx.toFixed(2)}px,${vy.toFixed(2)}px) rotate(${(rot + k.g[0]).toFixed(2)}deg) scale(${(e * Math.cos(1.05 * v) * (1 - q2 * .7)).toFixed(4)},${(e * (1 + q2)).toFixed(4)})`;
       b.set([(vx - x) / r, (vy - y) / r, 1, cede(vx, vy, .12)], i * 4); });
     const tit = q('.bvg-tit'), dica = q('.bvg-dica'), some = bvgLim(1 - p * 2.2), volta = bvgSuave((T - .3) / .55), sobeT = T < 0; // o título some borrado enquanto o globo sobe e volta no lugar final
-    const o = sobeT ? some : volta; if (B.o !== o || !dt) { B.o = o; tit.style.opacity = o; tit.style.filter = o > .99 || o < .01 ? 'none' : `blur(${((1 - o) * 7).toFixed(1)}px)`; tit.style.transform = `translate(-50%,${sobeT ? G.H * .53 - p * 26 : G.ty + (1 - volta) * 14}px)`; }
-    dica.style.opacity = bvgLim(1 - p * 3.4); dica.style.transform = `translate(-50%,${y - r * .34}px)`; dica.style.visibility = p > .3 || T >= 0 ? 'hidden' : 'visible';
+    const o = sobeT ? some * texto : volta; if (B.o !== o || !dt) { B.o = o; tit.style.opacity = o; tit.style.filter = o > .99 || o < .01 ? 'none' : `blur(${((1 - o) * 7).toFixed(1)}px)`; tit.style.transform = `translate(-50%,${sobeT ? G.H * .53 - p * 26 + (1 - texto) * 14 : G.ty + (1 - volta) * 14}px)`; }
+    dica.style.opacity = bvgLim(1 - p * 3.4) * bvgSuave((e0 - 1) / .6); dica.style.transform = `translate(-50%,${y - r * .34}px)`; dica.style.visibility = p > .3 || T >= 0 ? 'hidden' : 'visible';
     // desenho do vidro: parado e pronto, um quadro sim, outro não
     B.par ^= 1; if (V && (B.par || T < BVG_FIM + 1 || t < B.agita || !dt)) V.desenha({ px: G.px, x, y, r, q: bvgLim(p * 1.02), i: Math.pow(Math.sin(Math.PI * bvgLim(p, .001, .999)), .7) * bvgLim(p * 8), luz: bvgSuave((T - BVG_FIM + .7) / 1.4), b, bc, sx, sy, t: onda, peso });
   };
   let ant = 0; const quadro = (agora) => { if (BVG !== B) return; if (!raiz.isConnected) return B.sai(); B.raf = requestAnimationFrame(quadro); const dt = Math.min(.034, (agora - (ant || agora)) / 1000); ant = agora;
-    if (raiz.getBoundingClientRect().right < 4) return; B.passo(dt); B.desenha(dt); }; // rolou para outra tela: para de desenhar
+    if (raiz.getBoundingClientRect().right < 4 || raiz.closest('.bv-para')) return; B.passo(dt); B.desenha(dt); }; // rolou para outra tela: para de desenhar
   const vai = () => { B.alvo = 1; if (!B.cantou) { B.cantou = true; setTimeout(som('sobe'), 70); } }; // o iPhone só libera o áudio quando o dedo sai da tela
   B.sobe = () => { if (B.T < 0) { vai(); B.dedo = null; } };
   B.muda = () => { B.mede(); B.desenha(0); }; const ro = new ResizeObserver(B.muda); // a barra do Safari muda a altura no meio da cena: mede de novo pelo tamanho de verdade
   B.sai = () => { cancelAnimationFrame(B.raf); ro.disconnect(); if (BVG === B) BVG = null; if (V) { const x = V.gl.getExtension('WEBGL_lose_context'); V = null; if (x) x.loseContext(); } };
-  B.pula = () => { B.p = B.alvo = 1; B.vp = 0; B.T = BVG_FIM + 2; raiz.classList.add('foi'); B.feitos = roteiro.length; pronto(); fim(); };
+  B.pula = () => { B.pronta = true; B.p = B.alvo = 1; B.vp = 0; B.T = BVG_FIM + 2; raiz.classList.add('foi'); B.feitos = roteiro.length; pronto(); fim(); };
   // o dedo leva o globo; solto depois de um quarto do caminho, ou num puxão, ele segue sozinho
   raiz.addEventListener('pointerdown', (e) => { if (B.T >= 0 || B.alvo === 1) return; B.dedo = { y: e.clientY, p: B.p, u: e.clientY, tu: e.timeStamp, v: 0, m: 0 }; try { raiz.setPointerCapture(e.pointerId); } catch (x) { /* sintético */ } });
   raiz.addEventListener('pointermove', (e) => { const d = B.dedo; if (!d) return; const k = d.p + (d.y - e.clientY) / G.curso; B.p = k < 0 ? k * .25 : k > 1 ? 1 + (k - 1) * .1 : k; const h = Math.max(1, e.timeStamp - d.tu); d.v = bvgMix(d.v, (d.u - e.clientY) / h, .5); d.u = e.clientY; d.tu = e.timeStamp; d.m = Math.max(d.m, Math.abs(d.y - e.clientY)); });

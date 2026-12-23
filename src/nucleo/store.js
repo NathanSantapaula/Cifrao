@@ -31,6 +31,7 @@ const Store = (() => {
       lsDel('fp:out'); return { user: u };
     },
     async signOut() { lsSet('fp:out', '1'); /* mantém os dados; só encerra a sessão */ },
+    async contaExiste(email) { const u = parse(lsGet('fp:user')); return u && u.email.toLowerCase() === String(email).trim().toLowerCase() ? 'senha' : 'nao'; },
     async resetPassword() { throw erro('No modo demonstração não há senha para recuperar.'); },
     async entrarCom() { throw erro('Na demonstração não há login: os dados ficam só neste aparelho.'); },
     async mfaEstado() { return { disponivel: false, ligado: false, pendente: false }; },
@@ -110,12 +111,15 @@ const Store = (() => {
     async signUp({ nome, email, password, whatsapp }) {
       try {
         const d = need(await sb.auth.signUp({ email, password, options: { data: { nome, whatsapp }, emailRedirectTo: siteUrl() } }));
+        if (!d.session && d.user && Array.isArray(d.user.identities) && !d.user.identities.length) throw new Error('already registered'); // o Supabase finge que criou quando o e-mail já tem conta
         return { user: U(d.user), needsVerify: !d.session };
       } catch (e) { throw mapErr(e); }
     },
     async signIn({ email, password }) {
       try { const d = need(await sb.auth.signInWithPassword({ email, password })); return { user: U(d.user) }; } catch (e) { throw mapErr(e); }
     },
+    // 'senha', 'social' ou 'nao'; null = não deu para saber (limite, sem rede ou função ainda não publicada) e a tela pede a senha
+    async contaExiste(email) { try { return await Promise.race([sb.rpc('conta_existe', { p_email: String(email).trim() }).then(({ data, error }) => (error ? null : data)), new Promise((r) => setTimeout(r, 5000, null))]); } catch (e) { return null; } },
     async signOut() { await sb.auth.signOut(); },
     async resetPassword(email) { try { need(await sb.auth.resetPasswordForEmail(email, { redirectTo: siteUrl() })); } catch (e) { throw mapErr(e); } },
     async updatePassword(password) { try { need(await sb.auth.updateUser({ password })); } catch (e) { throw mapErr(e); } },
