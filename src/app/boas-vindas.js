@@ -33,7 +33,7 @@ function bvHtml() {
     <div class="bv-pe"><div class="bv-pontos" aria-hidden="true">${BV_TELAS.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
       <div class="bv-ent">${soc('google', SOC_G, 'Google')}${pl === 'android' ? '' : soc('apple', SOC_A, 'Apple')}
         <button type="button" class="fraco" data-bv-mail>Continuar com e-mail</button></div>
-      <p class="bv-leg">Ao continuar, você concorda com nossos ${doc('Termos de uso')} e declara estar ciente da nossa ${doc('Política de privacidade')}.</p></div><i class="bv-topo" aria-hidden="true"></i></div>`;
+      <p class="bv-leg">Ao continuar, você concorda com nossos ${doc('Termos de uso')} e declara estar ciente da nossa ${doc('Política de privacidade')}.</p></div><i class="bv-topo" aria-hidden="true"></i><i class="bv-chao" aria-hidden="true"></i></div>`;
 }
 // tela dos bancos: anel de moedas com as logos girando em 3D (as da frente nítidas, as de trás menores e desfocadas)
 // logo como <img> branca (filtro), não máscara: no iPhone a máscara de var(--m) não pintava dentro do anel
@@ -56,7 +56,7 @@ function bvLigar() {
   // passa sozinho a partir de alguns segundos depois da animação; qualquer toque no carrossel para de vez
   let t = 0; const para = () => { clearTimeout(t); t = -1; }; ['pointerdown', 'wheel', 'keydown'].forEach((e) => tr.addEventListener(e, () => { if (!bv.classList.contains('bv-espera')) para(); }, { passive: true }));
   const anda = () => { if (t === -1 || !tr.isConnected) return; const i = qual(); if (i >= pts.length - 1) return; if (!document.hidden && !document.querySelector('dialog[open]')) tr.scrollTo({ left: (i + 1) * tr.clientWidth, behavior: 'smooth' }); t = setTimeout(anda, 5500); };
-  bvgLigar(bv.querySelector('.bvg'), pe, () => bv.classList.remove('bv-espera'), () => { if (t !== -1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) t = setTimeout(anda, 4000); });
+  bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => { const b = bv.querySelector('[data-bv-mail]'); if (b && b.isConnected && !document.hidden) bvEmailAbrir(b, true); }, 2600); }, () => { if (t !== -1 && !matchMedia('(prefers-reduced-motion: reduce)').matches) t = setTimeout(anda, 4000); });
 }
 
 const BV_TOUR = [
@@ -116,16 +116,22 @@ async function bvFace() {
   document.body.appendChild(el); bvFaceLigar(el.querySelector('.bv-fid-ic')); requestAnimationFrame(() => el.classList.add('on'));
   el.tabIndex = -1; el.focus({ preventScroll: true });
 }
-// flutua sozinho (inclina e sobe devagar); puxado, segue o dedo com leve resistência e inclina para o lado do puxão; solto, mola de volta
+// flutua sozinho (inclina e sobe devagar); puxado, segue o dedo como preso por um elástico (nunca passa de uns 40% do próprio tamanho), estica na direção
+// do puxão e, solto, volta com mola. Expressões: quem usa muda ic._pose (para onde olha: x, y, rx, ry, rz; `pensa` olha em volta) e dá empurrões com ic._pulso
 function bvFaceLigar(ic) {
-  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; let x = 0; let y = 0; let vx = 0; let vy = 0; let g = null; let ta = 0; const t0 = performance.now();
-  ic.addEventListener('pointerdown', (e) => { g = { x: e.clientX - x / 0.7, y: e.clientY - y / 0.7 }; try { ic.setPointerCapture(e.pointerId); } catch (x0) { /* sintético */ } ic.classList.add('pega'); });
-  ic.addEventListener('pointermove', (e) => { if (!g) return; const nx = (e.clientX - g.x) * 0.7; const ny = (e.clientY - g.y) * 0.7; vx = (nx - x) * 60; vy = (ny - y) * 60; x = nx; y = ny; });
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; let x = 0; let y = 0; let vx = 0; let vy = 0; let g = null; let ta = 0; const t0 = performance.now(); const lim = (ic.offsetWidth || 110) * 0.4;
+  const EIXOS = ['x', 'y', 'rx', 'ry', 'rz', 'q']; const at = {}; const ve = {}; EIXOS.forEach((n) => { at[n] = ve[n] = 0; }); let pensa = 0; // q: achata (+) ou estica (-)
+  ic._pose = {}; ic._pulso = (o) => { if (!quieto) Object.keys(o).forEach((n) => { ve[n] += o[n]; }); };
+  ic.addEventListener('touchstart', (e) => { if (e.cancelable) e.preventDefault(); }, { passive: false }); // no iPhone, tocar fora do campo fecharia o teclado
+  ic.addEventListener('pointerdown', (e) => { g = { x: e.clientX, y: e.clientY, x0: x, y0: y }; try { ic.setPointerCapture(e.pointerId); } catch (x0) { /* sintético */ } ic.classList.add('pega'); ic._pulso({ q: 1.4 }); });
+  ic.addEventListener('pointermove', (e) => { if (!g) return; const dx = e.clientX - g.x + g.x0; const dy = e.clientY - g.y + g.y0; const d = Math.hypot(dx, dy) || 1; const k = (lim * Math.tanh((d * 0.8) / lim)) / d; const nx = dx * k; const ny = dy * k; vx = (nx - x) * 30; vy = (ny - y) * 30; x = nx; y = ny; });
   const solta = () => { g = null; ic.classList.remove('pega'); }; ic.addEventListener('pointerup', solta); ic.addEventListener('pointercancel', solta);
-  const quadro = (agora) => { if (!ic.isConnected) return; const dt = Math.min(0.032, (agora - (ta || agora)) / 1000) || 0.016; ta = agora; const t = quieto ? 0 : (agora - t0) / 1000;
+  const quadro = (agora) => { if (!ic.isConnected) return; const dt = Math.min(0.032, (agora - (ta || agora)) / 1000) || 0.016; ta = agora; const t = quieto ? 0 : (agora - t0) / 1000; const P = ic._pose;
     if (!g) { vx += (-x * 170 - vx * 13) * dt; vy += (-y * 170 - vy * 13) * dt; x += vx * dt; y += vy * dt; }
-    const ry = Math.sin(t * 0.9) * 16 + x * 0.22; const rx = Math.cos(t * 0.7) * 12 - y * 0.22; const rz = Math.sin(t * 0.6) * 5 + x * 0.04;
-    ic.style.transform = `translate(${x.toFixed(1)}px, ${(y + Math.sin(t * 1.1) * 7).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotate(${rz.toFixed(2)}deg)`;
+    EIXOS.forEach((n) => { const f = n === 'q' ? [260, 13] : [95, 13]; ve[n] += (((P[n] || 0) - at[n]) * f[0] - ve[n] * f[1]) * dt; at[n] += ve[n] * dt; }); pensa += ((P.pensa ? 1 : 0) - pensa) * Math.min(1, dt * 6); const calma = 1 - pensa * 0.6;
+    const ry = Math.sin(t * 0.9) * 16 * calma + x * 0.4 + at.ry + Math.sin(t * 3.6) * 24 * pensa; const rx = Math.cos(t * 0.7) * 12 * calma - y * 0.4 + at.rx + Math.cos(t * 3.6) * 9 * pensa; const rz = Math.sin(t * 0.6) * 5 * calma + x * 0.07 + at.rz;
+    const q = Math.max(-0.16, Math.min(0.16, at.q)) + Math.sin(t * 7.2) * 0.012 * pensa; const ex = Math.abs(x) / lim; const ey = Math.abs(y) / lim;
+    ic.style.transform = `translate(${(x + at.x).toFixed(1)}px, ${(y + at.y + Math.sin(t * 1.1) * 7).toFixed(1)}px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) rotate(${rz.toFixed(2)}deg) scale(${(1 + q + ex * 0.09 - ey * 0.05).toFixed(3)}, ${(1 - q + ey * 0.09 - ex * 0.05).toFixed(3)})`;
     ic.style.setProperty('--lx', `${(50 - ry * 1.6).toFixed(1)}%`); ic.style.setProperty('--ly', `${(30 + rx * 1.6).toFixed(1)}%`); // o reflexo anda contra a inclinação
     if (quieto && !g && Math.abs(x) + Math.abs(y) < 0.2) { setTimeout(() => requestAnimationFrame(quadro), 200); return; } requestAnimationFrame(quadro); };
   requestAnimationFrame(quadro);

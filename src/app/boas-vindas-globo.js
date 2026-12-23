@@ -207,7 +207,7 @@ function bvgLigar(raiz, pe, pronto, fim) {
     B.par ^= 1; if (V && (B.par || T < BVG_FIM + 1 || t < B.agita || !dt)) V.desenha({ px: G.px, x, y, r, q: bvgLim(p * 1.02), i: Math.pow(Math.sin(Math.PI * bvgLim(p, .001, .999)), .7) * bvgLim(p * 8), luz: bvgSuave((T - BVG_FIM + .7) / 1.4), b, bc, sx, sy, t: onda, peso });
   };
   let ant = 0; const quadro = (agora) => { if (BVG !== B) return; if (!raiz.isConnected) return B.sai(); B.raf = requestAnimationFrame(quadro); const dt = Math.min(.034, (agora - (ant || agora)) / 1000); ant = agora;
-    if (raiz.getBoundingClientRect().right < 4 || raiz.closest('.bv-para')) return; B.passo(dt); B.desenha(dt); }; // rolou para outra tela: para de desenhar
+    if (raiz.getBoundingClientRect().right < 4 || raiz.closest('.bv-para')) { cif.setAttribute('data-scroll-suspended', ''); return; } B.passo(dt); B.desenha(dt); }; // rolou para outra tela: para de desenhar
   const vai = () => { B.alvo = 1; if (!B.cantou) { B.cantou = true; setTimeout(som('sobe'), 70); } }; // o iPhone só libera o áudio quando o dedo sai da tela
   B.sobe = () => { if (B.T < 0) { vai(); B.dedo = null; } };
   B.muda = () => { B.mede(); B.desenha(0); }; const ro = new ResizeObserver(B.muda); // a barra do Safari muda a altura no meio da cena: mede de novo pelo tamanho de verdade
