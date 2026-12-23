@@ -19,7 +19,9 @@ const BV_CENA = {
   gastos: [['moeda', '#FFC83D'], ['cifrao', '#FF5C8A'], ['mais', '#FFB86B']],
   sonho: [['seta', '#22D67A'], ['coracao', '#FF8A3D'], ['cifrao', '#19C2E6']],
   assessor: [['balao', '#F9A8D4'], ['cadeado', '#3DDC97'], ['coracao', '#FDE047']] };
-const bvCif = (f, c) => `<span class="cifrao" data-sem-aviso data-forma="${f}" style="--cif-body:${c};--cif-eyes:${c === '#FFFFFF' ? '#000' : '#fff'}"></span>`;
+const BV_CORPOS = ['cifrao-FFFFFF', 'moeda-FFC83D', 'cifrao-FF5C8A', 'mais-FFB86B', 'seta-22D67A', 'coracao-FF8A3D', 'cifrao-19C2E6', 'balao-F9A8D4', 'cadeado-3DDC97', 'coracao-FDE047']; // desenhados por scripts/formas3d.js; combinação nova entra lá e aqui
+const bvCorpo = (f, c) => { const k = `${f}-${c.slice(1)}`; return BV_CORPOS.includes(k) ? ` data-corpo="assets/img/formas/corpo-${k}.webp?v=2"` : ''; };
+const bvCif = (f, c) => `<span class="cifrao" data-sem-aviso data-forma="${f}"${bvCorpo(f, c)} style="--cif-body:${c};--cif-eyes:${c === '#FFFFFF' ? '#000' : '#fff'}"></span>`;
 const bvCena = (k) => { const [h, ...cs] = BV_CENA[k]; return `<div class="bv-cena" aria-hidden="true"><i class="bv-cena-halo"></i>
   <span class="bv-cena-h">${bvCif(...h)}</span>${cs.map((c, i) => `<span class="bv-cena-c" style="--a:${i * 180}deg">${bvCif(...c)}</span>`).join('')}</div>`; };
 // Google e Apple ficam na folha de Entrar; enquanto o provedor não estiver ligado (CFG.loginSocial), o toque avisa e aponta o e-mail
