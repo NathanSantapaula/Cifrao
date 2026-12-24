@@ -52,6 +52,7 @@ const Store = (() => {
     async setPlano() { /* sem efeito no modo demonstração */ },
     async assinar() { throw erro('Disponível com o Supabase configurado.'); },
     async lerAssinatura() { return { plano: 'completo', status: 'ativo' }; },
+    async comecarTeste() { return new Date(Date.now() + 7 * 864e5).toISOString(); },
     async loadClient() { throw erro('Disponível com o Supabase configurado.'); },
     async saveRecomendacao() { throw erro('Disponível com o Supabase configurado.'); },
     // conversa com o assessor no aparelho (demonstração): só as mensagens que você escreve; as dele são de exemplo
@@ -292,6 +293,7 @@ const Store = (() => {
       if (r.error || !r.data || !r.data.url) throw erro('Não foi possível abrir o pagamento agora. Tente de novo em instantes.');
       return r.data.url;
     },
+    async comecarTeste() { return need(await sb.rpc('comecar_teste')); }, // até quando vale; null se a conta já testou ou já teve plano pago (migration 017)
     async lerAssinatura(user) { return need(await sb.from('assinaturas').select('*').eq('user_id', user.id).maybeSingle()) || { plano: 'gratis', status: 'ativo' }; },
     // o consultor grava a origem "manual"; o gatilho recalcula o plano (sem a migration 008, grava direto como antes)
     // Família, juntar contas (migration 012): ligações em que estou, convite por link, aceitar e os planos (só leitura) de quem está ligado

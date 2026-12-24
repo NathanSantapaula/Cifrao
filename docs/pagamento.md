@@ -25,3 +25,8 @@ Com `pagamentoAuto: false`, o checkout continua com o link fixo e o comprovante,
 - O preço vem dos segredos da função, nunca do app. Mudou o preço em `config.js`? Mude também `PRECO_*`.
 - O fim de uma assinatura volta o cliente ao gratuito, mesmo que o consultor tenha liberado o plano à mão depois (a coluna `origem` mostra quem gravou por último).
 - Trocar de plano (Investidor → Assessoria) cria uma assinatura nova. A antiga precisa ser cancelada no Mercado Pago (ainda manual).
+
+## Plano anual e teste grátis (sem a cobrança automática)
+
+- Anual: 12 meses com 2 grátis (`pacoteDesconto: 1 / 6` em `config.js`): Investidor R$ 547,50 e Assessoria R$ 1.247,50. Crie os dois links no Mercado Pago e ponha em `paymentUrlAnual`; sem eles, a tela pede o link pelo WhatsApp. Ao ligar a cobrança automática, use `PACOTE_MESES=12` e `DESCONTO_PACOTE` com o mesmo desconto.
+- Teste: 7 dias do Investidor, sem cartão, uma vez por conta (migration 017, `comecar_teste`). Mudou os dias? Troque `testeDias` em `config.js` e o `interval` da função. Nas lojas, o teste é a oferta introdutória da própria assinatura.

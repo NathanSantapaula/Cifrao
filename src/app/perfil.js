@@ -95,15 +95,15 @@ function basPerfil() {
     basEscolhe() ? pfLi('', PF_IC.icone, 'Versão do Cifrão', `${BAS_NOMES.basico} no celular · ${BAS_NOMES.completo} no computador`, '') + `<li class="pp-troca">${basTrocaHtml()}</li>` : ''
   ]);
   // 3. Segurança e Assinatura
-  const T = travaCfg(); const pago = planoAtual() !== 'gratis'; const ped = pendente();
+  const T = travaCfg(); const tg = tgAtivo(); const pago = planoAtual() !== 'gratis' && !tg; const ped = pendente();
   const mfa = !cloud ? 'Com a sua conta na nuvem' : S.mfa && S.mfa.carregado ? (S.mfa.ligado ? '<span class="pp-ok">Ligada</span>' : 'Desligada') : 'Um código a mais ao entrar';
   const b3 = pfG('Segurança', [
     pfLi(basIr('pf-trava'), PF_IC.cadeado, 'Bloqueio do app', T.modo === 'off' ? 'Desligado · o app abre direto' : `<span class="pp-ok">${esc(travaNome())}</span>`),
     pfLi(basIr('pf-2fa'), PF_IC.escudo, 'Verificação em duas etapas', mfa),
     pfLi('', PF_IC.privacidade, 'Esconder valores', 'Mostra •••• até tocar no olho', sw('bas-cf-priv', S.privado, 'Esconder valores'))
   ]) + pfG('Assinatura', [
-    pfLi(basIr('pf-plano'), PF_IC.coroa, 'Plano', `${esc(nomePlano(planoAtual()))} · ${Store.mode === 'local' ? 'demonstração' : S.isAdmin ? 'acesso total' : ped ? `${esc(nomePlano(ped))} em análise` : pago ? '<span class="pp-ok">ativo</span>' : 'gratuito'}`),
-    pago && !S.isAdmin ? pfLi('data-act="pf-gerenciar"', PF_IC.ciclo, 'Gerenciar assinatura', pfOndeAssina()) : pfLi('data-act="upgrade" data-plano="' + (planoAtual() === 'gratis' ? 'investidor' : 'completo') + '"', PF_IC.sobe, 'Ver os planos', 'Compare o que cada plano libera'),
+    pfLi(basIr('pf-plano'), PF_IC.coroa, 'Plano', `${esc(nomePlano(planoAtual()))} · ${Store.mode === 'local' ? 'demonstração' : S.isAdmin ? 'acesso total' : ped ? `${esc(nomePlano(ped))} em análise` : tg ? `<span class="pp-ok">teste até ${tgAte()}</span>` : pago ? '<span class="pp-ok">ativo</span>' : 'gratuito'}`),
+    pago && !S.isAdmin ? pfLi('data-act="pf-gerenciar"', PF_IC.ciclo, 'Gerenciar assinatura', pfOndeAssina()) : pfLi('data-act="upgrade" data-plano="' + (planoAtual() === 'gratis' || tg ? 'investidor' : 'completo') + '"', PF_IC.sobe, tg ? `Continuar com o ${esc(nomePlano('investidor'))}` : 'Ver os planos', tg ? 'Assine antes do teste acabar' : 'Compare o que cada plano libera'),
     pago && !S.isAdmin ? pfLi(basIr('pf-cancelar'), PF_IC.xcirc, 'Cancelar assinatura', 'Responder é opcional', null, 'pp-cancela') : ''
   ]);
   // 4. Ajuda e Informações do app

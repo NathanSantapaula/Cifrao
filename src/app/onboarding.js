@@ -45,6 +45,7 @@ const ONB_POSE = {
   timido: [{ x: .98, y: .74, s: .73, ry: -.34, rx: .04, rz: .78 }, { x: .82, y: .1, s: 1.12, ry: -.32, rx: .04, rz: .7 }], // recua
   centro: [{ x: .2, y: .62, s: .86, ry: -.1, rx: .04, rz: .22 }, { x: .5, y: .05, s: 1.24, ry: -.12, rx: .03, rz: .22 }],
   cai: [{ x: .06, y: .5, s: .98, ry: -.1, rx: 0, rz: .12 }, { x: .5, y: 0, s: 1.3, ry: -.12, rx: 0, rz: .12 }],
+  oferta: [{ x: .77, y: .47, s: .66, ry: -.16, rx: .04, rz: .34 }, { x: -.05, y: .2, s: .84, ry: -.14, rx: .04, rz: .34 }], // atrás do celular da oferta, com o rosto livre
   atras: [{ x: .94, y: .84, s: .86, ry: -.26, rx: .05, rz: .54 }, { x: .84, y: .42, s: .98, ry: -.2, rx: .04, rz: .56 }],
 };
 const onbLugar = (n) => { const p = ONB_POSE[n][+onbLargo()]; return innerHeight < 720 && !onbLargo() ? Object.assign({}, p, { y: p.y + .1, s: p.s * .9 }) : p; }; // tela baixa: menor e mais alto, para o braço não passar atrás da fala
@@ -199,36 +200,8 @@ function onbCartaoLiga(d, ok) {
   d.addEventListener('click', (e) => { const b = e.target.closest('[data-pd]'); if (!b || d.dataset.ja) return; if (b.dataset.pd === 'mais') { const m = d.querySelector('.onb-pd-m'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); return; } d.dataset.ja = 1; const sim = b.dataset.pd === 'sim'; b.classList.add('foi'); onbSom(sim ? 'ok' : 'vira'); onbVibra(10); setTimeout(() => ok(sim), onbCalmo() ? 0 : 260); });
 }
 
-/* ---------- ele monta o app dela, peça por peça ---------- */
-const ONB_CAD = '<svg class="onb-cd" viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M8 11V8a4 4 0 0 1 8 0v3"/><rect x="5" y="11" width="14" height="9.500" rx="3"/></svg>';
-function onbCelHtml() {
-  const P = onbMapa(), v = +S.ob.metaAporte || 0, q = ONB_QUERO[S.ob.quero] || ONB_QUERO.calma, L = (S.ob.inst || []).length ? S.ob.inst : ONB_BANCOS.slice(0, 4); const pc = (k, h, pago) => `<div class="onb-pc" data-pc="${k}">${h}${pago ? ONB_CAD : ''}</div>`;
-  return `<div class="onb-cel" aria-hidden="true"><div class="onb-cel-t"><i></i>${pc('oi', `<small>Oi${obPn(S.ob) ? ',' : ''}</small><b>${esc(obPn(S.ob) || 'você')}</b>`)}
-    ${pc('lim', S.ob.renda > v ? `<small>Pode gastar no mês</small><b>${onbR(S.ob.renda - v)}</b><span><i></i></span>` : `<small>Guardar no mês</small><b>${onbR(v)}</b><span><i></i></span>`)}
-    ${pc('bco', `<small>Seus bancos</small><div>${L.slice(0, 5).map((k) => instIcone(k)).join('')}</div>`, 1)}
-    ${pc('fut', `<small>${esc(q[2])}</small><b>${onbMil(P.em(v))}</b><svg viewBox="0 0 200 60" preserveAspectRatio="none"><path pathLength="100" d="M0 56C60 53 118 44 200 6"/></svg><img src="${onbImg(q[1])}" alt="">`, 1)}
-    ${pc('car', '<small>Sua carteira</small><svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="22" pathLength="100" stroke="#8fdcff" stroke-dasharray="44 56"/><circle cx="30" cy="30" r="22" pathLength="100" stroke="#fff" stroke-dasharray="26 74" stroke-dashoffset="-48"/><circle cx="30" cy="30" r="22" pathLength="100" stroke="#22d6b4" stroke-dasharray="18 82" stroke-dashoffset="-78"/></svg><b>Onde investir</b>', 1)}</div></div>`;
-}
-function onbCelPoe() { ONB.cel.innerHTML = onbCelHtml(); ONB.el.classList.add('com-cel'); return [...ONB.cel.querySelectorAll('.onb-pc')]; }
-async function onbMontaApp(c) {
-  const C = ONB.cena; onbPose('fora', 18); C.some(0); C.clima('fundo'); C.expr('atento'); C.perto(0); const L = onbCelPoe(), cel = ONB.cel.firstElementChild; ONB.el.classList.remove('vende', 'par'); await c.diz('Estou montando o *seu* Cifrão.');
-  for (const p of L) { p.classList.add('on'); onbSom('encaixa'); onbVibra(8); const r = p.getBoundingClientRect(); C.olha(r.left + r.width / 2, r.top); if (!onbCalmo()) cel.animate([{ scale: 1 }, { scale: .985 }, { scale: 1 }], { duration: 260, delay: 300 }); await c.pausa(620); }
-  ONB.el.classList.add('par'); onbPose('atras', 18); C.expr('feliz'); C.salta(); C.clima('azul'); onbSom('conquista'); await c.diz(`Pronto${obPn(S.ob) ? `, *${obPn(S.ob)}*` : ''}. É todo seu.`); await c.pausa(1300);
-  C.expr('serio'); L.filter((p) => p.querySelector('.onb-cd')).forEach((p, i) => setTimeout(() => { p.classList.add('tranca'); onbSom('cadeado'); onbVibra(12); }, onbCalmo() ? 0 : i * 170)); C.clima('ouro'); await c.pausa(700);
-}
-
-/* ---------- a oferta ---------- */
+/* ---------- o app dela sendo montado e a oferta: oferta.js (onbMontaApp, onbOferta) ---------- */
 const onbPlanoRec = () => (+S.ob.patrimonio >= 300000 ? 'completo' : (ONB_TRAVAS[S.ob.trava] || ONB_TRAVAS.gasto)[2]);
-async function onbOferta(c) {
-  const C = ONB.cena; if (!ONB.cel.firstElementChild) onbCelPoe().forEach((p) => { p.classList.add('on'); if (p.querySelector('.onb-cd')) p.classList.add('tranca'); }); onbPose('atras', 18); C.clima('ouro'); C.expr('calmo'); C.some(0); ONB.el.classList.add('vende', 'par'); await c.diz(`${(ONB_TRAVAS[S.ob.trava] || ONB_TRAVAS.gasto)[3]} Só falta *destravar*.`, { oferta: true }); C.expr('curioso'); S.ob.plano = S.ob.plano || onbPlanoRec();
-  const linha = (id, sub) => { const de = id === 'completo' && !naLoja() && CFG.precoRegular > precoPlano(id); return `<button type="button" role="radio" class="onb-pl" data-e data-v="${id}"><i aria-hidden="true">${I.check}</i><span><b>${esc(nomePlano(id))}</b><small>${esc(sub)}</small></span><strong>${de ? `<s><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : ''}${esc(precoTxt(id))}<small>/mês</small></strong></button>`; };
-  const d = c.poe(`<div class="onb-pls" role="radiogroup" aria-label="Escolha o plano">${linha('investidor', 'Bancos e carteira')}${linha('completo', `Com o ${primeiroNome()} do lado`)}</div>${onbBt('Destravar tudo', 'data-ok')}<p class="onb-of-n" data-e></p><button type="button" class="onb-lk" data-e data-gratis>Ficar no básico, grátis</button>`);
-  const muda = (id, som) => { S.ob.plano = id; obGuarda(); d.querySelectorAll('[role="radio"]').forEach((b) => b.setAttribute('aria-checked', b.dataset.v === id)); const preco = precoPlano(id);
-    d.querySelector('.onb-of-n').textContent = `${S.ob.renda > 0 && preco / (S.ob.renda / 220) < 40 && !naLoja() ? `${onbTrabalho(preco)} do seu trabalho. ` : ''}Cancele quando quiser.`; if (som) { onbSom('cor'); onbVibra(6); C.salta(.5); C.expr(id === 'completo' ? 'feliz' : 'curioso'); } };
-  muda(S.ob.plano); d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.v) return muda(b.dataset.v, true); if (b.hasAttribute('data-gratis')) return onbFim('gratis', b);
-    ONB.cel.querySelectorAll('.tranca').forEach((p) => p.classList.add('abriu')); C.expr('feliz'); C.salta(1.4); onbFim(S.ob.plano, b); });
-  await new Promise(() => {}); // a conversa termina aqui: daqui em diante é a conta ou o pagamento
-}
 // a escolha fica guardada: sem conta, cria uma e o entrar() (core.js) termina daqui; com conta, termina agora
 function onbFim(plano, bt) {
   S.ob.quer = plano; obGuarda(); onbVibra(12); onbSom(plano === 'gratis' ? 'abre' : 'cadeado');
@@ -251,7 +224,7 @@ function onbMonta() {
     <main class="onb-m"><div class="onb-fala" role="log" aria-live="polite"></div><div class="onb-sob"></div><div class="onb-uso"></div></main><button type="button" class="onb-vt">Voltar</button><i class="bv-topo" aria-hidden="true"></i>`;
   const q = (s) => el.querySelector(s); ONB = { el, ob: S.ob, vez: 0, cena: ONB_NADA, fala: q('.onb-fala'), sob: q('.onb-sob'), uso: q('.onb-uso'), cel: q('.onb-celp'), toque: null, tecla: (e) => { if (e.key === 'Escape' && ONB && !(typeof BVM !== 'undefined' && BVM)) onbVolta(); } };
   document.addEventListener('keydown', ONB.tecla); q('.onb-vt').addEventListener('click', () => onbVolta()); let g = null;
-  el.addEventListener('pointerdown', (e) => { g = e.target.closest('.onb-tr, input, .onb-selo') ? null : { x: e.clientX, y: e.clientY }; }); el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ONB.cena.ponteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); });
+  el.addEventListener('pointerdown', (e) => { g = e.target.closest('.onb-tr, input, .onb-selo, .ofr-palco') ? null : { x: e.clientX, y: e.clientY }; }); el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ONB.cena.ponteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); });
   el.addEventListener('pointerup', (e) => { if (!g || !ONB) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null; if (dx > 90 && Math.abs(dy) < 50) return onbVolta(); if (Math.hypot(dx, dy) > 12 || e.target.closest('button, input, label')) return; if (ONB.toque) return ONB.toque(); ONB.cena.salta(.6); onbSom('cifrao'); });
 }
 // o botão das boas-vindas cresce até virar o onboarding; a cena antiga fica embaixo até ele cobrir tudo

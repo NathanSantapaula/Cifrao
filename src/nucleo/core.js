@@ -258,7 +258,7 @@ function initOb() {
 }
 // grava o onboarding no perfil e no plano do ano; com um plano pago escolhido, a próxima tela é o pagamento. Quem chama desenha (render) e salva (flush)
 function finishOb(quer) {
-  const o = S.ob;
+  const o = S.ob; const teste = quer === 'investidor' && o.teste && tgPode(); S.checkoutAnual = !!o.anual;
   Object.assign(S.profile, { nome: o.nome.trim(), anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
     objetivos: S.profile.objetivos || [], instituicoes: o.inst && o.inst.length ? o.inst.slice() : S.profile.instituicoes || [], focos: o.focos || [], trava: o.trava || '', gastosMes: +o.gastos || 0, compromisso: o.firmou || null,
     retornoAnual: ONB_RET, onboarded: true, tourPendente: true, bvPronto: basInterface() === 'basico' }); // conta nova: tour de boas-vindas na primeira entrada
@@ -267,6 +267,7 @@ function finishOb(quer) {
   S.plan.settings.metaAporte = +o.metaAporte || 0; S.plan.settings.metaInvAno = +o.metaInvAno || 0; if (+o.renda > +o.metaAporte && !S.plan.settings.orcPadrao) S.plan.settings.orcPadrao = Math.round(+o.renda - +o.metaAporte); touch('plan'); // o limite de gastos que a pessoa firmou
   try { localStorage.removeItem('fp:diag'); } catch (e) { /* ignora */ }
   S.ob = null; S.view = 'geral'; S.screen = 'app';
+  if (teste) { tgComeca(); return; } // 7 dias sem cartão: entra direto no app
   if (quer === 'investidor' || quer === 'completo') { S.profile.planoSolicitado = quer; S.checkoutPlano = quer; S.screen = 'checkout'; if (naLoja()) lojaCarregar(); }
 }
 

@@ -25,6 +25,9 @@ window.FP_CONFIG = {
   precoPor: 124.75,
   precoRegular: 324.99,
   precoInvestidor: 54.75, // ex.: 49.9. Vazio mostra "Sob consulta" no site
+  testeDias: 7, // dias grátis do Investidor, sem cartão e uma vez por conta (migration 017, que também tem os 7 dias); 0 desliga
+  pacoteMeses: 12, pacoteDesconto: 1 / 6, // anual: 2 meses grátis. Na cobrança automática, ponha os mesmos valores em PACOTE_MESES e DESCONTO_PACOTE
+  paymentUrlAnual: { investidor: '', completo: '' }, // links de pagamento do anual (R$ 547,50 e R$ 1.247,50). Vazio: a pessoa pede o link pelo WhatsApp
 
   // Seção "Quem cuida do seu planejamento" na página inicial. Campos vazios simplesmente não aparecem.
   // foto: caminho da sua foto (PNG com o fundo recortado fica melhor; JPG também funciona). Ex.: 'assets/img/nathan.png'

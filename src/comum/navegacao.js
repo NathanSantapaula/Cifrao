@@ -233,6 +233,8 @@ function onClick(e) {
       case 'cart-alvos': { const sec = document.getElementById('cart-alvos'); if (sec) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
       case 'cart-register': cartRegister(); break;
       case 'upgrade': iniciarCheckout(ds.plano); break;
+      case 'co-per': S.checkoutAnual = ds.v === '1'; render(); break;
+      case 'tg-comeca': el.disabled = true; tgComeca(); break;
       case 'loja-comprar': lojaComprar(ds.plano); break;
       case 'loja-restaurar': lojaRestaurar(); break;
       case 'pg-assinar': { const txt = el.innerHTML; el.disabled = true; el.innerHTML = '<b>Abrindo o Mercado Pago…</b>'; Store.assinar(ds.plano, ds.acao).then((u) => { location.href = u; }).catch((e) => { el.disabled = false; el.innerHTML = txt; toast(e.message); }); break; }

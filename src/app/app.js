@@ -4725,14 +4725,14 @@ function basTelaConfigSeg() {
 // seu plano no Perfil: o nome em destaque e, abaixo, o próximo passo (o que o plano de cima libera) ou o que o seu já tem
 function basPlanoCard() {
   const id = planoAtual(); const ped = pendente(); const demo = Store.mode === 'local'; const topo = id === 'completo'; const prox = id === 'gratis' ? 'investidor' : 'completo';
-  const st = demo ? 'Demonstração' : S.isAdmin ? 'Acesso total' : ped ? `${nomePlano(ped)} em análise` : 'Ativo';
+  const tg = tgAtivo(); const st = demo ? 'Demonstração' : S.isAdmin ? 'Acesso total' : tg && !ped ? `Teste até ${tgAte()}` : ped ? `${nomePlano(ped)} em análise` : 'Ativo';
   const itens = (topo ? infoPlano('completo').itens.slice(1, 4) : infoPlano(prox).itens.slice(1, 4));
   const it = (x) => `<li><span aria-hidden="true">${topo ? I_CF.ok : I.plus}</span>${esc(x)}</li>`;
   return `<section class="bas-pl" aria-label="Seu plano"><div class="bas-pl-in"><span class="bas-pl-luz" aria-hidden="true"></span>
     <div class="bas-pl-t"><span>Seu plano</span><span class="bas-pl-st${ped ? ' esp' : ''}"><i></i>${esc(st)}</span></div>
     <b class="bas-pl-n">${esc(nomePlano(id))}</b><p class="bas-pl-r">${topo ? 'Tudo liberado. É isto que você tem:' : `Com o ${esc(nomePlano(prox))}, você também tem:`}</p>
     <ul class="bas-pl-it">${itens.map(it).join('')}</ul>
-    ${topo ? (basAssPode() ? `<button class="bas-pl-bt sec" ${basIr('assessoria')}>Abrir minha assessoria</button>` : `<button class="bas-pl-bt sec" data-act="contact">Falar com o ${esc(primeiroNome())}</button>`) : ped ? '' : `<button class="bas-pl-bt" data-act="upgrade" data-plano="${prox}"><span>Conhecer o ${esc(nomePlano(prox))}</span><small>${esc(precoTxt(prox))}${precoPlano(prox) > 0 ? '/mês' : ''}</small></button>`}</div></section>`;
+    ${topo ? (basAssPode() ? `<button class="bas-pl-bt sec" ${basIr('assessoria')}>Abrir minha assessoria</button>` : `<button class="bas-pl-bt sec" data-act="contact">Falar com o ${esc(primeiroNome())}</button>`) : ped ? '' : tg ? `<button class="bas-pl-bt" data-act="upgrade" data-plano="investidor"><span>Continuar com o ${esc(nomePlano('investidor'))}</span><small>${esc(precoTxt('investidor'))}/mês</small></button>` : `<button class="bas-pl-bt" data-act="upgrade" data-plano="${prox}"><span>Conhecer o ${esc(nomePlano(prox))}</span><small>${esc(precoTxt(prox))}${precoPlano(prox) > 0 ? '/mês' : ''}</small></button>`}</div></section>`;
 }
 
 const BAS_TELAS = { semana: basTelaSemana, importar: basTelaImportar, contas: () => basTelaContas(), gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,

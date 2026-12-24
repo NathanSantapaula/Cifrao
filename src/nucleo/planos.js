@@ -12,8 +12,28 @@ const abaLiberada = (k) => temRecurso(E.ABA_RECURSO[k] || 'fluxo');
 const visibleTabs = () => (S.profile ? S.profile.abas : ABA_KEYS);
 const nomePlano = (id) => PLANOS[E.planoNorm(id)].nome;
 const precoPlano = (id) => (id === 'gratis' ? 0 : id === 'investidor' ? +CFG.precoInvestidor || 0 : +CFG.precoPor || 0);
+const precoAnual = (id) => Math.round(precoPlano(id) * (+CFG.pacoteMeses || 12) * (1 - (+CFG.pacoteDesconto || 0)) * 100) / 100; // os 12 meses de uma vez
 const precoTxt = (id) => (id === 'gratis' ? 'R$ 0' : naLoja() && lojaPacotes[id] ? lojaPacotes[id].product.priceString : precoPlano(id) > 0 ? brl(precoPlano(id)) : 'Sob consulta');
-const pendente = () => { const ped = S.profile && S.profile.planoSolicitado; return ped && PLANOS[ped].rank > PLANOS[planoAtual()].rank ? ped : null; };
+const pendente = () => { const ped = S.profile && S.profile.planoSolicitado; return ped && PLANOS[ped].rank > (tgAtivo() ? 0 : PLANOS[planoAtual()].rank) ? ped : null; };
+/* Teste grátis do Investidor (migration 017): dias sem cartão, uma vez por conta; o servidor conta o prazo e recusa a segunda vez.
+   S.profile.teste = { fim, viu } só guarda até quando vale e qual aviso já apareceu. Nas lojas quem oferece teste é a própria loja. */
+const tgAtivo = () => !!S.assinatura && S.assinatura.origem === 'teste' && planoAtual() === 'investidor';
+const tgPode = () => +CFG.testeDias > 0 && !naLoja() && !(S.profile && S.profile.teste) && (!S.user || Store.mode === 'local' || (planoAtual() === 'gratis' && !(S.assinatura && S.assinatura.origem === 'teste')));
+const tgAte = () => { const f = S.profile && S.profile.teste && S.profile.teste.fim; return f ? new Date(f).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''; };
+async function tgComeca() {
+  let fim = null; try { fim = await Store.comecarTeste(); } catch (e) { return toastAcao('Não deu para começar o teste grátis agora.', 'Tentar de novo', tgComeca); }
+  if (!fim) { S.profile.teste = S.profile.teste || { fim: '', viu: 'fim' }; touch('profile'); iniciarCheckout('investidor'); return toast('Esta conta já usou o teste grátis.'); }
+  S.assinatura = Object.assign({}, S.assinatura, { plano: 'investidor', status: 'ativo', origem: 'teste', valido_ate: fim }); S.profile.teste = { fim, viu: '' }; if (S.profile.planoSolicitado === 'investidor') S.profile.planoSolicitado = ''; touch('profile');
+  if (S.screen === 'checkout') S.screen = 'app'; render(); flush();
+}
+// o próximo aviso do teste, um de cada vez (chegaVez em chega.js): começou, faltam 2 dias, acabou
+function tgAviso() {
+  const t = S.profile.teste; if (!t || !t.fim) return null; const h = (Date.parse(t.fim) - Date.now()) / 36e5; const n = nomePlano('investidor');
+  const k = tgAtivo() ? (h < 49 ? 'quase' : 'comeco') : planoAtual() === 'gratis' && h < 0 ? 'fim' : ''; if (!k || t.viu === k || (k === 'comeco' && t.viu)) return null; t.viu = k; touch('profile');
+  return { comeco: { titulo: `Seu teste do ${n} começou`, texto: `Tudo liberado até ${tgAte()}. Toque para ver o que mudou.`, grupo: 'lembrete', ir: () => novidadesAbrir('investidor', '', 'gratis') },
+    quase: { titulo: `Seu teste acaba em ${tgAte()}`, texto: `Toque para continuar com o ${n}.`, grupo: 'lembrete', ir: () => iniciarCheckout('investidor') },
+    fim: { titulo: 'Seu teste grátis acabou', texto: `Você voltou para o ${nomePlano('gratis')} e os seus dados continuam aqui. Toque para assinar.`, grupo: 'lembrete', ir: () => iniciarCheckout('investidor') } }[k];
+}
 function planLabel() {
   if (S.isAdmin) return 'Consultor'; if (Store.mode === 'local') return 'Demonstração';
   const ped = pendente(); return 'Plano ' + nomePlano(planoAtual()) + (ped ? `, ${nomePlano(ped)} aguardando` : '');
