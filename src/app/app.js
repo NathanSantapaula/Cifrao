@@ -260,9 +260,8 @@ function basLenteLigar(tb, bar) {
   const fundo = (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); (claro() ? ['#FFFFFF', '#FAFAFA', '#FAFAFA'] : ['#232325', '#1C1C1E', '#1C1C1E']).forEach((c, i) => g.addColorStop(i / 2, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); };
   const monta = () => {
     clearTimeout(t); if (tb._lente || !bar.isConnected) return; const st = window.OndaLib ? OndaLib.glassEngineState() : 'building'; if (st === 'building') { t = setTimeout(monta, 250); return; } bar.removeEventListener('pointerdown', monta, true); if (st === 'none') return; // montando: até lá vale a lente em CSS
-    const L = OndaLib.ligaLente(bar, { itens: 'button', escolhido: () => bar.querySelector('button[aria-current]'), marca: (b) => (nome() ? b : bar.querySelector('.bas-tab-lente')), fundo, pode: () => !document.body.classList.contains('bas-nav-mini'),
+    const L = barraLente(tb, bar, { escolhido: () => bar.querySelector('button[aria-current]'), marca: (b) => (nome() ? b : bar.querySelector('.bas-tab-lente')), fundo, pode: () => !document.body.classList.contains('bas-nav-mini'),
       cores: () => { const m = getComputedStyle(bar.querySelector('.bas-tab-lente')); return { cor: m.backgroundColor, pista: claro() ? '#FAFAFA' : '#1C1C1E', texto: m.color }; },
-      sobre: (b) => { const y = bar.querySelector('[data-sob]'); if (y !== b) { if (y) y.removeAttribute('data-sob'); if (b) b.dataset.sob = ''; } },
       chegou: () => { if (tb._espera) setTimeout(() => { if (tb._lente !== L) return; L.para(); basNavMiniLigar(); basNbForma(); }, 0); } });
     if (!L) return; tb._lente = L; bar.classList.add('vidro'); L.aquece();
   };
