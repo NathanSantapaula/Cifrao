@@ -75,15 +75,15 @@ body[data-ui="basico"] .bas-pp-at button.on { color: var(--lg-txt); background: 
 body[data-ui="basico"] .bas-pf-bg .bas-pf-globo { width: 46px; height: 46px; }
 
 /* barra da IA: vazio = microfone + voz (círculo azul); com texto = microfone + enviar (círculo azul) */
-body[data-ui="basico"] .bas-iax-mic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
-body[data-ui="basico"] .bas-iax-mic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
-body[data-ui="basico"] .bas-iax-mic.on { color: #fff; background: #ff3b30; animation: bas-iax-ouve 1.2s ease-in-out infinite; }
+.bas-iax-mic { flex: none; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink); cursor: pointer; }
+.bas-iax-mic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.bas-iax-mic.on { color: #fff; background: #ff3b30; animation: bas-iax-ouve 1.2s ease-in-out infinite; }
 @keyframes bas-iax-ouve { 50% { box-shadow: 0 0 0 7px rgba(255, 59, 48, .22); } }
-body[data-ui="basico"] :is(.bas-iax-voz, .bas-iax-env) { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; color: #fff !important; cursor: pointer;
+body :is(.bas-iax-voz, .bas-iax-env) { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; border: 0; color: #fff !important; cursor: pointer;
   background: linear-gradient(155deg, color-mix(in srgb, var(--accent) 70%, #fff), var(--accent) 60%) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), 0 8px 18px -8px var(--accent) !important; }
-body[data-ui="basico"] :is(.bas-iax-voz, .bas-iax-env) svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+body :is(.bas-iax-voz, .bas-iax-env) svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .bas-iax-f:has([name="q"]:placeholder-shown) .bas-iax-env, .bas-iax-f:not(:has([name="q"]:placeholder-shown)) .bas-iax-voz { display: none !important; }
-@media (prefers-reduced-motion: reduce) { body[data-ui="basico"] .bas-iax-mic.on { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-iax-mic.on { animation: none; } }
 /* aviso (toast) escondido: o iPhone ainda pintava o desfoque dele com opacidade 0 (o bloco fosco embaixo da barra da IA) */
 body .toast:not(.on) { visibility: hidden; -webkit-backdrop-filter: none; backdrop-filter: none; transition: opacity 180ms ease, transform 180ms ease, visibility 0s linear 200ms; }
 /* abertura no modo claro: o mesmo vidro do modo noturno (translúcido levemente azul, desfoque, aro de luz e borda fina) no ano, no olho e no "Ao vivo" */

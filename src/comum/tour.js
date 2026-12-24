@@ -17,7 +17,7 @@ const TOUR_PASSOS = [
 // primeiro elemento visível do seletor (no computador o menu lateral; no celular a barra de baixo)
 function tourAlvo(s) { if (!s) return null; return [...document.querySelectorAll(s)].find((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && getComputedStyle(el).visibility !== 'hidden'; }) || null; }
 function tourTalvez() {
-  if (semPlano() || TOUR || (typeof AB !== 'undefined' && AB) || S.screen !== 'app' || !S.profile || !(S.profile.tourPendente || S.profile.bvPronto) || document.querySelector('dialog[open], .ofr-tela:not([data-sai])')) return; // a oferta vem antes dos pedidos e do tour
+  if (semPlano() || TOUR || (typeof AB !== 'undefined' && AB) || S.screen !== 'app' || !S.profile || !(S.profile.tourPendente || S.profile.bvPronto) || document.querySelector('dialog[open], .ofr-tela:not([data-sai]), .tst')) return; // a oferta vem antes dos pedidos e do tour
   if (modoBasico()) return bvTalvez(); // App: tela Tudo pronto e tour próprio (boas-vindas.js)
   S.profile.tourPendente = false; touch('profile'); // marcado já no início: não repete mesmo se fechar a aba no meio
   const passos = TOUR_PASSOS.filter((p) => !p.s || tourAlvo(p.s)); if (passos.length < 2) return;

@@ -28,15 +28,15 @@ async function tgComeca() {
   let fim = null; try { fim = await Store.comecarTeste(); } catch (e) { return toastAcao('Não deu para começar o teste grátis agora.', 'Tentar de novo', tgComeca); }
   if (!fim) { S.profile.teste = S.profile.teste || { fim: '', viu: 'fim' }; touch('profile'); iniciarCheckout('investidor'); return toast('Esta conta já usou o teste grátis.'); }
   S.assinatura = Object.assign({}, S.assinatura, { plano: 'investidor', status: 'ativo', origem: 'teste', valido_ate: fim }); S.profile.teste = { fim, viu: '' }; if (S.profile.planoSolicitado === 'investidor') S.profile.planoSolicitado = ''; touch('profile');
-  if (S.screen === 'checkout') S.screen = 'app'; render(); flush();
+  if (S.screen === 'checkout') S.screen = 'app'; render(); flush(); return true;
 }
 // o próximo aviso do teste, um de cada vez (chegaVez em chega.js): começou, faltam 2 dias, acabou
 function tgAviso() {
   const t = S.profile.teste; if (!t || !t.fim) return null; const h = (Date.parse(t.fim) - Date.now()) / 36e5; const n = nomePlano('investidor');
   const k = tgAtivo() ? (h < 49 ? 'quase' : 'comeco') : planoAtual() === 'gratis' && h < 0 ? 'fim' : ''; if (!k || t.viu === k || (k === 'comeco' && t.viu)) return null; t.viu = k; touch('profile');
   return { comeco: { titulo: `Seu teste do ${n} começou`, texto: `Tudo liberado até ${tgAte()}. Toque para ver o que mudou.`, ic: 'brilho', grupo: 'lembrete', ir: () => novidadesAbrir('investidor', '', 'gratis') },
-    quase: { titulo: `Seu teste acaba em ${tgAte()}`, texto: `Toque para continuar com o ${n}.`, ic: 'cal', tom: 'ambar', grupo: 'lembrete', ir: () => iniciarCheckout('investidor') },
-    fim: { titulo: 'Seu teste grátis acabou', texto: 'Os seus dados continuam aqui. Toque para escolher um plano.', ic: 'cadeado', grupo: 'lembrete', ir: () => ofrAbrir('investidor') } }[k];
+    quase: { titulo: `Seu teste acaba em ${tgAte()}`, texto: `Toque para continuar com o ${n}.`, ic: 'cal', tom: 'ambar', grupo: 'lembrete', ir: () => tstFim() },
+    fim: { titulo: 'Seu teste grátis acabou', texto: 'Os seus dados continuam aqui. Toque para escolher um plano.', ic: 'cadeado', grupo: 'lembrete', ir: () => tstFim() } }[k];
 }
 function planLabel() {
   if (S.isAdmin) return 'Consultor'; if (Store.mode === 'local') return 'Demonstração';

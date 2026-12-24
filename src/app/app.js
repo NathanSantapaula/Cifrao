@@ -320,7 +320,7 @@ const basSumiu = () => basDet('Não encontrado', basCard(basVazio('Este item nã
 document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="bas-tinta" color-interpolation-filters="sRGB"><feFlood/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>');
 /* ---------- navegação: pilha de telas ligada ao histórico do navegador ---------- */
 function basAbrir(t, o) {
-  if (semPlano() && !ofrLivre(t)) return ofrAbrir(); // sem plano: a oferta no lugar da tela
+  if (semPlano() && !ofrLivre(t) && t !== 'ia') return tstBloqueio(); // sem plano: o convite no lugar da tela (teste.js)
   if (t === 'periodo') { basPeriodoPop(); return; }
   if (t === 'gasto-ver' && o && o.id) { basGastoPop(o.id, o.op === 'conta', o.modo); return; }
   if (document.querySelector('.bas-gp')) { document.querySelector('.bas-gp').remove(); }
@@ -2526,6 +2526,11 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
 // tela de sucesso, tela cheia azul. Gasto: o Cifrão vem jogado de baixo, gira e vira moeda no alto, pisca e cai de volta.
 // Investimento: jogado para cima, vira seta no meio do caminho e sai por cima. A tela espera o OK. Depois o OK. Movimento reduzido: só o OK.
 let BAS_FESTA_T = 0;
+// proteção: há versões do Safari em que a transição de tela derruba a página. A marca fica posta enquanto ela roda; se o app reabrir e a marca ainda estiver lá,
+// a página caiu no meio: naquele aparelho, dali em diante, a tela troca sem ela
+const basVtMarca = (v) => { try { if (v) localStorage.setItem('fp:vt', v); else localStorage.removeItem('fp:vt'); } catch (e) { /* sem armazenamento: sem a proteção */ } };
+const BAS_VT = { cai: false }; try { const v = localStorage.getItem('fp:vt'); BAS_VT.cai = !!v; if (v === 'x') basVtMarca('nao'); } catch (e) { /* ignora */ }
+addEventListener('pagehide', () => { if (!BAS_VT.cai) basVtMarca(''); }); // recarregar ou sair no meio não é queda
 const basFestaValor = (v) => { const [r, c] = brl(v).split(','); return c ? `${r}<span class="c">,${c}</span>` : r; };
 function basFesta(tipo, titulo, msg, valor) {
   document.querySelector('.bas-ok')?.remove(); clearTimeout(BAS_FESTA_T);
@@ -2577,14 +2582,14 @@ function basTransicao(dir, fn) {
   // e o redesenho da tela de baixo espera a tela final assentar (ela cobre tudo; redesenhar no meio do voo trava o celular)
   if (window.basEnvio) { requestAnimationFrame(() => { if (!document.querySelector('.bas-fe.voando')) { fn(); return; }
     let feito = false; const vai = () => { if (feito) return; feito = true; window.basRenderPend = null; fn(); }; window.basRenderPend = vai; setTimeout(vai, document.querySelector('.bas-fe.com-onda') ? 9000 : 1300); }); return; }
-  const pode = document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!pode) { fn(); return; }
+  const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!document.startViewTransition || BAS_VT.cai || calmo) { fn(); if (!calmo) $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
   // com a lente de vidro, a barra precisa seguir viva: a transição de tela a congelaria num print
   if (dir === 'aba' && $('#tabbar')._lente && !basPilha().length) { fn(); $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); return; }
   // garantia: se o navegador não desenhar o próximo quadro (aba em segundo plano, aparelho ocupado), a tela troca sem animação
   let feito = false; const uma = () => { if (feito) return; feito = true; fn(); };
-  document.documentElement.dataset.vt = dir;
-  const vt = document.startViewTransition(uma); vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {}); vt.finished.finally(() => { delete document.documentElement.dataset.vt; }).catch(() => {}); // pular a transição rejeita ready; sem o catch vira erro no console
+  document.documentElement.dataset.vt = dir; basVtMarca('x');
+  const vt = document.startViewTransition(uma); vt.ready.catch(() => {}); vt.updateCallbackDone.catch(() => {}); vt.finished.finally(() => { delete document.documentElement.dataset.vt; basVtMarca(''); }).catch(() => {}); // pular a transição rejeita ready; sem o catch vira erro no console
   setTimeout(() => { if (!feito) { try { vt.skipTransition(); } catch (e) { /* ignora */ } uma(); delete document.documentElement.dataset.vt; } }, 300);
 }
 

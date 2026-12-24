@@ -234,4 +234,4 @@ html:has(.bv) .toast { top: calc(max(14px, env(safe-area-inset-top)) + 44px); bo
 @media (prefers-reduced-transparency: reduce) { .bvm-cor { background: linear-gradient(180deg, #1c33c4, #0b1a8f 55%, #060f55); } .bvm-pele { -webkit-backdrop-filter: none; backdrop-filter: none; } }
 /* contorno de foco é para teclado e leitor de tela; no toque ele ficava desenhado em volta do botão */
 @media (pointer: coarse) { :is(.bv, .bvm) :is(button, a):focus-visible { outline: none; } }
-
+.bvm-so:not(:has(button)) { display: none; } /* Google e Apple ainda não ligados */

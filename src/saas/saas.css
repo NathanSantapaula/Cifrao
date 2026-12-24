@@ -191,6 +191,7 @@
   /* folha lateral das telas do App: mais larga, no fundo da página, cantos do App */
   .sa-folha { width: min(500px, calc(100vw - 24px)); padding: 0 16px 16px; background: var(--bg); border: 1px solid var(--sa-borda, transparent); }
   .sa-folha > :first-child { margin-top: 0; }
+  .sa-folha:has(> .bas-iax) { padding: 0; overflow: hidden; } .sa-folha > .bas-iax { position: absolute; max-width: none; margin: 0; } /* o assistente ocupa a folha: no celular ele é preso à tela */
 }
 @media (min-width: 901px), (pointer: fine) { html body[data-ui="completo"][data-screen="app"] .topo .sa-cal svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; } }
 /* o Cifrão no lugar do orbe antigo do assistente, em qualquer botão ou título */

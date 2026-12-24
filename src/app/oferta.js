@@ -234,18 +234,3 @@ function ofrAbrir(plano) {
   ofrPoe(t, (id) => { const o = OFR_O; if (!!S.profile.primeiroMes !== !!o.primeiro) { S.profile.primeiroMes = !!o.primeiro; touch('profile'); } if (id === 'gratis') { basSom('fecha'); return ofrFecha(); } S.checkoutAnual = !!o.anual; const teste = o.teste && tgPode(); ofrFecha(); if (teste) tgComeca(); else iniciarCheckout(id); });
   if (!onbCalmo()) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); t.querySelector('.ofr-ok').focus({ preventScroll: true });
 }
-// telas que continuam abertas sem plano: a conta, a segurança, a ajuda, os próprios dados (LGPD) e a família de quem foi convidado
-const ofrLivre = (t) => /^(perfil$|config|pf-|privacidade|contato|excluir|novidade|familia)/.test(t) && !['pf-conexoes', 'pf-inst'].includes(t);
-const ofrNoPerfil = () => { const t = (S.basPilha || []).slice(-1)[0]; return t ? ofrLivre(t.t) : basAba() === 'perfil'; };
-function ofrAppSync() { // fim do render()
-  const on = semPlano() && modoBasico(); document.body.toggleAttribute('data-travado', on && !ofrNoPerfil()); if (on) document.querySelectorAll('#view .bas-secs .card').forEach((x) => { if (x.parentElement.closest('.card') || x.querySelector(':scope > .ofr-lk')) return; const k = document.createElement('span'); k.className = 'ofr-lk'; k.innerHTML = OFR_CAD; x.append(k); }); let b = document.getElementById('ofr-cta');
-  if (!on || (S.basPilha || []).length || basAba() === 'perfil') { if (b) b.remove(); if (on && !ofrNoPerfil()) { S.basPilha = []; S.basAba = 'inicio'; setTimeout(render); } return; }
-  if (!['inicio', 'perfil'].includes(basAba())) { S.basAba = 'inicio'; return void setTimeout(render); }
-  if (!b) { b = document.createElement('button'); b.id = 'ofr-cta'; b.type = 'button'; b.dataset.glassSkip = ''; b.innerHTML = `${OFR_CAD}<span><b>Destravar o meu Cifrão</b><small>A partir de ${esc(brl(precoPlano('organizacao')))} por mês</small></span>`; b.addEventListener('click', () => ofrAbrir()); document.body.append(b); }
-  let viu = 1; try { viu = sessionStorage.getItem('fp:ofr'); } catch (e) { /* sem armazenamento: não insiste */ } if (!viu) setTimeout(() => { if (semPlano() && !document.querySelector('.ofr-tela, dialog[open]')) ofrAbrir(); }, 1400); // uma vez por visita
-}
-// no Início travado, o toque em qualquer coisa abre a oferta; só a foto (Perfil) passa. Os gestos da barra também param aqui
-for (const tipo of ['click', 'pointerdown', 'touchstart']) document.addEventListener(tipo, (e) => {
-  if (!document.body.hasAttribute('data-travado') || !e.target.closest || !e.target.closest('#view, #tabbar, .bas-cif-solto') || e.target.closest('[data-v="perfil"]')) return;
-  e.stopImmediatePropagation(); if (tipo !== 'click') return; e.preventDefault(); if (e.target.closest('button, a, input, .card, .bas-wg, #tabbar, .bas-cif-solto')) ofrAbrir();
-}, { capture: true, passive: tipo === 'touchstart' });

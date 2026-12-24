@@ -25,7 +25,7 @@ function trilhaMostrar(T) {
   return E.diasDeConta(p.criadoEm) < 60;
 }
 // a jornada só abre sozinha depois do Face ID, do Tudo pronto e do tour, e com a tela livre
-const trilhaLivre = () => S.screen === 'app' && !!S.profile && !TOUR && !(typeof AB !== 'undefined' && AB) && !S.profile.tourPendente && !S.profile.bvPronto && !document.querySelector('.trj, .bv-fid, .bv-pronto, .ofr-tela, dialog[open]');
+const trilhaLivre = () => S.screen === 'app' && !!S.profile && !TOUR && !(typeof AB !== 'undefined' && AB) && !S.profile.tourPendente && !S.profile.bvPronto && !document.querySelector('.trj, .bv-fid, .bv-pronto, .ofr-tela, .tst, dialog[open]');
 function trilhaHtml() { return ''; } // o cartão no meio da tela saiu: agora é a pílula e a tela da jornada
 
 // anel de progresso (SVG) usado na pílula e no topo da jornada

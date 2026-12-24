@@ -25,7 +25,7 @@ const bvCif = (f, c) => `<span class="cifrao" data-frente data-sem-aviso data-fo
 const bvCena = (k) => { const [h, ...cs] = BV_CENA[k]; return `<div class="bv-cena" aria-hidden="true"><i class="bv-cena-halo"></i>
   <span class="bv-cena-h">${bvCif(...h)}</span>${cs.map((c, i) => `<span class="bv-cena-c" style="--a:${i * 180}deg">${bvCif(...c)}</span>`).join('')}</div>`; };
 // Google e Apple ficam na folha de Entrar; enquanto o provedor não estiver ligado (CFG.loginSocial), o toque avisa e aponta o e-mail
-const bvSoc = (cls = '', curto) => { const pl = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web'; const on = socProvedores();
+const bvSoc = (cls = '', curto) => { const pl = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web'; const on = socProvedores(); if (!on.length) return ''; // nenhum ligado em CFG.loginSocial: botão que não funciona afasta quem ia criar a conta
   const soc = (v, ic, nome) => `<button type="button" class="${cls}" ${on.includes(v) ? `data-act="entrar-com" data-v="${v}"` : `data-bv-breve="${nome}"`}${curto ? ` aria-label="Continuar com ${nome}"` : ''}>${ic}${curto ? '' : 'Continuar com '}${nome}</button>`;
   return `${soc('google', SOC_G, 'Google')}${pl === 'android' ? '' : soc('apple', SOC_A, 'Apple')}`; };
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-bv-breve]'); if (b) toast(`Entrar com ${b.dataset.bvBreve} ainda não está disponível. Use o seu e-mail.`); });
