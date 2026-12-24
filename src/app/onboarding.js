@@ -45,7 +45,6 @@ const ONB_POSE = {
   timido: [{ x: .98, y: .74, s: .73, ry: -.34, rx: .04, rz: .78 }, { x: .82, y: .1, s: 1.12, ry: -.32, rx: .04, rz: .7 }], // recua
   centro: [{ x: .2, y: .62, s: .86, ry: -.1, rx: .04, rz: .22 }, { x: .5, y: .05, s: 1.24, ry: -.12, rx: .03, rz: .22 }],
   cai: [{ x: .06, y: .5, s: .98, ry: -.1, rx: 0, rz: .12 }, { x: .5, y: 0, s: 1.3, ry: -.12, rx: 0, rz: .12 }],
-  oferta: [{ x: .77, y: .47, s: .66, ry: -.16, rx: .04, rz: .34 }, { x: -.05, y: .2, s: .84, ry: -.14, rx: .04, rz: .34 }], // atrás do celular da oferta, com o rosto livre
   atras: [{ x: .94, y: .84, s: .86, ry: -.26, rx: .05, rz: .54 }, { x: .84, y: .42, s: .98, ry: -.2, rx: .04, rz: .56 }],
 };
 const onbLugar = (n) => { const p = ONB_POSE[n][+onbLargo()]; return innerHeight < 720 && !onbLargo() ? Object.assign({}, p, { y: p.y + .1, s: p.s * .9 }) : p; }; // tela baixa: menor e mais alto, para o braço não passar atrás da fala
@@ -100,7 +99,7 @@ function onbDesliza(muda) {
 }
 const onbDe = (id) => onbLista().find((p) => p.id === id);
 async function onbVai(id) {
-  const v = ++ONB.vez, p = onbDe(id); ONB.id = id; S.ob.passo = id; obGuarda(); ONB.el.dataset.passo = id; onbUsoSai(); if (!['monta', 'oferta'].includes(id)) { ONB.el.classList.remove('com-cel', 'vende', 'par'); ONB.cel.innerHTML = ''; }
+  const v = ++ONB.vez, p = onbDe(id); ONB.id = id; S.ob.passo = id; obGuarda(); ONB.el.dataset.passo = id; onbUsoSai(); if (!['monta', 'oferta'].includes(id)) { ONB.el.classList.remove('com-cel', 'vende', 'par'); ONB.cel.innerHTML = ''; ONB.el.querySelector('.ofr')?.remove(); }
   if (id !== 'oi' && !ONB.acesa) ONB.cena.clima('azul'); ONB.acesa = true;
   try { await p.faz(onbCtx(v)); if (ONB && v === ONB.vez) onbSegue(); } catch (e) { if (e !== ONB_PAROU) throw e; }
 }
