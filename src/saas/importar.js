@@ -164,14 +164,14 @@ function ofRepinta() { const r = $('#of-root'); if (r) r.innerHTML = ofTelaHtml(
 
 // ícones da tela (traço na cor do texto)
 const OF_IC = {
-  sync: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.7 5.6M4 12a8 8 0 0 1 13.7-5.6"/><path d="M18 2.5v4h-4M6 21.5v-4h4"/></svg>',
-  mais: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',
-  cad: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8.5 10.5V7.5a3.5 3.5 0 0 1 7 0v3"/></svg>',
-  lupa: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg>',
-  volta: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></svg>',
-  ok: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
-  raio: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.5 5 13.5h6l-1 8 8-11h-6z"/></svg>',
-  info: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.6v.1"/></svg>',
+  sync: icn('sync'),
+  mais: I.plus,
+  cad: icn('cadeado'),
+  lupa: icn('lupa'),
+  volta: icn('voltar'),
+  ok: icn('check'),
+  raio: icn('raio'),
+  info: icn('info'),
 };
 // no App, o cartão abre a tela dele (gastos, categorias e maior gasto); no SaaS, só mostra
 const ofNoApp = () => typeof modoBasico === 'function' && modoBasico() && typeof basIr === 'function';
@@ -346,10 +346,10 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
    (anotado ou capturado e depois confirmado pelo banco), Celular (capturado), Arquivo (extrato); anotado por você fica sem selo */
 const ORG_P = {
   vivo: ['Ao vivo', '<b class="org-dot"></b>', 'Lançado pelo banco, pelo Open Finance'],
-  ok: ['Confirmado', '<svg viewBox="0 0 12 12"><path d="m2.8 6.2 2.1 2.1 4.3-4.6"/></svg>', 'Confirmado pelo banco'],
-  cel: ['Celular', '<svg viewBox="0 0 12 12"><rect x="3.4" y="1.4" width="5.2" height="9.2" rx="1.4"/><path d="M5.3 8.6h1.4"/></svg>', 'Capturado no celular'],
-  mao: ['À mão', '<svg viewBox="0 0 12 12"><path d="M2.5 9.5l.5-2 4.8-4.8 1.5 1.5L4.5 9l-2 .5z"/></svg>', 'Anotado por você'],
-  arq: ['Arquivo', '<svg viewBox="0 0 12 12"><path d="M3.2 1.6h3.6l2 2v6.8H3.2zM6.6 1.6v2.2h2.2"/></svg>', 'Importado de extrato'],
+  ok: ['Confirmado', icn('check'), 'Confirmado pelo banco'],
+  cel: ['Celular', icn('celular'), 'Capturado no celular'],
+  mao: ['À mão', icn('lapis'), 'Anotado por você'],
+  arq: ['Arquivo', icn('doc'), 'Importado de extrato'],
 };
 const orgK = (origem) => (origem === 'pluggy' ? 'vivo' : origem === 'captura' ? 'cel' : origem && origem !== 'manual' ? 'arq' : null);
 const orgPillK = (k) => (k && ORG_P[k] ? `<span class="org-p org-${k}" title="${ORG_P[k][2]}"><i aria-hidden="true">${ORG_P[k][1]}</i>${ORG_P[k][0]}</span>` : '');
@@ -371,7 +371,7 @@ function orgAtivoCard(a) {
   const topo = k === 'vivo'
     ? `<button type="button" class="org-at-o org-at-lk2" data-act="of-abrir" aria-label="Abrir Contas conectadas">${ofIc}<span><b>${esc(ofNm)}</b><small>${esc(ofSub)}${quando ? ` · ${ofHa(quando)}` : ''}</small></span>${orgPillK('vivo')}</button>`
     : k === 'arq' ? `<div class="org-at-o"><i class="org-at-ic">${ORG_P.arq[1]}</i><span><b>Importado de arquivo</b><small>Relatório da corretora ou extrato${e && e.em ? ` · saldo de ${dataBR(new Date(e.em).toISOString().slice(0, 10)).slice(0, 5)}` : ''}</small></span>${orgPillK('arq')}</div>`
-    : `<div class="org-at-o"><i class="org-at-ic"><svg viewBox="0 0 12 12"><path d="M2.5 9.5l.5-2 4.8-4.8 1.5 1.5L4.5 9l-2 .5z"/></svg></i><span><b>Anotado por você</b><small>Valores lançados à mão</small></span>${temRecurso('open_finance') ? '<button type="button" class="org-at-lk" data-act="of-abrir">Conectar banco</button>' : ''}</div>`;
+    : `<div class="org-at-o"><i class="org-at-ic">${icn('lapis')}</i><span><b>Anotado por você</b><small>Valores lançados à mão</small></span>${temRecurso('open_finance') ? '<button type="button" class="org-at-lk" data-act="of-abrir">Conectar banco</button>' : ''}</div>`;
   const rend = of && of.orig > 0 && of.saldo > 0 ? of.saldo - of.orig : null; // o banco manda o valor aplicado e o saldo de hoje: a diferença é o que rendeu
   const linhas = of ? [['Emissor', of.emissor], ['Rentabilidade', of.taxa], ['Rendeu', rend != null ? `${rend >= 0 ? '+' : '−'}${brl(Math.abs(rend))} (${pct(rend / of.orig, 1)})` : ''], ['Vencimento', of.venc]].filter((x) => x[1]) : [];
   return `<section class="card org-at"><small class="org-at-t">De onde vem</small>${topo}${linhas.length ? `<dl>${linhas.map(([l, v]) => `<div><dt>${l}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl>` : ''}</section>`;
@@ -407,7 +407,7 @@ function capRegistrar(o) {
   if (plan && (plan.lancamentos || []).some((l) => (l.origem === 'pluggy' || l.origem === 'captura') && capCasa(c, l.data, l.valor, l.inst))) return null;
   if (c.origem === 'atalho') S.profile.capAtalho = true; // o atalho do iPhone funcionou: a tela Anotar gastos sozinho mostra ligado
   S.profile.capturados = capLista().concat(c); touch('profile'); ofRepinta(); if (typeof anRepinta === 'function') anRepinta();
-  if (modoBasico() && typeof chegaAviso === 'function') chegaAviso({ titulo: 'Gasto para confirmar', texto: `${brl(c.valor)} em ${c.loja}. Toque para conferir.`, grupo: 'orcamento', ir: () => basAbrir('anotar') });
+  if (modoBasico() && typeof chegaAviso === 'function') chegaAviso({ titulo: 'Gasto para confirmar', texto: `${brl(c.valor)} em ${c.loja}. Toque para conferir.`, grupo: 'orcamento', ic: 'celular', tom: 'verde', ir: () => basAbrir('anotar') });
   else toastAcao(`Gasto de ${brl(c.valor)} em ${c.loja} para confirmar.`, 'Ver', () => (modoBasico() ? basAbrir('anotar') : ofAbrir())); return c;
 }
 window.cifraoCapturar = capRegistrar; // o plugin nativo do Android chama esta função com o texto da notificação

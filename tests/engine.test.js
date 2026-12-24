@@ -194,6 +194,24 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
   ok(out.every((n, i) => i === 0 || { critico: 5, alerta: 4, oportunidade: 3, info: 2, positivo: 1 }[out[i - 1].nivel] >= { critico: 5, alerta: 4, oportunidade: 3, info: 2, positivo: 1 }[n.nivel]), 'avisos ordenados por gravidade');
   ok(new Set(out.map((n) => n.id)).size === out.length && JSON.stringify(rodar(base(), { ano: 2026, mes: 9, dia: 12 }).map((n) => n.id)) === JSON.stringify(out.map((n) => n.id)), 'ids únicos e estáveis entre execuções');
 
+  { // avisos pessoais
+    const L = (mm, dia, v, desc) => Object.assign(lanc(mm, v, 'Lazer'), { data: `2026-${String(mm + 1).padStart(2, '0')}-${String(dia).padStart(2, '0')}`, desc });
+    const acha = (p, dia, c, extra) => rodar(p, { ano: 2026, mes: 9, dia }, extra).find((n) => n.chave === c);
+    const pe = base(); pe.lancamentos = [L(8, 3, 900, 'Loja'), L(8, 25, 5000, 'Viagem'), L(9, 11, 400, 'Loja')];
+    const ec = acha(pe, 12, 'n_economia'); ok(ec && Math.abs(ec.vars.valor - 500) < 0.01 && ec.vars.mesAnt === 'setembro', 'economia: compara só até o mesmo dia do mês passado');
+    pe.lancamentos[2].valor = 850; ok(!acha(pe, 12, 'n_economia'), 'economia pequena não vira aviso');
+    ok(acha(pe, 16, 'n_sem_anotar').vars.parado === 5 && !acha(pe, 15, 'n_sem_anotar'), 'sem anotar: aparece no 5º dia parado');
+    const pa = base(); pa.lancamentos = [6, 7, 8].map((mm) => L(mm, 5, 39.9, 'Netflix')).concat([L(9, 5, 44.9, 'Netflix')]);
+    const as = acha(pa, 12, 'n_assinatura'); ok(as && as.vars.antes === 39.9 && Math.abs(as.vars.porAno - 60) < 0.01, 'assinatura mais cara: valor antigo, novo e diferença no ano');
+    pa.lancamentos[3].valor = 39.9; ok(!acha(pa, 12, 'n_assinatura'), 'assinatura com o mesmo valor não avisa');
+    const pc = base(); ok(!acha(pc, 12, 'n_contas'), 'contas: quem nunca marca como paga não recebe o aviso');
+    pc.despesas[0].baixas = { '2026-9': 1 }; pc.despesas.push({ id: 'd2', cat: 'fixa', area: 'Casa', nome: 'Luz', valores: new Array(12).fill(150) });
+    const co = acha(pc, 12, 'n_contas'); ok(co && co.vars.qtd === 1 && co.vars.conta === 'Luz' && Math.abs(co.vars.valor - 150) < 0.01, 'contas: uma em aberto, com nome e valor');
+    const so = acha(base(), 12, 'n_sonho_marco', { objetivos: [{ id: 'x', nome: 'Japão', progresso: 0.82, falta: 8000 }] }); ok(so && so.id === 'sonho:x:75' && so.vars.falta === 8000, 'sonho: marco de 75% uma vez só (id sem o mês)');
+    const pm = base(); pm.ativos[0].ap[9] = 500; const C = E.compute(pm, {}); C.patrimonio = C.patrimonio.map((_, i) => (i < 9 ? 48000 : 51000));
+    ok(E.notificacoes({ C, plan: pm, hoje: { ano: 2026, mes: 9, dia: 12 }, recursos: { investimentos: true } }).some((n) => n.id === 'patr:2026:50000'), 'patrimônio: cruzar R$ 50 mil vira conquista');
+  }
+
   const p2 = base(); p2.lancamentos.push(lanc(9, 900, 'Lazer'));
   const o2 = rodar(p2, { ano: 2026, mes: 9, dia: 12 });
   ok(o2[0].chave === 'n_orc_estouro' && o2[0].nivel === 'critico' && Math.abs(o2[0].vars.valor - 500) < 0.01 && o2[0].id === 'orc:2026-10:100', 'orçamento estourado é crítico, vem primeiro e muda o id (volta como novo)');

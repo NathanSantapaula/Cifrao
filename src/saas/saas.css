@@ -123,7 +123,7 @@
   .sa2 .sa-sn-novo { display: grid; place-content: center; justify-items: center; gap: 8px; border: 1.5px dashed var(--sa-borda) !important; background: transparent; color: var(--sa-ink2); font: inherit; cursor: pointer; }
   .sa2 .sa-sn-novo svg { width: 22px; height: 22px; }
 
-  /* Cifrão Intelligence */
+  /* Cifrão Advisor */
 
   /* Gastos */
   .sa2 :is(.sa-cats, .sa-contas) { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }

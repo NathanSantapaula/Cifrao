@@ -15,10 +15,18 @@ const NOTIF_TIT = {
   n_resumo_sobra: '{MesAnt} fechou no azul', n_resumo_deficit: '{MesAnt} fechou no vermelho',
   n_aporte: 'Lembrete de aporte', n_aporte_meta: 'Lembrete de aporte', n_aporte_sobra: 'Sobra pronta para investir', n_aporte_falta: 'Falta pouco para a meta de aporte',
   n_meta_batida: 'Meta de aporte batida', n_proventos: 'Proventos de {mes}',
+  n_economia: '{oi}você está gastando menos', n_contas: '{contas} para pagar em {mes}', n_sem_anotar: '{oi}faltou anotar alguma coisa?', n_assinatura: '{nome} ficou mais caro',
+  n_patr_marco: '{oi}você passou de {valor}', n_sonho_marco: '{sonho}: já são {pct}', n_sonho_ok: '{sonho} está ao seu alcance',
   n_cart_sem_alvo: 'Defina o alvo da sua carteira', n_cart_alvo: 'Alvos da carteira somam {soma}', n_cart_abaixo: 'Oportunidade em {ativo}', n_cart_abaixo_sug: 'Oportunidade em {ativo}', n_cart_acima: '{ativo} acima do alvo',
 };
 const NOTIF_VOZ = {
   consultivo: {
+    n_economia: 'Até o mesmo dia de {mesAnt}, os gastos eram {valor} maiores. Se o ritmo seguir, sobra mais para os seus planos.',
+    n_contas: 'Ainda {faltaPl} {valor} em contas de {mes}. A maior é {conta}.',
+    n_sem_anotar: 'O último gasto anotado foi há {parado} dias. Leva um minuto para deixar {mes} em dia.',
+    n_assinatura: 'A cobrança passou de {antes} para {valor}. No ano, são {porAno} a mais. Ainda vale a pena?',
+    n_patr_marco: 'O seu patrimônio passou dessa marca em {mes}. É o resultado da sua constância.',
+    n_sonho_marco: 'Faltam {falta} para chegar lá. Cada aporte encurta o caminho.', n_sonho_ok: 'O valor que você definiu já foi alcançado. Hora de planejar o próximo passo.',
     n_comecar: 'Importe o extrato do banco ou cadastre suas rendas. A partir daí eu acompanho orçamento, aportes e carteira e aviso você por aqui.',
     n_lim_passou: 'Os gastos com {area} em {mes} passaram do limite de {limite} em {valor}. Vale ver o que dá para segurar até o fim do mês.',
     n_lim_perto: 'Você já usou {pct} do limite de {area} em {mes}. Restam {restante}.',
@@ -50,6 +58,8 @@ const NOTIF_VOZ = {
     n_cart_acima: '{ativo} está {pp} acima do alvo. Sem vender nada: direcione os próximos aportes para os demais ativos.',
   },
   direto: {
+    n_economia: '{valor} a menos que no mesmo dia de {mesAnt}.', n_contas: '{valor} em aberto. A maior é {conta}.', n_sem_anotar: 'Último gasto anotado há {parado} dias.',
+    n_assinatura: 'De {antes} para {valor}. No ano, {porAno} a mais.', n_patr_marco: 'Marca alcançada em {mes}.', n_sonho_marco: 'Faltam {falta}.', n_sonho_ok: 'Valor alcançado.',
     n_comecar: 'Importe o extrato ou cadastre rendas. O resto eu acompanho.',
     n_lim_passou: '{area}: {valor} acima do limite de {limite}.',
     n_lim_perto: '{area}: {pct} do limite usado. Restam {restante}.',
@@ -81,6 +91,12 @@ const NOTIF_VOZ = {
     n_cart_acima: '{ativo}: {pp} acima do alvo. Aporte nos outros.',
   },
   acolhedor: {
+    n_economia: 'Que bom! Você gastou {valor} a menos do que no mesmo dia de {mesAnt}. Esse dinheiro já pode virar sonho.',
+    n_contas: 'Ainda {faltaPl} {valor} em contas de {mes}. A maior é {conta}. Quando pagar, é só marcar aqui.',
+    n_sem_anotar: 'Faz {parado} dias que você não anota nenhum gasto. Vamos colocar {mes} em dia juntos?',
+    n_assinatura: 'A cobrança subiu de {antes} para {valor}. No ano, são {porAno} a mais. Você ainda usa bastante?',
+    n_patr_marco: 'Seu patrimônio passou dessa marca em {mes}. Que orgulho de ver você chegar até aqui!',
+    n_sonho_marco: 'Faltam só {falta}. Olha o quanto você já caminhou!', n_sonho_ok: 'Você juntou o valor que queria. Que conquista! Bora realizar?',
     n_comecar: 'Vamos começar? Importe o extrato ou cadastre suas rendas e, daqui em diante, eu fico de olho em tudo para você.',
     n_lim_passou: '{area} passou um pouco do combinado: {valor} acima do limite de {limite}. Sem culpa, dá para equilibrar nas próximas semanas.',
     n_lim_perto: 'Só um toque: {area} já está em {pct} do limite deste mês. Ainda há {restante}.',
@@ -115,15 +131,33 @@ const NOTIF_VOZ = {
 Object.keys(NOTIF_VOZ).forEach((t) => { if (VOZ[t]) Object.assign(VOZ[t], NOTIF_VOZ[t]); });
 
 const NOTIF_GRUPOS = {
-  orcamento: { nome: 'Orçamento', ic: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M5.6 4.9l-.5 0-.6 .2-.5 .2-.5 .3-.4 .3-.3 .4-.3 .5-.2 .5-.2 .6 0 .5 0 6.9 .2 .6 .2 .5 .3 .5 .3 .4 .4 .3 .5 .3 .5 .2 .6 .2 .5 0 7.5 0-.1-.4-.1-.9 .1-.9 .2-.8 .3-.8 .5-.7 .5-.7 .7-.5 .7-.5 .8-.3 .8-.2 .9-.1 .9 .1 .6 .1 0-3.3 0-.5-.2-.6-.2-.5-.3-.5-.3-.4-.4-.3-.5-.3-.5-.2-.6-.2-.5 0zM9.5 9.2l.2 0 .4 .3 .2 .2 .1 .3 0 .3-.2 .4-.2 .2-.3 .2-.2 0-2.5 0-.3-.1-.2-.2-.3-.4 0-.4 .1-.3 .2-.2 .4-.3 .3 0z"/><path fill-opacity=".42" d="M22.3 17l0-.6-.2-.6-.2-.6-.3-.5-.4-.5-.5-.4-.5-.3-.6-.2-.6-.2-.6 0-.6 0-.6 .2-.6 .2-.5 .3-.5 .4-.4 .5-.3 .5-.2 .6-.2 .6 0 .6 0 .6 .2 .6 .2 .6 .3 .5 .4 .5 .5 .4 .5 .3 .6 .2 .6 .2 .6 0 .6 0 .6-.2 .6-.2 .5-.3 .5-.4 .4-.5 .3-.5 .2-.6 .2-.6z"/></g>') },
-  lembrete: { nome: 'Lembrete', ic: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M20.1 11.9l-.3-1.2-.5-1.2-.7-1.1-.8-1-1-.8-1.1-.7-1.2-.5-1.2-.3-1.3-.1-1.3 .1-1.2 .3-1.2 .5-1.1 .7-1 .8-.8 1-.7 1.1-.5 1.2-.3 1.2-.1 1.3 .1 1.3 .3 1.2 .5 1.2 .7 1.1 .8 1 1 .8 1.1 .7 1.2 .5 1.2 .3 1.3 .1 1.3-.1 1.2-.3 1.2-.5 1.1-.7 1-.8 .8-1 .7-1.1 .5-1.2 .3-1.2 .1-1.3zM10.9 8.8l.1-.3 .2-.3 .2-.2 .3-.2 .3 0 .3 0 .3 .2 .2 .2 .2 .3 .1 .3 0 3.8 2.5 1.7 .2 .2 .2 .5 0 .5-.2 .4-.3 .2-.5 .1-.4 0-3.2-2.1-.3-.4-.2-.5z"/><path fill-opacity=".42" d="M7.8 4.2l.2-.4 0-.4-.2-.4-.2-.4-.4-.2-.4-.2-.4 0-.4 .2-.4 .2-3.3 3.4-.2 .4-.1 .4 .2 .6 .4 .5 .4 .2 .6 .1 .4-.2 .4-.2 1-1.1 1-.9 1.2-1.2zM18 2.4l-.4-.2-.4 0-.4 .2-.4 .2-.2 .4-.2 .4 0 .4 .2 .4 .2 .4 1.2 1.2 .9 .8 1.3 1.3 .6 .3 .4 0 .4-.2 .5-.4 .2-.4 .1-.6-.2-.4-.2-.4-3.2-3.2z"/></g>') },
-  oportunidade: { nome: 'Oportunidade', ic: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M21.1 9l-.5-1.4-.8-1.2-1-1.2-1.2-1-1.2-.8-1.4-.5-1.5-.4-1.5-.1-1.5 .1-1.5 .4-1.4 .5-1.2 .8-1.2 1-1 1.2-.8 1.2-.5 1.4-.4 1.5-.1 1.5 .1 1.5 .4 1.5 .5 1.4 .8 1.2 1 1.2 1.2 1 1.2 .8 1.4 .5 1.5 .4 1.5 .1 1.5-.1 1.5-.4 1.4-.5 1.2-.8 1.2-1 1-1.2 .8-1.2 .5-1.4 .4-1.5 .1-1.5-.1-1.5zM18.9 14.3l-.4 1-.6 1-.7 .9-.9 .7-1 .6-1 .4-1.2 .3-1.1 .1-1.1-.1-1.2-.3-1-.4-1-.6-.9-.7-.7-.9-.6-1-.4-1-.3-1.2-.1-1.1 .1-1.1 .3-1.2 .4-1 .6-1 .7-.9 .9-.7 1-.6 1-.4 1.2-.3 1.1-.1 1.1 .1 1.2 .3 1 .4 1 .6 .9 .7 .7 .9 .6 1 .4 1 .3 1.2 .1 1.1-.1 1.1zM14.4 11.6l-.3-.7-.2-.3-.5-.5-.3-.2-.7-.3-.8 0-.3 .1-.7 .4-.5 .5-.2 .3-.3 .7 0 .8 .1 .3 .4 .7 .5 .5 .3 .2 .7 .3 .8 0 .3-.1 .7-.4 .5-.5 .2-.3 .3-.7z"/><path fill-opacity=".42" d="M18.1 11l-.2-.9-.4-.9-.5-.8-.6-.8-.8-.6-.8-.5-.9-.4-.9-.2-1-.1-1 .1-.9 .2-.9 .4-.8 .5-.8 .6-.6 .8-.5 .8-.4 .9-.2 .9-.1 1 .1 1 .2 .9 .4 .9 .5 .8 .6 .8 .8 .6 .8 .5 .9 .4 .9 .2 1 .1 1-.1 .9-.2 .9-.4 .8-.5 .8-.6 .6-.8 .5-.8 .4-.9 .2-.9 .1-1zM15.5 12.5l-.2 .6-.2 .5-.3 .5-.3 .4-.4 .3-.5 .3-.5 .2-.6 .2-.5 0-.5 0-.6-.2-.5-.2-.5-.3-.4-.3-.3-.4-.3-.5-.2-.5-.2-.6 0-.5 0-.5 .2-.6 .2-.5 .3-.5 .3-.4 .4-.3 .5-.3 .5-.2 .6-.2 .5 0 .5 0 .6 .2 .5 .2 .5 .3 .4 .3 .3 .4 .3 .5 .2 .5 .2 .6 0 .5z"/></g>') },
-  conquista: { nome: 'Conquista', ic: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M12.3 5.6l-.3-.4-.4-.2-.5 .1-.4 .2-.2 .3-1.6 3.5-.2 .2-.3 .1-3.9 .5-.4 .2-.3 .4 0 .5 .2 .5 2.9 2.7 .1 .2 .1 .3-.8 3.9 0 .3 .2 .3 .2 .2 .2 .2 .4 .1 .4-.1 3.4-1.9 .3-.1 .3 .1 3.6 1.9 .3 .1 .4-.2 .3-.2 .1-.3 .1-.3 0-.2-.8-3.8 .1-.2 .1-.3 2.9-2.7 .2-.5 0-.4-.3-.5-.4-.2-3.9-.5-.3-.1-.2-.2z"/><path fill-opacity=".42" d="M17.1 4.2l.1 .1 .1 .1 1.2 .4 .3 .1 .2 .3 .4 1.3 .2 .2 .1-.1 .1-.1 .4-1.2 .1-.3 .3-.2 1.3-.4 .2-.2-.1-.1-.1-.1-1.2-.4-.3-.1-.2-.3-.4-1.3-.2-.2-.2 .2-.4 1.3-.2 .3-.3 .1-1.2 .4-.1 .1z"/></g>') },
+  orcamento: { nome: 'Orçamento' },
+  lembrete: { nome: 'Lembrete' },
+  oportunidade: { nome: 'Oportunidade' },
+  conquista: { nome: 'Conquista' },
 };
 const NOTIF_FILTROS = [['todas', 'Todas'], ['orcamento', 'Orçamento'], ['lembrete', 'Lembretes'], ['oportunidade', 'Carteira']];
-const NOTIF_MOEDA = ['limite', 'valor', 'restante', 'projecao', 'excesso', 'media', 'meta', 'falta', 'sobra', 'porDia', 'aporte'];
+const NOTIF_MOEDA = ['limite', 'valor', 'restante', 'projecao', 'excesso', 'media', 'meta', 'falta', 'sobra', 'porDia', 'aporte', 'antes', 'porAno'];
 
 /* ---------- estado (lido, dispensado) ---------- */
+// ícone (src/comum/icones.js) e cor de cada aviso; limites e gasto atípico usam o ícone da própria categoria
+const NOTIF_TOM = { ambar: ['#FFB340', '#F26B00'], azul: ['#5C8DFF', '#1C3CF0'], verde: ['#4BE09A', '#0B8C5A'], ouro: ['#FFDD5C', '#EE9200'], vermelho: ['#FF7A7A', '#D61F45'], roxo: ['#B08CFF', '#6A3DE8'] };
+const NOTIF_IC = { n_comecar: ['brilho', 'azul'], n_prev_negativo: ['alerta', 'ambar'], n_orc_estouro: ['alerta', 'vermelho'], n_orc_90: ['medidor', 'ambar'], n_orc_ritmo: ['medidor', 'ambar'], n_orc_75: ['medidor', 'azul'], n_orc_definir: ['alvo', 'azul'],
+  n_entradas_falta: ['rendas', 'azul'], n_entradas_conferir: ['rendas', 'verde'], n_extrato: ['doc_baixa', 'azul'], n_fechamento: ['cal', 'azul'], n_fechamento_livre: ['cal', 'azul'], n_resumo_sobra: ['carteira', 'verde'], n_resumo_deficit: ['carteira', 'ambar'],
+  n_aporte: ['barras', 'azul'], n_aporte_meta: ['barras', 'azul'], n_aporte_sobra: ['tendencia', 'verde'], n_aporte_falta: ['bandeira', 'azul'], n_meta_batida: ['trofeu', 'ouro'], n_proventos: ['moeda', 'verde'],
+  n_economia: ['tendencia', 'verde'], n_contas: ['doc_linhas', 'azul'], n_sem_anotar: ['lapis', 'azul'], n_assinatura: ['sync', 'ambar'], n_patr_marco: ['trofeu', 'ouro'], n_sonho_marco: ['estrela', 'roxo'], n_sonho_ok: ['trofeu', 'ouro'],
+  n_cart_sem_alvo: ['alvo', 'azul'], n_cart_alvo: ['alvo', 'ambar'], n_cart_abaixo: ['pizza', 'verde'], n_cart_abaixo_sug: ['pizza', 'verde'], n_cart_acima: ['pizza', 'azul'] };
+// o rosto do aviso: { ic, cor: [clara, escura], f: progresso de 0 a 1 ou null }; avisos de fora do engine podem trazer `ic` e `tom`
+function notifRosto(n) {
+  const v = n.vars || {}; const p = NOTIF_IC[n.chave] || [n.ic || (n.nivel === 'critico' ? 'alerta' : 'sino'), n.tom || (n.nivel === 'critico' ? 'vermelho' : n.nivel === 'alerta' ? 'ambar' : 'azul')];
+  const area = v.area && typeof basCatIc === 'function' ? basCatIc(v.area) : null;
+  const f = v.f != null ? v.f : ['n_orc_90', 'n_orc_75', 'n_lim_perto', 'n_orc_estouro'].includes(n.chave) ? v.pct : n.chave === 'n_lim_passou' ? 1 : n.chave === 'n_aporte_falta' && v.meta > 0 ? v.valor / v.meta : null;
+  return { ic: area || icn(p[0]), cor: NOTIF_TOM[p[1]], f: f == null ? null : Math.max(0, Math.min(1, f)) };
+}
+const notifIcone = (n) => { const r = notifRosto(n); return `<span class="nt-ic" style="--c1:${r.cor[0]};--c2:${r.cor[1]}" aria-hidden="true">${r.ic}</span>`; };
+const notifBarra = (n) => { const r = notifRosto(n); return r.f == null ? '' : `<span class="nt-bar" style="--c1:${r.cor[0]};--c2:${r.cor[1]};--f:${r.f.toFixed(3)}" aria-hidden="true"><i></i></span>`; };
+// valores e percentuais em destaque no meio do texto
+const notifTexto = (t) => esc(t || '').replace(/R\$\s?[\d.,•]*[\d•]|\d+(?:,\d+)?%/g, '<strong>$&</strong>');
 const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function notifEstado() {
   const p = S.profile; if (!p.notif || typeof p.notif !== 'object') p.notif = { lidas: {}, ocultas: {} };
@@ -150,18 +184,20 @@ function notifContexto() {
       carteira = { somaAlvo: M.sumAlvo, aporte: M.aporte, itens: M.items.map((i) => ({ nome: i.a.nome, pctAtual: i.pctAtual, pctAlvo: i.pctAlvo, sug: i.sug })) };
     } catch (e) { carteira = null; }
   }
-  return { C, plan, carry: ctx.carry, hoje, carteira, recursos: { investimentos: temRecurso('investimentos'), carteira: temRecurso('carteira') } };
+  return { C, plan, carry: ctx.carry, hoje, carteira, objetivos: objAnalise().itens.map((g) => Object.assign({}, g, { nome: objNomeDe(g) })), recursos: { investimentos: temRecurso('investimentos'), carteira: temRecurso('carteira') } };
 }
 function notifVars(v) {
   const o = {};
   Object.keys(v).forEach((k) => {
     const x = v[k];
-    if (NOTIF_MOEDA.includes(k)) o[k] = brl0(x);
+    if (NOTIF_MOEDA.includes(k)) o[k] = v.porAno != null && k !== 'porAno' ? brl(x) : brl0(x); // assinatura: os centavos importam
     else if (k === 'pct') o[k] = pct(x);
     else if (k === 'pp') o[k] = (+x).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' p.p.';
     else if (k === 'soma') o[k] = (+x).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%';
     else o[k] = x;
   });
+  const nome = String((S.profile && (S.profile.apelido || S.profile.nome)) || '').trim().split(/\s+/)[0]; o.oi = nome ? nome + ', ' : '';
+  if (v.qtd != null) { o.contas = v.qtd === 1 ? '1 conta' : `${v.qtd} contas`; o.faltaPl = v.valor === 1 ? 'falta' : 'faltam'; }
   if (v.mesAnt) o.MesAnt = v.mesAnt.charAt(0).toUpperCase() + v.mesAnt.slice(1);
   if (v.dias != null) { const d = v.dias; o.prazo = d <= 0 ? 'hoje é o último dia' : d === 1 ? 'falta 1 dia' : `faltam ${d} dias`; o.Prazo = o.prazo.charAt(0).toUpperCase() + o.prazo.slice(1); }
   return o;
@@ -176,7 +212,7 @@ function notifLista() {
   return E.notificacoes(ctx).filter((n) => !st.ocultas[n.id]).map((n) => {
     const vars = notifVars(n.vars);
     const cta = n.cta && (n.cta.acao !== 'nav' || abas.includes(n.cta.view)) ? n.cta : null;
-    return Object.assign({}, n, { lida: !!st.lidas[n.id], titulo: preencher(NOTIF_TIT[n.chave], vars), texto: voz(n.chave, vars), cta, ano: ctx.hoje.getFullYear() });
+    return Object.assign({}, n, { lida: !!st.lidas[n.id], titulo: preencher(NOTIF_TIT[n.chave], vars).replace(/^./, (c) => c.toUpperCase()), texto: voz(n.chave, vars), cta, ano: ctx.hoje.getFullYear() });
   });
 }
 
@@ -198,8 +234,8 @@ function notifCorpo(lista) {
   const f = S.notifFiltro || 'todas'; const vis = f === 'todas' ? lista : lista.filter((n) => n.grupo === f || (f === 'lembrete' && n.grupo === 'conquista'));
   const chips = NOTIF_FILTROS.map(([k, l]) => { const c = k === 'todas' ? lista.length : lista.filter((n) => n.grupo === k || (k === 'lembrete' && n.grupo === 'conquista')).length; return `<button class="np-chip" data-act="notif-filtro" data-f="${k}" aria-pressed="${f === k}">${l}${c ? `<em>${c}</em>` : ''}</button>`; }).join('');
   const item = (n) => { const g = NOTIF_GRUPOS[n.grupo] || NOTIF_GRUPOS.lembrete;
-    return `<li class="ni ${n.nivel}${n.lida ? '' : ' nova'}"><span class="ni-ic" aria-hidden="true">${g.ic}</span>
-      <div class="ni-b" data-act="notif-ler" data-id="${esc(n.id)}"><div class="ni-t"><b>${esc(n.titulo)}</b>${n.lida ? '' : '<i class="ni-dot" title="Não lida"></i>'}</div><p>${esc(n.texto)}</p>
+    return `<li class="ni ${n.nivel}${n.lida ? '' : ' nova'}">${notifIcone(n)}
+      <div class="ni-b" data-act="notif-ler" data-id="${esc(n.id)}"><div class="ni-t"><b>${esc(n.titulo)}</b>${n.lida ? '' : '<i class="ni-dot" title="Não lida"></i>'}</div><p>${notifTexto(n.texto)}</p>${notifBarra(n)}
       <div class="ni-a">${n.cta ? `<button class="btn sm${n.nivel === 'critico' || n.nivel === 'alerta' || n.nivel === 'oportunidade' ? ' primary' : ''}" data-act="notif-go" data-id="${esc(n.id)}">${esc(n.cta.rotulo)}</button>` : ''}${waDigits() ? `<a class="btn sm ghost ni-wa" href="${esc(notifWa(n))}" ${ext}>${NOTIF_WA_IC}Falar com o ${esc(primeiroNome())}</a>` : ''}<span class="ni-m">${esc(g.nome)} · ${esc(MES_LONGO[+n.periodo.slice(5) - 1])}</span></div></div>
       <button class="icon-btn sm ni-x" data-act="notif-ocultar" data-id="${esc(n.id)}" aria-label="Dispensar: ${esc(n.titulo)}" title="Dispensar">${I.x}</button></li>`; };
   const vazio = lista.length ? '<p class="np-vazio">Nada nesta categoria agora.</p>'
@@ -211,7 +247,7 @@ function notifCorpo(lista) {
 
 // ponte com o assessor: o aviso vira o começo de uma conversa no WhatsApp, com o contexto pronto
 const notifWa = (n) => waLink(baseMsg(`Vi este aviso no app e queria conversar: "${n.titulo}${n.texto ? '. ' + n.texto : ''}"`));
-const NOTIF_WA_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-3.9A8 8 0 1 1 8 19z"/><path d="M9 9.5c.3 2 2.5 4.2 4.5 4.5l1-1.2 2 1"/></svg>';
+const NOTIF_WA_IC = icn('whats');
 
 /* ---------- ações ---------- */
 const notifPorId = (id) => (S.notifs || []).find((n) => n.id === id);
@@ -220,6 +256,7 @@ async function notifIr(id) {
   notifMarcar('lidas', [id]); S.notifOpen = false;
   const c = n.cta; if (!c) { render(); return; }
   if (c.acao === 'ingest') { render(); abrirIngestao(); return; }
+  if (c.acao === 'objetivos') { render(); objAcao('objetivos-abrir', {}); return; }
   if (c.acao !== 'nav') { render(); return; }
   if (S.year !== n.ano && S.plans[n.ano]) await switchYear(n.ano);
   S.view = c.view; S.maisOpen = false; if (typeof closeAdmin === 'function') closeAdmin();

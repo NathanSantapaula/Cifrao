@@ -383,10 +383,87 @@ def pasta():
     p = rr(2.2, 7.4, 19.6, 14, 3.8).difference(rr(10.2, 12.2, 3.6, 2.8, 1))
     return p, cut(rr(8.4, 2.8, 7.2, 6.2, 2.3).difference(rr(10.3, 4.7, 3.4, 6, 1)), p)
 
+# ---------- quinta passada (2026-12-24): o que ainda era traço fino; saem em src/comum/icones.js (icn('nome')) ----------
+def estrela_mais():
+    m = U(cap([(19, 2.4), (19, 9.2)], 2.5), cap([(15.6, 5.8), (22.4, 5.8)], 2.5))
+    return cut(star(10.8, 13.2, 9.4, 4.5), m), m
+def seta(giro):  # seta gordinha de ponta aberta; 0 = para cima
+    g = U(cap([(12, 20.2), (12, 4.6)], 3.3), cap([(5.4, 11), (12, 4.4), (18.6, 11)], 3.3))
+    return affinity.rotate(g, giro, origin=(12, 12)), None
+def menos(): return cap([(5, 12), (19, 12)], 3.4), None
+def copiar():
+    f = rr(8.4, 8.4, 13, 13, 3.8)
+    return f, cut(rr(2.6, 2.6, 13, 13, 3.8), f)
+def joinha(baixo=False):
+    mao = fill_in(U(rr(8.8, 9.2, 12.2, 11.8, 3.4), poly([(8.8, 11.6), (11.4, 3.6), (15.4, 4.6), (14.4, 10.6), (8.8, 14)], 1.4)), .9)
+    punho = rr(2.8, 9.8, 4.6, 11.2, 1.9)
+    g = (mao, cut(punho, mao))
+    return tuple(affinity.scale(x, 1, -1, origin=(12, 12)) for x in g) if baixo else g
+def som():
+    cx = fill_in(soft(U(rr(2.6, 8.4, 6, 7.2, 1.8), poly([(5.8, 9), (12.6, 3.6), (12.6, 20.4), (5.8, 15)])), .9), .4)
+    return cx, U(cap(arc(12.2, 12, 4.4, -42, 42), 2.4), cap(arc(12.2, 12, 8.6, -44, 44), 2.4))
+def compor():
+    lapis_ = affinity.rotate(U(poly([(8.6, 9), (8.6, 14.6), (3.4, 11.8)], .6), rr(9.6, 9, 13.2, 5.6, 1.7)), -45, origin=(12, 12))
+    lapis_ = affinity.translate(affinity.scale(lapis_, .92, .92, origin=(12, 12)), 1.4, -1.2)
+    folha_ = rr(2.8, 4.4, 16.8, 16.8, 4.4)
+    return cut(folha_, lapis_), lapis_
+def contraste():
+    c = circ(12, 12, 9.4)
+    return c.intersection(box(12.5, 0, 24, 24)), c.intersection(box(0, 0, 11.5, 24))
+def letras():
+    A = U(cap([(3.2, 19), (8.6, 5.2), (14, 19)], 2.9), cap([(5.6, 14.6), (11.6, 14.6)], 2.6))
+    a = U(circ(18.2, 15.6, 3.9).difference(circ(18.2, 15.6, 1.5)), cap([(21.4, 12.6), (21.4, 19)], 2.1))
+    return A, cut(a, A, .8)
+def conexao():
+    nos = U(circ(12, 5, 3.2), circ(5, 18, 3.2), circ(19, 18, 3.2))
+    return nos, cut(U(*[cap([a, b], 2.3) for a, b in (((12, 5), (5, 18)), ((12, 5), (19, 18)), ((5, 18), (19, 18)))]), nos, .9)
+def alerta():
+    m = U(cap([(12, 9.4), (12, 13.6)], 2.6), circ(12, 17.3, 1.45))
+    return cut(poly([(12, 1.6), (23, 21.2), (1, 21.2)], 2.8), m, .9), m
+def info():
+    m = U(cap([(12, 11.4), (12, 16.8)], 2.6), circ(12, 7.4, 1.55))
+    return cut(circ(12, 12, 9.6), m, .9), m
+def duvida():
+    m = U(cap(arc(12, 9.4, 2.9, 190, 385) + [(12, 12.4), (12, 13.6)], 2.3), circ(12, 17.2, 1.4))
+    return cut(circ(12, 12, 9.6), m, .9), m
+def cookie():
+    c = circ(11.4, 12.6, 9).difference(U(circ(20, 4.6, 6), circ(8, 9.4, 1.5), circ(8.4, 15.8, 1.5), circ(14.2, 16, 1.5), circ(12.4, 11.6, 1.2)))
+    return soft(c, .5), U(circ(18.6, 5, 2.1), circ(21.2, 9.6, 1.3))
+def banco():
+    teto = poly([(12, 2), (22, 7.4), (22, 9.4), (2, 9.4), (2, 7.4)], .9)
+    return U(teto, rr(2.2, 18.8, 19.6, 3.2, 1.5)), U(*[rr(x, 10.6, 3, 7.1, 1.1) for x in (4.6, 10.5, 16.4)])
+def grade(): return U(rr(2.8, 2.8, 8.4, 8.4, 2.7), rr(2.8, 12.8, 8.4, 8.4, 2.7), rr(12.8, 12.8, 8.4, 8.4, 2.7)), rr(12.8, 2.8, 8.4, 8.4, 2.7)
+def velas():
+    vela = lambda x, y, h, a, b: U(rr(x - 3, y, 6, h, 1.8), cap([(x, a), (x, b)], 1.9))
+    return vela(17, 7.4, 8.6, 3.4, 19.6), vela(7, 9, 8, 5.4, 20.6)
+def sync():
+    def meia(g0):
+        a = cap(arc(12, 12, 7.4, g0, g0 + 118), 3)
+        t = math.radians(g0 + 118); x, y = 12 + 7.4 * math.cos(t), 12 + 7.4 * math.sin(t); dx, dy = -math.sin(t), math.cos(t)
+        return U(a, poly([(x + dx * 5.2, y + dy * 5.2), (x - dy * 4.3 - dx * .4, y + dx * 4.3 - dy * .4), (x + dy * 4.3 - dx * .4, y - dx * 4.3 - dy * .4)], .9))
+    a, b = meia(190), meia(10)
+    return a, cut(b, a, .9)
+def apagar():
+    x = U(cap([(11.6, 9.2), (17.2, 14.8)], 2.3), cap([(17.2, 9.2), (11.6, 14.8)], 2.3))
+    return cut(fill_in(soft(U(rr(7.4, 4.4, 14.8, 15.2, 3.6), poly([(9.4, 4.4), (9.4, 19.6), (1.6, 12)])), 1.1), .6), x, .9), x
+def aberto():  # cadeado aberto
+    corpo = rr(3.8, 10.6, 16.4, 11, 4).difference(U(circ(12, 15, 1.75), cap([(12, 15.4), (12, 18)], 1.7)))
+    return corpo, cut(cap([(7.9, 11)] + arc(12, 6.8, 4.1, 180, 345), 2.8), corpo)
+def whats():
+    bal = soft(U(circ(12.4, 11.6, 9.4), poly([(4.2, 14.6), (2.2, 21.8), (10.4, 20)])), .8)
+    fone = fill_in(U(cap(arc(17.2, 6.8, 8.6, 172, 98), 2.5), circ(9.2, 8.4, 1.8), circ(15.6, 14.8, 1.8)), .7)
+    return cut(bal, fone, .9), fone
+def tabela():
+    return rr(2.6, 3.4, 18.8, 5.6, 2.4), U(rr(2.6, 10.2, 5.8, 10.4, 1.8), rr(9.6, 10.2, 11.8, 4.6, 1.6), rr(9.6, 16, 11.8, 4.6, 1.6))
+def lida():
+    a = cap([(2.6, 13), (6.8, 17), (14.6, 7.8)], 3)
+    return a, cut(cap([(12.4, 16.8), (13, 17), (21.4, 7.8)], 3), a, .9)
+def texto_ab(): return cap([(4, 6), (20, 6)], 3), U(cap([(4, 12), (20, 12)], 3), cap([(4, 18), (14, 18)], 3))
+
 N = {  # nome -> desenho
  'voltar': chevron([(14.6, 5.4), (8.4, 12), (14.6, 18.6)]), 'chev': chevron([(9.4, 5.4), (15.6, 12), (9.4, 18.6)]),
  'down': chevron([(5.4, 9.2), (12, 15.6), (18.6, 9.2)]), 'up': chevron([(5.4, 14.8), (12, 8.4), (18.6, 14.8)]),
- 'gasto': lambda: (arrow((12, 20.6), (12, 3.2)), None), 'entrada': lambda: (arrow((12, 3.4), (12, 20.8)), None),
+ 'gasto': lambda: seta(0), 'entrada': lambda: seta(180),
  'mais': mais, 'x': xis, 'check': check, 'pontos': pontos, 'ordem': ordem, 'alca': alca, 'play': play, 'pausa': pausa,
  'diagonal': diagonal, 'expandir': expandir,
  'casa': casa, 'carteira': carteira, 'barras': barras, 'rendas': rendas, 'importar': importar, 'moeda': moeda, 'pizza': pizza,
@@ -404,6 +481,10 @@ N = {  # nome -> desenho
  'organizar': organizar, 'linhas': linhas, 'destaques': destaques, 'moedas': moedas, 'bandeira': bandeira, 'raio': raio,
  'nascer': nascer, 'ampulheta': ampulheta, 'predio': predio, 'globo': globo, 'familia': familia, 'capelo': capelo,
  'guarda_chuva': guarda_chuva, 'aliancas': aliancas, 'pasta': pasta,
+ 'estrela_mais': estrela_mais, 'menos': menos, 'copiar': copiar, 'joinha': joinha, 'joinha_b': lambda: joinha(True), 'som': som, 'compor': compor,
+ 'contraste': contraste, 'letras': letras, 'conexao': conexao, 'alerta': alerta, 'info': info, 'duvida': duvida, 'cookie': cookie,
+ 'banco': banco, 'grade': grade, 'velas': velas, 'sync': sync, 'apagar': apagar, 'aberto': aberto, 'whats': whats, 'tabela': tabela,
+ 'lida': lida, 'menu': texto_ab, 'seta_d': lambda: seta(90), 'ponto': lambda: (circ(12, 12, 4.6), None),
 }
 # índice em atual.json (inventário do código de hoje) -> desenho. Fora: barra (0-6), rosto (58-59), radio do tema (76), painel adm (116-125)
 M = {7: 'voltar', 8: 'gasto', 9: 'entrada', 10: 'alvo', 11: 'moeda', 12: 'pizza', 13: 'sol', 14: 'aplicar', 15: 'ordem', 16: 'brilho',
@@ -479,6 +560,20 @@ def app():
         if t != t0: open(f, 'w', encoding='utf-8', newline='\r\n' if crlf else '\n').write(t.replace('\r\n', '\n'))
     print('trocas:', tot)
 
+# os que o app chama por icn('nome'); nome novo: ponha aqui e rode `python doistons.py icones`
+APP = """sliders estrela_mais menos copiar joinha joinha_b som partilha compor pontos historico medidor sino tendencia trofeu alerta lupa camera
+ cartao alvo velas pessoas grade brilho contraste letras lixo x check lida voltar chev down up gasto entrada seta_d diagonal ponto lapis
+ aberto apagar cadeado raio conexao duvida whats cookie casa familia info pausa pizza moeda importar balao estrela relatorio notebook
+ carteira bandeira escudo celular chave globo rendas doc_baixa doc sync banco cal menu paleta doc_linhas barras tabela""".split()
+def icones():
+    linhas = ["  %s: '%s'," % (n, svg(n)) for n in APP]
+    open(os.path.join(ROOT, 'src/comum/icones.js'), 'w', encoding='utf-8', newline='\n').write(
+        "/* Ícones do app em dois tons (corpo cheio e uma peça mais clara). Gerado por `python docs/icones/doistons.py icones`: não editar à mão.\n"
+        "   Uso: icn('lupa') ou icn('chev', 'minha-classe'). Ícone novo entra aqui, nunca em traço fino. */\n'use strict';\nconst ICN = {\n"
+        + '\n'.join(linhas) + "\n};\nconst icn = (nome, cls) => `<svg class=\"icn${cls ? ' ' + cls : ''}\" viewBox=\"0 0 24 24\" aria-hidden=\"true\">${ICN[nome]}</svg>`;\n")
+    print('icones.js:', len(APP))
+
 if __name__ == '__main__':
+    if sys.argv[1] == 'icones': icones(); sys.exit()
     assert all(n in N for n in M.values())
     prancha(sys.argv[2]) if sys.argv[1] == 'prancha' else app()

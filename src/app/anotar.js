@@ -4,11 +4,11 @@
    que abre cifrao://capturar?valor=&loja=&cartao=. Tudo cai na caixa A confirmar (capRegistrar, em importar.js).
    Entradas: Perfil, faixa no topo de Gastos, trilha de primeiros passos, aviso "Gasto para anotar" e Contas conectadas. */
 const AN_IC = {
-  raio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3 5 14h6l-1 7 8-11h-6z"/></svg>',
-  sino: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/></svg>',
-  cadeado: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
-  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
-  copiar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  raio: icn('raio'),
+  sino: icn('sino'),
+  cadeado: icn('cadeado'),
+  ok: icn('check'),
+  copiar: icn('copiar'),
 };
 const AN_BANCOS = ['Nubank', 'Itaú', 'Bradesco', 'Santander', 'Banco do Brasil', 'Caixa', 'Inter', 'C6 Bank', 'PicPay', 'Mercado Pago', 'XP', 'BTG Pactual', 'Neon', 'Next', 'PagBank', 'Sicredi', 'Sicoob', 'Google Carteira', 'Samsung Wallet'];
 // android | ios (app instalado) | site no iPhone, no Android ou no computador

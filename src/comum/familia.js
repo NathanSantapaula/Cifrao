@@ -24,8 +24,8 @@ const famLigOk = () => (S.famLig || []).filter((l) => l.membro && l.plans);
 const famPode = () => temRecurso('familia') || famLigOk().length > 0;
 const famPrim = (m) => String((m && m.nome) || '').split(' ')[0];
 function famFiltro() { if (!famAtiva()) return []; return (S.pessoas || []).filter((v) => v !== 'familia' && famMembro(v)); }
-const I_FAM_CASA = ic('<g fill="currentColor" stroke="none"><path d="M10.6 3.5a2.3 2.3 0 0 1 2.8 0l6.8 5.3c.5.4.8 1 .8 1.7v8.2c0 1.2-1 2.3-2.3 2.3h-3.4v-5.4c0-.6-.5-1.1-1.1-1.1h-4.4c-.6 0-1.1.5-1.1 1.1V21H5.3C4 21 3 20 3 18.7v-8.2c0-.7.3-1.3.8-1.7z"/></g>');
-const I_FAM_CAM = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+const I_FAM_CASA = icn('casa');
+const I_FAM_CAM = icn('camera');
 // avatar com o Cifrão: forma (as do mascote), enquadramento (de perto, espiando, inteiro) e o fundo na cor da pessoa
 const FAM_FORMAS = [['cifrao', 'Cifrão'], ['moeda', 'Moeda'], ['coracao', 'Coração'], ['balao', 'Balão'], ['seta', 'Seta'], ['cadeado', 'Cadeado'], ['mais', 'Mais']];
 const FAM_POSES = [['perto', 'De perto'], ['espia', 'Espiando'], ['inteiro', 'Inteiro']];
@@ -112,10 +112,10 @@ function famResumoHtml(de, ate) {
 function famMiniHtml() {
   const ms = famMembros().slice(0, 4); // até 4 rostos e o +: cabe em 360 px
   return `<div class="fam-mini" role="group" aria-label="Família">${ms.map((m) => `<button class="fam-mini-b" ${m.lig ? basIr('familia') : basIr('familia-pessoa', { id: m.id })}>${famAv(m, 'g')}<span>${esc(famPrim(m))}</span></button>`).join('')}
-    <button class="fam-mini-b fam-mini-add" ${basIr('familia')} aria-label="Adicionar ou ver a família"><span class="fam-av g fam-mais" aria-hidden="true"><span class="av"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span>&nbsp;</span></button></div>`;
+    <button class="fam-mini-b fam-mini-add" ${basIr('familia')} aria-label="Adicionar ou ver a família"><span class="fam-av g fam-mais" aria-hidden="true"><span class="av">${I.plus}</span></span><span>&nbsp;</span></button></div>`;
 }
 /* ---------- Juntar contas (fase 2, migration 012): convite por link, leitura nos dois sentidos, ninguém grava no do outro ---------- */
-const I_FAM_JUNTAR = ic('<g fill="currentColor" stroke="none"><circle cx="9" cy="7.6" r="3.6"/><path d="M2.6 18.6c0-3.5 2.9-6.4 6.4-6.4s6.4 2.9 6.4 6.4c0 .8-.6 1.4-1.4 1.4H4c-.8 0-1.4-.6-1.4-1.4z"/><circle cx="16.6" cy="8.4" r="2.9" opacity=".55"/><path opacity=".55" d="M16.6 12.6c2.7 0 4.8 2.2 4.8 4.9 0 .8-.6 1.4-1.4 1.4h-2.9c.1-.4.1-.8.1-1.2 0-1.9-.7-3.6-1.9-4.9.4-.1.8-.2 1.3-.2z"/></g>');
+const I_FAM_JUNTAR = icn('pessoas');
 // lê as ligações e os planos de quem está ligado; cada conta junta vira uma pessoa da família (só leitura)
 async function famLigCarregar() {
   if (!S.user || Store.mode !== 'cloud') { S.famLig = []; S.famEstado = {}; return; }
@@ -155,7 +155,7 @@ function famCartaoLigar() {
 }
 // explicação em uma frase, com ícone, e no máximo dois botões
 const famAviso = (ic, tit, txt, bts) => `<div class="fj-av"><span class="fj-av-ic" aria-hidden="true">${ic}</span><span class="fj-av-tx"><b>${tit}</b><span>${txt}</span></span>${bts ? `<span class="fj-av-bt">${bts}</span>` : ''}</div>`;
-const FJ_IC = { ok: '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.2 4L19 7"/></svg>', pausa: '<svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg>', ativar: '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>', info: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>' };
+const FJ_IC = { ok: icn('check'), pausa: icn('pausa'), ativar: icn('raio'), info: icn('info') };
 // quem entrou por convite: o cartão com o estado e o que fazer
 function famMeuPlanoHtml() {
   const l = famMinhaFam(); if (!l) return ''; const dono = esc(famPrim(l.m)); const pl = (S.famEstado || {}).plano_dono || 'gratis';
@@ -247,7 +247,7 @@ function basTelaFamilia() {
   const hero = `<section class="fam-hero">${famPilha(famMembros(), 5, 'xl')}<h2>${ms.length > 1 ? 'Sua família' : 'Planejem juntos'}</h2><p>${ms.length > 1 ? `${ms.length} pessoas · cada lançamento com o seu dono` : 'Separe os gastos, entradas e investimentos de cada pessoa da casa.'}</p></section>`;
   const papel = (m) => (m.id === 'eu' ? 'Você · titular' : (FAM_PAPEIS.find((x) => x[0] === m.papel) || FAM_PAPEIS[3])[1]);
   const pessoas = `<section class="card fam-sec"><header class="fam-sec-h"><b>Pessoas</b><small>Você anota por elas</small></header><ul class="fam-ps">${ms.map((m) => `<li><button class="fam-ps-b" ${basIr('familia-pessoa', { id: m.id })}>${famAv(m, 'g')}<span class="fam-ps-n"><b>${esc(m.nome)}</b><small>${esc(papel(m))}</small></span>${D ? `<span class="fam-ps-v"><b>${brl0(D.porPessoa[m.id] || 0)}</b><small>em ${esc(MES[S.mes])}</small></span>` : ''}${I.chev}</button></li>`).join('')}
-      ${ms.length < 8 ? `<li><button class="fam-ps-b fam-ps-add" ${basIr('familia-pessoa', { id: '' })}><span class="fam-av g fam-mais" aria-hidden="true"><span class="av"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span></span><span class="fam-ps-n"><b>Adicionar pessoa</b><small>Cônjuge, filhos, pais</small></span></button></li>` : ''}</ul></section>`;
+      ${ms.length < 8 ? `<li><button class="fam-ps-b fam-ps-add" ${basIr('familia-pessoa', { id: '' })}><span class="fam-av g fam-mais" aria-hidden="true"><span class="av">${I.plus}</span></span><span class="fam-ps-n"><b>Adicionar pessoa</b><small>Cônjuge, filhos, pais</small></span></button></li>` : ''}</ul></section>`;
   const quem = D ? `<section class="card fam-sec"><header class="fam-sec-h"><b>Quem gastou o quê</b><small>${esc(MES_LONGO[S.mes])}</small></header>${famQuemHtml(S.mes, S.mes)}</section>` : '';
   const modos = `<section class="fam-modos"><p class="fam-sec-k">Dois jeitos de usar</p><ul class="fam-modo-l">
       <li><span class="fam-modo-ic" aria-hidden="true">${I_FAM_CASA}</span><span><b>Pessoas que você cuida</b><small>Você anota por elas, na sua conta.</small></span></li>

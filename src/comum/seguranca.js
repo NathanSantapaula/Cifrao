@@ -6,10 +6,10 @@
 
 const MFA_APPS = 'Google Authenticator, Microsoft Authenticator, 1Password ou o app Senhas do iPhone';
 const MFA_IC = {
-  escudo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5.5c0 4.3-3 8-7 9.5-4-1.5-7-5.2-7-9.5V6z"/><path d="M8.8 12.2l2.2 2.2 4.3-4.6"/></svg>',
-  cel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="6.5" y="2.5" width="11" height="19" rx="2.8"/><path d="M10.5 18.5h3"/></svg>',
-  chave: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="14" r="4.5"/><path d="M11.3 10.8 20 2.5M16.5 6l2.5 2.5M14 8.5l2 2"/></svg>',
-  ok: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  escudo: icn('escudo'),
+  cel: icn('celular'),
+  chave: icn('chave'),
+  ok: icn('check'),
 };
 
 // campo de 6 casas: um input de verdade (teclado numérico, preencher pelo SMS/app, colar) por cima das casas desenhadas

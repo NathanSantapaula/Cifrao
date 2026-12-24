@@ -364,7 +364,7 @@ function painelDnD() {
    Toque e segure um widget (ou "Organizar a tela") para soltar os widgets: eles balançam, ganham botões de remover e de
    largura, e podem ser arrastados com o dedo ou o mouse. Os vizinhos abrem espaço enquanto arrasta. "Concluir" ou Esc fecha. */
 const wgAlvo = () => alvoDaTela() || 'geral'; // a tela que está sendo organizada
-const I_MENOS = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"/></svg>';
+const I_MENOS = icn('menos');
 function wgControles(w, x) {
   const tam = w.tams.length > 1 ? `<button class="wg-tam" data-act="wg-tam" data-id="${x.id}" aria-label="Largura de ${esc(w.nome())}: ${TAM_NOME[x.tam]}. Tocar troca.">${TAM_NOME[x.tam]}</button>` : '';
   return `<div class="wg-ctl"><button class="wg-rm" data-act="wg-remover" data-id="${x.id}" aria-label="Tirar ${esc(w.nome())} da tela">${I_MENOS}</button>${tam}

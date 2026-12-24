@@ -115,8 +115,8 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
 .bas-lan-pt { position: absolute; left: 0; right: 0; top: 0; display: grid; place-items: center; pointer-events: none; }
 .bas-lan-pt em { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-size: .92rem; font-weight: 500; white-space: nowrap; transition: opacity 200ms ease, transform 240ms ease; }
 .bas-lan-pt .a { color: var(--ink-3); opacity: calc(1 - var(--pp) * 3); }
-.bas-lan-pt .a svg { width: 15px; height: 15px; fill: none; stroke: var(--ti-cl); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; animation: bas-lan-seta 1.6s ease-in-out infinite; }
-:root[data-theme="light"] .bas-lan-pt .a svg { stroke: var(--ti); }
+.bas-lan-pt .a svg { width: 15px; height: 15px; fill: none; color: var(--ti-cl); animation: bas-lan-seta 1.6s ease-in-out infinite; }
+:root[data-theme="light"] .bas-lan-pt .a svg { color: var(--ti); }
 @keyframes bas-lan-seta { 0%, 100% { transform: none; opacity: .5; } 40% { transform: translateY(-3px); opacity: 1; } }
 .bas-lan-pt .b { color: var(--ink); font-weight: 600; opacity: 0; transform: translateY(4px); }
 .bas-lan-pt .c { color: #ffa3ab; font-weight: 600; opacity: 0; transform: translateY(4px); }

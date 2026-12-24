@@ -1260,8 +1260,7 @@ textarea.nota { width: 100%; min-height: 110px; padding: 12px 14px; border-radiu
 .ni.oportunidade { --tom: var(--accent); --tom-soft: var(--accent-soft); }
 .ni.info { --tom: var(--ink-2); --tom-soft: var(--surface-3); }
 .ni.positivo { --tom: var(--pos); --tom-soft: var(--pos-soft); }
-.ni-ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--tom-soft); color: var(--tom); }
-.ni-ic svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ni .nt-ic { width: 36px; height: 36px; border-radius: 12px; } .ni .nt-ic svg { width: 21px; height: 21px; } .ni p strong { font-weight: 650; color: var(--ink); }
 .ni-b { min-width: 0; cursor: default; }
 .ni-t { display: flex; align-items: center; gap: 8px; }
 .ni-t b { font-size: 14.5px; font-weight: 600; letter-spacing: -0.01em; line-height: 1.3; }
@@ -4317,7 +4316,7 @@ img.nv4-hub-c { object-fit: cover; padding: 0; }
 @media (prefers-reduced-motion: reduce) { .nv4-tela.sn2.on .nv4-sn-o3 { animation: none; } }
 .nv4.menos .nv4-sn-o3, .nv4.menos .nv4-sn-pts i { opacity: 1; scale: 1; translate: none; }
 
-/* assistente: igual à tela real (fundo quase preto com brilho no alto, Cifrão, balões de vidro e o campo do Cifrão Intelligence) */
+/* assistente: igual à tela real (fundo quase preto com brilho no alto, Cifrão, balões de vidro e o campo do Cifrão Advisor) */
 .nv4-tela.ia2 { background: #05060b; border-color: rgba(255, 255, 255, .1); gap: 10px; padding: 14px; }
 .nv4-ia2-luz { position: absolute; left: -10%; right: -10%; top: -90px; height: 240px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--pl) 45%, #0e3a3a), transparent); opacity: 0; transition: opacity 1s; pointer-events: none; } .nv4-tela.ia2.on .nv4-ia2-luz { opacity: .8; }
 .nv4-tela.ia2 > header { position: relative; align-items: center; }

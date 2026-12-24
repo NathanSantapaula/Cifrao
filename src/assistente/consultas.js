@@ -188,7 +188,7 @@ function iaRelHtml(m, i, voz) {
 }
 // conversa por voz, resposta comum: os valores do texto viram fichas que contam
 function iaVozChipsHtml(m) {
-  const t = String(m.ai || ''); const re = /((?:[A-Za-zÀ-ú]+\s){0,3})(R\$\s?-?\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|-?\d+(?:,\d+)?\s?%)/g; const out = []; let x;
+  const t = iaSemMarca(m.ai || ''); const re = /((?:[A-Za-zÀ-ú]+\s){0,3})(R\$\s?-?\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|-?\d+(?:,\d+)?\s?%)/g; const out = []; let x;
   while ((x = re.exec(t)) && out.length < 4) { const v = x[2]; const ehR = /^R/.test(v); const n = ehR ? parseReais(v.replace(/R\$\s?/, '')) : +v.replace('%', '').replace(',', '.');
     if (Number.isFinite(n)) out.push([iarTxt(x[1], 28) || (ehR ? 'Valor' : 'Percentual'), n, ehR ? 'reais' : 'pct']); }
   if (out.length < 2) return ''; // um valor só já aparece grande no topo

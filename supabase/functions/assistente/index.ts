@@ -1,5 +1,5 @@
 // Supabase Edge Function: assistente  (responde as perguntas do assistente do App com uma IA gratuita, o Google Gemini Flash)
-// Recebe { pergunta, resumo, historico } montados por iaBase (src/assistente/consultas.js) e devolve { texto, acoes, relatorio }.
+// Recebe { pergunta, resumo, historico, modo, conhecimento } montados por iaBase (src/assistente/consultas.js) e devolve { texto, acoes, relatorio }.
 // Consultas exatas, sem estado no servidor: se a IA pedir números, a função devolve { consultas: [{ id, nome, args }], contexto };
 // o app calcula (iaConsultar) e chama de novo com { ...o mesmo corpo, contexto, resultados: [{ id, nome, resultado }] }. Até 4 rodadas (o app conta).
 // acoes são PROPOSTAS (anotar gasto, mudar meta...): esta função nunca grava nada; o app mostra um cartão e só grava se a pessoa confirmar.
@@ -27,6 +27,13 @@ Categoria de gasto: use uma das categorias do resumo; se nenhuma servir, use "Ou
 Relatório: quando a pessoa pedir relatório, planilha, PDF, tabela ou gráfico, consulte os dados primeiro e depois chame criar_relatorio com os números das consultas (números sem formatação, ex.: 1234.56; percentuais como 12.5). Junto, escreva 1 ou 2 frases. O app mostra os botões PDF e Planilha. O relatório segue as mesmas regras fixas.
 Visual: em quase toda resposta com números, junto do texto final, chame também mostrar_visual com 1 a 3 cartões: kpis para os números principais (com variacao em % quando comparar), comparacao para A contra B, progresso para meta ou limite, grafico para evolução no tempo, ranking para as maiores categorias, linha_tempo para lançamentos. Em cada cartão, "frase" copia o trecho do seu texto que fala dele. Em referencias, diga de onde veio cada número (ex.: "Gastos › Mercado, out/2026") e a tela do app. Números do visual só do RESUMO ou das consultas. Com criar_relatorio, não precisa de mostrar_visual.
 Formato: perguntas simples em até 4 frases curtas; análises em até 8. Sem markdown, sem listas, sem emojis. Escreva valores como "R$ 1.234". Termine com um próximo passo prático quando fizer sentido.`;
+
+// modo e conhecimento vêm do app (src/assistente/modos.js): textos curtos da base própria, com fontes oficiais, sobre o assunto da pergunta
+const TOM = `
+Tom: consultor experiente. Comece pela conclusão, sustente com um ou dois números ou motivos e feche com o próximo passo. Compare com uma referência quando houver (mês anterior, meta, orçamento). Se faltar dado, diga qual falta. Sem elogios e sem frases vazias.
+CONHECIMENTO: para conceitos, regras e impostos, use o que está em CONHECIMENTO, conferido em fontes oficiais. Se a resposta não estiver ali e você não tiver certeza, diga isso em vez de supor.`;
+const INVEST = `
+MODO INVESTIMENTOS: nesta conversa você é o especialista em investimentos. Pode explicar em geral como produtos, impostos, riscos, indicadores e mercado funcionam, mesmo que a pergunta não seja sobre os dados da pessoa. As regras fixas continuam: nada de indicar ativo ou prometer rentabilidade. Gastos, dívidas e orçamento ficam com o outro modelo, o Advisor.`;
 
 const TELAS = ['inicio', 'gastos', 'entradas', 'investimentos', 'sonhos', 'cartoes', 'limites', 'planejamento', 'carteira', 'proventos', 'avisos', 'resumo', 'saude'];
 const N = (d: string) => ({ type: 'number', description: d }); const T = (d: string) => ({ type: 'string', description: d });
@@ -138,6 +145,7 @@ Deno.serve(async (req) => {
     const p = await req.json();
     const pergunta = String(p?.pergunta ?? '').slice(0, 600).trim();
     const resumo = JSON.stringify(p?.resumo ?? {}).slice(0, 14000);
+    const invest = p?.modo === 'invest'; const conhecimento = (Array.isArray(p?.conhecimento) ? p.conhecimento : []).slice(0, 5).map((c: { tema?: string; texto?: string }) => `${String(c?.tema ?? '').slice(0, 80)}: ${String(c?.texto ?? '').slice(0, 900)}`).join('\n');
     if (!pergunta) return json({ erro: 'Pergunta vazia.' }, 400);
     const historico = (Array.isArray(p?.historico) ? p.historico : []).slice(-6)
       .map((m: { de?: string; txt?: string }) => ({ role: m?.de === 'eu' ? 'user' : 'model', parts: [{ text: String(m?.txt ?? '').slice(0, 600) }] }))
@@ -165,7 +173,7 @@ Deno.serve(async (req) => {
       method: 'POST', signal: AbortSignal.timeout(17000),
       headers: { 'content-type': 'application/json', 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY') ?? '' },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SISTEMA + (analise ? ANALISE : '') + (rodadas >= 4 ? '\nAs consultas acabaram: responda agora com o que já tem.' : '') + '\n\nRESUMO (JSON): ' + resumo }] },
+        systemInstruction: { parts: [{ text: SISTEMA + TOM + (invest ? INVEST : '') + (analise ? ANALISE : '') + (rodadas >= 4 ? '\nAs consultas acabaram: responda agora com o que já tem.' : '') + (conhecimento ? '\n\nCONHECIMENTO:\n' + conhecimento : '') + '\n\nRESUMO (JSON): ' + resumo }] },
         contents,
         // análise do relatório pronto: uma rodada só, sem funções (os números já vêm calculados pelo app)
         ...(analise ? {} : { tools: [{ functionDeclarations: [...FUNCOES, ...CONSULTAS] }], toolConfig: { functionCallingConfig: { mode: 'AUTO' } } }),

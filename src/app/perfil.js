@@ -52,7 +52,7 @@ const PF_IC = {
   info: pfI('<circle class="s" cx="12" cy="12" r="9.4"/><rect x="10.8" y="10.4" width="2.4" height="7" rx="1.2"/><circle cx="12" cy="7.4" r="1.5"/>'),
   busca: pfI('<circle class="s" cx="10.6" cy="10.6" r="7.4"/><path d="m15.6 17.4 1.8-1.8 4.8 4.8-1.8 1.8z"/>')
 };
-const PF_CHEV = '<svg class="pp-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9.5 6 6 6-6 6"/></svg>';
+const PF_CHEV = icn('chev', 'pp-chev');
 
 // peças: grupo (título fora do cartão) e linha (quadrado com o ícone, nome, valor embaixo, seta ou o que vier à direita)
 const pfG = (titulo, linhas, cls) => (linhas.filter(Boolean).length ? `<section class="pp-g${cls ? ' ' + cls : ''}">${titulo ? `<h2 class="pp-gh">${titulo}</h2>` : ''}<ul class="card pp-l">${linhas.filter(Boolean).join('')}</ul></section>` : '');

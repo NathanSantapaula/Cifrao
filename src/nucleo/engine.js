@@ -867,6 +867,29 @@
       if (prov > 0) push(`prov:${per}`, 'conquista', 'positivo', 'n_proventos', { valor: prov, cobre: gasto > 0 ? prov / gasto : 0 }, nav('Ver proventos', 'pro'));
     }
 
+    // 3b) Avisos pessoais: o que mudou na vida do cliente (economia, conta em aberto, assinatura mais cara, marco de patrimônio e de sonho)
+    const lancs = (plan.lancamentos || []).map((l) => ({ d: parseDataISO(l.data), v: +l.valor || 0, nome: l.desc || l.nome || '' })).filter((x) => x.d && x.d.ano === h.ano && x.v > 0);
+    const doMes = lancs.filter((x) => x.d.mes === m && x.d.dia <= dia);
+    if (dia >= 10 && m > 0) { // até o mesmo dia do mês passado; só com lançamentos nos dois meses
+      const agora = sum(doMes.map((x) => x.v)); const antes = sum(lancs.filter((x) => x.d.mes === m - 1 && x.d.dia <= dia).map((x) => x.v));
+      if (agora > 0 && agora <= antes * 0.85 && antes - agora >= 100) push(`econ:${per}`, 'conquista', 'positivo', 'n_economia', { valor: antes - agora, mesAnt: MES_LONGO[m - 1], pct: 1 - agora / antes }, nav('Ver gastos', 'despesas', m));
+    }
+    if (doMes.length) { const parado = dia - Math.max(...doMes.map((x) => x.d.dia)); if (parado >= 5) push(`parado:${per}:${dia - parado}`, 'lembrete', 'info', 'n_sem_anotar', { parado }, nav('Anotar gastos', 'despesas', m)); }
+    if (dia >= 10) { const cm = contasMes({ despesas: plan.despesas, carry: o.carry, ano: h.ano, mes: m }); const abertas = cm.itens.filter((x) => !x.pago);
+      if (abertas.length && abertas.length < cm.itens.length) push(`contas:${per}`, 'lembrete', 'info', 'n_contas', { qtd: abertas.length, conta: abertas[0].nome, valor: cm.falta, f: cm.total > 0 ? cm.pago / cm.total : 0 }, nav('Ver contas', 'despesas', m)); } // só para quem marca as contas pagas
+    if (m >= 3) { // assinatura mais cara: uma cobrança por mês, igual nos 3 meses anteriores e maior agora
+      const g = {}; lancs.forEach((x) => { const k = nomeEstab(x.nome); if (k) ((g[k] = g[k] || {})[x.d.mes] = g[k][x.d.mes] || []).push(x); });
+      let alta = null; Object.keys(g).forEach((k) => { const c = [m - 3, m - 2, m - 1, m].map((i) => (g[k][i] && g[k][i].length === 1 ? g[k][i][0] : null)); if (c.some((x) => !x)) return;
+        const antes = c[2].v; const dif = c[3].v - antes; if (c.slice(0, 3).every((x) => Math.abs(x.v - antes) < 0.01) && dif >= 2 && c[3].v >= antes * 1.04 && c[3].v <= antes * 2 && (!alta || dif > alta.dif)) alta = { k, nome: c[3].nome, antes, valor: c[3].v, dif }; });
+      if (alta) push(`assin:${per}:${norm(alta.k).replace(/[^a-z0-9]+/g, '-')}`, 'orcamento', 'alerta', 'n_assinatura', { nome: alta.nome, antes: alta.antes, valor: alta.valor, porAno: r2(alta.dif * 12) }, nav('Ver gastos', 'despesas', m));
+    }
+    if (rec.investimentos && m > 0) { const pa = +(C.patrimonio || [])[m] || 0; const pb = +(C.patrimonio || [])[m - 1] || 0;
+      const marco = [1e3, 5e3, 1e4, 25e3, 5e4, 1e5, 15e4, 2e5, 25e4, 3e5, 4e5, 5e5, 75e4, 1e6, 15e5, 2e6, 3e6, 5e6, 1e7].filter((x) => pb < x && pa >= x).pop();
+      if (marco && pb > 0) push(`patr:${h.ano}:${marco}`, 'conquista', 'positivo', 'n_patr_marco', { valor: marco }, nav('Ver patrimônio', 'inv')); }
+    { const s = (o.objetivos || []).filter((x) => x.progresso >= 0.25).sort((a, b) => b.progresso - a.progresso)[0]; // o sonho mais perto, uma vez por marco
+      if (s) { const q = s.progresso >= 1 ? 100 : s.progresso >= 0.75 ? 75 : s.progresso >= 0.5 ? 50 : 25;
+        push(`sonho:${s.id}:${q}`, 'conquista', 'positivo', q === 100 ? 'n_sonho_ok' : 'n_sonho_marco', { sonho: s.nome, pct: s.progresso, falta: +s.falta || 0, f: s.progresso }, { rotulo: 'Ver o sonho', acao: 'objetivos' }); } }
+
     // 4) Oportunidades da carteira (rebalanceamento: só compra, nunca vende)
     const K = rec.carteira ? o.carteira : null;
     if (K && K.itens && K.itens.length) {

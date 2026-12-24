@@ -148,10 +148,10 @@ function abDados() {
 const aberturaPode = () => !!(S.plan && S.C && temRecurso('patrimonio') && S.C.patrimonio[abMesDe(S.plan.year)] > 0);
 const abOpcoes = () => Object.assign({}, ABERTURA_PADRAO, (S.profile && S.profile.abertura) || {});
 // ícones dos botões da capa (traço, cor do texto)
-const AB_IC_APP = '<svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></svg>';
+const AB_IC_APP = icn('grade');
 // planeta no mesmo desenho dos ícones do App (dois tons: corpo cheio e a "moeda" mais clara no canto, separada por um vão)
 const AB_IC_PLANETA = '<svg class="bas-ic-f" viewBox="0 0 24 24" aria-hidden="true"><mask id="ab-mpl"><g fill="#fff" stroke="none"><circle cx="10.6" cy="13.4" r="7.4"/></g><g fill="none" stroke="#000" stroke-linecap="round"><ellipse cx="10.6" cy="13.4" rx="10.2" ry="2.7" transform="rotate(-22 10.6 13.4)" stroke-width="1.5"/><circle cx="18.6" cy="5.6" r="2.9" fill="#000" stroke-width="2.6"/></g></mask><rect width="24" height="24" fill="currentColor" stroke="none" mask="url(#ab-mpl)"/><circle cx="18.6" cy="5.6" r="2.9" style="fill:currentColor;fill-opacity:.45;stroke:none"/></svg>';
-const AB_IC_IR = '<svg viewBox="0 0 24 24"><path d="M5 12h13M13 6.5l5.5 5.5-5.5 5.5"/></svg>';
+const AB_IC_IR = icn('seta_d');
 function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
   const D = abDados(); const el = document.createElement('div'); el.className = 'ab' + (capa ? ' ab-capa' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Boas-vindas ao seu universo financeiro');
   const intro = capa && !semIntro && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
@@ -226,7 +226,7 @@ function abFechar() {
   setTimeout(() => { A.el.remove(); if (typeof tourTalvez === 'function') tourTalvez(); if (modoBasico() && typeof basSurpresas === 'function') basSurpresas(); }, abCalmo() ? 0 : 520);
 }
 /* ---------- outros anos e o olhinho do globo ---------- */
-const AB_SETA_E = ic('<path d="M14.5 6l-6 6 6 6"/>'); const AB_SETA_D = ic('<path d="M9.5 6l6 6-6 6"/>');
+const AB_SETA_E = icn('voltar'); const AB_SETA_D = icn('chev');
 function abAnoUi() {
   const A = AB; const box = A.el.querySelector('.ab-ano'); const L = abAnos(); const i = L.indexOf(S.year); box.hidden = L.length < 2;
   box.querySelector('b').textContent = S.year; box.querySelector('[data-ano="-1"]').disabled = i <= 0; box.querySelector('[data-ano="1"]').disabled = i < 0 || i >= L.length - 1;

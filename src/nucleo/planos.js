@@ -34,9 +34,9 @@ async function tgComeca() {
 function tgAviso() {
   const t = S.profile.teste; if (!t || !t.fim) return null; const h = (Date.parse(t.fim) - Date.now()) / 36e5; const n = nomePlano('investidor');
   const k = tgAtivo() ? (h < 49 ? 'quase' : 'comeco') : planoAtual() === 'gratis' && h < 0 ? 'fim' : ''; if (!k || t.viu === k || (k === 'comeco' && t.viu)) return null; t.viu = k; touch('profile');
-  return { comeco: { titulo: `Seu teste do ${n} começou`, texto: `Tudo liberado até ${tgAte()}. Toque para ver o que mudou.`, grupo: 'lembrete', ir: () => novidadesAbrir('investidor', '', 'gratis') },
-    quase: { titulo: `Seu teste acaba em ${tgAte()}`, texto: `Toque para continuar com o ${n}.`, grupo: 'lembrete', ir: () => iniciarCheckout('investidor') },
-    fim: { titulo: 'Seu teste grátis acabou', texto: 'Os seus dados continuam aqui. Toque para escolher um plano.', grupo: 'lembrete', ir: () => ofrAbrir('investidor') } }[k];
+  return { comeco: { titulo: `Seu teste do ${n} começou`, texto: `Tudo liberado até ${tgAte()}. Toque para ver o que mudou.`, ic: 'brilho', grupo: 'lembrete', ir: () => novidadesAbrir('investidor', '', 'gratis') },
+    quase: { titulo: `Seu teste acaba em ${tgAte()}`, texto: `Toque para continuar com o ${n}.`, ic: 'cal', tom: 'ambar', grupo: 'lembrete', ir: () => iniciarCheckout('investidor') },
+    fim: { titulo: 'Seu teste grátis acabou', texto: 'Os seus dados continuam aqui. Toque para escolher um plano.', ic: 'cadeado', grupo: 'lembrete', ir: () => ofrAbrir('investidor') } }[k];
 }
 function planLabel() {
   if (S.isAdmin) return 'Consultor'; if (Store.mode === 'local') return 'Demonstração';

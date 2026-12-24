@@ -9,10 +9,10 @@ const chegaPonto = (el, d) => { const r = el.getBoundingClientRect(), x = r.left
 // n: { titulo, texto, grupo, nivel, ir } ; ir() é o toque. Um por vez: o novo toma o lugar do anterior.
 function chegaAviso(n) {
   document.querySelectorAll('.chega').forEach((x) => x.remove());
-  const k = n.nivel === 'critico' ? 'critico' : BAS_AV3_COR[n.grupo] ? n.grupo : 'lembrete'; const cor = BAS_AV3_COR[k];
+  const cor = notifRosto(n).cor;
   const el = document.createElement('div'); el.className = 'chega'; el.style.setProperty('--ti', cor[1]); el.style.setProperty('--ti-cl', cor[0]); el.setAttribute('role', 'status');
-  el.innerHTML = `<button type="button" class="chega-c"><span class="bas-av3-ic" style="--c1:${cor[0]};--c2:${cor[1]}" aria-hidden="true"><svg viewBox="0 0 24 24">${BAS_AV3_IC[k]}</svg></span>
-    <span class="chega-tx"><span><b>${esc(n.titulo || '')}</b><small>agora</small></span><span>${esc(n.texto || '')}</span></span></button>`;
+  el.innerHTML = `<button type="button" class="chega-c">${notifIcone(n)}
+    <span class="chega-tx"><span><b>${esc(n.titulo || '')}</b><small>agora</small></span><span>${notifTexto(n.texto)}</span>${notifBarra(n)}</span></button>`;
   const b = el.firstElementChild; document.body.appendChild(el);
   let t = 0, y0 = 0, x0 = 0, preso = false, moveu = false, fora = false;
   const sai = () => { if (fora) return; fora = true; clearTimeout(t); removeEventListener('keydown', tecla); el.classList.add('sai'); setTimeout(() => el.remove(), 220); };

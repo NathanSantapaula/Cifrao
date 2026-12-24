@@ -115,7 +115,7 @@ function onbCtx(v) {
   const poe = (html, onde = ONB.uso) => { const d = document.createElement('div'); d.className = 'onb-u'; d.innerHTML = html; onbDesliza(() => { ONB.el.classList.toggle('meio', !!d.querySelector('.onb-obs, .onb-bcs')); onde.append(d); }); 
     if (!onbCalmo()) (d.querySelectorAll('[data-e]').length ? [...d.querySelectorAll('[data-e]')] : [d]).forEach((x, i) => x.animate([{ opacity: 0, transform: 'translateY(26px) scale(.96)' }, { opacity: 1, transform: 'none' }], { duration: 640, delay: i * 65, easing: ONB_CURVA, fill: 'backwards' })); return d; };
   const espera = (d, liga) => vivo(new Promise((ok) => liga(d, ok)).then((r) => { if (ONB && v === ONB.vez) onbUsoSai(); return r; }));
-  const ir = `<button type="button" class="onb-ir" data-e aria-label="Continuar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M12.500 6l6 6-6 6"/></svg></button>`;
+  const ir = `<button type="button" class="onb-ir" data-e aria-label="Continuar">${icn('seta_d')}</button>`;
   return {
     diz: (t, o) => vivo(onbDiz(v, t, o)),
     pausa: (ms) => vivo(new Promise((ok) => { const f = () => { clearTimeout(k); if (ONB) ONB.toque = null; ok(); }, k = setTimeout(f, onbCalmo() ? Math.min(ms, 500) : ms); ONB.toque = f; })),

@@ -8,17 +8,17 @@
 'use strict';
 
 const NV_IC = {
-  carteira: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/></svg>',
-  proventos: '<svg viewBox="0 0 24 24"><path d="M4 20V11M9.3 20V7M14.6 20v-6M20 20V4"/></svg>',
-  patrimonio: '<svg viewBox="0 0 24 24"><path d="M3 17l5-5 4 3 8-9"/><path d="M15 6h5v5"/></svg>',
-  importar: '<svg viewBox="0 0 24 24"><path d="M12 4v10m-4-4 4 4 4-4"/><path d="M5 18h14"/></svg>',
-  assessor: '<svg viewBox="0 0 24 24"><path d="M5 18.5 4 21l3.2-1.3A8.5 8.5 0 1 0 5 18.5Z"/><path d="M8.5 11h7M8.5 14h4"/></svg>',
-  recomendada: '<svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7Z"/></svg>',
-  relatorio: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6Z"/><path d="M14 3v4h4M9 13h6M9 17h4"/></svg>',
-  computador: '<svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="11" rx="1.5"/><path d="M2 19h20"/></svg>',
-  gastos: '<svg viewBox="0 0 24 24"><path d="M4 7h16v12H4Z"/><path d="M4 11h16M8 15h3"/></svg>',
-  sonho: '<svg viewBox="0 0 24 24"><path d="M12 3l2.2 5 5.3.5-4 3.6 1.2 5.3L12 14.6 7.3 17.4l1.2-5.3-4-3.6 5.3-.5Z"/></svg>',
-  ia: '<svg viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"/><circle cx="12" cy="12" r="3"/></svg>',
+  carteira: icn('pizza'),
+  proventos: icn('moeda'),
+  patrimonio: icn('tendencia'),
+  importar: icn('importar'),
+  assessor: icn('balao'),
+  recomendada: icn('estrela'),
+  relatorio: icn('relatorio'),
+  computador: icn('notebook'),
+  gastos: icn('carteira'),
+  sonho: icn('bandeira'),
+  ia: icn('brilho'),
 };
 
 // dados do cliente para as cenas (todos opcionais; sem dado, a cena usa um exemplo e diz que é exemplo)
@@ -270,7 +270,7 @@ function nv4Cena(k, D) {
           <p class="nv4-ia2-eu"></p><p class="nv4-ia2-pen"><i>$</i><span>Olhando seus gastos…</span></p><p class="nv4-ia2-r"></p>
           <div class="nv4-ia2-card"><span><small>Limite do mês depois da compra</small><b>87%</b></span><i><s></s></i><small>Sobra prevista <b>${brl0(420)}</b></small></div></div>
         <div class="nv4-ia2-fichas"><span>Onde mais gastei?</span><span>Quanto sobrou?</span><span>Bati a meta?</span></div>
-        <div class="nv4-ia2-campo"><span class="nv4-dig" data-d></span><small class="nv4-ia2-ph">Pergunte sobre o seu dinheiro</small><div><i>+</i><b>Cifrão Intelligence</b><i class="mic">●</i><button type="button" tabindex="-1" data-env>↑</button></div></div></div>`,
+        <div class="nv4-ia2-campo"><span class="nv4-dig" data-d></span><small class="nv4-ia2-ph">Pergunte sobre o seu dinheiro</small><div><i>+</i><b>Cifrão Advisor</b><i class="mic">●</i><button type="button" tabindex="-1" data-env>↑</button></div></div></div>`,
       roda: (F) => {
         F.em(300, () => { F.liga('.nv4-tela', 'on'); F.som('brilho', { b: 81 }); });
         F.em(700, () => { F.liga('.nv4-ia2-oi', 've'); F.som('pop', { f: 760, v: 0.03 }); });

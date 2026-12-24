@@ -6,7 +6,7 @@
    página inicial e relatório para impressão. Um MutationObserver aplica a passada em tudo o que for desenhado depois. */
 'use strict';
 
-const INFO_ICONE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r=".9" fill="currentColor" stroke="none"/></svg>';
+const INFO_ICONE = icn('info');
 let infoSeq = 0;
 const infoInterativo = (el) => !!el.querySelector('a, button, input, select, textarea, label');
 const infoLivre = (el) => !el.id && !el.classList.contains('keep') && !el.classList.contains('disc') && !el.closest('.rel, .hp, .info-i, .npop, .keep-txt') && !infoInterativo(el);
