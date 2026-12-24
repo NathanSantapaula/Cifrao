@@ -429,7 +429,7 @@ function lpPlanosHtml() {
         <button class="hp-btn${d ? ' lg' : id === 'organizacao' ? ' vidro' : ''}" data-act="lp-pl" data-k="plano" data-v="${id}">${id === 'organizacao' ? 'Quero o Organizador' : id === 'investidor' ? 'Quero o Investidor' : 'Quero a assessoria'}</button></article>`; };
     corpo = `<div class="hp-grid3 hp-planos">${['organizacao', 'investidor', 'completo'].map(card).join('')}</div>`;
   } else if (pl.passo === 2) {
-    const ops = [['mensal', 'Mensal', `${brl(mensal)}/mês`, 'Renova todo mês. Mude de plano quando quiser.'], ['anual', 'Anual', `${brl(precoAnual(pl.plano))}`, pl.plano === 'investidor' && +CFG.testeDias ? `2 meses grátis e ${CFG.testeDias} dias para testar.` : '2 meses grátis.']].slice(0, temAnual(pl.plano) ? 2 : 1);
+    const ops = [['mensal', 'Mensal', `${brl(mensal)}/mês`, 'Renova todo mês. Mude de plano quando quiser.'], ['anual', 'Anual', `${brl(precoAnual(pl.plano))}`, pl.plano === 'investidor' && +CFG.testeDias ? `2 meses grátis e ${CFG.testeDias} dias para testar.` : descAnual(pl.plano) ? '2 meses grátis.' : 'Pague uma vez e use o ano todo.']].slice(0, temAnual(pl.plano) ? 2 : 1);
     corpo = `<div class="hm-pl-g g2">${ops.map(([k, n, v, d]) => `<button type="button" class="hm-pl-c${pl.per === k ? ' sel' : ''}" data-act="lp-pl" data-k="per" data-v="${k}" aria-pressed="${pl.per === k}"><b class="hm-pl-n">${n}</b><span class="hm-pl-p"><b>${esc(v)}</b></span><span class="hm-pl-r">${esc(d)}</span><span class="hm-pl-esc">Continuar →</span></button>`).join('')}</div>
       <button type="button" class="hm-pl-volta" data-act="lp-pl" data-k="passo" data-v="1">← Trocar de plano</button>`;
   } else {

@@ -11,7 +11,7 @@ No site nada muda: o link de pagamento e o comprovante continuam iguais.
 ## O que você cria (uma vez)
 1. **Contas de desenvolvedor**: Apple (US$ 99/ano) e Google Play (US$ 25, uma vez). App de finanças pode exigir conta de empresa (CNPJ).
 2. **Assinaturas nas lojas**, com estes ids (mesmo id nas duas):
-   - `cifrao_organizacao_mensal` (Organizador, R$ 5,49; não tem anual)
+   - `cifrao_organizacao_mensal` (R$ 5,49) e `cifrao_organizacao_anual` (R$ 65,88, sem desconto)
    - `cifrao_investidor_mensal` (R$ 54,75) e `cifrao_investidor_anual` (R$ 547,50, com oferta introdutória de **7 dias grátis**: só aqui)
    - `cifrao_assessoria_mensal` (R$ 124,75) e `cifrao_assessoria_anual` (R$ 1.247,50)
    - `cifrao_investidor_oferta` (R$ 54,75 por mês com oferta introdutória de R$ 19,90 no 1º mês, para quem toca no X). Criou? Ligue `loja.primeiroMes` em `config.js`.

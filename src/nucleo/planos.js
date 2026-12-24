@@ -12,8 +12,8 @@ const abaLiberada = (k) => temRecurso(E.ABA_RECURSO[k] || 'fluxo');
 const visibleTabs = () => (S.profile ? S.profile.abas : ABA_KEYS);
 const nomePlano = (id) => PLANOS[E.planoNorm(id)].nome;
 const precoPlano = (id) => (id === 'gratis' ? 0 : id === 'organizacao' ? +CFG.precoOrganizacao || 0 : id === 'investidor' ? +CFG.precoInvestidor || 0 : +CFG.precoPor || 0);
-const temAnual = (id) => id !== 'organizacao' && precoPlano(id) > 0; // o Organizador é só mensal
-const precoAnual = (id) => Math.round(precoPlano(id) * (+CFG.pacoteMeses || 12) * (1 - (+CFG.pacoteDesconto || 0)) * 100) / 100; // os 12 meses de uma vez
+const temAnual = (id) => precoPlano(id) > 0; const descAnual = (id) => (id === 'organizacao' ? 0 : +CFG.pacoteDesconto || 0); // o Organizador tem anual, mas sem desconto
+const precoAnual = (id) => Math.round(precoPlano(id) * (+CFG.pacoteMeses || 12) * (1 - descAnual(id)) * 100) / 100; // os 12 meses de uma vez
 const pmPode = () => +CFG.precoPrimeiroMes > 0 && !CFG.pagamentoAuto && (!naLoja() || !!(CFG.loja || {}).primeiroMes) && !(S.user && planoAtual() !== 'gratis') && !tgAtivo(); // 1º mês do Investidor mais barato: última tela da oferta (ofrUltima)
 const precoTxt = (id) => (id === 'gratis' ? 'R$ 0' : naLoja() && lojaPacotes[id] ? lojaPacotes[id].product.priceString : precoPlano(id) > 0 ? brl(precoPlano(id)) : 'Sob consulta');
 const pendente = () => { const ped = S.profile && S.profile.planoSolicitado; return ped && PLANOS[ped].rank > (tgAtivo() ? 0 : PLANOS[planoAtual()].rank) ? ped : null; };

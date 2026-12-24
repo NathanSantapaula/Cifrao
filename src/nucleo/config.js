@@ -31,7 +31,7 @@ window.FP_CONFIG = {
   testeDias: 7, // dias grátis do Investidor anual, sem cartão e uma vez por conta (migration 017, que também tem os 7 dias); 0 desliga
   pacoteMeses: 12, pacoteDesconto: 1 / 6, // anual: 2 meses grátis. Na cobrança automática, ponha os mesmos valores em PACOTE_MESES e DESCONTO_PACOTE
   paymentUrlOrganizacao: '', // link do mensal de R$ 5,49. Vazio: a pessoa pede pelo WhatsApp
-  paymentUrlAnual: { investidor: '', completo: '' }, // links do anual (R$ 547,50 e R$ 1.247,50). Vazio: a pessoa pede o link pelo WhatsApp
+  paymentUrlAnual: { organizacao: '', investidor: '', completo: '' }, // links do anual (R$ 65,88, R$ 547,50 e R$ 1.247,50). Vazio: a pessoa pede o link pelo WhatsApp
 
   // Seção "Quem cuida do seu planejamento" na página inicial. Campos vazios simplesmente não aparecem.
   // foto: caminho da sua foto (PNG com o fundo recortado fica melhor; JPG também funciona). Ex.: 'assets/img/nathan.png'
@@ -45,6 +45,7 @@ window.FP_CONFIG = {
   foto: 'assets/img/nathan.jpg',
   // fotoRecorte: contorno do topo da cabeça (pontos x,y em pixels da foto original), que "sai" do quadro sobre o fundo do site.
   // fotoCorte: altura (px da foto original) onde começa o quadro. Trocou a foto? Ajuste os dois ou apague para usar só o quadro.
+  fotoRosto: 'assets/img/nathan-rosto.webp', // a oferta: o rosto num círculo com o cabelo saindo por cima, já recortado (o recorte por SVG falhava no iPhone)
   fotoTam: [843, 1131],
   fotoCorte: 118,
   fotoRecorte: [[336,128], [337,118], [341,108], [347,98], [355,90], [366,82], [378,74], [392,66], [408,60], [424,56], [440,54], [456,54], [466,56], [478,60], [490,64], [501,69], [512,75], [522,81], [530,88], [537,95], [541,102], [545,108], [549,113], [553,118], [558,124], [562,128]],
