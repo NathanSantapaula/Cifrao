@@ -168,6 +168,7 @@ async function entrar(user) {
   if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => (modoBasico() && typeof chegaAviso === 'function' ? chegaAviso({ titulo: 'Política de privacidade atualizada', texto: 'Toque para ler o que mudou.', grupo: 'lembrete', ir: () => basAbrir('privacidade') }) : toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms)), 1500); }
   S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year);
   S.view = 'geral'; S.clients = null; S.mesesAbertos = new Set([defaultMes(S.year)]);
+  if (typeof travaEntrou === 'function') travaEntrou();
   S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') { initOb(); }
   if (/[?&]assinatura=(ok|pendente)/.test(location.search)) setTimeout(pgVolta, 300); // voltou do Mercado Pago (pendente = Pix ou boleto ainda não compensou)
   else if (/[?&]assinatura=falhou/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignora */ } setTimeout(() => toast('O pagamento não foi concluído. Nada foi cobrado.'), 600); }
@@ -186,6 +187,7 @@ async function onAuthEvent(event, user) {
   if (event === 'SIGNED_IN' && user && (!S.user || S.user.id !== user.id) && S.authMode !== 'recovery' && S.authMode !== 'mfa') { try { await entrarSeguro(user); } catch (e) { S.authErr = 'Não foi possível carregar seus dados.'; } render(); }
 }
 function resetSession() {
+  if (typeof travaSaiu === 'function') travaSaiu();
   clearTimeout(SV.plan.timer); clearTimeout(SV.profile.timer);
   SV.plan.dirty = SV.profile.dirty = false;
   Object.assign(S, { user: null, profile: null, plans: {}, plan: null, year: null, C: null, screen: 'landing', view: 'geral', adminOpen: false, authMode: 'login', authErr: '', authMsg: '', ob: null, clients: null, isAdmin: false, recomendacao: null, visao: null, ing: null, notifOpen: false, notifs: [], notifVistos: null, assinatura: { plano: 'gratis', status: 'ativo' } });

@@ -117,7 +117,7 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   const aceita = () => { S.profile.consentimento = { versao: POLITICA_VERSAO, em: new Date().toISOString() }; S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); }; // o aceite vale onde os termos aparecem: em tela cheia, no botão Criar conta do último passo
   // entrou: o cadeado abre, a folha cobre a tela e some mostrando o que vem depois (o onboarding, o pagamento ou o app)
   const entra = async (user, nova) => {
-    const ob = S.ob, ok = await entrarSeguro(user); if (nova && ok && !tela) aceita();
+    const ob = S.ob, ok = await entrarSeguro(user); S.pfTravaOk = true; /* acabou de provar quem é: a trava só na próxima abertura */ if (nova && ok && !tela) aceita();
     if (tela && ok && !S.profile.onboarded) { S.ob = ob; S.ob.guarda = 1; obGuarda(); som('ok'); vibra(12); pulso({ y: -420, q: -2.4, rx: 120 }); ocupa(0); return segue(); } // e-mail confirmado (ou veio do Google): segue para o telefone e o país
     await sai();
   };
@@ -167,7 +167,7 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   form.addEventListener('touchstart', (e) => { if (!e.target.closest('.bvm-li, button, .otp') && e.cancelable) e.preventDefault(); }, { passive: false });
   q('.bvm-tr').addEventListener('click', () => { if (B.ocupado || !B.alvo || B.foi) return; vibra(6); som('mostra'); if (B.passo === 'fone') { S.ob.semFone = 1; S.ob.fone = ''; return segue(); } if (B.passo === 'pais') return jaTenho(); vai(B.passo === 'email' ? 'nova' : 'email'); });
   // no último passo ela lembra que já tinha conta: sai da que acabou de nascer (ainda vazia) e entra na dela; o plano feito agora fica guardado
-  const jaTenho = async () => { ocupa(1); try { await flush(); await Store.signOut(); S.user = null; im.value = is.value = ''; } catch (e) { ocupa(0); return erro('Não deu para trocar de conta agora. Tente de novo.'); } ocupa(0); vai('email'); };
+  const jaTenho = async () => { ocupa(1); try { await flush(); await Store.signOut(); travaSaiu(); S.user = null; im.value = is.value = ''; } catch (e) { ocupa(0); return erro('Não deu para trocar de conta agora. Tente de novo.'); } ocupa(0); vai('email'); };
   q('.bvm-x').addEventListener('click', () => (B.passo === 'verifica' && !B.ocupado ? vai('nova') : B.ocupado ? 0 : B.passo === 'pais' && !S.profile.whatsapp ? vai('fone') : fecha())); // Voltar anda um passo; no código, corrige o e-mail
   q('.bvm-fora').addEventListener('click', fecha); el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fecha(); } });
 

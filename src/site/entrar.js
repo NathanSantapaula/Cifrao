@@ -110,7 +110,7 @@ async function submitAuth(f) {
     if (m === 'reset') { await Store.resetPassword(email); S.authMsg = 'Se esse e-mail tiver conta, o link já está a caminho.'; render(); return; }
     if (m === 'login') {
       if (!demo && !d.password) return fail('Informe a sua senha.');
-      const { user } = await Store.signIn({ email, password: d.password }); if (!(await entrarSeguro(user))) { render(); return; }
+      const { user } = await Store.signIn({ email, password: d.password }); S.pfTravaOk = true; if (!(await entrarSeguro(user))) { render(); return; }
       if (S.authPagar && S.authPlano && !S.isAdmin) { S.authPagar = false; iniciarCheckout(S.authPlano); return; } render(); return;
     }
     // signup

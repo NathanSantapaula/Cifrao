@@ -854,7 +854,7 @@ function createMorph(matchWidth: boolean, opening: GlassPopupOpening, from: Glas
     }
     // While the glass is still round, the list's corners would stick out of it and be cut: the
     // list shrinks a little more, as much as its box needs to lie inside the rounded glass.
-    const fit = fitIn(m, (l.L + l.W / 2 - (s.c.left + s.c.width / 2)) * m.zoomX, (l.T + l.H / 2 - (s.c.top + s.c.height / 2)) * m.zoomY, (l.W / 2) * m.zoomX, (l.H / 2) * m.zoomY)
+    const fit = MORPH.zoom === 0 ? 1 : fitIn(m, (l.L + l.W / 2 - (s.c.left + s.c.width / 2)) * m.zoomX, (l.T + l.H / 2 - (s.c.top + s.c.height / 2)) * m.zoomY, (l.W / 2) * m.zoomX, (l.H / 2) * m.zoomY)
     const kx = m.zoomX * fit
     const ky = m.zoomY * fit
     const lx = l.L + l.W / 2

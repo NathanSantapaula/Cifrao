@@ -864,7 +864,7 @@ export const MORPH = {
   labelBlur: 0,
   contentBlur: 5.5,
   /** How much of the surface's growth the content takes: 1 = it is as small as the glass is, 0 = full size from the start, only cut to the glass. */
-  zoom: 1,
+  zoom: 0, // Cifrão: era 1, o texto do menu nascia pequeno e crescia
   /**
    * Not gooey: the surface and the control are two shapes laid over each other, with a clean
    * edge where they meet. `gooey: 1` melts them there instead, by `softness` CSS px.

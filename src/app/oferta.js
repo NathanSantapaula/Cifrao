@@ -36,7 +36,7 @@ function ofrGanhos(id) {
   const N = ofrNums(), nat = esc(primeiroNome()), q = N.q, v = ofrInveste(), t = (c, des, b, sub) => `<li class="${c}"><div class="ds" aria-hidden="true">${des}</div><p><b>${b}</b>${sub ? `<small>${sub}</small>` : ''}</p></li>`;
   const voz = t('voz', `<span class="on">${Array.from({ length: 13 }, (_, i) => `<i style="--k:${i};--h:${[22, 44, 70, 38, 86, 58, 100, 64, 90, 46, 72, 34, 20][i]}%"></i>`).join('')}</span><em>Pode!</em>`, '“Posso gastar?”', 'O Cifrão responde na hora');
   return (id === 'organizacao' ? [
-    t('w azul esc', `<span class="cx">Mercado 50<u></u></span><span class="pi">${basCatIc('Alimentação')}Alimentação<b>R$ 50</b></span>`, 'Anote em segundos', 'Escreva ou fale. Ele separa sozinho'),
+    t('w azul esc', `<span class="cxa">Mercado 50<u></u></span><span class="pi">${basCatIc('Alimentação')}Alimentação<b>R$ 50</b></span>`, 'Anote em segundos', 'Escreva ou fale. Ele separa sozinho'),
     t('lim', '<svg viewBox="0 0 120 66"><path class="f" d="M10 60a50 50 0 0 1 100 0"/><path class="p" d="M10 60a50 50 0 0 1 100 0"/></svg><b>62%</b>', 'Limite do mês', 'Avisa antes de passar'), voz,
     t('w con', [['05', 'Luz', 1], ['10', 'Internet', 1], ['15', 'Aluguel', 0]].map(([d, n, ok], i) => `<span class="${ok ? 'ok' : ''}" style="--k:${i}"><b>${d}</b>${n}<i>${ok ? '<svg viewBox="0 0 24 24"><path d="m6 12.500 4 4 8-9"/></svg>' : ''}</i></span>`).join(''), 'Nenhuma conta esquecida', 'Lembrete antes de vencer')]
     : id === 'investidor' ? [
@@ -67,7 +67,7 @@ function ofrCelHtml() {
 const OFR_CENAS = {
   planos: () => '<div class="ofr-jan"></div>',
   // o globo de vidro (canvas, ofrGlobo) com os bancos em órbita mandando luz para o total
-  bancos: () => `<div class="ofr-gl" aria-hidden="true"><canvas></canvas><span><small>Você tem</small><b>${ofrN(ofrNums().patr)}</b></span></div><div class="ofr-nv" aria-hidden="true">${instIcone(ofrBancos()[0])}<span><b>Caiu na conta</b><small>agora mesmo</small></span><b>+ R$ 320</b></div>`,
+  bancos: () => `<div class="ofr-gl" aria-hidden="true"><canvas></canvas><span><small>Você tem</small><b>${ofrN(ofrNums().patr)}</b></span></div><div class="ofr-nv" aria-hidden="true"><img src="assets/img/inst/pronto/${ofrBancos()[0]}.png" alt=""><span><b>Caiu na conta</b><small>agora mesmo</small></span><b>+ R$ 320</b></div>`,
   // os cartões dela em leque, com chip e brilho, e as compras saindo deles já separadas
   gastos: () => { const nome = esc((ofrNums().n || 'Você').toUpperCase()), nfc = '<svg class="ofr-nf" viewBox="0 0 24 24"><path d="M7 8c1.500 2.500 1.500 5.500 0 8M11 6c2.300 3.700 2.300 8.300 0 12M15 4c3 5 3 11 0 16"/></svg>';
     return `<div class="ofr-leq" aria-hidden="true"><i class="lz"></i>${ofrBancos().slice(0, 3).reverse().map((k, i) => `<i class="ct ${'abc'[i]}" style="--cc:${instDe(k)[2]}"><img src="assets/img/inst/pronto/${k}.png" alt=""><i class="ofr-ch"></i>${nfc}<b>${nome}</b><em>•••• ${[4821, 7305, 1946][i]}</em><u></u></i>`).join('')}${[['Mercado', 'Alimentação', 214, '#12a36f'], ['Uber', 'Transporte', 38, '#1c3cf0'], ['Farmácia', 'Saúde', 63, '#f0436b']].map(([n, c, v, cor], i) => `<span class="cp" style="--k:${i};--c:${cor}"><i>${basCatIc(c)}</i><span><b>${n}</b><small>${c}</small></span><b>R$ ${v}</b></span>`).join('')}</div>`; },
@@ -82,7 +82,7 @@ const OFR_CENAS = {
 let OFR_TERRA = null;
 function ofrGlobo(cn) {
   const cv = cn.querySelector('canvas'), g = cv.getContext('2d'), GF = 60, W = cn.clientWidth, H = cn.clientHeight + GF * 2, k = Math.min(3, devicePixelRatio || 1), calmo = onbCalmo(); if (!g || cv._on || !W) return; cv._on = 1; cv.width = W * k; cv.height = H * k;
-  const R = Math.min(W * .265, (H - GF * 2 - 70) * .375, 122), cx = W / 2, cy = GF + (H - GF * 2 - 72) * .5 + 6, OA = R * 1.52, OB = R; { const tx = cn.querySelector('.ofr-gl > span'), z = Math.min(1, R / 98); tx.style.zoom = z; tx.style.top = `${(cy - GF) / z - 25}px`; }
+  const R = Math.min(W * .265, (H - GF * 2 - 70) * .375, 122), cx = W / 2, cy = GF + (H - GF * 2 - 72) * .5 + 6, OA = R * 1.52, OB = R; { const tx = cn.querySelector('.ofr-gl > span'), z = Math.min(1, R / 98); tx.style.scale = z; tx.style.top = `${cy - GF}px`; }
   if (!OFR_TERRA) { const t = (x, y, z) => Math.sin(3.4 * x + 1.6 * Math.sin(5.1 * z)) + Math.sin(4.2 * z + 1.4 * Math.sin(4.6 * y)) + .8 * Math.sin(5.3 * y + 2 * Math.sin(3.9 * x)) > .6; OFR_TERRA = []; for (let i = 0; i < 2600; i++) { const y = 1 - i / 1299.5, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996, x = Math.cos(a) * r, z = Math.sin(a) * r; if (t(x, y, z)) OFR_TERRA.push(x, y, z); } }
   // cada banco com a sombra já pintada (sombra por quadro pesa no celular)
   const pl = cv._pl = cv._pl || ofrBancos().concat(ONB_BANCOS.filter((b) => !ofrBancos().includes(b))).slice(0, 6).map((id) => { const c = document.createElement('canvas'), m = new Image(); c.width = c.height = 256; m.onload = () => { const x = c.getContext('2d'), f = () => { x.beginPath(); x.moveTo(80, 28); x.arcTo(220, 28, 220, 220, 52); x.arcTo(220, 220, 28, 220, 52); x.arcTo(28, 220, 28, 28, 52); x.arcTo(28, 28, 220, 28, 52); x.closePath(); }; x.save(); x.shadowColor = 'rgba(0,0,40,.75)'; x.shadowBlur = 26; x.shadowOffsetY = 14; f(); x.fillStyle = '#0a1787'; x.fill(); x.restore(); x.save(); f(); x.clip(); x.drawImage(m, 28, 28, 192, 192); x.restore(); f(); x.lineWidth = 3; x.strokeStyle = 'rgba(255,255,255,.34)'; x.stroke(); if (calmo) pinta(2000); }; m.src = `assets/img/inst/pronto/${id}.png`; return c; });
@@ -189,7 +189,7 @@ function ofrPoe(host, fim) {
   fo.addEventListener('submit', (e) => { e.preventDefault(); const cod = fo.elements.cod.value.toUpperCase().replace(/[^A-Z0-9]/g, ''), fam = /^[A-HJKMNP-Z2-9]{8}$/.test(cod); if (!fam && !/^[A-HJKMNP-Z2-9]{6}$/.test(cod)) { onbSom('erro'); fo.elements.cod.select(); return onbNega(fo); } try { sessionStorage.setItem(fam ? 'fp:famConvite' : 'fp:ind', cod); } catch (er) { /* ignora */ } fo.elements.cod.blur(); onbSom('ok'); onbVibra(10); guardado(fam ? 'Família guardada' : 'Indicação guardada'); });
   d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.form) return; const f = b.dataset.f; clearTimeout(trava); if (b.dataset.v) return muda(b.dataset.v, true); if (b.dataset.aba) return vai(b.dataset.aba, true); if (b.dataset.p) { o[o.plano === 'organizacao' ? 'anoOrg' : 'anual'] = b.dataset.p === '1'; onbSom('cor'); onbVibra(6); return muda(o.plano); }
     if (f === 'convite') { b.hidden = true; fo.hidden = false; return fo.elements.cod.focus(); } if (f === 'termos') return openTerms(); if (f === 'restaura') return ofrRestaura(); if (f === 'conta') return ofrMenu(d, b);
-    if (f === 'gratis') { o.teste = o.primeiro = false; if (o.ultima || !pmPode()) return fim('gratis'); o.ultima = true; d.classList.add('para'); return ofrUltima(d, (id) => { if (id !== 'gratis') { o.plano = id; o.anual = false; o.primeiro = id === 'investidor'; } fim(id); }); }
+    if (f === 'gratis') { o.teste = o.primeiro = false; if (o.ultima || !pmPode()) return fim('gratis'); o.ultima = true; ofrUltimaVista(); d.classList.add('para'); return ofrUltima(d, (id) => { if (id !== 'gratis') { o.plano = id; o.anual = false; o.primeiro = id === 'investidor'; } fim(id); }); }
     if (f === 'ok') { o.teste = teste(); o.primeiro = false; o.anual = anoDe(o.plano); fim(o.plano); } });
   return d;
 }
@@ -202,7 +202,10 @@ function ofrMenu(d, b) {
   d.classList.add('para'); vidroLista(b, { ...OFR_VIDRO, host: d, direita: true, rotulo: 'Sua conta', fechou: () => d.classList.toggle('para', d.querySelector('.ofr-rola').scrollTop > 30), ao: (k) => faz[k](),
     itens: [{ v: 'outra', t: 'Entrar em outra conta' }, so && { v: 'loja', t: `Gerenciar assinatura ${so === 'ios' ? 'na Apple' : 'no Google Play'}` }, waLink() && { v: 'zap', t: `Falar com o ${primeiroNome()} no WhatsApp` }, { v: 'apagar', t: 'Excluir conta', perigo: true }].filter(Boolean) });
 }
-// quem toca no X vê, uma vez por conta, a última condição: o 1º mês do Investidor mais barato. Arrastar para baixo = agora não
+// a última condição aparece uma vez só: gravada na hora em que surge (fechar o app no meio não a traz de volta), na conta e no aparelho
+const ofrUltimaViu = () => { try { if (localStorage.getItem('fp:ultVista')) return true; } catch (e) { /* sem armazenamento: vale a da conta */ } return !!S.profile.ultimaVista; };
+function ofrUltimaVista() { try { localStorage.setItem('fp:ultVista', '1'); } catch (e) { /* ok */ } S.profile.ultimaVista = true; touch('profile'); flush('profile'); }
+// quem toca no X vê, uma vez só, a última condição: o 1º mês do Investidor mais barato. Arrastar para baixo = agora não
 function ofrUltima(host, fim) {
   const R$ = (v) => brl(v).replace(/\u00a0/g, ' '), pm = R$(+CFG.precoPrimeiroMes), n = ofrNums().n, u = document.createElement('div'); u.className = 'ofr-ul'; u.setAttribute('role', 'dialog'); u.setAttribute('aria-modal', 'true'); u.setAttribute('aria-label', 'Última condição');
   u.innerHTML = `<i class="veu"></i><i class="sir" aria-hidden="true"></i><section><span class="eu" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><i class="alca" aria-hidden="true"></i><h2>${n ? `${esc(n)}, leve` : 'Leve'} o 1º mês<br>por menos</h2>
@@ -225,9 +228,9 @@ function ofrFecha() { const t = document.querySelector('.ofr-tela'); if (!t || t
 const ofrEsc = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open], .exc')) ofrFecha(); };
 function ofrAbrir(plano) {
   if (document.querySelector('.ofr-tela') || !S.profile) return; const p = S.profile, g = (p.objetivos || [])[0], pl = S.plan && S.plan.settings; try { sessionStorage.setItem('fp:ofr', '1'); } catch (e) { /* ignora */ }
-  OFR_O = { nome: p.apelido || p.nome || '', inst: p.instituicoes || [], renda: p.rendaMensal, metaAporte: pl && pl.metaAporte, patrimonio: p.patrimonioInicial, quero: ONB_QUERO[(p.focos || [])[0]] ? p.focos[0] : g && { imovel: 'casa', viagem: 'viagem', independencia: 'livre', filhos: 'familia' }[g.tipo], plano: OFR_ABAS[plano] ? plano : 'investidor', anual: true, ultima: !!p.ultimaVista };
+  OFR_O = { nome: p.apelido || p.nome || '', inst: p.instituicoes || [], renda: p.rendaMensal, metaAporte: pl && pl.metaAporte, patrimonio: p.patrimonioInicial, quero: ONB_QUERO[(p.focos || [])[0]] ? p.focos[0] : g && { imovel: 'casa', viagem: 'viagem', independencia: 'livre', filhos: 'familia' }[g.tipo], plano: OFR_ABAS[plano] ? plano : 'investidor', anual: true, ultima: ofrUltimaViu() };
   const t = document.createElement('div'); t.className = 'ofr-tela'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-modal', 'true'); t.setAttribute('aria-label', 'Escolha o seu plano'); t.dataset.glassSkip = ''; document.body.append(t); document.documentElement.classList.add('com-ofr'); addEventListener('keydown', ofrEsc); basSom('abre');
-  ofrPoe(t, (id) => { const o = OFR_O; if (p.ultimaVista !== !!o.ultima || !!p.primeiroMes !== !!o.primeiro) { p.ultimaVista = !!o.ultima; p.primeiroMes = !!o.primeiro; touch('profile'); } if (id === 'gratis') { basSom('fecha'); return ofrFecha(); } S.checkoutAnual = !!o.anual; const teste = o.teste && tgPode(); ofrFecha(); if (teste) tgComeca(); else iniciarCheckout(id); });
+  ofrPoe(t, (id) => { const o = OFR_O; if (!!S.profile.primeiroMes !== !!o.primeiro) { S.profile.primeiroMes = !!o.primeiro; touch('profile'); } if (id === 'gratis') { basSom('fecha'); return ofrFecha(); } S.checkoutAnual = !!o.anual; const teste = o.teste && tgPode(); ofrFecha(); if (teste) tgComeca(); else iniciarCheckout(id); });
   if (!onbCalmo()) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); t.querySelector('.ofr-ok').focus({ preventScroll: true });
 }
 // telas que continuam abertas sem plano: a conta, a segurança, a ajuda, os próprios dados (LGPD) e a família de quem foi convidado
