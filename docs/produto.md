@@ -21,7 +21,7 @@ Planejamento financeiro ligado a um assessor real: o mesmo sistema que o cliente
 ## Operating Context
 
 - Página inicial pública leva ao cadastro e a um diagnóstico guiado (patrimônio, sete perguntas de perfil, objetivos).
-- Três planos: Organização (grátis), Investidor e Assessoria (identificador `completo`). Cobrança manual: pagamento pelo link do assessor e liberação na aba Clientes.
+- Três planos: Organizador (R$ 5,49), Investidor e Assessoria (identificador `completo`). Cobrança manual: pagamento pelo link do assessor e liberação na aba Clientes.
 - Importação de extratos CSV/OFX e relatórios da B3; nada é gravado sem prévia.
 - Site estático (HTML, CSS e JS puros, sem build) no GitHub Pages, com Supabase.
 

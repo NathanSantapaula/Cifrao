@@ -14,7 +14,7 @@ O cliente assina pelo app, paga no Mercado Pago e o plano é liberado sozinho, s
 ## Ligar (faça primeiro com as credenciais de TESTE do Mercado Pago)
 1. Rode `supabase/migrations/008_pagamento_automatico.sql` no projeto.
 2. `supabase functions deploy pagamento --no-verify-jwt`
-3. `supabase secrets set MP_ACCESS_TOKEN=... MP_WEBHOOK_SECRET=... SITE_URL=https://... PRECO_INVESTIDOR=54.75 PRECO_COMPLETO=124.75`
+3. `supabase secrets set MP_ACCESS_TOKEN=... MP_WEBHOOK_SECRET=... SITE_URL=https://... PRECO_ORGANIZACAO=5.49 PRECO_INVESTIDOR=54.75 PRECO_COMPLETO=124.75`
 4. No painel do Mercado Pago, em Suas integrações › Webhooks: URL `https://<projeto>.supabase.co/functions/v1/pagamento`, evento "Planos e assinaturas". Copie a chave secreta para `MP_WEBHOOK_SECRET`.
 5. Em `config.js`: `pagamentoAuto: true`.
 6. Teste com um comprador de teste: assinar, aprovar, cancelar. Confira a linha em `assinaturas` (`origem = 'mercadopago'`).

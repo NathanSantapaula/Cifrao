@@ -46,13 +46,13 @@ function nvCenas(plano, D, antes) {
     { k: 'computador', p: 'completo', t: 'Versão para computador', o: 'O painel completo na tela grande, com os mesmos dados do celular.', ir: ['geral', 'inicio', ''] },
   ];
   const org = [
-    { k: 'gastos', p: 'gratis', t: 'Seus gastos no lugar', o: 'Cada gasto com categoria, banco e limite do mês.', ir: ['despesas', 'gastos', ''] },
-    { k: 'sonho', p: 'gratis', t: 'Seus sonhos com data', o: 'Diga o que quer conquistar e veja quanto guardar e quando chega.', ir: ['futuro', 'investir', 'sonhos'] },
-    { k: 'ia', p: 'gratis', t: 'Assistente do seu mês', o: 'Pergunte se uma compra cabe, quanto sobrou ou o que fazer agora.', ir: ['geral', 'inicio', 'ia'] },
+    { k: 'gastos', p: 'organizacao', t: 'Seus gastos no lugar', o: 'Cada gasto com categoria, banco e limite do mês.', ir: ['despesas', 'gastos', ''] },
+    { k: 'sonho', p: 'organizacao', t: 'Seus sonhos com data', o: 'Diga o que quer conquistar e veja quanto guardar e quando chega.', ir: ['futuro', 'investir', 'sonhos'] },
+    { k: 'ia', p: 'organizacao', t: 'Assistente do seu mês', o: 'Pergunte se uma compra cabe, quanto sobrou ou o que fazer agora.', ir: ['geral', 'inicio', 'ia'] },
   ];
   // só o que este plano libera além do que o cliente já tinha (do mais novo para o mais básico)
   const rk = (p) => (p === 'nenhum' ? -1 : PLANOS[E.planoNorm(p)].rank); const de = rk(antes || 'nenhum'), ate = rk(plano);
-  return [['completo', ass], ['investidor', inv], ['gratis', org]].filter(([p]) => rk(p) > de && rk(p) <= ate).flatMap(([, l]) => l);
+  return [['completo', ass], ['investidor', inv], ['organizacao', org]].filter(([p]) => rk(p) > de && rk(p) <= ate).flatMap(([, l]) => l);
 }
 
 function nvIr(c) {

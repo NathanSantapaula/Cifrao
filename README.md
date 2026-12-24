@@ -31,7 +31,7 @@ App e SaaS usam os mesmos dados e os mesmos cálculos: muda só a tela. No celul
 
 ## Planos
 
-| | Organização (grátis) | Investidor | Assessoria |
+| | Organizador (R$ 5,49) | Investidor | Assessoria |
 |---|---|---|---|
 | Orçamento, gastos, entradas e importação de extratos | ✓ | ✓ | ✓ |
 | Investimentos, proventos, patrimônio e carteira | | ✓ | ✓ |

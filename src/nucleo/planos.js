@@ -1,5 +1,5 @@
 /* Planos e permissões por perfil.
-   Três planos (Organização, Investidor, Assessoria) e dois papéis (cliente e consultor).
+   Três planos (Organizador, Investidor, Assessoria) e dois papéis (cliente e consultor).
    A regra fica em E.PLANOS / E.RECURSOS (engine.js, testada); aqui está só a ligação com a tela. */
 'use strict';
 const PLANOS = E.PLANOS;
@@ -11,14 +11,18 @@ const gated = (r) => !temRecurso(r);
 const abaLiberada = (k) => temRecurso(E.ABA_RECURSO[k] || 'fluxo');
 const visibleTabs = () => (S.profile ? S.profile.abas : ABA_KEYS);
 const nomePlano = (id) => PLANOS[E.planoNorm(id)].nome;
-const precoPlano = (id) => (id === 'gratis' ? 0 : id === 'investidor' ? +CFG.precoInvestidor || 0 : +CFG.precoPor || 0);
+const precoPlano = (id) => (id === 'gratis' ? 0 : id === 'organizacao' ? +CFG.precoOrganizacao || 0 : id === 'investidor' ? +CFG.precoInvestidor || 0 : +CFG.precoPor || 0);
+const temAnual = (id) => id !== 'organizacao' && precoPlano(id) > 0; // o Organizador é só mensal
 const precoAnual = (id) => Math.round(precoPlano(id) * (+CFG.pacoteMeses || 12) * (1 - (+CFG.pacoteDesconto || 0)) * 100) / 100; // os 12 meses de uma vez
+const pmPode = () => +CFG.precoPrimeiroMes > 0 && !CFG.pagamentoAuto && (!naLoja() || !!(CFG.loja || {}).primeiroMes) && !(S.user && planoAtual() !== 'gratis') && !tgAtivo(); // 1º mês do Investidor mais barato: última tela da oferta (ofrUltima)
 const precoTxt = (id) => (id === 'gratis' ? 'R$ 0' : naLoja() && lojaPacotes[id] ? lojaPacotes[id].product.priceString : precoPlano(id) > 0 ? brl(precoPlano(id)) : 'Sob consulta');
 const pendente = () => { const ped = S.profile && S.profile.planoSolicitado; return ped && PLANOS[ped].rank > (tgAtivo() ? 0 : PLANOS[planoAtual()].rank) ? ped : null; };
 /* Teste grátis do Investidor (migration 017): dias sem cartão, uma vez por conta; o servidor conta o prazo e recusa a segunda vez.
    S.profile.teste = { fim, viu } só guarda até quando vale e qual aviso já apareceu. Nas lojas quem oferece teste é a própria loja. */
 const tgAtivo = () => !!S.assinatura && S.assinatura.origem === 'teste' && planoAtual() === 'investidor';
 const tgPode = () => +CFG.testeDias > 0 && !naLoja() && !(S.profile && S.profile.teste) && (!S.user || Store.mode === 'local' || (planoAtual() === 'gratis' && !(S.assinatura && S.assinatura.origem === 'teste')));
+const tgMostra = () => (naLoja() ? +CFG.testeDias > 0 && !tgAtivo() : tgPode()); // na loja, o teste é a oferta introdutória do produto anual (docs/lojas.md)
+const semPlano = () => S.screen === 'app' && !S.isAdmin && planoAtual() === 'gratis'; // tem conta e não assina: o Início aparece travado (oferta.js)
 const tgAte = () => { const f = S.profile && S.profile.teste && S.profile.teste.fim; return f ? new Date(f).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' }) : ''; };
 async function tgComeca() {
   let fim = null; try { fim = await Store.comecarTeste(); } catch (e) { return toastAcao('Não deu para começar o teste grátis agora.', 'Tentar de novo', tgComeca); }
@@ -32,7 +36,7 @@ function tgAviso() {
   const k = tgAtivo() ? (h < 49 ? 'quase' : 'comeco') : planoAtual() === 'gratis' && h < 0 ? 'fim' : ''; if (!k || t.viu === k || (k === 'comeco' && t.viu)) return null; t.viu = k; touch('profile');
   return { comeco: { titulo: `Seu teste do ${n} começou`, texto: `Tudo liberado até ${tgAte()}. Toque para ver o que mudou.`, grupo: 'lembrete', ir: () => novidadesAbrir('investidor', '', 'gratis') },
     quase: { titulo: `Seu teste acaba em ${tgAte()}`, texto: `Toque para continuar com o ${n}.`, grupo: 'lembrete', ir: () => iniciarCheckout('investidor') },
-    fim: { titulo: 'Seu teste grátis acabou', texto: `Você voltou para o ${nomePlano('gratis')} e os seus dados continuam aqui. Toque para assinar.`, grupo: 'lembrete', ir: () => iniciarCheckout('investidor') } }[k];
+    fim: { titulo: 'Seu teste grátis acabou', texto: 'Os seus dados continuam aqui. Toque para escolher um plano.', grupo: 'lembrete', ir: () => ofrAbrir('investidor') } }[k];
 }
 function planLabel() {
   if (S.isAdmin) return 'Consultor'; if (Store.mode === 'local') return 'Demonstração';
@@ -41,8 +45,8 @@ function planLabel() {
 function infoPlano(id) {
   const c = primeiroNome(); const ia = CFG.ingestao && CFG.ingestao.iaAtiva;
   return {
-    gratis: { tag: '', resumo: 'Para colocar a casa em ordem.', itens: ['Entradas, conta corrente e despesas', 'Orçamento mensal, mês a mês', 'Importação automática de extratos (CSV e OFX)', 'Diagnóstico de perfil e backup completo'] },
-    investidor: { tag: '', resumo: 'Para quem também investe.', itens: ['Tudo do plano Organização', 'Investimentos, proventos e patrimônio', 'Aba Carteira: onde investir a cada aporte', 'Aportes e proventos direto do extrato', 'Importação de planilhas .xlsx'] },
+    organizacao: { tag: '', resumo: 'Para colocar a casa em ordem.', itens: ['Entradas, conta corrente e despesas', 'Orçamento mensal, mês a mês', 'Importação automática de extratos (CSV e OFX)', 'Diagnóstico de perfil e backup completo'] },
+    investidor: { tag: '', resumo: 'Para quem também investe.', itens: ['Tudo do plano Organizador', 'Investimentos, proventos e patrimônio', 'Aba Carteira: onde investir a cada aporte', 'Aportes e proventos direto do extrato', 'Importação de planilhas .xlsx'] },
     completo: { tag: `Com o ${c}`, resumo: `Planejamento completo com ${CFG.consultor}.`, itens: ['Tudo do plano Investidor', `Assessoria exclusiva com ${CFG.consultor}`, 'Carteira recomendada pelo seu assessor', 'Relatórios avançados para imprimir ou levar à reunião'].concat(ia ? ['Leitura de PDFs e faturas com IA'] : []) },
   }[id];
 }
@@ -62,7 +66,7 @@ function lockedHtml(recurso) {
   return `<div class="locked"><div class="lock-ic">${I.lock}</div><div><h3>${esc(t[0])}: plano ${esc(nomePlano(min))}</h3><p>${esc(t[1])}</p><div class="btn-row"><button class="btn primary" data-act="upgrade" data-plano="${min}">Conhecer o plano ${esc(nomePlano(min))}</button><button class="btn" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div></div></div>`;
 }
 function iniciarCheckout(plano) {
-  plano = plano === 'investidor' ? 'investidor' : 'completo';
+  plano = precoPlano(plano) > 0 ? plano : 'completo';
   if (S.profile && (!S.profile.planoSolicitado || PLANOS[plano].rank > PLANOS[S.profile.planoSolicitado].rank)) { S.profile.planoSolicitado = plano; touch('profile'); }
   S.checkoutPlano = plano; closeAdmin(); S.screen = 'checkout'; render(); if (naLoja()) lojaCarregar();
 }
@@ -114,11 +118,11 @@ function testePainel() {
   const pc = !basSaasLiberado() ? 'O computador (SaaS) é só do plano Assessoria' : basTelaPequena() ? 'Tela estreita: abra numa janela larga' : '';
   const linhas = Object.keys(E.RECURSOS).map((r) => { const min = E.planoNorm(planoMinimoDe(r)); const mudou = t.recursos[r];
     return `<li class="${temRecurso(r) ? 'lib' : ''}"><span><b>${esc(TESTE_NOMES[r] || r)}</b><small>${temRecurso(r) ? 'Liberado' : 'Bloqueado'} no ${esc(nomePlano(pl))}${mudou ? ' · alterado' : ''}</small></span>
-      <span class="teste-seg mini">${['gratis', 'investidor', 'completo'].map((v) => seg('rec', v, nomePlano(v), v === min).replace('data-v', `data-r="${r}" data-v`)).join('')}</span></li>`; }).join('');
+      <span class="teste-seg mini">${['organizacao', 'investidor', 'completo'].map((v) => seg('rec', v, nomePlano(v), v === min).replace('data-v', `data-r="${r}" data-v`)).join('')}</span></li>`; }).join('');
   p.innerHTML = `<header><b>Painel de teste</b><small>Só neste navegador. Não muda nenhuma conta.</small><button type="button" data-t="fecha" aria-label="Fechar">×</button></header>
-    <h4>Plano</h4><div class="teste-seg">${['gratis', 'investidor', 'completo'].map((v) => seg('plano', v, nomePlano(v), v === pl)).join('')}</div>
+    <h4>Plano</h4><div class="teste-seg">${['gratis', 'organizacao', 'investidor', 'completo'].map((v) => seg('plano', v, nomePlano(v), v === pl)).join('')}</div>
     <h4>Versão</h4><div class="teste-seg">${seg('ui', 'basico', 'App (celular)', ui === 'basico')}${seg('ui', 'completo', 'Computador', ui === 'completo', pc)}</div>${pc ? `<p class="teste-n">${esc(pc)}.</p>` : ''}
-    <h4>Telas de compra <small>(simula a compra)</small></h4><div class="teste-seg mini">${[['nenhum>gratis', 'Nada → Organização'], ['nenhum>investidor', 'Nada → Investidor'], ['nenhum>completo', 'Nada → Assessoria'], ['gratis>investidor', 'Organização → Investidor'], ['investidor>completo', 'Investidor → Assessoria']].map(([v, n]) => seg('nv', v, n)).join('')}</div>
+    <h4>Telas de compra <small>(simula a compra)</small></h4><div class="teste-seg mini">${[['nenhum>gratis', 'Nada → Organizador'], ['nenhum>investidor', 'Nada → Investidor'], ['nenhum>completo', 'Nada → Assessoria'], ['gratis>investidor', 'Organizador → Investidor'], ['investidor>completo', 'Investidor → Assessoria']].map(([v, n]) => seg('nv', v, n)).join('')}</div>
     <h4>O que cada plano libera <small>(plano mínimo de cada recurso)</small></h4><ul>${linhas}</ul>
     <div class="teste-ac"><button type="button" data-t="copia">Copiar para o config.js</button><button type="button" data-t="zera">Voltar ao padrão</button></div>`;
 }

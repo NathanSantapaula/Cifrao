@@ -480,7 +480,7 @@ function histAcao(act, ds) {
 }
 
 /* ---------- Segundo gráfico da Visão geral (no lugar de "Orçamento e gastos") ----------
-   Planos com investimentos: constância dos aportes contra a meta mensal. Plano Organização: gastos fixos e variáveis. */
+   Planos com investimentos: constância dos aportes contra a meta mensal. Plano Organizador: gastos fixos e variáveis. */
 function painel2Dados() {
   const C = S.C; const ult = S.year === NOW_Y ? NOW_M : S.year < NOW_Y ? 11 : -1; const mm = C.metaAporteMes || MES.map(() => metaDoAporte()); // meta de cada mês
   const ap = C.aplicado.map((v) => Math.max(0, +v || 0)); const [de, ate] = perIntervalo(); const fim = Math.min(ate, ult); const meses = Math.max(0, fim - de + 1);

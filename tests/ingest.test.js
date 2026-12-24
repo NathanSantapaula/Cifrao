@@ -109,7 +109,7 @@ const hg = pB3[2026].ativos.filter((a) => a.nome === 'HGLG11');
 ok(hg.length === 1 && hg[0].ap[2] === 1605 && hg[0].pr[2] === 11 && pB3[2026].ativos.find((a) => a.nome === 'PETR4').ap[2] === -760 && res.investimentos === 5 && res.proventos === 2, 'B3: aplica no ativo existente, cria os novos, venda reduz aporte');
 r = I.processar(I.parseCSV(csvB3, { anoPadrao: 2026 }), { planos: pB3, ativos: pB3[2026].ativos, permiteInvest: true });
 ok(r.resumo.duplicadas === 7 && r.resumo.incluidas === 0, 'B3: reimportar o mesmo relatório não duplica');
-ok(I.processar(I.parseCSV(csvB3, { anoPadrao: 2026 }), { planos: {}, ativos: [], permiteInvest: false }).resumo.bloqueadas === 7, 'B3: plano Organização vê, mas não importa investimentos');
+ok(I.processar(I.parseCSV(csvB3, { anoPadrao: 2026 }), { planos: {}, ativos: [], permiteInvest: false }).resumo.bloqueadas === 7, 'B3: plano Organizador vê, mas não importa investimentos');
 const neg = I.parseTabela([['Data do Negócio', 'Tipo de Movimentação', 'Mercado', 'Prazo/Vencimento', 'Instituição', 'Código de Negociação', 'Quantidade', 'Preço', 'Valor'],
   [new Date(2026, 4, 6), 'Compra', 'Mercado à Vista', '-', 'XP', 'ITSA4', 100, 10.5, 1050], ['07/05/2026', 'Venda', 'Mercado Fracionário', '-', 'XP', 'PETR4F', 3, 40, 120]], { anoPadrao: 2026 });
 ok(neg.formato === 'b3' && neg.relatorio === 'negociacao' && neg.transacoes[0].data === '2026-05-06' && neg.transacoes[0].valor === -1050 && neg.transacoes[1].valor === 120 && neg.transacoes[1].ativo.nome === 'PETR4', 'B3 negociação em planilha: datas do Excel, fracionário sem F');

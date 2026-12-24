@@ -19,15 +19,19 @@ window.FP_CONFIG = {
   loginSocial: { google: false, apple: false }, // true depois de publicar a Edge Function "pagamento" (docs/pagamento.md): assinatura mensal liberada na hora, sem comprovante
   // App das lojas (compra dentro do app pelo RevenueCat). Chaves públicas do SDK (Project settings > API keys), não são segredo.
   // produtos: começo do id da assinatura em cada loja (o mesmo id na App Store e no Google Play).
-  loja: { chaveIos: '', chaveAndroid: '', produtos: { investidor: 'cifrao_investidor', completo: 'cifrao_assessoria' } },
+  loja: { chaveIos: '', chaveAndroid: '', primeiroMes: false, /* true depois de criar cifrao_investidor_oferta nas lojas (docs/lojas.md) */ produtos: { organizacao: 'cifrao_organizacao', investidor: 'cifrao_investidor', completo: 'cifrao_assessoria' } },
 
-  // Planos: Organização (gratuito), Investidor e Assessoria. O plano Assessoria usa precoPor/precoRegular.
+  // Planos: Organizador, Investidor e Assessoria. Quem não assina entra no app travado. O plano Assessoria usa precoPor/precoRegular.
   precoPor: 124.75,
   precoRegular: 324.99,
+  precoOrganizacao: 5.49,
+  precoPrimeiroMes: 19.9, // 1º mês do Investidor na última tela da oferta (quem toca no X), uma vez por conta; depois vale o preço normal. 0 desliga
+  paymentUrlPrimeiroMes: '', // link de R$ 19,90. Vazio: a pessoa pede pelo WhatsApp
   precoInvestidor: 54.75, // ex.: 49.9. Vazio mostra "Sob consulta" no site
-  testeDias: 7, // dias grátis do Investidor, sem cartão e uma vez por conta (migration 017, que também tem os 7 dias); 0 desliga
+  testeDias: 7, // dias grátis do Investidor anual, sem cartão e uma vez por conta (migration 017, que também tem os 7 dias); 0 desliga
   pacoteMeses: 12, pacoteDesconto: 1 / 6, // anual: 2 meses grátis. Na cobrança automática, ponha os mesmos valores em PACOTE_MESES e DESCONTO_PACOTE
-  paymentUrlAnual: { investidor: '', completo: '' }, // links de pagamento do anual (R$ 547,50 e R$ 1.247,50). Vazio: a pessoa pede o link pelo WhatsApp
+  paymentUrlOrganizacao: '', // link do mensal de R$ 5,49. Vazio: a pessoa pede pelo WhatsApp
+  paymentUrlAnual: { investidor: '', completo: '' }, // links do anual (R$ 547,50 e R$ 1.247,50). Vazio: a pessoa pede o link pelo WhatsApp
 
   // Seção "Quem cuida do seu planejamento" na página inicial. Campos vazios simplesmente não aparecem.
   // foto: caminho da sua foto (PNG com o fundo recortado fica melhor; JPG também funciona). Ex.: 'assets/img/nathan.png'
@@ -75,9 +79,9 @@ window.FP_CONFIG = {
   // assistente do App com IA (Edge Function supabase/functions/assistente, Gemini Flash gratuito); desligado, ele responde só no aparelho
   assistente: { iaAtiva: true, funcao: 'assistente' },
 
-  // Troca o plano mínimo de um recurso. Exemplo: recursos: { carteira: 'completo', importar: 'gratis' }
+  // Troca o plano mínimo de um recurso. Exemplo: recursos: { carteira: 'completo', importar: 'organizacao' }
   // Recursos: ingestao, orcamento, backup, investimentos, proventos, patrimonio, carteira, ingestao_invest, importar, open_finance,
-  //           carteira_recomendada, relatorios, ia_pdf, visao_consultor. Planos: gratis, investidor, completo.
+  //           carteira_recomendada, relatorios, ia_pdf, visao_consultor. Planos: organizacao, investidor, completo.
   recursos: {},
 
   // Avatares próprios (opcional). Somam-se à coleção desenhada do Meu perfil. Coloque as imagens (quadradas, 320 px ou mais)

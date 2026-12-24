@@ -6,12 +6,12 @@
 // API (nunca confia no corpo) e grava em public.assinaturas_origens; um gatilho no banco recalcula o plano da conta.
 // Publicar SEM checar o JWT (o Mercado Pago chama sem login; "assinar" e "pacote" conferem o login aqui dentro):
 //   supabase functions deploy pagamento --no-verify-jwt
-// Segredos: MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, SITE_URL, PRECO_INVESTIDOR, PRECO_COMPLETO (mensal) e, opcionais,
+// Segredos: MP_ACCESS_TOKEN, MP_WEBHOOK_SECRET, SITE_URL, PRECO_ORGANIZACAO, PRECO_INVESTIDOR, PRECO_COMPLETO (mensal) e, opcionais,
 //           PACOTE_MESES (padrão 12) e DESCONTO_PACOTE (0 a 0.5; padrão 0). O preço vem daqui, nunca do app.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const PLANOS = new Set(['investidor', 'completo']);
+const PLANOS = new Set(['organizacao', 'investidor', 'completo']);
 const MES = 30 * 864e5;
 
 // assinatura mensal -> linha da origem mp_mensal. external_reference = "<user_id>:<plano>".
@@ -102,7 +102,7 @@ Deno.serve(async (req) => {
   if (!u?.user) return json({ erro: 'login' }, 401);
   if (sem2fa(u.user, jwt)) return json({ erro: '2fa' }, 401);
   const plano = String(corpo?.plano); if (!PLANOS.has(plano)) return json({ erro: 'plano' }, 400);
-  const mensal = Number(Deno.env.get(plano === 'completo' ? 'PRECO_COMPLETO' : 'PRECO_INVESTIDOR'));
+  const mensal = Number(Deno.env.get(`PRECO_${plano.toUpperCase()}`));
   if (!(mensal > 0)) return json({ erro: 'preco' }, 500);
   const nome = plano === 'completo' ? 'Plano Assessoria' : 'Plano Investidor';
   // assinatura pela loja ativa: não abre outra cobrança no site (o cliente pagaria duas vezes)

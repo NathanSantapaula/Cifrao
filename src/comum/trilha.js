@@ -34,7 +34,7 @@ const trilhaAnel = (f, r, w) => { const c = 2 * Math.PI * r; return `<svg class=
 // chamada no fim de cada render(): põe, atualiza ou tira a pílula; comemora missões novas; abre a jornada na primeira vez
 function trilhaSync() {
   const T = S.profile ? trilhaDados() : null; let el = document.getElementById('trj-pilula');
-  if (!T || !trilhaMostrar(T) || (modoBasico() && ((S.basPilha || []).length || basAba() !== 'inicio'))) { if (el) el.remove(); return; }
+  if (!T || semPlano() || !trilhaMostrar(T) || (modoBasico() && ((S.basPilha || []).length || basAba() !== 'inicio'))) { if (el) el.remove(); return; }
   const p = S.profile; const vistas = p.trilhaVistas || []; const novas = T.itens.filter((i) => i.feito && !vistas.includes(i.id)).map((i) => i.id);
   if (!el) { el = document.createElement('button'); el.id = 'trj-pilula'; el.type = 'button'; el.dataset.act = 'trilha-abrir'; document.body.append(el); }
   el.className = `trj-pil${modoBasico() ? '' : ' pc'}${novas.length ? ' nova' : ''}${T.completa ? ' completa' : ''}`;

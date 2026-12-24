@@ -1,12 +1,12 @@
 // Supabase Edge Function: loja  (MODELO: revise, publique e teste antes de ligar em produção)
 // Recebe o webhook do RevenueCat (compras dentro do app na App Store e no Google Play) e grava o plano em public.assinaturas.
-// O app usa o id do usuário do Supabase como App User ID no RevenueCat; os ids dos direitos são os dos planos: investidor, completo.
+// O app usa o id do usuário do Supabase como App User ID no RevenueCat; os ids dos direitos são os dos planos: organizacao, investidor, completo.
 // Publicar SEM checar o JWT do Supabase (quem chama é o RevenueCat): supabase functions deploy loja --no-verify-jwt
 // Segredo: supabase secrets set REVENUECAT_WEBHOOK_AUTH=<o mesmo texto do campo Authorization do webhook no RevenueCat>
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const RANK: Record<string, number> = { investidor: 1, completo: 2 };
+const RANK: Record<string, number> = { organizacao: 1, investidor: 2, completo: 3 };
 // eventos que deixam o direito ativo; EXPIRATION tira. Os demais (CANCELLATION = só desligou a renovação) não mudam nada.
 const ATIVA = new Set(['INITIAL_PURCHASE', 'RENEWAL', 'PRODUCT_CHANGE', 'UNCANCELLATION', 'NON_RENEWING_PURCHASE', 'TRANSFER']);
 

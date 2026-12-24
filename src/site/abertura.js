@@ -110,7 +110,7 @@ function abAnos() {
 // chamada a cada desenho do app: abre só uma vez por sessão, para quem tem patrimônio
 function aberturaTalvez() {
   // no App (celular), entra no Início sem tela empilhada; no SaaS, na Visão geral
-  if (AB || S.screen !== 'app' || (modoBasico() ? basAba() !== 'inicio' || (S.basPilha || []).length : S.view !== 'geral') || !aberturaPode()) return;
+  if (AB || semPlano() || S.screen !== 'app' || (modoBasico() ? basAba() !== 'inicio' || (S.basPilha || []).length : S.view !== 'geral') || !aberturaPode()) return;
   if (E.diasDeConta(S.profile && S.profile.criadoEm) < 30) return; // o globo abre sozinho só depois do 1º mês: é recompensa, não susto
   const op = abOpcoes(); if (!op.ligada) return;
   // "sessao": uma vez cada vez que o site é aberto; "dia": só na primeira entrada do dia

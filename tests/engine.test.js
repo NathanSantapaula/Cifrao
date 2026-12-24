@@ -98,10 +98,10 @@ ok(Math.abs(CL.despesas[2] - 530.5) < 1e-9 && CL.lancQtd[2] === 2 && Math.abs(E.
 planoL.despesas[0].baixas = { '2027-2': true }; CL = E.compute(planoL, {});
 ok(Math.abs(CL.despesas[2] - 130.5) < 1e-9 && CL.despesas[3] === 400, 'baixa tira o previsto só do mês realizado');
 ok(Math.abs(CL.despCat.variavel[2] - 130.5) < 1e-9, 'gasto por categoria soma os lançamentos');
-ok(E.planoPermite('gratis', 'orcamento') && !E.planoPermite('gratis', 'carteira') && E.planoPermite('investidor', 'carteira') && !E.planoPermite('investidor', 'relatorios') && E.planoPermite('completo', 'ia_pdf') && E.planoPermite('qualquer', 'fluxo') && !E.planoPermite('qualquer', 'investimentos'), 'matriz de planos: gratuito, investidor e assessoria');
+ok(E.planoPermite('organizacao', 'orcamento') && !E.planoPermite('organizacao', 'carteira') && !E.planoPermite('gratis', 'orcamento') && E.planoPermite('gratis', 'backup') && E.planoPermite('investidor', 'carteira') && !E.planoPermite('investidor', 'relatorios') && E.planoPermite('completo', 'ia_pdf') && !E.planoPermite('qualquer', 'fluxo') && !E.planoPermite('qualquer', 'investimentos'), 'matriz de planos: sem plano só o backup; organização, investidor e assessoria');
 { const gi = E.gastosPorInst([{ valor: 100, inst: 'nubank' }, { valor: 50.5, inst: 'itau' }, { valor: 20, inst: 'nubank' }, { valor: -30, inst: 'nubank' }, { valor: 10 }]);
   ok(gi.length === 3 && gi[0].k === 'nubank' && gi[0].v === 120 && gi[1].k === 'itau' && gi[2].k === '' && gi[2].v === 10, 'gastos por instituição: soma só valores positivos, maior primeiro'); }
-ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('qualquer') === 'basico' && E.interfaceDe('investidor') === 'completo' && E.interfaceDe('completo', 'basico') === 'basico' && E.interfaceDe('investidor', 'basico', false) === 'completo' && E.planoPermite('gratis', 'aporte_simples'), 'interface: gratuito só no Básico, pagantes escolhem');
+ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizacao', 'completo') === 'basico' && E.interfaceDe('qualquer') === 'basico' && E.interfaceDe('investidor') === 'completo' && E.interfaceDe('completo', 'basico') === 'basico' && E.interfaceDe('investidor', 'basico', false) === 'completo' && E.planoPermite('organizacao', 'aporte_simples'), 'interface: sem plano e Organização só no App; os outros escolhem');
 
 // --- análise de investimentos e proventos
 {

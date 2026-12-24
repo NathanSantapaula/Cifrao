@@ -501,23 +501,25 @@
 
   /* ---------- planos e permissões ---------- */
   const PLANOS = {
-    gratis: { id: 'gratis', rank: 0, nome: 'Organização', slogan: 'Fluxo de caixa simples' },
-    investidor: { id: 'investidor', rank: 1, nome: 'Investidor', slogan: 'Organização mais investimentos' },
-    completo: { id: 'completo', rank: 2, nome: 'Assessoria', slogan: 'Ecossistema com o seu assessor' },
+    gratis: { id: 'gratis', rank: 0, nome: 'Sem plano', slogan: 'O app aparece travado até escolher um plano' }, // o id fica por causa do banco: é quem tem conta e não assina
+    organizacao: { id: 'organizacao', rank: 1, nome: 'Organizador', slogan: 'Fluxo de caixa simples' },
+    investidor: { id: 'investidor', rank: 2, nome: 'Investidor', slogan: 'Organizador mais investimentos' },
+    completo: { id: 'completo', rank: 3, nome: 'Assessoria', slogan: 'Ecossistema com o seu assessor' },
   };
   // recurso -> plano mínimo que o libera
   const RECURSOS = {
-    fluxo: 'gratis', orcamento: 'gratis', ingestao: 'gratis', backup: 'gratis',
+    backup: 'gratis', // baixar os próprios dados é direito do titular (LGPD): vale até sem plano
+    fluxo: 'organizacao', orcamento: 'organizacao', ingestao: 'organizacao',
     investimentos: 'investidor', proventos: 'investidor', patrimonio: 'investidor', carteira: 'investidor', ingestao_invest: 'investidor', importar: 'investidor', open_finance: 'investidor',
     carteira_recomendada: 'completo', relatorios: 'completo', ia_pdf: 'completo', visao_consultor: 'completo', familia: 'completo',
-    aporte_simples: 'gratis', // registrar aporte no modo Básico (o Básico é a tela do plano gratuito)
+    aporte_simples: 'organizacao', // registrar aporte no App
   };
   const ABA_RECURSO = { geral: 'fluxo', rendas: 'fluxo', despesas: 'fluxo', inv: 'investimentos', pro: 'proventos', cart: 'carteira', relatorio: 'relatorios' };
   const planoNorm = (p) => (PLANOS[p] ? p : 'gratis');
   const planoPermite = (plano, recurso) => !RECURSOS[recurso] || PLANOS[planoNorm(plano)].rank >= PLANOS[RECURSOS[recurso]].rank;
   const planoMinimo = (recurso) => RECURSOS[recurso] || 'gratis';
-  // interface do painel: o plano gratuito vê só o Básico; pagantes escolhem (perfil.interface), se o Básico estiver liberado para eles
-  const interfaceDe = (plano, escolha, pagantesBasico) => (planoNorm(plano) === 'gratis' || (pagantesBasico !== false && escolha === 'basico') ? 'basico' : 'completo');
+  // interface do painel: sem plano ou no Organizador, só o App; Investidor e Assessoria escolhem (perfil.interface), se o Básico estiver liberado para eles
+  const interfaceDe = (plano, escolha, pagantesBasico) => (PLANOS[planoNorm(plano)].rank < PLANOS.investidor.rank || (pagantesBasico !== false && escolha === 'basico') ? 'basico' : 'completo');
 
   /* ---------- Análise de investimentos e proventos (métricas de estudo) ----------
      itens: [{ nome, tipo, classe, valor (posição atual), ap[12], pr[12] }]

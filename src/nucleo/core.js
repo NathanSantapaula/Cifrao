@@ -158,7 +158,7 @@ async function entrar(user) {
   if (d.perfil) S.profile = hydrateProfile(d.perfil);
   else {
     S.profile = hydrateProfile({ nome: user.nome, email: user.email, whatsapp: user.whatsapp, consentimento: { versao: POLITICA_VERSAO, em: new Date().toISOString() }, politicaVista: POLITICA_VERSAO, criadoEm: new Date().toISOString() });
-    try { const pl = localStorage.getItem('fp:plano'); if (pl === 'completo' || pl === 'investidor') { S.profile.planoSolicitado = pl; localStorage.removeItem('fp:plano'); } } catch (e) { /* ignora */ }
+    try { const pl = localStorage.getItem('fp:plano'); if (precoPlano(pl) > 0) { S.profile.planoSolicitado = pl; localStorage.removeItem('fp:plano'); } } catch (e) { /* ignora */ }
     touch('profile');
   }
   // ano em que o patrimônio do diagnóstico foi informado; contas antigas usam o primeiro ano que já tinham (o cálculo não muda)
@@ -258,8 +258,8 @@ function initOb() {
 }
 // grava o onboarding no perfil e no plano do ano; com um plano pago escolhido, a próxima tela é o pagamento. Quem chama desenha (render) e salva (flush)
 function finishOb(quer) {
-  const o = S.ob; const teste = quer === 'investidor' && o.teste && tgPode(); S.checkoutAnual = !!o.anual;
-  Object.assign(S.profile, { nome: o.nome.trim(), anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
+  const o = S.ob; const teste = quer === 'investidor' && o.teste && o.anual && tgPode(); S.checkoutAnual = !!o.anual;
+  Object.assign(S.profile, { primeiroMes: !!o.primeiro, ultimaVista: !!o.ultima, nome: o.nome.trim(), anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
     objetivos: S.profile.objetivos || [], instituicoes: o.inst && o.inst.length ? o.inst.slice() : S.profile.instituicoes || [], focos: o.focos || [], trava: o.trava || '', gastosMes: +o.gastos || 0, compromisso: o.firmou || null,
     retornoAnual: ONB_RET, onboarded: true, tourPendente: true, bvPronto: basInterface() === 'basico' }); // conta nova: tour de boas-vindas na primeira entrada
   S.profile.objetivoFoco = S.profile.objetivos[0] ? S.profile.objetivos[0].id : null; objSalvar();
@@ -268,7 +268,7 @@ function finishOb(quer) {
   try { localStorage.removeItem('fp:diag'); } catch (e) { /* ignora */ }
   S.ob = null; S.view = 'geral'; S.screen = 'app';
   if (teste) { tgComeca(); return; } // 7 dias sem cartão: entra direto no app
-  if (quer === 'investidor' || quer === 'completo') { S.profile.planoSolicitado = quer; S.checkoutPlano = quer; S.screen = 'checkout'; if (naLoja()) lojaCarregar(); }
+  if (precoPlano(quer) > 0) { S.profile.planoSolicitado = quer; S.checkoutPlano = quer; S.screen = 'checkout'; if (naLoja()) lojaCarregar(); }
 }
 
 /* ---------- avisos ---------- */

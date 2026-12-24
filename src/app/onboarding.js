@@ -223,7 +223,7 @@ function onbMonta() {
     <main class="onb-m"><div class="onb-fala" role="log" aria-live="polite"></div><div class="onb-sob"></div><div class="onb-uso"></div></main><button type="button" class="onb-vt">Voltar</button><i class="bv-topo" aria-hidden="true"></i>`;
   const q = (s) => el.querySelector(s); ONB = { el, ob: S.ob, vez: 0, cena: ONB_NADA, fala: q('.onb-fala'), sob: q('.onb-sob'), uso: q('.onb-uso'), cel: q('.onb-celp'), toque: null, tecla: (e) => { if (e.key === 'Escape' && ONB && !(typeof BVM !== 'undefined' && BVM)) onbVolta(); } };
   document.addEventListener('keydown', ONB.tecla); q('.onb-vt').addEventListener('click', () => onbVolta()); let g = null;
-  el.addEventListener('pointerdown', (e) => { g = e.target.closest('.onb-tr, input, .onb-selo, .ofr-palco') ? null : { x: e.clientX, y: e.clientY }; }); el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ONB.cena.ponteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); });
+  el.addEventListener('pointerdown', (e) => { g = e.target.closest('.onb-tr, input, .onb-selo, .ofr') ? null : { x: e.clientX, y: e.clientY }; }); el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ONB.cena.ponteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); });
   el.addEventListener('pointerup', (e) => { if (!g || !ONB) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null; if (dx > 90 && Math.abs(dy) < 50) return onbVolta(); if (Math.hypot(dx, dy) > 12 || e.target.closest('button, input, label')) return; if (ONB.toque) return ONB.toque(); ONB.cena.salta(.6); onbSom('cifrao'); });
 }
 // o botão das boas-vindas cresce até virar o onboarding; a cena antiga fica embaixo até ele cobrir tudo

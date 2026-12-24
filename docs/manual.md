@@ -57,7 +57,7 @@ Não rode o `schema.sql` de novo. Cole no SQL Editor apenas `supabase/migrations
 
 ## 3. Os três planos
 
-| Recurso | Organização (grátis) | Investidor | Assessoria |
+| Recurso | Organizador (R$ 5,49) | Investidor | Assessoria |
 |---|---|---|---|
 | Visão geral, rendas, conta corrente por mês, despesas, orçamento | sim | sim | sim |
 | Importar extrato CSV/OFX (despesas e rendas) | sim | sim | sim |
@@ -131,7 +131,7 @@ No card do patrimônio, ao lado de "Histórico", o botão **E se?** abre o **Sim
 - o gráfico com o cenário atual tracejado, a simulação e a linha do objetivo;
 - quanto do valor da meta sai do bolso e quanto vem dos juros.
 
-"Usar como minha meta de aporte" grava o novo aporte no planejamento do ano (com Desfazer). O cenário simulado não é salvo: vale só enquanto a página está aberta. O retorno é constante e hipotético, sem inflação, impostos ou taxas, e o card avisa isso. No plano Organização, que não acompanha patrimônio, o simulador não aparece.
+"Usar como minha meta de aporte" grava o novo aporte no planejamento do ano (com Desfazer). O cenário simulado não é salvo: vale só enquanto a página está aberta. O retorno é constante e hipotético, sem inflação, impostos ou taxas, e o card avisa isso. No plano Organizador, que não acompanha patrimônio, o simulador não aparece.
 
 ### Tela de abertura
 
@@ -154,7 +154,7 @@ Widgets disponíveis: Patrimônio estimado (ou Sobra para investir), Objetivos, 
 
 ### Constância dos aportes
 
-No lugar do antigo gráfico "Orçamento e gastos", que repetia o indicador de orçamento do topo, a Visão geral mostra a **Constância dos aportes**: o dinheiro novo investido em cada mês (sem contar proventos reinvestidos), comparado com a meta mensal. Abaixo do gráfico aparecem os meses na meta (por exemplo, 9 de 10), a sequência atual de meses na meta e a média por mês. Sem meta definida, mostra os meses com aporte e um atalho para definir a meta. No plano Organização, que não acompanha investimentos, o espaço mostra **Gastos fixos e variáveis** mês a mês e o peso dos gastos fixos.
+No lugar do antigo gráfico "Orçamento e gastos", que repetia o indicador de orçamento do topo, a Visão geral mostra a **Constância dos aportes**: o dinheiro novo investido em cada mês (sem contar proventos reinvestidos), comparado com a meta mensal. Abaixo do gráfico aparecem os meses na meta (por exemplo, 9 de 10), a sequência atual de meses na meta e a média por mês. Sem meta definida, mostra os meses com aporte e um atalho para definir a meta. No plano Organizador, que não acompanha investimentos, o espaço mostra **Gastos fixos e variáveis** mês a mês e o peso dos gastos fixos.
 
 ### Linha do tempo de todos os anos
 
@@ -165,7 +165,7 @@ No card principal da Visão geral, o botão discreto "Histórico" abre a **Evolu
 - **Tabela ano a ano:** com a variação de entradas e de gastos entre anos completos.
 - **Para estudar:** a renda cresceu mais rápido que os gastos? Qual foi o melhor ano de poupança e o de maior aporte? Avisa também quando há anos faltando ou patrimônio inicial definido à mão.
 - **Só um ano cadastrado:** aparece uma linha do tempo ilustrada com o botão "Registrar" do ano anterior, que cria o ano com a mesma estrutura.
-- **Plano Organização:** mostra só renda, gastos e sobra.
+- **Plano Organizador:** mostra só renda, gastos e sobra.
 
 **Âncora do patrimônio.** O patrimônio informado no diagnóstico vale para o início do ano em que foi informado (`patrimonioAno` no perfil). Os anos seguintes somam os aportes, e os anos anteriores, cadastrados depois, descontam os aportes até lá. Assim, registrar 2024 e 2025 depois de começar em 2026 não aumenta o patrimônio de hoje. Contas que já existiam usam o primeiro ano que tinham, e os números delas não mudam. O cálculo está em `E.ctxAno`, usado pelo painel, pelo relatório e pela linha do tempo.
 
@@ -299,7 +299,7 @@ O site **não processa pagamentos**. O fluxo é:
 
 1. O cliente se cadastra, faz o diagnóstico e escolhe o plano. O pedido aparece para você na aba **Clientes** ("Solicitou").
 2. Ele paga pelo seu link (`paymentUrl`) e envia o comprovante por WhatsApp ou e-mail.
-3. Você confirma o pagamento e, na aba **Clientes**, troca o plano dele (Organização, Investidor ou Assessoria). Só você consegue fazer essa troca (regra do banco).
+3. Você confirma o pagamento e, na aba **Clientes**, troca o plano dele (Organizador, Investidor ou Assessoria). Só você consegue fazer essa troca (regra do banco).
 
 Para automatizar (pagamento aprova, plano libera sozinho), crie uma Edge Function que receba o webhook do seu meio de pagamento e grave em `assinaturas` com a chave `service_role`. Isso fica fora deste pacote.
 
@@ -312,7 +312,7 @@ Para automatizar (pagamento aprova, plano libera sozinho), crie uma Edge Functio
 ## 13. Privacidade e LGPD
 
 - Cada cliente só lê e grava os próprios dados (RLS).
-- Com o plano **Organização** ou **Investidor**, você, como consultor, enxerga apenas nome, contato, plano e o resultado do diagnóstico. Com a **Assessoria** ativa, você passa a ver o planejamento do cliente (para montar a carteira recomendada e o relatório). Deixe isso claro na contratação.
+- Com o plano **Organizador** ou **Investidor**, você, como consultor, enxerga apenas nome, contato, plano e o resultado do diagnóstico. Com a **Assessoria** ativa, você passa a ver o planejamento do cliente (para montar a carteira recomendada e o relatório). Deixe isso claro na contratação.
 - O texto de "Termos e privacidade" (`src/comum/ui.js`, função `openTerms`) é genérico: **revise com seu jurídico/compliance** antes de divulgar, incluindo o tratamento de dados por IA, as frases de aviso da página inicial e a comunicação de assessoria de investimentos.
 - O questionário de perfil é simplificado e não substitui a análise de adequação (suitability).
 

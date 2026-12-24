@@ -102,8 +102,8 @@ function basPerfil() {
     pfLi(basIr('pf-2fa'), PF_IC.escudo, 'Verificação em duas etapas', mfa),
     pfLi('', PF_IC.privacidade, 'Esconder valores', 'Mostra •••• até tocar no olho', sw('bas-cf-priv', S.privado, 'Esconder valores'))
   ]) + pfG('Assinatura', [
-    pfLi(basIr('pf-plano'), PF_IC.coroa, 'Plano', `${esc(nomePlano(planoAtual()))} · ${Store.mode === 'local' ? 'demonstração' : S.isAdmin ? 'acesso total' : ped ? `${esc(nomePlano(ped))} em análise` : tg ? `<span class="pp-ok">teste até ${tgAte()}</span>` : pago ? '<span class="pp-ok">ativo</span>' : 'gratuito'}`),
-    pago && !S.isAdmin ? pfLi('data-act="pf-gerenciar"', PF_IC.ciclo, 'Gerenciar assinatura', pfOndeAssina()) : pfLi('data-act="upgrade" data-plano="' + (planoAtual() === 'gratis' || tg ? 'investidor' : 'completo') + '"', PF_IC.sobe, tg ? `Continuar com o ${esc(nomePlano('investidor'))}` : 'Ver os planos', tg ? 'Assine antes do teste acabar' : 'Compare o que cada plano libera'),
+    pfLi(basIr('pf-plano'), PF_IC.coroa, 'Plano', `${esc(nomePlano(planoAtual()))} · ${Store.mode === 'local' ? 'demonstração' : S.isAdmin ? 'acesso total' : ped ? `${esc(nomePlano(ped))} em análise` : tg ? `<span class="pp-ok">teste até ${tgAte()}</span>` : pago ? '<span class="pp-ok">ativo</span>' : 'escolha um para destravar'}`),
+    pago && !S.isAdmin ? pfLi('data-act="pf-gerenciar"', PF_IC.ciclo, 'Gerenciar assinatura', pfOndeAssina()) : pfLi('data-act="upgrade" data-plano="' + (PLANOS[planoAtual()].rank < PLANOS.investidor.rank || tg ? 'investidor' : 'completo') + '"', PF_IC.sobe, tg ? `Continuar com o ${esc(nomePlano('investidor'))}` : 'Ver os planos', tg ? 'Assine antes do teste acabar' : 'Compare o que cada plano libera'),
     pago && !S.isAdmin ? pfLi(basIr('pf-cancelar'), PF_IC.xcirc, 'Cancelar assinatura', 'Responder é opcional', null, 'pp-cancela') : ''
   ]);
   // 4. Ajuda e Informações do app
@@ -277,11 +277,11 @@ function basTela2fa() { return pfDet('Verificação em duas etapas', `${Store.mo
 
 /* ---------- 3. assinatura ---------- */
 function basTelaPlanoPf() {
-  const id = planoAtual(); const prox = id === 'gratis' ? 'investidor' : id === 'investidor' ? 'completo' : '';
+  const id = planoAtual(); const prox = PLANOS[id].rank < PLANOS.investidor.rank ? 'investidor' : id === 'investidor' ? 'completo' : '';
   const it = (x) => pfLi('', PF_IC.escudo, esc(x), '', '');
   // o cartão já diz o que o plano tem (ou o que o próximo libera); aqui embaixo, só o que falta do plano de agora
   return pfDet('Plano', `${basPlanoCard()}
-    ${prox ? pfG(`O ${esc(nomePlano(id))} já tem`, infoPlano(id).itens.slice(0, 4).map((x) => it(x, true))) : ''}
+    ${prox && id !== 'gratis' ? pfG(`O ${esc(nomePlano(id))} já tem`, infoPlano(id).itens.slice(0, 4).map((x) => it(x, true))) : ''}
     ${pfG('', [typeof naLoja === 'function' && naLoja() ? pfLi('data-act="loja-restaurar"', PF_IC.ciclo, 'Restaurar compras', 'Já assinou pela loja com esta conta?') : '', pfLi('data-act="contact"', PF_IC.suporte, `Falar com o ${esc(primeiroNome())}`, 'Dúvidas sobre o plano')])}`);
 }
 const PF_MOTIVOS = ['Está caro para mim', 'Não uso o bastante', 'Faltou algo que eu precisava', 'Achei difícil de usar', 'Vou usar outro app', 'Outro motivo'];

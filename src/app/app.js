@@ -15,7 +15,7 @@ const basInterface = () => !basSaasLiberado() || basTelaPequena() ? 'basico' : E
 const modoBasico = () => S.screen === 'app' && !!S.profile && basInterface() === 'basico';
 try { matchMedia('(max-width: 900px)').addEventListener('change', () => { if (S.screen === 'app') render(); }); } catch (e) { /* navegador antigo */ }
 const basEscolhe = () => BASICO_PAGANTES && basSaasLiberado() && !basTelaPequena(); // pagantes e o consultor escolhem a versão
-const BAS_NOMES = { basico: 'App', completo: 'SaaS' }; // nomes das duas versões na tela: App (celular; no gratuito, a única) e SaaS (o painel completo)
+const BAS_NOMES = { basico: 'App', completo: 'SaaS' }; // nomes das duas versões na tela: App (celular; no Organizador, a única) e SaaS (o painel completo)
 // seletor dos dois modos: Perfil do Simples, página inicial do painel e o Mais do celular no Completo (só para quem pode escolher)
 const basTrocaHtml = () => { const v = basInterface();
   return `<div class="seg bas-troca" role="group" aria-label="Versão do Cifrão">${['basico', 'completo'].map((k) => `<button${v === k ? ' class="on"' : ''} data-act="bas-ui" data-v="${k}" aria-pressed="${v === k}">${BAS_NOMES[k]}</button>`).join('')}</div>`; };
@@ -321,6 +321,7 @@ const basSumiu = () => basDet('Não encontrado', basCard(basVazio('Este item nã
 document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="bas-tinta" color-interpolation-filters="sRGB"><feFlood/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>');
 /* ---------- navegação: pilha de telas ligada ao histórico do navegador ---------- */
 function basAbrir(t, o) {
+  if (semPlano() && !ofrLivre(t)) return ofrAbrir(); // sem plano: a oferta no lugar da tela
   if (t === 'periodo') { basPeriodoPop(); return; }
   if (t === 'gasto-ver' && o && o.id) { basGastoPop(o.id, o.op === 'conta', o.modo); return; }
   if (document.querySelector('.bas-gp')) { document.querySelector('.bas-gp').remove(); }
@@ -1271,7 +1272,7 @@ function basCartoes3d() {
 }
 // uma vez por sessão, no Início: a retrospectiva do mês que passou (até o dia 7, uma vez por mês) ou a conquista de um marco novo da sequência
 function basSurpresas() {
-  if (S.basSurpresa || (typeof AB !== 'undefined' && AB) || (S.basPilha || []).length || basAba() !== 'inicio' || !S.profile || S.year !== NOW_Y) return; S.basSurpresa = true;
+  if (semPlano() || S.basSurpresa || (typeof AB !== 'undefined' && AB) || (S.basPilha || []).length || basAba() !== 'inicio' || !S.profile || S.year !== NOW_Y) return; S.basSurpresa = true;
   const chave = `${NOW_Y}-${NOW_M}`; const dia = new Date().getDate();
   if (NOW_M > 0 && dia <= 7 && S.profile.retroVista !== chave) { S.profile.retroVista = chave; touch('profile'); setTimeout(() => basAbrir('retro', { id: NOW_M - 1 }), 900); return; }
   const sk = basSemanaChave(new Date(Date.now() - (new Date().getDay() === 1 ? 864e5 : 0))); const dw = new Date().getDay();
@@ -4724,7 +4725,7 @@ function basTelaConfigSeg() {
 }
 // seu plano no Perfil: o nome em destaque e, abaixo, o próximo passo (o que o plano de cima libera) ou o que o seu já tem
 function basPlanoCard() {
-  const id = planoAtual(); const ped = pendente(); const demo = Store.mode === 'local'; const topo = id === 'completo'; const prox = id === 'gratis' ? 'investidor' : 'completo';
+  const id = planoAtual(); const ped = pendente(); const demo = Store.mode === 'local'; const topo = id === 'completo'; const prox = PLANOS[id].rank < PLANOS.investidor.rank ? 'investidor' : 'completo';
   const tg = tgAtivo(); const st = demo ? 'Demonstração' : S.isAdmin ? 'Acesso total' : tg && !ped ? `Teste até ${tgAte()}` : ped ? `${nomePlano(ped)} em análise` : 'Ativo';
   const itens = (topo ? infoPlano('completo').itens.slice(1, 4) : infoPlano(prox).itens.slice(1, 4));
   const it = (x) => `<li><span aria-hidden="true">${topo ? I_CF.ok : I.plus}</span>${esc(x)}</li>`;

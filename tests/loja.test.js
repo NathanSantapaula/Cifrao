@@ -5,6 +5,7 @@ const trecho = ts.slice(ts.indexOf('const RANK'), ts.indexOf('Deno.serve')).repl
 const planoDoEvento = new Function(stripTypeScriptTypes(trecho) + '; return planoDoEvento;')();
 const casos = [
   [{ type: 'INITIAL_PURCHASE', entitlement_ids: ['investidor'] }, 'investidor'],
+  [{ type: 'INITIAL_PURCHASE', entitlement_ids: ['organizacao'] }, 'organizacao'],
   [{ type: 'RENEWAL', entitlement_ids: ['investidor', 'completo'] }, 'completo'],
   [{ type: 'EXPIRATION', entitlement_ids: ['completo'] }, 'gratis'],
   [{ type: 'CANCELLATION', entitlement_ids: ['completo'] }, null],
