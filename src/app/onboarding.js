@@ -1,7 +1,7 @@
 /* Onboarding: uma conversa com o Cifrão, do primeiro "Oi" à compra. Vale para quem toca em "Descobrir meu plano" (ainda sem conta) e para quem acabou de criar uma.
    A ideia: ele fala pelo dinheiro da pessoa. É gigante, sai pelo canto da tela, digita o que diz e muda com o que ouve: quanto mais dinheiro fica com ela, mais inteiro ele é.
    Conta quanto vai passar por ela em 10 anos e quanto fica (e se desfaz), refaz-se quando ela deixa ficar mais, fecha um acordo, pede para enxergar os bancos,
-   monta o app dela na frente dela e mostra o que falta destravar. Quem não tem conta cria uma ali (bvEmailAbrir) e segue para o pagamento.
+   monta o plano dela na frente dela e pede para confirmar. A conta (bvEmailAbrir) vem depois, para guardar o plano, e só então os planos pagos (ofrAbrir).
    Regras da tela (pedido do Nathan): ele espia inclinado pela borda, texto e controles embaixo, fundo quase preto com a luz vindo dele; uma frase curta por vez, sem subtítulo, sem barra de progresso e sem botão de voltar à vista (voltar = arrastar para a direita, Esc ou o botão do leitor de tela).
    O corpo, o clima e a luz são da cena (onboarding-cena.js); aqui ficam o roteiro (ONB_PASSOS), a digitação e os controles.
    Respostas em S.ob (core.js: obGuarda guarda no aparelho, initOb traz de volta, finishOb grava no perfil). Cálculo em E.mapaFinanceiro (testado).
@@ -14,8 +14,8 @@ const ONB_TRAVAS = {
   sobra: ['Paga as contas e acaba', 'Falta alguém me dar um *destino*.', 'investidor', 'Tudo à vista, para sobrar todo mês.'],
   para: ['Começo a cuidar e paro', 'Desta vez, *eu* cuido.', 'investidor', 'Funciona mesmo quando você esquece.'],
   onde: ['Fica parado', 'Parado, eu *não cresço*.', 'completo', 'Seu dinheiro sai do lugar.'] };
-// para quê: [rótulo, objeto 3D, "o seu..." no app montado]
-const ONB_QUERO = { calma: ['Ter calma', 'reserva', 'Sua reserva'], casa: ['Minha casa', 'imovel', 'Sua casa'], viagem: ['Viajar', 'viagem', 'Sua viagem'], livre: ['Ser livre', 'independencia', 'Sua liberdade'], familia: ['Minha família', 'filhos', 'Sua família'] };
+// para quê: [rótulo, objeto 3D, "o seu..." na oferta, o fim da linha dos 10 anos no plano]
+const ONB_QUERO = { calma: ['Ter calma', 'reserva', 'Sua reserva', 'para ter calma'], casa: ['Minha casa', 'imovel', 'Sua casa', 'para a sua casa'], viagem: ['Viajar', 'viagem', 'Sua viagem', 'para viajar'], livre: ['Ser livre', 'independencia', 'Sua liberdade', 'para ser livre'], familia: ['Minha família', 'filhos', 'Sua família', 'para a sua família'] };
 const ONB_BANCOS = ['nubank', 'itau', 'inter', 'bradesco', 'santander', 'bb', 'caixa', 'c6', 'picpay', 'mercadopago', 'btg', 'xp'];
 const ONB_RET = 8; // hipótese conservadora do rendimento, em % ao ano
 const ONB_CURVA = 'cubic-bezier(.22, 1, .32, 1)';
@@ -71,8 +71,7 @@ const ONB_PASSOS = [
     const sim = await c.cartao({ t: 'Ver os seus bancos', d: 'Assim eu vejo cada gasto sem você anotar nada.', sim: 'Permitir', nao: 'Agora não', nota: 'Só leitura. Eu nunca mexo no seu dinheiro.', mais: ['Saiba mais', 'É o Open Finance, regulado pelo Banco Central. Você autoriza no app do banco e desliga quando quiser. A conexão automática é do plano Investidor.'] });
     S.ob.ver = sim; if (!sim) { S.ob.inst = []; ONB.cena.expr('triste'); await c.diz('Tudo bem. Você liga depois.'); await c.pausa(900); } } },
   { id: 'bancos', pula: () => !S.ob.ver, faz: async (c) => { onbPose('fora', 16); ONB.cena.expr('atento'); await c.diz('Quais são os *seus?*'); await c.bancos(); ONB.cena.expr('feliz'); } },
-  { id: 'monta', faz: onbMontaApp },
-  { id: 'oferta', faz: onbOferta },
+  { id: 'plano', faz: onbPlano },
 ];
 const ONB_QUIZ = E.QUIZ.map((q, k) => ({ id: 'q' + k, faz: async (c) => { onbPose(k % 2 ? 'outro' : 'espia'); if (!k) ONB.cena.clima('azul'); ONB.cena.expr(k % 2 ? 'curioso' : 'atento'); await c.diz(q.q, { menor: true }); S.ob.resp[k] = +await c.opcoes(q.o.map(([t], i) => [String(i), t])); } }))
   .concat([{ id: 'perfil', faz: async (c) => { const pf = E.PERFIS[(S.ob.perfil = E.scorePerfil(S.ob.resp)).resultado]; onbPose('espia'); ONB.cena.expr('feliz'); ONB.cena.salta(); await c.diz(`Seu perfil é *${pf.nome.toLowerCase()}*.`); await c.pausa(500); await c.diz(pf.desc, { mais: true, menor: true }); await c.botao('Salvar meu perfil', { nota: 'Questionário simplificado. Não substitui a análise de adequação da assessoria.' }); onbPerfilSalva(); throw ONB_PAROU; } }]);
@@ -99,11 +98,11 @@ function onbDesliza(muda) {
 }
 const onbDe = (id) => onbLista().find((p) => p.id === id);
 async function onbVai(id) {
-  const v = ++ONB.vez, p = onbDe(id); ONB.id = id; S.ob.passo = id; obGuarda(); ONB.el.dataset.passo = id; onbUsoSai(); if (!['monta', 'oferta'].includes(id)) { ONB.el.classList.remove('com-cel', 'vende', 'par'); ONB.cel.innerHTML = ''; ONB.el.querySelector('.ofr')?.remove(); }
+  const v = ++ONB.vez, p = onbDe(id); ONB.id = id; S.ob.passo = id; obGuarda(); ONB.el.dataset.passo = id; onbUsoSai();
   if (id !== 'oi' && !ONB.acesa) ONB.cena.clima('azul'); ONB.acesa = true;
   try { await p.faz(onbCtx(v)); if (ONB && v === ONB.vez) onbSegue(); } catch (e) { if (e !== ONB_PAROU) throw e; }
 }
-function onbSegue() { const L = onbLista(); let i = L.findIndex((p) => p.id === ONB.id) + 1; while (L[i] && L[i].pula && L[i].pula()) i++; if (L[i]) onbVai(L[i].id); }
+function onbSegue() { if (S.ob.ajusta) { S.ob.ajusta = 0; return onbVai('plano'); } /* só mudou quanto guarda */ const L = onbLista(); let i = L.findIndex((p) => p.id === ONB.id) + 1; while (L[i] && L[i].pula && L[i].pula()) i++; if (L[i]) onbVai(L[i].id); }
 function onbVolta() {
   const L = onbLista(); let i = L.findIndex((p) => p.id === ONB.id) - 1; while (i >= 0 && L[i].pula && L[i].pula()) i--; if (i === 0 && !S.ob.quiz) i = -1; // a abertura não se repete
   if (i >= 0) { onbSom('volta'); ONB.cena.some(0); ONB.cena.perto(0); return onbVai(L[i].id); }
@@ -199,12 +198,33 @@ function onbCartaoLiga(d, ok) {
   d.addEventListener('click', (e) => { const b = e.target.closest('[data-pd]'); if (!b || d.dataset.ja) return; if (b.dataset.pd === 'mais') { const m = d.querySelector('.onb-pd-m'); m.hidden = !m.hidden; b.setAttribute('aria-expanded', !m.hidden); return; } d.dataset.ja = 1; const sim = b.dataset.pd === 'sim'; b.classList.add('foi'); onbSom(sim ? 'ok' : 'vira'); onbVibra(10); setTimeout(() => ok(sim), onbCalmo() ? 0 : 260); });
 }
 
-/* ---------- o app dela sendo montado e a oferta: oferta.js (onbMontaApp, onbOferta) ---------- */
-const onbPlanoRec = () => (+S.ob.patrimonio >= 300000 ? 'completo' : (ONB_TRAVAS[S.ob.trava] || ONB_TRAVAS.gasto)[2]);
-// a escolha fica guardada: sem conta, cria uma e o entrar() (core.js) termina daqui; com conta, termina agora
-function onbFim(plano, bt) {
-  S.ob.quer = plano; obGuarda(); onbVibra(12); onbSom(plano === 'gratis' ? 'abre' : 'cadeado');
-  setTimeout(() => { if (!S.ob) return; if (!S.user) return bvEmailAbrir(bt, false, 'nova'); finishOb(plano); render(); flush(); }, plano === 'gratis' || onbCalmo() ? 0 : 480);
+/* ---------- o plano: ele monta na frente dela, com datas e valores de verdade, e ela confirma. Daí vem a conta (para guardar) e, só depois, os planos (oferta.js) ---------- */
+const ONB_1O = { gasto: 'Achar o gasto que some', sobra: 'Dar destino a cada real', para: 'Deixar o Cifrão cuidar', onde: 'Tirar o dinheiro do lugar' };
+function onbPlanoLinhas() {
+  const o = S.ob, d = new Date(), P = E.planoInicial({ renda: o.renda, aporte: o.metaAporte, patrimonio: o.patrimonio, retorno: ONB_RET, hoje: { ano: d.getFullYear(), mes: d.getMonth() } }), R = P.reserva, q = ONB_QUERO[o.quero] || ONB_QUERO.calma;
+  return [['Hoje', ONB_1O[o.trava] || ONB_1O.gasto, ''], ['Todo mês', `${onbR(P.guardar)} para você`, P.gastar ? `e até ${onbR(P.gastar)} para gastar` : ''],
+    R && [R.meses ? `${E.MES[R.mes]} ${R.ano}` : 'Já', R.meses ? 'Reserva pronta' : 'Sua reserva está pronta', `${onbMil(R.valor)}, ${R.n === 1 ? '1 mês' : `${R.n} meses`} de gastos`], [String(P.anoDez), onbMil(P.dez), q[3], q[1]]].filter(Boolean);
+}
+async function onbPlano(c) {
+  const C = ONB.cena, n = obPn(S.ob), L = onbPlanoLinhas(), volta = !!(S.user && S.ob.guarda); C.some(0); C.perto(0); C.clima('azul'); onbPose('centro', 14); C.expr('serio'); await c.pausa(90); /* a tela pode ter acabado de entrar na página, ainda sem altura */
+  const cabe = () => { if (onbLargo()) return; const k = 3.2 / innerHeight, u = Math.min(1.4, (ONB.fala.offsetTop - 26) * k); C.pose({ x: .1, y: 1.6 - 26 * k - u / 2, s: u * .56, ry: -.1, rx: .04, rz: .16 }, 14); }; // inteiro no espaço que sobra em cima do plano
+  const d = c.poe(`<ol class="onb-pn">${L.map(([q, b, s, o3]) => `<li${o3 ? ' class="fim"' : ''}><small>${esc(q)}</small><b>${esc(b)}</b>${s ? `<span>${esc(s)}</span>` : ''}${o3 ? `<img src="${onbImg(o3)}" alt="">` : ''}</li>`).join('')}</ol>`, ONB.sob), li = [...d.querySelectorAll('li')];
+  if (volta) li.forEach((x) => x.classList.add('ok')); else {
+    const fala = c.diz('Estou criando o *seu plano*.'); cabe(); await fala; C.gesto('conta');
+    for (const [i, x] of li.entries()) { await c.pausa(i ? 720 : 420); x.classList.add('ok'); onbSom('encaixa'); onbVibra(8); const r = x.getBoundingClientRect(); C.olha(r.left + r.width / 3, r.top); }
+    await c.pausa(760); C.salta(); onbSom('conquista');
+  }
+  C.expr('feliz'); C.clima('vira'); await c.diz(n ? `*${n}*, seu plano está *pronto*.` : 'Seu plano está *pronto*.');
+  const u = c.poe(`${onbBt('Confirmar meu plano')}<div class="onb-pe3" data-e><button type="button" class="onb-lk">Ajustar</button><p class="onb-nota">${onbSim()}</p></div>`), bt = u.querySelector('.onb-cta');
+  cabe(); bt.addEventListener('click', () => { onbSom('ok'); onbVibra(12); C.aperta(); onbGuarda(bt); }); u.querySelector('.onb-lk').addEventListener('click', () => { S.ob.ajusta = 1; onbSom('vira'); onbVai('virada'); });
+  if (volta) onbGuarda(bt); // voltou do Google ou da Apple, ou recarregou no meio: segue de onde parou
+  await new Promise(() => {}); // a conversa termina aqui: daqui em diante é a conta e os planos
+}
+// confirmou: cria a conta (ou, se já tem, só o que falta dela) por cima do plano; ao fim, bvEmailAbrir chama onbFecha
+function onbGuarda(bt) { S.ob.guarda = 1; obGuarda(); const p = S.user ? bvFalta() : 'nova'; if (p) return bvEmailAbrir(bt, false, p); onbFecha(); }
+async function onbFecha() {
+  finishOb(); const id = S.idiomaNovo; S.idiomaNovo = ''; if (id && id !== idiomaAtual()) { await flush(); return trocarIdioma(id); } // recarrega já no idioma do país; a oferta abre na volta (ofrAppSync)
+  render(); flush(); if (semPlano() || Store.mode === 'local') ofrAbrir();
 }
 
 /* ---------- palco ---------- */
@@ -219,16 +239,16 @@ function onbLigar() {
 function onbSome() { if (!ONB) return; ONB.vez++; if (ONB.cena.fim) ONB.cena.fim(); document.removeEventListener('keydown', ONB.tecla); ONB.el.remove(); ONB = null; }
 function onbMonta() {
   const el = document.createElement('div'); el.className = 'bv onb'; el.dataset.glassSkip = '';
-  el.innerHTML = `<i class="bv-chao" aria-hidden="true"></i><canvas class="onb-cv" aria-hidden="true"></canvas><div class="onb-svg" aria-hidden="true"></div><div class="onb-celp"></div><i class="onb-veu" aria-hidden="true"></i>
+  el.innerHTML = `<i class="bv-chao" aria-hidden="true"></i><canvas class="onb-cv" aria-hidden="true"></canvas><div class="onb-svg" aria-hidden="true"></div>
     <main class="onb-m"><div class="onb-fala" role="log" aria-live="polite"></div><div class="onb-sob"></div><div class="onb-uso"></div></main><button type="button" class="onb-vt">Voltar</button><i class="bv-topo" aria-hidden="true"></i>`;
-  const q = (s) => el.querySelector(s); ONB = { el, ob: S.ob, vez: 0, cena: ONB_NADA, fala: q('.onb-fala'), sob: q('.onb-sob'), uso: q('.onb-uso'), cel: q('.onb-celp'), toque: null, tecla: (e) => { if (e.key === 'Escape' && ONB && !(typeof BVM !== 'undefined' && BVM)) onbVolta(); } };
+  const q = (s) => el.querySelector(s); ONB = { el, ob: S.ob, vez: 0, cena: ONB_NADA, fala: q('.onb-fala'), sob: q('.onb-sob'), uso: q('.onb-uso'), toque: null, tecla: (e) => { if (e.key === 'Escape' && ONB && !(typeof BVM !== 'undefined' && BVM)) onbVolta(); } };
   document.addEventListener('keydown', ONB.tecla); q('.onb-vt').addEventListener('click', () => onbVolta()); let g = null;
-  el.addEventListener('pointerdown', (e) => { g = e.target.closest('.onb-tr, input, .onb-selo, .ofr') ? null : { x: e.clientX, y: e.clientY }; }); el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ONB.cena.ponteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); });
+  el.addEventListener('pointerdown', (e) => { g = e.target.closest('.onb-tr, input, .onb-selo') ? null : { x: e.clientX, y: e.clientY }; }); el.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') ONB.cena.ponteiro((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1); });
   el.addEventListener('pointerup', (e) => { if (!g || !ONB) return; const dx = e.clientX - g.x, dy = e.clientY - g.y; g = null; if (dx > 90 && Math.abs(dy) < 50) return onbVolta(); if (Math.hypot(dx, dy) > 12 || e.target.closest('button, input, label')) return; if (ONB.toque) return ONB.toque(); ONB.cena.salta(.6); onbSom('cifrao'); });
 }
 // o botão das boas-vindas cresce até virar o onboarding; a cena antiga fica embaixo até ele cobrir tudo
 function onbComeca(bt) {
-  if (ONB) return; S.profile = S.profile || hydrateProfile({}); initOb(); S.ob.quer = ''; S.screen = 'onboarding'; if (typeof BVM !== 'undefined' && BVM) BVM.some(); onbSom('abre'); onbVibra(8); const calmo = onbCalmo(), velho = document.querySelector('.bv'); const r = bt.getBoundingClientRect(); render(); if (calmo || !ONB) return;
+  if (ONB) return; S.profile = S.profile || hydrateProfile({}); initOb(); S.ob.guarda = 0; S.screen = 'onboarding'; if (typeof BVM !== 'undefined' && BVM) BVM.some(); onbSom('abre'); onbVibra(8); const calmo = onbCalmo(), velho = document.querySelector('.bv'); const r = bt.getBoundingClientRect(); render(); if (calmo || !ONB) return;
   if (velho) { velho.inert = true; velho.style.zIndex = 0; document.body.append(velho); } ONB.el.style.zIndex = 40; const el = ONB.el;
   el.animate([{ clipPath: `inset(${r.top}px ${innerWidth - r.right}px ${innerHeight - r.bottom}px ${r.left}px round 29px)` }, { clipPath: 'inset(0px 0px 0px 0px round 0px)' }], { duration: 640, easing: 'cubic-bezier(.32, .72, 0, 1)' }).onfinish = () => { if (velho) velho.remove(); };
 }

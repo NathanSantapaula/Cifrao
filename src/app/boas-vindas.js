@@ -106,17 +106,15 @@ async function bvFace() {
   if (document.querySelector('.bv-fid')) return; const P = typeof nativoPl === 'function' ? nativoPl() : null;
   let bio = { ok: false }; if (P) try { bio = await P.biometriaDisponivel(); } catch (e) { /* sem leitor */ }
   const nome = !P ? 'Face ID' : bio.tipo === 'face' ? 'Face ID' : bio.dedo ? 'a digital' : 'a senha do celular';
-  const el = document.createElement('div'); el.className = 'bv-fid'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bv-fid-t');
-  el.innerHTML = `<div class="bv-fid-topo"><svg class="bv-fid-prog" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13"/><circle class="on" cx="16" cy="16" r="13" pathLength="100"/></svg>
-      <button type="button" class="bv-fid-pular" data-fid="pular">Pular por agora</button></div>
-    <div class="bv-fid-palco"><div class="bv-fid-ic bvm-ic" role="img" aria-label="Ícone do ${esc(nome)}. Arraste para brincar.">${bvmPlaca(TRAVA_ROSTO_IC)}</div></div>
-    <div class="bv-fid-pe"><h2 id="bv-fid-t">Entrar mais rápido e com segurança.</h2>
-      <p>${P ? `Use ${nome === 'Face ID' ? 'o Face ID' : nome} para entrar num instante e proteger a sua conta.` : 'No app do Cifrão no celular, o Face ID abre a sua conta num instante e protege os seus dados.'}</p>
-      <button type="button" class="bv-fid-b" data-fid="ok">${P && bio.ok ? `Ativar ${nome === 'Face ID' ? 'Face ID' : nome.replace(/^a /, '')}` : 'Continuar'}</button></div>`;
+  const el = document.createElement('div'), pode = P && bio.ok; el.className = 'bvm tela bv-fid'; el.dataset.glassSkip = ''; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'bv-fid-t');
+  el.innerHTML = `<div class="bvm-pele"><div class="bvm-f">
+    <div class="bvm-palco"><div class="bv-fid-ic bvm-ic" role="img" aria-label="Ícone do ${esc(nome)}. Arraste para brincar.">${bvmPlaca(TRAVA_ROSTO_IC)}</div></div>
+    <h2 id="bv-fid-t">Entre com ${nome === 'Face ID' ? 'o Face ID' : esc(nome)}</h2><p class="bv-fid-t">${P ? 'Abre num instante e protege a sua conta.' : 'No app do celular, ele abre num instante e protege a sua conta.'}</p>
+    ${bvBotao(pode ? 'Ativar' : 'Continuar', 'data-fid="ok"')}<div class="bvm-z">${pode ? '<button type="button" class="bvm-tr" data-fid="pular">Agora não</button>' : ''}</div></div></div>`;
   const fim = () => { try { localStorage.setItem('fp:bvFace', '1'); } catch (e) { /* segue */ } el.classList.remove('on'); setTimeout(() => { el.remove(); bvTalvez(); }, 280); };
   el.addEventListener('click', async (e) => { const b = e.target.closest('[data-fid]'); if (!b || el.dataset.ocupado) return;
     if (b.dataset.fid === 'pular' || !P || !bio.ok) return fim();
-    el.dataset.ocupado = '1'; b.classList.add('carrega'); b.innerHTML = '<i></i><i></i><i></i>'; b.setAttribute('aria-label', 'Aguarde');
+    el.dataset.ocupado = '1'; el.classList.add('ocupa'); b.setAttribute('aria-label', 'Aguarde');
     const r = await P.desbloquear().catch(() => null);
     if (r && r.ok) { travaSalvar(Object.assign(travaCfg(), { modo: 'digital', pin: null, rosto: bio.tipo === 'face' })); toast('Pronto: o app vai pedir que é você ao abrir.'); }
     fim(); });

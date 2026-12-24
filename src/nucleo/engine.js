@@ -1332,6 +1332,20 @@
       taxa: renda ? hoje / renda : null, passa: renda * 120, lista, sugerido: lista.find((v) => v >= alvo) || lista[lista.length - 1] || hoje };
   }
 
+  // o plano que o Cifrão monta no fim do onboarding: quanto sobra para gastar, quando fica pronta a reserva (6 meses de gastos; se demorar mais de 5 anos, 3 ou 1) e quanto dá em 10 anos
+  function planoInicial(o) {
+    const ap = Math.max(0, +o.aporte || 0); const renda = +o.renda || 0; const saldo = Math.max(0, +o.patrimonio || 0); const tx = +o.retorno || 0; const gastar = renda > ap ? r2(renda - ap) : null; let reserva = null;
+    if (gastar) for (const n of [6, 3, 1]) { const m = mesesAteMeta(saldo, ap, tx, gastar * n, 600); if (m != null && (m <= 60 || n === 1)) { const t = o.hoje.mes + m; reserva = { n, valor: r2(gastar * n), meses: m, ano: o.hoje.ano + Math.floor(t / 12), mes: t % 12 }; break; } }
+    return { guardar: ap, gastar, reserva, dez: r2(projetar(saldo, ap, tx, 120)[119]), anoDez: o.hoje.ano + 10 };
+  }
+  // telefone escrito pela pessoa, com o código do país à parte: devolve '+55 11 96123-4567', ou '' se não parece um número. Brasil: DDD e 8 ou 9 números
+  function telefone(ddi, texto) {
+    const cod = String(ddi).replace(/\D/g, ''); let d = String(texto || '').replace(/\D/g, ''); if (/^\s*(\+|00)/.test(texto || '')) { d = d.replace(/^00/, ''); if (d.startsWith(cod)) d = d.slice(cod.length); }
+    if (cod === '55') { d = d.replace(/^0/, ''); return /^[1-9][1-9](9\d{8}|[2-5]\d{7})$/.test(d) ? `+55 ${foneBR(d)}` : ''; }
+    return d.length >= 6 && d.length + cod.length <= 15 ? `+${cod} ${d}` : '';
+  }
+  const foneBR = (d) => (d.length < 3 ? d : d.length < 7 ? `${d.slice(0, 2)} ${d.slice(2)}` : `${d.slice(0, 2)} ${d.slice(2, -4)}-${d.slice(-4)}`);
+
   // sobra mês a mês até dezembro: meses passados realizados, o mês de hoje pela previsaoMes, os seguintes pelo previsto; com o acumulado
   function previsaoAno(o) {
     const C = o.C; const m = o.hoje.mes; const pm = previsaoMes(o); let ac = 0;
@@ -1455,7 +1469,7 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { degraus, mapaFinanceiro, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

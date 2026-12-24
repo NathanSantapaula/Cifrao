@@ -73,7 +73,7 @@ function hydrateProfile(p) {
   p.patrimonioInicial = +p.patrimonioInicial || 0; p.patrimonioAno = Number.isInteger(+p.patrimonioAno) && +p.patrimonioAno >= 1990 && p.patrimonioAno !== null && p.patrimonioAno !== '' ? +p.patrimonioAno : null; p.rendaMensal = +p.rendaMensal || 0;
   p.anoRef = (p.anoRef | 0) || NOW_Y; p.onboarded = !!p.onboarded; p.retornoAnual = p.retornoAnual != null ? +p.retornoAnual : 10;
   p.interface = p.interface === 'basico' ? 'basico' : 'completo'; // versão do painel (o plano gratuito vê só o Básico: E.interfaceDe)
-  p.planoSolicitado = p.planoSolicitado === 'completo' || p.planoSolicitado === 'investidor' ? p.planoSolicitado : null;
+  p.planoSolicitado = ['organizacao', 'investidor', 'completo'].includes(p.planoSolicitado) ? p.planoSolicitado : null;
   p.prefs = Object.assign({ tema: 'auto', voz: 'consultivo' }, p.prefs || {});
   const ab = p.abertura && typeof p.abertura === 'object' ? p.abertura : {}; p.abertura = {};
   Object.keys(ABERTURA_PADRAO).forEach((k) => { p.abertura[k] = k === 'quando' ? (ab.quando === 'dia' ? 'dia' : 'sessao') : k === 'valores' ? (['mostrar', 'ocultar'].includes(ab.valores) ? ab.valores : 'olho') : k === 'globo' ? (ab.globo === 'simples' ? 'simples' : 'auto') : k === 'estilo' ? (ab.estilo === 'classico' ? 'classico' : 'mapa') : ab[k] == null ? ABERTURA_PADRAO[k] : !!ab[k]; });
@@ -168,7 +168,7 @@ async function entrar(user) {
   if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => (modoBasico() && typeof chegaAviso === 'function' ? chegaAviso({ titulo: 'Política de privacidade atualizada', texto: 'Toque para ler o que mudou.', grupo: 'lembrete', ir: () => basAbrir('privacidade') }) : toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms)), 1500); }
   S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year);
   S.view = 'geral'; S.clients = null; S.mesesAbertos = new Set([defaultMes(S.year)]);
-  S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') { initOb(); if (S.ob.quer) finishOb(S.ob.quer); } // escolheu o plano antes de criar a conta: grava e segue daqui (quem chamou desenha)
+  S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') { initOb(); }
   if (/[?&]assinatura=(ok|pendente)/.test(location.search)) setTimeout(pgVolta, 300); // voltou do Mercado Pago (pendente = Pix ou boleto ainda não compensou)
   else if (/[?&]assinatura=falhou/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignora */ } setTimeout(() => toast('O pagamento não foi concluído. Nada foi cobrado.'), 600); }
   if (S.profile.exclusao) setTimeout(() => { if (typeof basExclusaoPendente === 'function') basExclusaoPendente(); }, 900); // conta marcada para exclusão (30 dias)
@@ -182,6 +182,7 @@ function pickYear() {
 async function onAuthEvent(event, user) {
   if (event === 'SIGNED_OUT') { if (S.screen !== 'landing') { resetSession(); render(); } return; }
   if (event === 'PASSWORD_RECOVERY') { S.recoveryUser = user; S.screen = 'auth'; S.authMode = 'recovery'; S.authErr = ''; render(); return; }
+  if (event === 'SIGNED_IN' && user && typeof BVM !== 'undefined' && BVM && !BVM.ensaio) { if (!BVM.ocupado) BVM.entra(user); return; } // a tela de entrar está aberta: ela mesma carrega a conta e segue (no app, a volta do Google chega aqui)
   if (event === 'SIGNED_IN' && user && (!S.user || S.user.id !== user.id) && S.authMode !== 'recovery' && S.authMode !== 'mfa') { try { await entrarSeguro(user); } catch (e) { S.authErr = 'Não foi possível carregar seus dados.'; } render(); }
 }
 function resetSession() {
@@ -256,10 +257,10 @@ function initOb() {
     metaAporte: (pl && pl.settings.metaAporte) || '', metaInvAno: (pl && pl.settings.metaInvAno) || '' };
   const r = !p.onboarded && obGuardado(); if (r) { Object.assign(S.ob, r); if (r.zap && r.zap !== '-' && !p.whatsapp) { p.whatsapp = r.zap; touch('profile'); } }
 }
-// grava o onboarding no perfil e no plano do ano; com um plano pago escolhido, a próxima tela é o pagamento. Quem chama desenha (render) e salva (flush)
-function finishOb(quer) {
-  const o = S.ob; const teste = quer === 'investidor' && o.teste && o.anual && tgPode(); S.checkoutAnual = !!o.anual;
-  Object.assign(S.profile, { primeiroMes: !!o.primeiro, ultimaVista: !!o.ultima, nome: o.nome.trim(), anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
+// grava o onboarding no perfil e no plano do ano. Quem chama desenha (render), salva (flush) e abre a oferta: onbFecha em onboarding.js
+function finishOb() {
+  const o = S.ob;
+  Object.assign(S.profile, { nome: o.nome.trim(), whatsapp: o.fone || S.profile.whatsapp, pais: o.pais || S.profile.pais || '', anoRef: +o.anoRef, patrimonioInicial: +o.patrimonio || 0, patrimonioAno: +o.anoRef, rendaMensal: +o.renda || 0,
     objetivos: S.profile.objetivos || [], instituicoes: o.inst && o.inst.length ? o.inst.slice() : S.profile.instituicoes || [], focos: o.focos || [], trava: o.trava || '', gastosMes: +o.gastos || 0, compromisso: o.firmou || null,
     retornoAnual: ONB_RET, onboarded: true, tourPendente: true, bvPronto: basInterface() === 'basico' }); // conta nova: tour de boas-vindas na primeira entrada
   S.profile.objetivoFoco = S.profile.objetivos[0] ? S.profile.objetivos[0].id : null; objSalvar();
@@ -267,8 +268,6 @@ function finishOb(quer) {
   S.plan.settings.metaAporte = +o.metaAporte || 0; S.plan.settings.metaInvAno = +o.metaInvAno || 0; if (+o.renda > +o.metaAporte && !S.plan.settings.orcPadrao) S.plan.settings.orcPadrao = Math.round(+o.renda - +o.metaAporte); touch('plan'); // o limite de gastos que a pessoa firmou
   try { localStorage.removeItem('fp:diag'); } catch (e) { /* ignora */ }
   S.ob = null; S.view = 'geral'; S.screen = 'app';
-  if (teste) { tgComeca(); return; } // 7 dias sem cartão: entra direto no app
-  if (precoPlano(quer) > 0) { S.profile.planoSolicitado = quer; S.checkoutPlano = quer; S.screen = 'checkout'; if (naLoja()) lojaCarregar(); }
 }
 
 /* ---------- avisos ---------- */

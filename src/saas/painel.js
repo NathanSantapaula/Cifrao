@@ -290,7 +290,7 @@ function viewClientes() {
   if (S.clients == null) { if (!S.clientsLoading) loadClients(); return '<div class="page-h"><div><h2 class="title">Clientes</h2></div></div><div class="loading">Carregando clientes…</div>'; }
   const q = S.clientsQ.trim().toLowerCase(); const all = S.clients.filter((c) => !S.user || c.id !== S.user.id);
   const lista = all.filter((c) => !q || `${c.nome} ${c.email}`.toLowerCase().includes(q));
-  const ped = (c) => ((c.dados.planoSolicitado === 'completo' || c.dados.planoSolicitado === 'investidor') && c.plano !== c.dados.planoSolicitado && c.plano !== 'completo' ? c.dados.planoSolicitado : null);
+  const ped = (c) => (precoPlano(c.dados.planoSolicitado || 'gratis') > 0 && c.plano !== c.dados.planoSolicitado && c.plano !== 'completo' ? c.dados.planoSolicitado : null);
   const f = { cad: all.length, diag: all.filter((c) => c.dados.onboarded).length, sol: all.filter((c) => ped(c)).length, inv: all.filter((c) => c.plano === 'investidor').length, comp: all.filter((c) => c.plano === 'completo').length };
   const rows = lista.map((c) => {
     const d = c.dados; const pf = esc((d.perfilInvestidor && Object.prototype.hasOwnProperty.call(E.PERFIS, d.perfilInvestidor.resultado) && E.PERFIS[d.perfilInvestidor.resultado].nome) || '–'); const zap = String(c.whatsapp || '').replace(/\D/g, ''); const pd = ped(c);

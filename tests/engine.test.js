@@ -599,6 +599,11 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(M.lista.every((v) => v > 600 && v <= 4200) && M.lista.includes(M.sugerido) && M.sugerido >= 900 && M.meses(900) < M.meses(600), 'mapaFinanceiro: opções acima do que guarda hoje, até 70% da renda, e o sonho chega antes');
   const Z = E.mapaFinanceiro({ patrimonio: 0, hoje: 0, renda: 0, retorno: 8 }); ok(Z.taxa === null && Z.meses(500) === null && Z.em(0) === 0 && Z.lista.length > 5, 'mapaFinanceiro: sem renda e sem sonho não inventa taxa nem data');
   const A = E.mapaFinanceiro({ hoje: 5000, renda: 6000, retorno: 8 }); ok(A.lista.length > 5 && A.sugerido > 5000, 'mapaFinanceiro: quem já guarda muito ainda tem para onde ir');
+  const H = { ano: 2026, mes: 11 }, p1 = E.planoInicial({ renda: 6000, aporte: 900, patrimonio: 2000, retorno: 8, hoje: H });
+  ok(p1.gastar === 5100 && p1.reserva.n === 6 && p1.reserva.valor === 30600 && p1.reserva.meses > 24 && p1.reserva.meses < 33 && p1.reserva.ano * 12 + p1.reserva.mes === 2026 * 12 + 11 + p1.reserva.meses && Math.abs(p1.dez - E.mapaFinanceiro({ patrimonio: 2000, retorno: 8 }).em(900)) < 0.01, 'planoInicial: limite, data da reserva e 10 anos iguais às outras contas');
+  ok(E.planoInicial({ renda: 6000, aporte: 200, retorno: 8, hoje: H }).reserva.n === 1 && E.planoInicial({ renda: 6000, aporte: 900, patrimonio: 90000, hoje: H }).reserva.meses === 0, 'planoInicial: reserva menor quando demora demais, e pronta para quem já tem');
+  const p2 = E.planoInicial({ renda: 0, aporte: 300, retorno: 8, hoje: H }); ok(p2.gastar === null && p2.reserva === null && p2.dez > 36000, 'planoInicial: sem renda não inventa limite nem reserva');
+  ok(E.telefone('55', '11961234567') === '+55 11 96123-4567' && E.telefone('55', '+55 (11) 96123-4567') === '+55 11 96123-4567' && E.telefone('55', '1132345678') === '+55 11 3234-5678' && !E.telefone('55', '961234567') && !E.telefone('55', '11 1111') && E.telefone('351', '912 345 678') === '+351 912345678' && !E.telefone('1', '123'), 'telefone: Brasil com DDD, outros países e números incompletos');
   ok(E.scorePerfil([3, null, 3, 3]).resultado === 'agressivo' && E.scorePerfil([0, null, 0, 0]).resultado === 'conservador' && E.scorePerfil([]).resultado === 'conservador', 'scorePerfil: vale com parte das perguntas');
 }
 process.exit(bad ? 1 : 0);

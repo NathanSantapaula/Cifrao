@@ -1,7 +1,7 @@
 /* Política de privacidade e termos de uso (LGPD, Lei 13.709/2018). Puro, sem DOM: o app abre num modal (openTerms em ui.js)
    e a página pública privacidade.html desenha o mesmo texto. Mudou o texto? Troque POLITICA_VERSAO: o aceite gravado no perfil guarda a versão. */
 'use strict';
-const POLITICA_VERSAO = '2026-12-18';
+const POLITICA_VERSAO = '2026-12-24';
 function politicaHtml(cfg, nuvem) {
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const marca = e(cfg.marca || 'Cifrão'); const quem = e(cfg.controlador || cfg.consultor || ''); const cons = e(cfg.consultor || '');
@@ -14,7 +14,7 @@ function politicaHtml(cfg, nuvem) {
   <div class="pol-cons"><b>Consentimento do cadastro</b><p>Ao aceitar estes termos, você autoriza o compartilhamento do resultado do seu diagnóstico (patrimônio informado, perfil de investidor e objetivos) e dos seus dados de contato com ${cons}, o seu consultor, para que ele possa acompanhar o seu planejamento e falar com você. Você pode revogar esse consentimento a qualquer momento, como explicado na seção de direitos.</p></div>
   ${sec('1. Quem cuida dos seus dados', `<p>O controlador dos dados é ${quem}, responsável pelo ${marca}. O encarregado pelo tratamento de dados pessoais (art. 41 da LGPD) atende pelo e-mail <a href="mailto:${mail}">${mail}</a>${zap ? ` e pelo WhatsApp ${zap}` : ''}.</p>`)}
   ${sec('2. Que dados usamos', li([
-    '<b>Cadastro:</b> nome, e-mail e WhatsApp. A senha é guardada pelo provedor de login apenas de forma cifrada (hash); ninguém, nem o consultor, consegue lê-la.',
+    '<b>Cadastro:</b> nome, e-mail, país onde mora e, se você quiser, telefone (WhatsApp). A senha é guardada pelo provedor de login apenas de forma cifrada (hash); ninguém, nem o consultor, consegue lê-la.',
     '<b>Perfil:</b> como prefere ser chamado e, se você quiser, uma foto ou um avatar.',
     '<b>Diagnóstico:</b> patrimônio informado, renda, perfil de investidor (questionário) e objetivos.',
     '<b>Planejamento:</b> o que você lança ou importa: rendas, gastos, contas, parcelas, investimentos, proventos, carteira, metas e limites.',

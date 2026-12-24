@@ -50,7 +50,7 @@ landing/              página de apresentação
 privacidade.html      política de privacidade pública
 manifest.json, sw.js  instalação no celular e uso sem internet
 src/
-  nucleo/       sem tela: config (o único arquivo que se edita), engine (cálculos), ingest (extratos), store (banco), core (estado), planos, i18n, politica
+  nucleo/       sem tela: config (o único arquivo que se edita), engine (cálculos), ingest (extratos), store (banco), core (estado), planos, i18n, paises, politica
   comum/        peças das duas versões: ui, base.css (cores, temas, vidro), navegacao (telas e cliques), graficos, temas, sonhos, avisos, tour
   site/         página inicial (inicio), cadastro e login (entrar), tela de abertura
   app/          App, a versão de celular
