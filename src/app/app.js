@@ -4884,15 +4884,16 @@ function basSairConfirma() {
     tri(0); ex('tchau'); w.querySelector('.bas-sx-f').classList.add('vai'); setTimeout(() => { fecha(); basLimpar(); sair(); }, 1000); });
   setTimeout(() => w.querySelector('[data-sx="ficar"]').focus(), 60);
 }
-// excluir a conta: direto na tela de confirmação com caixinhas (não precisa mais escrever EXCLUIR)
+// excluir a conta: a folha de excluir.js (o que ela perde, o plano mais barato e a palavra para confirmar)
 function basExcluirConta() {
-  basPerigo({ t: 'Excluir minha conta', alvo: 'Sua conta do Cifrão', sub: 'Ela fica guardada por 30 dias. Mudou de ideia? É só entrar de novo e cancelar.', ok: 'Excluir conta',
-    itens: ['Entendo que saio agora e perco o acesso à minha conta.', 'Entendo que, em 30 dias, todos os anos de planejamento, gastos e investimentos são apagados.', 'Entendo que as conexões com bancos e a assinatura acabam junto.', 'Entendo que, passados os 30 dias, ninguém, nem o suporte, consegue recuperar.'],
-    onOk: async () => { const em = new Date(Date.now() + 30 * 864e5); S.profile.exclusao = { pedida: new Date().toISOString(), em: em.toISOString() };
+  excluirFolha();
+}
+// marca a conta para ser apagada em 30 dias e sai dela
+async function basMarcaExclusao() { const em = new Date(Date.now() + 30 * 864e5); S.profile.exclusao = { pedida: new Date().toISOString(), em: em.toISOString() }; touch('profile'); await flush('profile'); if (SV.profile.failed) { delete S.profile.exclusao; throw new Error('sem gravar'); } // sem gravar a marca, não sai: a pessoa acharia que excluiu
       /* as conexões com bancos acabam já (LGPD): depois dos 30 dias o servidor apaga a conta, mas não alcança a Pluggy */
       for (const it of S.profile.pluggyItens || []) await Store.pluggy({ acao: 'remover', itemId: it.id }).catch(() => {});
       S.profile.pluggyRemovidos = (S.profile.pluggyRemovidos || []).concat((S.profile.pluggyItens || []).map((x) => x.id)).slice(-50); S.profile.pluggyItens = []; touch('profile');
-      basLimpar(); sair().then(() => toast(`Conta marcada para exclusão em ${dataBR(em.toISOString().slice(0, 10))}. Entre até lá para cancelar.`)).catch(() => {}); } });
+      basLimpar(); await sair(); toast(`Conta marcada para exclusão em ${dataBR(em.toISOString().slice(0, 10))}. Entre até lá para cancelar.`);
 }
 // entrou com a exclusão marcada: passou o prazo, apaga de vez; senão, oferece cancelar (ou sair de novo)
 function basExclusaoPendente() {

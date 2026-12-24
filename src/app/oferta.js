@@ -116,9 +116,9 @@ async function ofrRestaura() {
   if (semPlano()) return toast('Nenhuma assinatura encontrada nesta conta.'); toast('Assinatura restaurada.'); ofrFecha(); render();
 }
 // o seletor dos planos com a lente de vidro da barra de abas (GlassTabs, onda-lib.js): tocar faz a escolha viajar inchada e entortando os nomes; segurar e arrastar a leva com o dedo. É esta e não a do vidro.js porque compila em segundo plano (a outra segurava a tela por segundos)
-function ofrLente(seg) {
-  if (onbCalmo() || !window.OndaLib) return; const st = OndaLib.glassEngineState(); if (!seg || !seg.isConnected || st === 'none') return; if (st === 'building') return void setTimeout(ofrLente, 250, seg);
-  const i = seg.querySelector(':scope > i'), L = OndaLib.ligaLente(seg, { itens: 'button', escolhido: () => seg.querySelector('[aria-checked="true"]'), marca: () => i, fundo: (x, w, h) => { x.fillStyle = '#22307a'; x.fillRect(0, 0, w, h); }, cores: () => ({ cor: '#ffffff', pista: '#22307a', texto: '#5476ff' }) });
+function ofrLente(seg, pista = '#22307a') {
+  if (onbCalmo() || !window.OndaLib) return; const st = OndaLib.glassEngineState(); if (!seg || !seg.isConnected || st === 'none') return; if (st === 'building') return void setTimeout(ofrLente, 250, seg, pista);
+  const i = seg.querySelector(':scope > i'), L = OndaLib.ligaLente(seg, { itens: 'button', escolhido: () => seg.querySelector('[aria-checked="true"]'), marca: () => i, fundo: (x, w, h) => { x.fillStyle = pista; x.fillRect(0, 0, w, h); }, cores: () => ({ cor: '#ffffff', pista, texto: '#5476ff' }) });
   if (L) { seg._lente = L; seg.classList.add('vidro'); L.aquece(); }
 }
 // tranca e destranca as partes conforme o plano. Devolve quantas abriram
@@ -171,6 +171,7 @@ function ofrPoe(host, fim) {
     if (dela && antes !== id) { mexeu = 1; onbSom(abriu ? 'cadeado' : 'cor'); onbVibra(8); rola.scrollTo({ top: 0, behavior: onbCalmo() ? 'auto' : 'smooth' }); vai('planos'); } else if (dela) vai('planos', true); else if (novo && aba) vai(aba);
   };
   setTimeout(ofrLente, 900, q('.ofr-seg'));
+  setTimeout(() => { if (!d.isConnected || !window.LiquidGlass) return; vidroListaPrepara(q('[data-f="conta"]'), OFR_VIDRO); LiquidGlass.ligar(q('.ofr-x'), { tint: OFR_VIDRO.tinta, backdrop: OFR_VIDRO.raiz, optics: { mirror: 0 } }); }, 1300); // o X e a pessoa em vidro, depois da entrada
   // os benefícios entram um a um quando aparecem na tela
   const olho = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('viu'); if (e.target.matches('.son')) ofrObjeto(e.target); if (!onbCalmo()) e.target.querySelectorAll('[data-ct]').forEach(ofrConta); olho.unobserve(e.target); } }), { root: rola, rootMargin: '0px 0px -8% 0px' }), ve = () => d.querySelectorAll('.ofr-gn li:not(.viu), .ofr-cx:not(.viu)').forEach((x) => (onbCalmo() ? x.classList.add('viu') : olho.observe(x)));
   // o celular entra trancado e as partes do plano abrem à vista dela
@@ -192,17 +193,14 @@ function ofrPoe(host, fim) {
     if (f === 'ok') { o.teste = teste(); o.primeiro = false; o.anual = anoDe(o.plano); fim(o.plano); } });
   return d;
 }
-// a pessoa no alto: trocar de conta, a assinatura na loja do aparelho (só no app; no site não há), o WhatsApp e excluir a conta
+// a pessoa no alto: trocar de conta, a assinatura na loja do aparelho (só no app; no site não há), o WhatsApp e excluir a conta. O botão cresce até virar o menu (vidroLista)
+const OFR_VIDRO = { raiz: '.ofr-tela', tinta: .16 };
 function ofrMenu(d, b) {
-  const velho = d.querySelector('.ofr-mn'), so = naLoja() && window.Capacitor.getPlatform(); if (velho) return velho.fecha();
-  const L = [['outra', 'Entrar em outra conta'], so && ['loja', `Gerenciar assinatura ${so === 'ios' ? 'na Apple' : 'no Google Play'}`], waLink() && ['zap', `Falar com o ${primeiroNome()} no WhatsApp`], ['apagar', 'Excluir conta']].filter(Boolean);
-  const m = document.createElement('div'); m.className = 'ofr-mn'; m.setAttribute('role', 'menu'); m.setAttribute('aria-label', 'Sua conta'); m.innerHTML = `<i></i><div>${L.map(([k, t]) => `<button type="button" role="menuitem" data-m="${k}">${esc(t)}</button>`).join('')}</div>`; const r = b.getBoundingClientRect(), cx = m.lastElementChild, o = d.getBoundingClientRect(); cx.style.right = `${o.right - r.right}px`; cx.style.top = `${r.top - o.top}px`; d.append(m);
-  const tec = (e) => { const B = [...m.querySelectorAll('button')], i = B.indexOf(document.activeElement); if (e.key === 'Escape') { e.stopPropagation(); m.fecha(); } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); B[(i + (e.key === 'ArrowDown' ? 1 : -1) + B.length) % B.length].focus(); } };
-  m.fecha = () => { if (m.dataset.sai) return; m.dataset.sai = 1; b.setAttribute('aria-expanded', 'false'); d.classList.remove('para'); b.focus({ preventScroll: true }); if (onbCalmo()) return m.remove(); cx.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'scale(.7)' }], { duration: 170, easing: 'ease-in', fill: 'forwards' }).onfinish = () => m.remove(); };
-  b.setAttribute('aria-expanded', 'true'); d.classList.add('para'); onbSom('abre'); onbVibra(6); if (!onbCalmo()) cx.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.35, .4, 1)' }); m.querySelector('button').focus({ preventScroll: true }); m.addEventListener('keydown', tec);
-  m.addEventListener('click', async (e) => { e.stopPropagation(); const k = (e.target.closest('[data-m]') || { dataset: {} }).dataset.m; m.fecha(); if (k === 'loja') return pfGerenciar(); if (k === 'zap') return pfAbrirUrl(waLink(baseMsg()));
-    if (k === 'outra') { await sair(); ofrFecha(); const en = document.querySelector('[data-bv-entra]'); if (en) en.click(); return; }
-    if (k === 'apagar') openModal({ title: 'Excluir a conta', ok: 'Excluir para sempre', body: '<p class="mmsg keep">Isso apaga o cadastro e tudo o que você guardou aqui. Não dá para desfazer.</p>', onOk: () => { excluirConta().then(ofrFecha).catch(() => toast('Não foi possível excluir a conta agora.')); } }); });
+  const so = naLoja() && window.Capacitor.getPlatform(), faz = { loja: () => pfGerenciar(), zap: () => pfAbrirUrl(waLink(baseMsg())),
+    outra: async () => { await sair(); ofrFecha(); const en = document.querySelector('[data-bv-entra]'); if (en) en.click(); },
+    apagar: excluirFolha };
+  d.classList.add('para'); vidroLista(b, { ...OFR_VIDRO, host: d, direita: true, rotulo: 'Sua conta', fechou: () => d.classList.toggle('para', d.querySelector('.ofr-rola').scrollTop > 30), ao: (k) => faz[k](),
+    itens: [{ v: 'outra', t: 'Entrar em outra conta' }, so && { v: 'loja', t: `Gerenciar assinatura ${so === 'ios' ? 'na Apple' : 'no Google Play'}` }, waLink() && { v: 'zap', t: `Falar com o ${primeiroNome()} no WhatsApp` }, { v: 'apagar', t: 'Excluir conta', perigo: true }].filter(Boolean) });
 }
 // quem toca no X vê, uma vez por conta, a última condição: o 1º mês do Investidor mais barato. Arrastar para baixo = agora não
 function ofrUltima(host, fim) {
@@ -224,7 +222,7 @@ function ofrUltima(host, fim) {
 }
 /* ---------- dentro do app: quem não assina vê o Início travado, e qualquer toque traz a oferta ---------- */
 function ofrFecha() { const t = document.querySelector('.ofr-tela'); if (!t || t.dataset.sai) return; t.dataset.sai = 1; removeEventListener('keydown', ofrEsc); document.documentElement.classList.remove('com-ofr'); OFR_O = null; if (typeof O3 !== 'undefined' && O3 && O3.host && t.contains(O3.host)) setTimeout(render, 460); /* o app pega de volta o 3D emprestado */ if (onbCalmo()) return t.remove(); t.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 420, easing: 'cubic-bezier(.4, 0, .7, .2)', fill: 'forwards' }).onfinish = () => t.remove(); }
-const ofrEsc = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open]')) ofrFecha(); };
+const ofrEsc = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open], .exc')) ofrFecha(); };
 function ofrAbrir(plano) {
   if (document.querySelector('.ofr-tela') || !S.profile) return; const p = S.profile, g = (p.objetivos || [])[0], pl = S.plan && S.plan.settings; try { sessionStorage.setItem('fp:ofr', '1'); } catch (e) { /* ignora */ }
   OFR_O = { nome: p.apelido || p.nome || '', inst: p.instituicoes || [], renda: p.rendaMensal, metaAporte: pl && pl.metaAporte, patrimonio: p.patrimonioInicial, quero: ONB_QUERO[(p.focos || [])[0]] ? p.focos[0] : g && { imovel: 'casa', viagem: 'viagem', independencia: 'livre', filhos: 'familia' }[g.tipo], plano: OFR_ABAS[plano] ? plano : 'investidor', anual: true, ultima: !!p.ultimaVista };

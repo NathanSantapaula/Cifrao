@@ -5,7 +5,8 @@
 import { h, options, render } from 'preact'
 import { GLASS_CSS, GlassLayer } from './glass-layer'
 import { GlassLens } from './glass-lens'
-import { COHESION } from './engine'
+import { CSS as MENU_CSS, GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
+import { COHESION, getGlassEngine, glassEngineState } from './engine'
 import { chaves } from './chave'
 import { GATHER, canGather, gatherPage } from './glass-gather'
 
@@ -164,21 +165,26 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   if (!document.getElementById('lg-css')) {
     const st = document.createElement('style')
     st.id = 'lg-css'
-    st.textContent = GLASS_CSS
+    st.textContent = GLASS_CSS + MENU_CSS
     document.head.append(st)
   }
   const passar = () => {
-    if (selAbas) {
-      reaproveitar(selAbas)
-      document.querySelectorAll<HTMLElement>(selAbas).forEach(abas)
-    }
     limpar()
     // um interruptor que falha não pode parar os outros vidros
     if (selChaves) try { chaves(selChaves) } catch (e) { console.error('[vidro]', e) }
+    // enquanto o motor é montado em segundo plano, botões e seletores ficam no vidro do CSS (a página não trava)
+    const montando = () => glassEngineState() === 'building' && (clearTimeout(volta), (volta = window.setTimeout(pedir, 200)))
+    if (selAbas) {
+      const todas = document.querySelectorAll<HTMLElement>(selAbas)
+      if (todas.length && !montando()) { reaproveitar(selAbas); todas.forEach(abas) }
+      else if (!todas.length && abasDe.size) reaproveitar(selAbas)
+    }
     for (const el of document.querySelectorAll<HTMLElement>(sel)) {
       if (ligados.has(el) || el.closest('[data-glass-skip]')) continue
       const op = opcoes(el)
-      if (op) ligar(el, op)
+      if (!op) continue
+      if (montando()) break
+      ligar(el, op)
     }
     assentar()
   }
@@ -192,7 +198,7 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
       reavivar()
     }, 350)
   }
-  let pendente = false
+  let pendente = false, volta = 0
   // só o que o app muda: o <canvas> que o próprio vidro põe ou tira não conta (senão um religa o outro sem fim)
   const nosso = (n: Node) => n.nodeName === 'CANVAS' || n.nodeName === 'STYLE' || (n instanceof Element && n.hasAttribute('data-glass-highlight'))
   const pedir = () => {
@@ -218,7 +224,7 @@ const foraDaFoto = (el: Element) => el.hasAttribute('data-glass-sw-pronto')
 
 // O aviso fica no desenho dele (sem lente): só a página se mexe.
 function chegar(el: HTMLElement) {
-  if (!canGather()) return 0
+  if (glassEngineState() !== 'ready' || !canGather()) return 0
   const r = el.getBoundingClientRect()
   const caixa = el.parentElement || el
   setTimeout(() => {
@@ -234,9 +240,40 @@ function chegar(el: HTMLElement) {
 // em vez de afunilar num ponto. A troca entra quando a página solta a onda.
 function onda(x: number, y: number, troca?: () => void, botao?: Element | null) {
   GATHER.wake = 14
-  if (!canGather() || !gatherPage({ x, y }, { skip: foraDaFoto, haze: 40, ...(botao ? { keep: botao } : {}) })) return false
+  if (glassEngineState() !== 'ready' || !canGather() || !gatherPage({ x, y }, { skip: foraDaFoto, haze: 40, ...(botao ? { keep: botao } : {}) })) return false
   if (troca) setTimeout(troca, GATHER.in)
   return true
 }
 
-;(window as unknown as { LiquidGlass: unknown }).LiquidGlass = { iniciar, ligar, desligar, reavivar, chegar, onda }
+// Menu que sai do próprio botão (GlassDropdownMenu over="edge", sem React nem UI SDK): o vidro do botão cresce até virar a lista e, ao fechar, volta para ele.
+// Aqui só o vidro: o conteúdo, o lugar, o teclado e o foco são de vidroLista (src/comum/vidro-lista.js). null = sem WebGL2 (vale o desenho do CSS).
+const semEstilos = (el: HTMLElement) => { for (const n of [...el.children]) if (n.tagName === 'STYLE') n.remove() }
+function menu(botao: HTMLElement, op: { raiz?: string; tinta?: number } = {}) {
+  if (glassEngineState() !== 'ready' || !getGlassEngine()) return null
+  let popup!: GlassPopup
+  const pai = paiNoComeco(botao)
+  const Dono = () => { popup = useGlassPopup({ opening: 'morph', surface: 'liquid', raiz: op.raiz, tinta: op.tinta }); return h(GlassPopupAnchor, { popup }) }
+  botao.setAttribute('data-glass-host', '')
+  render(h(Dono, {}), pai)
+  semEstilos(botao)
+  return {
+    abrir(caixa: HTMLElement) {
+      const dentro = paiNoComeco(caixa)
+      caixa.dataset.glassPopup = caixa.dataset.glassSkip = caixa.dataset.open = ''
+      render(h(GlassPopupSurface, { popup }), dentro)
+      // fecha: a lista só sai da página quando o vidro volta para o botão (é ele que termina a animação de data-glass-hold)
+      return (fim: () => void) => {
+        let foi = false
+        const acaba = () => { if (foi) return; foi = true; render(null, dentro); fim() }
+        delete caixa.dataset.open
+        caixa.dataset.endingStyle = ''
+        const espera = caixa.querySelector('[data-glass-hold]')?.getAnimations() ?? []
+        Promise.all(espera.map((a) => a.finished)).then(acaba, acaba)
+        setTimeout(acaba, 1500)
+      }
+    },
+    solta() { render(null, pai) },
+  }
+}
+
+;(window as unknown as { LiquidGlass: unknown }).LiquidGlass = { iniciar, ligar, desligar, reavivar, chegar, onda, menu, estado: glassEngineState }

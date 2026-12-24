@@ -7,8 +7,8 @@ const paisNome = (c) => { try { return new Intl.DisplayNames([idiomaAtual() === 
 const paisBandeira = (c) => (/Windows/.test(navigator.userAgent) ? '' : String.fromCodePoint(...[...c].map((x) => 127397 + x.charCodeAt(0)))); // o Windows não desenha bandeiras
 const paisIdioma = (c) => (/^(BR|PT|AO|MZ|CV|GW|ST|TL)$/.test(c) ? 'pt' : /^(ES|AR|MX|CO|CL|PE|UY|PY|BO|EC|VE|CR|PA|GT|HN|SV|NI|DO|CU|GQ|PR)$/.test(c) ? 'es' : 'en');
 const paisDaqui = () => { const m = /-([A-Z]{2})\b/.exec(navigator.language || ''); return m && PAISES.some((x) => x[0] === m[1]) ? m[1] : 'BR'; }; // palpite pelo aparelho
-// lista para um <select>: os mais comuns e depois todos em ordem; `rotulo(código, ddi)` escreve cada linha
-function paisOpcoes(rotulo) {
-  const op = ([c, d]) => `<option value="${c}">${esc(`${paisBandeira(c)} ${rotulo(c, d)}`.trim())}</option>`, nome = new Map(PAISES.map((x) => [x[0], paisNome(x[0])]));
-  return `<optgroup label="Mais comuns">${PAISES.slice(0, 5).map(op).join('')}</optgroup><optgroup label="Todos os países">${PAISES.slice(5).sort((a, b) => nome.get(a[0]).localeCompare(nome.get(b[0]))).map(op).join('')}</optgroup>`;
+// itens para vidroLista: os mais comuns e depois todos em ordem; `rotulo(código, ddi)` escreve cada linha
+function paisItens(rotulo) {
+  const it = ([c, d]) => ({ v: c, t: rotulo(c, d), ic: paisBandeira(c) }), nome = new Map(PAISES.map((x) => [x[0], paisNome(x[0])]));
+  return [{ grupo: 'Mais comuns' }, ...PAISES.slice(0, 5).map(it), { grupo: 'Todos os países' }, ...PAISES.slice(5).sort((a, b) => nome.get(a[0]).localeCompare(nome.get(b[0]))).map(it)];
 }

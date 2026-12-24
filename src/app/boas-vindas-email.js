@@ -40,16 +40,16 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
       <div class="bvm-cp"><div class="bvm-cd">${linha('bvm-m', '<input name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="Seu e-mail" aria-label="E-mail">', '')}
           ${linha('bvm-s', '<input name="password" type="password" enterkeyhint="go" placeholder="Sua senha" aria-label="Senha">', `<i class="bvm-ok" aria-hidden="true">${I.check}</i><button type="button" class="bvm-ver"></button>`)}</div>
         <div class="bvm-cod"><p></p>${mfaOtp('', 'codigo')}<div class="bvm-re" role="status"></div></div>${tela ? `
-        <div class="bvm-pa"><label class="bvm-li bvm-mt bvm-se"><b class="bd" translate="no"></b><span></span>${I.chev}<select name="pais" autocomplete="country" aria-label="País onde você mora">${paisOpcoes(paisNome)}</select></label>
-          <div class="bvm-id" role="radiogroup" aria-label="Idioma do app" translate="no">${IDIOMAS.map(([c, n]) => `<button type="button" role="radio" data-id="${c}">${esc(n.replace(/ \(.*/, ''))}</button>`).join('')}</div></div>
-        <div class="bvm-fo"><div class="bvm-fl"><label class="bvm-li bvm-mt bvm-se"><span translate="no"></span>${I.chev}<select name="ddi" aria-label="Código do país">${paisOpcoes((c, d) => `+${d} ${paisNome(c)}`)}</select></label>
+        <div class="bvm-pa"><button type="button" class="bvm-li bvm-mt bvm-se" aria-haspopup="listbox" aria-expanded="false" aria-label="País onde você mora"><b class="bd" translate="no"></b><span></span>${I.chev}</button>
+          <div class="bvm-id" role="radiogroup" aria-label="Idioma do app" translate="no"><i aria-hidden="true" data-lente-fora></i>${IDIOMAS.map(([c, n]) => `<button type="button" role="radio" data-id="${c}">${esc(n.replace(/ \(.*/, ''))}</button>`).join('')}</div></div>
+        <div class="bvm-fo"><div class="bvm-fl"><button type="button" class="bvm-li bvm-mt bvm-se" aria-haspopup="listbox" aria-expanded="false" aria-label="Código do país"><span translate="no"></span>${I.chev}</button>
           <label class="bvm-li bvm-mt"><input name="fone" type="tel" inputmode="tel" autocomplete="tel-national" enterkeyhint="go" maxlength="22" aria-label="Telefone com DDD"></label></div><p>Para o ${esc(primeiroNome())} te ajudar quando você precisar.</p></div>` : ''}</div>
       <div class="bvm-aj" role="status"></div>
       ${bvBotao('', '').replace('type="button"', 'type="submit"')}
       <div class="bvm-so"><p class="bvm-ou">ou continue com</p><div>${bvSoc('bvm-mt', true)}</div></div><p class="bvm-spam">Não chegou? Confira a caixa de spam.</p>
       <div class="bvm-z"><button type="button" class="bvm-tr"></button>
         <p class="bvm-nota">${tela ? '<span class="ac">Ao criar a conta, você aceita os</span>' : ''}<button type="button" data-act="terms">Termos de uso</button><span aria-hidden="true">${tela ? 'e a' : '·'}</span><button type="button" data-act="terms">Privacidade</button></p></div></form></div><i class="bv-topo bvm-topo" aria-hidden="true"></i>`;
-  const q = (s) => el.querySelector(s), pele = q('.bvm-pele'), form = q('.bvm-f'), vira = q('.bvm-vira'), ic = q('.bvm-ic'), aj = q('.bvm-aj'), im = form.elements.email, is = form.elements.password, cod = form.elements.codigo, sp = form.elements.pais, sd = form.elements.ddi, ifo = form.elements.fone, cta = q('.bv-b'), ver = q('.bvm-ver'), re = q('.bvm-re'), trilho = ensaio ? null : bv.querySelector('.bv-trilho'); /* o ensaio não encosta na cena: ela encolhia e voltava sozinha logo depois da abertura */ const vv = window.visualViewport;
+  const q = (s) => el.querySelector(s), pele = q('.bvm-pele'), form = q('.bvm-f'), vira = q('.bvm-vira'), ic = q('.bvm-ic'), aj = q('.bvm-aj'), im = form.elements.email, is = form.elements.password, cod = form.elements.codigo, sp = { value: 'BR' }, sd = { value: 'BR' }, bp = q('.bvm-pa .bvm-se'), bd = q('.bvm-fo .bvm-se'), ifo = form.elements.fone, cta = q('.bv-b'), ver = q('.bvm-ver'), re = q('.bvm-re'), trilho = ensaio ? null : bv.querySelector('.bv-trilho'); /* o ensaio não encosta na cena: ela encolhia e voltava sozinha logo depois da abertura */ const vv = window.visualViewport;
   const som = (n, x) => { if (typeof basSom === 'function') basSom(n, 0, x); }, vibra = (ms) => { if (typeof basVibra === 'function') basVibra(ms); }, pulso = (o) => { if (ic._pulso) ic._pulso(o); };
   const L = (v) => Math.max(0, Math.min(1, v)); const B = BVM = { ensaio: !!ensaio, el, passo: '', vivo: true, alvo: 1, y: 1, v: 0 };
 
@@ -107,16 +107,17 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   const rot = (v) => (tela && B.passo === 'nova' ? ['Continuar', 'Conferindo'] : BVM_T[B.passo].slice(1))[v];
   const vai = (p) => {
     const ab = aberto(); B.passo = p; el.dataset.passo = p; const nova = p === 'nova', t = BVM_T[p][0], b = rot(0); if (p === 'verifica') { if (ab) cod.focus({ preventScroll: true }); cod.value = ''; mfaOtpPinta(cod); q('.bvm-cod p').textContent = `Digite o código enviado para ${im.value.trim()}`; ate = Date.now() + 60000; som('recado'); }
-    is.autocomplete = nova ? 'new-password' : 'current-password'; rola(q('h2'), nova && tela ? 'Guarde o seu plano' : t); rola(cta.firstElementChild, b); rola(q('.bvm-tr'), p === 'fone' ? 'Agora não' : nova ? 'Já tem conta? Entrar' : 'Não tem conta? Criar agora'); if (p === 'pais') document.activeElement?.blur(); if (p === 'fone') { sd.value = S.ob.ddi || sp.value; mostraDdi(); foca(ifo); } is.placeholder = nova ? 'Crie uma senha' : 'Sua senha'; is.setAttribute('aria-label', is.placeholder);
+    is.autocomplete = nova ? 'new-password' : 'current-password'; rola(q('h2'), nova && tela ? 'Guarde o seu plano' : t); rola(cta.firstElementChild, b); rola(q('.bvm-tr'), p === 'fone' ? 'Agora não' : nova || p === 'pais' ? 'Já tem conta? Entrar' : 'Não tem conta? Criar agora'); if (p === 'pais') document.activeElement?.blur(); if (p === 'fone') { sd.value = S.ob.ddi || sp.value; mostraDdi(); foca(ifo); } is.placeholder = nova ? 'Crie uma senha' : 'Sua senha'; is.setAttribute('aria-label', is.placeholder);
     icone(); ajuda(); B.abriu = true; if (el.isConnected) cabe(); pronto();
   };
   // país: a bandeira vira na placa, o idioma do app acompanha (dá para trocar) e o código do telefone já vem pronto
-  const idioma = (c) => { B.idioma = c; el.querySelectorAll('[data-id]').forEach((b) => b.setAttribute('aria-checked', b.dataset.id === c)); };
+  const idioma = (c) => { B.idioma = c; const g = q('.bvm-id'); g.style.setProperty('--i', IDIOMAS.findIndex(([x]) => x === c)); g.querySelectorAll('[data-id]').forEach((b) => b.setAttribute('aria-checked', b.dataset.id === c)); if (g._lente) g._lente.sync(true); };
   const mostraPais = () => { q('.bvm-pa .bd').textContent = paisBandeira(sp.value); q('.bvm-pa .bvm-se > span').textContent = paisNome(sp.value); }, mostraDdi = () => { q('.bvm-fo .bvm-se > span').textContent = '+' + paisDdi(sd.value); ifo.placeholder = sd.value === 'BR' ? '11 96123-4567' : 'Seu número'; };
   const ocupa = (v) => { B.ocupado = !!v; el.classList.toggle('ocupa', !!v); form.setAttribute('aria-busy', !!v); rola(cta.firstElementChild, rot(v ? 1 : 0)); humor(); };
+  const aceita = () => { S.profile.consentimento = { versao: POLITICA_VERSAO, em: new Date().toISOString() }; S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); }; // o aceite vale onde os termos aparecem: em tela cheia, no botão Criar conta do último passo
   // entrou: o cadeado abre, a folha cobre a tela e some mostrando o que vem depois (o onboarding, o pagamento ou o app)
   const entra = async (user, nova) => {
-    const ob = S.ob, ok = await entrarSeguro(user); if (nova && ok) { S.profile.consentimento = { versao: POLITICA_VERSAO, em: new Date().toISOString() }; S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); }
+    const ob = S.ob, ok = await entrarSeguro(user); if (nova && ok && !tela) aceita();
     if (tela && ok && !S.profile.onboarded) { S.ob = ob; S.ob.guarda = 1; obGuarda(); som('ok'); vibra(12); pulso({ y: -420, q: -2.4, rx: 120 }); ocupa(0); return segue(); } // e-mail confirmado (ou veio do Google): segue para o telefone e o país
     await sai();
   };
@@ -129,7 +130,7 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   const naoTem = (mail) => { B.novo = mail; erro('Ainda não há conta com este e-mail.', ['Criar agora', () => vai('nova')], im); };
   form.addEventListener('submit', async (e) => {
     e.preventDefault(); if (B.ocupado || !B.alvo || B.foi) return; const mail = im.value.trim(), p = B.passo;
-    if (p === 'pais') { S.ob.pais = sp.value; S.ob.paisOk = 1; obGuarda(); som('ok'); vibra(8); return segue(); }
+    if (p === 'pais') { S.ob.pais = sp.value; S.ob.paisOk = 1; obGuarda(); aceita(); som('ok'); vibra(8); return segue(); }
     if (p === 'fone') { const t = E.telefone(paisDdi(sd.value), ifo.value); if (!t) { foca(ifo); return erro(sd.value === 'BR' ? 'Confira o número, com o DDD.' : 'Confira o número.', null, ifo); } S.ob.fone = t; obGuarda(); som('ok'); vibra(8); return segue(); }
     if (p !== 'verifica') {
       if (!valido()) { foca(im); return erro(mail ? 'Confira o e-mail, ele parece incompleto.' : 'Escreva o seu e-mail.', null, im); } if (!is.value) { foca(is); return document.activeElement === is && !B.pediu ? (B.pediu = true) : erro(p === 'nova' ? 'Crie uma senha.' : 'Digite a sua senha.', null, is); }
@@ -154,19 +155,23 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   });
   if (tela) {
     sp.value = S.profile.pais || (S.ob && S.ob.pais) || paisDaqui(); mostraPais(); idioma(paisIdioma(sp.value));
-    sp.addEventListener('change', () => { S.ob.pais = sp.value; obGuarda(); mostraPais(); idioma(paisIdioma(sp.value)); icone(); som('cor'); vibra(6); }); sd.addEventListener('change', () => { S.ob.ddi = S.ob.pais = sp.value = sd.value; obGuarda(); mostraPais(); idioma(paisIdioma(sp.value)); mostraDdi(); ajuda(); pronto(); });
+    const lista = (b, est, rot, ao) => b.addEventListener('click', () => { document.activeElement?.blur(); vidroLista(b, { raiz: '.bvm-pele', host: el, larga: b === bp, rotulo: b.getAttribute('aria-label'), itens: paisItens(rot), escolhido: est.value, ao: (v) => { est.value = v; ao(); } }); });
+    lista(bp, sp, paisNome, () => { S.ob.pais = sp.value; obGuarda(); mostraPais(); idioma(paisIdioma(sp.value)); icone(); som('cor'); vibra(6); });
+    lista(bd, sd, (c, d) => `${paisNome(c)} +${d}`, () => { S.ob.ddi = S.ob.pais = sp.value = sd.value; obGuarda(); mostraPais(); idioma(paisIdioma(sp.value)); mostraDdi(); ajuda(); pronto(); });
     q('.bvm-id').addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) { idioma(b.dataset.id); som('cor'); vibra(6); } });
     ifo.addEventListener('input', () => { if (sd.value !== 'BR' || /^\s*\+/.test(ifo.value) || ifo.selectionStart < ifo.value.length) return; ifo.value = E.foneBR(ifo.value.replace(/\D/g, '').slice(0, 11)); });
   }
   [im, is, cod].concat(ifo || []).forEach((i) => { i.addEventListener('input', () => { pulso({ q: .55, y: 26 }); if (B.erro || aj.classList.contains('on')) ajuda(); pronto(); }); i.addEventListener('focus', humor); i.addEventListener('blur', humor); });
   ver.addEventListener('click', () => { if (!is.value) return esqueci(); is.type = is.type === 'password' ? 'text' : 'password'; lado(); som('esconde'); humor(); });
-  form.addEventListener('mousedown', (e) => { if (!e.target.closest('input, select')) e.preventDefault(); }); // o teclado não desce ao tocar nos botões, arrastar o quadrado ou puxar a folha
+  form.addEventListener('mousedown', (e) => { if (!e.target.closest('input')) e.preventDefault(); }); // o teclado não desce ao tocar nos botões, arrastar o quadrado ou puxar a folha
   form.addEventListener('touchstart', (e) => { if (!e.target.closest('.bvm-li, button, .otp') && e.cancelable) e.preventDefault(); }, { passive: false });
-  q('.bvm-tr').addEventListener('click', () => { if (B.ocupado || !B.alvo || B.foi) return; vibra(6); som('mostra'); if (B.passo === 'fone') { S.ob.semFone = 1; S.ob.fone = ''; return segue(); } vai(B.passo === 'email' ? 'nova' : 'email'); });
+  q('.bvm-tr').addEventListener('click', () => { if (B.ocupado || !B.alvo || B.foi) return; vibra(6); som('mostra'); if (B.passo === 'fone') { S.ob.semFone = 1; S.ob.fone = ''; return segue(); } if (B.passo === 'pais') return jaTenho(); vai(B.passo === 'email' ? 'nova' : 'email'); });
+  // no último passo ela lembra que já tinha conta: sai da que acabou de nascer (ainda vazia) e entra na dela; o plano feito agora fica guardado
+  const jaTenho = async () => { ocupa(1); try { await flush(); await Store.signOut(); S.user = null; im.value = is.value = ''; } catch (e) { ocupa(0); return erro('Não deu para trocar de conta agora. Tente de novo.'); } ocupa(0); vai('email'); };
   q('.bvm-x').addEventListener('click', () => (B.passo === 'verifica' && !B.ocupado ? vai('nova') : B.ocupado ? 0 : B.passo === 'pais' && !S.profile.whatsapp ? vai('fone') : fecha())); // Voltar anda um passo; no código, corrige o e-mail
   q('.bvm-fora').addEventListener('click', fecha); el.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); fecha(); } });
 
-  B.some = some; B.entra = entra; vai(abreEm); document.body.appendChild(el); cabe(); pinta(); bvFaceLigar(ic);
+  B.some = some; B.entra = entra; if (tela) setTimeout(() => { if (B.vivo && window.LiquidGlass) LiquidGlass.estado(); ofrLente(q('.bvm-id'), '#1c2a86'); }, 900); /* os dois vidros são montados em segundo plano, antes de serem precisos */ vai(abreEm); document.body.appendChild(el); cabe(); pinta(); bvFaceLigar(ic);
   if (ensaio) { el.classList.add('ensaio'); el.setAttribute('aria-hidden', 'true'); anda(); setTimeout(some, 900); return; }
   bv.inert = true; bv.classList.add('bv-atras'); q('h2').focus({ preventScroll: true }); som('abre'); vibra(8); anda(); if (!calmo) setTimeout(() => pulso({ y: -210, ry: 260, q: -.8 }), 210); // a placa chega depois da folha, com o próprio peso
 }
