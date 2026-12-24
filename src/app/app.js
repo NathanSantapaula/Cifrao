@@ -9,7 +9,7 @@ const BASICO_PAGANTES = true; // pagantes podem trocar para o Básico; false = B
 const basUiLocal = () => { try { const v = localStorage.getItem('fp:interface'); return v === 'basico' || v === 'completo' ? v : null; } catch (e) { return null; } };
 // celular (toque e tela pequena, deitado ou em pé): sem escolha guardada no próprio aparelho, abre o App; a escolha do perfil (que o computador grava) não leva o celular ao SaaS
 const basCelular = () => { try { return matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600; } catch (e) { return false; } };
-const basSaasLiberado = () => planoAtual() === 'completo' || !!S.isAdmin; // o SaaS é do plano Assessoria (e do consultor)
+const basSaasLiberado = () => PLANOS[planoAtual()].rank >= PLANOS.investidor.rank || !!S.isAdmin; // o SaaS é do Investidor para cima (e do consultor)
 const basTelaPequena = () => { try { return basCelular() || (matchMedia('(pointer: coarse)').matches && innerWidth < 901); } catch (e) { return false; } }; // celular e tablet em pé abrem o App; no computador (mouse), janela pequena continua na versão do computador
 const basInterface = () => !basSaasLiberado() || basTelaPequena() ? 'basico' : E.interfaceDe(planoAtual(), basUiLocal() || (basCelular() ? 'basico' : S.profile.interface), BASICO_PAGANTES);
 const modoBasico = () => S.screen === 'app' && !!S.profile && basInterface() === 'basico';

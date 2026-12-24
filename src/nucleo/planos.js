@@ -115,7 +115,7 @@ function testePainel() {
       else if (k === 'fecha') t.aberto = false;
       testeGravar(); render(); }); }
   const pl = planoAtual(); const ui = modoBasico() ? 'basico' : 'completo'; const seg = (k, v, nome, on, dis) => `<button type="button" data-t="${k}" data-v="${v}" class="${on ? 'on' : ''}"${dis ? ' disabled title="' + esc(dis) + '"' : ''}>${esc(nome)}</button>`;
-  const pc = !basSaasLiberado() ? 'O computador (SaaS) é só do plano Assessoria' : basTelaPequena() ? 'Tela estreita: abra numa janela larga' : '';
+  const pc = !basSaasLiberado() ? 'O computador (SaaS) é do Investidor para cima' : basTelaPequena() ? 'Tela estreita: abra numa janela larga' : '';
   const linhas = Object.keys(E.RECURSOS).map((r) => { const min = E.planoNorm(planoMinimoDe(r)); const mudou = t.recursos[r];
     return `<li class="${temRecurso(r) ? 'lib' : ''}"><span><b>${esc(TESTE_NOMES[r] || r)}</b><small>${temRecurso(r) ? 'Liberado' : 'Bloqueado'} no ${esc(nomePlano(pl))}${mudou ? ' · alterado' : ''}</small></span>
       <span class="teste-seg mini">${['organizacao', 'investidor', 'completo'].map((v) => seg('rec', v, nomePlano(v), v === min).replace('data-v', `data-r="${r}" data-v`)).join('')}</span></li>`; }).join('');

@@ -19,7 +19,7 @@ Site: https://nathansantapaula.github.io/Cifrao/ · Apresentação: https://nath
 | **Cifrão (mascote)** | O cifrão animado com olhos e humores que aparece no site, no App e na landing | `src/mascote/` |
 | **Assistente** | Conversa e avisos sobre as finanças do cliente, com voz gerada no próprio aparelho | `src/assistente/` |
 
-App e SaaS usam os mesmos dados e os mesmos cálculos: muda só a tela. No celular abre o App; no computador, quem tem a Assessoria pode escolher.
+App e SaaS usam os mesmos dados e os mesmos cálculos: muda só a tela. No celular abre o App; no computador, quem tem o Investidor ou a Assessoria pode escolher.
 
 ## O que o cliente faz
 
@@ -36,7 +36,7 @@ App e SaaS usam os mesmos dados e os mesmos cálculos: muda só a tela. No celul
 | Orçamento, gastos, entradas e importação de extratos | ✓ | ✓ | ✓ |
 | Investimentos, proventos, patrimônio e carteira | | ✓ | ✓ |
 | Carteira recomendada, relatório e acompanhamento do assessor | | | ✓ |
-| Versão SaaS no computador | | | ✓ |
+| Versão SaaS no computador | | ✓ | ✓ |
 
 Preços e o que cada plano libera ficam em `src/nucleo/config.js`. No banco, a Assessoria se chama `completo`.
 

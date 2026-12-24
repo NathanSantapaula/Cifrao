@@ -38,12 +38,12 @@ function nvCenas(plano, D, antes) {
     { k: 'proventos', p: 'investidor', t: 'Proventos', o: 'Todo dividendo e rendimento, mês a mês, num lugar só.', ir: ['pro', 'investir', 'proventos'] },
     { k: 'patrimonio', p: 'investidor', t: 'Patrimônio ao vivo', o: 'A evolução de tudo o que você tem, mês a mês, até o seu sonho.', ir: ['inv', 'investir', ''] },
     { k: 'importar', p: 'investidor', t: 'Tudo entra sozinho', o: 'Conecte bancos e corretoras (Open Finance) ou importe extratos e relatórios da B3.', ir: ['inv', 'investir', 'contas'] },
+    { k: 'computador', p: 'investidor', t: 'Versão para computador', o: 'O painel completo na tela grande, com os mesmos dados do celular.', ir: ['geral', 'inicio', ''] },
   ];
   const ass = [
     { k: 'assessor', p: 'completo', t: `${primeiroNome()} ao seu lado`, o: 'O seu assessor acompanha o seu planejamento de perto.', ir: ['geral', 'investir', 'assessoria'] },
     { k: 'recomendada', p: 'completo', t: 'Carteira recomendada', o: `A divisão ideal para o seu perfil, montada por ${primeiroNome()}.`, ir: ['cart', 'investir', 'assessoria'] },
     { k: 'relatorio', p: 'completo', t: 'Relatório completo', o: 'Um resumo do mês pronto para imprimir ou levar para a reunião.', ir: ['relatorio', 'investir', ''] },
-    { k: 'computador', p: 'completo', t: 'Versão para computador', o: 'O painel completo na tela grande, com os mesmos dados do celular.', ir: ['geral', 'inicio', ''] },
   ];
   const org = [
     { k: 'gastos', p: 'organizacao', t: 'Seus gastos no lugar', o: 'Cada gasto com categoria, banco e limite do mês.', ir: ['despesas', 'gastos', ''] },
