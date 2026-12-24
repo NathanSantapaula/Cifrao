@@ -18,3 +18,4 @@ As marcas pertencem às respectivas instituições. Aparecem só para o cliente 
 | abc, amazonia, banestes, banrisul, brb, bv, cora, cresol, daycoval, mercantil, original, pine, sicredi, sofisa, stone, unicred (.png) | Coleção "Bancos-em-SVG" (github.com/Tgentil/Bancos-em-SVG), convertidas em máscara de uma cor |
 | rico, clear, genial, warren, avenue, modal, agora, toro, mb, binance, safra, pan, bmg, agibank, bnb, neon, will, pagbank, infinitepay, magalupay, recargapay, porto, creditas, wise, nomad, paypal, ticket, vr, flash, pluxee, swile (.png) | Ícone oficial de cada site (via favicon do Google), convertido em máscara de uma cor |
 | next, iti, orama, alelo, caju | Sem logo: sigla na cor da marca |
+| pronto/petrobras.png | Logo da Petrobras (BR), enviado pelo Nathan; só no exemplo de dividendo da oferta |
