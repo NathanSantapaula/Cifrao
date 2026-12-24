@@ -454,7 +454,7 @@ function pfAcao(a, el) {
     case 'pf-gerenciar': pfGerenciar(false); return true;
     case 'pf-motivo': S.pfMotivo = S.pfMotivo === ds.v ? '' : ds.v; basSom('toque'); render(); return true;
     case 'pf-cancelar-ok': if (S.pfMotivo) { S.profile.cancelamento = { motivo: S.pfMotivo, em: new Date().toISOString() }; touch('profile'); } pfGerenciar(true); return true;
-    case 'pf-doc': basAbrir('privacidade'); if (ds.v === 'termos') setTimeout(() => { const h = [...document.querySelectorAll('.bas-pol h4')].find((x) => /termos de uso/i.test(x.textContent)); if (h) h.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 700); return true;
+    case 'pf-doc': openTerms(ds.v === 'termos' ? 'termos' : 'privacidade'); return true;
     case 'pf-url': pfAbrirUrl(ds.v); return true;
     case 'pf-fb': { const f = S.pfFb || (S.pfFb = { tipo: 'sugestao', nota: 0 }); const tx = document.querySelector('[data-pf-fb]'); if (tx) f.texto = tx.value; f[ds.k] = ds.k === 'nota' ? +ds.v : ds.v; basSom('toque'); render(); return true; }
     case 'pf-fb-enviar': pfFbEnviar(); return true;

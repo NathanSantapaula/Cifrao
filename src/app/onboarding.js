@@ -153,7 +153,7 @@ function onbDiz(v, txt, o = {}) {
   L.forEach((i) => { tempo.push(t); t += calmo ? 0 : (o.menor ? 17 : 31) + (/[.?!:]/.test(i.textContent) ? 150 : i.textContent === ',' ? 170 : 0) + ((i.textContent.charCodeAt(0) * 7) % 13); });
   const leva = (i) => { cur.style.transform = `translate(${i.offsetLeft + i.offsetWidth + 3}px, ${i.offsetTop}px)`; cur.style.height = i.offsetHeight + 'px'; }; cur.style.height = L[0].offsetHeight + 'px'; cur.style.transform = `translate(${L[0].offsetLeft}px, ${L[0].offsetTop}px)`;
   return new Promise((ok) => { let k = 0, t0 = 0, corre = false; ONB.toque = () => { corre = true; }; ONB.cena.fala(1); onbSom('ia-fala');
-    const fim = () => { ONB.cena.fala(0); if (ONB) ONB.toque = null; p.classList.add('dito'); if (!o.mais) ONB.cena.frente(); ok(); };
+    const fim = () => { if (!ONB || v !== ONB.vez) return ok(); ONB.cena.fala(0); ONB.toque = null; p.classList.add('dito'); if (!o.mais) ONB.cena.frente(); ok(); };
     const anda = (agora) => { if (!ONB || v !== ONB.vez) return ok(); t0 = t0 || agora; const de = k; while (k < L.length && (corre || calmo || agora - t0 >= tempo[k])) L[k++].classList.add('on'); if (k > de) { leva(L[k - 1]); const r = L[k - 1].getBoundingClientRect(); ONB.cena.olha(r.left, r.top); } if (k >= L.length) return setTimeout(fim, corre || calmo ? 0 : 120); requestAnimationFrame(anda); }; requestAnimationFrame(anda); });
 }
 function onbConta(n, de, ate, ms) {

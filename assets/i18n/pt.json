@@ -5342,5 +5342,15 @@
 "Continuar com tudo",
 "Só o básico, por {0}",
 "{0} gastos anotados",
-"{0} por mês para você"
+"{0} por mês para você",
+"Posso usar a IA do Google?",
+"Para responder isso, eu envio a pergunta e os totais do seu planejamento. Se precisar, também os gastos sobre os quais você perguntou.",
+"Vai sem nome, e-mail ou telefone. Na versão que usamos, o Google pode ler o conteúdo e usar para melhorar os produtos dele.",
+"Permitir",
+"Responder só com o app",
+"Você muda isso em",
+"IA do Google no assistente",
+"Desligada, ele responde só com o que está no app",
+"IA do Google permitida.",
+"IA do Google desligada."
 ]

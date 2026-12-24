@@ -735,6 +735,8 @@
   /* gastos fixos que se repetem (itens previstos em plan.despesas) */
   // valor repetido do mês seguinte até dezembro
   const repetirValores = (valor, mesDe) => z().map((_, m) => (m > mesDe ? r2(valor) : 0));
+  // virada do ano: o que se repetiu igual em outubro, novembro e dezembro segue no ano novo; o resto começa zerado
+  const seguiaMensal = (v) => { const [a, b, c] = [9, 10, 11].map((m) => +((v || [])[m]) || 0); return new Array(12).fill(c > 0 && a === b && b === c ? c : 0); };
   // gasto fixo que um lançamento real cumpre: mesmo estabelecimento, valor previsto no mês e mês ainda não realizado
   function acharFixo(despesas, desc, ano, m) {
     const k = nomeEstab(desc); if (!k) return null;
@@ -1495,7 +1497,7 @@
   const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
-    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
+    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
     previsaoMes, livreHoje, detectarRecorrentes, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

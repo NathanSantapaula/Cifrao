@@ -123,17 +123,19 @@ function touch(kind) {
   o.updatedAt = Date.now(); SV[kind].dirty = true; setStatus('pending');
   clearTimeout(SV[kind].timer); SV[kind].timer = setTimeout(() => flush(kind), 700);
 }
-async function flush(kind) {
+async function flush(kind, alvo) {
   if (!kind) { await Promise.all([flush('plan'), flush('profile')]); return; } // em paralelo: na saída da página não dá tempo de esperar um pelo outro
-  const sv = SV[kind]; clearTimeout(sv.timer); const obj = kind === 'plan' ? S.plan : S.profile;
-  if (sv.saving || !sv.dirty || !obj || !S.user) return;
+  const sv = SV[kind]; clearTimeout(sv.timer); const obj = alvo || (kind === 'plan' ? S.plan : S.profile);
+  if (!sv.dirty || !obj || !S.user) return;
+  if (sv.saving) { await sv.fim; if (sv.dirty) await flush(kind, obj); return; } // gravação em curso: espera e grava ESTE ano (quem trocava de ano ou saía no meio perdia a última mudança)
+  let acabou; sv.fim = new Promise((ok) => { acabou = ok; });
   sv.saving = true; sv.dirty = false; sv.failed = false; setStatus('saving');
   const snap = clone(obj);
   try {
     if (kind === 'plan') planoJuntado(snap, await Store.savePlan(snap.year, snap, S.user)); else await Store.saveProfile(snap, S.user);
-    if (!anyBusy()) setStatus('saved');
-  } catch (e) { sv.failed = true; sv.dirty = true; setStatus('error'); sv.timer = setTimeout(() => flush(kind), 5000); }
-  finally { sv.saving = false; if (!sv.failed && sv.dirty) sv.timer = setTimeout(() => flush(kind), 250); }
+    if (kind === 'plan' && obj !== S.plan && S.plan) sv.dirty = true; // gravou o ano anterior: o que está na tela também pode ter mudado
+  } catch (e) { sv.failed = true; sv.dirty = true; setStatus('error'); sv.timer = setTimeout(() => flush(kind, obj), 5000); }
+  finally { sv.saving = false; acabou(); if (!anyBusy()) setStatus('saved'); if (!sv.failed && sv.dirty) sv.timer = setTimeout(() => flush(kind), 250); }
 }
 
 /* ---------- sessão ---------- */
@@ -166,7 +168,10 @@ async function entrar(user) {
   aplicarTema(S.profile.prefs.tema, false);
   // política de privacidade nova: avisa uma vez, com um atalho para ler (a versão vista fica no perfil)
   if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => (modoBasico() && typeof chegaAviso === 'function' ? chegaAviso({ titulo: 'Política de privacidade atualizada', ic: 'escudo', texto: 'Toque para ler o que mudou.', grupo: 'lembrete', ir: () => basAbrir('privacidade') }) : toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms)), 1500); }
-  S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year);
+  // virou o ano: abre o novo sozinho a partir do último (sem ele, em janeiro o app recusava os gastos com a data de hoje)
+  const antes = Object.keys(S.plans).map(Number).filter((y) => y < NOW_Y); const abriu = S.profile.onboarded && !S.plans[NOW_Y] && antes.length;
+  if (abriu) S.plans[NOW_Y] = viraAno(NOW_Y, S.plans[Math.max(...antes)]);
+  S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year); if (abriu) touch('plan');
   S.view = 'geral'; S.clients = null; S.mesesAbertos = new Set([defaultMes(S.year)]);
   if (typeof travaEntrou === 'function') travaEntrou();
   S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') { initOb(); }
@@ -178,7 +183,7 @@ async function entrar(user) {
 }
 function pickYear() {
   const ref = S.profile && S.profile.anoRef; const ys = Object.keys(S.plans).map(Number).sort();
-  if (S.plans[NOW_Y]) return NOW_Y; if (ref && S.plans[ref]) return ref; return // abre sempre no ano de hoje (o gasto novo já vem com a data de hoje) ys.length ? ys[ys.length - 1] : (ref || NOW_Y);
+  if (S.plans[NOW_Y]) return NOW_Y; if (ref && S.plans[ref]) return ref; return ys.length ? ys[ys.length - 1] : (ref || NOW_Y); // abre sempre no ano de hoje (o gasto novo já vem com a data de hoje)
 }
 async function onAuthEvent(event, user) {
   if (event === 'SIGNED_OUT') { if (S.screen !== 'landing') { resetSession(); render(); } return; }
@@ -207,7 +212,13 @@ async function switchYear(y) {
   await flush('plan'); S.year = y; S.plan = S.plans[y]; S.mes = defaultMes(y); S.yearOpen = false;
   S.profile.anoRef = y; touch('profile'); render();
 }
+// o ano novo a partir do anterior: mesma estrutura, e o que se repetia todo mês (E.seguiaMensal) continua
+function viraAno(year, base) {
+  const p = blankPlan(year, base); const segue = (de, para) => para.forEach((x, k) => { x.valores = E.seguiaMensal(de[k].valores); });
+  segue(base.rendas, p.rendas); segue(base.despesas.filter((d) => !d.parcel), p.despesas); return p;
+}
 function createPlan(year, base) {
+  flush('plan'); // o que ainda não foi gravado é do ano que está saindo da tela
   S.plans[year] = blankPlan(year, base); S.year = year; S.plan = S.plans[year]; S.mes = defaultMes(year); S.yearOpen = false;
   S.profile.anoRef = year; touch('profile'); touch('plan'); render();
 }

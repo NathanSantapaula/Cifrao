@@ -9,7 +9,7 @@ const OFR_ABAS = { organizacao: ['planos', 'gastos', 'ia'], investidor: ['planos
 const OFR_TIT = { planos: 'Seus bancos numa tela só', bancos: 'Tudo atualiza sozinho', gastos: 'Nenhum gasto escapa', rende: 'Veja seu dinheiro crescer', ia: 'Pergunte antes de gastar', nathan: () => `O ${primeiroNome()} diz onde investir` };
 const OFR_TIT1 = { organizacao: 'Seu dinheiro organizado', investidor: OFR_TIT.planos, completo: 'Saiba onde investir' }; // a primeira cena fala do plano escolhido
 const ofrTit = (k) => (k === 'planos' ? OFR_TIT1[ofrO().plano] || OFR_TIT.planos : typeof OFR_TIT[k] === 'function' ? OFR_TIT[k]() : OFR_TIT[k]);
-const OFR_CARGO = 'Consultor de investimentos';
+const OFR_CARGO = (typeof CFG === 'object' && CFG.consultorCargo) || 'Assessor de investimentos';
 const ofrInveste = () => [['Renda fixa', .6], ['Ações', .25], ['Fundos imobiliários', .15]].map(([n, f]) => [n, f, nf0(ofrNums().ap * f)]); // exemplo com o valor que ela quer guardar, na média do perfil moderado (E.PERFIS: 60/40)
 const OFR_PLANOS = ['organizacao', 'investidor', 'completo'], ofrRank = (id) => PLANOS[id].rank;
 const OFR_CAD = icn('cadeado');

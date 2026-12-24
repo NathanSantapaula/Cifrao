@@ -229,7 +229,8 @@ const Store = (() => {
     async deletePlan(year, user) { PV.delete(+year); need(await sb.from('planos').delete().eq('user_id', user.id).eq('ano', year)); },
     async listClients() {
       const [p, a] = await Promise.all([
-        sb.from('perfis').select('user_id,nome,email,whatsapp,dados,criado_em').order('criado_em', { ascending: false }),
+        // só cadastro e diagnóstico (migration 019); sem ela no banco, a leitura antiga
+        sb.rpc('clientes_lista').then((r) => (r.error ? sb.from('perfis').select('user_id,nome,email,whatsapp,dados,criado_em').order('criado_em', { ascending: false }) : r)),
         sb.from('assinaturas').select('user_id,plano,status'),
       ]);
       [p, a].forEach((r) => { if (r.error) throw r.error; });
@@ -281,8 +282,9 @@ const Store = (() => {
     // exclui a conta: apaga os arquivos que tenham sobrado na pasta privada e chama a função do banco, que remove o usuário e,
     // em cascata, perfil, planejamentos, assinatura e recomendação (migration 003)
     async deleteAccount(user) {
-      const bucket = (CFG.ingestao && CFG.ingestao.bucket) || 'ingestao';
-      try { const l = await sb.storage.from(bucket).list(user.id); if (l.data && l.data.length) await sb.storage.from(bucket).remove(l.data.map((f) => `${user.id}/${f.name}`)); } catch (e) { /* segue: os arquivos já são apagados após a leitura */ }
+      for (const bucket of [(CFG.ingestao && CFG.ingestao.bucket) || 'ingestao', 'assessoria']) { // PDFs enviados e relatórios recebidos do consultor (019)
+        try { const l = await sb.storage.from(bucket).list(user.id); if (l.data && l.data.length) await sb.storage.from(bucket).remove(l.data.map((f) => `${user.id}/${f.name}`)); } catch (e) { /* segue: a conta é apagada de qualquer jeito */ }
+      }
       try { need(await sb.rpc('excluir_minha_conta')); } catch (e) { throw erro('Não foi possível excluir a conta agora. Tente de novo ou fale com o assessor.'); }
       try { await sb.auth.signOut({ scope: 'local' }); } catch (e) { /* a conta já não existe */ }
     },

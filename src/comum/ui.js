@@ -60,7 +60,17 @@ function contactButtons(msg, subj, o) {
   return `<div class="btn-row">${b.join('')}</div>`;
 }
 function openContact() { infoBox(`Falar com o ${primeiroNome()}`, `<p class="mmsg">${esc(CFG.consultor)} atende diretamente os clientes do ${esc(CFG.marca)}. Escolha o canal de sua preferência.</p>${contactButtons()}`); }
-function openTerms() { infoBox('Privacidade e termos de uso', politicaHtml(CFG, Store.mode === 'cloud')); } // texto em politica.js (também em privacidade.html)
+// Termos e privacidade em tela cheia, por cima de tudo (texto em politica.js, o mesmo de privacidade.html). Com conta, no fim ficam as escolhas da pessoa
+function openTerms(doc) {
+  const ant = document.getElementById('pol'); if (ant) ant.remove(); const d = document.createElement('dialog'); d.id = 'pol'; d.setAttribute('aria-label', 'Termos e privacidade');
+  d.innerHTML = `<div class="pol-bar" translate="no">${esc(CFG.marca)}<button type="button" class="pol-x" aria-label="Fechar">${icn('x')}</button></div>${politicaHtml(CFG, doc || 'termos', politicaAcoes())}`; document.body.appendChild(d);
+  d.addEventListener('close', () => d.remove()); d.addEventListener('click', (e) => { if (e.target.closest('.pol-x') || e.target.closest('[data-act="backup"], [data-act="conta-excluir"], [data-act="bas-excluir-conta"]')) d.close(); });
+  d.tabIndex = -1; d.showModal(); d.focus();
+}
+function politicaAcoes() {
+  if (!S.user || !S.profile || S.screen !== 'app') return ''; const l = (act, i, t, s, x) => `<button type="button" data-act="${act}"${x || ''}><span class="pol-ic">${icn(i)}</span><span class="tx"><b>${t}</b><small>${s}</small></span>${/switch/.test(x || '') ? '<span class="sw"></span>' : ''}</button>`;
+  return `<section class="pol-ac"><h2>Suas escolhas</h2><div>${typeof iaPermLigada === 'function' && iaTemNuvem() ? l('ia-perm', 'balao', 'IA do Google no assistente', 'Desligada, o assistente responde só com o que está no app', ` role="switch" aria-checked="${iaPermLigada()}"`) : ''}${l('backup', 'doc_baixa', 'Baixar meus dados', 'Uma cópia de tudo, em arquivo')}${l(modoBasico() ? 'bas-excluir-conta' : 'conta-excluir', 'lixo', 'Excluir minha conta', 'Você tem 30 dias para mudar de ideia', ' class="risco"')}</div></section>`;
+}
 
 /* ---------- edição de células (qualquer elemento com a classe "ed") ---------- */
 const findCell = (ri, m) => document.querySelector(`.ed[data-ri="${ri}"][data-m="${m}"]`);

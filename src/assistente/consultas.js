@@ -133,7 +133,7 @@ function iaRelLimpa(r) {
   return o;
 }
 const iarFmt = (v, tp) => (v == null ? '–' : tp === 'reais' ? brl(v) : tp === 'pct' ? (Math.abs(v) < 0.005 ? '0%' : fmtPct(v)) : tp === 'numero' ? (+v).toLocaleString('pt-BR', { maximumFractionDigits: 2 }) : String(v));
-const iarCurto = (v, tp) => (tp === 'reais' ? brlCurto(v) : iarFmt(v, tp));
+const iarCurto = (v, tp) => (tp === 'reais' ? tickFmt(v) : iarFmt(v, tp));
 const IAR_COR = ['#FFFFFF', '#8FB0FF', '#7BE3B0', '#FFC94D'];
 // gráfico em SVG (sem biblioteca): barras crescem, linhas se desenham, a pizza abre
 function iarSvg(g) {

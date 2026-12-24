@@ -433,7 +433,12 @@ function iaDados() {
 
 /* ---------- IA na nuvem (Gemini pela Edge Function "assistente") ---------- */
 // vai só um resumo em números (sem nome, e-mail, telefone ou ativos); se falhar, a resposta é a local
-const iaNuvemOk = () => Store.mode === 'cloud' && !!(CFG.assistente && CFG.assistente.iaAtiva) && typeof Store.assistente === 'function';
+const iaTemNuvem = () => Store.mode === 'cloud' && !!(CFG.assistente && CFG.assistente.iaAtiva) && typeof Store.assistente === 'function';
+// a IA do Google só recebe algo com o sim da pessoa (LGPD, art. 7º, I e art. 33, VIII): S.profile.iaPerm = { ok, versao, em }; sem resposta ainda, a conversa pergunta uma vez
+const iaPermLigada = () => !!(S.profile && S.profile.iaPerm && S.profile.iaPerm.ok);
+const iaPermGrava = (ok) => { S.profile.iaPerm = { ok, versao: POLITICA_VERSAO, em: new Date().toISOString() }; touch('profile'); };
+const iaNuvemOk = () => iaTemNuvem() && iaPermLigada();
+const iaPermHtml = (m, ult) => `<div class="ia-m ia ia-perm"><b>Posso usar a IA do Google?</b><p>Para responder isso, eu envio a pergunta e os totais do seu planejamento. Se precisar, também os gastos sobre os quais você perguntou.</p><p>Vai sem nome, e-mail ou telefone. Na versão que usamos, o Google pode ler o conteúdo e usar para melhorar os produtos dele.</p>${!ult ? '' : '<div class="ia-perm-b"><button type="button" class="btn primary" data-act="ia-perm-sim">Permitir</button><button type="button" class="btn" data-act="ia-perm-nao">Responder só com o app</button></div>'}<small>Você muda isso em <button type="button" class="lnk" data-act="terms" data-doc="privacidade">Privacidade</button>.</small></div>`;
 function iaResumoNuvem(d) {
   const C = d.C; if (!C) return { mes: d.mes + 1, ano: d.ano, semDados: true };
   const m = d.mes; const v = (a, i) => Math.round((a && +a[i]) || 0); const soma = (a) => { let t = 0; for (let i = 0; i <= m; i++) t += (a && +a[i]) || 0; return Math.round(t); };
@@ -476,6 +481,7 @@ function iaEnviar(q) {
     if (rel) { fim({ de: 'ia', r, ai: rel.fala, rel }); iaRelAnalise(rel); return; }
     // conceito, comparação de produtos e conta de rendimento: a base própria responde na hora, com fontes (base.js e modos.js)
     const bc = acL ? null : iaBaseResp(q, id); if (bc) { r.sug = []; r.cta = null; fim(Object.assign({ de: 'ia', r }, bc)); return; }
+    if (iaTemNuvem() && !simples && !S.profile.iaPerm) { st.pend = false; st.pendTxt = ''; st.msgs.push({ de: 'ia', perm: q }); iaRefresh(); return; }
     if (!iaNuvemOk() || simples) { local(); return; }
     st.pendTxt = 'Só um segundo, estou pensando…'; iaRefresh();
     { const dc = document.querySelector('.bas-voz[data-est="pensando"] [data-voz-dica]'); if (dc) dc.textContent = st.pendTxt; }
@@ -496,6 +502,7 @@ function iaCta(c, i) {
 function iaMsgHtml(m, i) {
   if (m.de === 'eu') return `<div class="ia-m eu"><p>${esc(m.txt)}</p></div>`;
   if (m.guia) return `<div class="ia-m ia"><p><b>${esc(m.t)}</b><br>Eu mostro o caminho na tela, passo a passo.</p><button class="btn sm" data-act="bas-guia" data-id="${esc(m.guia)}">Me mostre</button></div>`;
+  if (m.perm) return iaPermHtml(m, i === iaEstado().msgs.length - 1);
   const r = m.r; const avs = (r.avisos || []).map((id) => (S.notifs || []).find((n) => n.id === id)).filter(Boolean);
   const vs = [r.chave, r.chave + '_2', r.chave + '_3'].filter((k) => VOZ[tomAtual()][k] != null); const ch = vs.length ? vs[Math.floor((r.v || 0) * vs.length)] : r.chave;
   return `<div class="ia-m ia${m.ai ? ' nuvem' : ''}"><p>${iaRealca(esc(m.ai ? iaTxtIa(iaSemMarca(m.ai)) : voz(ch, iaVars(r.vars))))}</p>${iaBcHtml(m)}${(m.vis || !m.base) && typeof iaVisHtml === 'function' ? iaVisHtml(m, i) : ''}${m.rel ? iaRelHtml(m, i) : ''}${avs.length ? `<ul class="ia-av">${avs.map((n) => `<li class="${n.nivel}"><b>${esc(n.titulo)}</b><span>${esc(n.texto)}</span></li>`).join('')}</ul>` : ''}${m.acoes && typeof iaxCartoesHtml === 'function' ? iaxCartoesHtml(m, i) : iaCta(r.cta, i)}</div>${typeof iaAcsHtml === 'function' ? iaAcsHtml(i, m.nota) : ''}`; // ícones fora do balão, logo embaixo dele
@@ -659,6 +666,8 @@ function iaRefresh() {
 const iaRolar = () => document.querySelectorAll('[data-ia-log]').forEach((el) => { el.scrollTop = el.scrollHeight; });
 function iaAcao(act, ds) {
   switch (act) {
+    case 'ia-perm-sim': case 'ia-perm-nao': { iaPermGrava(act === 'ia-perm-sim'); const st = iaEstado(); const m = st.msgs[st.msgs.length - 1]; if (!m || !m.perm) { iaRefresh(); return true; } const q = m.perm; st.msgs.splice(-2); iaEnviar(q); return true; } // refaz a pergunta que ficou esperando a resposta
+    case 'ia-perm': iaPermGrava(!iaPermLigada()); document.querySelectorAll('[data-act="ia-perm"]').forEach((b) => b.setAttribute('aria-checked', String(iaPermLigada()))); toast(iaPermLigada() ? 'IA do Google permitida.' : 'IA do Google desligada.'); return true;
     case 'ia-perg': S.iaMais = false; iaEnviar(ds.q); return true;
     case 'ia-comecar': {
       S.iaComecou = true; document.querySelectorAll('.ia-card').forEach((el) => { el.innerHTML = iaWidgetCorpo(); }); document.querySelectorAll('.iap-c').forEach((el) => { el.innerHTML = iaConversaHtml('p'); });

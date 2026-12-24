@@ -5342,5 +5342,15 @@
 "Keep everything",
 "Just the basics, for {0}",
 "{0} expenses logged",
-"{0} a month for you"
+"{0} a month for you",
+"Can I use Google's AI?",
+"To answer this, I send your question and the totals from your plan. If needed, also the expenses you asked about.",
+"It goes without your name, email or phone. In the version we use, Google may read the content and use it to improve its products.",
+"Allow",
+"Answer with the app only",
+"You can change this in",
+"Google AI in the assistant",
+"When off, it answers only with what is in the app",
+"Google AI allowed.",
+"Google AI turned off."
 ]

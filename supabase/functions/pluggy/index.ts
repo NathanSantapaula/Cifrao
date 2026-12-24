@@ -70,7 +70,8 @@ Deno.serve(async (req) => {
     const itemId = typeof p.itemId === 'string' && UUID.test(p.itemId) ? p.itemId : '';
 
     if (p.acao === 'token') {
-      // itemId opcional: reabre uma conexão existente para renovar o consentimento
+      // itemId opcional: reabre uma conexão existente para renovar o consentimento (só a do próprio usuário)
+      if (itemId && !(await dono(sb, key, itemId, user.id))) return json({ erro: 'Conexão de outro usuário.' }, 403);
       const r = await fetch(PLUGGY + '/connect_token', {
         method: 'POST', headers: { 'content-type': 'application/json', 'X-API-KEY': key },
         body: JSON.stringify({ clientUserId: user.id, ...(itemId ? { itemId } : {}) }),

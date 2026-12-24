@@ -241,7 +241,7 @@ function onClick(e) {
       case 'pg-assinar': { const txt = el.innerHTML; el.disabled = true; el.innerHTML = '<b>Abrindo o Mercado Pago…</b>'; Store.assinar(ds.plano, ds.acao).then((u) => { location.href = u; }).catch((e) => { el.disabled = false; el.innerHTML = txt; toast(e.message); }); break; }
       case 'checkout-back': S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding' && !S.ob) initOb(); render(); break;
       case 'contact': S.maisOpen = false; openContact(); break;
-      case 'terms': openTerms(); break;
+      case 'terms': openTerms(ds.doc || (/privacidade/i.test(el.textContent) && !/termos/i.test(el.textContent) ? 'privacidade' : 'termos')); break;
       case 'trilha-ir': trilhaIr(ds.v); break;
       case 'trilha-esconder': S.profile.trilhaOculta = true; touch('profile'); trilhaFechar(); render(); toast('Pronto. Os passos continuam nos menus do app.'); break;
       case 'cot-abrir': cotAbrir(ds.v); break;
@@ -295,6 +295,7 @@ function onSubmit(e) {
   const f = e.target;
   if (f.id === 'f-auth') { e.preventDefault(); submitAuth(f); }
   else if (f.id === 'lp-comeco') { e.preventDefault(); lpComecar(); }
+  else if (f.dataset.form === 'nada') e.preventDefault(); // simuladores: Enter não recarrega a página (o onsubmit no HTML era barrado pela CSP)
   else if (f.dataset.form === 'ia') { e.preventDefault(); iaSubmit(f); }
   else if (f.dataset.form === 'year') { e.preventDefault(); const v = parseInt(new FormData(f).get('ano'), 10); if (!anoValido(v)) { const m = $('.merr', f); if (m) { m.textContent = 'Informe um ano entre 1990 e 2100.'; m.classList.add('show'); } toast('Informe um ano entre 1990 e 2100.'); return; } S.yearOpen = false; abrirAno(v); }
 }
@@ -450,7 +451,9 @@ function bind() {
   $('#admin').addEventListener('click', (e) => { if (e.target === $('#admin')) closeAdmin(); });
   window.addEventListener('resize', () => { clearTimeout(resizeT); resizeT = setTimeout(drawAll, 150); });
   window.addEventListener('pagehide', () => { flush(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+  // o app fica dias aberto no celular: se o dia virou, recarrega ao voltar (mês e ano de hoje são lidos ao abrir), sem mexer em quem está no meio de algo
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { flush(); return; }
+    if (S.screen === 'app' && new Date().toDateString() !== NOW.toDateString() && !anyBusy() && !document.querySelector('dialog[open], form:not([data-form="ia"]):not([hidden])') && !(typeof basPilha === 'function' && basPilha().length)) location.reload(); });
 }
 
 window.__fp = { S, E, CFG, Store, render, FPIngest };

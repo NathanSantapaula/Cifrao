@@ -6,6 +6,9 @@ window.FP_CONFIG = {
   submarca: '', // linha abaixo do logo (vazia: só o nome)
   consultor: 'Nathan Santapaula',
   consultorCurto: 'Nathan',
+  consultorCargo: 'Consultor de investimentos', // aparece na oferta, no cadastro, na página inicial e na Assessoria. Tem de bater com o seu registro na CVM
+  // Quem responde pelo app nos Termos e na Privacidade (Decreto 7.962/2013, art. 2º: nome, CPF ou CNPJ e endereço). Campo vazio não aparece. Este arquivo é público.
+  legal: { nome: 'Nathan Bocci Santapaula', cpf: '', cnpj: '', endereco: '', cvm: '' },
 
   // Canais de contato do consultor (preencha ao menos um)
   whatsapp: '+55 11 93487-5598',

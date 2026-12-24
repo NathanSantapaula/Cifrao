@@ -391,6 +391,8 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
 { // gastos que se repetem
   const v = E.repetirValores(89.9, 9);
   ok(v[9] === 0 && v[10] === 89.9 && v[11] === 89.9 && v[0] === 0, 'repetir: só os meses seguintes até dezembro');
+  ok(E.seguiaMensal(E.repetirValores(55, 2)).every((x) => x === 55), 'virada do ano: o fixo que ia até dezembro segue em janeiro');
+  ok(E.seguiaMensal([0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 90, 90]).every((x) => x === 0) && E.seguiaMensal([]).length === 12, 'virada do ano: valor que mudava começa zerado');
   const desp = [{ id: 'a', nome: 'NETFLIX.COM', valores: E.repetirValores(55, 2) }, { id: 'b', nome: 'Academia', valores: E.repetirValores(120, 0), baixas: { '2026-4': 'x' } }];
   ok(E.acharFixo(desp, 'Netflix.com 03/12', 2026, 5).id === 'a' && !E.acharFixo(desp, 'Netflix', 2026, 2), 'repetir: lançamento cumpre o fixo do mês, não antes dele');
   ok(!E.acharFixo(desp, 'academia', 2026, 4) && E.acharFixo(desp, 'academia', 2026, 5).id === 'b', 'repetir: mês já realizado não concilia de novo');

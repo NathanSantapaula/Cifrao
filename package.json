@@ -4,7 +4,7 @@
   "private": true,
   "description": "Cifrão, por Nathan Santapaula: planejamento financeiro com assessoria.",
   "scripts": {
-    "test": "node tests/engine.test.js && node tests/ingest.test.js && node tests/loja.test.js && node tests/pagamento.test.js && node tests/base.test.js",
+    "test": "node tests/engine.test.js && node tests/ingest.test.js && node tests/loja.test.js && node tests/pagamento.test.js && node tests/base.test.js && node tests/politica.test.js",
     "start": "npx serve .",
     "www": "node scripts/www.js",
     "app:sync": "node scripts/www.js && npx cap sync",

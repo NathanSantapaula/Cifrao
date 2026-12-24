@@ -1,75 +1,128 @@
-/* Política de privacidade e termos de uso (LGPD, Lei 13.709/2018). Puro, sem DOM: o app abre num modal (openTerms em ui.js)
-   e a página pública privacidade.html desenha o mesmo texto. Mudou o texto? Troque POLITICA_VERSAO: o aceite gravado no perfil guarda a versão. */
+/* Termos de uso e aviso de privacidade (LGPD, CDC, Marco Civil, Decreto 7.962/2013, Resoluções CVM 19 e ANPD 19). Puro, sem DOM:
+   o app abre em openTerms (ui.js) e na tela "privacidade" do App; a página pública privacidade.html desenha o mesmo texto. Visual em politica.css.
+   Mudou o texto? Troque POLITICA_VERSAO: o aceite gravado no perfil guarda a versão. Só escreva o que o app faz de verdade: mudou um fornecedor
+   ou um dado enviado para fora, mude a tabela "Quem recebe" no mesmo commit. */
 'use strict';
-const POLITICA_VERSAO = '2026-12-24';
-function politicaHtml(cfg, nuvem) {
+const POLITICA_VERSAO = '2026-12-25';
+// quem recebe dado fora do Cifrão: [nome, para quê, o que recebe, onde]
+const POL_QUEM = [
+  ['Supabase', 'Banco de dados e login', 'Tudo o que você guarda no app, protegido por conta.', 'Guardado em São Paulo. A empresa é dos Estados Unidos.'],
+  ['Google (Gemini)', 'Respostas do assistente, só com a sua permissão', 'A pergunta, as últimas mensagens, os totais do seu planejamento e, se a pergunta pedir, gastos com data, valor, categoria e descrição. Sem nome, e-mail ou telefone.', 'Estados Unidos'],
+  ['Pluggy', 'Conexão com bancos (Open Finance), só se você conectar', 'O número da sua conta no Cifrão e os dados que você autorizar no banco. A senha do banco nunca passa pelo Cifrão.', 'Brasil'],
+  ['Mercado Pago', 'Pagamento no site', 'Os dados do pagamento, que você digita lá. O Cifrão não vê o número do cartão.', 'Brasil'],
+  ['Apple, Google Play e RevenueCat', 'Assinatura feita no app das lojas', 'O número da sua conta no Cifrão, o plano e a situação da assinatura.', 'Estados Unidos'],
+  ['Apple ou Google', 'Entrar com a conta deles e transformar fala em texto, se você usar', 'O login que você escolher, ou o áudio do ditado, tratado pelo próprio aparelho ou navegador.', 'Estados Unidos'],
+  ['GitHub, jsDelivr, cdnjs, Google Fonts e Hugging Face', 'Entregar as páginas, as letras e a voz do app', 'O endereço de rede (IP) do aparelho. Nenhum dado financeiro.', 'Estados Unidos e outros países'],
+  ['brapi', 'Logos das ações na sua carteira', 'O IP do aparelho e o código da ação, como PETR4. Sem quantidades nem valores.', 'Brasil'],
+];
+function politicaDocs(cfg) {
   const e = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const marca = e(cfg.marca || 'Cifrão'); const quem = e(cfg.controlador || cfg.consultor || ''); const cons = e(cfg.consultor || '');
-  const mail = e(cfg.encarregadoEmail || cfg.email || ''); const zap = e(cfg.whatsapp || '');
-  const [a, m, d] = POLITICA_VERSAO.split('-'); const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  const sec = (t, corpo) => `<h4>${t}</h4>${corpo}`; const li = (xs) => `<ul>${xs.map((x) => `<li>${x}</li>`).join('')}</ul>`;
-  return `<div class="terms politica">
-  <p class="pol-v">Versão de ${+d} de ${MESES[+m - 1]} de ${a}.</p>
-  <p>Esta política explica quais dados pessoais o ${marca} usa, para quê, com quem eles são compartilhados e como você exerce os seus direitos, conforme a Lei Geral de Proteção de Dados (LGPD, Lei 13.709/2018). Ao criar a conta você declara que leu este texto.</p>
-  <div class="pol-cons"><b>Consentimento do cadastro</b><p>Ao aceitar estes termos, você autoriza o compartilhamento do resultado do seu diagnóstico (patrimônio informado, perfil de investidor e objetivos) e dos seus dados de contato com ${cons}, o seu consultor, para que ele possa acompanhar o seu planejamento e falar com você. Você pode revogar esse consentimento a qualquer momento, como explicado na seção de direitos.</p></div>
-  ${sec('1. Quem cuida dos seus dados', `<p>O controlador dos dados é ${quem}, responsável pelo ${marca}. O encarregado pelo tratamento de dados pessoais (art. 41 da LGPD) atende pelo e-mail <a href="mailto:${mail}">${mail}</a>${zap ? ` e pelo WhatsApp ${zap}` : ''}.</p>`)}
-  ${sec('2. Que dados usamos', li([
-    '<b>Cadastro:</b> nome, e-mail, país onde mora e, se você quiser, telefone (WhatsApp). A senha é guardada pelo provedor de login apenas de forma cifrada (hash); ninguém, nem o consultor, consegue lê-la.',
-    '<b>Perfil:</b> como prefere ser chamado e, se você quiser, uma foto ou um avatar.',
-    '<b>Diagnóstico:</b> patrimônio informado, renda, perfil de investidor (questionário) e objetivos.',
-    '<b>Planejamento:</b> o que você lança ou importa: rendas, gastos, contas, parcelas, investimentos, proventos, carteira, metas e limites.',
-    '<b>Arquivos de extrato:</b> CSV, OFX e planilhas são lidos no próprio aparelho; só os lançamentos que você confirma são gravados. O PDF lido por inteligência artificial (plano Assessoria) é enviado de forma temporária e apagado logo após a leitura.',
-    '<b>Open Finance (planos pagos, opcional):</b> se você conectar um banco, cartão ou corretora, o app lê as contas, os lançamentos e os investimentos dessa conexão (saldo e movimentações) para montar a prévia de importação. Só o que você confirma é gravado. A conexão fica registrada no seu perfil até você desconectar.',
-    '<b>Preferências:</b> tema, cores, voz do painel e a organização das telas.',
-    '<b>Cookies e armazenamento do navegador:</b> a sessão de login (essencial: sem ela você não entra) e as preferências (tema, menu, cores e a sua escolha deste aviso, guardada na chave <i>fp:cookies</i>). Não usamos cookies de publicidade, de análise nem ferramentas de rastreamento. Se um dia usarmos cookies opcionais, pediremos sua permissão antes, e recusar não impede o uso do app.',
-  ]) + '<p>Não pedimos nem guardamos senhas de banco, números de cartão, documentos (CPF, RG) ou localização.</p>')}
-  ${sec('3. Para que usamos e com qual base legal', li([
-    '<b>Prestar o serviço que você contratou</b> (organizar finanças, calcular orçamento, metas e carteira): execução de contrato (art. 7º, V).',
-    `<b>Atendimento pelo consultor</b> (ver seu cadastro e o diagnóstico; e, no plano Assessoria, o planejamento detalhado): consentimento (art. 7º, I), dado no cadastro e na contratação do plano.`,
-    '<b>Leitura de PDF por inteligência artificial:</b> consentimento, a cada uso.',
-    '<b>Open Finance:</b> consentimento, dado por você na própria instituição ao conectar, e que pode ser revogado a qualquer momento em Desconectar ou no app do banco.',
-    '<b>Respostas do assistente por inteligência artificial:</b> execução de contrato (art. 7º, V), só quando você faz uma pergunta.',
-    '<b>Segurança da conta e prevenção de fraudes:</b> legítimo interesse (art. 7º, IX).',
-    '<b>Cumprir obrigações legais ou atender autoridades</b>, quando houver: obrigação legal (art. 7º, II).',
-  ]) + '<p>Os dados financeiros são usados só para o seu planejamento. Não vendemos, alugamos nem usamos seus dados para publicidade.</p>')}
-  ${sec('4. Quem pode ver seus dados', li([
-    '<b>Você</b>, sempre.',
-    `<b>${cons}</b>, o consultor: nome, contato, foto ou avatar e o diagnóstico (patrimônio informado, perfil e objetivos). O planejamento detalhado só fica visível se você contratar o plano Assessoria, e deixa de ficar se o plano for cancelado.`,
-    '<b>Contas juntas da Família</b> (plano Assessoria): só se você criar ou aceitar um convite de "Juntar contas". A outra pessoa passa a ver o seu planejamento (gastos, entradas, investimentos e a soma da casa) e o seu primeiro nome, e você o dela; ninguém consegue mudar os dados do outro. Vale enquanto quem convidou tiver o plano Assessoria, e qualquer um dos dois desfaz a qualquer momento na tela Família (excluir a conta também desfaz). Quem entra por convite pode assinar o plano de família (1/3 do preço), que só vale enquanto a pessoa estiver na família e quem convidou mantiver o plano pago; se um deles parar, o plano de família pausa e os dados continuam guardados.',
-    '<b>Supabase</b> (banco de dados e login): guarda os dados com acesso restrito por conta. Os servidores podem ficar fora do Brasil; essa transferência internacional segue o art. 33 da LGPD, com as garantias contratuais do provedor.',
-    '<b>GitHub Pages</b> (hospedagem do site) e as redes de entrega jsDelivr, cdnjs e Google Fonts: recebem o endereço IP do aparelho para entregar as páginas, bibliotecas e fontes, sem acesso aos seus dados financeiros.',
-    '<b>Pluggy</b> (plataforma brasileira de Open Finance): faz a conexão autorizada por você com bancos, cartões e corretoras e entrega ao app as contas, os lançamentos e os investimentos. Recebe o seu identificador no app, sem senha do banco. Desconectar ou excluir a conta apaga a conexão na Pluggy.',
-    '<b>Anthropic</b> (provedor de inteligência artificial): só recebe o PDF quando você usa a leitura por IA, para extrair os lançamentos.',
-    '<b>Groq</b> (inteligência artificial do assistente, servidores nos Estados Unidos): quando você faz uma pergunta ao assistente, recebe a pergunta e um resumo em números do seu planejamento (entradas, gastos por categoria, sobra, metas e sonhos), sem nome, e-mail, telefone ou ativos, só para escrever a resposta.',
-    '<b>Autoridades</b>, apenas quando a lei ou uma ordem judicial exigir.',
-  ]))}
-  ${sec('5. Por quanto tempo guardamos', `<p>Enquanto a sua conta existir. Ao excluir a conta, o cadastro, o perfil, o diagnóstico, os planejamentos e a assinatura são apagados na hora; cópias de segurança automáticas do provedor expiram em alguns dias. O PDF da leitura por IA é apagado logo após a leitura. A conexão de Open Finance é apagada na Pluggy ao desconectar o banco ou excluir a conta. No modo demonstração, tudo fica só neste navegador e some ao limpar os dados do site.</p>`)}
-  ${sec('6. Seus direitos', `<p>Pela LGPD (art. 18) você pode, a qualquer momento:</p>` + li([
-    'confirmar que tratamos seus dados e ter acesso a eles;',
-    'corrigir dados incompletos ou desatualizados;',
-    'pedir a anonimização, o bloqueio ou a eliminação de dados desnecessários;',
-    'levar seus dados para outro serviço (portabilidade);',
-    'saber com quem eles são compartilhados;',
-    'revogar o consentimento e pedir a eliminação dos dados tratados com base nele;',
-    'opor-se a um tratamento que descumpra a lei.',
-  ]) + `<p>Dentro do app você já pode baixar todos os seus dados (Baixar meus dados), corrigir o perfil e excluir a conta (Excluir minha conta). Para o resto, escreva para <a href="mailto:${mail}">${mail}</a>; respondemos em até 15 dias. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).</p><p>Para apagar as preferências guardadas no navegador, limpe os dados deste site; o aviso de cookies volta a aparecer na próxima visita.</p><p>O assistente do app funciona no próprio aparelho, não toma decisões automatizadas sobre você e não envia suas perguntas para fora.</p>`)}
-  ${sec('7. Segurança', li([
-    'Conexão sempre cifrada (HTTPS).',
-    'Cada conta só lê os próprios dados: a regra fica no banco (Row Level Security), não apenas na tela.',
-    'Arquivos enviados para leitura ficam num espaço privado, em pasta só da sua conta.',
-    'As bibliotecas externas são conferidas por assinatura de integridade, e o site não guarda chaves secretas.',
-    'Se acontecer um incidente de segurança que possa trazer risco a você, avisaremos você e a ANPD (art. 48).',
-  ]) + '<p>Proteja também a sua parte: use uma senha forte, só sua, e saia da conta em aparelhos compartilhados.</p>')}
-  ${sec('8. Termos de uso', li([
-    `O ${marca} é uma ferramenta de organização financeira oferecida por ${cons}. Não constitui oferta, nem recomendação individual de investimento, nem promessa de rentabilidade.`,
-    'O questionário de perfil é uma versão simplificada e não substitui a análise de adequação (suitability) feita na assessoria.',
-    'Projeções e simulações são ilustrativas e usam as premissas mostradas na tela.',
-    'Os valores dependem do que você lança ou importa; confira a prévia antes de gravar uma importação.',
-    'Os planos pagos são contratados com o consultor; o cancelamento pode ser pedido a qualquer momento pelos canais de contato.',
-    'O serviço é destinado a maiores de 18 anos.',
-    'Não use o serviço para guardar dados de outras pessoas sem autorização delas.',
-  ]))}
-  ${sec('9. Mudanças nesta política', `<p>Quando esta política mudar, a data no topo é atualizada e avisamos no app. Mudanças que alterem a finalidade do uso dos dados pedem um novo aceite.</p>`)}
-</div>`;
+  const L = cfg.legal || {}; const M = e(cfg.marca || 'Cifrão'); const nome = e(L.nome || cfg.controlador || cfg.consultor || ''); const cons = e(cfg.consultor || '');
+  const mail = e(cfg.encarregadoEmail || cfg.email || ''); const zap = e(cfg.whatsapp || ''); const dias = +cfg.testeDias || 0;
+  const li = (xs) => `<ul>${xs.filter(Boolean).map((x) => `<li>${x}</li>`).join('')}</ul>`; const p = (...xs) => xs.filter(Boolean).map((x) => `<p>${x}</p>`).join('');
+  const dest = (t) => `<p class="pol-dest">${t}</p>`; // cláusula que limita direito ou pede consentimento: em destaque (CDC, art. 54, § 4º; LGPD, art. 8º)
+  const canal = `<a href="mailto:${mail}">${mail}</a>${zap ? ` ou WhatsApp ${zap}` : ''}`;
+  const ficha = `<dl class="pol-ficha">${[['Responsável', nome], ['CPF', e(L.cpf)], ['CNPJ', e(L.cnpj)], ['Endereço', e(L.endereco)], ['Registro na CVM', e(L.cvm)], ['Contato e encarregado de dados', canal]].filter((x) => x[1]).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+
+  const termos = { id: 'termos', t: 'Termos de uso',
+    frase: 'O que o app faz, quanto custa e o que cada um combina.',
+    pontos: [['carteira', 'O app organiza, não movimenta', 'Ele nunca paga, transfere nem investe por você.'], ['cal', '7 dias para desistir', 'Assinou pelo site e se arrependeu? Devolvemos tudo.'], ['tendencia', 'Nenhum ganho é prometido', 'Projeções são simulações, com a conta à mostra.'], ['check', 'Cancele quando quiser', 'Sem multa. Você usa até o fim do período pago.']],
+    secoes: [
+      ['quem', 'familia', 'Quem somos', `O ${M} é de ${nome}, e estes Termos são o contrato entre você e nós.`,
+        p(`O ${M} é um aplicativo de organização financeira oferecido por ${nome}. Aqui, "nós" é o ${M} e o responsável por ele; "você" é quem usa o app.`, `Ao tocar em <b>Criar conta</b>, você confirma que leu e aceita estes Termos e que leu o Aviso de privacidade. Se não concordar, não crie a conta.`) + ficha],
+      ['servico', 'grade', 'O que o app faz', 'Organiza gastos, entradas, investimentos e objetivos. Não é banco nem corretora.',
+        p(`O ${M} reúne o que você anota, importa ou conecta e mostra para onde vai o dinheiro, quanto sobra, quanto você tem e quando cada objetivo pode chegar.`) + dest(`O ${M} não é banco, corretora nem meio de pagamento. Ele não guarda o seu dinheiro, não faz transferências, não paga contas e não compra ou vende investimentos.`)
+        + p('O que cada plano inclui aparece na tela de assinatura antes de você contratar. Podemos melhorar, trocar ou encerrar recursos. Se um recurso pago importante sair, avisamos antes, e você pode cancelar e receber de volta o período que não usou.')],
+      ['invest', 'velas', 'Investimentos e consultoria', 'O app educa e simula. Recomendação individual só com contrato próprio.',
+        dest('Investir tem risco, inclusive de perder parte ou todo o dinheiro. Rentabilidade passada não garante a futura. Nenhuma tela, projeção ou resposta do app é promessa de ganho.')
+        + li(['<b>Projeções e simulações</b> usam as taxas mostradas na tela. O resultado real pode ser maior ou menor.', '<b>O assistente e os textos do app</b> são educativos. Eles não indicam o que comprar ou vender.', '<b>O perfil de investidor</b> do app é um questionário simplificado e não substitui a análise de perfil exigida pela CVM.', '<b>Cotações e índices</b> vêm de fontes públicas e podem atrasar ou falhar.'])
+        + p(`No plano Assessoria, a recomendação individual de investimentos é feita por ${cons}, consultor de valores mobiliários${L.cvm ? ` (registro CVM ${e(L.cvm)})` : ''}, e nunca pelo app sozinho. Ela só começa depois de um contrato próprio, por escrito, com a remuneração, os serviços, os mercados atendidos, os riscos e os possíveis conflitos de interesse, como manda a Resolução CVM 19. Assinar o plano no app não substitui esse contrato.`, 'A decisão de investir é sempre sua, feita na sua corretora ou no seu banco.')],
+      ['conta', 'chave', 'Sua conta', 'Para maiores de 18 anos. A conta é pessoal, e a senha é só sua.',
+        li(['Você precisa ter 18 anos ou mais e informar dados verdadeiros.', 'A conta é de uma pessoa só. Para dividir com alguém, use a Família.', 'Guarde a senha, o código de duas etapas e os códigos de recuperação. Nunca pedimos a sua senha, nem por WhatsApp.', `Percebeu um acesso estranho? Troque a senha e fale com a gente: ${canal}.`])],
+      ['planos', 'cartao', 'Planos e pagamento', 'O preço aparece antes de pagar. A assinatura renova até você cancelar.',
+        li(['<b>Preço:</b> o valor, o período e o que está incluído aparecem na tela antes da contratação, sem taxa escondida.', '<b>Pagamento:</b> no site, pelo Mercado Pago. No app das lojas, pela sua conta da App Store ou do Google Play.', '<b>Renovação:</b> a assinatura mensal ou anual nas lojas renova sozinha pelo mesmo período, até você cancelar com pelo menos 24 horas de antecedência. Pagamentos avulsos por link não renovam.', '<b>Preço de entrada:</b> uma condição de primeiro mês vale uma vez por pessoa. Depois vale o preço normal, informado na mesma tela.', '<b>Mudança de preço:</b> avisamos com 30 dias de antecedência. Ela só vale na próxima renovação, e você pode cancelar antes.', '<b>Família:</b> o plano com desconto vale enquanto a pessoa estiver na família e quem convidou mantiver a Assessoria paga.'])
+        + (dias ? p(`<b>${dias} dias grátis no site:</b> uma vez por conta, no Investidor anual, sem pedir cartão. No fim, nada é cobrado e o plano volta a ficar travado, a menos que você assine. Se um teste for oferecido pela App Store ou pelo Google Play, valem as regras da loja: ele vira assinatura paga se você não cancelar antes do fim.`) : '')],
+      ['cancelar', 'cal', 'Cancelar e receber de volta', 'Até 7 dias, devolvemos tudo. Depois, cancele quando quiser.',
+        dest('<b>Direito de arrependimento:</b> você pode desistir em até 7 dias depois de contratar, sem explicar o motivo, e recebe todo o valor de volta (Código de Defesa do Consumidor, art. 49).')
+        + li([`<b>Comprou no site:</b> peça em Perfil › Assinatura ou por ${canal}. Confirmamos o pedido e devolvemos pelo mesmo meio de pagamento.`, '<b>Comprou na App Store ou no Google Play:</b> a cobrança e a devolução são feitas pela loja. Cancele em Ajustes › Assinaturas (iPhone) ou Play Store › Assinaturas (Android). Se precisar, ajudamos você no pedido.', '<b>Depois dos 7 dias:</b> você cancela quando quiser, sem multa, e continua usando até o fim do período pago.', '<b>Excluir a conta não cancela a assinatura da loja.</b> Cancele a assinatura primeiro.'])],
+      ['regras', 'escudo', 'O que não pode', 'Use para a sua vida financeira, com respeito às outras pessoas e à lei.',
+        p('Você se compromete a não:') + li(['usar o app para fraude, lavagem de dinheiro ou outro ato ilegal;', 'colocar dados de outra pessoa sem autorização dela;', 'tentar acessar contas, dados ou áreas que não são suas;', 'copiar, revender ou desmontar o app, sobrecarregar os servidores ou coletar dados por robôs;', 'burlar limites de plano, testes grátis ou convites.'])
+        + p('Encontrou uma falha de segurança? Conte para a gente antes de divulgar. Quem age de boa-fé não sofre consequência por avisar.')],
+      ['dados', 'doc_linhas', 'O que você coloca no app', 'Seus dados são seus. Confira antes de decidir com base neles.',
+        p('Tudo o que você anota ou importa continua sendo seu. Você nos dá só a permissão necessária para guardar, calcular e mostrar esses dados a você.', 'Os resultados dependem do que está no app. A leitura de extratos, de avisos do banco, de voz e de notas pode errar uma categoria ou um valor: confira antes de tomar uma decisão. Em Baixar meus dados, você guarda uma cópia quando quiser.')],
+      ['ia', 'balao', 'Assistente com IA', 'O Cifrão é uma inteligência artificial e pode errar.',
+        p('O assistente responde com contas feitas no próprio app, textos com fontes oficiais e, se você permitir, uma IA do Google. Você pode ligar ou desligar essa permissão quando quiser.') + dest('Respostas de IA podem conter erros. Não use uma resposta como única base para investir, contratar crédito ou declarar imposto.')],
+      ['marcas', 'copiar', 'Marca e conteúdo', `O ${M}, o mascote e o desenho do app são nossos. As outras marcas são dos seus donos.`,
+        p(`Você recebe uma licença pessoal para usar o app enquanto tiver conta. O nome ${M}, o mascote, os textos, os desenhos e o código não podem ser usados sem autorização.`, 'Nomes e logos de bancos, corretoras e empresas aparecem só para identificar as suas contas ou como exemplo. Eles pertencem aos seus donos e não indicam parceria nem recomendação.')],
+      ['limites', 'alerta', 'Falhas e responsabilidade', 'Cuidamos do serviço e respondemos pelo que a lei manda.',
+        p('Trabalhamos para manter o app no ar e correto, mas ele depende de internet, do seu aparelho e de serviços de outras empresas, e pode ter interrupções.') + dest('Não respondemos por perdas causadas por dados informados errado, por decisões de investimento suas, por falha do banco, da loja ou da sua conexão, nem por uso da sua senha por alguém a quem você a entregou. Isso não reduz nenhum direito garantido pelo Código de Defesa do Consumidor, nem a nossa responsabilidade por falha do serviço.')],
+      ['fim', 'pausa', 'Pausar ou encerrar', 'Você sai quando quiser. Nós só bloqueamos por motivo sério.',
+        p('Você pode excluir a conta no próprio app. Ela fica 30 dias marcada, para o caso de mudar de ideia, e depois é apagada.', 'Podemos suspender uma conta em caso de fraude, risco à segurança ou descumprimento grave destes Termos. Avisamos o motivo e damos chance de resposta, salvo quando a lei ou a urgência impedir. Se encerrarmos o serviço, avisamos com 30 dias de antecedência, devolvemos o período pago e não usado e deixamos você baixar os seus dados.')],
+      ['loja', 'celular', 'App baixado nas lojas', 'A Apple e o Google distribuem o app, mas o contrato é com a gente.',
+        p(`Se você baixou pela App Store, estes Termos são entre você e nós, e não com a Apple. A licença vale para os aparelhos da sua conta, conforme as regras da loja. Nós, e não a Apple, cuidamos do app, da manutenção, do suporte e de qualquer reclamação sobre ele, inclusive sobre defeito, lei do consumidor, privacidade ou direitos de terceiros. Se o app não cumprir uma garantia, você pode avisar a Apple, que devolve o preço pago, sem outra obrigação. Você declara que não está em país sob embargo dos Estados Unidos nem em lista de restrições daquele país. A Apple pode exigir o cumprimento destes Termos como beneficiária.`, 'No Google Play, valem também as regras da loja para compra, cancelamento e devolução.')],
+      ['geral', 'bandeira', 'Mudanças, lei e contato', 'Avisamos antes de mudar. Vale a lei brasileira, no lugar onde você mora.',
+        p('Quando estes Termos mudarem, atualizamos a data e avisamos no app. Mudança que afete os seus direitos ou o que você paga é avisada com 30 dias de antecedência, e você pode cancelar se não concordar.', 'Vale a lei brasileira. Se houver um conflito, você pode entrar com a ação na cidade onde mora.', `Fale primeiro com a gente: ${canal}. Você também pode usar o <a href="https://www.consumidor.gov.br" target="_blank" rel="noopener">consumidor.gov.br</a> ou o Procon da sua cidade.`, 'O app pode aparecer em outros idiomas. Se houver diferença, vale o texto em português.')],
+    ] };
+
+  const privacidade = { id: 'privacidade', t: 'Privacidade',
+    frase: 'Quais dados usamos, por quê, com quem e como apagar.',
+    pontos: [['cadeado', 'Seus dados não são vendidos', 'Sem anúncios e sem rastreadores.'], ['banco', 'Sua senha do banco fica no banco', 'O app só lê o que você autorizar.'], ['balao', 'A IA pede licença', 'Sem o seu sim, nada vai para o Google.'], ['lixo', 'Você apaga quando quiser', 'Baixe uma cópia e exclua a conta pelo app.']],
+    secoes: [
+      ['responsavel', 'familia', 'Quem cuida dos seus dados', `${nome} decide como os dados são usados e responde por eles.`,
+        p(`O controlador dos dados é ${nome}, responsável pelo ${M}. O pedido sobre os seus dados vai direto para ele, pelo contato abaixo.`) + ficha],
+      ['coleta', 'doc', 'O que usamos', 'Só o que o app precisa para funcionar, e o que você decidir colocar.',
+        li(['<b>Cadastro:</b> nome, e-mail, país e idioma. O telefone é opcional. A senha fica guardada em forma cifrada, que ninguém consegue ler.', '<b>Perfil:</b> como prefere ser chamado, foto ou avatar, profissão e cidade, se você quiser informar.', '<b>Vida financeira:</b> renda, gastos, contas, parcelas, patrimônio, investimentos, proventos, objetivos, metas, limites e perfil de investidor.', '<b>Bancos conectados:</b> contas, saldos, limites, faturas, lançamentos e investimentos da instituição que você autorizar.', '<b>Arquivos:</b> extratos e planilhas são lidos no seu aparelho. Só os lançamentos confirmados são guardados.', '<b>Avisos do banco no celular:</b> se você ligar, o app lê apenas avisos de bancos e carteiras que falam de valor. O gasto reconhecido vai para a caixa "A confirmar", na sua conta.', '<b>Conversas:</b> mensagens com o consultor ficam guardadas na sua conta. A conversa com o assistente fica no app.', '<b>Pagamento:</b> plano, valor, data e situação. O número do cartão fica com o Mercado Pago ou com a loja.', '<b>Dados técnicos:</b> endereço de rede (IP), tipo de aparelho e registros de acesso, para o serviço funcionar e barrar ataques.'])
+        + p('Rosto e digital, usados para abrir o app, ficam no seu aparelho e nunca chegam até nós. Não pedimos CPF, senha de banco nem localização.', 'A descrição de um gasto pode revelar algo delicado, como um tratamento de saúde. Escreva só o que for útil para você. O cuidado é o mesmo com tudo o que está na conta.')],
+      ['uso', 'alvo', 'Para que usamos', 'Para o app funcionar, atender você e proteger a conta.',
+        `<div class="pol-tab"><table><thead><tr><th>Para quê</th><th>Base na LGPD</th></tr></thead><tbody>${[['Criar a conta, calcular e mostrar o seu planejamento', 'Contrato com você (art. 7º, V)'], ['Cobrar, liberar e cancelar planos', 'Contrato e obrigação legal (art. 7º, V e II)'], [`${cons} falar com você sobre o seu cadastro, o diagnóstico e os planos`, 'Contrato e legítimo interesse (art. 7º, V e IX). Peça para parar quando quiser'], [`${cons} ver o planejamento completo na Assessoria`, 'Seu consentimento, ao contratar o plano (art. 7º, I)'], ['Conectar bancos e ler avisos do celular', 'Seu consentimento, em cada um (art. 7º, I)'], ['Responder com a IA do Google', 'Seu consentimento, separado e em destaque (art. 7º, I, e art. 33, VIII)'], ['Evitar fraude e invasão', 'Legítimo interesse (art. 7º, IX)'], ['Cumprir a lei ou se defender em processo', 'Obrigação legal e exercício de direitos (art. 7º, II e VI)']].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`
+        + p('Não vendemos dados, não mostramos anúncios e não usamos a sua vida financeira para decidir preço, crédito ou seguro.')],
+      ['ve', 'aberto', 'Quem vê os seus dados', `Você. ${cons} vê o diagnóstico e só abre os detalhes na Assessoria.`,
+        li([`<b>${cons}</b> vê o seu nome, contato, foto, plano, perfil de investidor, patrimônio informado e objetivos. Gastos, entradas, carteira e saldos só aparecem para ele enquanto o plano Assessoria estiver ativo.`, '<b>Família:</b> se você juntar contas, a outra pessoa vê o seu planejamento e você vê o dela. Ninguém muda os dados do outro, e qualquer um pode desfazer na hora.', '<b>Pessoas que você cuida:</b> ao cadastrar alguém, use só o necessário e com autorização. Para crianças, a decisão é do pai, da mãe ou do responsável.', '<b>Autoridades:</b> só quando a lei ou um juiz obrigar.'])],
+      ['terceiros', 'conexao', 'Empresas que ajudam o app', 'Cada uma recebe só o necessário para a sua parte.',
+        `<div class="pol-quem">${POL_QUEM.map(([n, pq, oq, on]) => `<div><b>${n}</b><span class="pq">${pq}</span><p>${oq}</p><small>${on}</small></div>`).join('')}</div>`],
+      ['ia', 'balao', 'Inteligência artificial', 'A IA do Google só entra com o seu sim, e você desliga quando quiser.',
+        p('Muitas perguntas são respondidas no próprio app, sem enviar nada. Quando a pergunta precisa de uma análise maior, o app pede a sua permissão para usar o Gemini, do Google.')
+        + dest('<b>O que você precisa saber antes de permitir:</b> hoje usamos a versão gratuita do Gemini. Pelas regras do Google, o conteúdo enviado pode ser usado para melhorar os produtos dele e pode ser lido por revisores humanos, nos Estados Unidos. Enviamos sem o seu nome, e-mail ou telefone. Não escreva na pergunta dados que você não quer compartilhar.')
+        + p('Se você não permitir, o assistente continua respondendo com o que está no app. Para mudar de ideia, use o botão no fim desta página. O que já foi enviado não pode ser recolhido por nós.', 'A nota de saúde financeira, o perfil de investidor e os avisos são calculados por regras do app e não decidem nada por você. Você pode pedir uma explicação ou a revisão por uma pessoa (LGPD, art. 20).')],
+      ['fora', 'globo', 'Dados fora do Brasil', 'O banco de dados fica em São Paulo. Algumas empresas são de fora.',
+        p('O seu planejamento fica guardado em servidores em São Paulo. As empresas marcadas acima com outro país podem tratar dados fora do Brasil, pelo tempo necessário a cada serviço e só para a finalidade descrita.', `Essas transferências seguem o art. 33 da LGPD e a Resolução CD/ANPD 19/2024: por contrato com a empresa ou, no caso da IA, pelo seu consentimento específico. Você pode pedir informações sobre as cláusulas usadas por ${canal}. Respondemos em até 15 dias.`)],
+      ['tempo', 'historico', 'Por quanto tempo guardamos', 'Enquanto a conta existir. Depois da exclusão, 30 dias e acabou.',
+        `<div class="pol-tab"><table><thead><tr><th>Dado</th><th>Prazo</th></tr></thead><tbody>${[['Cadastro e planejamento', 'Enquanto a conta existir'], ['Conta marcada para excluir', '30 dias para você mudar de ideia. Depois, é apagada'], ['Conexões com bancos', 'Até você desconectar ou pedir a exclusão, na hora'], ['PDF lido por IA, quando disponível', 'Apagado logo após a leitura'], ['Cópias de segurança do provedor', 'Alguns dias, até expirarem'], ['Registros de acesso', 'Pelo prazo do provedor e, quando o Marco Civil exigir, 6 meses'], ['Comprovantes de pagamento', 'Pelo prazo da lei, em geral 5 anos']].map((r) => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`],
+      ['seguranca', 'escudo', 'Como protegemos', 'Conexão cifrada, cada conta isolada e verificação em duas etapas.',
+        li(['A conexão entre o aparelho e o servidor é sempre cifrada.', 'O próprio banco de dados impede que uma conta leia os dados de outra.', 'Você pode ligar a verificação em duas etapas e a trava com rosto, digital ou senha.', 'O acesso administrativo é só de quem é responsável pelo app.'])
+        + p('Nenhum sistema é totalmente imune. Se houver um incidente com risco relevante para você, avisamos você e a ANPD em até 3 dias úteis, com o que aconteceu e o que fazer.', 'A sua parte: use uma senha só do app, ligue as duas etapas e saia da conta em aparelhos de outras pessoas.')],
+      ['cookies', 'cookie', 'Cookies', 'Só o essencial. Nenhum cookie de anúncio ou de rastreio.',
+        p('Guardamos no aparelho a sua sessão, para você não digitar a senha toda hora, e as suas preferências, como tema e idioma. Não usamos cookies de publicidade nem de análise. Se um dia usarmos, pediremos antes, e recusar será tão fácil quanto aceitar.', 'Para apagar, limpe os dados do site no navegador ou remova o app.')],
+      ['direitos', 'check', 'Seus direitos', 'Ver, corrigir, levar, apagar e dizer não. Sem custo.',
+        p('A LGPD (art. 18) garante que você pode:') + li(['saber se usamos os seus dados e receber uma cópia;', 'corrigir o que estiver errado ou desatualizado;', 'levar os dados para outro serviço;', 'pedir para bloquear, tornar anônimo ou apagar o que for excessivo;', 'saber com quem os dados foram compartilhados;', 'retirar uma permissão e saber o que acontece se não der;', 'se opor a um uso baseado em legítimo interesse;', 'pedir a revisão de uma decisão automática.'])
+        + p(`Quase tudo está no app: Baixar meus dados, editar o perfil, desconectar bancos e excluir a conta. Para o resto, escreva para ${canal}. Podemos confirmar a sua identidade antes, e respondemos em até 15 dias.`, 'Se a resposta não resolver, você pode reclamar à <a href="https://www.gov.br/anpd" target="_blank" rel="noopener">ANPD</a> ou aos órgãos de defesa do consumidor.')],
+      ['menores', 'pessoas', 'Menores de idade', 'O app é para maiores de 18 anos.',
+        p('Não criamos conta para menores de 18 anos. Se soubermos de uma, ela é apagada. Pais e responsáveis podem falar com a gente pelo contato acima.')],
+      ['mudancas', 'sino', 'Mudanças neste aviso', 'Mudou algo importante, você fica sabendo no app.',
+        p('A data no topo mostra a versão. Mudança importante aparece como aviso no app antes de valer. Se um dado passar a ter outro uso que dependa de permissão, pedimos de novo.')],
+    ] };
+  return { termos, privacidade };
 }
-if (typeof module !== 'undefined') module.exports = { politicaHtml, POLITICA_VERSAO };
+// doc: 'termos' ou 'privacidade' (a que abre primeiro); acoes: HTML com os botões da conta (só dentro do app)
+function politicaHtml(cfg, doc, acoes) {
+  const D = politicaDocs(cfg); const sel = doc === 'termos' ? 'termos' : 'privacidade'; const ico = (n) => (typeof icn === 'function' ? icn(n) : '');
+  const [a, m, d] = POLITICA_VERSAO.split('-'); const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const um = (x) => `<div class="pol-doc" data-pol-doc="${x.id}"${x.id === sel ? '' : ' hidden'}>
+    <div class="pol-pontos">${x.pontos.map(([i, t, s]) => `<div><span class="pol-ic">${ico(i)}</span><b>${t}</b><p>${s}</p></div>`).join('')}</div>
+    <div class="pol-h"><h2>Texto completo</h2><button type="button" class="pol-todos" data-pol="todos" aria-expanded="false">Abrir tudo</button></div>
+    <div class="pol-l">${x.secoes.map(([id, i, t, r, h], k) => `<details class="pol-s" id="pol-${x.id}-${id}"><summary><span class="pol-ic">${ico(i)}</span><span class="pol-st"><b><i>${k + 1}.</i> ${t}</b><span>${r}</span></span><span class="pol-ch">${ico('chev')}</span></summary><div class="pol-c">${h}</div></details>`).join('')}</div></div>`;
+  return `<article class="pol" lang="pt-BR" translate="no">
+  <header class="pol-topo"><div class="pol-seg" role="tablist" aria-label="Documento">${[D.termos, D.privacidade].map((x) => `<button type="button" role="tab" data-pol="${x.id}" aria-selected="${x.id === sel}">${x.t}</button>`).join('')}</div>
+    ${[D.termos, D.privacidade].map((x) => `<div data-pol-doc="${x.id}"${x.id === sel ? '' : ' hidden'}><h1>${x.t}</h1><p>${x.frase}</p></div>`).join('')}<small>Vale desde ${+d} de ${MESES[+m - 1]} de ${a}</small></header>
+  ${um(D.termos)}${um(D.privacidade)}${acoes || ''}</article>`;
+}
+// troca de documento, abrir tudo e link direto para uma seção (#pol-privacidade-ia). Vale na página pública e dentro do app
+if (typeof document !== 'undefined') document.addEventListener('click', (ev) => {
+  const b = ev.target.closest && ev.target.closest('[data-pol]'); if (!b) return; const R = b.closest('.pol'); const v = b.dataset.pol;
+  if (v === 'todos') { const L = [...R.querySelectorAll('.pol-doc:not([hidden]) .pol-s')]; const abre = b.getAttribute('aria-expanded') !== 'true'; L.forEach((x) => { x.open = abre; }); b.setAttribute('aria-expanded', String(abre)); b.textContent = abre ? 'Fechar tudo' : 'Abrir tudo'; return; }
+  politicaMostra(R, v);
+});
+function politicaMostra(R, v) {
+  R.querySelectorAll('[data-pol-doc]').forEach((x) => { x.hidden = x.dataset.polDoc !== v; }); R.querySelectorAll('.pol-seg [data-pol]').forEach((x) => x.setAttribute('aria-selected', String(x.dataset.pol === v)));
+}
+if (typeof module !== 'undefined') module.exports = { politicaHtml, politicaDocs, POLITICA_VERSAO, POL_QUEM };

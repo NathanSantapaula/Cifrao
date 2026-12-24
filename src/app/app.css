@@ -705,7 +705,6 @@ button.bas-cc-c { border: 0; font: inherit; text-align: left; cursor: pointer; t
 }
 
 /* privacidade e termos no App */
-.card.bas-pol { padding: 4px 18px 18px; border-radius: 22px; } .bas-pol .politica { font-size: 15px; } .bas-pol a { color: var(--accent); }
 
 /* Investir: atalhos de acompanhar em círculos ao lado do período */
 .bas-circ { width: 40px; height: 40px; flex: none; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--accent);

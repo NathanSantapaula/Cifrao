@@ -793,7 +793,8 @@ function basEvLigar() {
   const ev = document.querySelector('.bas-ev[data-pts]'); if (!ev || ev.dataset.on) return; ev.dataset.on = '1';
   const g = ev.querySelector('.bas-ev-g'); const pts = JSON.parse(ev.dataset.pts); const dd = JSON.parse(ev.dataset.d); const W = +ev.dataset.w; const H = +ev.dataset.h;
   const ponto = ev.querySelector('.bas-ev-p'); const guia = ev.querySelector('.bas-ev-guia'); const k = ev.querySelector('[data-ev="k"]'); const v = ev.querySelector('[data-ev="v"]');
-  const k0 = k.textContent; const v0 = v.innerHTML; let ult = -1; const corEm = (i) => { const c0 = basEvCor(pts[i][0] / W); ev.style.setProperty('--ev-cor', /^(azul|tema)?$/.test(document.documentElement.dataset.topo || '') ? c0 : `color-mix(in srgb, ${c0} 20%, var(--bas-ciano-1))`); }; // nas outras cores, o cursor puxa para o brilho da cor const topo = pts.reduce((b, p, n) => (p[1] < pts[b][1] ? n : b), 0);
+  const k0 = k.textContent; const v0 = v.innerHTML; let ult = -1; const corEm = (i) => { const c0 = basEvCor(pts[i][0] / W); ev.style.setProperty('--ev-cor', /^(azul|tema)?$/.test(document.documentElement.dataset.topo || '') ? c0 : `color-mix(in srgb, ${c0} 20%, var(--bas-ciano-1))`); }; // nas outras cores, o cursor puxa para o brilho da cor
+  const topo = pts.reduce((b, p, n) => (p[1] < pts[b][1] ? n : b), 0);
   const mover = (e) => { const r = g.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * W; let i = 0; pts.forEach((p, n) => { if (Math.abs(p[0] - x) < Math.abs(pts[i][0] - x)) i = n; });
     if (i === ult) return; ult = i; const L = (pts[i][0] / W) * 100; ponto.style.left = L + '%'; ponto.style.top = (pts[i][1] / H) * 100 + '%'; guia.style.left = L + '%'; guia.style.top = (pts[i][1] / H) * 100 + '%'; ev.classList.add('arrasta'); corEm(i);
     k.textContent = `Patrimônio em ${dd[i][0]}`; v.textContent = dd[i][1]; if (e.buttons) basSom('vidrinho', 0, { pts, i }); ponto.classList.toggle('topo', i === topo); if (i === topo) basVibra(14); };
@@ -903,7 +904,7 @@ function basTelaAssessoria() {
   const acao = (a, ic0, l) => `<button class="bas-ass-a" ${a}><span class="bas-ass-ai" aria-hidden="true">${ic0}</span><small>${l}</small></button>`;
   const agenda = CFG.agendaUrl ? `href="${esc(CFG.agendaUrl)}" target="_blank" rel="noopener"` : 'data-act="contact"';
   const hero = `<div class="bas-ass-eu"><span class="bas-ass-foto"><img src="assets/img/nathan.jpg" alt=""></span><span class="bas-ass-selo">Assessoria</span>
-      <small>Sua assessoria</small><h1>${esc(nome)}</h1><p>Assessor de investimentos</p></div>
+      <small>Sua assessoria</small><h1>${esc(nome)}</h1><p>${esc(CFG.consultorCargo || 'Assessor de investimentos')}</p></div>
     <div class="bas-ass-acs">${acao(basIr('ass-chat'), I.chat, 'Mensagem')}<a class="bas-ass-a" ${agenda}><span class="bas-ass-ai" aria-hidden="true">${I_CAL}</span><small>Agendar</small></a>${acao('data-act="ass-relatorio"', I_DOC, 'Relatório')}${acao('data-act="ass-ir" data-v="estrategia"', I_ALVO_ASS, 'Estratégia')}</div>`;
   // caixa de entrada: a última mensagem e o que há de novo; a conversa inteira abre numa tela própria
   const ult = msgs[msgs.length - 1]; const novas = assNovas(); const nRel = msgs.filter((m) => m.anexo).length;
@@ -2250,7 +2251,7 @@ const BAS_SIM_TX = [[6, 'Poupança'], [10, 'Renda fixa'], [12, 'Equilibrado'], [
 function basTelaSimular(o) {
   const gS = o.id ? objAnalise().itens.find((x) => x.id === o.id) : objFoco(objAnalise());
   if (gS && gS.valor > 0) { const tx = +S.profile.retornoAnual || 10; const v0 = Math.round(gS.aporte) || 0; const mx = Math.max(1000, Math.ceil(Math.max(v0 * 3, (gS.necessario || 0) * 1.5) / 100) * 100);
-    return basDet('E se eu guardar mais?', `<form class="bas-sm2" data-id="${esc(gS.id)}" data-tx="${tx}" onsubmit="return false">
+    return basDet('E se eu guardar mais?', `<form class="bas-sm2" data-id="${esc(gS.id)}" data-tx="${tx}" data-form="nada">
       <div class="card bas-sm2-c"><small class="bas-k">Quanto você guarda por mês para ${esc(objNomeDe(gS))}?</small>
         <div class="bas-sm2-v"><button type="button" data-sim-d="-100" aria-label="Menos 100 reais">−</button><label><i>R$</i><input data-sim-v inputmode="decimal" value="${esc(basInt(v0))}" aria-label="Valor por mês"></label><button type="button" data-sim-d="100" aria-label="Mais 100 reais">+</button></div>
         <input type="range" class="bas-sm2-rg" data-sim-r min="0" max="${mx}" step="50" value="${Math.min(mx, v0)}" aria-label="Arraste para mudar o valor por mês"></div>
@@ -2274,7 +2275,7 @@ function basTelaJc(o) {
   const g = o.id ? objAnalise().itens.find((x) => x.id === o.id) : objFoco(objAnalise()); const C = S.C; const ult = S.year === NOW_Y ? NOW_M : 11;
   const v0 = { inicial: Math.round(g ? g.saldo : C.patrimonio[ult]) || 0, aporte: Math.round(g ? g.aporte : +S.plan.settings.metaAporte || 0) || 0, taxa: +S.profile.retornoAnual || 10, anos: 10 };
   const campo = (k, rot, val, suf) => `<label class="bas-jc-f"><span>${rot}</span><span class="bas-jc-in">${suf ? '' : '<i>R$</i>'}<input data-jc="${k}" inputmode="decimal" value="${esc(nf.format(val))}">${suf ? `<i>${suf}</i>` : ''}</span></label>`;
-  return basDet('E se eu investir mais?', `<form class="bas-jc" onsubmit="return false">
+  return basDet('E se eu investir mais?', `<form class="bas-jc" data-form="nada">
       <div class="card bas-jc-c">${campo('ini', 'Valor inicial', v0.inicial)}${campo('ap', 'Aporte por mês', v0.aporte)}${campo('tx', 'Taxa ao ano', v0.taxa, '% a.a.')}
         <fieldset class="bas-fs bas-jc-p"><legend>Prazo</legend><div class="bas-chips">${BAS_JC_PRAZOS.map((a) => `<label class="bas-chip"><input type="radio" name="jc-prazo" value="${a}" ${a === v0.anos ? 'checked' : ''}><span>${a} ${a === 1 ? 'ano' : 'anos'}</span></label>`).join('')}</div></fieldset></div>
       <div class="bas-jc-out" aria-live="polite">${basJcOut(v0)}</div></form>
@@ -3719,11 +3720,13 @@ function basVozLigar() {
     u.onend = u.onerror = () => { clearInterval(tm); acende(1e9); pausa.disabled = true; if (w.dataset.est === 'falando') est('parado', 'Toque no Cifrão para continuar'); };
     fala.speak(u); };
   const pergunta = (q) => { est('pensando', 'Pensando…'); t.innerHTML = `<span class="eu">${esc(q)}</span>`; cta.innerHTML = ''; num.hidden = true; cif('pensando');
-    const st = iaEstado(); if (st.pend) { est('parado', 'Ainda pensando na anterior. Tente de novo.'); return; } iaEnviar(q); const t0 = Date.now();
+    const st = iaEstado(); if (st.pend) { est('parado', 'Ainda pensando na anterior. Tente de novo.'); return; } iaEnviar(q); let t0 = Date.now();
     const espera = () => { if (!w.isConnected) return; if (st.pend && Date.now() - t0 < 60000) { setTimeout(espera, 120); return; }
       const i = st.msgs.length - 1; const m = st.msgs[i]; if (!m || m.de !== 'ia') { est('parado', 'Não consegui responder. Tente de novo.'); return; }
       const tmp = document.createElement('div'); tmp.innerHTML = iaMsgHtml(m, i); const txt = (tmp.querySelector('p') ? tmp.querySelector('p').textContent : '').replace(/\s+/g, ' ').trim(); const bt = m.acoes ? null : tmp.querySelector('button:not([data-act^="iar-"])');
-      mostra(txt); basOlhosHumor(orb, txt); cta.innerHTML = bt ? bt.outerHTML : ''; if (typeof vozVisual === 'function') vozVisual(w, m, i); cif('animado'); falar(txt); };
+      mostra(txt); basOlhosHumor(orb, txt); cta.innerHTML = m.perm ? tmp.querySelector('.ia-perm-b').outerHTML : bt ? bt.outerHTML : '';
+      // pedido de permissão da IA: depois da resposta, volta a esperar
+      cta.onclick = !m.perm ? null : (e) => { if (!e.target.closest('[data-act^="ia-perm-"]')) return; cta.onclick = null; t0 = Date.now(); est('pensando', 'Pensando…'); setTimeout(() => { cta.innerHTML = ''; espera(); }, 60); }; if (typeof vozVisual === 'function') vozVisual(w, m, i); cif('animado'); falar(txt); };
     espera(); };
   const ouvir = () => {
     if (!SR) { est('parado', 'Este aparelho não liberou a fala no navegador. Use o teclado para escrever.'); return; }
@@ -4717,7 +4720,7 @@ function basTelaConfigNot() {
 }
 function basTelaConfigPriv() {
   const hero = `<div class="bas-sg-hero"><span class="bas-sg-ic" aria-hidden="true">${I_CF.priv}</span><span><b>Seus dados são só seus</b><small>Guardados na sua conta, com acesso só seu. Nada é vendido.</small></span></div>`;
-  const folha = `<ul class="card bas-cf-l">${basCfLi('', '#34C759', I_CF.priv, 'Esconder valores', 'Os valores aparecem como •••• até você tocar no olho', basCfSw('bas-cf-priv', S.privado, 'Esconder valores'))}</ul>
+  const folha = `<ul class="card bas-cf-l">${basCfLi('', '#34C759', I_CF.priv, 'Esconder valores', 'Os valores aparecem como •••• até você tocar no olho', basCfSw('bas-cf-priv', S.privado, 'Esconder valores'))}${iaTemNuvem() ? basCfLi('', '#4285F4', icn('balao'), 'IA do Google no assistente', 'Desligada, ele responde só com o que está no app', basCfSw('ia-perm', iaPermLigada(), 'IA do Google no assistente')) : ''}</ul>
     ${basCfH('Seus dados')}<ul class="card bas-cf-l">${basCfLi('data-act="backup"', '#3EA6FF', I_CF.baixa, 'Baixar meus dados', 'Uma cópia de tudo, em arquivo')}${basCfLi(basIr('privacidade'), '#8B7CFF', I_CF.doc, 'Privacidade e termos', 'O que fazemos com os seus dados')}</ul>`;
   return basCfPg('bas-pg-priv', 'Privacidade', 'Você decide o que aparece e o que fica guardado.', hero, folha);
 }
@@ -4743,7 +4746,7 @@ function basPlanoCard() {
 }
 
 const BAS_TELAS = { semana: basTelaSemana, importar: basTelaImportar, contas: () => basTelaContas(), gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
-  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: basTelaRetro, conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, familia: () => basTelaFamilia(), 'familia-pessoa': (o) => basTelaFamiliaPessoa(o), 'familia-juntar': (o) => basTelaFamiliaJuntar(o), privacidade: () => basDet('Privacidade e termos', `<div class="card bas-pol">${politicaHtml(CFG, Store.mode === 'cloud')}</div>`), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
+  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: basTelaRetro, conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, familia: () => basTelaFamilia(), 'familia-pessoa': (o) => basTelaFamiliaPessoa(o), 'familia-juntar': (o) => basTelaFamiliaJuntar(o), privacidade: () => basDet('Privacidade e termos', politicaHtml(CFG, 'privacidade', politicaAcoes())), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
 
 /* ================= gravação (no mesmo formato do Completo) ================= */
 function basErro(f, msg) { const e = f.querySelector('.bas-err'); e.textContent = msg; e.hidden = false; return false; }

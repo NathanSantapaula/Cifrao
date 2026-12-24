@@ -2818,7 +2818,6 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 .inst-ic i.inv[style*="itau.svg"] { -webkit-mask-size: 114% 114%, auto; mask-size: 114% 114%, auto; } /* esconde a borda do quadrado da logo */
 
 /* política de privacidade (politica.js): títulos e listas legíveis no modal */
-.politica h4 { margin: 18px 0 4px; font-size: 16px; } .politica ul { margin: 6px 0; padding-left: 18px; } .politica li { margin: 5px 0; line-height: 1.5; } .politica .pol-v { color: var(--ink-3); font-size: 13px; }
 :root[data-theme="light"] .ab-capa-n { color: var(--on-accent); text-shadow: 0 1px 14px color-mix(in srgb, var(--accent) 60%, black); } /* no claro a frase fica sobre a esfera saturada */
 
 /* importação: marcar todos e dar o mesmo tipo, categoria ou cartão aos marcados */
@@ -3197,9 +3196,6 @@ body[data-screen="auth"] .main:has(.cad) { padding: 0; }
   .cad-trilha { gap: 6px; } .cad-trilha li { align-items: center; gap: 6px; } .cad-trilha small { display: none; } .cad-trilha b { font-size: 12.5px; }
   .cad-meio h2 { font-size: 26px; }
 }
-/* termos: o consentimento do diagnóstico com o consultor fica em destaque logo no começo da política */
-.pol-cons { margin: 14px 0; padding: 14px 16px; border-radius: 14px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent); }
-.pol-cons b { display: block; margin-bottom: 4px; } .pol-cons p { margin: 0; }
 
 /* ---------- v7: redesign do SaaS (Hoje no topo, mais ar, números herói, vidro só no que flutua) ---------- */
 .hoje { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 1px; margin: 0 0 28px; border-radius: 28px; overflow: hidden;

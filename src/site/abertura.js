@@ -216,7 +216,8 @@ function abSimples() {
 }
 function abSimplesTxt() {
   const A = AB; if (!A || !A.leve) return;
-  if (A.fixo) { try { abQuadro(performance.now()); return; } catch (er) { A.fixo = false; A.el.classList.remove('ab-fixo'); } } // olho ou ano trocados: redesenha o quadro const D = A.D; const c = D.cresc;
+  if (A.fixo) { try { abQuadro(performance.now()); return; } catch (er) { A.fixo = false; A.el.classList.remove('ab-fixo'); } } // olho ou ano trocados: redesenha o quadro
+  const D = A.D; const c = D.cresc;
   A.el.querySelector('.abs-txt').innerHTML = `<small>${esc(D.rotulo)}</small><b>${abR(D.patr)}</b>${Math.abs(c) >= 1 ? `<em class="${c > 0 ? 'sobe' : 'desce'}">${c > 0 ? '+' : '−'} ${abR(Math.abs(c))} em ${D.ano}</em>` : ''}`;
 }
 function abFechar() {
