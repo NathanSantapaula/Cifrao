@@ -3511,6 +3511,7 @@ function basVozLigar() {
       // pedido de permissão da IA: depois da resposta, volta a esperar
       cta.onclick = !m.perm ? null : (e) => { if (!e.target.closest('[data-act^="ia-perm-"]')) return; cta.onclick = null; t0 = Date.now(); est('pensando', 'Pensando…'); setTimeout(() => { cta.innerHTML = ''; espera(); }, 60); }; if (typeof vozVisual === 'function') vozVisual(w, m, i); cif('animado'); falar(txt); };
     espera(); };
+  const deNovo = () => { const x = document.querySelector('.bas-voz'); if (x && x._voz) x._voz.ouvir(); }; // a tela pode ter sido redesenhada com a folha do microfone aberta
   const ouvir = () => {
     if (!SR) { est('parado', 'Este celular ainda não entende fala aqui. Use o teclado.'); return; }
     basSom('ia-ouve'); if (fala) { try { fala.cancel(); fala.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* sem voz */ } } // no iPhone a voz precisa de um toque para ser liberada
@@ -3519,10 +3520,11 @@ function basVozLigar() {
     rec.onstart = () => { micMarca(true); ouvindo = true; est('ouvindo', 'Estou ouvindo…'); { const escuta = () => { if (!ouvindo || !w.isConnected) return; cif('escuta'); setTimeout(escuta, 1700); }; setTimeout(escuta, 300); } t.innerHTML = '<span class="cm">Pode falar</span>'; num.hidden = true; cta.innerHTML = ''; cif('curioso'); basVibra(12); };
     rec.onresult = (e) => { basOlhosVoz(w, .9); let fin = ''; let tmp = ''; for (const r of e.results) { if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } fim = (fin || tmp).trim();
       t.innerHTML = `<span class="eu">${esc(fin)}</span><span class="eu int">${esc(tmp)}</span>`; };
-    rec.onerror = (e) => { ouvindo = false; basVozAtivo = null; est('parado', micErro(e.error, ouvir) ? 'Toque no Cifrão para falar' : falaErroTx(e.error) || 'Não consegui ouvir. Toque e tente de novo.'); };
-    rec.onend = () => { ouvindo = false; basVozAtivo = null; if (fim && w.isConnected) pergunta(fim); else if (w.dataset.est === 'ouvindo') est('parado', 'Não ouvi nada. Toque e fale de novo.'); };
+    rec.onerror = (e) => { ouvindo = false; basVozAtivo = null; est('parado', micErro(e.error, deNovo) ? 'Toque no Cifrão para falar' : falaErroTx(e.error) || 'Não consegui ouvir. Toque e tente de novo.'); };
+    rec.onend = () => { ouvindo = false; basVozAtivo = null; const agora = document.querySelector('.bas-voz'); if (fim) { if (agora && agora._voz) agora._voz.pergunta(fim); } else if (w.dataset.est === 'ouvindo') est('parado', 'Não ouvi nada. Toque e fale de novo.'); };
     try { rec.start(); } catch (e) { est('parado', 'Não consegui abrir o microfone.'); } };
-  orb.addEventListener('click', () => { if (ouvindo && basVozAtivo) { basVozAtivo.stop(); return; } if (w.dataset.est === 'pensando') return; if (fala) fala.cancel(); if (SR) micAntes(ouvir); else ouvir(); });
+  orb.addEventListener('click', () => { if (ouvindo && basVozAtivo) { basVozAtivo.stop(); return; } if (w.dataset.est === 'pensando') return; if (fala) fala.cancel(); if (SR) micAntes(deNovo); else ouvir(); });
+  w._voz = { ouvir, pergunta };
   pausa.addEventListener('click', () => { if (fala) fala.cancel(); if (typeof vozNeuralParar === 'function') vozNeuralParar(); });
   // trocar a voz: passa pelas vozes em português do aparelho e diz uma frase de exemplo
   q$('[data-voz-troca]').addEventListener('click', () => { const vs = ['neural'].concat(basVozVozes().map((v) => v.name)); const pref = (S.profile.prefs && S.profile.prefs.vozCifrao) || 'neural';
