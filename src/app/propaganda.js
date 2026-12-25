@@ -70,6 +70,7 @@ function ppgTalvez() {
 }
 // o filme: três tempos sozinhos; tocar de um lado ou do outro muda, segurar para
 function ppgFilme(q) {
+  if (typeof apcFilme === 'function' && apcPc()) return apcFilme(q); // no computador o anúncio é outro, feito para a tela inteira (src/saas/anuncio-pc.js)
   const x = PPG.find((y) => y[0] === q); if (!x || document.querySelector('.ppf')) return; const id = x[1], F = x[5], d = document.createElement('div'); d.className = 'ppf'; d.dataset.glassSkip = ''; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-label', `Conheça o plano ${nomePlano(id)}`); d.style.setProperty('--a', x[2].split(',')[0]); d.style.setProperty('--b', x[2].split(',')[1]);
   d.innerHTML = `<div class="brs" aria-hidden="true">${F.map(() => '<i><u></u></i>').join('')}</div><button type="button" class="x" data-p="x" aria-label="Fechar">${icn('x')}</button><i class="lz" aria-hidden="true"></i><div class="ar viva" aria-hidden="true">${PPG_ARTE[q]()}</div><h2 aria-live="polite"></h2>
     <footer>${naLoja() ? '' : `<p class="pr"><b>${esc(brl(precoAnual(id) / 365))}</b> por dia<small>${esc(nomePlano(id))}, ${esc(brl(precoAnual(id)))} no plano anual</small></p>`}<button type="button" class="ok" data-p="ok"><span>${q === 'nathan' ? `Quero o ${esc(primeiroNome())} comigo` : `Quero ${id === 'completo' ? 'a' : 'o'} ${esc(nomePlano(id))}`}</span>${icn('seta_d')}</button><button type="button" class="so" data-p="mais">Ver tudo o que muda</button></footer>`;

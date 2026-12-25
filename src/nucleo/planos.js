@@ -46,18 +46,46 @@ function planLabel() {
 function infoPlano(id) {
   const c = primeiroNome(); const ia = CFG.ingestao && CFG.ingestao.iaAtiva;
   return {
-    organizacao: { tag: '', resumo: 'Para colocar a casa em ordem.', itens: ['Gastos, contas e o que entra num lugar só', 'Limite do mês, com aviso antes de passar', '“Posso gastar?” respondido na hora', 'Extrato do banco sem digitar'] },
-    investidor: { tag: '', resumo: 'Para quem também investe.', itens: ['Tudo do Organizador', 'Bancos e cartões entram sozinhos', 'Carteira inteira e cada provento', 'Onde pôr o próximo aporte', 'No computador também'] },
-    completo: { tag: `Com o ${c}`, resumo: `O ${c} do seu lado.`, itens: ['Tudo do Investidor', `O ${c} com você, no WhatsApp`, `Carteira recomendada por ele`, 'Relatório pronto para a reunião', 'Família: cada convidado paga 1/3'].concat(ia ? ['Leitura de PDFs e faturas com IA'] : []) },
+    organizacao: { tag: '', resumo: 'Saiba para onde o dinheiro vai, antes de ele ir.', itens: ['Anote por texto ou voz, já com a categoria', 'Limite do mês e de cada área, com aviso', 'Sonhos com data e quanto guardar por mês', 'Pergunte “posso gastar?” e ouça a resposta', 'Cifrão Invest: dúvidas de investimento com fontes oficiais', 'Todos os cartões e o extrato do banco num lugar só'] },
+    investidor: { tag: '', resumo: 'Tudo o que você tem, num lugar só, atualizado sozinho.', itens: ['Tudo do plano Organizador', 'Bancos e cartões entram sem digitar', 'Patrimônio, carteira e proventos, mês a mês', 'Quanto pôr em cada parte da carteira a cada aporte', 'O futuro num gráfico, com a data de cada sonho', 'O Cifrão no computador, com planilhas que você edita'] },
+    completo: { tag: `Com o ${c}`, resumo: `${CFG.consultor} do seu lado, com os seus números na mão.`, itens: ['Tudo do plano Investidor', `Carteira montada pelo ${c} para você`, `Conversa direta com o ${c}, dentro do app`, 'Relatório em PDF para cada reunião', 'A família junta: quem você convida paga um terço'].concat(ia ? ['Leitura de PDFs e faturas com IA'] : []) },
+  }[id];
+}
+/* A apresentação de cada plano, usada na oferta do computador (anuncio-pc.js) e na do celular (oferta.js): a pergunta que dói, a resposta e o que ele faz,
+   cada item com a foto da tela de verdade (assets/img/pc). Só entra o que o plano libera hoje (E.RECURSOS). Saúde financeira, Raio-X e fechamento da semana ficam de fora (pedido do Nathan, 25/12/2026). */
+function planoVale(id) {
+  const c = primeiroNome();
+  return {
+    organizacao: { h: 'O mês acabou.<br>Para onde foi o dinheiro?', p: 'O Organizador mostra na hora, avisa antes de passar do limite e diz quanto dá para guardar.', itens: [
+      ['Fale o gasto. Ele anota.', '“Gastei 50 no mercado.” O Cifrão entende o valor, escolhe a categoria e você só confirma. No iPhone, dá para ligar o Apple Pay e a compra chegar sozinha.', 'app-fala'],
+      ['Pergunte antes de comprar.', '“Posso gastar 300 reais num tênis?” Ele olha o seu limite e o que ainda sobra no mês e responde na hora, por texto ou por voz.', 'app-posso'],
+      ['O limite avisa antes.', 'Escolha quanto gastar no mês e em cada área. Perto de passar, chega um aviso, e ainda dá tempo de mudar.', 'app-gastos'],
+      ['O sonho ganha uma data.', 'Viagem, casa, reserva. Diga quanto custa e veja quanto guardar por mês e quando você chega lá.', 'app-sonhos'],
+      ['Todos os cartões numa carteira.', 'Quanto saiu em cada um, sem abrir o aplicativo de cada banco.', 'app-cartoes'],
+      ['Um especialista para as dúvidas.', 'CDB ou LCI? Tesouro ou poupança? O Cifrão Invest explica, faz a conta já com o imposto e mostra a fonte oficial.', 'app-invest']] },
+    investidor: { h: 'Quanto você tem,<br>somando tudo?', p: 'Se a resposta demora, este é o seu plano. Bancos, cartões e investimentos juntos, e nada para digitar.', itens: [
+      ['Nunca mais digite um gasto.', 'Conecte o banco uma vez pelo Open Finance. Compras, cartões e saldo entram sozinhos, já separados por área.', 'gastos'],
+      ['O patrimônio inteiro num número.', 'O que está em cada banco e corretora, somado e comparado mês a mês. Você vê se está crescendo de verdade.', 'inicio'],
+      ['Cada aporte com destino.', 'Diga quanto sobrou. O Cifrão compara a carteira com os alvos que você definiu e mostra quanto pôr em cada parte.', 'carteira'],
+      ['Os proventos pagando as contas.', 'O calendário de tudo o que caiu e quais contas do mês esse dinheiro já cobre. Primeiro a internet, depois a luz.', 'proventos'],
+      ['O futuro com data marcada.', 'Uma bandeira no mês em que cada sonho deve chegar. Mude quanto guarda por mês e veja a data andar.', 'futuro'],
+      ['Tela grande para decidir.', 'Planilhas que você edita, o ano inteiro à vista e a mesma conta do celular. O Cifrão no computador começa neste plano.', 'aportes']] },
+    completo: { h: 'O dinheiro é seu.<br>A decisão pode ser a dois.', p: `${CFG.consultor}, ${(CFG.consultorCargo || 'consultor de investimentos').toLowerCase()}, acompanha os seus números e diz o próximo passo.`, itens: [
+      ['Alguém que conhece os seus números.', `Com a Assessoria ativa, o ${c} vê quanto entra, quanto sobra e o que você quer conquistar. O conselho parte daí.`, 'nathan'],
+      ['A carteira montada para você.', `O ${c} define quanto ter em cada investimento. Todo mês, o app mostra quanto pôr em cada um para chegar lá.`, 'app-assessoria'],
+      ['Pergunte a uma pessoa.', `A conversa com o ${c} fica dentro do app, com os recados e os relatórios guardados no mesmo lugar.`, 'app-chat'],
+      ['Reunião que começa na decisão.', 'Marque o horário na agenda dele. O relatório sai em PDF com patrimônio, gastos e carteira, e ninguém perde tempo juntando número.', 'relatorio'],
+      ['A casa inteira junta.', 'Cada gasto com o seu dono. Quem você convida entra com o próprio login e paga um terço do plano.', 'app-familia'],
+      ['Tudo do Investidor, incluído.', 'Bancos conectados, patrimônio, proventos, sonhos e o Cifrão para responder a qualquer hora.', 'inicio']] },
   }[id];
 }
 const UPSELL = {
   investimentos: ['Investimentos e patrimônio', 'Registre o que aplica em cada ativo, acompanhe o patrimônio e veja a evolução ao longo do ano.'],
   proventos: ['Proventos', 'Acompanhe dividendos e rendimentos recebidos de cada ativo, mês a mês.'],
   carteira: ['Carteira e rebalanceamento', 'Defina o percentual-alvo de cada ativo e veja, a cada aporte, exatamente onde investir para manter a carteira equilibrada.'],
-  importar: ['Importação de planilhas', 'Importe seus dados de um arquivo .xlsx, inclusive a carteira montada pelo seu assessor. O modelo pode ser baixado abaixo.'],
-  relatorios: ['Relatórios avançados', 'Um relatório mensal pronto para imprimir ou levar à reunião, com resultado do mês, orçamento, carteira e a recomendação do assessor.'],
-  carteira_recomendada: ['Carteira recomendada', 'Receba do seu assessor a carteira recomendada e aplique no seu painel com um clique.'],
+  importar: ['Importação de planilhas', 'Importe seus dados de um arquivo .xlsx, inclusive a carteira montada pelo seu consultor. O modelo pode ser baixado abaixo.'],
+  relatorios: ['Relatórios avançados', 'Um relatório mensal pronto para imprimir ou levar à reunião, com resultado do mês, orçamento, carteira e a recomendação do consultor.'],
+  carteira_recomendada: ['Carteira recomendada', 'Receba do seu consultor a carteira recomendada e aplique no seu painel com um clique.'],
   ingestao_invest: ['Aportes e proventos pelo extrato', 'Reconheça compras de ativos, aplicações e dividendos no extrato e leve cada um para a aba certa.'],
   open_finance: ['Conectar banco (Open Finance)', 'Conecte banco, cartão e corretora uma vez e traga gastos, aplicações e resgates sem baixar extrato.'],
   ia_pdf: ['Leitura de PDFs com IA', 'Envie faturas e relatórios em PDF e deixe a IA extrair e categorizar os lançamentos.'],
