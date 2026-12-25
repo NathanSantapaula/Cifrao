@@ -1491,6 +1491,13 @@
   const diasDeConta = (criadoEm, hoje = Date.now()) => { const t = Date.parse(criadoEm || ''); return Number.isFinite(t) ? Math.floor((hoje - t) / 864e5) : 9999; };
   // pedir a nota na loja só num momento bom: conta com história, uso de verdade, mês no azul e sem aviso sério; no máximo 3 vezes, com 120 dias entre elas
   const horaDeAvaliar = (o, hoje = Date.now()) => o.dias >= 7 && o.dias < 9999 && o.usos >= 12 && o.sobra >= 0 && !o.aviso && !(o.vezes >= 3) && (!o.ultima || hoje - Date.parse(o.ultima) >= 120 * 864e5);
+  // clientes que escreveram e ainda não tiveram resposta: o que espera há mais tempo primeiro. desde = a primeira mensagem sem resposta; texto e fim = a última
+  function semResposta(msgs) {
+    const por = new Map(); (msgs || []).slice().sort((a, b) => Date.parse(a.criado_em) - Date.parse(b.criado_em)).forEach((m) => {
+      if (m.de !== 'cliente') return void por.delete(m.user_id); const x = por.get(m.user_id) || { id: m.user_id, desde: m.criado_em, n: 0 };
+      por.set(m.user_id, Object.assign(x, { n: x.n + 1, texto: m.texto || '', fim: m.criado_em, msg: m.id })); });
+    return [...por.values()].sort((a, b) => Date.parse(a.desde) - Date.parse(b.desde));
+  }
   // taxa da renda fixa lida do nome ou do Open Finance: "110% CDI", "CDI + 1%", "IPCA + 6,5%", "Tesouro Selic", "pré 12% a.a."
   function taxaDoAtivo(nome, taxaOf, tipo) {
     const t = `${taxaOf || ''} ${nome || ''} ${tipo || ''}`; const n = (x) => +String(x).replace(',', '.');
@@ -1525,7 +1532,7 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

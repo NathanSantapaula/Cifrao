@@ -256,6 +256,7 @@ const Store = (() => {
     // conversa com o assessor (tabela assessoria_mensagens, migração 006): o cliente lê a dele e escreve como "cliente"; o consultor lê e escreve em todas.
     // Sem a tabela ainda (migração não aplicada), devolve null e a tela mostra "em breve".
     async listMensagens(userId) { const r = await sb.from('assessoria_mensagens').select('id,de,texto,anexo,anexo_nome,criado_em').eq('user_id', userId).order('criado_em', { ascending: true }).limit(300); return r.error ? null : r.data || []; },
+    async recados() { const r = await sb.from('assessoria_mensagens').select('id,user_id,de,texto,criado_em').order('criado_em', { ascending: false }).limit(600); if (r.error) throw r.error; return r.data || []; }, // consultor (RLS): as mais novas de todos os clientes
     async enviarMensagem(userId, m, de) { need(await sb.from('assessoria_mensagens').insert({ user_id: userId, de: de || 'cliente', texto: m.texto, anexo: m.anexo || null, anexo_nome: m.anexo_nome || null })); },
     async uploadAssessoria(file, userId) { const nome = String(file.name || 'relatorio.pdf').replace(/[^\w.\-]+/g, '_'); const caminho = `${userId}/${Date.now()}-${nome}`;
       const r = await sb.storage.from('assessoria').upload(caminho, file, { contentType: file.type || 'application/pdf', upsert: false }); if (r.error) throw erro('Não foi possível enviar o arquivo.'); return caminho; },

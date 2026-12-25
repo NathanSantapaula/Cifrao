@@ -123,7 +123,7 @@ function basPerfil() {
     <ul class="card pp-l pp-solto">${pfLi('data-act="pf-afiliado"', PF_IC.megafone, 'Seja parceiro', CFG.afiliadoPct ? `Ganhe ${esc(String(CFG.afiliadoPct))}% por assinatura que você trouxer` : `Fale com o ${esc(primeiroNome())} sobre indicar clientes`)}</ul>
     <ul class="card pp-l pp-solto">${pfLi(basIr('pf-exportar'), PF_IC.exportar, 'Exportar transações', 'Extrato em PDF, Excel ou CSV')}</ul></section>`;
   // consultor: clientes
-  const cli = S.isAdmin && cloud ? pfG('Consultor', [pfLi(basIr('clientes'), PF_IC.familia, 'Clientes', 'Cadastros e planos')]) : '';
+  const cli = S.isAdmin && cloud ? pfG('Consultor', [pfLi(basIr('clientes'), PF_IC.familia, 'Clientes', (S.rcd || []).length ? `<span class="pp-ok">${S.rcd.length} esperando resposta</span>` : 'Cadastros e planos')]) : '';
   // 6. Sair, recomeçar e excluir
   const b6 = `<section class="pp-g pp-b6"><button type="button" class="card pp-red" data-act="bas-sair">${PF_IC.sair}<span>Sair</span></button>
     <button type="button" class="card pp-red" data-act="pf-recomecar">${PF_IC.recomecar}<span>Recomeçar do zero</span></button>

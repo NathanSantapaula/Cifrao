@@ -72,7 +72,7 @@ function cvtDados(q) { // h: a pergunta; s: a virada; g: ganhos
     nathan: { h: livre > 100 ? `Você tem ${cvtR(livre)}<br>para investir.<br><em>E se errar sozinho?</em>` : 'Investir sozinho<br>sai caro.<br><em>Principalmente<br>quando erra.</em>', s: `O ${esc(primeiroNome())} olha a sua carteira de verdade e diz quanto pôr em cada tipo, todo mês.`, g: [['pizza', 'Carteira para você'], ['balao', 'Fale direto com ele'], ['doc', 'Relatório pronto']] } }[q];
 }
 function cvtSync() { // fim do render(), chamado por ofrAppSync
-  ppgSync(); asnSync();
+  ppgSync(); asnSync(); rcdSync();
   const q = modoBasico() && S.screen === 'app' && S.profile && S.C ? cvtQual() : ''; let pil = document.getElementById('ofr-cta'); if (!q || !semPlano()) { if (pil) pil.remove(); pil = null; } if (!q) return;
   const cx = document.querySelector('#view :is(.bas-secs, .bas-gt-folha)'); if (!cx || cx.querySelector('.cvt')) return; const livre = semPlano(), id = q === 'nathan' ? 'completo' : 'investidor', d = cvtDados(q), n = +CFG.testeDias, F = q === 'anel' ? cvtFatias() : null;
   // sem plano: fica à vista só o começo da tela; o resto some na luz

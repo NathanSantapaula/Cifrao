@@ -28,6 +28,13 @@
       tras: () => N(3, (i) => p(`M${16 + i * 58} ${150 - i * 34}v-26`, 'vel a-sobe2', D(i * .4, 1.700))) + g('a-plana', p('M22 58L78 104M148 58L92 104M62 60L82 100M108 60L88 100', 'fio') + p('M14 60C14 22 46 4 85 4s71 18 71 56q-12-10-23.700 0-12-10-23.700 0-12-10-23.700 0-12-10-23.700 0-12-10-23.700 0-12-10-23.500 0Z', 'vm') + p('M61.400 60C61.400 28 70 8 85 4c15 4 23.600 24 23.600 56q-12-10-23.700 0-12-10-23.500 0Z', 'm')) },
     n_assinatura_3: { cor: ['#1C1917', '#57534E', '#FFC48A'], lay: 'd', forma: 'seta', cif: [85, 104, 78], gestos: ['seta-escada', 'seta:pulso', 'seta-grafico'], anda: 'topo', // o preço pegou o elevador
       tras: (v, x) => r(20, -4, 130, 176, 14, 'm') + r(34, 40, 102, 130, 8, 'esc') + p('M85 40V170', 'fio') + r(34, 8, 102, 24, 9, 'esc') + g('a-vira', tx(`▲ ${x.valor || ''}`, 85, 26, 16, 94, 'tx tam'), D(.6)) },
+    /* recados da Assessoria */
+    recado: { cor: ['#050A36', '#1428F5', '#BFD0FF'], lay: 'd', forma: 'balao', cif: [96, 98, 100], gestos: ['balao-plim', 'balao-eco', 'balao-blabla'], // a conversa: ele responde no meio dos balões
+      tras: () => g('a-plana', r(4, 14, 92, 34, 17, 'm') + r(18, 27, 58, 7, 3.500, 'esc')) + g('a-plana', r(66, -6, 88, 26, 13, 'vm'), D(.6)) },
+    recado_2: { cor: ['#0A1B4F', '#3E6BFF', '#FFFFFF'], lay: 'e', forma: 'coracao', cif: [85, 62, 76], gestos: ['coracao-saltita', 'coracao:pulso', 'coracao:valsa'], anda: 'brota', // sai de dentro do envelope
+      tras: () => p('M22 92L85 34L148 92Z', 'm2'), frente: () => r(22, 88, 126, 74, 12, 'm') + p('M24 92L85 136L146 92', 'fio') },
+    recado_3: { cor: ['#04103A', '#2747E0', '#D6E2FF'], lay: 'd', forma: 'seta', cif: [92, 72, 84], gestos: ['seta:dispara', 'seta-surfa', 'seta:flerta'], anda: 'plana', // chega voando, com o rastro
+      tras: () => N(3, (i) => p(`M${8 + i * 8} ${128 + i * 12}Q${50 + i * 6} ${124 + i * 6} ${74 + i * 5} ${98 + i * 4}`, 'vel')) + r(10, 20, 50, 22, 11, 'm') },
     /* lembretes */
     n_comecar_3: { cor: ['#060B2E', '#2A3FD0', '#FFEFB0'], lay: 'd', forma: 'lampada', cif: [85, 84, 104], gestos: ['lampada-eureca', 'lampada-acende', 'lampada-danca'], anda: 'brota', // a primeira ideia acende
       tras: () => c(85, 80, 76, 'halo a-pulsa', D(0, 3)) + N(10, (i) => r(83, -2, 4, 15, 2, 'cat1 a-pisca', `transform="rotate(${i * 36} 85 80)" ${D(i * .15, 1.800)}`)) },
