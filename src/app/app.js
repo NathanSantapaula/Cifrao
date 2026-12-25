@@ -369,7 +369,7 @@ function basPeriodoCorpo(semFam) {
 
 /* ---- blocos que o cliente organiza (ordem e quais aparecem), salvos no perfil ---- */
 const BAS_SECS = {
-  inicio: [['plano', 'Meu plano'], ['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Indique e ganhe', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['ceu', 'Seu céu', 0], ['medalhas', 'Suas medalhas', 0], ['marco', 'Próximo marco', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Quanto por dia', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
+  inicio: [['plano', 'Meu plano'], ['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Convide um amigo', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['ceu', 'Seu céu', 0], ['medalhas', 'Suas medalhas', 0], ['marco', 'Próximo marco', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Quanto por dia', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
   gastos: [['onde', 'Para onde foi o dinheiro'], ['ultimos', 'Últimos gastos']],
   investir: [['patr', 'Evolução do patrimônio'], ['meta', 'Meta e disponível'], ['comp', 'Como está dividido'], ['rec', 'Recomendação do consultor'], ['feitos', 'Investido no período']],
 };
@@ -3261,12 +3261,7 @@ BAS_ARTE.fogo = (n) => `<svg viewBox="0 0 100 100"><defs>
     <circle class="ft f1" cx="30" cy="22" r="2" fill="#FFC03A"/><circle class="ft f2" cx="72" cy="16" r="1.6" fill="#FF8A2B"/><circle class="ft f3" cx="64" cy="30" r="1.3" fill="#FFE27A"/></svg>`;
 const basSai = (k) => `<span class="bas-wg-sai sai-${k}" aria-hidden="true">${BAS_ARTE[k](++basArteN)}</span>`;
 // código de convite: fixo por conta (sai do id), curto e fácil de ditar
-const basIndCodigo = () => { const b = String((S.user && (S.user.id || S.user.email)) || S.profile.nome || 'cifrao'); let h = 7; for (const c of b) h = (h * 31 + c.charCodeAt(0)) >>> 0; return `CIF${h.toString(36).toUpperCase().slice(-5).padStart(5, '0')}`; };
-function basIndicar() {
-  const cod = basIndCodigo(); const url = `${location.origin}${location.pathname}?convite=${cod}`; const txt = `Organizo meu dinheiro no ${CFG.marca || 'Cifrão'}. Assine com o meu código ${cod}:`;
-  if (navigator.share) { navigator.share({ title: CFG.marca || 'Cifrão', text: txt, url }).catch(() => {}); return; }
-  (navigator.clipboard ? navigator.clipboard.writeText(`${txt} ${url}`) : Promise.reject()).then(() => toast('Convite copiado. Agora é só colar para os amigos.'), () => toast(`Seu código: ${cod}`));
-}
+const basIndCodigo = () => pfCodigo(), basIndicar = () => pfIndicar(); // o mesmo código e link de Perfil › Convidar (?ind=), o único que o app lê
 basSpark.n = 0;
 // widgets da galeria (inspirados no Revolut): cada um sabe se desenhar pequeno (meia largura), médio ou grande
 function basWidgetsInicio(secs) {

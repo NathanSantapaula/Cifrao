@@ -67,7 +67,7 @@ function cvtQual() { // qual cena esta pessoa vê nesta tela
 function cvtDados(q) { // h: a pergunta; s: a virada; g: ganhos
   const renda = cvtRenda() * 12, livre = cvtLivre(), pat = cvtPatr();
   return { cofre: { h: renda > 1000 ? `${cvtR(renda)} por ano<br>passam pela sua mão.<br><em>Quanto fica?</em>` : 'O seu dinheiro<br>vai para algum lugar.<br><em>Você sabe qual?</em>', s: 'Aqui você vê cada real, decide para onde ele vai e põe data no que quer.', g: [['gasto', 'Gastos sem digitar'], ['cal', 'O mês dia a dia'], ['estrela', 'Data para o sonho']] },
-    medidor: { h: 'O limite avisa antes.<br><em>O arrependimento,<br>só depois.</em>', s: `Um delivery a menos por mês já paga o plano. O resto que você deixa de gastar é seu.`, g: [['sino', 'Aviso antes do limite'], ['cartao', 'Cada cartão no lugar'], ['balao', '“Posso gastar?”']] },
+    medidor: { h: 'O limite avisa antes.<br><em>O arrependimento,<br>só depois.</em>', s: `Dois deliverys a menos no mês já pagam o plano. O resto que você deixa de gastar é seu.`, g: [['sino', 'Aviso antes do limite'], ['cartao', 'Cada cartão no lugar'], ['balao', '“Posso gastar?”']] },
     anel: { h: pat > 1000 ? `Você tem ${cvtR(pat)}.<br><em>Ele está trabalhando<br>para você?</em>` : 'O seu dinheiro parado<br><em>perde valor<br>todos os dias.</em>', s: pat > 1000 ? 'Veja onde está cada parte, o que já rendeu e onde pôr o próximo aporte.' : 'A inflação não espera. Veja onde está cada parte e onde pôr o próximo aporte.', g: [['pizza', 'Carteira inteira'], ['moeda', 'Cada provento'], ['banco', 'Bancos ao vivo']] },
     nathan: { h: livre > 100 ? `Você tem ${cvtR(livre)}<br>para investir.<br><em>E se errar sozinho?</em>` : 'Investir sozinho<br>sai caro.<br><em>Principalmente<br>quando erra.</em>', s: `O ${esc(primeiroNome())} olha a sua carteira de verdade e diz quanto pôr em cada tipo, todo mês.`, g: [['pizza', 'Carteira para você'], ['balao', 'Fale direto com ele'], ['doc', 'Relatório pronto']] } }[q];
 }
@@ -78,7 +78,7 @@ function cvtSync() { // fim do render(), chamado por ofrAppSync
   // sem plano: fica à vista só o começo da tela; o resto some na luz
   if (livre) { let y = 0; cx.querySelectorAll(':scope > .bas-sec').forEach((s) => { if (y > 300) return void (s.hidden = true); y += s.offsetHeight; if (y > 470) { s.style.maxHeight = `${s.offsetHeight - y + 470}px`; s.style.overflow = 'hidden'; } }); }
   const [bt, faz] = !livre ? [q === 'nathan' ? `Quero o ${esc(primeiroNome())} comigo` : 'Abrir a minha carteira', () => ofrAbrir(id)] : tgPode() ? [`Começar ${n} dias grátis`, () => tstAbre({ k: TST_CTX[basAba()] ? basAba() : 'geral' })] : tstUsou() ? ['Continuar com tudo', tstFim] : ['Destravar o meu Cifrão', () => ofrAbrir(id)];
-  const dia = brl(CVT_DIA(id)), risco = livre && tgPode() ? 'Sem cartão. No fim, nada é cobrado sozinho.' : 'Não gostou? Em 7 dias, devolvemos tudo.';
+  const dia = brl(CVT_DIA(id)), risco = livre && tgPode() ? 'Sem cartão. No fim, nada é cobrado sozinho.' : naLoja() ? 'Cancele quando quiser, direto na loja.' : 'Não gostou? Em 7 dias, devolvemos tudo.';
   const u = document.createElement('section'); u.className = `cvt c-${q}${livre ? ' sem' : ''}`; u.dataset.glassSkip = '';
   u.innerHTML = `<div class="cena"${q === 'nathan' ? '' : ' aria-hidden="true"'}>${{ cofre: cvtCofreHtml, medidor: cvtMedidorHtml, anel: () => cvtAnelHtml(F), nathan: cvtNathanHtml }[q]()}</div><h2>${d.h}</h2><p class="vir">${d.s}</p>
     <ul>${d.g.map(([ic, t]) => `<li>${icn(ic)}<span>${t}</span></li>`).join('')}</ul>

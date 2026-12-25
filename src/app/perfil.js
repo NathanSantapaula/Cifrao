@@ -101,7 +101,7 @@ function basPerfil() {
     pfLi(basIr('pf-2fa'), PF_IC.escudo, 'Verificação em duas etapas', mfa),
     pfLi('', PF_IC.privacidade, 'Esconder valores', 'Mostra •••• até tocar no olho', sw('bas-cf-priv', S.privado, 'Esconder valores'))
   ]) + pfG('Assinatura', [
-    pfLi(basIr('pf-plano'), PF_IC.coroa, 'Plano', `${esc(nomePlano(planoAtual()))} · ${Store.mode === 'local' ? 'demonstração' : S.isAdmin ? 'acesso total' : ped ? `${esc(nomePlano(ped))} em análise` : tg ? `<span class="pp-ok">teste até ${tgAte()}</span>` : pago ? '<span class="pp-ok">ativo</span>' : 'escolha um para destravar'}`),
+    pfLi(basIr('pf-plano'), PF_IC.coroa, 'Plano', `${esc(nomePlano(planoAtual()))} · ${Store.mode === 'local' ? 'demonstração' : S.isAdmin ? 'acesso total' : ped ? `falta concluir o ${esc(nomePlano(ped))}` : tg ? `<span class="pp-ok">teste até ${tgAte()}</span>` : pago ? '<span class="pp-ok">ativo</span>' : 'escolha um para destravar'}`),
     pago && !S.isAdmin ? pfLi('data-act="pf-gerenciar"', PF_IC.ciclo, 'Gerenciar assinatura', pfOndeAssina()) : pfLi('data-act="upgrade" data-plano="' + (PLANOS[planoAtual()].rank < PLANOS.investidor.rank || tg ? 'investidor' : 'completo') + '"', PF_IC.sobe, tg ? `Continuar com o ${esc(nomePlano('investidor'))}` : 'Ver os planos', tg ? 'Assine antes do teste acabar' : 'Compare o que cada plano libera'),
     pago && !S.isAdmin ? pfLi(basIr('pf-cancelar'), PF_IC.xcirc, 'Cancelar assinatura', 'Responder é opcional', null, 'pp-cancela') : ''
   ]);
@@ -127,7 +127,7 @@ function basPerfil() {
   const b6 = `<section class="pp-g pp-b6"><button type="button" class="card pp-red" data-act="bas-sair">${PF_IC.sair}<span>Sair</span></button>
     <button type="button" class="card pp-red" data-act="pf-recomecar">${PF_IC.recomecar}<span>Recomeçar do zero</span></button>
     <button type="button" class="card pp-red" data-act="bas-excluir-conta">${PF_IC.lixo}<span>Excluir conta</span></button></section>`;
-  return `<div class="bas-pg bas-pg-p">${topo}<div class="bas-gt-folha bas-pf-folha pp">${b1}${b2}${b3}${b4}${b5}${cli}${b6}</div></div>`;
+  return `<div class="bas-pg bas-pg-p">${topo}<div class="bas-gt-folha bas-pf-folha pp">${ppgPerfilHtml()}${b1}${b2}${b3}${b4}${b5}${cli}${b6}</div></div>`;
 }
 
 // número da versão: o mesmo ?v= dos arquivos (20261229z vira 2026.12.29 z)
@@ -175,23 +175,19 @@ function basTelaConexoesPf() {
     ${card(basIr('anotar'), PF_IC.raio, 'Anotar gastos', pill(cap, capN ? `${capN} a confirmar` : cap ? 'Ligado' : 'Desligado'), 'Comprou, o aviso do banco vira gasto anotado. Você só confirma.')}
     <p class="pp-nota">${I.lock || ''} Nada sai do ${esc(CFG.marca || 'Cifrão')} sem o seu toque.</p>`);
 }
-function pfIndicarCard(grande) {
-  const R = CFG.indicacao; const n = Math.max(0, (S.profile.indicacoes || []).length);
-  const tot = R && +R.amigos > 0 ? +R.amigos : 0; const falta = Math.max(0, tot - n);
-  const tit = R ? `Ganhe ${R.meses} ${+R.meses === 1 ? 'mês grátis' : 'meses grátis'}` : `Indique o ${esc(CFG.marca || 'Cifrão')}`;
-  const sub = R ? (falta ? `${falta === 1 ? 'Falta 1 amigo assinar' : `Faltam ${falta} amigos assinarem`} com o seu código` : 'Você completou! Fale com o seu assessor.') : 'Ajude um amigo a organizar o dinheiro';
-  const pts = tot ? `<span class="pp-tk-pts" aria-label="${n} de ${tot}">${Array.from({ length: tot }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</span>` : `<span class="pp-tk-cod" translate="no">${pfCodigo()}</span>`;
-  return `<div class="pp-tk${grande ? ' grande' : ''}"><div class="pp-tk-c"><b>${tit}</b><small>${sub}</small>${pts}</div>${R ? `<span class="pp-tk-n"><b>${esc(String(R.meses))}</b><small>${+R.meses === 1 ? 'mês grátis' : 'meses grátis'}</small></span>` : `<span class="pp-tk-n ic" aria-hidden="true">${PF_IC.presente}</span>`}</div>
-    <button type="button" class="pp-tk-bt" data-act="pf-indicar">${PF_IC.partilhar}Compartilhar link</button>${grande ? '' : `<button type="button" class="pp-tk-mais" ${basIr('pf-indicar')}>Como funciona</button>`}`;
-}
+const pfIndMsg = () => `Estou usando o ${CFG.marca || 'Cifrão'} para organizar o meu dinheiro. Entra pelo meu link:`;
+// a tela do convite: os dois juntos, a mensagem que vai sair e um botão. Prêmio só com CFG.indicacao ligada
 function basTelaIndicar() {
-  const passos = [['Compartilhe o seu link', 'Ele já leva o seu código.'], ['O amigo cria a conta', 'Pelo seu link, no app ou no site.'], [CFG.indicacao ? 'Ele assina e vocês ganham' : 'Ele começa a se organizar', CFG.indicacao ? 'Quando ele assinar, conta para o seu prêmio.' : 'E vocês podem até planejar juntos na Família.']];
-  return pfDet('Indicar', `${pfIndicarCard(true)}
-    ${pfG('Como funciona', passos.map(([t, s], i) => pfLi('', `<span class="pp-num">${i + 1}</span>`, t, s)))}
-    ${pfG('Seu código', [pfLi('data-act="pf-copiar"', PF_IC.copiar, `<span translate="no">${pfCodigo()}</span>`, 'Toque para copiar o link', '')])}`);
+  const R = CFG.indicacao && +CFG.indicacao.amigos > 0 ? CFG.indicacao : null, n = (S.profile.indicacoes || []).length, falta = R ? Math.max(0, +R.amigos - n) : 0, meses = R && `${+R.meses} ${+R.meses === 1 ? 'mês grátis' : 'meses grátis'}`;
+  const passos = [['Mande o seu link', 'Ele já leva o seu código.'], ['Seu amigo cria a conta', 'No app ou no site.'], R ? ['Ele assina e você ganha', `Com ${+R.amigos} ${+R.amigos === 1 ? 'amigo' : 'amigos'}, ${meses}.`] : ['Ele começa a cuidar do dinheiro', 'E você tem com quem conversar sobre isso.']];
+  return pfDet('Convidar', `<section class="ind" data-glass-skip><div class="ind-c" aria-hidden="true"><i class="lz"></i><span class="a">${bvCif('cifrao', '#FFFFFF')}</span><span class="b">${bvCif('coracao', '#FFFFFF')}</span></div><h2>${R ? (falta ? `${meses}<br>por ${+R.amigos} amigos` : 'Você conseguiu!') : 'De quem você<br>lembrou agora?'}</h2>
+      ${R ? `<p class="pts" role="img" aria-label="${n} de ${+R.amigos}">${Array.from({ length: +R.amigos }, (_, i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</p>` : ''}<p class="msg">${esc(pfIndMsg())}<b translate="no">${esc(pfIndLink().replace(/^https?:\/\//, ''))}</b></p>
+      <button type="button" class="go" data-act="pf-indicar">${PF_IC.partilhar}Mandar o convite</button><button type="button" class="cod" data-act="pf-copiar" aria-label="Copiar o link com o código ${pfCodigo()}">${PF_IC.copiar}<span translate="no">${pfCodigo()}</span></button></section>
+    ${temRecurso('familia') ? pfG('', [pfLi(basIr('familia-juntar'), PF_IC.familia, 'É da família?', `No plano juntos, cada um paga só ${esc(famPrecoTxt('completo'))} por mês`)]) : ''}
+    ${pfG('Como funciona', passos.map(([t, s], i) => pfLi('', `<span class="pp-num">${i + 1}</span>`, t, s)))}`);
 }
 async function pfIndicar() {
-  const url = pfIndLink(); const txt = `Estou usando o ${CFG.marca || 'Cifrão'} para organizar o meu dinheiro. Entra pelo meu link:`;
+  const url = pfIndLink(); const txt = pfIndMsg();
   if (navigator.share) { try { await navigator.share({ title: CFG.marca || 'Cifrão', text: txt, url }); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   pfCopiar(url, 'Link copiado. É só colar e mandar.');
 }

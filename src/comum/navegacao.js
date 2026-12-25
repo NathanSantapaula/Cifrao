@@ -218,7 +218,7 @@ function onClick(e) {
       case 'ced-g': cedAlternar(el); break;
       case 'cart-alvos': { const sec = document.getElementById('cart-alvos'); if (sec) sec.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); break; }
       case 'cart-register': cartRegister(); break;
-      case 'upgrade': if (semPlano() && modoBasico()) ofrAbrir(ds.plano); else iniciarCheckout(ds.plano); break;
+      case 'upgrade': if (modoBasico()) { const j = el.closest('dialog'); if (j && j.open) j.close(); ofrAbrir(ds.plano); } else iniciarCheckout(ds.plano); break;
       case 'co-per': S.checkoutAnual = ds.v === '1'; render(); break;
       case 'tg-comeca': el.disabled = true; tgComeca(); break;
       case 'loja-comprar': lojaComprar(ds.plano, ds.ano); break;

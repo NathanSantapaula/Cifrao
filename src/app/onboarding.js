@@ -225,7 +225,7 @@ async function onbPlano(c) {
 function onbGuarda(bt) { S.ob.guarda = 1; obGuarda(); const p = S.user ? bvFalta() : 'nova'; if (p) return bvEmailAbrir(bt, false, p); onbFecha(); }
 async function onbFecha() {
   finishOb(); const id = S.idiomaNovo; S.idiomaNovo = ''; if (id && id !== idiomaAtual()) { await flush(); return trocarIdioma(id); } // recarrega já no idioma do país; a oferta abre na volta (ofrAppSync)
-  render(); flush(); if (semPlano() || Store.mode === 'local') ofrAbrir();
+  render(); flush(); if (semPlano() || S.isAdmin || Store.mode === 'local') ofrAbrir(); // o consultor também vê, para conferir o que o cliente vê
 }
 
 /* ---------- palco ---------- */
