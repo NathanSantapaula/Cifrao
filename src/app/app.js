@@ -544,7 +544,7 @@ function basFraseHtml() {
   const [cls, L] = BAS_FRASES[S.basFraseN];
   // em outro idioma a frase é traduzida inteira (chave com os versos separados por |): verso a verso ela perderia o sentido
   const pt = L.flat().filter((t) => typeof t === 'string').map((t) => t.trim()), tr = (window.trd ? trd(pt.join('|')) : '').split('|'); let n = 0; const verso = (t) => { const v = tr[n], o = pt[n++]; return esc(v && tr.length === pt.length ? t.replace(o, v) : t); };
-  return `<h1 class="bas-fr${cls ? ` ${cls}` : ''}">${L.map((l) => `<span class="bas-fr-l">${l.map((t) => (typeof t === 'string' ? verso(t) : basEmo(...t))).join('')}</span>`).join('')}</h1>`;
+  return `<h1 translate="no" class="bas-fr${cls ? ` ${cls}` : ''}">${L.map((l) => `<span class="bas-fr-l">${l.map((t) => (typeof t === 'string' ? verso(t) : basEmo(...t))).join('')}</span>`).join('')}</h1>`;
 }
 // balão de vidro com um ou mais emojis 3D (Fluent Emoji, MIT, em assets/img/emoji)
 const basEmo = (...n) => `<span class="bas-fr-b" aria-hidden="true">${n.map((k) => `<img src="assets/img/emoji/${k}.png" alt="" width="40" height="40">`).join('')}</span>`;
