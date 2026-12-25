@@ -94,6 +94,8 @@ async function abrirCliente(id) {
       return true;
     } });
   recSoma(); if (rel) setTimeout(() => rel.draw(), 30);
+  // o Safari leva o cursor ao primeiro campo (abre o teclado e pula o relatório): a ficha começa do alto
+  if (document.activeElement && f.contains(document.activeElement)) document.activeElement.blur(); { const b = $('.mbody', f); if (b) b.scrollTop = 0; }
   // conversa com o cliente (página Assessoria do App): lista, resposta e relatório anexado
   let msgs = []; const lista = () => { const el = $('#cli-msgs'); if (!el) return; el.innerHTML = msgs.length ? msgs.map((m) => `<div class="cli-m ${m.de === 'assessor' ? 'eu' : ''}"><p>${esc(m.texto)}</p>${m.anexo ? `<button type="button" class="lnk" data-cli-anexo="${esc(m.anexo)}">${esc(m.anexo_nome || 'Anexo')}</button>` : ''}<small>${esc(new Date(m.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }))}</small></div>`).join('') : '<p class="mmsg">Nenhuma mensagem ainda.</p>'; el.scrollTop = el.scrollHeight; };
   const carrega = () => Promise.resolve(Store.listMensagens ? Store.listMensagens(id) : null).then((l) => { if (l == null) { const el = $('#cli-msgs'); if (el) el.innerHTML = '<p class="mmsg">A conversa precisa da migração 006 no banco.</p>'; return; } msgs = l; lista(); }).catch(() => {});

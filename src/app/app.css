@@ -6744,6 +6744,7 @@ body[data-ui="basico"] .wg-sw input:checked + span { background: var(--bas-tom-1
 /* janela no celular: a coluna nunca passa da tela (a tabela do relatório alargava a ficha do cliente) e quem é largo rola no próprio espaço */
 #modal .mbody { grid-template-columns: minmax(0, 1fr); }
 @media screen and (max-width: 640px) {
+  body #modal#modal { background: var(--bg) !important; } /* cheia: no Safari a página aparecia por trás do texto */
   #modal .rel { padding-inline: 0; } #modal .rel-sec > div:has(> .rel-tbl) { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-inline: -4px; padding-inline: 4px; } #modal .rel-tbl { min-width: 520px; }
   #modal .rel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #modal .rel-grid > * { padding: 12px; } #modal .rel-grid b { font-size: 17px; }
   #modal .rec-row { grid-template-columns: minmax(0, 1fr) 76px auto; } #modal .rec-row [data-rec="classe"] { grid-column: 1 / -1; grid-row: 2; }
