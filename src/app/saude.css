@@ -72,18 +72,4 @@
   .bas-sdn-linha { display: none; }
 }
 /* widget do Início: compacto como o antigo; o anel dos 4 indicadores com a nota no centro, e o veredito em duas linhas curtas */
-.card.bas-w-sdn { width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 14px 16px; border-radius: 22px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.bas-secs.sobe > .bas-sec:first-child > .card.bas-w-sdn { margin-top: 0; }
-.bas-w-sdn > svg:last-child { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
-.bas-w-sdn-r { position: relative; flex: none; display: grid; place-items: center; width: 58px; height: 58px; }
-.bas-w-sdn-r > svg { position: absolute; inset: 0; width: 100% !important; height: 100% !important; overflow: visible; }
-.bas-w-sdn-r path { fill: none; stroke-width: 15; stroke-linecap: round; } .bas-w-sdn-r .tr { stroke: color-mix(in srgb, var(--ink-3) 15%, transparent); }
-.bas-w-sdn-r .v.ok { stroke: var(--pos); } .bas-w-sdn-r .v.atencao { stroke: var(--warn); } .bas-w-sdn-r .v.baixo { stroke: var(--neg); } .bas-w-sdn-r .v.sem { opacity: 0; }
-.bas-w-sdn-r b { position: relative; font-size: 19px; font-weight: 750; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
-.bas-w-sdn-t { display: grid; gap: 1px; min-width: 0; flex: 1; }
-.bas-w-sdn-t > small { font-size: 13px; font-weight: 500; color: var(--ink-3); }
-.bas-w-sdn-t > b { font-size: 17px; font-weight: 700; letter-spacing: -.015em; }
-.bas-w-sdn-t > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13.5px; color: var(--ink-2); }
-.bas-w-sdn-t > span::before { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 6px 1px 0; border-radius: 50%; background: var(--ink-3); }
-.bas-w-sdn.ok .bas-w-sdn-t > span::before { background: var(--pos); } .bas-w-sdn.atencao .bas-w-sdn-t > span::before { background: var(--warn); } .bas-w-sdn.baixo .bas-w-sdn-t > span::before { background: var(--neg); }
 .bas-sdn.sem .bas-sdn-selo { display: none; }

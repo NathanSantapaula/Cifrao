@@ -169,9 +169,9 @@ function basIaFabLigar() {
 // rotas do Cifrão solto (passeio.js): em cada aba ele tem pousos (em cima de um bloco, numa fração da largura); ao trocar de aba, sorteia uma das 3 rotas dela.
 const BAS_CIF_ROTAS = {
   inicio: [
-    [['.bas-noite-v', .88], ['.bas-var', .06], ['.card.bas-sonho', .9], ['.card.bas-w-hist', .12], ['.card.bas-w-aviso', .88], ['.card.bas-w-ano', .15], ['.card.bas-w-res', .85], ['.bas-org', .2]],
-    [['.bas-eu-m', .95], ['.bas-var', .94], ['.bas-sec .card', .1, 0], ['.bas-sec .card', .9, 1], ['.bas-sec .card', .1, 2], ['.bas-sec .card', .9, 3], ['.bas-sec .card', .1, 4], ['.bas-sec .card', .9, 5]],
-    [['.bas-noite-v', .5], ['.card.bas-sonho', .5], ['.card.bas-card', .8], ['.card.bas-w-hist', .5], ['.card.bas-w-ano', .85], ['.card.bas-w-res', .2], ['.bas-org', .5]],
+    [['.bas-noite-v', .88], ['.bas-var', .06], ['.wd.sn', .9], ['.wd.hi', .12], ['.card.bas-w-aviso', .88], ['.card.bas-w-ano', .15], ['.card.bas-w-res', .85], ['.bas-org', .2]],
+    [['.bas-eu-m', .95], ['.bas-var', .94], ['.bas-sec > *', .1, 0], ['.bas-sec > *', .9, 1], ['.bas-sec > *', .1, 2], ['.bas-sec > *', .9, 3], ['.bas-sec > *', .1, 4], ['.bas-sec > *', .9, 5]],
+    [['.bas-noite-v', .5], ['.wd.sn', .5], ['.bas-sec > *', .8], ['.wd.hi', .5], ['.card.bas-w-ano', .85], ['.card.bas-w-res', .2], ['.bas-org', .5]],
   ],
   gastos: [
     [['.bas-gt-v', .9], ['.bas-gt-pilha', .1], ['.bas-gt-acoes', .5], ['.bas-onde-a', .9, 0], ['.bas-onde-a', .1, 2], ['.bas-onde-a', .9, 4], ['.card.bas-ult', .15], ['.bas-ult-l', .85, 3]],
@@ -369,7 +369,7 @@ function basPeriodoCorpo(semFam) {
 
 /* ---- blocos que o cliente organiza (ordem e quais aparecem), salvos no perfil ---- */
 const BAS_SECS = {
-  inicio: [['plano', 'Meu plano'], ['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Indique e ganhe', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['ceu', 'Seu céu', 0], ['medalhas', 'Suas medalhas', 0], ['marco', 'Próximo marco', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Limite do mês', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
+  inicio: [['plano', 'Meu plano'], ['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Indique e ganhe', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['ceu', 'Seu céu', 0], ['medalhas', 'Suas medalhas', 0], ['marco', 'Próximo marco', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Quanto por dia', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
   gastos: [['onde', 'Para onde foi o dinheiro'], ['ultimos', 'Últimos gastos']],
   investir: [['patr', 'Evolução do patrimônio'], ['meta', 'Meta e disponível'], ['comp', 'Como está dividido'], ['rec', 'Recomendação do consultor'], ['feitos', 'Investido no período']],
 };
@@ -426,27 +426,15 @@ function basSecsInicio() {
   // fundo do painel pela hora do dia: manhã, tarde ou noite
   const hr = new Date().getHours(); const fase = hr >= 5 && hr < 12 ? 'manha' : hr >= 12 && hr < 18 ? 'tarde' : 'noite';
   const metaM = C.metaAporteMes[j.ate] || 0; const humor = basAvisoNivel() ? 'atento' : rec || (metaM > 0 && D.aportado >= metaM) ? 'festa' : 'calmo';
-  secs.plano = rmoHtml(); const A1 = objAnalise(); const g = objFoco(A1);
-  const qFoco = !g && ONB_QUERO[(pr.focos || [])[0]]; // o que ela respondeu no cadastro já vem escolhido
-  // o plano já mostra o sonho principal: aqui entra o próximo da lista (ou nada, se só existe ele)
-  const noPlano = g && !basOculto('inicio', 'plano') && secs.plano.includes(`data-id="${esc(g.id)}"`); const gs = noPlano ? A1.itens.find((x) => x.id !== g.id && x.status !== 'concluido' && +x.valor > 0) : g;
-  secs.sonho = noPlano && !gs ? '' : `<button class="card bas-sonho" ${gs ? basIr('sonhos') : basIr('sonho-novo', qFoco ? { modo: qFoco[1] } : {})}>${gs ? `<span class="bas-sonho-l">${objIcone(gs, 0)}${basNome(esc(objNomeDe(gs)), `${brl0(gs.saldo)} de ${brl0(gs.valor)}`)}<b class="bas-pct">${pct(gs.progresso)}</b></span>${basBarra(gs.progresso)}`
-    : qFoco ? `<span class="bas-sonho-l"><img class="bas-sonho-o" src="${onbImg(qFoco[1])}" alt="">${basNome(qFoco[2], 'Diga quanto custa e eu dou a data')}${I.chev}</span>`
-    : `<span class="bas-sonho-l"><span class="obj-ic" aria-hidden="true">${icn('estrela_mais')}</span>${basNome('Qual é o seu sonho?', 'Dê um nome e acompanhe quanto falta')}${I.chev}</span>`}</button>`;
-  // Dá para investir: uma linha só, com ícone, valor e uma ficha curta do estado (ou o botão Investir); a meta vira só uma barra fina
-  const dSit = D.disponivel > 0.005 ? '' : D.sobra > 0.005 ? ['ok', 'Tudo investido'] : !(ent > 0) && !(sai > 0) ? ['', 'Sem dados'] : ['', 'Sem sobra'];
-  const dMeta = D.meta > 0 ? Math.min(1, (D.aportado || 0) / D.meta) : null;
-  if (!rmoCedo()) secs.disp = `<section class="card bas-card bas-dp3"><div class="bas-dp3-l"><span class="bas-dp3-t"><small>Dá para investir</small><b>${basCent(D.disponivel)}</b></span>
-      ${dSit ? `<span class="bas-dp3-st ${dSit[0]}">${dSit[1]}</span>` : `<button class="btn primary bas-dp3-bt" ${basIrInv()}>Investir</button>`}</div>
-    ${dMeta != null ? `<div class="bas-dp3-m" aria-label="Meta do mês: ${Math.round(dMeta * 100)}%"><i style="width:${(dMeta * 100).toFixed(1)}%"></i></div><small class="bas-dp3-mt">Meta do mês · ${Math.round(dMeta * 100)}%</small>` : ''}</section>`;
+  secs.plano = rmoHtml();
   const ents = j.n === 1 ? p.rendas.filter((r) => +r.valores[j.de] > 0.005).map((r) => basRow(basIr('entrada', { id: r.id }), I_ENTRADA, esc(r.nome), `Entrada · ${MES_LONGO[j.de]}`, `<b class="pos">+${basCent(r.valores[j.de])}</b>`)) : [];
   const ativ = ents.concat(basLancJan().slice(0, 6).map(basLancLinha)).slice(0, 7);
   secs.atividade = basSecao(j.n === 1 ? 'Atividade do mês' : 'Atividade do período', '<button class="lnk strong" data-act="bas-aba" data-v="gastos">Ver tudo</button>', ativ.length ? `<ul class="bas-ativ">${ativ.join('')}</ul>` : basCard(basVazio(voz('bas_vazio'), ['Anotar o primeiro gasto', basIr('gasto')])));
-  basExtrasInicio(secs); basWidgetsInicio(secs); basWidgetsNovos(secs);
+  basWidgetsInicio(secs); basWidgetsNovos(secs);
   secs.familia = !famAtiva() ? '' : basTamDe('inicio', 'familia') === 'p' ? famMiniHtml() : `<button class="card bas-card fam-w" ${basIr('familia')} aria-label="Família: quem gastou o quê"><span class="fam-w-t"><b>Família</b><small>${j.n === 1 ? esc(MES_LONGO[j.de]) : 'no período'}</small>${I.chev}</span>${famResumoHtml(j.de, j.ate)}</button>`;
   return secs;
 }
-const BAS_SOBE = ['plano', 'sonho', 'disp', 'sequencia', 'saude', 'globo', 'limite', 'meta', 'historico', 'aviso', 'ritmo', 'maior', 'resumo']; // widgets que sobem sobre o azul quando são o primeiro
+const BAS_SOBE = ['plano', 'sonho', 'disp', 'sequencia', 'saude', 'globo', 'limite', 'meta', 'historico', 'aviso', 'maior', 'resumo']; // widgets que sobem sobre o azul quando são o primeiro
 function basInicio() {
   document.documentElement.classList.toggle('bas-sem-arte', S.profile.basArte === false);
   const secs = basSecsInicio(); const hr = new Date().getHours(); const fase = hr >= 5 && hr < 12 ? 'manha' : hr >= 12 && hr < 18 ? 'tarde' : 'noite';
@@ -1209,7 +1197,7 @@ function basCifSob(w, cx, cy) {
   const n = basCifVeN++; const pega = (ops) => ops[n % ops.length];
   let r = '';
   if (el.closest('.bas-cc-c, .bas-rc, .bas-gt-c, .bas-cr')) r = pega(['ve-dinheiro', 'carinho', 'malabares']);
-  else if (el.closest('.bas-sonho, .bas-sn-c, .bas-palco') || /sonho|objetivo/i.test(t.slice(0, 60))) r = pega(['ve-sonho', 'sonha', 've-conquista']);
+  else if (el.closest('.wd.sn, .bas-sn-c, .bas-palco') || /sonho|objetivo/i.test(t.slice(0, 60))) r = pega(['ve-sonho', 'sonha', 've-conquista']);
   else if (/provento|dividendo/i.test(t.slice(0, 80))) r = pega(['ve-dinheiro', 'malabares']);
   else if (el.closest('.neg, .bas-gt-chip.neg') || /passou|acima do limite|−\s?R\$/.test(t)) r = pega(['opa', 'olha-baixo', 'anima']);
   else if (el.closest('.pos') || /\+\s?R\$|recorde/.test(t)) r = pega(['ve-cresce', 'festa', 'toca-aqui', 'sim']);
@@ -2642,20 +2630,6 @@ function basRcLigar() {
   f.addEventListener('click', (e) => { const el = e.target.closest('.bas-rol-i'); if (mov) { mov = false; e.preventDefault(); e.stopPropagation(); return; }
     if (el && +el.dataset.i !== atual) { e.preventDefault(); e.stopPropagation(); basSom('toque'); irPara(+el.dataset.i); } }, true);
 }
-function basExtrasInicio(secs) {
-  const C = S.C; const j = basJan(); const D = E.disponivelAporte({ C, mes: j.de, ate: j.ate, metaMes: C.metaAporteMes });
-  if (typeof aberturaPode === 'function' && aberturaPode()) secs.globo = `<button class="card bas-w-globo" data-act="bas-globo"><span class="bas-w-orb" aria-hidden="true"></span>${basNome('Seu universo financeiro', 'O seu patrimônio como um globo vivo')}${I.chev}</button>`;
-  const H = basSaude(j.ate); const cls = H.nota == null ? '' : H.nota >= 80 ? 'ok' : H.nota >= 60 ? 'atencao' : 'baixo';
-  secs.saude = typeof basWidgetSaude === 'function' ? basWidgetSaude() : `<button class="card bas-w-saude" ${basIr('saude')}>${basAnel(H.nota == null ? 0 : H.nota / 100, 72, `<b>${H.nota == null ? '–' : H.nota}</b>`, cls)}${basNome('Saúde financeira', H.nota == null ? voz('bas_vazio') : voz(H.nota >= 80 ? 'bas_saude_bom' : H.nota >= 60 ? 'bas_saude_med' : 'bas_saude_baixo'))}${I.chev}</button>`;
-  const K = basContas(j.ate); const pend = K.itens.slice(0, 3);
-  secs.contas = basSecao(`Contas de ${MES_LONGO[j.ate]}`, `<button class="lnk strong" data-act="bas-aba" data-v="gastos">Todas</button>`, pend.length ? `<ul class="bas-ativ">${pend.map(basContaLinha).join('')}</ul>` : basCard(basVazio(K.itens.length ? 'Tudo pago neste mês.' : 'Nenhuma conta do mês anotada.')));
-  const orc = basSomaJ(C.orcamento); const sai = basSomaJ(C.despesas);
-  secs.limite = orc > 0 ? basCard(`<div class="bas-ch"><h2 class="bas-h2">Limite ${esc(basJanFrase())}</h2><button class="lnk strong" ${basIr('limite')}>Mudar</button></div>${basBarra(sai / orc)}<p class="bas-p">${sai <= orc ? `Ainda cabe <b>${brl(orc - sai)}</b> de ${brl(orc)}.` : `<b class="neg">Passou ${brl(sai - orc)}</b> do limite de ${brl(orc)}.`}</p>`)
-    : basCard(`<div class="bas-ch"><h2 class="bas-h2">Limite do mês</h2></div><p class="bas-p bas-p0">Defina quanto gastar no máximo e acompanhe aqui.</p><button class="btn bas-cta bas-add" ${basIr('limite')}>Definir limite</button>`);
-  const f = D.meta > 0 ? D.aportado / D.meta : 0;
-  secs.meta = basCard(`<div class="bas-ch"><h2 class="bas-h2">Meta de investimento</h2><button class="lnk strong" ${basIr('meta')}>${D.meta > 0 ? 'Mudar' : 'Definir'}</button></div>${D.meta > 0 && D.aportado < -0.005 ? `<b class="bas-big md">${basCent(0)} <small>de ${brl(D.meta)}</small></b>${basBarra(0)}<p class="bas-p">Resgate de <b>${brl(-D.aportado)}</b> ${esc(basJanFrase())}. Faltam <b>${brl(D.meta)}</b> para a meta.</p>` : D.meta > 0 ? `<b class="bas-big md">${basCent(D.aportado)} <small>de ${brl(D.meta)}</small></b>${basBarra(f)}<p class="bas-p">${f >= 1 ? voz('bas_meta_ok') : `Faltam <b>${brl(D.faltaMeta)}</b> ${esc(basJanFrase())}.`}</p>` : `<p class="bas-p bas-p0">${voz('bas_meta_sem')}</p>`}`);
-  if (temRecurso('proventos')) secs.proventos = `<ul class="bas-ativ">${basRow(basIr('proventos'), I_PROV, 'Proventos', `${esc(cap(basJanFrase()))} · ${brl(C.T.faturamento)} no ano`, `<b class="pos">${basCent(basSomaJ(C.faturamento))}</b>`)}</ul>`;
-}
 // resumo do mês como imagem (canvas 1080 x 1350), para compartilhar a foto e não o texto; com o olho oculto, sem os valores
 function basStoryPng(m) {
   const R = basRsDados(m); const cs = getComputedStyle(document.documentElement); const acc = cs.getPropertyValue('--accent').trim() || '#0A84FF'; const acc2 = cs.getPropertyValue('--accent-2').trim() || '#5E5CE6';
@@ -3297,25 +3271,6 @@ basSpark.n = 0;
 // widgets da galeria (inspirados no Revolut): cada um sabe se desenhar pequeno (meia largura), médio ou grande
 function basWidgetsInicio(secs) {
   const C = S.C; const j = basJan();
-  // Patrimônio ano a ano: linha de verdade, ponto a ponto, com cada mês de cada ano (H.serie, a mesma da linha do tempo do SaaS);
-  // cada ano numa seção separada por divisória; o dedo mostra o mês exato; tocar num ano abre os números dele
-  const H = histDados(); const t = H.totais || {}; const ult = S.year === NOW_Y ? NOW_M : 11;
-  // Patrimônio ano a ano: uma linha que sobe, um ponto por ano (até 5) com o valor curto, e o crescimento em percentual; com um ano só, os meses dele
-  const anosH = (H.anos || []).filter((l) => l.preenchido).slice(-5); const porAno = anosH.length > 1;
-  // só anos: com um ano só, o começo dele (o fim do ano anterior) e agora
-  const ptsH = porAno ? anosH.map((l) => ({ k: String(l.ano), v: l.patrimonioFim })) : [{ k: String(S.year - 1), v: +C.patrimonioBase || 0 }, { k: String(S.year), v: C.patrimonio[ult] }];
-  const b0 = +C.patrimonioBase || 0; const pct1 = b0 > 0 ? (C.patrimonio[ult] - b0) / b0 : null;
-  const WH = 320; const HH = 110; const vsH = ptsH.map((q) => q.v); const mnH = Math.min(...vsH); const mxH = Math.max(...vsH); const foH = (mxH - mnH) * 0.2 || mxH * 0.05 || 1;
-  const PH = ptsH.map((q, k) => [ptsH.length > 1 ? 18 + (k / (ptsH.length - 1)) * (WH - 36) : WH / 2, HH - 6 - ((q.v - (mnH - foH)) / ((mxH + foH) - (mnH - foH))) * (HH - 30)]);
-  const dH = PH.length > 1 ? basCurva(PH) : ''; const xH = (q) => ((q[0] / WH) * 100).toFixed(2); const upH = (t.crescimento || 0) >= 0;
-  const subH = porAno && (t.crescimentoPct != null || t.crescimento) ? `<em class="bas-ph-c${upH ? '' : ' neg'}">${upH ? '↑' : '↓'} ${t.crescimentoPct != null ? pct(Math.abs(t.crescimentoPct)) : tickFmt(Math.abs(t.crescimento))}</em>desde ${anosH[0].ano}` : pct1 != null && Math.abs(pct1) >= 0.0005 ? `<em class="bas-ph-c${pct1 >= 0 ? '' : ' neg'}">${pct1 >= 0 ? '↑' : '↓'} ${pct(Math.abs(pct1))}</em>em ${S.year}` : `em ${S.year}`;
-  secs.historico = `<button class="card bas-w-ph" ${basIr('historico')} aria-label="Patrimônio ano a ano. Ver o histórico completo">
-    <span class="bas-ph-h"><span class="bas-ph-t"><b>Patrimônio ano a ano</b><small>${subH}</small></span><span class="bas-ph-ir" aria-hidden="true">${I.chev}</span></span>
-    <span class="bas-ph-g" aria-hidden="true"><svg viewBox="0 0 ${WH} ${HH}" preserveAspectRatio="none"><defs><linearGradient id="bas-ph-gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="g0"/><stop offset="1" class="g1"/></linearGradient><linearGradient id="bas-ph-lg" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="l0"/><stop offset="1" class="l1"/></linearGradient></defs>
-      ${dH ? `<path class="bas-ph-a" d="${dH} L${PH[PH.length - 1][0].toFixed(1)} ${HH} L${PH[0][0].toFixed(1)} ${HH} Z" fill="url(#bas-ph-gr)"/><path class="bas-ph-l" d="${dH}" stroke="url(#bas-ph-lg)"/>` : ''}</svg>
-      ${PH.map((q, k) => `<i class="bas-ph-d${k === PH.length - 1 ? ' fim' : ''}${k === 0 && PH.length > 1 ? ' ini' : ''}" style="left:${xH(q)}%;top:${((q[1] / HH) * 100).toFixed(2)}%"><b>${tickFmt(ptsH[k].v)}</b></i>`).join('')}</span>
-    <span class="bas-ph-x" aria-hidden="true">${PH.map((q, k) => `<span class="${k === PH.length - 1 ? 'on' : ''}" style="left:${xH(q)}%">${ptsH[k].k}</span>`).join('')}</span></button>`;
-  // Seu ano: a sobra de cada mês numa fileira de 12 cápsulas de luz (verde quando sobra, vermelho quando falta; os meses que vêm, apagados)
   // Resumo do mês: um story em miniatura, inclinado e brilhando, pronto para compartilhar
   const mR = basRtMes(S.mes); const Dr = mR < 0 ? { aportado: 0 } : E.disponivelAporte({ C, mes: mR, metaMes: C.metaAporteMes }); const topR = Math.max(1, C.receita[mR], C.despesas[mR], Dr.aportado); const Cr = C;
   secs.resumo = mR < 0 ? '' : `<div class="card bas-w-res"><div class="bas-w-res-t"><small>Retrospectiva de ${MES_LONGO[mR]}</small><b>Seu mês num story</b><span>Reveja como foi o mês e, no final, compartilhe a imagem.</span>
@@ -3325,24 +3280,6 @@ function basWidgetsInicio(secs) {
   // o que o assistente notou: o aviso mais importante ainda não lido
   const av = (typeof notifLista === 'function' ? notifLista() : []).filter((n) => !n.lida); const ordem = { critico: 0, alerta: 1, info: 2 }; av.sort((a, b) => (ordem[a.nivel] ?? 3) - (ordem[b.nivel] ?? 3)); const n = av[0];
   secs.aviso = n ? `<button class="bas-w-cena" data-act="bas-ia-avisos">${avCartao(n)}</button>` : `<button class="card bas-w-aviso ok" data-act="bas-ia-avisos"><span class="bas-w-aviso-ic" aria-hidden="true">${IA_ICONE}</span>${basNome('Tudo em dia', 'O assistente não viu nada que precise de você agora.')}${I.chev}</button>`;
-  // ritmo do mês: o acumulado dia a dia, a linha do limite e onde o mês deve fechar
-  const m = j.ate; const G = basAnalise(m); const R = G.ritmo;
-  if (R) { const orc = C.orcamento[m]; const topo = Math.max(1, orc || 0, R.projecao || 0, ...R.acum); const W = 300; const Hh = 90; const xs = (d) => (d / Math.max(1, R.dias - 1)) * W; const ys = (v) => Hh - 6 - (v / topo) * (Hh - 14);
-    const ate = R.diaAtual ? R.acum.slice(0, R.diaAtual) : R.acum; const linha = ate.map((v, d) => `${d ? 'L' : 'M'}${xs(d).toFixed(1)} ${ys(v).toFixed(1)}`).join(' ');
-    const proj = R.diaAtual && R.projecao != null ? `<line class="bas-w-ritmo-p" x1="${xs(R.diaAtual - 1).toFixed(1)}" y1="${ys(ate[ate.length - 1]).toFixed(1)}" x2="${W}" y2="${ys(R.projecao).toFixed(1)}"/>` : '';
-    const lim = orc > 0 ? `<line class="bas-w-ritmo-l" x1="0" x2="${W}" y1="${ys(orc).toFixed(1)}" y2="${ys(orc).toFixed(1)}"/>` : '';
-    const passa = orc > 0 && R.projecao != null && R.projecao > orc;
-    secs.ritmo = `<button class="card bas-w-ritmo${passa ? ' passa' : ''}" data-act="bas-aba" data-v="gastos"><span class="bas-ch"><b class="bas-h2">Ritmo de ${MES_LONGO[m]}</b>${R.cabeDia != null ? `<small>Cabem ${brl0(R.cabeDia)} por dia</small>` : ''}</span>
-      <svg viewBox="0 0 ${W} ${Hh}" preserveAspectRatio="none" aria-hidden="true">${lim}<path class="bas-w-ritmo-a" d="${linha} L${xs(ate.length - 1).toFixed(1)} ${Hh} L0 ${Hh} Z"/><path class="bas-w-ritmo-v" d="${linha}"/>${proj}</svg>
-      <span class="bas-p bas-p0">${R.projecao != null ? `No ritmo de hoje, ${MES_LONGO[m]} fecha em <b>${brl0(R.projecao)}</b>${orc > 0 ? (passa ? `, <b class="neg">${brl0(R.projecao - orc)} acima</b> do limite.` : `, dentro do limite de ${brl0(orc)}.`) : '.'}` : `Gastou ${brl0(G.total)} em ${MES_LONGO[m]}.`}</span></button>`; }
-  // calendário do mês: cada dia com a cor do quanto saiu (toque mostra o valor)
-  if (R) { const dia = R.acum.map((v, d) => r2Bas(v - (d ? R.acum[d - 1] : 0))); const mxD = Math.max(1, ...dia); const ini = new Date(S.year, m, 1).getDay();
-    secs.calendario = basCard(`<div class="bas-ch"><h2 class="bas-h2">${cap(MES_LONGO[m])} dia a dia</h2><small class="bas-cal-sel" aria-live="polite">Toque num dia</small></div>
-      <div class="bas-cal">${BAS_SEM.map((s) => `<span class="bas-cal-s">${s[0]}</span>`).join('')}${'<span></span>'.repeat(ini)}${dia.map((v, d) => `<button class="bas-cal-d${R.diaAtual === d + 1 ? ' hoje' : ''}${R.diaAtual && d + 1 > R.diaAtual ? ' fut' : ''}" style="--a:${v > 0 ? (0.18 + 0.82 * Math.sqrt(v / mxD)).toFixed(2) : 0}" data-act="bas-dia" data-r="${d + 1} de ${MES_LONGO[m]}: ${esc(v > 0 ? brl(v) : 'sem gastos')}">${d + 1}</button>`).join('')}</div>
-      <div class="bas-cal-leg" aria-hidden="true"><small>Menos</small>${[0.18, 0.45, 0.72, 1].map((a) => `<i style="--a:${a}"></i>`).join('')}<small>Mais</small></div>`, 'bas-w-cal'); }
-  // o maior gasto do período
-  const maior = basLancJan().filter((l) => l.valor > 0).sort((a, b) => b.valor - a.valor)[0];
-  if (maior) secs.maior = `<button class="card bas-w-maior" ${basIr('gasto-ver', { id: maior.id })}><small class="bas-k">Maior gasto ${esc(basJanFrase())}</small><b class="bas-big md">${basCent(maior.valor)}</b><span class="bas-p bas-p0">${esc(maior.desc || maior.area)} · ${esc(maior.area)}</span></button>`;
 }
 const r2Bas = (v) => Math.round((+v || 0) * 100) / 100;
 // Meus sonhos: escolher o principal tocando no carrossel; o palco mostra o principal; os detalhes ficam num toque
@@ -4774,7 +4711,7 @@ function basAcao(act, ds, el) {
     case 'bas-al-passo': case 'bas-al-igual': case 'bas-al-100': case 'bas-al-zero': basAlAcao(act, el); return true;
     case 'bas-cores': S.basCores = !S.basCores; basSom('toque'); render(); return true;
     case 'bas-ia-avisos': S.basIaAba = 'avisos'; basAbrir('ia', {}); return true;
-    case 'bas-dia': { const w = el.closest('.bas-w-cal'); if (w) { w.querySelectorAll('.bas-cal-d.sel').forEach((x) => x.classList.remove('sel')); el.classList.add('sel'); w.querySelector('.bas-cal-sel').textContent = el.dataset.r; basSom('toque'); } return true; }
+    case 'bas-dia': { const w = el.closest('.wd-cal'); if (w) { w.querySelectorAll('.wd-dg .d-sel').forEach((x) => x.classList.remove('d-sel')); el.classList.add('d-sel'); w.querySelector('header b').textContent = el.dataset.r; basSom('toque'); } return true; }
     case 'bas-foco': { if (!objLista().some((x) => x.id === ds.id)) return true; S.profile.objetivoFoco = ds.id; objSalvar(); basRetorno('ok'); if (ds.volta) basFechar(); else render(); toast('Sonho principal trocado.'); return true; }
     case 'bas-en-vis': S.basEnVis = ds.v; basSom('toque'); render(); return true;
     case 'bas-en-mes': S.basPer = null; S.mes = Math.max(0, Math.min(11, +ds.m)); basSom('vidrinho', 0, { el }); render(); return true;

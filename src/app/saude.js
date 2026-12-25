@@ -61,12 +61,10 @@ function basTelaSaudeNova() {
 }
 BAS_TELAS.saude = basTelaSaudeNova;
 
-// widget do Início: mini holograma (anel dos indicadores com o Cifrão), a nota com o selo e o que fazer primeiro
+// widget do Início: a nota, um ponto por indicador e o Cifrão em coração
 function basWidgetSaude() {
-  const { H, itens, nivel, titulo, sub } = basSdnDados();
-  return `<button class="card bas-w-sdn ${nivel}" ${basIr('saude')}>
-    <span class="bas-w-sdn-r" aria-hidden="true"><svg viewBox="0 0 200 200">${itens.map((x, i) => `<path class="tr" d="${basSdnArco(i, 1, itens.length)}"/><path class="v ${x.sit}" d="${basSdnArco(i, x.f, itens.length)}"/>`).join('')}</svg><b>${H.nota == null ? '–' : H.nota}</b></span>
-    <span class="bas-w-sdn-t"><small>Saúde financeira</small><b>${titulo}</b><span>${H.nota == null ? sub : cap(sub)}</span></span>${I.chev}</button>`;
+  const { H, itens, titulo, sub } = basSdnDados();
+  return `<button type="button" class="wd wd-m ld sd" ${basIr('saude')}><span class="wd-t"><small>Saúde financeira</small><b>${H.nota == null ? titulo : `${H.nota}<i> de 100</i>`}</b><em>${H.nota == null ? sub : `${titulo}, ${sub}`}</em><span class="wd-sd" aria-hidden="true">${itens.map((x) => `<i class="${x.sit}"></i>`).join('')}</span></span><span class="wd-co" aria-hidden="true">${bvCif('coracao', '#FFFFFF')}</span></button>`;
 }
 
 // a análise: holograma liga, o scanner passa por cada cartão (o Cifrão olha e muda de forma), o anel acende, a nota sobe e o selo carimba
