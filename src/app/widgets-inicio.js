@@ -90,7 +90,7 @@ function basWidgetsNovos(secs) {
     : convite('limiteuso', basIr('limite'), 'Limite do mês', 'Definir', 'Quanto gastar no máximo');
 
   const gu = en > 0 ? (en - sai) / en : null, gp = Math.round((gu || 0) * 100);
-  secs.poupanca = wd('poupanca', 'gu', gastos, `${wdNota(gu)}${wdTopo(`Guardou ${quando}`, wdVal(Math.max(0, en - sai)), P('poupanca') ? '' : gu == null ? 'Sem entradas no mês' : gu < 0 ? 'Saiu mais do que entrou' : oculto() ? `Ficaram ${gp}% do que entrou` : `De cada R$ 100, ficaram ${gp}`)}`);
+  secs.poupanca = wd('poupanca', 'gu', gastos, `${wdNota(gu)}${wdTopo(`Guardou ${quando}`, wdVal(Math.max(0, en - sai)), P('poupanca') ? '' : gu == null ? 'Sem entradas no mês' : gu < 0 ? 'Saiu mais do que entrou' : oculto() ? `Ficaram ${gp}% do que entrou` : `De cada R$\u00a0100, ficaram ${gp}`)}`);
 
   const sd = en - sai, mxP = (v) => (Math.max(en, sai) >= 1e5 ? tickFmt(v) : brl0(v)), fxT = wdTopo(`Fluxo ${agora ? 'do mês' : `de ${mes}`}`, `<span class="${sd >= 0 ? '' : 'neg'}">${sd >= 0 ? '+' : '−'}${wdVal(Math.abs(sd))}</span>`), fxL = (c, n, v) => `<span class="${c}"><small>${n}</small><b>${wdCurto(v)}</b></span>`;
   secs.fluxo = wd('fluxo', 'fx', gastos, P('fluxo') ? `${fxT}${wdRio(en, sai)}<span class="wd-pe dois"><span>Entrou<b>${mxP(en)}</b></span><span>Saiu<b>${mxP(sai)}</b></span></span>` : `${fxT}<span class="wd-fx">${fxL('e', 'Entrou', en)}${wdRio(en, sai)}<span class="d" style="--s:${Math.max(24, Math.min(76, sai / Math.max(1, en, sai) * 100)).toFixed(0)}">${sd > 0 ? fxL('f', 'Ficou', sd) : sd < 0 ? fxL('f neg', 'Faltou', -sd) : ''}${fxL('s', 'Saiu', sai)}</span></span>`, `Fluxo do mês: entrou ${brl0(en)}, saiu ${brl0(sai)}`);
