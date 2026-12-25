@@ -1,6 +1,6 @@
 /* A sequência do App: meses seguidos com aporte (E.sequenciaMeses, testada). Três telas no azul da marca: Sua sequência, uma constelação do céu e a medalha de perto.
-   Tudo em massinha: cada mês é uma bolinha no caminho até a próxima medalha e uma estrela no céu; o que falta é o molde vazio (assets/img/medalhas, por scripts/medalhas3d.js).
-   A medalha que gira é a peça em 3D de medalha-3d.js. Carrega antes de app.js. Prefixo sqc. */
+   Cada mês é uma bolinha no caminho até a próxima medalha e uma estrela no céu. O Nathan recusou, por infantis, as medalhas em massinha e as constelações de estrelinhas
+   de massinha: a medalha é a moeda de metal gravada e o céu é um céu de verdade, com pontos de luz e fios finos. Carrega antes de app.js. Prefixo sqc. */
 'use strict';
 // sequência: aportes mês a mês deste ano e do anterior (a soma de ap de cada ativo) e a contagem (E.sequenciaMeses, testada)
 function basSeqDados() {
@@ -40,21 +40,47 @@ function basCeuDe(meses) {
   }
   return { completas: cons.filter((x) => x.acesas === x.c.e.length), atual: cons[cons.length - 1] };
 }const sqcMes = (x) => `${cap(MES_LONGO[x.mes])} de ${x.ano}`;
-const sqcImg = (n, larg) => `<img src="assets/img/medalhas/${n}.webp?v=1" alt="" width="${larg}" height="${larg}" decoding="async" draggable="false">`;
-// a medalha de um nível: em massinha quando conquistada, só o molde vazio enquanto não vem
-const basBrasao = (q, nivel, on) => `<span class="sqc-md${on ? ' on' : ''}" aria-hidden="true">${sqcImg(on ? nivel : `${nivel}-molde`, 120)}</span>`;
+// medalha comemorativa de um marco: moeda de metal escovado do nível (obsidiana no máximo), borda em relevo com o texto gravado,
+// campo rebaixado com gravação fina e o emblema cunhado em alto relevo (luz e sombra reais por filtro de iluminação do SVG)
+const BAS_METAIS = { bronze: ['#f0c39a', '#a8683a', '#4e2a12'], prata: ['#ffffff', '#b8bfc8', '#5c636d'], ouro: ['#fff0c0', '#d9a43a', '#6e4a0c'],
+  platina: ['#f4f8fb', '#a9bccb', '#4f6272'], diamante: ['#8c95a8', '#252a35', '#07080b'] };
+function basBrasao(q, nivel, on) {
+  const [m1, m2, m3] = BAS_METAIS[nivel] || BAS_METAIS.prata; const id = `mx${q}`; const M = BAS_SEQ_MARCOS.find((x) => x[0] === q) || [q, ''];
+  const emb = {
+    bronze: `<mask id="${id}k"><rect width="100" height="100" fill="#fff"/><circle cx="58" cy="44" r="19" fill="#000"/></mask><g mask="url(#${id}k)"><circle cx="50" cy="50" r="22"/></g>`,
+    prata: `<mask id="${id}k"><rect width="100" height="100" fill="#fff"/><circle cx="42" cy="44" r="3.6" fill="#666"/><circle cx="57" cy="58" r="4.6" fill="#555"/><circle cx="46" cy="61" r="2" fill="#777"/><circle cx="60" cy="41" r="1.8" fill="#777"/><circle cx="38" cy="54" r="1.4" fill="#888"/><circle cx="63" cy="50" r="1.2" fill="#888"/><circle cx="52" cy="35" r="1.5" fill="#888"/></mask><circle cx="50" cy="50" r="22" mask="url(#${id}k)"/>`,
+    ouro: `<g transform="rotate(-18 50 50)"><circle cx="50" cy="50" r="13"/><ellipse cx="50" cy="50" rx="29" ry="7.5" fill="none" stroke="#000" stroke-width="3.6"/></g>`,
+    platina: `<polygon points="${Array.from({ length: 16 }, (_, k) => { const a = (k * 22.5 - 90) * Math.PI / 180; const r = k % 2 ? 7 : k % 4 ? 18 : 27; return `${(50 + r * Math.cos(a)).toFixed(1)},${(50 + r * Math.sin(a)).toFixed(1)}`; }).join(' ')}"/>`,
+    diamante: `<mask id="${id}k"><rect width="100" height="100" fill="#fff"/><circle cx="50" cy="50" r="11" fill="#000"/></mask><g mask="url(#${id}k)"><circle cx="50" cy="50" r="15"/><ellipse cx="50" cy="51" rx="31" ry="6" fill="none" stroke="#000" stroke-width="3.4"/></g>`,
+  }[nivel] || '';
+  const texto = `${cap(M[1] || '').toUpperCase()} · ${q} MESES · ${(CFG.marca || 'Cifrão').toUpperCase()} ·`;
+  // cada nível com a sua aura (atrás), o seu reflexo (sobre o metal) e os seus brilhos
+  const brilhos = on ? Array.from({ length: { ouro: 3, platina: 2, diamante: 4 }[nivel] || 0 }, (_, k) => `<i class="bas-mx-sp" style="--i:${k}"></i>`).join('') : '';
+  return `<span class="bas-mxw ${nivel}${on ? ' on' : ''}" aria-hidden="true"><i class="bas-mx-aura"></i><span class="bas-mx${on ? ' on' : ''}" style="--m1:${m1};--m2:${m2};--m3:${m3}"><svg viewBox="0 0 100 100">
+      <defs><filter id="${id}r" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1.4" result="b"/>
+        <feDiffuseLighting in="b" surfaceScale="3.2" diffuseConstant="1.05" lighting-color="${m2}" result="d"><feDistantLight azimuth="225" elevation="48"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/>
+        <feSpecularLighting in="b" surfaceScale="3.2" specularConstant="1.1" specularExponent="24" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="40"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+        <feMerge><feMergeNode in="d2"/><feMergeNode in="s2"/></feMerge></filter>
+        <path id="${id}t" d="M50 50 m-42.2 0 a42.2 42.2 0 1 1 84.4 0 a42.2 42.2 0 1 1 -84.4 0"/></defs>
+      <text class="bas-mx-tx l"><textPath href="#${id}t" textLength="260" lengthAdjust="spacing">${esc(texto)}</textPath></text><text class="bas-mx-tx"><textPath href="#${id}t" textLength="260" lengthAdjust="spacing">${esc(texto)}</textPath></text>
+      <g class="bas-mx-em" filter="url(#${id}r)">${emb}</g></svg>${on ? `<i class="bas-mx-rf"></i>${brilhos}` : '<i class="bas-mx-ca"></i>'}</span></span>`;
+}
 const SQC_H = 70, sqcX = (x) => 7 + x * .86, sqcY = (y) => 8 + (y / 100) * (SQC_H - 16);
-// o desenho de uma constelação: os fios entre as estrelas e, no pequeno (listas e widget), as próprias estrelas
+// o céu de uma constelação: as estrelinhas do fundo (sempre as mesmas para cada uma), os fios e, no pequeno (listas e widget), as próprias estrelas
 function basCeuSvg(cs, mini) {
   const e = cs.c.e, fio = cs.c.l.map(([a, b]) => `<line class="${a < cs.acesas && b < cs.acesas ? 'on' : ''}" x1="${sqcX(e[a][0])}" y1="${sqcY(e[a][1])}" x2="${sqcX(e[b][0])}" y2="${sqcY(e[b][1])}" style="--i:${Math.max(a, b)}"/>`).join('');
-  const est = mini ? e.map(([x, y, m], k) => { const l = 7 + m * 2.4; return `<image href="assets/img/medalhas/estrela${k < cs.acesas ? '' : '-molde'}.webp?v=1" x="${(sqcX(x) - l / 2).toFixed(1)}" y="${(sqcY(y) - l / 2).toFixed(1)}" width="${l.toFixed(1)}" height="${l.toFixed(1)}"/>`; }).join('') : '';
-  return `<svg class="sqc-fio" viewBox="0 0 100 ${SQC_H}" aria-hidden="true">${fio}${est}</svg>`;
+  const est = mini ? e.map(([x, y, m], k) => (k < cs.acesas ? `<circle class="h" cx="${sqcX(x)}" cy="${sqcY(y)}" r="${(m * 1.15).toFixed(2)}"/>` : '') + `<circle class="${k < cs.acesas ? 'e' : 'f'}" cx="${sqcX(x)}" cy="${sqcY(y)}" r="${(k < cs.acesas ? m * .5 : .8).toFixed(2)}"/>`).join('') : '';
+  return `<svg class="sqc-fio${mini ? ' mini' : ''}" viewBox="0 0 100 ${SQC_H}" aria-hidden="true">${sqcPoeira(cs.c.n, mini ? 24 : 60)}${fio}${est}</svg>`;
+}
+function sqcPoeira(nome, n) {
+  let sd = nome.length * 97 + 13; const r = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  return Array.from({ length: n }, () => `<circle class="p" cx="${(r() * 100).toFixed(1)}" cy="${(r() * SQC_H).toFixed(1)}" r="${(.1 + r() * r() * .32).toFixed(2)}" style="--o:${(.2 + r() * .6).toFixed(2)};--d:${(r() * -5).toFixed(1)}s"/>`).join('');
 }
 // o céu grande: cada estrela é um botão que diz o mês; a que espera o aporte deste mês respira
 function sqcCeu(cs, espera, ult) {
   return `<div class="sqc-ceu-g">${basCeuSvg(cs)}${cs.c.e.map(([x, y, m], k) => { const mm = cs.meus[k], vez = k === cs.acesas && espera;
     const r = mm ? `${sqcMes(mm)}: ${brl0(mm.v)}` : vez ? `Invista em ${MES_LONGO[ult]} e ela acende` : 'Ainda por acender';
-    return `<button class="sqc-e${mm ? ' on' : ''}${vez ? ' vez' : ''}" style="left:${sqcX(x)}%;top:${(sqcY(y) / SQC_H * 100).toFixed(2)}%;--l:${(15 + m * 7.5).toFixed(0)}px;--g:${(k * 47) % 34 - 17}deg;--i:${k}" data-sqc="${esc(r)}" aria-label="Estrela ${k + 1} de ${cs.c.e.length}. ${esc(r)}">${sqcImg(`estrela${mm ? '' : '-molde'}`, 72)}</button>`; }).join('')}</div>`;
+    return `<button class="sqc-e${mm ? ' on' : ''}${vez ? ' vez' : ''}" style="left:${sqcX(x)}%;top:${(sqcY(y) / SQC_H * 100).toFixed(2)}%;--l:${(m * 17).toFixed(0)}px;--i:${k}" data-sqc="${esc(r)}" aria-label="Estrela ${k + 1} de ${cs.c.e.length}. ${esc(r)}"><i></i></button>`; }).join('')}</div>`;
 }
 const sqcFatos = (L) => `<dl class="sqc-ft">${L.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
 // todos os meses, um ano por linha: a bolinha cresce com o aporte e o mês sem aporte é só o molde
@@ -80,7 +106,7 @@ function basTelaSequencia() {
   const topo = `<div class="sqc-h${n ? '' : ' zero'}" data-humor="${n ? (Q.contaHoje ? 'feliz' : 'espera') : 'dorme'}"><span class="sqc-cif">${bvCif('estrela', '#FFFFFF')}</span>${cab}${cam}<p class="sqc-c">${cap2}</p>${espera && temRecurso('aporte_simples') ? `<button class="sqc-bt" ${basIrInv()}>Investir agora</button>` : ''}</div>`;
   const ceu = basCeuDe(meses), todas = ceu.completas.concat(ceu.atual), vis = !ceu.atual.acesas && ceu.completas.length && !espera ? todas.length - 2 : todas.length - 1, A = todas[vis];
   const tiles = todas.map((c, k) => [c, k]).filter(([, k]) => k !== vis).reverse();
-  const folha = `${basSecao('Medalhas', `<small class="bas-raio-t">${BAS_SEQ_MARCOS.filter((m) => Q.maior >= m[0]).length} de ${BAS_SEQ_MARCOS.length}</small>`, `<div class="card sqc-mds">${BAS_SEQ_MARCOS.map(([q, nm, , nv], k) => { const on = Q.maior >= q, f = on && basMarcoInfo(q);
+  const folha = `${basSecao('Medalhas', `<small class="bas-raio-t">${BAS_SEQ_MARCOS.filter((m) => Q.maior >= m[0]).length} de ${BAS_SEQ_MARCOS.length}</small>`, `<div class="card sqc-mds bas-esc">${BAS_SEQ_MARCOS.map(([q, nm, , nv], k) => { const on = Q.maior >= q, f = on && basMarcoInfo(q);
       return on ? `<button class="on" ${basIr('conquista', { id: q })} style="--i:${k}">${basBrasao(q, nv, true)}<b>${esc(nm)}</b><small>${f ? basMesCurto(f.fim) : ''}</small></button>` : `<span style="--i:${k}">${basBrasao(q, nv, false)}<b>${esc(nm)}</b><small>${q} meses</small></span>`; }).join('')}</div>`)}
     ${basSecao('Seu céu', ceu.completas.length ? `<small class="bas-raio-t">${ceu.completas.length} ${ceu.completas.length === 1 ? 'completa' : 'completas'}</small>` : '', `<div class="sqc-ceu" data-sqc-g><button class="sqc-ceu-n" ${basIr('constelacao', { id: vis })}><b>${esc(A.c.n)}</b><small>${A.acesas} de ${A.c.e.length} estrelas</small>${I.chev}</button>${sqcCeu(A, espera, ult)}${sqcDiz('Toque numa estrela')}</div>
       ${tiles.length ? `<div class="sqc-tl">${tiles.map(([c, k]) => `<button ${basIr('constelacao', { id: k })}><span>${basCeuSvg(c, true)}</span><b>${esc(c.c.n)}</b><small>${c.acesas === c.c.e.length ? `${basMesCurto(c.meus[0])} a ${basMesCurto(c.meus[c.meus.length - 1])}` : `${c.acesas} de ${c.c.e.length}`}</small></button>`).join('')}</div>` : ''}`)}
@@ -95,36 +121,51 @@ function basTelaConstelacao(o) {
   const seta = (d, r, off) => (todas.length > 1 ? `<button class="bas-circ sqc-st2${d < 0 ? ' e' : ''}" data-act="bas-cs-ir" data-d="${d}" aria-label="${r}"${off ? ' disabled' : ''}>${I.chev}</button>` : '');
   const topo = `<div class="sqc-ch" data-sqc-g>${sqcCeu(cs, espera, ult)}${sqcDiz('Toque numa estrela')}<div class="sqc-cn">${seta(-1, 'Constelação anterior', !k)}<b>${esc(cs.c.n)}</b>${seta(1, 'Próxima constelação', k === todas.length - 1)}</div><p>${esc(cs.c.d)}</p></div>`;
   const folha = ms.length ? `<div class="card sqc-mc">${sqcFatos([['Estrelas', `${cs.acesas} de ${cs.c.e.length}`], ['Investido', brl0(tot)], ['Por mês', brl0(tot / ms.length)]])}</div>
-    <div class="card sqc-ls"><ol>${ms.map((x) => `<li><span aria-hidden="true">${sqcImg('estrela', 28)}</span><b>${sqcMes(x)}</b><em>${brl0(x.v)}</em><i style="--w:${(x.v / mx * 100).toFixed(1)}%"></i></li>`).join('')}</ol></div>`
+    <div class="card sqc-ls"><ol>${ms.map((x) => `<li><span aria-hidden="true"><i></i></span><b>${sqcMes(x)}</b><em>${brl0(x.v)}</em><i style="--w:${(x.v / mx * 100).toFixed(1)}%"></i></li>`).join('')}</ol></div>`
     : `<div class="card">${basVazio('O próximo aporte acende a primeira estrela daqui.', ['Investir agora', basIrInv()])}</div>`;
-  return basPgAzul('sqc', 'Seu céu', topo, folha);
+  return basPgAzul('sqc sqc-noite', 'Seu céu', topo, folha);
 }
 
-// o verso: o que foi preciso para chegar lá, em branco sobre o azul
-function sqcVerso(q, info) {
-  const cv = document.createElement('canvas'); cv.width = cv.height = 720; const x = cv.getContext('2d'), f = getComputedStyle(document.body).fontFamily;
-  const t = (s, px, peso, y, a = 1) => { x.font = `${peso} ${px}px ${f}`; const w = x.measureText(s).width; if (w > 560) x.font = `${peso} ${Math.floor(px * 560 / w)}px ${f}`; x.fillStyle = 'rgba(4,10,90,.45)'; x.fillText(s, 360, y + 4); x.fillStyle = `rgba(255,255,255,${a})`; x.fillText(s, 360, y); };
-  x.textAlign = 'center'; t(String(q), 260, 800, 330); t('meses seguidos', 54, 650, 404);
-  if (info) { t(`${basMesCurto(info.ini)} a ${basMesCurto(info.fim)}`, 46, 560, 500, .86); if (!oculto()) t(brl0(info.tot), 58, 720, 572); }
-  return cv;
+// verso da medalha, no mesmo metal: borda gravada com a data, um ponto cunhado por mês da sequência e o que foi preciso para chegar lá
+function basMedalhaVerso(q, nivel, info) {
+  const [m1, m2, m3] = BAS_METAIS[nivel] || BAS_METAIS.prata; const id = `mv${q}`; const M = BAS_SEQ_MARCOS.find((x) => x[0] === q) || [q, ''];
+  const borda = `${info ? `CONQUISTADA EM ${MES[info.fim.mes].slice(0, 3).toUpperCase()} DE ${info.fim.ano}` : `${q} MESES SEGUIDOS`} · ${(CFG.marca || 'Cifrão').toUpperCase()} ·`;
+  const pontos = Array.from({ length: q }, (_, k) => { const a = (-90 + (k * 360) / q) * Math.PI / 180; return `<circle cx="${(50 + 34.6 * Math.cos(a)).toFixed(2)}" cy="${(50 + 34.6 * Math.sin(a)).toFixed(2)}" r="${q > 24 ? 0.8 : 1}"/>`; }).join('');
+  const gr = (t, y, px, cls) => `<text class="bas-mv-tx${cls ? ' ' + cls : ''}" x="50" y="${y}" text-anchor="middle" style="font-size:${px}px">${esc(t)}</text>`;
+  const grav = (t, y, px, cls) => gr(t, y, px, `l ${cls || ''}`) + gr(t, y, px, cls);
+  return `<span class="bas-mxw ${nivel} on" aria-hidden="true"><i class="bas-mx-aura"></i><span class="bas-mx on bas-mv" style="--m1:${m1};--m2:${m2};--m3:${m3}"><svg viewBox="0 0 100 100">
+      <defs><filter id="${id}r" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur in="SourceAlpha" stdDeviation="1" result="b"/>
+        <feDiffuseLighting in="b" surfaceScale="2.6" diffuseConstant="1.05" lighting-color="${m2}" result="d"><feDistantLight azimuth="225" elevation="48"/></feDiffuseLighting><feComposite in="d" in2="SourceAlpha" operator="in" result="d2"/>
+        <feSpecularLighting in="b" surfaceScale="2.6" specularConstant="1.1" specularExponent="24" lighting-color="#fff" result="s"><feDistantLight azimuth="225" elevation="40"/></feSpecularLighting><feComposite in="s" in2="SourceAlpha" operator="in" result="s2"/>
+        <feMerge><feMergeNode in="d2"/><feMergeNode in="s2"/></feMerge></filter>
+        <path id="${id}t" d="M50 50 m-42.2 0 a42.2 42.2 0 1 1 84.4 0 a42.2 42.2 0 1 1 -84.4 0"/></defs>
+      <text class="bas-mx-tx l"><textPath href="#${id}t" textLength="260" lengthAdjust="spacing">${esc(borda)}</textPath></text><text class="bas-mx-tx"><textPath href="#${id}t" textLength="260" lengthAdjust="spacing">${esc(borda)}</textPath></text>
+      <g class="bas-mx-em" filter="url(#${id}r)">${pontos}<text x="50" y="52" text-anchor="middle" class="bas-mv-n">${q}</text></g>
+      ${grav('SEQUÊNCIA DE', 33.5, 3.4)}${grav('MESES SEGUIDOS', 58.5, 3.4)}<path class="bas-mv-li" d="M38 62 H62"/>
+      ${info ? `${grav(`${basMesCurto(info.ini)} — ${basMesCurto(info.fim)}`.toUpperCase(), 67.5, 3.6)}${grav(oculto() ? 'INVESTIMENTO CONSTANTE' : `${brl0(info.tot)} INVESTIDOS`, 72.5, 3, 'f')}` : grav(cap(M[1]).toUpperCase(), 68, 3.6)}
+    </svg><i class="bas-mx-rf"></i></span></span>`;
 }
 // conquista: a medalha de perto; arrastar gira, tocar vira para o verso
 function basTelaConquista(o) {
   const q = +o.id, M = BAS_SEQ_MARCOS.find((x) => x[0] === q); if (!M) return basSumiu(); const nv = M[3], info = basMarcoInfo(q);
+  const borda = Array.from({ length: 12 }, (_, k) => `<i style="--z:${(k - 5.5).toFixed(1)}px"></i>`).join('');
   const topo = `<div class="sqc-cq"><span class="sqc-cif espia">${bvCif('estrela', '#FFFFFF')}</span>
-      <div class="bas-m3" data-q="${q}" data-nv="${nv}" role="button" tabindex="0" aria-label="Medalha ${esc(M[1])}. Toque para ver o verso; arraste para girar." style="--mc:${MED_COR[nv]}"><div class="bas-m3-r"><div class="fr">${sqcImg(nv, 280)}</div><div class="tr"></div></div></div>
+      <div class="bas-m3" role="button" tabindex="0" aria-label="Medalha ${esc(M[1])}. Toque para ver o verso; arraste para girar." style="--m1:${BAS_METAIS[nv][0]};--m2:${BAS_METAIS[nv][1]};--m3:${BAS_METAIS[nv][2]}">
+        <div class="bas-m3-r"><div class="bas-m3-b" aria-hidden="true">${borda}</div><div class="bas-m3-f">${basBrasao(q, nv, true)}</div><div class="bas-m3-f tras">${basMedalhaVerso(q, nv, info)}</div></div></div>
       <b class="sqc-t">${esc(M[1])}</b><span class="sqc-u">${q} meses seguidos</span></div>`;
   return basPgAzul('sqc', 'Conquista', topo, `${info ? `<div class="card sqc-mc">${sqcFatos([['Conquistada', basMesCurto(info.fim)], ['Investido', brl0(info.tot)], ['Por mês', brl0(info.tot / q)]])}</div>` : ''}<button class="btn primary lg bas-cta" data-act="bas-cq-share" data-q="${q}">Compartilhar</button>`);
 }
 // gira a medalha: segue o dedo 1:1, ao soltar a mola leva à face mais próxima do ponto projetado pela velocidade; toque vira
 function basMedalhaLigar() {
   const w = document.querySelector('.bas-m3'); if (!w || w.dataset.lig) return; w.dataset.lig = '1';
-  const r = w.querySelector('.bas-m3-r'), calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, q = +w.dataset.q, verso = sqcVerso(q, basMarcoInfo(q)); w.querySelector('.tr').append(verso);
-  let a = 0, t = 0, va = 0, alvo = 0, raf = 0, g = null, tq = 0, viva = null;
-  const pinta = () => { if (!viva || !viva(-t, a)) r.style.transform = `rotateX(${t.toFixed(2)}deg) rotateY(${a.toFixed(2)}deg)`; };
+  const r = w.querySelector('.bas-m3-r'); const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches; const mx = w.querySelectorAll('.bas-mx');
+  let a = 0; let t = 0; let va = 0; let alvo = 0; let raf = 0; let g = null; let tq = 0;
+  const face = [...w.querySelectorAll('.bas-m3-f')];
+  // qual face se vê sai do ângulo, e a borda vem antes das faces: o Safari às vezes ignora a profundidade e mostrava o verso espelhado ou a borda por cima
+  const pinta = () => { const f = Math.cos(a * Math.PI / 180) >= 0; face[0].style.visibility = f ? '' : 'hidden'; face[1].style.visibility = f ? 'hidden' : ''; r.style.transform = `rotateX(${t.toFixed(2)}deg) rotateY(${a.toFixed(2)}deg)`; const hx = `${(50 - Math.sin(a * Math.PI / 180) * 42).toFixed(1)}%`; mx.forEach((m) => m.style.setProperty('--hx', hx)); };
   const mola = (agora) => { const dt = Math.min(0.032, (agora - (tq || agora)) / 1000) || 0.016; tq = agora;
     va += ((alvo - a) * 160 - va * 18) * dt; a += va * dt; t += -t * Math.min(1, dt * 9); pinta(); // mola com leve balanço (amortecimento ~0.7)
-    if (w.isConnected && (Math.abs(alvo - a) > 0.08 || Math.abs(va) > 0.5 || Math.abs(t) > 0.08)) raf = requestAnimationFrame(mola); else { a = alvo; t = 0; pinta(); raf = 0; } };
+    if (Math.abs(alvo - a) > 0.08 || Math.abs(va) > 0.5 || Math.abs(t) > 0.08) raf = requestAnimationFrame(mola); else { a = alvo; t = 0; pinta(); raf = 0; } };
   const ir = (novo, vel) => { alvo = novo; if (vel != null) va = vel; if (calmo) { a = alvo; t = 0; pinta(); return; } if (!raf) { tq = 0; raf = requestAnimationFrame(mola); } };
   const virar = () => { ir((Math.round(a / 180) + 1) * 180, 0); basSom('vira'); basVibra(8); };
   w.addEventListener('pointerdown', (e) => { cancelAnimationFrame(raf); raf = 0; w.setPointerCapture(e.pointerId); g = { x: e.clientX, y: e.clientY, a, t, h: [[e.clientX, e.timeStamp]], mov: false }; });
@@ -135,8 +176,20 @@ function basMedalhaLigar() {
     ir(Math.round((a + (vel / 1000) * 0.995 / 0.005) / 180) * 180, vel); };
   w.addEventListener('pointerup', fim); w.addEventListener('pointercancel', fim);
   w.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); virar(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); ir(alvo + (e.key === 'ArrowLeft' ? -30 : 30), 0); } });
-  const entra = () => { if (!calmo && !g && !alvo) { a = -140; t = 10; pinta(); ir(0, 0); } }; // chega girando até a frente
-  Med3D.monta(w, q, w.dataset.nv, verso).then((f) => { viva = f; if (f) entra(); }).catch(() => {}); // sem WebGL fica a imagem, que também vira
+  { const e = document.querySelector('.sqc-cif.espia'); if (e && !calmo) sqcFesta(e); }
+  if (!calmo) { a = -38; t = 8; pinta(); ir(0, 0); } else pinta(); // entra girando de leve até a frente
+}
+// na conquista, a estrela adora a moeda: pula, dá volta, passa por trás dela, espia do outro lado, vem para a frente e recomeça
+const SQC_VOLTA = [ // x e y a partir do centro da moeda, tamanho, giro do corpo, na frente dela?, quanto dura o voo, altura do pulo, o que faz ao chegar e por quanto tempo
+  [140, -86, 1, 14, 1, 500, 20, 'pulinhos', 1500], [-140, -62, .8, -14, 0, 1250, -14, 'glance-right', 1000], [-140, -62, 1, -14, 1, 300, 26, 'estrela-roda', 2100],
+  [-66, 92, 1.14, -6, 1, 700, 74, 'beijinho', 1700], [72, 96, 1.14, 8, 1, 620, 66, 'flip', 1200], [142, 44, .8, 12, 0, 600, 24, 'glance-left', 900], [140, -86, 1, 14, 1, 760, 34, 'estrela-fama', 2900]];
+async function sqcFesta(el) {
+  const c = el.querySelector('.cifrao'), dorme = (ms) => new Promise((ok) => setTimeout(ok, ms)); let [px, py, pe, pg] = SQC_VOLTA[0]; await dorme(1300);
+  for (let k = 0; el.isConnected; k = (k + 1) % SQC_VOLTA.length) { const [x, y, e, g, frente, ms, pulo, ato, fica] = SQC_VOLTA[k]; if (document.hidden) { await dorme(600); k--; continue; }
+    if (!frente) el.style.zIndex = 0; // some atrás dela já na saída; para a frente, só no alto do pulo
+    else setTimeout(() => { el.style.zIndex = 2; }, ms * .3);
+    el.animate([{ translate: `${px}px ${py}px`, scale: pe, rotate: `${pg}deg`, easing: 'cubic-bezier(.3, .1, .5, 1)' }, { translate: `${(px + x) / 2}px ${(py + y) / 2 - pulo}px`, scale: (pe + e) / 2 * 1.04, rotate: `${(pg + g) / 2}deg`, easing: 'cubic-bezier(.5, 0, .7, .9)' }, { translate: `${x}px ${y}px`, scale: e, rotate: `${g}deg` }], { duration: ms, fill: 'forwards' });
+    [px, py, pe, pg] = [x, y, e, g]; await dorme(ms); if (!el.isConnected) return; if (window.Cifrao) Cifrao.expressao(c, ato); await dorme(fica); }
 }
 // liga a tela da sequência: o número conta, o Cifrão reage ao mês e tocar numa estrela ou num mês diz o que houve ali
 function basSeqLigar() {
@@ -150,8 +203,8 @@ function basSeqLigar() {
 }
 // a conquista para compartilhar: papel do Cifrão, a medalha grande e nenhum valor em reais
 async function basConquistaPng(q) {
-  await papelPronto(); const M = BAS_SEQ_MARCOS.find((x) => x[0] === q) || [q, '', '', 'bronze'], info = basMarcoInfo(q), W = 1080, H = 1350, cv = papelTela(W, H), x = cv.getContext('2d'), im = new Image(); im.src = `assets/img/medalhas/${M[3]}.webp?v=1`; await im.decode().catch(() => null);
-  papelFundo(x, W, H, W / 2, 560); papelLogo(x, W / 2 - 78, 84, 52, '#fff'); if (im.naturalWidth) { x.save(); x.shadowColor = 'rgba(2,4,40,.55)'; x.shadowBlur = 70; x.shadowOffsetY = 40; x.imageSmoothingQuality = 'high'; x.drawImage(im, W / 2 - 380, 190, 760, 760); x.restore(); }
+  await papelPronto(); const M = BAS_SEQ_MARCOS.find((x) => x[0] === q) || [q, '', '', 'bronze'], info = basMarcoInfo(q), W = 1080, H = 1350, cv = papelTela(W, H), x = cv.getContext('2d'), im = new Image(); im.src = `assets/img/medalhas/${M[3]}.webp?v=2`; await im.decode().catch(() => null);
+  papelFundo(x, W, H, W / 2, 560); papelLogo(x, W / 2 - 78, 84, 52, '#fff'); if (im.naturalWidth) { x.save(); x.shadowColor = 'rgba(2,4,40,.55)'; x.shadowBlur = 70; x.shadowOffsetY = 40; x.imageSmoothingQuality = 'high'; x.drawImage(im, W / 2 - 330, 240, 660, 660); x.restore(); }
   const t = (s, px, peso, y, cor) => { papelLetra(x, px, peso, -.02); x.textAlign = 'center'; x.fillStyle = cor; x.fillText(s, W / 2, y); };
   t(M[1], 96, 760, 1070, '#fff'); t(`${q} meses seguidos investindo`, 44, 560, 1142, 'rgba(255,255,255,.86)'); if (info) t(`${basMesCurto(info.ini)} a ${basMesCurto(info.fim)}`, 34, 540, 1262, 'rgba(255,255,255,.66)');
   return new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png'));

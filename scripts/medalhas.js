@@ -1,0 +1,11 @@
+/* Imagens das medalhas da sequência (assets/img/medalhas/<nivel>.webp) para a conquista compartilhada: fotografa a própria medalha do app (basBrasao, sequencia.js), recortada em círculo.
+   Refaça quando o desenho delas mudar. Uso, com o site aberto: node scripts/medalhas.js <pasta do playwright-core> <endereço do site> [porta de um Chrome já aberto] */
+const [, , PW, SITE, PORTA] = process.argv, { chromium } = require(PW), fs = require('fs');
+(async () => {
+  const b = PORTA ? await chromium.connectOverCDP(`http://127.0.0.1:${PORTA}`) : await chromium.launch({ channel: 'chrome' }), c = await b.newContext({ viewport: { width: 390, height: 500 }, deviceScaleFactor: 3, reducedMotion: 'reduce', serviceWorkers: 'block' }), p = await c.newPage();
+  await p.addInitScript(() => localStorage.setItem('fp:interface', 'basico')); await p.goto(SITE, { waitUntil: 'domcontentloaded', timeout: 90000 }); await p.waitForFunction(() => typeof S !== 'undefined' && S.screen === 'app', null, { timeout: 90000 });
+  await p.evaluate(() => { const v = document.createElement('div'); v.id = 'view'; v.className = 'bas'; v.innerHTML = BAS_SEQ_MARCOS.map(([q, , , n]) => `<div class="bas-m3" id="m-${n}" style="padding:0;width:252px;height:252px">${basBrasao(q, n, true)}</div>`).join(''); document.body.replaceChildren(v); const s = document.createElement('style'); s.textContent = 'html,body,body *{background-image:none}html,body,#view{background:none!important}body::before,body::after,.bas-mx-aura,.bas-mx-sp,.bas-mx-rf{display:none!important}'; document.head.append(s); });
+  await p.waitForTimeout(1500);
+  for (const n of ['bronze', 'prata', 'ouro', 'platina', 'diamante']) { const t = `assets/img/medalhas/${n}.png`; await p.locator(`#m-${n}`).screenshot({ path: t, omitBackground: true }); require('child_process').execFileSync('python', ['-c', "import sys;from PIL import Image,ImageDraw;a=Image.open(sys.argv[1]).convert('RGBA');n=a.width;m=Image.new('L',(n*4,n*4));ImageDraw.Draw(m).ellipse((4,4,n*4-5,n*4-5),fill=255);a.putalpha(m.resize((n,n),Image.LANCZOS));a.save(sys.argv[1][:-3]+'webp',quality=88,method=4)", t], { stdio: 'inherit' }); fs.unlinkSync(t); console.log(n, fs.statSync(t.replace('png', 'webp')).size >> 10, 'KB'); }
+  await c.close(); process.exit();
+})().catch((e) => { console.log('FALHA', e.message.slice(0, 400)); process.exit(1); });

@@ -9,12 +9,12 @@ const IVT = { abriu: false, t: 0 }, IVT_MEU = 'O que isso muda para o meu dinhei
 const ivtN = (x, n) => x.toLocaleString('pt-BR', { minimumFractionDigits: n, maximumFractionDigits: n });
 function ivtDados() {
   const c = cotDados(), k = iaCdi(), m = c.mercado || {}, L = [['CDI', k.v * 100, (x) => `${ivtN(x, 2)}%`, k.vivo ? 'ao ano' : 'ao ano, referência', '', 'cdi']], am = String(c.ipcaMes || '');
-  if (+c.ipca) L.push(['Inflação', c.ipca * 100, (x) => `${ivtN(x, 2)}%`, am ? `em 12 meses, até ${IVT_MES[+am.slice(4) - 1]}` : 'em 12 meses', '', 'ipca']);
+  if (+c.ipca) L.push(['Inflação', c.ipca * 100, (x) => `${ivtN(x, 2)}%`, am ? `12 meses, até ${IVT_MES[+am.slice(4) - 1]}` : 'em 12 meses', '', 'ipca']);
   const vai = (d) => { const v = d.v / d.ant - 1, q = E.diaCotacao(d.t * 1000, Date.now()); return [`${v < 0 ? '−' : '+'}${ivtN(Math.abs(v) * 100, 2)}% ${q.hoje ? 'hoje' : `em ${q.dia}`}`, Math.abs(v) < 5e-5 ? '' : v > 0 ? 'sobe' : 'desce']; };
   if (m.dolar) L.push(['Dólar', m.dolar.v, (x) => `R$ ${ivtN(x, 2)}`, ...vai(m.dolar), 'cambio']); if (m.ibov) L.push(['Ibovespa', m.ibov.v, (x) => ivtN(x, 0), ...vai(m.ibov), 'etf']);
   return L;
 }
-const ivtHora = () => { const c = cotDados(); return c.mEm ? `Atualizado às ${new Date(c.mEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${E.diaCotacao(c.mEm, Date.now()).hoje ? '' : ` de ${E.diaCotacao(c.mEm, Date.now()).dia}`}. A bolsa pode ter atraso de até 15 min.` : ''; };
+const ivtHora = () => { const c = cotDados(); return c.mEm ? `Atualizado às ${new Date(c.mEm).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}${E.diaCotacao(c.mEm, Date.now()).hoje ? '' : ` de ${E.diaCotacao(c.mEm, Date.now()).dia}`}. Bolsa com até 15 min de atraso.` : ''; };
 const ivtGrade = () => ivtDados().map(([n, v, f, s, d, t], i) => `<button type="button" data-act="ia-perg" data-q="${esc(Base.TEMAS[t].t)}" data-n="${n}" style="--i:${i}"><small>${n}</small><b data-v="${v}">${f(v)}</b><span${d ? ` class="${d}"` : ''}>${s}</span></button>`).join('');
 function ivtHtml() {
   Promise.resolve().then(ivtVive); // logo depois do desenho e antes de ele aparecer
@@ -25,10 +25,10 @@ function ivtVive() {
   const w = document.querySelector('.bas-iax.inv'), tela = w && w.querySelector('.ivt'); if (!tela || tela._vive) return; tela._vive = true;
   const olha = () => { if (!tela.isConnected) return clearInterval(IVT.t); if (!document.hidden) cotMercado().then((m) => { if (m && tela.isConnected) ivtPinta(tela); }); }; clearInterval(IVT.t); IVT.t = setInterval(olha, 3e4); olha(); document.addEventListener('visibilitychange', olha, { once: true });
   if (IVT.abriu || iaEstado().msgs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { IVT.abriu = true; return; } IVT.abriu = true;
-  // a lâmpada enorme, no meio do espaço livre; o campo cobre a pontinha da rosca
+  // a lâmpada enorme, no meio do espaço livre; inteira acima do campo, que é translúcido
   const orb = w.querySelector('.bas-iax-orb'), W = w.getBoundingClientRect(), o = orb.getBoundingClientRect(), a = w.querySelector('.ivt-a').getBoundingClientRect(), f = w.querySelector('.bas-iax-f').getBoundingClientRect(); if (!(o.width > 0)) return;
-  const alto = f.top + 30 - a.bottom, k = Math.min(W.width * .94, alto * 1.16) / o.width; if (k < 1.3) return;
-  w.style.setProperty('--dx', `${W.left + W.width / 2 - o.left - o.width / 2}px`); w.style.setProperty('--dy', `${a.bottom + alto / 2 - o.top - o.height / 2}px`); w.style.setProperty('--k', k.toFixed(3)); w.classList.add('ivt-abre');
+  const alto = f.top - a.bottom, k = Math.min(W.width * .94, (alto - 12) / 1.3 /* o desenho passa da caixa, mais ainda quando estica num gesto */) / o.width; if (k < 1.3) return;
+  w.style.setProperty('--dx', `${W.left + W.width / 2 - o.left - o.width / 2}px`); w.style.setProperty('--dy', `${a.bottom + alto / 2 + 4 - o.top - o.height / 2}px`); w.style.setProperty('--k', k.toFixed(3)); w.classList.add('ivt-abre');
   let foi = false; const vai = () => { if (foi) return; foi = true; w.removeEventListener('pointerdown', vai); w.removeEventListener('focusin', vai); if (!w.isConnected) return; w.classList.add('ivt-voa'); w.classList.remove('ivt-abre'); basSom('widget'); basVibra(8); setTimeout(() => { if (!w.isConnected) return; w.classList.remove('ivt-voa'); basCifFaz('ideia'); }, 1100); };
   w.addEventListener('pointerdown', vai); w.addEventListener('focusin', vai);
   const t0 = performance.now(), espera = () => { if (foi || !w.isConnected) return; if (w.querySelector('.cifrao.tres') || performance.now() - t0 > 2500) return void setTimeout(vai, 1700); setTimeout(espera, 80); }; espera();

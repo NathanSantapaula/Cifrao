@@ -1,7 +1,11 @@
 /* Fotos do produto para os anúncios do computador (src/saas/anuncio-pc.js): telas reais do Cifrão com a conta de exemplo, sem nome de cliente.
    Rode com o site aberto: node scripts/fotos-pc.js <pasta do playwright-core> [http://localhost:5174] [porta do Chrome aberto] [só esta]; refaça quando o desenho das telas mudar. */
 const [,, pw, site = 'http://localhost:5174', porta, so = ''] = process.argv; const quer = (n) => !so || so.split(',').includes(n); const { chromium } = require(pw); const fs = require('fs'); const { execFileSync } = require('child_process');
-const DEST = 'assets/img/pc/'; const COMP = [['inicio', 'geral', 0], ['gastos', 'despesas', 612], ['proventos', 'pro', 0], ['carteira', 'cart', 0]];
+const DEST = 'assets/img/pc/';
+// telas do celular: [arquivo, aba, tela empilhada, preparo, espera]. A família e a estratégia são de exemplo
+const FAMILIA = "S.profile.familia={ligada:true,membros:[{id:'eu',nome:'Marina',cor:'#1c3cf0',avatar:'cifrao',papel:''},{id:'p1',nome:'Rafael',cor:'#FF6B2C',avatar:'moeda',papel:'conjuge'},{id:'p2',nome:'Lia',cor:'#E8457A',avatar:'coracao',papel:'filho'}]};S.plan.lancamentos.forEach((l,i)=>{if(i%3===0)l.pessoa='p1';if(i%7===0)l.pessoa='p2'})";
+const PLANO = "S.recomendacao={carteira:S.plan.ativos.slice(0,6).map((a,i)=>({nome:a.nome,classe:a.classe,alvo:[30,20,15,15,10,10][i]})),texto:''}";
+const CEL = [['app-inicio', 'inicio'], ['app-gastos', 'gastos'], ['app-sonhos', 'inicio', 'sonhos'], ['app-cartoes', 'inicio', 'cartoes'], ['app-fala', 'inicio', 'ia', '', 6500], ['app-posso', 'inicio', 'ia', '', 6500], ['app-invest', 'inicio', 'ia', '', 6500], ['app-assessoria', 'inicio', 'assessoria', PLANO], ['app-chat', 'inicio', 'ass-chat'], ['app-familia', 'inicio', 'familia', FAMILIA]]; const COMP = [['inicio', 'geral', 0], ['gastos', 'despesas', 612], ['proventos', 'pro', 0], ['carteira', 'cart', 0], ['futuro', 'futuro', 0], ['aportes', 'inv', 0]];
 (async () => {
   const b = porta ? await chromium.connectOverCDP(`http://127.0.0.1:${porta}`) : await chromium.launch({ channel: 'chrome' });
   const abre = async (celular) => {
@@ -12,11 +16,11 @@ const DEST = 'assets/img/pc/'; const COMP = [['inicio', 'geral', 0], ['gastos', 
     return p;
   };
   const grava = async (p, nome, larg, clip) => { const t = `${DEST}${nome}.png`; await p.screenshot({ path: t, clip }); execFileSync('python', ['-c', "import sys;from PIL import Image;a=Image.open(sys.argv[1]).convert('RGB');w=int(sys.argv[3]);a.resize((w,round(a.height*w/a.width)),Image.LANCZOS).save(sys.argv[2],quality=84,method=6)", t, `${DEST}${nome}.webp`, String(larg)]); fs.unlinkSync(t); console.log(nome, fs.statSync(`${DEST}${nome}.webp`).size >> 10, 'KB'); };
-  let p = await abre(false);
+  let p; if (quer('relatorio') || COMP.some((x) => quer(x[0]))) { p = await abre(false);
   for (const [nome, view, y] of COMP.filter((x) => quer(x[0]))) { await p.evaluate(([v, y]) => { S.view = v; render(); scrollTo(0, y); }, [view, y]); await p.waitForTimeout(1200); if (nome === 'carteira') { await p.evaluate(() => { const b = [...document.querySelectorAll('#view button')].find((x) => /Dividir igualmente/.test(x.textContent)); if (b) b.click(); }); } await p.waitForTimeout(2200); await p.evaluate(() => document.querySelectorAll('.topo-eu small, .topo-eu span small').forEach((e) => { if (/Demonstra/.test(e.textContent)) e.textContent = 'Investidor'; })); await grava(p, nome, 2000); }
-  if (quer('relatorio')) { await p.setViewportSize({ width: 1440, height: 1700 }); await p.evaluate(() => { S.view = 'relatorio'; render(); scrollTo(0, 0); }); await p.waitForTimeout(2600); const r = await p.evaluate(() => { const q = document.querySelector('.rel').getBoundingClientRect(); return { x: q.x, y: q.y, width: q.width, height: Math.min(1330, q.height) }; }); await grava(p, 'relatorio', 1300, r); } await p.context().close();
-  if (COMP.concat([['relatorio']]).some((x) => x[0] === so)) { if (!porta) await b.close(); process.exit(); }
+  if (quer('relatorio')) { await p.setViewportSize({ width: 1440, height: 1700 }); await p.evaluate(() => { S.view = 'relatorio'; render(); scrollTo(0, 0); }); await p.waitForTimeout(2600); const r = await p.evaluate(() => { const q = document.querySelector('.rel').getBoundingClientRect(); return { x: q.x, y: q.y, width: q.width, height: Math.min(1330, q.height) }; }); await grava(p, 'relatorio', 1300, r); } await p.context().close(); }
+  if (so && !CEL.some((x) => quer(x[0]))) { if (!porta) await b.close(); process.exit(); }
   p = await abre(true);
-  for (const [nome, aba] of [['app-inicio', 'inicio'], ['app-gastos', 'gastos']]) { await p.evaluate((a) => { S.basAba = a; S.basPilha = []; render(); scrollTo(0, 0); }, aba); await p.waitForTimeout(2600); await grava(p, nome, 780); }
+  for (const [nome, aba, tela, antes, ms] of CEL.filter((x) => quer(x[0]))) { await p.evaluate(([a, t, js]) => { if (js) (0, eval)(js); S.basAba = a; S.basPilha = t ? [{ t }] : []; render(); scrollTo(0, 0); }, [aba, tela, antes]); if (/^app-(fala|posso|invest)/.test(nome)) await p.evaluate((n) => { iaNovoChat(); S.profile.prefs.iaModo = n === 'app-invest' ? 'invest' : 'advisor'; render(); iaEnviar({ 'app-fala': 'gastei 50 no mercado', 'app-posso': 'Posso gastar 300 reais num tênis?', 'app-invest': 'CDB 110% do CDI ou LCI 92% do CDI?' }[n]); }, nome); await p.waitForTimeout((ms || 2600) - 1500); await p.mouse.move(200, 300 + CEL.length); await p.mouse.move(204, 320); /* parado, o Cifrão dorme: um toque o acorda */ await p.waitForTimeout(3200); await grava(p, nome, 780); }
   await p.context().close(); if (!porta) await b.close(); process.exit();
 })().catch((e) => { console.log('FALHA', e.message.slice(0, 300)); process.exit(1); });

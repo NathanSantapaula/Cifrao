@@ -235,7 +235,7 @@ button.iav-ref { cursor: pointer; } button.iav-ref:active { transform: scale(.96
 .iv-cb-r i.custa { background: linear-gradient(90deg, #3B6CFF, #8B6CFF); animation-delay: .12s; }
 .iv-cb.neg .iv-cb-r i.custa { background: linear-gradient(90deg, #F06A8A, #D63A6A); }
 .iv-cb-v { display: inline-block; max-width: 100%; padding: 7px 12px; border-radius: 99px; font-size: 13.5px; font-weight: 700; color: #0E9384; background: rgba(25, 183, 165, .12); }
-.iv-cb.neg .iv-cb-v { color: #D63A6A; background: rgba(240, 89, 138, .12); }
+body .iv-cb.iv-cb.neg, body .iv-md.iv-md.neg { color: var(--ink) !important; } /* o rosa de .neg no App (app.css) pintava os números do quadro inteiro */ .iv-cb.neg .iv-cb-v { color: #D63A6A; background: rgba(240, 89, 138, .12); }
 /* anel: progresso de objetivo e meta */
 .iv-an { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 14px; }
 .iv-an-g { position: relative; width: 92px; height: 92px; }
