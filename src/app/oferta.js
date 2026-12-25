@@ -52,6 +52,10 @@ function ofrGanhos(id) {
         t('w fam', `<svg viewBox="0 0 320 60" preserveAspectRatio="none">${[40, 120, 200, 280].map((x, k) => `<path d="M${x} 60C${x} 26 160 40 160 0"/><path class="lz2" style="--k:${k}" d="M${x} 60C${x} 26 160 40 160 0"/>`).join('')}</svg><span class="jt"><small>Juntos</small><b>${ofrN(N.patr * 3.4)}</b></span><span class="pe">${[['coracao', 'Mãe'], ['balao', 'Pai'], ['mais', 'Lia'], ['seta', 'Você']].map(([f, n], k) => `<i style="--k:${k}"><img src="assets/img/formas/${f}.webp" alt=""><em>${n}</em></i>`).join('')}</span>`, 'A família junta', `Cada convidado paga só ${famPrecoTxt('completo')} por mês`)]).join('');
 }
 
+// o que os blocos de cima não mostram, com as mesmas palavras da oferta do computador (planoVale)
+const OFR_MAIS = { organizacao: [3, 4, 5], investidor: [1, 5], completo: [2, 3] };
+const ofrMais = (id) => { const L = planoVale(id).itens; return `<li class="w mais">${OFR_MAIS[id].map((i) => `<p><b>${esc(L[i][0].replace(/\.$/, ''))}</b><small>${esc(L[i][1])}</small></p>`).join('')}</li>`; };
+
 /* ---------- as cenas ---------- */
 // o celular (só na primeira; desenho escolhido pelo Nathan): em cima o total, com os bancos ao vivo no Investidor e "A custo" no Organizador; embaixo, uma linha por coisa que o app faz. O que o plano não inclui fica apagado, com o cadeado e o nome do plano que abre
 function ofrCelHtml() {
@@ -169,7 +173,7 @@ function ofrPoe(host, fim) {
     q('.ofr-n').textContent = tt ? (naLoja() ? `Depois, ${R$(precoAnual(id))} por ano. Cancele antes e não paga.` : `Depois, ${R$(precoAnual(id))} por ano, se quiser.`) : an ? `${R$(precoAnual(id))} por ano, num pagamento só.` : `${R$(precoPlano(id))} por mês. Cancele quando quiser.`;
     q('.ofr-tag').textContent = tt ? `${CFG.testeDias} dias grátis para testar tudo` : id === 'completo' ? `O Cifrão e o ${primeiroNome()}` : 'O que você destrava';
     const cx = q('.ofr-cx'), tem = ofrRank(id) >= ofrRank('investidor'); cx.classList.toggle('preso', !tem); cx.querySelector(':scope > small').textContent = tem ? 'A mesma conta, em tela inteira.' : 'Seu dinheiro em tela inteira.'; q('.ofr-so > span').textContent = tem ? `Incluso ${id === 'completo' ? 'na' : 'no'} ${nome}` : `A partir do ${nomePlano('investidor')}`;
-    if (novo) { q('.ofr-pts').innerHTML = lista().map((k) => `<button type="button" role="tab" data-aba="${k}" aria-label="${esc(ofrTit(k))}"><i><u></u></i></button>`).join(''); q('.ofr-gn h3').textContent = ofrGanhosTit(id); q('.ofr-gn ul').innerHTML = ofrGanhos(id); ve(); }
+    if (novo) { q('.ofr-pts').innerHTML = lista().map((k) => `<button type="button" role="tab" data-aba="${k}" aria-label="${esc(ofrTit(k))}"><i><u></u></i></button>`).join(''); q('.ofr-gn h3').textContent = ofrGanhosTit(id); q('.ofr-gn ul').innerHTML = ofrGanhos(id) + ofrMais(id); ve(); }
     if (dela && antes !== id) { mexeu = 1; onbSom(abriu ? 'cadeado' : 'cor'); onbVibra(8); rola.scrollTo({ top: 0, behavior: onbCalmo() ? 'auto' : 'smooth' }); vai('planos'); } else if (dela) vai('planos', true); else if (novo && aba) vai(aba);
   };
   setTimeout(ofrLente, 900, q('.ofr-seg'));
