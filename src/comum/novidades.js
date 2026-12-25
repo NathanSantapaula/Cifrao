@@ -85,8 +85,8 @@ function novidadesAbrir(plano, origem, antes) {
       pe.innerHTML = `${bt(`Entrar no meu ${esc(CFG.marca || 'app')}`, 'x')}${bt('Me mostre onde fica cada coisa', 'tour', 'so')}`; onbSom('ok'); return foca();
     }
     const c = C[n - 1], [html, alto, roda, ex] = NV_ARTE[c.k](); pal.innerHTML = `<div class="art" data-k="${c.k}">${html}</div>${ex || c.ex ? '<i class="ex">Exemplo</i>' : ''}`;
+    diz(c.t, esc(c.d)); pe.innerHTML = bt('Continuar', 'vai'); foca(); // antes de medir: o texto decide a altura da cena
     const a = pal.firstElementChild; if (alto) { a.style.height = `${alto}px`; a.style.zoom = Math.min(1.12, pal.clientHeight / alto).toFixed(3); }
-    diz(c.t, esc(c.d)); pe.innerHTML = bt('Continuar', 'vai'); foca();
     if (!calmo) { a.animate([{ opacity: 0, transform: `translateX(${d * 60}px) scale(.94)` }, { opacity: 1, transform: 'none' }], { duration: 760, easing: ONB_CURVA }); a.querySelectorAll('[data-ct]').forEach(ofrConta); }
     if (roda) try { roda(a.querySelector('.cena') || a, (f) => { anda = f; }); } catch (e) { /* sem canvas: fica o desenho parado */ }
   };
