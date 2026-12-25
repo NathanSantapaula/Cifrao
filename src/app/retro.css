@@ -32,9 +32,9 @@
 /* a porta: o texto fica dentro da luz do vão */
 .rv-vao { position: absolute; left: 11%; width: 68%; top: 29%; box-sizing: border-box; padding: 0 12px 0 14px; color: #14206e; } .rv-vao .rv-p { color: #2c3a8e; font-size: 17px; } .rv-t.porta .pe { margin-top: auto; }
 /* a maré: texto no alto quando a água está baixa, dentro dela quando está alta (o motor não mede: a parte de baixo é sempre escura) */
-.rv-t.mar { justify-content: center; padding-bottom: 12vh; } .rv-t.mar .rv-k, .rv-t.mar .rv-n, .rv-t.mar .rv-p { text-shadow: 0 2px 22px rgba(30, 10, 90, .5); }
+.rv-t.mar { justify-content: center; padding-bottom: 12vh; } .rv-t.mar.topo { justify-content: flex-start; } .rv-t.mar.fundo { justify-content: flex-end; padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px)); } .rv-t.mar .rv-k, .rv-t.mar .rv-n, .rv-t.mar .rv-p { text-shadow: 0 2px 22px rgba(30, 10, 90, .5); }
 .rv-eti { position: absolute; font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 10px rgba(4, 8, 50, .6); } .rv-eti b { font-weight: 800; }
-.rv-t[data-k="onde"] { color: #1a1650; } .rv-t[data-k="onde"] .rv-p { max-width: 60%; color: #3a2c5e; text-shadow: none; } .rv-t[data-k="onde"] .rv-p b { color: inherit; }
+.rv-t[data-k="onde"] { color: #1a1650; } .rv-t[data-k="onde"] .rv-h.g { max-width: 58%; } .rv-t[data-k="onde"] .rv-p { max-width: 60%; color: #3a2c5e; text-shadow: none; } .rv-t[data-k="onde"] .rv-p b { color: inherit; }
 .rv-t[data-k="onde"] .rv-eti { color: #fff; }  .rv-t[data-k="onde"] .rv-eti { right: 20px; text-align: right; } .rv-t[data-k="onde"] .e0 { bottom: calc(5% + 24px); } .rv-t[data-k="onde"] .e1 { bottom: 5%; }
 .rv-t[data-k="pesa"] .rv-eti { bottom: 9.5%; width: 40%; text-align: center; } .rv-t[data-k="pesa"] .g0 { left: 4%; opacity: .8; } .rv-t[data-k="pesa"] .g1 { right: 4%; }
 .rv-t.centro { align-items: center; text-align: center; } .rv-p .sobe { color: #8cf7b8; }
