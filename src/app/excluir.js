@@ -3,7 +3,7 @@
    A exclusão continua possível e honesta (LGPD, art. 18, e regra 5.1.1 da Apple): é atrito, nunca bloqueio nem erro de mentira. Conta marcada fica 30 dias guardada (basMarcaExclusao, app.js).
    CSS: .exc em oferta.css, sobre a folha .ofr-ul. */
 'use strict';
-const excPalavra = () => ({ en: 'DELETE', es: 'ELIMINAR' })[(document.documentElement.lang || '').slice(0, 2)] || 'EXCLUIR';
+const excPalavra = () => ({ en: 'DELETE', es: 'ELIMINAR', fr: 'SUPPRIMER', de: 'ENTFERNEN', it: 'ELIMINA' })[(document.documentElement.lang || '').slice(0, 2)] || 'EXCLUIR';
 // o que ela perde: [ícone de OFR_IC, frase]. Os valores são os do plano dela; com o olho fechado, sem valores
 function excPerde() {
   const p = S.profile, st = (S.plan && S.plan.settings) || {}, d = new Date(), L = [], ap = +st.metaAporte || 0;
@@ -15,7 +15,7 @@ function excPerde() {
 }
 function excluirFolha() {
   if (document.querySelector('.exc') || !S.profile) return; const n = obPn({ nome: S.profile.apelido || S.profile.nome || '' }), P = excPerde(), pal = excPalavra(), R$ = brl(precoPlano('organizacao')).replace(/\u00a0/g, ' '), plano = planoAtual(), oferece = plano !== 'organizacao' && !S.isAdmin;
-  const h = document.createElement('div'), forte = (t) => esc(t).replace(/\*(.+?)\*/g, '<b>$1</b>'); h.className = 'ofr exc-h'; h.dataset.glassSkip = '';
+  const h = document.createElement('div'), forte = (t) => esc(trd(t)).replace(/\*(.+?)\*/g, '<b>$1</b>'); h.className = 'ofr exc-h'; h.dataset.glassSkip = '';
   h.innerHTML = `<div class="ofr-ul exc" role="alertdialog" aria-modal="true" aria-labelledby="exc-t"><i class="veu"></i><i class="sir" aria-hidden="true"></i><section><span class="eu" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><i class="alca" aria-hidden="true"></i><h2 id="exc-t" tabindex="-1">${n ? `${esc(n)}, isso` : 'Isso'} seria<br>um erro</h2>
     <div class="exc-1"><p class="exc-p">Some junto com a conta:</p><ul class="exc-l">${P.L.map(([k, t], i) => `<li style="--i:${i}">${ofrIc(k)}<span>${forte(t)}</span></li>`).join('')}</ul>
       ${oferece ? `<button type="button" class="ofr-ok" data-e="fica"><span>Continuar por ${R$}</span>${icn('seta_d')}</button><p class="ofr-n">Por mês, no ${esc(nomePlano('organizacao'))}. Cancele quando quiser.</p>` : '<button type="button" class="ofr-ok" data-e="x"><span>Ficar com a minha conta</span></button>'}

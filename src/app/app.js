@@ -542,7 +542,9 @@ document.addEventListener('click', (e) => { const b = e.target.closest('.bas-fr-
 function basFraseHtml() {
   if (S.basFraseN == null) S.basFraseN = Math.floor(Math.random() * BAS_FRASES.length);
   const [cls, L] = BAS_FRASES[S.basFraseN];
-  return `<h1 class="bas-fr${cls ? ` ${cls}` : ''}">${L.map((l) => `<span class="bas-fr-l">${l.map((t) => (typeof t === 'string' ? esc(t) : basEmo(...t))).join('')}</span>`).join('')}</h1>`;
+  // em outro idioma a frase é traduzida inteira (chave com os versos separados por |): verso a verso ela perderia o sentido
+  const pt = L.flat().filter((t) => typeof t === 'string').map((t) => t.trim()), tr = (window.trd ? trd(pt.join('|')) : '').split('|'); let n = 0; const verso = (t) => { const v = tr[n], o = pt[n++]; return esc(v && tr.length === pt.length ? t.replace(o, v) : t); };
+  return `<h1 class="bas-fr${cls ? ` ${cls}` : ''}">${L.map((l) => `<span class="bas-fr-l">${l.map((t) => (typeof t === 'string' ? verso(t) : basEmo(...t))).join('')}</span>`).join('')}</h1>`;
 }
 // balão de vidro com um ou mais emojis 3D (Fluent Emoji, MIT, em assets/img/emoji)
 const basEmo = (...n) => `<span class="bas-fr-b" aria-hidden="true">${n.map((k) => `<img src="assets/img/emoji/${k}.png" alt="" width="40" height="40">`).join('')}</span>`;
@@ -1032,7 +1034,7 @@ function basIaTela() {
   const MQ = [[['resumo', I.geral, '#3E6BFF'], ['gastos', I.despesas, '#FF7A59'], ['compra', I.cart, '#B06BFF'], ['previsao', I.up, '#2FB57A'], ['fixos', I.rendas, '#F5A623']],
     [['aporte', I.inv, '#2FB57A'], ['carteira', I.cart, '#3E6BFF'], ['proventos', I.pro, '#F5A623'], ['patrimonio', I.up, '#B06BFF'], ['objetivos', I.check, '#FF5A8A']],
     [['dicas', I.chat, '#B06BFF'], ['reserva', I.lock, '#3E6BFF'], ['produto', I.geral, '#2FB57A'], ['divida', I.despesas, '#FF7A59'], ['renda_extra', I.rendas, '#F5A623']]];
-  const iaInv = iaModo() === 'invest'; const chip = ([k, ic1, cor]) => { const q = E.IA_FICHAS[k] || ''; const ic0 = ic1; const w = q.split(' '); return `<button class="bas-iax-ch" data-act="ia-perg" data-q="${esc(q)}" style="--c:${cor}"><span class="bas-iax-chi" aria-hidden="true">${ic0}</span><b>${esc(w.slice(0, 2).join(' '))}</b> <em>${esc(w.slice(2).join(' '))}</em></button>`; };
+  const iaInv = iaModo() === 'invest'; const chip = ([k, ic1, cor]) => { const q = E.IA_FICHAS[k] || ''; const ic0 = ic1; const w = trd(q).split(' '); return `<button class="bas-iax-ch" data-act="ia-perg" data-q="${esc(q)}" style="--c:${cor}"><span class="bas-iax-chi" aria-hidden="true">${ic0}</span><b>${esc(w.slice(0, 2).join(' '))}</b> <em>${esc(w.slice(2).join(' '))}</em></button>`; };
   const nome = String((S.profile && (S.profile.apelido || S.profile.nome)) || '').trim().split(/\s+/)[0];
   const ola = `<div class="bas-iax-ola"><h2>Oi${nome ? `, <span>${esc(nome)}</span>` : ''}</h2><p>Pergunte o que quiser sobre o seu dinheiro.</p></div>
     <div class="bas-iax-mq" role="group" aria-label="Sugestões de perguntas">${MQ.map((r, i) => `<div class="bas-iax-mr${i % 2 ? ' volta' : ''}"><div>${r.map(chip).join('')}${r.map(chip).join('').replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')}</div></div>`).join('')}</div>`;
