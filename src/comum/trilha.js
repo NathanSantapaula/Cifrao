@@ -29,7 +29,9 @@ function trilhaMostrar(T) {
   return E.diasDeConta(p.trilhaEm || p.criadoEm) < 60;
 }
 // a jornada só abre sozinha depois do Face ID, do Tudo pronto e do tour, e com a tela livre
-const trilhaLivre = () => S.screen === 'app' && !!S.profile && !TOUR && !(typeof AB !== 'undefined' && AB) && !S.profile.tourPendente && !S.profile.bvPronto && !document.querySelector('.trj, .bv-fid, .bv-pronto, .ofr-tela, .tst, dialog[open]');
+// conta nova no App que ainda não passou pelo primeiro uso guiado: ele vem antes dos pedidos e do tour
+const trilhaPrimeiro = () => { if (!modoBasico() || !S.profile || S.profile.trilhaAberta || semPlano()) return false; const T = trilhaDados(); return !!T && !T.completa && trilhaMostrar(T); };
+const trilhaLivre = () => S.screen === 'app' && !!S.profile && !TOUR && !(typeof AB !== 'undefined' && AB) && (trilhaPrimeiro() || (!S.profile.tourPendente && !S.profile.bvPronto)) && !document.querySelector('.trj, .bv-fid, .bv-pronto, .ofr-tela, .tst, dialog[open]');
 function trilhaHtml() { return ''; } // o cartão no meio da tela saiu: agora é a pílula e a tela da jornada
 
 // anel de progresso (SVG) usado na pílula e no topo da jornada
@@ -45,7 +47,7 @@ function trilhaSync() {
   el.setAttribute('aria-label', `Primeiros passos: ${T.feitas} de ${T.total}`);
   el.innerHTML = `<span class="trj-pil-a">${trilhaAnel(T.feitas / T.total, 15, 4)}<b>${T.completa ? TRILHA_IC.ok : T.feitas}</b></span><span class="trj-pil-t"><b>${T.completa ? 'Jornada completa' : 'Primeiros passos'}</b><small>${T.completa ? 'Toque para ver' : `${T.feitas} de ${T.total} · ${esc(T.proxima.t.toLowerCase())}`}</small></span>`;
   if (novas.length) { p.trilhaVistas = vistas.concat(novas); touch('profile'); setTimeout(() => trilhaComemora(T.completa), 300); }
-  if (!p.trilhaAberta && !T.completa && trilhaLivre()) setTimeout(() => { if (S.profile !== p || p.trilhaAberta || !trilhaLivre()) return; p.trilhaAberta = true; touch('profile'); if (modoBasico()) guiAbrir(); else trilhaAbrir(); }, 1400);
+  if (!p.trilhaAberta && !T.completa && trilhaLivre()) setTimeout(() => { if (S.profile !== p || p.trilhaAberta || !trilhaLivre()) return; p.trilhaAberta = true; S.chegou = true; touch('profile'); if (modoBasico()) guiAbrir(); else trilhaAbrir(); }, modoBasico() ? 3200 : 1400); // no App, um instante para ela ver o próprio plano
 }
 
 function trilhaComemora(completa) {

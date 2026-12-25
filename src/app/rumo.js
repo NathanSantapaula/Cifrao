@@ -1,4 +1,4 @@
-/* O plano que a pessoa confirmou no cadastro, vivo no Início (widget `plano`): a data da reserva (ou o que ela terá em 10 anos) num caminho que o Cifrão sobe,
+/* O plano que a pessoa confirmou no cadastro, vivo no Início (widget `plano`): a data da reserva, depois a do sonho dela (ou o que terá em 10 anos), num caminho que o Cifrão sobe,
    quanto ainda dá para gastar e quanto falta guardar neste mês. A conta é a mesma do cadastro (E.planoInicial), refeita com o patrimônio de hoje:
    guardou mais, a data chega antes. Só aparece com renda e meta de guardar, no ano de hoje. */
 const RMO_CURVA = [[[8, 82], [86, 88], [112, 44], [178, 46]], [[178, 46], [240, 48], [262, 20], [300, 18]]];
@@ -9,15 +9,17 @@ function rmoPonto(f) { // o ponto do caminho em f (0 a 1), pelo comprimento
 function rmoDados() {
   const p = S.profile, st = S.plan.settings, renda = +p.rendaMensal || 0, meta = +S.C.metaAporteMes[NOW_M] || +st.metaAporte || 0; if (S.year !== NOW_Y || S.pesFiltro || !(renda > 0) || !(meta > 0)) return null;
   const patr = S.C.patrimonio[NOW_M] || 0, P = E.planoInicial({ renda, aporte: meta, patrimonio: patr, retorno: ONB_RET, hoje: { ano: NOW_Y, mes: NOW_M } }), R = P.reserva && P.reserva.meses > 0 ? P.reserva : null, q = ONB_QUERO[(p.focos || [])[0]] || ONB_QUERO.calma;
-  const lim = cvtLim() || P.gastar || 0; return { P, R, q, patr, meta, lim, gasto: S.C.despesas[NOW_M] || 0, guardou: S.C.aplicado[NOW_M] || 0, alvo: R ? R.valor : P.dez };
+  const lim = cvtLim() || P.gastar || 0, quando = (d) => `<em>${MES_LONGO[d.mes].toLowerCase()} de ${d.ano}</em>`, g = objFoco(objAnalise()), s = !R && g && g.previsto && g.status !== 'concluido' && g.meses <= 180 ? g : null; // primeiro a reserva, depois o sonho dela, depois os 10 anos
+  const A = R ? { t: `Sua reserva fica pronta em ${quando(R)}`, tem: patr, alvo: R.valor, img: 'reserva' } : s ? { t: `${esc(objNomeDe(s))}<br>em ${quando(s.previsto)}`, tem: s.saldo, alvo: s.valor, img: s.tipo, id: s.id } : { t: `<em>${brl0(P.dez)}</em> em ${P.anoDez}, ${q[3]}`, tem: patr, alvo: P.dez, img: q[1] };
+  return { A, meta, lim, gasto: S.C.despesas[NOW_M] || 0, guardou: S.C.aplicado[NOW_M] || 0 };
 }
 function rmoHtml() {
-  const D = rmoDados(); if (!D) return ''; const { P, R, q } = D, f = Math.max(.04, Math.min(.93, D.alvo ? D.patr / D.alvo : 0)), [x, y] = rmoPonto(f), resta = D.lim - D.gasto, falta = D.meta - D.guardou;
+  const D = rmoDados(); if (!D) return ''; const { A } = D, f = Math.max(.04, Math.min(.86, A.alvo ? A.tem / A.alvo : 0)), [x, y] = rmoPonto(f), resta = D.lim - D.gasto, falta = D.meta - D.guardou;
   const bloco = (at, ic, t, v, u, cls) => `<button type="button" class="${cls}" ${at}><small>${icn(ic)}${t}</small><b>${v}</b><i style="--u:${Math.max(0, Math.min(100, u * 100)).toFixed(1)}%"></i></button>`;
-  return `<section class="rmo" data-glass-skip><button type="button" class="ir" ${basIr('planejamento')} aria-label="Ver o meu planejamento"><small>Seu plano</small>${I.chev}</button>
-    <h3>${R ? `Sua reserva fica pronta em <em>${MES_LONGO[R.mes].toLowerCase()} de ${R.ano}</em>` : `<em>${brl0(P.dez)}</em> em ${P.anoDez}, ${q[3]}`}</h3>
-    <div class="tr" role="img" aria-label="${esc(`${brl0(D.patr)} de ${brl0(D.alvo)}`)}"><svg viewBox="0 0 320 100" aria-hidden="true"><defs><linearGradient id="rmo-g"><stop offset="0" stop-color="#7fb2ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>${['f', 'v'].map((c) => `<path class="${c}" pathLength="100" d="M8 82C86 88 112 44 178 46S262 20 300 18"${c === 'v' ? ` stroke-dasharray="${(f * 100).toFixed(1)} 200"` : ''}/>`).join('')}</svg>
-      <img src="${onbImg(R ? 'reserva' : q[1])}" alt=""><span class="cif" aria-hidden="true" style="left:${(x / 3.2).toFixed(1)}%;top:${y.toFixed(1)}%">${bvCif('cifrao', '#FFFFFF')}</span><p><b>${brl0(D.patr)}</b> de ${brl0(D.alvo)}</p></div>
+  return `<section class="rmo" data-glass-skip><button type="button" class="ir" ${A.id ? basIr('sonho-det', { id: A.id }) : basIr('planejamento')} aria-label="${A.id ? 'Ver o meu sonho' : 'Ver o meu planejamento'}"><small>Seu plano</small>${I.chev}</button>
+    <h3>${A.t}</h3>
+    <div class="tr" role="img" aria-label="${esc(`${brl0(A.tem)} de ${brl0(A.alvo)}`)}"><svg viewBox="0 0 320 100" aria-hidden="true"><defs><linearGradient id="rmo-g"><stop offset="0" stop-color="#7fb2ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>${['f', 'v'].map((c) => `<path class="${c}" pathLength="100" d="M8 82C86 88 112 44 178 46S262 20 300 18"${c === 'v' ? ` stroke-dasharray="${(f * 100).toFixed(1)} 200"` : ''}/>`).join('')}</svg>
+      <img src="${onbImg(A.img)}" alt=""><span class="cif" aria-hidden="true" style="left:${(x / 3.2).toFixed(1)}%;top:${y.toFixed(1)}%">${bvCif('cifrao', '#FFFFFF')}</span><p><b>${brl0(A.tem)}</b> de ${brl0(A.alvo)}</p></div>
     <div class="dois">${bloco('data-act="bas-aba" data-v="gastos"', 'cartao', resta >= 0 ? 'Dá para gastar' : 'Passou do limite', brl0(Math.abs(resta)), D.lim ? D.gasto / D.lim : 0, resta < 0 ? 'mal' : '')}${bloco(falta > .5 ? basIrInv() : 'data-act="bas-aba" data-v="investir"', falta > .5 ? 'moeda' : 'check', falta > .5 ? 'Falta guardar' : 'Guardado', brl0(falta > .5 ? falta : D.guardou), D.meta ? D.guardou / D.meta : 0, falta > .5 ? '' : 'bom')}</div>
     <p class="nt-l keep">Conta a ${ONB_RET}% ao ano. Não é promessa de rentabilidade.</p></section>`;
 }

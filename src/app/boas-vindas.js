@@ -59,23 +59,21 @@ const BV_TOUR = [
   { s: '.olho', t: 'Tem gente olhando?', d: 'Toque no olho e os valores somem na hora.' },
   { s: '.bas-eu-m', t: 'Este canto é seu', d: 'Plano, cores, metas e segurança ficam aqui.' },
 ];
-// chamada por tourTalvez no App: primeiro a tela Tudo pronto (uma vez), depois o tour
+// a chegada no App, nesta ordem: o plano no Início, o primeiro uso guiado (trilha.js), Face ID e avisos; o tour, só na visita seguinte
 function bvTalvez() {
-  const p = S.profile; if (TOUR || document.querySelector('.bv-pronto')) return;
+  const p = S.profile; if (TOUR || document.querySelector('.bv-pronto, .gui')) return;
+  if (trilhaPrimeiro()) return; // primeiro ela vê o plano e monta o app com o Cifrão; só depois vêm os pedidos
   if (p.bvPronto && !bvFaceVisto()) return bvFace(); // conta nova: primeiro o Face ID (uma vez por aparelho), depois o Tudo pronto
   if (p.bvPronto) return bvPronto();
-  if (!p.tourPendente) return;
+  if (!p.tourPendente || S.chegou) return; // o passeio pelas abas fica para a segunda visita: na primeira, ela já montou o app
   p.tourPendente = false; touch('profile');
   const passos = BV_TOUR.filter((x) => !x.s || tourAlvo(x.s)); if (passos.length >= 2) tourIniciar(passos, 'Começar');
 }
-// depois da conta, um pedido por vez no cartão do onboarding (onbCartaoHtml): os avisos e o que faz o gasto entrar sozinho neste aparelho. O que sai da tela fica por último
+// o pedido dos avisos, no cartão do onboarding (onbCartaoHtml). Banco, extrato e captura são perguntas do primeiro uso guiado (guiado.js): aqui não se repetem
 function bvPedidos() {
-  const P = typeof nativoPl === 'function' ? nativoPl() : null, cap = capPlugin(), pl = anPlat(), L = [], liga = () => { basCf().push = true; touch('profile'); };
+  const P = typeof nativoPl === 'function' ? nativoPl() : null, L = [], liga = () => { basCf().push = true; touch('profile'); };
   const nota = 'Você muda isso quando quiser no Perfil.', nao = 'Agora não';
   if (P || (typeof Notification !== 'undefined' && Notification.permission === 'default')) L.push({ q: ['Posso te', 'avisar?'], t: 'Receber os avisos', d: 'Conta perto de vencer, limite no fim e meta batida.', sim: 'Permitir', nao, nota, nega: () => { S.profile.prefs.avisosNao = true; touch('profile'); }, faz: async () => { try { if (P) { await (P.pedirAvisos ? P.pedirAvisos() : P.lembretes({ itens: [] })); liga(); } else if (await Notification.requestPermission() === 'granted') liga(); } catch (e) { /* o aparelho recusou */ } } });
-  if (temRecurso('open_finance')) L.push({ q: ['Me liga no', 'seu banco.'], t: 'Conectar o banco', d: 'Os gastos entram sozinhos, com valor e loja.', sim: 'Conectar', nao, nota: 'Só leitura. Eu nunca mexo no seu dinheiro.', sai: () => ofAbrir() });
-  else if (cap) L.push({ q: ['Você paga,', 'eu anoto.'], t: 'Ler o aviso do banco', d: 'Comprou, o gasto aparece aqui para você confirmar.', sim: 'Permitir', nao, nota: 'Leio só avisos de compra. Nada sai do celular.', sai: () => { S.anEspera = true; cap.abrirAjustes().catch(() => toast('Abra Ajustes › Notificações › Acesso a notificações e ligue o Cifrão.')); } });
-  else if (pl === 'ios' || pl === 'ios-web') L.push({ q: ['Você paga,', 'eu anoto.'], t: 'Ligar o Apple Pay', d: 'Pagou com o iPhone, o gasto aparece aqui. São 2 minutos, uma vez só.', sim: 'Configurar', nao, nota, sai: () => basAbrir('anotar') });
   return L;
 }
 function bvPronto() {
@@ -89,7 +87,7 @@ function bvPronto() {
 
 /* Face ID (depois do cadastro, antes do Tudo pronto): o ícone flutua em vidro, segue o dedo em qualquer direção e volta com mola.
    No app liga a Proteção ao abrir pela biometria (travaSalvar de nativo.js); no site só explica e segue. Uma vez por aparelho. */
-const bvFaceVisto = () => { try { return !!localStorage.getItem('fp:bvFace') || (typeof travaCfg === 'function' && travaCfg().modo !== 'off'); } catch (e) { return true; } };
+const bvFaceVisto = () => { try { return !(typeof nativoPl === 'function' && nativoPl()) /* no site não há o que ligar */ || !!localStorage.getItem('fp:bvFace') || (typeof travaCfg === 'function' && travaCfg().modo !== 'off'); } catch (e) { return true; } };
 async function bvFace() {
   if (document.querySelector('.bv-fid')) return; const P = typeof nativoPl === 'function' ? nativoPl() : null;
   let bio = { ok: false }; if (P) try { bio = await P.biometriaDisponivel(); } catch (e) { /* sem leitor */ }

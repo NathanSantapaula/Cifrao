@@ -441,7 +441,7 @@ function basSecsInicio() {
   const qFoco = !g && ONB_QUERO[(pr.focos || [])[0]]; // o que ela respondeu no cadastro já vem escolhido
   secs.sonho = `<button class="card bas-sonho" ${g ? basIr('sonhos') : basIr('sonho-novo', qFoco ? { modo: qFoco[1] } : {})}>${g ? `<span class="bas-sonho-l">${objIcone(g, 0)}${basNome(esc(objNomeDe(g)), `${brl0(g.saldo)} de ${brl0(g.valor)}`)}<b class="bas-pct">${pct(g.progresso)}</b></span>${basBarra(g.progresso)}`
     : qFoco ? `<span class="bas-sonho-l"><img class="bas-sonho-o" src="${onbImg(qFoco[1])}" alt="">${basNome(qFoco[2], 'Diga quanto custa e eu dou a data')}${I.chev}</span>`
-    : `<span class="bas-sonho-l"><span class="obj-ic" aria-hidden="true">${icn('estrela_mais')}</span>${basNome('Qual é o seu sonho?', 'Dê um nome e acompanhe quanto falta')}${I.chev}</span>`}</button>`; secs.plano = rmoHtml();
+    : `<span class="bas-sonho-l"><span class="obj-ic" aria-hidden="true">${icn('estrela_mais')}</span>${basNome('Qual é o seu sonho?', 'Dê um nome e acompanhe quanto falta')}${I.chev}</span>`}</button>`; secs.plano = rmoHtml(); if (g && !basOculto('inicio', 'plano') && secs.plano.includes(`data-id="${esc(g.id)}"`) && objLista().length === 1) delete secs.sonho; // o plano já é o sonho dela
   // Dá para investir: uma linha só, com ícone, valor e uma ficha curta do estado (ou o botão Investir); a meta vira só uma barra fina
   const dSit = D.disponivel > 0.005 ? '' : D.sobra > 0.005 ? ['ok', 'Tudo investido'] : !(ent > 0) && !(sai > 0) ? ['', 'Sem dados'] : ['', 'Sem sobra'];
   const dMeta = D.meta > 0 ? Math.min(1, (D.aportado || 0) / D.meta) : null;

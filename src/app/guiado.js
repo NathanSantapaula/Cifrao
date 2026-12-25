@@ -75,7 +75,7 @@ function guiMonta(d, k) {
 // q: passo por onde começar (vazio = o próximo que falta)
 function guiAbrir(q, so) { // so: abre só aquele passo e volta para a tela
  
-  document.querySelector('.gui')?.remove(); const T0 = trilhaDados(), ids = so ? [q] : T0.itens.map((i) => i.id), nome = (S.profile.apelido || S.profile.nome || '').trim().split(' ')[0]; let k = Math.max(0, ids.indexOf(q || (T0.proxima || T0.itens[0]).id)), ocupado = false, foi = false;
+  document.querySelectorAll('.gui, .chega').forEach((x) => x.remove()); const T0 = trilhaDados(), ids = so ? [q] : T0.itens.map((i) => i.id), nome = (S.profile.apelido || S.profile.nome || '').trim().split(' ')[0]; let k = Math.max(0, ids.indexOf(q || (T0.proxima || T0.itens[0]).id)), ocupado = false, foi = false;
   const d = document.createElement('div'); d.id = 'gui'; d.className = 'gui'; d.dataset.glassSkip = ''; d.setAttribute('role', 'dialog'); d.setAttribute('aria-modal', 'true'); d.setAttribute('aria-labelledby', 'gui-t');
   d.innerHTML = `<i class="lz" aria-hidden="true"></i><header><div class="pg" role="progressbar" aria-valuemin="0" aria-valuemax="${ids.length}">${ids.map(() => '<i><u></u></i>').join('')}</div><button type="button" class="x" data-g="x" aria-label="Fechar e continuar depois">${icn('x')}</button></header>
     <div class="eu" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</div><main><h2 id="gui-t"></h2><p class="sb"></p><form class="cp" novalidate></form></main><footer><button type="button" class="ok" data-g="ok"></button><button type="button" class="so" data-g="pula">Pular por enquanto</button></footer>`;

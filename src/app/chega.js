@@ -106,7 +106,7 @@ function chegaNova(n) {
 /* ---------- quando chega ---------- */
 // O aviso espera a tela ficar calma: App aberto numa aba, sem tela empilhada, folha, globo, tour ou trava por cima.
 function chegaLivre() {
-  if (S.screen !== 'app' || !S.profile || !modoBasico() || document.hidden || (S.basPilha || []).length || S.wgEdit || document.querySelector('.chega, .chega-n, .bas-onda, dialog[open], .toast.on')) return false;
+  if (S.chegou || S.screen !== 'app' || !S.profile || !modoBasico() || document.hidden || /* na primeira visita, nada interrompe */ (S.basPilha || []).length || S.wgEdit || document.querySelector('.chega, .chega-n, .bas-onda, dialog[open], .toast.on')) return false;
   const p = document.elementFromPoint(innerWidth / 2, innerHeight * 0.4), q = document.elementFromPoint(innerWidth / 2, 40); return !!(p && q && p.closest('#app') && q.closest('#app'));
 }
 // cada aviso não lido aparece no alto uma vez por dia neste aparelho
