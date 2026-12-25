@@ -9,21 +9,14 @@
 const bvMostra = () => !S.user && ((window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || basTelaPequena());
 const BV_TELAS = [
   { k: 'ab', t: 'O assistente que organiza o seu dinheiro' },
-  { k: 'gastos', t: 'Veja para onde vai cada real', d: 'Anote em segundos, importe o extrato ou conecte o banco. O Cifrão separa por categoria e por cartão.' },
-  { k: 'bancos', t: 'Seus bancos, num lugar só', d: () => `Junte contas e cartões para ver cada real direto no ${CFG.marca}.` },
-  { k: 'sonho', t: 'Seu sonho com data marcada', d: 'Diga o que quer conquistar e quanto consegue guardar. A gente mostra quando você chega lá.' },
-  { k: 'assessor', t: 'Um assessor de verdade', d: () => `${primeiroNome()} acompanha você quando precisar. Sem promessa de rentabilidade, com plano.` },
+  { k: 'anel', t: 'Descubra quanto você *tem de verdade*' },
+  { k: 'bancos', t: 'Seus bancos, *num lugar só*' },
+  { k: 'nota', t: 'Cada gasto *no lugar certo*' },
+  { k: 'conversa', t: () => `O ${primeiroNome()} mostra *onde investir*` }, // a ordem é do Nathan (24/12/2026)
 ];
-// Telas seguintes no mesmo jeito: o Cifrão grande na forma do assunto, com halo, e dois companheiros girando em volta (forma + cor sem repetir).
-const BV_CENA = {
-  gastos: [['moeda', '#FFC83D'], ['cifrao', '#FF5C8A'], ['mais', '#FFB86B']],
-  sonho: [['seta', '#22D67A'], ['coracao', '#FF8A3D'], ['cifrao', '#19C2E6']],
-  assessor: [['balao', '#F9A8D4'], ['cadeado', '#3DDC97'], ['coracao', '#FDE047']] };
-const BV_CORPOS = ['cifrao-FFFFFF', 'moeda-FFC83D', 'cifrao-FF5C8A', 'mais-FFB86B', 'seta-22D67A', 'coracao-FF8A3D', 'cifrao-19C2E6', 'balao-F9A8D4', 'cadeado-3DDC97', 'coracao-FDE047']; // desenhados por scripts/formas3d.js; combinação nova entra lá e aqui
+const BV_CORPOS = ['cifrao-FFFFFF']; // desenhados por scripts/formas3d.js; combinação nova entra lá e aqui
 const bvCorpo = (f, c) => { const k = `${f}-${c.slice(1)}`; return BV_CORPOS.includes(k) ? ` data-corpo="assets/img/formas/corpo-${k}.webp?v=3"` : ''; };
 const bvCif = (f, c) => `<span class="cifrao" data-frente data-sem-aviso data-forma="${f}"${bvCorpo(f, c)} style="--cif-body:${c};--cif-eyes:${c === '#FFFFFF' ? '#000' : '#fff'}"></span>`;
-const bvCena = (k) => { const [h, ...cs] = BV_CENA[k]; return `<div class="bv-cena" aria-hidden="true"><i class="bv-cena-halo"></i>
-  <span class="bv-cena-h">${bvCif(...h)}</span>${cs.map((c, i) => `<span class="bv-cena-c" style="--a:${i * 180}deg">${bvCif(...c)}</span>`).join('')}</div>`; };
 // Google e Apple ficam na folha de Entrar; enquanto o provedor não estiver ligado (CFG.loginSocial), o toque avisa e aponta o e-mail
 const bvSoc = (cls = '', curto) => { const pl = window.Capacitor && window.Capacitor.getPlatform ? window.Capacitor.getPlatform() : 'web'; const on = socProvedores(); if (!on.length) return ''; // nenhum ligado em CFG.loginSocial: botão que não funciona afasta quem ia criar a conta
   const soc = (v, ic, nome) => `<button type="button" class="${cls}" ${on.includes(v) ? `data-act="entrar-com" data-v="${v}"` : `data-bv-breve="${nome}"`}${curto ? ` aria-label="Continuar com ${nome}"` : ''}>${ic}${curto ? '' : 'Continuar com '}${nome}</button>`;
@@ -32,18 +25,12 @@ document.addEventListener('click', (e) => { const b = e.target.closest('[data-bv
 const bvBotao = (t, at) => `<button type="button" class="bv-b" ${at}><span>${t}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h11" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M13 6.6c0-.9 1-1.4 1.700-.8l6 5.400a1.100 1.100 0 0 1 0 1.600l-6 5.400c-.7.6-1.700.1-1.700-.8z" fill="currentColor"/></svg></button>`;
 function bvHtml() {
   const tela = (b, i) => (b.k === 'ab' ? `<section class="bv-tela bv-tela-ab" aria-roledescription="tela" aria-label="1 de ${BV_TELAS.length}">${bvgHtml(b.t)}</section>` : `<section class="bv-tela" aria-roledescription="tela" aria-label="${i + 1} de ${BV_TELAS.length}">
-    ${b.k === 'bancos' ? bvMoedas() : bvCena(b.k)}
-    <h1>${esc(b.t)}</h1><p>${esc(typeof b.d === 'function' ? b.d() : b.d)}</p>${b.k === 'bancos' ? bvPassos() : ''}</section>`);
+    ${BV_CENAS[b.k][0]()}${BV_CENAS[b.k][1]()}<h1>${esc(typeof b.t === 'function' ? b.t() : b.t).replace(/\*(.+)\*/, '<em>$1</em>')}</h1></section>`);
   return `<div class="bv bv-espera">
     <div class="bv-trilho" tabindex="0" aria-label="Apresentação do ${esc(CFG.marca)}">${BV_TELAS.map(tela).join('')}</div>
     <div class="bv-pe"><div class="bv-pontos" aria-hidden="true">${BV_TELAS.map((_, i) => `<i${i ? '' : ' class="on"'}></i>`).join('')}</div>
       ${bvBotao('Continuar', 'data-bv-vai')}<button type="button" class="bv-tem" data-bv-entra>Já tem conta? <b>Entrar</b></button></div><i class="bv-topo" aria-hidden="true"></i><i class="bv-chao" aria-hidden="true"></i></div>`;
 }
-// tela dos bancos: anel de moedas com as logos girando em 3D (as da frente nítidas, as de trás menores e desfocadas)
-// logo como <img> branca (filtro), não máscara: no iPhone a máscara de var(--m) não pintava dentro do anel
-const BV_BANCOS = ['nubank', 'bradesco', 'inter', 'santander', 'caixa', 'btg', 'c6', 'picpay'];
-const bvMoedas = () => `<div class="bv-moedas" aria-hidden="true">${BV_BANCOS.map((id, i) => { const b = instDe(id);
-  return `<span class="bv-moeda" style="--i:${i};--ib:${b[2]}"><span class="bv-mc"><img src="${new URL(`assets/img/inst/${b[6] || id + '.svg'}`, document.baseURI).href}" alt="" style="width:${Math.round(b[5] * 100)}%"></span></span>`; }).join('')}</div>`;
 const bvPassos = () => `<ol class="bv-passos">${[['Escolha suas instituições', 'Marque os bancos e cartões que você usa no dia a dia.'], ['Veja tudo junto', 'Gastos, saldos e faturas organizados num lugar só.']]
   .map(([t, d], i) => `<li><b>${i + 1}</b><span><strong>${t}</strong>${d}</span></li>`).join('')}</ol>`;
 // pontos acompanham o arraste; chamado no drawAll da tela de entrada
@@ -59,6 +46,7 @@ function bvLigar() {
   const entra = pe.querySelector('[data-bv-entra]'); entra.addEventListener('click', () => bvEmailAbrir(entra));
   // só a tela à vista se mexe: as moedas e os Cifrões das outras pesavam na abertura
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('viva', e.isIntersecting)), { root: tr, threshold: .02 }); tr.querySelectorAll('.bv-tela').forEach((el) => io.observe(el));
+  BV_TELAS.forEach((b, i) => { if (BV_CENAS[b.k]) BV_CENAS[b.k][2](tr.children[i].firstElementChild); }); // boas-vindas-cenas.js
   bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => oncPrepara().catch(() => {}), 1200); setTimeout(() => { if (entra.isConnected && !document.hidden && !document.querySelector('.onb')) bvEmailAbrir(entra, true); }, 2600); }, () => {});
 }
 
