@@ -142,10 +142,7 @@ body[data-ui="basico"] input { font-size: max(16px, 1em); } /* sem zoom ao tocar
 .bas-noite-s b { color: var(--bas-noite-ink); font-weight: 600; white-space: nowrap; }
 .bas-noite-s em { font-style: normal; font-weight: 650; } .bas-noite-s em.pos { color: var(--bas-noite-pos); } .bas-noite-s em.neg { color: var(--bas-noite-neg); }
 /* objetivo: cartão sólido sobre o painel (vidro sobre o escuro perderia a leitura) */
-.card.bas-sonho { position: relative; z-index: 2; display: block; width: calc(100% - 24px); margin: -46px 12px 0; padding: 16px 18px; border-radius: 24px; text-align: left; color: inherit; font: inherit; background: var(--surface); box-shadow: var(--spec), var(--shadow-lg); }
-.bas-sonho-l { display: flex; align-items: center; gap: 12px; }
-.bas-sonho-l > svg { width: 18px; height: 18px; color: var(--ink-3); }
-.bas-sonho .bas-bar { margin-top: 12px; height: 8px; }
+
 .bas-ch-f { margin: 24px 4px 10px; }
 .bas-ativ { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .bas-ativ button { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border: 0; border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); color: inherit; font: inherit; text-align: left; -webkit-tap-highlight-color: transparent; transition: transform 120ms var(--ease-out); }
@@ -155,7 +152,7 @@ body[data-ui="basico"] input { font-size: max(16px, 1em); } /* sem zoom ao tocar
 .bas-ini svg { width: 20px; height: 20px; stroke-width: 2; }
 @media (min-width: 600px) { .bas-noite { border-radius: 0 0 36px 36px; } }
 @media (prefers-reduced-motion: reduce) {  .bas-ativ button { transition: none; }  .bas-ativ button:active { transform: none; } }
-@media (prefers-contrast: more) { .bas-ativ button, .card.bas-sonho { box-shadow: inset 0 0 0 1px var(--line-2); } }
+@media (prefers-contrast: more) { .bas-ativ button { box-shadow: inset 0 0 0 1px var(--line-2); } }
 
 .bas-ativ { grid-template-columns: minmax(0, 1fr); }
 .bas-ativ .bas-n { flex: 1; }
@@ -164,7 +161,6 @@ body[data-ui="basico"] input { font-size: max(16px, 1em); } /* sem zoom ao tocar
 .bas-noite-par > * { display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 8px 16px; border: 0; border-radius: var(--r-md); background: rgba(255, 255, 255, .07); color: inherit; font: inherit; }
 .bas-noite-par small { font-size: 12px; color: var(--bas-noite-2); }
 .bas-noite-par b { font-size: 15px; font-weight: 650; font-variant-numeric: tabular-nums; white-space: nowrap; }
-:root[data-theme="oled"] .card.bas-sonho { background: var(--surface-2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), var(--shadow-lg); }
 
 /* ---------- o mesmo painel nas outras abas ---------- */
 .bas-noite-t { margin: 0; font-size: 28px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; color: var(--bas-noite-ink); }
@@ -388,7 +384,7 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 260ms cubic-bezier(.
 /* Início: três pílulas e o cartão do primeiro bloco subindo sobre o painel */
 .bas-noite-par .neg b { color: var(--bas-noite-neg); }
 .bas-noite:not(.sobe) { padding-bottom: 26px; }
-.bas-sec .card.bas-sonho { width: 100%; margin: 14px 0 0; }
+
 .bas-secs.sobe > .bas-sec:first-child { position: relative; z-index: 2; margin: -46px 12px 0; }
 .bas-secs.sobe > .bas-sec:first-child > .card { margin-top: 0; box-shadow: var(--spec), var(--shadow-lg); }
 /* tela do período */
@@ -470,18 +466,14 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 260ms cubic-bezier(.
 .bas-noite .bas-globo-btn svg { width: 20px; height: 20px; }
 /* Meus sonhos: o botão do simulador não cobre mais o texto do sonho */
 /* widgets extras */
-.card.bas-w-globo, .card.bas-w-saude { width: 100%; display: flex; align-items: center; gap: 14px; margin-top: 14px; padding: 16px; border-radius: 22px; color: inherit; font: inherit; text-align: left; }
-.bas-secs.sobe > .bas-sec:first-child > .card.bas-w-globo, .bas-secs.sobe > .bas-sec:first-child > .card.bas-w-saude { margin-top: 0; }
-.bas-w-globo > svg:last-child, .bas-w-saude > svg:last-child { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
-.bas-w-orb { position: relative; width: 52px; height: 52px; flex: none; border-radius: 50%; background: radial-gradient(circle at 34% 28%, #fff, var(--accent) 42%, color-mix(in srgb, var(--accent-2) 75%, #000) 100%); box-shadow: 0 0 22px -2px var(--accent), inset -6px -8px 14px rgba(0, 0, 0, .35); }
-.bas-w-orb::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent); transform: rotateX(70deg); animation: bas-orbita 6s linear infinite; }
+
 @keyframes bas-orbita { to { transform: rotateX(70deg) rotateZ(360deg); } }
-.bas-w-saude .bas-anel-c b { font-size: 20px; font-weight: 750; } .bas-w-saude .bas-n small { white-space: normal; }
+
 /* organizar: alça para arrastar, tirar (−) e colocar (+) */
-@media (prefers-reduced-motion: reduce) { .bas-noite-v.brilha, .bas-w-orb::after { animation: none; } .bas-bt { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-noite-v.brilha { animation: none; } .bas-bt { transition: none; } }
 
 /* ---------- rodada 5: widgets inteligentes, sonhos e a tela do cartão ---------- */
-.card.bas-w-hist, .card.bas-w-aviso, .card.bas-w-ritmo, .card.bas-w-maior { width: 100%; display: block; margin-top: 14px; padding: 16px; border-radius: 24px; color: inherit; font: inherit; text-align: left; }
+.card.bas-w-hist, .card.bas-w-aviso { width: 100%; display: block; margin-top: 14px; padding: 16px; border-radius: 24px; color: inherit; font: inherit; text-align: left; }
 .bas-secs.sobe > .bas-sec:first-child > .card { margin-top: 0; }
 /* patrimônio ano a ano: barras com a do ano atual acesa */
 /* o que o assistente notou */
@@ -492,20 +484,10 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 260ms cubic-bezier(.
 .bas-w-aviso > em { font-style: normal; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: var(--r-pill); background: var(--accent); color: var(--on-accent); }
 .bas-w-aviso > svg:last-child { width: 18px; height: 18px; flex: none; color: var(--ink-3); }
 /* ritmo do mês */
-.bas-w-ritmo .bas-ch small { font-size: 13px; color: var(--ink-2); }
-.bas .bas-w-ritmo svg { display: block; width: 100%; height: 90px; margin: 6px 0 8px; overflow: visible; stroke: none; }
-.bas-w-ritmo-a { fill: color-mix(in srgb, var(--accent) 16%, transparent); }
-.bas-w-ritmo-v { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.bas-w-ritmo-p { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 4 5; vector-effect: non-scaling-stroke; opacity: .7; }
-.bas-w-ritmo.passa .bas-w-ritmo-p { stroke: var(--neg); }
-.bas-w-ritmo-l { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 2 4; vector-effect: non-scaling-stroke; }
+
 /* calendário do mês */
 .bas-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; }
-.bas-cal-s { text-align: center; font-size: 11px; font-weight: 600; color: var(--ink-3); padding-bottom: 2px; }
-.bas-cal-d { aspect-ratio: 1; border: 0; border-radius: 10px; font: inherit; font-size: 12px; font-weight: 600; color: var(--ink-2); background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), color-mix(in srgb, var(--ink) 5%, transparent)); transition: transform 120ms var(--ease-out); }
-.bas-cal-d[style*="--a:0."] { color: var(--ink); } .bas-cal-d.fut { opacity: .45; }
-.bas-cal-d.hoje { box-shadow: inset 0 0 0 2px var(--ink); } .bas-cal-d.sel { transform: scale(1.12); box-shadow: 0 6px 16px -6px var(--accent), inset 0 0 0 2px var(--accent); }
-.bas-cal-sel { font-size: 13px; color: var(--ink-2); }
+
 /* dia da semana que mais gasta */
 .bas-w-sem { display: flex; align-items: flex-end; gap: 8px; height: 100px; }
 .bas-w-sem span { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; }
@@ -532,7 +514,7 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 260ms cubic-bezier(.
 button.bas-cc-c { border: 0; font: inherit; text-align: left; cursor: pointer; transition: transform 140ms var(--ease-out); } button.bas-cc-c:active { transform: scale(.97); }
 .bas-cc-c.bas-cc-big { width: 100%; margin-top: 6px; padding: 20px 22px; border-radius: 24px; }
 .bas-cc-big .bas-cc-v b { font-size: 30px; } .bas-cc-big .bas-cc-n { font-size: 18px; }
-@media (prefers-reduced-motion: reduce) { .bas-cal-d, .bas-sn, button.bas-cc-c { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-sn, button.bas-cc-c { transition: none; } }
 
 /* ---------- rodada 6: investimento, meta e disponível, proventos, alvos, para onde foi, limites e a saúde com o rostinho ---------- */
 /* tela de investimento (como o Novo aporte do SaaS) */
@@ -1833,22 +1815,11 @@ body[data-bas-ia="1"] .tabbar { display: none !important; }
 /* ===== Mês dia a dia, refeito: grade compacta tipo mapa de calor; dias com gasto pintados pela intensidade,
    sem gasto só o número, futuros apagados, hoje com anel; legenda menos → mais ===== */
 .bas-cal { gap: 6px; grid-auto-rows: auto; align-items: center; }
-.bas-cal-s { padding-bottom: 4px; font-size: 12px; }
-.bas-cal-d { position: relative; aspect-ratio: 1; display: grid; place-items: center; padding: 0; line-height: 1; border-radius: 12px; font-size: 13px; font-weight: 600;
-  color: var(--ink-2); background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), var(--surface-2)); box-shadow: none; transition: transform 160ms var(--ease-out); }
-.bas-cal-d[style*="--a:0;"], .bas-cal-d[style$="--a:0"] { background: var(--surface-2); color: var(--ink-3); }
-.bas-cal-d[style*="--a:0.5"], .bas-cal-d[style*="--a:0.6"], .bas-cal-d[style*="--a:0.7"], .bas-cal-d[style*="--a:0.8"], .bas-cal-d[style*="--a:0.9"], .bas-cal-d[style*="--a:1"] { color: #fff; }
-.bas-cal-d.fut { background: transparent !important; color: var(--ink-3); opacity: .5; }
-.bas-cal-d.hoje { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); }
-.bas-cal-d::before, .bas-cal-d::after { display: none !important; }
-.bas-cal-d.sel { transform: scale(1.1); box-shadow: 0 8px 18px -8px var(--accent), 0 0 0 2px var(--accent); }
-.bas-cal-leg { display: flex; align-items: center; justify-content: flex-end; gap: 5px; margin-top: 12px; }
-.bas-cal-leg small { font-size: 12px; color: var(--ink-3); } .bas-cal-leg i { width: 14px; height: 14px; border-radius: 4px; background: color-mix(in srgb, var(--accent) calc(var(--a) * 100%), var(--surface-2)); }
+
 /* ===== Resumo do mês, mais limpo: botões numa linha, a retrospectiva como link e o story menos inclinado ===== */
 .bas-w-res-bts { flex-wrap: nowrap; gap: 8px; } .bas-w-res-bts .bas-sn-bt { min-height: 40px; padding: 0 16px; font-size: 14px; }
 .bas-w-res-s { width: 92px; transform: rotate(4deg); background: linear-gradient(165deg, var(--bas-azul-1), var(--bas-azul-2) 55%, var(--bas-azul-3)) !important; box-shadow: 0 16px 30px -14px color-mix(in srgb, var(--bas-azul-2) 70%, transparent), inset 0 1px 0 rgba(255, 255, 255, .35) !important; }
 /* um estilo antigo dava margem embaixo ao dia de hoje e abria um buraco na grade */
-.bas-cal .bas-cal-d.hoje { margin: 0; }
 
 /* ===== Selo do assistente vivo: aura de luz colorida girando atrás do Cifrão, respirando; pensando, gira mais rápido e solta ondas ===== */
 .bas-iax-orb { position: relative; isolation: isolate; overflow: visible; }
@@ -2085,15 +2056,7 @@ html[data-vt="cc"]::view-transition-group(bas-cc-oficial) { animation-duration: 
 /* a regra antiga girava qualquer svg do selo enquanto pensava, inclusive o Cifrão: ele fica de pé */
 .bas-iax-orb .cifrao svg, .bas-iax:has(.ia-m.dig) .bas-iax-orb .cifrao svg { animation: none !important; transform: none !important; }
 /* ===== Dá para investir, enxuto: ícone, valor e uma ficha de estado numa linha; a meta do mês numa barra fina ===== */
-.card.bas-dp3 { padding: 16px 18px; border-radius: 24px; display: flex; flex-direction: column; gap: 12px; }
-.bas-dp3-l { display: flex; align-items: center; gap: 14px; }
-.bas-dp3-t { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; } .bas-dp3-t small { font-size: 13px; color: var(--ink-3); }
-.bas-dp3-t b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; } .bas-dp3-t b .bas-cent { opacity: .45; font-size: .62em; }
-.bas-dp3-st { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--ink-2); background: var(--surface-2); }
-.bas-dp3-st.ok { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
-.bas-dp3-bt { flex: none; min-height: 38px; padding: 0 18px; border-radius: 999px; font-size: 15px; }
-.bas-dp3-m { height: 6px; border-radius: 999px; overflow: hidden; background: var(--surface-2); } .bas-dp3-m i { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
-.bas-dp3-mt { margin-top: -6px; font-size: 12px; color: var(--ink-3); }
+
 /* ===== Tela do gasto (referência de comprovante): fechar e editar no alto, quem recebeu, valor grande, data, atalhos e detalhes ===== */
 .bas-gv { padding-top: 6px; }
 .bas-gv-h { display: flex; justify-content: space-between; margin-bottom: 22px; }
@@ -2956,53 +2919,36 @@ li.on > .bas-ig-ck { background: var(--accent); box-shadow: 0 4px 10px -4px var(
 @media (prefers-reduced-motion: reduce) {  .bas-hs-a, .bas-hs-l, .bas-hs-d.fim { animation: none; opacity: 1; stroke-dashoffset: 0; } }
 
 /* ===== Patrimônio ano a ano, refeito: linha que sobe, um ponto por ano com o valor curto ===== */
-.card.bas-w-ph { position: relative; width: 100%; display: block; margin-top: 14px; padding: 16px 16px 12px; border-radius: 24px; color: inherit; font: inherit; text-align: left; cursor: pointer; }
-.bas-ph-h { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
-.bas-ph-t { display: grid; gap: 4px; min-width: 0; }
-.bas-ph-t > b { font-size: 16px; font-weight: 700; }
-.bas-ph-t > small { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink-3); }
+
 .bas-ph-c { font-style: normal; padding: 2px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; color: var(--pos); background: var(--pos-soft); } .bas-ph-c.neg { color: var(--neg); background: var(--neg-soft); }
 .bas-ph-ir { flex: none; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .bas-ph-ir svg { width: 15px; height: 15px; }
-.bas-ph-g { position: relative; display: block; height: 116px; margin: 22px 2px 0; }
-.bas .bas-ph-g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bas-ph-g .g0 { stop-color: color-mix(in srgb, var(--accent) 30%, transparent); } .bas-ph-g .g1 { stop-color: color-mix(in srgb, var(--accent) 0%, transparent); }
-.bas-ph-a { opacity: 0; animation: bas-fade 900ms 300ms var(--ease-out) forwards; }
-.bas-ph-l { fill: none; stroke: var(--accent); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 3000; stroke-dashoffset: 3000; filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--accent) 45%, transparent)); animation: bas-hs-tr 1.3s var(--ease-out) forwards; }
+
 .bas-ph-d { position: absolute; font-style: normal; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 2px var(--accent); }
 .bas-ph-d.fim { width: 12px; height: 12px; margin: -6px 0 0 -6px; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent), 0 0 16px var(--accent); }
 .bas-ph-d b { position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .bas-ph-d.ini b { left: -4px; transform: none; } .bas-ph-d.fim b { left: auto; right: -6px; transform: none; color: var(--accent); font-size: 13px; }
-.bas-ph-x { position: relative; display: block; height: 16px; margin: 10px 2px 0; }
-.bas-ph-x span { position: absolute; transform: translateX(-50%); white-space: nowrap; font-size: 12px; font-weight: 600; color: var(--ink-3); } .bas-ph-x span.on { color: var(--ink); }
-@media (prefers-reduced-motion: reduce) { .bas-ph-a, .bas-ph-l { animation: none; opacity: 1; stroke-dashoffset: 0; } }
 
 /* Patrimônio ano a ano, acabamento: luz no canto, ícone, grade fina, fios guia, linha em degradê, valores em pílulas e halo no ponto de agora */
-.card.bas-w-ph { overflow: hidden; isolation: isolate; }
-.bas-ph-h { align-items: center; }
-.bas-ph-t { flex: 1; }
-.bas-ph-gr { stroke: var(--line); stroke-width: 1; stroke-dasharray: 2 5; vector-effect: non-scaling-stroke; }
-.bas-ph-g .l0 { stop-color: color-mix(in srgb, var(--accent) 45%, var(--bas-ciano-2, #5AC8FA)); } .bas-ph-g .l1 { stop-color: var(--accent); }
-.bas-ph-g .g0 { stop-color: color-mix(in srgb, var(--accent) 38%, transparent); }
-.bas-ph-l { stroke: url(#bas-ph-lg); stroke-width: 3; }
+
 .bas-ph-d b { bottom: 13px; padding: 3px 8px; border-radius: 99px; background: var(--surface-2, color-mix(in srgb, var(--ink) 6%, transparent)); box-shadow: 0 2px 8px -4px rgba(0, 0, 0, .3); }
 .bas-ph-d.fim b { color: #fff; background: var(--accent); box-shadow: 0 6px 14px -6px var(--accent); }
 .bas-ph-d.fim::after { content: ""; position: absolute; inset: -6px; border-radius: 50%; border: 2px solid var(--accent); opacity: 0; animation: bas-ph-halo 2.2s ease-out infinite; }
 @keyframes bas-ph-halo { 0% { transform: scale(.6); opacity: .7; } 100% { transform: scale(1.8); opacity: 0; } }
-.bas-ph-x span.on { font-weight: 700; color: var(--accent); }
+
 @media (prefers-reduced-motion: reduce) { .bas-ph-d.fim::after { animation: none; } }
 /* os dois widgets: a setinha num círculo azul claro, no canto de cima à direita */
-.bas-w-ph .bas-ph-ir, .bas-w-ano .bas-ph-ir { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.bas-w-ph .bas-ph-ir svg, .bas-w-ano .bas-ph-ir svg { width: 16px; height: 16px; }
-.bas-w-ph .bas-ph-h { padding-right: 40px; }
+.bas-w-ano .bas-ph-ir { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+.bas-w-ano .bas-ph-ir svg { width: 16px; height: 16px; }
+
 /* Seu ano: as colunas de Proventos; mês que faltou dinheiro em vermelho */
 /* sem a grade e os fios guia; o valor do ano atual no mesmo balão dos outros (pedido do Nathan) */
-.bas-ph-gr { display: none; }
+
 .bas-ph-d.fim b { color: var(--ink-2); background: var(--surface-2, color-mix(in srgb, var(--ink) 6%, transparent)); box-shadow: 0 2px 8px -4px rgba(0, 0, 0, .3); font-size: 12px; }
-.bas-ph-g .g0 { stop-color: var(--accent); stop-opacity: .28; } .bas-ph-g .g1 { stop-color: var(--accent); stop-opacity: 0; }
+
 /* Seu ano (widget): as colunas de Proventos no cartão normal; o mês atual aceso, com o valor num balão */
 /* o preenchimento do gráfico não leva contorno (os ícones do App dão contorno a todo svg) */
-.bas .bas-ph-g svg, .bas-ph-a { stroke: none; }
+
 /* Histórico: o preenchimento sem contorno; Seu ano (widget): sem balão e mais perto do texto */
 .bas .bas-hs-c svg, .bas-hs-a { stroke: none; }
 
@@ -3135,7 +3081,7 @@ body[data-ui="basico"] :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite) .bas-
 .bas-ah6-h [hidden] { display: none; }
 
 /* ===== Início: o cartão do sonho no mesmo vidro dos outros cartões; Dá para investir sem o ícone ===== */
-body[data-ui="basico"] .card.bas-sonho { background: var(--reflexo) padding-box, var(--sheen) padding-box, linear-gradient(var(--glass-strong), var(--glass-strong)) padding-box, var(--rim) border-box !important; box-shadow: var(--spec, none), var(--shadow) !important; }
+
 /* ===== Barra de abas: a lente vira uma bolha de vidro (como no iPhone) ao deslizar, ao segurar e ao arrastar —
    maior que a barra, quase transparente, com borda de luz e reflexo colorido nas bordas; ao parar volta a ser a pílula ===== */
 #tabbar .bas-tabs { overflow: visible; }
@@ -5932,7 +5878,7 @@ html:has(.bas-rol), body:has(.bas-rol) { overflow: hidden; overscroll-behavior: 
 }
 /* Gasto e Entrou este mês no tamanho pequeno: metade da altura (meia largura, mais baixos que o quadrado) */
 .bas-sec.t-p > .card:is(.bas-wg-gm, .bas-wg-en) { aspect-ratio: 1.8 / 1; min-height: 0; justify-content: flex-start; padding: 10px 14px; }
-.bas-sec.t-p > .card:is(.bas-wg-gm, .bas-wg-en) > .bas-wg-t { position: relative; z-index: 1; gap: 1px; }
+
 /* o gráfico vira fundo na metade de baixo, atrás do valor */
 /* o preenchimento do minigráfico não tem contorno (herdava um traço branco que virava uma linha no pé do cartão) */
 .bas-spk .a { stroke: none !important; }
