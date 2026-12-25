@@ -86,7 +86,8 @@ const CIF_GESTOS = (() => {
     /* ---- lâmpada ---- */
     'lampada-acende': gesto(2400, (u, t) => { const p = t > 420 && t < 520 || t > 620; return { ...(t > 620 ? salta(t, [[700, 330, .11]]) : { y: .01 }), ...olha(t < 620 ? .024 : 0, t < 620 ? -.036 : 0), brilho: p ? entre(t, 420, 2000, 60) : 0, ...abre(p ? 1.2 : .95, p ? 1.12 : 1), ...(t > 1400 ? RI : {}) }; }),
     'lampada-pisca': gesto(2100, (u, t) => { const l = sin(t / 120) > 0 ? 1 : 0; return { brilho: l, scaleX: 1 + .04 * l, scaleY: 1 + .04 * l, rotation: .06 * sin(t / 240), ...ri(.9) }; }),
-    'lampada-pensa': gesto(2900, (u, t) => ({ rotation: .13 * sin(t / 560), ...olha(.034 * sin(t / 560), -.032), y: -.01, ...abre(.95, 1.05), ...(t > 2200 ? { ...abre(1.2, 1.12), brilho: 1 } : {}) })),
+    // pensa: três faíscas de ideia, cada uma mais perto, e na quarta acende
+    'lampada-pensa': gesto(3300, (u, t) => { const q = entre(t, 120, 2150, 320), f = .3 * pico(t, 640, 95) + .5 * pico(t, 1210, 95) + .75 * pico(t, 1780, 95), l = sv((t - 2290) / 80) * (1 - sv((t - 3000) / 260)); return { rotation: -.15 * q + .02 * sin(t / 300) * q, x: -.018 * q, scaleY: 1 - .05 * q + .05 * f, scaleX: 1 + .03 * q, brilho: Math.max(f, l), lid: .22 * q * (1 - f), ...(t < 2230 ? olha(.03 * q, -.036 * q) : { ...salta(t, [[2360, 330, .11]], .6), ...(t > 2700 ? RI : abre(1.2, 1.12)) }) }; }),
     'lampada-danca': gesto(2100, (u, t) => { const s = sin(t / 128); return { skew: .13 * s, rotation: -.08 * s, y: -.03 * abs(s), ...RI }; }),
     /* ==== só desta forma: cada gesto conta o que o objeto faz de verdade (o nome começa pela forma; entram sozinhos no sorteio dela, em cifrao.js) ==== */
     /* ---- Cifrão: o corpo é um S ---- */
@@ -198,11 +199,11 @@ const CIF_GESTOS = (() => {
     // o reator falha duas vezes e, na terceira, pega
     'lampada-tentativas': gesto(2900, (u, t) => { const f = .55 * pico(t, 380, 45) + .8 * pico(t, 800, 55) + .35 * pico(t, 920, 30), on = sv((t - 1350) / 70) * (1 - sv((t - 2500) / 300)); return { brilho: Math.max(f, on), y: .012 * f, rotation: .05 * sin(t / 45) * f, ...olha(0, t < 1300 ? -.034 : 0), ...(t > 1350 ? { ...salta(t, [[1420, 340, .1]]), ...(t > 1800 ? RI : abre(1.22, 1.14)) } : { lid: .2 }) }; }),
     // farol: gira devagar e o clarão varre a tela
-    'lampada-farol': gesto(3400, (u, t) => { const a = sin(t / 1000 * PI * .62), c = 1 - abs(a); return { yaw: .95 * a, brilho: .25 + .75 * c * c, y: -.03, scaleX: 1 + .05 * c, scaleY: 1 + .05 * c, ...olha(.03 * a, -.004), ...abre(1.06, 1.05), ...(t > 2900 ? RI : {}) }; }),
+    'lampada-farol': gesto(3400, (u, t) => { const a = sin(t / 1000 * PI * .62), c = 1 - abs(a); return { yaw: .6 * a, brilho: .25 + .75 * c * c, y: -.03, scaleX: 1 + .05 * c, scaleY: 1 + .05 * c, ...olha(.03 * a, -.004), ...abre(1.06, 1.05), ...(t > 2900 ? RI : {}) }; }),
     // sobe três degraus, um mais aceso que o outro, e comemora lá em cima
     'lampada-degraus': gesto(3200, (u, t) => { const n = sv((t - 300) / 170) + sv((t - 760) / 170) + sv((t - 1220) / 170), v = 1 - sv((t - 2300) / 520); return { x: (-.05 + .035 * n) * v * sv(t / 200), y: (.03 - .05 * n) * v - .03 * (pico(t, 385, 60) + pico(t, 845, 60) + pico(t, 1305, 60)), brilho: n / 3 * v, scaleX: 1 + .05 * n / 3 * v, scaleY: 1 + .05 * n / 3 * v, rotation: t > 1500 ? .1 * sin(t / 95) * v : .03 * n, ...(t > 1450 ? RI : { ...olha(.02, -.03), ...abre(1.08, 1.05) }) }; }),
     // lê: os olhos correm a linha, voltam e descem; no fim, entendeu
-    'lampada-le': gesto(3500, (u, t) => { const L1 = t / 760, k = min(2, Math.floor(L1)), p = min(1, (L1 - k) * 1.2), fim = sv((t - 2450) / 150); return { ...olha((-.036 + .072 * p) * (1 - fim), (.004 + .012 * k) * (1 - fim)), pitch: .15 * (1 - fim), scaleX: 1 + .03 * (1 - fim), scaleY: 1 + .03 * (1 - fim), brilho: .35 + .65 * fim, ...(fim > .5 ? { ...salta(t, [[2560, 300, .08]]), ...RI } : { lid: .16 }) }; }),
+    'lampada-le': gesto(3600, (u, t) => { const k = min(2, Math.floor(t / 800)), v = t / 800 - k, p = sv(min(1, v / .82)) - (k < 2 ? sv((v - .82) / .18) : 0), x = -1 + 2 * p, f = sv((t - 2450) / 130), q = 1 - f; return { ...olha(.05 * x * q, (.012 + .014 * k) * q), yaw: .3 * x * q, pitch: (.1 + .06 * k) * q, rotation: .04 * x * q, lid: .16 * q, brilho: .2 * q + f, ...(f > .5 ? { ...salta(t, [[2560, 330, .1]], .7), ...(t > 2880 ? RI : abre(1.18, 1.1)) } : {}) }; }),
     // alguém puxa a cordinha: clique, acende; clique, apaga; clique, fica acesa
     'lampada-cordinha': gesto(3000, (u, t) => { const q = [420, 1080, 1740], d = q.reduce((s, c) => s + pico(t, c, 75), 0), n = q.filter((c) => t > c + 40).length; return { y: .05 * d, scaleY: 1 + .09 * d, scaleX: 1 - .05 * d, brilho: n % 2 ? 1 : 0, ...abre(1 + .14 * d + (n % 2 ? .1 : -.05), 1.05), ...olha(0, .02 * d), ...(n > 2 && t > 2050 ? RI : {}) }; }),
     // pista de dança: gira em torno de si com a luz no compasso
@@ -212,9 +213,9 @@ const CIF_GESTOS = (() => {
     // concorda duas vezes, e cada "sim" dá uma piscada de luz
     'lampada-sim': gesto(2000, (u, t) => { const b = pico(t, 420, 120) + pico(t, 860, 120); return { pitch: .2 * b, y: .018 * b, brilho: b, ...ri(sv((t - 950) / 180)), ...(t < 950 ? abre(1.05) : {}) }; }),
     // ficou na dúvida: inclina, a luz fraqueja e ela olha para a pessoa
-    'lampada-duvida': gesto(2700, (u, t) => { const q = entre(t, 200, 2000, 280); return { rotation: .17 * q, x: .015 * q, brilho: .35 + .2 * sin(t / 70) * q, ...olha(.026 * sin(t / 420) * q, -.02 * q), leftEyeScaleY: 1 + .14 * q, rightEyeScaleY: 1 - .14 * q }; }),
+    'lampada-duvida': gesto(3100, (u, t) => { const a = entre(t, 140, 900, 220), b = entre(t, 1080, 1880, 220), o = pico(t, 2230, 120), f = max(0, sin(t / 48)) * (pico(t, 560, 170) + pico(t, 1480, 170)); return { rotation: .2 * a - .2 * b, x: .03 * a - .03 * b, y: .012 * (a + b) - .035 * o, scaleY: 1 - .03 * (a + b) + .07 * o, scaleX: 1 + .02 * (a + b) - .04 * o, brilho: .55 * f + .5 * sv((t - 2230) / 200) * (1 - sv((t - 2800) / 250)), ...olha(.034 * a - .034 * b, -.03 * (a + b)), leftEyeScaleY: 1 + .16 * a - .2 * b, rightEyeScaleY: 1 - .2 * a + .16 * b, ...ri(.9 * sv((t - 2150) / 160)) }; }),
     // três pulinhos, um clarão a cada pouso
-    'lampada-pulinhos': gesto(2400, (u, t) => { const L = [[220, 330, .1], [730, 330, .12], [1240, 380, .15]], c = L.reduce((s, [a, d]) => s + pico(t, a + d + 40, 85), 0); return { ...salta(t, L), brilho: .15 + .85 * c, rotation: .08 * sin(t / 160), ...RI }; }),
+    'lampada-pulinhos': gesto(2400, (u, t) => { const L = [[220, 330, .1], [730, 330, .12], [1240, 380, .15]], c = L.reduce((s, [a, d]) => s + pico(t, a + d + 40, 85), 0); return { ...salta(t, L, .5), brilho: .1 + .9 * min(1, c), rotation: .09 * sin(t / 160), ...RI }; }),
     // cumprimenta: tomba para o lado, pisca um olho e a luz pisca junto
     'lampada-aceno': gesto(2200, (u, t) => { const q = entre(t, 180, 1500, 240), p = entre(t, 620, 1000, 80); return { rotation: -.18 * q + .03 * sin(t / 90) * q, x: -.02 * q, rightWink: p, brilho: .4 + .6 * (1 - p), ...(t > 1050 ? RI : abre(1.08, 1.05)) }; }),
   });
