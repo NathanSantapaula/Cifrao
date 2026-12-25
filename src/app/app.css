@@ -6741,3 +6741,10 @@ body[data-ui="basico"] .wg-sw input:checked + span { background: var(--bas-tom-1
 :root:root body :is(.bas-gt-bg, .bas-noite) :is(.bas-topo, .bas-nav) :is(.olho, .bell, .bas-circ, .eu-f)[data-glass-ready] { --vr: 20px; background: linear-gradient(155deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, .05) 48%, rgba(255, 255, 255, .11)) !important; }
 :root:root body :is(.bas-gt-bg, .bas-noite) :is(.bas-topo, .bas-nav) .eu-f[data-glass-ready] { --vr: 22px; }
 :root:root body :is(.bas-gt-bg, .bas-noite) :is(.bas-topo, .bas-nav) :is(.olho, .bell, .bas-circ, .eu-f)[data-glass-ready] > canvas { -webkit-mask: radial-gradient(circle at 50% calc(10px + var(--vr)), transparent calc(var(--vr) - 6px), #000 calc(var(--vr) - 1px)); mask: radial-gradient(circle at 50% calc(10px + var(--vr)), transparent calc(var(--vr) - 6px), #000 calc(var(--vr) - 1px)); }
+/* janela no celular: a coluna nunca passa da tela (a tabela do relatório alargava a ficha do cliente) e quem é largo rola no próprio espaço */
+#modal .mbody { grid-template-columns: minmax(0, 1fr); }
+@media screen and (max-width: 640px) {
+  #modal .rel { padding-inline: 0; } #modal .rel-sec > div:has(> .rel-tbl) { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-inline: -4px; padding-inline: 4px; } #modal .rel-tbl { min-width: 520px; }
+  #modal .rel-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; } #modal .rel-grid > * { padding: 12px; } #modal .rel-grid b { font-size: 17px; }
+  #modal .rec-row { grid-template-columns: minmax(0, 1fr) 76px auto; } #modal .rec-row [data-rec="classe"] { grid-column: 1 / -1; grid-row: 2; }
+}

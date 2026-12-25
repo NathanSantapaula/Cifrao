@@ -17,6 +17,12 @@ const csp = le('index.html').match(/Content-Security-Policy" content="([^"]+)"/)
 const sem = hosts.filter((x) => !DONO[x] || !quem.includes(DONO[x])); ok(hosts.length > 5 && !sem.length, 'todo endereço liberado na página está na política' + (sem.length ? ': falta ' + sem.join(', ') : ''));
 ok(/generativelanguage\.googleapis\.com/.test(le('supabase/functions/assistente/index.ts')) && quem.includes('gemini'), 'a IA que a função usa é a que a política diz');
 ok(/iaTemNuvem\(\) && iaPermLigada\(\)/.test(le('src/assistente/assistente.js')), 'a IA de fora só recebe com a permissão');
+// código engolido por // na mesma linha (já quebrou sete telas): o que vem depois do comentário não pode ser instrução que o Node entende
+const vm = require('vm'); const fsC = require('fs'); const engolido = [];
+const varre = (d) => fsC.readdirSync(d, { withFileTypes: true }).forEach((f) => { const p = d + '/' + f.name; if (f.isDirectory()) return varre(p); if (!/\.js$/.test(p) || /liquid-glass\.js|onda-lib/.test(p)) return;
+  fsC.readFileSync(p, 'utf8').split(/\r?\n/).forEach((l, n) => { const m = l.match(/\S.*?[;{}] \/\/ (.*;)\s*$/); if (!m) return;
+    const ps = m[1].split(/(?<=\s)(?=(?:const|let|if|return|for|await) |[\w$.]+\()/); for (let i = 0; i < ps.length; i++) { const c = ps.slice(i).join(''); if (c.length < 12 || !/[=(]/.test(c)) continue; try { new vm.Script(`(async()=>{${c}\n})`); engolido.push(p + ':' + (n + 1)); break; } catch (e) { /* é texto mesmo */ } } }); });
+varre(require('path').join(__dirname, '../src')); ok(!engolido.length, 'nenhum código depois de // na mesma linha' + (engolido.length ? ': ' + engolido.join(', ') : ''));
 // traduções: mesma quantidade de textos nos três idiomas e nenhuma letra trocada por "?" (já aconteceu com os acentos)
 const I18 = ['pt', 'en', 'es'].map((l) => JSON.parse(le(`assets/i18n/${l}.json`))); const quebrado = I18.flat().filter((x) => /\p{L}\?\p{L}|(^| )\?\p{L}| \? /u.test(x));
 ok(I18.every((x) => x.length === I18[0].length) && !quebrado.length, 'traduções alinhadas e com os acentos inteiros' + (quebrado.length ? ': ' + quebrado.slice(0, 3).join(' | ') : ''));
