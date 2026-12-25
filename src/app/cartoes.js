@@ -13,7 +13,7 @@ const CCR_ANTIGO = { black: ['mate', '#101114', 'simbolo'], metal: ['aco', '#BFC
   fosco: ['mate', '#101114', 'liso'], ouro: ['aco', '#C9A255', 'liso'], platina: ['aco', '#ECEEF2', 'liso'], aurora: ['perola', '#3B3F47', 'simbolo'] };
 // usado também na tela do Open Finance (importar.js)
 const CC_CHIP = '<svg class="bas-cr-chip" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 9.5h12M0 20.5h12M28 9.5h12M28 20.5h12M20 0v6M20 24v6M12 6h16v18H12z"/></svg>';
-const CCR_GUARDA = 'cifrao-cartoes-5'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
+const CCR_GUARDA = 'cifrao-cartoes-6'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
 const CCR = { img: new Map(), logo: new Map(), fila: [], roda: false, aba: 'prontos' };
 
 const ccrRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -75,21 +75,26 @@ function ccrMarca(x, m, sigla, cx, cy, w, h, cor) {
 }
 // a arte em alturas: branco = para cima, preto = gravado; cinza médio = a superfície
 function ccrArte(st, W, H, logo, sigla) {
-  const c = ccrTela(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#808080'; x.fillRect(0, 0, W, H); const u = W / 880;
-  if (st.a === 'simbolo') { x.save(); x.translate(W * .735, H * .5); if (st.k === 'xp') ccrMarca(x, logo, sigla, 0, 0, H * .8, H * .8, '#c4c4c4'); else { x.rotate(-.12); ccrMarca(x, logo, sigla, 0, 0, W * .74, H * 1.12, '#c4c4c4'); } /* o quadrado da XP aparece inteiro */ x.restore(); }
+  const c = ccrTela(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#808080'; x.fillRect(0, 0, W, H); const u = W / 880; let amp = 0;
+  if (st.a === 'simbolo') { x.save(); const vezes = (w, h) => { amp = logo ? Math.min(w / logo.naturalWidth, h / logo.naturalHeight) : 0; }, pr = logo ? logo.naturalWidth / logo.naturalHeight : 2;
+    if (st.k === 'xp') { vezes(H * .64, H * .64); ccrMarca(x, logo, sigla, W * .745, H * .42, H * .64, H * .64, '#c4c4c4'); } // o quadrado da XP aparece inteiro, acima da bandeira
+    else if (pr > 1.45) { const h = H * (pr > 3 ? 1.25 : 1.5); x.translate(W * .43, H * .54); x.rotate(-.12); vezes(h * pr, h); ccrMarca(x, logo, sigla, h * pr / 2, 0, h * pr, h, '#c4c4c4'); } // nome escrito: só o começo dele, enorme, para virar desenho e não uma palavra cortada
+    else { x.translate(W * .75, H * .52); x.rotate(-.12); vezes(W * .84, H * 1.3); ccrMarca(x, logo, sigla, 0, 0, W * .84, H * 1.3, '#c4c4c4'); } x.restore(); }
   else if (st.a === 'curvas') { // curvas de nível, como num mapa
     x.lineWidth = 1.7 * u; x.strokeStyle = '#4a4a4a'; x.lineJoin = 'round';
     for (let i = 0; i < 26; i++) { x.beginPath(); for (let k = 0; k <= 120; k++) { const t = k / 120 * Math.PI * 2, r = (24 + i * 27) * u; const f = r * (1 + .17 * Math.sin(t * 2 + i * .13 + .6) + .1 * Math.sin(t * 3 - i * .17) + .05 * Math.sin(t * 5 + i * .3)); x[k ? 'lineTo' : 'moveTo'](W * .78 + Math.cos(t) * f * 1.25, H * .36 + Math.sin(t) * f); } x.closePath(); x.stroke(); } }
   else if (st.a === 'cedula') { // rosácea de papel-moeda
     x.lineWidth = 1.15 * u; x.strokeStyle = '#505050';
     [[.8, .5, 250, 34, 9, .2], [.8, .5, 128, 22, 12, .24]].forEach(([cx, cy, R, n, p, amp]) => { for (let j = 0; j < n; j++) { x.beginPath(); for (let k = 0; k <= 240; k++) { const t = k / 240 * Math.PI * 2, r = R * u * (.74 + amp * Math.cos(p * t + j / n * Math.PI * 2)); x[k ? 'lineTo' : 'moveTo'](W * cx + Math.cos(t) * r, H * cy + Math.sin(t) * r); } x.stroke(); } });
-    x.strokeStyle = '#606060'; for (let j = 0; j < 9; j++) { x.beginPath(); for (let k = 0; k <= 200; k++) { const z = k / 200 * W; x[k ? 'lineTo' : 'moveTo'](z, H * .5 + Math.sin(z / W * Math.PI * 7 + j * .35) * (34 + j * 5) * u); } x.stroke(); } }
+    x.strokeStyle = '#606060'; for (let j = 0; j < 9; j++) { x.beginPath(); for (let k = 0; k <= 200; k++) { const z = W * (.3 + k / 200 * .7); x[k ? 'lineTo' : 'moveTo'](z, H * .5 + Math.sin(z / W * Math.PI * 7 + j * .35) * (34 + j * 5) * u); } x.stroke(); } }
   else if (st.a === 'cifrao') { x.save(); const e = H * 1.02 / 1000; x.translate(W * .735 - 500 * e, H * .53 - 510 * e); x.scale(e, e); const F = window.Cifrao && Cifrao.contorno; if (F) { x.fillStyle = '#c8c8c8'; x.fill(new Path2D(F.d)); const o = F.olho; x.fillStyle = '#585858'; [[o[0], o[1]], [o[2], o[3]]].forEach(([a, b]) => { x.beginPath(); x.ellipse(a, b, 27, 47, (o[4] || 0) * Math.PI / 180, 0, 7); x.fill(); }); } x.restore(); }
   else if (st.a === 'ceu') { const C = BAS_CEU[2], px = (p) => [W * .5 + p[0] / 100 * W * .44, H * .06 + p[1] / 100 * H * .88], R = ccrSorte(71);
     for (let i = 0; i < 150; i++) { x.fillStyle = `rgba(230,230,230,${.25 + R() * .5})`; x.beginPath(); x.arc(R() * W, R() * H, (.7 + R() * 1.5) * u, 0, 7); x.fill(); }
     x.strokeStyle = '#a8a8a8'; x.lineWidth = 1.8 * u; C.l.forEach(([a, b]) => { x.beginPath(); x.moveTo(...px(C.e[a])); x.lineTo(...px(C.e[b])); x.stroke(); });
     C.e.forEach((p) => { const [a, b] = px(p), r = p[2] * 5.2 * u; x.fillStyle = '#ffffff'; x.beginPath(); for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * .36 : r; x[i ? 'lineTo' : 'moveTo'](a + Math.cos(t) * q, b + Math.sin(t) * q); } x.fill(); }); }
-  const d = x.getImageData(0, 0, W, H).data, a = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = (d[i * 4] - 128) / 127; return a;
+  const d = x.getImageData(0, 0, W, H).data, a = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = (d[i * 4] - 128) / 127;
+  if (amp > .8) { const r = Math.max(1, Math.round(amp * 1.1)), b = ccrBorra(ccrBorra(a, W, H, r), W, H, r), k = 1 + r * .9; for (let i = 0; i < a.length; i++) a[i] = Math.max(0, Math.min(.535, (b[i] - .2675) * k + .2675)); } // logo ampliada: desfoca e corta de novo, para a borda sair lisa
+  return a;
 }
 // lapidado: triângulos planos, cada um com a sua inclinação
 function ccrFacetas(W, H) {

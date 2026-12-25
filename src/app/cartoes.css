@@ -5,6 +5,8 @@
 :root { --rv: 5.9% / 3.72%; --rd: 3.72% / 5.9%; }
 html body .bas-cc-c.bas-cc-mini.bas-cr.ccr { border-radius: var(--rv) !important; }
 html body .bas-rol-f:not(.bas-rol-novo) { border-radius: var(--rd); }
+/* o convite para adicionar só aparece quando chega à frente: atrás, a frase saía cortada por baixo do cartão */
+.bas-rol-novo > * { transition: opacity 200ms; } .bas-rol-i:not(.frente) .bas-rol-novo > * { opacity: 0; }
 .bas-cc-c.bas-cc-mini.bas-cr.ccr { background: none; box-shadow: 0 26px 44px -22px rgba(0, 0, 0, .62), 0 6px 14px -8px rgba(0, 0, 0, .4); }
 .bas-cc-c.bas-cr.ccr::after, .bas-cc-c.bas-cr.ccr::before { display: none; }
 .bas-cr.ccr .bas-cr-in { border-radius: var(--rd); }

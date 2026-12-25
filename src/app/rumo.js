@@ -17,8 +17,8 @@ function rmoDados() {
 function rmoHtml() {
   const D = rmoDados(); if (!D) return ''; const { A } = D, f = Math.max(.05, Math.min(.74, A.alvo ? A.tem / A.alvo * .74 : 0)), [x, y] = rmoPonto(f), resta = D.lim - D.gasto;
   return `<button type="button" class="rmo" data-glass-skip ${A.id ? basIr('sonho-det', { id: A.id }) : basIr('planejamento')} aria-label="Seu plano. ${esc(A.t.replace(/<[^>]+>/g, ' '))}: ${esc(`${brl0(A.tem)} de ${brl0(A.alvo)}`)}">
-    <span class="tx"><h3>${A.t}</h3><small><b>${brl0(A.tem)}</b> de ${brl0(A.alvo)}</small><em class="${resta < 0 ? 'mal' : ''}">${resta >= 0 ? `Dá para gastar ${brl0(resta)}` : `Passou ${brl0(-resta)} do limite`}</em></span>
-    <span class="tr" aria-hidden="true"><svg viewBox="0 0 140 78"><defs><linearGradient id="rmo-g"><stop offset="0" stop-color="#7fb2ff"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>${['f', 'v'].map((c) => `<path class="${c}" pathLength="100" d="M6 68C40 70 50 46 78 44S112 24 134 22"${c === 'v' ? ` stroke-dasharray="${(f * 100).toFixed(1)} 200"` : ''}/>`).join('')}</svg>
+    <span class="tx"><h3>${A.t}</h3><small><b>${wdCurto(A.tem)}</b> de ${wdCurto(A.alvo)}</small><em class="${resta < 0 ? 'mal' : ''}">${resta >= 0 ? `Dá para gastar ${brl0(resta)}` : `Passou ${brl0(-resta)} do limite`}</em></span>
+    <span class="tr" aria-hidden="true"><svg viewBox="0 0 140 78"><defs><linearGradient id="rmo-g"><stop offset="0"/><stop offset="1" stop-color="#fff"/></linearGradient></defs>${['f', 'v'].map((c) => `<path class="${c}" pathLength="100" d="M6 68C40 70 50 46 78 44S112 24 134 22"${c === 'v' ? ` stroke-dasharray="${(f * 100).toFixed(1)} 200"` : ''}/>`).join('')}</svg>
       <img src="${onbImg(A.img)}" alt=""><span class="cif" style="left:${(x / 1.4).toFixed(1)}%;top:${(y / .78).toFixed(1)}%">${bvCif('cifrao', '#FFFFFF')}</span></span>
     <i class="nt-l keep">Conta a ${ONB_RET}% ao ano, sem promessa de rentabilidade.</i></button>`;
 }
