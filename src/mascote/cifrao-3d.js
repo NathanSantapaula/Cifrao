@@ -252,6 +252,6 @@ const Cif3D = (() => {
       a.b3.raiz.visible = true; R.setViewport(x, LADO - y - m, m, m); R.setScissor(x, LADO - y - m, m, m); R.render(cena, cam); a.b3.raiz.visible = false; L.push([a, x, y, m]); x += m; alt = Math.max(alt, m); }
     copia(L);
   }
-  return { prepara, veste, pinta, FINO, carrega: (n, t) => { T = T || t; return carrega(n); }, tem: (n) => !!(malhas[n] && malhas[n].g), campo: (n) => T && campo(n), solta(a) { sujos.delete(a); a.nm = 0; if (a.b3) { a.b3.fim(); a.b3 = null; a.cores3 = ''; } }, boneco: (t, a, corpo, olho) => { T = T || t; return boneco(a, corpo, olho, false); }, get lado() { return LADO; } };
+  return { prepara, veste, pinta, FINO, pele: (cor) => pele(cor), carrega: (n, t) => { T = T || t; return carrega(n); }, tem: (n) => !!(malhas[n] && malhas[n].g), campo: (n) => T && campo(n), solta(a) { sujos.delete(a); a.nm = 0; if (a.b3) { a.b3.fim(); a.b3 = null; a.cores3 = ''; } }, boneco: (t, a, corpo, olho) => { T = T || t; return boneco(a, corpo, olho, false); }, get lado() { return LADO; } };
 })();
 window.Cif3D = Cif3D;
