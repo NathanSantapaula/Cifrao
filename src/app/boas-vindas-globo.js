@@ -12,7 +12,7 @@ let BVG = null;
 let bvgVisto = false; // já tocou nesta visita: voltar do cadastro mostra a cena pronta
 // forma, cor, x (fração da largura), y (fração entre o logo e o globo), tamanho (fração da largura), lado por onde sai do globo
 const BVG_FORMAS = [['moeda', '#FFC31F', .25, .2, .17, -1], ['coracao', '#FF3D7F', .86, .38, .175, 1], ['cadeado', '#8B5CF6', .13, .57, .165, -1],
-  ['mais', '#00B8D9', .66, .09, .17, 1], ['balao', '#16C47F', .25, .95, .165, -1], ['seta', '#FF7A1A', .8, .84, .175, 1]];
+  ['estrela', '#00B8D9', .66, .09, .17, 1], ['balao', '#16C47F', .25, .95, .165, -1], ['seta', '#FF7A1A', .8, .84, .175, 1]];
 const BVG_T = { salta: .95, sobe: .4, cai: .32, passo: .1, dur: 1.4 }; // segundos: salto, subida, queda, intervalo entre as formas, chegada de cada uma
 BVG_T.pousa = BVG_T.salta + BVG_T.sobe + BVG_T.cai; BVG_T.forma = BVG_T.pousa + .04;
 const BVG_FIM = BVG_T.forma + BVG_T.passo * (BVG_FORMAS.length - 1) + BVG_T.dur;

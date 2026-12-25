@@ -86,12 +86,12 @@ function barraLente(tb, bar, t) {
   const motor = OndaLib.motor(), cv = document.createElement('canvas'), cx = cv.getContext('2d'); if (!motor || !cx) return null;
   cv.setAttribute('aria-hidden', 'true'); cv.style.cssText = 'position:absolute;z-index:30;max-width:none;pointer-events:none;width:0;height:0'; bar.prepend(cv);
   const abas = () => [...bar.querySelectorAll('button')], qual = () => abas().indexOf(t.escolhido()), LADO = 32;
-  let mov = null, f = null, raio = null, foto = 0, fotoCh = '', texto = 'white', cor = [0, 0, 0], pista = [1, 1, 1], avisou = false, ensaio = 0, viz = null, alt = 46;
+  let mov = null, f = null, raio = null, foto = 0, fotoCh = '', tons = [], cor = [0, 0, 0], pista = [1, 1, 1], avisou = false, ensaio = 0, viz = null, alt = 46;
   // medidas no tamanho de layout da barra (sem o encolher da rolagem nem o inchar)
   const mede = () => { const bt = abas(), sel = t.escolhido(), marca = sel && t.marca(sel); if (!marca || !marca.offsetWidth || !marca.offsetHeight) return null;
     const r = bar.getBoundingClientRect(), k = r.width / bar.offsetWidth || 1, larguras = marca !== sel; alt = marca.offsetHeight;
     return { w: bar.offsetWidth, h: bar.offsetHeight, m: alt, abas: bt.map((b) => { const q = b.getBoundingClientRect(); return { x: (q.left + q.width / 2 - r.left) / k, w: larguras ? marca.offsetWidth : q.width / k, toque: q.width / k + 2 }; }) }; };
-  const aponta = () => { const sel = t.escolhido(), marca = t.marca(sel), c = t.cores(), rgb = (v) => motor.resolveColor(v).slice(0, 3); cor = rgb(c.cor); pista = rgb(c.pista); texto = c.texto; const q = OndaLib.raio(marca, marca.offsetWidth, marca.offsetHeight); raio = q >= Math.min(marca.offsetWidth, marca.offsetHeight) / 2 - .5 ? null : q; foto++; };
+  const aponta = () => { const sel = t.escolhido(), marca = t.marca(sel), c = t.cores(), rgb = (v) => motor.resolveColor(v).slice(0, 3); cor = rgb(c.cor); pista = rgb(c.pista); tons = c.tons; const q = OndaLib.raio(marca, marca.offsetWidth, marca.offsetHeight); raio = q >= Math.min(marca.offsetWidth, marca.offsetHeight) / 2 - .5 ? null : q; foto++; };
   // a barra é esticada por `transform` (scale e translate têm transição no CSS, do encolher ao rolar). O Cifrão ao lado é só empurrado e a caixa de inserir fica parada: nenhum dos dois deforma
   const estica = (b) => {
     if (!viz) { const c = getComputedStyle(tb), [ox, oy] = c.transformOrigin.split(' ').map(parseFloat), W = tb.offsetWidth, H = tb.offsetHeight;
@@ -115,8 +115,10 @@ function barraLente(tb, bar, t) {
       const hx = f.w / 2, hy = f.h / 2, r = raio === null ? 999 : Math.min(raio, hx, hy), q = bar.getBoundingClientRect(), W = bar.offsetWidth, H = bar.offsetHeight, bis = mix(33.6, 62 * C);
       return { left: -LADO, top: -sob, width: W + 2 * LADO, height: H + sob + des, unit: un, cx: LADO + f.x, cy: sob + H / 2, hx, hy, radius: r, bodyX: 0, bevel: raio === null ? bis : Math.min(bis, r / un * 1.2), band: raio === null ? undefined : bis * .35,
         shadow: .12 * mix(.55, 1), shadowSoftness: 34 * C * mix(.6, 1), shadowOffset: 22 * C * mix(.5, 1), strength: D, color: cor, surface: pista, edgeClear: 0,
-        refraction: { paint(tras, frente) { const ch = [foto, texto, W, H, sob, des, devicePixelRatio, 'glassTraveling' in bar.dataset].join(); if (ch === fotoCh) return false; fotoCh = ch;
-          tras.translate(LADO, sob); frente.translate(LADO, sob); tras.save(); t.fundo(tras, W, H); tras.restore(); OndaLib.pinta(tras, frente, bar, texto, () => texto, () => { foto++; ve.dirty = true; motor.wake(); }, t.escolhido()); },
+        refraction: { paint(tras, frente) { const ch = [foto, tons, W, H, sob, des, devicePixelRatio, 'glassTraveling' in bar.dataset].join(); if (ch === fotoCh) return false; fotoCh = ch;
+          tras.translate(LADO, sob); frente.translate(LADO, sob); tras.save(); t.fundo(tras, W, H); tras.restore(); const denovo = () => { foto++; ve.dirty = true; motor.wake(); };
+          // cada aba passa pela lente na cor dela (a da página ainda é a da aba de onde se saiu)
+          abas().forEach((b, i) => { const r = b.getBoundingClientRect(), z = q.width / W || 1; for (const x of [tras, frente]) { x.save(); x.translate((r.left - q.left) / z, (r.top - q.top) / z); } OndaLib.pinta(tras, frente, b, tons[i], () => tons[i], denovo, b); tras.restore(); frente.restore(); }); },
           refract: mix(6, 25) * C * mix(.06, 1), magnify: ABA_LEI.aumenta * f.alto, dispersion: .07 * D, blurCenter: 0, blurEdge: .8, frost: 1 - D },
         cursorLight: true, pointerLight: true, screenX: q.left + f.x * q.width / W, screenY: q.top + q.height / 2 }; },
     drawn() { if (ensaio || !f || 'glassMoving' in bar.dataset) return; bar.dataset.glassMoving = ''; },

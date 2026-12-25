@@ -157,7 +157,7 @@ function notifRosto(n) {
 const notifIcone = (n) => { const r = notifRosto(n); return `<span class="nt-ic" style="--c1:${r.cor[0]};--c2:${r.cor[1]}" aria-hidden="true">${r.ic}</span>`; };
 const notifBarra = (n) => { const r = notifRosto(n); return r.f == null ? '' : `<span class="nt-bar" style="--c1:${r.cor[0]};--c2:${r.cor[1]};--f:${r.f.toFixed(3)}" aria-hidden="true"><i></i></span>`; };
 // valores e percentuais em destaque no meio do texto
-const notifTexto = (t) => esc(t || '').replace(/R\$\s?[\d.,•]*[\d•]|\d+(?:,\d+)?%/g, '<strong>$&</strong>');
+const notifTexto = (t) => esc(t || '').replace(/R\$\s?[\d.,•]*[\d•]|\d+(?:\.\d{3})*(?:,\d+)?%/g, '<strong>$&</strong>');
 const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function notifEstado() {
   const p = S.profile; if (!p.notif || typeof p.notif !== 'object') p.notif = { lidas: {}, ocultas: {} };

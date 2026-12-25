@@ -834,12 +834,12 @@ function preparaFormas() {
   s.remove();
 }
 const snap = (n) => { const F = FORMAS[n]; return { pts: F.pts, olho: F.olho, cad: F.cad, moe: F.moe, esp: F.esp, mk: F.mk }; };
-/* Troca de forma (0 a 1 em TROCA ms): uma silhueta escorre direto para a outra, com mola (passa um nada do ponto e assenta), um impulso para cima e uma piscada rápida enquanto os olhos vão para o lugar novo.
-   ida: quanto já é a forma nova. O SVG interpola o contorno; a pele 3D mistura os relevos (campo, em cifrao-3d.js). */
-const TROCA = 460;
+/* Troca de forma (0 a 1 em TROCA ms): uma silhueta escorre direto para a outra, com um impulso para cima e uma piscada rápida enquanto os olhos vão para o lugar novo; a mola fica no corpo, que estica e assenta.
+   ida: quanto já é a forma nova. O SVG interpola o contorno; a pele 3D mistura os relevos (campo, em cifrao-3d.js). A silhueta escorre entre DE e ATE: antes a forma antiga se endireita e, depois, a nova, já pronta, volta a se virar. */
+const TROCA = 520, TROCA_DE = .1, TROCA_ATE = .56;
 function molda(t) {
-  const on = (a, b) => Math.sin(Math.PI * Math.max(0, Math.min(1, (t - a) / (b - a)))), p = (a, b) => ease((t - a) / (b - a)), w = 9.4, z = .64, d = w * Math.sqrt(1 - z * z);
-  return { ida: t >= 1 ? 1 : 1 - Math.exp(-z * w * t) * (Math.cos(d * t) + z * w / d * Math.sin(d * t)), y: .014 * on(0, .2) - .05 * on(.1, .62) + .01 * on(.62, 1), sx: 1 + .05 * on(0, .2) - .045 * on(.12, .56) + .04 * on(.56, .95), sy: 1 - .06 * on(0, .2) + .075 * on(.12, .56) - .05 * on(.56, .95), pisca: p(.02, .16) * (1 - p(.26, .5)), reto: p(0, .15) * (1 - p(.75, 1)) };
+  const on = (a, b) => Math.sin(Math.PI * Math.max(0, Math.min(1, (t - a) / (b - a)))), p = (a, b) => ease((t - a) / (b - a));
+  return { ida: p(TROCA_DE, TROCA_ATE), y: .014 * on(0, .2) - .05 * on(.1, .62) + .01 * on(.62, 1), sx: 1 + .05 * on(0, .2) - .045 * on(.12, .5) + .055 * on(.46, .8) - .02 * on(.74, 1), sy: 1 - .06 * on(0, .2) + .075 * on(.12, .5) - .065 * on(.46, .8) + .022 * on(.74, 1), pisca: p(.02, .16) * (1 - p(.3, .54)), reto: p(0, TROCA_DE) * (1 - p(TROCA_ATE, 1)) };
 }
 function estadoForma(a) {
   const F = FORMAS[a.forma], t = Math.min(1, a.mt), D = a.de;
@@ -987,7 +987,7 @@ function desenhar(a, act) {
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
   if (a.forma === 'cifrao' && (a.pele || a.host.hasAttribute('data-frente'))) act = { ...act, yaw: lim(act.yaw, .34), pitch: lim(act.pitch, .16), skew: lim(act.skew || 0, .12) }; // rosto sempre para a frente, mas livre para inclinar e dar cambalhota
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
-  if (a.mt < 1) { const m = molda(a.mt), r = 1 - m.reto; a.ida = m.ida; act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, yaw: act.yaw * r, pitch: act.pitch * r, leftWink: Math.max(act.leftWink, m.pisca), rightWink: Math.max(act.rightWink, m.pisca), leftEyeSmile: act.leftEyeSmile * r, rightEyeSmile: act.rightEyeSmile * r }; } else a.ida = 1;
+  if (a.mt < 1) { const m = molda(a.mt), r = a.solto = 1 - m.reto; a.ida = m.ida; a.fase = a.mt < TROCA_DE ? 'antes' : a.mt < TROCA_ATE ? 'meio' : 'depois'; act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, yaw: act.yaw * r, pitch: act.pitch * r, leftWink: Math.max(act.leftWink, m.pisca), rightWink: Math.max(act.rightWink, m.pisca), leftEyeSmile: act.leftEyeSmile * r, rightEyeSmile: act.rightEyeSmile * r }; } else a.ida = 1;
   const f = estadoForma(a);
   a.vis = f;
   const T = RELOGIO / 1000;

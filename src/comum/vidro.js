@@ -13,7 +13,7 @@
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
   const ABAS = '.seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
-  const FORA = '.bas-cf-sw, .wg-sw, .bas-aba, .bas-tabs button, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"]';
+  const FORA = '.bas-cf-sw, .wg-sw, .bas-aba, .bas-tabs button, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"], [data-act="fam-cor"]';
   function redondo(el) {
     const l = el.offsetWidth, a = el.offsetHeight;
     if (el.matches(PILULA)) return l > 0;
@@ -38,9 +38,10 @@
     const emenda = el.matches(':root[data-theme="light"] .fam-topo .fam-av');
     if (cor || emenda) el.style.setProperty('--glass-tint', cor || '#6f76a0');
     // ícone escuro = fundo claro: vidro mais branco, senão a lente fica cinza na página clara
-    const escuro = (c.color.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v < 110);
+    const icone = (c.color.match(/[\d.]+/g) || []).slice(0, 3), escuro = icone.every((v) => +v < 110);
     // página clara fora do topo colorido (ícone na cor de destaque sobre o cartão branco): vidro branco também, senão vira uma bolha cinza apagada
-    const claro = !el.closest('.bas-gt-bg, .bas-noite') && (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v > 200);
+    // ícone branco = tela escura mesmo no tema claro (avisos): em vidro branco ele sumia
+    const claro = !icone.every((v) => +v > 230) && !el.closest('.bas-gt-bg, .bas-noite') && (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v > 200);
     // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos; except: o Cifrão se mexe sem parar, a cópia dele no vidro ficaria sempre atrasada; e o gráfico do patrimônio atrapalhava ler a pílula em cima dele
     return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro || claro ? 0.75 : 0.14, backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 }, except: '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
   }

@@ -27,7 +27,7 @@ function famFiltro() { if (!famAtiva()) return []; return (S.pessoas || []).filt
 const I_FAM_CASA = icn('casa');
 const I_FAM_CAM = icn('camera');
 // avatar com o Cifrão: forma (as do mascote), enquadramento (de perto, espiando, inteiro) e o fundo na cor da pessoa
-const FAM_FORMAS = [['cifrao', 'Cifrão'], ['moeda', 'Moeda'], ['coracao', 'Coração'], ['balao', 'Balão'], ['seta', 'Seta'], ['cadeado', 'Cadeado'], ['mais', 'Mais']];
+const FAM_FORMAS = [['cifrao', 'Cifrão'], ['moeda', 'Moeda'], ['coracao', 'Coração'], ['balao', 'Balão'], ['seta', 'Seta'], ['cadeado', 'Cadeado'], ['mais', 'Mais'], ['estrela', 'Estrela'], ['lampada', 'Lâmpada']]; // todas as de FORMAS (cifrao.js): forma nova entra aqui também
 const FAM_POSES = [['perto', 'De perto'], ['espia', 'Espiando'], ['inteiro', 'Inteiro']];
 // quem não tem foto (nem é o titular com a foto do perfil) ganha o Cifrão de perto; os avatares antigos em ícone viram o Cifrão
 function famAvDe(m) { const a = m.avatar; if (a && a.tipo === 'foto') return a; if (a && a.tipo === 'cif') return a; if (m.id === 'eu' && a) return a; return { tipo: 'cif', forma: 'cifrao', pose: 'perto' }; }

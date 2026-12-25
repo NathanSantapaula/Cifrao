@@ -3931,10 +3931,12 @@ body[data-ui][data-screen] .fam-sec.fam-contas .btn.primary.fam-cj-conv { backgr
 /* avatar com o Cifrão: fundo na cor da pessoa, o mascote branco ampliado e cortado, como a foto do app */
 .fam-cif { position: relative; overflow: hidden; display: block !important; background: radial-gradient(120% 100% at 30% 15%, color-mix(in srgb, var(--fc) 55%, #fff), var(--fc) 55%, color-mix(in srgb, var(--fc) 55%, #000)) !important; }
 .fam-cif .cifrao { position: absolute; inset: 0; display: block; width: 100%; height: 100%; --cif-body: #fff; --cif-eyes: #06122A; transform-origin: 50% 50%; transform: translateY(20%) scale(1.5); filter: drop-shadow(0 4px 8px rgba(0, 10, 60, .35)); }
+.fam-cif[data-pose="perto"] .cifrao[data-forma="estrela"] { transform: translateY(-3%) scale(1.25); } .fam-cif[data-pose="perto"] .cifrao[data-forma="lampada"] { transform: translateY(12%) scale(1.25); } /* o rosto delas fica no meio do corpo: menos perto, senão é cortado */
 .fam-cif[data-pose="espia"] .cifrao { transform: translate(18%, 26%) rotate(-16deg) scale(1.4); }
+.fam-cif[data-pose="espia"] .cifrao:is([data-forma="estrela"], [data-forma="lampada"], [data-forma="mais"]) { transform: translate(13%, 12%) rotate(-14deg) scale(1.2); }
 .fam-cif[data-pose="inteiro"] .cifrao { transform: translateY(3%) scale(.8); }
 .fam-cif .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.fam-pf-formas { justify-self: stretch; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.fam-pf-formas { justify-self: stretch; display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; } /* 9 formas e a foto: duas fileiras cheias */
 .fam-pf-formas button { aspect-ratio: 1; border-radius: 20px; padding: 0; border: 1px solid var(--line); background: var(--glass); overflow: hidden; cursor: pointer; transition: transform .2s; }
 .fam-pf-formas button .fam-cif { width: 100%; height: 100%; border-radius: 0; }
 .fam-pf-formas button.on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--fc); transform: scale(1.04); }
@@ -4522,7 +4524,7 @@ img.nv4-hub-c { object-fit: cover; padding: 0; }
 /* Família: 8º quadrado da grade de formas = usar uma foto (a grade fica cheia) */
 .fam-pf-formas .fam-pf-ft { aspect-ratio: 1; border-radius: 20px; border: 1px dashed var(--line); background: var(--glass); display: grid; place-content: center; justify-items: center; gap: 4px; color: var(--muted); cursor: pointer; transition: transform .2s; }
 .fam-pf-formas .fam-pf-ft svg { width: 30%; height: auto; }
-.fam-pf-formas .fam-pf-ft small { font-size: 12px; font-weight: 600; }
+.fam-pf-formas .fam-pf-ft small { font-size: 11px; font-weight: 600; }
 .fam-pf-formas .fam-pf-ft.on { border-style: solid; box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--fc); color: var(--ink); }
 
 /* restaurado: estes estilos sumiram sem querer no commit e869d32 (novidades) */
