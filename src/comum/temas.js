@@ -41,11 +41,10 @@ function coresDestaque(cor, base) {
 const temaCustom = () => { const c = (typeof S !== 'undefined' && S.profile && S.profile.prefs && S.profile.prefs.custom) || {}; return { base: c.base === 'oled' ? 'oled' : 'light', cor: /^#[0-9a-f]{6}$/i.test(c.cor || '') ? c.cor : '#0A84FF' }; };
 /* prefs.tema: 'auto' | 'light' | 'oled' | 'custom'. prefs.manual guarda o último tema escolhido à mão.
    Com o Automático ligado e o Personalizado escolhido, a cor fica e o fundo segue o aparelho. */
-function aplicarTema(pref, animar) {
+function aplicarTema(pref) { // sem transição em cada elemento: mil transições juntas custavam segundos; quem anima a troca é aparenciaTroca
   pref = TEMAS[pref] ? pref : pref === 'midnight' ? 'oled' : 'auto'; const h = document.documentElement;
   const manual = typeof S !== 'undefined' && S.profile && S.profile.prefs ? S.profile.prefs.manual : null;
   const custom = pref === 'custom' || (pref === 'auto' && manual === 'custom');
-  if (animar) { h.classList.add('tema-anim'); setTimeout(() => h.classList.remove('tema-anim'), 650); }
   let r = pref === 'light' || pref === 'oled' ? pref : pref === 'custom' ? temaCustom().base : escuroAgora() ? 'oled' : 'light';
   if (custom) {
     const k = temaCustom(); const cs = coresDestaque(k.cor, r); r = cs.base;
@@ -61,7 +60,7 @@ function aplicarTema(pref, animar) {
   const barraIos = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (barraIos) barraIos.setAttribute('content', r === 'oled' ? 'black' : 'default');
   try { localStorage.setItem('fp:tema', pref); } catch (e) { /* ignora */ }
 }
-if (mqEscuro && mqEscuro.addEventListener) mqEscuro.addEventListener('change', () => { if ((document.documentElement.dataset.themePref || 'auto') === 'auto') aplicarTema('auto', true); });
+if (mqEscuro && mqEscuro.addEventListener) mqEscuro.addEventListener('change', () => { if ((document.documentElement.dataset.themePref || 'auto') === 'auto') aplicarTema('auto'); });
 
 /* ---------------- voz ---------------- */
 // quatro personalidades do Cifrão (Ajustes > Personalidade): cada uma muda o jeito de falar no app e no chat, o jeito do mascote
@@ -152,14 +151,14 @@ function definirTema(pref) {
   if (pref === 'auto-on') p.tema = 'auto';
   else if (pref === 'auto-off') p.tema = p.manual || (escuroAgora() ? 'oled' : 'light');
   else if (TEMAS[pref] && pref !== 'auto') { p.manual = pref; if (p.tema !== 'auto') p.tema = pref; else if (pref !== 'custom') p.tema = pref; }
-  touch('profile'); aplicarTema(p.tema, true); if (S.adminOpen) renderAdmin();
+  touch('profile'); aplicarTema(p.tema); if (S.adminOpen) renderAdmin();
 }
 function definirCor(campo, valor) {
   if (!S.profile) return; const p = S.profile.prefs; p.custom = Object.assign({ base: 'light', cor: '#0A84FF' }, p.custom);
   // escolher uma cor estando no Claro ou no Escuro já leva para o Personalizado com o mesmo fundo
   if (campo === 'cor' && p.manual !== 'custom') p.custom.base = (p.tema === 'auto' ? escuroAgora() : p.tema === 'oled') ? 'oled' : 'light';
   if (campo === 'base') p.custom.base = valor === 'oled' ? 'oled' : 'light'; else if (/^#[0-9a-f]{6}$/i.test(valor || '')) p.custom.cor = valor;
-  p.manual = 'custom'; if (p.tema !== 'auto') p.tema = 'custom'; touch('profile'); aplicarTema(p.tema, true); if (S.adminOpen) renderAdmin();
+  p.manual = 'custom'; if (p.tema !== 'auto') p.tema = 'custom'; touch('profile'); aplicarTema(p.tema); if (S.adminOpen) renderAdmin();
 }
 // fundo atrás do vidro no SaaS, no computador (CSS em .fundo-vivo, nas cores do tema; parado com "reduzir movimento"); vazio = só o fundo do tema;
 // "objetivo" usa a foto do objetivo em foco (assets/img/objetivos/<tipo>.jpg, com endereço completo: url() numa variável é lido a partir do CSS); a transparência do vidro (0 a 100) vai em --vt
@@ -208,8 +207,6 @@ function prefsHtml() {
   // dentro da página "Personalizar o painel" (admin.js): cada uma vira um título com setinha (admAcordeao)
   return `<section class="dr-sec"><h3>Aparência</h3>
       <label class="ap-auto"><span><b>Automático</b><small>Claro de dia, escuro à noite, como o aparelho.</small></span><span class="wg-sw"><input type="checkbox" data-tema-auto ${auto ? 'checked' : ''} aria-label="Tema automático"><span></span></span></label>
-      <div class="ap-ops" role="group" aria-label="Tema">${opcoes}</div>${custom}
-      <div class="ap-linha ap-fundo"><span>Fundo <small>(no computador)</small></span><div class="seg" role="group" aria-label="Fundo">${FUNDOS.map(([v, l]) => `<button class="${(p.fundo || '') === v ? 'on' : ''}" data-act="fundo" data-v="${v}" aria-pressed="${(p.fundo || '') === v}">${l}</button>`).join('')}</div></div>
-      <label class="ap-linha ap-vidro"><span>Transparência do vidro <small>(no computador)</small></span><span class="ap-vidro-c"><small>Sólido</small><input type="range" min="0" max="100" step="5" value="${p.vidro == null ? 40 : p.vidro}" data-vidro aria-label="Transparência do vidro"><small>Transparente</small></span></label></section>
+      <div class="ap-ops" role="group" aria-label="Tema">${opcoes}</div>${custom}</section>
     <section class="dr-sec"><h3>Voz do painel</h3><div class="ap-vozes">${vozes}</div></section>`;
 }

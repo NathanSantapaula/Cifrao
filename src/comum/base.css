@@ -869,7 +869,6 @@ dialog.drawer[open] { display: flex; animation: drin .22s ease-out; }
 html { background: var(--bg); }
 body { position: relative; isolation: isolate; background: var(--bg); font-feature-settings: "cv11", "ss01"; }
 body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--ambient); pointer-events: none; }
-html.tema-anim, html.tema-anim *, html.tema-anim *::before, html.tema-anim *::after { transition: background-color .45s var(--ease), color .45s var(--ease), border-color .45s var(--ease), fill .45s var(--ease), stroke .45s var(--ease), box-shadow .45s var(--ease) !important; }
 ::selection { background: var(--accent-soft); color: var(--ink); }
 h1, h2, h3 { text-wrap: balance; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; transition: outline-offset var(--dur-1) var(--ease); }
@@ -3337,43 +3336,6 @@ html:has(body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"]
 body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-screen="onboarding"], [data-screen="checkout"]) {
   background: var(--azul-3) linear-gradient(180deg, var(--azul-1) 0, var(--azul-2) 240px, var(--azul-3) 720px) no-repeat !important; }
 
-/* ---------- v8: SaaS no computador no jeito do App ----------
-   sem menu lateral: marca, abas em pílulas e conta numa barra fina no topo; o alto de toda tela é o azul do App,
-   e os cartões sobem por cima dele */
-.topo-marca, .topo-nav { display: none; }
-@media (min-width: 901px), (pointer: fine) {
-  html body[data-ui="completo"][data-screen="app"] { --sa-az1: #3b6cff; --sa-az2: #1428f5; --sa-az3: #03061f;
-    background: linear-gradient(180deg, var(--sa-az1) 0, var(--sa-az2) 190px, var(--sa-az3) 400px, var(--bg) 560px) no-repeat, var(--bg) !important; }
-  html body[data-ui="completo"][data-screen="app"] .fundo-vivo { display: none; }
-  html body[data-ui="completo"][data-screen="app"] .app { display: block; max-width: 1360px; margin: 0 auto; padding: 14px 28px 32px; }
-  html body[data-ui="completo"][data-screen="app"] .app::before, html body[data-ui="completo"][data-screen="app"] .side { display: none; }
-  html body[data-ui="completo"][data-screen="app"] .main { padding: 18px 0 32px; }
-
-  /* barra do topo: marca à esquerda, abas no meio, ferramentas e a foto à direita */
-  html body[data-ui="completo"][data-screen="app"] .topo { position: relative; top: 0; display: flex; align-items: center; gap: 14px; padding: 4px 0; border-radius: 0; color: #fff; }
-  html body[data-ui="completo"][data-screen="app"] .topo::before { display: none; }
-  body[data-ui="completo"][data-screen="app"] .topo-marca { display: flex; align-items: center; flex: none; color: #fff; }
-  body[data-ui="completo"][data-screen="app"] .topo-marca .marca-w { height: 26px; width: auto; }
-  body[data-ui="completo"][data-screen="app"] .topo-marca .marca-sub { display: none; }
-  body[data-ui="completo"][data-screen="app"] .topo-nav { display: flex; align-items: center; gap: 6px; margin: 0 auto; padding: 4px; border-radius: 999px;
-    background: rgba(255, 255, 255, .1); border: 1px solid rgba(255, 255, 255, .16); -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px); }
-  body[data-ui="completo"][data-screen="app"] .topo-nav .nav-g, body[data-ui="completo"][data-screen="app"] .topo-nav svg, body[data-ui="completo"][data-screen="app"] .topo-nav .nav-ind { display: none; }
-  body[data-ui="completo"][data-screen="app"] .topo-nav button { position: relative; display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 16px; border: 0; border-radius: 999px;
-    background: transparent; color: rgba(255, 255, 255, .82); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 160ms ease, color 160ms ease; }
-  body[data-ui="completo"][data-screen="app"] .topo-nav button:hover { background: rgba(255, 255, 255, .12); color: #fff; }
-  body[data-ui="completo"][data-screen="app"] .topo-nav button[aria-current="page"] { background: #fff; color: #0b0d14; }
-  body[data-ui="completo"][data-screen="app"] .topo-nav .lk svg { display: block; width: 12px; height: 12px; }
-  html body[data-ui="completo"][data-screen="app"] .topo-r { flex: none; order: 3; display: flex; align-items: center; gap: 8px; }
-  html body[data-ui="completo"][data-screen="app"] .topo-r > .topo-ic { flex: none; max-width: none; margin: 0; padding: 0; background: none; border: 0; }
-  html body[data-ui="completo"][data-screen="app"] .topo-r .ia-cmd, html body[data-ui="completo"][data-screen="app"] .topo-r .year { display: none; }
-  html body[data-ui="completo"][data-screen="app"] .topo-eu { order: 4; padding: 0; }
-  html body[data-ui="completo"][data-screen="app"] .topo-eu-t, html body[data-ui="completo"][data-screen="app"] .topo-eu-v { display: none; }
-  html body[data-ui="completo"][data-screen="app"] .topo :is(.olho, .bell, .ab-ir) { color: #fff; background: rgba(255, 255, 255, .14); border-color: transparent; box-shadow: none; }
-
-  /* o primeiro bloco da página fica sobre o azul: textos brancos */
-  html body[data-ui="completo"][data-screen="app"] #view > :first-child:not(.sa) :is(h1, h2, .wh, .page-h h1, .sub, p, small) { color: #fff; }
-}
-
 /* v8: telas do App dentro do SaaS (.sa) e a folha lateral das telas internas (.sa-folha) */
 .sa, .sa-folha { --bas-azul: #0A84FF; --bas-azul-1: #3b6cff; --bas-azul-2: #1428f5; --bas-azul-3: #03061f; }
 .sa-veu { position: fixed; inset: 0; z-index: 60; background: rgba(3, 6, 31, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: sa-in 200ms ease; }
@@ -3382,103 +3344,7 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
 @keyframes sa-in { from { opacity: 0; } } @keyframes sa-entra { from { transform: translateX(40px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .sa-veu, .sa-folha { animation: none; } }
 
-/* v8: o alto de cada aba (o painel azul do App) fica solto sobre o azul da página, alinhado à esquerda; os blocos viram uma grade */
-@media (min-width: 901px), (pointer: fine) {
-  .sa .bas-noite, .sa .bas-gt-bg { margin: 0 0 22px; padding: 18px 0 8px; background: none; border-radius: 0; box-shadow: none; overflow: visible; color: #fff; text-align: left; align-items: flex-start; }
-  .sa .bas-noite::before, .sa .bas-noite::after, .sa .bas-gt-bg::before, .sa .bas-gt-bg::after { display: none; }
-  .sa .bas-noite { display: grid; grid-template-columns: 1fr auto; column-gap: 24px; }
-  .sa .bas-noite > * { grid-column: 1; justify-self: start; }
-  .sa .bas-noite .bas-topo { grid-column: 2; grid-row: 1 / span 3; align-self: start; margin: 0; }
-  .sa .bas-topo .bas-eu-m, .sa .bas-pv2-h > [data-act="bas-voltar"] { display: none; }
-  .sa .bas-noite-k { font-size: 13px; opacity: .8; }
-  .sa .bas-noite-v { font-size: clamp(44px, 4.4vw, 64px); letter-spacing: -.03em; line-height: 1.05; margin: 4px 0 8px; }
-  .sa-acoes { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 14px; }
-  .sa-pl { display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 18px; border: 0; border-radius: 999px; background: #fff; color: #0b0d14; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; box-shadow: 0 6px 18px -10px rgba(0, 0, 0, .5); transition: transform 140ms ease; }
-  .sa-pl:hover { transform: translateY(-1px); } .sa-pl svg { width: 16px; height: 16px; }
-  .sa .bas-noite-par { justify-content: flex-start; }
-  .sa .bas-secs, .sa .bas-gt-folha { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; margin: 0; padding: 0; background: none; border-radius: 0; box-shadow: none; min-height: 0; }
-  .sa .bas-secs > *, .sa .bas-gt-folha > * { min-width: 0; margin: 0 !important; }
-  .sa :is(.bas-secs, .bas-gt-folha) > :is(.bas-pg-per, .bas-ch, h2) { grid-column: 1 / -1; }
-}
-@media (min-width: 901px) and (max-width: 1180px), (pointer: fine) and (max-width: 1180px) { .sa .bas-secs, .sa .bas-gt-folha { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 901px), (pointer: fine) { html body .bas.sa .bas-noite, html body .bas.sa .bas-gt-bg { background: none !important; box-shadow: none !important; border: 0 !important; } }
-@media (min-width: 901px), (pointer: fine) { html body .bas.sa :is(.bas-secs, .bas-gt-folha) { background: none !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; padding: 0 !important; min-height: 0 !important; } }
-/* v8: páginas com o topo azul do App (Gastos, Entradas, Sonhos...): número à esquerda, o enfeite (pilha de cartões, gráfico) à direita */
-@media (min-width: 901px), (pointer: fine) {
-  html body .bas.sa .bas-gt-bg { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 24px; margin: 0 0 18px; padding: 8px 0 0; overflow: visible; }
-  html body .bas.sa .bas-gt-bg > .bas-topo { grid-column: 2; grid-row: 1; justify-self: end; }
-  html body .bas.sa .bas-gt-bg > :not(.bas-topo) { grid-column: 1 / -1; }
-  html body .bas.sa .bas-gt { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); column-gap: 40px; align-items: start; text-align: left; padding-top: 0; }
-  html body .bas.sa .bas-gt > * { grid-column: 1; justify-self: start; }
-  html body .bas.sa .bas-gt > .bas-gt-v { font-size: clamp(44px, 4.4vw, 64px); letter-spacing: -.03em; }
-  html body .bas.sa .bas-gt > .bas-gt-pilha { grid-column: 2; grid-row: 1 / span 4; justify-self: stretch; margin-top: 0; }
-  html body .bas.sa .bas-gt-acoes { display: flex; justify-content: flex-start; gap: 10px; }
-  html body .bas.sa .bas-gt-acoes > * { flex: none; width: auto; min-width: 150px; }
-  html body .bas.sa .bas-pv2-h > b { font-size: 15px; }
-}
-@media (min-width: 901px), (pointer: fine) { html body .bas.sa .bas-gt-acoes > * { flex: 0 0 auto !important; width: auto !important; min-width: 150px; padding-inline: 22px; } }
-@media (min-width: 901px), (pointer: fine) { html body[data-ui="completo"][data-screen="app"]::before, html body[data-ui="completo"][data-screen="app"]::after { display: none !important; } }
 
-:root[data-theme="light"] body[data-ui="completo"][data-screen="app"] { --sa-az3: #5b73ff; }
-
-/* ---------- v9: SaaS = widgets do App redesenhados para o computador ----------
-   cartões sólidos e calmos (como na referência), Liquid Glass só nos controles sobre o azul, uma grade própria por aba */
-@media (min-width: 901px), (pointer: fine) {
-  body[data-ui="completo"][data-screen="app"] { --sa-card: #ffffff; --sa-borda: rgba(15, 23, 42, .07); --sa-sombra: 0 1px 2px rgba(15, 23, 42, .04), 0 12px 32px -16px rgba(15, 23, 42, .18); }
-  :root[data-theme="oled"] body[data-ui="completo"][data-screen="app"] { --sa-card: #111217; --sa-borda: rgba(255, 255, 255, .07); --sa-sombra: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 18px 40px -20px rgba(0, 0, 0, .7); }
-  /* vidro líquido: o mesmo do App (desfoque, reflexo na quina e brilho interno) */
-  body[data-ui="completo"][data-screen="app"] :is(.topo-nav, .topo .olho, .topo .ab-ir, .sa .bas-noite-par > *, .sa .bas-var-p, .sa .bas-gt-chip, .sa .bas-topo :is(.bell, .olho)) {
-    background: radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, .34), rgba(255, 255, 255, 0) 55%), linear-gradient(180deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07)) !important;
-    border: 1px solid rgba(255, 255, 255, .28) !important; color: #fff !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 -1px 0 rgba(255, 255, 255, .08), 0 8px 24px -12px rgba(3, 6, 31, .6) !important;
-    -webkit-backdrop-filter: blur(18px) saturate(1.6); backdrop-filter: blur(18px) saturate(1.6); }
-  body[data-ui="completo"][data-screen="app"] .topo-nav button[aria-current="page"] { background: #fff !important; color: #0b0d14 !important; box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .45); }
-
-  /* cartões */
-  html body .bas.sa :is(.card, .bas-card) { background: var(--sa-card) !important; border: 1px solid var(--sa-borda) !important; box-shadow: var(--sa-sombra) !important; border-radius: 22px !important;
-    -webkit-backdrop-filter: none; backdrop-filter: none; }
-  html body .bas.sa .bas-sec { display: flex; flex-direction: column; gap: 10px; }
-  html body .bas.sa .bas-sec > :is(.card, .bas-card, ul, section) { flex: 1; }
-  html body .bas.sa .bas-ch { margin: 0 2px; } html body .bas.sa .bas-h2 { font-size: 15px; letter-spacing: -.01em; }
-
-  /* grade de 12 colunas: cada aba escolhe a largura de cada widget */
-  html body .bas.sa :is(.bas-secs, .bas-gt-folha) { grid-template-columns: repeat(12, minmax(0, 1fr)) !important; gap: 20px !important; align-items: stretch !important; }
-  html body .bas.sa :is(.bas-secs, .bas-gt-folha) > * { grid-column: span 4; }
-  html body .bas.sa :is(.bas-secs, .bas-gt-folha) > :is(.bas-pg-per, .bas-ch, h2, .bas-org) { grid-column: 1 / -1; }
-
-  /* Início: a linha de cima sobe sobre o azul (sonho, dá para investir, aviso); patrimônio ano a ano largo ao lado do resumo */
-  html body .bas.sa[data-sa="geral"] .bas-sec:is([data-sec="historico"], [data-sec="atividade"], [data-sec="ritmo"]) { grid-column: span 8; }
-  html body .bas.sa[data-sa="geral"] .bas-sec:is([data-sec="calendario"], [data-sec="seuano"]) { grid-column: span 6; }
-  html body .bas.sa[data-sa="geral"] .bas-noite { padding-bottom: 28px; }
-
-  /* Gastos: para onde foi o dinheiro largo, últimos gastos ao lado */
-  html body .bas.sa[data-sa="despesas"] .bas-sec[data-sec="onde"] { grid-column: span 7; }
-  html body .bas.sa[data-sa="despesas"] .bas-sec[data-sec="ultimos"] { grid-column: span 5; }
-
-  /* Patrimônio: o gráfico fica no azul de ponta a ponta; embaixo meta, divisão e investido em três colunas */
-  html body .bas.sa:is([data-sa="inv"], [data-sa="pro"], [data-sa="cart"]) .bas-sec[data-sec="patr"] { grid-column: 1 / -1; }
-  html body .bas.sa .bas-pt-bg .bas-ev { max-width: none; }
-}
-@media (min-width: 901px) and (prefers-color-scheme: dark), (pointer: fine) and (prefers-color-scheme: dark) { :root:not([data-theme="light"]) body[data-ui="completo"][data-screen="app"] { --sa-card: #111217; --sa-borda: rgba(255, 255, 255, .07); --sa-sombra: 0 18px 40px -20px rgba(0, 0, 0, .7); } }
-@media (min-width: 901px), (pointer: fine) { html body .bas.sa[data-sa="geral"] .bas-sec:is([data-sec="sonho"], [data-sec="disp"]) { grid-column: span 6; } }
-@media (min-width: 901px), (pointer: fine) {
-  html body .bas.sa .bas-gt-folha > :is(.bas-disc, p) { grid-column: 1 / -1; }
-  html body .bas.sa .bas-sec[data-sec="meta"] { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
-  html body .bas.sa .bas-pt-acoes { display: flex; justify-content: flex-start; gap: 10px; }
-  html body .bas.sa .bas-pt-acoes > * { flex: 0 0 auto !important; width: auto !important; min-width: 150px; padding-inline: 22px; }
-}
-
-/* v10: folha de cantos arredondados que separa o degradê do resto da página (como no App) e os widgets antigos dentro dela */
-@media (min-width: 901px), (pointer: fine) {
-  html body[data-ui="completo"][data-screen="app"] { overflow-x: clip;
-    background: linear-gradient(180deg, var(--sa-az1) 0, var(--sa-az2) 190px, var(--sa-az3) 420px, var(--sa-az3) 900px, var(--bg) 901px) no-repeat, var(--bg) !important; }
-  html body .bas.sa > :is(.bas-secs) , html body .bas.sa .bas-gt-folha {
-    position: relative; z-index: 2; margin: 8px calc(50% - 50vw) 0 !important; padding: 30px max(28px, calc(50vw - 652px)) 40px !important;
-    background: var(--bg) !important; border-radius: 34px 34px 0 0 !important;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .1), 0 -1px 0 rgba(255, 255, 255, .06), 0 -18px 40px -18px rgba(0, 0, 0, .55) !important; min-height: 60vh !important; }
-  :root[data-theme="light"] html body .bas.sa :is(.bas-secs, .bas-gt-folha) { box-shadow: 0 -1px 0 rgba(255, 255, 255, .5), 0 -18px 40px -18px rgba(3, 6, 31, .35) !important; }
-  html body .bas.sa > .bas-secs ~ .bas-org { display: none; }
-}
 
 /* conversa do consultor com o cliente (ficha do cliente) */
 .cli-msgs { display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow: auto; margin: 6px 0 10px; padding: 4px; }
@@ -4790,3 +4656,26 @@ html:has(.mfa-tela), body:has(.mfa-tela) { background: #02040f; overflow: hidden
 :where(.cifrao.tres) { position: relative; } .cifrao.tres > svg, .cifrao.cif-espera > svg { visibility: hidden; }
 .cifrao > .cif-3d { position: absolute; left: -25%; top: -25%; width: 150%; height: 150%; max-width: none; pointer-events: none; } .cif-3d-nasce { animation: cif-chega .32s cubic-bezier(.2, 1.3, .4, 1) backwards; } .cifrao:not(.tres) > .cif-3d { display: none; }
 @keyframes cif-chega { from { opacity: 0; transform: scale(.86); } } @media (prefers-reduced-motion: reduce) { .cif-3d-nasce { animation: none; } }
+
+/* ================= gráficos em massinha e molde (graficos.js) =================
+   --molde-1 e --molde-2: o fundo e a sombra de dentro do molde (meta, limite, futuro) */
+:root { --molde-1: color-mix(in srgb, var(--accent) 8%, transparent); --molde-2: color-mix(in srgb, var(--accent) 26%, transparent); }
+.chart .gr-molde { stroke: color-mix(in srgb, var(--accent) 12%, transparent); stroke-width: 1; }
+.chart .gr-corpo { transform-box: fill-box; transform-origin: 50% 100%; transition: transform 420ms cubic-bezier(.3, 1.7, .45, 1); }
+.chart .gr-col { transition: opacity 180ms ease; } .chart .gr-b.foco .gr-col:not(.on) { opacity: .42; } .chart .gr-col.fut .gr-corpo { opacity: .4; }
+.chart .gr-col.on .gr-corpo { transform: scale(1.07, 1.025); } .chart .gr-b.toca { cursor: pointer; }
+.chart .gr-v { font-weight: 650; fill: var(--ink-2); } .chart .gr-col:is(.cur, .on) .gr-v { fill: var(--ink); }
+.chart .gr-nivel { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: .1 6; }
+.gr-un { margin: 8px 0 0; font-size: 12.5px; color: var(--ink-3); }
+.gr-cif { position: absolute; left: 0; top: 0; width: 54px; height: 60px; transition: translate 520ms cubic-bezier(.3, 1.35, .5, 1); --cif-body: #fff; --cif-eyes: #0B0B0C; }
+.chart .hvp { transition: transform 160ms cubic-bezier(.2, .8, .3, 1); }
+.gr-seta { display: inline-block; width: 0; height: 0; margin-right: 7px; border: 5px solid transparent; border-bottom: 8px solid currentColor; border-top: 0; vertical-align: 1px; transition: rotate 260ms cubic-bezier(.3, 1.5, .5, 1); }
+.gr-entra .gr-corpo { animation: gr-cresce 760ms cubic-bezier(.25, 1.45, .4, 1) both; animation-delay: calc(var(--i, 0) * 34ms); } @keyframes gr-cresce { from { transform: scale(.7, 0); } }
+.gr-entra .gr-linha { animation: gr-abre 1100ms cubic-bezier(.3, .7, .2, 1) both; } @keyframes gr-abre { from { clip-path: inset(-40px 100% -40px 0); } to { clip-path: inset(-40px -40px -40px 0); } }
+.gr-entra .gr-fim { animation: gr-surge 300ms 820ms ease both; } @keyframes gr-surge { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .gr-entra :is(.gr-corpo, .gr-linha, .gr-fim) { animation: none; } .gr-cif, .chart .hvp, .chart .gr-corpo, .gr-seta { transition: none; } }
+.legend i.mk, .leg i.mk { height: 11px; width: 11px; border-radius: 4px; background: var(--molde-1); box-shadow: inset 0 0 0 1.5px var(--molde-2); }
+.cmp-vol { fill: none; pointer-events: none; stroke-width: 26; transition: stroke-width 240ms var(--ease-out), opacity 200ms ease; } .cmp-vol.on { stroke-width: 36; } .cmp.foco .cmp-vol:not(.on) { opacity: .25; }
+.card:not(.expandido) > .cmp.mini .cmp-vol { stroke-width: 22; } .card:not(.expandido) > .cmp.mini .cmp-vol.on { stroke-width: 30; }
+/* balão dos gráficos: rótulo à esquerda, número à direita */
+.tip .tt, .tip .tl { display: flex; } .tip .tl { justify-content: space-between; gap: 22px; } .tip .tl i { font-style: normal; opacity: .7; } .tip .tl b { font-weight: 650; }

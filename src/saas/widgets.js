@@ -11,11 +11,9 @@ const inv = () => temRecurso('patrimonio');
 function wPatrimonio() {
   const p = S.plan; const C = S.C; const T = C.T; const pr = S.profile;
   if (inv()) {
-    const ganho = C.patrimonio[11] - C.patrimonioBase; const custom = p.settings.patrimonioInicial != null;
-    // com um período escolhido (seletor ao lado do ano), o valor é o do fim do período e o crescimento é só dele
-    const [de, ate] = perIntervalo(); const ini = de ? C.patrimonio[de - 1] : C.patrimonioBase; const cres = C.patrimonio[ate] - ini;
-    const dPer = Math.abs(cres) < 1 ? `<div class="c-d">Sem crescimento ${perFrase()}.</div>` : `<div class="c-d ${cres > 0 ? 'pos' : 'neg'}">${cres > 0 ? '+' : '−'} ${brl0(Math.abs(cres))} ${perFrase()}${ini > 0 ? ` (${cres > 0 ? '+' : '−'}${pct(Math.abs(cres) / ini)})` : ''}</div>`;
-    return `<section class="card hero-card${visualAtual() === '3d' ? ' hero-3d' : ''}"><div class="c-k hc-row"><span>${S.periodo && ate < 11 ? 'Patrimônio no fim de ' + MES_LONGO[ate] : 'Patrimônio estimado'}</span><div class="hc-acts">${histBtn()}</div></div><div class="c-big" data-v="${C.patrimonio[ate]}">${brl0(C.patrimonio[ate])}</div>${S.periodo ? dPer : Math.abs(ganho) < 1 ? `<div class="c-d">Nenhum aporte registrado em ${p.year}. <button class="lnk strong" data-act="nav" data-view="inv">Registrar aporte</button></div>` : `<div class="c-d ${ganho > 0 ? 'pos' : 'neg'}">${ganho > 0 ? '+' : '−'} ${brl0(Math.abs(ganho))} investidos em ${p.year}</div>`}${patrCtl()}<div class="chart" id="d-patr"></div>
+    const custom = p.settings.patrimonioInicial != null; const [de, ate] = perIntervalo(); const ini = de ? C.patrimonio[de - 1] : C.patrimonioBase; const cres = C.patrimonio[ate] - ini; const L = patrPontos();
+    return `<section class="card hero-card"><div class="c-k hc-row"><span>${S.periodo && ate < 11 ? 'Patrimônio no fim de ' + MES_LONGO[ate] : 'Patrimônio estimado'}</span><div class="hc-acts">${patrCtl()}${histBtn()}</div></div>
+      <div class="pt-topo"><div><div class="c-big" data-v="${C.patrimonio[ate]}">${brl0(C.patrimonio[ate])}</div><div class="c-d">${!S.periodo && Math.abs(cres) < 1 ? `Nenhum aporte registrado em ${p.year}. <button class="lnk strong" data-act="nav" data-view="inv">Registrar aporte</button>` : patrVar(cres, ini, perFrase())}</div></div><ul class="pt-feito">${patrFeito(L[L.length - 1])}</ul></div><div class="chart" id="d-patr"></div>
       <p class="cap">${custom ? `Patrimônio inicial de ${p.year} definido por você (${brl0(p.settings.patrimonioInicial)})` : (pr.patrimonioAno && p.year < pr.patrimonioAno ? `Estimado a partir do patrimônio informado no diagnóstico de ${pr.patrimonioAno} (${brl0(pr.patrimonioInicial)}), descontando os aportes registrados até lá` : `Patrimônio informado no diagnóstico (${brl0(pr.patrimonioInicial)}) mais os aportes registrados`)}. Valores a custo, sem a variação de mercado.</p></section>`;
   }
   const [de, ate] = perIntervalo(); const soma = (arr) => { let s = 0; for (let i = de; i <= ate; i++) s += arr[i] || 0; return s; };
@@ -23,7 +21,7 @@ function wPatrimonio() {
 }
 // botão do gráfico do patrimônio: a linha do ritmo da meta
 function patrCtl() {
-  return S.C.metaAno > 0 ? `<div class="pt-ctl"><button class="pt-meta" data-act="patr-meta" aria-pressed="${!!S.patrMeta}"><i></i>Ritmo da meta</button></div>` : '';
+  return S.C.metaAno > 0 ? `<button class="pt-meta" data-act="patr-meta" aria-pressed="${!!S.patrMeta}"><i></i>Ritmo da meta</button>` : '';
 }
 function wOrcMes() {
   const C = S.C; const m = S.periodo ? perIntervalo()[1] : mesRef(); const u = C.usoOrc[m]; const tom = u == null ? '' : u > 1 ? 'neg' : u > 0.85 ? 'warn' : '';
@@ -44,33 +42,34 @@ function wIndicadores() {
     orc = ['Orçamento de ' + MES_LONGO[m], u == null ? '–' : pct(u), tom, C.orcamento[m] > 0 ? (C.restante[m] >= 0 ? `Restam ${brl0(C.restante[m])}` : `${brl0(-C.restante[m])} acima do orçado`) : 'Sem orçamento definido', u || 0, WG_IC.orcmes, 'despesas'];
   }
   const IP = '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M5.2 9.4l-.6 .2-.4 .4-.4 .4-.2 .6 0 .6 .2 .6 .4 .4 .3 .3 7.1 0-.6-.7-.5-.9-.4-.9-.3-1zM14.7 17.1l.5-.5 .3-.5 .1-.6-.1-.7-1.3-.3-.9-.4-.9-.5-8.2 0-.6 .2-.4 .4-.4 .4-.2 .6 0 .6 .2 .6 .4 .4 .3 .3zM3.6 18l-.4 .4-.4 .4-.2 .6 0 .6 .2 .6 .4 .4 .4 .4 .6 .2 9.8 0 .6-.2 .4-.4 .4-.4 .2-.6 0-.6-.1-.3-.3-.5-.4-.4-.5-.3-.3-.1-9.5 0-.6 .1z"/><path fill-opacity=".42" d="M22 8.2l-.1-.9-.2-.8-.3-.8-.5-.8-.5-.7-.7-.5-.8-.5-.8-.3-.8-.2-.9-.1-.9 .1-.8 .2-.8 .3-.8 .5-.7 .5-.5 .7-.5 .8-.3 .8-.2 .8-.1 .9 .1 .9 .2 .8 .3 .8 .5 .8 .5 .7 .7 .5 .8 .5 .8 .3 .8 .2 .9 .1 .9-.1 .8-.2 .8-.3 .8-.5 .7-.5 .5-.7 .5-.8 .3-.8 .2-.8z"/></g>';
-  const poupTxt = TP.receita <= 0 ? 'Cadastre rendas ou importe um extrato' : TP.investAlocado >= 0 ? `${brl0(TP.investAlocado)} sobraram${inv() ? ' para investir' : ''}` : `Gastos ${brl0(-TP.investAlocado)} acima das entradas`;
+  const poupTxt = TP.receita <= 0 ? 'Cadastre rendas ou importe um extrato' : TP.investAlocado >= 0 ? `${brl0(TP.investAlocado)} sobraram` : `Gastos ${brl0(-TP.investAlocado)} acima das entradas`;
   let k;
   if (inv()) {
-    const meta = S.periodo ? (C.metaAno * n) / 12 : C.metaAno; const progMeta = meta > 0 ? Math.min(1, TP.aplicado / meta) : 0; const md = ids.filter((i) => C.dividendos[i] > 0).length;
+    const meta = S.periodo ? (C.metaAno * n) / 12 : C.metaAno; const progMeta = meta > 0 ? TP.aplicado / meta : 0; const md = ids.filter((i) => C.dividendos[i] > 0).length;
     k = [['Taxa de poupança ' + fr, poup == null ? '–' : pct(poup), '', poupTxt, null, IP, 'rendas'], orc,
-      [S.periodo ? 'Aportes na meta do período' : 'Aportes na meta do ano', meta > 0 ? pct(progMeta) : '–', '', `${brl0(TP.aplicado)} de ${brl0(meta)}`, progMeta, WG_IC.patrimonio, 'inv'], ['Dividendos ' + fr, brl0(TP.dividendos), '', md ? `média de ${brl0(TP.dividendos / md)} por mês com pagamento` : 'Nenhum provento registrado', null, WG_IC.proventos, 'pro']];
+      [S.periodo ? 'Aportes na meta do período' : 'Aportes na meta do ano', meta > 0 ? pct(progMeta) : '–', '', `${brl0(TP.aplicado)} de ${brl0(meta)}`, progMeta, WG_IC.patrimonio, 'inv'], ['Dividendos ' + fr, brl0(TP.dividendos), '', md ? `média de ${brl0(TP.dividendos / md)} por mês` : 'Nenhum provento registrado', null, WG_IC.proventos, 'pro']];
   } else {
     k = [['Taxa de poupança ' + fr, poup == null ? '–' : pct(poup), '', poupTxt, null, IP, 'rendas'], orc,
       ['Entradas ' + fr, brl0(TP.receita), '', `média de ${brl0(TP.receita / n)} por mês`, null, '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M13.5 3l-.1-.5-.2-.4-.3-.3-.4-.2-.5-.1-.5 .1-.4 .2-.3 .3-.2 .4-.1 .5 0 5.7-1.1 0-.5 .1-.4 .4-.2 .4 0 .4 .2 .4 2.6 3.6 .4 .3 .3 .1 .5 0 .5-.3 2.7-3.7 .2-.4 0-.4-.1-.3-.2-.3-.3-.2-.5-.1-1.1 0z"/><path fill-opacity=".42" d="M18.3 21l.5-.1 .5-.2 .4-.4 .1-.2 .2-.5 0-.6-.2-.5-.1-.2-.4-.4-.2-.1-.5-.2-13.2 0-.5 .2-.4 .3-.3 .4-.2 .5 0 .3 .1 .5 .2 .5 .4 .4 .2 .1 .5 .2z"/></g>', 'rendas'], ['Gastos ' + fr, brl0(TP.despesas), '', `média de ${brl0(TP.despesas / n)} por mês`, null, '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M5.2 4.8l-.5 .2-.5 .2-.5 .3-.4 .4-.4 .4-.3 .5-.2 .5-.2 .5 0 .6 0 7.2 0 .6 .2 .5 .2 .5 .3 .5 .4 .4 .4 .4 .5 .3 .5 .2 .5 .2 .6 0 12.4 0 .6 0 .5-.2 .5-.2 .5-.3 .4-.4 .4-.4 .3-.5 .2-.5 .2-.5 0-.6 0-7.2 0-.6-.2-.5-.2-.5-.3-.5-.4-.4-.4-.4-.5-.3-.5-.2-.5-.2-.6 0-12.4 0zM9.8 7.3l.7 .3 .4 .3 .5 .6 .2 .5 .1 .7 0 1.9-.1 .5-.4 .7-.4 .4-.5 .3-.5 .2-.4 0-3 0-.5-.1-.7-.4-.4-.4-.2-.3-.2-.5-.1-.4 0-2.2 .1-.5 .4-.7 .4-.4 .3-.2 .7-.3 3.1 0zM6 16.6l-.3-.1-.3-.1-.2-.2-.1-.5 0-.4 .1-.3 .2-.2 .5-.1 4.4 0 .3 .1 .3 .1 .1 .3 .1 .3 0 .2-.1 .5-.4 .2-.3 .1z"/><path fill-opacity=".42" d="M9.3 8.4l-2.8 0-.4 .1-.3 .3-.3 .5-.1 .4 0 1.8 .1 .4 .3 .3 .5 .3 .4 .1 2.8 0 .4-.1 .3-.3 .3-.3 .1-.4 0-1.8-.1-.4-.1-.4-.3-.3-.4-.1z"/></g>', 'despesas']];
   }
-  const chips = inv() ? ['', '', varChip('aplicado', 1), varChip('dividendos', 1)] : ['', '', varChip('receita', 1), varChip('despesas', -1)]; // variação contra o período anterior
+  const chips = inv() ? ['', '', '', varChip('dividendos', 1)] : ['', '', varChip('receita', 1), varChip('despesas', -1)]; // variação contra o período anterior
   return `<div class="stats4">${k.map((x, i) => `<div class="stat"><div class="c-k wg-tit">${wgIco(x[5], x[6])}<span>${esc(x[0])}</span></div><div class="c-num ${x[2] || ''}">${x[1] === '–' ? `<button class="lnk strong c-def" data-act="nav" data-view="${x[6]}">Definir</button>` : esc(x[1])}${chips[i] || ''}</div>${x[4] != null ? `<div class="bar ${x[2] || ''}"><i style="width:${Math.min(100, x[4] * 100).toFixed(1)}%"></i></div>` : ''}<div class="c-n">${esc(x[3])}</div></div>`).join('')}</div>`;
 }
 // fluxo mês a mês com abas (como Income / Expense / Saving): tudo, entradas, gastos ou sobra no mesmo gráfico; trocar redesenha só ele
-const FLUXO_MODOS = [['tudo', 'Tudo', [['var(--c2)', 'Gastos'], ['var(--c1)', 'Sobra para investir']]], ['entradas', 'Entradas', [['var(--pos)', 'Entradas']]], ['gastos', 'Gastos', [['var(--c2)', 'Gastos'], ['var(--ink-3)', 'Orçado']]], ['sobra', 'Sobra', [['var(--c1)', 'Sobra do mês']]]];
+const FLUXO_MODOS = [['tudo', 'Tudo', [['var(--c2)', 'Gastos'], ['var(--c1)', 'Sobra para investir']]], ['entradas', 'Entradas', [['var(--pos)', 'Entradas']]], ['gastos', 'Gastos', [['var(--c2)', 'Gastos'], ['', 'Orçado']]], ['sobra', 'Sobra', [['var(--c1)', 'Sobra do mês']]]];
 const wFluxo = () => { const md = FLUXO_MODOS.find((x) => x[0] === S.fluxoModo) || FLUXO_MODOS[0];
-  return `<section class="card fx"><div class="c-h"><h3>Para onde foi cada mês</h3><div class="legend">${md[2].map(([c, l]) => `<span><i style="background:${c}"></i>${l}</span>`).join('')}</div></div>
-    <div class="seg fx-seg" role="group" aria-label="Mostrar no gráfico">${FLUXO_MODOS.map(([v, l]) => `<button class="${md[0] === v ? 'on' : ''}" data-act="fluxo-modo" data-v="${v}" aria-pressed="${md[0] === v}">${l}</button>`).join('')}</div><div class="chart" id="d-flow"></div></section>`; };
+  return `<section class="card fx"><div class="c-h"><h3>Para onde foi cada mês</h3><div class="legend">${md[2].map(([c, l]) => `<span><i ${c ? `style="background:${c}"` : 'class="mk"'}></i>${l}</span>`).join('')}</div></div>
+    <div class="seg fx-seg" role="group" aria-label="Mostrar no gráfico">${FLUXO_MODOS.map(([v, l]) => `<button class="${md[0] === v ? 'on' : ''}" data-act="fluxo-modo" data-v="${v}" aria-pressed="${md[0] === v}">${l}</button>`).join('')}</div>${S.C.T.receita > 0 || S.C.T.despesas > 0 ? '<div class="chart" id="d-flow"></div>' : `<div class="vz-c">${sxMolde('barras')}<p class="empty-s">Uma entrada ou um gasto já acende o primeiro mês.</p></div>`}</section>`; };
 function wCarteira() {
   if (!inv()) return `<section class="card"><div class="c-h"><h3>Evolua para o plano Investidor</h3></div><p class="mmsg">Acompanhe patrimônio, aportes e proventos e saiba onde investir a cada aporte para manter a carteira equilibrada.</p><div class="btn-row"><button class="btn primary" data-act="upgrade" data-plano="investidor">Conhecer o plano Investidor</button></div></section>`;
   // com a Carteira liberada, a mesma composição interativa da aba Carteira (passar o mouse, entrar na classe, ir ao ativo)
   if (temRecurso('carteira') && S.plan && S.plan.ativos.length) { const { K } = cartAnalise(); if (K.total > 0) return `<section class="card cart-exp-card" data-exp="composicao"><div class="c-h"><h3>Composição da carteira</h3>${cartExpBtn('composicao')}</div>${cartComposicaoHtml(K, true)}</section>`; }
   const comp = composicao(); const tot = comp.reduce((a, b) => a + b.value, 0);
-  return `<section class="card"><div class="c-h"><h3>Composição da carteira</h3></div>${tot > 0 ? `<div class="comp"><div class="donut" id="d-donut"></div><ul class="comp-l">${comp.map((c, i) => `<li><i style="background:${PALETA[i % 6]}"></i><span>${esc(c.label)}</span><b>${pct(c.value / tot)}</b></li>`).join('')}</ul></div>` : '<p class="empty-s">Registre aportes em Investimentos para ver a composição da carteira.</p>'}</section>`;
+  return `<section class="card"><div class="c-h"><h3>Composição da carteira</h3></div>${tot > 0 ? `<div class="comp"><div class="donut" id="d-donut"></div><ul class="comp-l">${comp.map((c, i) => `<li><i style="background:${PALETA[i % 6]}"></i><span>${esc(c.label)}</span><b>${pct(c.value / tot)}</b></li>`).join('')}</ul></div>` : `<div class="vz-c">${sxMolde('anel')}<p class="empty-s">Registre aportes em Investimentos para ver a composição da carteira.</p></div>`}</section>`;
 }
-function wAreas() { const a = areasDoAno(); return `<section class="card"><div class="c-h"><h3>Onde você mais gasta</h3></div>${a.length ? hbars(a, brl0) : '<p class="empty-s">Importe um extrato ou lance gastos para ver o ranking das suas áreas de gasto.</p>'}</section>`; }
-function wDestaques() { return iaWidgetHtml(); } // o antigo "O que o painel está vendo" virou o assistente (ia.js)
+const areaIc = (nome) => `<span class="ar-ic" aria-hidden="true">${basCatIc(nome)}</span>`; // o mesmo ícone de categoria do App
+function wAreas() { const a = areasDoAno(); return `<section class="card"><div class="c-h"><h3>Onde você mais gasta</h3></div>${a.length ? `<ul class="ar-l">${a.map((x) => `<li>${areaIc(x.label)}<span class="ar-n"><b>${esc(x.label)}</b><span class="hb-t" aria-hidden="true"><i style="width:${Math.max(2, (x.value / a[0].value) * 100).toFixed(1)}%"></i></span></span><span class="ar-v"><b>${brl0(x.value)}</b><small>${pct(x.value / a.reduce((t, y) => t + y.value, 0))}</small></span></li>`).join('')}</ul>` : '<p class="empty-s">Importe um extrato ou lance gastos para ver o ranking das suas áreas de gasto.</p>'}</section>`; }
+function wDestaques() { return saPerguntaHtml(); } // o antigo "O que o painel está vendo" virou o assistente (ia.js)
 function wAssessor() {
   const passos = proximosPassos(); const rec = S.recomendacao && temRecurso('carteira_recomendada') && ((S.recomendacao.carteira || []).length || (S.recomendacao.notas || '').trim());
   return `<section class="card advisor-card"><div class="c-h"><h3>${rec ? 'Recomendação do ' + esc(primeiroNome()) : passos.length ? 'Próximos passos' : 'Revisão com o ' + esc(primeiroNome())}</h3></div>
@@ -102,8 +101,8 @@ function wProventos() {
   const pd = (div / tot) * 100;
   return `<section class="card pv-card"><div class="c-h"><h3>Proventos mês a mês</h3><div class="pt-seg pv-seg" role="group" aria-label="Como ver os proventos">${b('mes', 'Mês a mês')}${b('acum', 'Acumulado')}</div></div>
     <div class="pv-top"><div class="pv-tot"><small>Recebido ${perFrase()}</small><b>${brl0(tot)}</b></div>
-      <div class="pv-mix"><div class="pv-bar" role="img" aria-label="Dividendos ${pct(pd / 100)} e renda fixa ${pct(1 - pd / 100)}"><i style="width:${pd.toFixed(1)}%;background:var(--c3)"></i><i style="width:${(100 - pd).toFixed(1)}%;background:var(--c5)"></i></div>
-        <div class="pv-leg"><span><i style="background:var(--c3)"></i>Dividendos <b>${brl0(div)}</b></span><span><i style="background:var(--c5)"></i>Renda fixa <b>${brl0(rf)}</b></span></div></div></div>
+      <div class="pv-mix"><div class="pv-bar" role="img" aria-label="Dividendos ${pct(pd / 100)} e renda fixa ${pct(1 - pd / 100)}"><i style="width:${pd.toFixed(1)}%;background:var(--c1)"></i><i style="width:${(100 - pd).toFixed(1)}%;background:var(--c3)"></i></div>
+        <div class="pv-leg"><span><i style="background:var(--c1)"></i>Dividendos <b>${brl0(div)}</b></span><span><i style="background:var(--c3)"></i>Renda fixa <b>${brl0(rf)}</b></span></div></div></div>
     <div class="chart" id="d-prov"></div>
     <div class="pv-sts"><div class="pv-st"><small>Melhor mês</small><b>${melhor == null ? '–' : mesNome(melhor)}</b><span>${melhor == null ? '' : brl0(C.faturamento[melhor])}</span></div>
       <div class="pv-st"><small>Média nos meses com pagamento</small><b>${brl0(md ? tot / md : 0)}</b><span>por mês</span></div>
@@ -113,11 +112,11 @@ function drawProv() {
   const el = $('#d-prov'); if (!el) return; const C = S.C; const cur = S.year === NOW_Y ? NOW_M : -1;
   if (S.provModo === 'acum') {
     const ids = perIds(); let s = 0; const acum = ids.map((i) => (s += C.faturamento[i] || 0)); const curJ = ids.indexOf(cur);
-    chartLine(el, { height: 190, suave: true, brilho: true, pontos: true, pontoFinal: true, teclado: true, cur: curJ, labels: ids.map((i) => MES[i]), aria: 'Proventos acumulados no período', series: [{ color: 'var(--c3)', values: acum, area: true, w: 3 }],
+    chartLine(el, { height: 190, suave: true, brilho: true, pontos: true, pontoFinal: true, teclado: true, cur: curJ, labels: ids.map((i) => MES[i]), aria: 'Proventos acumulados no período', series: [{ color: 'var(--c1)', values: acum, area: true, w: 3 }],
       tip: (j) => `<b>${mesNome(ids[j])}</b><br>Acumulado: ${brl0(acum[j])}<br>No mês: ${brl0(C.faturamento[ids[j]])}` });
     return;
   }
-  chartBarsPer(el, { labels: MES, cur, height: 190, aria: 'Proventos recebidos em cada mês', bars: [{ color: 'var(--c3)', values: C.dividendos }, { color: 'var(--c5)', values: C.rentab }], tip: (i) => `<b>${mesNome(i)}</b><br>Dividendos: ${brl0(C.dividendos[i])}<br>Renda fixa: ${brl0(C.rentab[i])}<br>Total: ${brl0(C.faturamento[i])}` });
+  chartBarsPer(el, { labels: MES, cur, height: 190, moeda: true, aria: 'Proventos recebidos em cada mês', bars: [{ color: 'var(--c1)', values: C.dividendos }, { color: 'var(--c3)', values: C.rentab }], tip: (i) => `<b>${mesNome(i)}</b><br>Dividendos: ${brl0(C.dividendos[i])}<br>Renda fixa: ${brl0(C.rentab[i])}<br>Total: ${brl0(C.faturamento[i])}` });
 }
 // Patrimônio ano a ano: valor de hoje em destaque, crescimento desde o primeiro ano e o fechamento de cada ano
 function wHistMini() {
@@ -133,12 +132,12 @@ function wHistMini() {
 }
 // Orçamento e gastos: cada mês colorido pela situação (dentro, perto do limite, acima), resumo do período e detalhe do mês tocado
 const orcSit = (i) => { const C = S.C; const o = C.orcamento[i]; const g = C.despesas[i]; return !(o > 0) ? 'sem' : g > o ? 'neg' : g > o * 0.85 ? 'warn' : 'pos'; };
-const ORC_SIT = { pos: ['var(--pos)', 'Dentro do orçamento'], warn: ['var(--c4)', 'Perto do limite'], neg: ['var(--neg)', 'Acima do orçamento'], sem: ['var(--c2)', 'Sem orçamento'] };
+const ORC_SIT = { pos: ['var(--c2)', 'Dentro do orçamento'], warn: ['var(--c1)', 'Perto do limite'], neg: ['var(--neg)', 'Acima do orçamento'], sem: ['var(--c6)', 'Sem orçamento'] };
 function wOrcamento() {
   const C = S.C; const ids = perIds(); const lim = S.year === NOW_Y ? NOW_M : 11; const meses = ids.filter((i) => C.orcamento[i] > 0 && i <= lim);
   const dentro = meses.filter((i) => C.despesas[i] <= C.orcamento[i]).length; const gasto = perSoma(C.despesas); const orc = perSoma(C.orcamento); const u = orc > 0 ? gasto / orc : null;
   const tom = u == null ? '' : u > 1 ? 'neg' : u > 0.85 ? 'warn' : 'pos';
-  const leg = ['pos', 'warn', 'neg'].map((k) => `<span><i style="background:${ORC_SIT[k][0]}"></i>${ORC_SIT[k][1].replace(' do orçamento', '')}</span>`).join('') + '<span><i class="mk" style="background:var(--ink-3)"></i>Orçado</span>';
+  const leg = ['pos', 'warn', 'neg'].map((k) => `<span><i style="background:${ORC_SIT[k][0]}"></i>${ORC_SIT[k][1].replace(' do orçamento', '')}</span>`).join('') + '<span><i class="mk"></i>Orçado</span>';
   return `<section class="card oc-card"><div class="c-h"><h3>Orçamento e gastos</h3><div class="legend">${leg}</div></div>
     <div class="oc-top"><div class="oc-k"><small>Gasto ${perFrase()}</small><b>${brl0(gasto)}</b><span>${orc > 0 ? 'de ' + brl0(orc) + ' orçados' : 'sem orçamento definido'}</span></div>
       ${u != null ? `<div class="oc-uso ${tom}"><div class="oc-uso-b"><i style="width:${Math.min(100, u * 100).toFixed(1)}%"></i></div><span><b>${pct(u)}</b> do orçamento usado</span></div>` : ''}
@@ -153,7 +152,7 @@ function orcDetalhe(i) {
 function drawOrc() {
   const el = $('#d-orc'); if (!el) return; const C = S.C; const cur = S.year === NOW_Y ? NOW_M : -1; const sit = MES.map((_, i) => orcSit(i));
   const so = (k) => C.despesas.map((v, i) => (sit[i] === k ? v : 0));
-  chartBarsPer(el, { labels: MES, cur, aria: 'Gastos de cada mês comparados com o orçamento', bars: ['pos', 'warn', 'neg', 'sem'].map((k) => ({ color: ORC_SIT[k][0], values: so(k) })), marks: [{ color: 'var(--ink-3)', values: C.orcamento }],
+  chartBarsPer(el, { labels: MES, cur, aria: 'Gastos de cada mês comparados com o orçamento', bars: ['pos', 'warn', 'neg', 'sem'].map((k) => ({ color: ORC_SIT[k][0], values: so(k) })), marks: [{ values: C.orcamento }],
     tip: (i) => `<b>${mesNome(i)}</b><br>Gasto: ${brl0(C.despesas[i])}<br>Orçado: ${C.orcamento[i] > 0 ? brl0(C.orcamento[i]) : 'sem orçamento'}<br>${ORC_SIT[sit[i]][1]}`, onPick: orcDetalhe });
 }
 
@@ -164,12 +163,13 @@ const WIDGETS = [
   { id: 'objetivos', nome: () => 'Objetivos', desc: 'O objetivo em foco com a foto do seu sonho, o progresso e o prazo; troque entre as metas.', tam: 2, tams: [2, 3, 4, 6], padrao: () => true, html: () => objCardHtml(), disponivel: inv },
   { id: 'orcmes', nome: () => 'Orçamento do mês', desc: 'Quanto do orçamento do mês já foi usado.', tam: 2, tams: [2, 3], padrao: () => !inv(), html: wOrcMes, aba: () => 'despesas' },
   { id: 'indicadores', nome: () => 'Indicadores do ano', desc: 'Poupança, orçamento, aportes e dividendos (ou entradas e gastos).', tam: 6, tams: [6], padrao: () => true, html: wIndicadores },
+  { id: 'rio', nome: () => 'O caminho do dinheiro', desc: 'De onde veio e para onde foi cada real do período: fontes, gastos, investimentos e o que ficou parado.', tam: 6, tams: [6], padrao: () => true, html: () => wRio(), aba: () => 'rendas' },
   { id: 'fluxo', nome: () => 'Para onde foi cada mês', desc: 'Gastos e sobra para investir, mês a mês.', tam: 3, tams: [3, 4, 6], padrao: () => true, html: wFluxo, aba: () => 'despesas' },
-  { id: 'constancia', nome: () => (temRecurso('investimentos') ? 'Constância dos aportes' : 'Gastos fixos e variáveis'), desc: 'Aportes de cada mês contra a meta (ou o peso dos gastos fixos).', tam: 3, tams: [3, 4, 6], padrao: () => true, html: () => painel2Html(), aba: () => (temRecurso('investimentos') ? 'inv' : 'despesas') },
+  { id: 'constancia', nome: () => (temRecurso('investimentos') ? 'Constância dos aportes' : 'Gastos fixos e variáveis'), desc: 'Aportes de cada mês contra a meta (ou o peso dos gastos fixos).', tam: 3, tams: [3, 4, 6], padrao: () => false, html: () => painel2Html(), aba: () => (temRecurso('investimentos') ? 'inv' : 'despesas') },
   { id: 'carteira', nome: () => (inv() ? 'Composição da carteira' : 'Plano Investidor'), desc: 'Peso de cada classe de ativo na carteira.', tam: 3, tams: [2, 3, 4], padrao: () => true, html: wCarteira, aba: () => (inv() ? 'cart' : '') },
-  { id: 'contas', nome: () => 'Contas do mês', desc: 'Gastos fixos e parcelas do mês, pagos ou previstos (o mês escolhido no período, ou o atual).', tam: 3, tams: [2, 3, 4, 6], padrao: () => false, html: () => contasHtml(S.periodo && S.periodo.de === S.periodo.ate ? S.periodo.de : S.year === NOW_Y ? NOW_M : 11), aba: () => 'despesas' },
-  { id: 'areas', nome: () => 'Onde você mais gasta', desc: 'Ranking das áreas de gasto do ano.', tam: 3, tams: [2, 3, 4, 6], padrao: () => true, html: wAreas, aba: () => 'despesas' },
-  { id: 'destaques', nome: () => 'Assistente', desc: 'Converse sobre o mês, a carteira e os objetivos, com as leituras automáticas do painel.', tam: 3, tams: [3, 4, 6], padrao: () => true, html: wDestaques },
+  { id: 'contas', nome: () => 'Contas do mês', desc: 'Gastos fixos e parcelas do mês, pagos ou previstos (o mês escolhido no período, ou o atual).', tam: 6, tams: [3, 4, 6], padrao: () => true, html: () => contasHtml(S.periodo && S.periodo.de === S.periodo.ate ? S.periodo.de : S.year === NOW_Y ? NOW_M : 11), aba: () => 'despesas' },
+  { id: 'areas', nome: () => 'Onde você mais gasta', desc: 'Ranking das áreas de gasto do ano.', tam: 3, tams: [2, 3, 4, 6], padrao: () => false, html: wAreas, aba: () => 'despesas' },
+  { id: 'destaques', nome: () => 'Assistente', desc: 'Pergunte sobre o mês, a carteira e os objetivos.', tam: 6, tams: [6], padrao: () => true, html: wDestaques },
   { id: 'assessor', nome: () => 'Assessor e próximos passos', desc: 'Recomendação do assessor ou os próximos passos sugeridos.', tam: 3, tams: [2, 3, 4], padrao: () => true, disponivel: () => !!(S.recomendacao && temRecurso('carteira_recomendada') && ((S.recomendacao.carteira || []).length || (S.recomendacao.notas || '').trim())), html: wAssessor },
   { id: 'orcamento', nome: () => 'Orçamento e gastos', desc: 'Gasto de cada mês contra o orçamento.', tam: 3, tams: [3, 4, 6], padrao: () => false, html: wOrcamento, aba: () => 'despesas' },
   { id: 'proventos', nome: () => 'Proventos mês a mês', desc: 'Dividendos e rendimentos recebidos em cada mês.', tam: 3, tams: [3, 4, 6], padrao: () => false, html: wProventos, aba: () => 'pro', disponivel: () => temRecurso('investimentos') },
@@ -249,6 +249,7 @@ const I_AJUSTE = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><p
 // gráficos dos widgets novos (os antigos continuam em drawDashboard)
 /* ícone próprio de cada widget, à esquerda do título: tocar leva à aba de origem (ou abre o que o widget resume) */
 const WG_IC = {
+  rio: '<g fill="currentColor" stroke="none"><path d="M4.5 4h3.2c5.6 0 5.4 5 10.2 5h1.6a1.5 1.5 0 0 1 1.5 1.5v1a1.5 1.5 0 0 1-1.5 1.5h-2.1c-7 0-6.6-4.6-9.9-4.6h-3A1.5 1.5 0 0 1 3 6.9V5.5A1.5 1.5 0 0 1 4.5 4z"/><path fill-opacity=".42" d="M4.5 12.5h3.2c4.6 0 4.6 3 10.2 3h1.6A1.5 1.5 0 0 1 21 17v1.5a1.5 1.5 0 0 1-1.5 1.5h-2.1c-6.4 0-6.6-2.6-9.7-2.6H4.5A1.5 1.5 0 0 1 3 15.9V14a1.5 1.5 0 0 1 1.5-1.5z"/></g>',
   patrimonio: '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M15.9 4.4l-.5 .2-.3 .3-.1 .5 .1 .5 .2 .2 3 3-.5-.2-.4 0-.7 .3-4 3.9-3.1-2.8-.4-.1-.4-.1-.7 .2-.4 .2-5.9 6-.2 .4-.1 .5 .1 .5 .3 .6 .6 .3 .5 .1 .5-.1 .4-.2 5-4.9 3.1 2.8 .6 .2 .7-.1 .6-.3 4.9-5 .3-.7 0-.4-.2-.5 .8 .8 .4 .2 .5 .1 .3-.1 .2-.2 .3-.4 0-.3 0-4.4 0-.3-.3-.4-.2-.2-.5-.1z"/><path fill-opacity=".42" d="M3 20.6l.1 .4 .1 .2 .2 .1 .4 .1 15.8 0 .4-.1 .2-.2 .2-.5 0-8.7-.6-.1-.4 .4-4.8 4.8-.5 .5-.5 .2-.6 .1-.4 0-.6-.1-.4-.2-.5-.4-2.2-1.9-4.3 4.2-.7 .4-.9 .2z"/></g>',
   orcmes: '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M5.6 15.5l.2-.7 .2-.7 .2-.7 .4-.6 .4-.6 .5-.5 .5-.5 .6-.4 .6-.4 .7-.2 .7-.2 .7-.2 .7 0 .7 0 .7 .2 .7 .2 .7 .2 .6 .4 .6 .4 .5 .5 .5 .5 .4 .6 .4 .6 .2 .7 .2 .7 .3 2 .3 .4 .3 .3 .7 .3 .8-.1 .4-.3 .3-.3 .3-.7-.1-1.4-.2-1-.3-1.1-.4-.9-.5-1-.7-.9-.6-.6-.9-.9-.9-.6-.9-.5-1-.4-.9-.2-1-.2-1.1-.1-1.1 .1-1 .1-1.1 .3-1.1 .5-1 .5-.9 .7-.7 .7-.8 .8-.5 .7-.5 1-.5 1.1-.3 1.1-.1 1-.1 1.2 .1 .4 .3 .5 .6 .4 .8 .1 .4-.1 .5-.3 .4-.6 .1-.5z"/><path fill-opacity=".42" d="M16.5 13.1l.1-.6 0-.4-.1-.3-.3-.3-.3-.2-.4-.1-.4 0-.3 .1-.3 .3-2 2.2-.5-.1-.4 0-.4 .1-.7 .4-.5 .5-.4 .7-.1 .4 0 .4 .1 .8 .4 .7 .2 .3 .7 .4 .7 .3 .4 0 .8-.1 .7-.4 .5-.5 .4-.7 .1-.8-.1-.8z"/></g>',
   fluxo: '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M11.6 8.6l-.7 .3-.6 .4-.4 .6-.3 .7 0 8 .1 .7 .2 .4 .4 .6 .6 .4 .7 .3 .4 0 .7-.1 .7-.4 .5-.5 .4-.7 .1-.3 0-8 0-.4-.3-.7-.4-.6-.3-.2-.7-.4-.3-.1zM8 15l-.3-.7-.4-.6-.6-.4-.7-.3-.4 0-.7 .1-.7 .4-.5 .5-.4 .7-.1 .3 0 4 .3 .7 .4 .6 .3 .2 .3 .2 .7 .3 .8 0 .7-.3 .3-.2 .5-.5 .4-.7 .1-.3z"/><path fill-opacity=".42" d="M18.4 3.6l-.7 .1-.7 .4-.3 .2-.4 .6-.3 .7 0 .4 0 13 .1 .3 .4 .7 .5 .5 .7 .4 .7 .1 .7-.1 .7-.4 .3-.2 .2-.3 .4-.7 .1-.7 0-13-.3-.7-.4-.6-.3-.2-.7-.4z"/></g>',
@@ -283,7 +284,7 @@ function wgIcones() {
   });
 }
 function drawWidgetsExtras() {
-  wgIcones(); objSwLigar(); iaRolar(); if (visualAtual() === '3d') obj3dLigar(); if (S.view === 'geral' && typeof cmpLigar === 'function') cmpLigar();
+  wgIcones(); objSwLigar(); iaRolar(); if (objVisual() === '3d') obj3dLigar(); if (S.view === 'geral' && typeof cmpLigar === 'function') cmpLigar();
   const C = S.C; const cur = S.year === NOW_Y ? NOW_M : -1;
   drawOrc(); drawProv();
   const hm = $('#d-histmini');

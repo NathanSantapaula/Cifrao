@@ -1,239 +1,115 @@
-/* SaaS no computador, pensado do zero no visual do App: alto azul com o número principal e as ações em pílulas,
-   uma folha de cantos arredondados por cima e, nela, uma grade de cartões própria de cada aba (Início, Gastos, Patrimônio).
-   Mesmos dados e cálculos do App (S.C, E.*); ações abrem as telas do App na folha lateral (basIr). Sem render() nos gráficos. */
+/* SaaS no computador: a moldura das páginas (o Cifrão no canto e a folha lateral) e o Perfil.
+   As páginas são as de widgets (hoje.js, dinheiro.js, investimentos.js, relatorio.js, sonhos.js); aqui fica só o que vale para todas.
+   Novo gasto, nova entrada e investimento abrem as telas do App na folha ao lado (basIr), então o formulário é um só. */
 'use strict';
-const SA_SETA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M18.4 6.7l0-.3-.2-.5-.4-.3-.5 0-4.4 .9-.4 .2-.4 .4 0 .4 0 .3 .2 .5 .6 .6-8.7 8.8-.2 .4-.1 .5 .1 .5 .3 .6 .6 .3 .5 .1 .5-.1 .4-.2 8.8-8.7 .6 .6 .3 .2 .4 .1 .3-.1 .4-.2 .2-.3 .2-.3z"/></g>');
-const SA_CORES = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
-const saMes = () => S.mes;
-const saMesNome = () => MES_LONGO[saMes()];
-const saLk = (attrs, txt) => `<button class="sa-lk" ${attrs}>${txt}${SA_SETA}</button>`;
-const saCard = (cls, tit, link, corpo) => `<section class="sa-c ${cls}"><header class="sa-c-h"><h3>${tit}</h3>${link || ''}</header>${corpo}</section>`;
-const saPct = (v) => `${Math.round(v * 100)}%`;
-const saSoma = (a) => a.reduce((s, v) => s + (+v || 0), 0);
-
-/* ---------- gráficos em SVG (largura pela viewBox, texto em HTML para não esticar) ---------- */
-// linha com área em degradê; meses futuros não aparecem; o último ponto pulsa
-function saLinha(vals, ate, id, ref) {
-  const W = 600, H = 190, P = 6; const vs = vals.slice(0, ate + 1); const todos = ref ? vs.concat(ref) : vs; const mx = Math.max(...todos, 1) * 1.08; const mn = Math.min(...todos) * 0.92;
-  const x = (i) => P + (i * (W - 2 * P)) / 11; const y = (v) => H - P - ((v - mn) / (mx - mn || 1)) * (H - 2 * P);
-  const pts = vs.map((v, i) => [x(i), y(v)]); const d = curvaSaas(pts);
-  const ult = pts[pts.length - 1] || [0, H];
-  return `<div class="sa-ln"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bas-azul, #0A84FF)" stop-opacity=".35"/><stop offset="1" stop-color="var(--bas-azul, #0A84FF)" stop-opacity="0"/></linearGradient></defs>
-      ${[0.25, 0.5, 0.75].map((f) => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" class="sa-grade"/>`).join('')}
-      <path d="${d} L${ult[0]},${H} L${P},${H} Z" fill="url(#${id})"/><path d="${d}" class="sa-ln-l" vector-effect="non-scaling-stroke"/>${ref ? `<path d="${curvaSaas(ref.map((v, i) => [x(i), y(v)]))}" class="sa-ln-ref" vector-effect="non-scaling-stroke"/>` : ''}</svg>
-    <i class="sa-ln-p" style="left:${(ult[0] / W) * 100}%;top:${(ult[1] / H) * 100}%"></i>
-    <div class="sa-ln-hit">${vs.map((v, i) => `<span style="--x:${(pts[i][0] / W) * 100}%;--y:${(pts[i][1] / H) * 100}%"><b>${esc(cap(MES_LONGO[i]))}<em>${esc(brl0(v))}</em></b></span>`).join('')}</div>
-    <div class="sa-eixo">${MES.map((n, i) => `<span${i === ate ? ' class="on"' : ''}>${n}</span>`).join('')}</div></div>`;
+function saFolhaHtml() {
+  const t = basTopoPilha(); const f = t && BAS_TELAS[t.t]; const av = basAvisosNovos();
+  const fab = `<button class="bas-ia-fab sa-fab" data-act="bas-ia-fab" aria-label="Cifrão Advisor${av ? `: ${av} avisos novos` : ''}">${BAS_FAB_VAGA}<span class="cifrao" data-volume aria-hidden="true"></span><span class="bas-ia-fab-bg" aria-hidden="true"></span></button>`;
+  return fab + (f ? `<div class="sa-veu" data-act="bas-voltar" aria-hidden="true"></div><div class="bas bas-tela sa-folha" data-t="${t.t}" role="dialog" aria-modal="true">${f(t)}</div>` : '');
 }
-const curvaSaas = (p) => p.map((q, i) => { if (!i) return `M${q[0]},${q[1]}`; const a = p[i - 1]; const cx = (a[0] + q[0]) / 2; return `C${cx},${a[1]} ${cx},${q[1]} ${q[0]},${q[1]}`; }).join(' ');
-// barras simples (um valor por mês), com uma linha de referência opcional (meta ou limite)
-function saColunas(vals, ate, ref, bom) { // bom: passar da referência é bom (meta de aporte) em vez de ruim (limite de gasto)
-  const mx = Math.max(...vals.slice(0, ate + 1), ref || 0, 1) * 1.05;
-  return `<div class="sa-br sa-col">${ref ? `<i class="sa-ref" style="bottom:calc(24px + ${((ref / mx) * 176).toFixed(1)}px)"><b>${esc(brl0(ref))}</b></i>` : ''}${vals.slice(0, ate + 1).map((v, i) => `<button class="sa-br-m${i === ate ? ' on' : ''}${ref && v > ref ? (bom ? ' meta' : ' acima') : ''}"><em class="sa-tip"><b>${esc(cap(MES_LONGO[i]))}</b><span>${esc(brl0(v))}</span></em>
-      <span class="sa-br-p"><i style="height:${(v / mx) * 100}%"></i></span><small>${MES[i]}</small></button>`).join('')}</div>`;
-}
-// rosca: fatias com um respiro entre elas e o total no meio
-function saRosca(partes, centro, sub) {
-  const tot = saSoma(partes.map((p) => p[1])) || 1; let a = 0; const R = 42, C = 2 * Math.PI * R;
-  const arcos = partes.map(([, v], i) => { const f = v / tot; const s = `<circle r="${R}" cx="50" cy="50" fill="none" stroke="${SA_CORES[i % 6]}" stroke-width="11" stroke-dasharray="${Math.max(0, f * C - 1.5)} ${C}" stroke-dashoffset="${-a * C}" stroke-linecap="butt"/>`; a += f; return s; }).join('');
-  return `<div class="sa-ro"><svg viewBox="0 0 100 100" aria-hidden="true"><circle r="${R}" cx="50" cy="50" fill="none" class="sa-ro-f" stroke-width="11"/><g transform="rotate(-90 50 50)">${arcos}</g></svg><div class="sa-ro-c"><b>${centro}</b><small>${sub}</small></div></div>`;
-}
-// anel de progresso (meta)
-const saAnel = (f, txt) => `<div class="sa-an" style="--f:${Math.max(0, Math.min(1, f || 0))}"><svg viewBox="0 0 100 100" aria-hidden="true"><circle r="42" cx="50" cy="50" class="sa-an-f"/><circle r="42" cx="50" cy="50" class="sa-an-v" pathLength="100"/></svg><b>${txt}</b></div>`;
-
-/* ---------- peças de SaaS: indicadores com tendência e tabela com busca e ordenação (sem render) ---------- */
-const SA_LUPA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M17.7 8l-.4-1.1-.7-1-.8-.9-.9-.8-1-.7-1.1-.4-1.2-.3-1.2-.1-1.2 .1-1.2 .3-1.1 .4-1 .7-.9 .8-.8 .9-.7 1-.4 1.1-.3 1.2-.1 1.2 .1 1.2 .3 1.2 .4 1.1 .7 1 .8 .9 .9 .8 1 .7 1.1 .4 1.2 .3 1.2 .1 1.2-.1 1.2-.3 1.1-.4 .7-.5 .2 .4 4.8 4.7 .3 .2 .4 .1 .6 0 .2 0 .5-.3 .3-.3 .2-.3 .1-.4 0-.3 0-.3-.1-.4-.3-.5-4.6-4.6-.4-.2 .5-.7 .4-1.1 .3-1.2 .1-1.2-.1-1.2zM15.3 12l-.3 .8-.4 .7-.5 .6-.6 .5-.7 .4-.8 .3-.8 .2-.8 .1-.8-.1-.8-.2-.8-.3-.7-.4-.6-.5-.5-.6-.4-.7-.3-.8-.2-.8-.1-.8 .1-.8 .2-.8 .3-.8 .4-.7 .5-.6 .6-.5 .7-.4 .8-.3 .8-.2 .8-.1 .8 .1 .8 .2 .8 .3 .7 .4 .6 .5 .5 .6 .4 .7 .3 .8 .2 .8 .1 .8-.1 .8z"/><path fill-opacity=".42" d="M14.5 10.4l-.1-.6-.1-.7-.2-.6-.4-.5-.4-.5-.5-.4-.5-.4-.6-.2-.7-.1-.6-.1-.6 .1-.7 .1-.6 .2-.5 .4-.5 .4-.4 .5-.4 .5-.2 .6-.1 .7-.1 .6 .1 .6 .1 .7 .2 .6 .4 .5 .4 .5 .5 .4 .5 .4 .6 .2 .7 .1 .6 .1 .6-.1 .7-.1 .6-.2 .5-.4 .5-.4 .4-.5 .4-.5 .2-.6 .1-.7z"/></g>');
-// variação em % com a cor pelo sentido bom (gasto subindo é ruim)
-const saDelta = (d, bomSobe = true) => (d == null || !isFinite(d) ? '' : `<span class="sa-var ${(d >= 0) === bomSobe ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${Math.abs(d * 100).toFixed(1).replace('.', ',')}%</span>`);
-const saVarMes = (a, m) => (m > 0 && a[m - 1] ? (a[m] - a[m - 1]) / Math.abs(a[m - 1]) : null);
-function saTabela(id, cols, linhas, busca) { // cols: [rótulo, numérico?]; linha: { attrs, cel: [html], ord: [valor], txt }
-  return `<div class="sa-tb" data-sa-tb="${id}">${busca ? `<label class="sa-busca">${SA_LUPA}<input type="search" placeholder="${esc(busca)}" data-sa-busca aria-label="${esc(busca)}"></label>` : ''}
-    <table class="sa-tab"><thead><tr>${cols.map((c, i) => `<th${c[1] ? ' class="n"' : ''}><button type="button" data-sa-ord="${i}">${c[0]}<i aria-hidden="true"></i></button></th>`).join('')}</tr></thead>
-    <tbody>${linhas.map((l) => `<tr ${l.attrs || ''} data-txt="${esc((l.txt || '').toLowerCase())}" ${l.ord.map((v, i) => `data-o${i}="${esc(String(v))}"`).join(' ')}>${l.cel.map((c, i) => `<td${cols[i][1] ? ' class="n"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>
-    <p class="sa-p sa-tb-vazio"${linhas.length ? ' hidden' : ''}>Nada por aqui.</p></div>`; }
-document.addEventListener('input', (e) => { const i = e.target.closest && e.target.closest('[data-sa-busca]'); if (!i) return; const tb = i.closest('[data-sa-tb]'); const q = i.value.trim().toLowerCase(); let n = 0;
-  tb.querySelectorAll('tbody tr').forEach((r) => { const ok = !q || r.dataset.txt.includes(q); r.hidden = !ok; n += ok; }); tb.querySelector('.sa-tb-vazio').hidden = n > 0; });
-document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-sa-ord]'); if (!b) return; const tb = b.closest('[data-sa-tb]'); const k = 'o' + b.dataset.saOrd;
-  const dir = b.dataset.dir === 'desc' ? 'asc' : 'desc'; tb.querySelectorAll('[data-sa-ord]').forEach((x) => delete x.dataset.dir); b.dataset.dir = dir; const corpo = tb.querySelector('tbody'); const rs = [...corpo.rows];
-  const num = rs.every((r) => r.dataset[k] !== '' && !isNaN(+r.dataset[k])); rs.sort((a, c) => { const x = a.dataset[k], y = c.dataset[k]; const r = num ? (+x) - (+y) : x.localeCompare(y, 'pt-BR'); return dir === 'asc' ? r : -r; }).forEach((r) => corpo.appendChild(r)); });
-document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-sa-alt]'); if (!b) return; const c = b.closest('.sa-c'); const k = b.dataset.saAlt; const v = b.dataset.v;
-  if (v != null) { c.dataset[k] = v; c.querySelectorAll(`[data-sa-alt="${k}"]`).forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === v))); } else { const on = c.toggleAttribute('data-' + k); b.setAttribute('aria-pressed', String(on)); } });
-const saInstNome = (k) => { const x = INSTITUICOES.find((i) => (i.id || i[0]) === k); return x ? x.nome || x[1] : k || ''; };
-function saLancLinhas(L) { return L.map((l) => { const d = E.parseDataISO(l.data); return { attrs: basIr('gasto-ver', { id: l.id }), txt: `${l.desc} ${l.area} ${saInstNome(l.inst)}`,
-  cel: [`<span class="sa-dt">${pad2(d.dia)}/${pad2(d.mes + 1)}</span>`, `<b class="sa-tx">${esc(l.desc || l.area || '')}</b>`, `<span class="sa-cat">${esc(l.area || 'Outros')}</span>`, l.inst ? `<span class="sa-bco">${instIcone(l.inst)}${esc(saInstNome(l.inst))}</span>` : '<span class="sa-tag">—</span>', `<b>${basCent(Math.abs(l.valor))}</b>`],
-  ord: [l.data, l.desc || '', l.area || '', saInstNome(l.inst), Math.abs(+l.valor || 0)] }; }); }
-const SA_COLS_LANC = [['Data'], ['Descrição'], ['Categoria'], ['Banco'], ['Valor', 1]];
-const saLancMes = (m) => (S.plan.lancamentos || []).filter((l) => l.data && +l.data.slice(5, 7) === m + 1 && +l.data.slice(0, 4) === S.year).sort((a, b) => (a.data < b.data ? 1 : -1));
-
-/* ---------- dados de apoio ---------- */
-function saAreasMes(m) { // gastos do mês por área, da mesma análise da aba Gastos (lançamentos, contas fixas e parcelas)
-  const A = {}; saGastosAnalise(m).porArea.forEach((a) => { A[a.nome] = (A[a.nome] || 0) + a.total; });
-  return Object.entries(A).sort((a, b) => b[1] - a[1]);
-}
-const saPartes = (L, n) => (L.length > n ? L.slice(0, n - 1).concat([['Outros', saSoma(L.slice(n - 1).map((x) => x[1]))]]) : L);
-const saHero = (esq, dir) => `<section class="sa-hero"><div class="sa-hero-e">${esq}</div><div class="sa-hero-d">${dir}</div></section>`;
-const saVar = (d, txt) => `<span class="sa-var ${d >= 0 ? 'pos' : 'neg'}">${d >= 0 ? '↑' : '↓'} ${txt}</span>`;
-
-/* ---------- Início: a organização da Visão geral antiga, no visual novo ----------
-   1) patrimônio estimado (com o ritmo da meta) e o próximo objetivo; 2) quatro indicadores; 3) proventos e composição; 4) ano a ano e orçamento */
-const saInd = (rot, val, sub, f, tom, chip) => `<div class="sa-c sa-ind w3"><small>${rot}</small><b class="${tom || ''}">${val}${chip || ''}</b>${f != null ? `<span class="sa-ind-b ${tom || ''}"><i style="width:${Math.min(100, Math.max(0, f) * 100).toFixed(1)}%"></i></span>` : ''}<p>${sub}</p></div>`;
-const SA_ORC = { pos: 'Dentro', warn: 'Perto', neg: 'Acima', sem: 'Sem orçamento' };
-function saOrc(ate) { // gasto de cada mês colorido pela situação do orçamento, com a marca do orçado
-  const C = S.C; const mx = Math.max(...C.despesas.slice(0, ate + 1), ...C.orcamento.slice(0, ate + 1), 1) * 1.05;
-  return `<div class="sa-br sa-col sa-orc">${C.despesas.slice(0, ate + 1).map((v, i) => { const o = C.orcamento[i] || 0; const st = orcSit(i);
-    return `<button class="sa-br-m ${st}${i === ate ? ' on' : ''}"><em class="sa-tip"><b>${esc(cap(MES_LONGO[i]))}</b><span>Gastou ${esc(brl0(v))}</span><span>${o > 0 ? `Orçado ${esc(brl0(o))}` : 'Sem orçamento'}</span></em>
-      <span class="sa-br-p"><i style="height:${(v / mx) * 100}%"></i>${o > 0 ? `<u style="bottom:${(o / mx) * 100}%"></u>` : ''}</span><small>${MES[i]}</small></button>`; }).join('')}</div>`;
-}
-function saAnoAno() { // fim de cada ano, encadeado a partir do diagnóstico; com um ano só, o começo e agora
-  const H = histDados(); const C = S.C; const ult = S.year === NOW_Y ? NOW_M : 11;
-  const anos = (H.anos || []).filter((l) => l.preenchido).slice(-5);
-  const pts = anos.length > 1 ? anos.map((l) => ({ k: l.ano === NOW_Y ? 'Hoje' : String(l.ano), v: l.patrimonioFim, ano: l.ano }))
-    : [{ k: `Início de ${S.year}`, v: +C.patrimonioBase || 0 }, { k: 'Hoje', v: C.patrimonio[ult] || 0, ano: S.year }];
-  const W = 600, H2 = 170; const vs = pts.map((q) => q.v); const mn = Math.min(...vs), mx = Math.max(...vs); const fo = (mx - mn) * 0.25 || mx * 0.1 || 1;
-  const P = pts.map((q, k) => [24 + (k / Math.max(1, pts.length - 1)) * (W - 48), H2 - 12 - ((q.v - (mn - fo)) / ((mx + fo) - (mn - fo))) * (H2 - 28)]); const d = curvaSaas(P);
-  return `<div class="sa-ln sa-aa"><svg viewBox="0 0 ${W} ${H2}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sa-g-aa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--bas-azul, #0A84FF)" stop-opacity=".3"/><stop offset="1" stop-color="var(--bas-azul, #0A84FF)" stop-opacity="0"/></linearGradient></defs>
-      ${P.slice(1, -1).map((q) => `<line x1="${q[0]}" x2="${q[0]}" y1="0" y2="${H2}" class="sa-grade"/>`).join('')}<path d="${d} L${P[P.length - 1][0]},${H2} L${P[0][0]},${H2} Z" fill="url(#sa-g-aa)"/><path d="${d}" class="sa-ln-l" vector-effect="non-scaling-stroke"/></svg>
-      ${P.map((q, k) => `<i class="sa-aa-p${k === P.length - 1 ? ' fim' : ''}" style="left:${(q[0] / W) * 100}%;top:${(q[1] / H2) * 100}%"></i>`).join('')}</div>
-    <ul class="sa-aa-anos" style="--n:${pts.length}">${pts.map((q, k) => { const a = k ? pts[k - 1].v : 0; const dv = k && a > 0 ? (q.v - a) / a : null;
-      return `<li class="${k === pts.length - 1 ? 'on' : ''}">${q.ano ? `<button ${basIr('ano-hist', { id: q.ano })}>` : '<span>'}<small>${esc(q.k)}</small><b>${tickFmt(q.v)}</b>${dv != null ? `<em class="${dv >= 0 ? 'pos' : 'neg'}">${dv >= 0 ? '+' : '−'}${pct(Math.abs(dv))}</em>` : ''}${q.ano ? '</button>' : '</span>'}</li>`; }).join('')}</ul>`;
-}
-function saOrcCard(m, cls, tit) {
-  const C = S.C; const lim = S.year === NOW_Y ? NOW_M : 11; const mO = []; for (let i = 0; i <= Math.min(m, lim); i++) if (C.orcamento[i] > 0) mO.push(i);
-  const dentro = mO.filter((i) => C.despesas[i] <= C.orcamento[i]).length; const sits = [...new Set(C.despesas.slice(0, m + 1).map((v, i) => orcSit(i)))];
-  return saCard(`${cls} sa-orc-c`, tit, `<span class="sa-tag">${mO.length ? `Meses dentro <b>${dentro} de ${mO.length}</b>` : 'Sem orçamento'}</span>`, `${saOrc(m)}
-      <footer class="sa-leg">${['pos', 'warn', 'neg', 'sem'].filter((k) => sits.includes(k)).map((k) => `<span><i class="sa-orc-${k}"></i>${SA_ORC[k]}</span>`).join('')}${mO.length ? '<span><i class="sa-orc-ref"></i>Orçado</span>' : ''}<span>Média ${brl0(saSoma(C.despesas.slice(0, m + 1)) / (m + 1))} por mês</span></footer>`);
-}
-function saInicio() {
-  const C = S.C; const m = saMes(); const p = C.patrimonio[m] || 0; const ant = m > 0 ? C.patrimonio[m - 1] : C.patrimonioBase || p; const dv = p - ant;
-  const base = +C.patrimonioBase || 0; const A = objAnalise(); const g = objFoco(A);
-  const hero = saHero(`<small class="sa-k">Patrimônio total · ${esc(saMesNome())}</small><b class="sa-v">${basCent(p)}</b>
-      <div class="sa-lin">${saVar(dv, `${brl0(Math.abs(dv))} no mês`)}<span class="sa-lin-t">${ant ? `${(dv / ant * 100).toFixed(1).replace('.', ',')}% desde ${esc(MES_LONGO[Math.max(0, m - 1)])}` : ''}</span></div>${saAcoes()}`, '');
-  // 1) patrimônio estimado: a linha do ano e, num botão, o ritmo da meta (início do ano mais a meta de aporte acumulada)
-  let acc = base; const ritmo = C.metaAporteMes.map((v) => (acc += +v || 0)); const temMeta = saSoma(C.metaAporteMes) > 0;
-  const patr = saCard('w8 sa-patr', 'Patrimônio estimado', `<span class="sa-c-acs2">${temMeta ? `<button class="sa-lk sa-alt" data-sa-alt="meta" aria-pressed="false"><i class="sa-alt-t" aria-hidden="true"></i>Ritmo da meta</button>` : ''}${saLk(basIr('historico'), 'Histórico')}</span>`,
-    `<div class="sa-c-n"><b>${brl0(p)}</b>${saVar(p - base, `${base > 0 ? pct(Math.abs(p - base) / base) : brl0(Math.abs(p - base))} em ${S.year}`)}${temMeta ? `<span class="sa-lin-t sa-meta-t">no ritmo da meta: ${brl0(ritmo[m])} em ${esc(MES_LONGO[m])}</span>` : ''}</div>${saLinha(C.patrimonio, m, 'sa-g-patr', temMeta ? ritmo : null)}`);
-  // 1) próximo objetivo: o objeto 3D do App, o anel, quanto falta, a previsão, fichas para trocar e o "E se?"
-  const obj = !g ? saCard('w4 sa-obj vazio', 'Seu próximo objetivo', '', `<p class="sa-p">Imóvel, carro, viagem, filhos: dê um nome ao que você quer conquistar e acompanhe aqui.</p><button class="btn primary" ${basIr('sonho-novo')}>${I_META}Criar meu sonho</button>`)
-    : saCard('w4 sa-obj', 'Seu próximo objetivo', `<span class="sa-c-acs2">${g.status !== 'concluido' && g.valor > 0 && basPago() ? `<button class="sa-lk" ${basIr('simular', { id: g.id })}>E se?</button>` : ''}${saLk(basIr('sonhos'), 'Sonhos')}</span>`,
-      `<button class="sa-obj-palco" ${basIr('sonho-det', { id: g.id })} aria-label="Ver ${esc(objNomeDe(g))}"><span class="bas-o3 sa-o3" id="bas-o3" data-tipo="${esc(obj3dDe(g))}">${obj3dHtml(obj3dDe(g))}<span class="bas-o3-ic" aria-hidden="true">${objIcone(g, 0)}</span></span>${saAnel(g.progresso || 0, saPct(g.progresso || 0))}</button>
-      <div class="sa-obj-t"><b>${esc(objNomeDe(g))}</b><span class="sa-obj-f">${g.valor > g.saldo ? `Faltam ${brl0(g.valor - g.saldo)}` : 'Meta coberta'}</span><small>meta de ${brl0(g.valor)}${g.ano ? ` · ${g.status === 'concluido' ? 'concluído' : g.previsto ? `previsão ${esc(MES_LONGO[g.previsto.mes])} de ${g.previsto.ano}` : `até ${g.ano}`}` : ''}</small></div>
-      ${A.itens.length > 1 ? `<div class="sa-obj-ch" role="tablist" aria-label="Trocar de objetivo">${A.itens.map((x, k) => `<button role="tab" aria-selected="${x.id === g.id}" data-act="bas-foco" data-id="${esc(x.id)}" title="${esc(objNomeDe(x))}">${objIcone(x, k)}<span>${esc(objNomeDe(x))}</span></button>`).join('')}</div>` : ''}`);
-  // 2) indicadores do ano até o mês aberto
-  const rec = saSoma(C.receita.slice(0, m + 1)); const sob = saSoma(C.investAlocado.slice(0, m + 1)); const poup = rec > 0 ? sob / rec : null;
-  const u = C.usoOrc[m]; const tomO = u == null ? '' : u > 1 ? 'neg' : u > 0.85 ? 'warn' : 'pos';
-  const apl = saSoma(C.aplicado.slice(0, m + 1)); const metaAno = (S.plan.settings && +S.plan.settings.metaInvAno) || saSoma(C.metaAporteMes);
-  const prov = C.dividendos || Array(12).fill(0); const provAno = saSoma(prov.slice(0, m + 1)); const md = prov.slice(0, m + 1).filter((v) => v > 0).length;
-  const inds = saInd(`Taxa de poupança em ${S.year}`, poup == null ? '—' : pct(poup), rec <= 0 ? 'Aparece quando houver entradas' : sob >= 0 ? `${brl0(sob)} sobraram para investir` : `Gastos ${brl0(-sob)} acima das entradas`, poup, poup == null ? '' : poup >= 0.2 ? 'pos' : poup < 0.1 ? 'warn' : '')
-    + saInd(`Orçamento de ${esc(MES_LONGO[m])}`, u == null ? '—' : pct(u), C.orcamento[m] > 0 ? (C.restante[m] >= 0 ? `Restam ${brl0(C.restante[m])}` : `${brl0(-C.restante[m])} acima do orçado`) : `<button class="sa-lk" ${basIr('limite')}>Definir</button>`, u, tomO)
-    + saInd(`Aportes na meta de ${S.year}`, metaAno > 0 ? pct(Math.min(1, apl / metaAno)) : '—', metaAno > 0 ? `${brl0(apl)} de ${brl0(metaAno)}` : `<button class="sa-lk" ${basIr('meta')}>Definir</button>`, metaAno > 0 ? apl / metaAno : null, metaAno > 0 && apl >= metaAno ? 'pos' : '')
-    + saInd(`Dividendos em ${S.year}`, brl0(provAno), md ? `média de ${brl0(provAno / md)} por mês com pagamento` : 'Nenhum provento registrado', null, '', typeof varChip === 'function' ? varChip('dividendos', 1) : '');
-  // 3) proventos (mês a mês ou acumulado) e composição da carteira
-  let pa = 0; const provAc = prov.map((v) => (pa += +v || 0));
-  const cls = {}; (S.plan.ativos || []).forEach((a) => { cls[a.classe || 'Outros'] = (cls[a.classe || 'Outros'] || 0) + saSoma(a.ap || []); });
-  const cL = Object.entries(cls).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); const cT = saSoma(cL.map((x) => x[1]));
-  const provC = `<div class="sa-c w7 sa-prov" data-modo="mes"><header class="sa-c-h"><h3>Proventos mês a mês</h3><span class="sa-seg" role="group" aria-label="Ver proventos"><button data-sa-alt="modo" data-v="mes" aria-pressed="true">Mês a mês</button><button data-sa-alt="modo" data-v="acum" aria-pressed="false">Acumulado</button></span></header>
-      <div class="sa-c-n"><b>${brl0(provAno)}</b><span class="sa-lin-t">em ${S.year} · ${saLk(basIr('proventos'), 'Ver todos')}</span></div><div class="sa-prov-mes">${saColunas(prov, m, 0)}</div><div class="sa-prov-acum">${saLinha(provAc, m, 'sa-g-prov')}</div></div>`;
-  const comp = saCard('w5', 'Composição da carteira', saLk(basIr('carteira'), 'Carteira'), cL.length ? `<div class="sa-ro-w">${saRosca(saPartes(cL, 6), brl0(cT), 'investido')}<ul class="sa-lista">${saPartes(cL, 6).map(([n, v], i) => `<li><i style="background:${SA_CORES[i % 6]}"></i><span>${esc(n)}</span><b>${saPct(v / (cT || 1))}</b></li>`).join('')}</ul></div>` : `<p class="sa-p">Registre seu primeiro investimento.</p><button class="btn primary" ${basIrInv()}>${I_APLICAR}Investir</button>`);
-  // 4) patrimônio ano a ano e orçamento e gastos
-  const aa = saCard('w6', 'Patrimônio ano a ano', saLk(basIr('historico'), 'Linha do tempo'), saAnoAno());
-  const orc = saOrcCard(m, 'w6', 'Orçamento e gastos');
-  const fam = famAtiva() ? saCard('w6 fam-w', 'Família', saLk(basIr('familia'), 'Pessoas'), famResumoHtml(m, m)) : '';
-  const cards = [patr, obj, inds, provC, comp].concat(fam ? [fam, orc, aa.replace('class="sa-c w6', 'class="sa-c w12')] : [aa, orc]).concat([
-    saCard('w12', 'Atividade recente', saLk('data-act="nav" data-view="despesas"', 'Ver todos os gastos'), saTabela('ativ', SA_COLS_LANC, saLancLinhas(saLancMes(m).slice(0, 8)))),
-  ]);
-  return `<div class="sa2" data-aba="inicio">${hero}<div class="sa-folha2">${trilhaHtml()}<div class="sa-grid">${cards.join('')}</div></div></div>`;
+function saDesenhar() { if (basTopoPilha() || S.view === 'perfil') basDesenhar(); basIaFabLigar(); saCaminhoDesenha(); formasDesenha(); }
+/* ---------- Você: a identidade ao lado das listas do Perfil do App (cada linha abre na folha) ---------- */
+function saPerfil() {
+  const p = S.profile; const C = S.C; const dias = E.diasDeConta(p.criadoEm);
+  const li = (k, v) => `<li><span>${k}</span><b>${v}</b></li>`;
+  return `<div class="page-h"><div><h1>Você</h1></div><div class="acts">${yearControl()}</div></div><div class="sx-pf">
+    <aside class="card sx-pf-eu"><label class="sx-pf-av" for="av-file" title="Trocar a foto">${avatarHtml(p)}<i aria-hidden="true">${I_CAM}</i><span class="sr">Trocar a foto de perfil</span></label>
+      <h2>${esc(p.nome || 'Você')}</h2>${p.email ? `<p class="keep">${esc(p.email)}</p>` : ''}
+      <ul>${li('Plano', esc(nomePlano(planoAtual())))}${temRecurso('patrimonio') && C ? li('Patrimônio', brl0(C.patrimonio[mesRef()])) : ''}${C && C.T.poupanca != null ? li(`Guardado em ${S.year}`, pct(C.T.poupanca)) : ''}${dias > 0 && dias < 9999 ? li('No Cifrão há', dias < 60 ? `${dias} dias` : `${Math.round(dias / 30)} meses`) : ''}</ul>
+      <button class="btn primary" data-act="contact">Falar com o ${esc(primeiroNome())}</button></aside>
+    <div class="bas sa" data-aba="perfil" data-sa="perfil">${basPerfil()}</div></div>`;
 }
 
-/* ---------- Gastos: a organização da aba antiga (onde foi e ritmo, mês a mês, contas e parcelas, bancos e limites, lançamentos) ---------- */
-function saGastosAnalise(m) { // a mesma análise da aba antiga, sempre na visão do mês aberto
-  if (S.saG && S.saG.seq === S.renderSeq && S.saG.m === m && S.saG.plan === S.plan) return S.saG.G;
-  indiceMeses(); const ents = []; for (let k = 0; k < 12; k++) entradasMes(k).forEach((e) => { e.m = k; ents.push(e); });
-  const parcelados = S.plan.despesas.concat(planCtx().carry).filter((it) => it.parcel);
-  const G = E.analiseGastos({ ano: S.year, mes: m, entradas: ents, catsDesp: S.plan.catsDesp, orcamento: S.C.orcamento, hoje: S.year === NOW_Y ? { mes: NOW_M, dia: new Date().getDate() } : null, parcelados });
-  S.saG = { seq: S.renderSeq, m, plan: S.plan, G }; return G;
+/* ---------- Sonhos (Futuro): o caminho do patrimônio com cada sonho no mês em que chega, os sonhos, a reserva e a previsão do ano ----------
+   Só lê o engine (analiseObjetivos, etapasObjetivo, metaReserva, previsaoAno, projetar); a hipótese de retorno é a do cliente e aparece escrita. */
+const saQuando = (p) => (p ? `${MES_LONGO[p.mes].toLowerCase()} de ${p.ano}` : 'sem previsão');
+function saCaminho() { // dados do gráfico: patrimônio projetado mês a mês e a bandeira de cada sonho
+  const A = objAnalise(); const B = objBase(); const at = NOW_Y * 12 + NOW_M; const gs = A.itens.filter((g) => g.valor > 0 && g.previsto && g.status !== 'concluido').map((g) => ({ g, m: Math.max(1, g.previsto.ano * 12 + g.previsto.mes - at) })).filter((x) => x.m <= 240).sort((a, b) => a.m - b.m);
+  const n = Math.max(24, Math.min(252, (gs.length ? gs[gs.length - 1].m : 48) + 9));
+  return { v: [B.patrimonio].concat(E.projetar(B.patrimonio, B.aporte, B.retorno, n)), n, gs, at, B };
 }
-function saRitmo(R, orc) { // gasto acumulado dia a dia, a projeção até o fim do mês e a linha do orçamento
-  const W = 600, H = 190; const ate = R.diaAtual || R.dias; const a = R.acum.slice(0, ate); const fimP = R.projecao != null ? R.projecao : a[a.length - 1] || 0;
-  const mx = Math.max(a[a.length - 1] || 0, fimP, orc || 0, 1) * 1.1; const x = (d) => (d / Math.max(1, R.dias - 1)) * W; const y = (v) => H - (v / mx) * H;
-  const pts = a.map((v, d) => `${x(d)},${y(v)}`).join(' ');
-  return `<div class="sa-ln sa-ac"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${[0.33, 0.66].map((f) => `<line x1="0" x2="${W}" y1="${H * f}" y2="${H * f}" class="sa-grade"/>`).join('')}
-      ${orc > 0 ? `<line x1="0" x2="${W}" y1="${y(orc)}" y2="${y(orc)}" class="sa-rt-orc" vector-effect="non-scaling-stroke"/>` : ''}
-      <polygon points="0,${H} ${pts} ${x(a.length - 1)},${H}" class="sa-ac-a"/><polyline points="${pts}" class="sa-ln-l" vector-effect="non-scaling-stroke"/>
-      ${R.diaAtual && R.projecao != null && R.diaAtual < R.dias ? `<polyline points="${x(a.length - 1)},${y(a[a.length - 1] || 0)} ${x(R.dias - 1)},${y(fimP)}" class="sa-rt-pj" vector-effect="non-scaling-stroke"/>` : ''}</svg>
-    <div class="sa-eixo sa-eixo-d"><span>Dia 1</span><span>8</span><span>15</span><span>22</span><span>${R.dias}</span></div></div>`;
+function saCaminhoDesenha() { // a mesma luz do gráfico do patrimônio, olhando para a frente: a curva perde força com o tempo, e cada sonho flutua sobre o mês em que chega
+  const propria = document.documentElement.hasAttribute('data-custom'); const luz = (c) => (propria ? '#fff' : c); // com cor própria, a luz é branca
+  const el = document.getElementById('sx-cam'); if (!el || S.view !== 'futuro') return; const D = saCaminho();
+  const W = Math.max(480, el.clientWidth); const H = 430; const x0 = 58; const x1 = W + 2; const chao = H - 92; const teto = 178; const mx = Math.max(...D.v); const mn = Math.min(...D.v); const x = (i) => x0 + (i / D.n) * (x1 - x0); const y = (v) => (mx > mn ? chao - ((v - mn) / (mx - mn)) * (chao - teto) : chao);
+  const linha = D.v.map((v, i) => (i ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1)).join(''); const area = `M0 ${y(D.v[0])}${linha.replace('M', 'L')}L${x1} ${H}L0 ${H}Z`; // antes de hoje, a luz só vai surgindo
+  const pulo = Math.max(1, Math.ceil(D.n / 12 / 10)); let anos = ''; for (let i = 6; i <= D.n; i++) { const t = D.at + i; if (t % 12 === 0 && (t / 12) % pulo === 0 && x(i) < W - 30) anos += `<text x="${x(i)}" y="${H - 20}" text-anchor="middle">${t / 12}</text>`; }
+  let ult = -999, deg = 0; const fl = D.gs.map(({ g: o, m: k }) => { const px = x(k); deg = px - ult < 170 ? deg + 1 : 0; ult = px; const py = y(D.v[k]); return { o, k, px, py, topo: Math.max(0, py - 180 - (deg % 2) * 62) }; }); // sonhos que se encostariam sobem um degrau
+  const feixe = [[22, 0.07], [12, 0.14], [4.2, 1]].map(([w, o]) => `<path d="${linha}" fill="none" stroke="url(#sx-cam-l)" stroke-width="${w}" stroke-opacity="${o}" stroke-linecap="round" stroke-linejoin="round"/>`).join('');
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Patrimônio projetado e o mês previsto de cada sonho"><defs><linearGradient id="sx-cam-l" gradientUnits="userSpaceOnUse" x1="${x0}" y1="0" x2="${x1}" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${luz('#cfdcff')}" stop-opacity=".9"/><stop offset="1" stop-color="${luz('#a9c0ff')}" stop-opacity=".25"/></linearGradient><linearGradient id="sx-cam-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${luz('#bed4ff')}" stop-opacity=".34"/><stop offset="1" stop-color="${luz('#bed4ff')}" stop-opacity="0"/></linearGradient>
+      <pattern id="sx-cam-p" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="6" r="1.15" fill="#fff"/></pattern><linearGradient id="sx-cam-v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".8" stop-color="#fff" stop-opacity="0"/></linearGradient><mask id="sx-cam-m"><path d="${area}" fill="url(#sx-cam-v)"/></mask><radialGradient id="sx-cam-h"><stop offset="0" stop-color="var(--c3)" stop-opacity=".55"/><stop offset="1" stop-color="var(--c3)" stop-opacity="0"/></radialGradient><linearGradient id="sx-cam-e" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".09" stop-color="#fff"/><stop offset=".8" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity=".25"/></linearGradient><mask id="sx-cam-w"><rect width="${W}" height="${H}" fill="url(#sx-cam-e)"/></mask></defs>
+    <g mask="url(#sx-cam-w)"><path d="${area}" fill="url(#sx-cam-g)"/><rect width="${W}" height="${H}" fill="url(#sx-cam-p)" mask="url(#sx-cam-m)"/></g>
+    ${fl.map((f) => `<circle cx="${f.px}" cy="${f.py}" r="30" fill="url(#sx-cam-h)"/>`).join('')}${feixe}${fl.map((f) => `<circle cx="${f.px}" cy="${f.py}" r="6.5" fill="#fff" stroke="var(--c3)" stroke-width="4"/>`).join('')}${anos}
+    <g class="sx-cam-a"><circle r="38" fill="url(#sx-cam-h)"/><circle r="9.500" fill="#060B3C" stroke="var(--c3)" stroke-width="4.500"/></g></svg>
+    ${fl.map((f) => `<button class="sx-fl" ${basIr('sonho-det', { id: f.o.id })} style="left:${Math.max(96, Math.min(W - 96, f.px))}px;top:${f.topo}px"><img src="assets/img/o3/${esc(obj3dDe(f.o))}.png?v=4" alt=""><b>${esc(objNomeDe(f.o))}</b><small>${saQuando(f.o.previsto)}</small></button>`).join('')}`;
+  const svg = el.firstElementChild; const anel = svg.querySelector('.sx-cam-a'); const t = document.querySelector('.sx-cam-t'); const t0 = t && t.innerHTML;
+  const anda = (k) => { anel.style.transform = `translate(${x(k).toFixed(1)}px, ${y(D.v[k]).toFixed(1)}px)`; }; anda(0);
+  // apontar um mês: o título responde quanto haveria e de onde veio
+  svg.onpointermove = (e) => { const i = Math.max(0, Math.min(D.n, Math.round((e.clientX - svg.getBoundingClientRect().left - x0) / (x1 - x0) * D.n))); const q = D.at + i; const teu = D.v[0] + D.B.aporte * i; anda(i);
+    if (t) t.innerHTML = i ? `Em ${MES_LONGO[q % 12].toLowerCase()} de ${Math.floor(q / 12)}, <b>${brl0(D.v[i])}</b>: ${brl0(teu)} guardados e ${brl0(Math.max(0, D.v[i] - teu))} de rendimento.` : `Hoje você tem <b>${brl0(D.v[0])}</b>.`; };
+  svg.onpointerleave = () => { anda(0); if (t) t.innerHTML = t0; };
 }
-function saGastos() {
-  const C = S.C; const m = saMes(); const sai = C.despesas[m] || 0; const lim = C.orcamento[m] || 0; const uso = lim > 0 ? sai / lim : 0;
-  const areas = saAreasMes(m); const tot = saSoma(areas.map((a) => a[1])); const lims = (S.plan.settings && S.plan.settings.limites) || {};
-  const K = E.contasMes({ despesas: S.plan.despesas, carry: E.carryItems(S.plans, S.year), ano: S.year, mes: m }); const kit = K.itens || [];
-  const bancos = {}; (S.plan.lancamentos || []).forEach((l) => { if (l.data && +l.data.slice(5, 7) === m + 1 && +l.data.slice(0, 4) === S.year && l.inst) bancos[l.inst] = (bancos[l.inst] || 0) + (+l.valor || 0); });
-  const bL = Object.entries(bancos).sort((a, b) => b[1] - a[1]); const bT = saSoma(bL.map((b) => b[1]));
-  const G = saGastosAnalise(m); const R = G.ritmo;
-  const hero = saHero(`<small class="sa-k">Gastou em ${esc(saMesNome())}</small><b class="sa-v">${basCent(sai)}</b>
-      ${lim > 0 ? `<div class="sa-lim${uso > 1 ? ' passou' : uso > 0.8 ? ' perto' : ''}"><div class="sa-lim-b"><i style="width:${Math.min(100, uso * 100)}%"></i></div><span>${saPct(uso)} do limite de ${brl0(lim)}${uso > 1 ? ` · passou ${brl0(sai - lim)}` : ` · sobram ${brl0(lim - sai)}`}</span></div>` : `<button class="sa-lim-def" ${basIr('limite')}>Definir um limite para o mês</button>`}
-      <div class="sa-acoes"><button class="sa-pl" ${basIr('gasto')}>${I.plus}Novo gasto</button><button class="sa-pl" data-act="bas-importar">${I_ENTRADA}Importar extrato</button><button class="sa-pl" ${basIr('limite')}>${I_META}Limites</button><button class="sa-pl" ${basIr('entradas')}>${I_ENTRADA}Entradas</button></div>`, '');
-  // indicadores do mês
-  const dias = R ? (R.diaAtual || R.dias) : new Date(S.year, m + 1, 0).getDate(); const abertas = kit.filter((k) => !k.pago); const tomL = !(lim > 0) ? '' : uso > 1 ? 'neg' : uso > 0.85 ? 'warn' : 'pos';
-  const inds = saInd(`Gastou em ${esc(MES_LONGO[m])}`, brl0(sai), G.delta != null ? `${G.delta >= 0 ? 'acima' : 'abaixo'} da média dos meses anteriores` : `${areas.length} categorias`, null, '', saDelta(saVarMes(C.despesas, m), false))
-    + saInd('Por dia, em média', brl0(sai / Math.max(1, dias)), R && R.cabeDia != null ? `cabem ${brl0(R.cabeDia)} por dia até o fim do mês` : `em ${dias} dias`, null, '')
-    + saInd('Do limite do mês', lim > 0 ? pct(uso) : '—', lim > 0 ? (uso > 1 ? `${brl0(sai - lim)} acima do limite` : `Restam ${brl0(lim - sai)}`) : `<button class="sa-lk" ${basIr('limite')}>Definir</button>`, lim > 0 ? uso : null, tomL)
-    + saInd('Contas em aberto', String(abertas.length), abertas.length ? `${brl0(saSoma(abertas.map((k) => k.valor)))} ainda por pagar` : `${kit.length ? 'Todas pagas' : 'Nenhuma conta fixa'}`, kit.length ? (kit.length - abertas.length) / kit.length : null, abertas.length ? '' : 'pos');
-  const limL = areas.filter(([n]) => +lims[n] > 0);
-  const famQ = famAtiva() ? saCard('w6 fam-w', `Quem gastou o quê em ${esc(saMesNome())}`, saLk(basIr('familia'), 'Pessoas'), famQuemHtml(saMes(), saMes())) : '';
-  const cards = [famQ, inds,
-    saCard('w6', 'Para onde foi o dinheiro', `<span class="sa-tag">${esc(cap(saMesNome()))}</span>`, areas.length ? `<div class="sa-ro-w">${saRosca(saPartes(areas, 6), brl0(tot), 'no mês')}
-        <ul class="sa-lista sa-lista-bt">${saPartes(areas, 6).map(([n, v], i) => `<li><button ${n === 'Outros' && areas.length > 6 ? '' : basIr('categoria', { area: n })}><i style="background:${SA_CORES[i % 6]}"></i><span>${esc(n)}</span><em>${brl0(v)}</em><b>${saPct(v / (tot || 1))}</b></button></li>`).join('')}</ul></div>` : `<p class="sa-p">Nenhum gasto em ${esc(saMesNome())}.</p>`),
-    saCard('w6', 'Ritmo do mês', `<span class="sa-tag">${R && R.projecao != null ? `Projeção ${brl0(R.projecao)}` : esc(cap(saMesNome()))}</span>`, R ? `${saRitmo(R, lim)}
-      <footer class="sa-leg sa-leg-e"><span><i class="cheia"></i>Gasto acumulado</span>${R.diaAtual && R.projecao != null ? '<span><i class="tracejado"></i>Projeção</span>' : ''}${lim > 0 ? '<span><i class="sa-orc-ref"></i>Limite</span>' : ''}</footer>` : '<p class="sa-p">Sem dados do mês.</p>'),
-    saOrcCard(m, 'w12', 'Mês a mês'),
-    saCard('w6 sa-contas-c', 'Contas do mês', `<span class="sa-tag">${kit.filter((k) => k.pago).length} de ${kit.length} pagas</span>`, kit.length ? `<ul class="sa-contas">${kit.map((k) => `<li class="${k.pago ? 'ok' : ''}"><button ${basIr('conta', { id: k.id })}>${typeof instIcone === 'function' && k.inst ? instIcone(k.inst) : '<span class="sa-ponto"></span>'}<span>${esc(k.nome)}<small>${esc(k.area || '')}${k.parcela ? ` · parcela ${k.parcela.i} de ${k.parcela.n}` : ''}</small></span><b>${brl0(k.valor)}</b><em>${k.pago ? 'Paga' : 'Em aberto'}</em></button></li>`).join('')}</ul>`
-      : `<p class="sa-p">Nenhuma conta fixa ou parcela neste mês.</p>`),
-    saCard('w6', 'Parcelamentos em andamento', `<span class="sa-tag">${G.parcelas.length} ${G.parcelas.length === 1 ? 'compra' : 'compras'}</span>`, G.parcelas.length ? `<ul class="sa-parc">${G.parcelas.map((x) => `<li><span><b>${esc(x.nome)}</b><small>Parcela ${x.i} de ${x.n} · termina em ${MES[x.fim.mes]}/${String(x.fim.ano).slice(2)}</small><span class="sa-ind-b"><i style="width:${(x.i / x.n) * 100}%"></i></span></span><span class="sa-parc-v"><b>${brl0(x.valor)}</b><small>faltam ${brl0(x.restante)}</small></span></li>`).join('')}</ul>`
-      : `<p class="sa-p">Nenhuma compra parcelada em andamento.</p><button class="btn" ${basIr('gasto')}>${I.plus}Novo gasto parcelado</button>`),
-    saCard('w6', 'Por banco', `<span class="sa-tag">${bL.length} ${bL.length === 1 ? 'banco' : 'bancos'}</span>`, bL.length ? `<ul class="sa-bancos2">${bL.map(([k, v]) => `<li>${typeof instIcone === 'function' ? instIcone(k) : ''}<span>${esc(saInstNome(k))}<span class="sa-ind-b"><i style="width:${(v / (bL[0][1] || 1)) * 100}%"></i></span></span><b>${brl0(v)}</b><small>${saPct(v / (bT || 1))}</small></li>`).join('')}</ul>` : '<p class="sa-p">Marque o banco ao anotar um gasto para ver aqui.</p>'),
-    saCard('w6', 'Limites por área', saLk(basIr('limite'), 'Ajustar'), limL.length ? `<ul class="sa-cats">${limL.map(([n, v]) => { const l = +lims[n]; return `<li><button ${basIr('limite', { area: n })}><i style="background:${SA_CORES[Math.min(5, areas.findIndex((x) => x[0] === n))]}"></i><span class="sa-cats-n">${esc(n)}<small>${saPct(v / l)} de ${brl0(l)}</small></span><b>${brl0(v)}</b><span class="sa-cats-b${v > l ? ' passou' : v > l * 0.8 ? ' perto' : ''}"><i style="width:${Math.min(100, (v / l) * 100)}%"></i></span></button></li>`; }).join('')}</ul>`
-      : `<p class="sa-p">Defina um limite para as categorias que mais pesam e acompanhe aqui o quanto já foi usado.</p><button class="btn" ${basIr('limite', areas[0] ? { area: areas[0][0] } : {})}>${I_META}Definir limite${areas[0] ? ` de ${esc(areas[0][0])}` : ''}</button>`),
-    saCard('w12 sa-lanc', `Lançamentos de ${esc(saMesNome())}`, `<span class="sa-tag">${saLancMes(m).length} gastos</span>${saLk(basIr('gasto'), 'Novo gasto')}`, saTabela('lanc', SA_COLS_LANC, saLancLinhas(saLancMes(m)), 'Buscar por nome, categoria ou banco')),
-  ];
-  return `<div class="sa2" data-aba="gastos">${hero}<div class="sa-folha2"><div class="sa-grid">${cards.join('')}</div></div></div>`;
+function viewFuturo() {
+  const A = objAnalise(); const B = objBase(); const C = S.C; const hj = futHoje(); const tem = A.itens.length > 0;
+  const head = `<div class="page-h"><div><h1>Sonhos</h1></div><div class="acts"><button class="btn primary" ${basIr('sonho-novo')}>${I.plus}Novo sonho</button><button class="btn" ${basIr('sonhos')}>Organizar</button>${yearControl()}</div></div>`;
+  const D = saCaminho(); const prox = D.gs[0];
+  const cam = tem ? `<div class="sx-heroi"><section class="card"><div class="c-h"><div><h3>O seu caminho</h3><p class="keep sx-cam-t">${prox ? `Guardando ${brl0(B.aporte)} por mês, <b>${esc(objNomeDe(prox.g))}</b> chega em ${saQuando(prox.g.previsto)}.` : 'Defina o valor de cada sonho para ver quando ele chega.'}</p></div></div><div class="chart" id="sx-cam"></div>
+    <p class="keep sx-cam-n">Projeção com retorno hipotético de ${fmtTaxa(B.retorno)} ao ano e aportes constantes. Ilustração, sem promessa de resultado.</p></section></div>` : '';
+  const sonhos = A.itens.map((g) => {
+    const et = g.valor > 0 ? E.etapasObjetivo({ valor: g.valor, saldo: g.saldo, aporte: g.aporte, retorno: B.retorno, hoje: { ano: hj.ano, mes: hj.mes }, prazo: g.prazo }) : [];
+    const px = et.find((e) => !e.atingido); const at = px && px.atraso; const feito = g.status === 'concluido';
+    const tag = feito ? '<span class="ft-tag pos">Concluído</span>' : at == null ? '' : at > 0 ? `<span class="ft-tag warn">${at} ${at === 1 ? 'mês' : 'meses'} atrasado</span>` : at < 0 ? `<span class="ft-tag pos">${-at} ${at === -1 ? 'mês' : 'meses'} adiantado</span>` : '<span class="ft-tag pos">No ritmo</span>';
+    return `<article class="card sx-so"><button class="sx-so-img" ${basIr('sonho-det', { id: g.id })} aria-label="Abrir ${esc(objNomeDe(g))}"><img src="assets/img/o3/${esc(obj3dDe(g))}.png?v=4" alt="" loading="lazy"></button>
+      <div class="sx-so-c"><header><h3>${esc(objNomeDe(g))}</h3>${tag}</header><p class="sx-so-v"><b>${brl0(g.saldo)}</b> de ${brl0(g.valor)}</p>
+        <div class="sx-so-b" role="img" aria-label="${pct(g.progresso)} concluído"><i style="width:${Math.min(100, (g.progresso || 0) * 100).toFixed(1)}%"></i>${et.slice(0, -1).map((e) => `<u class="${e.atingido ? 'ok' : ''}" style="left:${e.pct * 100}%"></u>`).join('')}</div>
+        <p class="sx-so-p">${feito ? 'O valor já está coberto.' : px ? `Próxima etapa: <b>${brl0(px.valor)}</b> em ${saQuando(px.previsto)}` : esc(objFrase(g))}</p>
+        <div class="btn-row"><button class="btn sm" ${basIr('sonho-det', { id: g.id })}>Detalhes</button>${!feito && g.valor > 0 ? `<button class="btn sm" ${basIr('simular', { id: g.id })}>E se?</button>` : ''}<span class="sx-so-q">${pct(g.progresso)}</span></div></div></article>`; }).join('');
+  const R = E.metaReserva({ C, varia: !!S.profile.rendaVaria, patrimonio: C.patrimonio[S.year === NOW_Y ? NOW_M : 11], hoje: { ano: hj.ano, mes: hj.mes } }); const temRes = objLista().some((g) => g.tipo === 'reserva');
+  const res = R && R.meta > 0 ? `<section class="card sx-re"><img class="sx-re-i" src="assets/img/o3/reserva-cofre.png?v=4" alt="" loading="lazy"><div class="c-h"><h3>Reserva de emergência</h3></div><p class="ft-num">${R.cobertos >= R.meses ? `${R.meses} de ${R.meses}` : `${(R.cobertos || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} de ${R.meses}`} <small>meses cobertos</small></p>
+    <div class="sx-re-b" aria-hidden="true" style="--n:${R.meses}">${Array.from({ length: R.meses }, (_, k) => `<i style="--f:${Math.max(0, Math.min(1, (R.cobertos || 0) - k))}"></i>`).join('')}</div>
+    <p class="ft-sub">${R.falta > 0 ? `Faltam <b>${brl0(R.falta)}</b> para ${brl0(R.meta)}.` : `Os ${brl0(R.meta)} da meta estão guardados.`} Cada bloco é um mês de gastos essenciais.</p>${!temRes && R.falta > 0 ? '<button class="btn sm" data-act="fut-reserva">Criar como sonho</button>' : ''}</section>` : '';
+  const P = S.year === NOW_Y ? E.previsaoAno({ C, plan: S.plan, hoje: hj }) : null; const mx = P ? Math.max(1, ...P.meses.map((q) => Math.abs(q.sobra))) : 1;
+  const ano = P && P.meses.some((q) => Math.abs(q.sobra) > 0.5) ? `<section class="card"><div class="c-h"><h3>Quanto sobra em ${S.year}</h3></div><p class="ft-num">${brl0(P.total)} <small>até o fim do ano</small></p>
+    <div class="ft-barras">${P.meses.map((q) => `<span class="${q.tipo}${q.sobra < 0 ? ' neg' : ''}" title="${MES_LONGO[q.mes]}: ${brl0(q.sobra)}"><em>${tickFmt(Math.round(q.sobra))}</em><i style="height:${Math.max(3, Math.abs(q.sobra) / mx * 78)}%"></i><small>${MES[q.mes]}</small></span>`).join('')}</div></section>` : '';
+  const vazio = sxVazio('futuro', `<button class="btn primary lg" ${basIr('sonho-novo')}>Criar o primeiro sonho</button>`);
+  return `${head}${tem ? cam + `<div class="sx-sos">${sonhos}</div>` : res || ano ? `<div class="vz-so">${vazio}</div>` : vazio}<div class="ft-duo">${res}${ano}</div>`;
 }
-
-/* ---------- Patrimônio: a organização de Investimentos e Proventos antigos ---------- */
-function saPatrimonio() {
-  const C = S.C; const m = saMes(); const p = C.patrimonio[m] || 0; const base = C.patrimonioBase || 0; const cres = base > 0 ? (p - base) / base : 0;
-  const apl = saSoma(C.aplicado.slice(0, m + 1)); const metaAno = (S.plan.settings && +S.plan.settings.metaInvAno) || saSoma(C.metaAporteMes);
-  const D = E.disponivelAporte({ C, mes: m, metaMes: C.metaAporteMes });
-  const cls = {}; const pos = (S.plan.ativos || []).map((a) => [a, saSoma(a.ap || []), saSoma(a.pr || [])]); pos.forEach(([a, v]) => { cls[a.classe || 'Outros'] = (cls[a.classe || 'Outros'] || 0) + v; });
-  const cL = Object.entries(cls).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]); const cT = saSoma(cL.map((x) => x[1]));
-  const prov = C.dividendos || Array(12).fill(0); const provAno = saSoma(prov.slice(0, m + 1)); const objs = objAnalise().itens;
-  const A = analiseAtual(); const pv = A.proventos || {}; const ca = A.carteira || {}; const ap = A.aporte || {};
-  const hero = saHero(`<small class="sa-k">Patrimônio em ${esc(saMesNome())}</small><b class="sa-v">${basCent(p)}</b>
-      <div class="sa-lin">${saVar(p - base, `${(cres * 100).toFixed(1).replace('.', ',')}% em ${S.year}`)}<span class="sa-lin-t">${brl0(p - base)} desde o início do ano · valores a custo</span></div>
-      <div class="sa-acoes"><button class="sa-pl" ${basIrInv()}>${I_APLICAR}Investir</button><button class="sa-pl" ${basIr('proventos')}>${I_PROV}Proventos</button><button class="sa-pl" ${basIr('carteira')}>${I_CART}Carteira</button><button class="sa-pl" data-act="bas-importar">${I_ENTRADA}Importar</button></div>`, '');
-  const md = prov.slice(0, m + 1).filter((v) => v > 0).length; const fMeta = metaAno > 0 ? apl / metaAno : null;
-  const inds = saInd('Patrimônio', brl0(p), `${brl0(p - base)} em ${S.year}`, null, '', saDelta(saVarMes(C.patrimonio, m)))
-    + saInd(`Aportado em ${S.year}`, brl0(apl), metaAno > 0 ? `${pct(Math.min(1, fMeta))} da meta de ${brl0(metaAno)}` : `<button class="sa-lk" ${basIr('meta')}>Definir meta</button>`, fMeta, fMeta >= 1 ? 'pos' : '')
-    + saInd(`Proventos em ${S.year}`, brl0(provAno), md ? `média de ${brl0(provAno / md)} por mês com pagamento` : 'Nenhum provento registrado', null, '', saDelta(saVarMes(prov, m)))
-    + saInd('Dá para aportar', brl0(D.disponivel), D.disponivel > 0 ? `da sobra de ${esc(MES_LONGO[m])}` : 'Tudo investido no mês', null, D.disponivel > 0 ? '' : 'pos');
-  const falta = Math.max(0, metaAno - apl); const resto = 11 - m;
-  const lib = pv.capitalLiberdade ? (() => { const f = (ca.total || 0) / pv.capitalLiberdade; const n = ap.mediaMes > 0 && f < 1 ? E.mesesAteMeta(ca.total || 0, ap.mediaMes, +S.profile.retornoAnual || 0, pv.capitalLiberdade, 1200) : null;
-    return `<div class="sa-c-n"><b>${brl0(pv.capitalLiberdade)}</b></div><span class="sa-ind-b ${f >= 1 ? 'pos' : ''}"><i style="width:${Math.min(100, f * 100).toFixed(1)}%"></i></span>
-      <p class="sa-p">Você tem ${brl0(ca.total || 0)} (${pct(f)}).${ap.mediaMes > 0 && f < 1 ? ` No ritmo atual, levaria ${n == null ? 'mais de 100 anos' : `cerca de ${Math.max(1, Math.round(n / 12))} anos`}.` : ''} É quanto precisaria estar investido para os proventos pagarem seus gastos.</p>`; })()
-    : '<p class="sa-p">Aparece quando houver proventos, posições e gastos registrados: mostra quanto você precisaria investido para os proventos pagarem seus gastos.</p>';
-  let pa = 0; const provAc = prov.map((v) => (pa += +v || 0));
-  const cards = [inds,
-    saCard('w12 sa-escuro', 'Aportes mês a mês', `<span class="sa-tag">${C.metaAporteMes[m] > 0 ? `Meta ${brl0(C.metaAporteMes[m])}` : S.year}</span>`, `${saColunas(C.aplicado, m, C.metaAporteMes[m] || 0, true)}<footer class="sa-leg"><span>${C.aplicado.slice(0, m + 1).filter((v, i) => v > 0 && v >= (C.metaAporteMes[i] || 0)).length} meses na meta</span><span>${brl0(apl)} no ano</span></footer>`),
-    saCard('w6', 'Quanto aportei', saLk(basIr('meta'), 'Meta'), `<div class="sa-disp-c">${saAnel(fMeta || 0, metaAno > 0 ? saPct(fMeta) : '—')}<div><b class="sa-big">${basCent(apl)}</b><small>${metaAno > 0 ? (apl >= metaAno ? `Meta de ${brl0(metaAno)} batida` : `de ${brl0(metaAno)} · faltam ${brl0(falta)}${resto > 0 ? `, ${brl0(falta / resto)} por mês até dezembro` : ''}`) : 'Defina a meta do ano'}</small></div></div>`),
-    saCard('w6 sa-disp', 'Disponível para aportar', '', `<div class="sa-disp-c"><div><b class="sa-big">${basCent(D.disponivel)}</b><small>Sobrou ${brl(D.sobra || 0)} em ${esc(MES_LONGO[m])} · já aplicado ${brl(D.aportado || 0)}</small></div></div>
-      <div class="sa-c-acs"><button class="btn primary" ${basIrInv()}>${I_APLICAR}Investir agora</button>${saLk(basIr('aportar'), 'Onde investir')}</div>`),
-    saCard('w5', 'Onde está o dinheiro', saLk(basIr('carteira'), 'Carteira'), cL.length ? `<div class="sa-ro-w">${saRosca(cL, brl0(cT), 'investido')}<ul class="sa-lista">${cL.map(([n, v], i) => `<li><i style="background:${SA_CORES[i % 6]}"></i><span>${esc(n)}</span><b>${saPct(v / (cT || 1))}</b></li>`).join('')}</ul></div>` : '<p class="sa-p">Registre seu primeiro investimento.</p>'),
-    saCard('w7', 'Maiores posições', `<span class="sa-tag">${pos.length} ativos</span>`, saTabela('pos', [['Ativo'], ['Classe'], ['Aportado', 1], ['Proventos', 1], ['Peso', 1]], pos.slice().sort((a, b) => b[1] - a[1]).map(([a, v, pr]) => ({ attrs: a.id ? basIr('ativo', { id: a.id }) : '', txt: `${a.nome} ${a.tipo} ${a.classe}`,
-      cel: [`<b class="sa-tx">${esc(a.nome || a.tipo || '')}</b><small>${esc(a.tipo || '')}</small>`, `<span class="sa-cat">${esc(a.classe || '')}</span>`, brl0(v), brl0(pr), `<span class="sa-peso"><i style="width:${(v / (cT || 1)) * 100}%"></i></span>${saPct(v / (cT || 1))}`],
-      ord: [a.nome || '', a.classe || '', v, pr, v] })), 'Buscar ativo')),
-    `<div class="sa-c w8 sa-prov" data-modo="mes"><header class="sa-c-h"><h3>Proventos mês a mês</h3><span class="sa-seg" role="group" aria-label="Ver proventos"><button data-sa-alt="modo" data-v="mes" aria-pressed="true">Mês a mês</button><button data-sa-alt="modo" data-v="acum" aria-pressed="false">Acumulado</button></span></header>
-      <div class="sa-c-n"><b>${brl0(provAno)}</b><span class="sa-lin-t">em ${S.year} · ${saLk(basIr('proventos'), 'Ver todos')}</span></div><div class="sa-prov-mes">${saColunas(prov, m, 0)}</div><div class="sa-prov-acum">${saLinha(provAc, m, 'sa-g-prov2')}</div></div>`,
-    saCard('w4 sa-lib', 'Número da independência', '', lib),
-    saCard('w12 sa-sonhos', 'Seus sonhos', saLk(basIr('sonhos'), 'Todos'), `<div class="sa-sn">${objs.map((g) => `<button ${basIr('sonho-det', { id: g.id })}><span class="sa-sonho-ic">${objIcone(g, 0)}</span><small>${g.ano ? `Até ${g.ano}` : 'Sem prazo'}</small><b>${esc(objNomeDe(g))}</b><span class="sa-sonho-bar"><i style="width:${Math.round((g.progresso || 0) * 100)}%"></i></span><span class="sa-sonho-r"><span>${brl0(g.saldo)}</span><span>${brl0(g.valor)}</span></span></button>`).join('')}<button class="sa-sn-novo" ${basIr('sonho-novo')}>${icn('estrela_mais')}<b>Novo sonho</b></button></div>`),
-  ];
-  return `<div class="sa2" data-aba="patrimonio">${hero}<div class="sa-folha2"><div class="sa-grid">${cards.join('')}</div></div></div>`;
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-sx-ir]'); if (!b) return; const a = document.getElementById(b.dataset.sxIr); if (a) a.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); });
+// o topo só ganha fundo depois que a página rola por baixo dele
+addEventListener('scroll', () => document.documentElement.classList.toggle('sx-rolou', scrollY > 6), { passive: true });
+/* ---------- conta ainda vazia: o molde do que vai aparecer ali, em baixo-relevo, com a primeira peça já no lugar ----------
+   sxMolde(tipo) desenha um molde (só enfeite, sem número inventado); sxVazio(página) é a tela inteira: o convite no azul e, embaixo, o que a pessoa vai ver. */
+const VZ_ALT = [34, 46, 40, 58, 50, 66, 60, 74, 68, 84, 78, 96];
+const sxMolde = (t) => {
+  const i = (n, f) => Array.from({ length: n }, (_, k) => f(k)).join('');
+  const c = { barras: () => i(12, (k) => `<i style="height:${VZ_ALT[k]}%"></i>`), anel: () => '<i></i>', pontos: () => i(12, () => '<i></i>'), linhas: () => i(4, (k) => `<i style="--w:${[78, 60, 46, 32][k]}%"><u></u></i>`), blocos: () => i(5, () => '<i></i>'), bolhas: () => i(5, (k) => { const [x, y, d] = [[38, 50, 92], [74, 58, 62], [12, 34, 40], [14, 78, 32], [60, 12, 24]][k]; return `<i style="left:${x}%;top:${y}%;height:${d}%"></i>`; }),
+    curva: () => '<svg viewBox="0 0 300 130" preserveAspectRatio="none"><path d="M8 116C60 108 82 88 124 82s66-6 98-34 44-32 70-38"/></svg>' }[t];
+  return `<div class="vz-m ${t}" aria-hidden="true">${c()}</div>`;
+};
+const SX_VZ = { // página: [título, frase, molde grande, forma do Cifrão, [o que vai aparecer: nome, molde]]
+  rendas: ['Comece pela sua renda.', 'Salário, pró-labore, aluguel. Com ela aqui, você sabe quanto sobra todo mês.', 'barras', 'seta', [['Quanto entra em cada mês', 'barras'], ['O caminho do dinheiro', 'linhas'], ['Com quanto dá para contar', 'anel']]],
+  despesas: ['Jogue o extrato aqui.', 'O Cifrão separa cada gasto na categoria certa. Você só confere.', 'bolhas', 'cifrao', [['Para onde foi o dinheiro', 'bolhas'], ['Contas do mês', 'blocos'], ['Mês a mês', 'barras']]],
+  inv: ['A sua carteira, inteira, num lugar só.', 'Baixe o extrato da Área do Investidor da B3 e solte aqui. Entram todas as corretoras de uma vez.', 'curva', 'seta', [['O patrimônio crescendo', 'curva'], ['Quanto você investe por mês', 'barras'], ['Onde está o dinheiro', 'blocos']]],
+  pro: ['O dia em que o dinheiro cai.', 'Dividendos, JCP e rendimentos de cada ativo, mês a mês, direto do extrato da B3.', 'pontos', 'moeda', [['Calendário de pagamentos', 'pontos'], ['As contas que eles já pagam', 'blocos'], ['Renda por mês', 'barras']]],
+  cart: ['Quanto ter de cada coisa.', 'Cadastre o que você já tem. Depois, a cada aporte, o Cifrão mostra o que está abaixo do alvo.', 'blocos', 'estrela', [['Cada investimento', 'blocos'], ['O nível de cada classe', 'linhas'], ['A divisão da carteira', 'anel']]],
+  futuro: ['Dê um nome ao que você quer.', 'Uma viagem, a casa, um carro. Com o valor, você vê o mês em que ele chega.', 'curva', 'estrela', [['Quando cada sonho chega', 'curva'], ['Reserva de emergência', 'pontos'], ['Quanto sobra no ano', 'barras']]],
+  relatorio: ['O seu ano cabe em uma página.', 'Ela se escreve sozinha com o que você anota. Comece por um extrato.', 'linhas', 'lampada', [['Evolução do patrimônio', 'curva'], ['Mês a mês', 'linhas'], ['A sua carteira', 'anel']]],
+};
+function sxVazio(q, acoes) {
+  const [t, s, m, f, L] = SX_VZ[q];
+  return `<div class="vz"><section class="vz-h" data-glass-skip><div class="vz-t"><h3>${t}</h3><p class="keep">${s}</p><div class="vz-a">${acoes}</div></div><div class="vz-g">${sxMolde(m)}<span class="cifrao" data-frente data-forma="${f}" aria-hidden="true"></span></div></section>
+    <ul class="vz-l">${L.map(([n, k]) => `<li><b>${n}</b>${sxMolde(k)}</li>`).join('')}</ul></div>`;
 }
+/* ---------- pergunta ao Cifrão: o campo do topo e a faixa da Visão geral abrem a conversa na folha ao lado ---------- */
+function saPergunta(q) {
+  q = String(q || '').trim(); if (!q) return; S.iaComecou = true; S.basIaAba = 'conversa';
+  if (!basTopoPilha() || basTopoPilha().t !== 'ia') basAbrir('ia'); setTimeout(() => iaEnviar(q), 320);
+}
+function saPerguntaHtml() {
+  const f = ['resumo', 'posso_gastar', 'aporte', 'carteira', 'objetivos'].filter((k) => E.IA_FICHAS[k]).slice(0, 4);
+  return `<section class="card sx-ia"><span class="sx-ia-c"><span class="cifrao" data-volume aria-hidden="true"></span></span>
+    <div class="sx-ia-t"><h3>O que você quer saber?</h3><form class="sx-ia-f" data-sx-form><input name="q" type="text" maxlength="600" autocomplete="off" placeholder="Pergunte sobre o seu mês, a carteira ou um sonho" aria-label="Pergunte ao Cifrão"><button type="submit" aria-label="Perguntar">${IA_ENVIAR}</button></form>
+      <div class="sx-ia-s">${f.map((k) => `<button type="button" data-sx-perg="${esc(E.IA_FICHAS[k])}">${esc(E.IA_FICHAS[k])}</button>`).join('')}</div></div></section>`;
+}
+document.addEventListener('submit', (e) => { const f = e.target.closest && e.target.closest('[data-sx-form]'); if (!f) return; e.preventDefault(); saPergunta(f.elements.q.value); f.reset(); });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-sx-perg]'); if (b) saPergunta(b.dataset.sxPerg); });

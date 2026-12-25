@@ -1468,15 +1468,24 @@
      e no mesmo campo alterado dos dois lados vale o local (conta em conflitos). Apagar de um lado apaga. */
   function juntarPlano(base, local, srv) {
     let conflitos = 0;
-    const ig = (a, b) => JSON.stringify(a) === JSON.stringify(b);
     const obj = (x) => x && typeof x === 'object' && !Array.isArray(x);
-    const comId = (x) => Array.isArray(x) && x.length > 0 && x.every((i) => obj(i) && i.id != null);
+    // a ordem das chaves não conta: o banco (jsonb) devolve o mesmo objeto com as chaves em outra ordem
+    const visto = new WeakMap();
+    const texto = (x) => {
+      if (!x || typeof x !== 'object') return JSON.stringify(x === undefined ? null : x);
+      let t = visto.get(x); if (t != null) return t;
+      t = Array.isArray(x) ? '[' + x.map(texto).join() + ']' : '{' + Object.keys(x).filter((k) => x[k] !== undefined).sort().map((k) => JSON.stringify(k) + ':' + texto(x[k])).join() + '}';
+      visto.set(x, t); return t;
+    };
+    const ig = (a, b) => a === b || ((a === undefined) === (b === undefined) && texto(a) === texto(b));
+    const idDe = (i) => (i.id != null ? i.id : i.k); // carteira: cada ativo tem a chave em "k"
+    const comId = (x) => Array.isArray(x) && x.length > 0 && x.every((i) => obj(i) && idDe(i) != null);
     const j = (b, l, s) => {
       if (ig(l, b)) return s; if (ig(s, b) || ig(l, s)) return l;
       if (obj(l) && obj(s)) { const o = {}; new Set(Object.keys(s).concat(Object.keys(l))).forEach((k) => { const v = j(obj(b) ? b[k] : undefined, l[k], s[k]); if (v !== undefined) o[k] = v; }); return o; }
       if ((comId(l) || !l.length) && (comId(s) || !s.length) && (b == null || (Array.isArray(b) && (comId(b) || !b.length))) && (l.length || s.length)) {
-        const mb = new Map((b || []).map((i) => [i.id, i])), ml = new Map(l.map((i) => [i.id, i])), out = [];
-        s.concat(l.filter((i) => !s.some((x) => x.id === i.id))).forEach((i) => { const v = j(mb.get(i.id), ml.get(i.id), s.find((x) => x.id === i.id)); if (v !== undefined) out.push(v); });
+        const mapa = (x) => new Map((x || []).map((i) => [idDe(i), i])); const mb = mapa(b), ml = mapa(l), ms = mapa(s), out = [];
+        s.concat(l.filter((i) => !ms.has(idDe(i)))).forEach((i) => { const k = idDe(i); const v = j(mb.get(k), ml.get(k), ms.get(k)); if (v !== undefined) out.push(v); });
         return out;
       }
       if (Array.isArray(l) && Array.isArray(s) && Array.isArray(b) && l.length === s.length && b.length === l.length) return l.map((_, i) => j(b[i], l[i], s[i]));
@@ -1595,13 +1604,24 @@
     let vira = null; if (ap > 0 && tx > 0) { const m = Math.pow(1 + tx / 100, 1 / 12) - 1; const T = projetar(ini, ap, tx, 480); if (ini * m >= ap) vira = 0; else { const k = T.findIndex((v) => v * m >= ap); vira = k < 0 ? null : k + 1; } }
     return { anos: L, final: J.final, bolso: J.aportado, juros: J.juros, vira };
   }
+  // quantos meses de meta o total aportado já cobre, na ordem do calendário; o que passa de todos vira "extra", em meses de meta
+  function metaCoberta(metas, total) {
+    let resta = Math.max(0, +total || 0); const L = (metas || []).map((v, m) => ({ m, meta: Math.max(0, +v || 0) })).filter((x) => x.meta > 0);
+    L.forEach((x) => { x.p = Math.min(1, resta / x.meta); resta = Math.max(0, r2(resta - x.meta)); });
+    const media = L.length ? sum(L.map((x) => x.meta)) / L.length : 0; return { meses: L, media: r2(media), extra: media > 0 ? r2(resta / media) : 0 };
+  }
+  // cada mês contra o normal da pessoa (a mediana dos outros), do mais barato ao mais caro, e o lugar do mês de agora
+  function mesesOrdenados(serie, m) {
+    const L = (serie || []).slice(0, m + 1).map((v, i) => ({ m: i, v: +v || 0 })).filter((x) => x.v > 0).sort((a, b) => a.v - b.v || a.m - b.m); const i = L.findIndex((x) => x.m === m);
+    return { meses: L, caro: i < 0 ? null : L.length - i, barato: i < 0 ? null : i + 1 };
+  }
   // o que os proventos de um mês já pagam: as contas da menor para a maior, cada uma cheia antes de começar a próxima
   function proventosPagam(o) {
     let resta = Math.max(0, +o.mes || 0); const contas = (o.contas || []).filter((c) => +c.valor > 0).sort((a, b) => a.valor - b.valor).map((c) => { const p = Math.min(1, resta / c.valor); resta = Math.max(0, resta - c.valor); return Object.assign({}, c, { p: r2(p * 100) / 100 }); });
     const prox = contas.find((c) => c.p < 1) || null; return { contas, pagas: contas.filter((c) => c.p >= 1).length, prox, falta: prox ? r2(prox.valor * (1 - Math.min(1, (contas.filter((c) => c.p >= 1).reduce((t, c) => t - c.valor, +o.mes || 0)) / prox.valor))) : 0 };
   }
 
-  const api = { rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

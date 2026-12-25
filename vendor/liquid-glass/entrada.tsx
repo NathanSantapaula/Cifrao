@@ -93,7 +93,9 @@ function limpar() {
 
 // ---- Seletores (GlassTabs): a escolha viaja como uma lente (glass-lens.tsx) entre as opções ----
 // O app desenha a escolhida com um fundo na própria opção. Aqui esse fundo vira a marca que a lente leva.
-type Aba = { pai: HTMLElement; marca: HTMLElement; ops: HTMLElement[]; olho: MutationObserver }
+type Aba = { pai: HTMLElement; marca: HTMLElement; ops: HTMLElement[]; olho: MutationObserver; tema: string }
+// a marca guarda as cores de quando nasceu: mudou o tema, o seletor velho não serve mais
+const temaDeAgora = () => { const d = document.documentElement; return `${d.dataset.theme}|${d.dataset.custom}|${d.dataset.topo}|${d.style.cssText}` }
 const abasDe = new Map<HTMLElement, Aba>()
 const LIGADA = ['aria-pressed', 'aria-selected', 'aria-checked']
 const ligada = (o: HTMLElement) => {
@@ -132,7 +134,7 @@ function abas(root: HTMLElement) {
   root.style.setProperty('--glass-op', cor)
   if ((cor.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v > 180)) root.style.setProperty('--glass-op-clara', '1')
   const olho = new MutationObserver(() => escolher(root))
-  abasDe.set(root, { pai: paiNoComeco(root), marca, ops, olho })
+  abasDe.set(root, { pai: paiNoComeco(root), marca, ops, olho, tema: temaDeAgora() })
   escolher(root)
   olho.observe(root, { subtree: true, attributes: true, attributeFilter: ['class', ...LIGADA] })
   root.addEventListener('change', () => escolher(root))
@@ -144,7 +146,7 @@ function reaproveitar(sel: string) {
   for (const [velho, a] of [...abasDe]) {
     if (velho.isConnected) continue
     const k = chaveAba(velho)
-    const novo = a.ops.every((o) => o.dataset.act) ? [...document.querySelectorAll<HTMLElement>(sel)].find((r) => !abasDe.has(r) && chaveAba(r) === k) : null
+    const novo = a.tema === temaDeAgora() && a.ops.every((o) => o.dataset.act) ? [...document.querySelectorAll<HTMLElement>(sel)].find((r) => !abasDe.has(r) && chaveAba(r) === k) : null
     if (!novo) {
       a.olho.disconnect()
       render(null, a.pai)
@@ -179,13 +181,14 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
       if (todas.length && !montando()) { reaproveitar(selAbas); todas.forEach(abas) }
       else if (!todas.length && abasDe.size) reaproveitar(selAbas)
     }
+    // primeiro lê o tamanho de todos, depois liga: ler e ligar um por um refazia o estilo da página inteira a cada botão (segundos no computador)
+    const novos: [HTMLElement, Opcoes][] = []
     for (const el of document.querySelectorAll<HTMLElement>(sel)) {
       if (ligados.has(el) || el.closest('[data-glass-skip]')) continue
       const op = opcoes(el)
-      if (!op) continue
-      if (montando()) break
-      ligar(el, op)
+      if (op) novos.push([el, op])
     }
+    if (novos.length && !montando()) for (const [el, op] of novos) ligar(el, op)
     assentar()
   }
   // A tela mudou ou parou de rolar: cada vidro tira UMA cópia nova do que tem atrás, só depois de tudo parar.
@@ -222,7 +225,7 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
     if (document.hidden) return
     for (const host of ligados.keys()) {
       const fundo = opcoesDe.get(host)?.backdrop
-      if (!fundo || !('glassReady' in host.dataset) || !host.closest(fundo)) continue
+      if (!fundo || !('glassReady' in host.dataset) || !host.closest(fundo) || host.closest('#topo')) continue // o topo do computador é parado
       const r = host.getBoundingClientRect()
       if (r.width && r.bottom > 0 && r.top < innerHeight) { host.dataset.glassRapido = ''; host.dispatchEvent(new Event('glass-measure')) }
     }

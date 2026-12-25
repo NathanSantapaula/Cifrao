@@ -511,7 +511,7 @@ const NV_ALVO = {
   assessor: ['[data-t="assessoria"]', '.advisor, [data-act="nav"][data-view="geral"]'], recomendada: ['[data-t="assessoria"]', '[data-act="nav"][data-view="cart"]'],
   relatorio: ['[data-t="assessoria"]', '[data-act="nav"][data-view="relatorio"]'], computador: ['.bas-eu-bt, [data-act="bas-perfil"]', '#side'],
   gastos: ['[data-act="bas-aba"][data-v="gastos"]', '[data-act="nav"][data-view="despesas"]'], sonho: ['[data-t="sonhos"], [data-act="bas-aba"][data-v="investir"]', '[data-act="nav"][data-view="futuro"]'],
-  ia: ['.ia-btn, .bas-ia', '.ia-cmd, .ia-btn'],
+  ia: ['.ia-btn, .bas-ia', '.sa-fab, .ia-cmd'],
 };
 function nvTour(C) {
   if (typeof tourIniciar !== 'function') return; const app = modoBasico();

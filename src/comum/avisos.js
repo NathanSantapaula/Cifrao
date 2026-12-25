@@ -220,7 +220,13 @@ function sinoHtml() {
   const rotulo = qtd ? `Assistente: ${qtd} ${qtd === 1 ? 'aviso não lido' : 'avisos não lidos'}` : 'Assistente';
   const grave = novas.some((n) => n.nivel === 'critico') ? ' crit' : '';
   // o sino deu lugar ao assistente (ia.js): o mesmo botão abre a conversa, com os avisos numa aba
-  return `<div class="notif"><button class="bell ia-btn${pulso ? ' pulso' : ''}" data-act="notif-toggle" aria-haspopup="dialog" aria-expanded="${!!S.notifOpen}" aria-label="${rotulo}" title="${rotulo}">${IA_ICONE}${qtd ? `<span class="bell-n${grave}" aria-hidden="true">${qtd > 9 ? '9+' : qtd}</span>` : ''}</button><label class="ia-cmd"><input class="ia-cmd-in" type="search" data-ia-busca placeholder="Pesquise gastos, ativos e proventos, ou pergunte ao assistente" autocomplete="off" aria-label="Pesquisar ou perguntar ao assistente">${qtd ? `<button type="button" class="ia-cmd-n${grave}" data-act="ia-avisos">${qtd} ${qtd === 1 ? 'aviso' : 'avisos'}</button>` : ''}</label>${S.notifOpen ? iaPainelHtml(lista) : ''}</div>`;
+  return `<div class="notif"><label class="ia-cmd">${icn('lupa')}<input class="ia-cmd-in" type="search" data-ia-busca placeholder="Busque um gasto, um ativo ou pergunte ao Cifrão" autocomplete="off" aria-label="Pesquisar ou perguntar ao assistente"><kbd aria-hidden="true">Ctrl K</kbd></label></div>`;
+}
+// os avisos no topo do computador: abre a Central na folha ao lado
+function topoAvHtml() {
+  const n = (S.notifs || []).filter((x) => !x.lida); const g = n.some((x) => x.nivel === 'critico');
+  const r = n.length ? `${n.length} ${n.length === 1 ? 'aviso novo' : 'avisos novos'}` : 'Avisos';
+  return `<button type="button" class="olho topo-av" ${basIr('avisos-tela')} aria-label="${r}" title="${r}">${icn('sino')}${n.length ? `<b class="${g ? 'crit' : ''}" aria-hidden="true">${n.length > 9 ? '9+' : n.length}</b>` : ''}</button>`;
 }
 // lista de avisos (aba Avisos do assistente)
 function notifCorpo(lista) {
@@ -258,7 +264,7 @@ async function notifIr(id) {
 }
 // Atualiza só o sino e a lista, sem redesenhar a página (a tela não "pisca" a cada clique na central)
 function notifRefresh(foco) {
-  document.querySelectorAll('.notif').forEach((el) => { el.outerHTML = sinoHtml(); });
+  document.querySelectorAll('.notif').forEach((el) => { el.outerHTML = sinoHtml(); }); document.querySelectorAll('.topo-av').forEach((el) => { el.outerHTML = topoAvHtml(); });
   notifTitulo(); S.notifAnim = false; iaRolar(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (foco) { const el = document.querySelector(foco); if (el) el.focus(); }
 }

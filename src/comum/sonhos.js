@@ -118,33 +118,38 @@ function objSwLigar() {
   sw.addEventListener('click', (e) => { if (arrastou) { e.stopPropagation(); e.preventDefault(); arrastou = false; } }, true); // soltar depois de arrastar não troca de objetivo
   new ResizeObserver(() => objSwEstado(sw)).observe(sw);
 }
+// no computador o sonho é sempre o objeto 3D do App; a foto fica de reserva para quem não tem WebGL
+const objVisual = () => (modoBasico() ? visualAtual() : '3d');
 function objCardHtml() {
   const A = objAnalise(); const g = objFoco(A);
-  const vis = visualAtual(); const o3 = (tipo) => (vis === '3d' ? obj3dHtml(tipo) : ''); // visual vem da voz (prefs.js)
+  const vis = objVisual(); const o3 = (tipo) => (vis === '3d' ? obj3dHtml(tipo) : ''); // visual vem da voz (prefs.js)
   if (!g) return `<section class="card goal-card sonho vazio v-${vis}" id="obj-card"><span class="sonho-foto" aria-hidden="true" style="background-image:url('${objFoto('outro')}')"></span>${o3('outro')}
     <div class="sonho-c"><p class="sonho-k">Sua próxima conquista</p><h3 class="sonho-t">Qual é o seu sonho?</h3>
     <p class="sonho-txt">Imóvel, carro, viagem, filhos, independência: cadastre seus objetivos com valor e prazo e acompanhe cada um aqui.</p>
     <button class="btn sonho-btn" data-act="objetivo-definir">Definir meus objetivos</button></div></section>`;
   const st = OBJ_STATUS[g.status] || OBJ_STATUS['sem-valor']; const stTxt = OBJ_SONHO_ST[g.status] || st[0];
-  const seta = (d, t) => `<button class="obj-sw-seta ${d < 0 ? 'esq' : 'dir'}" data-act="obj-sw-mover" data-d="${d}" aria-label="${t}" title="${t}">${I.chev}</button>`;
-  const sw = A.itens.length > 1 ? `<div class="obj-sw-w">${seta(-1, 'Objetivos anteriores')}<div class="obj-sw" role="tablist" aria-label="Escolher objetivo">${A.itens.map((x, k) => `<button role="tab" class="obj-chip" data-act="objetivo-foco" data-id="${esc(x.id)}" aria-selected="${x.id === g.id}" title="${esc(objNomeDe(x))}">${objIcone(x, k)}<span>${esc(objNomeDe(x))}</span></button>`).join('')}</div>${seta(1, 'Próximos objetivos')}</div>` : '';
-  // "E se?" (simulador do objetivo) fica no topo do card, ao lado da seta para Meus objetivos
+  const sw = A.itens.length > 1 ? `<div class="obj-sw-w"><div class="obj-sw" role="tablist" aria-label="Escolher objetivo">${A.itens.map((x, k) => `<button role="tab" class="obj-chip" data-glass-skip data-act="objetivo-foco" data-id="${esc(x.id)}" aria-selected="${x.id === g.id}" title="${esc(objNomeDe(x))}" aria-label="${esc(objNomeDe(x))}">${objIcone(x, k)}</button>`).join('')}</div></div>` : '<span></span>';
   const sim = g.status !== 'concluido' && g.valor > 0 ? `<button class="sonho-esse" data-act="sim-ir" aria-label="E se? Simular cenários para este objetivo" title="E se? Simular cenários para este objetivo">${typeof I_SIM !== 'undefined' ? I_SIM : ''}<span>E se?</span></button>` : '';
-  return `<section class="card goal-card sonho v-${vis}" id="obj-card"><span class="sonho-foto" aria-hidden="true" style="background-image:url('${objFoto(g.tipo)}')"></span>${o3(obj3dDe(g))}
-    <div class="sonho-c">
-      <div class="sonho-top"><span class="sonho-k">Seu próximo objetivo</span><span class="sonho-acts">${sim}<button class="sonho-ger" data-act="objetivos-abrir" aria-label="Meus objetivos" title="Meus objetivos">${OBJ_I_SETA}</button></span></div>
+  const chega = g.status === 'concluido' ? ['Situação', 'Conquistado', 'pos'] : g.previsto ? ['Chega em', `${MES[g.previsto.mes].toLowerCase()} de ${g.previsto.ano}`, st[1]] : ['Prazo', g.ano ? 'até ' + g.ano : 'a definir', st[1]];
+  // o objeto do sonho ocupa o cartão, dentro do arco que se enche; embaixo, só o que falta e quando chega
+  return `<section class="card goal-card sonho grande v-${vis}" id="obj-card"><span class="sonho-foto" aria-hidden="true" style="background-image:url('${objFoto(g.tipo)}')"></span>
+    <div class="sonho-c"><div class="sonho-top">${sw}<span class="sonho-acts">${sim}<button class="sonho-ger" data-act="objetivos-abrir" aria-label="Meus objetivos" title="Meus objetivos">${OBJ_I_SETA}</button></span></div>
+      <div class="so-palco">${objArco(g.progresso, objNomeDe(g))}${o3(obj3dDe(g))}<b class="so-pct">${pct(g.progresso)}</b></div>
       <h3 class="sonho-t">${esc(objTitulo(g))}</h3>
-      <div class="sonho-meio"><div class="sonho-prog"><div class="sonho-ring">${ring(g.progresso, { size: 84, stroke: 7, color: '#fff', label: pct(g.progresso), sub: 'concluído', aria: `Progresso de ${objNomeDe(g)}` })}</div>
-        <div class="sonho-v"><b>${g.valor > g.saldo ? 'Faltam ' + brl0(g.valor - g.saldo) : brl0(g.saldo)}</b><small>meta de ${brl0(g.valor)}</small><span class="sonho-st ${st[1]}"><i aria-hidden="true"></i>${esc(stTxt)}</span></div></div>
-      <div class="sonho-pe">${g.ano ? `<span class="sonho-prazo">${OBJ_I_CAL}<span><b>${g.previsto && g.status !== 'concluido' ? esc(MES_LONGO[g.previsto.mes]) + ' de ' + g.previsto.ano : 'Até ' + g.ano}</b><small>${g.status === 'concluido' ? 'meta coberta' : 'previsão no ritmo atual'}</small></span></span>` : ''}</div></div>
-      ${sw}
-      <p class="cap">${esc(objFrase(g))} Patrimônio a custo dividido pelas fatias de cada objetivo; retorno hipotético de ${fmtTaxa(+S.profile.retornoAnual || 10)} ao ano, sem promessa de resultado.</p>
+      <dl class="so-fatos"><div><dt>${g.valor > g.saldo ? 'Faltam' : 'Guardado'}</dt><dd>${brl0(g.valor > g.saldo ? g.valor - g.saldo : g.saldo)}</dd></div><div class="${chega[2]}" title="${esc(stTxt)}"><dt>${chega[0]}</dt><dd>${esc(chega[1])}</dd></div></dl>
+      <p class="cap">${esc(objFrase(g))} Meta de ${brl0(g.valor)}. Patrimônio a custo dividido pelas fatias de cada objetivo; retorno hipotético de ${fmtTaxa(+S.profile.retornoAnual || 10)} ao ano, sem promessa de resultado.</p>
     </div></section>`;
+}
+// arco de três quartos em massinha sobre o molde vazio; a abertura embaixo guarda a porcentagem
+function objArco(p, nome) {
+  const f = Math.max(0, Math.min(1, p || 0)); const pt = (g) => { const r = (g * Math.PI) / 180; return `${(120 + 106 * Math.sin(r)).toFixed(2)} ${(120 - 106 * Math.cos(r)).toFixed(2)}`; };
+  const arco = `M${pt(-140)} A106 106 0 1 1 ${pt(140)}`;
+  return `<svg class="so-arco" viewBox="0 0 240 240" role="img" aria-label="Progresso de ${esc(nome)}: ${pct(f)}"><defs>${massaDef('so-m', 'var(--accent)')}</defs><path d="${arco}" class="so-molde" pathLength="100"/>${f > 0.004 ? `<path d="${arco}" class="so-cheio" stroke="url(#so-m)" pathLength="100" style="--so:${(f * 100).toFixed(2)}"/>` : ''}</svg>`;
 }
 // troca de objetivo em foco sem redesenhar a página: só o card e o simulador
 function objTrocarFoco(id) {
   S.profile.objetivoFoco = id; touch('profile'); S.sim = null;
-  const c = document.getElementById('obj-card'); if (c) { c.outerHTML = objCardHtml(); const n = document.getElementById('obj-card'); if (n) n.classList.add('troca'); if (visualAtual() === '3d') obj3dLigar(); objSwLigar(); } // a foto nova entra com um esmaecer curto
+  const c = document.getElementById('obj-card'); if (c) { c.outerHTML = objCardHtml(); const n = document.getElementById('obj-card'); if (n) n.classList.add('troca'); if (objVisual() === '3d') obj3dLigar(); objSwLigar(); } // a foto nova entra com um esmaecer curto
   if (S.simAberto) popSync(); // simulador aberto na janela (dashboard.js): passa a mostrar o novo objetivo
   const b = document.querySelector(`.obj-chip[data-id="${CSS.escape(id)}"]`); if (b) b.focus();
 }
@@ -255,38 +260,9 @@ function objResumoCliente(d) {
   return L.length === 1 ? objNomeDe(L[0]) : `${objNomeDe(L[0])} +${L.length - 1}`;
 }
 
-/* ---------- Futuro (área do menu): sonhos com etapas, reserva guiada e previsão do ano. Só lê o engine
+/* ---------- Futuro (área do menu): a página fica em saas.js; aqui só o que ela grava. Só lê o engine
    (E.analiseObjetivos, E.etapasObjetivo, E.metaReserva, E.previsaoAno); gravar sonho continua por objSalvar. ---------- */
 function futHoje() { return { ano: NOW_Y, mes: NOW_M, dia: new Date().getDate() }; }
-function viewFuturo() {
-  const A = objAnalise(); const B = objBase(); const C = S.C; const hj = futHoje();
-  const quando = (p) => (p ? MES[p.mes] + ' de ' + p.ano : 'sem previsão');
-  const sonhos = A.itens.map((g) => {
-    const et = g.valor > 0 ? E.etapasObjetivo({ valor: g.valor, saldo: g.saldo, aporte: g.aporte, retorno: B.retorno, hoje: { ano: hj.ano, mes: hj.mes }, prazo: g.prazo }) : [];
-    const prox = et.find((e) => !e.atingido); const at = prox && prox.atraso;
-    const tag = at == null ? '' : at > 0 ? `<span class="ft-tag warn">${at} ${at === 1 ? 'mês' : 'meses'} atrasado</span>` : at < 0 ? `<span class="ft-tag pos">${-at} ${at === -1 ? 'mês' : 'meses'} adiantado</span>` : '<span class="ft-tag pos">No ritmo</span>';
-    const passos = et.map((e) => `<li class="${e.atingido ? 'ok' : e === prox ? 'agora' : ''}" title="${pct(e.pct)}: ${brl0(e.valor)}${e.atingido ? ' · alcançada' : ' · ' + quando(e.previsto)}"><i></i><small>${pct(e.pct)}</small></li>`).join('');
-    return `<article class="ft-sonho"><header><h3>${esc(objNomeDe(g))}</h3>${tag}</header>
-      <p class="ft-num">${pct(g.progresso)}</p><p class="ft-sub">${brl0(g.saldo)} de ${brl0(g.valor)} · previsão <b>${esc(quando(g.previsto))}</b></p>
-      ${passos ? `<ol class="ft-etapas" aria-label="Etapas do sonho">${passos}</ol>` : ''}
-      ${prox ? `<p class="ft-prox">Próxima etapa: <b>${brl0(prox.valor)}</b> em ${esc(quando(prox.previsto))}</p>` : ''}</article>`;
-  }).join('');
-  const R = E.metaReserva({ C, varia: !!S.profile.rendaVaria, patrimonio: C.patrimonio[S.year === NOW_Y ? NOW_M : 11], hoje: { ano: hj.ano, mes: hj.mes } });
-  const temRes = objLista().some((g) => g.tipo === 'reserva');
-  const res = R && R.meta > 0 ? `<section class="card ft-res"><div class="c-h"><h3>Reserva de emergência</h3></div>
-    <p class="ft-num">${R.cobertos >= 6 ? '6+' : (R.cobertos || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} <small>${R.cobertos >= 6 ? 'meses cobertos: reserva completa' : 'de 6 meses cobertos'}</small></p>
-    <div class="bar"><i style="width:${Math.min(100, (R.pct || 0) * 100)}%"></i></div>
-    <p class="ft-sub">Meta ${brl0(R.meta)}${R.falta > 0 ? ` · faltam <b>${brl0(R.falta)}</b>` : ' · completa'}</p>
-    ${!temRes && R.falta > 0 ? '<button class="btn sm" data-act="fut-reserva">Criar como sonho</button>' : ''}</section>` : '';
-  const P = S.year === NOW_Y ? E.previsaoAno({ C, plan: S.plan, hoje: hj }) : null;
-  const mx = P ? Math.max(1, ...P.meses.map((x) => Math.abs(x.sobra))) : 1;
-  const ano = P ? `<section class="card ft-ano"><div class="c-h"><h3>Previsão de ${S.year}</h3></div>
-    <p class="ft-num">${brl0(P.total)} <small>de sobra no ano</small></p>
-    <div class="ft-barras" role="img" aria-label="Sobra de cada mês: real, agora e prevista">${P.meses.map((x) => `<span class="${x.tipo}${x.sobra < 0 ? ' neg' : ''}" title="${MES[x.mes]}: ${brl0(x.sobra)}"><i style="height:${Math.max(3, Math.abs(x.sobra) / mx * 100)}%"></i><small>${MES[x.mes]}</small></span>`).join('')}</div></section>` : '';
-  return `<div class="page-h"><div><h1>Futuro</h1></div><div class="page-act"><button class="btn ghost" data-act="objetivos-abrir">Gerenciar sonhos</button></div></div>
-    <div class="ft-grid">${sonhos || '<section class="card"><p class="keep">Nenhum sonho ainda.</p><button class="btn" data-act="objetivos-abrir">Criar o primeiro</button></section>'}</div>
-    <div class="ft-duo">${res}${ano}</div>`;
-}
 function futReserva() {
   const R = E.metaReserva({ C: S.C, varia: !!S.profile.rendaVaria, patrimonio: S.C.patrimonio[S.year === NOW_Y ? NOW_M : 11], hoje: { ano: NOW_Y, mes: NOW_M } }); if (!R || !R.objetivo) return;
   S.profile.objetivos = (S.profile.objetivos || []).concat([R.objetivo]); objSalvar(); touch('profile'); render(); toast('Reserva criada como sonho.');

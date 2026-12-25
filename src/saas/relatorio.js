@@ -15,6 +15,11 @@ function areasDe2(plan, carry, ano, de = 0, ate = 11) {
   (plan.lancamentos || []).forEach((l) => { const d = E.parseDataISO(l.data); if (d && d.ano === ano && d.mes >= de && d.mes <= ate) add(l.area || 'Outros', +l.valor); });
   return [...map.entries()].map(([label, value]) => ({ label, value })).sort((a, b) => b.value - a.value).slice(0, 8);
 }
+// a capa é o papel timbrado do Cifrão (papel.js), a mesma na tela e no papel; o texto do topo continua ali para o leitor de tela e enquanto ela carrega
+function relCapa(el, ano, nome, pr) {
+  const r = el && el.closest('.rel'); if (!r || typeof papelPronto !== 'function') return; const W = 960;
+  papelPronto().then(() => { const h = r.querySelector('.rel-h'); if (!h || !r.isConnected || r.querySelector('.rel-capa')) return; const i = new Image(); i.className = 'rel-capa'; i.alt = ''; i.src = papelCapa({ titulo: `O ano de ${ano}`, tipo: 'Relatório anual', nome: nome || 'Cliente', sub: pr === 'não definido' ? '' : `Perfil ${pr.toLowerCase()}` }, W, 232, 2).toDataURL('image/jpeg', 0.92); h.classList.add('com-capa'); h.before(i); }).catch(() => { /* sem a capa fica o topo de texto */ });
+}
 function montarRelatorio(o) {
   const { perfil, plans, ano, rec } = o; const id = o.id || 'r'; const plan = plans[ano];
   if (!plan) return { html: '<p class="empty-s">Nenhum planejamento para este ano.</p>', draw() {} };
@@ -30,18 +35,20 @@ function montarRelatorio(o) {
     <div class="rel-grid">${kp('Patrimônio estimado', brl0(C.patrimonio[11]))}${kp('Entradas no ano', brl0(T.receita))}${kp('Gastos no ano', brl0(T.despesas))}${kp('Taxa de poupança', T.poupanca == null ? '–' : pct(T.poupanca))}
       ${kp('Aportes do bolso', brl0(T.aportes))}${kp('Dividendos', brl0(T.dividendos))}${kp('Orçado no ano', T.orcamento > 0 ? brl0(T.orcamento) : '–')}${kp('Meta de investimento', brl0(C.metaAno))}</div>
     <div class="rel-sec"><h3>Evolução do patrimônio</h3><div class="chart" id="${id}-patr"></div></div>
-    <div class="rel-sec"><h3>Mês a mês</h3><div style="overflow:auto"><table class="rel-tbl"><thead><tr><th>Mês</th><th class="num">Entradas</th><th class="num">Gastos</th><th class="num">Orçado</th><th class="num">Sobra</th><th class="num">Aplicado</th><th class="num">Patrimônio</th></tr></thead><tbody>${meses}</tbody></table></div></div>
-    ${areas.length ? `<div class="rel-sec"><h3>Onde mais se gasta</h3>${hbars(areas, brl0)}</div>` : ''}
-    <div class="rel-sec"><h3>Carteira: alvo e posição</h3>${cartTbl}</div>
-    ${comRec ? `<div class="rel-sec"><h3>Recomendação do ${esc(primeiroNome())}</h3>${recTbl}${(rec.notas || '').trim() ? `<div class="rel-nota" style="margin-top:10px">${esc(rec.notas)}</div>` : ''}</div>` : ''}
+    <div class="rel-sec" id="${id}-mes"><h3>Mês a mês</h3><div style="overflow:auto"><table class="rel-tbl"><thead><tr><th>Mês</th><th class="num">Entradas</th><th class="num">Gastos</th><th class="num">Orçado</th><th class="num">Sobra</th><th class="num">Aplicado</th><th class="num">Patrimônio</th></tr></thead><tbody>${meses}</tbody></table></div></div>
+    ${areas.length ? `<div class="rel-sec" id="${id}-areas"><h3>Onde mais se gasta</h3>${hbars(areas, brl0)}</div>` : ''}
+    <div class="rel-sec" id="${id}-cart"><h3>Carteira: alvo e posição</h3>${cartTbl}</div>
+    ${comRec ? `<div class="rel-sec" id="${id}-rec"><h3>Recomendação do ${esc(primeiroNome())}</h3>${recTbl}${(rec.notas || '').trim() ? `<div class="rel-nota" style="margin-top:10px">${esc(rec.notas)}</div>` : ''}</div>` : ''}
     <p class="cap" style="margin-top:22px">Relatório informativo gerado a partir dos lançamentos registrados. Patrimônio a custo, sem variação de mercado. Não constitui oferta nem recomendação individual de investimento, salvo a recomendação expressa do assessor acima. Rentabilidade passada não garante resultados futuros.</p></article>`;
-  return { html, draw() { chartLine(document.getElementById(id + '-patr'), { height: 170, zoom: C.patrimonio[0] > 0 && C.patrimonio[11] > C.patrimonio[0], labels: MES, aria: 'Evolução do patrimônio no ano', series: [{ color: 'var(--c1)', values: C.patrimonio, area: true }], tip: (i) => `<b>${MES[i]}</b><br>${brl0(C.patrimonio[i])}` }); } };
+  const secoes = [[id + '-patr', 'Evolução do patrimônio'], [id + '-mes', 'Mês a mês']].concat(areas.length ? [[id + '-areas', 'Onde mais se gasta']] : [], [[id + '-cart', 'Carteira: alvo e posição']], comRec ? [[id + '-rec', `Recomendação do ${primeiroNome()}`]] : []);
+  return { html, secoes, draw() { relCapa(document.getElementById(id + '-patr'), ano, perfil.nome, pr); chartLine(document.getElementById(id + '-patr'), { height: 190, suave: true, brilho: true, pontoFinal: true, zoom: C.patrimonio[0] > 0 && C.patrimonio[11] > C.patrimonio[0], labels: MES, aria: 'Evolução do patrimônio no ano', series: [{ color: 'var(--c1)', values: C.patrimonio, area: true }], tip: (i) => `<b>${MES[i]}</b><br>${brl0(C.patrimonio[i])}` }); } };
 }
 let relAtual = null;
 function viewRelatorio() {
-  if (!temRecurso('relatorios')) return `${pageHead('Relatório', 'Resumo do ano para imprimir ou levar à reunião.')}${lockedHtml('relatorios')}`;
+  const T0 = S.C.T; if (!(T0.receita > 0) && !(T0.despesas > 0) && !S.plan.ativos.length && !(S.profile.patrimonioInicial > 0)) return `${pageHead('Relatório', 'Resumo do ano para imprimir ou levar à reunião.')}${sxVazio('relatorio', '<button class="btn primary lg" data-act="ingest-open">Importar extrato</button>')}`;
+  if (!temRecurso('relatorios')) { relAtual = montarRelatorio({ perfil: S.profile, plans: S.plans, ano: S.year, rec: null, id: 'rel' }); return `${pageHead('Relatório', 'Resumo do ano para imprimir ou levar à reunião.')}${sxTrava(`<div class="sx-rel">${relAtual.html}</div>`, S.C.T.receita > 0 ? `O seu ${S.year} já está escrito.` : 'O seu ano, no papel.', `O resto do relatório traz ${relAtual.secoes.slice(1).map((x) => x[1].toLowerCase()).join(', ')}. Sai em PDF, pronto para a reunião com o ${primeiroNome()}.`, 'papel')}`; }
   relAtual = montarRelatorio({ perfil: S.profile, plans: S.plans, ano: S.year, rec: S.recomendacao, id: 'rel' });
-  return `<div class="page-h no-print"><div><h2 class="title">Relatório</h2><p class="sub">Resumo do ano para imprimir ou levar à reunião com o assessor.</p></div><div class="acts"><button class="btn primary" data-act="imprimir">Imprimir ou salvar em PDF</button>${yearControl()}</div></div>${relAtual.html}`;
+  return `<div class="page-h no-print"><div><h2 class="title">Relatório</h2><p class="sub">Resumo do ano para imprimir ou levar à reunião com o assessor.</p></div><div class="acts"><button class="btn primary" data-act="imprimir">Imprimir ou salvar em PDF</button>${yearControl()}</div></div><div class="sx-rel">${relAtual.html}<aside class="card sx-rel-l no-print"><h3>Neste relatório</h3><nav>${relAtual.secoes.map(([id, t]) => `<button data-sx-ir="${id}">${esc(t)}</button>`).join('')}</nav><h3>Levar os dados</h3><nav><button ${basIr('pf-exportar')}>Exportar transações</button><button data-act="backup">Baixar meus dados</button></nav></aside></div>`;
 }
 const drawRelatorio = () => { if (S.screen === 'app' && S.view === 'relatorio' && relAtual) relAtual.draw(); };
 

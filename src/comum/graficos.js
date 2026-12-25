@@ -8,9 +8,25 @@ const niceStep = (raw) => {
 const tickFmt = (v) => (typeof oculto === 'function' && oculto() && v !== 0 ? '•••' : Math.abs(v) >= 1e6 ? (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi' : Math.abs(v) >= 1000 ? (v / 1000).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mil' : String(v));
 const escSvg = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
+/* A matéria dos gráficos: massinha e molde. O que já aconteceu é massinha (volume macio e fosco, luz do alto à esquerda, sombra lilás, como o corpo do Cifrão);
+   meta, limite e o que ainda não chegou são o molde vazio, à espera. Só gradientes, sem filtro SVG (no Safari eles saem serrilhados). */
+const massaTom = (cor, k) => (k > 0 ? `color-mix(in oklab, ${cor} ${100 - k}%, #fff)` : `color-mix(in oklab, ${cor} ${100 + k}%, #1b0f6b)`);
+const massaDef = (id, cor, deitada) => `<linearGradient id="${id}" x1="0" y1="0" x2="${deitada ? 0 : 1}" y2="${deitada ? 1 : 0}"><stop offset="0" stop-color="${massaTom(cor, 16)}"/><stop offset=".4" stop-color="${cor}"/><stop offset="1" stop-color="${massaTom(cor, -20)}"/></linearGradient>`;
+const MOLDE_DEF = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--molde-2, var(--line-2))"/><stop offset=".22" stop-color="var(--molde-1, var(--line))"/><stop offset="1" stop-color="var(--molde-1, var(--line))"/></linearGradient><radialGradient id="${id}s"><stop offset="0" stop-color="#1b0f6b" stop-opacity=".34"/><stop offset="1" stop-color="#1b0f6b" stop-opacity="0"/></radialGradient>`;
+const almofada = (x, y, w, h, fill, extra) => { if (h < 5) { x += w * 0.28; w *= 0.44; h = 4; } /* fatia fina demais vira uma conta em cima da barra */ const r = Math.min(w * 0.36, h / 2, 14); return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(4, h).toFixed(1)}" rx="${r.toFixed(1)}" fill="${fill}"${extra || ''}/>`; };
+// corda de massinha: três traços da mesma linha (sombra, corpo e luz) fazem o volume
+const corda = (d, cor, w) => `<path d="${d}" fill="none" stroke="#1b0f6b" stroke-opacity=".16" stroke-width="${w + 3}" stroke-linecap="round" stroke-linejoin="round" transform="translate(1.5 5)"/><path d="${d}" fill="none" stroke="${massaTom(cor, -22)}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${cor}" stroke-width="${(w * 0.74).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${(-w * 0.05).toFixed(2)} ${(-w * 0.12).toFixed(2)})"/><path d="${d}" fill="none" stroke="${massaTom(cor, 34)}" stroke-opacity=".7" stroke-width="${(w * 0.28).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(${(-w * 0.09).toFixed(2)} ${(-w * 0.24).toFixed(2)})"/>`;
+// sulco: a mesma linha vazia, para o que ainda não aconteceu (projeção, ritmo da meta)
+const sulco = (d, w) => `<path d="${d}" fill="none" stroke="var(--sulco-2, var(--molde-2, var(--line-2)))" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="var(--sulco-1, var(--molde-1, var(--line)))" stroke-width="${(w * 0.66).toFixed(1)}" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 ${(w * 0.14).toFixed(1)})"/>`;
+const conta = (x, y, r, cor, cls) => `<g class="${cls || 'gr-conta'}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><ellipse cx="1" cy="${r * 0.9}" rx="${r * 1.05}" ry="${r * 0.5}" fill="#1b0f6b" opacity=".2"/><circle r="${r}" fill="${massaTom(cor, -20)}"/><circle r="${(r * 0.84).toFixed(1)}" cx="${(-r * 0.08).toFixed(2)}" cy="${(-r * 0.12).toFixed(2)}" fill="${cor}"/><circle r="${(r * 0.42).toFixed(1)}" cx="${(-r * 0.24).toFixed(2)}" cy="${(-r * 0.32).toFixed(2)}" fill="${massaTom(cor, 34)}" opacity=".75"/></g>`;
+// cada gráfico só cresce uma vez por sessão: redesenhar (trocar período, salvar) não repete a entrada
+const GR_VISTOS = new Set();
+const grEntra = (el) => { const k = (typeof S !== 'undefined' ? S.view : '') + '|' + (el.id || ''); if (GR_VISTOS.has(k)) return ''; GR_VISTOS.add(k); return ' gr-entra'; };
+// balão: "Rótulo: valor" vira linha com o rótulo à esquerda e o número à direita
+const tipLinhas = (html) => String(html).split('<br>').map((l) => { const m = /^([^:<]{2,44}): (.+)$/.exec(l); return m ? `<span class="tl"><i>${m[1]}</i><b>${m[2]}</b></span>` : `<span class="tt">${l}</span>`; }).join('');
 function showTip(html, x, y) {
   const t = document.getElementById('tip'); if (!t) return;
-  t.innerHTML = html; t.hidden = false;
+  if (t._h !== html) { t.innerHTML = tipLinhas(html); t._h = html; } t.hidden = false;
   const w = t.offsetWidth; const h = t.offsetHeight;
   let left = x + 14; if (left + w > window.innerWidth - 8) left = x - w - 14;
   let top = y - h - 12; if (top < 8) top = y + 16;
@@ -20,40 +36,52 @@ const hideTip = () => { const t = document.getElementById('tip'); if (t) t.hidde
 // no toque o balão fica até tocar fora do gráfico
 document.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse' && !(e.target.closest && e.target.closest('.chart'))) hideTip(); }, true);
 
-/* Barras empilhadas por mês, com marcas opcionais (ex.: meta ou orçamento) */
+/* Barras por mês em massinha. cfg.bars: séries empilhadas. cfg.marks: o orçado ou a meta de cada mês, desenhado como molde em volta da barra
+   (com nivel: true, como um degrau que atravessa os meses). cfg.moeda: a coluna vira pilha de moedas de valor igual. cfg.valores: o valor em cima de cada barra. */
 function chartBars(el, cfg) {
   if (!el) return;
   const W = Math.max(200, Math.floor(el.clientWidth || 640)); const H = cfg.height || 240;
-  const m = { t: 10, r: 6, b: 24, l: 44 };
+  const m = { t: cfg.valores ? 26 : 14, r: 6, b: 26, l: cfg.valores ? 6 : 46 };
   const n = cfg.labels.length; const iw = W - m.l - m.r; const ih = H - m.t - m.b; const band = iw / n;
   const pos = []; const neg = [];
   for (let i = 0; i < n; i++) { let up = 0; let dn = 0; cfg.bars.forEach((s) => { const v = s.values[i] || 0; if (v > 0) up += v; else dn += v; }); pos.push(up); neg.push(dn); }
-  const marks = cfg.marks || [];
+  const marks = cfg.marks || []; const moldes = marks.filter((k) => !k.nivel); const niveis = marks.filter((k) => k.nivel);
   const hiV = Math.max(100, ...pos, ...marks.flatMap((k) => k.values)); const loV = Math.min(0, ...neg);
-  const step = niceStep((hiV - loV) / 4); const hi = Math.ceil(hiV / step) * step; const lo = Math.floor(loV / step) * step;
-  const y = (v) => m.t + ih * (1 - (v - lo) / (hi - lo));
-  let g = ''; const nt = Math.round((hi - lo) / step);
-  for (let k = 0; k <= nt; k++) { const v = lo + k * step; const yy = y(v); g += `<line x1="${m.l}" x2="${W - m.r}" y1="${yy}" y2="${yy}" class="${Math.abs(v) < 1e-9 ? 'gz' : 'gl'}"/><text x="${m.l - 8}" y="${yy + 4}" text-anchor="end">${tickFmt(+v.toFixed(2))}</text>`; }
-  const bw = Math.min(34, band * 0.6); let bars = ''; let mk = ''; let lab = '';
+  const step = niceStep((hiV - loV) / 3); const teto = Math.ceil(hiV / step) * step; const hi = cfg.valores ? hiV * 1.02 : cfg.moeda ? Math.max(hiV * 1.04, teto - step / 2) : teto; const lo = Math.floor(loV / step) * step;
+  const y = (v) => m.t + ih * (1 - (v - lo) / (hi - lo)); const y0 = y(0);
+  let g = ''; if (!cfg.valores) for (let v = lo; v <= hi + 1e-6; v += step) if (Math.abs(v) > 1e-9) g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="gl"/><text x="${m.l - 10}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${tickFmt(+v.toFixed(2))}</text>`;
+  const bw = Math.min(cfg.moeda ? 46 : 40, band * (moldes.length ? 0.52 : 0.6)); const fo = moldes.length ? Math.min(6, band * 0.09) : 0; const gid = 'gb-' + (el.id || 'x');
+  const defs = MOLDE_DEF(gid + 'm') + cfg.bars.map((s, k) => massaDef(gid + k, s.color)).join('');
+  const un = cfg.moeda ? niceStep(hiV / 11) : 0; let col = '';
   for (let i = 0; i < n; i++) {
-    const x0 = m.l + band * i + (band - bw) / 2; let up = 0; let dn = 0;
-    cfg.bars.forEach((s) => {
+    const cx = m.l + band * (i + 0.5); const x0 = cx - bw / 2; const fut = cfg.futDe >= 0 && i >= cfg.futDe; let up = 0; let dn = 0; let c = '';
+    moldes.forEach((k) => { const v = k.values[i]; if (!(v > 0)) return; const yt = y(v) - fo; c += almofada(x0 - fo, yt, bw + fo * 2, y0 - yt + fo, `url(#${gid}m)`, ' class="gr-molde"'); });
+    if (pos[i] > 0 && !fut) c += `<ellipse cx="${cx.toFixed(1)}" cy="${(y0 + 1).toFixed(1)}" rx="${(bw * 0.72).toFixed(1)}" ry="5" fill="url(#${gid}ms)" class="gr-chao"/>`;
+    let b = '';
+    if (cfg.moeda) { // pilha: cada moeda vale "un"; a de cima é proporcional ao que sobra
+      const fatias = []; cfg.bars.forEach((s, k) => { const v = Math.max(0, s.values[i] || 0); if (v > 0.005) { fatias.push([k, up, up + v]); up += v; } });
+      const ry = Math.min(6, bw * 0.13); for (let v = 0; v < up - un * 0.02; v += un) { const f = Math.min(v + un, up); const s = fatias.find((q) => (v + f) / 2 < q[2]) || fatias[fatias.length - 1]; const q = cfg.bars[s[0]].color; const yb = y(v) - ry * 0.5; const yt = Math.min(yb - 1.5, y(f) - ry * 0.5 + 1.6); const dx = ((i * 7 + Math.round(v / un) * 5) % 5 - 2) * 0.55;
+        const xa = (x0 + dx).toFixed(1); const xb = (x0 + bw + dx).toFixed(1); const arco = `${(bw / 2).toFixed(1)} ${ry.toFixed(1)} 0 0`;
+        b += `${v > 0 ? `<ellipse cx="${(cx + dx).toFixed(1)}" cy="${(yb + 2.2).toFixed(1)}" rx="${(bw / 2 - 0.6).toFixed(1)}" ry="${ry.toFixed(1)}" fill="#1b0f6b" opacity=".34"/>` : ''}<path d="M${xa} ${yt.toFixed(1)}V${yb.toFixed(1)}A${arco} 0 ${xb} ${yb.toFixed(1)}V${yt.toFixed(1)}Z" fill="url(#${gid}${s[0]})"/><ellipse cx="${(cx + dx).toFixed(1)}" cy="${yt.toFixed(1)}" rx="${(bw / 2).toFixed(1)}" ry="${ry.toFixed(1)}" fill="${massaTom(q, 14)}"/><ellipse cx="${(cx + dx).toFixed(1)}" cy="${(yt + 0.5).toFixed(1)}" rx="${(bw * 0.34).toFixed(1)}" ry="${(ry * 0.6).toFixed(1)}" fill="${massaTom(q, -9)}"/>`; }
+    } else cfg.bars.forEach((s, k) => {
       const v = s.values[i] || 0; if (Math.abs(v) < 0.005) return; let y1; let y2;
-      if (v > 0) { y1 = y(up + v); y2 = y(up); up += v; } else { y1 = y(dn); y2 = y(dn + v); dn += v; }
-      bars += `<rect x="${x0.toFixed(1)}" y="${Math.min(y1, y2).toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, Math.abs(y2 - y1)).toFixed(1)}" rx="4" fill="${s.color}" stroke="var(--surface)" stroke-width="1.5"/>`;
+      if (v > 0) { y1 = y(up + v); y2 = y(up) - (up > 0 ? 3 : 0); up += v; } else { y1 = y(dn); y2 = y(dn + v); dn += v; }
+      b += almofada(x0, Math.min(y1, y2), bw, Math.abs(y2 - y1), `url(#${gid}${k})`);
     });
-    marks.forEach((k) => { if (k.values[i] > 0) mk += `<line x1="${(x0 - 4).toFixed(1)}" x2="${(x0 + bw + 4).toFixed(1)}" y1="${y(k.values[i]).toFixed(1)}" y2="${y(k.values[i]).toFixed(1)}" stroke="${k.color}" stroke-width="3" stroke-linecap="round"/>`; });
-    if (band >= 28 || (i % 2 === 0 && Math.abs(i - cfg.cur) !== 1) || cfg.cur === i) lab += `<text x="${(m.l + band * i + band / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="${cfg.cur === i ? 'cur-l' : ''}">${escSvg(cfg.labels[i])}</text>`;
+    const tot = pos[i] + neg[i]; const topo = pos[i] > 0 ? y(pos[i]) : y0; let ly = topo - 8; niveis.forEach((k) => { const yn = y(k.values[i] || 0); if (k.values[i] > 0 && yn > ly - 13 && yn < ly + 5) ly = yn - 7; }); // o valor não fica atrás da linha da meta
+    c += `<g class="gr-corpo" style="--i:${i}">${b}</g>`;
+    if (cfg.valores && Math.abs(tot) > 0.005) c += `<text class="gr-v" x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle">${escSvg(tickFmt(Math.round(tot)))}</text>`;
+    if (band >= 28 || (i % 2 === 0 && Math.abs(i - cfg.cur) !== 1) || cfg.cur === i) c += `<text x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle" class="gr-m${cfg.cur === i ? ' cur-l' : ''}">${escSvg(cfg.labels[i])}</text>`;
+    col += `<g class="gr-col${fut ? ' fut' : ''}${i === cfg.cur ? ' cur' : ''}">${c}</g>`;
   }
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escSvg(cfg.aria)}">${g}${bars}${mk}${lab}<rect class="hv" x="0" y="${m.t}" width="${band}" height="${ih}" opacity="0" pointer-events="none"/></svg>`;
-  const svg = el.firstChild; const hv = svg.querySelector('.hv');
-  svg.addEventListener('pointermove', (e) => {
-    const r = svg.getBoundingClientRect(); const i = Math.floor((e.clientX - r.left - m.l) / band);
-    if (i < 0 || i >= n) { hideTip(); hv.setAttribute('opacity', '0'); return; }
-    hv.setAttribute('x', (m.l + band * i).toFixed(1)); hv.setAttribute('opacity', '0.06'); showTip(cfg.tip(i), e.clientX, e.clientY);
-  });
-  svg.addEventListener('pointerleave', () => { hideTip(); hv.setAttribute('opacity', '0'); });
-  if (cfg.onPick) svg.addEventListener('click', (e) => { const r = svg.getBoundingClientRect(); const i = Math.floor((e.clientX - r.left - m.l) / band); if (i >= 0 && i < n) cfg.onPick(i); });
+  let nv = ''; niveis.forEach((k) => { let d = ''; let on = false; for (let i = 0; i < n; i++) { const v = k.values[i]; if (!(v > 0)) { on = false; continue; } const xa = m.l + band * i + (i ? 0 : 4); const xb = m.l + band * (i + 1) - (i === n - 1 ? 4 : 0); d += `${on ? 'L' : 'M'}${xa.toFixed(1)} ${y(v).toFixed(1)}L${xb.toFixed(1)} ${y(v).toFixed(1)}`; on = true; } if (d) nv += `<path d="${d}" class="gr-nivel" stroke="${k.color}"/>`; });
+  el.innerHTML = `<svg class="gr-b${grEntra(el)}${cfg.onPick ? ' toca' : ''}${cfg.um ? ' um' : ''}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escSvg(cfg.aria)}"><defs>${defs}</defs>${g}<line x1="${m.l}" x2="${W - m.r}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}" class="gz"/>${col}${nv}</svg>${cfg.moeda ? `<p class="gr-un">Cada moeda vale ${brl0(un)}</p>` : ''}`;
+  const svg = el.firstChild; const cols = [...svg.querySelectorAll('.gr-col')]; let at = -1;
+  const foca = (i) => { if (i === at) return; if (cols[at]) cols[at].classList.remove('on'); at = i; svg.classList.toggle('foco', i >= 0); if (cols[i]) cols[i].classList.add('on'); };
+  const qual = (e) => { const r = svg.getBoundingClientRect(); const i = Math.floor((e.clientX - r.left - m.l) / band); return i < 0 || i >= n ? -1 : i; };
+  svg.addEventListener('pointermove', (e) => { const i = qual(e); foca(i); if (i < 0) hideTip(); else showTip(cfg.tip(i), e.clientX, e.clientY); });
+  svg.addEventListener('pointerleave', () => { hideTip(); foca(-1); });
+  if (cfg.onPick) svg.addEventListener('click', (e) => { const i = qual(e); if (i >= 0) cfg.onPick(i); });
 }
 
 /* curva sem cantos (Catmull-Rom com os controles presos entre os pontos, para não "passar" do valor real) */
@@ -71,48 +99,40 @@ function curvaSuave(pts) {
 function chartLine(el, cfg) {
   if (!el) return;
   const W = Math.max(200, Math.floor(el.clientWidth || 640)); const H = cfg.height || 240;
-  const m = { t: 14, r: 12, b: 24, l: 50 };
+  const m = { t: cfg.cifrao ? 58 : 16, r: cfg.cifrao ? 34 : 14, b: 26, l: 50 };
   const n = cfg.labels.length; const iw = W - m.l - m.r; const ih = H - m.t - m.b;
   const all = cfg.series.flatMap((s) => s.values.filter((v) => v != null)); if (cfg.goal) all.push(cfg.goal);
   const hiV = Math.max(100, ...all); let loV = Math.min(0, ...all);
   if (cfg.zoom) { const mn = Math.min(...all); if (hiV - mn > hiV * 0.002) loV = Math.max(0, mn - (hiV - mn) * 0.6); }
-  const step = niceStep((hiV - loV) / 4); let hi = Math.ceil(hiV / step) * step; const lo = Math.floor(loV / step) * step; if (hi <= lo) hi = lo + step;
+  const step = niceStep((hiV - loV) / 3); let hi = Math.ceil(hiV / step) * step; const lo = Math.floor(loV / step) * step; if (hi <= lo) hi = lo + step;
   const x = (i) => m.l + (n === 1 ? iw / 2 : (iw * i) / (n - 1)); const y = (v) => m.t + ih * (1 - (v - lo) / (hi - lo));
   let g = ''; const nt = Math.round((hi - lo) / step);
-  for (let k = 0; k <= nt; k++) { const v = lo + k * step; g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" class="${Math.abs(v) < 1e-9 ? 'gz' : 'gl'}"${cfg.suave ? ' stroke-dasharray="3 6"' : ''}/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${tickFmt(+v.toFixed(2))}</text>`; }
+  for (let k = 0; k <= nt; k++) { const v = lo + k * step; g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v)}" y2="${y(v)}" class="${k ? 'gl' : 'gz'}"/><text x="${m.l - 8}" y="${y(v) + 4}" text-anchor="end">${tickFmt(+v.toFixed(2))}</text>`; }
   const gid = 'ga-' + (el.id || 'x'); let paths = ''; let defs = ''; let fim = '';
   // cfg.suave: curva sem cantos (curvaSuave)
   const caminho = (pts) => (cfg.suave ? curvaSuave(pts) : pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' '));
-  if (cfg.brilho) defs += `<filter id="${gid}f" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>`;
   cfg.series.forEach((s, si) => {
     const pts = s.values.map((v, i) => (v == null ? null : [x(i), y(v)])).filter(Boolean); if (!pts.length) return;
     const d = caminho(pts);
     if (s.area) { defs += `<linearGradient id="${gid}${si}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${s.color}" stop-opacity="${cfg.brilho ? '.36' : '.28'}"/>${cfg.brilho ? `<stop offset=".55" stop-color="${s.color}" stop-opacity=".1"/>` : ''}<stop offset="1" stop-color="${s.color}" stop-opacity="0"/></linearGradient>`; paths += `<path d="${d} L${pts[pts.length - 1][0].toFixed(1)} ${y(Math.max(lo, 0))} L${pts[0][0].toFixed(1)} ${y(Math.max(lo, 0))} Z" fill="url(#${gid}${si})"/>`; }
-    if (cfg.brilho && !s.dashed) paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${(s.w || 2.5) + 5}" stroke-linecap="round" opacity=".35" filter="url(#${gid}f)"/>`;
-    paths += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.w || 2.5}" stroke-linecap="round" stroke-linejoin="round"${s.dashed ? ' stroke-dasharray="2 7"' : ''}/>`;
-    // cfg.pontoFinal: o último valor em destaque (ponto com halo)
-    // cfg.pontos: uma bolinha em cada mês; com cfg.cur, o mês atual ganha halo e os meses seguintes ficam mais claros
-    if (cfg.pontos && si === 0) {
-      s.values.forEach((v, i) => {
-        if (v == null) return; const cx = x(i).toFixed(1); const cy = y(v).toFixed(1); const fut = cfg.cur >= 0 && i > cfg.cur;
-        if (i === cfg.cur) fim += `<circle cx="${cx}" cy="${cy}" r="11" fill="${s.color}" opacity=".18"/><circle cx="${cx}" cy="${cy}" r="5" fill="${s.color}" stroke="var(--surface)" stroke-width="2.5"/>`;
-        else fim += `<circle class="lp${fut ? ' fut' : ''}" cx="${cx}" cy="${cy}" r="3.4" fill="var(--surface)" stroke="${s.color}" stroke-width="2"/>`;
-      });
-    }
-    if (cfg.pontoFinal && si === 0 && !(cfg.pontos && cfg.cur >= 0)) { const p = pts[pts.length - 1]; fim += `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="10" fill="${s.color}" opacity=".18"/><circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4.5" fill="${s.color}" stroke="var(--surface)" stroke-width="2.5"/>`; }
+    paths += s.dashed ? sulco(d, (s.w || 2.5) + 3.5) : corda(d, s.color, (s.w || 2.5) + 3.5);
+    if (si === 0 && !cfg.cifrao && (cfg.pontoFinal || cfg.pontos || s.area)) { const p = pts[pts.length - 1]; fim += conta(p[0], p[1], 8, s.color); } // a conta marca onde você está
   });
   const cor0 = (cfg.series[0] && cfg.series[0].color) || 'var(--accent)';
   const goal = cfg.goal ? `<line x1="${m.l}" x2="${W - m.r}" y1="${y(cfg.goal)}" y2="${y(cfg.goal)}" stroke="var(--c4)" stroke-width="1.5" stroke-dasharray="5 5"/><text x="${cfg.goalLeft ? m.l + 6 : W - m.r}" y="${y(cfg.goal) - 6}" text-anchor="${cfg.goalLeft ? 'start' : 'end'}" class="goal-l">${escSvg(cfg.goalLabel || 'Objetivo')}</text>` : '';
   const sparse = cfg.labels.some((l) => l === ''); const stepL = sparse ? 1 : Math.max(1, Math.ceil(n / 12), Math.ceil(n / Math.max(2, Math.floor(iw / (Math.max(...cfg.labels.map((l) => String(l).length)) * 6 + 6))))); /* rótulos não se encostam em telas estreitas */ let lab = '';
   for (let i = 0; i < n; i += stepL) if (cfg.labels[i] !== '') lab += `<text x="${x(i).toFixed(1)}" y="${H - 6}" text-anchor="middle"${cfg.cur === i ? ' class="cur-l"' : ''}>${escSvg(cfg.labels[i])}</text>`;
-  const hvp = cfg.suave ? `<circle class="hvp" r="5" fill="var(--surface)" stroke="${cor0}" stroke-width="2.5" opacity="0" pointer-events="none"/>` : '';
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escSvg(cfg.aria)}"${cfg.teclado ? ' tabindex="0"' : ''}><defs>${defs}</defs>${g}${goal}${paths}${fim}${lab}<line class="hv" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink-3)" stroke-width="1" opacity="0"${cfg.suave ? ' stroke-dasharray="3 4"' : ''}/>${hvp}</svg>`;
-  const svg = el.firstChild; const hv = svg.querySelector('.hv'); const pt = svg.querySelector('.hvp'); const v0 = (cfg.series[0] && cfg.series[0].values) || [];
+  const hvp = `<g class="hvp" opacity="0" pointer-events="none">${conta(0, 0, 8, cor0)}</g>`;
+  el.innerHTML = `<svg class="gr-l${grEntra(el)}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escSvg(cfg.aria)}"${cfg.teclado ? ' tabindex="0"' : ''}><defs>${defs}</defs>${g}${goal}<g class="gr-linha">${paths}</g><g class="gr-fim">${fim}</g>${lab}<line class="hv" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink-3)" stroke-width="1" opacity="0"/>${hvp}</svg>${cfg.cifrao ? '<span class="cifrao gr-cif" data-volume data-frente data-sem-aviso aria-hidden="true"></span>' : ''}`;
+  const svg = el.firstChild; const cif = el.querySelector('.gr-cif'); // o Cifrão mora em cima da linha, no mês de agora, e anda até o mês que você aponta
+  const poe = (i) => { if (!cif) return; const v = (cfg.series.find((q) => q.values[i] != null) || cfg.series[0]).values[i]; cif.style.translate = `${(x(i) - 27).toFixed(1)}px ${(y(v || 0) - 55).toFixed(1)}px`; };
+  const casa = cfg.cur >= 0 ? cfg.cur : n - 1; if (cif) { el.style.position = 'relative'; poe(casa); } const hv = svg.querySelector('.hv'); const pt = svg.querySelector('.hvp'); const v0 = (cfg.series[0] && cfg.series[0].values) || [];
   const marca = (i, cx, cy) => {
-    hv.setAttribute('x1', x(i)); hv.setAttribute('x2', x(i)); hv.setAttribute('opacity', '.5'); showTip(cfg.tip(i), cx, cy);
-    if (pt && v0[i] != null) { pt.setAttribute('cx', x(i).toFixed(1)); pt.setAttribute('cy', y(v0[i]).toFixed(1)); pt.setAttribute('opacity', '1'); }
+    hv.setAttribute('x1', x(i)); hv.setAttribute('x2', x(i)); hv.setAttribute('opacity', '.35'); showTip(cfg.tip(i), cx, cy);
+    if (cif) poe(i); else if (v0[i] != null) { pt.setAttribute('transform', `translate(${x(i).toFixed(1)} ${y(v0[i]).toFixed(1)})`); pt.setAttribute('opacity', '1'); }
+    if (cfg.onScrub) cfg.onScrub(i);
   };
-  const apaga = () => { hideTip(); hv.setAttribute('opacity', '0'); if (pt) pt.setAttribute('opacity', '0'); };
+  const apaga = () => { hideTip(); hv.setAttribute('opacity', '0'); pt.setAttribute('opacity', '0'); if (cif) poe(casa); if (cfg.onScrub) cfg.onScrub(null); };
   const mesDe = (e) => { const r = svg.getBoundingClientRect(); const esc0 = r.width / W; return Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / esc0 - m.l) / iw * (n - 1)))); };
   svg.addEventListener('pointermove', (e) => marca(mesDe(e), e.clientX, e.clientY));
   svg.addEventListener('pointerdown', (e) => { if (e.pointerType !== 'mouse') marca(mesDe(e), e.clientX, e.clientY); }); // toque: mostra o mês tocado
@@ -129,6 +149,81 @@ function chartLine(el, cfg) {
   }
 }
 
+/* Mapa de blocos (treemap): reparte um retângulo de proporção "larg" (largura sobre altura) em blocos o mais quadrados possível, com a área de cada valor.
+   Recebe os valores do maior para o menor e devolve { x, y, w, h } em porcentagem. */
+function quadros(vals, larg) {
+  const tot = vals.reduce((a, b) => a + b, 0) || 1; const L = vals.map((v) => (v / tot) * larg); const out = []; let x = 0; let y = 0; let w = larg; let h = 1; let k = 0;
+  const pior = (f, lado) => { const s = f.reduce((a, b) => a + b, 0); return Math.max(...f.map((v) => Math.max((lado * lado * v) / (s * s), (s * s) / (lado * lado * v)))); };
+  while (k < L.length) {
+    const lado = Math.min(w, h); let f = [L[k]]; while (k + f.length < L.length && pior(f.concat(L[k + f.length]), lado) <= pior(f, lado)) f.push(L[k + f.length]);
+    const s = f.reduce((a, b) => a + b, 0); const esp = s / lado; let p = 0;
+    f.forEach((v) => { const t = v / esp; out.push(w >= h ? { x, y: y + p, w: esp, h: t } : { x: x + p, y, w: t, h: esp }); p += t; });
+    if (w >= h) { x += esp; w -= esp; } else { y += esp; h -= esp; } k += f.length;
+  }
+  return out.map((q) => ({ x: (q.x / larg) * 100, y: q.y * 100, w: (q.w / larg) * 100, h: q.h * 100 }));
+}
+// a cor resolvida pelo navegador é clara a ponto de pedir letra escura?
+const corClara = (cor) => { const m = String(cor).match(/[\d.]+/g); if (!m) return false; if (/^okl/.test(cor)) return +m[0] > 0.68; const esc = /^color\(/.test(cor) ? 255 : 1; const [r, g, b] = m.map((v) => +v * esc); return (r * 299 + g * 587 + b * 114) / 1000 > 128; };
+
+/* Patrimônio em luz: o gráfico da tela de Patrimônio do App (curva acesa, malha de pontos embaixo e o anel no mês), na versão do computador.
+   A curva atravessa o cartão de borda a borda, a malha acende em volta do ponteiro e o anel corre pela linha até o mês apontado. A malha é mais viva
+   na parte que foi construída no período e mais calma na parte que já existia. cfg.pontos: [{ base, ap, dv }] (o primeiro é o começo do período),
+   cfg.labels por ponto, cfg.cur, cfg.ritmo por ponto, cfg.onScrub(i). */
+function chartLuz(el, cfg) {
+  if (!el) return; if (el._luz) el._luz();
+  const P = cfg.pontos; const n = P.length; const W = Math.max(240, Math.floor(el.clientWidth || 640)); const H = Math.max(200, cfg.height || 260); const chao = H - 46; const teto = 34; const beira = 40; // a curva termina no anel e a malha se desfaz em luz até a borda
+  const T = P.map((p) => p.base + p.ap + p.dv); const mx = Math.max(...T, ...(cfg.ritmo || [])); const mn = Math.min(...T, ...(cfg.ritmo || [])); const vao = mx - mn;
+  const y = (v) => (vao > 0.5 ? chao - 34 - ((v - mn) / vao) * (chao - 34 - teto) : chao * 0.45); const x = (i) => ((W - beira) * i) / Math.max(1, n - 1);
+  // curva que nunca passa do valor registrado (cúbica monótona), lida pixel a pixel
+  const linha = (V) => { const d = []; const h = x(1) - x(0) || 1; for (let i = 0; i < n - 1; i++) d.push((V[i + 1] - V[i]) / h); const m = V.map((_, i) => (i === 0 ? d[0] || 0 : i === n - 1 ? d[n - 2] || 0 : d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i])));
+    return Float32Array.from({ length: W + 1 }, (_, px) => { if (px >= x(n - 1)) return V[n - 1]; const i = Math.min(n - 2, Math.floor(px / h)); const t = px / h - i; const t2 = t * t; const t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * V[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * V[i + 1] + (t3 - t2) * h * m[i + 1]; }); };
+  const Y = linha(T.map(y)); const Yb = vao > 0.5 ? y(Math.max(mn, P[n - 1].base)) : H; const Yr = cfg.ritmo ? linha(cfg.ritmo.map(y)) : null; const yEm = (px) => Y[Math.max(0, Math.min(W, Math.round(px)))];
+  const propria = document.documentElement.hasAttribute('data-custom'); const tinge = (c, a) => `rgba(${propria ? '255,255,255' : c},${a})`; // com cor escolhida pela pessoa, a luz é branca, sem o azul da marca
+  el.innerHTML = `<canvas class="luz" style="width:${W}px;height:${H}px" role="img" tabindex="0" aria-label="${escSvg(cfg.aria)}"></canvas><i class="luz-cor" style="color:var(--c3)"></i><i class="luz-halo" aria-hidden="true"></i>`; const halo = el.lastChild;
+  const cv = el.firstChild; const cx = cv.getContext('2d'); if (!cx) return; const dpr = Math.min(2.5, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  const brilho = getComputedStyle(el.children[1]).color; const fonte = getComputedStyle(el).fontFamily; const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cur = cfg.cur >= 0 ? cfg.cur : n - 1; const xCur = x(cur); const tracar = (c, A, de, ate) => { c.beginPath(); for (let px = de; px <= ate; px += 2) { if (px === de) c.moveTo(px, A[px]); else c.lineTo(px, A[px]); } c.lineTo(ate, A[Math.min(W, ate)]); };
+  const fundo = document.createElement('canvas'); fundo.width = cv.width; fundo.height = cv.height; // área e brilho da curva não mudam: desenhados uma vez
+  { const f = fundo.getContext('2d'); f.scale(dpr, dpr); const g = f.createLinearGradient(0, teto, 0, H); g.addColorStop(0, tinge('190,212,255', .42)); g.addColorStop(0.5, tinge('120,150,255', .16)); g.addColorStop(1, tinge('120,150,255', 0));
+    tracar(f, Y, 0, W); f.lineTo(W, H); f.lineTo(0, H); f.closePath(); f.fillStyle = g; f.fill();
+    f.lineCap = f.lineJoin = 'round'; f.lineWidth = 5; f.strokeStyle = tinge('226,236,255', .9); f.shadowColor = tinge('200,220,255', .95); f.shadowBlur = 26 * dpr; tracar(f, Y, 0, Math.round(xCur)); f.stroke(); f.shadowColor = brilho; f.shadowBlur = 12 * dpr; f.stroke();
+    if (cur === n - 1) { f.shadowBlur = 0; f.globalCompositeOperation = 'destination-out'; const s = f.createLinearGradient(xCur + 4, 0, W, 0); s.addColorStop(0, 'rgba(0,0,0,.25)'); s.addColorStop(.45, 'rgba(0,0,0,.86)'); s.addColorStop(1, '#000'); f.fillStyle = s; f.fillRect(xCur + 4, yEm(xCur) - 2, W, H); } }
+  const malha = []; for (let c = 0; c * 10 + 5 < W; c++) for (let l = 0; l * 10 + 6 < H; l++) { const px = c * 10 + 5; const py = l * 10 + 6; const dy = py - Y[px]; if (dy > 9) { const k = dy / Math.max(1, H - Y[px]); malha.push([px, py, Math.pow(1 - Math.min(1, k), 1.25) * (py > Yb ? 0.3 : 0.62) * (px <= xCur + 4 ? 1 : cur < n - 1 ? 0.35 : Math.max(0, 1 - (px - xCur) / (W - xCur)) ** 1.4)]); } }
+  { const f = fundo.getContext('2d'); f.globalCompositeOperation = 'source-over'; f.fillStyle = '#fff'; malha.forEach(([px, py, k]) => { if (k < 0.03) return; f.globalAlpha = k; f.beginPath(); f.arc(px, py, 0.95 + k * 0.5, 0, 6.3); f.fill(); }); f.globalAlpha = 1;
+    // a linha acesa e o que ainda não chegou também são parados
+    f.lineCap = f.lineJoin = 'round'; if (cur < n - 1) { f.lineWidth = 2.5; f.strokeStyle = 'rgba(255,255,255,.5)'; f.setLineDash([1, 8]); tracar(f, Y, Math.round(xCur), W); f.stroke(); f.setLineDash([]); }
+    const lg = f.createLinearGradient(0, 0, Math.max(2, xCur), 0); lg.addColorStop(0, tinge('150,182,255', .95)); lg.addColorStop(0.6, tinge('228,237,255', 1)); lg.addColorStop(1, '#fff'); f.lineWidth = 4.2; f.strokeStyle = lg; tracar(f, Y, 0, Math.round(xCur)); f.stroke(); }
+  const colunas = []; malha.forEach((m) => { (colunas[(m[0] - 5) / 10] = colunas[(m[0] - 5) / 10] || []).push(m); });
+  let foco = null; let xa = xCur; let raf = 0; let t0 = 0; let perto = 0; const entra = grEntra(el) && !calmo; let mouse = null; let ma = null;
+  // só se redesenha enquanto algo se mexe: parado, o gráfico não gasta nada (quem respira é o halo, em CSS)
+  const desenha = (t) => {
+    const idade = entra ? (t - t0) / 1450 : 9; const e = idade >= 1 ? 1 : idade < 0.5 ? 4 * idade ** 3 : 1 - (-2 * idade + 2) ** 3 / 2; const alvo = foco == null ? xCur : x(foco); let mexe = e < 1;
+    if (e < 1) xa = Math.max(1, xCur * e); else if (calmo) xa = alvo; else { xa += (alvo - xa) * 0.22; if (Math.abs(alvo - xa) < 0.3) xa = alvo; else mexe = true; }
+    const pAlvo = mouse ? 1 : 0; perto += (pAlvo - perto) * (calmo ? 1 : 0.14); if (Math.abs(pAlvo - perto) < 0.02) perto = pAlvo; else mexe = true;
+    if (mouse) { ma = ma || mouse.slice(); [0, 1].forEach((k) => { ma[k] += (mouse[k] - ma[k]) * (calmo ? 1 : 0.3); if (Math.abs(mouse[k] - ma[k]) > 0.4) mexe = true; }); }
+    const corte = e < 1 ? xa : W; const ya = yEm(xa); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+    if (corte < W) { cx.save(); cx.beginPath(); cx.rect(0, 0, corte, H); cx.clip(); } cx.drawImage(fundo, 0, 0, W, H); if (corte < W) cx.restore();
+    if (perto > 0 && ma) { // a malha acende em volta do ponteiro
+      const mx0 = ma[0]; const my0 = Math.max(ma[1], yEm(ma[0]) + 14); cx.fillStyle = '#fff';
+      for (let c = Math.max(0, Math.floor((mx0 - 118) / 10)); c <= Math.min(colunas.length - 1, Math.ceil((mx0 + 118) / 10)); c++) for (const m of colunas[c] || []) { const d2 = (m[0] - mx0) ** 2 + (m[1] - my0) ** 2; if (d2 > 14000 || m[0] > xCur + 4) continue; cx.globalAlpha = Math.exp(-d2 / 4200) * 0.85 * perto; const q = 2.1 + 1.5 * cx.globalAlpha; cx.fillRect(m[0] - q / 2, m[1] - q / 2, q, q); } cx.globalAlpha = 1; }
+    if (Yr) { cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,214,140,.95)'; cx.setLineDash([0.1, 7]); tracar(cx, Yr, 0, W); cx.stroke(); cx.setLineDash([]); }
+    // guia e anel do mês, como no App: centro escuro, aro aceso e brilho
+    const gg = cx.createLinearGradient(0, ya, 0, chao + 12); gg.addColorStop(0, brilho); gg.addColorStop(1, 'rgba(255,255,255,0)'); cx.globalAlpha = 0.9; cx.fillStyle = gg; cx.fillRect(xa - 1.25, ya + 12, 2.5, Math.max(0, chao - ya)); cx.globalAlpha = 1;
+    halo.style.transform = `translate(${xa.toFixed(1)}px, ${ya.toFixed(1)}px)`; cx.fillStyle = '#060B3C'; cx.strokeStyle = brilho; cx.lineWidth = 4.5; cx.beginPath(); cx.arc(xa, ya, 9.5, 0, 6.3); cx.fill(); cx.stroke(); cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(xa, ya, 11.4, 3.5, 5.4); cx.stroke();
+    const sel = foco == null ? cur : foco; const cada = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(W / 46)))); cx.textAlign = 'center';
+    cfg.labels.forEach((l, i) => { if (!l || (i !== sel && ((cur - i) % cada !== 0 || (cada > 1 && Math.abs(i - sel) < cada)))) return; cx.font = `${i === sel ? 700 : 500} 12.5px ${fonte}`; cx.fillStyle = i === sel ? '#fff' : 'rgba(255,255,255,.62)'; cx.fillText(l, x(i), H - 18); });
+    return mexe;
+  };
+  const laco = (t) => { raf = 0; if (!cv.isConnected) return; if (!t0) t0 = t; if (desenha(t)) roda(); };
+  const roda = () => { if (!raf) raf = requestAnimationFrame(laco); };
+  if (entra) roda(); else desenha(0); el._luz = () => { cancelAnimationFrame(raf); raf = 0; };
+  const vai = (i) => { if (i !== foco) { foco = i; if (cfg.onScrub) cfg.onScrub(i); } roda(); };
+  const aponta = (e) => { const r = cv.getBoundingClientRect(); mouse = [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; vai(Math.max(Math.min(1, n - 1), Math.min(n - 1, Math.round((mouse[0] / (W - beira)) * (n - 1))))); };
+  const sai = () => { mouse = null; vai(null); };
+  cv.addEventListener('pointermove', aponta); cv.addEventListener('pointerdown', aponta); cv.addEventListener('pointerleave', sai); cv.addEventListener('blur', sai);
+  cv.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1, Home: -n, End: n }[e.key]; if (d == null) { if (e.key === 'Escape') sai(); return; } e.preventDefault(); mouse = null; vai(Math.max(Math.min(1, n - 1), Math.min(n - 1, (foco == null ? cur : foco) + d))); });
+}
+
 /* Rosca com título no centro */
 function chartDonut(el, cfg) {
   if (!el) return;
@@ -142,7 +237,7 @@ function chartDonut(el, cfg) {
 /* Anel de progresso (devolve SVG como texto) */
 function ring(p, o) {
   o = o || {}; const S = o.size || 120; const sw = o.stroke || 12; const R = S / 2 - sw; const C = 2 * Math.PI * R; const f = Math.max(0, Math.min(1, p || 0));
-  return `<svg class="ring" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${escSvg(o.aria || '')}"><circle cx="${S / 2}" cy="${S / 2}" r="${R}" fill="none" stroke="var(--line)" stroke-width="${sw}"/><circle cx="${S / 2}" cy="${S / 2}" r="${R}" fill="none" stroke="${o.color || 'var(--accent)'}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${S / 2} ${S / 2})"/><text x="${S / 2}" y="${S / 2 + (o.sub ? -1 : 6)}" text-anchor="middle" class="ring-t">${escSvg(o.label || '')}</text>${o.sub ? `<text x="${S / 2}" y="${S / 2 + 17}" text-anchor="middle" class="ring-s">${escSvg(o.sub)}</text>` : ''}</svg>`;
+  return `<svg class="ring" width="${S}" height="${S}" viewBox="0 0 ${S} ${S}" role="img" aria-label="${escSvg(o.aria || '')}"><defs>${massaDef('rg' + S + sw, o.color || 'var(--accent)')}</defs><circle cx="${S / 2}" cy="${S / 2}" r="${R}" fill="none" stroke="var(--molde-1, var(--line))" stroke-width="${sw}"/><circle cx="${S / 2}" cy="${S / 2}" r="${R}" fill="none" stroke="url(#rg${S}${sw})" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(f * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 ${S / 2} ${S / 2})"/><text x="${S / 2}" y="${S / 2 + (o.sub ? -1 : 6)}" text-anchor="middle" class="ring-t">${escSvg(o.label || '')}</text>${o.sub ? `<text x="${S / 2}" y="${S / 2 + 17}" text-anchor="middle" class="ring-s">${escSvg(o.sub)}</text>` : ''}</svg>`;
 }
 
 /* Barras horizontais em HTML: items = [{label, value, color?}] */
@@ -158,13 +253,13 @@ function chartHistorico(el, cfg) {
   if (!el) return;
   const P = cfg.pontos || []; const n = P.length; if (!n) { el.innerHTML = ''; return; }
   const W = Math.max(200, Math.floor(el.clientWidth || 640)); const H = cfg.height || 260; const cor = cfg.color || 'var(--accent)';
-  const m = { t: 26, r: 18, b: 26, l: 52 }; const iw = W - m.l - m.r; const ih = H - m.t - m.b;
+  const m = { t: 30, r: 20, b: 26, l: 52 }; const iw = W - m.l - m.r; const ih = H - m.t - m.b;
   const vals = P.map((p) => +p.v || 0); const hiV = Math.max(100, ...vals); const mn = Math.min(...vals);
   let loV = Math.min(0, mn); if (mn > 0 && hiV - mn < hiV * 0.6) loV = Math.max(0, mn - (hiV - mn) * 0.5); // aproxima quando a curva é estreita
   const step = niceStep((hiV - loV) / 4); let hi = Math.ceil(hiV / step) * step; const lo = Math.floor(loV / step) * step; if (hi <= lo) hi = lo + step;
   const x = (i) => m.l + (n === 1 ? iw / 2 : (iw * i) / (n - 1)); const y = (v) => m.t + ih * (1 - (v - lo) / (hi - lo));
   let g = ''; const nt = Math.round((hi - lo) / step);
-  for (let k = 0; k <= nt; k++) { const v = lo + k * step; g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="${Math.abs(v) < 1e-9 ? 'gz' : 'gl'}"${cfg.brilho ? ' stroke-dasharray="3 6"' : ''}/><text x="${m.l - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${tickFmt(+v.toFixed(2))}</text>`; }
+  for (let k = 0; k <= nt; k++) { const v = lo + k * step; g += `<line x1="${m.l}" x2="${W - m.r}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}" class="${k ? 'gl' : 'gz'}"/><text x="${m.l - 8}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${tickFmt(+v.toFixed(2))}</text>`; }
   // faixas dos anos: divisória tracejada no início de cada ano e o ano no meio da faixa
   const faixas = []; P.forEach((p, i) => { const f = faixas[faixas.length - 1]; if (!f || f.ano !== p.ano) faixas.push({ ano: p.ano, i0: i, i1: i }); else f.i1 = i; });
   let anos = '';
@@ -183,11 +278,10 @@ function chartHistorico(el, cfg) {
   faixas.forEach((f, k) => {
     const i = f.i1; const hoje = k === faixas.length - 1 && P[i].mes < 11; const rot = cfg.rotuloPonto ? cfg.rotuloPonto(vals[i]) : '';
     const yy = pts[i][1]; const acima = yy - 10 > m.t - 4;
-    if (cfg.brilho) marcos += `<circle cx="${pts[i][0].toFixed(1)}" cy="${yy.toFixed(1)}" r="${hoje ? 12 : 8}" fill="${cor}" opacity="${hoje ? 0.22 : 0.14}"/>`;
-    marcos += `<circle cx="${pts[i][0].toFixed(1)}" cy="${yy.toFixed(1)}" r="${hoje ? 5.5 : 4}" fill="${hoje ? cor : 'var(--surface)'}" stroke="${cor}" stroke-width="2.5"/>`;
-    if (rot && (faixas.length <= 8 || k === faixas.length - 1 || k % 2 === 0)) marcos += `<text x="${Math.min(W - m.r, Math.max(m.l + 14, pts[i][0])).toFixed(1)}" y="${(acima ? yy - 11 : yy + 18).toFixed(1)}" text-anchor="${pts[i][0] > W - m.r - 30 ? 'end' : 'middle'}" class="hy-rot">${escSvg((hoje ? 'Hoje · ' : '') + rot)}</text>`;
+    marcos += conta(pts[i][0], yy, hoje ? 9 : 6.5, cor);
+    if (rot && (faixas.length <= 8 || k === faixas.length - 1 || k % 2 === 0)) marcos += `<text x="${Math.min(W - m.r, Math.max(m.l + 14, pts[i][0])).toFixed(1)}" y="${(acima ? yy - 16 : yy + 24).toFixed(1)}" text-anchor="${pts[i][0] > W - m.r - 30 ? 'end' : 'middle'}" class="hy-rot">${escSvg((hoje ? 'Hoje · ' : '') + rot)}</text>`;
   });
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escSvg(cfg.aria || '')}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity="${cfg.brilho ? '.4' : '.26'}"/>${cfg.brilho ? `<stop offset=".55" stop-color="${cor}" stop-opacity=".1"/>` : ''}<stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient>${cfg.brilho ? `<filter id="${gid}f" x="-5%" y="-40%" width="110%" height="180%"><feGaussianBlur stdDeviation="5"/></filter>` : ''}</defs>${anos}${g}${area}${cfg.brilho ? `<path d="${d}" fill="none" stroke="${cor}" stroke-width="8" stroke-linecap="round" opacity=".45" filter="url(#${gid}f)"/>` : ''}<path d="${d}" fill="none" stroke="${cor}" stroke-width="${cfg.brilho ? 3 : 2.5}" stroke-linecap="round" stroke-linejoin="round"/>${marcos}<line class="hv" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink-3)" stroke-width="1" opacity="0"/><circle class="hp" r="4.5" fill="${cor}" stroke="var(--surface)" stroke-width="2" opacity="0"/></svg>`;
+  el.innerHTML = `<svg class="gr-l${grEntra(el)}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escSvg(cfg.aria || '')}"><defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${cor}" stop-opacity="${cfg.brilho ? '.4' : '.26'}"/>${cfg.brilho ? `<stop offset=".55" stop-color="${cor}" stop-opacity=".1"/>` : ''}<stop offset="1" stop-color="${cor}" stop-opacity="0"/></linearGradient></defs>${anos}${g}${area}<g class="gr-linha">${corda(d, cor, 6.5)}</g>${marcos}<line class="hv" x1="0" x2="0" y1="${m.t}" y2="${m.t + ih}" stroke="var(--ink-3)" stroke-width="1" opacity="0"/><circle class="hp" r="4.5" fill="${cor}" stroke="var(--surface)" stroke-width="2" opacity="0"/></svg>`;
   const svg = el.firstChild; const hv = svg.querySelector('.hv'); const hp = svg.querySelector('.hp');
   svg.addEventListener('pointermove', (e) => {
     const r = svg.getBoundingClientRect(); const i = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left - m.l) / iw) * (n - 1))));
@@ -215,11 +309,11 @@ function chartAnos(el, cfg) {
     const x0 = m.l + band * i + (band - grupo) / 2;
     cfg.series.forEach((s, j) => {
       const v = +s.values[i] || 0; if (Math.abs(v) < 0.005) return; const y1 = y(Math.max(0, v)); const y2 = y(Math.min(0, v));
-      bars += `<rect x="${(x0 + j * (bw + 3)).toFixed(1)}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, y2 - y1).toFixed(1)}" rx="4" fill="${s.color}"${cfg.parcial === i ? ' fill-opacity=".55"' : ''}/>`;
+      bars += almofada(x0 + j * (bw + 3), y1, bw, y2 - y1, `url(#gn${el.id || 'x'}${j})`, cfg.parcial === i ? ' fill-opacity=".6"' : '');
     });
     lab += `<text x="${(m.l + band * i + band / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" class="${cfg.parcial === i ? 'cur-l' : ''}">${escSvg(cfg.labels[i])}${cfg.parcial === i ? '*' : ''}</text>`;
   }
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escSvg(cfg.aria || '')}">${g}${bars}${lab}<rect class="hv" x="0" y="${m.t}" width="${band}" height="${ih}" opacity="0" pointer-events="none" fill="var(--ink)"/></svg>`;
+  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${escSvg(cfg.aria || '')}"><defs>${cfg.series.map((s, j) => massaDef('gn' + (el.id || 'x') + j, s.color)).join('')}</defs>${g}${bars}${lab}<rect class="hv" x="0" y="${m.t}" width="${band}" height="${ih}" opacity="0" pointer-events="none" fill="var(--ink)"/></svg>`;
   const svg = el.firstChild; const hv = svg.querySelector('.hv');
   svg.addEventListener('pointermove', (e) => {
     const r = svg.getBoundingClientRect(); const i = Math.floor((e.clientX - r.left - m.l) / band);

@@ -215,7 +215,7 @@ function openModal(o) {
   if (!o.noCancel) $('#m-cancel').onclick = closeModal;
   if (o.danger) $('#m-danger').onclick = () => { if (o.onDanger() !== false) closeModal(); };
   d.classList.toggle('dialog-wide', !!o.wide);
-  d.showModal(); const first = f.querySelector('input:not([type=radio]):not([type=checkbox]),select'); if (first && !o.noFocus) first.focus();
+  d.showModal(); const vl = f.querySelector('input[name="valor"]'); const first = vl && vl.offsetParent ? vl : f.querySelector('input:not([type=radio]):not([type=checkbox]),select'); if (first && !o.noFocus) first.focus();
   return f;
 }
 const closeModal = () => { const d = $('#modal'); if (d.open) d.close(); };

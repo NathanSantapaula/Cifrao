@@ -56,7 +56,7 @@ function perIntervalo() { const p = S.periodo; return p ? [Math.min(p.de, p.ate)
 function drawFluxo() {
   const el = $('#d-flow'); if (!el) return; const C = S.C; const cur = S.year === NOW_Y ? NOW_M : -1; const md = S.fluxoModo || 'tudo';
   const cfg = { tudo: ['Gastos e sobra para investir por mês', [{ color: 'var(--c2)', values: C.despesas }, { color: 'var(--c1)', values: C.investAlocado.map((v) => Math.max(0, v)) }], []],
-    entradas: ['Entradas por mês', [{ color: 'var(--pos)', values: C.receita }], []], gastos: ['Gastos por mês, com o orçado', [{ color: 'var(--c2)', values: C.despesas }], [{ color: 'var(--ink-3)', values: C.orcamento }]],
+    entradas: ['Entradas por mês', [{ color: 'var(--pos)', values: C.receita }], []], gastos: ['Gastos por mês, com o orçado', [{ color: 'var(--c2)', values: C.despesas }], [{ values: C.orcamento }]],
     sobra: ['Sobra de cada mês (entradas menos gastos)', [{ color: 'var(--c1)', values: C.investAlocado }], []] }[md] || null; if (!cfg) return;
   chartBarsPer(el, { labels: MES, cur, aria: cfg[0], bars: cfg[1], marks: cfg[2], tip: (i) => `<b>${MES[i]}</b><br>Entradas: ${brl0(C.receita[i])}<br>Gastos: ${brl0(C.despesas[i])}<br>Sobra: ${brl0(C.investAlocado[i])}` });
 }
@@ -67,7 +67,7 @@ function varBase(chave) {
   const P = cAnoAnterior(); if (!P) return null; const k = mesesDecorridos() - 1; return { a: soma(S.C[chave], 0, k), b: soma(P[chave], 0, k), rot: 'contra o mesmo período de ' + (S.year - 1) };
 }
 function varChip(chave, bom) {
-  const v = varBase(chave); const p = v && E.variacao(v.a, v.b); if (p == null) return ''; const tom = Math.abs(p) < 0.005 ? '' : (p > 0) === (bom > 0) ? ' pos' : ' neg';
+  const v = varBase(chave); const p = v && E.variacao(v.a, v.b); if (p == null || Math.abs(p) < 0.005) return ''; /* igual ao período anterior não é notícia */ const tom = Math.abs(p) < 0.005 ? '' : (p > 0) === (bom > 0) ? ' pos' : ' neg';
   return `<span class="var-chip${tom}" title="${esc(v.rot)}" aria-label="${p >= 0 ? 'Subiu' : 'Caiu'} ${pct(Math.abs(p))} ${esc(v.rot)}">${Math.abs(p) < 0.005 ? '0%' : (p > 0 ? '+' : '−') + pct(Math.abs(p))}</span>`;
 }
 function perJanela() { const [de, ate] = perIntervalo(); const dec = mesesDecorridos(); return { de, ate, meses: de >= dec ? ate + 1 : Math.min(ate + 1, dec) }; }
@@ -75,9 +75,10 @@ const perIds = () => { const [de, ate] = perIntervalo(); const r = []; for (let 
 const perSoma = (arr) => perIds().reduce((a, i) => a + (+arr[i] || 0), 0);
 // barras mês a mês só nos meses do período: cfg traz arrays de 12 meses, e cur/tip/onPick usam o mês do ano
 function chartBarsPer(el, cfg) {
-  const ids = perIds(); const so = (a) => ids.map((i) => a[i]);
+  const um = perIds(), ids = um.length === 1 ? MES.map((_, i) => i) : um; // um mês só: o ano inteiro aparece apagado em volta dele, para dar a comparação
+  const so = (a) => ids.map((i) => a[i]);
   const fut = S.year > NOW_Y ? 0 : S.year === NOW_Y ? ids.findIndex((i) => i > NOW_M) : -1; // meses que ainda não chegaram ficam listrados
-  chartBars(el, Object.assign({}, cfg, { labels: so(cfg.labels), cur: ids.indexOf(cfg.cur), futDe: fut >= 0 ? fut : undefined, bars: cfg.bars.map((b) => Object.assign({}, b, { values: so(b.values) })),
+  chartBars(el, Object.assign({}, cfg, { labels: so(cfg.labels), cur: um.length === 1 ? um[0] : ids.indexOf(cfg.cur), um: um.length === 1, futDe: fut >= 0 ? fut : undefined, bars: cfg.bars.map((b) => Object.assign({}, b, { values: so(b.values) })),
     marks: (cfg.marks || []).map((k) => Object.assign({}, k, { values: so(k.values) })), tip: (j) => cfg.tip(ids[j]), onPick: cfg.onPick ? (j) => cfg.onPick(ids[j]) : undefined }));
 }
 function perAtalho() { if (!S.periodo) return 12; const [de, ate] = perIntervalo(); const n = ate - de + 1; return ate === perRef() && n !== 12 && PER_ATALHOS.some((a) => a[0] === n) ? n : 0; }
@@ -221,16 +222,26 @@ function patrAnimaValor() {
   const passo = (agora) => { const k = Math.min(1, (agora - t0) / dur); const e = 1 - Math.pow(1 - k, 3); el.textContent = brl0(antigo + (novo - antigo) * e); if (k < 1) requestAnimationFrame(passo); else { el.textContent = brl0(novo); el.classList.remove('trocando'); } };
   requestAnimationFrame(passo);
 }
+// do que o patrimônio é feito em cada ponto do período: o que já tinha, o que saiu do bolso e os dividendos (o primeiro ponto é o começo do período)
+function patrPontos() {
+  const C = S.C; const [de, ate] = perIntervalo(); const ini = de ? C.patrimonio[de - 1] : C.patrimonioBase; const L = [{ base: ini, ap: 0, dv: 0, mes: -1 }]; let dv = 0;
+  for (let i = de; i <= ate; i++) { dv += C.dividendos[i] || 0; const cres = C.patrimonio[i] - ini; const d = Math.max(0, Math.min(dv, cres)); L.push({ base: ini + Math.min(0, cres), ap: Math.max(0, cres) - d, dv: d, mes: i }); }
+  return L;
+}
+const patrVar = (dif, ini, resto) => (Math.abs(dif) < 0.5 ? `Sem variação ${resto}` : `<b class="pt-var ${dif > 0 ? 'pos' : 'neg'}"><i class="gr-seta" style="rotate:${dif < 0 ? 180 : 0}deg"></i>${ini > 0 ? pct(Math.abs(dif) / ini) : brl0(Math.abs(dif))}</b> ${ini > 0 ? `${brl0(Math.abs(dif))} ` : ''}a ${dif > 0 ? 'mais' : 'menos'} ${resto}`);
+const patrFeito = (p) => [['j', 'Já tinha', p.base], ['a', 'Saiu do bolso', p.ap], ['d', 'Dividendos', p.dv]].map(([k, t, v]) => `<li class="${k}"><span><i></i>${t}</span><b>${brl0(v)}</b></li>`).join('');
+// apontar um mês no gráfico: o número, a variação e a composição passam a ser os daquele mês; ao sair, voltam
+const patrScrub = (L, ritmo) => (j) => {
+  const card = document.querySelector('.hero-card'); const v = card && card.querySelector('.c-big[data-v]'); const d = card && card.querySelector('.c-d'); const f = card && card.querySelector('.pt-feito'); if (!v || !d || !f) return;
+  if (j == null) { if (v._v != null) { v.textContent = v._v; d.innerHTML = d._v; f.innerHTML = f._v; v._v = null; } return; }
+  if (v._v == null) { v._v = v.textContent; d._v = d.innerHTML; f._v = f.innerHTML; }
+  const p = L[j]; const C = S.C; const i = p.mes; const ant = i ? C.patrimonio[i - 1] : C.patrimonioBase; const r = ritmo ? C.patrimonio[i] - ritmo[j] : 0;
+  v.textContent = brl0(C.patrimonio[i]); f.innerHTML = patrFeito(p); d.innerHTML = patrVar(C.patrimonio[i] - ant, ant, `em ${MES_LONGO[i]}`) + (ritmo ? ` · ${Math.abs(r) < 0.5 ? 'no ritmo da meta' : `${brl0(Math.abs(r))} ${r > 0 ? 'à frente' : 'atrás'} da meta`}` : '');
+};
 function drawPatr() {
-  const el = $('#d-patr'); if (!el) return; hideTip(); const C = S.C; const meta = C.metaAno > 0 ? C.metaAno : 0;
-  const [de, ate] = perIntervalo(); const ids = []; for (let i = de; i <= ate; i++) ids.push(i); const so = (arr) => ids.map((i) => arr[i]);
-  const curAbs = S.year === NOW_Y ? NOW_M : -1; const cur = curAbs >= de && curAbs <= ate ? curAbs - de : -1;
-  const base = C.patrimonioBase; const ritmo = MES.map((_, i) => base + (meta * (i + 1)) / 12); const comMeta = !!(S.patrMeta && meta);
-  const varia = (i) => { const ant = i ? C.patrimonio[i - 1] : base; const d = C.patrimonio[i] - ant; return Math.abs(d) < 0.5 ? 'sem variação' : `${d > 0 ? '+' : '−'} ${brl0(Math.abs(d))}${ant > 0 ? ` (${d > 0 ? '+' : '−'}${pct(Math.abs(d) / ant)})` : ''}`; };
-  const vals = so(C.patrimonio); const series = [{ color: 'var(--c1)', values: cur >= 0 ? vals.map((v, j) => (j <= cur ? v : null)) : vals, area: true, w: 3 }]; // meses que ainda não vieram: linha tracejada, sem pontos
-  if (cur >= 0 && cur < vals.length - 1) series.push({ color: 'var(--c1)', values: vals.map((v, j) => (j >= cur ? v : null)), dashed: true, w: 2 }); if (comMeta) series.push({ color: 'var(--c4)', values: so(ritmo), dashed: true, w: 2 });
-  chartLine(el, { height: 170, suave: true, brilho: true, pontos: true, pontoFinal: true, teclado: true, cur, zoom: Math.min(...so(C.patrimonio)) > 0, labels: so(MES), aria: 'Evolução do patrimônio no período. Use as setas para percorrer os meses.', series,
-    tip: (j) => { const i = ids[j]; const dif = C.patrimonio[i] - ritmo[i]; return `<b>${mesNome(i)}${i === curAbs ? ' · hoje' : ''}</b><br>Patrimônio: ${brl0(C.patrimonio[i])}<br>No mês: ${varia(i)}<br>Aportes no mês: ${brl0(C.aplicado[i])}${comMeta ? `<br>Ritmo da meta: ${brl0(ritmo[i])} (${Math.abs(dif) < 0.5 ? 'em dia' : (dif > 0 ? 'acima ' : 'abaixo ') + brl0(Math.abs(dif))})` : ''}`; } });
+  const el = $('#d-patr'); if (!el) return; const C = S.C; const L = patrPontos(); if (!L.some((p) => p.base + p.ap + p.dv)) { el.innerHTML = sxMolde('curva'); return; } /* sem nada ainda: o molde da curva, não uma linha no zero */ const mes = S.year === NOW_Y ? NOW_M : -1; const cur = L.findIndex((p) => p.mes === mes && mes >= 0);
+  const ritmo = S.patrMeta && C.metaAno > 0 ? L.map((p) => C.patrimonioBase + (C.metaAno * (p.mes < 0 ? perIntervalo()[0] : p.mes + 1)) / 12) : null;
+  chartLuz(el, { height: Math.max(260, Math.min(380, el.clientHeight || 0)), pontos: L, labels: L.map((p) => (p.mes < 0 ? '' : MES[p.mes])), cur, ritmo, onScrub: patrScrub(L, ritmo), aria: 'Evolução do patrimônio no período, com o que já tinha, o que saiu do bolso e os dividendos. Use as setas para percorrer os meses.' });
 }
 function drawDashboard() {
   if (S.screen !== 'app' || S.view !== 'geral' || !S.plan) return;
@@ -496,7 +507,7 @@ function painel2Html() {
     const stats = D.meses <= 0 ? '' : D.meta > 0
       ? `<div class="p2-sts">${st('Meses na meta', `${D.naMeta} de ${D.meses}`)}${st('Sequência atual', D.seq ? `${D.seq} ${D.seq === 1 ? 'mês' : 'meses'}` : '0 meses')}${st('Média por mês', brl0(D.media))}</div>`
       : `<div class="p2-sts">${st('Meses com aporte', `${D.comAporte} de ${D.meses}`)}${st('Média por mês', brl0(D.media))}<div class="p2-st"><small>Meta mensal</small><button class="lnk strong" data-act="admin-open">Definir</button></div></div>`;
-    return `<section class="card"><div class="c-h"><h3>Constância dos aportes</h3><div class="legend"><span><i style="background:var(--accent)"></i>Aporte</span>${D.meta > 0 ? '<span><i class="mk" style="background:var(--c4)"></i>Meta</span>' : ''}</div></div>
+    return `<section class="card"><div class="c-h"><h3>Constância dos aportes</h3><div class="legend"><span><i style="background:var(--accent)"></i>Aporte</span>${D.meta > 0 ? '<span><i class="mk"></i>Meta</span>' : ''}</div></div>
       <p class="cap">Quanto foi aportado em cada mês (do bolso e com dividendos reinvestidos), comparado com a meta do mês. Constância pesa mais que o valor de um mês isolado.</p>
       <div class="chart" id="d-p2"></div>${stats}</section>`;
   }
@@ -511,7 +522,7 @@ function drawPainel2() {
   const el = $('#d-p2'); if (!el) return; const C = S.C; const cur = S.year === NOW_Y ? NOW_M : -1;
   if (temRecurso('investimentos')) {
     const D = painel2Dados();
-    chartBarsPer(el, { labels: MES, cur, height: 190, aria: 'Aportes de cada mês comparados com a meta mensal', bars: [{ color: 'var(--accent)', values: D.ap }], marks: D.meta > 0 ? [{ color: 'var(--c4)', values: D.mm }] : [],
+    chartBarsPer(el, { labels: MES, cur, height: 190, aria: 'Aportes de cada mês comparados com a meta mensal', bars: [{ color: 'var(--accent)', values: D.ap }], marks: D.meta > 0 ? [{ values: D.mm }] : [],
       tip: (i) => `<b>${MES_LONGO[i][0].toUpperCase() + MES_LONGO[i].slice(1)}</b><br>Aporte: ${brl0(D.ap[i])}${D.mm[i] > 0 ? `<br>Meta: ${brl0(D.mm[i])}<br>${D.ap[i] >= D.mm[i] - 0.5 ? 'Na meta' : i <= (S.year === NOW_Y ? NOW_M : 11) ? `Faltaram ${brl0(D.mm[i] - D.ap[i])}` : ''}` : ''}` });
     return;
   }

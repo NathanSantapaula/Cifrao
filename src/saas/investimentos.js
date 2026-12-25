@@ -19,17 +19,18 @@ function assetRows(nodes, kind, field, flt, depth) {
 function groupKeys(nodes, out) { for (const n of nodes) if (!n.leaf) { out.push(n.key); groupKeys(n.children, out); } return out; }
 
 /* ---------- Investimentos e Proventos: painel de estudo + planilha recolhível ---------- */
+const corClasse = (K, nome) => PAL[Math.max(0, K.classes.findIndex((c) => c.classe === nome)) % 6]; // a cor é da classe, não da posição na lista
 const PAL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
-const SOBRA_COR = 'color-mix(in srgb, var(--accent) 18%, transparent)';
 const mesesDecorridos =() => (S.year === NOW_Y ? NOW_M + 1 : 12);
 function analiseAtual() {
   const M = cartModel();
   return E.analiseInvest({ C: S.C, ...perJanela(), metaAporte: +S.plan.settings.metaAporte || 0, metaMes: S.C.metaAporteMes,
     itens: M.items.map((i) => ({ nome: i.a.nome, tipo: i.a.tipo, classe: i.a.classe, valor: i.valor, ap: i.a.ap, pr: i.a.pr })) });
 }
-const kpi = (rot, val, sub, extra, cls) => `<section class="kpi${cls ? ' ' + cls : ''}"><small class="kpi-k">${rot}</small><div class="kpi-v">${val}</div>${extra || ''}<p class="kpi-s" title="${esc(String(sub).replace(/<[^>]*>/g, ''))}">${sub}</p></section>`;
+const cent = (t) => String(t).replace(/(R\$\s?[\d.]+)(,\d\d)(?!\d)/g, '$1<i class="cent">$2</i>'); // centavos apagados, como no App
+const kpi = (rot, val, sub, extra, cls) => `<section class="kpi${cls ? ' ' + cls : ''}"><small class="kpi-k">${rot}</small><div class="kpi-v">${cent(val)}</div>${extra || ''}<p class="kpi-s" title="${esc(String(sub).replace(/<[^>]*>/g, ''))}">${sub}</p></section>`;
 const barra = (f, tom) => `<span class="kbar${tom ? ' ' + tom : ''}" aria-hidden="true"><i style="width:${(Math.max(0, Math.min(1, f || 0)) * 100).toFixed(1)}%"></i></span>`;
-const legenda = (itens) => `<ul class="leg">${itens.map(([c, l]) => `<li><i style="background:${c}"></i>${esc(l)}</li>`).join('')}</ul>`;
+const legenda = (itens) => `<ul class="leg">${itens.map(([c, l]) => `<li><i ${c ? `style="background:${c}"` : 'class="mk"'}></i>${esc(l)}</li>`).join('')}</ul>`;
 const ateMes = () => (S.year === NOW_Y && !S.periodo ? ` até ${MES_LONGO[NOW_M]}` : ''); // com período, o texto já diz quais meses (perFrase)
 const fmt1 = (v) => (+v).toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
@@ -50,9 +51,7 @@ function planilhaHtml(kind) {
 }
 
 function vazioInvest(kind) {
-  return `<section class="cc-empty"><div class="cc-empty-ic" aria-hidden="true">${I[kind === 'inv' ? 'inv' : 'pro']}</div><div class="cc-empty-tx"><h3>${kind === 'inv' ? 'Traga sua carteira em um minuto' : 'Seus proventos aparecem aqui'}</h3>
-    <p>${kind === 'inv' ? 'Baixe o extrato de movimentação na Área do Investidor da B3 e solte aqui: aportes, resgates e proventos de todas as corretoras entram de uma vez.' : 'Importe o extrato de movimentação da B3 para trazer dividendos, JCP e rendimentos de cada ativo, mês a mês.'}</p></div>
-    <div class="cc-empty-acts"><button class="btn primary lg" data-act="ingest-open" data-modo="corretora">Importar da corretora</button><button class="btn ghost" data-act="${kind === 'inv' ? 'aporte-novo' : 'add-ativo'}">${kind === 'inv' ? 'Novo aporte manual' : 'Adicionar ativo manualmente'}</button></div></section>`;
+  return sxVazio(kind, `<button class="btn primary lg" data-act="ingest-open" data-modo="corretora">Importar da corretora</button><button class="btn ghost" data-act="${kind === 'inv' ? 'aporte-novo' : 'add-ativo'}">${kind === 'inv' ? 'Novo aporte manual' : 'Adicionar ativo'}</button>`);
 }
 
 /* widgets organizáveis de Investimentos e Proventos (mesmo sistema da Visão geral; ver telaWidgetsHtml) */
@@ -62,33 +61,35 @@ const INV_WIDGETS = [
   { id: 'quanto', nome: () => 'Quanto aportei', desc: 'Aportado no ano contra a meta, com a meta mensal editável ali mesmo.', tam: 3, tams: [2, 3, 4, 6], padrao: () => true },
   { id: 'disponivel', nome: () => 'Disponível para aportar', desc: 'Sobra do mês menos o que já foi aportado, com atalho para o novo aporte.', tam: 3, tams: [2, 3, 4, 6], padrao: () => true },
   { id: 'onde', nome: () => 'Onde está o dinheiro', desc: 'Composição da carteira por classe e por ativo (a mesma da Carteira) e renda fixa contra o perfil.', tam: 2, tams: [2, 3, 4, 6], padrao: () => true },
+  { id: 'projecao', nome: () => 'Se você continuar assim', desc: 'O patrimônio dos próximos anos no ritmo de hoje, separado entre o que sai do bolso e o rendimento.', tam: 4, tams: [3, 4, 6], padrao: () => true },
   { id: 'destino', nome: () => 'Para onde foram os aportes', desc: 'Quanto você aportou em cada classe no ano.', tam: 3, tams: [2, 3, 4, 6], padrao: () => false },
-  { id: 'posicoes', nome: () => 'Maiores posições', desc: 'Os ativos com mais dinheiro, a custo.', tam: 3, tams: [2, 3, 4, 6], padrao: () => true },
+  { id: 'posicoes', nome: () => 'Maiores posições', desc: 'Os ativos com mais dinheiro, a custo.', tam: 3, tams: [2, 3, 4, 6], padrao: () => false },
   { id: 'estudar', nome: () => 'Para estudar', desc: 'Concentração, desvio do perfil, projeção ilustrativa e meses sem aporte.', tam: 3, tams: [2, 3, 4, 6], padrao: () => true },
 ];
 const PRO_WIDGETS = [
   { id: 'indicadores', nome: () => 'Indicadores dos proventos', desc: 'Recebido no ano, média por mês, retorno em proventos e cobertura dos gastos.', tam: 6, tams: [6], padrao: () => true },
   { id: 'mensal', nome: () => 'Proventos mês a mês', desc: 'Dividendos e renda fixa de cada mês.', tam: 4, tams: [3, 4, 6], padrao: () => true },
   { id: 'independencia', nome: () => 'Número da independência', desc: 'Quanto precisaria estar investido para os proventos pagarem seus gastos.', tam: 2, tams: [2, 3, 4], padrao: () => true },
-  { id: 'pagadores', nome: () => 'Quem mais paga', desc: 'Ranking dos ativos que mais pagaram proventos no ano.', tam: 3, tams: [2, 3, 4, 6], padrao: () => true },
+  { id: 'pagam', nome: () => 'O que os proventos já pagam', desc: 'As contas do mês da menor para a maior, cada uma se enchendo com o que os proventos rendem.', tam: 3, tams: [3, 4, 6], padrao: () => true },
+  { id: 'pagadores', nome: () => 'Quem mais paga', desc: 'Ranking dos ativos que mais pagaram proventos no ano.', tam: 3, tams: [2, 3, 4, 6], padrao: () => false },
   { id: 'calendario', nome: () => 'Calendário de pagamentos', desc: 'Em que meses cada ativo pagou.', tam: 3, tams: [3, 4, 6], padrao: () => true },
 ];
 function painelInvest(A) {
   const ap = A.aporte; const ca = A.carteira; const pr = S.profile; const ret = +pr.retornoAnual || 0;
   const fB = ap.ateAgora > 0 ? (ap.doBolso / ap.ateAgora) * 100 : 0;
-  const k1 = kpi('De onde veio o aporte', `<span class="num">${brl(ap.ateAgora)}</span>${varChip('aplicado', 1)}`, ap.ateAgora > 0 ? `${brl(ap.doBolso)} do seu bolso e ${brl(ap.deDividendos)} de dividendos reinvestidos ${perFrase()}${ateMes()}.` : 'Nenhum aporte registrado ainda.', ap.ateAgora > 0 ? `<span class="kbar dup" aria-hidden="true"><i style="width:${fB.toFixed(1)}%"></i><i class="dv" style="width:${(100 - fB).toFixed(1)}%"></i></span>` : '');
-  const k2 = kpi('Da renda para investimentos', ap.taxaRenda == null ? '–' : pct(ap.taxaRenda), ap.taxaRenda == null ? 'Aparece quando houver entradas registradas em Rendas.' : `das entradas ${perFrase()} viraram aporte.`, ap.taxaRenda == null ? '' : barra(ap.taxaRenda, ap.taxaRenda >= 0.2 ? 'ok' : ''));
+  const k1 = kpi('Do seu bolso', `<span>${brl(ap.doBolso)}</span>`, ap.ateAgora > 0 ? `e ${brl(ap.deDividendos)} de dividendos reinvestidos` : 'Nenhum aporte registrado ainda.', ap.ateAgora > 0 ? `<span class="kbar dup" aria-hidden="true"><i style="width:${fB.toFixed(1)}%"></i><i class="dv" style="width:${(100 - fB).toFixed(1)}%"></i></span>` : '');
+  const k2 = kpi('Da renda para investimentos', ap.taxaRenda == null ? '–' : pct(ap.taxaRenda), ap.taxaRenda == null ? 'Aparece quando houver entradas registradas em Rendas.' : 'das entradas viraram aporte', ap.taxaRenda == null ? '' : barra(ap.taxaRenda, ap.taxaRenda >= 0.2 ? 'ok' : ''));
   const JN = perJanela(); const dots = `<span class="dots" aria-hidden="true">${MES.map((m, i) => `<i class="${ap.porMes[i] ? 'on' : i < JN.de || i >= JN.meses ? 'fut' : ''}" title="${m}"></i>`).join('')}</span>`;
-  const k3 = kpi('Constância', `${ap.mesesComAporte} <small>de ${ap.meses} meses</small>`, 'com aporte. Aportar todo mês pesa mais que acertar o momento.', dots);
-  const k4 = ca.n ? kpi('Diversificação', `≈ ${fmt1(ca.nEfetivo)} <small>${ca.nEfetivo < 1.5 ? 'ativo' : 'ativos'}</small>`, `de peso igual equivalem à sua carteira de ${ca.n}. Maior posição: ${esc(ca.maior.nome)} (${pct(ca.maior.peso)}).`)
+  const k3 = kpi('Constância', `${ap.mesesComAporte} <small>de ${ap.meses} meses</small>`, 'com aporte', dots);
+  const k4 = ca.n ? kpi('Diversificação', `≈ ${fmt1(ca.nEfetivo)} <small>${ca.nEfetivo < 1.5 ? 'ativo' : 'ativos'}</small>`, `Maior: ${esc(ca.maior.nome)}, ${pct(ca.maior.peso)}`)
     : kpi('Diversificação', '–', 'Sem posições ainda.');
-  const leg = legenda([...(ap.metaAte > 0 ? [['var(--pos)', 'Na meta']] : []), ['var(--accent)', ap.metaAte > 0 ? 'Abaixo da meta' : 'Aportado'], [SOBRA_COR, 'Sobra que ficou parada'], ...(ap.metaAte > 0 ? [['var(--c4)', 'Meta']] : [])]);
+  const leg = legenda([...(ap.metaAte > 0 ? [['var(--c1)', 'Na meta']] : []), ['var(--c2)', ap.metaAte > 0 ? 'Abaixo da meta' : 'Aportado'], ['', 'Sobra que ficou parada'], ...(ap.metaAte > 0 ? [['var(--c4)', 'Meta']] : [])]);
   const naMeta = S.C.aplicado.slice(JN.de, JN.meses).filter((v, k) => { const mt = S.C.metaAporteMes[JN.de + k]; return mt > 0 && v >= mt - 0.005; }).length; // cada mês contra a meta dele
   const [qDe, qAte] = perIntervalo(); const umMes = S.periodo && qDe === qAte ? qDe : null; const mm = S.C.metaAporteMes; const proprio = umMes != null && S.plan.metasAporte[umMes] != null; const nProp = S.plan.metasAporte.filter((v) => v != null).length;
   const metaMesEd = umMes == null ? '' : `<span class="ed iq-meta${mm[umMes] > 0 ? '' : ' z'}" data-k="mam" data-m="${umMes}" data-ri="-1" data-v="${mm[umMes]}" data-custom="${proprio ? 1 : 0}" data-fmt="brl" tabindex="0" title="Toque para mudar a meta de ${MES_LONGO[umMes]}">${mm[umMes] > 0 ? brl(mm[umMes]) : 'Definir'}</span>`;
   const metaEd = `<span class="ed iq-meta${ap.meta > 0 ? '' : ' z'}" data-k="ma" data-m="0" data-ri="-1" data-v="${ap.meta}" data-fmt="brl" tabindex="0" title="Toque para mudar a meta mensal de aportes">${ap.meta > 0 ? brl(ap.meta) : 'Definir'}</span>`;
-  const anelC = 326.73; const anel = `<svg class="iq-anel" viewBox="0 0 120 120" aria-hidden="true"><circle class="iq-tr" r="52" cx="60" cy="60"/><circle class="iq-pg${ap.ritmo >= 1 ? ' ok' : ''}" r="52" cx="60" cy="60" stroke-dasharray="${(Math.min(1, ap.ritmo || 0) * anelC).toFixed(1)} ${anelC}" transform="rotate(-90 60 60)"/></svg>`;
-  const iqSub = ap.metaAte > 0 ? `${ap.ritmo >= 1 ? `${brl(ap.ateAgora - ap.metaAte)} acima da meta` : `Faltam ${brl(ap.faltaMeta)} para a meta`}${ateMes()}. Média de ${brl(ap.mediaMes)} por mês.` : 'Defina a meta mensal para acompanhar o ritmo.'; // a parte dos dividendos já está em "De onde veio o aporte"
+  const mu = muroMeta(S.C.metaAporteMes.map((v, i) => (i >= qDe && i <= qAte ? v : 0)), ap.ateAgora), mFr = ap.metaAte > 0 ? Math.abs(ap.ateAgora - ap.metaAte) / (ap.metaAte / Math.max(1, S.C.metaAporteMes.slice(JN.de, JN.meses).filter((v) => v > 0).length)) : 0;
+  const iqF = !(ap.metaAte > 0) ? 'Defina a meta mensal para acompanhar o ritmo.' : mFr < 0.05 ? `Exatamente no ritmo da meta${ateMes()}.` : ap.ritmo >= 1 && mFr < 0.95 ? `<b>${brl0(ap.ateAgora - ap.metaAte)} acima</b> da meta${ateMes()}.` : ap.ritmo >= 1 ? `<b>${fmt1(mFr)} ${mFr < 1.95 ? 'mês' : 'meses'} à frente</b> da meta${ateMes()}.` : `Faltam <b>${brl0(ap.faltaMeta)}</b> para a meta${ateMes()}.`;
   const [dDe, dAte] = S.periodo ? perIntervalo() : [S.mes, S.mes]; const dRot = dDe === dAte ? 'em ' + MES_LONGO[dDe] : perFrase(); const dDiv = S.C.dividendos.slice(dDe, dAte + 1).reduce((a, v) => a + v, 0); // segue o período escolhido
   const D = E.disponivelAporte({ C: S.C, mes: dDe, ate: dAte, metaMes: S.C.metaAporteMes });
   const redondo = D.sobra > 0.005 && Math.abs(D.sobra - D.aportado) < 0.005; const exc = D.excedente >= 0.005; /* comparação ao centavo */ const dMx = Math.max(D.aportado + D.disponivel, 1); const w = (v) => `${((Math.max(0, v) / dMx) * 100).toFixed(1)}%`;
@@ -97,36 +98,35 @@ function painelInvest(A) {
   const rfBar = ca.total > 0 ? `<div class="rfbv"><div class="rfbv-l"><span>Renda fixa <b>${pct(ca.pesoRF)}</b></span><span>Renda variável <b>${pct(ca.pesoBolsa)}</b></span></div><span class="rfbv-t"><i style="width:${(ca.pesoRF * 100).toFixed(1)}%"></i>${perfil ? `<em style="left:${perfil.alvo.rendaFixa}%" title="Referência do perfil ${esc(perfil.nome)}"></em>` : ''}</span>${perfil ? `<small>Marca: referência do perfil ${esc(perfil.nome)} (${perfil.alvo.rendaFixa}% em renda fixa).</small>` : ''}</div>` : '';
   const top = ca.posicoes.slice(0, 8);
   const ins = [];
-  if (ca.maior) ins.push(ca.maior.peso > 0.25 ? ['warn', `<b>${esc(ca.maior.nome)}</b> concentra ${pct(ca.maior.peso)} da carteira. Se ele cair 20%, a carteira inteira cai ${pct(ca.maior.peso * 0.2, 1)}.`] : ['ok', `Nenhum ativo passa de 25% da carteira: o risco de um único ativo está diluído.`]);
-  if (perfil && ca.total > 0) { const dif = (ca.pesoRF * 100) - perfil.alvo.rendaFixa; ins.push([Math.abs(dif) > 10 ? 'warn' : 'ok', `Perfil ${esc(perfil.nome)}: referência de ${perfil.alvo.rendaFixa}% em renda fixa. Você está com ${pct(ca.pesoRF)}${Math.abs(dif) > 10 ? `, ${fmt1(Math.abs(dif))} pontos percentuais ${dif > 0 ? 'acima' : 'abaixo'}. A aba Carteira mostra onde colocar o próximo aporte para reequilibrar.` : ', dentro da faixa.'}`]); }
-  if (ap.mediaMes > 0) { const fv = E.projetar(ca.total, ap.mediaMes, ret, 120).pop(); ins.push(['info', `Mantendo ${brl0(ap.mediaMes)} por mês e retorno hipotético de ${fmt1(ret)}% ao ano, a carteira chegaria a <b>${brl0(fv)}</b> em 10 anos, sendo ${brl0(ca.total + ap.mediaMes * 120)} de dinheiro aportado. O resto é efeito dos juros compostos. Ilustração, não promessa.`]); }
-  if (ap.meses - ap.mesesComAporte >= 2) ins.push(['info', `${ap.meses - ap.mesesComAporte} meses sem aporte ${perFrase()}. Um aporte automático no dia do salário costuma resolver.`]);
+  if (ca.maior) ins.push(ca.maior.peso > 0.25 ? { t: ca.maior.tipo === 'RENDA FIXA' ? 'info' : 'warn', n: pct(ca.maior.peso), p: ca.maior.peso, h: `da carteira está em ${esc(ca.maior.nome)}`, x: ca.maior.tipo === 'RENDA FIXA' ? 'É renda fixa: oscila menos do que a bolsa, mas vale saber quem é o emissor e quando vence.' : `Se ele cair 20%, a carteira inteira cai ${pct(ca.maior.peso * 0.2, 1)}.` } : { t: 'ok', n: pct(ca.maior.peso), p: ca.maior.peso, h: 'é o maior peso de um ativo só', x: `${esc(ca.maior.nome)}. Nenhum passa de 25% da carteira: o risco está diluído.` });
+  if (perfil && ca.total > 0) { const dif = (ca.pesoRF * 100) - perfil.alvo.rendaFixa, longe = Math.abs(dif) > 10; ins.push({ t: longe ? 'warn' : 'ok', n: pct(ca.pesoRF), p: ca.pesoRF, h: 'está em renda fixa', x: `A referência do perfil ${esc(perfil.nome)} é ${perfil.alvo.rendaFixa}%${longe ? `: você está ${fmt1(Math.abs(dif))} pontos ${dif > 0 ? 'acima' : 'abaixo'}. A Carteira mostra onde colocar o próximo aporte.` : ': você está dentro da faixa.'}` }); }
+  if (ap.mediaMes > 0 && !painelLayout('invest').some((x) => x.on && x.id === 'projecao')) { const fv = E.projetar(ca.total, ap.mediaMes, ret, 120).pop(); ins.push({ t: 'info', n: brl0(fv), h: 'em 10 anos, no ritmo de hoje', x: `Com ${brl0(ap.mediaMes)} por mês e retorno hipotético de ${fmt1(ret)}% ao ano; ${brl0(ca.total + ap.mediaMes * 120)} saem do seu bolso. Ilustração, não promessa.` }); }
+  if (ap.meses - ap.mesesComAporte >= 2) ins.push({ t: 'info', n: String(ap.meses - ap.mesesComAporte), h: `meses sem aporte ${perFrase()}`, x: 'Um aporte automático no dia do salário costuma resolver.' });
   return telaWidgetsHtml('invest', {
+    projecao: wProjecao(),
     indicadores: `<div class="kpis">${k1}${k2}${k3}${k4}</div>`,
-    quanto: `<section class="card iq"><div class="c-h"><h3>Quanto aportei</h3></div><div class="iq-b"><div class="iq-g">${anel}<div class="iq-c"><b>${ap.metaAte > 0 ? pct(ap.ritmo) : '–'}</b><small>da meta</small></div></div>
-      <div class="iq-t"><small>Aportado ${perFrase()}${ateMes()}</small><div class="iq-v num">${brl(ap.ateAgora)}</div><div class="iq-m">${umMes != null ? `Meta de ${MES_LONGO[umMes]}: ${metaMesEd}${proprio ? `<button class="lnk" data-act="meta-padrao" data-m="${umMes}">Usar a padrão (${brl(ap.meta)})</button>` : ''}` : `Meta mensal padrão: ${metaEd}`}</div>${umMes != null ? '' : `<p class="cap iq-dica">${nProp ? `${nProp} ${nProp === 1 ? 'mês tem' : 'meses têm'} meta própria. ` : ''}Escolha um mês no calendário para dar a ele uma meta diferente.</p>`}<small class="iq-s">${iqSub}</small></div></div></section>`,
-    disponivel: `<section class="card idp${redondo ? ' redondo' : ''}"><div class="c-h"><h3>Disponível para aportar ${dRot}</h3></div>${redondo ? `<div class="idp-v ok">${I.check}Tudo investido</div><p class="idp-ok" role="status">A sobra ${dRot} foi investida por inteiro: entradas, gastos e aportes fecham certinho.</p>` : `<div class="idp-v num">${brl(D.disponivel)}</div>`}${exc ? `<p class="idp-alerta" role="status">Você investiu mais do que sobrou ${dRot}: veio de reservas ou de entradas não registradas.</p>` : ''}
-      <span class="idp-b" aria-hidden="true"><i class="a" style="width:${w(D.aportado - D.excedente)}"></i><i class="x" style="width:${w(D.excedente)}"></i><i class="d" style="width:${w(D.disponivel)}"></i></span>
-      <ul class="idp-l"><li><i class="a"></i>Já investido<b>${brl(D.aportado)}</b></li>${D.disponivel >= 0.005 ? `<li><i class="d"></i>Ainda disponível<b>${brl(D.disponivel)}</b></li>` : ''}${exc ? `<li class="neg"><i class="x"></i>Passou da sobra<b>${brl(D.excedente)}</b></li>` : ''}${D.acimaMeta >= 0.005 ? `<li class="idp-meta ok">Acima da meta<b>${brl(D.acimaMeta)}</b></li>` : D.faltaMeta >= 0.005 ? `<li class="idp-meta">Falta para a meta<b>${brl(D.faltaMeta)}</b></li>` : ''}</ul>
-      <p class="cap${D.sobra < 0 ? ' keep' : ''}">${D.sobra < 0 ? `Os gastos ${dRot} passaram das entradas em ${brl(-D.sobra)}.` : `Sobra de ${brl(D.sobra)} (entradas menos gastos ${dDe === dAte ? 'do mês' : 'do período'}) menos o que já foi investido${dDiv > 0 ? `, incluindo ${brl(dDiv)} de dividendos reinvestidos` : ''}.`}</p>
-      <div class="btn-row"><button class="btn primary sm" data-act="aporte-novo">${I.plus}Novo aporte</button>${temRecurso('carteira') ? '<button class="btn sm" data-act="nav" data-view="cart">Onde investir</button>' : ''}</div></section>`,
+    quanto: `<section class="card iq"><div class="c-h"><h3>Quanto aportei</h3><small class="c-note">${perFrase()}${ateMes()}</small></div><div class="iq-v num">${cent(brl(ap.ateAgora))}</div><p class="iq-f keep">${iqF}</p>${mu}
+      <div class="iq-m">${umMes != null ? `Meta de ${MES_LONGO[umMes]}: ${metaMesEd}${proprio ? `<button class="lnk" data-act="meta-padrao" data-m="${umMes}">Usar a padrão (${brl(ap.meta)})</button>` : ''}` : `${mm.some((v) => v > 0) ? 'Cada tijolo é um mês de meta' : 'Meta de cada mês'}: ${metaEd}`}<span class="iq-md">Média de ${brl0(ap.mediaMes)} por mês</span></div>${umMes != null ? '' : `<p class="cap iq-dica">${nProp ? `${nProp} ${nProp === 1 ? 'mês tem' : 'meses têm'} meta própria. ` : ''}Escolha um mês no calendário para dar a ele uma meta diferente.</p>`}</section>`,
+    disponivel: `<section class="card idp"><div class="c-h"><h3>Disponível para aportar</h3><small class="c-note">${dRot}</small></div>${moldeSobra(D, redondo)}
+      ${exc ? `<p class="idp-alerta" role="status">Você investiu mais do que sobrou ${dRot}: veio de reservas ou de entradas não registradas.</p>` : ''}<p class="so-m keep"><span>${D.acimaMeta >= 0.005 ? `<b class="pos">${brl(D.acimaMeta)}</b> acima da meta` : D.faltaMeta >= 0.005 ? `Falta <b>${brl(D.faltaMeta)}</b> para a meta` : S.C.metaAporteMes.slice(dDe, dAte + 1).some((v) => v > 0) ? 'Meta cumprida' : ''}</span>${temRecurso('carteira') ? '<button class="lnk strong" data-act="nav" data-view="cart">Onde investir</button>' : ''}</p>
+      <p class="cap${D.sobra < 0 ? ' keep' : ''}">${D.sobra < 0 ? `Os gastos ${dRot} passaram das entradas em ${brl(-D.sobra)}.` : `Sobra de ${brl(D.sobra)} (entradas menos gastos ${dDe === dAte ? 'do mês' : 'do período'}) menos o que já foi investido${dDiv > 0 ? `, incluindo ${brl(dDiv)} de dividendos reinvestidos` : ''}.`}</p></section>`,
     aportes: `<section class="card"><div class="c-h"><h3>Aportes mês a mês</h3>${ap.metaAte > 0 ? `<small class="c-note">${naMeta} de ${ap.meses} ${ap.meses === 1 ? 'mês' : 'meses'} na meta</small>` : ''}</div>
       ${leg}<div class="chart ia-chart" id="inv-aportes"></div></section>`,
     onde: `<section class="card cart-exp-card" data-exp="composicao"><div class="c-h"><h3>Onde está o dinheiro</h3>${cartExpBtn('composicao')}</div>${cartComposicaoHtml(K)}${rfBar}</section>`,
-    destino: `<section class="card"><div class="c-h"><h3>Para onde foram os aportes</h3><small class="c-note">${perFrase()}</small></div>${dst.length ? `<ul class="rank">${dst.map((c, n) => `<li><span class="rk-n">${n + 1}</span><span class="rk-l"><b title="${esc(c.label)}">${esc(c.label)}</b></span><span class="rk-t"><i style="width:${((c.value / dstMx) * 100).toFixed(1)}%;--bc:${PAL[n % 6]}"></i></span><span class="rk-v">${brl0(c.value)}<small>${pct(ap.ano > 0 ? c.value / ap.ano : 0)}</small></span></li>`).join('')}</ul>` : `<p class="empty-s">Nenhum aporte registrado em ${S.year}.</p>`}</section>`,
-    posicoes: `<section class="card"><div class="c-h"><h3>Maiores posições</h3><small class="c-note">a custo</small></div>${top.length ? `<ul class="rank">${top.map((i, n) => `<li><span class="rk-n">${n + 1}</span><span class="rk-l"><b title="${esc(i.nome)}">${esc(i.nome)}</b><small>${esc(i.classe)}</small></span><span class="rk-t"><i style="width:${((i.valor / top[0].valor) * 100).toFixed(1)}%;--bc:${PAL[ca.porClasse.findIndex((c) => c.label === i.classe) % 6]}"></i></span><span class="rk-v">${brl0(i.valor)}<small>${pct(i.peso, 1)}</small></span></li>`).join('')}</ul>` : '<p class="empty-s">Sem posições.</p>'}</section>`,
-    estudar: `<section class="card study"><div class="c-h"><h3>Para estudar</h3></div><ul class="insights">${ins.map(([t, x]) => `<li class="${t}">${x}</li>`).join('')}</ul></section>`,
+    destino: `<section class="card"><div class="c-h"><h3>Para onde foram os aportes</h3><small class="c-note">${perFrase()}</small></div>${dst.length ? `<ul class="rank">${dst.map((c, n) => `<li><span class="rk-n">${n + 1}</span><span class="rk-l"><b title="${esc(c.label)}">${esc(c.label)}</b></span><span class="rk-t"><i style="width:${((c.value / dstMx) * 100).toFixed(1)}%;--bc:${corClasse(K, c.label)}"></i></span><span class="rk-v">${brl0(c.value)}<small>${pct(ap.ano > 0 ? c.value / ap.ano : 0)}</small></span></li>`).join('')}</ul>` : `<p class="empty-s">Nenhum aporte registrado em ${S.year}.</p>`}</section>`,
+    posicoes: `<section class="card"><div class="c-h"><h3>Maiores posições</h3><small class="c-note">a custo</small></div>${top.length ? `<ul class="rank">${top.map((i, n) => `<li><span class="rk-n">${n + 1}</span><span class="rk-l"><b title="${esc(i.nome)}">${esc(i.nome)}</b><small>${esc(i.classe)}</small></span><span class="rk-t"><i style="width:${((i.valor / top[0].valor) * 100).toFixed(1)}%;--bc:${corClasse(K, i.classe)}"></i></span><span class="rk-v">${brl0(i.valor)}<small>${pct(i.peso, 1)}</small></span></li>`).join('')}</ul>` : '<p class="empty-s">Sem posições.</p>'}</section>`,
+    estudar: estudaHtml(ins),
   });
 }
 
 /* Calendário de proventos: todos os pagadores (antes eram só os 10 maiores). Quanto mais forte o quadrado, maior o valor.
    Tocar num quadrado mostra o valor num balão sobre ele (provCalSel), sem render() e sem mudar o tamanho do widget. */
-const provCor = (p) => (p.tipo === 'RENDA FIXA' ? 'var(--c1)' : 'var(--c3)');
+const provCor = (p) => (p.tipo === 'RENDA FIXA' ? 'var(--c3)' : 'var(--c1)'); // dividendos na cor principal (no azul, moedas brancas), renda fixa no ciano
 function provCalHtml(pv) {
   const ps = pv.pagadores; const max = Math.max(1, ...ps.flatMap((p) => p.pr));
-  return `<div class="pcal"><div class="heat" role="table" aria-label="Calendário de proventos por ativo"><div class="heat-r heat-h" role="row"><span role="columnheader"></span>${MES.map((m) => `<span role="columnheader">${m[0]}</span>`).join('')}</div>
+  return `<div class="pcal"><div class="heat" role="table" aria-label="Calendário de proventos por ativo"><div class="heat-r heat-h" role="row"><span role="columnheader"></span>${MES.map((m) => `<span role="columnheader">${m[0]}</span>`).join('')}<span class="heat-t" role="columnheader">Total</span></div>
     ${ps.map((p) => `<div class="heat-r" role="row" style="--cor:${provCor(p)}"><span class="heat-n" role="rowheader" title="${esc(p.nome)}">${esc(p.nome)}</span>${p.pr.map((v, m) => { const t = `${esc(p.nome)} · ${MES[m]}: ${v > 0 ? brl(v) : 'sem pagamento'}`;
-      return `<span role="cell" class="heat-c${v > 0 ? ' on' : ''}" data-act="prov-cel" data-t="${t}" aria-label="${t}" style="--a:${v > 0 ? (0.25 + 0.75 * (v / max)).toFixed(2) : 0}"></span>`; }).join('')}</div>`).join('')}
+      return `<span role="cell" class="heat-c${v > 0 ? ' on' : ''}" data-act="prov-cel" data-t="${t}" aria-label="${t}" style="--a:${v > 0 ? (0.25 + 0.75 * (v / max)).toFixed(2) : 0}"></span>`; }).join('')}<b class="heat-t" role="cell">${brl0(E.sum(p.pr))}</b></div>`).join('')}
   </div></div><p class="cap">Toque num quadrado para ver o valor. Quanto mais forte, maior o valor. FIIs costumam pagar todo mês; ações concentram em poucos meses.</p>`;
 }
 function provCalSel(el) {
@@ -140,22 +140,23 @@ function provCalSel(el) {
 
 function painelProventos(A) {
   const pv = A.proventos; const ca = A.carteira; const ap = A.aporte; const ret = +S.profile.retornoAnual || 0;
-  const k1 = kpi(`Recebido ${perFrase()}`, `<span class="num">${brl0(pv.ano)}</span>${varChip('faturamento', 1)}`, `Dividendos ${brl0(pv.dividendos)} · Renda fixa ${brl0(pv.rentab)}.`);
-  const k2 = kpi('Média por mês', `<span class="num">${brl0(pv.mediaMes)}</span>`, `Cerca de ${brl(pv.porDia)} por dia. ${pv.mesesComProvento} de ${ap.meses} meses com proventos.`);
-  const k3 = kpi('Retorno em proventos', pv.yoc == null ? '–' : pct(pv.yoc, 1), pv.yoc == null ? 'Aparece quando houver aportes e proventos.' : 'ao ano, sobre o valor investido (a custo).');
-  const k4 = kpi('Cobertura dos gastos', pv.cobertura == null ? '–' : pct(pv.cobertura, 1), pv.cobertura == null ? 'Registre gastos na aba Gastos para comparar.' : `dos seus gastos médios (${brl0(pv.gastoMedio)} por mês) já são pagos pelos proventos.`, pv.cobertura == null ? '' : barra(pv.cobertura, pv.cobertura >= 1 ? 'ok' : ''));
+  const k1 = kpi(`Recebido ${perFrase()}`, `<span class="num">${brl0(pv.ano)}</span>${varChip('faturamento', 1)}`, pv.rentab > 0 ? `${brl0(pv.dividendos)} de dividendos e ${brl0(pv.rentab)} de renda fixa` : 'em dividendos e rendimentos');
+  const k2 = kpi('Média por mês', `<span class="num">${brl0(pv.mediaMes)}</span>`, `${brl(pv.porDia)} por dia`);
+  const k3 = kpi('Retorno em proventos', pv.yoc == null ? '–' : pct(pv.yoc, 1), pv.yoc == null ? 'Aparece quando houver aportes e proventos.' : 'ao ano, sobre o que você investiu');
+  const k4 = kpi('Cobertura dos gastos', pv.cobertura == null ? '–' : pct(pv.cobertura, 1), pv.cobertura == null ? 'Registre gastos na aba Gastos para comparar.' : 'dos seus gastos já se pagam sozinhos', pv.cobertura == null ? '' : barra(pv.cobertura, pv.cobertura >= 1 ? 'ok' : ''));
   const top = pv.pagadores.slice(0, 8);
-  const rank = top.length ? `<ul class="rank">${top.map((p, n) => `<li><span class="rk-n">${n + 1}</span><span class="rk-l"><b title="${esc(p.nome)}">${esc(p.nome)}</b><small>Pagou em ${p.mesesPagos} ${p.mesesPagos === 1 ? 'mês' : 'meses'}${p.yoc != null ? ` · yield ${pct(p.yoc, 1)}` : ''}</small></span><span class="rk-t"><i style="width:${((p.recebido / top[0].recebido) * 100).toFixed(1)}%;--bc:${p.tipo === 'RENDA FIXA' ? 'var(--c1)' : 'var(--c3)'}"></i></span><span class="rk-v">${brl0(p.recebido)}<small>${pct(pv.ano > 0 ? p.recebido / pv.ano : 0)}</small></span></li>`).join('')}</ul>` : '<p class="empty-s">Nenhum provento registrado neste ano.</p>';
+  const rank = top.length ? `<ul class="rank">${top.map((p, n) => `<li><span class="rk-n">${n + 1}</span><span class="rk-l"><b title="${esc(p.nome)}">${esc(p.nome)}</b><small>Pagou em ${p.mesesPagos} ${p.mesesPagos === 1 ? 'mês' : 'meses'}${p.yoc != null ? ` · yield ${pct(p.yoc, 1)}` : ''}</small></span><span class="rk-t"><i style="width:${((p.recebido / top[0].recebido) * 100).toFixed(1)}%;--bc:${provCor(p)}"></i></span><span class="rk-v">${brl0(p.recebido)}<small>${pct(pv.ano > 0 ? p.recebido / pv.ano : 0)}</small></span></li>`).join('')}</ul>` : '<p class="empty-s">Nenhum provento registrado neste ano.</p>';
   let lib = '';
   if (pv.capitalLiberdade) {
     const f = ca.total / pv.capitalLiberdade; const n = ap.mediaMes > 0 ? E.mesesAteMeta(ca.total, ap.mediaMes, ret, pv.capitalLiberdade, 1200) : null;
-    lib = `<section class="card lib"><div class="c-h"><h3>Seu número da independência</h3></div><div class="lib-v num">${brl0(pv.capitalLiberdade)}</div>${barra(f, f >= 1 ? 'ok' : '')}
-      <p>Você tem ${brl0(ca.total)} (${pct(f, 1)}).${ap.mediaMes > 0 && f < 1 ? ` No ritmo atual, levaria ${n == null ? '<b>mais de 100 anos</b>' : `cerca de <b>${fmt1(n / 12)} anos</b>`}.` : ''}</p>
+    lib = `<section class="card lib"><div class="c-h"><h3>Seu número da independência</h3></div>${anoPago(pv.cobertura)}
+      <p class="ap-t keep"><b>${brl0(pv.capitalLiberdade)}</b> investidos pagariam o ano inteiro. Você tem ${brl0(ca.total)}.${ap.mediaMes > 0 && f < 1 ? ` No ritmo atual, levaria ${n == null ? '<b>mais de 100 anos</b>' : `cerca de <b>${fmt1(n / 12)} anos</b>`}.` : ''}</p>
       <p class="cap">Valor investido para os proventos pagarem seus gastos médios de ${brl0(pv.gastoMedio)} por mês, com o retorno em proventos atual de ${pct(pv.yoc, 1)} ao ano.${ap.mediaMes > 0 && f < 1 ? ` O prazo supõe aportes de ${brl0(ap.mediaMes)} por mês e retorno hipotético de ${fmt1(ret)}% ao ano.` : ''} Estudo ilustrativo: supõe gastos constantes, sem inflação e sem promessa de rentabilidade.</p></section>`;
   }
   return telaWidgetsHtml('proventos', {
+    pagam: wPagam(pv.mediaMes),
     indicadores: `<div class="kpis">${k1}${k2}${k3}${k4}</div>`,
-    mensal: `<section class="card"><div class="c-h"><h3>Proventos mês a mês</h3>${legenda([['var(--c3)', 'Dividendos e rendimentos'], ['var(--c1)', 'Renda fixa']])}</div><div class="chart" id="pro-mes"></div></section>`,
+    mensal: `<section class="card"><div class="c-h"><h3>Proventos mês a mês</h3>${legenda([['var(--c1)', 'Dividendos e rendimentos'], ['var(--c3)', 'Renda fixa']])}</div><div class="chart" id="pro-mes"></div></section>`,
     independencia: lib || `<section class="card"><div class="c-h"><h3>Seu número da independência</h3></div><p class="empty-s">Aparece quando houver proventos, posições e gastos registrados: mostra quanto você precisaria investido para os proventos pagarem seus gastos.</p></section>`,
     pagadores: `<section class="card"><div class="c-h"><h3>Quem mais paga</h3></div>${rank}</section>`,
     calendario: `<section class="card"><div class="c-h"><h3>Calendário de pagamentos</h3></div>${pv.pagadores.length ? provCalHtml(pv) : '<p class="empty-s">O calendário aparece quando houver proventos registrados.</p>'}</section>`,
@@ -167,46 +168,28 @@ function viewAssets(kind) {
   const title = kind === 'inv' ? 'Investimentos' : 'Proventos';
   if (!temRecurso(rec)) return `${pageHead(title, kind === 'inv' ? 'Quanto você aplica em cada ativo.' : 'Dividendos e rendimentos recebidos.')}${lockedHtml(rec)}`;
   const sub = kind === 'inv' ? 'Quanto você investe, onde está o dinheiro e se o ritmo leva ao seu objetivo.' : 'Quanto os seus investimentos devolvem em caixa, de quem e quando.';
-  const acts = `<button class="btn primary" data-act="ingest-open" data-modo="corretora">${I.plus}Importar da corretora</button>${kind === 'inv' ? '<button class="btn" data-act="aporte-novo">Novo aporte</button>' : '<button class="btn" data-act="add-ativo">Adicionar ativo</button>'}`;
+  const imp = (c, ic) => `<button class="btn${c}" data-act="ingest-open" data-modo="corretora">${ic}Importar da corretora</button>`; const acts = `${kind === 'inv' ? `<button class="btn primary" data-act="aporte-novo">${I.plus}Novo aporte</button>${imp('', '')}` : imp(' primary', I.plus) + '<button class="btn" data-act="add-ativo">Adicionar ativo</button>'}`;
   if (!S.plan.ativos.length) return `${pageHead(title, sub)}${vazioInvest(kind)}`;
   const A = analiseAtual();
   return `${pageHead(title, sub, acts)}${kind === 'inv' ? painelInvest(A) : painelProventos(A)}${planilhaHtml(kind)}`;
 }
 /* Aportes mês a mês: barras no mesmo estilo dos outros gráficos, com o valor escrito em cada barra (na vertical quando
    o mês fica estreito), verde quando bate a meta daquele mês, a sobra parada em tom claro e a meta de cada mês como traço. */
-function invAportesChart(el) {
-  const C = S.C; const mm = C.metaAporteMes || new Array(12).fill(0); const ap = C.aplicado; /* aportado = bolso + dividendos reinvestidos */ const cur = S.year === NOW_Y ? NOW_M : -1; const lim = S.year === NOW_Y ? NOW_M : 11;
-  const ids = perIds(); const nb = ids.length; const W = Math.max(280, Math.floor(el.clientWidth || 640)); const deitado = (W - 24) / nb >= 46; // só os meses do período
-  const m = { t: deitado ? 24 : 44, r: 6, b: 24, l: 6 }; const H = Math.max(240, Math.min(360, altura(el))); const ih = H - m.t - m.b; const band = (W - m.l - m.r) / nb;
-  const sob = C.investAlocado.map((v) => Math.max(0, v)); const hi = Math.max(100, ...ids.map((i) => Math.max(ap[i], sob[i], mm[i] * 1.08))); const lo = Math.min(0, ...ids.map((i) => ap[i]));
-  const y = (v) => m.t + (ih * (hi - v)) / (hi - lo); const bw = Math.min(34, band * 0.6); const bate = (i) => mm[i] > 0 && ap[i] >= mm[i] - 0.005; const y0 = y(0);
-  let g = ''; let mk = '';
-  for (let j = 0; j < nb; j++) {
-    const i = ids[j]; const cx = m.l + band * (j + 0.5); const x = (cx - bw / 2).toFixed(1); const v = ap[i]; const fut = i > lim ? ' fut' : '';
-    if (sob[i] > Math.max(0, v) + 0.5) g += `<rect class="ia-sob" x="${x}" y="${y(sob[i]).toFixed(1)}" width="${bw.toFixed(1)}" height="${(y0 - y(sob[i])).toFixed(1)}" rx="4"/>`;
-    if (Math.abs(v) > 0.005) { const y1 = v > 0 ? y(v) : y0; const hh = Math.abs(y(v) - y0);
-      g += `<rect class="ia-bar${v < 0 ? ' neg' : bate(i) ? ' ok' : ''}${fut}" x="${x}" y="${y1.toFixed(1)}" width="${bw.toFixed(1)}" height="${Math.max(1, hh).toFixed(1)}" rx="4"/>`;
-      const ly = (v > 0 ? y(v) : y0) - 6; const t = escSvg(tickFmt(Math.round(v))); const cls = `ia-v${bate(i) ? ' ok' : ''}${fut}`;
-      g += deitado ? `<text class="${cls}" x="${cx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle">${t}</text>` : `<text class="${cls}" transform="translate(${(cx + 4).toFixed(1)} ${ly.toFixed(1)}) rotate(-90)">${t}</text>`; }
-    if (mm[i] > 0) mk += `<line class="ia-meta" x1="${(cx - bw / 2 - 4).toFixed(1)}" x2="${(cx + bw / 2 + 4).toFixed(1)}" y1="${y(mm[i]).toFixed(1)}" y2="${y(mm[i]).toFixed(1)}"/>`;
-    g += `<text class="ia-m${i === cur ? ' cur' : ''}" x="${cx.toFixed(1)}" y="${H - 6}" text-anchor="middle">${MES[i]}</text>`;
-  }
-  el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Aportes de cada mês, em verde os meses que bateram a meta do mês, com a sobra que ficou parada">
-    <line class="ia-zero" x1="${m.l}" x2="${W - m.r}" y1="${y0.toFixed(1)}" y2="${y0.toFixed(1)}"/>${g}${mk}<rect class="ia-hv" x="0" y="${m.t}" width="${band.toFixed(1)}" height="${ih}" opacity="0" pointer-events="none"/></svg>`;
-  const svg = el.firstChild; const hv = svg.querySelector('.ia-hv');
-  const mostra = (e) => { const b = svg.getBoundingClientRect(); const j = Math.floor((e.clientX - b.left - m.l) / band); const i = ids[j]; if (j < 0 || j >= nb) { hideTip(); hv.setAttribute('opacity', '0'); return; }
-    hv.setAttribute('x', (m.l + band * j).toFixed(1)); hv.setAttribute('opacity', '1'); const v = ap[i];
-    const dv = Math.min(+C.dividendos[i] || 0, Math.max(0, v));
-    showTip(`<b>${MES_LONGO[i]}</b><br>${v < 0 ? `Resgate: ${brl(-v)}` : `Aportado: ${brl(v)}${dv > 0 ? ` (${brl(v - dv)} do bolso e ${brl(dv)} de dividendos)` : ''}`}<br>Sobra do mês: ${brl(C.investAlocado[i])}${mm[i] > 0 ? `<br>Meta do mês: ${brl(mm[i])} · ${bate(i) ? 'bateu a meta' : `faltaram ${brl(mm[i] - Math.max(0, v))}`}` : ''}`, e.clientX, e.clientY); };
-  svg.addEventListener('pointermove', mostra); svg.addEventListener('click', mostra);
-  svg.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { hideTip(); hv.setAttribute('opacity', '0'); } });
+function invAportesChart(el) { // o molde é a sobra do mês, a massinha é o que foi investido: o vazio é dinheiro que ficou parado; a meta é o degrau
+  const C = S.C; const mm = C.metaAporteMes || new Array(12).fill(0); const ap = C.aplicado; /* aportado = bolso + dividendos reinvestidos */ const cur = S.year === NOW_Y ? NOW_M : -1;
+  const bate = (i) => mm[i] > 0 && ap[i] >= mm[i] - 0.005; const so = (f) => ap.map((v, i) => (f(i) ? v : 0));
+  chartBarsPer(el, { labels: MES, cur, height: Math.max(240, altura(el) - 10), valores: true, aria: 'Aportes de cada mês dentro da sobra do mês, com a meta marcada',
+    bars: [{ color: 'var(--c1)', values: so((i) => bate(i)) }, { color: 'var(--c2)', values: so((i) => !bate(i) && ap[i] >= 0) }, { color: 'var(--neg)', values: so((i) => ap[i] < 0) }],
+    marks: [{ values: C.investAlocado.map((v, i) => (v > ap[i] + 0.5 ? v : 0)) }, { nivel: true, color: 'var(--c4)', values: mm }],
+    tip: (i) => { const v = ap[i]; const dv = Math.min(+C.dividendos[i] || 0, Math.max(0, v));
+      return `<b>${cap(MES_LONGO[i])}</b><br>${v < 0 ? `Resgate: ${brl(-v)}` : `Aportado: ${brl(v)}${dv > 0 ? `<br>Do seu bolso: ${brl(v - dv)}<br>De dividendos: ${brl(dv)}` : ''}`}<br>Sobra do mês: ${brl(C.investAlocado[i])}${mm[i] > 0 ? `<br>Meta do mês: ${brl(mm[i])}<br>${bate(i) ? 'Bateu a meta' : `Faltaram ${brl(mm[i] - Math.max(0, v))}`}` : ''}`; } });
 }
 const altura = (el) => { const c = el && el.closest('.card'); return c ? Math.max(210, Math.min(360, c.clientHeight - 96)) : 210; };
 function drawAssets() {
   if (S.screen !== 'app' || !S.plan || !S.C) return; drawCart(); const C = S.C; const cur = S.year === NOW_Y ? NOW_M : -1;
   if (S.view === 'inv' && $('#inv-aportes')) invAportesChart($('#inv-aportes'));
   if (S.view === 'inv' && $('.cmp')) cmpLigar();
-  if (S.view === 'pro' && $('#pro-mes')) chartBarsPer($('#pro-mes'), { labels: MES, cur, height: altura($('#pro-mes')), aria: 'Proventos por mês: dividendos e renda fixa', bars: [{ color: 'var(--c3)', values: C.dividendos }, { color: 'var(--c1)', values: C.rentab }],
+  if (S.view === 'pro' && $('#pro-mes')) chartBarsPer($('#pro-mes'), { labels: MES, cur, height: altura($('#pro-mes')) - 24, moeda: true, aria: 'Proventos por mês: dividendos e renda fixa', bars: [{ color: 'var(--c1)', values: C.dividendos }, { color: 'var(--c3)', values: C.rentab }],
     tip: (i) => `<b>${MES_LONGO[i]}</b><br>Dividendos e rendimentos: ${brl0(C.dividendos[i])}<br>Renda fixa: ${brl0(C.rentab[i])}<br>Total: ${brl0(C.faturamento[i])}` });
 }
 
@@ -243,12 +226,12 @@ function patrimonioDaCarteira(C, ano = S.year) {
    O editor de alvos é visual (controle deslizante e campos por ativo) e grava no perfil (S.profile.carteira). */
 const CART_WIDGETS = [
   { id: 'assessor', nome: () => `Carteira recomendada pelo ${primeiroNome()}`, desc: 'Aparece quando o seu assessor enviar uma carteira recomendada.', tam: 6, tams: [6], padrao: () => true },
-  { id: 'alvos', nome: () => 'Alvos e quanto você tem', desc: 'Ajuste o alvo de cada investimento e quanto você tem hoje nele.', tam: 6, tams: [4, 6], padrao: () => true },
-  { id: 'aporte', nome: () => 'Onde investir este mês', desc: 'Quanto colocar em cada ativo para voltar ao alvo, sem vender nada.', tam: 4, tams: [3, 4, 6], padrao: () => true },
   { id: 'composicao', nome: () => 'Composição da carteira', desc: 'Peso de cada classe. Passe o mouse para ver os números e toque numa classe para ver os ativos dela.', tam: 2, tams: [2, 3, 4, 6], padrao: () => true },
+  { id: 'aporte', nome: () => 'Onde investir este mês', desc: 'Quanto colocar em cada ativo para voltar ao alvo, sem vender nada.', tam: 4, tams: [3, 4, 6], padrao: () => true },
+  { id: 'classes', nome: () => 'O nível da carteira', desc: 'Uma bolha de nível por classe: no meio está no alvo; para os lados, passou ou falta.', tam: 3, tams: [3, 4, 6], padrao: () => true },
+  { id: 'desvios', nome: () => 'Mais longe do alvo', desc: 'Os ativos que mais fugiram do alvo e quanto falta em cada um.', tam: 3, tams: [2, 3, 4, 6], padrao: () => false },
   { id: 'ativos', nome: () => 'Cada investimento', desc: 'Um cartão por ativo: quanto tem, quanto pesa contra o alvo e quanto recebe neste aporte.', tam: 6, tams: [4, 6], padrao: () => true },
-  { id: 'classes', nome: () => 'Equilíbrio por classe', desc: 'Cada classe hoje, no alvo e depois do aporte.', tam: 3, tams: [3, 4, 6], padrao: () => true },
-  { id: 'desvios', nome: () => 'Mais longe do alvo', desc: 'Os ativos que mais fugiram do alvo e quanto falta em cada um.', tam: 3, tams: [2, 3, 4, 6], padrao: () => true },
+  { id: 'alvos', nome: () => 'Alvos e quanto você tem', desc: 'Ajuste o alvo de cada investimento e quanto você tem hoje nele.', tam: 6, tams: [4, 6], padrao: () => true },
 ];
 const fmtPpS = (v) => `${v >= 0 ? '+' : '−'}${fmt1(Math.abs(v))} p.p.`;
 const semAlvoMsg = '<p class="empty-s">Aparece quando houver alvos definidos.</p>';
@@ -288,15 +271,16 @@ function cartEditorHtml(M, K) {
         <span class="ced-pct"><input class="in-s" inputmode="decimal" value="${String(i.w).replace('.', ',')}" data-cartv="alvo" data-k="${esc(i.k)}" aria-label="Alvo de ${esc(i.nome)} em porcentagem"><span aria-hidden="true">%</span></span></div>
       <div class="ced-val"><label><small>Tenho hoje${i.auto ? ' <em>(soma dos aportes)</em>' : ''}</small><input class="in-s" inputmode="decimal" data-cartv="valor" data-k="${esc(i.k)}"${oculto() ? ' placeholder="Valor oculto"' : ''} value="${oculto() ? '' : nf.format(i.v)}" aria-label="Quanto você tem hoje em ${esc(i.nome)}, em reais"></label>${i.auto ? '' : `<button class="lnk ced-auto" data-act="cart-valor-auto" data-k="${esc(i.k)}" title="Voltar a usar a soma dos aportes">Usar soma dos aportes</button>`}</div>
       <div class="ced-pre"><label><small>Preço da cota</small><input class="in-s" inputmode="decimal" data-cartv="preco" data-k="${esc(i.k)}" placeholder="opcional" value="${i.preco ? nf.format(i.preco) : ''}" aria-label="Preço da cota de ${esc(i.nome)}, opcional"></label></div></li>`; };
+  const somaG = (g, c) => g.itens.reduce((s, i) => s + i[c], 0), mxG = Math.max(1, ...grupos.map((g) => Math.max(somaG(g, 'w'), somaG(g, 'pctAtual')))) * 1.06; // a mesma régua para todas as classes
   const ini = S.profile.patrimonioInicial; const aviso = ini > M.total + 1 ? `<div class="notice">Você informou ${brl0(ini)} de patrimônio inicial, mas só ${brl0(M.total)} estão distribuídos nos ativos. Ajuste o "Tenho hoje" de cada ativo para um rebalanceamento preciso.</div>` : '';
   return `<section class="card ced" id="cart-alvos"><div class="c-h"><h3>Alvos e quanto você tem</h3></div>
-    ${cartSomaHtml(K.somaAlvo)}
-    <div class="btn-row ced-acts">${perfil ? `<button class="btn sm${K.somaAlvo <= 0 ? ' primary' : ''}" data-act="cart-perfil">Usar a alocação do perfil ${esc(perfil.nome.toLowerCase())}</button>` : ''}<button class="btn sm" data-act="cart-equal">Distribuir igualmente</button>${Math.abs(K.somaAlvo - 100) >= 0.05 && K.somaAlvo > 0 ? '<button class="btn sm" data-act="cart-norm">Normalizar para 100%</button>' : ''}<button class="btn ghost sm" data-act="cart-clear">Zerar alvos</button></div>
-    ${aviso}<div class="ced-gs">${grupos.map((g, n) => { const ab = cedAberto(g.classe); const alvo = g.itens.reduce((s, i) => s + i.w, 0); const hoje = g.itens.reduce((s, i) => s + i.pctAtual, 0); const mx = Math.max(alvo, hoje, 1);
+    ${K.somaAlvo > 0 ? cartSomaHtml(K.somaAlvo) : ''}
+    <div class="btn-row ced-acts">${perfil ? `<button class="btn sm${K.somaAlvo <= 0 ? ' primary' : ''}" data-act="cart-perfil">Usar a alocação do perfil ${esc(perfil.nome.toLowerCase())}</button>` : ''}<button class="btn sm" data-act="cart-equal">Distribuir igualmente</button>${Math.abs(K.somaAlvo - 100) >= 0.05 && K.somaAlvo > 0 ? '<button class="btn sm" data-act="cart-norm">Normalizar para 100%</button>' : ''}${K.somaAlvo > 0 ? '<button class="btn ghost sm" data-act="cart-clear">Zerar alvos</button>' : ''}</div>
+    ${aviso}<div class="ced-gs">${grupos.map((g, n) => { const ab = cedAberto(g.classe); const alvo = g.itens.reduce((s, i) => s + i.w, 0); const hoje = g.itens.reduce((s, i) => s + i.pctAtual, 0);
       return `<div class="ced-g${ab ? ' on' : ''}" data-ced-g="${esc(g.classe)}"><button class="ced-gh" data-act="ced-g" aria-expanded="${ab}" aria-controls="ced-g-${n}">
-        <i class="ced-dot" style="background:${PAL[n % 6]}" aria-hidden="true"></i><span class="ced-gn"><b>${esc(g.classe)}</b><small>${g.itens.length} ${g.itens.length === 1 ? 'ativo' : 'ativos'} · hoje ${fmtPct(hoje)}</small></span>
-        <span class="ced-gb" aria-hidden="true"><i class="h" style="width:${((hoje / mx) * 100).toFixed(1)}%"></i><i class="a" style="width:${((alvo / mx) * 100).toFixed(1)}%;--bc:${PAL[n % 6]}"></i></span>
-        <span class="ced-ga" data-ced-ga>${fmtPct(alvo)}<small>alvo</small></span><span class="ced-chev" aria-hidden="true">${I.chev}</span></button>
+        <i class="ced-dot" style="background:${corClasse(K, g.classe)}" aria-hidden="true"></i><span class="ced-gn"><b>${esc(g.classe)}</b><small>${g.itens.length} ${g.itens.length === 1 ? 'ativo' : 'ativos'} · hoje ${fmtPct(hoje)}</small></span>
+        <span class="ced-gb" aria-hidden="true"><i class="a" style="width:${((hoje / mxG) * 100).toFixed(1)}%;--bc:${corClasse(K, g.classe)}"></i>${alvo > 0 ? `<b style="left:${((alvo / mxG) * 100).toFixed(1)}%"></b>` : ''}</span>
+        <span class="ced-ga" data-ced-ga>${alvo > 0 ? `${fmtPct(alvo)}<small>alvo</small>` : '<em>Definir alvo</em>'}</span><span class="ced-chev" aria-hidden="true">${I.chev}</span></button>
         <ul class="ced-lista" id="ced-g-${n}"${ab ? '' : ' hidden'}>${g.itens.map(linha).join('')}</ul></div>`; }).join('')}</div>
     <p class="cap">Toque numa classe para abrir os ativos dela. Arraste o controle ou digite o alvo. "Tenho hoje" começa pela soma dos aportes de todos os anos; digite o valor atual se ele mudou. O preço da cota é opcional e serve para estimar quantas cotas comprar.</p></section>`;
 }
@@ -321,15 +305,15 @@ function cartComposicaoHtml(K, mini) { // mini: versão compacta da Visão geral
         sub: temAlvo ? `${fmtPct(c.atual)} hoje · ${fmtPct(c.alvo)} alvo${Math.abs(d) >= 0.05 ? ` (${fmtPpS(d)})` : ''}` : `${fmtPct(c.atual)} da carteira` }; });
   }
   CMP_SEGS = fatias;
-  const C = 2 * Math.PI * 76; let ac = 0; const gap = fatias.filter((f) => f.pct > 0.3).length > 1 ? 2.5 : 0;
-  const segs = fatias.map((f, n) => { const l = (f.pct / 100) * C; const out = l > 0.5 ? `<circle class="cmp-seg" data-cseg="${n}" r="76" cx="100" cy="100" stroke="${f.cor}" stroke-dasharray="${Math.max(0.01, l - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-ac).toFixed(2)}" style="--i:${n};--bc:${f.cor}"><title>${esc(f.nome)}</title></circle>` : ''; ac += l; return out; }).join('');
+  const C = 2 * Math.PI * 76; let ac = 0; const gap = fatias.filter((f) => f.pct > 0.3).length > 1 ? 3.5 : 0;
+  const segs = fatias.map((f, n) => { const l = (f.pct / 100) * C; const out = l > 0.5 ? `<circle class="cmp-seg" data-cseg="${n}" r="76" cx="100" cy="100" stroke="${f.cor}" stroke-dasharray="${Math.max(0.01, l - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-ac).toFixed(2)}" style="--i:${n};--bc:${f.cor}"><title>${esc(f.nome)}</title></circle><circle class="cmp-vol" r="76" cx="100" cy="100" stroke="url(#cmpv${mini ? 'm' : ''})" stroke-dasharray="${Math.max(0.01, l - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-ac).toFixed(2)}" data-cseg="${n}"/>` : ''; ac += l; return out; }).join('');
   const total = cls ? cls.valor : K.total; const rotulo = cls ? cls.classe : 'Total hoje';
-  const subTotal = cls ? `${fmtPct(cls.atual)} da carteira${temAlvo ? ` · alvo ${fmtPct(cls.alvo)}` : ''}` : `${K.classes.length} ${K.classes.length === 1 ? 'classe' : 'classes'} · toque para abrir`;
+  const subTotal = cls ? `${fmtPct(cls.atual)} da carteira${temAlvo ? ` · alvo ${fmtPct(cls.alvo)}` : ''}` : `${K.classes.length} ${K.classes.length === 1 ? 'classe' : 'classes'}`;
   const lista = fatias.map((f, n) => `<li><button class="cmp-li" data-act="cart-seg" data-cseg="${n}"${f.k ? ` data-k="${esc(f.k)}"` : ''}><i style="background:${f.cor}"></i><span>${esc(f.nome)}</span><b>${f.li}</b>${f.liSub ? `<small>${f.liSub}</small>` : ''}<span class="cmp-ir" aria-hidden="true">${I.chev}</span></button></li>`).join('');
   const mais = mini && fatias.length > 5 ? `<li class="cmp-mais"><button class="lnk strong" data-act="cart-expandir" data-w="composicao">Ver ${cls ? 'todos os ' + fatias.length + ' ativos' : 'as ' + fatias.length + ' classes'}</button></li>` : '';
   return `<div class="cmp${cls ? ' dentro' : ''}${mini ? ' mini' : ''}" data-cmp-total="${esc(brl0(total))}" data-cmp-rot="${esc(rotulo)}" data-cmp-sub="${esc(subTotal)}">
     ${cls ? `<button class="btn ghost sm cmp-volta" data-act="cart-cmp-volta">${I.chev} Todas as classes</button>` : ''}
-    <div class="cmp-g"><svg viewBox="0 0 200 200" role="img" aria-label="${cls ? `Ativos de ${esc(cls.classe)}` : 'Composição da carteira por classe'}"><circle class="cmp-trilho" r="76" cx="100" cy="100"/><g transform="rotate(-90 100 100)">${segs}</g></svg>
+    <div class="cmp-g"><svg viewBox="0 0 200 200" role="img" aria-label="${cls ? `Ativos de ${esc(cls.classe)}` : 'Composição da carteira por classe'}"><defs><radialGradient id="cmpv${mini ? 'm' : ''}" gradientUnits="userSpaceOnUse" cx="96" cy="96" r="96"><stop offset=".6" stop-color="#1b0f6b" stop-opacity=".3"/><stop offset=".7" stop-color="#1b0f6b" stop-opacity="0"/><stop offset=".82" stop-color="#fff" stop-opacity=".22"/><stop offset=".92" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1b0f6b" stop-opacity=".24"/></radialGradient></defs><circle class="cmp-trilho" r="76" cx="100" cy="100"/><g transform="rotate(-90 100 100)">${segs}</g></svg>
       <div class="cmp-c" aria-live="polite"><small id="cmp-c-k">${esc(rotulo)}</small><b id="cmp-c-v">${brl0(total)}</b><span id="cmp-c-s">${subTotal}</span></div></div>
     <ul class="cmp-l">${lista}${mais}</ul></div>`;
 }
@@ -357,7 +341,7 @@ function cartCmpTrocar() {
 function viewCart() {
   if (gated('cart')) return `${pageHead('Carteira', 'Alvo da carteira e onde investir a cada aporte.')}${lockedHtml('cart')}`;
   const p = S.plan;
-  if (!p.ativos.length) return `${pageHead('Carteira', 'Alvo da carteira e onde investir a cada aporte.')}<div class="empty-state"><h2>Cadastre seus ativos primeiro</h2><p>A Carteira usa os ativos da aba Investimentos. Adicione-os lá ou importe a planilha com a carteira que o seu assessor montou.</p><div class="btn-row"><button class="btn primary" data-act="nav" data-view="inv">Ir para Investimentos</button><button class="btn" data-act="admin-open">Importar planilha</button></div></div>`;
+  if (!p.ativos.length) return `${pageHead('Carteira', 'Alvo da carteira e onde investir a cada aporte.')}${sxVazio('cart', '<button class="btn primary lg" data-act="nav" data-view="inv">Cadastrar o que eu tenho</button><button class="btn ghost" data-act="admin-open">Importar planilha</button>')}`;
   const { M, K } = cartAnalise(); const semAlvo = K.somaAlvo <= 0;
   const html = {};
   const rec = recPainelHtml(); if (rec) html.assessor = rec;
@@ -367,28 +351,25 @@ function viewCart() {
   const mesSel = `<select data-cart="mes" aria-label="Mês do aporte">${MES.map((m, i) => `<option value="${i}" ${M.mes === i ? 'selected' : ''}>${m}</option>`).join('')}</select>`;
   const entrada = `<div class="cart-in2"><label class="fld"><span>Mês</span>${mesSel}</label><label class="fld"><span>Valor do aporte <small>${S.cart.aporte == null ? '(disponível no mês)' : '(digitado)'}</small></span><input class="in-s" data-cart="aporte" inputmode="decimal"${oculto() ? ' placeholder="Valor oculto"' : ''} value="${oculto() ? '' : nf.format(M.aporte)}" aria-label="Valor do aporte em reais"></label>${S.cart.aporte != null ? '<button class="btn sm" data-act="cart-auto">Usar o disponível</button>' : ''}</div>
     <p class="cap">Disponível: sobra de ${brl0(M.D.sobra)} (entradas menos gastos de ${MES_LONGO[M.mes]}) menos ${brl0(M.D.aportado)} já investidos${M.D.faltaMeta == null ? '' : M.D.faltaMeta > 0 ? `. Faltam ${brl0(M.D.faltaMeta)} para a meta de ${brl0(M.D.meta)}` : `. Meta de ${brl0(M.D.meta)} batida`}.</p>`;
-  const lista = semAlvo ? '<p class="empty-s">Defina os alvos acima (ou use a alocação do seu perfil) para ver onde investir.</p>' : M.aporte <= 0 ? `<p class="empty-s">${S.cart.aporte == null ? `Nada disponível em ${MES_LONGO[M.mes]}: a sobra do mês já foi aportada ou os gastos passaram das entradas. Digite um valor para simular.` : 'Informe um valor de aporte maior que zero.'}</p>`
-    : `<ol class="cart-sug">${cm.map((i) => { const mx = Math.max(i.pctAlvo, i.pctDepois, i.pctAtual, 1) * 1.15;
-        return `<li><span class="cart-sug-n"><b>${esc(i.nome)}</b><small>${esc(i.classe)} · hoje ${fmtPct(i.pctAtual)}, depois ${fmtPct(i.pctDepois)}, alvo ${fmtPct(i.pctAlvo)}</small>${barraCart(i.pctAtual, i.pctDepois, i.pctAlvo, mx)}</span>
-          <span class="cart-sug-v"><b>${brl(i.sug)}</b>${i.cotas != null ? `<small>≈ ${i.cotas} ${i.cotas === 1 ? 'cota' : 'cotas'}</small>` : ''}</span></li>`; }).join('')}</ol>
-      <div class="cart-sug-f"><button class="btn primary" data-act="cart-register">Registrar em Investimentos (${MES[M.mes]})</button><p class="cap">O aporte vai primeiro para o que está mais abaixo do alvo, sem vender nada. Barra clara: hoje; escura: depois do aporte; traço: alvo.</p></div>`;
+  const prf = S.profile.perfilInvestidor && E.PERFIS[S.profile.perfilInvestidor.resultado];
+  const lista = semAlvo ? `<div class="cart-ini"><span class="cifrao" data-volume data-forma="lampada" aria-hidden="true"></span><b>Diga como a carteira deve ficar</b><p class="keep">Com um alvo para cada investimento, este quadro mostra quanto colocar em cada um a cada aporte, sem vender nada.</p><div class="btn-row">${prf ? `<button class="btn primary" data-act="cart-perfil">Usar o perfil ${esc(prf.nome.toLowerCase())}</button>` : ''}<button class="btn${prf ? '' : ' primary'}" data-act="cart-equal">Dividir igualmente</button><button class="btn" data-sx-ir="cart-alvos">Definir um por um</button></div></div>` : M.aporte <= 0 ? `<p class="empty-s">${S.cart.aporte == null ? `Nada disponível em ${MES_LONGO[M.mes]}: a sobra do mês já foi aportada ou os gastos passaram das entradas. Digite um valor para simular.` : 'Informe um valor de aporte maior que zero.'}</p>`
+    : `${aporteFatias(cm, K)}<ul class="ap-l">${cm.map((i) => `<li><i style="background:${corClasse(K, i.classe)}"></i><span><b>${esc(i.nome)}</b><small>${esc(i.classe)}</small></span><span class="ap-m">${fmtPct(i.pctAtual)}<em aria-label="passa para">→</em><b>${fmtPct(i.pctDepois)}</b><small>alvo ${fmtPct(i.pctAlvo)}</small></span><span class="ap-v"><b>${brl(i.sug)}</b>${i.cotas != null ? `<small>≈ ${i.cotas} ${i.cotas === 1 ? 'cota' : 'cotas'}</small>` : ''}</span></li>`).join('')}</ul>
+      <div class="cart-sug-f"><button class="btn primary" data-act="cart-register">Registrar em Investimentos (${MES[M.mes]})</button><p class="cap">O aporte vai primeiro para o que está mais abaixo do alvo, sem vender nada.</p></div>`;
   html.aporte = `<section class="card cart-exp-card" data-exp="aporte"><div class="c-h"><h3>Onde investir${M.aporte > 0 ? ' ' + brl(M.aporte) : ''} em ${MES_LONGO[M.mes]}</h3>${cartExpBtn('aporte')}</div>${entrada}${lista}</section>`;
   html.composicao = `<section class="card cart-exp-card" data-exp="composicao"><div class="c-h"><h3>Composição da carteira</h3>${cartExpBtn('composicao')}</div>${cartComposicaoHtml(K)}</section>`;
   // cada investimento
   const MK = {}; cartModel().items.forEach((x) => { MK[x.a.nome] = x.mk; });
-  const tile = (i) => { const prog = i.pctAlvo > 0 ? Math.min(1, i.pctAtual / i.pctAlvo) : 0; const d = i.desvio;
-    const st = semAlvo ? '' : i.pctAlvo <= 0 ? '<span class="ca-st">Sem alvo</span>' : Math.abs(d) < 0.5 ? '<span class="ca-st ok">No alvo</span>' : d < 0 ? `<span class="ca-st under">${fmtPpS(d)} abaixo</span>` : `<span class="ca-st over">${fmtPpS(d)} acima</span>`;
-    return `<li class="ca ca-cot" data-act="cot-abrir" data-v="${esc(i.nome)}" role="button" tabindex="0" aria-label="${esc(i.nome)}: preço e origem do valor"><div class="ca-h"><b>${esc(i.nome)}</b><small>${esc(i.classe)}</small></div><b class="ca-v">${brl0(i.v)}</b>${cotMini(MK[i.nome])}
-      <div class="ca-p"><span>${fmtPct(i.pctAtual)} <small>hoje</small></span>${semAlvo ? '' : `<span>${fmtPct(i.pctAlvo)} <small>alvo</small></span>`}</div>
-      ${semAlvo ? '' : `<span class="ca-bar" aria-hidden="true"><i style="width:${(prog * 100).toFixed(1)}%"></i></span>`}<div class="ca-f">${st}${i.sug > 0.004 ? `<span class="ca-sug">+${brl0(i.sug)} neste aporte</span>` : ''}</div></li>`; };
-  html.ativos = `<section class="card"><div class="c-h"><h3>Cada investimento</h3><small class="c-note">${K.itens.length} ${K.itens.length === 1 ? 'ativo' : 'ativos'}</small></div><ul class="ca-grid">${K.itens.slice().sort((a, b) => b.v - a.v).map(tile).join('')}</ul></section>`;
+  const its = K.itens.filter((i) => i.v > 0).sort((a, b) => b.v - a.v); const vivos = its.some((i) => MK[i.nome] && MK[i.nome].origem !== 'custo');
+  const bloco = (i, q) => { const d = i.desvio; const st = semAlvo ? '' : i.pctAlvo <= 0 ? 'sem alvo' : Math.abs(d) < 0.5 ? 'no alvo' : `${fmtPpS(d)} do alvo`; const mk = MK[i.nome];
+    return `<li style="left:${q.x.toFixed(3)}%;top:${q.y.toFixed(3)}%;width:${q.w.toFixed(3)}%;height:${q.h.toFixed(3)}%"><button class="mp-b" style="--bc:${corClasse(K, i.classe)}" data-act="cot-abrir" data-v="${esc(i.nome)}" title="${esc(i.nome)} · ${brl0(i.v)}" aria-label="${esc(i.nome)}, ${esc(i.classe)}: ${brl0(i.v)}, ${fmtPct(i.pctAtual)} da carteira${st ? ', ' + st : ''}">
+      <span class="mp-n"><b>${esc(i.nome)}</b><small>${esc(i.classe)}</small></span><span class="mp-v"><b>${brl0(i.v)}</b><small>${fmtPct(i.pctAtual)}${st ? ` · ${st}` : ''}${vivos && mk && mk.origem === 'vivo' ? ' · ao vivo' : ''}</small></span>${i.sug > 0.004 ? `<span class="mp-s">+${brl0(i.sug)}</span>` : ''}</button></li>`; };
+  const Q = quadros(its.map((i) => i.v), 3.3);
+  html.ativos = `<section class="card"><div class="c-h"><h3>Cada investimento</h3><small class="c-note">${K.itens.length} ${K.itens.length === 1 ? 'ativo' : 'ativos'}${vivos ? '' : ', valores a custo'}</small></div>${its.length ? `<ul class="mapa" style="--n:${its.length}">${its.map((i, k) => bloco(i, Q[k])).join('')}</ul>` : '<p class="empty-s">O mapa aparece depois do primeiro aporte.</p>'}<p class="cap">O tamanho de cada bloco é o peso dele na carteira e a cor é a classe. Toque para ver preço e origem do valor.</p></section>`;
   // equilíbrio por classe
-  const mxC = Math.max(1, ...K.classes.map((c) => Math.max(c.atual, c.alvo, c.depois))) * 1.1;
-  html.classes = `<section class="card"><div class="c-h"><h3>Equilíbrio por classe</h3></div>${semAlvo ? semAlvoMsg : `<ul class="cart-cls">${K.classes.map((c, n) => { const d = c.atual - c.alvo;
-      return `<li><div class="cart-cls-h"><b>${esc(c.classe)}</b><span>${fmtPct(c.atual)} <small>hoje</small> · ${fmtPct(c.alvo)} <small>alvo</small></span></div>${barraCart(c.atual, c.depois, c.alvo, mxC, PAL[n % 6])}
-      <small class="cart-cls-d ${d < -0.05 ? 'under' : d > 0.05 ? 'over' : ''}">${Math.abs(d) < 0.05 ? 'No alvo' : fmtPpS(d) + (d < 0 ? ' abaixo do alvo' : ' acima do alvo')}${c.sug > 0 ? ` · recebe ${brl0(c.sug)} neste aporte` : ''}</small></li>`; }).join('')}</ul>`}</section>`;
+  html.classes = `<section class="card nv"><div class="c-h"><h3>O nível da carteira</h3></div>${semAlvo ? semAlvoMsg : nivelClasses(K)}</section>`;
   // mais longe do alvo
   html.desvios = `<section class="card"><div class="c-h"><h3>Mais longe do alvo</h3></div>${semAlvo ? semAlvoMsg : K.maisLonge.length ? `<ul class="g-lista">${K.maisLonge.map((i) => `<li><div class="g-li"><span><b>${esc(i.nome)}</b><small>${esc(i.classe)} · hoje ${fmtPct(i.pctAtual)}, alvo ${fmtPct(i.pctAlvo)}</small></span><span class="g-li-v"><b class="${i.desvio < 0 ? 'under' : 'over'}">${fmtPpS(i.desvio)}</b><small>${i.desvio < 0 ? (i.falta > 0 ? `faltam ${brl0(i.falta)} depois deste aporte` : 'chega ao alvo com este aporte') : 'sem novos aportes por enquanto'}</small></span></div></li>`).join('')}</ul>` : '<p class="empty-s">Todos os ativos estão a menos de meio ponto do alvo.</p>'}</section>`;
+  if (semAlvo) { delete html.classes; delete html.desvios; } // sem alvo não há o que comparar
   return `${pageHead('Carteira', 'Defina o alvo de cada investimento e veja, a cada aporte, onde investir para manter tudo equilibrado.')}${telaWidgetsHtml('carteira', html)}
     <p class="cap disc">Ferramenta de organização. As sugestões seguem os percentuais-alvo definidos por você e não constituem recomendação individual de investimento.</p>`;
 }
@@ -434,6 +415,8 @@ function cartExpAplica() {
   card.classList.add('expandido'); host.appendChild(card); document.body.appendChild(host);
 }
 function drawCart() {
+  const letras = () => document.querySelectorAll('.mp-b').forEach((b) => b.classList.toggle('esc', corClara(getComputedStyle(b).getPropertyValue('background-color')))); // letra escura só nos blocos claros
+  letras(); if (document.querySelector('.mp-b')) setTimeout(letras, 600); // de novo depois da troca de tema: no meio dela a cor lida ainda não é a final
   cartExpAplica();
   if (S.view !== 'cart' || !S.plan || !S.plan.ativos.length || gated('cart')) return;
   cmpLigar();

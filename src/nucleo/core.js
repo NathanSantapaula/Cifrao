@@ -18,10 +18,10 @@ function funil(k) {
 const primeiroNome = () => (CFG.consultorCurto || CFG.consultor.split(' ')[0]);
 
 const ABAS = [
-  ['geral', 'Hoje', 'Boas-vindas, patrimônio e estatísticas do seu planejamento.'],
+  ['geral', 'Visão geral', 'Boas-vindas, patrimônio e estatísticas do seu planejamento.'],
   ['rendas', 'Entradas', 'Suas fontes de renda, em categorias que você define.'],
   ['despesas', 'Gastos', 'Orçamento, análises e todos os lançamentos do mês ou do ano.'],
-  ['inv', 'Aportes', 'Quanto você aplica em cada ativo.'],
+  ['inv', 'Investimentos', 'Quanto você aplica em cada ativo.'],
   ['pro', 'Proventos', 'Dividendos e rendimentos recebidos.'],
   ['cart', 'Carteira', 'Alocação-alvo e onde investir a cada aporte.'],
   ['relatorio', 'Relatório', 'Resumo para imprimir ou levar à reunião com o assessor.'],
@@ -137,7 +137,7 @@ async function flush(kind, alvo) {
   sv.saving = true; sv.dirty = false; sv.failed = false; setStatus('saving');
   const snap = clone(obj);
   try {
-    if (kind === 'plan') planoJuntado(snap, await Store.savePlan(snap.year, snap, S.user)); else await Store.saveProfile(snap, S.user);
+    if (kind === 'plan') planoJuntado(snap, await Store.savePlan(snap.year, snap, S.user)); else perfilJuntado(snap, await Store.saveProfile(snap, S.user));
     if (kind === 'plan' && obj !== S.plan && S.plan) sv.dirty = true; // gravou o ano anterior: o que está na tela também pode ter mudado
   } catch (e) { sv.failed = true; sv.dirty = true; setStatus('error'); sv.timer = setTimeout(() => flush(kind, obj), 5000); }
   finally { sv.saving = false; acabou(); if (!anyBusy()) setStatus('saved'); if (!sv.failed && sv.dirty) sv.timer = setTimeout(() => flush(kind), 250); }
@@ -170,6 +170,7 @@ async function entrar(user) {
   }
   // ano em que o patrimônio do diagnóstico foi informado; contas antigas usam o primeiro ano que já tinham (o cálculo não muda)
   if (S.profile.patrimonioAno == null && Object.keys(S.plans).length) { S.profile.patrimonioAno = Math.min(...Object.keys(S.plans).map(Number)); touch('profile'); }
+  if (Store.baseLida) Store.baseLida(d.perfil ? S.profile : null, S.plans);
   aplicarTema(S.profile.prefs.tema, false);
   // política de privacidade nova: avisa uma vez, com um atalho para ler (a versão vista fica no perfil)
   if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => (modoBasico() && typeof chegaAviso === 'function' ? chegaAviso({ titulo: 'Política de privacidade atualizada', cena: 'politica', texto: 'Toque para ler o que mudou.', grupo: 'lembrete', ir: () => basAbrir('privacidade') }) : toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms)), 1500); }
@@ -233,19 +234,47 @@ function ensurePlan(year) {
 }
 async function savePlanNow(year) { const p = S.plans[year]; if (!p) return; p.updatedAt = Date.now(); const snap = clone(p); planoJuntado(snap, await Store.savePlan(year, snap, S.user)); }
 // outro aparelho salvou o mesmo ano: troca o plano da tela pelo juntado, mantendo o que foi editado aqui enquanto salvava (snap = o que foi enviado)
+const trocaNoLugar = (o, novo) => { Object.keys(o).forEach((k) => { delete o[k]; }); Object.assign(o, novo); }; // no lugar: S.plan, S.profile e outras telas apontam para o mesmo objeto
 function planoJuntado(snap, res) {
   if (!res || !res.juntou) return; const atual = S.plans[snap.year]; if (!atual) return;
-  const novo = E.juntarPlano(snap, clone(atual), res.juntou).plano;
-  Object.keys(atual).forEach((k) => { delete atual[k]; }); Object.assign(atual, novo); // no lugar: S.plan e outras telas apontam para o mesmo objeto
-  const tit = res.conflitos ? 'Juntamos com o seu outro aparelho' : 'Atualizado do seu outro aparelho', sub = res.conflitos ? 'Onde os dois mudaram a mesma coisa, ficou a versão deste.' : '';
+  trocaNoLugar(atual, E.juntarPlano(snap, clone(atual), res.juntou).plano); mostraJuntado(res.conflitos);
+}
+function perfilJuntado(snap, res) {
+  if (!res || !res.juntou || !S.profile) return; const tema = JSON.stringify(S.profile.prefs || {});
+  trocaNoLugar(S.profile, hydrateProfile(E.juntarPlano(snap, clone(S.profile), res.juntou).plano));
+  if (JSON.stringify(S.profile.prefs || {}) !== tema) aplicarTema(S.profile.prefs.tema, false); mostraJuntado(res.conflitos);
+}
+function mostraJuntado(conflitos) {
+  const tit = conflitos ? 'Juntamos com o seu outro aparelho' : 'Atualizado do seu outro aparelho', sub = conflitos ? 'Onde os dois mudaram a mesma coisa, ficou a versão deste.' : '';
   // formulário aberto (modal do SaaS, folha do App): não redesenha nem avisa agora; o plano já foi trocado no lugar. Ao fechar, desenha e avisa
-  const editando = () => (typeof isEditing === 'function' && isEditing()) || document.body.dataset.basFolha === '1';
+  const editando = () => (typeof isEditing === 'function' && isEditing()) || document.body.dataset.basFolha === '1' || !!document.querySelector('dialog[open]');
   const mostrar = () => { if (typeof render === 'function') render(); syncPilula(tit, sub); };
   if (!editando()) { mostrar(); return; }
-  if (planoJuntado.obs) planoJuntado.obs.disconnect();
-  const obs = planoJuntado.obs = new MutationObserver(() => { if (editando()) return; obs.disconnect(); planoJuntado.obs = null; setTimeout(mostrar, 250); });
-  obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['data-bas-folha', 'open'] });
+  if (mostraJuntado.obs) mostraJuntado.obs.disconnect();
+  const obs = mostraJuntado.obs = new MutationObserver(() => { if (editando()) return; obs.disconnect(); mostraJuntado.obs = null; setTimeout(mostrar, 250); });
+  obs.observe(document.body, { attributes: true, childList: true, subtree: true, attributeFilter: ['data-bas-folha', 'open'] });
 }
+/* A mesma conta em dois lugares (celular e computador): de tempos em tempos e ao voltar para a tela, pergunta ao servidor se algo mudou
+   e junta com o que está aberto aqui, sem recarregar. Quem está salvando não pergunta: a gravação já junta. */
+const SINC_MS = 20000;
+async function sincroniza() {
+  if (sincroniza.em || Store.mode !== 'cloud' || !S.user || !S.profile || S.screen !== 'app' || document.hidden || navigator.onLine === false || anyBusy()) return;
+  sincroniza.em = true; const dono = S.user.id;
+  try {
+    const n = await Store.novidades(S.user); if (!n || !S.user || S.user.id !== dono) return; let mudou = false, conf = 0;
+    Object.keys(n.planos).forEach((y) => { const srv = hydratePlan(n.planos[y].dados); const aqui = S.plans[y]; mudou = true;
+      if (!aqui) { S.plans[y] = srv; return; } const j = E.juntarPlano(n.planos[y].base, clone(aqui), srv); conf += j.conflitos; trocaNoLugar(aqui, j.plano); });
+    n.sairam.forEach((y) => { if (!S.plans[y] || Object.keys(S.plans).length < 2) return; delete S.plans[y]; mudou = true; if (S.year === y) { S.year = pickYear(); S.plan = S.plans[S.year]; S.mes = defaultMes(S.year); } }); // o ano foi apagado no outro aparelho
+    if (n.perfil) { const tema = JSON.stringify(S.profile.prefs || {}); const j = E.juntarPlano(n.perfil.base, clone(S.profile), hydrateProfile(n.perfil.dados)); conf += j.conflitos; trocaNoLugar(S.profile, hydrateProfile(j.plano)); mudou = true; if (JSON.stringify(S.profile.prefs || {}) !== tema) aplicarTema(S.profile.prefs.tema, false); }
+    if (n.assinatura && (n.assinatura.plano !== S.assinatura.plano || n.assinatura.status !== S.assinatura.status)) { S.assinatura = n.assinatura; mudou = true; } // assinou no celular: o computador libera na hora
+    if (n.recomendacao !== undefined && JSON.stringify(n.recomendacao || null) !== JSON.stringify(S.recomendacao || null)) { S.recomendacao = n.recomendacao || null; mudou = true; }
+    if (!S.plan && S.plans[S.year]) S.plan = S.plans[S.year];
+    if (mudou) { Store.baseLida(n.perfil ? hydrateProfile(clone(n.perfil.dados)) : null, Object.fromEntries(Object.keys(n.planos).map((y) => [y, hydratePlan(clone(n.planos[y].dados))]))); mostraJuntado(conf); }
+  } catch (e) { /* sem rede ou servidor ocupado: tenta na próxima */ } finally { sincroniza.em = false; }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) sincroniza(); });
+['focus', 'online'].forEach((ev) => addEventListener(ev, () => sincroniza()));
+setInterval(sincroniza, SINC_MS);
 // pílula de vidro no topo, fora do #view (sobrevive ao render); some sozinha
 function syncPilula(titulo, sub) {
   let el = document.getElementById('sync-pill');

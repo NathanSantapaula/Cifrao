@@ -103,6 +103,9 @@ const Store = (() => {
   const siteUrl = () => (CFG.siteUrl || (location.origin + location.pathname));
 
   const PV = new Map(); // por ano: versão lida do servidor (atualizado_em) e a cópia lida, base da junção entre aparelhos
+  let PF = null; // o mesmo para o perfil: { ver, base }
+  const copia = (x) => JSON.parse(JSON.stringify(x));
+  const perfilDe = (l) => Object.assign({}, l.dados || {}, { nome: l.nome, email: l.email, whatsapp: l.whatsapp, criadoEm: l.criado_em });
   const Cloud = {
     mode: 'cloud',
     async init() {
@@ -197,17 +200,47 @@ const Store = (() => {
       ]);
       [p, pl, a, c].forEach((r) => { if (r.error) throw r.error; });
       const planos = {}; PV.clear(); (pl.data || []).forEach((r) => { planos[r.ano] = r.dados; PV.set(+r.ano, { ver: r.atualizado_em, base: JSON.parse(JSON.stringify(r.dados)) }); });
-      const perfil = p.data ? Object.assign({}, p.data.dados || {}, { nome: p.data.nome, email: p.data.email, whatsapp: p.data.whatsapp, criadoEm: p.data.criado_em }) : null;
+      const perfil = p.data ? perfilDe(p.data) : null; PF = p.data ? { ver: p.data.atualizado_em, base: copia(perfil) } : null;
       return { perfil, planos, assinatura: a.data || { plano: 'gratis', status: 'ativo' }, isAdmin: !!c.data, recomendacao: rc && !rc.error ? rc.data : null };
     },
+    // o que foi lido do servidor, já com os campos padrão que o app completa ao abrir (hydrateProfile, hydratePlan): sem isso, um padrão deste
+    // aparelho parecia uma mudança feita aqui e passava por cima da escolha feita no outro
+    baseLida(perfil, planos) { if (PF && perfil) PF.base = copia(perfil); Object.keys(planos || {}).forEach((y) => { const v = PV.get(+y); if (v) v.base = copia(planos[y]); }); },
+    // o perfil segue a regra dos planos: só grava por cima da versão que leu; se o outro aparelho salvou antes, junta campo a campo.
+    // Conexões do Open Finance: só sai a que foi desconectada de propósito (pluggyRemovidos), nunca por uma cópia antiga
     async saveProfile(p, user) {
-      // conexões do Open Finance: outro aparelho (ou uma aba antiga) salvando uma cópia sem elas fazia as contas sumirem e voltarem.
-      // Ao salvar, junta as do servidor; só sai a que foi desconectada de propósito (pluggyRemovidos)
-      const cur = await sb.from('perfis').select('dados').eq('user_id', user.id).maybeSingle();
-      const srv = (cur && cur.data && cur.data.dados && cur.data.dados.pluggyItens) || []; const rem = new Set(p.pluggyRemovidos || []);
-      if (srv.length) { const meus = Array.isArray(p.pluggyItens) ? p.pluggyItens : []; const ids = new Set(meus.map((x) => x.id)); const falta = srv.filter((x) => x && !ids.has(x.id) && !rem.has(x.id)); if (falta.length) p.pluggyItens = meus.concat(falta); }
-      const { nome, email, whatsapp, criadoEm, ...dados } = p;
-      need(await sb.from('perfis').upsert({ user_id: user.id, nome, email: email || user.email, whatsapp, dados, atualizado_em: new Date().toISOString() }, { onConflict: 'user_id' }));
+      let juntou = null, conflitos = 0;
+      for (let t = 0; t < 4; t++) {
+        const cur = need(await sb.from('perfis').select('*').eq('user_id', user.id).maybeSingle());
+        if (cur && PF && cur.atualizado_em !== PF.ver) { const srv = perfilDe(cur); const j = FPEngine.juntarPlano(PF.base, p, srv); conflitos += j.conflitos; j.plano.criadoEm = srv.criadoEm; p = juntou = j.plano; }
+        if (cur) {
+          const srv = (cur.dados && cur.dados.pluggyItens) || []; const rem = new Set((p.pluggyRemovidos || []).concat((cur.dados && cur.dados.pluggyRemovidos) || [])); if (rem.size) p.pluggyRemovidos = [...rem].slice(-50);
+          const meus = Array.isArray(p.pluggyItens) ? p.pluggyItens : []; const ids = new Set(meus.map((x) => x.id)); const falta = srv.filter((x) => x && !ids.has(x.id) && !rem.has(x.id)); if (falta.length) p.pluggyItens = meus.concat(falta);
+        }
+        const { nome, email, whatsapp, criadoEm, ...dados } = p; const ts = new Date().toISOString(); const linha = { nome, email: email || user.email, whatsapp, dados, atualizado_em: ts };
+        const g = cur ? await sb.from('perfis').update(linha).eq('user_id', user.id).eq('atualizado_em', cur.atualizado_em).select('atualizado_em') : await sb.from('perfis').upsert(Object.assign({ user_id: user.id }, linha), { onConflict: 'user_id' }).select('atualizado_em');
+        if (g.error) throw g.error;
+        if (g.data && g.data.length) { PF = { ver: g.data[0].atualizado_em, base: copia(p) }; return juntou ? { juntou, conflitos } : null; }
+        if (cur) PF = { ver: cur.atualizado_em, base: juntou ? copia(perfilDe(cur)) : (PF || { base: perfilDe(cur) }).base }; // mudou entre ler e gravar: lê de novo
+      }
+      throw erro('Outro aparelho está salvando ao mesmo tempo. Tentando de novo…');
+    },
+    // o que mudou no servidor desde a última leitura (a outra tela salvou): primeiro só as datas, e o conteúdo apenas do que mudou.
+    // Devolve null quando está tudo igual; base é a versão que este aparelho tinha, para juntar com o que está na tela
+    async novidades(user) {
+      const uid = user.id; const antes = new Map([...PV].map(([y, v]) => [y, v.ver])); const pfVer = PF && PF.ver;
+      const [pl, pf, as, rc] = await Promise.all([
+        sb.from('planos').select('ano,atualizado_em').eq('user_id', uid), sb.from('perfis').select('atualizado_em').eq('user_id', uid).maybeSingle(),
+        sb.from('assinaturas').select('*').eq('user_id', uid).maybeSingle(), sb.from('recomendacoes').select('carteira,notas,atualizado_em').eq('user_id', uid).maybeSingle()]);
+      if (pl.error || pf.error) throw pl.error || pf.error;
+      const out = { planos: {}, sairam: [], perfil: null, assinatura: as.error ? undefined : as.data, recomendacao: rc.error ? undefined : rc.data };
+      const anos = pl.data.filter((r) => antes.get(+r.ano) !== r.atualizado_em).map((r) => +r.ano); const tem = new Set(pl.data.map((r) => +r.ano));
+      antes.forEach((v, y) => { if (!tem.has(y)) out.sairam.push(y); });
+      if (anos.length) need(await sb.from('planos').select('ano,dados,atualizado_em').eq('user_id', uid).in('ano', anos)).forEach((r) => { const v = PV.get(+r.ano); if ((v && v.ver) !== antes.get(+r.ano)) return; // gravou enquanto lia: fica para a próxima
+        out.planos[r.ano] = { dados: r.dados, base: v ? v.base : null }; PV.set(+r.ano, { ver: r.atualizado_em, base: copia(r.dados) }); });
+      if (pf.data && pf.data.atualizado_em !== pfVer) { const l = need(await sb.from('perfis').select('*').eq('user_id', uid).maybeSingle()); if (l && (PF && PF.ver) === pfVer) { const d = perfilDe(l); out.perfil = { dados: d, base: PF ? PF.base : null }; PF = { ver: l.atualizado_em, base: copia(d) }; } }
+      out.sairam.forEach((y) => PV.delete(y));
+      return out;
     },
     // salva só se ninguém salvou este ano desde a última leitura (atualizado_em é a versão); se outro aparelho salvou, junta e tenta de novo.
     // Devolve { juntou, conflitos } quando houve junção, para a tela trocar pelo plano juntado. forcar: sobrescreve (restaurar backup).

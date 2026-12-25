@@ -66,7 +66,7 @@ function cotCardHtml(a, m, acao) {
 // computador: janela do ativo com o cartão e a quantidade de cotas (Carteira › Cada investimento)
 function cotAbrir(nome) {
   const ci = cartModel().items.find((i) => i.a.nome === nome); if (!ci) return; const e = cartEntry(ci.k) || {}; const rf = ci.a.tipo === 'RENDA FIXA';
-  openModal({ title: ci.a.nome, ok: 'Salvar', body: cotCardHtml(ci.a, ci.mk, 'data-act="cot-foco"') + (rf ? '' : `<label class="field cot-qtd"><span>Quantas cotas você tem</span><input name="qtd" inputmode="decimal" value="${esc(e.qtd || '')}" placeholder="Ex.: 100"><small>Com a quantidade, o app calcula o preço médio e o valor ao vivo pela cotação da B3.</small></label>`),
+  openModal({ title: ci.a.nome, ok: rf ? 'Fechar' : 'Salvar', noCancel: rf, body: cotCardHtml(ci.a, ci.mk, 'data-act="cot-foco"') + (rf ? '' : `<label class="field cot-qtd"><span>Quantas cotas você tem</span><input name="qtd" inputmode="decimal" value="${esc(e.qtd || '')}" placeholder="Ex.: 100"><small>Com a quantidade, o app calcula o preço médio e o valor ao vivo pela cotação da B3.</small></label>`),
     onOk: (d) => { if (rf) return; const q = +String(d.qtd || '').replace(/\./g, '').replace(',', '.'); const en = cartEntry(ci.k, true); if (q > 0) en.qtd = q; else delete en.qtd; touch('profile'); render(); } });
 }
 // selo curto da origem para listas (cartões da Carteira no computador)

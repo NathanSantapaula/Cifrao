@@ -638,10 +638,10 @@ const IA_GUIAS = [
     { s: '.olho', t: 'Esconder valores', d: 'Toque no olho e os valores em reais ficam ocultos. Percentuais continuam visíveis.' }] },
   { id: 'globo', t: 'O que é o globo do patrimônio?', k: ['globo', 'universo', 'patrimonio', 'abertura'], passos: [
     { s: '[data-act="ab-abrir"]', t: 'Seu universo financeiro', d: 'O globo mostra o patrimônio, as classes da carteira, os aportes e os dividendos num desenho que gira. Toque para abrir.' }] },
-  { id: 'aparencia', t: 'Como mudo as cores e o fundo?', k: ['cor', 'tema', 'escuro', 'claro', 'fundo', 'aparencia', 'visual'], passos: [
-    { s: '.topo-eu', t: 'Aparência', d: 'Toque na sua foto e abra Personalizar o painel › Aparência: tema claro ou escuro, cor de destaque e o fundo animado.' }] },
+  { id: 'aparencia', t: 'Como mudo as cores?', k: ['cor', 'tema', 'escuro', 'claro', 'fundo', 'aparencia', 'visual'], passos: [
+    { s: '.topo-eu', t: 'Aparência', d: 'Toque na sua foto e abra Personalização: tema claro ou escuro e a sua cor.' }] },
   { id: 'assessor', t: 'Como falo com o assessor?', k: ['assessor', 'falar', 'contato', 'whatsapp', 'ajuda'], passos: [
-    { s: '[data-act="contact"]', t: 'Fale com o assessor', d: 'Dúvidas sobre o seu planejamento? Fale direto com o assessor pelo canal que preferir.' }] },
+    { ir: () => { S.view = 'perfil'; render(); }, s: '#view [data-act="contact"]', t: 'Fale com o assessor', d: 'Dúvidas sobre o seu planejamento? Fale direto com o assessor pelo canal que preferir.' }] },
   { id: 'dados', t: 'Como baixo os meus dados?', k: ['baixar', 'backup', 'dados', 'exportar', 'excluir', 'lgpd'], passos: [
     { s: '.topo-eu', t: 'Seus dados', d: 'Toque na sua foto e abra Backup e planilhas: lá você baixa todos os seus dados ou exclui a conta.' }] },
 ];

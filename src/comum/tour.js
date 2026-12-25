@@ -6,12 +6,13 @@ const TOUR_PASSOS = [
   { t: 'Bem-vindo ao seu painel', d: 'Em menos de um minuto mostramos o essencial. Dá para pular quando quiser.' },
   { s: '[data-act="nav"][data-view="geral"]', t: 'Visão geral', d: 'O resumo do seu dinheiro: patrimônio, quanto sobrou no mês e seus objetivos.' },
   { s: '[data-act="nav"][data-view="despesas"]', t: 'Gastos', d: 'Registre o que gasta e veja para onde foi o dinheiro. Também dá para importar o extrato do banco.' },
-  { s: '[data-act="nav"][data-view="rendas"]', t: 'Rendas', d: 'Salário e outras entradas. A sobra entre rendas e gastos é o que dá para investir.' },
+  { s: '[data-act="nav"][data-view="rendas"]', t: 'Entradas', d: 'Salário e o que mais entrar. A sobra entre entradas e gastos é o que dá para investir.' },
   { s: '[data-act="nav"][data-view="inv"]', t: 'Investimentos', d: 'Quanto você aportou no mês e quanto ainda dá para investir.' },
   { s: '[data-act="nav"][data-view="cart"]', t: 'Carteira', d: 'Como seus investimentos estão divididos e o que aportar para equilibrar.' },
   { s: '.per-pill, .year-pill', t: 'Período', d: 'Escolha o ano e os meses. Os números da tela acompanham a escolha.' },
-  { s: '.olho', t: 'Esconder valores', d: 'Em público? Toque no olho e os valores em reais ficam ocultos.' },
-  { s: '.ia-btn', t: 'Avisos e assistente', d: 'Lembretes do mês e respostas para as suas dúvidas.' },
+  { s: '.olho:not(.topo-av)', t: 'Esconder valores', d: 'Em público? Toque no olho e os valores em reais ficam ocultos.' },
+  { s: '.topo-av', t: 'Avisos', d: 'Os lembretes do seu mês ficam aqui.' },
+  { s: '.sa-fab', t: 'O Cifrão', d: 'Toque nele para perguntar o que quiser sobre o seu dinheiro.' },
   { s: '.topo-eu', t: 'Seu perfil', d: 'Objetivos, aparência, backup e o seu plano ficam aqui.' },
 ];
 // primeiro elemento visível do seletor (no computador o menu lateral; no celular a barra de baixo)

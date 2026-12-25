@@ -40,6 +40,7 @@ function tgAviso() {
 }
 function planLabel() {
   if (S.isAdmin) return 'Consultor'; if (Store.mode === 'local') return 'Demonstração';
+  if (tgAtivo()) return `Teste grátis até ${tgAte()}`;
   const ped = pendente(); return 'Plano ' + nomePlano(planoAtual()) + (ped ? `, ${nomePlano(ped)} aguardando` : '');
 }
 function infoPlano(id) {

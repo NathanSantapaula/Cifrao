@@ -6,25 +6,26 @@ const navItems = () => {
   return base;
 };
 // menu em grupos com título (como MAIN / FEATURES / TOOLS); aba que não estiver num grupo vai para o fim
-// as 5 áreas do produto (iguais no App): Hoje, Dinheiro, Futuro, Patrimônio e Você; Futuro abre Meus objetivos e Você o painel
-const GRUPOS_NAV = [['Hoje', ['geral']], ['Dinheiro', ['despesas']], ['Patrimônio', ['inv', 'pro', 'cart', 'relatorio']], ['', ['clientes']]];
-const AREAS_EXTRA = ['futuro', 'patrimonio', 'perfil']; // áreas que não são abas do perfil (sempre visíveis)
+// as áreas do menu: o dinheiro do dia a dia, os investimentos, os sonhos e a assessoria
+const GRUPOS_NAV = [['', ['geral']], ['Dinheiro', ['rendas', 'despesas']], ['Investir', ['inv', 'pro', 'cart']], ['Futuro', []], ['Acompanhar', ['relatorio', 'clientes']]];
+const AREAS_EXTRA = ['futuro', 'perfil']; // áreas que não são abas do perfil (sempre visíveis)
 const NAV_EXTRA = { Futuro: ['futuro', 'Sonhos', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M7.9 3.2l-.5 .1-.3 .2-.2 .3-.1 .3 0 8 .1 .5 .2 .3 .3 .2 .5 .1 9.8 0 .5-.1 .3-.2 .2-.3 .1-.4 0-.5-2-3.5 2-3.5 0-.5-.1-.4-.2-.3-.4-.2-.4-.1z"/><path fill-opacity=".42" d="M3.5 21.4l.2 .6 .3 .3 .4 .2 .4 .1 .6-.2 .4-.2 .2-.4 .2-.6 0-7.8-.4-.5-.1-.8 0-7.9 .1-.7 .3-.5-.1-.6-.2-.4-.4-.2-.6-.2-.6 .2-.4 .2-.2 .4-.2 .6z"/></g>'] };
 const navExtra = (t) => { const x = NAV_EXTRA[t]; return x ? `<button data-act="nav" data-view="${x[0]}" ${S.view === x[0] ? 'aria-current="page"' : ''}>${S.view === x[0] ? '<i class="nav-ind" aria-hidden="true"></i>' : ''}${ic(x[2])}<span>${x[1]}</span></button>` : ''; };
-const navAgrupado = (items, btn) => GRUPOS_NAV.map(([t, ks]) => { let its = items.filter((i) => ks.includes(i[0])); if (t === 'Patrimônio' && its.length) { const k = PAT_ABAS.includes(S.view) ? S.view : (its.find((i) => i[0] === S.patUlt) || its[0])[0]; its = [[k, 'Patrimônio']]; } const ex = navExtra(t); return its.length || ex ? (t ? `<div class="nav-g" aria-hidden="true">${t}</div>` : '') + its.map(btn).join('') + ex : ''; }).join('') + items.filter((i) => !GRUPOS_NAV.some((g) => g[1].includes(i[0]))).map(btn).join('');
+const navAgrupado = (items, btn) => GRUPOS_NAV.map(([t, ks]) => { const its = items.filter((i) => ks.includes(i[0])); const ex = navExtra(t); return its.length || ex ? (t ? `<div class="nav-g" aria-hidden="true">${t}</div>` : '') + its.map(btn).join('') + ex : ''; }).join('') + items.filter((i) => !GRUPOS_NAV.some((g) => g[1].includes(i[0]))).map(btn).join('');
 // no Organizador o rodapé do menu convida a conhecer o Investidor (como o Upgrade Pro); nos pagos fica o cartão do assessor
+const NAV_CURTO = { geral: 'Início', inv: 'Investir' }; // nomes que cabem embaixo do ícone
 const cartaoPlanoHtml = () => `<div class="advisor plano"><span class="adv-ic" aria-hidden="true">${I.inv || '★'}</span><div class="adv-t"><b>Conheça o plano ${esc(nomePlano('investidor'))}</b><small>Investimentos, proventos e a carteira no mesmo painel, com o disponível para aportar todo mês.</small></div><button class="hp-btn sm" data-act="upgrade" data-plano="investidor">Conhecer</button><button class="lnk adv-lnk" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div>`;
 function renderSide() {
   if (typeof nativoSync === 'function') nativoSync(); // app do iPhone: barra e botões do sistema acompanham a tela
   if (modoBasico()) { basicoBarra(); return; } // modo Básico (basico.js): abas embaixo, sem menu lateral nem topo
   if (typeof basTelaPequena === 'function' && basTelaPequena() && S.screen === 'app') { const tb = document.getElementById('tabbar'); if (tb) tb.innerHTML = ''; return; } // celular: nunca o menu do painel antigo
   const items = navItems(); const nome = (S.profile && S.profile.nome) || 'Minha conta';
-  const btn = ([k, l]) => `<button data-act="nav" data-view="${k}" ${S.view === k ? 'aria-current="page"' : ''}>${S.view === k ? '<i class="nav-ind" aria-hidden="true"></i>' : ''}${I[k] || I.geral}<span>${l}</span>${k !== 'clientes' && !abaLiberada(k) ? `<em class="lk" title="Plano ${esc(nomePlano(planoMinimoDe(E.ABA_RECURSO[k] || 'fluxo')))}">${I.lock}</em>` : ''}</button>`;
+  const btn = ([k, l]) => `<button data-act="nav" data-view="${k}" ${S.view === k ? 'aria-current="page"' : ''}>${S.view === k ? '<i class="nav-ind" aria-hidden="true"></i>' : ''}${I[k] || I.geral}<span>${NAV_CURTO[k] || l}</span>${k !== 'clientes' && !abaLiberada(k) ? `<em class="lk" title="Plano ${esc(nomePlano(planoMinimoDe(E.ABA_RECURSO[k] || 'fluxo')))}">${I.lock}</em>` : ''}</button>`;
   // no computador o menu recolhe para só o ícone "AV" e os ícones das abas (estado guardado no aparelho: html.side-mini)
   const mini = document.documentElement.classList.contains('side-mini');
   // topo da página (barra de vidro de ponta a ponta): à esquerda, foto e nome; depois período, assistente (com a busca), olho e globo; a marca fica no menu lateral
   const htAntes = $('#topo .htools'); // olho, globo e período movidos pelo render() (renderSide sozinho, no redimensionar, não os perde)
-  $('#topo').innerHTML = `<span class="topo-marca">${logoMarca()}</span><nav class="topo-nav" aria-label="Seções">${navAgrupado(items.filter((i) => i[0] !== 'rendas'), ([k, l]) => btn([k, SA_NOME[k] || l]))}</nav><button class="topo-eu${basAvisosNovos() ? ' aviso' : ''}" data-act="nav" data-view="perfil" aria-label="Abrir o seu perfil e o painel" title="${esc(nome)} · ${esc(planLabel())}"><span class="eu-f">${avatarHtml(S.profile)}<i class="eu-luz"></i></span><span class="topo-eu-t"><b>${esc(nome)}</b><small>${esc(planLabel())}</small></span>${icn('down', 'topo-eu-v')}</button><div class="topo-r"><div class="topo-ic"><button class="sa-cal" ${basIr('periodo')} aria-label="Período" title="Período: ${esc(basJanRot())} ${S.year}">${I_CAL}${famBadge()}</button>${olhoHtml()}</div></div>`;
+  $('#topo').innerHTML = `<button class="topo-m" data-act="nav" data-view="geral" aria-label="${esc(CFG.marca)}: ir para o início">${logoMarca()}</button><button class="topo-eu${basAvisosNovos() ? ' aviso' : ''}" data-act="nav" data-view="perfil" aria-label="Abrir o seu perfil e o painel" title="${esc(nome)} · ${esc(planLabel())}"><span class="eu-f">${avatarHtml(S.profile)}<i class="eu-luz"></i></span><span class="topo-eu-t"><b>${esc(nome)}</b><small>${esc(planLabel())}</small></span></button><div class="topo-r"><div class="topo-ic">${typeof sinoHtml === 'function' ? sinoHtml() : ''}</div>${topoAvHtml()}</div>`;
   if (htAntes) $('#topo .topo-r').prepend(htAntes);
   $('#side').innerHTML = `<div class="brand"><span class="brand-full">${logoMarca()}</span><span class="brand-mini" aria-hidden="true">${LOGO}</span>
       <button class="side-tog" data-act="side-toggle" aria-expanded="${!mini}" aria-label="${mini ? 'Expandir o menu' : 'Recolher o menu'}" title="${mini ? 'Expandir o menu' : 'Recolher o menu'}">${I.chev}</button></div>
@@ -43,26 +44,8 @@ function viewHtml() {
   if (!modoBasico() && typeof basTelaPequena === 'function' && basTelaPequena() && S.screen === 'app') return '<div class="bas-falha"><b>Carregando…</b></div>';
   if (modoBasico()) { try { return basicoHtml(); } catch (e) { console.error(e); S.basPilha = []; S.basAba = 'inicio'; return `<div class="bas-falha"><b>Algo não carregou direito</b><p>Seus dados estão salvos. Toque para voltar ao Início.</p><small style="opacity:.45;font-size:11px">${esc(String((e && e.message) || e).slice(0, 140))}</small><button class="btn primary lg" data-act="bas-aba" data-v="inicio">Voltar ao Início</button></div>`; } }
   if (!S.plan) return emptyState();
-  if (SA_VISTA[S.view]) { // SaaS no jeito do App: a aba é a tela do App num layout largo; telas internas abrem na folha ao lado
-    let corpo; try { corpo = SA_VISTA[S.view](); } catch (e) { console.error(e); corpo = '<div class="bas-falha"><b>Algo não carregou direito</b></div>'; }
-    const t = basTopoPilha(); const f = t && BAS_TELAS[t.t];
-    const av = basAvisosNovos(); const fab = `<button class="bas-ia-fab sa-fab" data-act="bas-ia-fab" aria-label="Cifrão Advisor${av ? `: ${av} avisos novos` : ''}">${BAS_FAB_VAGA}<span class="cifrao" data-volume aria-hidden="true"></span><span class="bas-ia-fab-bg" aria-hidden="true"></span></button>`;
-    return `${fab}<div class="bas sa" data-aba="${SA_ABA[S.view]}" data-sa="${S.view}">${corpo}</div>${f ? `<div class="sa-veu" data-act="bas-voltar" aria-hidden="true"></div><div class="bas bas-tela sa-folha" data-t="${t.t}" role="dialog" aria-modal="true">${f(t)}</div>` : ''}`;
-  }
-  if (PAT_ABAS.includes(S.view)) { S.patUlt = S.view; return patAbasHtml() + viewHtmlAba(); }
-  return viewHtmlAba();
-}
-// abas do SaaS desenhadas pelas telas do App (mesmos cálculos e ações); Relatório e Clientes seguem as telas do assessor
-const SA_ABA = { geral: 'inicio', despesas: 'gastos', rendas: 'gastos', inv: 'investir', pro: 'investir', cart: 'investir', futuro: 'investir', perfil: 'perfil' };
-// atalhos do Hoje em pílulas brancas sobre o azul (como Add money / Send da referência)
-const saAcoes = () => `<div class="sa-acoes"><button class="sa-pl" ${basIr('gasto')}>${I.plus}Novo gasto</button><button class="sa-pl" ${basIr('entrada')}>${I_ENTRADA}Nova entrada</button><button class="sa-pl" ${basIrInv()}>${I_APLICAR}Investir</button><button class="sa-pl" ${basIr('sonho-novo')}>${I_META}Novo sonho</button></div>`;
-const SA_VISTA = { geral: () => saInicio(), despesas: () => saGastos(), inv: () => saPatrimonio(), pro: () => saPatrimonio(), cart: () => saPatrimonio(), perfil: () => basPerfil() };
-const SA_NOME = { geral: 'Início', despesas: 'Gastos', inv: 'Patrimônio', pro: 'Patrimônio', cart: 'Patrimônio' };
-// Patrimônio: Aportes, Proventos, Carteira e Relatório são abas internas de uma área só (cada uma continua sendo a tela de antes)
-const PAT_ABAS = ['inv', 'pro', 'cart', 'relatorio'];
-function patAbasHtml() {
-  const its = navItems().filter((i) => PAT_ABAS.includes(i[0])); if (its.length < 2) return '';
-  return `<nav class="pat-abas" aria-label="Patrimônio">${its.map(([k, l]) => `<button data-act="nav" data-view="${k}"${S.view === k ? ' aria-current="page"' : ''}>${esc(l)}</button>`).join('')}</nav>`;
+  let corpo; try { corpo = viewHtmlAba(); } catch (e) { console.error(e); corpo = '<div class="bas-falha"><b>Algo não carregou direito</b></div>'; }
+  return corpo + saFolhaHtml(); // o Cifrão no canto e a folha ao lado com as telas de gasto, entrada, investimento... (saas.js)
 }
 function viewHtmlAba() {
   switch (S.view) {
@@ -74,6 +57,7 @@ function viewHtmlAba() {
     case 'relatorio': return viewRelatorio();
     case 'clientes': return viewClientes();
     case 'futuro': return viewFuturo();
+    case 'perfil': return saPerfil();
     default: return viewGeral();
   }
 }
@@ -94,7 +78,7 @@ function renderTela(opts) {
   S.C = S.plan && S.profile ? E.compute(S.plan, planCtx()) : null; if (S.C) patrimonioDaCarteira(S.C);
   hideTip();
   $('#view').classList.toggle('tela-nova', !same); // a entrada anima só na troca de tela
-  if (scr === 'app') { renderSide(); $('#view').innerHTML = viewHtml(); const ht = $('#view .htools'); const velho = $('#topo .htools'); if (velho) velho.remove(); const tr = $('#topo .topo-r'); if (ht && tr) tr.prepend(ht); if (tr) document.documentElement.style.setProperty('--topo-w', tr.offsetWidth + 'px'); } // olho, globo e período na linha da busca e do perfil; --topo-w reserva o espaço ao lado do título
+  if (scr === 'app') { renderSide(); $('#view').innerHTML = viewHtml(); const ht = $('#view .htools'); const velho = $('#topo .htools'); if (velho) velho.remove(); const tr = $('#topo .topo-r'); if (ht && tr) tr.prepend(ht); const per = ht && ht.querySelector('.year'); const cab = $('#view .page-h .acts, #view .welcome'); if (per && cab) { if (cab.matches('.acts')) cab.prepend(per); else cab.append(per); } /* o período é da página: fica ao lado do título */ if (tr) document.documentElement.style.setProperty('--topo-w', tr.offsetWidth + 'px'); } // olho, globo e período na linha da busca e do perfil; --topo-w reserva o espaço ao lado do título
   else {
     $('#side').innerHTML = ''; $('#tabbar').innerHTML = '';
     const h = { landing: () => (bvMostra() ? bvHtml() : landingHtml()), auth: authHtml, onboarding: onboardingHtml, checkout: checkoutHtml }[scr];
@@ -106,6 +90,7 @@ function renderTela(opts) {
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
   if (scr === 'app' && typeof chegaSync === 'function') chegaSync(); // aviso no alto do App, pouco depois de entrar
   if (typeof trilhaSync === 'function') trilhaSync(); cotAtualizar(); document.documentElement.toggleAttribute('data-facil', !!(S.profile && S.profile.prefs && S.profile.prefs.cf && S.profile.prefs.cf.facil)); /* leitura fácil: vale no App e no computador */
+  if (typeof sxConvites === 'function') sxConvites(); // Investidor no computador: os convites da Assessoria
   if (typeof ofrAppSync === 'function') ofrAppSync(); // sem plano: o Início travado
   if (typeof pfSync === 'function') pfSync(); // Perfil: quem indicou e a trava do site
   if (typeof testeBtn === 'function') testeBtn(); // painel de teste (demonstração e consultor)
@@ -118,7 +103,7 @@ function renderTela(opts) {
   if (S.pendingFocus) { const c = findCell(S.pendingFocus.ri, S.pendingFocus.m); if (c) c.focus(); S.pendingFocus = null; }
   const ad = $('#admin'); if (S.adminOpen && ad && ad.open) { const ae = document.activeElement; if (!(ae && ad.contains(ae) && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))) renderAdmin(); }
 }
-function drawAll() { if (S.screen === 'onboarding') return onbLigar(); if (ONB) onbSome(); if (S.screen === 'landing') { if (bvMostra()) bvLigar(); else drawLanding(); } else if (S.screen === 'app') { if (modoBasico() || (SA_VISTA[S.view] && !basTelaPequena())) { basDesenhar(); if (!modoBasico()) basIaFabLigar(); return; } if (typeof basTelaPequena === 'function' && basTelaPequena()) return; drawDashboard(); drawLedger(); drawAssets(); drawRelatorio(); } }
+function drawAll() { if (S.screen === 'onboarding') return onbLigar(); if (ONB) onbSome(); if (S.screen === 'landing') { if (bvMostra()) bvLigar(); else drawLanding(); } else if (S.screen === 'app') { if (modoBasico()) { basDesenhar(); return; } if (typeof basTelaPequena === 'function' && basTelaPequena()) return; drawDashboard(); drawLedger(); drawAssets(); drawRelatorio(); saDesenhar(); } }
 function renderLater() { S.stale = true; clearTimeout(S.staleT); S.staleT = setTimeout(() => { if (S.stale) { S.stale = false; render(); } }, 450); }
 
 /* ---------- eventos ---------- */
@@ -129,7 +114,7 @@ function onClick(e) {
   if (S.notifOpen && !(tgt.closest && tgt.closest('.notif'))) { S.notifOpen = false; notifRefresh(); }
   if (S.maisOpen && !(tgt.closest && (tgt.closest('.sheet') || tgt.closest('[data-act="mais-toggle"]')))) { S.maisOpen = false; render(); }
   const ed = tgt.closest && tgt.closest('.ed');
-  if (ed && !ed.classList.contains('editing') && famFiltro()) { toast('Para editar a planilha, volte para Todos no alto da tela.'); return; } // a planilha filtrada não tem as mesmas linhas da gravada
+  if (ed && !ed.classList.contains('editing') && famFiltro().length) { toast('Para editar a planilha, volte para Todos no alto da tela.'); return; } // a planilha filtrada não tem as mesmas linhas da gravada
   if (ed && !ed.classList.contains('editing')) {
     let el = ed; if (S.stale) { const ri = +ed.dataset.ri; const m = +ed.dataset.m; S.stale = false; render(); el = findCell(ri, m); }
     if (el) startEdit(el); return;
@@ -355,7 +340,8 @@ function telaTroca(fn, tipo) {
   const sels = ['.nav .nav-ind', '.per-seg .seg-ind']; const antes = sels.map((q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; });
   h.dataset.vt = tipo;
   const t = document.startViewTransition(() => { fn(); sels.forEach((q, k) => { const a = antes[k]; const e = document.querySelector(q); if (!a || !e) return; const b = e.getBoundingClientRect(); if (!b.width || (a.left === b.left && a.top === b.top && a.width === b.width)) return;
-    e.animate([{ transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})` }, { transform: 'none' }], { duration: 440, easing: 'cubic-bezier(.3, 1.25, .5, 1)' }); }); });
+    const v = Math.abs(a.top - b.top) > Math.abs(a.left - b.left); const cobre = v ? { top: `${Math.min(a.top - b.top, 0)}px`, bottom: `${Math.min(b.bottom - a.bottom, 0)}px` } : { left: `${Math.min(a.left - b.left, 0)}px`, right: `${Math.min(b.right - a.right, 0)}px` }; const ini = { top: `${a.top - b.top}px`, bottom: `${b.bottom - a.bottom}px`, left: `${a.left - b.left}px`, right: `${b.right - a.right}px` };
+    e.animate([ini, { ...{ top: 0, bottom: 0, left: 0, right: 0 }, ...cobre, offset: 0.42, easing: 'cubic-bezier(.2, 1.3, .4, 1)' }, { top: 0, bottom: 0, left: 0, right: 0 }], { duration: 520, easing: 'cubic-bezier(.4, 0, .6, 1)' }); }); });
   t.finished.finally(() => { delete h.dataset.vt; });
 }
 function navPara(v) { closeModal(); S.view = v; S.stale = false; S.maisOpen = false; S.notifOpen = false; closeAdmin(); render(); }
@@ -384,14 +370,8 @@ function topoBuscaDesenhar(inp) {
     + `<li><button type="button" class="busca-it tb-ia${TB.achados.length ? '' : ' on'}" data-act="topo-busca-ia" role="option"><span><b>Perguntar ao assistente</b><small>${esc(inp.value.trim())}</small></span><em>Enter</em></button></li>`;
 }
 function topoBuscaFechar(inp) { if (inp) inp.value = ''; const ul = document.querySelector('.tb-res'); if (ul) ul.remove(); TB.achados = []; const b = document.querySelector('.topo-ic.buscando'); if (b) b.classList.remove('buscando'); }
-// tocar no campo abre o painel do assistente como antes (abertura, Dúvidas, Avisos) sem tirar o cursor do campo: o painel entra ao lado, sem redesenhar o campo
-function topoBuscaAbrirPainel(inp) {
-  if (S.notifOpen) return; const n = inp.closest('.notif'); if (!n) return; basSom('ia-abre');
-  S.notifOpen = true; S.notifAnim = true; n.insertAdjacentHTML('beforeend', iaPainelHtml(S.notifs || notifLista())); S.notifAnim = false;
-  const b = n.querySelector('.ia-btn'); if (b) b.setAttribute('aria-expanded', 'true'); if (typeof iaDvLigar === 'function') iaDvLigar();
-}
 function topoBuscaIr(i) { const x = TB.achados[i]; topoBuscaFechar(topoCampo()); if (x) x.go(); }
-function topoBuscaIa() { const inp = topoCampo(); const q = inp ? inp.value.trim() : ''; topoBuscaFechar(inp); if (!q) return; S.notifOpen = true; S.iaAba = 'conversa'; S.iaComecou = true; S.notifAnim = true; notifRefresh(); iaEnviar(q); }
+function topoBuscaIa() { const inp = topoCampo(); const q = inp ? inp.value.trim() : ''; topoBuscaFechar(inp); if (inp) inp.blur(); if (q) saPergunta(q); }
 function topoBuscaTecla(e) {
   const inp = e.target; const n = TB.achados.length;
   if (e.key === 'Escape') { e.preventDefault(); topoBuscaFechar(inp); inp.blur(); if (S.notifOpen) { S.notifOpen = false; notifRefresh(); } return true; }
@@ -443,7 +423,6 @@ const graficoRO = 'ResizeObserver' in window ? new ResizeObserver((es) => {
 function observarGraficos() { if (!graficoRO) return; graficoRO.disconnect(); document.querySelectorAll('#view .chart').forEach((c) => graficoRO.observe(c)); }
 function bind() {
   document.addEventListener('click', onClick); document.addEventListener('change', onChange); document.addEventListener('input', onInput);
-  document.addEventListener('focusin', (e) => { if (e.target.matches && e.target.matches('[data-ia-busca]')) topoBuscaAbrirPainel(e.target); });
   document.addEventListener('focusout', (e) => { if (e.target.matches && e.target.matches('[data-ia-busca]')) setTimeout(() => { if (document.activeElement !== e.target) topoBuscaFechar(); }, 150); });
   document.addEventListener('keydown', onKey); document.addEventListener('submit', onSubmit);
   infoIniciar(); painelDnD(); wgGestos(); // botão "i": descrições ficam atrás de um ícone ao lado do título

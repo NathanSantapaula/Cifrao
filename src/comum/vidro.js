@@ -11,9 +11,9 @@
   const BOTAO = 'button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   const PILULA = '.bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
-  const ABAS = '.seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
+  const ABAS = '.seg, .per-seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
-  const FORA = '.bas-cf-sw, .wg-sw, .bas-aba, .bas-tabs button, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"], [data-act="fam-cor"]';
+  const FORA = '.bh-b, #topo :is(.topo-m, .topo-eu), .topo-ic button, .sa-fab, .sx-ia-f button, .bas-cf-sw, .wg-sw, .bas-aba, .bas-tabs button, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"], [data-act="fam-cor"]';
   function redondo(el) {
     const l = el.offsetWidth, a = el.offsetHeight;
     if (el.matches(PILULA)) return l > 0;
@@ -41,9 +41,9 @@
     const icone = (c.color.match(/[\d.]+/g) || []).slice(0, 3), escuro = icone.every((v) => +v < 110);
     // página clara fora do topo colorido (ícone na cor de destaque sobre o cartão branco): vidro branco também, senão vira uma bolha cinza apagada
     // ícone branco = tela escura mesmo no tema claro (avisos): em vidro branco ele sumia
-    const claro = !icone.every((v) => +v > 230) && !el.closest('.bas-gt-bg, .bas-noite') && (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v > 200);
+    const claro = !icone.every((v) => +v > 230) && !el.closest('.bas-gt-bg, .bas-noite, #topo') && (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v > 200);
     // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos; except: o Cifrão se mexe sem parar, a cópia dele no vidro ficaria sempre atrasada; e o gráfico do patrimônio atrapalhava ler a pílula em cima dele
-    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro || claro ? 0.75 : el.closest('.bas-gt-bg, .bas-noite') ? 0.04 : 0.14, /* no topo colorido, quase sem tinta: a de sempre é cinza e apagava o azul */ backdrop: '.bas-gt-bg, .bas-noite', optics: { mirror: 0 }, except: el.closest('.bas-topo, .bas-nav') ? '.bas-noite > *, .bas-gt-bg > *' /* só o azul fica atrás destes: a cópia nem percorre o resto do topo */ : '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
+    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro || claro ? 0.75 : el.closest('.bas-gt-bg, .bas-noite, #topo') ? 0.04 : 0.14, /* no topo colorido, quase sem tinta: a de sempre é cinza e apagava o azul */ backdrop: '.bas-gt-bg, .bas-noite, #topo', optics: { mirror: 0 }, except: el.closest('#topo') ? '#topo > *' : el.closest('.bas-topo, .bas-nav') ? '.bas-noite > *, .bas-gt-bg > *' /* só o azul fica atrás destes: a cópia nem percorre o resto do topo */ : '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
   }
   // com WebGL2 os interruptores são de vidro (chave.ts): o desenho do CSS some já, e não só quando o vidro fica pronto; senão ele piscava a cada tela refeita (a troca de tema)
   try { if (window.LiquidGlass && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lg-chave'); } catch (e) { /* sem WebGL2: fica o CSS */ }
