@@ -126,7 +126,8 @@ const VOZ = {
   },
 };
 // a antiga voz Executivo ('formal') passou a ser Direto
-const tomAtual = () => { const v = typeof S !== 'undefined' && S.profile && S.profile.prefs ? S.profile.prefs.voz : null; return v === 'formal' ? 'direto' : VOZ[v] ? v : 'consultivo'; };
+// (o Nathan tirou a escolha da voz em 25/12/2026: o app fala de um jeito só, e o que muda no Cifrão são os olhos e as peças)
+const tomAtual = () => 'consultivo';
 // card do objetivo: Consultivo com a foto, Direto sem foto (vidro azul-noite limpo), Acolhedor com o objeto 3D (obj3d.js)
 const VISUAL_VOZ = { consultivo: 'foto', direto: 'limpo', acolhedor: '3d', parceiro: '3d' };
 const visualAtual = () => VISUAL_VOZ[tomAtual()] || 'foto';
@@ -135,11 +136,12 @@ function voz(chave, vars) {
   return t.replace(/\{(\w+)\}/g, (_, k) => (vars && vars[k] != null ? vars[k] : ''));
 }
 // Seu Cifrão: os acessórios (iguais em toda personalidade) viram html[data-cif-*], que o cifrao.js lê
-const CIF_PADRAO = { chapeu: '', gravata: '', orbita: '' };
-const cifOpcoes = () => Object.assign({}, CIF_PADRAO, (typeof S !== 'undefined' && S.profile && S.profile.prefs && S.profile.prefs.cif) || {});
+const CIF_PADRAO = { olhos: '', chapeu: '', gravata: '', orbita: '' };
+// quem tinha escolhido outra personalidade continua com o rosto dela até trocar os olhos
+const CIF_ROSTO = { direto: 'pilula', formal: 'pilula', acolhedor: 'fofo', parceiro: 'liso' };
+const cifOpcoes = () => { const p = (typeof S !== 'undefined' && S.profile && S.profile.prefs) || {}; return Object.assign({}, CIF_PADRAO, { olhos: CIF_ROSTO[p.voz] || '' }, p.cif || {}); };
 function cifAplicar() {
   const d = document.documentElement.dataset, o = cifOpcoes();
-  d.cifPerso = typeof S !== 'undefined' && S.profile ? tomAtual() : 'consultivo';
   for (const k of Object.keys(CIF_PADRAO)) d['cif' + k[0].toUpperCase() + k.slice(1)] = o[k];
   if (window.Cifrao && window.Cifrao.reler) window.Cifrao.reler();
 }
@@ -188,7 +190,6 @@ function aparenciaTroca(fn) {
   t.ready.then(() => { h.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 780, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' }); }).catch(() => {});
   t.finished.finally(() => h.classList.remove('vt-ap'));
 }
-function definirVoz(v) { if (!S.profile || !VOZ[v]) return; S.profile.prefs.voz = v; touch('profile'); cifAplicar(); render(); if (S.adminOpen) renderAdmin(); toast('Personalidade: ' + VOZES[v].nome + '.'); }
 function prefsHtml() {
   const p = S.profile.prefs; const auto = p.tema === 'auto'; const escolhido = auto ? p.manual || null : p.tema; const k = temaCustom();
   const amostra = (id) => `<span class="ap-sw" aria-hidden="true">${(id === 'custom' ? [k.base === 'oled' ? '#000000' : '#F5F6F9', k.cor] : TEMAS[id].sw).map((c) => `<i style="background:${c}"></i>`).join('')}</span>`;
@@ -203,10 +204,8 @@ function prefsHtml() {
   const custom = `<div class="ap-custom"><div class="ap-linha"><span>Cor de destaque</span><div class="ap-rodabox"><div class="ap-roda" data-act="tema-roda" role="group" aria-label="Roda de cores">${cores}${marca}</div>
       <div class="ap-roda-t"><b>${escolhido !== 'custom' ? 'Escolha uma cor' : pre ? pre[1] : 'Cor própria'}</b><small>Em volta da roda muda o tom; do centro para a borda, a intensidade. Toque em qualquer ponto.</small><span class="ap-roda-o">${livre}<small>Outra cor</small></span></div></div></div>
     ${escolhido === 'custom' ? `<div class="ap-linha"><span>Fundo${auto ? ' <small>(segue o aparelho)</small>' : ''}</span><div class="seg" role="group" aria-label="Fundo do tema personalizado">${fundo}</div></div>` : ''}</div>`;
-  const vozes = Object.keys(VOZES).map((v) => `<button class="ap-voz" data-act="voz" data-voz="${v}" aria-pressed="${tomAtual() === v}"><b>${VOZES[v].nome}</b><small>${VOZES[v].desc}</small></button>`).join('');
   // dentro da página "Personalizar o painel" (admin.js): cada uma vira um título com setinha (admAcordeao)
   return `<section class="dr-sec"><h3>Aparência</h3>
       <label class="ap-auto"><span><b>Automático</b><small>Claro de dia, escuro à noite, como o aparelho.</small></span><span class="wg-sw"><input type="checkbox" data-tema-auto ${auto ? 'checked' : ''} aria-label="Tema automático"><span></span></span></label>
-      <div class="ap-ops" role="group" aria-label="Tema">${opcoes}</div>${custom}</section>
-    <section class="dr-sec"><h3>Voz do painel</h3><div class="ap-vozes">${vozes}</div></section>`;
+      <div class="ap-ops" role="group" aria-label="Tema">${opcoes}</div>${custom}</section>`;
 }

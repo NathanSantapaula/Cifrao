@@ -60,7 +60,7 @@ const famFiltroNome = () => famFiltro().map((id) => famPrim(famMembro(id))).join
 function famFiltroHtml() {
   if (!famAtiva()) return ''; const f = famFiltro();
   const b = (m) => { const on = f.includes(m.id); return `<button type="button" class="fam-fp${on ? ' on' : ''}" data-act="fam-filtro" data-v="${m.id}" aria-pressed="${on}" style="--fc:${esc(m.cor)}">${famAv(m)}<small>${esc(famPrim(m))}</small></button>`; };
-  return `<div class="fam-fsel"><div class="fam-fsel-h"><b>De quem</b><button type="button" class="fam-fsel-t${f.length ? '' : ' on'}" data-act="fam-filtro" data-v="" aria-pressed="${!f.length}">Todos</button></div>
+  return `<div class="fam-fsel${f.length ? ' some' : ''}"><div class="fam-fsel-h"><b>De quem</b><button type="button" class="fam-fsel-t${f.length ? '' : ' on'}" data-act="fam-filtro" data-v="" aria-pressed="${!f.length}">Todos</button></div>
     <div class="fam-fsel-l" role="group" aria-label="Ver de quem">${famMembros().map(b).join('')}</div>
     <p class="fam-fsel-d">${f.length ? `Mostrando só ${esc(famFiltroNome())}. Toque em mais pessoas para somar.` : 'Toque numa ou mais pessoas para ver só o que é delas.'}</p></div>`;
 }
@@ -312,7 +312,7 @@ function famConfirmaTirar(m, o, ok) {
 }
 function famAcao(act, ds) {
   if (!/^fam-/.test(act)) return false;
-  if (act === 'fam-filtro') { const v = ds.v || ''; const f = famFiltro(); S.pessoas = !v ? [] : f.includes(v) ? f.filter((x) => x !== v) : f.concat(v); render(); if (typeof basPeriodoRepinta === 'function') basPeriodoRepinta(); return true; }
+  if (act === 'fam-filtro') { const v = ds.v || ''; const f = famFiltro(); S.pessoas = !v ? [] : f.includes(v) ? f.filter((x) => x !== v) : f.concat(v); if (document.querySelector('.bas-filt')) { basSom('toque'); basFiltroRepinta(); return true; } render(); if (typeof basPeriodoRepinta === 'function') basPeriodoRepinta(); return true; }
   if (act === 'fam-pessoa') { S.pessoas = ds.v ? [ds.v] : []; render(); return true; }
   if (act === 'fam-convidar') { famConvidar(); return true; }
   if (act === 'fam-aba') { S.famJ = Object.assign(S.famJ || {}, { aba: ds.v, tocou: true, erro: '' }); famRepinta(); return true; }

@@ -91,8 +91,7 @@ function basPerfil() {
     pfLi(basIr('config-not'), PF_IC.notif, 'Notificações', c.push ? pfQtd(Object.values(c.avisos).filter(Boolean).length, 'aviso ligado', 'avisos ligados') : 'Pausadas'),
     pfLi(basIr('config-id'), PF_IC.idioma, 'Idioma', null, `<span class="pp-val" translate="no">${esc(((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1]).replace(/\s*\(.*\)/, ''))}</span>${PF_CHEV}`),
     pfLi('', PF_IC.sons, 'Sons', 'Ao salvar, investir, conquistar e nos avisos', sw('bas-sons', p.prefs.sons !== false, 'Sons')),
-    pfLi('', PF_IC.beta, 'Recursos beta', 'Teste novidades antes de todo mundo', sw('pf-beta', !!p.prefs.beta, 'Recursos beta')),
-    basEscolhe() ? pfLi('', PF_IC.icone, 'Versão do Cifrão', `${BAS_NOMES.basico} no celular · ${BAS_NOMES.completo} no computador`, '') + `<li class="pp-troca">${basTrocaHtml()}</li>` : ''
+    pfLi('', PF_IC.beta, 'Recursos beta', 'Teste novidades antes de todo mundo', sw('pf-beta', !!p.prefs.beta, 'Recursos beta'))
   ]);
   // 3. Segurança e Assinatura
   const T = travaCfg(); const tg = tgAtivo(); const pago = planoAtual() !== 'gratis' && !tg; const ped = pendente();
@@ -143,7 +142,7 @@ const pfIndLink = () => `${CFG.siteUrl || location.origin + location.pathname}?i
 // Personalização: quatro cartões com a prévia de verdade de cada escolha (o Cifrão, a barra, as cores e o ícone)
 function basTelaPerso() {
   const c = basCf(); const noite = basEscuro(); const ic = (BAS_ICONES.find((x) => x.id === (S.basIcone || '')) || BAS_ICONES[0]);
-  const n = basAbas().length; const v = tomAtual ? tomAtual() : '';
+  const n = basAbas().length;
   const tile = (attrs, prev, nome, sub, cls) => `<button type="button" class="card pp-pz${cls ? ' ' + cls : ''}" ${attrs}><span class="pp-pz-pv" aria-hidden="true">${prev}</span><span class="pp-pz-t"><b>${nome}</b><small>${sub}</small></span></button>`;
   const cif = `<span class="pp-pz-cif">${BAS_IC_CIF}</span><i class="pp-pz-brilho"></i>`;
   const barra = `<span class="pp-pz-bar">${Array.from({ length: n }, (_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}${basMeio() ? '<b></b>' : ''}</span>`;

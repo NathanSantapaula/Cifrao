@@ -5,9 +5,9 @@ let TOUR = null;
 const TOUR_PASSOS = [
   { t: 'Bem-vindo ao seu painel', d: 'Em menos de um minuto mostramos o essencial. Dá para pular quando quiser.' },
   { s: '[data-act="nav"][data-view="geral"]', t: 'Visão geral', d: 'O resumo do seu dinheiro: patrimônio, quanto sobrou no mês e seus objetivos.' },
-  { s: '[data-act="nav"][data-view="despesas"]', t: 'Gastos', d: 'Registre o que gasta e veja para onde foi o dinheiro. Também dá para importar o extrato do banco.' },
+  { s: '#side [data-area="dinheiro"], [data-act="nav"][data-view="despesas"]', t: 'Dinheiro', d: 'Aqui moram Entradas e Gastos: pare o mouse e escolha a página. Registre o que gasta e veja para onde foi o dinheiro. Também dá para importar o extrato do banco.' },
   { s: '[data-act="nav"][data-view="rendas"]', t: 'Entradas', d: 'Salário e o que mais entrar. A sobra entre entradas e gastos é o que dá para investir.' },
-  { s: '[data-act="nav"][data-view="inv"]', t: 'Investimentos', d: 'Quanto você aportou no mês e quanto ainda dá para investir.' },
+  { s: '#side [data-area="investir"], [data-act="nav"][data-view="inv"]', t: 'Investir', d: 'Investimentos, Proventos e Carteira ficam aqui. Quanto você aportou no mês e quanto ainda dá para investir.' },
   { s: '[data-act="nav"][data-view="cart"]', t: 'Carteira', d: 'Como seus investimentos estão divididos e o que aportar para equilibrar.' },
   { s: '.per-pill, .year-pill', t: 'Período', d: 'Escolha o ano e os meses. Os números da tela acompanham a escolha.' },
   { s: '.olho:not(.topo-av)', t: 'Esconder valores', d: 'Em público? Toque no olho e os valores em reais ficam ocultos.' },

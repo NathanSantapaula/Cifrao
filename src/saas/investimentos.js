@@ -19,7 +19,8 @@ function assetRows(nodes, kind, field, flt, depth) {
 function groupKeys(nodes, out) { for (const n of nodes) if (!n.leaf) { out.push(n.key); groupKeys(n.children, out); } return out; }
 
 /* ---------- Investimentos e Proventos: painel de estudo + planilha recolhível ---------- */
-const corClasse = (K, nome) => PAL[Math.max(0, K.classes.findIndex((c) => c.classe === nome)) % 6]; // a cor é da classe, não da posição na lista
+const CLS_MAX = 5; // cinco classes têm cor própria (as maiores); da sexta em diante é tudo cinza, e a composição junta em "Outras"
+const corClasse = (K, nome) => { const i = K.classes.findIndex((c) => c.classe === nome); return PAL[K.classes.length > 6 && i >= CLS_MAX ? 5 : Math.max(0, i) % 6]; }; // a cor é da classe, não da posição na lista
 const PAL = ['var(--c1)', 'var(--c2)', 'var(--c3)', 'var(--c4)', 'var(--c5)', 'var(--c6)'];
 const mesesDecorridos =() => (S.year === NOW_Y ? NOW_M + 1 : 12);
 function analiseAtual() {
@@ -122,12 +123,12 @@ function painelInvest(A) {
 /* Calendário de proventos: todos os pagadores (antes eram só os 10 maiores). Quanto mais forte o quadrado, maior o valor.
    Tocar num quadrado mostra o valor num balão sobre ele (provCalSel), sem render() e sem mudar o tamanho do widget. */
 const provCor = (p) => (p.tipo === 'RENDA FIXA' ? 'var(--c3)' : 'var(--c1)'); // dividendos na cor principal (no azul, moedas brancas), renda fixa no ciano
-function provCalHtml(pv) {
-  const ps = pv.pagadores; const max = Math.max(1, ...ps.flatMap((p) => p.pr));
+function provCalHtml(pv, tudo) {
+  const todos = pv.pagadores; const ps = tudo ? todos : todos.slice(0, 8); VT.calendario = () => ['Calendário de pagamentos', provCalHtml(pv, true)]; const max = Math.max(1, ...ps.flatMap((p) => p.pr));
   return `<div class="pcal"><div class="heat" role="table" aria-label="Calendário de proventos por ativo"><div class="heat-r heat-h" role="row"><span role="columnheader"></span>${MES.map((m) => `<span role="columnheader">${m[0]}</span>`).join('')}<span class="heat-t" role="columnheader">Total</span></div>
     ${ps.map((p) => `<div class="heat-r" role="row" style="--cor:${provCor(p)}"><span class="heat-n" role="rowheader" title="${esc(p.nome)}">${esc(p.nome)}</span>${p.pr.map((v, m) => { const t = `${esc(p.nome)} · ${MES[m]}: ${v > 0 ? brl(v) : 'sem pagamento'}`;
       return `<span role="cell" class="heat-c${v > 0 ? ' on' : ''}" data-act="prov-cel" data-t="${t}" aria-label="${t}" style="--a:${v > 0 ? (0.25 + 0.75 * (v / max)).toFixed(2) : 0}"></span>`; }).join('')}<b class="heat-t" role="cell">${brl0(E.sum(p.pr))}</b></div>`).join('')}
-  </div></div><p class="cap">Toque num quadrado para ver o valor. Quanto mais forte, maior o valor. FIIs costumam pagar todo mês; ações concentram em poucos meses.</p>`;
+  </div></div><p class="cap">Toque num quadrado para ver o valor. Quanto mais forte, maior o valor. FIIs costumam pagar todo mês; ações concentram em poucos meses.</p>${ps.length < todos.length ? vtBotao('calendario', `Ver os ${todos.length} pagadores`) : ''}`;
 }
 function provCalSel(el) {
   const box = el.closest('.pcal'); const velho = box.querySelector('.heat-c.sel'); const tip = box.querySelector('.pcal-tip'); if (tip) tip.remove();
@@ -238,6 +239,7 @@ const semAlvoMsg = '<p class="empty-s">Aparece quando houver alvos definidos.</p
 function cartAnalise(filtro) {
   let M = cartModel(); if (filtro) { const items = M.items.filter((i) => filtro(i.a)); M = Object.assign({}, M, { items, total: items.reduce((t, i) => t + (+i.valor || 0), 0), sumAlvo: items.reduce((t, i) => t + (+i.alvo || 0), 0) }); } // filtro por instituição (tela da carteira)
   const K = E.analiseCarteira({ aporte: M.aporte, itens: M.items.map((i) => ({ nome: i.a.nome, classe: i.a.classe, tipo: i.a.tipo, alvo: i.alvo, valor: i.valor, preco: i.preco, k: i.k, auto: i.auto })) });
+  K.classes.sort((a, b) => b.valor - a.valor); // da maior para a menor, em toda tela
   return { M, K };
 }
 const barraCart = (hoje, depois, alvo, mx, cor) => `<span class="cart-m" aria-hidden="true"><i class="d" style="width:${((depois / mx) * 100).toFixed(1)}%${cor ? ';background:' + cor : ''}"></i><i class="h" style="width:${((hoje / mx) * 100).toFixed(1)}%"></i><b style="left:${((alvo / mx) * 100).toFixed(1)}%"></b></span>`;
@@ -301,34 +303,41 @@ function cartComposicaoHtml(K, mini) { // mini: versão compacta da Visão geral
       li: `${fmtPct(cls.valor > 0 ? (i.v / cls.valor) * 100 : 0)}`, liSub: temAlvo ? `${fmtPct(i.pctAtual)} da carteira · alvo ${fmtPct(i.pctAlvo)}` : `${fmtPct(i.pctAtual)} da carteira` }));
   } else {
     fatias = K.classes.map((c, n) => { const d = c.atual - c.alvo;
-      return { nome: c.classe, valor: c.valor, pct: c.atual, cor: PAL[n % 6], li: fmtPct(c.atual), liSub: temAlvo ? `alvo ${fmtPct(c.alvo)}` : '',
+      return { nome: c.classe, valor: c.valor, pct: c.atual, cor: corClasse(K, c.classe), li: fmtPct(c.atual), liSub: temAlvo ? alvoTxt(c.alvo) : '',
         sub: temAlvo ? `${fmtPct(c.atual)} hoje · ${fmtPct(c.alvo)} alvo${Math.abs(d) >= 0.05 ? ` (${fmtPpS(d)})` : ''}` : `${fmtPct(c.atual)} da carteira` }; });
   }
+  if (!cls && fatias.length > 6) { const fora = fatias.slice(CLS_MAX); const soma = (f) => E.r2(fora.reduce((t, x) => t + f(x), 0)); VT.classes = () => ['Composição da carteira', vtLista(K.classes.map((c) => ({ n: c.classe, v: brl0(c.valor), p: c.atual / 100, cor: corClasse(K, c.classe), s: temAlvo ? alvoTxt(c.alvo) : '' })))];
+    fatias = fatias.slice(0, CLS_MAX).concat({ nome: `Outras ${fora.length} classes`, valor: soma((x) => x.valor), pct: soma((x) => x.pct), cor: PAL[5], li: fmtPct(soma((x) => x.pct)), liSub: '', sub: fora.map((x) => x.nome).join(', '), resto: true }); }
+  if (cls && fatias.length > 7) { const fora = fatias.slice(6); const soma = (f) => E.r2(fora.reduce((t, x) => t + f(x), 0)); VT.classes = () => [cls.classe, vtLista(K.itens.filter((i) => i.classe === cls.classe && i.v > 0).sort((x, y) => y.v - x.v).map((i) => ({ n: i.nome, v: brl0(i.v), p: i.v / cls.valor, cor: corClasse(K, cls.classe), a: `data-act="cot-abrir" data-v="${esc(i.nome)}"` }))), true];
+    fatias = fatias.slice(0, 6).concat({ nome: `Outros ${fora.length} ativos`, valor: soma((x) => x.valor), pct: soma((x) => x.pct), cor: PAL[5], li: fmtPct(soma((x) => x.pct)), liSub: '', sub: `${fora.length} ativos menores`, resto: true }); }
   CMP_SEGS = fatias;
-  const C = 2 * Math.PI * 76; let ac = 0; const gap = fatias.filter((f) => f.pct > 0.3).length > 1 ? 3.5 : 0;
-  const segs = fatias.map((f, n) => { const l = (f.pct / 100) * C; const out = l > 0.5 ? `<circle class="cmp-seg" data-cseg="${n}" r="76" cx="100" cy="100" stroke="${f.cor}" stroke-dasharray="${Math.max(0.01, l - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-ac).toFixed(2)}" style="--i:${n};--bc:${f.cor}"><title>${esc(f.nome)}</title></circle><circle class="cmp-vol" r="76" cx="100" cy="100" stroke="url(#cmpv${mini ? 'm' : ''})" stroke-dasharray="${Math.max(0.01, l - gap).toFixed(2)} ${C.toFixed(2)}" stroke-dashoffset="${(-ac).toFixed(2)}" data-cseg="${n}"/>` : ''; ac += l; return out; }).join('');
+  // um anel só, fatiado em cortes retos e com vão igual, com o Cifrão no meio (o mesmo da página inicial do App); a porcentagem mora na própria fatia
+  const pt = (r, a) => `${(100 + r * Math.cos(a)).toFixed(2)} ${(100 + r * Math.sin(a)).toFixed(2)}`; const Q = 3; const RE = 98 - Q; const RI = 53 + Q; const vao = 1.6 + Q; let ang = -Math.PI / 2; const vivas = fatias.filter((f) => f.pct > 0.05).length;
+  const segs = fatias.map((f, n) => { const a0 = ang; const a1 = ang += (f.pct / 100) * 2 * Math.PI; if (f.pct <= 0.05) return ''; const am = (a0 + a1) / 2; const rot = f.pct >= 7 ? `<text x="${(100 + 75.5 * Math.cos(am)).toFixed(1)}" y="${(100 + 75.5 * Math.sin(am)).toFixed(1)}" dy=".35em" text-anchor="middle">${Math.round(f.pct)}%</text>` : ''; let d;
+    if (vivas === 1) d = `M100 ${100 - RE}A${RE} ${RE} 0 1 1 99.9 ${100 - RE}ZM100 ${100 - RI}A${RI} ${RI} 0 1 0 100.1 ${100 - RI}Z`;
+    else { const ge = Math.min(Math.asin(vao / RE), (a1 - a0) / 2.2); const gi = Math.min(Math.asin(vao / RI), (a1 - a0) / 2.05); const g = a1 - a0 > Math.PI ? 1 : 0; d = `M${pt(RE, a0 + ge)}A${RE} ${RE} 0 ${g} 1 ${pt(RE, a1 - ge)}L${pt(RI, a1 - gi)}A${RI} ${RI} 0 ${g} 0 ${pt(RI, a0 + gi)}Z`; }
+    return `<g class="cf-s" data-cseg="${n}" data-a="${am.toFixed(3)}" style="--i:${n};--mx:${Math.cos(am).toFixed(3)};--my:${Math.sin(am).toFixed(3)};--bc:${f.cor}"><title>${esc(f.nome)}</title><path d="${d}" fill-rule="evenodd"/>${rot}</g>`; }).join('');
   const total = cls ? cls.valor : K.total; const rotulo = cls ? cls.classe : 'Total hoje';
   const subTotal = cls ? `${fmtPct(cls.atual)} da carteira${temAlvo ? ` · alvo ${fmtPct(cls.alvo)}` : ''}` : `${K.classes.length} ${K.classes.length === 1 ? 'classe' : 'classes'}`;
-  const lista = fatias.map((f, n) => `<li><button class="cmp-li" data-act="cart-seg" data-cseg="${n}"${f.k ? ` data-k="${esc(f.k)}"` : ''}><i style="background:${f.cor}"></i><span>${esc(f.nome)}</span><b>${f.li}</b>${f.liSub ? `<small>${f.liSub}</small>` : ''}<span class="cmp-ir" aria-hidden="true">${I.chev}</span></button></li>`).join('');
-  const mais = mini && fatias.length > 5 ? `<li class="cmp-mais"><button class="lnk strong" data-act="cart-expandir" data-w="composicao">Ver ${cls ? 'todos os ' + fatias.length + ' ativos' : 'as ' + fatias.length + ' classes'}</button></li>` : '';
+  const lista = fatias.map((f, n) => `<li><button class="cmp-li" ${f.resto ? 'data-vt="classes"' : 'data-act="cart-seg"'} data-cseg="${n}"${f.k ? ` data-k="${esc(f.k)}"` : ''}><i style="background:${f.cor}"></i><span>${esc(f.nome)}</span><em>${brl0(f.valor)}</em><b>${f.li}</b>${f.liSub ? `<small>${f.liSub}</small>` : ''}<span class="cmp-ir" aria-hidden="true">${I.chev}</span></button></li>`).join('');
+  const mais = mini && fatias.length > 6 ? `<li class="cmp-mais"><button class="lnk strong" data-act="cart-expandir" data-w="composicao">Ver ${cls ? 'todos os ' + fatias.length + ' ativos' : 'as ' + fatias.length + ' classes'}</button></li>` : '';
   return `<div class="cmp${cls ? ' dentro' : ''}${mini ? ' mini' : ''}" data-cmp-total="${esc(brl0(total))}" data-cmp-rot="${esc(rotulo)}" data-cmp-sub="${esc(subTotal)}">
     ${cls ? `<button class="btn ghost sm cmp-volta" data-act="cart-cmp-volta">${I.chev} Todas as classes</button>` : ''}
-    <div class="cmp-g"><svg viewBox="0 0 200 200" role="img" aria-label="${cls ? `Ativos de ${esc(cls.classe)}` : 'Composição da carteira por classe'}"><defs><radialGradient id="cmpv${mini ? 'm' : ''}" gradientUnits="userSpaceOnUse" cx="96" cy="96" r="96"><stop offset=".6" stop-color="#1b0f6b" stop-opacity=".3"/><stop offset=".7" stop-color="#1b0f6b" stop-opacity="0"/><stop offset=".82" stop-color="#fff" stop-opacity=".22"/><stop offset=".92" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#1b0f6b" stop-opacity=".24"/></radialGradient></defs><circle class="cmp-trilho" r="76" cx="100" cy="100"/><g transform="rotate(-90 100 100)">${segs}</g></svg>
-      <div class="cmp-c" aria-live="polite"><small id="cmp-c-k">${esc(rotulo)}</small><b id="cmp-c-v">${brl0(total)}</b><span id="cmp-c-s">${subTotal}</span></div></div>
-    <ul class="cmp-l">${lista}${mais}</ul></div>`;
+    <div class="cmp-g"><svg viewBox="-6 -6 212 212" role="img" aria-label="${cls ? `Ativos de ${esc(cls.classe)}` : 'Composição da carteira por classe'}"><circle class="cf-d" cx="100" cy="100" r="46"/>${segs}</svg><span class="cf-c"><span class="cifrao" data-volume data-frente aria-hidden="true"></span></span></div>
+    <div class="cf-t"><div class="cf-h" aria-live="polite"><small id="cmp-c-k">${esc(rotulo)}</small><b id="cmp-c-v">${brl0(total)}</b><span id="cmp-c-s">${subTotal}</span></div><ul class="cmp-l">${lista}${mais}</ul></div></div>`;
 }
 // destaca uma fatia (ou volta ao total quando n é null), sem redesenhar
 function cartSeg(n) {
   const raiz = document.querySelector('.cmp'); if (!raiz) return; const f = n == null ? null : CMP_SEGS[n];
   raiz.classList.toggle('foco', !!f);
-  raiz.querySelectorAll('[data-cseg]').forEach((e) => e.classList.toggle('on', !!f && +e.dataset.cseg === +n));
+  raiz.querySelectorAll('[data-cseg]').forEach((e) => e.classList.toggle('on', !!f && +e.dataset.cseg === +n)); const fat = f && raiz.querySelector(`.cf-s[data-cseg="${n}"]`); raiz._olha = fat ? +fat.dataset.a : null;
   const k = document.getElementById('cmp-c-k'); const v = document.getElementById('cmp-c-v'); const s = document.getElementById('cmp-c-s'); if (!k) return;
   if (!f) { k.textContent = raiz.dataset.cmpRot; v.textContent = raiz.dataset.cmpTotal; s.textContent = raiz.dataset.cmpSub; return; }
   k.textContent = f.nome; v.textContent = brl0(f.valor); s.textContent = f.sub;
 }
 // tocar numa fatia: fora de uma classe, entra nela; dentro, leva ao ativo no editor
 function cartCmpAbrir(n) {
-  const f = CMP_SEGS[n]; if (!f) return;
+  const f = CMP_SEGS[n]; if (!f) return; if (f.resto) return vtAbre('classes');
   if (f.k) { if (document.querySelector('.ced')) cedIrAtivo(f.k); else { S.view = 'cart'; render(); setTimeout(() => cedIrAtivo(f.k), 60); } return; } // na Visão geral, o ativo leva à Carteira
   S.cmpClasse = f.nome; cartCmpTrocar();
 }
@@ -352,7 +361,7 @@ function viewCart() {
   const entrada = `<div class="cart-in2"><label class="fld"><span>Mês</span>${mesSel}</label><label class="fld"><span>Valor do aporte <small>${S.cart.aporte == null ? '(disponível no mês)' : '(digitado)'}</small></span><input class="in-s" data-cart="aporte" inputmode="decimal"${oculto() ? ' placeholder="Valor oculto"' : ''} value="${oculto() ? '' : nf.format(M.aporte)}" aria-label="Valor do aporte em reais"></label>${S.cart.aporte != null ? '<button class="btn sm" data-act="cart-auto">Usar o disponível</button>' : ''}</div>
     <p class="cap">Disponível: sobra de ${brl0(M.D.sobra)} (entradas menos gastos de ${MES_LONGO[M.mes]}) menos ${brl0(M.D.aportado)} já investidos${M.D.faltaMeta == null ? '' : M.D.faltaMeta > 0 ? `. Faltam ${brl0(M.D.faltaMeta)} para a meta de ${brl0(M.D.meta)}` : `. Meta de ${brl0(M.D.meta)} batida`}.</p>`;
   const prf = S.profile.perfilInvestidor && E.PERFIS[S.profile.perfilInvestidor.resultado];
-  const lista = semAlvo ? `<div class="cart-ini"><span class="cifrao" data-volume data-forma="lampada" aria-hidden="true"></span><b>Diga como a carteira deve ficar</b><p class="keep">Com um alvo para cada investimento, este quadro mostra quanto colocar em cada um a cada aporte, sem vender nada.</p><div class="btn-row">${prf ? `<button class="btn primary" data-act="cart-perfil">Usar o perfil ${esc(prf.nome.toLowerCase())}</button>` : ''}<button class="btn${prf ? '' : ' primary'}" data-act="cart-equal">Dividir igualmente</button><button class="btn" data-sx-ir="cart-alvos">Definir um por um</button></div></div>` : M.aporte <= 0 ? `<p class="empty-s">${S.cart.aporte == null ? `Nada disponível em ${MES_LONGO[M.mes]}: a sobra do mês já foi aportada ou os gastos passaram das entradas. Digite um valor para simular.` : 'Informe um valor de aporte maior que zero.'}</p>`
+  const lista = semAlvo ? `<div class="cart-ini"><span class="cifrao" data-volume data-forma="lampada" aria-hidden="true"></span><b>Diga como a carteira deve ficar</b><p class="keep">Com um alvo para cada investimento, este quadro mostra quanto colocar em cada um a cada aporte, sem vender nada.</p><div class="btn-row">${prf ? `<button class="btn primary" data-act="cart-perfil">Usar o perfil ${esc(prf.nome.toLowerCase())}</button>` : ''}<button class="btn${prf ? '' : ' primary'}" data-act="cart-equal">Dividir igualmente</button><button class="btn" data-sx-ir="cart-alvos">Definir um por um</button></div></div>` : M.aporte <= 0 ? `<div class="ap-sim"><span class="cifrao" data-volume data-forma="seta" aria-hidden="true"></span><b>${S.cart.aporte == null ? `Nada disponível em ${MES_LONGO[M.mes]}` : 'Quanto você quer investir?'}</b><p class="keep">${S.cart.aporte == null ? 'A sobra do mês já foi investida ou os gastos passaram das entradas. Escolha um valor e veja para onde ele iria.' : 'Escolha um valor e veja para onde ele iria.'}</p><div>${[500, 1000, 3000, 10000].map((v) => `<button type="button" class="btn" data-sim-ap="${v}">R$ ${nf0(v)}</button>`).join('')}</div></div>`
     : `${aporteFatias(cm, K)}<ul class="ap-l">${cm.map((i) => `<li><i style="background:${corClasse(K, i.classe)}"></i><span><b>${esc(i.nome)}</b><small>${esc(i.classe)}</small></span><span class="ap-m">${fmtPct(i.pctAtual)}<em aria-label="passa para">→</em><b>${fmtPct(i.pctDepois)}</b><small>alvo ${fmtPct(i.pctAlvo)}</small></span><span class="ap-v"><b>${brl(i.sug)}</b>${i.cotas != null ? `<small>≈ ${i.cotas} ${i.cotas === 1 ? 'cota' : 'cotas'}</small>` : ''}</span></li>`).join('')}</ul>
       <div class="cart-sug-f"><button class="btn primary" data-act="cart-register">Registrar em Investimentos (${MES[M.mes]})</button><p class="cap">O aporte vai primeiro para o que está mais abaixo do alvo, sem vender nada.</p></div>`;
   html.aporte = `<section class="card cart-exp-card" data-exp="aporte"><div class="c-h"><h3>Onde investir${M.aporte > 0 ? ' ' + brl(M.aporte) : ''} em ${MES_LONGO[M.mes]}</h3>${cartExpBtn('aporte')}</div>${entrada}${lista}</section>`;
@@ -363,12 +372,15 @@ function viewCart() {
   const bloco = (i, q) => { const d = i.desvio; const st = semAlvo ? '' : i.pctAlvo <= 0 ? 'sem alvo' : Math.abs(d) < 0.5 ? 'no alvo' : `${fmtPpS(d)} do alvo`; const mk = MK[i.nome];
     return `<li style="left:${q.x.toFixed(3)}%;top:${q.y.toFixed(3)}%;width:${q.w.toFixed(3)}%;height:${q.h.toFixed(3)}%"><button class="mp-b" style="--bc:${corClasse(K, i.classe)}" data-act="cot-abrir" data-v="${esc(i.nome)}" title="${esc(i.nome)} · ${brl0(i.v)}" aria-label="${esc(i.nome)}, ${esc(i.classe)}: ${brl0(i.v)}, ${fmtPct(i.pctAtual)} da carteira${st ? ', ' + st : ''}">
       <span class="mp-n"><b>${esc(i.nome)}</b><small>${esc(i.classe)}</small></span><span class="mp-v"><b>${brl0(i.v)}</b><small>${fmtPct(i.pctAtual)}${st ? ` · ${st}` : ''}${vivos && mk && mk.origem === 'vivo' ? ' · ao vivo' : ''}</small></span>${i.sug > 0.004 ? `<span class="mp-s">+${brl0(i.sug)}</span>` : ''}</button></li>`; };
-  const Q = quadros(its.map((i) => i.v), 3.3);
-  html.ativos = `<section class="card"><div class="c-h"><h3>Cada investimento</h3><small class="c-note">${K.itens.length} ${K.itens.length === 1 ? 'ativo' : 'ativos'}${vivos ? '' : ', valores a custo'}</small></div>${its.length ? `<ul class="mapa" style="--n:${its.length}">${its.map((i, k) => bloco(i, Q[k])).join('')}</ul>` : '<p class="empty-s">O mapa aparece depois do primeiro aporte.</p>'}<p class="cap">O tamanho de cada bloco é o peso dele na carteira e a cor é a classe. Toque para ver preço e origem do valor.</p></section>`;
+  // passou de 22, o mapa fica com os maiores e um bloco reúne o resto; a lista inteira abre na janela
+  VT.ativos = () => [`${its.length} investimentos`, vtLista(its.map((i) => ({ n: i.nome, v: brl0(i.v), p: i.pctAtual / 100, cor: corClasse(K, i.classe), s: `${esc(i.classe)}${semAlvo ? '' : ` · ${alvoTxt(i.pctAlvo)}`}${MK[i.nome] && MK[i.nome].origem === 'vivo' ? ' · ao vivo' : ''}`, a: `data-act="cot-abrir" data-v="${esc(i.nome)}"` }))), true];
+  const mapa = its.length > 22 ? its.slice(0, 19) : its; const fora = its.slice(mapa.length); const vFora = E.r2(fora.reduce((t, i) => t + i.v, 0)); const Q = quadros(mapa.map((i) => i.v).concat(fora.length ? [vFora] : []), 3.3); // o bloco do resto fica por último, no canto
+  const outros = (q) => `<li style="left:${q.x.toFixed(3)}%;top:${q.y.toFixed(3)}%;width:${q.w.toFixed(3)}%;height:${q.h.toFixed(3)}%"><button class="mp-b mp-o" type="button" data-vt="ativos"><span class="mp-n"><b>Outros ${fora.length} ativos</b><small>Ver a lista inteira</small></span><span class="mp-v"><b>${brl0(vFora)}</b><small>${fmtPct(fora.reduce((t, i) => t + i.pctAtual, 0))} da carteira</small></span></button></li>`;
+  html.ativos = `<section class="card"><div class="c-h"><h3>Cada investimento</h3><small class="c-note">${K.itens.length} ${K.itens.length === 1 ? 'ativo' : 'ativos'}${vivos ? '' : ', valores a custo'}</small></div>${its.length ? `<ul class="mapa" style="--n:${mapa.length}">${mapa.map((i, k) => bloco(i, Q[k])).join('')}${fora.length ? outros(Q[mapa.length]) : ''}</ul>${fora.length ? vtBotao('ativos', `Ver os ${its.length} investimentos`) : ''}` : '<p class="empty-s">O mapa aparece depois do primeiro aporte.</p>'}<p class="cap">O tamanho de cada bloco é o peso dele na carteira e a cor é a classe. Toque para ver preço e origem do valor.</p></section>`;
   // equilíbrio por classe
   html.classes = `<section class="card nv"><div class="c-h"><h3>O nível da carteira</h3></div>${semAlvo ? semAlvoMsg : nivelClasses(K)}</section>`;
   // mais longe do alvo
-  html.desvios = `<section class="card"><div class="c-h"><h3>Mais longe do alvo</h3></div>${semAlvo ? semAlvoMsg : K.maisLonge.length ? `<ul class="g-lista">${K.maisLonge.map((i) => `<li><div class="g-li"><span><b>${esc(i.nome)}</b><small>${esc(i.classe)} · hoje ${fmtPct(i.pctAtual)}, alvo ${fmtPct(i.pctAlvo)}</small></span><span class="g-li-v"><b class="${i.desvio < 0 ? 'under' : 'over'}">${fmtPpS(i.desvio)}</b><small>${i.desvio < 0 ? (i.falta > 0 ? `faltam ${brl0(i.falta)} depois deste aporte` : 'chega ao alvo com este aporte') : 'sem novos aportes por enquanto'}</small></span></div></li>`).join('')}</ul>` : '<p class="empty-s">Todos os ativos estão a menos de meio ponto do alvo.</p>'}</section>`;
+  html.desvios = `<section class="card"><div class="c-h"><h3>Mais longe do alvo</h3></div>${semAlvo ? semAlvoMsg : K.maisLonge.length ? `<ul class="g-lista">${K.maisLonge.map((i) => `<li><div class="g-li"><span><b>${esc(i.nome)}</b><small>${esc(i.classe)} · hoje ${fmtPct(i.pctAtual)}, ${alvoTxt(i.pctAlvo)}</small></span><span class="g-li-v"><b class="${i.desvio < 0 ? 'under' : 'over'}">${fmtPpS(i.desvio)}</b><small>${i.desvio < 0 ? (i.falta > 0 ? `faltam ${brl0(i.falta)} depois deste aporte` : 'chega ao alvo com este aporte') : 'sem novos aportes por enquanto'}</small></span></div></li>`).join('')}</ul>` : '<p class="empty-s">Todos os ativos estão a menos de meio ponto do alvo.</p>'}</section>`;
   if (semAlvo) { delete html.classes; delete html.desvios; } // sem alvo não há o que comparar
   return `${pageHead('Carteira', 'Defina o alvo de cada investimento e veja, a cada aporte, onde investir para manter tudo equilibrado.')}${telaWidgetsHtml('carteira', html)}
     <p class="cap disc">Ferramenta de organização. As sugestões seguem os percentuais-alvo definidos por você e não constituem recomendação individual de investimento.</p>`;
@@ -430,6 +442,9 @@ function cmpLigar() {
   raiz.addEventListener('focusin', (ev) => { const s = ev.target.closest('[data-cseg]'); if (s) cartSeg(+s.dataset.cseg); });
   raiz.addEventListener('focusout', (ev) => { if (!raiz.contains(ev.relatedTarget)) cartSeg(null); });
   // toque ou clique numa fatia do gráfico: entra na classe (ou leva ao ativo, quando já está dentro dela)
+  // o Cifrão do meio olha para a fatia apontada, e a letra de cada fatia é a que se lê naquela cor
+  const veste = (vez) => { const a = (raiz.querySelector('.cf-c .cifrao') || {}).cifrao; if (!a) { if (vez < 20 && raiz.isConnected) setTimeout(() => veste(vez + 1), 150); return; } let gx = 0; let gy = 0; a.junta = (q) => { const t = raiz._olha; gx += ((t == null ? 0 : Math.cos(t) * 0.05) - gx) * 0.16; gy += ((t == null ? 0 : Math.sin(t) * 0.04) - gy) * 0.16; return { ...q, gazeX: (q.gazeX || 0) + gx, gazeY: (q.gazeY || 0) + gy }; }; }; veste(0);
+  const letras = () => raiz.querySelectorAll('.cf-s').forEach((g) => g.classList.toggle('esc', corClara(getComputedStyle(g.querySelector('path')).fill))); letras(); setTimeout(letras, 600);
   raiz.querySelector('svg').addEventListener('click', (ev) => { const s = ev.target.closest('[data-cseg]'); if (s) cartCmpAbrir(+s.dataset.cseg); });
 }
 function cartNormalize() {

@@ -176,6 +176,28 @@
     let maior = 0; let run = 0; for (let k = 0; k <= i0; k++) { run = v[k] > 0 ? run + 1 : 0; if (run > maior) maior = run; }
     return { atual: atualN, maior: Math.max(maior, atualN), contaHoje };
   }
+  // o próximo número redondo do patrimônio e quanto do caminho já foi feito desde o anterior
+  function marcoPatrimonio(v) {
+    const M = [0, 1000, 5000, 10000, 25000, 50000, 100000, 250000, 500000, 1e6], x = Math.max(0, +v || 0); while (M[M.length - 1] <= x) M.push(M[M.length - 1] * 2);
+    const k = M.findIndex((m) => m > x), de = M[k - 1], ate = M[k]; return { de, ate, falta: r2(ate - x), pct: (x - de) / (ate - de) };
+  }
+  /* itens que a pessoa ganha usando o app (peças do Seu Cifrão e widgets). Cada um: [dado, quanto precisa, o que fazer, a unidade do que falta].
+     O que já existia antes das metas (boina, cartola, gravata, lua...) nunca entra aqui: não se tira nada de ninguém */
+  const PREMIOS = {
+    bone: ['gastos', 10, 'Anote 10 gastos', 'anotados'], sorriso: ['gastos', 50, 'Anote 50 gastos', 'anotados'],
+    calmo: ['limite', 1, 'Feche um mês dentro do limite', 'meses'], gorro: ['limite', 3, 'Feche 3 meses dentro do limite', 'meses'],
+    capelo: ['passos', 100, 'Complete os primeiros passos', '%'], laco: ['sonhos', 2, 'Crie 2 sonhos', 'criados'],
+    cor: ['sonhoPct', 50, 'Chegue à metade de um sonho', '%'], coracoes: ['sonhoPct', 100, 'Realize um sonho', '%'],
+    estrelas: ['seq', 3, 'Invista 3 meses seguidos', 'meses'], medalha: ['seq', 6, 'Invista 6 meses seguidos', 'meses'], coroa: ['seq', 12, 'Invista 12 meses seguidos', 'meses'],
+    moedas: ['proventos', 1, 'Receba o seu primeiro provento', ''], brilho: ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'],
+    'w-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'w-medalhas': ['seq', 6, 'Invista 6 meses seguidos', 'meses'], 'w-marco': ['patrimonio', 1000, 'Registre R$ 1.000 investidos', 'reais'],
+  };
+  // situação de cada prêmio: d = { gastos, limite, passos, sonhos, sonhoPct, seq, proventos, patrimonio }; ganhos = os que já foram dados (não voltam atrás se o número cair)
+  function premios(d, ganhos) {
+    const g = ganhos || {}, o = {};
+    for (const id in PREMIOS) { const [k, meta, como, un] = PREMIOS[id], v = Math.max(0, +(d || {})[k] || 0), ok = !!g[id] || v >= meta; o[id] = { id, ok, tem: Math.min(v, meta), meta, pct: ok ? 1 : Math.min(.99, v / meta), como, un }; }
+    return o;
+  }
   // calculadora de juros compostos: valor inicial, aporte mensal, taxa ao ano (%) e prazo em meses; série mês a mês
   // (total e quanto saiu do bolso) e, para cada meta, em quantos meses ela é alcançada (null se passar de 100 anos)
   function jurosCompostos(o) {
@@ -1578,7 +1600,10 @@
   /* ---------- formas dos widgets do computador (src/saas/formas.js) ---------- */
   // o rio do dinheiro: de onde veio e para onde foi, sempre com os dois lados somando o mesmo total. O que faltou para cobrir gastos e aportes saiu do que já estava guardado.
   function rioDinheiro(o) {
-    const pos = (v) => Math.max(0, r2(+v || 0)); const max = o.max || 5; const fontes = (o.fontes || []).map((f) => ({ n: f.n, v: pos(f.v), t: 'renda' })).filter((f) => f.v > 0).sort((a, b) => b.v - a.v);
+    const pos = (v) => Math.max(0, r2(+v || 0)); const max = o.max || 5;
+    // o mesmo nome em duas linhas é uma fonte só; passou de maxF fontes, as menores viram uma ("Outras 18 entradas")
+    const porNome = new Map(); (o.fontes || []).forEach((f) => { const v = pos(f.v); if (!v) return; const k = norm(f.n); const q = porNome.get(k) || { n: f.n, v: 0, t: 'renda' }; q.v = r2(q.v + v); porNome.set(k, q); });
+    let fontes = [...porNome.values()].sort((a, b) => b.v - a.v); if (o.maxF && fontes.length > o.maxF) { const fora = fontes.slice(o.maxF - 1); fontes = fontes.slice(0, o.maxF - 1).concat({ n: `Outras ${fora.length} entradas`, v: r2(fora.reduce((t, f) => t + f.v, 0)), t: 'renda', resto: true }); }
     if (pos(o.proventos)) fontes.push({ n: 'Proventos', v: pos(o.proventos), t: 'provento' });
     const gastos = pos(o.gastos), investido = pos(o.investido); let areas = (o.areas || []).map((a) => ({ n: a.n, v: pos(a.v), t: 'gasto' })).filter((a) => a.v > 0).sort((a, b) => b.v - a.v).slice(0, max);
     const somaA = r2(areas.reduce((t, a) => t + a.v, 0)); if (somaA > gastos + 0.01) areas = areas.map((a) => Object.assign(a, { v: r2(a.v * gastos / somaA) })); else if (gastos - somaA > 0.5) areas.push({ n: 'Outros gastos', v: r2(gastos - somaA), t: 'gasto', resto: true });
@@ -1623,7 +1648,7 @@
 
   const api = { metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
-    ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
+    ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
     previsaoMes, livreHoje, detectarRecorrentes, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;

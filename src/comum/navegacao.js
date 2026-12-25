@@ -5,13 +5,8 @@ const navItems = () => {
   if (S.isAdmin && Store.mode === 'cloud') base.push(['clientes', 'Clientes']);
   return base;
 };
-// menu em grupos com título (como MAIN / FEATURES / TOOLS); aba que não estiver num grupo vai para o fim
-// as áreas do menu: o dinheiro do dia a dia, os investimentos, os sonhos e a assessoria
-const GRUPOS_NAV = [['', ['geral']], ['Dinheiro', ['rendas', 'despesas']], ['Investir', ['inv', 'pro', 'cart']], ['Futuro', []], ['Acompanhar', ['relatorio', 'clientes']]];
 const AREAS_EXTRA = ['futuro', 'perfil']; // áreas que não são abas do perfil (sempre visíveis)
 const NAV_EXTRA = { Futuro: ['futuro', 'Sonhos', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M7.9 3.2l-.5 .1-.3 .2-.2 .3-.1 .3 0 8 .1 .5 .2 .3 .3 .2 .5 .1 9.8 0 .5-.1 .3-.2 .2-.3 .1-.4 0-.5-2-3.5 2-3.5 0-.5-.1-.4-.2-.3-.4-.2-.4-.1z"/><path fill-opacity=".42" d="M3.5 21.4l.2 .6 .3 .3 .4 .2 .4 .1 .6-.2 .4-.2 .2-.4 .2-.6 0-7.8-.4-.5-.1-.8 0-7.9 .1-.7 .3-.5-.1-.6-.2-.4-.4-.2-.6-.2-.6 .2-.4 .2-.2 .4-.2 .6z"/></g>'] };
-const navExtra = (t) => { const x = NAV_EXTRA[t]; return x ? `<button data-act="nav" data-view="${x[0]}" ${S.view === x[0] ? 'aria-current="page"' : ''}>${S.view === x[0] ? '<i class="nav-ind" aria-hidden="true"></i>' : ''}${ic(x[2])}<span>${x[1]}</span></button>` : ''; };
-const navAgrupado = (items, btn) => GRUPOS_NAV.map(([t, ks]) => { const its = items.filter((i) => ks.includes(i[0])); const ex = navExtra(t); return its.length || ex ? (t ? `<div class="nav-g" aria-hidden="true">${t}</div>` : '') + its.map(btn).join('') + ex : ''; }).join('') + items.filter((i) => !GRUPOS_NAV.some((g) => g[1].includes(i[0]))).map(btn).join('');
 // no Organizador o rodapé do menu convida a conhecer o Investidor (como o Upgrade Pro); nos pagos fica o cartão do assessor
 const NAV_CURTO = { geral: 'Início', inv: 'Investir' }; // nomes que cabem embaixo do ícone
 const cartaoPlanoHtml = () => `<div class="advisor plano"><span class="adv-ic" aria-hidden="true">${I.inv || '★'}</span><div class="adv-t"><b>Conheça o plano ${esc(nomePlano('investidor'))}</b><small>Investimentos, proventos e a carteira no mesmo painel, com o disponível para aportar todo mês.</small></div><button class="hp-btn sm" data-act="upgrade" data-plano="investidor">Conhecer</button><button class="lnk adv-lnk" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div>`;
@@ -29,8 +24,9 @@ function renderSide() {
   if (htAntes) $('#topo .topo-r').prepend(htAntes);
   $('#side').innerHTML = `<div class="brand"><span class="brand-full">${logoMarca()}</span><span class="brand-mini" aria-hidden="true">${LOGO}</span>
       <button class="side-tog" data-act="side-toggle" aria-expanded="${!mini}" aria-label="${mini ? 'Expandir o menu' : 'Recolher o menu'}" title="${mini ? 'Expandir o menu' : 'Recolher o menu'}">${I.chev}</button></div>
-    <nav class="nav" aria-label="Seções">${navAgrupado(items, btn)}</nav>
+    <nav class="nav" aria-label="Seções">${menuHtml()}</nav>
     <div class="side-foot">${PLANOS[planoAtual()].rank < PLANOS.investidor.rank ? cartaoPlanoHtml() : `<div class="advisor"><span class="adv-ic" aria-hidden="true">${esc(CFG.consultor.split(/\s+/).filter(Boolean).map((p, i, l) => (i === 0 || i === l.length - 1 ? p[0] : '')).join('').toUpperCase())}</span><div class="adv-t"><b>Seu assessor</b><span>${esc(CFG.consultor)}</span><small>Dúvidas sobre o seu planejamento? Fale direto, pelo canal que preferir.</small></div><button class="hp-btn sm" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div>`}<div class="save" data-s="${S.save}">${statusText()}</div></div>`;
+  menuSync(); // painel das páginas e lente da escolha (src/saas/menu.js)
   const prim = ['geral', 'despesas', 'inv', 'cart'].filter((k) => items.some((i) => i[0] === k));
   const rest = items.filter((i) => !prim.includes(i[0]));
   const sheet = S.maisOpen ? `<div class="sheet" role="dialog" aria-label="Mais opções">${rest.map(btn).join('')}<div class="sheet-conta" role="group" aria-label="Sua conta"><small aria-hidden="true">Sua conta</small><button data-act="perfil-abrir">${avatarHtml(S.profile, 'sm')}<span>Meu perfil</span></button><button data-act="admin-open">${I.user}<span>Painel administrativo</span></button>${basEscolhe() ? `<button data-act="bas-ui" data-v="basico">${I.geral}<span>Usar o ${BAS_NOMES.basico}</span></button>` : ''}<button data-act="contact">${I.chat}<span>Falar com o ${esc(primeiroNome())}</span></button></div></div>` : ''; // abas em cima; conta e contato embaixo, numa faixa mais escura
@@ -89,7 +85,7 @@ function renderTela(opts) {
   drawAll(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
   if (scr === 'app' && typeof chegaSync === 'function') chegaSync(); // aviso no alto do App, pouco depois de entrar
-  if (typeof trilhaSync === 'function') trilhaSync(); cotAtualizar(); document.documentElement.toggleAttribute('data-facil', !!(S.profile && S.profile.prefs && S.profile.prefs.cf && S.profile.prefs.cf.facil)); /* leitura fácil: vale no App e no computador */
+  if (typeof trilhaSync === 'function') trilhaSync(); premSync(); cotAtualizar(); document.documentElement.toggleAttribute('data-facil', !!(S.profile && S.profile.prefs && S.profile.prefs.cf && S.profile.prefs.cf.facil)); /* leitura fácil: vale no App e no computador */
   if (typeof sxConvites === 'function') sxConvites(); // Investidor no computador: os convites da Assessoria
   if (typeof ofrAppSync === 'function') ofrAppSync(); // sem plano: o Início travado
   if (typeof pfSync === 'function') pfSync(); // Perfil: quem indicou e a trava do site
@@ -175,7 +171,6 @@ function onClick(e) {
       case 'cc-carteira': ccCarteira(el); break;
       case 'tema-cor': aparenciaTroca(() => definirCor(ds.campo, ds.v)); break;
       case 'tema-roda': { const c = rodaCor(el, e); if (c) aparenciaTroca(() => definirCor('cor', c)); break; }
-      case 'voz': definirVoz(ds.voz); break;
       case 'rec-aplicar': recAplicar(); break;
       case 'rec-add': recAdd(); break;
       case 'rec-norm': recNorm(); break;
@@ -337,7 +332,7 @@ function telaTroca(fn, tipo) {
   const h = document.documentElement;
   if (!document.startViewTransition || modoBasico() || innerWidth <= 900 || matchMedia('(prefers-reduced-motion: reduce)').matches) { fn(); return; }
   // o destaque (do menu e dos segmentos) desliza por baixo do texto: mede antes, desenha e anima do lugar antigo para o novo (FLIP)
-  const sels = ['.nav .nav-ind', '.per-seg .seg-ind']; const antes = sels.map((q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; });
+  const sels = menuL && menuL.vai ? ['.per-seg .seg-ind'] : ['.nav .nav-ind', '.per-seg .seg-ind']; const antes = sels.map((q) => { const e = document.querySelector(q); return e ? e.getBoundingClientRect() : null; });
   h.dataset.vt = tipo;
   const t = document.startViewTransition(() => { fn(); sels.forEach((q, k) => { const a = antes[k]; const e = document.querySelector(q); if (!a || !e) return; const b = e.getBoundingClientRect(); if (!b.width || (a.left === b.left && a.top === b.top && a.width === b.width)) return;
     const v = Math.abs(a.top - b.top) > Math.abs(a.left - b.left); const cobre = v ? { top: `${Math.min(a.top - b.top, 0)}px`, bottom: `${Math.min(b.bottom - a.bottom, 0)}px` } : { left: `${Math.min(a.left - b.left, 0)}px`, right: `${Math.min(b.right - a.right, 0)}px` }; const ini = { top: `${a.top - b.top}px`, bottom: `${b.bottom - a.bottom}px`, left: `${a.left - b.left}px`, right: `${b.right - a.right}px` };

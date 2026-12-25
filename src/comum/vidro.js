@@ -9,7 +9,9 @@
   // pílulas do topo colorido (variação, limite do mês); a da tela do ativo é refeita a cada movimento do dedo no gráfico: fica no CSS
   const TOPO = ':is(.bas-gt-bg, .bas-noite) :is(.bas-ev-pct, .bas-gt-chip, .bas-var-p):not([data-at] *)';
   const BOTAO = 'button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
-  const PILULA = '.bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  // no computador: os botões do cartão do patrimônio e do assistente, e o principal do título; na página clara, os outros ficam no vidro do CSS (a lente saía cinza)
+  const SAAS = '.hero-card .hc-acts button, .sx-ia-s button, #view .page-h .btn.primary';
+  const PILULA = SAAS + ', .bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
   const ABAS = '.seg, .per-seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
@@ -43,7 +45,7 @@
     // ícone branco = tela escura mesmo no tema claro (avisos): em vidro branco ele sumia
     const claro = !icone.every((v) => +v > 230) && !el.closest('.bas-gt-bg, .bas-noite, #topo') && (getComputedStyle(document.body).backgroundColor.match(/[\d.]+/g) || []).slice(0, 3).every((v) => +v > 200);
     // backdrop: no topo azul, só ele fica atrás do botão (não precisa copiar a página inteira); mirror 0: sem refletir os vizinhos; except: o Cifrão se mexe sem parar, a cópia dele no vidro ficaria sempre atrasada; e o gráfico do patrimônio atrapalhava ler a pílula em cima dele
-    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro || claro ? 0.75 : el.closest('.bas-gt-bg, .bas-noite, #topo') ? 0.04 : 0.14, /* no topo colorido, quase sem tinta: a de sempre é cinza e apagava o azul */ backdrop: '.bas-gt-bg, .bas-noite, #topo', optics: { mirror: 0 }, except: el.closest('#topo') ? '#topo > *' : el.closest('.bas-topo, .bas-nav') ? '.bas-noite > *, .bas-gt-bg > *' /* só o azul fica atrás destes: a cópia nem percorre o resto do topo */ : '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
+    return { tint: emenda ? 0.6 : cor ? (el.matches('.bas-pf-pen') ? 0.7 : 0.92) : escuro || claro ? 0.75 : el.closest('.bas-gt-bg, .bas-noite, #topo, .hero-card, .sx-ia') ? 0.04 : 0.14, /* no topo colorido, quase sem tinta: a de sempre é cinza e apagava o azul */ backdrop: '.bas-gt-bg, .bas-noite, #topo', optics: { mirror: 0 }, except: el.closest('#topo') ? '#topo > *' : el.closest('.bas-topo, .bas-nav') ? '.bas-noite > *, .bas-gt-bg > *' /* só o azul fica atrás destes: a cópia nem percorre o resto do topo */ : '.bas-fr-cif, .bas-cif-solto, .cifrao, .bas-ev-g' };
   }
   // com WebGL2 os interruptores são de vidro (chave.ts): o desenho do CSS some já, e não só quando o vidro fica pronto; senão ele piscava a cada tela refeita (a troca de tema)
   try { if (window.LiquidGlass && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lg-chave'); } catch (e) { /* sem WebGL2: fica o CSS */ }

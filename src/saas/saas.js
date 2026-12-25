@@ -7,7 +7,10 @@ function saFolhaHtml() {
   const fab = `<button class="bas-ia-fab sa-fab" data-act="bas-ia-fab" aria-label="Cifrão Advisor${av ? `: ${av} avisos novos` : ''}">${BAS_FAB_VAGA}<span class="cifrao" data-volume aria-hidden="true"></span><span class="bas-ia-fab-bg" aria-hidden="true"></span></button>`;
   return fab + (f ? `<div class="sa-veu" data-act="bas-voltar" aria-hidden="true"></div><div class="bas bas-tela sa-folha" data-t="${t.t}" role="dialog" aria-modal="true">${f(t)}</div>` : '');
 }
-function saDesenhar() { if (basTopoPilha() || S.view === 'perfil') basDesenhar(); basIaFabLigar(); saCaminhoDesenha(); formasDesenha(); }
+// no computador a versão é sempre a completa (o seletor App/SaaS saiu, pedido do Nathan): quem tinha escolhido o App volta sozinho; o painel de teste continua valendo
+try { if (localStorage.getItem('fp:interface') === 'basico' && !sessionStorage.getItem('fp:teste') && matchMedia('(pointer: fine)').matches) localStorage.removeItem('fp:interface'); } catch (e) { /* navegação privada */ }
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-sim-ap]'); if (b) { S.cart.aporte = +b.dataset.simAp; render(); } }); // valores prontos em "Onde investir"
+function saDesenhar() { if (basTopoPilha() || S.view === 'perfil') basDesenhar(); basIaFabLigar(); saCaminhoDesenha(); formasDesenha(); pecasPede(); }
 /* ---------- Você: a identidade ao lado das listas do Perfil do App (cada linha abre na folha) ---------- */
 function saPerfil() {
   const p = S.profile; const C = S.C; const dias = E.diasDeConta(p.criadoEm);

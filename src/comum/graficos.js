@@ -10,7 +10,7 @@ const escSvg = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': 
 
 /* A matéria dos gráficos: massinha e molde. O que já aconteceu é massinha (volume macio e fosco, luz do alto à esquerda, sombra lilás, como o corpo do Cifrão);
    meta, limite e o que ainda não chegou são o molde vazio, à espera. Só gradientes, sem filtro SVG (no Safari eles saem serrilhados). */
-const massaTom = (cor, k) => (k > 0 ? `color-mix(in oklab, ${cor} ${100 - k}%, #fff)` : `color-mix(in oklab, ${cor} ${100 + k}%, #1b0f6b)`);
+const massaTom = (cor, k) => `color-mix(in oklab, ${cor} calc(100% - ${Math.abs(k)}% * var(--relevo, 1)), ${k > 0 ? '#fff' : '#1b0f6b'})`; // --relevo: no computador o volume é só insinuado (saas.css)
 const massaDef = (id, cor, deitada) => `<linearGradient id="${id}" x1="0" y1="0" x2="${deitada ? 0 : 1}" y2="${deitada ? 1 : 0}"><stop offset="0" stop-color="${massaTom(cor, 16)}"/><stop offset=".4" stop-color="${cor}"/><stop offset="1" stop-color="${massaTom(cor, -20)}"/></linearGradient>`;
 const MOLDE_DEF = (id) => `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--molde-2, var(--line-2))"/><stop offset=".22" stop-color="var(--molde-1, var(--line))"/><stop offset="1" stop-color="var(--molde-1, var(--line))"/></linearGradient><radialGradient id="${id}s"><stop offset="0" stop-color="#1b0f6b" stop-opacity=".34"/><stop offset="1" stop-color="#1b0f6b" stop-opacity="0"/></radialGradient>`;
 const almofada = (x, y, w, h, fill, extra) => { if (h < 5) { x += w * 0.28; w *= 0.44; h = 4; } /* fatia fina demais vira uma conta em cima da barra */ const r = Math.min(w * 0.36, h / 2, 14); return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${Math.max(4, h).toFixed(1)}" rx="${r.toFixed(1)}" fill="${fill}"${extra || ''}/>`; };
@@ -171,53 +171,58 @@ const corClara = (cor) => { const m = String(cor).match(/[\d.]+/g); if (!m) retu
    cfg.labels por ponto, cfg.cur, cfg.ritmo por ponto, cfg.onScrub(i). */
 function chartLuz(el, cfg) {
   if (!el) return; if (el._luz) el._luz();
-  const P = cfg.pontos; const n = P.length; const W = Math.max(240, Math.floor(el.clientWidth || 640)); const H = Math.max(200, cfg.height || 260); const chao = H - 46; const teto = 34; const beira = 40; // a curva termina no anel e a malha se desfaz em luz até a borda
+  const P = cfg.pontos; const n = P.length; const W = Math.max(240, Math.floor(el.clientWidth || 640)); const H = Math.max(200, cfg.height || 260); const chao = H - 48; const teto = 40; const beira = 54; const G = 9; // G: a grossura da corda
   const T = P.map((p) => p.base + p.ap + p.dv); const mx = Math.max(...T, ...(cfg.ritmo || [])); const mn = Math.min(...T, ...(cfg.ritmo || [])); const vao = mx - mn;
   const y = (v) => (vao > 0.5 ? chao - 34 - ((v - mn) / vao) * (chao - 34 - teto) : chao * 0.45); const x = (i) => ((W - beira) * i) / Math.max(1, n - 1);
   // curva que nunca passa do valor registrado (cúbica monótona), lida pixel a pixel
   const linha = (V) => { const d = []; const h = x(1) - x(0) || 1; for (let i = 0; i < n - 1; i++) d.push((V[i + 1] - V[i]) / h); const m = V.map((_, i) => (i === 0 ? d[0] || 0 : i === n - 1 ? d[n - 2] || 0 : d[i - 1] * d[i] <= 0 ? 0 : (2 * d[i - 1] * d[i]) / (d[i - 1] + d[i])));
     return Float32Array.from({ length: W + 1 }, (_, px) => { if (px >= x(n - 1)) return V[n - 1]; const i = Math.min(n - 2, Math.floor(px / h)); const t = px / h - i; const t2 = t * t; const t3 = t2 * t; return (2 * t3 - 3 * t2 + 1) * V[i] + (t3 - 2 * t2 + t) * h * m[i] + (-2 * t3 + 3 * t2) * V[i + 1] + (t3 - t2) * h * m[i + 1]; }); };
-  const Y = linha(T.map(y)); const Yb = vao > 0.5 ? y(Math.max(mn, P[n - 1].base)) : H; const Yr = cfg.ritmo ? linha(cfg.ritmo.map(y)) : null; const yEm = (px) => Y[Math.max(0, Math.min(W, Math.round(px)))];
-  const propria = document.documentElement.hasAttribute('data-custom'); const tinge = (c, a) => `rgba(${propria ? '255,255,255' : c},${a})`; // com cor escolhida pela pessoa, a luz é branca, sem o azul da marca
-  el.innerHTML = `<canvas class="luz" style="width:${W}px;height:${H}px" role="img" tabindex="0" aria-label="${escSvg(cfg.aria)}"></canvas><i class="luz-cor" style="color:var(--c3)"></i><i class="luz-halo" aria-hidden="true"></i>`; const halo = el.lastChild;
+  const Y = linha(T.map(y)); const Yr = cfg.ritmo ? linha(cfg.ritmo.map(y)) : null; const yEm = (px) => Y[Math.max(0, Math.min(W, Math.round(px)))];
+  el.innerHTML = `<canvas class="luz" style="width:${W}px;height:${H}px" role="img" tabindex="0" aria-label="${escSvg(cfg.aria)}"></canvas>`;
   const cv = el.firstChild; const cx = cv.getContext('2d'); if (!cx) return; const dpr = Math.min(2.5, window.devicePixelRatio || 1); cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
-  const brilho = getComputedStyle(el.children[1]).color; const fonte = getComputedStyle(el).fontFamily; const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const cur = cfg.cur >= 0 ? cfg.cur : n - 1; const xCur = x(cur); const tracar = (c, A, de, ate) => { c.beginPath(); for (let px = de; px <= ate; px += 2) { if (px === de) c.moveTo(px, A[px]); else c.lineTo(px, A[px]); } c.lineTo(ate, A[Math.min(W, ate)]); };
-  const fundo = document.createElement('canvas'); fundo.width = cv.width; fundo.height = cv.height; // área e brilho da curva não mudam: desenhados uma vez
-  { const f = fundo.getContext('2d'); f.scale(dpr, dpr); const g = f.createLinearGradient(0, teto, 0, H); g.addColorStop(0, tinge('190,212,255', .42)); g.addColorStop(0.5, tinge('120,150,255', .16)); g.addColorStop(1, tinge('120,150,255', 0));
-    tracar(f, Y, 0, W); f.lineTo(W, H); f.lineTo(0, H); f.closePath(); f.fillStyle = g; f.fill();
-    f.lineCap = f.lineJoin = 'round'; f.lineWidth = 5; f.strokeStyle = tinge('226,236,255', .9); f.shadowColor = tinge('200,220,255', .95); f.shadowBlur = 26 * dpr; tracar(f, Y, 0, Math.round(xCur)); f.stroke(); f.shadowColor = brilho; f.shadowBlur = 12 * dpr; f.stroke();
-    if (cur === n - 1) { f.shadowBlur = 0; f.globalCompositeOperation = 'destination-out'; const s = f.createLinearGradient(xCur + 4, 0, W, 0); s.addColorStop(0, 'rgba(0,0,0,.25)'); s.addColorStop(.45, 'rgba(0,0,0,.86)'); s.addColorStop(1, '#000'); f.fillStyle = s; f.fillRect(xCur + 4, yEm(xCur) - 2, W, H); } }
-  const malha = []; for (let c = 0; c * 10 + 5 < W; c++) for (let l = 0; l * 10 + 6 < H; l++) { const px = c * 10 + 5; const py = l * 10 + 6; const dy = py - Y[px]; if (dy > 9) { const k = dy / Math.max(1, H - Y[px]); malha.push([px, py, Math.pow(1 - Math.min(1, k), 1.25) * (py > Yb ? 0.3 : 0.62) * (px <= xCur + 4 ? 1 : cur < n - 1 ? 0.35 : Math.max(0, 1 - (px - xCur) / (W - xCur)) ** 1.4)]); } }
-  { const f = fundo.getContext('2d'); f.globalCompositeOperation = 'source-over'; f.fillStyle = '#fff'; malha.forEach(([px, py, k]) => { if (k < 0.03) return; f.globalAlpha = k; f.beginPath(); f.arc(px, py, 0.95 + k * 0.5, 0, 6.3); f.fill(); }); f.globalAlpha = 1;
-    // a linha acesa e o que ainda não chegou também são parados
-    f.lineCap = f.lineJoin = 'round'; if (cur < n - 1) { f.lineWidth = 2.5; f.strokeStyle = 'rgba(255,255,255,.5)'; f.setLineDash([1, 8]); tracar(f, Y, Math.round(xCur), W); f.stroke(); f.setLineDash([]); }
-    const lg = f.createLinearGradient(0, 0, Math.max(2, xCur), 0); lg.addColorStop(0, tinge('150,182,255', .95)); lg.addColorStop(0.6, tinge('228,237,255', 1)); lg.addColorStop(1, '#fff'); f.lineWidth = 4.2; f.strokeStyle = lg; tracar(f, Y, 0, Math.round(xCur)); f.stroke(); }
-  const colunas = []; malha.forEach((m) => { (colunas[(m[0] - 5) / 10] = colunas[(m[0] - 5) / 10] || []).push(m); });
-  let foco = null; let xa = xCur; let raf = 0; let t0 = 0; let perto = 0; const entra = grEntra(el) && !calmo; let mouse = null; let ma = null;
-  // só se redesenha enquanto algo se mexe: parado, o gráfico não gasta nada (quem respira é o halo, em CSS)
+  const fonte = getComputedStyle(el).fontFamily; const azul = getComputedStyle(el).getPropertyValue('--luz-miolo').trim() || '#1428f5'; const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const cur = cfg.cur >= 0 ? cfg.cur : n - 1; const xCur = x(cur); const tracar = (c, A, de, ate) => { c.beginPath(); de = Math.max(0, Math.round(de)); ate = Math.min(W, Math.round(ate)); for (let px = de; px <= ate; px += 2) { if (px === de) c.moveTo(px, A[px]); else c.lineTo(px, A[px]); } c.lineTo(ate, A[ate]); };
+  const S = 13; const malha = []; // a malha: bolinhas embaixo da corda, que somem até o chão
+  for (let c = 0; c * S + 7 < W; c++) for (let l = 0; l * S + 6 < H - 34; l++) { const px = c * S + 7; const py = l * S + 6; const fundo = py - Y[px]; if (fundo < G + 5) continue; const k = 1 - fundo / Math.max(60, H - 30 - Y[px]); const lado = px <= xCur + 6 ? 1 : cur < n - 1 ? 0.3 : 0; if (k * lado > 0.04) malha.push({ x: px, y: py, d: fundo, k: k * lado }); }
+  // o que não se mexe é pintado uma vez: as bolinhas apagadas, a corda e o que ainda não chegou
+  const fundo = document.createElement('canvas'); fundo.width = cv.width; fundo.height = cv.height; const corda = document.createElement('canvas'); corda.width = cv.width; corda.height = cv.height;
+  { const f = fundo.getContext('2d'); f.scale(dpr, dpr); f.fillStyle = '#fff'; malha.forEach((m) => { f.globalAlpha = 0.1 + m.k * 0.3; f.beginPath(); f.arc(m.x, m.y, 1.25 + m.k * 0.35, 0, 6.3); f.fill(); });
+    const c = corda.getContext('2d'); c.scale(dpr, dpr); c.lineCap = c.lineJoin = 'round'; if (cur < n - 1) { c.lineWidth = 4; c.strokeStyle = 'rgba(255,255,255,.55)'; c.setLineDash([0.1, 11]); tracar(c, Y, xCur + 14, W - beira); c.stroke(); c.setLineDash([]); }
+    const g = c.createLinearGradient(0, 0, Math.max(2, xCur), 0); g.addColorStop(0, 'rgba(255,255,255,.62)'); g.addColorStop(0.45, 'rgba(255,255,255,.9)'); g.addColorStop(1, '#fff'); c.lineWidth = G; c.strokeStyle = g; c.globalCompositeOperation = 'source-over'; tracar(c, Y, 0, xCur); c.stroke();
+    c.fillStyle = azul; P.forEach((_, i) => { if (i > 0 && i < cur) { c.globalAlpha = 0.5; c.beginPath(); c.arc(x(i), yEm(x(i)), 1.7, 0, 6.3); c.fill(); } }); } // um furinho por mês
+  let foco = null; let xa = xCur; let raf = 0; let t0 = 0; let perto = 0; const entra = grEntra(el) && !calmo; let mouse = null; let ma = null; let visto = true;
+  // o passeio da luz: sai do começo, corre pela corda acendendo as bolinhas por onde passa e, ao chegar, a bola da ponta solta um anel. Depois descansa (e nada é redesenhado)
+  const VAI = 3200; const CHEGA = 900; const PARA = 2600; let volta = entra ? 1500 : 500; let relogio = 0; let espera = 0;
   const desenha = (t) => {
-    const idade = entra ? (t - t0) / 1450 : 9; const e = idade >= 1 ? 1 : idade < 0.5 ? 4 * idade ** 3 : 1 - (-2 * idade + 2) ** 3 / 2; const alvo = foco == null ? xCur : x(foco); let mexe = e < 1;
+    const idade = entra ? (t - t0) / 1500 : 9; const e = idade >= 1 ? 1 : idade < 0.5 ? 4 * idade ** 3 : 1 - (-2 * idade + 2) ** 3 / 2; const alvo = foco == null ? xCur : x(foco); let mexe = e < 1;
     if (e < 1) xa = Math.max(1, xCur * e); else if (calmo) xa = alvo; else { xa += (alvo - xa) * 0.22; if (Math.abs(alvo - xa) < 0.3) xa = alvo; else mexe = true; }
     const pAlvo = mouse ? 1 : 0; perto += (pAlvo - perto) * (calmo ? 1 : 0.14); if (Math.abs(pAlvo - perto) < 0.02) perto = pAlvo; else mexe = true;
     if (mouse) { ma = ma || mouse.slice(); [0, 1].forEach((k) => { ma[k] += (mouse[k] - ma[k]) * (calmo ? 1 : 0.3); if (Math.abs(mouse[k] - ma[k]) > 0.4) mexe = true; }); }
-    const corte = e < 1 ? xa : W; const ya = yEm(xa); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
-    if (corte < W) { cx.save(); cx.beginPath(); cx.rect(0, 0, corte, H); cx.clip(); } cx.drawImage(fundo, 0, 0, W, H); if (corte < W) cx.restore();
-    if (perto > 0 && ma) { // a malha acende em volta do ponteiro
-      const mx0 = ma[0]; const my0 = Math.max(ma[1], yEm(ma[0]) + 14); cx.fillStyle = '#fff';
-      for (let c = Math.max(0, Math.floor((mx0 - 118) / 10)); c <= Math.min(colunas.length - 1, Math.ceil((mx0 + 118) / 10)); c++) for (const m of colunas[c] || []) { const d2 = (m[0] - mx0) ** 2 + (m[1] - my0) ** 2; if (d2 > 14000 || m[0] > xCur + 4) continue; cx.globalAlpha = Math.exp(-d2 / 4200) * 0.85 * perto; const q = 2.1 + 1.5 * cx.globalAlpha; cx.fillRect(m[0] - q / 2, m[1] - q / 2, q, q); } cx.globalAlpha = 1; }
-    if (Yr) { cx.lineWidth = 2.4; cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,214,140,.95)'; cx.setLineDash([0.1, 7]); tracar(cx, Yr, 0, W); cx.stroke(); cx.setLineDash([]); }
-    // guia e anel do mês, como no App: centro escuro, aro aceso e brilho
-    const gg = cx.createLinearGradient(0, ya, 0, chao + 12); gg.addColorStop(0, brilho); gg.addColorStop(1, 'rgba(255,255,255,0)'); cx.globalAlpha = 0.9; cx.fillStyle = gg; cx.fillRect(xa - 1.25, ya + 12, 2.5, Math.max(0, chao - ya)); cx.globalAlpha = 1;
-    halo.style.transform = `translate(${xa.toFixed(1)}px, ${ya.toFixed(1)}px)`; cx.fillStyle = '#060B3C'; cx.strokeStyle = brilho; cx.lineWidth = 4.5; cx.beginPath(); cx.arc(xa, ya, 9.5, 0, 6.3); cx.fill(); cx.stroke(); cx.strokeStyle = 'rgba(255,255,255,.75)'; cx.lineWidth = 1.2; cx.beginPath(); cx.arc(xa, ya, 11.4, 3.5, 5.4); cx.stroke();
+    // onde está a luz agora
+    let luz = null; let forca = 0; let anel = 0; if (e < 1) { luz = xa; forca = 1; } else if (!calmo && foco == null && relogio >= volta) { const q = relogio - volta; if (q < VAI) { const k = q / VAI; const s = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; luz = -120 + s * (xCur + 120); forca = Math.min(1, k * 6); } else if (q < VAI + CHEGA) { anel = (q - VAI) / CHEGA; luz = xCur; forca = 1 - anel; } else { volta = relogio + PARA; } mexe = true; }
+    const ya = yEm(xa); cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); const corte = e < 1 ? xa : W;
+    cx.save(); if (corte < W) { cx.beginPath(); cx.rect(0, 0, corte, H); cx.clip(); } cx.drawImage(fundo, 0, 0, W, H);
+    // as bolinhas acesas: crescem quando a luz passa por cima (a onda desce atrasada) e em volta do ponteiro
+    if (forca > 0 || perto > 0) { cx.fillStyle = '#fff'; const mxp = ma ? ma[0] : 0; const myp = ma ? Math.max(ma[1], yEm(mxp) + 16) : 0;
+      for (const m of malha) { let a = 0; if (forca > 0) { const q = m.x - luz + m.d * 0.42; a = Math.exp(-(q * q) / (q > 0 ? 900 : 5200)) * forca * (0.25 + m.k * 0.75); } if (perto > 0) { const q = (m.x - mxp) ** 2 + (m.y - myp) ** 2; if (q < 17000) a = Math.max(a, Math.exp(-q / 4600) * perto * 0.95); } if (a < 0.05) continue; cx.globalAlpha = Math.min(1, a); cx.beginPath(); cx.arc(m.x, m.y - a * 2.2, 1.5 + a * 2.5, 0, 6.3); cx.fill(); } cx.globalAlpha = 1; }
+    cx.drawImage(corda, 0, 0, W, H);
+    if (luz != null && forca > 0.02 && e >= 1) { const a = Math.max(0, luz - 150); const b = Math.min(xCur, luz + 8); if (b > a + 4) { const g = cx.createLinearGradient(luz - 150, 0, luz + 8, 0); g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(0.8, `rgba(255,255,255,${0.95 * forca})`); g.addColorStop(1, `rgba(255,255,255,${forca})`); cx.lineCap = cx.lineJoin = 'round'; cx.strokeStyle = g; cx.lineWidth = G + 5; tracar(cx, Y, a, b); cx.stroke(); } }
+    cx.restore();
+    if (Yr) { cx.lineWidth = 3; cx.lineCap = 'round'; cx.strokeStyle = 'rgba(255,214,140,.95)'; cx.setLineDash([0.1, 8]); tracar(cx, Yr, 0, W - beira); cx.stroke(); cx.setLineDash([]); }
+    // a guia até o mês e a bola da ponta
+    cx.fillStyle = 'rgba(255,255,255,.34)'; for (let q = ya + 26; q < chao + 6; q += 9) { cx.beginPath(); cx.arc(xa, q, 1.5, 0, 6.3); cx.fill(); }
+    if (anel > 0) { cx.strokeStyle = `rgba(255,255,255,${0.7 * (1 - anel)})`; cx.lineWidth = 3 * (1 - anel) + 0.5; cx.beginPath(); cx.arc(xa, ya, 14 + 30 * (1 - (1 - anel) ** 3), 0, 6.3); cx.stroke(); }
+    const r = 14 + (anel > 0 ? Math.sin(anel * Math.PI) * 3 : 0); cx.fillStyle = 'rgba(255,255,255,.22)'; cx.beginPath(); cx.arc(xa, ya, r + 8, 0, 6.3); cx.fill(); cx.fillStyle = '#fff'; cx.beginPath(); cx.arc(xa, ya, r, 0, 6.3); cx.fill(); cx.fillStyle = azul; cx.beginPath(); cx.arc(xa, ya, 5.5, 0, 6.3); cx.fill();
     const sel = foco == null ? cur : foco; const cada = Math.max(1, Math.ceil(n / Math.max(2, Math.floor(W / 46)))); cx.textAlign = 'center';
-    cfg.labels.forEach((l, i) => { if (!l || (i !== sel && ((cur - i) % cada !== 0 || (cada > 1 && Math.abs(i - sel) < cada)))) return; cx.font = `${i === sel ? 700 : 500} 12.5px ${fonte}`; cx.fillStyle = i === sel ? '#fff' : 'rgba(255,255,255,.62)'; cx.fillText(l, x(i), H - 18); });
+    cfg.labels.forEach((l, i) => { if (!l || (i !== sel && ((cur - i) % cada !== 0 || (cada > 1 && Math.abs(i - sel) < cada)))) return; cx.font = `${i === sel ? 700 : 500} 13px ${fonte}`; cx.fillStyle = i === sel ? '#fff' : 'rgba(255,255,255,.7)'; cx.fillText(l, x(i), H - 18); });
     return mexe;
   };
-  const laco = (t) => { raf = 0; if (!cv.isConnected) return; if (!t0) t0 = t; if (desenha(t)) roda(); };
-  const roda = () => { if (!raf) raf = requestAnimationFrame(laco); };
-  if (entra) roda(); else desenha(0); el._luz = () => { cancelAnimationFrame(raf); raf = 0; };
-  const vai = (i) => { if (i !== foco) { foco = i; if (cfg.onScrub) cfg.onScrub(i); } roda(); };
+  let ant = 0; const laco = (t) => { raf = 0; if (!cv.isConnected) return; if (!t0) t0 = t; if (ant) relogio += Math.min(60, t - ant); ant = t; if (desenha(t)) roda(); else { ant = 0; dorme(); } };
+  const roda = () => { clearTimeout(espera); if (!raf && visto) raf = requestAnimationFrame(laco); };
+  const dorme = () => { clearTimeout(espera); if (calmo || foco != null || !visto) return; espera = setTimeout(() => { relogio = Math.max(relogio, volta); roda(); }, Math.max(60, volta - relogio)); };
+  const olho = new IntersectionObserver(([q]) => { visto = q.isIntersecting; if (visto) roda(); else { clearTimeout(espera); cancelAnimationFrame(raf); raf = 0; ant = 0; } }); olho.observe(cv);
+  if (entra) roda(); else { desenha(0); dorme(); } el._luz = () => { cancelAnimationFrame(raf); clearTimeout(espera); olho.disconnect(); raf = 0; };
+  const vai = (i) => { if (i !== foco) { foco = i; if (i == null) volta = relogio + PARA; if (cfg.onScrub) cfg.onScrub(i); } roda(); };
   const aponta = (e) => { const r = cv.getBoundingClientRect(); mouse = [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H]; vai(Math.max(Math.min(1, n - 1), Math.min(n - 1, Math.round((mouse[0] / (W - beira)) * (n - 1))))); };
   const sai = () => { mouse = null; vai(null); };
   cv.addEventListener('pointermove', aponta); cv.addEventListener('pointerdown', aponta); cv.addEventListener('pointerleave', sai); cv.addEventListener('blur', sai);

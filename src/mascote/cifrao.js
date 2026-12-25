@@ -615,10 +615,10 @@ const CHAVES = Object.keys(REPOUSO);
 /* Personalidades (Ajustes > Seu Cifrão): o mesmo Cifrão, só o rosto muda. olhos: '' = os de sempre (com brilho),
    'liso' = sem a sombra e o brilho do olho, 'pilula' = olhos sérios em pílula, retos e inclinados; bochecha = rubor.
    Vale o data-perso do próprio Cifrão ou o da página (html[data-cif-perso]). */
-const PERSO = { consultivo: {}, direto: { olhos: 'pilula' }, acolhedor: { bochecha: 1 }, parceiro: { olhos: 'liso' } };
+const PERSO = { liso: { liso: 1 }, pilula: { liso: 1 }, fofo: { bochecha: 1 }, brilho: { tam: 1.13, tri: .62 }, calmo: { meia: 1 }, sorriso: { sorri: 1 }, cor: {} };
 // opções do Cifrão (Ajustes > Seu Cifrão): o data-* do próprio Cifrão manda; senão vale o html[data-cif-*] da página
 const opcao = (a, k) => a.host.dataset[k] ?? document.documentElement.dataset['cif' + k[0].toUpperCase() + k.slice(1)] ?? '';
-const persoDe = (a) => PERSO[opcao(a, 'perso')] || PERSO.consultivo;
+const persoDe = (a) => PERSO[a.olhos] || {};
 const ANG = (k) => k === 'yaw' || k === 'pitch' || k === 'rotation';
 function seq(nome, t) {
   const frames = K[nome], total = DURACAO[nome];
@@ -978,9 +978,9 @@ function soUm(a, act) {
 function desenhar(a, act) {
   act = soUm(a, act);
   if ((a.nq = (a.nq || 0) + 1) % 20 === 1 || a.reler) { a.reler = false;
-    a.op = { gravata: opcao(a, 'gravata'), chapeu: opcao(a, 'chapeu'), orbita: opcao(a, 'orbita') }; a.olhos = persoDe(a).olhos || '';
+    a.op = { gravata: opcao(a, 'gravata'), chapeu: opcao(a, 'chapeu'), orbita: opcao(a, 'orbita') }; a.olhos = opcao(a, 'olhos');
     // olho claro (Cifrão preto) e as personalidades de olho liso ou em pílula ficam sem o reflexo
-    a.semReflexo = claro(getComputedStyle(a.host).getPropertyValue('--cif-eyes')) || !!a.olhos;
+    a.semReflexo = claro(getComputedStyle(a.host).getPropertyValue('--cif-eyes')) || !!persoDe(a).liso;
     // olho claro: o gradiente escuro do volume deixaria o olho preto no corpo preto, então usa a cor do olho
     if (a.lb) for (const o of [a.le, a.re]) o.setAttribute('fill', a.semReflexo || a.bravo ? 'var(--cif-eyes)' : `url(#${a.id}-o)`); }
   // de pé (data-sem-giro): sem inclinar nem virar de lado; só os olhos, pulos e expressões
@@ -1026,14 +1026,15 @@ function desenhar(a, act) {
   a.duvida.setAttribute('opacity', String(act.duvida * (1 - dot)));
   // Olhos ovais e inclinados, como no desenho.
   const [lx, ly, rx, ry, tilt0, k0, abre = 0, gordo = 1, dir = 1] = f.olho, k = k0, tilt = tilt0; // abre: quanto cada olho se inclina a mais para fora; gordo: largura; dir: tamanho do direito perto do esquerdo
-  const bo = (persoDe(a).bochecha || 0) * (1 - (act.leftWink + act.rightWink) * .2); mostraEl(a.bl, bo > .01); mostraEl(a.br, bo > .01);
+  const cara = a.forma === 'cifrao' ? persoDe(a) : {}, bo = (cara.bochecha || 0) * (1 - (act.leftWink + act.rightWink) * .2); mostraEl(a.bl, bo > .01); mostraEl(a.br, bo > .01);
   const bx = a.forma === 'cifrao' ? 40 : 14, by = a.forma === 'cifrao' ? 120 : 84; // nas outras formas a bochecha fica mais perto do olho, para não sair do rosto
-  if (bo > .01) { a.bl.setAttribute('transform', `translate(${lx - bx * k} ${ly + by * k}) rotate(${tilt})`); a.br.setAttribute('transform', `translate(${rx + bx * k} ${ry + by * k}) rotate(${tilt})`); a.bl.setAttribute('opacity', String(.5 * bo)); a.br.setAttribute('opacity', String(.5 * bo)); }
+  if (bo > .01) { a.bl.setAttribute('transform', `translate(${lx - (a.forma === 'cifrao' ? -4 : bx) * k} ${ly + (a.forma === 'cifrao' ? 100 : by) * k}) rotate(${tilt})`); a.br.setAttribute('transform', `translate(${rx + bx * k} ${ry + by * k}) rotate(${tilt})`); a.bl.setAttribute('opacity', String(.5 * bo)); a.br.setAttribute('opacity', String(.5 * bo)); }
   itens(a, act, f, dot);
   for (let [side, cx, oy, wink, smile, ey] of [['left', lx, ly, act.leftWink, act.leftEyeSmile, act.leftEyeScaleY], ['right', rx, ry, act.rightWink, act.rightEyeSmile, act.rightEyeScaleY]]) {
     const tilt = tilt0 + (side === 'left' ? -abre : abre), k = side === 'left' ? k0 : k0 * dir;
     const fc = (side === 'left' ? a.fechaL : a.fechaR) || 0; wink = Math.max(wink, Math.min(1, fc / .55));
-    const w = Math.max(.5, 90 * k * gordo * act.eyeScaleX), h = Math.max(.5, 154 * k * ey * Math.max(.06, 1 - wink * .94));
+    if (cara.sorri && !a.tristeza && !a.bravo && Math.abs(act.lid || 0) < .1) smile = Math.max(smile, .95);
+    const w = Math.max(.5, 90 * k * gordo * act.eyeScaleX * (cara.tam || 1)), h = Math.max(.5, 154 * k * (cara.tam || 1) * ey * Math.max(.06, 1 - wink * .94));
     const sp2 = (side === 'left' ? -70 : 70) * (act.eyeSpacing - 1);
     a[side].setAttribute('transform', `translate(${sp2 + act.gazeX * 1000} ${act.gazeY * 1000}) rotate(${tilt + act.eyeTilt * 180 / Math.PI} ${cx} ${oy})`);
     const pil = a.olhos === 'pilula' && a.forma === 'cifrao';
@@ -1041,7 +1042,7 @@ function desenhar(a, act) {
     a[side === 'left' ? 'le' : 're'].setAttribute('d', fc > .55 ? fechadoD(cx, oy, w, (fc - .55) / .45, k) : pil ? pilula(cx, oy, w * .78, h * .92) : olhoD(cx, oy, w, h, smile, act.lid || 0, side === 'left' ? 1 : -1));
     // triste: olho de "quase chorando" (o brilho cresce e ganha uma segunda bolinha, como o emoji); bravo: olho liso, sem brilho
     if (a.pele) (a.olho3 ||= {})[side] = { cx, oy, k, smile, w: w * (.5 + .5 / act.eyeScaleX) * (a.semReflexo ? 1.05 : 1.15) * (pil ? .7 : 1), h: h * (pil ? .92 : 1), tipo: fc > .55 ? 'fecha' : pil ? 'pil' : '', lid: act.lid || 0, dentro: side === 'left' ? 1 : -1, so: Math.abs(act.rightWink - act.leftWink) > .5, fecha: Math.min(1, wink),
-      rot: (tilt + (pil ? 24 : 0)) * Math.PI / 180 + act.eyeTilt, dx: sp2 + act.gazeX * 1000, dy: act.gazeY * 1000, tri: a.tristeza || 0, bri: a.semReflexo ? 0 : 1 };
+      rot: (tilt + (pil ? 24 : 0)) * Math.PI / 180 + act.eyeTilt, dx: sp2 + act.gazeX * 1000, dy: act.gazeY * 1000, tri: Math.max(a.tristeza || 0, cara.tri || 0), bri: a.semReflexo ? 0 : 1, meia: cara.meia && !a.tristeza && !a.bravo && smile < .3 ? 1 : 0 };
     const tri = a.tristeza || 0; const bri = a[side === 'left' ? 'lb' : 'rb']; const bri2 = a[side === 'left' ? 'lc' : 'rc'];
     if (bri) { const ab = h / (154 * k), li = Math.abs(act.lid || 0), vis = a.semReflexo || a.bravo ? 0 : ease((ab - .5) / .3) * Math.max(0, 1 - smile * 2.2) * (1 - ease((li - .55) / .3) * (tri ? 0 : 1)), tm = Math.min(1, ab);
       bri.setAttribute('transform', `translate(${cx - 20 * k - 8 * tri * k} ${oy - 43 * k * tm + (6 * tri + 26 * li) * k}) scale(${k * tm * (1 + .75 * tri)})`); bri.setAttribute('opacity', String(vis));

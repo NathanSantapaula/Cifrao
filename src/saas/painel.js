@@ -94,7 +94,6 @@ function adminHtml() {
   // página inicial: perfil, os três grupos (cada um abre a sua página), plano e sessão
   const grupos = ADM_GRUPOS.map((g) => `<button class="pf-card adm-grupo" data-act="adm-grupo" data-g="${g.id}"><span class="adm-gi" aria-hidden="true">${ic(g.ic)}</span><span class="pf-t"><b>${esc(g.nome)}</b><small>${esc(g.desc)}</small></span><span class="pf-go">${I.chev}</span></button>`).join('');
   return `<button class="pf-card" data-act="perfil-abrir">${avatarHtml(p, 'lg')}<span class="pf-t"><b>${esc(p.nome || 'Minha conta')}</b><small>${esc(p.email || '')}</small><small>${esc(sub)}</small></span><span class="pf-go">Meu perfil${I.chev}</span></button>
-    ${typeof basEscolhe === 'function' && basEscolhe() ? `<div class="bas-adm-troca"><span><b>Versão do Cifrão</b><small>${BAS_NOMES.basico}: no jeito de celular. ${BAS_NOMES.completo}: o painel completo.</small></span>${basTrocaHtml()}</div>` : ''}
     <div class="adm-grupos">${grupos}</div>
     <section class="dr-sec"><h3>Plano</h3>${plano}<div class="btn-row"><button class="btn" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div></section>
     <section class="dr-sec"><h3>Sessão</h3><div class="btn-row"><button class="btn" data-act="goto-landing">Ver página inicial</button><button class="btn" data-act="terms">Termos e privacidade</button><button class="btn danger" data-act="sair">Sair</button></div></section>
