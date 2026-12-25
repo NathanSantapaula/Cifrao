@@ -1064,7 +1064,7 @@ button.bas-esc-c { cursor: pointer; transition: transform 140ms var(--ease-out);
 .bas-esc:has(.bas-mx) { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .bas-esc:has(.bas-mx) > :last-child:nth-child(odd) { grid-column: 1 / -1; justify-self: center; width: calc(50% - 6px); }
 .bas-mx { width: 120px; height: 120px; margin: 4px auto 8px; } .bas-mx-tx { font-size: 6px; }
-.bas-esc-c.bas-br { padding: 16px 8px 14px; } .bas-esc-c.bas-br b { font-size: 14.5px; } .bas-esc-c.bas-br small { font-size: 12px; text-transform: capitalize; }
+.bas-esc-c.bas-br { padding: 16px 8px 14px; } .bas-esc-c.bas-br b { font-size: 14.5px; } .bas-esc-c.bas-br small { display: block; font-size: 12px; } .bas-esc-c.bas-br small::first-letter { text-transform: uppercase; }
 
 /* ---------- medalhas: aura, reflexo e brilhos próprios de cada metal ---------- */
 .bas-mxw { position: relative; display: block; width: 120px; height: 120px; margin: 4px auto 8px; }

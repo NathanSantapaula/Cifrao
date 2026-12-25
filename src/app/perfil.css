@@ -34,7 +34,6 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 .pp-ver { min-height: 60px; } .pp-ver .pp-nm b { font-weight: 500; }
 .pp-troca { padding: 0 18px 16px; } .pp-l > li.pp-troca::before { display: none; }
 .pp-cancela .pp-ic { color: var(--neg); background: color-mix(in srgb, var(--neg) 12%, transparent); }
-.pp-perde .pp-ic { color: var(--ink-3); background: var(--pp-tile); } .pp-perde .pp-nm b { font-weight: 500; font-size: 16px; }
 .pp-num { font-size: 19px; font-weight: 700; }
 .pp-nota { margin: 14px 22px 0; font-size: 13.5px; line-height: 1.45; text-align: center; color: var(--ink-3); }
 .pp-intro { margin: 2px 4px 16px; font-size: 15.5px; color: var(--ink-2); }
@@ -99,12 +98,10 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 .pp-busca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
 
 /* heróis das telas de dentro (só onde mostram algo) */
-.pp-vz, .pp-cc-hero, .pp-sp-hero, .pp-pi-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 18px 20px 6px; }
+.pp-vz, .pp-sp-hero, .pp-pi-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 18px 20px 6px; }
 .pp-vz > svg { width: 56px; height: 56px; fill: var(--pp-ac); } .pp-vz > svg .s { opacity: .35; }
-:is(.pp-vz, .pp-cc-hero, .pp-sp-hero, .pp-pi-hero) > b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
-:is(.pp-vz, .pp-cc-hero, .pp-sp-hero, .pp-pi-hero) > p { margin: 0; max-width: 330px; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
-.pp-cc-ic { width: 72px; height: 72px; border-radius: 24px; display: grid; place-items: center; color: var(--neg); background: color-mix(in srgb, var(--neg) 12%, transparent); }
-.pp-cc-ic svg { width: 38px; height: 38px; }
+:is(.pp-vz, .pp-sp-hero, .pp-pi-hero) > b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+:is(.pp-vz, .pp-sp-hero, .pp-pi-hero) > p { margin: 0; max-width: 330px; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
 .pp-sp-cif { width: 96px; height: 96px; display: grid; place-items: center; } .pp-sp-cif .cifrao { width: 86px; height: 86px; }
 
 /* bloqueio: celular de mentira com a tela da trava */

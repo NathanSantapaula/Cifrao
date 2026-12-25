@@ -277,22 +277,8 @@ document.addEventListener('visibilitychange', () => {
 function basTela2fa() { return pfDet('Verificação em duas etapas', `${Store.mode === 'cloud' ? `<div class="card bas-mfa">${mfaPainelHtml()}</div>` : `<div class="pp-vz">${PF_IC.escudo}<b>Um código a mais ao entrar</b><p>Quando você entra com a sua conta, dá para pedir também um código do app autenticador. No modo demonstração não há login.</p></div>`}`); }
 
 /* ---------- 3. assinatura ---------- */
-function basTelaPlanoPf() {
-  const id = planoAtual(); const prox = PLANOS[id].rank < PLANOS.investidor.rank ? 'investidor' : id === 'investidor' ? 'completo' : '';
-  const it = (x) => pfLi('', PF_IC.escudo, esc(x), '', '');
-  // o cartão já diz o que o plano tem (ou o que o próximo libera); aqui embaixo, só o que falta do plano de agora
-  return pfDet('Plano', `${basPlanoCard()}
-    ${prox && id !== 'gratis' ? pfG(`O ${esc(nomePlano(id))} já tem`, infoPlano(id).itens.slice(0, 4).map((x) => it(x, true))) : ''}
-    ${pfG('', [typeof naLoja === 'function' && naLoja() ? pfLi('data-act="loja-restaurar"', PF_IC.ciclo, 'Restaurar compras', 'Já assinou pela loja com esta conta?') : '', pfLi('data-act="contact"', PF_IC.suporte, `Falar com o ${esc(primeiroNome())}`, 'Dúvidas sobre o plano')])}`);
-}
+// as telas Plano e Cancelar ficam em juntos.js
 const PF_MOTIVOS = ['Está caro para mim', 'Não uso o bastante', 'Faltou algo que eu precisava', 'Achei difícil de usar', 'Vou usar outro app', 'Outro motivo'];
-function basTelaCancelar() {
-  const id = planoAtual(); const m = S.pfMotivo || '';
-  return pfDet('Cancelar assinatura', `<div class="pp-cc-hero"><span class="pp-cc-ic" aria-hidden="true">${PF_IC.xcirc}</span><b>Antes de ir, um minuto</b><p>Se cancelar, tudo continua liberado até o fim do período pago. Depois o app fica travado, mas os seus dados continuam guardados aqui.</p></div>
-    ${pfG('O que deixa de ter', infoPlano(id).itens.slice(1, 5).map((x) => pfLi('', PF_IC.xcirc, esc(x), '', '', 'pp-perde')))}
-    <section class="pp-g"><h2 class="pp-gh">Por que quer cancelar? <span>(opcional)</span></h2><div class="pp-chips" role="radiogroup" aria-label="Motivo">${PF_MOTIVOS.map((x) => `<button type="button" role="radio" aria-checked="${m === x}" data-act="pf-motivo" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></section>
-    <div class="pp-pe"><button type="button" class="pp-bt" data-act="bas-voltar">Continuar assinando</button><button type="button" class="pp-bt sec" data-act="pf-cancelar-ok">${typeof naLoja === 'function' && naLoja() ? 'Cancelar na loja' : 'Cancelar assinatura'}</button></div>`);
-}
 function pfAbrirUrl(url) { const B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (B && B.open) B.open({ url }).catch(() => window.open(url, '_blank')); else window.open(url, '_blank', 'noopener'); }
 function pfGerenciar(cancelar) {
   if (typeof naLoja === 'function' && naLoja()) return pfAbrirUrl(window.Capacitor.getPlatform() === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions');

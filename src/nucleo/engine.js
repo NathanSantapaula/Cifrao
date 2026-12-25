@@ -1491,6 +1491,17 @@
   const diasDeConta = (criadoEm, hoje = Date.now()) => { const t = Date.parse(criadoEm || ''); return Number.isFinite(t) ? Math.floor((hoje - t) / 864e5) : 9999; };
   // pedir a nota na loja só num momento bom: conta com história, uso de verdade, mês no azul e sem aviso sério; no máximo 3 vezes, com 120 dias entre elas
   const horaDeAvaliar = (o, hoje = Date.now()) => o.dias >= 7 && o.dias < 9999 && o.usos >= 12 && o.sobra >= 0 && !o.aviso && !(o.vezes >= 3) && (!o.ultima || hoje - Date.parse(o.ultima) >= 120 * 864e5);
+  // o que a pessoa já fez com o app, só com os dados dela: gastos anotados (e quantos entraram sozinhos), meses com movimento, investido, proventos
+  // e a economia: média dos 3 últimos meses fechados contra os 3 primeiros (6 meses ou mais; diferença de 5% para cima)
+  function balanco(planos, hoje) {
+    const o = { gastos: 0, auto: 0, meses: 0, investido: 0, proventos: 0, economia: 0 }, gm = {}, vivos = new Set(), agora = hoje.ano * 12 + hoje.mes;
+    Object.keys(planos || {}).forEach((y) => { const p = planos[y] || {};
+      (p.lancamentos || []).forEach((l) => { const [a, m] = String(l.data || '').split('-').map(Number), k = a * 12 + m - 1; if (!(+l.valor > 0) || !(k <= agora)) return; o.gastos++; if (l.ofOk || (l.origem && l.origem !== 'manual')) o.auto++; gm[k] = (gm[k] || 0) + +l.valor; vivos.add(k); });
+      (p.ativos || []).forEach((x) => { for (let m = 0; m < 12; m++) { const k = +y * 12 + m; if (k > agora) break; const ap = +(x.ap || [])[m] || 0; o.investido += ap; o.proventos += +(x.pr || [])[m] || 0; if (ap) vivos.add(k); } }); });
+    const F = Object.keys(gm).map(Number).filter((k) => k < agora).sort((a, b) => a - b).map((k) => gm[k]), md = (L) => sum(L) / L.length;
+    if (F.length >= 6) { const a = md(F.slice(0, 3)), b = md(F.slice(-3)); if (a - b >= a * .05) o.economia = r2(a - b); }
+    o.meses = vivos.size; o.investido = r2(Math.max(0, o.investido)); o.proventos = r2(o.proventos); return o;
+  }
   // clientes que escreveram e ainda não tiveram resposta: o que espera há mais tempo primeiro. desde = a primeira mensagem sem resposta; texto e fim = a última
   function semResposta(msgs) {
     const por = new Map(); (msgs || []).slice().sort((a, b) => Date.parse(a.criado_em) - Date.parse(b.criado_em)).forEach((m) => {
@@ -1532,7 +1543,7 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
