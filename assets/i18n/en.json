@@ -5509,7 +5509,7 @@
 "Short steps, one at a time, and the app starts looking after your money your way.",
 "Think big.",
 "Ask “can I spend?” and I'll answer with your numbers.",
-"It dripped in. Did you see?",
+"Money came in. Did you see it?",
 "Plan my retirement",
 "Spreadsheets, charts",
 "Nathan's plan, from {0} {1}. Investing has risk: returns are not guaranteed.",
@@ -10238,5 +10238,8 @@
 "Your plan. Your emergency fund will be ready in {0}: {1} of {2}",
 "and the",
 "Default monthly limit",
-"Default monthly goal"
+"Default monthly goal",
+"Where is your money?",
+"Connect another bank (Open Finance)",
+"{0} · demo"
 ]

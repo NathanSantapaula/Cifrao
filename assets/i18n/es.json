@@ -5509,7 +5509,7 @@
 "Pasos cortos, uno por vez, y la app cuida tu dinero a tu manera.",
 "Piensa en grande.",
 "Pregunta “¿puedo gastar?” y te respondo con tus números.",
-"Llegó. ¿Lo viste?",
+"Llegó dinero. ¿Lo viste?",
 "Planear la jubilación",
 "Planillas, gráficos",
 "Plan de Nathan, del {0} de {1}. Invertir tiene riesgo: no hay garantía de retorno.",
@@ -10238,5 +10238,8 @@
 "Tu plan. Tu reserva estará lista en {0}: {1} de {2}",
 "y la",
 "Límite estándar por mes",
-"Meta estándar por mes"
+"Meta estándar por mes",
+"¿Dónde está tu dinero?",
+"Conectar otro banco (Open Finance)",
+"{0} · demostración"
 ]

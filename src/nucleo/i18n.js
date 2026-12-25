@@ -22,7 +22,7 @@ function trocarIdioma(cod) {
   h.lang = cod === 'pt' ? 'pt-BR' : cod; if (cod === 'ar') h.dir = 'rtl';
   window.trd = (t) => t; // em português, ou enquanto o dicionário não chega
   if (cod === 'pt') return;
-  const V = '20261226i';
+  const V = '20261226k';
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const re = new RegExp('R\\$\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
   const reData = new RegExp('^(em )?(' + MES.join('|') + ') de (\\d{4})$', 'i');
@@ -44,6 +44,10 @@ function trocarIdioma(cod) {
     const vals = []; const k = s.replace(re, (m) => { vals.push(m); return '{' + (vals.length - 1) + '}'; });
     const dt = s.match(reData); if (dt) return `${dt[1] ? { es: 'en ', en: 'in ', fr: 'en ', de: 'im ', it: 'a ' }[cod] || '' : ''}${mesTr(dt[2])}${cod === 'es' ? ' de ' : ' '}${dt[3]}`; // "junho de 2027", "em junho de 2027"
     const tr = D.get(k) || (vals.length && !/\p{L}/u.test(k) ? k : null); if (tr != null) { const o = tr.replace(/\{(\d+)\}/g, (_, i) => valor(vals[+i] || '', 9)); return o === s && tr === k ? null : o; } // "janeiro: R$ 10" não tem palavra: só o mês muda
+    if (prof === 8) return null; // só o texto exato
+    // duas frases prontas juntas ("Cansou de digitar? Seus bancos entram sozinhos"): cada uma tem a sua tradução
+    const fr = prof < 2 ? s.split(/(?<=[.!?]) (?=\p{Lu})/u) : []; const so8 = (x) => busca(x, 8) || ((y) => y && y + x.slice(-1))(/[.!?]$/.test(x) && busca(x.slice(0, -1), 8));
+    for (let i = 1; i < fr.length; i++) { const a = so8(fr.slice(0, i).join(' ')), b = a && so8(fr.slice(i).join(' ')); if (b) return a + ' ' + b; }
     // moldes com partes variáveis (nomes, frases montadas): achados pela primeira ou pela última palavra
     const pal = s.split(' '); const cs = (W.get(so1(pal[0])) || []).concat(WF.get(so1(pal[pal.length - 1])) || [], WX).sort((a, b) => b[3] - a[3]); // o molde com mais texto fixo ganha
     for (const [rx, t, lit] of cs) { const m = s.includes(lit) && s.match(rx); if (m) return t.replace(/\{(\d+)\}/g, (_, i) => valor(m[+i + 1] || '', prof)); }
