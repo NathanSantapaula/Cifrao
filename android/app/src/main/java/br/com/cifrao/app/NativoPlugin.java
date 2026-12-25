@@ -7,24 +7,34 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
+import android.provider.Settings;
+import android.speech.SpeechRecognizer;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
 import androidx.core.app.ActivityCompat;
+import androidx.core.app.NotificationManagerCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
+import com.getcapacitor.PermissionState;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.getcapacitor.annotation.Permission;
+import com.getcapacitor.annotation.PermissionCallback;
 import com.google.android.play.core.review.ReviewManager;
 import com.google.android.play.core.review.ReviewManagerFactory;
 import org.json.JSONObject;
 
 /* O que o Android dá de nativo ao Cifrão (mesmo nome do plugin do iPhone, "Nativo"): vibração de verdade, lembretes de contas,
    dados do widget, o que o cliente compartilhou com o app e o convite para proteger o app com a digital. */
-@CapacitorPlugin(name = "Nativo")
+@CapacitorPlugin(name = "Nativo", permissions = {
+    @Permission(alias = "microfone", strings = { Manifest.permission.RECORD_AUDIO }),
+    @Permission(alias = "avisos", strings = { "android.permission.POST_NOTIFICATIONS" })
+})
 public class NativoPlugin extends Plugin {
     private static NativoPlugin vivo;
     static JSObject pendente; // compartilhado antes do app estar pronto
@@ -43,6 +53,73 @@ public class NativoPlugin extends Plugin {
         NativoPlugin p = vivo;
         if (p != null) p.notifyListeners(evento, o);
     }
+
+    // ---- permissões: a tela do Cifrão nos Ajustes do celular e o estado de cada uma
+    @PluginMethod
+    public void ajustes(PluginCall call) {
+        Intent i = new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", getContext().getPackageName(), null));
+        try { getContext().startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); call.resolve(); }
+        catch (Exception e) { call.reject("não deu para abrir os Ajustes"); }
+    }
+
+    // qual: "microfone" ou "avisos". Com pede, o Android pergunta (se ainda puder); devolve granted, denied ou prompt, os nomes do navegador
+    @PluginMethod
+    public void permissao(PluginCall call) {
+        String q = qual(call);
+        if (Boolean.TRUE.equals(call.getBoolean("pede", false)) && !"granted".equals(estadoDe(q)) && !("avisos".equals(q) && Build.VERSION.SDK_INT < 33)) requestPermissionForAlias(q, call, "permissaoVolta");
+        else permissaoVolta(call);
+    }
+
+    @PermissionCallback
+    private void permissaoVolta(PluginCall call) { JSObject r = new JSObject(); r.put("estado", estadoDe(qual(call))); call.resolve(r); }
+
+    private static String qual(PluginCall call) { return "avisos".equals(call.getString("qual")) ? "avisos" : "microfone"; }
+
+    private String estadoDe(String q) {
+        boolean avisos = "avisos".equals(q);
+        if (avisos && NotificationManagerCompat.from(getContext()).areNotificationsEnabled()) return "granted";
+        if (avisos && Build.VERSION.SDK_INT < 33) return "denied"; // antes do Android 13 não há pergunta: só os Ajustes
+        PermissionState e = getPermissionState(q);
+        if (e == PermissionState.GRANTED) return avisos ? "denied" : "granted"; // avisos permitidos, mas desligados nos Ajustes
+        return e == PermissionState.DENIED ? "denied" : "prompt";
+    }
+
+    // ---- fala para texto (Fala.java): o app usa como o SpeechRecognition do navegador (FalaNativa, em microfone.js)
+    private Fala fala;
+    private int falaPedida = 0; // some se a pessoa saiu enquanto o celular perguntava
+
+    @PluginMethod
+    public void ouvir(PluginCall call) {
+        falaPedida = call.getInt("id", 0);
+        if (!SpeechRecognizer.isRecognitionAvailable(getContext())) { call.reject("sem reconhecimento de fala", "language-not-supported"); return; }
+        if ("granted".equals(estadoDe("microfone"))) ouvirVolta(call); else requestPermissionForAlias("microfone", call, "ouvirVolta");
+    }
+
+    @PermissionCallback
+    private void ouvirVolta(PluginCall call) {
+        if (!"granted".equals(estadoDe("microfone"))) { call.reject("microfone recusado", "not-allowed"); return; }
+        int id = call.getInt("id", 0);
+        getActivity().runOnUiThread(() -> {
+            if (falaPedida != id) { call.resolve(); return; }
+            if (fala != null) fala.cancela();
+            try { fala = new Fala(getContext(), id, call.getString("lang", "pt-BR"), (o) -> notifyListeners("voz", o)); call.resolve(); }
+            catch (Exception e) { fala = null; call.reject("microfone ocupado", "audio-capture"); }
+        });
+    }
+
+    @PluginMethod
+    public void pararOuvir(PluginCall call) {
+        int id = call.getInt("id", 0); boolean cancela = Boolean.TRUE.equals(call.getBoolean("cancela", false));
+        if (falaPedida == id) falaPedida = 0;
+        getActivity().runOnUiThread(() -> { if (fala != null && fala.id == id) { if (cancela) fala.cancela(); else fala.para(); } call.resolve(); });
+    }
+
+    // saiu do app: o microfone para na hora, e vale o que já foi falado
+    @Override
+    protected void handleOnPause() { super.handleOnPause(); if (fala != null) fala.para(); }
+
+    @Override
+    protected void handleOnDestroy() { if (fala != null) fala.cancela(); super.handleOnDestroy(); }
 
     // a janela de estrelas do Google Play por cima do app (o Google decide se aparece e não conta o que a pessoa fez)
     @PluginMethod

@@ -88,7 +88,7 @@ function basPerfil() {
   const b2 = pfG('Preferências', [
     pfLi(basIr('pf-perso'), PF_IC.aparencia, 'Personalização', 'Seu Cifrão, barra, aparência e ícone'),
     pfLi(basIr('pf-conexoes'), PF_IC.banco, 'Conexões', of ? `${pfQtd(of, 'banco conectado', 'bancos conectados')} · outras contas` : 'Open Finance, outras contas e anotar gastos'),
-    pfLi(basIr('config-not'), PF_IC.notif, 'Notificações', c.push ? pfQtd(Object.values(c.avisos).filter(Boolean).length, 'aviso ligado', 'avisos ligados') : 'Pausadas'),
+    pfLi(basIr('config-not'), PF_IC.notif, 'Notificações', c.push && !avisosNega() ? pfQtd(Object.values(c.avisos).filter(Boolean).length, 'aviso ligado', 'avisos ligados') : 'Pausadas'),
     pfLi(basIr('config-id'), PF_IC.idioma, 'Idioma', null, `<span class="pp-val" translate="no">${esc(((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1]).replace(/\s*\(.*\)/, ''))}</span>${PF_CHEV}`),
     pfLi('', PF_IC.sons, 'Sons', 'Ao salvar, investir, conquistar e nos avisos', sw('bas-sons', p.prefs.sons !== false, 'Sons')),
     pfLi('', PF_IC.beta, 'Recursos beta', 'Teste novidades antes de todo mundo', sw('pf-beta', !!p.prefs.beta, 'Recursos beta'))
@@ -216,7 +216,7 @@ function basTelaTrava() {
       ${op('digital', rosto ? TRAVA_ROSTO_IC : TRAVA_DIGITAL_IC, nat ? (bio.dedo ? (rosto ? 'Face ID' : 'Digital') : 'Face ID ou digital') : 'Face ID ou digital', nat ? (bio.ok ? (bio.dedo ? (rosto ? 'É só olhar para o celular' : 'É só encostar o dedo') : 'A mesma senha que desbloqueia o celular') : 'Este celular não tem bloqueio de tela') : 'Só no app do celular, baixado da loja', !nat || !bio.ok)}
       ${op('pin', TRAVA_PIN_IC, 'Código de 4 números', 'Como no app do banco, com os números trocando de lugar')}
       ${op('senha', PF_IC.chave, 'Senha escrita', 'Letras e números, com pelo menos 6')}
-      ${op('off', TRAVA_OFF_IC, 'Sem bloqueio', 'O app abre direto')}</ul></section>
+      ${op('off', TRAVA_OFF_IC, 'Sem bloqueio', 'O app abre direto')}${bio.negado ? pfLi('data-act="pf-ajustes"', TRAVA_ROSTO_IC, 'Ligar o Face ID', 'Desligado para o Cifrão. Toque para abrir os Ajustes') : ''}</ul></section>
     ${c.modo !== 'off' && !nat ? pfG('Pedir de novo', PF_TRAVA_APOS.map(([v, t]) => `<li><button type="button" class="pp-li pp-op" data-act="pf-trava-apos" data-v="${v}" role="radio" aria-checked="${(c.apos || 0) === v}"><span class="pp-nm"><b>${t}</b></span><i class="pp-radio" aria-hidden="true"></i></button></li>`)) : ''}
     <p class="pp-nota">Vale só para este aparelho. Esqueceu? Saia e entre de novo com o seu e-mail.</p>`);
 }
@@ -439,6 +439,7 @@ function pfAcao(a, el) {
   switch (a) {
     case 'pf-beta': S.profile.prefs.beta = !S.profile.prefs.beta; touch('profile'); basSom('toque'); render(); toast(S.profile.prefs.beta ? 'Recursos beta ligados. Eles aparecem com o selo Beta.' : 'Recursos beta desligados.'); return true;
     case 'pf-trava': pfTravaEscolher(ds.v); return true;
+    case 'pf-ajustes': nativoPl().ajustes().catch(() => {}); document.addEventListener('visibilitychange', function v() { if (document.hidden) return; document.removeEventListener('visibilitychange', v); S.pfBio = null; render(); }); return true; // na volta, confere o Face ID de novo
     case 'pf-trava-apos': travaSalvar(Object.assign(travaCfg(), { apos: +ds.v })); basSom('toque'); render(); return true;
     case 'pf-avaliar': avalIr(); return true;
     case 'pf-gerenciar': pfGerenciar(false); return true;

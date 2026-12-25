@@ -3473,7 +3473,7 @@ function basVozEscolhida() { const vs = basVozVozes(); const pref = S.profile.pr
   return vs.find((v) => pref && v.name === pref) || vs.find((v) => /felipe/i.test(v.name) && /premium|enhanced|aprimorad/i.test(v.name)) || vs.find((v) => /felipe/i.test(v.name)) || vs.find((v) => /premium|enhanced|aprimorad|natural|neural/i.test(v.name)) || vs.find((v) => /luciana/i.test(v.name)) || vs.find((v) => /felipe/i.test(v.name)) || vs.find((v) => /google/i.test(v.name)) || vs[0] || null; }
 function basVozLigar() {
   const w = document.querySelector('.bas-voz'); if (!w) { if (basVozAtivo) basVozParar(); return; } if (w.dataset.lig) return; w.dataset.lig = '1';
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition; const fala = window.speechSynthesis;
+  const SR = falaSR(); const fala = window.speechSynthesis;
   const q$ = (x) => w.querySelector(x); const t = q$('[data-voz-t]'); const dica = q$('[data-voz-dica]'); const num = q$('[data-voz-num]'); const cta = q$('[data-voz-cta]'); const orb = q$('[data-voz-orb]'); const pausa = q$('[data-voz-pausa]');
   const cif = (g) => basPertoFaz(orb, g);
   const est = (e, d) => { w.dataset.est = e; if (d != null) dica.textContent = d; };
@@ -3519,8 +3519,8 @@ function basVozLigar() {
     rec.onstart = () => { micMarca(true); ouvindo = true; est('ouvindo', 'Estou ouvindo…'); { const escuta = () => { if (!ouvindo || !w.isConnected) return; cif('escuta'); setTimeout(escuta, 1700); }; setTimeout(escuta, 300); } t.innerHTML = '<span class="cm">Pode falar</span>'; num.hidden = true; cta.innerHTML = ''; cif('curioso'); basVibra(12); };
     rec.onresult = (e) => { basOlhosVoz(w, .9); let fin = ''; let tmp = ''; for (const r of e.results) { if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } fim = (fin || tmp).trim();
       t.innerHTML = `<span class="eu">${esc(fin)}</span><span class="eu int">${esc(tmp)}</span>`; };
-    rec.onerror = (e) => { ouvindo = false; basVozAtivo = null; est('parado', micErro(e.error, ouvir) ? 'Toque no Cifrão para falar' : e.error === 'no-speech' ? 'Não ouvi nada. Toque e fale de novo.' : 'Não consegui ouvir. Toque e tente de novo.'); };
-    rec.onend = () => { ouvindo = false; basVozAtivo = null; if (fim) pergunta(fim); else if (w.dataset.est === 'ouvindo') est('parado', 'Não ouvi nada. Toque e fale de novo.'); };
+    rec.onerror = (e) => { ouvindo = false; basVozAtivo = null; est('parado', micErro(e.error, ouvir) ? 'Toque no Cifrão para falar' : falaErroTx(e.error) || 'Não consegui ouvir. Toque e tente de novo.'); };
+    rec.onend = () => { ouvindo = false; basVozAtivo = null; if (fim && w.isConnected) pergunta(fim); else if (w.dataset.est === 'ouvindo') est('parado', 'Não ouvi nada. Toque e fale de novo.'); };
     try { rec.start(); } catch (e) { est('parado', 'Não consegui abrir o microfone.'); } };
   orb.addEventListener('click', () => { if (ouvindo && basVozAtivo) { basVozAtivo.stop(); return; } if (w.dataset.est === 'pensando') return; if (fala) fala.cancel(); if (SR) micAntes(ouvir); else ouvir(); });
   pausa.addEventListener('click', () => { if (fala) fala.cancel(); if (typeof vozNeuralParar === 'function') vozNeuralParar(); });
@@ -4315,7 +4315,7 @@ function basTelaConfig() {
   const folha = `${basCfH('Personalização')}<ul class="card bas-cf-l">${basCfLi(basIr('config-cif'), '#FF8A4C', BAS_IC_CIF, 'Seu Cifrão', basCifResumo())}${basCfLi(basIr('config-barra'), '#3E6BFF', BAS_IC.inicio, 'Barra de navegação', basBarraResumo())}${basCfLi(basIr('config-ap'), '#8B7CFF', I_CF.ap, 'Aparência', `${c.topo === 'tema' ? 'Topo na cor do tema' : 'Topo azul'} · Texto ${BAS_TEXTO.find((x) => x[0] === c.texto)[1].toLowerCase()} · ${BAS_CANTOS.find((x) => x[0] === c.cantos)[1]}`)}
       ${basCfLi('data-act="bas-icone"', '#1428F5', I_ICONE, 'Ícone do app', basIconeNome())}
       ${basCfLi(basIr('config-id'), '#3EA6FF', I_CF.id, 'Idioma', `<span translate="no">${esc((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1])}</span>`)}</ul>
-    ${basCfH('Alertas')}<ul class="card bas-cf-l">${basCfLi(basIr('config-not'), '#FF9F43', I_CF.not, 'Notificações', c.push ? `${nAv} ${nAv === 1 ? 'aviso ligado' : 'avisos ligados'}` : 'Pausadas')}</ul>
+    ${basCfH('Alertas')}<ul class="card bas-cf-l">${basCfLi(basIr('config-not'), '#FF9F43', I_CF.not, 'Notificações', c.push && !avisosNega() ? `${nAv} ${nAv === 1 ? 'aviso ligado' : 'avisos ligados'}` : 'Pausadas')}</ul>
     ${basCfH('Privacidade e segurança')}<ul class="card bas-cf-l">${basCfLi(basIr('config-priv'), '#34C759', I_CF.priv, 'Privacidade', S.privado ? 'Valores escondidos · Seus dados' : 'Valores à mostra · Seus dados')}
       ${basCfLi(basIr('config-seg'), '#5B8CFF', I_CF.seg, 'Segurança', 'Sessão e conta')}</ul>
     ${basCfH('Conexões')}<ul class="card bas-cf-l">${basCfLi(basIr('conexoes'), '#8B5CF6', cxSvg('<path fill="#fff" d="M24 5c1.4 10 5 13.6 15 15-10 1.4-13.6 5-15 15-1.4-10-5-13.6-15-15 10-1.4 13.6-5 15-15z"/>'), 'Outras contas', 'Agenda, Drive, Planilhas, Docs, ChatGPT e Claude')}</ul>
@@ -4455,7 +4455,7 @@ function basTelaConfigId() {
   return basCfPg('bas-pg-id', 'Idioma', 'A língua em que o app fala com você.', hero, folha);
 }
 function basTelaConfigNot() {
-  const c = basCf(); const nega = typeof Notification !== 'undefined' && Notification.permission === 'denied';
+  avisosVe(); const cf = basCf(), nega = avisosNega(), c = { ...cf, push: cf.push && !nega }; // bloqueadas no celular: a chave não pode dizer que estão ligadas
   // prévia na tela de bloqueio: os avisos ligados aparecem empilhados, com o ícone do app; pausadas, o aviso some e fica o convite
   const EX = { contas: ['Conta de luz vence amanhã', 'R$ 182,40 no débito automático.'], resumo: ['Novembro fechou no azul', 'Sobraram R$ 4.924 para investir.'], prov: ['MXRF11 pagou proventos', 'Caíram R$ 38,20 na sua conta.'], dicas: ['O assistente notou algo', 'O delivery subiu 18% este mês.'] };
   const on = BAS_AVISOS.map((a) => a[0]).filter((k) => c.avisos[k]); const vivo = c.push && on.length; const ag = new Date();
@@ -4872,9 +4872,8 @@ function basAcao(act, ds, el) {
     // chaves: a bolinha corre antes, e a tela se redesenha depois (a animação aparece)
     case 'bas-cf-sw': { const c = basCf(); const [a, b] = String(ds.k).split('.'); const o = b ? c[a] : c; const kk = b || a; o[kk] = !o[kk]; touch('profile'); el.setAttribute('aria-checked', String(o[kk])); setTimeout(render, 260); return true; }
     case 'bas-cf-push': { const c = basCf(); const liga = () => { c.push = true; touch('profile'); render(); };
-      if (c.push) { c.push = false; touch('profile'); el.setAttribute('aria-checked', 'false'); setTimeout(render, 260); return true; }
-      el.setAttribute('aria-checked', 'true'); if (typeof Notification === 'undefined' || Notification.permission === 'granted') { setTimeout(liga, 260); return true; }
-      Notification.requestPermission().then((r) => { if (r === 'granted') liga(); else { toast('O celular não deixou. Libere as notificações do Cifrão nos ajustes dele.'); render(); } }, () => render()); return true; }
+      if (c.push && !avisosNega()) { c.push = false; touch('profile'); el.setAttribute('aria-checked', 'false'); setTimeout(render, 260); return true; }
+      el.setAttribute('aria-checked', 'true'); Promise.all([avisosPede(), new Promise((r) => setTimeout(r, 260))]).then(([ok]) => { if (ok) liga(); else { render(); avisosFolha(liga); } }); return true; }
     case 'bas-cf-priv': el.setAttribute('aria-checked', String(!S.privado)); setTimeout(alternarPrivado, 260); return true;
     case 'bas-cf-modo': { const noite = !basEscuro(); el.setAttribute('aria-checked', String(noite)); const ceu = el.querySelector('.bas-cf-ceu'); if (ceu) ceu.classList.toggle('noite', noite); basSom(noite ? 'noite' : 'dia');
       const aplica = () => { const p = S.profile.prefs; if (p.tema === 'custom' || (p.tema === 'auto' && p.manual === 'custom')) { p.tema = 'custom'; definirCor('base', noite ? 'oled' : 'light'); } else definirTema(noite ? 'oled' : 'light'); render(); };

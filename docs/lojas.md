@@ -34,6 +34,10 @@ No site nada muda: o link de pagamento e o comprovante continuam iguais.
   O APK de teste sai em `android/app/build/outputs/apk/debug/app-debug.apk`.
 - iPhone: só num Mac com Xcode: `npm run app:sync`, depois `npx cap open ios`.
 
+## Voz e permissões
+O app ouve pelo reconhecimento de fala do próprio celular (Apple ou Google), só no toque do microfone, e não grava o áudio. Nos formulários das lojas (Privacidade do App e Segurança dos dados), confira a pergunta sobre áudio.
+Testar num celular de verdade, nos dois sistemas: permitir e falar; recusar, abrir os Ajustes, ligar e voltar; ficar em silêncio; bloquear a tela falando; receber uma ligação; falar com fone Bluetooth; e ouvir a resposta do Cifrão logo depois.
+
 ## Plano de família (1/3 do preço, migration 013)
 Quem entra numa família por convite assina o mesmo plano de quem convidou por 1/3 do preço. Na loja é um produto à parte:
 - Criar na App Store e no Google Play as assinaturas `cifrao_familia_assessoria` (e, se um dia houver família no Investidor, `cifrao_familia_investidor`), com o preço de 1/3.
