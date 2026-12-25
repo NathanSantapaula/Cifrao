@@ -1054,13 +1054,8 @@ function basTelaAvisosNova() {
   const L0 = typeof notifLista === 'function' ? notifLista() : []; const L = L0.filter((n) => !n.lida).concat(L0.filter((n) => n.lida)).slice(0, 10); /* no máximo 10, os novos primeiro */ const novos = L.filter((n) => !n.lida); const vistos = L.filter((n) => n.lida);
   const agora = new Date(); const z = (x) => String(x).padStart(2, '0');
   const dia = agora.toLocaleDateString('pt-BR', { weekday: 'short', day: 'numeric', month: 'short' }).replace(/\./g, '').replace(/^(\w)/, (c) => c.toUpperCase()).replace(/^(\w+),?/, '$1.');
-  const G = typeof NOTIF_GRUPOS === 'object' ? NOTIF_GRUPOS : {};
-  const card = (n, k) => { const g = G[n.grupo] || { nome: 'Aviso' }; const forte = n.nivel === 'critico' || n.nivel === 'alerta';
-    return `<li class="bas-av3-sw" style="--i:${k}" data-id="${esc(n.id)}"><span class="bas-av3-acs" aria-hidden="true"><button class="bas-av3-op" data-act="bas-av3-opc" data-id="${esc(n.id)}" tabindex="-1">Opções</button><button class="bas-av3-lp" data-act="bas-av3-limpa" data-id="${esc(n.id)}" tabindex="-1">Limpar</button></span><button class="bas-av3-c${n.lida ? ' lida' : ''}" style="--nt:${notifRosto(n).cor[0]}" data-act="bas-aviso" data-id="${esc(n.id)}">
-      ${notifIcone(n)}
-      <span class="bas-av3-tx">${forte ? '<em class="bas-av3-rel">Importante</em>' : ''}<span class="bas-av3-l1"><b>${esc(n.titulo || '')}</b><small>${n.lida ? esc(g.nome) : 'agora'}</small></span>
-        <span class="bas-av3-corpo">${notifTexto(n.texto)}</span>${notifBarra(n)}${n.cta ? `<span class="bas-av3-cta">${esc(n.cta.rotulo || 'Ver')}${icn('chev')}</span>` : ''}</span>
-      ${n.lida ? '' : '<i class="bas-av3-pt" aria-label="Novo"></i>'}</button></li>`; };
+  const card = (n, k) => {
+    return `<li class="bas-av3-sw" style="--i:${k}" data-id="${esc(n.id)}"><span class="bas-av3-acs" aria-hidden="true"><button class="bas-av3-op" data-act="bas-av3-opc" data-id="${esc(n.id)}" tabindex="-1">Opções</button><button class="bas-av3-lp" data-act="bas-av3-limpa" data-id="${esc(n.id)}" tabindex="-1">Limpar</button></span><button class="bas-av3-c cena" data-act="bas-aviso" data-id="${esc(n.id)}">${avCartao(n)}</button></li>`; };
   const aberta = !!S.basAvPilha;
   // botão da linha da Central: com novos, "marcar como lidos"; sem novos, abre e fecha a pilha dos anteriores
   const btn = novos.length ? `<button class="bas-av3-x bas-av3-ler" data-act="bas-av3-lidos">${icn('lida')}Marcar lidos</button>`
@@ -3494,7 +3489,7 @@ function basWidgetsInicio(secs) {
       <span class="bas-w-res-l" aria-hidden="true">${[['pos', C.receita[mR]], ['', C.despesas[mR]], ['acc', Dr.aportado]].map(([c, v]) => `<i class="${c}" style="--w:${Math.max(6, (v / topR) * 100).toFixed(0)}%"></i>`).join('')}</span></button></div>`;
   // o que o assistente notou: o aviso mais importante ainda não lido
   const av = (typeof notifLista === 'function' ? notifLista() : []).filter((n) => !n.lida); const ordem = { critico: 0, alerta: 1, info: 2 }; av.sort((a, b) => (ordem[a.nivel] ?? 3) - (ordem[b.nivel] ?? 3)); const n = av[0];
-  secs.aviso = `<button class="card bas-w-aviso ${n ? esc(n.nivel || '') : 'ok'}" data-act="bas-ia-avisos"><span class="bas-w-aviso-ic" aria-hidden="true">${IA_ICONE}</span>${basNome(n ? esc(n.titulo || '') : 'Tudo em dia', n ? esc(n.texto || '') : 'O assistente não viu nada que precise de você agora.')}${av.length > 1 ? `<em>+${av.length - 1}</em>` : I.chev}</button>`;
+  secs.aviso = n ? `<button class="bas-w-cena" data-act="bas-ia-avisos">${avCartao(n)}</button>` : `<button class="card bas-w-aviso ok" data-act="bas-ia-avisos"><span class="bas-w-aviso-ic" aria-hidden="true">${IA_ICONE}</span>${basNome('Tudo em dia', 'O assistente não viu nada que precise de você agora.')}${I.chev}</button>`;
   // ritmo do mês: o acumulado dia a dia, a linha do limite e onde o mês deve fechar
   const m = j.ate; const G = basAnalise(m); const R = G.ritmo;
   if (R) { const orc = C.orcamento[m]; const topo = Math.max(1, orc || 0, R.projecao || 0, ...R.acum); const W = 300; const Hh = 90; const xs = (d) => (d / Math.max(1, R.dias - 1)) * W; const ys = (v) => Hh - 6 - (v / topo) * (Hh - 14);

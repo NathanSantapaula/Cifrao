@@ -9,13 +9,11 @@ const chegaPonto = (el, d) => { const r = el.getBoundingClientRect(), x = r.left
 // n: { titulo, texto, grupo, nivel, ir } ; ir() é o toque. Um por vez: o novo toma o lugar do anterior.
 function chegaAviso(n) {
   document.querySelectorAll('.chega').forEach((x) => x.remove());
-  const cor = notifRosto(n).cor;
-  const el = document.createElement('div'); el.className = 'chega'; el.style.setProperty('--ti', cor[1]); el.style.setProperty('--ti-cl', cor[0]); el.setAttribute('role', 'status');
-  el.innerHTML = `<button type="button" class="chega-c">${notifIcone(n)}
-    <span class="chega-tx"><span><b>${esc(n.titulo || '')}</b><small>agora</small></span><span>${notifTexto(n.texto)}</span>${notifBarra(n)}</span></button>`;
+  const el = document.createElement('div'); el.className = 'chega'; el.setAttribute('role', 'status');
+  el.innerHTML = `<button type="button" class="chega-c">${avCartao(n)}</button>`; // a cena do aviso (aviso-cenas.js)
   const b = el.firstElementChild; document.body.appendChild(el);
   let t = 0, y0 = 0, x0 = 0, preso = false, moveu = false, fora = false;
-  const sai = () => { if (fora) return; fora = true; clearTimeout(t); removeEventListener('keydown', tecla); el.classList.add('sai'); setTimeout(() => el.remove(), 220); };
+  const sai = () => { if (fora) return; fora = true; clearTimeout(t); removeEventListener('keydown', tecla); el.classList.add('sai'); setTimeout(() => el.remove(), 300); };
   const conta = () => { clearTimeout(t); t = setTimeout(sai, 7000); };
   const tecla = (e) => { if (e.key === 'Escape') sai(); }; addEventListener('keydown', tecla);
   b.addEventListener('click', () => { if (moveu || fora) return; sai(); basSom('toque'); n.ir(); });

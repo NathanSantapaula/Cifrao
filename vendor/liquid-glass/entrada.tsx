@@ -228,8 +228,8 @@ function chegar(el: HTMLElement) {
   const r = el.getBoundingClientRect()
   const caixa = el.parentElement || el
   setTimeout(() => {
-    GATHER.wake = 0
-    if (el.isConnected) gatherPage({ x: r.left + r.width / 2, y: r.top + r.height / 2 }, { skip: (x) => x === caixa || foraDaFoto(x), haze: 0 }) // só ondula, sem desfoque: borrava o Cifrão e os textos por mais de um segundo
+    Object.assign(GATHER, { wake: 0, split: 0, pull: 0.03, crest: 4, trough: 1.5 }) // bem de leve (pedido do Nathan): a página só respira
+    if (el.isConnected) gatherPage({ x: r.left + r.width / 2, y: 10 + r.height / 2 }, { skip: (x) => x === caixa || foraDaFoto(x), haze: 0, z: 905 }) // só ondula, sem desfoque: borrava o Cifrão e os textos por mais de um segundo
   }, 40)
   return 40 + 180
 }
@@ -239,7 +239,7 @@ function chegar(el: HTMLElement) {
 // A mesma inclinação e onda do aviso, saindo do botão inteiro: ele fica como está (keep) e a página se inclina em volta dele,
 // em vez de afunilar num ponto. A troca entra quando a página solta a onda.
 function onda(x: number, y: number, troca?: () => void, botao?: Element | null) {
-  GATHER.wake = 14
+  Object.assign(GATHER, { wake: 14, split: 2, pull: 0.16, crest: 22, trough: 8 })
   if (glassEngineState() !== 'ready' || !canGather() || !gatherPage({ x, y }, { skip: foraDaFoto, haze: 40, ...(botao ? { keep: botao } : {}) })) return false
   if (troca) setTimeout(troca, GATHER.in)
   return true

@@ -304,6 +304,8 @@ export type GatherOptions = {
   above?: number
   /** The blur of the ring around the point, in CSS px (default `GATHER.haze`): a toast asks for a wider one. */
   haze?: number
+  /** Cifrão: the height the field is drawn at, so what arrives stands over its own ripple (default: over everything). */
+  z?: number
 }
 
 /** Where the page is, one frame of it: how far in, how soft the ring around the point is, where the crest is (CSS px from the point) and how strong. */
@@ -509,6 +511,7 @@ function play(
   addEventListener('resize', end)
   gl.clearColor(0, 0, 0, 0)
   gl.clear(gl.COLOR_BUFFER_BIT)
+  canvas.style.zIndex = String(options.z ?? 2147482999)
   document.body.appendChild(canvas)
   release = engine.drive(step)
   return { end, canvas }

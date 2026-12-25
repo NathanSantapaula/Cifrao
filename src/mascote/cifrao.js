@@ -987,7 +987,7 @@ function desenhar(a, act) {
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
   if (a.forma === 'cifrao' && (a.pele || a.host.hasAttribute('data-frente'))) act = { ...act, yaw: lim(act.yaw, .34), pitch: lim(act.pitch, .16), skew: lim(act.skew || 0, .12) }; // rosto sempre para a frente, mas livre para inclinar e dar cambalhota
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
-  if (a.mt < 1) { const m = molda(a.mt), r = a.solto = 1 - m.reto; a.ida = m.ida; a.fase = a.mt < TROCA_DE ? 'antes' : a.mt < TROCA_ATE ? 'meio' : 'depois'; act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, yaw: act.yaw * r, pitch: act.pitch * r, leftWink: Math.max(act.leftWink, m.pisca), rightWink: Math.max(act.rightWink, m.pisca), leftEyeSmile: act.leftEyeSmile * r, rightEyeSmile: act.rightEyeSmile * r }; } else a.ida = 1;
+  if (a.mt < 1) { const m = molda(a.mt), r = a.solto = 1 - m.reto; a.ida = m.ida; a.etapa = a.mt < TROCA_DE ? 'antes' : a.mt < TROCA_ATE ? 'meio' : 'depois'; act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, yaw: act.yaw * r, pitch: act.pitch * r, leftWink: Math.max(act.leftWink, m.pisca), rightWink: Math.max(act.rightWink, m.pisca), leftEyeSmile: act.leftEyeSmile * r, rightEyeSmile: act.rightEyeSmile * r }; } else a.ida = 1;
   const f = estadoForma(a);
   a.vis = f;
   const T = RELOGIO / 1000;

@@ -165,8 +165,8 @@ const Cif3D = (() => {
     const eu = { raiz, giro, luz, balanco: 1,
       vai(act, f, t) {
         // na troca: a forma antiga em 3D se endireita, os campos levam uma à outra de frente, e a nova já em 3D volta a se virar. Assim nada muda de repente
-        if (a.forma !== ultima) { veio = ultima; ultima = a.forma; } const vira = a.mt < 1 && veio !== a.forma, solto = vira ? a.solto : 1, nome = vira && a.fase === 'antes' ? veio : a.forma, F0 = forma(nome) || eu.F; if (!F0) return false; eu.F = F0; // forma ainda baixando: fica na de antes
-        const virando = vira && a.fase === 'meio', A = virando && corpo && campo(veio), B = A && campo(nome), dot = act.dot || 0, b = eu.balanco * solto, sx = act.scaleX, sy = act.scaleY, k = Math.tan(act.skew || 0);
+        if (a.forma !== ultima) { veio = ultima; ultima = a.forma; } const vira = a.mt < 1 && veio !== a.forma, solto = vira ? a.solto : 1, nome = vira && a.etapa === 'antes' ? veio : a.forma, F0 = forma(nome) || eu.F; if (!F0) return false; eu.F = F0; // forma ainda baixando: fica na de antes
+        const virando = vira && a.etapa === 'meio', A = virando && corpo && campo(veio), B = A && campo(nome), dot = act.dot || 0, b = eu.balanco * solto, sx = act.scaleX, sy = act.scaleY, k = Math.tan(act.skew || 0);
         const fz = (n) => (n === 'cifrao' ? FINO : 1), F = B ? { alto: (x, y) => Math.sqrt(Math.max(0, A.w(x, y) * (1 - a.ida) + B.w(x, y) * a.ida)) * (fz(veio) * (1 - a.ida) + fz(nome) * a.ida) } : F0.campo ? { alto: (x, y) => Math.sqrt(Math.max(0, F0.campo.w(x, y))) * fz(nome) } : F0; // o campo é mais fino que a grade de alto: o olho não afunda na borda
         raiz.matrix.makeTranslation(act.x * 2, -act.y * 2, 0).multiply(M.makeRotationZ(-act.rotation)); if (k) raiz.matrix.multiply(M.set(1, -k, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)); raiz.matrix.multiply(M.makeScale(sx, sy, Math.sqrt(sx * sx / Math.max(.3, sy)))); raiz.matrixWorldNeedsUpdate = true;
         // o cadeado fica de três quartos, para se ver a grossura dele

@@ -6736,23 +6736,6 @@ html body .bas-pg-liso :is(.bas-cf-mic, .bas-sg-ic) { background: color-mix(in s
 html body .bas-pg-liso :is(.bas-cf-mic, .bas-sg-ic) svg { stroke: var(--bas-tom-1, #3b6cff); }
 html body .bas-pg-liso .bas-pv2-h > .bell, html body .bas-pg-liso .bas-pv2-h > .bell svg { color: var(--ink) !important; stroke: currentColor; } /* Voltar das Configurações: seta escura no claro e clara no escuro (era sempre branca, do topo colorido) */
 
-/* Avisos com rosto próprio (notifRosto, avisos.js): ícone em dois tons num bloco de vidro colorido, a cor do assunto acendendo o canto do cartão,
-   valores em destaque e, quando há medida, uma barra de progresso */
-html body .nt-ic { flex: none; position: relative; overflow: hidden; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 15px; color: #fff;
-  background: radial-gradient(90% 70% at 25% 0%, rgba(255, 255, 255, .5), transparent 60%), linear-gradient(155deg, var(--c1), var(--c2));
-  box-shadow: inset 0 0 0 .8px rgba(255, 255, 255, .35), inset 1px 1.5px 1px -.5px rgba(255, 255, 255, .8), inset -1px -1.5px 1px -.5px rgba(255, 255, 255, .4), 0 8px 20px -8px var(--c2); }
-html body .nt-ic::after { content: none; }
-html body .nt-ic svg { position: relative; width: 26px; height: 26px; fill: none; stroke: none; filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, .22)); }
-.nt-bar { display: block; height: 6px; margin-top: 9px; border-radius: 6px; overflow: hidden; background: color-mix(in srgb, currentColor 14%, transparent); }
-.nt-bar i { display: block; height: 100%; width: calc(var(--f) * 100%); min-width: 6px; border-radius: 6px; background: linear-gradient(90deg, var(--c2), var(--c1)); box-shadow: 0 0 10px color-mix(in srgb, var(--c1) 60%, transparent); transform-origin: 0 50%; animation: nt-enche 900ms cubic-bezier(.2, .9, .25, 1) 250ms both; }
-@keyframes nt-enche { from { transform: scaleX(0); } }
-.bas-av3-corpo strong { font-weight: 700; color: #fff; } .bas-av3-corpo { opacity: 1; color: rgba(255, 255, 255, .78); }
-.bas-av3-c { align-items: flex-start; } .bas-av3-c .nt-ic { margin-top: 1px; }
-.bas-av3-nov .bas-av3-c, .bas-av3-vis.aberta .bas-av3-c:not(.lida) { background: radial-gradient(75% 130% at 0% 0%, color-mix(in srgb, var(--nt) 26%, transparent), transparent 72%), rgba(24, 26, 38, .5); }
-.bas-av3-pt { background: var(--nt); box-shadow: 0 0 10px var(--nt); }
-.chega-c .nt-ic { align-self: flex-start; } .chega-tx strong { font-weight: 650; color: var(--ink); } .chega-tx .nt-bar { margin-top: 7px; }
-@media (prefers-reduced-motion: reduce) { .nt-bar i { animation: none; } }
-
 /* Modelos do assistente: o nome no campo é um botão que abre a escolha; respostas com pontos, tabela, cuidado e fontes */
 html body .bas-iax-mod { flex: 0 1 auto; margin-right: auto; display: inline-flex; align-items: center; gap: 4px; min-width: 0; min-height: 36px; padding: 0 10px 0 12px; border: 0; border-radius: 999px; font: inherit; font-size: 15px; font-weight: 600; color: inherit; background: color-mix(in srgb, currentColor 9%, transparent); cursor: pointer; transition: transform 160ms var(--ease-out); }
 .bas-iax-mod:active { transform: scale(.96); } .bas-iax-mod span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } html body .bas-iax-mod svg { width: 13px; height: 13px; flex: none; opacity: .65; }

@@ -172,7 +172,7 @@ async function entrar(user) {
   if (S.profile.patrimonioAno == null && Object.keys(S.plans).length) { S.profile.patrimonioAno = Math.min(...Object.keys(S.plans).map(Number)); touch('profile'); }
   aplicarTema(S.profile.prefs.tema, false);
   // política de privacidade nova: avisa uma vez, com um atalho para ler (a versão vista fica no perfil)
-  if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => (modoBasico() && typeof chegaAviso === 'function' ? chegaAviso({ titulo: 'Política de privacidade atualizada', ic: 'escudo', texto: 'Toque para ler o que mudou.', grupo: 'lembrete', ir: () => basAbrir('privacidade') }) : toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms)), 1500); }
+  if (S.profile.politicaVista !== POLITICA_VERSAO) { S.profile.politicaVista = POLITICA_VERSAO; touch('profile'); setTimeout(() => (modoBasico() && typeof chegaAviso === 'function' ? chegaAviso({ titulo: 'Política de privacidade atualizada', cena: 'politica', texto: 'Toque para ler o que mudou.', grupo: 'lembrete', ir: () => basAbrir('privacidade') }) : toastAcao('A política de privacidade foi atualizada.', 'Ler', openTerms)), 1500); }
   // virou o ano: abre o novo sozinho a partir do último (sem ele, em janeiro o app recusava os gastos com a data de hoje)
   const antes = Object.keys(S.plans).map(Number).filter((y) => y < NOW_Y); const abriu = S.profile.onboarded && !S.plans[NOW_Y] && antes.length;
   if (abriu) S.plans[NOW_Y] = viraAno(NOW_Y, S.plans[Math.max(...antes)]);
@@ -293,7 +293,10 @@ let toastT = null;
 // com um painel ou modal aberto (camada superior do navegador), o aviso precisa morar dentro dele para ficar visível e clicável
 function toastHost() { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.className = 'toast'; t.id = 'toast'; t.setAttribute('role', 'status'); t.setAttribute('aria-live', 'polite'); } const dlg = [...document.querySelectorAll('dialog[open]')].pop(); const host = dlg || document.body; if (t.parentElement !== host) host.appendChild(t); return t; }
 // ic (opcional): ícone SVG num selo à esquerda do texto, para avisos curtos de estado (ex.: olho oculto)
-function toast(msg, ic) { const t = toastHost(); t.classList.remove('acao', 'ic', 'on'); t.textContent = msg; if (ic) { t.innerHTML = `<span class="toast-ic" aria-hidden="true">${ic}</span>`; const s = document.createElement('span'); s.textContent = msg; t.append(s); t.classList.add('ic'); void t.offsetWidth; } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+/* Notificação (com cena, no alto) é só o que o app tem para avisar: chegaAviso. Aqui fica a pílula discreta do que a pessoa não veria sozinha (erro, copiado, o que fazer).
+   Confirmar o que já está à vista ("Meta salva.") não aparece: pedido do Nathan. */
+const TOAST_OBVIO = /^(?!.*(senha|dados foram|per[íi]odo|hist[óo]rico|\sj[áa]\s|n[ãa]o |nenhum))[^.]{0,60}\b(salv|atualizad|trocad|exclu[íi]d|registrad|aplicad|criad|anotad|removid|marcad)[oa]s?\b[^.]{0,60}\.?$|^(Tema|Personalidade): /i;
+function toast(msg, ic) { if (!ic && TOAST_OBVIO.test(msg)) return; const t = toastHost(); t.classList.remove('acao', 'ic', 'on'); t.textContent = msg; if (ic) { t.innerHTML = `<span class="toast-ic" aria-hidden="true">${ic}</span>`; const s = document.createElement('span'); s.textContent = msg; t.append(s); t.classList.add('ic'); void t.offsetWidth; } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
 /* toast com uma ação (ex.: Desfazer). Fica 8 s e aceita clique. */
 function toastAcao(msg, rotulo, fn) {
   const t = toastHost(); t.textContent = ''; const s = document.createElement('span'); s.textContent = msg;
