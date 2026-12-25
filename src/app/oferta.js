@@ -141,6 +141,7 @@ function ofrPc() {
 const ofrMesDe = (id, anual) => (anual ? precoAnual(id) / 12 : precoPlano(id));
 // põe a oferta em `host`; `fim(plano)` recebe a escolha ('gratis' = fechou no X)
 function ofrPoe(host, fim) {
+  const paga = S.profile && S.screen === 'app' && Store.mode !== 'local' && !S.isAdmin && !tgAtivo() && planoAtual() !== 'gratis' ? planoAtual() : ''; // o plano que ela já paga
   const o = ofrO(), largo = onbLargo(), R$ = (v) => brl(v).replace(/\u00a0/g, ' '); o.plano = o.plano || 'investidor'; if (o.anual == null) o.anual = true;
   const legal = `<nav class="ofr-lg" aria-label="Mais opções"><button type="button" data-f="restaura">Restaurar compra</button><button type="button" data-f="termos">Termos</button><button type="button" data-f="termos">Privacidade</button></nav>`; let cel = null;
   const d = document.createElement('div'); d.className = 'ofr'; d.innerHTML = `<div class="ofr-rola"><section class="ofr-palco" aria-label="O que o Cifrão faz por você"><header class="ofr-topo"><button type="button" class="ofr-x" data-f="gratis" aria-label="Fechar">${icn('x')}</button><div class="ofr-pts" role="tablist" aria-label="Cenas"></div><button type="button" data-f="conta" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.200" r="4"/><path d="M4.500 19.400c0-3.700 3.300-6 7.500-6s7.500 2.300 7.500 6v.6h-15z"/></svg></button></header><h2 class="ofr-leg" aria-live="polite"></h2><div class="ofr-pal"></div></section>
@@ -164,9 +165,9 @@ function ofrPoe(host, fim) {
     const antes = o.plano, novo = antes !== id || !q('.ofr-pts button'); o.plano = id; const an = anoDe(id), tt = teste(), nome = nomePlano(id), abriu = cel ? ofrPlano(cel, id) : 0;
     q('.ofr-seg').style.setProperty('--i', OFR_PLANOS.indexOf(id)); d.querySelectorAll('.ofr-seg button').forEach((b) => b.setAttribute('aria-checked', b.dataset.v === id)); if (q('.ofr-seg')._lente) q('.ofr-seg')._lente.sync(true);
     d.querySelectorAll('.ofr-per button').forEach((b) => { const a = b.dataset.p === '1'; b.setAttribute('aria-checked', a === an); b.querySelector('b').textContent = a && !descAnual(id) ? `${R$(precoAnual(id))}/ano` : `${R$(ofrMesDe(id, a))}/mês`; const em = b.querySelector('em'); if (em) em.hidden = !descAnual(id); });
-    q('.ofr-ok span').textContent = tt ? `Começar ${CFG.testeDias} dias grátis` : `Assinar ${id === 'completo' ? 'a' : 'o'} ${nome}`;
-    q('.ofr-n').textContent = tt ? (naLoja() ? `Depois, ${R$(precoAnual(id))} por ano. Cancele antes e não paga.` : `Depois, ${R$(precoAnual(id))} por ano, se quiser.`) : an ? `${R$(precoAnual(id))} por ano, num pagamento só.` : `${R$(precoPlano(id))} por mês. Cancele quando quiser.`;
-    q('.ofr-tag').textContent = tt ? `${CFG.testeDias} dias grátis para testar tudo` : id === 'completo' ? `O Cifrão e o ${primeiroNome()}` : 'O que você destrava';
+    const desce = paga && ofrRank(id) < ofrRank(paga); q('.ofr-ok span').textContent = id === paga ? 'Este já é o seu plano' : desce ? `Mudar para o ${nome}` : tt ? `Começar ${CFG.testeDias} dias grátis` : `Assinar ${id === 'completo' ? 'a' : 'o'} ${nome}`;
+    q('.ofr-n').textContent = id === paga ? 'Tudo isto já está aberto para você.' : tt ? (naLoja() ? `Depois, ${R$(precoAnual(id))} por ano. Cancele antes e não paga.` : `Depois, ${R$(precoAnual(id))} por ano, se quiser.`) : an ? `${R$(precoAnual(id))} por ano, num pagamento só.` : `${R$(precoPlano(id))} por mês. Cancele quando quiser.`;
+    q('.ofr-tag').textContent = id === paga ? 'O seu plano de hoje' : desce ? 'O que continua com você' : tt ? `${CFG.testeDias} dias grátis para testar tudo` : id === 'completo' ? `O Cifrão e o ${primeiroNome()}` : 'O que você destrava';
     const cx = q('.ofr-cx'), tem = ofrRank(id) >= ofrRank('investidor'); cx.classList.toggle('preso', !tem); cx.querySelector(':scope > small').textContent = tem ? 'A mesma conta, em tela inteira.' : 'Seu dinheiro em tela inteira.'; q('.ofr-so > span').textContent = tem ? `Incluso ${id === 'completo' ? 'na' : 'no'} ${nome}` : `A partir do ${nomePlano('investidor')}`;
     if (novo) { q('.ofr-pts').innerHTML = lista().map((k) => `<button type="button" role="tab" data-aba="${k}" aria-label="${esc(ofrTit(k))}"><i><u></u></i></button>`).join(''); q('.ofr-gn h3').textContent = ofrGanhosTit(id); q('.ofr-gn ul').innerHTML = ofrGanhos(id); ve(); }
     if (dela && antes !== id) { mexeu = 1; onbSom(abriu ? 'cadeado' : 'cor'); onbVibra(8); rola.scrollTo({ top: 0, behavior: onbCalmo() ? 'auto' : 'smooth' }); vai('planos'); } else if (dela) vai('planos', true); else if (novo && aba) vai(aba);
@@ -191,7 +192,7 @@ function ofrPoe(host, fim) {
   d.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || b.form) return; const f = b.dataset.f; clearTimeout(trava); if (b.dataset.v) return muda(b.dataset.v, true); if (b.dataset.aba) return vai(b.dataset.aba, true); if (b.dataset.p) { o[o.plano === 'organizacao' ? 'anoOrg' : 'anual'] = b.dataset.p === '1'; onbSom('cor'); onbVibra(6); return muda(o.plano); }
     if (f === 'convite') { b.hidden = true; fo.hidden = false; return fo.elements.cod.focus(); } if (f === 'termos') return openTerms(); if (f === 'restaura') return ofrRestaura(); if (f === 'conta') return ofrMenu(d, b);
     if (f === 'gratis') { o.teste = o.primeiro = false; if (o.ultima || !pmPode()) return fim('gratis'); o.ultima = true; ofrUltimaVista(); d.classList.add('para'); return ofrUltima(d, (id) => { if (id !== 'gratis') { o.plano = id; o.anual = false; o.primeiro = id === 'investidor'; } fim(id); }); }
-    if (f === 'ok') { o.teste = teste(); o.primeiro = false; o.anual = anoDe(o.plano); fim(o.plano); } });
+    if (f === 'ok' && o.plano === paga) return ofrFecha(); if (f === 'ok') { o.teste = teste(); o.primeiro = false; o.anual = anoDe(o.plano); fim(o.plano); } });
   return d;
 }
 // a pessoa no alto: trocar de conta, a assinatura na loja do aparelho (só no app; no site não há), o WhatsApp e excluir a conta. O botão cresce até virar o menu (vidroLista)
@@ -228,10 +229,15 @@ function ofrUltima(host, fim) {
 /* ---------- dentro do app: quem não assina vê o Início travado, e qualquer toque traz a oferta ---------- */
 function ofrFecha() { const t = document.querySelector('.ofr-tela'); if (!t || t.dataset.sai) return; t.dataset.sai = 1; removeEventListener('keydown', ofrEsc); document.documentElement.classList.remove('com-ofr'); OFR_O = null; if (typeof O3 !== 'undefined' && O3 && O3.host && t.contains(O3.host)) setTimeout(render, 460); /* o app pega de volta o 3D emprestado */ if (onbCalmo()) return t.remove(); t.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 420, easing: 'cubic-bezier(.4, 0, .7, .2)', fill: 'forwards' }).onfinish = () => t.remove(); }
 const ofrEsc = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open], .exc')) ofrFecha(); };
+// o que ela já contou, para as cenas falarem com os números dela (aqui e em novidades.js)
+function ofrDeQuem(plano) {
+  const p = S.profile, g = (p.objetivos || [])[0], pl = S.plan && S.plan.settings;
+  return { nome: p.apelido || p.nome || '', inst: p.instituicoes || [], renda: p.rendaMensal, metaAporte: pl && pl.metaAporte, patrimonio: (S.C && cvtPatr()) || p.patrimonioInicial, quero: ONB_QUERO[(p.focos || [])[0]] ? p.focos[0] : g && { imovel: 'casa', viagem: 'viagem', independencia: 'livre', filhos: 'familia' }[g.tipo], plano: OFR_ABAS[plano] ? plano : 'investidor', anual: true, ultima: ofrUltimaViu() };
+}
 function ofrAbrir(plano) {
   funil('oferta');
-  if (document.querySelector('.ofr-tela') || !S.profile) return; const p = S.profile, g = (p.objetivos || [])[0], pl = S.plan && S.plan.settings; try { sessionStorage.setItem('fp:ofr', '1'); } catch (e) { /* ignora */ }
-  OFR_O = { nome: p.apelido || p.nome || '', inst: p.instituicoes || [], renda: p.rendaMensal, metaAporte: pl && pl.metaAporte, patrimonio: p.patrimonioInicial, quero: ONB_QUERO[(p.focos || [])[0]] ? p.focos[0] : g && { imovel: 'casa', viagem: 'viagem', independencia: 'livre', filhos: 'familia' }[g.tipo], plano: OFR_ABAS[plano] ? plano : 'investidor', anual: true, ultima: ofrUltimaViu() };
+  if (document.querySelector('.ofr-tela') || !S.profile) return; try { sessionStorage.setItem('fp:ofr', '1'); } catch (e) { /* ignora */ }
+  OFR_O = ofrDeQuem(plano);
   const t = document.createElement('div'); t.className = 'ofr-tela'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-modal', 'true'); t.setAttribute('aria-label', 'Escolha o seu plano'); t.dataset.glassSkip = ''; document.body.append(t); document.documentElement.classList.add('com-ofr'); addEventListener('keydown', ofrEsc); basSom('abre');
   ofrPoe(t, (id) => { const o = OFR_O; if (!!S.profile.primeiroMes !== !!o.primeiro) { S.profile.primeiroMes = !!o.primeiro; touch('profile'); } if (id === 'gratis') { basSom('fecha'); return ofrFecha(); } S.checkoutAnual = !!o.anual; const teste = o.teste && tgPode(); ofrFecha(); if (teste) tgComeca(); else iniciarCheckout(id); });
   if (!onbCalmo()) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); t.querySelector('.ofr-ok').focus({ preventScroll: true });

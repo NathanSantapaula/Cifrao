@@ -46,9 +46,9 @@ function planLabel() {
 function infoPlano(id) {
   const c = primeiroNome(); const ia = CFG.ingestao && CFG.ingestao.iaAtiva;
   return {
-    organizacao: { tag: '', resumo: 'Para colocar a casa em ordem.', itens: ['Entradas, conta corrente e despesas', 'Orçamento mensal, mês a mês', 'Importação automática de extratos (CSV e OFX)', 'Diagnóstico de perfil e backup completo'] },
-    investidor: { tag: '', resumo: 'Para quem também investe.', itens: ['Tudo do plano Organizador', 'Investimentos, proventos e patrimônio', 'Aba Carteira: onde investir a cada aporte', 'Aportes e proventos direto do extrato', 'Importação de planilhas .xlsx'] },
-    completo: { tag: `Com o ${c}`, resumo: `Planejamento completo com ${CFG.consultor}.`, itens: ['Tudo do plano Investidor', `Assessoria exclusiva com ${CFG.consultor}`, 'Carteira recomendada pelo seu assessor', 'Relatórios avançados para imprimir ou levar à reunião'].concat(ia ? ['Leitura de PDFs e faturas com IA'] : []) },
+    organizacao: { tag: '', resumo: 'Para colocar a casa em ordem.', itens: ['Gastos, contas e o que entra num lugar só', 'Limite do mês, com aviso antes de passar', '“Posso gastar?” respondido na hora', 'Extrato do banco sem digitar'] },
+    investidor: { tag: '', resumo: 'Para quem também investe.', itens: ['Tudo do Organizador', 'Bancos e cartões entram sozinhos', 'Carteira inteira e cada provento', 'Onde pôr o próximo aporte', 'No computador também'] },
+    completo: { tag: `Com o ${c}`, resumo: `O ${c} do seu lado.`, itens: ['Tudo do Investidor', `O ${c} com você, no WhatsApp`, `Carteira recomendada por ele`, 'Relatório pronto para a reunião', 'Família: cada convidado paga 1/3'].concat(ia ? ['Leitura de PDFs e faturas com IA'] : []) },
   }[id];
 }
 const UPSELL = {
