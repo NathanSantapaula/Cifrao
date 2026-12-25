@@ -956,6 +956,8 @@
   /* ---------- Análise da carteira contra o alvo (aba Carteira) ----------
      itens: [{ nome, classe, tipo, alvo (peso), valor (posição atual), preco? }]; aporte: valor do mês.
      O aporte segue rebalance (só compra, nunca vende). Percentuais em pontos (0 a 100). */
+  // de quando é uma cotação, no calendário de Brasília: { hoje, dia: '23/12' }
+  function diaCotacao(ms, agora) { const d = (x) => new Date(x - 3 * 3600e3).toISOString().slice(0, 10), a = d(ms); return { hoje: a === d(agora), dia: `${a.slice(8)}/${a.slice(5, 7)}` }; }
   function analiseCarteira(o) {
     const base = (o.itens || []).map((i) => Object.assign({}, i, { w: Math.max(0, +i.alvo || 0), v: Math.max(0, +i.valor || 0) }));
     const aporte = Math.max(0, +o.aporte || 0); const W = sum(base.map((i) => i.w)); const total = sum(base.map((i) => i.v)); const T = total + aporte;
@@ -1650,7 +1652,7 @@
 
   const api = { metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
-    ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
+    diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
     previsaoMes, livreHoje, detectarRecorrentes, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
