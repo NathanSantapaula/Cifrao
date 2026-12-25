@@ -18,9 +18,10 @@ function trocarIdioma(cod) {
   const cod = idiomaAtual(); const h = document.documentElement;
   h.lang = cod === 'pt' ? 'pt-BR' : cod; if (cod === 'ar') h.dir = 'rtl';
   if (cod === 'pt') return;
-  const V = '20261225f';
+  const V = '20261225i';
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const re = new RegExp('R\\$\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
+  const reData = new RegExp('^(em )?(' + MES.join('|') + ') de (\\d{4})$', 'i');
   const fmtMes = new Intl.DateTimeFormat(cod, { month: 'long' });
   let D = null; let W = new Map(); let WF = new Map();
   const mesTr = (v) => { const mi = MES.indexOf(v.toLowerCase()); return mi >= 0 ? fmtMes.format(new Date(2024, mi, 1)) : null; };
@@ -28,6 +29,7 @@ function trocarIdioma(cod) {
   const valor = (v, prof) => { const m = mesTr(v); if (m) return m; if (prof < 2 && /[A-Za-zÀ-ú]{2}/.test(v)) { const t = busca(v, prof + 1); if (t) return t; } return v; };
   const busca = (s, prof) => {
     const vals = []; const k = s.replace(re, (m) => { vals.push(m); return '{' + (vals.length - 1) + '}'; });
+    const dt = s.match(reData); if (dt) return `${dt[1] ? { es: 'en ', en: 'in ' }[cod] || '' : ''}${mesTr(dt[2])}${cod === 'es' ? ' de ' : ' '}${dt[3]}`; // "junho de 2027", "em junho de 2027"
     const tr = D.get(k); if (tr != null) return tr.replace(/\{(\d+)\}/g, (_, i) => valor(vals[+i] || '', 9));
     // moldes com partes variáveis (nomes, frases montadas): achados pela primeira ou pela última palavra
     const pal = s.split(' '); const cs = (W.get(pal[0].toLowerCase()) || []).concat(WF.get(pal[pal.length - 1].toLowerCase()) || []);
@@ -44,7 +46,8 @@ function trocarIdioma(cod) {
   const pula = (el) => !el || el.closest('script, style, [translate="no"], textarea, input');
   const texto = (n) => { if (pula(n.parentElement)) return; const t = traduz(n.nodeValue); if (t != null && t !== n.nodeValue) n.nodeValue = t; };
   const ATR = ['aria-label', 'placeholder', 'title'];
-  const atributos = (el) => { if (pula(el)) return; for (const a of ATR) { const v = el.getAttribute(a); if (v) { const t = traduz(v); if (t != null && t !== v) el.setAttribute(a, t); } } };
+  // a dica do campo (placeholder) e o nome lido em voz alta também são traduzidos; só o que a pessoa digitou fica como está
+  const atributos = (el) => { if (el.closest('script, style, [translate="no"]')) return; for (const a of ATR) { const v = el.getAttribute(a); if (v) { const t = traduz(v); if (t != null && t !== v) el.setAttribute(a, t); } } };
   const anda = (raiz) => {
     if (raiz.nodeType === 3) { texto(raiz); return; } if (raiz.nodeType !== 1) return;
     atributos(raiz); raiz.querySelectorAll('[aria-label], [placeholder], [title]').forEach(atributos);
