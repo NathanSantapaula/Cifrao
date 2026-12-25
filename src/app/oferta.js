@@ -141,6 +141,7 @@ function ofrPc() {
 const ofrMesDe = (id, anual) => (anual ? precoAnual(id) / 12 : precoPlano(id));
 // põe a oferta em `host`; `fim(plano)` recebe a escolha ('gratis' = fechou no X)
 function ofrPoe(host, fim) {
+  if (typeof apcOferta === 'function' && apcPc()) return apcOferta(host, fim); // computador: os três planos lado a lado (src/saas/anuncio-pc.js)
   const o = ofrO(), largo = onbLargo(), R$ = (v) => brl(v).replace(/\u00a0/g, ' '); o.plano = o.plano || 'investidor'; if (o.anual == null) o.anual = true;
   const legal = `<nav class="ofr-lg" aria-label="Mais opções"><button type="button" data-f="restaura">Restaurar compra</button><button type="button" data-f="termos">Termos</button><button type="button" data-f="termos">Privacidade</button></nav>`; let cel = null;
   const d = document.createElement('div'); d.className = 'ofr'; d.innerHTML = `<div class="ofr-rola"><section class="ofr-palco" aria-label="O que o Cifrão faz por você"><header class="ofr-topo"><button type="button" class="ofr-x" data-f="gratis" aria-label="Fechar">${icn('x')}</button><div class="ofr-pts" role="tablist" aria-label="Cenas"></div><button type="button" data-f="conta" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.200" r="4"/><path d="M4.500 19.400c0-3.700 3.300-6 7.500-6s7.500 2.300 7.500 6v.6h-15z"/></svg></button></header><h2 class="ofr-leg" aria-live="polite"></h2><div class="ofr-pal"></div></section>
@@ -234,5 +235,5 @@ function ofrAbrir(plano) {
   OFR_O = { nome: p.apelido || p.nome || '', inst: p.instituicoes || [], renda: p.rendaMensal, metaAporte: pl && pl.metaAporte, patrimonio: p.patrimonioInicial, quero: ONB_QUERO[(p.focos || [])[0]] ? p.focos[0] : g && { imovel: 'casa', viagem: 'viagem', independencia: 'livre', filhos: 'familia' }[g.tipo], plano: OFR_ABAS[plano] ? plano : 'investidor', anual: true, ultima: ofrUltimaViu() };
   const t = document.createElement('div'); t.className = 'ofr-tela'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-modal', 'true'); t.setAttribute('aria-label', 'Escolha o seu plano'); t.dataset.glassSkip = ''; document.body.append(t); document.documentElement.classList.add('com-ofr'); addEventListener('keydown', ofrEsc); basSom('abre');
   ofrPoe(t, (id) => { const o = OFR_O; if (!!S.profile.primeiroMes !== !!o.primeiro) { S.profile.primeiroMes = !!o.primeiro; touch('profile'); } if (id === 'gratis') { basSom('fecha'); return ofrFecha(); } S.checkoutAnual = !!o.anual; const teste = o.teste && tgPode(); ofrFecha(); if (teste) tgComeca(); else iniciarCheckout(id); });
-  if (!onbCalmo()) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); t.querySelector('.ofr-ok').focus({ preventScroll: true });
+  if (!onbCalmo()) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); t.querySelector('.ofr-ok, .pl[data-id="investidor"] .apc-ok').focus({ preventScroll: true, focusVisible: false });
 }

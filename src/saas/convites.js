@@ -17,9 +17,10 @@ const sxLivre = () => { const v = E.disponivelAporte({ C: S.C, mes: mesRef(), at
 const sxGuardado = (q) => { try { return +(JSON.parse(localStorage.getItem('fp:sxcv') || '{}')[q] || 0) > Date.now(); } catch (e) { return false; } };
 const sxPreco = () => (naLoja() ? '' : `<span class="sx-cv-pr"><b>${esc(brl(precoAnual('completo') / 365))}</b> por dia<small>${esc(brl(precoAnual('completo')))} no plano anual</small></span>`);
 const sxBotao = (t) => `<button type="button" class="sx-cv-ok" data-sxc="ok"><span>${t}</span>${icn('seta_d')}</button>`;
+const sxFoto = (q) => (q === 'nathan' ? apcFoto() : q === 'papel' ? apcImg('relatorio') : `<img src="${onbImg('imovel')}" alt="">`); // fotos de verdade, as mesmas do anúncio em tela inteira
 function sxFaixa(q, tit, sub) {
   const s = document.createElement('section'); s.className = 'sx-cv'; s.dataset.glassSkip = ''; s.setAttribute('aria-label', `Plano ${nomePlano('completo')}`);
-  s.innerHTML = `<div class="sx-cv-t"><small>${esc(nomePlano('completo'))}</small><h3>${esc(tit)}</h3><p class="keep">${esc(sub)}</p><div class="sx-cv-f">${sxBotao('Ver como funciona')}${sxPreco()}</div></div><div class="ar" aria-hidden="true">${PPG_ARTE[q]()}</div><button type="button" class="sx-cv-x" data-sxc="x" aria-label="Agora não" title="Agora não">${icn('x')}</button>`;
+  s.innerHTML = `<div class="sx-cv-t"><small>${esc(nomePlano('completo'))}</small><h3>${esc(tit)}</h3><p class="keep">${esc(sub)}</p><div class="sx-cv-f">${sxBotao('Ver como funciona')}${sxPreco()}</div></div><div class="sx-ft" data-q="${q}" aria-hidden="true">${sxFoto(q)}</div><button type="button" class="sx-cv-x" data-sxc="x" aria-label="Agora não" title="Agora não">${icn('x')}</button>`;
   s.addEventListener('click', (e) => { const b = e.target.closest('[data-sxc]'); if (b && b.dataset.sxc === 'x') { let g = {}; try { g = JSON.parse(localStorage.getItem('fp:sxcv') || '{}'); g[q] = Date.now() + 3 * 864e5; localStorage.setItem('fp:sxcv', JSON.stringify(g)); } catch (er) { /* sem armazenamento: só some agora */ } s.classList.add('sai'); setTimeout(() => s.remove(), 260); return; } ppgFilme(q); });
   ppgViva(s); return s;
 }
@@ -34,7 +35,7 @@ function sxCena() {
 }
 // página travada: o que é dela aparece no começo e se desfaz; o convite diz o que tem depois
 function sxTrava(corpo, tit, sub, q) {
-  return `<div class="sx-tv"><div class="sx-tv-c" inert aria-hidden="true">${corpo}</div><section class="sx-tv-k" data-glass-skip><div class="ar viva" aria-hidden="true">${PPG_ARTE[q]()}</div><div class="sx-cv-t"><small>${esc(nomePlano('completo'))}</small><h3>${esc(tit)}</h3><p class="keep">${esc(sub)}</p>
+  return `<div class="sx-tv"><div class="sx-tv-c" inert aria-hidden="true">${corpo}</div><section class="sx-tv-k" data-glass-skip><div class="sx-ft" data-q="${q}" aria-hidden="true">${sxFoto(q)}</div><div class="sx-cv-t"><small>${esc(nomePlano('completo'))}</small><h3>${esc(tit)}</h3><p class="keep">${esc(sub)}</p>
     <div class="sx-cv-f"><button type="button" class="sx-cv-ok" data-act="upgrade" data-plano="completo"><span>Liberar o relatório</span>${icn('seta_d')}</button>${sxPreco()}</div><button type="button" class="sx-cv-so" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div></section></div>`;
 }
 let SX_PAG = ''; let SX_N = 0; let SX_T = 0;
@@ -57,7 +58,7 @@ function sxLateral() {
   const on = S.screen === 'app' && modoBasico() && !basCelular() && !!S.profile; let a = document.getElementById('sx-lat'); if (!on) { if (a) a.remove(); return; }
   const k = basSaasLiberado() ? 'abre' : tgPode() ? 'teste' : 'plano'; if (a && a.dataset.k === k) return; if (!a) { a = document.createElement('aside'); a.id = 'sx-lat'; a.className = 'sx-lat no-print'; document.body.append(a); }
   a.dataset.k = k; a.dataset.glassSkip = '';
-  a.innerHTML = `<div class="ofr-cx viu" aria-hidden="true">${ofrPc()}</div><h2>${k === 'abre' ? 'Tem mais espaço aqui.' : 'Esta tela merece<br>o Cifrão inteiro.'}</h2><p>${k === 'abre' ? 'Abra a versão do computador: gráficos grandes, planilhas e o ano inteiro à vista.' : `No ${esc(nomePlano('investidor'))}, o computador abre gráficos grandes, planilhas e o ano inteiro à vista.`}</p>
+  a.innerHTML = `<div class="apc-k" aria-hidden="true">${apcTela('inicio')}</div><h2>${k === 'abre' ? 'Tem mais espaço aqui.' : 'Esta tela merece<br>o Cifrão inteiro.'}</h2><p>${k === 'abre' ? 'Abra a versão do computador: gráficos grandes, planilhas e o ano inteiro à vista.' : `No ${esc(nomePlano('investidor'))}, o computador abre gráficos grandes, planilhas e o ano inteiro à vista.`}</p>
     <button type="button" class="sx-cv-ok" ${k === 'abre' ? 'data-act="bas-ui" data-v="completo"' : 'data-sxl'}><span>${k === 'abre' ? 'Abrir no computador' : k === 'teste' ? `Testar ${+CFG.testeDias} dias grátis` : 'Conhecer o Investidor'}</span>${icn('seta_d')}</button>${k === 'teste' ? '<small>Sem cartão. No fim, nada é cobrado sozinho.</small>' : ''}`;
   const b = a.querySelector('[data-sxl]'); if (b) b.addEventListener('click', () => ofrAbrir('investidor'));
 }

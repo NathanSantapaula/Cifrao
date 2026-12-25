@@ -1,0 +1,22 @@
+/* Fotos do produto para os anúncios do computador (src/saas/anuncio-pc.js): telas reais do Cifrão com a conta de exemplo, sem nome de cliente.
+   Rode com o site aberto: node scripts/fotos-pc.js <pasta do playwright-core> [http://localhost:5174] [porta do Chrome aberto] [só esta]; refaça quando o desenho das telas mudar. */
+const [,, pw, site = 'http://localhost:5174', porta, so = ''] = process.argv; const quer = (n) => !so || so.split(',').includes(n); const { chromium } = require(pw); const fs = require('fs'); const { execFileSync } = require('child_process');
+const DEST = 'assets/img/pc/'; const COMP = [['inicio', 'geral', 0], ['gastos', 'despesas', 612], ['proventos', 'pro', 0], ['carteira', 'cart', 0]];
+(async () => {
+  const b = porta ? await chromium.connectOverCDP(`http://127.0.0.1:${porta}`) : await chromium.launch({ channel: 'chrome' });
+  const abre = async (celular) => {
+    const c = await b.newContext(celular ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, isMobile: true, hasTouch: true } : { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 }); const p = await c.newPage();
+    await p.addInitScript((k) => { localStorage.setItem('fp:interface', k ? 'basico' : 'completo'); localStorage.setItem('fp:cookies', '1'); }, celular); await p.route(/liquid-glass\.js/, (r) => r.abort());
+    await p.goto(site, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => typeof S !== 'undefined' && S.screen === 'app', { timeout: 30000 });
+    await p.evaluate(() => { S.basSurpresa = 1; window.chegaNova = window.chegaAviso = window.tourIniciar = window.ppgTalvez = window.guiAbrir = () => {}; try { abFechar(); } catch (e) { /* sem abertura */ } { const T = { MXRF11: 'Fundo de papel', HGLG11: 'Fundo de galpões', BBAS3: 'Banco', ITSA4: 'Holding', IVVB11: 'ETF global' }, C = S.profile.carteira || {}; S.plan.ativos.forEach((a) => { const n = T[a.nome]; if (n) { for (const k of Object.keys(C)) if (k.includes(a.nome)) { C[k.replace(a.nome, n)] = C[k]; delete C[k]; } a.nome = n; } }); } /* anúncio nunca mostra o código de um ativo */ S.profile.nome = 'Marina Alves'; S.profile.apelido = 'Marina'; S.profile.notif = Object.assign({}, S.profile.notif); const s = document.createElement('style'); s.textContent = '.ab,.trj,#trj-pilula,.chega,.tour,.toast,#gui,.pca,.ppg,.sx-cv,.info-i,.notif-n,.ia-cmd-n,.sino-n,.topo-r .bdg,.bell i,.bell b{display:none!important}'; document.head.append(s); });
+    return p;
+  };
+  const grava = async (p, nome, larg, clip) => { const t = `${DEST}${nome}.png`; await p.screenshot({ path: t, clip }); execFileSync('python', ['-c', "import sys;from PIL import Image;a=Image.open(sys.argv[1]).convert('RGB');w=int(sys.argv[3]);a.resize((w,round(a.height*w/a.width)),Image.LANCZOS).save(sys.argv[2],quality=84,method=6)", t, `${DEST}${nome}.webp`, String(larg)]); fs.unlinkSync(t); console.log(nome, fs.statSync(`${DEST}${nome}.webp`).size >> 10, 'KB'); };
+  let p = await abre(false);
+  for (const [nome, view, y] of COMP.filter((x) => quer(x[0]))) { await p.evaluate(([v, y]) => { S.view = v; render(); scrollTo(0, y); }, [view, y]); await p.waitForTimeout(1200); if (nome === 'carteira') { await p.evaluate(() => { const b = [...document.querySelectorAll('#view button')].find((x) => /Dividir igualmente/.test(x.textContent)); if (b) b.click(); }); } await p.waitForTimeout(2200); await p.evaluate(() => document.querySelectorAll('.topo-eu small, .topo-eu span small').forEach((e) => { if (/Demonstra/.test(e.textContent)) e.textContent = 'Investidor'; })); await grava(p, nome, 2000); }
+  if (quer('relatorio')) { await p.setViewportSize({ width: 1440, height: 1700 }); await p.evaluate(() => { S.view = 'relatorio'; render(); scrollTo(0, 0); }); await p.waitForTimeout(2600); const r = await p.evaluate(() => { const q = document.querySelector('.rel').getBoundingClientRect(); return { x: q.x, y: q.y, width: q.width, height: Math.min(1330, q.height) }; }); await grava(p, 'relatorio', 1300, r); } await p.context().close();
+  if (COMP.concat([['relatorio']]).some((x) => x[0] === so)) { if (!porta) await b.close(); process.exit(); }
+  p = await abre(true);
+  for (const [nome, aba] of [['app-inicio', 'inicio'], ['app-gastos', 'gastos']]) { await p.evaluate((a) => { S.basAba = a; S.basPilha = []; render(); scrollTo(0, 0); }, aba); await p.waitForTimeout(2600); await grava(p, nome, 780); }
+  await p.context().close(); if (!porta) await b.close(); process.exit();
+})().catch((e) => { console.log('FALHA', e.message.slice(0, 300)); process.exit(1); });
