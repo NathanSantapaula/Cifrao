@@ -42,7 +42,7 @@ const PPG_PF = {
   familia: () => ['coracao', 'cifrao', 'estrela'].map((f, i) => `<img class="fm f${i}" src="assets/img/${f === 'cifrao' ? 'papel' : 'formas'}/${f}.webp" alt="" decoding="async">`).join(''),
 };
 function ppgPerfil() {
-  if (S.isAdmin || !modoBasico()) return null; const n = +CFG.testeDias, nat = esc(primeiroNome()), livre = cvtLivre(), pat = cvtPatr(), g = S.plan.lancamentos.length;
+  if (S.isAdmin || !modoBasico()) return null; const n = +CFG.testeDias, nat = esc(primeiroNome()), livre = cvtLivre(), pat = cvtPatr(), g = jntDados().gastos;
   if (semPlano()) return tgPode() ? ['Grátis', `${n} dias<br>por minha conta`, 'Tudo aberto, sem cartão', 'Começar agora', PPG_PF.cad(), () => tstAbre({ k: 'geral' })]
     : tstUsou() ? ['Seu teste acabou', g > 9 ? `${g} gastos seus,<br>trancados` : 'Está tudo aqui,<br>só que trancado', 'Volte de onde parou', 'Destravar tudo', PPG_PF.cad(), tstFim] : ['Sem plano', 'O seu Cifrão<br>está trancado', `Abre a partir de ${tstR$(precoPlano('organizacao'))}`, 'Escolher o plano', PPG_PF.cad(), () => ofrAbrir()];
   if (tgAtivo()) { const d = Math.max(0, Math.ceil((Date.parse(S.profile.teste && S.profile.teste.fim || S.assinatura.valido_ate) - Date.now()) / 864e5)); return [`Teste até ${tgAte()}`, d <= 1 ? 'Último dia<br>com tudo aberto' : `Mais ${d} dias<br>com tudo aberto`, 'Depois, ele se tranca', 'Quero continuar', PPG_PF.dias(d), tstFim]; }

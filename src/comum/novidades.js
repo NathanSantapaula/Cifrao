@@ -70,7 +70,7 @@ function novidadesAbrir(plano, origem, antes) {
     diz(`${a ? 'A' : 'O'} ${esc(N)}<br>é ${a ? 'sua' : 'seu'}${nome ? `, ${esc(nome)}` : ''}.`, esc(via)); pe.innerHTML = bt('Ver o que abriu', 'vai'); foca();
   };
   // o cartão dela inclina com o dedo, e a luz anda junto
-  const cartao = () => `<div class="nva-c" data-plano="${plano}"><i class="rf"></i><img class="cz" src="assets/img/papel/cifrao.webp" alt=""><small>${esc((CFG.marca || '').toLowerCase())}</small><b>${esc(N)}</b><span>${esc(S.profile.nome || 'Você')}</span><em>desde ${new Date().toLocaleDateString(idiomaAtual(), { day: 'numeric', month: 'short', year: 'numeric' })}</em></div>`;
+  const cartao = () => `<div class="nva-c" data-plano="${plano}"><i class="rf"></i><img class="cz" src="assets/img/papel/cifrao.webp" alt=""><small>${esc((CFG.marca || '').toLowerCase())}</small><b>${esc(N)}</b><span>${esc(S.profile.nome || 'Você')}</span><em>desde ${new Date().toLocaleDateString(idiomaAtual(), { month: 'short', year: 'numeric' })}</em></div>`;
   const mexe = (e) => { const c = pal.querySelector('.nva-c'); if (!c || calmo) return; const r = pal.getBoundingClientRect(), lim = (v) => Math.max(-1, Math.min(1, v * 2 - 1)), x = lim((e.clientX - r.left) / r.width), y = lim((e.clientY - r.top) / r.height); c.classList.add('mao'); c.style.transform = `rotateY(${(x * 17).toFixed(1)}deg) rotateX(${(-y * 14).toFixed(1)}deg)`; c.style.setProperty('--lx', `${(50 + x * 50).toFixed(0)}%`); };
   const entra = (n, d) => {
     anda = null; el.dataset.i = n === 0 ? 'abre' : n === T - 1 ? 'fim' : 'cena';
