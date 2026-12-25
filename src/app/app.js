@@ -4731,7 +4731,6 @@ function basAcao(act, ds, el) {
     case 'bas-rs-it': { const op = basRsOp(); if (!BAS_RS_ITENS.some((x) => x[0] === ds.k)) return true; op.it[ds.k] = op.it[ds.k] ? 0 : 1; touch('profile'); basSom('toque'); render(); return true; }
     case 'bas-cq-share': basConquistaPng(+ds.q).then((b) => basEnviaPng(b, `${(CFG.marca || 'cifrao').toLowerCase()}-conquista-${ds.q}-meses.png`, 'Minha conquista')); return true;
     case 'ccr-aba': case 'ccr-usa': return ccrAcao(act, ds);
-    case 'ivt-v': case 'ivt-m': case 'ivt-t': return ivtAcao(act, ds);
     case 'bas-cat-ed': basUltPop('bas-catic-tpl', 'Ícone da categoria', 'Escolha como ela aparece'); return true;
     case 'bas-cat-ic': basCatIcGrava(ds.area, ds.v); basSom('toque'); render(); return true;
     case 'bas-ccn-banco': if (instDe(ds.v)) { S.basCcNovo = ds.v; basSom('toque'); render(); } return true;

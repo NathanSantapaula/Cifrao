@@ -517,7 +517,7 @@ function iaMsgHtml(m, i) {
   return `<div class="ia-m ia${m.ai ? ' nuvem' : ''}"><p>${iaRealca(esc(m.ai ? iaTxtIa(iaSemMarca(m.ai)) : iaNoIdioma(voz(ch, iaVars(r.vars)))))}</p>${iaBcHtml(m)}${(m.vis || !m.base) && typeof iaVisHtml === 'function' ? iaVisHtml(m, i) : ''}${m.rel ? iaRelHtml(m, i) : ''}${avs.length ? `<ul class="ia-av">${avs.map((n) => `<li class="${n.nivel}"><b>${esc(n.titulo)}</b><span>${esc(n.texto)}</span></li>`).join('')}</ul>` : ''}${m.acoes && typeof iaxCartoesHtml === 'function' ? iaxCartoesHtml(m, i) : iaCta(r.cta, i)}</div>${typeof iaAcsHtml === 'function' ? iaAcsHtml(i, m.nota) : ''}`; // ícones fora do balão, logo embaixo dele
 }
 // boas-vindas: só a saudação curta (pedido do Nathan)
-const iaBoasHtml = () => `<div class="ia-m ia"><p>${esc(voz('ia_oi', iaVars({})))}</p></div>`;
+const iaBoasHtml = () => `<div class="ia-m ia"><p>${esc(typeof iaModo === 'function' && iaModo() === 'invest' ? 'Aqui o assunto é investimento. Pergunte sem medo.' : voz('ia_oi', iaVars({})))}</p></div>`;
 function iaLogHtml(onde) {
   const st = iaEstado(); const lim = onde === 'w' ? 6 : 40; const ini = Math.max(0, st.msgs.length - lim);
   const msgs = st.msgs.slice(ini).map((m, k) => iaMsgHtml(m, ini + k)).join('');
