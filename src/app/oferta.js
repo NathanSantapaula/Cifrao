@@ -131,14 +131,45 @@ function ofrPlano(raiz, id) {
   let k = 0; raiz.querySelectorAll('[data-min]').forEach((x) => { const fora = ofrRank(x.dataset.min) > ofrRank(id), antes = x.classList.contains('fora'); x.classList.toggle('fora', fora); x.classList.toggle('sel', x.dataset.min === id); x.style.setProperty('--d', `${antes && !fora ? k++ * 140 : 0}ms`); }); return k;
 }
 function ofrConta(el) { const fim = +el.dataset.ct, t0 = performance.now(), v = (el._v = (el._v || 0) + 1); const q = (t) => { if (el._v !== v || !el.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / 1100)); el.textContent = nf0(fim * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(q); }; requestAnimationFrame(q); }
-// o computador: um notebook em 3D (tampa e base em planos do CSS) navegando sozinho por três abas do app
+/* O computador (o SaaS novo): um notebook que se abre e passeia sozinho por quatro momentos, com um fio de luz só do começo ao fim.
+   A mesma linha é o patrimônio subindo, vira o que sobra no rio do dinheiro, fecha-se na maior bolha dos gastos e se desenrola no caminho até o sonho.
+   Desenho próprio, no visual do painel: moldura azul, menu de vidro, folha clara e um cartão azul protagonista. Anda só à vista (ofrPcLiga). */
+const OFR_PC_MENU = [['casa', 'Início'], ['carteira', 'Dinheiro'], ['barras', 'Investir'], ['bandeira', 'Sonhos']], OFR_PC_CENAS = [0, 1, 1, 3], OFR_PC_N = 72; // OFR_PC_CENAS: qual aba do menu acende em cada momento
+// as faixas do rio: [nome, quanto leva, altura em que sai, altura em que chega, tom]. A sobra é a própria linha
+const OFR_PC_RIO = [['Casa', 50, 82, 42, .2], ['Comida', 32, 123, 105, .3], ['Transporte', 18, 148, 156, .42]], OFR_PC_BOLHAS = [['Alimentação', 92, 142, 48, .5], ['Transporte', 366, 72, 36, .36], ['Lazer', 372, 178, 42, .24], ['Saúde', 52, 58, 27, .3], ['Compras', 446, 126, 25, .2]];
+const ofrPcSuave = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
+// a linha em cada momento, sempre com os mesmos pontos: por isso uma forma escorre para a outra. Devolve [x, y] de u = 0 a 1
+const OFR_PC_LINHA = [
+  (u) => [-6 + u * 446, 206 - 150 * (u * .62 + u * u * .38) + Math.sin(u * 11) * 5 * (1 - u * .6)],
+  (u) => [-14 + u * 510, 168 + 34 * ofrPcSuave((u - .22) / .56)],
+  (u) => { const a = Math.PI * (.75 + u * 2); return [236 + Math.cos(a) * 45, 122 + Math.sin(a) * 45]; },
+  (u) => [-6 + u * 500, 214 - 128 * Math.pow(u, 1.35)]], OFR_PC_GROSSO = [5.5, 24, 91, 5.5];
 function ofrPc() {
-  const N = ofrNums(), cat = [['Moradia', 100, '#5f8bff'], ['Mercado', 64, '#34d399'], ['Transporte', 41, '#ffc23d'], ['Lazer', 27, '#ff7a9c']];
-  return `<div class="ofr-pc" aria-hidden="true"><i class="ha"></i><div class="nb"><div class="tp"><div class="te"><div class="a"><b>cifrão</b><span><u></u><i>Início</i><i>Gastos</i><i>Patrimônio</i></span><em></em></div>
-    <div class="pg p0"><small>Você tem</small><strong>R$ ${nf0(N.patr)}</strong><div class="g3"><div class="bcs">${ofrBancos().slice(0, 4).map((k) => `<img src="assets/img/inst/pronto/${k}.png" alt="">`).join('')}</div><div><small>Pode gastar hoje</small><b>R$ 84</b></div><div><img class="ofr-ob" src="${onbImg(N.q[1])}" alt=""><i class="ln" style="--pc:46%"></i></div></div></div>
-    <div class="pg p1"><small>Gastos do mês</small><strong>R$ ${nf0(N.gasto)}</strong><div class="ct4">${cat.map(([n, f, c], k) => `<p><span>${n}</span><i style="--f:${f}%;--c:${c};--k:${k}"></i></p>`).join('')}</div></div>
-    <div class="pg p2"><small>Você juntou no ano</small><strong>R$ ${nf0(N.ap * 12)}</strong><svg viewBox="0 0 300 90" preserveAspectRatio="none"><path class="f" d="M0 80C40 76 60 60 100 58S170 44 200 30 270 14 300 6V90H0Z"/><path class="l" d="M0 80C40 76 60 60 100 58S170 44 200 30 270 14 300 6"/></svg></div>
-    <svg class="cur" viewBox="0 0 24 24"><path d="M5 3l14 8.500-6.200 1.300-3.300 5.700Z"/></svg><i class="rf"></i></div></div><div class="bs"><i class="te2"></i><i class="tr"></i></div></div></div>`;
+  const N = ofrNums(), renda = N.lim + N.ap, casa = N.q[1] === 'viagem' ? 'imovel' : 'viagem', r = (v) => `R$ ${nf0(v)}`;
+  const faixa = ([, g, y0, y1, o]) => `<path style="--g:${g};--o:${o}" d="M-14 ${y0}H95C190 ${y0} 200 ${y1} 300 ${y1}H500"/>`;
+  return `<div class="ofr-pc" aria-hidden="true" data-k="0"><i class="ha"></i><div class="nb"><div class="tp"><div class="te"><header><b>cifrão</b><i class="bu">${icn('lupa')}</i><em></em></header>
+    <nav><u></u>${OFR_PC_MENU.map(([ic, n]) => `<span>${icn(ic)}<small>${n}</small></span>`).join('')}</nav>
+    <div class="fo"><div class="tt">${[['Você tem', r(N.patr)], [`Entraram ${r(renda)}`, `Sobraram ${r(N.ap)}`], ['Para onde foi', 'Casa levou 45%'], ['O seu caminho', `${esc(N.q[2])}, com data`]].map(([a, b], k) => `<p class="k${k}"><small>${a}</small><strong>${b}</strong></p>`).join('')}</div>
+      <div class="ct"><svg viewBox="0 0 480 244" preserveAspectRatio="xMidYMid slice"><defs><pattern id="ofr-pc-p" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.7" fill="#fff"/></pattern><linearGradient id="ofr-pc-g" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#1a35f4" stop-opacity="0"/><stop offset="1" stop-color="#1629ea"/></linearGradient></defs>
+        <g class="ma"><path class="ar"/><rect width="480" height="244" fill="url(#ofr-pc-g)"/></g><g class="rio">${OFR_PC_RIO.map(faixa).join('')}</g><g class="bo">${OFR_PC_BOLHAS.map(([, x, y, g, o], i) => `<circle style="--i:${i};--o:${o}" cx="${x}" cy="${y}" r="${g}"/>`).join('')}</g><path class="br"/><path class="li"/></svg>
+        <div class="ro">${OFR_PC_RIO.map(([n, , , y]) => `<span style="top:${(y / 2.44).toFixed(1)}%">${n}</span>`).join('')}<span class="so" style="top:82.8%">Sobra</span></div>
+        <div class="bi">${OFR_PC_BOLHAS.map(([ic, x, y], i) => `<i style="--i:${i};left:${(x / 4.8).toFixed(1)}%;top:${(y / 2.44).toFixed(1)}%">${basCatIc(ic)}</i>`).join('')}<b style="left:49.2%;top:50%">${icn('casa')}45%</b></div>
+        <div class="po"><i style="left:32%;top:75%"><img src="${onbImg(casa)}" alt=""></i><i class="g" style="left:76%;top:49%"><img src="${onbImg(N.q[1])}" alt=""></i></div><i class="fi"></i></div></div>
+    <svg class="cu" viewBox="0 0 24 24"><path d="M5 3l14 8.500-6.200 1.300-3.300 5.700Z"/></svg><i class="rf"></i></div></div><div class="bs"><i class="te2"></i><i class="tr"></i></div></div></div>`;
+}
+// o passeio: 3,6 s em cada momento e 1,2 s para a linha virar a próxima forma. O resto (menu, câmera, textos) segue o data-k pelo CSS
+function ofrPcLiga(pc) {
+  if (!pc || pc.dataset.on) return; pc.dataset.on = 1; const li = pc.querySelector('.li'), br = pc.querySelector('.br'), ar = pc.querySelector('.ar'), nav = pc.querySelector('nav'), cu = pc.querySelector('.cu'), PARA = 3600, MUDA = 1200; let k = 0, t = -900, ant = 0, visto = false, anda = false, ult = '';
+  const poe = (a, b, m) => { // m: 0 = forma a, 1 = forma b
+    const A = OFR_PC_LINHA[a], B = OFR_PC_LINHA[b], L = [], g = OFR_PC_GROSSO[a] + (OFR_PC_GROSSO[b] - OFR_PC_GROSSO[a]) * ofrPcSuave(m);
+    for (let i = 0; i < OFR_PC_N; i++) { const u = i / (OFR_PC_N - 1), p = ofrPcSuave(Math.max(0, Math.min(1, m * 1.35 - u * .35))), x = A(u), y = B(u); L.push(`${(x[0] + (y[0] - x[0]) * p).toFixed(1)} ${(x[1] + (y[1] - x[1]) * p).toFixed(1)}`); }
+    const d = `M${L.join('L')}`; if (d === ult) return; ult = d; li.setAttribute('d', d); br.setAttribute('d', d); ar.setAttribute('d', `${d}V244H-6Z`); li.style.strokeWidth = g.toFixed(1); br.style.strokeWidth = (g + 13).toFixed(1); };
+  const vai = (n) => { k = n; pc.dataset.k = n; nav.style.setProperty('--m', OFR_PC_CENAS[n]); nav.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i === OFR_PC_CENAS[n])); };
+  poe(0, 0, 0); vai(0); if (onbCalmo()) return void pc.classList.add('foi', 'calmo');
+  const q = (n) => { if (!pc.isConnected) return void olho.disconnect(); if (!visto || document.hidden) { anda = false; ant = 0; return; } t += ant ? Math.min(250, n - ant) : 0; ant = n;
+    if (t > PARA) { const m = (t - PARA) / MUDA, b = (k + 1) % 4; if (!cu.classList.contains('to') && OFR_PC_CENAS[b] !== OFR_PC_CENAS[k]) { cu.style.setProperty('--m', OFR_PC_CENAS[b]); cu.classList.add('to'); } if (m >= .12 && pc.dataset.k !== String(b)) { const era = k; vai(b); k = era; } if (m >= 1) { cu.classList.remove('to'); k = b; t = 0; poe(b, b, 0); } else poe(k, b, Math.max(0, (m - .12) / .88)); }
+    requestAnimationFrame(q); };
+  const olho = new IntersectionObserver((L) => { visto = L[L.length - 1].isIntersecting; if (visto) { pc.classList.add('foi'); if (!anda) { anda = true; requestAnimationFrame(q); } } }, { threshold: .25 }); olho.observe(pc);
 }
 
 /* ---------- a tela ---------- */
@@ -180,7 +211,7 @@ function ofrPoe(host, fim) {
   setTimeout(ofrLente, 900, q('.ofr-seg'));
   setTimeout(() => { if (!d.isConnected || !window.LiquidGlass) return; vidroListaPrepara(q('[data-f="conta"]'), OFR_VIDRO); LiquidGlass.ligar(q('.ofr-x'), { tint: OFR_VIDRO.tinta, backdrop: OFR_VIDRO.raiz, optics: { mirror: 0 } }); }, 1300); // o X e a pessoa em vidro, depois da entrada
   // os benefícios entram um a um quando aparecem na tela
-  const olho = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('viu'); if (e.target.matches('.son')) ofrObjeto(e.target); if (!onbCalmo()) e.target.querySelectorAll('[data-ct]').forEach(ofrConta); olho.unobserve(e.target); } }), { root: rola, rootMargin: '0px 0px -8% 0px' }), ve = () => d.querySelectorAll('.ofr-gn li:not(.viu), .ofr-cx:not(.viu)').forEach((x) => (onbCalmo() ? x.classList.add('viu') : olho.observe(x)));
+  const olho = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('viu'); if (e.target.matches('.son')) ofrObjeto(e.target); if (e.target.matches('.ofr-cx')) ofrPcLiga(e.target.querySelector('.ofr-pc')); if (!onbCalmo()) e.target.querySelectorAll('[data-ct]').forEach(ofrConta); olho.unobserve(e.target); } }), { root: rola, rootMargin: '0px 0px -8% 0px' }), ve = () => d.querySelectorAll('.ofr-gn li:not(.viu), .ofr-cx:not(.viu)').forEach((x) => (onbCalmo() ? (x.classList.add('viu'), x.matches('.ofr-cx') && ofrPcLiga(x.querySelector('.ofr-pc'))) : olho.observe(x)));
   // o celular entra trancado e as partes do plano abrem à vista dela
   cena('planos'); muda(o.plano); ofrPlano(cel, 'gratis'); vai('planos'); trava = setTimeout(() => { if (d.isConnected && ofrPlano(cel, o.plano)) { onbSom('cadeado'); onbVibra(10); } }, onbCalmo() ? 0 : 900);
   if (!onbCalmo()) {

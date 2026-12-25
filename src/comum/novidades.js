@@ -18,7 +18,7 @@ const NV_ARTE = {
   proventos: () => { const v = nvMeses().slice(-7), tem = v.length === 7 && v.filter((x) => x > 0).length >= 3, M = Math.max(...v, 1);
     return [nvO('rende'), 0, (c) => { if (!tem) return; c.querySelectorAll('.ofr-ren .co').forEach((x, i) => x.style.setProperty('--h', Math.max(.12, v[i] / M).toFixed(2)));
       c.querySelector('.ofr-nv').innerHTML = `<i>${icn('moeda')}</i><span><b>Caiu no ano</b><small>dos seus investimentos</small></span><b>${esc(brl0(nvMeses().reduce((a, b) => a + b, 0)))}</b>`; }, !tem]; },
-  computador: () => [ofrPc(), 0],
+  computador: () => [ofrPc(), 0, (c) => ofrPcLiga(c.querySelector('.ofr-pc'))],
   consultor: () => [`<div class="nva-nat"><i class="lz"></i><img src="assets/img/nathan-busto.webp" alt=""><p>${asnEu() ? `${esc(asnEu())}, por` : 'Por'} onde<br>a gente começa?</p></div>`, 0],
   recomendada: () => [`<div class="nva-ppg ar">${PPG_ARTE.aporte()}</div>`, 0],
   relatorio: () => [`<div class="nva-ppg ar">${PPG_ARTE.papel()}</div>`, 0],
