@@ -45,7 +45,7 @@ const guiSoma = (L) => L.reduce((t, v) => t + (+v || 0), 0), GUI_VAL = { renda: 
 const GUI_ROT = { renda: 'Entra', fixos: 'Contas', limite: 'Limite', gasto: 'Gastos', captura: 'Automático', banco: 'Banco', invest: 'Carteira', meta: 'Por mês', sonho: 'Sonho', perfil: 'Perfil', nathan: 'Nathan' };
 function guiMonta(d, k) {
   const F = trilhaDados().itens, ja = d.querySelector('.mo'), era = ja ? [...ja.children].map((x) => x.matches('.on')) : [], mo = ja || document.createElement('ul'); mo.className = 'mo'; mo.setAttribute('aria-hidden', 'true');
-  mo.innerHTML = F.map((x, i) => { let v = ''; if (x.feito) { try { v = (GUI_VAL[x.id] || (() => 'Pronto'))() || 'Pronto'; } catch (e) { v = 'Pronto'; } if (S.privado && /^R\$/.test(v)) v = 'R$ ••••'; } return `<li class="${x.feito ? 'on' : i === k ? 'vez' : ''}${x.feito && era.length && !era[i] ? ' nova' : ''}">${icn(GUI[x.id].ic)}<span><small>${GUI_ROT[x.id]}</small><b>${esc(v)}</b></span></li>`; }).join('');
+  mo.innerHTML = F.map((x, i) => { let v = ''; if (x.feito) { try { v = (GUI_VAL[x.id] || (() => 'Pronto'))() || 'Pronto'; if (v === 'R$ 0') v = 'Pronto'; } catch (e) { v = 'Pronto'; } if (S.privado && /^R\$/.test(v)) v = 'R$ ••••'; } return `<li class="${x.feito ? 'on' : i === k ? 'vez' : ''}${x.feito && era.length && !era[i] ? ' nova' : ''}">${icn(GUI[x.id].ic)}<span><small>${GUI_ROT[x.id]}</small><b>${esc(v)}</b></span></li>`; }).join('');
   const m = d.querySelector('main'); m.append(mo); mo.hidden = false; mo.hidden = m.scrollHeight > m.clientHeight + 2; // só onde sobra tela
 }
 
