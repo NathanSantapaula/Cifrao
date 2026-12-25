@@ -1009,6 +1009,14 @@ export function drawDom(ctx: CanvasRenderingContext2D, root: Element, options: D
         ctx.restore()
       }
     } else paintFrame(style, box, rounded)
+    // Cifrão: as camadas de cor que respiram por cima do topo azul (::after e ::before, inset 0) também estão atrás do botão, na opacidade de agora
+    if (element === root && root !== document.body) for (const which of ['::after', '::before']) {
+      const layer = getComputedStyle(element, which)
+      if (layer.content === 'none' || layer.display === 'none' || layer.position !== 'absolute' || !/gradient/.test(layer.backgroundImage) || Math.abs(parseFloat(layer.width) - box.w) > 1 || Math.abs(parseFloat(layer.height) - box.h) > 1) continue
+      ctx.globalAlpha = opacity * Number(layer.opacity)
+      paintFrame(layer, box, rounded)
+      ctx.globalAlpha = opacity
+    }
     if (element instanceof SVGSVGElement) {
       drawSvg(ctx, element, style.color, box, onStale, cacheKey)
       return

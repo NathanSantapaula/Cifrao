@@ -287,10 +287,10 @@ function basTelaPlanoPf() {
 const PF_MOTIVOS = ['Está caro para mim', 'Não uso o bastante', 'Faltou algo que eu precisava', 'Achei difícil de usar', 'Vou usar outro app', 'Outro motivo'];
 function basTelaCancelar() {
   const id = planoAtual(); const m = S.pfMotivo || '';
-  return pfDet('Cancelar assinatura', `<div class="pp-cc-hero"><span class="pp-cc-ic" aria-hidden="true">${PF_IC.xcirc}</span><b>Antes de ir, um minuto</b><p>Se cancelar, o ${esc(nomePlano(id))} vale até o fim do período pago. Depois, você volta para o gratuito e os seus dados continuam aqui.</p></div>
+  return pfDet('Cancelar assinatura', `<div class="pp-cc-hero"><span class="pp-cc-ic" aria-hidden="true">${PF_IC.xcirc}</span><b>Antes de ir, um minuto</b><p>Se cancelar, tudo continua liberado até o fim do período pago. Depois o app fica travado, mas os seus dados continuam guardados aqui.</p></div>
     ${pfG('O que deixa de ter', infoPlano(id).itens.slice(1, 5).map((x) => pfLi('', PF_IC.xcirc, esc(x), '', '', 'pp-perde')))}
     <section class="pp-g"><h2 class="pp-gh">Por que quer cancelar? <span>(opcional)</span></h2><div class="pp-chips" role="radiogroup" aria-label="Motivo">${PF_MOTIVOS.map((x) => `<button type="button" role="radio" aria-checked="${m === x}" data-act="pf-motivo" data-v="${esc(x)}">${esc(x)}</button>`).join('')}</div></section>
-    <div class="pp-pe"><button type="button" class="pp-bt" data-act="bas-voltar">Continuar com o ${esc(nomePlano(id))}</button><button type="button" class="pp-bt sec" data-act="pf-cancelar-ok">${typeof naLoja === 'function' && naLoja() ? 'Cancelar na loja' : 'Cancelar assinatura'}</button></div>`);
+    <div class="pp-pe"><button type="button" class="pp-bt" data-act="bas-voltar">Continuar assinando</button><button type="button" class="pp-bt sec" data-act="pf-cancelar-ok">${typeof naLoja === 'function' && naLoja() ? 'Cancelar na loja' : 'Cancelar assinatura'}</button></div>`);
 }
 function pfAbrirUrl(url) { const B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (B && B.open) B.open({ url }).catch(() => window.open(url, '_blank')); else window.open(url, '_blank', 'noopener'); }
 function pfGerenciar(cancelar) {

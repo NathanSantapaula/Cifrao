@@ -6,7 +6,7 @@
 
 /* grupo: título fora do cartão, cartão arredondado com as linhas */
 .pp-g { margin: 28px 0 0; }
-.pp-g:first-child, .pp > .pp-g:first-of-type { margin-top: 8px; }
+.pp-g:first-child { margin-top: 8px; }
 .pp-gh { margin: 0 18px 10px; font-size: 13px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--ink-3); }
 .pp-gh > span { margin-left: 4px; letter-spacing: 0; text-transform: none; font-weight: 500; }
 .pp-l.card { list-style: none; margin: 0; padding: 2px 0; border-radius: var(--pp-r); overflow: hidden; } /* o cartão do app (.card), o mesmo de Família › Pessoas */
@@ -62,7 +62,7 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 .pp-tk-n b { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
 .pp-tk-n small { font-size: 13.5px; color: rgba(255, 255, 255, .85); }
 .pp-tk-n.ic svg { width: 46px; height: 46px; fill: #fff; } .pp-tk-n.ic .s { opacity: .5; }
-.pp-tk-bt { width: 100%; height: 56px; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 20px; font: inherit; font-size: 17px; font-weight: 600; color: #fff; cursor: pointer;
+.pp-tk-bt { width: 100%; height: 56px; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 600; color: #fff; cursor: pointer;
   background: linear-gradient(135deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 88%, #fff), var(--bas-tom-1, #3b6cff)); box-shadow: 0 10px 24px -14px var(--bas-tom-2, #1428f5); }
 .pp-tk-bt svg { width: 21px; height: 21px; fill: #fff; } .pp-tk-bt svg .s { opacity: .55; }
 .pp-tk-bt:active { transform: scale(.985); }
@@ -84,10 +84,10 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 .pp-chips.rola { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px; } .pp-chips.rola::-webkit-scrollbar { display: none; }
 .pp-chips > button { flex: none; height: 42px; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; border: 1px solid var(--line); border-radius: 21px; background: var(--pp-card); font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); cursor: pointer; transition: background .15s, color .15s; }
 .pp-chips > button svg { width: 16px; height: 16px; }
-.pp-chips > [aria-checked="true"] { background: var(--pp-ac); border-color: transparent; color: #fff; font-weight: 600; }
+.pp-chips > [aria-checked="true"] { background: linear-gradient(135deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5)); border-color: transparent; color: #fff; font-weight: 600; }
 .pp-add { padding: 14px 18px 16px; } .pp-add > small { display: block; margin-bottom: 10px; font-size: 13.5px; color: var(--ink-3); }
 .pp-pe { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
-.pp-bt { width: 100%; height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 20px; font: inherit; font-size: 17px; font-weight: 600; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5)); box-shadow: 0 12px 26px -16px var(--bas-tom-2, #1428f5); }
+.pp-bt { width: 100%; height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 600; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5)); box-shadow: 0 12px 26px -16px var(--bas-tom-2, #1428f5); }
 .pp-bt svg { width: 21px; height: 21px; fill: #fff; } .pp-bt svg .s { opacity: .55; }
 .pp-bt:disabled { opacity: .4; cursor: default; }
 .pp-bt.sec { background: var(--pp-card); border: 1px solid var(--line); color: var(--neg); box-shadow: none; font-weight: 500; }
@@ -160,9 +160,9 @@ html body .pp-sf-c input { flex: 1; min-width: 0; height: 100%; margin: 0; paddi
 .pp-pl-hero > b { display: block; margin-top: 6px; font-size: 34px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
 .pp-pl-hero > b.neg { color: var(--neg); } .pp-pl-hero > b.vz { font-size: 26px; }
 .pp-pl-hero > p { margin: 2px 0 0; font-size: 15px; color: var(--ink-2); }
-.pp-pl-tr { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; }
-.pp-pl-tr button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 12px; border: 0; border-radius: 16px; background: var(--pp-tile); font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.pp-pl-tr small { font-size: 12.5px; color: var(--ink-3); } .pp-pl-tr b { font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pp-pl-tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+.pp-pl-tr button { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-width: 0; padding: 12px 11px; border: 0; border-radius: 16px; background: var(--pp-tile); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.pp-pl-tr small { font-size: 12.5px; color: var(--ink-3); } .pp-pl-tr b { font-size: clamp(13px, 3.9vw, 16px); font-weight: 700; letter-spacing: -.02em; white-space: nowrap; }
 .pp-cat { display: grid; place-items: center; } .pp-cat svg { width: 24px; height: 24px; }
 .pp-insts { display: flex; } .pp-insts > * { width: 28px !important; height: 28px !important; border-radius: 8px; box-shadow: 0 0 0 2px var(--pp-card); } .pp-insts > * + * { margin-left: -8px; }
 
@@ -212,7 +212,7 @@ html body .pp .pp-busca input { height: 100%; margin: 0; padding: 0; border: 0 !
 .pp-nm { gap: 1px; } .pp-nm b { font-size: 16px; font-weight: 500; } .pp-nm small { font-size: 13.5px; }
 .pp-val { font-size: 15px; } .pp-chev { width: 15px; height: 15px; }
 .pp-gh { margin: 0 16px 8px; font-size: 12.5px; font-weight: 500; }
-.pp-g { margin-top: 26px; }
+.pp-g:not(:first-child) { margin-top: 26px; }
 .pp-l.card { border-radius: 22px; }
 .pp-ver { min-height: 50px; }
 .pp-red.card { min-height: 54px; gap: 13px; padding: 0 18px; border-radius: 18px; font-size: 16px; } .pp-red svg { width: 22px; height: 22px; }

@@ -215,6 +215,18 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   passar()
   for (const ms of [1200, 3000, 6000]) setTimeout(reavivar, ms)
   addEventListener('scroll', assentar, { passive: true, capture: true })
+  // O topo azul clareia e escurece devagar o tempo todo: o vidro que mora nele refaz a cópia uns 10 quadros por segundo
+  // (só o pedaço do topo atrás do botão, não a página), senão o botão ficava com a cor de segundos atrás.
+  // Todos no mesmo quadro: um por vez, num aparelho lento, cada botão ficava com um azul diferente.
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) setInterval(() => {
+    if (document.hidden) return
+    for (const host of ligados.keys()) {
+      const fundo = opcoesDe.get(host)?.backdrop
+      if (!fundo || !('glassReady' in host.dataset) || !host.closest(fundo)) continue
+      const r = host.getBoundingClientRect()
+      if (r.width && r.bottom > 0 && r.top < innerHeight) { host.dataset.glassRapido = ''; host.dispatchEvent(new Event('glass-measure')) }
+    }
+  }, 120)
 }
 
 ;// Aviso que chega (efeito do Toast de vidro, sem React): a página se inclina até onde ele vai ficar e solta uma onda ao largá-lo.

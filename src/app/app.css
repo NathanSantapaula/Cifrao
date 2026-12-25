@@ -6227,16 +6227,23 @@ html:has(.bas-av3), html:has(.bas-av3) body { overflow: hidden; overscroll-behav
 
 /* Foto do topo: disco de vidro. Com aviso novo, uma luz pisca no canto (sem anel); sem foto, a letra gira e vira a câmera (basEuFoto) */
 .eu-f { position: relative; flex: none; display: block !important; width: 44px; height: 44px; perspective: 260px; }
-.eu-gira { position: absolute; inset: 0; transform-style: preserve-3d; animation: eu-gira 8s cubic-bezier(.45, .05, .2, 1) infinite; }
-.eu-gira > .av { position: absolute; inset: 0; -webkit-backface-visibility: hidden; backface-visibility: hidden; }
-.eu-gira > .eu-cam { transform: rotateY(180deg); } .bas-eu-m .eu-cam svg { width: 23px; height: 23px; }
-@keyframes eu-gira { 0%, 42% { transform: rotateY(0); } 52%, 90% { transform: rotateY(180deg); } 100% { transform: rotateY(360deg); } }
+.eu-gira { position: absolute; inset: 0; }
+.bas-eu-m .eu-gira > .av { position: absolute; inset: 0; animation: eu-letra 8s linear infinite; animation-delay: inherit; }
+.bas-eu-m .eu-gira > .eu-cam { animation-name: eu-camera; } .bas-eu-m .eu-cam svg { width: 23px; height: 23px; }
+/* cada face gira sozinha e troca no meio, de perfil: com as duas no mesmo cubo, o Safari deixava a letra aparecer por cima da câmera */
+@keyframes eu-letra { 0%, 42% { transform: rotateY(0); opacity: 1; animation-timing-function: ease-in; } 47% { transform: rotateY(90deg); opacity: 1; } 47.01%, 94.99% { transform: rotateY(-90deg); opacity: 0; animation-timing-function: ease-out; } 95% { transform: rotateY(-90deg); opacity: 1; animation-timing-function: ease-out; } 100% { transform: rotateY(0); opacity: 1; } }
+@keyframes eu-camera { 0%, 46.99% { transform: rotateY(-90deg); opacity: 0; } 47% { transform: rotateY(-90deg); opacity: 1; animation-timing-function: ease-out; } 52%, 90% { transform: rotateY(0); opacity: 1; animation-timing-function: ease-in; } 95% { transform: rotateY(90deg); opacity: 1; } 95.01%, 100% { transform: rotateY(90deg); opacity: 0; } }
 html body .bas-eu-m .eu-f .av { width: 44px; height: 44px; color: #fff; font-size: 17px; --eu-aro: rgba(255, 255, 255, .55);
   background: linear-gradient(150deg, rgba(255, 255, 255, .42), rgba(255, 255, 255, .12) 46%, rgba(255, 255, 255, .24)); text-shadow: 0 1px 2px rgba(0, 0, 40, .25);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .22), inset 1px 1.5px 1px -.5px rgba(255, 255, 255, .85), inset -1px -1.5px 1px -.5px var(--eu-aro), inset 0 -8px 14px -8px rgba(255, 255, 255, .35), 0 6px 16px -6px rgba(0, 0, 40, .45); }
 /* a foto ocupa o disco inteiro; o vidro vira só um fio de luz por cima da borda */
 html body .bas-eu-m .eu-f .av:is(.img, .preset) { position: relative; box-shadow: 0 6px 16px -6px rgba(0, 0, 40, .5); }
 html body .bas-eu-m .eu-f .av:is(.img, .preset)::after { content: ""; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1.2px rgba(255, 255, 255, .5), inset 0 1.5px 1px rgba(255, 255, 255, .45); }
+/* sem foto: o mesmo botão de vidro do período e do olho, ao lado; a letra e a câmera são só o ícone dele */
+.eu-f.vd { border-radius: 50%; color: #fff; }
+:is(.bas-gt-bg, .bas-noite) .eu-f.vd { background: linear-gradient(155deg, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, .08) 42%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .14) 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), inset 0 -1px 0 rgba(255, 255, 255, .16), inset 1px 0 0 rgba(255, 255, 255, .2), inset -1px 0 0 rgba(255, 255, 255, .1), inset 0 0 14px rgba(255, 255, 255, .1), 0 8px 20px -10px rgba(0, 0, 30, .55); }
+html body :is(.bas-gt-bg, .bas-noite) .bas-eu-m .eu-f.vd .av { background: none !important; box-shadow: none !important; }
 html body .bas-pg > .bas-topo .bas-eu-m .eu-f .av, html[data-topo="tema"][data-theme="light"] body .bas-topo .bas-eu-m .eu-f .av.av:not(:has(img)) { color: var(--ink); text-shadow: none; }
 .eu-luz { display: none; }
 .aviso .eu-luz { display: block; position: absolute; z-index: 2; top: -2px; right: -4px; width: 7px; height: 7px; border-radius: 50%; background: #FF5FA2; animation: eu-luz 1.6s ease-in-out infinite; } /* bolinha lisa, solta do disco (modelo do Nathan) */
@@ -6257,7 +6264,7 @@ html body .bas-pg > .bas-topo .bas-eu-m .eu-f .av, html[data-topo="tema"][data-t
 }
 @keyframes sino-luz { 0% { opacity: 0; transform: scale(.6); } 12% { opacity: 1; transform: scale(1.05); } 45% { opacity: 0; transform: scale(1.5); } 100% { opacity: 0; transform: scale(1.5); } }
 @media (prefers-reduced-motion: reduce) {
-  .eu-gira, .aviso .eu-luz, .bas-pf-sino.toca svg, .bas-pf-sino.toca::before { animation: none; }
+  .bas-eu-m .eu-gira > .av, .aviso .eu-luz, .bas-pf-sino.toca svg, .bas-pf-sino.toca::before { animation: none; }
 }
 
 /* Borda de rolagem no jeito do iOS: o conteúdo que passa por trás da barra de abas desfoca e esmaece aos poucos, em vez de ser cortado */
@@ -6695,26 +6702,26 @@ html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b:is(*, #tabbar *):
 @media (prefers-reduced-motion: reduce) { html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b:is(*, #tabbar *)::after { animation: none; } }
 .bas-cf-modo .bas-cf-ceu { touch-action: pan-y; } /* arrastar o sol/lua de lado (basModoArrasta) sem a página rolar */
 
-/* ===== Chave do Modo escuro: um só --p (0 = dia, 1 = noite) comanda o céu, as nuvens, as estrelas e o astro.
-   No meio a lua passa na frente do sol (eclipse, com a coroa de luz) e depois vira a lua crescente. Arrastar move --p ao vivo (basModoArrasta). ===== */
-@property --p { syntax: '<number>'; inherits: true; initial-value: 0; }
-.bas-cf-ceu.bas-cf-ceu { --p: 0; --e: calc(4 * var(--p) * (1 - var(--p))); transition: --p 900ms cubic-bezier(.45, 0, .2, 1); }
-.bas-cf-ceu.bas-cf-ceu.noite { --p: 1; }
+/* ===== Chave do Modo escuro: um só --ceu (0 = dia, 1 = noite; não chame de --p: registrada como número, ela esvaziava todas as barrinhas que usam --p em %) comanda o céu, as nuvens, as estrelas e o astro.
+   No meio a lua passa na frente do sol (eclipse, com a coroa de luz) e depois vira a lua crescente. Arrastar move --ceu ao vivo (basModoArrasta). ===== */
+@property --ceu { syntax: '<number>'; inherits: true; initial-value: 0; }
+.bas-cf-ceu.bas-cf-ceu { --ceu: 0; --e: calc(4 * var(--ceu) * (1 - var(--ceu))); transition: --ceu 900ms cubic-bezier(.45, 0, .2, 1); }
+.bas-cf-ceu.bas-cf-ceu.noite { --ceu: 1; }
 .bas-cf-ceu.bas-cf-ceu.arrasta { transition: none; }
 .bas-cf-ceu.bas-cf-ceu i, .bas-cf-ceu.bas-cf-ceu .astro::before, .bas-cf-ceu.bas-cf-ceu .astro::after, .bas-cf-ceu.bas-cf-ceu::before { transition: none !important; animation: none; }
-.bas-cf-ceu.bas-cf-ceu::before { opacity: var(--p); }
+.bas-cf-ceu.bas-cf-ceu::before { opacity: var(--ceu); }
 /* escurece um pouco mais no eclipse */
 .bas-cf-ceu.bas-cf-ceu::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(circle at 50% 50%, rgba(255, 190, 110, .18), rgba(4, 6, 24, .55) 70%); opacity: calc(var(--e) * .9); }
-.bas-cf-ceu.bas-cf-ceu .astro { z-index: 2; transform: translateX(calc(var(--p) * 36px)) rotate(calc(var(--p) * 200deg)); overflow: visible;
+.bas-cf-ceu.bas-cf-ceu .astro { z-index: 2; transform: translateX(calc(var(--ceu) * 36px)) rotate(calc(var(--ceu) * 200deg)); overflow: visible;
   box-shadow: 0 0 calc(4px + var(--e) * 14px) calc(var(--e) * 3px) rgba(255, 226, 160, calc(var(--e) * .95)); border-radius: 50%; }
-.bas-cf-ceu.bas-cf-ceu .astro::before { opacity: clamp(0, calc(1 - (var(--p) - .5) * 4), 1); }
-.bas-cf-ceu.bas-cf-ceu .astro::after { opacity: clamp(0, calc((var(--p) - .55) * 3), 1); }
+.bas-cf-ceu.bas-cf-ceu .astro::before { opacity: clamp(0, calc(1 - (var(--ceu) - .5) * 4), 1); }
+.bas-cf-ceu.bas-cf-ceu .astro::after { opacity: clamp(0, calc((var(--ceu) - .55) * 3), 1); }
 /* a lua escura que cruza o sol: entra pela direita, cobre o sol no meio e sai para a esquerda (girando junto com o astro) */
 .bas-cf-ceu.bas-cf-ceu .sombra { inset: 0; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #1B2150, #070A22 70%);
-  transform: translateX(calc((.5 - var(--p)) * 64px)); opacity: clamp(0, calc(var(--e) * 1.6 - .2), 1); }
-.bas-cf-ceu.bas-cf-ceu .n1 { transform: translate(calc(var(--p) * 10px), calc(var(--p) * 26px)); opacity: clamp(0, calc(1 - var(--p) * 1.6), 1); }
-.bas-cf-ceu.bas-cf-ceu .n2 { transform: translate(calc(var(--p) * -8px), calc(var(--p) * 30px)); opacity: clamp(0, calc(1 - var(--p) * 1.8), 1); }
-.bas-cf-ceu.bas-cf-ceu :is(.e1, .e2, .e3) { transform: translateY(calc((1 - var(--p)) * -14px)); opacity: clamp(0, calc((var(--p) - .35) * 1.6), 1); }
+  transform: translateX(calc((.5 - var(--ceu)) * 64px)); opacity: clamp(0, calc(var(--e) * 1.6 - .2), 1); }
+.bas-cf-ceu.bas-cf-ceu .n1 { transform: translate(calc(var(--ceu) * 10px), calc(var(--ceu) * 26px)); opacity: clamp(0, calc(1 - var(--ceu) * 1.6), 1); }
+.bas-cf-ceu.bas-cf-ceu .n2 { transform: translate(calc(var(--ceu) * -8px), calc(var(--ceu) * 30px)); opacity: clamp(0, calc(1 - var(--ceu) * 1.8), 1); }
+.bas-cf-ceu.bas-cf-ceu :is(.e1, .e2, .e3) { transform: translateY(calc((1 - var(--ceu)) * -14px)); opacity: clamp(0, calc((var(--ceu) - .35) * 1.6), 1); }
 .bas-cf-ceu.bas-cf-ceu.noite:not(.arrasta) .e1 { animation: bas-estrela 2.4s ease-in-out 1s infinite; } .bas-cf-ceu.bas-cf-ceu.noite:not(.arrasta) .e3 { animation: bas-estrela 3s ease-in-out 1.4s infinite; }
 @media (prefers-reduced-motion: reduce) { .bas-cf-ceu.bas-cf-ceu { transition: none; } .bas-cf-ceu.bas-cf-ceu :is(.e1, .e3) { animation: none !important; } }
 /* lua cheia (não crescente): disco claro com crateras suaves e brilho frio; a lua escura do eclipse acende nela */
@@ -6760,3 +6767,41 @@ html body .ibc .ibc-c.passo { background: color-mix(in srgb, var(--bas-tom-1, va
 html body .ibc .ibc-f { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 0; } .ibc-f small { flex: 1 0 100%; font-size: 13px; opacity: .55; } .ibc-f a { padding: 5px 10px; border-radius: 999px; font-size: 13px; font-weight: 550; color: inherit; text-decoration: none; background: color-mix(in srgb, currentColor 8%, transparent); }
 .ibc .btn { justify-self: start; }
 html body .ia-erro { margin: 8px 0 0; font-size: 12.5px; line-height: 1.3; text-align: center; color: var(--ink-2, inherit); } html body .bas-iax .ia-erro { color: rgba(255, 255, 255, .62); } :root[data-theme="light"] body .bas-iax .ia-erro { color: rgba(20, 24, 45, .62); }
+
+/* ===== Lapidação das telas (25/12/2026) ===== */
+/* azul-escuro da marca como letra ou ponto sumia no preto: no escuro, a 2ª cor dos gráficos sobe um tom */
+:root[data-theme="oled"]:not([data-topo="agua"], [data-topo="verde"], [data-topo="coral"], [data-topo="vermelho"], [data-topo="pink"], [data-topo="oceano"]) body:is([data-ui="basico"], [data-ui="completo"]) { --c2: #4a5cff; }
+/* cartões dos sonhos: o objeto maior que a moldura esticava o quadro para fora do cartão e cobria o nome */
+.bas-sn2-arte { min-width: 0; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.bas-sn2-g .bas-sn2-t { grid-template-columns: minmax(0, 1fr); align-content: start; }
+/* retrospectiva: "Novembro", "Fevereiro" e "Dezembro" cabem inteiros */
+.rt-mes { font-size: clamp(52px, 17.6vw, 88px); }
+/* histórico do ano: a etiqueta do último mês não sai da tela */
+.bas-ah4-p:is([data-m="10"], [data-m="11"]) b { left: auto; right: 2px; transform: none; }
+.bas-rs-t b { white-space: nowrap; }
+/* conversa com o consultor: o campo não vira um retângulo azul dentro da pílula */
+:root:root:root:root body .bas-ass-f textarea { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.pp textarea { resize: none; }
+/* simulador: trilho no tom do cartão (o do navegador era branco no escuro) e a bolinha maior, fácil de pegar */
+.bas-sm2-rg { -webkit-appearance: none; appearance: none; background: transparent; cursor: pointer; }
+.bas-sm2-rg::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5)) 0 / calc(13px + (100% - 26px) * var(--f, 0)) 100% no-repeat, color-mix(in srgb, var(--ink) 12%, transparent); }
+.bas-sm2-rg::-moz-range-track { height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); } .bas-sm2-rg::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--bas-tom-1, #3b6cff); }
+.bas-sm2-rg::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 40, .35), 0 0 0 .5px rgba(0, 0, 0, .1); }
+.bas-sm2-rg::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: #fff; box-shadow: 0 2px 8px rgba(0, 0, 40, .35); }
+/* Aparência: "Leitura fácil" encostava no tamanho do texto */
+.card.bas-cf-l.bas-cf-facil { margin-top: 12px; }
+/* de onde vem: o botão desce em tela estreita em vez de espremer o texto */
+.org-at-o { flex-wrap: wrap; } .org-at-o > span:not(.inst-ic):not(.org-p):not(.of-pilha-p) { min-width: 9.5em; }
+/* interruptores no azul da marca em todo o App (os dos formulários eram verdes) */
+body[data-ui="basico"] .wg-sw input:checked + span { background: var(--bas-tom-1, #3b6cff); } body[data-ui="basico"] .wg-sw span { --glass-sw-on: var(--bas-tom-1, #3b6cff); }
+/* lista com a pílula da origem: a pílula não encosta no texto ao lado */
+.bas-pv2-n small .org-p { margin-right: 6px; vertical-align: 1px; }
+.bas-sn2-g .bas-sn2-t b { text-align: center; }
+.bas-pv2-n small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* no claro, o topo azul-marinho da conversa deixava o nome preto ilegível; e o cartão do sonho era cinza */
+:root[data-theme="light"] .bas-pg-assc { background: radial-gradient(120% 34% at 50% 0%, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, transparent), transparent 70%), var(--bg); }
+:root[data-theme="light"] .bas-sn2-g .bas-sn2-t:not(.novo) { background: #fff; box-shadow: inset 0 0 0 .5px rgba(20, 30, 60, .08), 0 18px 34px -24px rgba(20, 30, 80, .35); }
+/* botões do topo colorido: o miolo da lente é aberto e mostra o fundo de verdade, sempre na hora; o vidro (lente, luz e aro) fica na borda. A cópia do fundo, que é uma foto, atrasava em aparelho lento. A lente começa 10 px acima do botão (padTop, glass-layer.tsx) */
+:root:root body :is(.bas-gt-bg, .bas-noite) :is(.bas-topo, .bas-nav) :is(.olho, .bell, .bas-circ, .eu-f)[data-glass-ready] { --vr: 20px; background: linear-gradient(155deg, rgba(255, 255, 255, .20), rgba(255, 255, 255, .05) 48%, rgba(255, 255, 255, .11)) !important; }
+:root:root body :is(.bas-gt-bg, .bas-noite) :is(.bas-topo, .bas-nav) .eu-f[data-glass-ready] { --vr: 22px; }
+:root:root body :is(.bas-gt-bg, .bas-noite) :is(.bas-topo, .bas-nav) :is(.olho, .bell, .bas-circ, .eu-f)[data-glass-ready] > canvas { -webkit-mask: radial-gradient(circle at 50% calc(10px + var(--vr)), transparent calc(var(--vr) - 6px), #000 calc(var(--vr) - 1px)); mask: radial-gradient(circle at 50% calc(10px + var(--vr)), transparent calc(var(--vr) - 6px), #000 calc(var(--vr) - 1px)); }

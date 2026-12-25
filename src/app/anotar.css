@@ -1,5 +1,5 @@
 /* Anotar gastos sozinho (anotar.js): vidro, azul da marca e telas de celular desenhadas em cada passo */
-.an { display: grid; gap: 18px; padding: 4px 16px 32px; }
+.an { display: grid; gap: 18px; padding: 4px 0 32px; }
 .an-hero { position: relative; overflow: hidden; display: grid; gap: 8px; padding: 22px 20px; border-radius: var(--r-xl); color: #fff;
   background: radial-gradient(120% 90% at 85% 0%, rgba(28, 60, 240, .55), transparent 60%), linear-gradient(160deg, #02040f, #050a36 45%, #0b1a8f 80%, #1c3cf0); box-shadow: var(--shadow-lg); }
 .an-hero::after { content: ""; position: absolute; inset: 0; background: var(--reflexo); pointer-events: none; }
