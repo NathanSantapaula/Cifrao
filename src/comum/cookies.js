@@ -1,10 +1,13 @@
 /* Aviso de cookies e armazenamento. Recusar tem o mesmo peso que aceitar (ANPD).
    Hoje o app não usa cookies opcionais: o armazenamento é só o essencial (sessão e preferências).
-   Cookie opcional futuro: só carregar se cookiesPermitido('opcional') for true. */
+   Cookie opcional futuro: só carregar se cookiesPermitido('opcional') for true.
+   A contagem de telas (funil, em core.js) não é cookie nem identifica ninguém, mas respeita quem escolhe só o essencial, aqui ou em Configurações › Privacidade. */
 (() => {
   const CHAVE = 'fp:cookies';
   const lido = () => { try { return localStorage.getItem(CHAVE); } catch (e) { return null; } };
   const grava = (v) => { try { localStorage.setItem(CHAVE, v); } catch (e) { /* sem armazenamento: o aviso volta na próxima visita */ } };
+  window.contagemOk = () => lido() !== 'essencial' && !document.querySelector('.ck'); // com o aviso na tela, espera a resposta
+  window.contagemGrava = (v) => grava(v ? 'todos' : 'essencial');
   window.cookiesPermitido = (cat) => cat === 'essencial' || lido() === 'todos';
   const mostra = () => {
     const app = (window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform()) || navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);

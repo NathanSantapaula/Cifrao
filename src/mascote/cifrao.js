@@ -443,8 +443,8 @@ const HUMOR = {
     fr(1100, { y: .025, yaw: Math.PI * 4, scaleX: 1.1, scaleY: .86 }), fr(1350, { yaw: Math.PI * 4, ...SORRI, brilho: .6 }), fr(1600, { yaw: Math.PI * 4 })],
   esconde: [fr(0), fr(250, { scaleX: .7, scaleY: .6, y: .2, ...FECHA }), fr(800, { scaleX: .7, scaleY: .6, y: .22, ...FECHA }), fr(1000, { scaleX: .8, scaleY: .75, y: .15, gazeX: -.04, eyeScaleX: 1.2 }),
     fr(1300, { scaleX: .8, scaleY: .75, y: .15, gazeX: .04 }), fr(1550, { y: -.05, scaleY: 1.08, scaleX: .94, ...ARREGALA, marcas: 1 }), fr(1800, SORRI), fr(2100)],
-  risada: [fr(0), ...rep(10, 120, 110, (i) => ({ ...RISO, y: i % 2 ? -.03 : .01, rotation: (i % 2 ? .1 : -.1) * (1 - i / 14), scaleX: i % 2 ? .95 : 1.07, scaleY: i % 2 ? 1.06 : .93, lagrima: i > 4 ? .8 : 0 })),
-    fr(1400, { ...RISO, lagrima: .5 }), fr(1800)],
+  risada: [fr(0), ...rep(10, 120, 110, (i) => ({ ...RISO, y: i % 2 ? -.03 : .01, rotation: (i % 2 ? .1 : -.1) * (1 - i / 14), scaleX: i % 2 ? .95 : 1.07, scaleY: i % 2 ? 1.06 : .93 })),
+    fr(1400, RISO), fr(1800)],
   suspiro: [fr(0), fr(600, { y: -.03, scaleY: 1.07, scaleX: .95, leftEyeScaleY: .8, rightEyeScaleY: .8, gazeY: -.02 }), fr(1300, { y: .035, scaleY: .9, scaleX: 1.08, ...FECHA, lid: -.3 }),
     fr(1800, { y: .02, scaleY: .95, leftEyeScaleY: .7, rightEyeScaleY: .7, lid: -.2 }), fr(2200)],
   'foco-total': [fr(0), fr(300, { lid: .35, leftEyeScaleY: .55, rightEyeScaleY: .55, eyeScaleX: 1.25, scaleX: 1.04, scaleY: 1.04, gazeY: .02 }), fr(1200, { lid: .4, leftEyeScaleY: .5, rightEyeScaleY: .5, eyeScaleX: 1.28, scaleX: 1.06, scaleY: 1.06, gazeY: .025 }),
@@ -535,14 +535,14 @@ const ROTEIROS = {
   'saude-scan': ['forma:coracao', 'coracao-checkup'],
   'saude-otima': ['forma:coracao', 'coracao-checkup', 'coracao-forte', 'forma:cifrao', 'campeao'],
   'saude-boa': ['forma:coracao', 'coracao-checkup', 'bate', 'feliz'],
-  'saude-atencao': ['forma:coracao', 'coracao-checkup', 'coracao-acelera', 'determinado'],
-  'saude-baixa': ['forma:coracao', 'coracao-checkup', 'coracao-partido', 'forma:cifrao', 'determinado'],
+  'saude-atencao': ['forma:coracao', 'coracao-checkup', 'coracao-brinca', 'anima'],
+  'saude-baixa': ['forma:coracao', 'coracao-checkup', 'coracao-respira', 'forma:cifrao', 'anima'],
   'retro-abre': ['forma:cifrao', 'aceno', 'feliz'],
   'retro-sobrou': ['forma:moeda', 'moeda-pilha', 'moeda-reluz'],
   'retro-gastos': ['forma:cifrao', 'analisa', 'calculando'],
   'retro-investiu': ['forma:seta', 'seta-zigue'],
   'retro-cresceu': ['forma:seta', 'seta-recorde', 'forma:cifrao', 'campeao'],
-  'retro-caiu': ['forma:seta', 'seta-cai', 'forma:cifrao', 'determinado'],
+  'retro-caiu': ['olha-baixo', 'anima'],
   'retro-estavel': ['forma:cifrao', 'sim', 'feliz'],
   'retro-fim': ['forma:cifrao', 'tchau'],
   'chat-oi': ['aceno', 'feliz'],
@@ -551,11 +551,14 @@ const ROTEIROS = {
   'chat-pensando': ['forma:balao', 'balao-pensa', 'digitando'],
   'chat-responde': ['forma:balao', 'balao-fala', 'forma:cifrao', 'piscadela'],
   'chat-boa-noticia': ['forma:balao', 'balao-grita', 'forma:cifrao', 'campeao'],
-  'chat-alerta': ['forma:balao', 'balao-grita', 'forma:cifrao', 'nervoso'],
+  'chat-alerta': ['forma:balao', 'balao-grita', 'forma:cifrao', 'opa'],
   'chat-duvida': ['forma:balao', 'balao-pergunta', 'forma:cifrao', 'investiga'],
   'chat-dinheiro': ['forma:moeda', 'moeda-reluz', 'forma:cifrao', 'chuva-de-dinheiro'],
   'chat-obrigado': ['reverencia', 'apaixonado'],
   'chat-erro': ['desculpa', 'determinado'],
+  // o que ele vê na tela, virando a forma certa: sonho, ideia, crescimento, dinheiro, carinho e conquista
+  've-sonho': ['forma:estrela', 'estrela-brilha'], 've-conquista': ['forma:estrela', 'estrela-roda'], 've-ideia': ['forma:lampada', 'lampada-acende'], 've-cresce': ['forma:seta', 'sobe'],
+  've-dinheiro': ['forma:moeda', 'moeda-quica'], 've-amor': ['forma:coracao', 'coracao-voa'],
   // valores escondidos/mostrados: vira cadeado e tranca, ou destranca
   'privado-on': ['forma:cadeado', 'cad-tranca', 'cad-segredo'],
   'privado-off': ['forma:cadeado', 'destranca'],
@@ -604,6 +607,7 @@ const LAPIDADAS = {
   estrelinha: volta(1), 'estrelinha-esq': volta(-1),
 };
 Object.assign(K, LAPIDADAS); for (const k of Object.keys(LAPIDADAS)) delete DURACAO[k];
+Object.defineProperties(K, Object.getOwnPropertyDescriptors(window.CIF_GESTOS || {})); Object.assign(DURACAO, window.CIF_DUR);
 for (const k of Object.keys(K)) if (DURACAO[k] == null) DURACAO[k] = K[k][K[k].length - 1].at;
 // Nomes da cartilha → sequências.
 const EXPRESSOES = { neutro: null, plim: 'moeda', calculando: 'conta', susto: 'susto', festa: 'pulinhos', sim: 'sim', nao: 'nao', carinho: 'carinho', espiada: 'olhada', orgulho: 'estica', frio: 'tremor', curioso: 'glance-right', animado: 'hop', sonolento: 'sonolento', confuso: 'confuso', irritado: 'irritado', surpreso: 'notice', confiante: 'proud', comemorando: 'milestone', pensando: 'focus', espiando: 'glance-left', desorientado: 'erro', piscadela: 'wink', giro: 'spin', cambalhota: 'flip', gelatina: 'gelatina', cocegas: 'cocegas', timido: 'timido', espreguica: 'espreguica', danca: 'danca', espirro: 'espirro', soluco: 'soluco', derrete: 'derrete', segue: 'segue', brilha: 'brilha', tonto: 'tonto' };
@@ -796,13 +800,16 @@ const redondo = (p) => p.map(([x, y, r], i) => {
 const FORMAS = {
   cifrao: { d: CORPO.slice(9, -3), olho: [402.4, 433.4, 554.3, 392.6, -18.6, 1] },
   moeda: { d: 'M170 520A295 330 0 1 1 760 520A295 330 0 1 1 170 520Z', olho: [360, 505, 570, 505, 0, 1.3], moe: 1,
-    gestos: ['lanca', 'moeda-gira', 'moeda-rola', 'moeda-morde', 'moeda-cofrinho', 'moeda-pilha', 'moeda-reluz', 'moeda-cara-coroa'] },
-  cadeado: { d: redondo([[171, 387, 115], [829, 387, 115], [829, 901, 125], [171, 901, 125]]), olho: [394, 610, 621, 610, 0, 1.2], esp: 1, cad: 1, gestos: ['destranca', 'cad-tranca', 'cad-sacode', 'cad-espia', 'cad-escudo', 'cad-segredo', 'cad-cochila', 'cad-chave'] },
-  mais: { d: 'M562 140C582 140 604 141 622 147C641 152 662 160 675 173C688 187 696 207 700 227C703 246 698 268 697 288C697 309 690 332 695 350C701 368 714 387 730 395C746 403 770 396 791 396C811 396 834 392 852 397C871 402 891 413 903 427C915 441 922 462 925 481C929 500 927 523 922 542C918 562 910 582 898 596C885 609 865 618 847 624C828 630 806 629 787 633C767 636 744 635 728 644C712 654 699 672 691 690C684 707 686 730 681 749C676 768 672 788 661 804C650 820 632 833 616 844C599 854 580 861 562 867C543 873 523 877 503 879C483 880 460 881 441 876C422 872 402 865 388 852C373 840 361 821 355 803C349 785 353 763 352 743C351 722 359 697 351 682C342 667 320 658 301 654C282 649 259 654 239 655C218 656 197 661 178 658C158 655 138 649 123 638C107 627 94 608 86 590C78 573 74 552 74 532C73 513 77 491 83 473C89 454 98 436 110 420C122 404 137 388 153 377C170 367 189 359 208 356C228 354 249 359 270 360C290 361 313 368 331 363C349 358 369 346 379 331C390 316 389 293 394 273C398 254 397 232 406 215C415 198 431 182 447 171C463 160 483 154 502 149C521 144 541 141 562 140Z', olho: [401, 521, 590, 502, -15.3, 1.26], esp: 1, gestos: ['soma', 'mais-gira', 'mais-estrela', 'mais-vezes', 'mais-abraco', 'mais-pulsa', 'mais-cata-vento', 'mais-acena'] },
+    gestos: ['lanca', 'moeda-gira', 'moeda-rola', 'moeda-morde', 'moeda-cofrinho', 'moeda-pilha', 'moeda-reluz', 'moeda-cara-coroa', 'moeda-piao', 'moeda-quica', 'moeda-equilibra'] },
+  cadeado: { d: redondo([[171, 387, 115], [829, 387, 115], [829, 901, 125], [171, 901, 125]]), olho: [398, 582, 617, 582, 0, 1.14], esp: 1, cad: 1, gestos: ['destranca', 'cad-tranca', 'cad-sacode', 'cad-espia', 'cad-escudo', 'cad-segredo', 'cad-cochila', 'cad-chave', 'cad-danca', 'cad-cofre'] },
+  mais: { d: 'M562 140C582 140 604 141 622 147C641 152 662 160 675 173C688 187 696 207 700 227C703 246 698 268 697 288C697 309 690 332 695 350C701 368 714 387 730 395C746 403 770 396 791 396C811 396 834 392 852 397C871 402 891 413 903 427C915 441 922 462 925 481C929 500 927 523 922 542C918 562 910 582 898 596C885 609 865 618 847 624C828 630 806 629 787 633C767 636 744 635 728 644C712 654 699 672 691 690C684 707 686 730 681 749C676 768 672 788 661 804C650 820 632 833 616 844C599 854 580 861 562 867C543 873 523 877 503 879C483 880 460 881 441 876C422 872 402 865 388 852C373 840 361 821 355 803C349 785 353 763 352 743C351 722 359 697 351 682C342 667 320 658 301 654C282 649 259 654 239 655C218 656 197 661 178 658C158 655 138 649 123 638C107 627 94 608 86 590C78 573 74 552 74 532C73 513 77 491 83 473C89 454 98 436 110 420C122 404 137 388 153 377C170 367 189 359 208 356C228 354 249 359 270 360C290 361 313 368 331 363C349 358 369 346 379 331C390 316 389 293 394 273C398 254 397 232 406 215C415 198 431 182 447 171C463 160 483 154 502 149C521 144 541 141 562 140Z', olho: [401, 521, 590, 502, -15.3, 1.26], esp: 1, gestos: ['mais-helice', 'mais-quica', 'soma', 'mais-gira', 'mais-estrela', 'mais-vezes', 'mais-abraco', 'mais-pulsa', 'mais-cata-vento', 'mais-acena'] },
   seta: { d: 'M504 128C522 128 541 134 557 142C574 150 588 163 603 175C618 187 632 202 645 216C659 230 672 244 686 258C700 272 714 285 728 299C742 312 757 325 771 339C785 352 800 365 814 378C828 392 842 406 855 421C867 436 880 450 887 467C895 483 904 503 902 520C900 537 889 557 876 568C863 578 842 581 823 584C805 587 784 585 765 586C745 587 723 583 707 590C691 597 676 612 670 628C663 644 667 666 667 685C667 705 670 725 670 744C669 763 669 783 663 801C657 818 647 836 634 848C621 860 602 866 585 872C567 878 549 881 530 884C512 888 493 892 474 892C456 892 435 890 419 883C402 875 385 862 375 848C365 833 359 814 356 796C353 778 356 757 357 738C359 719 363 701 365 682C366 663 373 640 366 625C360 610 342 596 326 591C310 587 288 595 269 597C250 599 231 604 212 604C194 604 173 605 156 598C140 591 123 578 113 564C104 549 98 528 98 510C98 492 104 473 112 457C121 440 135 426 149 412C162 399 178 388 193 376C208 363 223 352 237 339C252 326 266 313 280 300C294 287 307 273 321 259C335 245 348 231 362 217C376 203 390 189 405 176C420 164 434 152 451 144C467 135 486 128 504 128Z', olho: [395, 463, 589, 423, -14.2, 1.25], esp: 1,
-    gestos: ['sobe', 'seta-foguete', 'seta-aponta', 'seta-mira', 'seta-zigue', 'seta-mola', 'seta-recorde', 'seta-cai'] },
-  coracao: { d: 'M697 157C715 155 736 157 753 161C771 165 788 171 803 180C819 189 834 202 846 215C859 228 870 244 878 259C886 275 892 292 897 309C901 327 904 345 905 364C906 382 905 401 903 419C901 438 896 455 891 472C886 489 880 506 873 522C866 539 858 555 849 570C841 586 831 601 821 616C811 631 800 646 788 660C776 675 765 689 752 703C739 717 725 730 711 743C698 756 684 769 669 781C655 793 640 803 625 813C610 823 595 833 579 841C563 849 546 857 529 860C512 863 490 865 475 857C461 850 453 830 443 816C433 801 428 782 416 769C404 755 388 744 373 734C358 724 341 717 325 710C309 703 292 697 276 691C259 684 243 677 227 669C211 662 195 654 180 643C165 633 150 620 138 606C126 593 116 577 109 561C101 545 97 527 95 509C93 491 95 471 98 454C102 436 108 419 116 403C124 387 134 372 146 358C158 344 173 330 187 319C202 308 217 299 234 292C250 285 267 280 285 278C303 275 324 274 341 278C359 281 375 290 390 298C406 306 420 324 436 327C452 330 472 326 486 317C500 308 509 288 520 273C532 259 542 243 555 230C568 217 583 204 598 194C613 184 628 176 645 170C662 163 679 158 697 157Z', olho: [391, 533, 616, 460, -15.6, 1.51], esp: 1, gestos: ['bate', 'coracao-apaixonado', 'coracao-checkup', 'coracao-acelera', 'coracao-forte', 'coracao-partido', 'coracao-respira', 'coracao-abraco'] },
-  balao: { d: 'M506 194C524 193 543 194 560 196C578 198 596 200 613 203C630 207 646 211 663 216C679 222 695 228 710 235C725 243 741 251 755 260C770 270 784 281 797 293C810 305 823 319 833 333C844 347 853 362 860 377C868 392 874 408 878 425C883 441 886 459 887 477C888 494 886 513 883 530C879 547 874 563 867 579C860 594 851 609 840 623C830 637 817 651 804 662C791 674 776 685 761 694C747 702 731 709 715 716C699 723 683 728 667 733C650 737 633 741 616 744C599 746 581 748 563 749C545 750 526 749 508 748C490 747 473 744 455 743C437 742 418 739 401 742C384 744 368 752 353 760C338 767 324 779 310 788C295 797 279 810 265 814C251 819 228 822 224 814C221 806 235 782 242 766C249 751 262 736 266 721C270 706 273 686 265 674C257 662 235 658 220 649C206 640 190 631 177 620C163 609 150 595 140 581C131 566 123 551 119 534C114 518 112 498 113 481C114 464 118 446 124 430C130 414 138 399 147 385C157 370 168 356 180 343C192 330 206 317 220 305C234 293 247 282 262 272C276 262 290 252 305 244C320 235 336 228 352 222C367 216 384 211 401 207C417 203 435 200 452 198C470 196 488 194 506 194Z', olho: [420,  502,  616,  478,  -20.1,  1.28], esp: 1, gestos: ['digitando', 'balao-fala', 'balao-grita', 'balao-sussurra', 'balao-pergunta', 'balao-ri', 'balao-pensa', 'balao-ouve'] },
+    gestos: ['sobe', 'seta-foguete', 'seta-aponta', 'seta-mira', 'seta-zigue', 'seta-mola', 'seta-recorde', 'seta-danca', 'seta-surfa'] },
+  coracao: { d: 'M697 157C715 155 736 157 753 161C771 165 788 171 803 180C819 189 834 202 846 215C859 228 870 244 878 259C886 275 892 292 897 309C901 327 904 345 905 364C906 382 905 401 903 419C901 438 896 455 891 472C886 489 880 506 873 522C866 539 858 555 849 570C841 586 831 601 821 616C811 631 800 646 788 660C776 675 765 689 752 703C739 717 725 730 711 743C698 756 684 769 669 781C655 793 640 803 625 813C610 823 595 833 579 841C563 849 546 857 529 860C512 863 490 865 475 857C461 850 453 830 443 816C433 801 428 782 416 769C404 755 388 744 373 734C358 724 341 717 325 710C309 703 292 697 276 691C259 684 243 677 227 669C211 662 195 654 180 643C165 633 150 620 138 606C126 593 116 577 109 561C101 545 97 527 95 509C93 491 95 471 98 454C102 436 108 419 116 403C124 387 134 372 146 358C158 344 173 330 187 319C202 308 217 299 234 292C250 285 267 280 285 278C303 275 324 274 341 278C359 281 375 290 390 298C406 306 420 324 436 327C452 330 472 326 486 317C500 308 509 288 520 273C532 259 542 243 555 230C568 217 583 204 598 194C613 184 628 176 645 170C662 163 679 158 697 157Z', olho: [391, 533, 616, 460, -15.6, 1.51], esp: 1, gestos: ['coracao-voa', 'coracao-danca', 'coracao-brinca', 'bate', 'coracao-apaixonado', 'coracao-checkup', 'coracao-forte', 'coracao-respira', 'coracao-abraco'] },
+  balao: { d: 'M506 194C524 193 543 194 560 196C578 198 596 200 613 203C630 207 646 211 663 216C679 222 695 228 710 235C725 243 741 251 755 260C770 270 784 281 797 293C810 305 823 319 833 333C844 347 853 362 860 377C868 392 874 408 878 425C883 441 886 459 887 477C888 494 886 513 883 530C879 547 874 563 867 579C860 594 851 609 840 623C830 637 817 651 804 662C791 674 776 685 761 694C747 702 731 709 715 716C699 723 683 728 667 733C650 737 633 741 616 744C599 746 581 748 563 749C545 750 526 749 508 748C490 747 473 744 455 743C437 742 418 739 401 742C384 744 368 752 353 760C338 767 324 779 310 788C295 797 279 810 265 814C251 819 228 822 224 814C221 806 235 782 242 766C249 751 262 736 266 721C270 706 273 686 265 674C257 662 235 658 220 649C206 640 190 631 177 620C163 609 150 595 140 581C131 566 123 551 119 534C114 518 112 498 113 481C114 464 118 446 124 430C130 414 138 399 147 385C157 370 168 356 180 343C192 330 206 317 220 305C234 293 247 282 262 272C276 262 290 252 305 244C320 235 336 228 352 222C367 216 384 211 401 207C417 203 435 200 452 198C470 196 488 194 506 194Z', olho: [420,  502,  616,  478,  -20.1,  1.28], esp: 1, gestos: ['balao-flutua', 'balao-canta', 'digitando', 'balao-fala', 'balao-grita', 'balao-sussurra', 'balao-pergunta', 'balao-ri', 'balao-pensa', 'balao-ouve'] },
+  // 24/12/2026: estrela (conquista e sonho) e lâmpada (ideia), traçadas dos desenhos do Nathan. Malhas por scripts/cifrao3d.py
+  estrela: { d: 'M484 197C495 196 509 197 520 201C531 205 541 212 551 220C560 227 568 237 575 247C583 256 590 266 597 276C604 286 611 296 618 306C625 316 632 326 640 335C648 343 657 353 667 359C678 364 690 368 702 370C713 373 726 373 738 375C750 377 762 378 774 380C786 382 798 384 809 388C821 392 833 396 842 403C851 411 860 422 863 433C866 443 864 457 860 468C857 480 849 490 842 500C835 510 826 518 818 527C809 536 800 544 792 552C783 561 773 568 765 577C757 587 747 596 743 606C740 617 742 630 744 642C747 653 753 664 758 676C762 687 767 698 770 710C774 721 778 733 779 745C780 757 781 771 777 781C772 791 763 801 752 806C742 811 729 811 717 811C705 810 693 807 681 804C669 801 658 796 646 792C635 788 624 783 612 779C601 775 589 771 577 769C566 766 553 764 541 766C530 767 518 772 507 777C496 782 486 790 476 797C466 804 457 812 447 819C438 826 428 833 417 839C407 845 396 852 385 856C374 860 361 864 349 863C338 863 324 861 315 854C307 847 302 833 299 822C296 811 297 798 298 786C298 774 300 761 302 749C303 737 306 725 307 713C308 701 311 688 308 677C305 666 297 655 289 647C280 640 267 636 256 631C245 626 234 622 223 617C212 612 200 607 190 602C179 596 168 590 159 583C149 575 140 566 134 556C128 546 125 533 125 521C126 510 131 497 138 487C144 478 154 470 164 462C173 455 184 450 195 445C206 440 218 436 230 432C241 428 253 426 265 422C276 418 288 415 299 410C310 405 321 399 331 392C340 384 348 375 355 365C362 356 368 345 374 334C379 323 384 312 389 301C395 290 400 279 406 268C412 258 418 247 425 238C433 228 441 218 451 212C460 205 472 199 484 197Z', olho: [409, 547, 586, 507, -22.7, 1.18, 1.7, 1.21, 1.01], esp: 1, gestos: ['estrela-brilha', 'estrela-roda', 'estrela-cadente', 'estrela-danca'] },
+  lampada: { d: 'M531 118C542 117 554 118 566 118C577 119 589 121 601 123C612 125 624 127 635 131C646 134 657 139 667 144C678 149 688 154 698 161C708 167 717 174 726 182C735 190 743 198 750 207C758 216 765 226 771 236C778 245 783 256 788 266C793 277 797 288 801 299C804 310 807 322 808 333C810 345 812 357 812 368C812 380 812 392 811 403C810 415 808 427 806 438C803 449 800 461 796 472C792 483 788 494 783 504C777 515 771 525 765 535C759 545 752 554 745 563C737 572 729 581 721 590C713 598 705 606 697 615C689 624 681 632 674 641C667 650 661 661 654 670C648 680 635 690 634 699C634 709 648 717 652 727C655 737 657 750 653 760C650 769 633 777 630 786C627 795 638 805 637 815C636 825 632 837 625 845C618 854 607 860 597 867C588 874 580 883 570 888C559 893 547 896 536 897C524 898 512 898 501 894C490 891 480 883 470 878C460 873 448 871 439 865C429 859 418 851 415 841C412 832 425 819 423 809C420 799 404 793 399 783C394 773 390 760 392 750C395 740 413 733 415 724C416 714 406 705 401 696C396 686 392 674 385 664C379 654 372 645 364 636C357 627 348 619 339 612C330 604 321 597 311 590C302 583 292 577 284 569C275 561 266 553 258 545C250 536 243 527 236 517C230 507 224 497 220 486C215 476 211 464 209 453C206 442 205 430 204 418C204 406 204 395 205 383C206 372 209 360 212 349C214 337 218 326 223 315C227 305 232 294 238 284C244 274 250 264 257 254C264 245 272 236 280 228C288 219 296 211 305 203C314 196 323 188 333 182C343 175 353 169 363 163C373 157 384 152 394 148C405 143 416 139 427 135C438 132 450 129 461 126C472 124 484 122 496 120C507 119 519 118 531 118Z', olho: [420, 458, 621, 412, -15.6, 1.24, 11.2, 1.23, 1.08], esp: 1, gestos: ['lampada-acende', 'lampada-pisca', 'lampada-pensa', 'lampada-danca'] },
 };
 const NP = 160;
 function amostra(medidor, d) {
@@ -823,7 +830,7 @@ function marcasFora(pts) {
 function preparaFormas() {
   const s = document.createElementNS(NS, 'svg'), m = document.createElementNS(NS, 'path');
   s.setAttribute('style', 'position:absolute;width:0;height:0;visibility:hidden'); s.append(m); document.body.append(s);
-  for (const f of Object.values(FORMAS)) { f.pts = amostra(m, f.d); f.cad ??= 0; f.moe ??= 0; f.esp ??= 0; f.mk = marcasFora(f.pts); }
+  for (const f of Object.values(FORMAS)) { f.pts = amostra(m, f.d); f.olho = [...f.olho, 0, 1, 1].slice(0, f.olho.length > 6 ? 9 : 99); f.cad ??= 0; f.moe ??= 0; f.esp ??= 0; f.mk = marcasFora(f.pts); }
   s.remove();
 }
 const snap = (n) => { const F = FORMAS[n]; return { pts: F.pts, olho: F.olho, cad: F.cad, moe: F.moe, esp: F.esp, mk: F.mk }; };
@@ -922,7 +929,7 @@ function criar(host) {
   if (FORMAS[host.dataset.forma]) { ator.forma = host.dataset.forma; ator.fixa = true; } // forma pedida no HTML (avatar da família) não volta ao cifrão
   ator.de = snap(ator.forma); ator.pedido = ator.forma; ator.tForma = 0;
   // tocar nele é carinho: só reações alegres (confusão, tremor, tédio e cálculo ficam para quando a tela pede)
-  const TOQUE = ['feliz', 'apaixonado', 'risada', 'aceno', 'wink', 'estrelinha', 'uau', 'carinho', 'piscada-dupla', 'pulinhos', 'estica', 'gelatina', 'hop', 'timido', 'estrelinha-esq', 'milestone', 'proud', 'danca', 'brilha', 'cantarola', 'ei', 'convencido', 'espirro', 'pirueta', 'spin', 'flip', 'esconde', 'moeda'];
+  const TOQUE = ['feliz', 'apaixonado', 'risada', 'aceno', 'wink', 'estrelinha', 'uau', 'carinho', 'piscada-dupla', 'pulinhos', 'estica', 'gelatina', 'hop', 'timido', 'estrelinha-esq', 'milestone', 'proud', 'danca', 'brilha', 'cantarola', 'ei', 'convencido', 'espirro', 'pirueta', 'spin', 'flip', 'esconde', 'moeda', ...(window.CIF_TOQUE || [])];
   let ultimo = 0, serie = 0, saco = [], antes = '';
   // Cada toque tira uma reação de um saco embaralhado: todas aparecem antes de repetir. Séries rápidas e o toque depois de muito tempo parado têm reação própria.
   const sorteia = () => { if (!saco.length) { saco = TOQUE.filter((n) => !(semGiro(host) && GIROS.has(n))).sort(() => Math.random() - .5); if (saco[0] === antes) saco.push(saco.shift()); } return (antes = saco.shift()); };
@@ -930,14 +937,16 @@ function criar(host) {
     const agora = performance.now(), parado = ultimo > 0 && agora - ultimo > 20000;
     serie = agora - ultimo < 450 ? serie + 1 : 1; ultimo = agora;
     let s;
-    if (serie >= 6) { s = semGiro(host) ? 'bravo' : 'tonto'; serie = 0; } /* cutucou demais */ else if (serie === 4) s = 'cocegas';
+    if (serie >= 6) { s = 'risadinha'; serie = 0; } /* cutucou muito: ri, nunca fica bravo */ else if (serie === 4) s = 'cocegas';
     else if (serie > 1 && ator.seq) return;
     else if (parado || ator.seq === 'sonolento') s = 'espreguica';
-    else { const gs = FORMAS[ator.forma].gestos; s = gs && ator.forma !== 'cifrao' && Math.random() < .7 ? gs[Math.floor(Math.random() * gs.length)] : sorteia(); }
+    else { const gs = FORMAS[ator.forma].gestos; s = gs && ator.forma !== 'cifrao' && Math.random() < .8 ? umGesto(gs) : sorteia(); if (!gs && Math.random() < .3 && muda(ator)) return; }
     ator.tocar(s);
   });
   host.addEventListener('pointerenter', () => { ator.atencao = dirigeAtencao(ator.atencao, { x: 0, y: -.25, bodyFollow: .5 }); });
-  host.addEventListener('pointerdown', () => { ator.aperto = true; });
+  host.addEventListener('pointerdown', (e) => { ator.aperto = true; esperaMimo(ator, e); });
+  host.addEventListener('contextmenu', (e) => e.preventDefault());
+  host.addEventListener('touchmove', (e) => { if (ator.mao) { e.preventDefault(); e.stopPropagation(); } }, { passive: false }); // fazendo carinho a página não rola
   for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) host.addEventListener(ev, () => { ator.aperto = false; });
   ator.tocar = (nome, interno) => {
     if (ROTEIROS[nome]) { roteiro(ator, nome); return; }
@@ -948,7 +957,7 @@ function criar(host) {
   // olhar um ponto da tela: detail = { x, y } em pixels da janela (o olhar e o corpo viram para lá)
   host.addEventListener('cifrao:olhar', (e) => { const r = host.getBoundingClientRect(); const d = e.detail || {}; ator.atencao = dirigeAtencao(ator.atencao, { x: lim(((d.x - r.left - r.width / 2) / (innerWidth / 2)) * 1.6), y: lim(((d.y - r.top - r.height / 2) / (innerHeight / 2)) * 1.6), bodyFollow: d.corpo ?? .75 }); });
   host.addEventListener('cifrao:read-pose', (e) => { e.detail.pose = { ...ator.atual }; });
-  host.addEventListener('cifrao:scroll-pose', (e) => { ator.atual = { ...REPOUSO, ...e.detail }; ator.seq = null; desenhar(ator, ator.atual); });
+  host.addEventListener('cifrao:scroll-pose', (e) => { ator.atual = { ...REPOUSO, ...e.detail }; ator.seq = null; ator.dorme = false; if (!privado()) ator.fechaL = ator.fechaR = 0; desenhar(ator, ator.atual); });
   if (!host.hasAttribute('data-sem-aviso') && !repete(ator, 'notice')) { ator.seq = 'notice'; anota(ator, 'notice'); }
   host.cifrao = ator; if (window.Cif3D && !host.hasAttribute('data-alma')) Cif3D.veste(ator);
   atores.add(ator); vis.observe(host);
@@ -1016,13 +1025,15 @@ function desenhar(a, act) {
   a.marcas.setAttribute('opacity', String(act.marcas * (1 - dot))); a.marcas.setAttribute('transform', `translate(${f.mk[0]} ${f.mk[1]})`);
   a.duvida.setAttribute('opacity', String(act.duvida * (1 - dot)));
   // Olhos ovais e inclinados, como no desenho.
-  const [lx, ly, rx, ry, tilt, k] = f.olho;
+  const [lx, ly, rx, ry, tilt0, k0, abre = 0, gordo = 1, dir = 1] = f.olho, k = k0, tilt = tilt0; // abre: quanto cada olho se inclina a mais para fora; gordo: largura; dir: tamanho do direito perto do esquerdo
   const bo = (persoDe(a).bochecha || 0) * (1 - (act.leftWink + act.rightWink) * .2); mostraEl(a.bl, bo > .01); mostraEl(a.br, bo > .01);
-  if (bo > .01) { a.bl.setAttribute('transform', `translate(${lx - 40 * k} ${ly + 120 * k}) rotate(${tilt})`); a.br.setAttribute('transform', `translate(${rx + 40 * k} ${ry + 120 * k}) rotate(${tilt})`); a.bl.setAttribute('opacity', String(.5 * bo)); a.br.setAttribute('opacity', String(.5 * bo)); }
+  const bx = a.forma === 'cifrao' ? 40 : 14, by = a.forma === 'cifrao' ? 120 : 84; // nas outras formas a bochecha fica mais perto do olho, para não sair do rosto
+  if (bo > .01) { a.bl.setAttribute('transform', `translate(${lx - bx * k} ${ly + by * k}) rotate(${tilt})`); a.br.setAttribute('transform', `translate(${rx + bx * k} ${ry + by * k}) rotate(${tilt})`); a.bl.setAttribute('opacity', String(.5 * bo)); a.br.setAttribute('opacity', String(.5 * bo)); }
   itens(a, act, f, dot);
   for (let [side, cx, oy, wink, smile, ey] of [['left', lx, ly, act.leftWink, act.leftEyeSmile, act.leftEyeScaleY], ['right', rx, ry, act.rightWink, act.rightEyeSmile, act.rightEyeScaleY]]) {
+    const tilt = tilt0 + (side === 'left' ? -abre : abre), k = side === 'left' ? k0 : k0 * dir;
     const fc = (side === 'left' ? a.fechaL : a.fechaR) || 0; wink = Math.max(wink, Math.min(1, fc / .55));
-    const w = Math.max(.5, 90 * k * act.eyeScaleX), h = Math.max(.5, 154 * k * ey * Math.max(.06, 1 - wink * .94));
+    const w = Math.max(.5, 90 * k * gordo * act.eyeScaleX), h = Math.max(.5, 154 * k * ey * Math.max(.06, 1 - wink * .94));
     const sp2 = (side === 'left' ? -70 : 70) * (act.eyeSpacing - 1);
     a[side].setAttribute('transform', `translate(${sp2 + act.gazeX * 1000} ${act.gazeY * 1000}) rotate(${tilt + act.eyeTilt * 180 / Math.PI} ${cx} ${oy})`);
     const pil = a.olhos === 'pilula' && a.forma === 'cifrao';
@@ -1098,10 +1109,13 @@ function montar() {
   // um Cifrão que saiu da página e voltou (a conversa redesenha e o recoloca) volta a ser animado; antes ficava congelado
   document.querySelectorAll('.cifrao[data-mounted]').forEach((h) => { if (h.cifrao && !atores.has(h.cifrao)) { atores.add(h.cifrao); vis.observe(h); } });
 }
+for (const n in FORMAS) if (n !== 'cifrao') { const gs = FORMAS[n].gestos ||= [], pre = (n === 'cadeado' ? 'cad' : n) + '-'; for (const g in window.CIF_GESTOS || {}) if ((g.startsWith(pre) || g.startsWith(n + ':')) && !gs.includes(g)) gs.push(g); } // os gestos próprios e a coreografia de cada forma (gestos.js)
+// três em cada quatro vezes sai um gesto que só aquela forma tem; o resto vem da coreografia comum (os nomes com ':')
+const umGesto = (gs) => { const L = gs.filter((g) => g.includes(':') === (Math.random() < .25)), l = L.length ? L : gs; return l[Math.floor(Math.random() * l.length)]; };
 preparaFormas();
 montar();
 new MutationObserver((rs) => { if (rs.some((r) => [...r.addedNodes, ...r.removedNodes].some((n) => n.nodeType === 1 && (n.matches('.cifrao') || n.querySelector('.cifrao'))))) montar(); }).observe(document.body, { childList: true, subtree: true });
-const GIROS = new Set(['spin', 'flip', 'derrete', 'tonto', 'erro', 'pirueta', 'mergulho', 'moeda-gira', 'moeda-rola', 'moeda-cara-coroa', 'moeda-cofrinho', 'mais-cata-vento', 'mais-vezes', 'mais-gira', 'seta-cai', 'seta-aponta']);
+const GIROS = new Set(['moeda-piao', 'spin', 'flip', 'derrete', 'tonto', 'erro', 'pirueta', 'mergulho', 'moeda-gira', 'moeda-rola', 'moeda-cara-coroa', 'moeda-cofrinho', 'mais-cata-vento', 'mais-vezes', 'mais-gira', 'seta-cai', 'seta-aponta', 'moeda-sorte', 'moeda-bamba', 'mais-piao', 'mais-estrelinha', 'seta-bumerangue', 'seta-parafuso', 'coracao-pirueta', 'estrela-carrossel', 'estrela-orbita', 'lampada-rosqueia']);
 // roteiros: sequências encadeadas (com troca de forma) para telas e situações. Cada passo espera o anterior terminar.
 function pararRoteiro(a) { (a.rotT || []).forEach(clearTimeout); a.rotT = []; a.rot = null; }
 function roteiro(a, nome) {
@@ -1113,14 +1127,15 @@ function roteiro(a, nome) {
 /* À toa: na maior parte das vezes só os olhos se mexem; de vez em quando o corpo; raramente uma cambalhota. Sono, só de noite ou com ninguém mexendo há um tempo.
    Choro, raiva, confusão, tédio, susto e cálculo nunca saem daqui: são da tela que os pede. Cada grupo é um saco embaralhado, para não repetir. */
 const ATOA = { olhos: ['espreita', 'wink', 'revira', 'glance-left', 'piscada-dupla', 'glance-right'], corpo: ['hop', 'feliz', 'gelatina', 'cantarola', 'aceno', 'brilha', 'estica', 'proud', 'danca', 'carinho'], festa: ['estrelinha', 'estrelinha-esq'], sono: ['sonolento', 'bocejo', 'espreguica'] };
+for (const g in window.CIF_ATOA || {}) ATOA[g].push(...CIF_ATOA[g]);
 function atoa(a) {
   const h = new Date().getHours(), tarde = h >= 22 || h < 6, parado = performance.now() - ultimaAcao > 25000, x = Math.random();
   const g = (parado || tarde) && x < (parado ? .45 : .2) ? 'sono' : x > .9 && !a.host.hasAttribute('data-sem-giro') ? 'festa' : Math.random() < .6 ? 'olhos' : 'corpo', S = (a.sacos ||= {}); if (!(S[g] || []).length) S[g] = ATOA[g].slice().sort(() => Math.random() - .5); return S[g].pop();
 }
 // O olhar segue o ponteiro: cada ator olha na direção do cursor em relação ao próprio centro.
 let ultimoPonteiro = 0;
-addEventListener('pointermove', (e) => {
-  const t = performance.now(); if (t - ultimoPonteiro < 140 || menos.matches) return; ultimoPonteiro = t;
+for (const tipo of ['pointermove', 'pointerdown']) addEventListener(tipo, (e) => {
+  const t = performance.now(); if (tipo === 'pointermove' && t - ultimoPonteiro < 140 || menos.matches) return; ultimoPonteiro = t;
   for (const a of atores) {
     if (!a.visivel || a.host.hasAttribute('data-scroll-suspended')) continue;
     const r = a.host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
@@ -1143,6 +1158,60 @@ function quadro(t) {
   if (!document.hidden) for (const a of atores) { try { passoAtor(a, dt); } catch (er) { pararRoteiro(a); a.seq = null; a.aperto = false; a.atual = { ...REPOUSO }; a.origem = { ...REPOUSO }; } }
   if (window.Cif3D) try { Cif3D.pinta(t); } catch (er) { /* a pele 3D nunca para o motor */ }
 }
+/* Massinha tem inércia: cada arranque, freada e queda faz o corpo passar um pouco do ponto e balançar até parar. Vale para todo gesto, por cima da pose. */
+function gelatina(a, de, p, dt) {
+  if (dt < 4) return p; const h = dt / 1000, g = (a.gel ||= { vx: 0, vy: 0, s: 0, ds: 0, k: 0, dk: 0 }), vx = (p.x - de.x) / h + (p.rotation - de.rotation > 3 ? 0 : (p.rotation - de.rotation) / h * .12), vy = (p.y - de.y) / h;
+  const ax = lim((vx - g.vx) / h, 14), ay = lim((vy - g.vy) / h, 14); g.vx = vx; g.vy = vy;
+  for (let i = 0; i < 2; i++) { const d = h / 2; g.ds += (-430 * g.s - 13 * g.ds + 2.6 * ay) * d; g.s += g.ds * d; g.dk += (-330 * g.k - 11 * g.dk + 2.4 * ax) * d; g.k += g.dk * d; }
+  g.s = lim(g.s, .075); g.k = lim(g.k, .1); if (Math.abs(g.s) + Math.abs(g.k) < .0015) return p;
+  return { ...p, scaleY: p.scaleY + g.s, scaleX: p.scaleX - g.s * .7, skew: (p.skew || 0) + g.k };
+}
+/* Carinho: segurar nele começa o ronrom (olhinhos fechados, tremidinha), e ele encosta no dedo. Passar o dedo devagar solta corações; depressa, faz cócegas; bastante carinho, vira coração.
+   A tela em volta treme um nada, em onda, a partir dele. */
+const MIMOS = ['mimado', 'quero-mais', 'aconchega', 'beijinho']; let mimoN = 0, mimoFim = 0, mimoDe = null;
+const toqueLeve = () => { try { if (typeof basHaptico === 'function') basHaptico(); } catch (e) { /* sem vibração */ } };
+function esperaMimo(a, e) {
+  if (menos.matches || a.host.hasAttribute('data-alma') || a.host.hasAttribute('data-sem-mimo')) return; clearTimeout(a.mimoT); const x0 = e.clientX, y0 = e.clientY, id = e.pointerId;
+  const lugar = (x, y) => { const r = a.host.getBoundingClientRect(); return { x: lim((x - r.left - r.width / 2) / (r.width / 2), 1.3), y: lim((y - r.top - r.height / 2) / (r.height / 2), 1.3), l: r.width }; };
+  let ux = x0, uy = y0, ut = 0;
+  const anda = (v) => { if (v.pointerId !== id) return; if (!a.mao) { if (Math.hypot(v.clientX - x0, v.clientY - y0) > 12) fim(v, true); ux = v.clientX; uy = v.clientY; return; }
+    const t = performance.now(), d = Math.max(8, t - ut), q = lugar(v.clientX, v.clientY); a.mvx = (a.mvx || 0) * .7 + .3 * (v.clientX - ux) / q.l / d * 1000; a.mv = (a.mv || 0) * .7 + .3 * Math.hypot(v.clientX - ux, v.clientY - uy) / q.l / d * 1000; ux = v.clientX; uy = v.clientY; ut = t; Object.assign(a.mao, q); };
+  const fim = (v, cedo) => { if (v.pointerId !== id) return; clearTimeout(a.mimoT); clearInterval(a.mimoI); for (const [n, f] of L) removeEventListener(n, f, true); if (cedo || !a.mao) return; soltaMimo(a, true); };
+  const L = [['pointermove', anda], ['pointerup', fim], ['pointercancel', fim]]; for (const [n, f] of L) addEventListener(n, f, true);
+  a.mimoFimJa = () => { clearInterval(a.mimoI); for (const [n, f] of L) removeEventListener(n, f, true); };
+  a.mimoT = setTimeout(() => { if (!a.host.isConnected || a.host.hasAttribute('data-scroll-suspended') || a.tristeza || a.bravo) return;
+    pararRoteiro(a); a.mao = lugar(ux, uy); a.mimoS = 0; a.mv = a.mvx = 0; a.aperto = false; a.dorme = false; a.origem = { ...a.atual }; a.seq = null; ut = performance.now(); a.host.dispatchEvent(new CustomEvent('cifrao:mimo', { bubbles: true }));
+    try { if (typeof basSom === 'function') basSom('cifrao'); } catch (er) { /* sem som */ } toqueLeve(); arrepio(a.host, 1);
+    let n = 0; a.mimoI = setInterval(() => { if (!a.mao || !a.host.isConnected) { clearInterval(a.mimoI); return; } arrepio(a.host, Math.min(1.5, .55 + a.mimoS / 5000 + (a.mv > 1.5 ? .4 : 0))); if (++n % 2) toqueLeve(); }, 760); }, 300);
+}
+function soltaMimo(a, gesto) { if (!a.mao) return; a.mao = null; a.mimoFimJa && a.mimoFimJa(); mimoFim = performance.now(); mimoDe = a.host; a.gestoEm = a.elapsed + 5000; a.tForma = 0;
+  if (!gesto) return; const gs = FORMAS[a.forma].gestos; a.tocar(gs && a.forma === 'coracao' ? 'coracao-danca' : MIMOS[mimoN++ % MIMOS.length]); }
+addEventListener('click', (e) => { if (mimoDe && performance.now() - mimoFim < 350 && mimoDe.contains(e.target)) { e.stopImmediatePropagation(); e.preventDefault(); } mimoDe = null; }, true); // soltar o carinho não conta como toque
+function poseMimo(a, act, dt) {
+  const m = (a.mimo = (a.mimo || 0) + ((a.mao ? 1 : 0) - (a.mimo || 0)) * (1 - Math.exp(-dt / 170))), s = 1 - Math.exp(-dt / 110); if (a.mao) { a.mimoS += dt; a.gestoEm = Math.max(a.gestoEm, a.elapsed + 2500); a.tForma = 0; a.px = (a.px || 0) + (a.mao.x - (a.px || 0)) * s; a.py = (a.py || 0) + (a.mao.y - (a.py || 0)) * s;
+    if (a.mimoS > 3600 && a.forma === 'cifrao' && !a.fixa && !a.host.hasAttribute('data-frente')) pedir(a, 'coracao'); }
+  a.mv = (a.mv || 0) * Math.exp(-dt / 220); a.mvx = (a.mvx || 0) * Math.exp(-dt / 160); if (!a.mao && m < .005) a.mimo = 0; if (!a.mao && a.seq) return act; // o gesto de depois já manda
+  const T = a.elapsed / 1000, coceg = ease((a.mv - 1.7) / 1.6), ron = Math.sin(T * 78) * .0032 * (.55 + .45 * Math.sin(T * 5.2)), M = (x, y) => x + (y - x) * m;
+  return { ...act, x: M(act.x, .034 * a.px + ron), y: M(act.y, .016 + .012 * Math.max(0, -a.py) - .03 * coceg * Math.abs(Math.sin(T * 21))), rotation: M(act.rotation, .14 * a.px + .03 * Math.sin(T * 2.3) + .05 * coceg * Math.sin(T * 17)), yaw: M(act.yaw, 0), pitch: M(act.pitch, .08 * a.py),
+    skew: M(act.skew || 0, lim(a.mvx * .055, .15)), scaleX: M(act.scaleX, 1.035 + .012 * Math.sin(T * 4.6)), scaleY: M(act.scaleY, .955 - .02 * Math.max(0, -a.py) - .012 * Math.sin(T * 4.6)), gazeX: M(act.gazeX, .01 * a.px), gazeY: M(act.gazeY, 0), lid: M(act.lid, 0),
+    leftEyeSmile: M(act.leftEyeSmile, 1), rightEyeSmile: M(act.rightEyeSmile, 1), leftWink: M(act.leftWink, 0), rightWink: M(act.rightWink, 0), marcas: 0, coracoes: a.mao && a.mimoS > 1100 ? m : (act.coracoes || 0) };
+}
+// a tremidinha: os blocos à vista se mexem um ou dois pontos, um depois do outro, conforme a distância até ele
+function arrepio(host, f) {
+  if (menos.matches) return; const r = host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, ja = [];
+  for (const el of document.querySelectorAll('.card, .bas-noite > *, .bas-iax > *, .bas-iax-c, .ia-m, .bas-pg2-card, #tabbar')) {
+    if (ja.length > 26) break; if (el.contains(host) || host.contains(el) || ja.some((x) => x.contains(el))) continue; const q = el.getBoundingClientRect(); if (!q.width || q.bottom < 0 || q.top > innerHeight) continue; ja.push(el);
+    const dx = q.left + q.width / 2 - cx, dy = q.top + q.height / 2 - cy, d = Math.hypot(dx, dy) || 1, k = 1.9 * f * Math.exp(-d / 620), u = dx / d * k, v = dy / d * k, P = (z) => `${(u * z - v * z * .4).toFixed(2)}px ${(v * z + u * z * .4).toFixed(2)}px`;
+    try { el.animate([{ translate: '0px 0px' }, { translate: P(1) }, { translate: P(-.8) }, { translate: P(.5) }, { translate: P(-.25) }, { translate: '0px 0px' }], { duration: 340, delay: d * .32, easing: 'ease-out', composite: 'add' }); } catch (e) { return; }
+  }
+}
+// às vezes ele vira outra coisa: a silhueta escorre para a forma nova, ela faz um gesto dela e volta a ser o Cifrão. Sorteio sem repetir
+let formasSaco = [];
+function muda(a) {
+  if (a.fixa || a.rot || a.mt < 1 || menos.matches || privado() || ['data-frente', 'data-sem-giro', 'data-alma', 'data-sem-aviso'].some((x) => a.host.hasAttribute(x))) return false;
+  if (!formasSaco.length) formasSaco = Object.keys(FORMAS).filter((n) => n !== 'cifrao' && n !== 'cadeado').sort(() => Math.random() - .5); const n = formasSaco.pop(), gs = FORMAS[n].gestos;
+  pedir(a, n); let v = 0; const vai = () => { if (a.forma === n && a.mt >= 1) { if (!a.seq && !a.mao) a.tocar(umGesto(gs)); } else if (++v < 30 && a.pedido === n) setTimeout(vai, 100); }; setTimeout(vai, TROCA); return true;
+}
 function passoAtor(a, dt) {
   {
     if (!a.visivel) return;
@@ -1157,10 +1226,11 @@ function passoAtor(a, dt) {
     // muito tempo sem ninguém mexer: cochila (e acorda num susto quando alguém volta)
     if (!a.seq && !a.rot && !a.tristeza && !a.bravo && a.gestoEm < 1e14 && performance.now() - ultimaAcao > 45000 + a.fase * 700) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
     const gs = FORMAS[a.forma].gestos;
-    if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = gs && a.gestoI % 2 ? gs[(a.gestoI >> 1) % gs.length] : atoa(a); a.gestoI++;
+    if (!a.seq && a.elapsed >= a.gestoEm && a.forma === 'cifrao' && a.gestoI > 1 && Math.random() < .12 && muda(a)) { a.gestoI++; a.gestoEm = a.elapsed + 6000; }
+    if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = gs && a.gestoI % 2 ? umGesto(gs) : atoa(a); a.gestoI++;
       // data-sem-giro: o Cifrão fica de pé (sem giros, cambalhota ou derreter), como no selo do assistente
       if (semGiro(a.host)) while (GIROS.has(g)) g = atoa(a);
-      for (let i = 0; i < 6 && repete(a, g); i++) g = gs && !a.fixa ? gs[Math.floor(Math.random() * gs.length)] : atoa(a);
+      for (let i = 0; i < 6 && repete(a, g); i++) g = gs && !a.fixa ? umGesto(gs) : atoa(a);
       if (semGiro(a.host) && GIROS.has(g)) g = 'espreita'; if (repete(a, g)) a.gestoEm = a.elapsed + 1500 + Math.random() * 2500; else { a.seq = g; a.seqT = 0; anota(a, g); } }
     if (a.seq) {
       a.seqT += dt;
@@ -1184,6 +1254,7 @@ function passoAtor(a, dt) {
     if (a.bravo) { a.gestoEm = Math.max(a.gestoEm, a.elapsed + 3000); const tr = Math.sin(a.elapsed / 26) * .006 * Math.max(0, Math.sin(a.elapsed / 650)); // treme em ondas, não sem parar
       act = { ...act, ...ZANGA, leftEyeSmile: 0, rightEyeSmile: 0, lid: .8, leftEyeScaleY: .84, rightEyeScaleY: .84, raiva: 1, x: act.x + tr, rotation: tr * 2, scaleX: act.scaleX * 1.04, scaleY: act.scaleY * .97, gazeY: .02, pitch: .08, lagrima: 0 }; }
     if (a.junta) act = a.junta(act); // quem dirige a cena soma o que quiser à pose (onboarding: olhar, sorriso que fica)
+    if (a.mao || a.mimo > .004) act = poseMimo(a, act, dt);
     // apertar e segurar: ele afunda no dedo e fecha os olhos; ao soltar, o clique faz a reação
     if (a.aperto) act = { ...act, scaleX: act.scaleX * 1.1, scaleY: act.scaleY * .86, y: act.y + .025, leftEyeScaleY: act.leftEyeScaleY * .55, rightEyeScaleY: act.rightEyeScaleY * .55, leftEyeSmile: Math.max(act.leftEyeSmile, .5), rightEyeSmile: Math.max(act.rightEyeSmile, .5) };
     // olho oculto: olhos fechados e quieto; de vez em quando tenta espiar com um olho e fecha de novo, com medo
@@ -1212,8 +1283,9 @@ function passoAtor(a, dt) {
       next[k] = Math.abs(d) < .0001 ? act[k] : a.atual[k] + d * follow;
     }
     if (!Number.isFinite(next.x + next.y + next.yaw + next.pitch + next.rotation + next.scaleX + next.scaleY)) { Object.assign(next, REPOUSO); a.seq = null; } // trava: pose inválida nunca chega ao desenho
+    const m = a.seq && a.seq.startsWith('celebra') ? next : gelatina(a, a.atual, next, dt);
     a.atual = next;
-    desenhar(a, next);
+    desenhar(a, m);
   }
 }
 requestAnimationFrame(quadro);
@@ -1222,6 +1294,7 @@ window.Cifrao = Object.freeze({ montar, REPOUSO, EXPRESSOES, HUMORES, TELAS: Obj
   expressao: (host, nome) => host?.cifrao?.tocar(nome),
   bravo: (host, on) => { const a = host?.cifrao; if (a) { a.bravo = !!on; a.reler = true; if (on) a.seq = null; } },
   tristeza: (host, v) => { const a = host?.cifrao; if (a) { a.tristeza = Math.max(0, Math.min(1, +v || 0)); if (a.tristeza) { a.seq = null; a.dorme = false; } } },
+  soltaMimo: (host) => { const a = host?.cifrao; if (a && a.mao) soltaMimo(a, false); },
   forma: (host, nome, fixa) => { const a = host?.cifrao; if (!a) return; a.fixa = !!fixa; pedir(a, nome); },
   setLento: (v) => { LENTO = v || 1; }, reler: () => { for (const a of atores) a.reler = true; } });
 })();

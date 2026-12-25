@@ -24,7 +24,7 @@ const tstAssina = (id) => () => { S.checkoutAnual = false; iniciarCheckout(id); 
 // tel: { q: pergunta, faz: o que rodar depois de aberto, k: chave de TST_CTX }
 function tstAbre(tel) {
   if (document.querySelector('.tst, .ofr-tela') || !S.profile) return; if (!tgPode()) return tstUsou() ? tstFim() : ofrAbrir('investidor');
-  const n = +CFG.testeDias, q = String(tel.q || '').trim().slice(0, 90), nome = (S.profile.apelido || S.profile.nome || '').trim().split(' ')[0], dia = (x) => new Date(Date.now() + x * 864e5).toLocaleDateString(idiomaAtual(), { day: 'numeric', month: 'long' });
+  funil('convite'); const n = +CFG.testeDias, q = String(tel.q || '').trim().slice(0, 90), nome = (S.profile.apelido || S.profile.nome || '').trim().split(' ')[0], dia = (x) => new Date(Date.now() + x * 864e5).toLocaleDateString(idiomaAtual(), { day: 'numeric', month: 'long' });
   const P = [['check', 'Hoje', dia(0), 'Tudo do Investidor aberto.'], ['sino', '', dia(n - 2), 'O app avisa que está acabando.'], ['cal', '', dia(n), 'O teste acaba. Nada é cobrado.'], ['estrela', 'Depois', '', `Só se você quiser: ${tstR$(precoAnual('investidor'))} por ano, ou ${tstR$(precoAnual('investidor') / 12)} por mês.`]];
   tstMostra(`${tstTopo(`${n} dias grátis.<br>Sem cartão.`, `${nome && !q ? `${esc(nome)}, é por minha conta. ` : ''}${TST_CTX[tel.k] || TST_CTX.geral}`, q)}
     <ol class="tst-l"><i class="tst-fio" aria-hidden="true"></i>${P.map(([ic, a, d, x], i) => `<li style="--i:${i}"><i aria-hidden="true">${icn(ic)}</i><span><b>${a ? `<em>${a}</em>` : ''}${d ? `${a ? ' ' : ''}<span>${esc(d)}</span>` : ''}</b><small>${x}</small></span></li>`).join('')}</ol>`, `${tstBt('Abrir tudo agora', 'sim')}<p>Nada é cobrado sozinho.</p>${tstNao('Agora não')}`,

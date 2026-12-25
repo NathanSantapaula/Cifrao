@@ -14,7 +14,7 @@ begin
   if not public.is_consultor() or not public.mfa_ok() then raise exception 'só o consultor'; end if;
   return query select p.user_id, p.nome, p.email, p.whatsapp,
     coalesce((select jsonb_object_agg(k.key, k.value) from jsonb_each(p.dados) k where k.key in
-      ('avatar', 'onboarded', 'planoSolicitado', 'perfilInvestidor', 'patrimonioInicial', 'patrimonioAno', 'rendaMensal', 'objetivo', 'objetivos', 'objetivoFoco', 'pais', 'criadoEm')), '{}'::jsonb),
+      ('avatar', 'onboarded', 'planoSolicitado', 'perfilInvestidor', 'patrimonioInicial', 'patrimonioAno', 'rendaMensal', 'objetivo', 'objetivos', 'objetivoFoco', 'pais', 'criadoEm', 'teste', 'exclusao')), '{}'::jsonb),
     p.criado_em from public.perfis p order by p.criado_em desc;
 end $$;
 revoke all on function public.clientes_lista() from public, anon;

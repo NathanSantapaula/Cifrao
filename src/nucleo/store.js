@@ -49,6 +49,8 @@ const Store = (() => {
     async savePlan(year, dados) { if (!lsSet('fp:plan:' + year, JSON.stringify(dados))) throw new Error('storage'); },
     async deletePlan(year) { lsDel('fp:plan:' + year); },
     async listClients() { return []; },
+    funilConta() { /* demonstração não conta */ },
+    async funilLe() { return {}; },
     async setPlano() { /* sem efeito no modo demonstração */ },
     async assinar() { throw erro('Disponível com o Supabase configurado.'); },
     async lerAssinatura() { return { plano: 'completo', status: 'ativo' }; },
@@ -231,12 +233,14 @@ const Store = (() => {
       const [p, a] = await Promise.all([
         // só cadastro e diagnóstico (migration 019); sem ela no banco, a leitura antiga
         sb.rpc('clientes_lista').then((r) => (r.error ? sb.from('perfis').select('user_id,nome,email,whatsapp,dados,criado_em').order('criado_em', { ascending: false }) : r)),
-        sb.from('assinaturas').select('user_id,plano,status'),
+        sb.from('assinaturas').select('user_id,plano,status,origem,valido_ate'),
       ]);
       [p, a].forEach((r) => { if (r.error) throw r.error; });
-      const by = {}; (a.data || []).forEach((x) => { by[x.user_id] = x; });
-      return (p.data || []).map((x) => ({ id: x.user_id, nome: x.nome, email: x.email, whatsapp: x.whatsapp, dados: x.dados || {}, criadoEm: x.criado_em, plano: (by[x.user_id] || {}).plano || 'gratis', status: (by[x.user_id] || {}).status || 'ativo' }));
+      const by = {}; (a.data || []).forEach((x) => { by[x.user_id] = x.valido_ate && new Date(x.valido_ate) <= new Date() ? { ...x, plano: 'gratis' } : x; }); // vencido: o banco só troca quando a pessoa entra
+      return (p.data || []).map((x) => ({ id: x.user_id, nome: x.nome, email: x.email, whatsapp: x.whatsapp, dados: x.dados || {}, criadoEm: x.criado_em, plano: (by[x.user_id] || {}).plano || 'gratis', status: (by[x.user_id] || {}).status || 'ativo', origem: (by[x.user_id] || {}).origem || '', ate: (by[x.user_id] || {}).valido_ate || '' }));
     },
+    funilConta(k) { sb.rpc('funil_conta', { p_passo: k }).then(() => {}, () => {}); }, // nunca atrapalha a tela
+    async funilLe(dias) { const o = {}; need(await sb.rpc('funil_le', { p_dias: dias })).forEach((x) => { o[x.passo] = +x.n; }); return o; },
     async loadClient(userId) { // consultor: perfil, assinatura, recomendação e, só para clientes da Assessoria, os planejamentos (RLS)
       const [p, pl, a, rc] = await Promise.all([
         sb.from('perfis').select('*').eq('user_id', userId).maybeSingle(),

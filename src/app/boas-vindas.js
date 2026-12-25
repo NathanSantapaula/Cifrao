@@ -48,7 +48,7 @@ const bvPassos = () => `<ol class="bv-passos">${[['Escolha suas instituições',
   .map(([t, d], i) => `<li><b>${i + 1}</b><span><strong>${t}</strong>${d}</span></li>`).join('')}</ol>`;
 // pontos acompanham o arraste; chamado no drawAll da tela de entrada
 function bvLigar() {
-  const tr = document.querySelector('.bv-trilho'); if (!tr || tr.dataset.lig) return; tr.dataset.lig = 1; const bv = tr.parentElement; const pe = bv.querySelector('.bv-pe');
+  const tr = document.querySelector('.bv-trilho'); if (!tr || tr.dataset.lig) return; tr.dataset.lig = 1; funil('inicio'); const bv = tr.parentElement; const pe = bv.querySelector('.bv-pe');
   document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#02040f'); // barra do iPhone no azul escuro da tela, não no cinza do tema claro
   const pts = [...document.querySelectorAll('.bv-pontos i')]; const qual = () => Math.round(tr.scrollLeft / tr.clientWidth);
   const vai = pe.querySelector('[data-bv-vai]'), ult = pts.length - 1; let alvo = -1, tAlvo = 0;

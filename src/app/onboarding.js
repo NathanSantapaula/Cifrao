@@ -98,7 +98,7 @@ function onbDesliza(muda) {
 }
 const onbDe = (id) => onbLista().find((p) => p.id === id);
 async function onbVai(id) {
-  const v = ++ONB.vez, p = onbDe(id); ONB.id = id; S.ob.passo = id; obGuarda(); ONB.el.dataset.passo = id; onbUsoSai();
+  const v = ++ONB.vez, p = onbDe(id); ONB.id = id; S.ob.passo = id; obGuarda(); if (!S.ob.quiz) funil(id); ONB.el.dataset.passo = id; onbUsoSai();
   if (id !== 'oi' && !ONB.acesa) ONB.cena.clima('azul'); ONB.acesa = true;
   try { await p.faz(onbCtx(v)); if (ONB && v === ONB.vez) onbSegue(); } catch (e) { if (e !== ONB_PAROU) throw e; }
 }

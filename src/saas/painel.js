@@ -285,6 +285,40 @@ async function setPlanoCliente(id, plano) {
   catch (e) { toast('Não foi possível alterar o plano. Confira as regras do banco.'); }
   render();
 }
+/* quem criou conta e não assina: mensagem pronta para o WhatsApp (ou o e-mail). O que o consultor já fez fica no perfil dele: S.profile.leads[id] = { em } ou { nao } */
+const LEAD_DEPOIS = 7; // chamou: só volta à lista depois destes dias
+const LEAD_TXT = {
+  pediu: [(l, c) => `Pediu o ${nomePlano(c.dados.planoSolicitado)} e não concluiu`, (c) => `Vi que você escolheu o plano ${nomePlano(c.dados.planoSolicitado)} e ainda não concluiu. Quer que eu te mande o link por aqui?`],
+  acabou: [(l) => `O teste acabou ${l.dias ? `há ${l.dias} ${l.dias === 1 ? 'dia' : 'dias'}` : 'hoje'}`, () => 'O seu teste do Investidor acabou, e o que você montou continua guardado. Quer continuar? Eu te explico os planos por aqui.'],
+  acabando: [(l) => (l.dias > 1 ? `O teste acaba em ${l.dias} dias` : 'O teste está acabando'), (c) => `O seu teste do Investidor vai até ${new Date(c.ate).toLocaleDateString('pt-BR', { day: 'numeric', month: 'long' })}. Ficou alguma dúvida antes de decidir?`],
+  oferta: [() => 'Viu os planos e não escolheu', () => 'Vi que você montou o seu plano no app e ainda não escolheu uma assinatura. Ficou alguma dúvida? Posso te ajudar por aqui.'],
+  parou: [() => 'Parou antes de terminar o plano', () => 'Você criou a sua conta e parou antes de terminar o seu plano. Quer ajuda para continuar?'],
+};
+const leadMsg = (c, k) => `Oi${c.nome ? ', ' + c.nome.trim().split(' ')[0] : ''}! Aqui é o ${primeiroNome()}, do ${CFG.marca || 'Cifrão'}. ${LEAD_TXT[k][1](c)} Se preferir não receber mensagens minhas, é só avisar.`;
+function leadLista(all) {
+  const agora = new Date(), M = S.profile.leads || {}, L = all.map((c) => ({ c, l: E.leadVenda(c, agora), m: M[c.id] || {} })).filter((x) => x.l && !x.m.nao);
+  const falou = (x) => x.m.em && agora - new Date(x.m.em) < LEAD_DEPOIS * 864e5;
+  return { chamar: L.filter((x) => !falou(x)).sort((a, b) => E.LEADS.indexOf(a.l.k) - E.LEADS.indexOf(b.l.k) || a.l.dias - b.l.dias), chamados: L.filter(falou).length };
+}
+function leadsHtml(all) {
+  const { chamar: L, chamados } = leadLista(all), V = S.leadTodos ? L : L.slice(0, 5);
+  const li = ({ c, l }) => { const msg = leadMsg(c, l.k), z = E.foneLink(c.whatsapp), url = z ? `https://wa.me/${z}?text=${encodeURIComponent(msg)}` : c.email ? `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent('Sobre a sua conta no ' + (CFG.marca || 'Cifrão'))}&body=${encodeURIComponent(msg)}` : '';
+    return `<li>${avatarHtml(Object.assign({ nome: c.nome, email: c.email }, c.dados), 'sm')}<div class="ld-t"><b>${esc(c.nome || c.email || '(sem nome)')}</b><span class="ld-s" data-k="${l.k}">${esc(LEAD_TXT[l.k][0](l, c))}</span><small>Conta de ${new Date(c.criadoEm).toLocaleDateString('pt-BR')}</small><details><summary>Ver a mensagem</summary><p>${esc(msg)}</p></details></div>
+      <div class="ld-b">${url ? `<a class="btn primary sm" href="${esc(url)}" ${ext} data-act="lead-chamou" data-id="${esc(c.id)}">${z ? 'WhatsApp' : 'E-mail'}</a>` : ''}<button class="btn sm" data-act="lead-nao" data-id="${esc(c.id)}">Não contatar</button></div></li>`; };
+  return `<section class="card ld"><div class="c-h"><h3>Para chamar${L.length ? ` <span class="ld-n">${L.length}</span>` : ''}</h3>${chamados ? `<span class="c-n">${chamados} ${chamados === 1 ? 'chamado' : 'chamados'} nos últimos ${LEAD_DEPOIS} dias</span>` : ''}</div>
+    <p class="cap keep">Criaram conta e não assinam. Quem está mais perto de comprar vem primeiro.</p>${L.length ? `<ul>${V.map(li).join('')}</ul>${L.length > 5 ? `<button class="btn sm" data-act="lead-todos">${S.leadTodos ? 'Mostrar menos' : `Ver os ${L.length}`}</button>` : ''}` : '<p class="empty-s">Ninguém para chamar agora.</p>'}</section>`;
+}
+function leadMarca(id, v) { const M = S.profile.leads = S.profile.leads || {}; M[id] = v; touch('profile'); }
+/* onde as pessoas desistem: só totais por tela, contados por funil() em core.js */
+async function funilCarrega() { const d = S.funilDias = S.funilDias || 30; S.funil = 'indo'; let r; try { r = await Store.funilLe(d); } catch (e) { r = 'erro'; } if (d !== S.funilDias) return; S.funil = r; if (S.view === 'clientes' || (typeof basTopoPilha === 'function' && (basTopoPilha() || {}).t === 'clientes')) render({ soft: true }); }
+function funilHtml() {
+  if (S.funil == null) funilCarrega(); const d = S.funilDias, ok = S.funil && typeof S.funil === 'object', F = ok ? E.lerFunil(S.funil) : null; const p = (v) => (v == null ? '' : pct(v));
+  const linha = (x) => `<li${ok && x.k === F.pior ? ' class="pior"' : ''}><span class="fn-t">${esc(x.t)}</span><b>${x.n}</b><span class="fn-b" aria-hidden="true"><i style="width:${Math.round((x.parte == null ? 0 : x.parte) * 100)}%"></i></span><small>${p(x.parte)}</small></li>`;
+  const pior = ok && F.passos.find((x) => x.k === F.pior);
+  return `<section class="card fn"><div class="c-h"><h3>Onde as pessoas desistem</h3><div class="seg" role="group" aria-label="Período">${[7, 30, 90].map((n) => `<button data-act="funil-dias" data-n="${n}" aria-pressed="${n === d}">${n} dias</button>`).join('')}</div></div>
+    ${S.funil === 'erro' ? '<p class="empty-s">Não foi possível carregar a contagem.</p>' : !ok ? '<p class="empty-s">Carregando…</p>' : !F.passos.some((x) => x.n) ? '<p class="empty-s">Ainda não há contagem neste período.</p>' : `<p class="cap keep">${pior ? `A maior perda é entre <b>${esc(F.passos[F.passos.indexOf(pior) - 1].t)}</b> e <b>${esc(pior.t)}</b>: ${pct(pior.perda)} não passam.` : 'Ainda são poucas pessoas para apontar a tela que mais perde.'}</p>
+      <ol>${F.passos.map(linha).join('')}</ol><h4>Depois de ver os planos</h4><ol>${F.fim.map(linha).join('')}</ol><p class="cap keep">Contagem anônima do App no celular, uma vez por aparelho. “Abriu o app” inclui quem já tem conta.</p>`}</section>`;
+}
 function viewClientes() {
   if (!S.isAdmin) return '<p class="empty-s">Área restrita ao consultor.</p>';
   if (S.clients == null) { if (!S.clientsLoading) loadClients(); return '<div class="page-h"><div><h2 class="title">Clientes</h2></div></div><div class="loading">Carregando clientes…</div>'; }
@@ -301,6 +335,7 @@ function viewClientes() {
   const st = (k, v, n) => `<div class="stat"><div class="c-k">${k}</div><div class="c-num">${v}</div>${n ? `<div class="c-n">${n}</div>` : ''}</div>`;
   return `<div class="page-h"><div><h2 class="title">Clientes</h2><p class="sub">Cadastros, diagnósticos e planos. Abra um cliente para ver o relatório (Assessoria) e registrar a carteira recomendada.</p></div></div>
     <div class="stats4">${st('Cadastros', f.cad)}${st('Diagnósticos concluídos', f.diag, f.cad ? pct(f.diag / f.cad) + ' dos cadastros' : '')}${st('Pediram um plano', f.sol)}${st('Investidor e Assessoria', f.inv + f.comp, `${f.inv} Investidor · ${f.comp} Assessoria`)}</div>
+    ${q ? '' : `<div class="cli-2">${leadsHtml(all)}${funilHtml()}</div>`}
     <div class="ltools"><input class="search" type="search" data-clients-q placeholder="Buscar por nome ou e-mail" value="${esc(S.clientsQ)}" aria-label="Buscar cliente"></div>
     <div class="tablewrap"><table class="clientes"><thead><tr><th>Cliente</th><th>WhatsApp</th><th>Perfil</th><th class="num">Patrimônio</th><th>Objetivo</th><th>Plano</th><th>Cadastro</th><th></th></tr></thead><tbody>${rows || '<tr><td colspan="8" class="empty-s">Nenhum cliente encontrado.</td></tr>'}</tbody></table></div>`;
 }

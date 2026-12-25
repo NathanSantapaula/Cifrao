@@ -27,7 +27,7 @@ const tgAte = () => { const f = S.profile && S.profile.teste && S.profile.teste.
 async function tgComeca() {
   let fim = null; try { fim = await Store.comecarTeste(); } catch (e) { return toastAcao('Não deu para começar o teste grátis agora.', 'Tentar de novo', tgComeca); }
   if (!fim) { S.profile.teste = S.profile.teste || { fim: '', viu: 'fim' }; touch('profile'); iniciarCheckout('investidor'); return toast('Esta conta já usou o teste grátis.'); }
-  S.assinatura = Object.assign({}, S.assinatura, { plano: 'investidor', status: 'ativo', origem: 'teste', valido_ate: fim }); S.profile.teste = { fim, viu: '' }; if (S.profile.planoSolicitado === 'investidor') S.profile.planoSolicitado = ''; touch('profile');
+  funil('teste'); S.assinatura = Object.assign({}, S.assinatura, { plano: 'investidor', status: 'ativo', origem: 'teste', valido_ate: fim }); S.profile.teste = { fim, viu: '' }; if (S.profile.planoSolicitado === 'investidor') S.profile.planoSolicitado = ''; touch('profile');
   if (S.screen === 'checkout') S.screen = 'app'; render(); flush(); return true;
 }
 // o próximo aviso do teste, um de cada vez (chegaVez em chega.js): começou, faltam 2 dias, acabou
@@ -66,6 +66,7 @@ function lockedHtml(recurso) {
   return `<div class="locked"><div class="lock-ic">${I.lock}</div><div><h3>${esc(t[0])}: plano ${esc(nomePlano(min))}</h3><p>${esc(t[1])}</p><div class="btn-row"><button class="btn primary" data-act="upgrade" data-plano="${min}">Conhecer o plano ${esc(nomePlano(min))}</button><button class="btn" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div></div></div>`;
 }
 function iniciarCheckout(plano) {
+  funil('assinar');
   plano = precoPlano(plano) > 0 ? plano : 'completo';
   if (S.profile && (!S.profile.planoSolicitado || PLANOS[plano].rank > PLANOS[S.profile.planoSolicitado].rank)) { S.profile.planoSolicitado = plano; touch('profile'); }
   S.checkoutPlano = plano; closeAdmin(); S.screen = 'checkout'; render(); if (naLoja()) lojaCarregar();

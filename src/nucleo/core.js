@@ -10,6 +10,11 @@ const uid = () => (window.crypto && crypto.randomUUID ? crypto.randomUUID().slic
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const z12 = () => new Array(12).fill(0);
 const NOW = new Date(); const NOW_M = NOW.getMonth(); const NOW_Y = NOW.getFullYear();
+/* conta quantos aparelhos chegam a cada tela até a compra, sem dizer quem (migration 020; ordem em E.FUNIL). Cada tela conta uma vez por aparelho, e só a de quem passou pela tela inicial */
+function funil(k) {
+  if (Store.mode !== 'cloud' || S.isAdmin || !contagemOk() || /^(localhost|127\.)/.test(location.hostname) && location.port) return; // com porta é o computador de quem desenvolve; o app das lojas é localhost sem porta
+  try { const v = JSON.parse(localStorage.getItem('fp:funil') || '{}'); if (v[k] || (k !== 'inicio' && !v.inicio)) return; v[k] = 1; localStorage.setItem('fp:funil', JSON.stringify(v)); Store.funilConta(k); } catch (e) { /* sem armazenamento contaria a mesma pessoa várias vezes: não conta */ }
+}
 const primeiroNome = () => (CFG.consultorCurto || CFG.consultor.split(' ')[0]);
 
 const ABAS = [

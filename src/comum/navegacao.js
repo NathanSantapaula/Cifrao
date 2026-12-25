@@ -196,6 +196,11 @@ function onClick(e) {
       case 'rec-norm': recNorm(); break;
       case 'rec-del': { const r = el.closest('.rec-row'); if (r) { r.remove(); recSoma(); } break; }
       case 'cliente-abrir': abrirCliente(ds.id); break;
+      case 'contagem': contagemGrava(!contagemOk()); el.setAttribute('aria-checked', String(contagemOk())); break;
+      case 'lead-chamou': leadMarca(ds.id, { em: new Date().toISOString() }); setTimeout(render, 400); break; // o link abre sozinho; a lista anda depois
+      case 'lead-nao': leadMarca(ds.id, { nao: 1 }); render(); toastAcao('Não aparece mais na lista.', 'Desfazer', () => { delete S.profile.leads[ds.id]; touch('profile'); render(); }); break;
+      case 'lead-todos': S.leadTodos = !S.leadTodos; render(); break;
+      case 'funil-dias': S.funilDias = +ds.n; S.funil = null; render(); break;
       case 'imprimir': window.print(); break;
       case 'regras-limpar': S.profile.regras = []; touch('profile'); renderAdmin(); toast('O painel esqueceu as regras aprendidas.'); break;
       case 'edit-item': if (ds.kind === 'desp') openLanc(null, { item: ds.id }); else openItem(ds.kind, ds.id); break;

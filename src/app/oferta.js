@@ -208,6 +208,7 @@ const ofrUltimaViu = () => { try { if (localStorage.getItem('fp:ultVista')) retu
 function ofrUltimaVista() { try { localStorage.setItem('fp:ultVista', '1'); } catch (e) { /* ok */ } S.profile.ultimaVista = true; touch('profile'); flush('profile'); }
 // quem toca no X vê, uma vez só, a última condição: o 1º mês do Investidor mais barato. Arrastar para baixo = agora não
 function ofrUltima(host, fim) {
+  funil('ultima');
   const R$ = (v) => brl(v).replace(/\u00a0/g, ' '), pm = R$(+CFG.precoPrimeiroMes), n = ofrNums().n, u = document.createElement('div'); u.className = 'ofr-ul'; u.setAttribute('role', 'dialog'); u.setAttribute('aria-modal', 'true'); u.setAttribute('aria-label', 'Última condição');
   u.innerHTML = `<i class="veu"></i><i class="sir" aria-hidden="true"></i><section><span class="eu" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><i class="alca" aria-hidden="true"></i><h2>${n ? `${esc(n)}, leve` : 'Leve'} o 1º mês<br>por menos</h2>
     <p class="pr"><b>${pm}</b><span><s>${R$(precoPlano('investidor'))}</s>no 1º mês</span></p>
@@ -228,6 +229,7 @@ function ofrUltima(host, fim) {
 function ofrFecha() { const t = document.querySelector('.ofr-tela'); if (!t || t.dataset.sai) return; t.dataset.sai = 1; removeEventListener('keydown', ofrEsc); document.documentElement.classList.remove('com-ofr'); OFR_O = null; if (typeof O3 !== 'undefined' && O3 && O3.host && t.contains(O3.host)) setTimeout(render, 460); /* o app pega de volta o 3D emprestado */ if (onbCalmo()) return t.remove(); t.animate([{ transform: 'none' }, { transform: 'translateY(100%)' }], { duration: 420, easing: 'cubic-bezier(.4, 0, .7, .2)', fill: 'forwards' }).onfinish = () => t.remove(); }
 const ofrEsc = (e) => { if (e.key === 'Escape' && !document.querySelector('dialog[open], .exc')) ofrFecha(); };
 function ofrAbrir(plano) {
+  funil('oferta');
   if (document.querySelector('.ofr-tela') || !S.profile) return; const p = S.profile, g = (p.objetivos || [])[0], pl = S.plan && S.plan.settings; try { sessionStorage.setItem('fp:ofr', '1'); } catch (e) { /* ignora */ }
   OFR_O = { nome: p.apelido || p.nome || '', inst: p.instituicoes || [], renda: p.rendaMensal, metaAporte: pl && pl.metaAporte, patrimonio: p.patrimonioInicial, quero: ONB_QUERO[(p.focos || [])[0]] ? p.focos[0] : g && { imovel: 'casa', viagem: 'viagem', independencia: 'livre', filhos: 'familia' }[g.tipo], plano: OFR_ABAS[plano] ? plano : 'investidor', anual: true, ultima: ofrUltimaViu() };
   const t = document.createElement('div'); t.className = 'ofr-tela'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-modal', 'true'); t.setAttribute('aria-label', 'Escolha o seu plano'); t.dataset.glassSkip = ''; document.body.append(t); document.documentElement.classList.add('com-ofr'); addEventListener('keydown', ofrEsc); basSom('abre');

@@ -1369,6 +1369,29 @@
     if (cod === '55') { d = d.replace(/^0/, ''); return /^[1-9][1-9](9\d{8}|[2-5]\d{7})$/.test(d) ? `+55 ${foneBR(d)}` : ''; }
     return d.length >= 6 && d.length + cod.length <= 15 ? `+${cod} ${d}` : '';
   }
+  // quem criou conta e não assina, para o consultor chamar: devolve { k, dias } ou null. O mais perto de comprar vem primeiro (ordem de LEADS)
+  const LEADS = ['pediu', 'acabou', 'acabando', 'oferta', 'parou'];
+  function leadVenda(c, agora) {
+    const d = c.dados || {}, t = d.teste || {}, dia = (x) => Math.floor((agora - new Date(x)) / 864e5); if (d.exclusao) return null; // pediu para sair: não se chama
+    const dias = Math.max(0, dia(c.criadoEm) || 0);
+    if (c.plano !== 'gratis') { const f = c.origem === 'teste' && c.ate ? Math.ceil((new Date(c.ate) - agora) / 864e5) : 99; return f <= 2 ? { k: 'acabando', dias: Math.max(0, f) } : null; }
+    if ((PLANOS[d.planoSolicitado] || { rank: 0 }).rank > 0) return { k: 'pediu', dias };
+    if (t.fim) return { k: 'acabou', dias: Math.max(0, dia(t.fim)) };
+    return { k: d.onboarded ? 'oferta' : 'parou', dias };
+  }
+  // número para o wa.me: só dígitos e com o país (cadastros antigos gravavam sem o 55); '' se não dá para ligar
+  function foneLink(t) { const d = String(t || '').replace(/\D/g, '').replace(/^0+/, ''); return d.length === 10 || d.length === 11 ? (/^\s*\+/.test(t) ? d : '55' + d) : d.length > 11 && d.length < 16 ? d : ''; }
+
+  // o caminho da compra, na ordem em que as telas aparecem. As mesmas chaves estão em funil_conta (migration 020). O 3º item marca o que vem depois da oferta, que não é passo
+  const FUNIL = [['inicio', 'Abriu o app'], ['oi', 'Tocou em “Descobrir meu plano”'], ['trava', 'O que acontece com o dinheiro'], ['renda', 'Quanto ganha'], ['fica', 'Quanto fica'], ['guardado', 'Quanto tem guardado'], ['quero', 'Para que quer'], ['verdade', 'A conta dos 10 anos'],
+    ['virada', 'Quanto quer guardar'], ['acordo', 'Segurar para firmar'], ['ver', 'Ver os bancos'], ['plano', 'O plano pronto'], ['c-nova', 'E-mail e senha'], ['c-fone', 'Conta criada'], ['c-pais', 'Onde mora'], ['oferta', 'Planos pagos'],
+    ['ultima', 'Viu a última condição', 1], ['convite', 'Viu o convite do teste', 1], ['teste', 'Começou o teste grátis', 1], ['assinar', 'Foi para o pagamento', 1]];
+  // do que o banco contou para o que se lê: fatia sobre quem começou, perda contra a tela anterior e a tela onde mais se perde (só com gente bastante para dizer)
+  function lerFunil(cont) {
+    const n = (k) => +cont[k] || 0, base = n('oi'), P = FUNIL.filter((x) => !x[2]).map(([k, t], i, L) => { const a = i ? n(L[i - 1][0]) : 0; return { k, t, n: n(k), parte: base && i ? Math.min(1, n(k) / base) : null, perda: a > n(k) ? 1 - n(k) / a : 0, de: a }; });
+    const pior = P.slice(2).filter((x) => x.de >= 10 && x.perda > 0).sort((a, b) => b.perda - a.perda)[0]; const of = n('oferta');
+    return { passos: P, fim: FUNIL.filter((x) => x[2]).map(([k, t]) => ({ k, t, n: n(k), parte: of ? Math.min(1, n(k) / of) : null })), pior: pior ? pior.k : '', base };
+  }
   const foneBR = (d) => (d.length < 3 ? d : d.length < 7 ? `${d.slice(0, 2)} ${d.slice(2)}` : `${d.slice(0, 2)} ${d.slice(2, -4)}-${d.slice(-4)}`);
 
   // sobra mês a mês até dezembro: meses passados realizados, o mês de hoje pela previsaoMes, os seguintes pelo previsto; com o acumulado
@@ -1494,7 +1517,7 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

@@ -1707,11 +1707,12 @@ body[data-ui="basico"][data-screen="app"] .tabbar { left: calc(50% - 30px); widt
 .bas-cif-corpo { display: block; width: 64px; height: 64px; filter: drop-shadow(0 6px 10px rgba(0, 10, 60, .45)); }
 .bas-cif-corpo.esq { transform: scaleX(-1); }
 .bas-cif-solto .cifrao { display: block; width: 64px; height: 64px; } .bas-cif-solto .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-.bas-cif-solto.andando .cifrao { animation: bas-cif-passo .32s ease-in-out infinite alternate; }
-@keyframes bas-cif-passo { from { transform: translateY(0) rotate(-4deg); } to { transform: translateY(-6px) rotate(4deg); } }
+/* a sombra no chão: diminui quando ele sai do bloco (passeio.js) */
+.bas-cif-sombra { position: absolute; left: 13px; bottom: -1px; width: 38px; height: 9px; border-radius: 50%; background: radial-gradient(closest-side, rgba(0, 6, 40, .55), rgba(0, 6, 40, 0)); pointer-events: none; }
 .bas-cif-solto.entra { transition: transform 240ms ease, opacity 240ms ease !important; opacity: 0; }
 .bas-cif-solto .cifrao { filter: drop-shadow(0 0 1.5px rgba(6, 18, 42, .9)); }
-@media (prefers-reduced-motion: reduce) {  .bas-ia-fab.alerta, .bas-cif-solto.andando .cifrao { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-ia-fab.alerta { animation: none; } }
+.cifrao { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 
 /* ===== Botão da IA, rodada 4: azul do ícone do app, sem ondas; o Cifrão grande, inclinado e cortado como no ícone ===== */
 .bas-ia-fab { touch-action: none; -webkit-user-select: none; user-select: none; --cif-size: 64px;

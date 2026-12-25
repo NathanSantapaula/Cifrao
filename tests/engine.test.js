@@ -626,4 +626,15 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(E.telefone('55', '11961234567') === '+55 11 96123-4567' && E.telefone('55', '+55 (11) 96123-4567') === '+55 11 96123-4567' && E.telefone('55', '1132345678') === '+55 11 3234-5678' && !E.telefone('55', '961234567') && !E.telefone('55', '11 1111') && E.telefone('351', '912 345 678') === '+351 912345678' && !E.telefone('1', '123'), 'telefone: Brasil com DDD, outros países e números incompletos');
   ok(E.scorePerfil([3, null, 3, 3]).resultado === 'agressivo' && E.scorePerfil([0, null, 0, 0]).resultado === 'conservador' && E.scorePerfil([]).resultado === 'conservador', 'scorePerfil: vale com parte das perguntas');
 }
+{ // quem chamar (contas sem plano) e a contagem por tela
+  const H = new Date('2026-12-24T12:00:00Z'), c = (o, d) => Object.assign({ plano: 'gratis', criadoEm: '2026-12-20T12:00:00Z', dados: d || {} }, o), k = (x) => (E.leadVenda(x, H) || {}).k;
+  ok(k(c({}, { onboarded: true, planoSolicitado: 'investidor' })) === 'pediu' && k(c({}, { onboarded: true, teste: { fim: '2026-12-22T12:00:00Z' } })) === 'acabou' && k(c({}, { onboarded: true })) === 'oferta' && k(c({})) === 'parou' && E.leadVenda(c({}), H).dias === 4, 'leadVenda: cada situação de quem não assina');
+  ok(k(c({ plano: 'investidor', origem: 'teste', ate: '2026-12-25T12:00:00Z' })) === 'acabando' && !k(c({ plano: 'investidor', origem: 'teste', ate: '2026-12-30T12:00:00Z' })) && !k(c({ plano: 'completo', origem: 'manual' })) && !k(c({ plano: 'investidor', origem: 'mp', ate: '2026-12-25T12:00:00Z' })), 'leadVenda: teste no fim entra; quem paga fica de fora');
+  ok(!k(c({}, { onboarded: true, planoSolicitado: 'investidor', exclusao: { em: '2027-01-10' } })), 'leadVenda: quem pediu para excluir a conta nunca é chamado');
+  ok(E.foneLink('+55 11 96123-4567') === '5511961234567' && E.foneLink('(11) 96123-4567') === '5511961234567' && E.foneLink('+1 555 123 4567') === '15551234567' && E.foneLink('123') === '' && E.foneLink(null) === '', 'foneLink: com e sem o código do país');
+  const F = E.lerFunil(Object.assign(Object.fromEntries(E.FUNIL.map(([x]) => [x, 10])), { inicio: 50, oi: 40, trava: 30, renda: 29, fica: 12, teste: 4 }));
+  ok(F.pior === 'fica' && F.base === 40 && F.passos[2].parte === .75 && F.fim.find((x) => x.k === 'teste').parte === .4 && E.lerFunil({}).pior === '' && E.lerFunil({ oi: 3, trava: 1 }).pior === '', 'lerFunil: a tela que mais perde, e silêncio com pouca gente');
+  const sql = require('fs').readFileSync(require('path').join(__dirname, '../supabase/migrations/020_funil.sql'), 'utf8'), L = sql.match(/not in \(([^)]+)\)/)[1].match(/[a-z-]+/g);
+  ok(JSON.stringify(L) === JSON.stringify(E.FUNIL.map((x) => x[0])), 'funil: o banco e o app contam as mesmas telas');
+}
 process.exit(bad ? 1 : 0);
