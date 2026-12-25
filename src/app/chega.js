@@ -73,7 +73,7 @@ const NOV_ARTE = {
   globo: () => '<span class="nov-gl"><i></i><i></i><i></i></span>',
 };
 const novData = (d, longa) => `${+d.slice(8)} de ${longa ? MES_LONGO[+d.slice(5, 7) - 1].toLowerCase() : MES_LONGO[+d.slice(5, 7) - 1].slice(0, 3).toLowerCase() + '.'} de ${d.slice(0, 4)}`;
-const novCapa = (n) => `<span class="nov-capa" aria-hidden="true"><span class="nov-tx"><span class="nov-mk">${logoMarca()}<i>${esc(n.tags[0])}</i></span><small>${novData(n.em, true)}</small><b>${esc(n.capa).replace(/\*(.+?)\*/g, '<em>$1</em>')}</b><small class="s">${esc(n.sub)}</small></span><span class="nov-tela nov-${n.arte}">${NOV_ARTE[n.arte] ? NOV_ARTE[n.arte]() : ''}</span></span>`;
+const novCapa = (n) => `<span class="nov-capa" aria-hidden="true"><span class="nov-tx"><span class="nov-mk">${logoMarca()}<i>${esc(n.tags[0])}</i></span><small>${novData(n.em, true)}</small><b>${esc(trd(n.capa)).replace(/\*(.+?)\*/g, '<em>$1</em>')}</b><small class="s">${esc(n.sub)}</small></span><span class="nov-tela nov-${n.arte}">${NOV_ARTE[n.arte] ? NOV_ARTE[n.arte]() : ''}</span></span>`;
 const novTags = (n) => `<span class="nov-tags">${n.tags.map((t) => `<i>${esc(t)}</i>`).join('')}<time datetime="${n.em}">${novData(n.em)}</time></span>`;
 // tela com todas as novidades, da mais nova para a mais antiga
 const basTelaNovidades = () => basCfPg('nov-pg', 'Novidades', 'Tudo o que mudou no app.', '', `<ul class="nov-l">${CHEGA_NOVAS.map((n) => `<li><button type="button" class="card nov-c" ${basIr('novidade', { id: n.id })}>${novCapa(n)}<span class="nov-ct">${novTags(n)}<b>${esc(n.titulo)}</b></span></button></li>`).join('')}</ul>`);

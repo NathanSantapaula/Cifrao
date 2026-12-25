@@ -6,6 +6,8 @@ import WidgetKit
 import StoreKit
 import SwiftUI
 import AppIntents
+import Speech
+import AVFoundation
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
@@ -27,7 +29,7 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         completionHandler(true)
     }
 
-    func sceneDidEnterBackground(_ scene: UIScene) { Nativo.foiProFundo() }
+    func sceneDidEnterBackground(_ scene: UIScene) { Nativo.plugin?.fala?.para(); Nativo.foiProFundo() }
     func sceneWillEnterForeground(_ scene: UIScene) { Nativo.voltou() }
     func sceneDidBecomeActive(_ scene: UIScene) { Nativo.compartilhouSeHouver() }
 
@@ -204,6 +206,10 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "atalhoPendente", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "icone", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "avaliar", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ajustes", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "permissao", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ouvir", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "pararOuvir", returnType: CAPPluginReturnPromise),
     ]
     weak var tela: NativoViewController?
 
@@ -219,6 +225,58 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             if forca == "selecao" { UISelectionFeedbackGenerator().selectionChanged() } // o "tic" das abas e seletores do iOS
             else { UIImpactFeedbackGenerator(style: forca == "media" ? .medium : .light).impactOccurred() }
+            call.resolve()
+        }
+    }
+
+    // ---- permissões: a tela do Cifrão nos Ajustes do iPhone e o estado de cada uma
+    @objc func ajustes(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let url = URL(string: UIApplication.openSettingsURLString) else { call.reject("não deu para abrir os Ajustes"); return }
+            UIApplication.shared.open(url) { ok in if ok { call.resolve() } else { call.reject("não deu para abrir os Ajustes") } }
+        }
+    }
+
+    // qual: "microfone" (com o reconhecimento de fala) ou "avisos". Com pede, o iPhone pergunta (se ainda puder).
+    // Devolve granted, denied ou prompt, os nomes do navegador; falta: "fala" quando só o reconhecimento de fala foi recusado
+    @objc func permissao(_ call: CAPPluginCall) {
+        let pede = call.getBool("pede", false)
+        if call.getString("qual") == "avisos" {
+            let c = UNUserNotificationCenter.current()
+            let diz = { c.getNotificationSettings { s in
+                call.resolve(["estado": s.authorizationStatus == .notDetermined ? "prompt" : s.authorizationStatus == .denied ? "denied" : "granted"])
+            } }
+            if pede { c.requestAuthorization(options: [.alert, .sound, .badge]) { _, _ in diz() } } else { diz() }
+            return
+        }
+        if pede { Fala.pede { call.resolve($0) } } else { call.resolve(Fala.estado()) }
+    }
+
+    // ---- fala para texto (Fala, abaixo): o app usa como o SpeechRecognition do navegador (FalaNativa, em microfone.js)
+    var fala: Fala?
+    private var falaPedida = 0 // some se a pessoa saiu enquanto o iPhone perguntava
+
+    @objc func ouvir(_ call: CAPPluginCall) {
+        let id = call.getInt("id", 0), lang = call.getString("lang", "pt-BR")
+        DispatchQueue.main.async {
+            self.falaPedida = id
+            Fala.pede { e in
+                guard e["estado"] as? String == "granted" else {
+                    call.reject("microfone recusado", e["falta"] as? String == "fala" ? "service-not-allowed" : "not-allowed"); return
+                }
+                guard self.falaPedida == id else { call.resolve(); return }
+                self.fala?.cancela()
+                let f = Fala(id: id) { [weak self] d in self?.notifyListeners("voz", data: d) }
+                if let erro = f.comeca(lang) { self.fala = nil; call.reject("não deu para ouvir", erro) } else { self.fala = f; call.resolve() }
+            }
+        }
+    }
+
+    @objc func pararOuvir(_ call: CAPPluginCall) {
+        let id = call.getInt("id", 0), cancela = call.getBool("cancela", false)
+        DispatchQueue.main.async {
+            if self.falaPedida == id { self.falaPedida = 0 }
+            if let f = self.fala, f.id == id { if cancela { f.cancela() } else { f.para() } }
             call.resolve()
         }
     }
@@ -263,9 +321,11 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func biometriaDisponivel(_ call: CAPPluginCall) {
         let ctx = LAContext()
         let ok = ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: nil)
-        let dedo = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
+        var erro: NSError?
+        let dedo = ctx.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: &erro)
         let tipo = ctx.biometryType == .faceID ? "face" : (dedo ? "digital" : "")
-        call.resolve(["ok": ok, "dedo": dedo, "tipo": tipo])
+        // tem o leitor, mas a pessoa recusou o Face ID para o Cifrão: só os Ajustes resolvem
+        call.resolve(["ok": ok, "dedo": dedo, "tipo": tipo, "negado": !dedo && ctx.biometryType == .faceID && (erro as? LAError)?.code == .biometryNotAvailable])
     }
 
     // ícone da tela inicial: id vazio = o principal (AppIcon); outro = o conjunto Icone<Id> do Assets.xcassets
@@ -321,6 +381,133 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
     }
 }
 
+// MARK: - Fala para texto com o reconhecimento da Apple (o WebView do iPhone recusa o SpeechRecognition). Uma instância por fala, sempre na thread principal.
+// Conta ao app pelo evento "voz": inicio, som, texto (final ou não) e, por último, fim ou erro, com os nomes de erro do navegador. O som não é gravado.
+final class Fala {
+    let id: Int
+    private let sai: ([String: Any]) -> Void
+    private let motor = AVAudioEngine()
+    private let pedido = SFSpeechAudioBufferRecognitionRequest()
+    private var ouvido: SFSpeechRecognizer?
+    private var tarefa: SFSpeechRecognitionTask?
+    private var ult = "" // o que já foi entendido
+    private var viva = true
+    private var parando = false
+    private var espera: DispatchWorkItem?
+    private var somEm = 0.0 // só na thread do áudio
+    private var antes: (AVAudioSession.Category, AVAudioSession.Mode, AVAudioSession.CategoryOptions)?
+    private var vigias: [NSObjectProtocol] = []
+
+    init(id: Int, sai: @escaping ([String: Any]) -> Void) { self.id = id; self.sai = sai }
+
+    static func estado() -> [String: Any] {
+        let mic = AVAudioSession.sharedInstance().recordPermission, fala = SFSpeechRecognizer.authorizationStatus()
+        if mic == .denied { return ["estado": "denied"] }
+        if fala == .denied || fala == .restricted { return ["estado": "denied", "falta": "fala"] }
+        return ["estado": mic == .granted && fala == .authorized ? "granted" : "prompt"]
+    }
+
+    // pergunta o que falta: primeiro o microfone, depois o reconhecimento de fala; já respondido, o iPhone devolve na hora
+    static func pede(_ fim: @escaping ([String: Any]) -> Void) {
+        AVAudioSession.sharedInstance().requestRecordPermission { ok in
+            guard ok else { DispatchQueue.main.async { fim(estado()) }; return }
+            SFSpeechRecognizer.requestAuthorization { _ in DispatchQueue.main.async { fim(estado()) } }
+        }
+    }
+
+    // devolve o erro, ou nil se já está ouvindo
+    func comeca(_ lang: String) -> String? {
+        guard let o = SFSpeechRecognizer(locale: Locale(identifier: lang)) else { return "language-not-supported" }
+        guard o.isAvailable else { return "network" }
+        ouvido = o
+        let s = AVAudioSession.sharedInstance()
+        antes = (s.category, s.mode, s.categoryOptions)
+        do {
+            try s.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth])
+            try s.setActive(true)
+        } catch { solta(); return "audio-capture" }
+        let entrada = motor.inputNode, formato = entrada.outputFormat(forBus: 0)
+        guard formato.sampleRate > 0, formato.channelCount > 0 else { solta(); return "audio-capture" } // sem microfone livre: installTap derrubaria o app
+        pedido.shouldReportPartialResults = true
+        pedido.taskHint = .dictation
+        entrada.installTap(onBus: 0, bufferSize: 1024, format: formato) { [weak self] b, _ in self?.pedido.append(b); self?.mede(b) }
+        motor.prepare()
+        do { try motor.start() } catch { solta(); return "audio-capture" }
+        tarefa = o.recognitionTask(with: pedido) { [weak self] r, e in DispatchQueue.main.async { self?.chega(r, e) } }
+        // ligação, outro app no microfone ou fone que saiu: encerra com o que já ouviu
+        for n in [AVAudioSession.interruptionNotification, Notification.Name.AVAudioEngineConfigurationChange] {
+            vigias.append(NotificationCenter.default.addObserver(forName: n, object: n == AVAudioSession.interruptionNotification ? nil : motor, queue: .main) { [weak self] _ in self?.para() })
+        }
+        diz("inicio")
+        aguarda(7) // ninguém falou
+        return nil
+    }
+
+    // a pessoa tocou para encerrar, ficou em silêncio ou saiu do app: vale o que ela já falou
+    func para() {
+        guard viva, !parando else { return }
+        parando = true
+        motor.stop(); motor.inputNode.removeTap(onBus: 0); pedido.endAudio()
+        aguarda(2.5) // o texto final costuma vir antes
+    }
+
+    // saiu da tela: joga fora, sem mais avisos
+    func cancela() { guard viva else { return }; solta() }
+
+    // a Apple não encerra sozinha no silêncio (só depois de 1 minuto): quem encerra é este relógio
+    private func aguarda(_ s: Double) {
+        espera?.cancel()
+        let w = DispatchWorkItem { [weak self] in guard let f = self else { return }; if f.parando || f.ult.isEmpty { f.conclui("no-speech") } else { f.para() } }
+        espera = w; DispatchQueue.main.asyncAfter(deadline: .now() + s, execute: w)
+    }
+
+    private func chega(_ r: SFSpeechRecognitionResult?, _ e: Error?) {
+        guard viva else { return }
+        if let r = r {
+            let t = r.bestTranscription.formattedString
+            if !t.isEmpty && t != ult { ult = t; if !r.isFinal { texto(t, false) }; if !parando { aguarda(1.8) } }
+            if r.isFinal { conclui("no-speech"); return }
+        }
+        guard let e = e as NSError? else { return }
+        // 1110: não ouviu fala; 201: Siri e Ditado desligados no iPhone; o resto quase sempre é a internet
+        conclui(e.code == 1110 || parando ? "no-speech" : e.code == 201 ? "language-not-supported" : "network")
+    }
+
+    // com algo entendido, entrega; sem nada, diz o porquê
+    private func conclui(_ erro: String) {
+        guard viva else { return }
+        solta()
+        if ult.isEmpty { sai(["id": id, "tipo": "erro", "erro": erro]) } else { texto(ult, true); diz("fim") }
+    }
+
+    // fecha o microfone e devolve o som do app como estava
+    private func solta() {
+        viva = false
+        espera?.cancel()
+        vigias.forEach { NotificationCenter.default.removeObserver($0) }; vigias = []
+        if motor.isRunning { motor.stop() }
+        if tarefa != nil && !parando { motor.inputNode.removeTap(onBus: 0); pedido.endAudio() }
+        tarefa?.cancel(); tarefa = nil
+        guard let a = antes else { return }
+        let s = AVAudioSession.sharedInstance()
+        try? s.setActive(false, options: .notifyOthersOnDeactivation)
+        try? s.setCategory(a.0, mode: a.1, options: a.2)
+    }
+
+    // som alto o bastante para ser voz: as ondas da tela sobem
+    private func mede(_ b: AVAudioPCMBuffer) {
+        guard let p = b.floatChannelData?[0], b.frameLength > 0 else { return }
+        let agora = CACurrentMediaTime(); guard agora - somEm > 0.15 else { return }
+        var soma: Float = 0; for i in 0..<Int(b.frameLength) { soma += p[i] * p[i] }
+        guard sqrt(soma / Float(b.frameLength)) > 0.02 else { return }
+        somEm = agora
+        DispatchQueue.main.async { [weak self] in if let f = self, f.viva, !f.parando { f.diz("som") } }
+    }
+
+    private func diz(_ tipo: String) { sai(["id": id, "tipo": tipo]) }
+    private func texto(_ t: String, _ fim: Bool) { sai(["id": id, "tipo": "texto", "texto": t, "final": fim]) }
+}
+
 // MARK: - Siri, Atalhos e Spotlight: "Anotar gasto no Cifrão" e companhia abrem o app na tela certa (iOS 16 ou depois)
 
 @available(iOS 16.0, *)
@@ -362,29 +549,5 @@ struct CifraoAtalhos: AppShortcutsProvider {
         AppShortcut(intent: NovaEntradaIntent(), phrases: ["Anotar entrada no \(.applicationName)", "Nova entrada no \(.applicationName)"])
         AppShortcut(intent: InvestirIntent(), phrases: ["Investir no \(.applicationName)", "Registrar investimento no \(.applicationName)"])
         AppShortcut(intent: AssistenteIntent(), phrases: ["Abrir assistente do \(.applicationName)", "Falar com o \(.applicationName)"])
-    }
-}
-
-// MARK: - Siri e Atalhos: "Anotar gasto no Cifrão" abre o app no Novo gasto (mesmo caminho do atalho do ícone)
-@available(iOS 16.0, *)
-struct AnotarGastoIntent: AppIntent {
-    static var title: LocalizedStringResource = "Anotar gasto"
-    static var description = IntentDescription("Abre o Cifrão no formulário de novo gasto.")
-    static var openAppWhenRun = true
-
-    @MainActor
-    func perform() async throws -> some IntentResult {
-        Nativo.atalho("gasto")
-        return .result()
-    }
-}
-
-@available(iOS 16.0, *)
-struct CifraoAtalhos: AppShortcutsProvider {
-    static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: AnotarGastoIntent(),
-                    phrases: ["Anotar gasto no \(.applicationName)", "Novo gasto no \(.applicationName)"],
-                    shortTitle: "Anotar gasto",
-                    systemImageName: "plus.circle.fill")
     }
 }

@@ -5,9 +5,12 @@
 'use strict';
 const IDIOMAS = [['pt', 'Português (Brasil)'], ['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['nl', 'Nederlands'],
   ['ru', 'Русский'], ['zh', '中文 (简体)'], ['ja', '日本語'], ['ko', '한국어'], ['hi', 'हिन्दी'], ['ar', 'العربية']]
-  .filter((x) => ['pt', 'en', 'es'].includes(x[0])); // shortcut: só os idiomas já traduzidos aparecem; incluir o código quando o assets/i18n/<código>.json ficar pronto
+  .filter((x) => ['pt', 'en', 'es', 'fr'].includes(x[0])); // shortcut: só os idiomas já traduzidos aparecem; incluir o código quando o assets/i18n/<código>.json ficar pronto
 const OLA = { pt: 'Olá', en: 'Hello', es: 'Hola', fr: 'Bonjour', de: 'Hallo', it: 'Ciao', nl: 'Hallo', ru: 'Привет', zh: '你好', ja: 'こんにちは', ko: '안녕하세요', hi: 'नमस्ते', ar: 'مرحبًا' };
 const idiomaAtual = () => { try { const v = localStorage.getItem('fp:idioma'); return IDIOMAS.some((x) => x[0] === v) ? v : 'pt'; } catch (e) { return 'pt'; } };
+// O nome da marca em cada idioma. Fora do português ninguém digita nem procura "ã": vai sem o til, no texto e no logo (classe .marca-til).
+// Para dar outro nome a um país, ponha aqui o código dele (ex.: es: 'Cifra'); o logo desenhado só conhece a palavra com e sem til.
+const MARCA_LOCAL = { pt: 'Cifrão' }; const marcaLocal = (cod) => MARCA_LOCAL[cod || idiomaAtual()] || 'Cifrao';
 const idiomaNome = (cod, em) => { try { return new Intl.DisplayNames([em || idiomaAtual()], { type: 'language' }).of(cod === 'zh' ? 'zh-Hans' : cod === 'pt' ? 'pt-BR' : cod); } catch (e) { return cod; } };
 function trocarIdioma(cod) {
   if (!IDIOMAS.some((x) => x[0] === cod) || cod === idiomaAtual()) return;
@@ -17,32 +20,48 @@ function trocarIdioma(cod) {
 (function () {
   const cod = idiomaAtual(); const h = document.documentElement;
   h.lang = cod === 'pt' ? 'pt-BR' : cod; if (cod === 'ar') h.dir = 'rtl';
+  window.trd = (t) => t; // em português, ou enquanto o dicionário não chega
   if (cod === 'pt') return;
-  const V = '20261225i';
+  const V = '20261226b';
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const re = new RegExp('R\\$\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
   const reData = new RegExp('^(em )?(' + MES.join('|') + ') de (\\d{4})$', 'i');
   const fmtMes = new Intl.DateTimeFormat(cod, { month: 'long' });
-  let D = null; let W = new Map(); let WF = new Map();
-  const mesTr = (v) => { const mi = MES.indexOf(v.toLowerCase()); return mi >= 0 ? fmtMes.format(new Date(2024, mi, 1)) : null; };
+  const marca = marcaLocal(cod); let D = null; let W = new Map(); let WF = new Map(); let WX = []; const lido = new Map(); // lido: textos já procurados (a tela é redesenhada inteira a cada toque)
+  const mesTr = (v) => { const mi = MES.indexOf(v.toLowerCase()); if (mi < 0) return null; const m = fmtMes.format(new Date(2024, mi, 1)); return v[0] === v[0].toLowerCase() ? m : m[0].toUpperCase() + m.slice(1); };
   // valor que entra no lugar de {n}: mês vai para o idioma; texto tenta a própria tradução; número fica como está
-  const valor = (v, prof) => { const m = mesTr(v); if (m) return m; if (prof < 2 && /[A-Za-zÀ-ú]{2}/.test(v)) { const t = busca(v, prof + 1); if (t) return t; } return v; };
-  const busca = (s, prof) => {
+  const MIL = { en: ['K', 'M'], es: ['mil', 'M'], fr: ['k', 'M'], de: ['Tsd.', 'Mio.'], it: ['mila', 'mln'] }[cod];
+  const valor = (v, prof) => { if (MIL && /^R\$.* (mil|mi)$/.test(v)) return v.replace(/ mil$/, cod === 'en' ? MIL[0] : ' ' + MIL[0]).replace(/ mi$/, cod === 'en' ? MIL[1] : ' ' + MIL[1]); const m = mesTr(v); if (m) return m; if (prof < 2 && /[A-Za-zÀ-ú]{2}/.test(v)) { const t = busca(v, prof + 1); if (t) return t; } return v; };
+  // datas escritas pelo app: "21 de dezembro de 2026", "21 de dez. de 2026", "25 de dezembro", "Sex. 25 de dez" (o jeito de cada idioma vem do Intl)
+  const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], reDia = /^(?:(dom|seg|ter|qua|qui|sex|sáb)[\p{L}-]*[.,]*\s+)?(\d{1,2}) de (\p{L}{3,9})\.?(?: de (\d{4}))?$/iu;
+  const dataTr = (s) => { const c = s.match(/^(\p{L}{3})\.? (?:de )?(\d{4})$/u), ci = c ? MES.findIndex((n) => n.startsWith(c[1].toLowerCase())) : -1; // "Mai 2029"
+    if (ci >= 0) { const t = new Intl.DateTimeFormat(cod, { month: 'short', year: 'numeric' }).format(new Date(+c[2], ci, 1)); return c[1][0] === c[1][0].toUpperCase() ? t[0].toUpperCase() + t.slice(1) : t; }
+    const x = s.match(reDia); if (!x) return null; const nm = x[3].toLowerCase(), mi = MES.findIndex((n) => n === nm || (nm.length === 3 && n.startsWith(nm))); if (mi < 0) return null;
+    const w = x[1] ? DIAS.indexOf(x[1].toLowerCase()) : -1; let a = +x[4] || 2024; if (w >= 0) while (new Date(a, mi, +x[2]).getDay() !== w && a < 2060) a++; // sem o ano, acha um em que o dia da semana bate
+    const t = new Intl.DateTimeFormat(cod, { day: 'numeric', month: nm.length === 3 ? 'short' : 'long', ...(x[4] ? { year: 'numeric' } : {}), ...(w >= 0 ? { weekday: 'short' } : {}) }).format(new Date(a, mi, +x[2])); return w >= 0 ? t[0].toUpperCase() + t.slice(1) : t; };
+  const so1 = (w) => w.toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '');
+  const busca = (s, prof) => { const so = mesTr(s) || dataTr(s); if (so) return so;
     const vals = []; const k = s.replace(re, (m) => { vals.push(m); return '{' + (vals.length - 1) + '}'; });
-    const dt = s.match(reData); if (dt) return `${dt[1] ? { es: 'en ', en: 'in ' }[cod] || '' : ''}${mesTr(dt[2])}${cod === 'es' ? ' de ' : ' '}${dt[3]}`; // "junho de 2027", "em junho de 2027"
-    const tr = D.get(k); if (tr != null) return tr.replace(/\{(\d+)\}/g, (_, i) => valor(vals[+i] || '', 9));
+    const dt = s.match(reData); if (dt) return `${dt[1] ? { es: 'en ', en: 'in ', fr: 'en ', de: 'im ', it: 'a ' }[cod] || '' : ''}${mesTr(dt[2])}${cod === 'es' ? ' de ' : ' '}${dt[3]}`; // "junho de 2027", "em junho de 2027"
+    const tr = D.get(k) || (vals.length && !/\p{L}/u.test(k) ? k : null); if (tr != null) { const o = tr.replace(/\{(\d+)\}/g, (_, i) => valor(vals[+i] || '', 9)); return o === s && tr === k ? null : o; } // "janeiro: R$ 10" não tem palavra: só o mês muda
     // moldes com partes variáveis (nomes, frases montadas): achados pela primeira ou pela última palavra
-    const pal = s.split(' '); const cs = (W.get(pal[0].toLowerCase()) || []).concat(WF.get(pal[pal.length - 1].toLowerCase()) || []);
-    for (const [rx, t] of cs) { const m = s.match(rx); if (m) return t.replace(/\{(\d+)\}/g, (_, i) => valor(m[+i + 1] || '', prof)); }
+    const pal = s.split(' '); const cs = (W.get(so1(pal[0])) || []).concat(WF.get(so1(pal[pal.length - 1])) || [], WX);
+    for (const [rx, t, lit] of cs) { const m = s.includes(lit) && s.match(rx); if (m) return t.replace(/\{(\d+)\}/g, (_, i) => valor(m[+i + 1] || '', prof)); }
     const p = s.match(/^([\s·,:.!?—–-]*)(.*?)([\s·,:.!?—–-]*)$/); if (p && (p[1] || p[3]) && p[2].length > 1 && prof < 3) { const t = busca(p[2], prof + 1); if (t) return p[1] + t + p[3]; }
-    return null;
+    return /cifrão/i.test(s) ? s.replace(/Cifrão/g, marca).replace(/CIFRÃO/g, marca.toUpperCase()) : null; // nome próprio dentro de um texto que não está no dicionário
   };
   const traduz = (t) => {
     const s = t.replace(/\s+/g, ' ').trim(); if (s.length < 2 || !D) return null;
-    const out = busca(s, 0); if (out == null || out === s) return null;
+    let out = lido.get(s); if (out === undefined) { out = busca(s, 0); if (lido.size > 4000) lido.clear(); lido.set(s, out); } if (out == null || out === s) return null;
     return t.match(/^\s*/)[0] + out + t.match(/\s*$/)[0];
   };
   window.trd = (t) => traduz(t) || t; // texto digitado letra a letra: já sai no idioma escolhido
+  // o que aparece fora da página também sai no idioma: imagens desenhadas (canvas), a folha de compartilhar, o que é copiado e o "tem certeza?".
+  // As mensagens de WhatsApp para o consultor seguem em português de propósito: é ele quem lê.
+  const embrulha = (o, k, f) => { const a = o && o[k]; if (typeof a === 'function') try { o[k] = function (...v) { return a.apply(this, f(v)); }; } catch (e) { /* o navegador não deixa trocar */ } };
+  const C2 = window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype; ['fillText', 'strokeText', 'measureText'].forEach((k) => embrulha(C2, k, ([t, ...v]) => [traduz(String(t)) || t, ...v]));
+  embrulha(navigator, 'share', ([d, ...v]) => [d ? { ...d, ...(d.title ? { title: trd(d.title) } : {}), ...(d.text ? { text: trd(d.text) } : {}) } : d, ...v]);
+  embrulha(navigator.clipboard, 'writeText', ([t]) => [trd(String(t))]); embrulha(window, 'confirm', ([t]) => [trd(String(t))]);
   const pula = (el) => !el || el.closest('script, style, [translate="no"], textarea, input');
   const texto = (n) => { if (pula(n.parentElement)) return; const t = traduz(n.nodeValue); if (t != null && t !== n.nodeValue) n.nodeValue = t; };
   const ATR = ['aria-label', 'placeholder', 'title'];
@@ -61,19 +80,21 @@ function trocarIdioma(cod) {
   };
   // dicionário guardado no aparelho: a tela já abre traduzida; a cópia nova chega da rede e fica para a próxima vez
   const chave = `fp:i18n:${cod}:${V}`;
-  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\\/]/g, '\\$&');
   const monta = (pt, tr) => {
-    D = new Map(); W = new Map(); WF = new Map();
-    pt.forEach((p, i) => { const t = tr[i]; if (!t || t === p) return; D.set(p, t); if (!/\{\d+\}/.test(p)) return;
-      const partes = p.split(/\{\d+\}/); const rx = new RegExp('^' + partes.map(esc).join('(.+?)') + '$');
-      const ini = partes[0].trim().split(' ')[0].toLowerCase(); const fim = partes[partes.length - 1].trim().split(' ').pop().toLowerCase();
-      if (ini) (W.get(ini) || W.set(ini, []).get(ini)).push([rx, t]); else if (fim) (WF.get(fim) || WF.set(fim, []).get(fim)).push([rx, t]); });
+    D = new Map(); W = new Map(); WF = new Map(); WX = []; lido.clear(); const fixo = pt.map((p) => p.replace(/\{\d+\}/g, '').length);
+    pt.map((_, i) => i).sort((a, b) => fixo[b] - fixo[a]).forEach((i) => { const p = pt[i], t = (tr[i] || '').replace(/Cifrão/g, marca); // o molde com mais texto fixo vem antes
+      const molde = /\{\d+\}/.test(p); if (!t || (t === p && !molde)) return; D.set(p, t); if (!molde) return; // molde igual nos dois idiomas ainda serve: o mês ou o nome dentro dele muda
+      const partes = p.split(/\{\d+\}/); const rx = new RegExp('^' + partes.reduce((a, b, j) => a + (j && ((/[\p{L}\d]$/u.test(partes[j - 1]) && /^([.,:;!?)]|$)/.test(b)) || (j === 1 && !partes[0] && /^\p{L}/u.test(b))) ? '(.*?)' : j ? '(.+?)' : '') + esc(b), '') + '$', 'u'); // pedaço colado na palavra pode vir vazio ("quiser{0}.", "{0}você está…")
+      const lit = partes.reduce((a, b) => (b.length > a.length ? b : a)); // o maior pedaço fixo: descarta na hora quem não combina
+      const ini = so1(partes[0].trim().split(' ')[0]); const fim = so1(partes[partes.length - 1].trim().split(' ').pop());
+      if (ini) (W.get(ini) || W.set(ini, []).get(ini)).push([rx, t, lit]); else if (fim) (WF.get(fim) || WF.set(fim, []).get(fim)).push([rx, t, lit]); else if (/\p{L}{3}/u.test(partes.join(' '))) WX.push([rx, t, lit]); });
   };
   try { const c = JSON.parse(localStorage.getItem(chave) || 'null'); if (c) monta(c[0], c[1]); } catch (e) { /* ignora */ }
   const pronto = () => (document.body ? liga() : document.addEventListener('DOMContentLoaded', liga));
   if (D) pronto();
   Promise.all(['pt', cod].map((c) => fetch(`assets/i18n/${c}.json?v=${V}`).then((r) => r.json()))).then(([pt, tr]) => {
-    const tinha = !!D; monta(pt, tr); try { localStorage.setItem(chave, JSON.stringify([pt, tr])); } catch (e) { /* ignora */ }
-    if (!tinha) pronto();
+    const tinha = !!D; monta(pt, tr); try { Object.keys(localStorage).forEach((k) => { if (k.startsWith('fp:i18n:') && k !== chave) localStorage.removeItem(k); }); localStorage.setItem(chave, JSON.stringify([pt, tr])); } catch (e) { /* ignora */ }
+    if (!tinha) { pronto(); try { if (S.screen === 'app') render(); } catch (e) { /* o app ainda não abriu */ } } // o que se traduz inteiro ao desenhar (o título do Início) precisa do dicionário
   }).catch(() => { /* sem dicionário, fica em português */ });
 })();

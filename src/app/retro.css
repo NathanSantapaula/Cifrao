@@ -1,0 +1,58 @@
+/* Retrospectivas (retro.js e retro-cenas.js): a tela é um canvas; aqui ficam o texto, os controles e a entrada das palavras */
+.bas-wr.rv { --rv-sat: env(safe-area-inset-top, 0px); position: fixed; inset: 0; z-index: 90; overflow: hidden; color: #fff; background: #050a36; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.rv-tr, .rv-fr { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.rv-fr { z-index: 4; }
+/* grão de cinema: quebra as faixas do degradê */
+.rv-grao { position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: .1; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23g)'/%3E%3C/svg%3E"); }
+.rv-cif { position: absolute; left: 0; top: 0; z-index: 3; width: 120px; height: 120px; pointer-events: none; opacity: 0; transform-origin: 60px 112px; will-change: transform; --cif-body: #fff; --cif-eyes: #06122a; }
+.rv-cif .cifrao, .rv-cif .cifrao > svg { display: block; width: 100%; height: 100%; } .rv-cif .cifrao > svg { overflow: visible; }
+
+.rv-bar { position: absolute; z-index: 6; top: calc(10px + env(safe-area-inset-top, 0px)); left: 14px; right: 14px; display: flex; gap: 4px; }
+.rv-bar span { flex: 1; height: 3px; border-radius: 3px; overflow: hidden; background: rgba(255, 255, 255, .3); } .rv-bar i { display: block; height: 100%; border-radius: 3px; background: #fff; transform: scaleX(0); transform-origin: left; }
+.rv-ctl { position: absolute; z-index: 7; top: calc(17px + env(safe-area-inset-top, 0px)); right: 6px; display: flex; }
+.rv-ctl button { width: 44px; height: 44px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; filter: drop-shadow(0 1px 5px rgba(5, 10, 60, .45)); } .rv-ctl button:active { opacity: .6; }
+.rv-ctl svg { width: 23px; height: 23px; } .rv-ctl .corta, .rv-ctl .on .liga { display: none; } .rv-ctl .on .corta { display: block; }
+.rv-so { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); border: 0; padding: 0; } .rv-so:focus-visible { z-index: 9; left: 16px; bottom: 24px; width: auto; height: 44px; padding: 0 18px; clip-path: none; border-radius: 22px; color: #0a1150; background: #fff; }
+.rv-ctl button:focus-visible, .rv-bt:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* o texto: um número (ou uma frase) que ocupa a largura, e uma linha de contexto */
+.rv-t { position: absolute; inset: 0; z-index: 2; display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; padding: calc(84px + env(safe-area-inset-top, 0px)) 24px calc(46px + env(safe-area-inset-bottom, 0px)); pointer-events: none; opacity: 0; transition: opacity .3s ease; }
+.rv-t.on { opacity: 1; z-index: 5; transition: opacity .3s .15s ease; } .rv-t.baixo { justify-content: flex-end; }
+.rv-t > *, .rv-vao > * { margin: 0; max-width: 100%; }
+.rv-k { font-size: 18px; font-weight: 650; letter-spacing: -.01em; opacity: .9; }
+.rv-n { display: inline-block; font-size: 72px; font-weight: 800; line-height: 1.02; letter-spacing: -.045em; white-space: nowrap; font-variant-numeric: tabular-nums; } .rv-n i { margin-right: .14em; font-size: .46em; font-style: normal; font-weight: 750; letter-spacing: -.02em; vertical-align: .62em; }
+.rv-n[data-f="pct"] { margin-left: -.03em; line-height: .95; }
+.rv-h { font-size: 34px; font-weight: 800; line-height: 1.06; letter-spacing: -.035em; text-wrap: balance; } .rv-h.g { font-size: clamp(36px, 11.4vw, 50px); }
+.rv-h.gg { display: inline-block; font-size: 60px; line-height: 1.04; white-space: nowrap; letter-spacing: -.045em; }
+.rv-p { padding-top: 8px; font-size: 19px; font-weight: 550; line-height: 1.34; letter-spacing: -.012em; text-wrap: pretty; color: rgba(255, 255, 255, .92); } .rv-p b { font-weight: 800; color: #fff; }
+.rv-t.baixo .rv-h, .rv-t.baixo .rv-n, .rv-t.baixo .rv-p, .rv-t.alto .rv-p { text-shadow: 0 1px 18px rgba(4, 8, 60, .28); }
+/* cada linha sobe de dentro da própria máscara */
+.rv-l { display: block; overflow: clip; overflow-clip-margin: .16em; } .rv-l > span { display: block; }
+.rv-t > .gg { max-width: none; } .rv-h.gg .rv-l > span { display: inline-block; }
+/* a porta: o texto fica dentro da luz do vão */
+.rv-vao { position: absolute; left: 11%; width: 68%; top: 29%; box-sizing: border-box; padding: 0 12px 0 14px; color: #14206e; } .rv-vao .rv-p { color: #2c3a8e; font-size: 17px; } .rv-t.porta .pe { margin-top: auto; }
+/* a maré: texto no alto quando a água está baixa, dentro dela quando está alta (o motor não mede: a parte de baixo é sempre escura) */
+.rv-t.mar { justify-content: center; padding-bottom: 12vh; } .rv-t.mar.topo { justify-content: flex-start; } .rv-t.mar.fundo { justify-content: flex-end; padding-bottom: calc(46px + env(safe-area-inset-bottom, 0px)); } .rv-t.mar .rv-k, .rv-t.mar .rv-n, .rv-t.mar .rv-p { text-shadow: 0 2px 22px rgba(30, 10, 90, .5); }
+.rv-eti { position: absolute; font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 10px rgba(4, 8, 50, .6); } .rv-eti b { font-weight: 800; }
+.rv-t[data-k="onde"] { color: #1a1650; } .rv-t[data-k="onde"] .rv-h.g { max-width: 58%; } .rv-t[data-k="onde"] .rv-p { max-width: 60%; color: #3a2c5e; text-shadow: none; } .rv-t[data-k="onde"] .rv-p b { color: inherit; }
+.rv-t[data-k="onde"] .rv-eti { color: #fff; }  .rv-t[data-k="onde"] .rv-eti { right: 20px; text-align: right; } .rv-t[data-k="onde"] .e0 { bottom: calc(5% + 24px); } .rv-t[data-k="onde"] .e1 { bottom: 5%; }
+.rv-t[data-k="pesa"] .rv-eti { bottom: 9.5%; width: 40%; text-align: center; } .rv-t[data-k="pesa"] .g0 { left: 4%; opacity: .8; } .rv-t[data-k="pesa"] .g1 { right: 4%; }
+.rv-t.centro { align-items: center; text-align: center; } .rv-p .sobe { color: #8cf7b8; }
+/* a outra versão: nome e valor na nascente de cada rio, e os quatro números do fim */
+.rv-eti.f { left: 24px; width: 42%; font-size: 15px; line-height: 1.24; } .rv-eti.f .rv-l > span { overflow: hidden; text-overflow: ellipsis; } .rv-eti.f b { display: block; font-size: 21px; letter-spacing: -.03em; }
+.rv-qua { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 20px; width: 100%; padding-top: 14px; } .rv-qua small { display: block; font-size: 15px; font-weight: 600; opacity: .8; } .rv-qua b { display: block; font-size: 27px; font-weight: 800; line-height: 1.12; letter-spacing: -.04em; white-space: nowrap; }
+.rv-bts { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; padding-top: 18px; pointer-events: auto; } .rv-t.alto .rv-bts { margin-top: auto; }
+.rv-t:not(.on) .rv-bts { pointer-events: none; }
+.rv-bt { flex: 1 1 40%; min-height: 50px; padding: 0 16px; border: 0; border-radius: 25px; font: inherit; font-size: 16px; font-weight: 700; letter-spacing: -.01em; color: #fff; background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .34), inset 0 0 0 1px rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(14px) saturate(1.5); backdrop-filter: blur(14px) saturate(1.5); cursor: pointer; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); }
+.rv-bt.p { flex-basis: 100%; min-height: 56px; border-radius: 28px; font-size: 18px; color: #0c1a8c; background: #fff; box-shadow: 0 12px 30px -10px rgba(4, 8, 60, .6); display: inline-flex; align-items: center; justify-content: center; gap: 10px; } .rv-bt.p svg { width: 20px; height: 20px; } .rv-bt:active { transform: scale(.97); }
+.rv-t.alto .rv-bt, .rv-t.alto .rv-bt.p { flex: 1 1 40%; }
+@media (prefers-reduced-motion: no-preference) {
+  .rv-t .rv-l > span { transform: translateY(112%); } .rv-t.on .rv-l > span, .rv-t.foi .rv-l > span { transform: none; } .rv-t.on .rv-l > span { transition: transform .8s calc(var(--k, 0) * 90ms + .25s) cubic-bezier(.16, 1, .3, 1); }
+  .rv-t .rv-bts { opacity: 0; transform: translateY(16px); } .rv-t.on .rv-bts { opacity: 1; transform: none; transition: opacity .5s 1.3s ease, transform .7s 1.3s cubic-bezier(.16, 1, .3, 1); }
+}
+@media (prefers-reduced-motion: reduce) { .rv-t, .rv-t.on, .rv-bt { transition: none; } }
+@media (prefers-reduced-transparency: reduce) { .rv-bt:not(.p) { -webkit-backdrop-filter: none; backdrop-filter: none; background: #2f45d8; } }
+@media (max-height: 720px) { .rv-qua { gap: 5px 18px; padding-top: 8px; } .rv-qua b { font-size: 23px; } .rv-eti.f b { font-size: 18px; }  .rv-t { padding-top: calc(72px + env(safe-area-inset-top, 0px)); padding-bottom: calc(26px + env(safe-area-inset-bottom, 0px)); } .rv-h { font-size: 29px; } .rv-p { padding-top: 5px; font-size: 17px; } .rv-k { font-size: 16.500px; } .rv-bts { padding-top: 12px; gap: 8px; } .rv-bt { min-height: 46px; font-size: 15px; } .rv-bt.p { min-height: 50px; font-size: 17px; } }
+/* no computador, o App já fica numa moldura de celular */
+/* o postal na tela Resumo do mês */
+.rv-postal { width: 100%; max-width: 420px; margin: 0 auto 14px; aspect-ratio: 4 / 5; border-radius: 24px; overflow: hidden; background: linear-gradient(180deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5)); box-shadow: 0 24px 50px -24px rgba(6, 12, 80, .7); } .rv-postal canvas { display: block; width: 100%; height: 100%; }

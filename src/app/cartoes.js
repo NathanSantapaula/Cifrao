@@ -13,7 +13,7 @@ const CCR_ANTIGO = { black: ['mate', '#101114', 'simbolo'], metal: ['aco', '#BFC
   fosco: ['mate', '#101114', 'liso'], ouro: ['aco', '#C9A255', 'liso'], platina: ['aco', '#ECEEF2', 'liso'], aurora: ['perola', '#3B3F47', 'simbolo'] };
 // usado também na tela do Open Finance (importar.js)
 const CC_CHIP = '<svg class="bas-cr-chip" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 9.5h12M0 20.5h12M28 9.5h12M28 20.5h12M20 0v6M20 24v6M12 6h16v18H12z"/></svg>';
-const CCR_GUARDA = 'cifrao-cartoes-5'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
+const CCR_GUARDA = 'cifrao-cartoes-7'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
 const CCR = { img: new Map(), logo: new Map(), fila: [], roda: false, aba: 'prontos' };
 
 const ccrRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -73,6 +73,7 @@ function ccrMarca(x, m, sigla, cx, cy, w, h, cor) {
   const e = Math.min(w / m.naturalWidth, h / m.naturalHeight), lw = Math.max(1, Math.round(m.naturalWidth * e)), lh = Math.max(1, Math.round(m.naturalHeight * e));
   const t = ccrTela(lw, lh), y = t.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(m, 0, 0, lw, lh); y.globalCompositeOperation = 'source-in'; y.fillStyle = cor; y.fillRect(0, 0, lw, lh); x.drawImage(t, cx - lw / 2, cy - lh / 2);
 }
+// (o símbolo do banco em relevo foi escolhido pelo Nathan em 25/12/2026: não trocar por verniz nem por letra gigante)
 // a arte em alturas: branco = para cima, preto = gravado; cinza médio = a superfície
 function ccrArte(st, W, H, logo, sigla) {
   const c = ccrTela(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#808080'; x.fillRect(0, 0, W, H); const u = W / 880;
@@ -83,7 +84,7 @@ function ccrArte(st, W, H, logo, sigla) {
   else if (st.a === 'cedula') { // rosácea de papel-moeda
     x.lineWidth = 1.15 * u; x.strokeStyle = '#505050';
     [[.8, .5, 250, 34, 9, .2], [.8, .5, 128, 22, 12, .24]].forEach(([cx, cy, R, n, p, amp]) => { for (let j = 0; j < n; j++) { x.beginPath(); for (let k = 0; k <= 240; k++) { const t = k / 240 * Math.PI * 2, r = R * u * (.74 + amp * Math.cos(p * t + j / n * Math.PI * 2)); x[k ? 'lineTo' : 'moveTo'](W * cx + Math.cos(t) * r, H * cy + Math.sin(t) * r); } x.stroke(); } });
-    x.strokeStyle = '#606060'; for (let j = 0; j < 9; j++) { x.beginPath(); for (let k = 0; k <= 200; k++) { const z = k / 200 * W; x[k ? 'lineTo' : 'moveTo'](z, H * .5 + Math.sin(z / W * Math.PI * 7 + j * .35) * (34 + j * 5) * u); } x.stroke(); } }
+    x.strokeStyle = '#606060'; for (let j = 0; j < 9; j++) { x.beginPath(); for (let k = 0; k <= 200; k++) { const z = W * (.3 + k / 200 * .7); x[k ? 'lineTo' : 'moveTo'](z, H * .5 + Math.sin(z / W * Math.PI * 7 + j * .35) * (34 + j * 5) * u); } x.stroke(); } }
   else if (st.a === 'cifrao') { x.save(); const e = H * 1.02 / 1000; x.translate(W * .735 - 500 * e, H * .53 - 510 * e); x.scale(e, e); const F = window.Cifrao && Cifrao.contorno; if (F) { x.fillStyle = '#c8c8c8'; x.fill(new Path2D(F.d)); const o = F.olho; x.fillStyle = '#585858'; [[o[0], o[1]], [o[2], o[3]]].forEach(([a, b]) => { x.beginPath(); x.ellipse(a, b, 27, 47, (o[4] || 0) * Math.PI / 180, 0, 7); x.fill(); }); } x.restore(); }
   else if (st.a === 'ceu') { const C = BAS_CEU[2], px = (p) => [W * .5 + p[0] / 100 * W * .44, H * .06 + p[1] / 100 * H * .88], R = ccrSorte(71);
     for (let i = 0; i < 150; i++) { x.fillStyle = `rgba(230,230,230,${.25 + R() * .5})`; x.beginPath(); x.arc(R() * W, R() * H, (.7 + R() * 1.5) * u, 0, 7); x.fill(); }

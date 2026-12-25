@@ -1226,7 +1226,7 @@ textarea.nota { width: 100%; min-height: 110px; padding: 12px 14px; border-radiu
 
 /* ---------- Marca Cifrão (v3.4) ---------- */
 .marca { display: inline-flex; flex-direction: column; align-items: flex-start; gap: 7px; color: var(--ink); line-height: 1; }
-.marca-w { display: block; height: 25px; width: auto; }
+.marca-w { display: block; height: 25px; width: auto; } html:not([lang^="pt"]) .marca-til { display: none; } /* fora do português o nome vai sem o til (MARCA_LOCAL, i18n.js) */
 .marca-s { font-size: 9.5px; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: var(--ink-2); padding-left: 1px; white-space: nowrap; }
 .brand { padding: 4px 12px 26px; }
 
@@ -4074,19 +4074,6 @@ html[data-facil] :is(small, .bas-pv2-q, .cap) { color: var(--ink); opacity: .82;
 .bas-varia small { font-size: 12.5px; color: var(--ink-2); } .bas-varia .bas-cf-sw { transform: scale(.82); transform-origin: right center; }
 .ni-wa { display: inline-flex; align-items: center; gap: 5px; } .ni-wa svg, .bas-av3-oi.wa svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .bas-av3-oi.wa { text-decoration: none; color: inherit; }
-.bas-wr.sem .bas-rt-cif { display: none; } .bas-wr.sem .rt-c .bas-sn-bt { margin-top: 18px; }
-/* Fechamento da semana: abertura centrada com os 7 dias em barras de luz */
-.sm-abre { display: grid; justify-items: center; text-align: center; gap: 10px; width: 100%; margin: auto 0; }
-.bas-wr.sem .bas-wr-s[data-k="abre"] .rt-c { justify-content: center; }
-.sm-t { margin: 6px 0 0; font-size: clamp(44px, 13vw, 64px); font-weight: 800; letter-spacing: -.035em; line-height: 1; color: #fff; }
-.sm-d { margin: 0; font-size: 16px; color: rgba(225, 232, 255, .72); }
-.sm-dias { display: grid; grid-template-columns: repeat(7, 1fr); gap: 10px; width: min(320px, 86%); height: 150px; margin: 22px 0 8px; align-items: end; }
-.sm-dias span { display: grid; grid-template-rows: 1fr auto; justify-items: center; gap: 8px; height: 100%; }
-.sm-dias i { align-self: end; width: 100%; max-width: 26px; height: calc(var(--h) * 100%); border-radius: 9px; background: linear-gradient(180deg, #fff, #1c3cf0); box-shadow: 0 0 18px rgba(80, 120, 255, .65); transform-origin: bottom; }
-.sm-dias b { font-size: 12px; font-weight: 650; color: rgba(225, 232, 255, .6); }
-.sm-s { margin: 6px 0 0; font-size: 20px; font-weight: 650; color: #fff; }
-@media (prefers-reduced-motion: no-preference) { .bas-wr-s.on .sm-dias i { animation: sm-sobe .7s calc(var(--k) * 70ms + .2s) cubic-bezier(.2, .9, .25, 1) both; } }
-@keyframes sm-sobe { from { transform: scaleY(0); opacity: 0; } }
 /* tela do código no iPhone: sem rolar de lado, sem o puxão elástico mostrando o que está atrás, rodapé some com o teclado */
 .mfa-tela { overflow-x: hidden; overflow-y: auto; overscroll-behavior: none; -webkit-overflow-scrolling: touch; }
 html:has(.mfa-tela), body:has(.mfa-tela) { background: #02040f; overflow: hidden; overscroll-behavior: none; }

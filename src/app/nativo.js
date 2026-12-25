@@ -92,7 +92,7 @@ function nativoLembretes() {
     if (n) itens.push({ id: `contas-${ano}-${d.getMonth()}`, quando: d.getTime(), titulo: 'Contas do mês', corpo: n === 1 ? 'Você tem 1 conta para pagar este mês.' : `Você tem ${n} contas para pagar este mês.` });
   }
   const j = JSON.stringify(itens); if (j === nativoLembUlt) return; nativoLembUlt = j;
-  P.lembretes({ itens }).catch(() => {});
+  P.lembretes({ itens: itens.map((i) => ({ ...i, titulo: trd(i.titulo), corpo: trd(i.corpo) })) }).catch(() => {});
   // o iPhone não mostra o lembrete com o app aberto: nessa hora ele chega no alto do App
   clearTimeout(nativoLembT); const p = itens[0]; if (!p || !nativoIos() || p.quando - Date.now() > 864e5) return;
   nativoLembT = setTimeout(() => { if (Date.now() - p.quando < 60e3 && !document.hidden && modoBasico() && S.screen === 'app') chegaAviso({ titulo: p.titulo, texto: p.corpo, grupo: 'lembrete', cena: 'agenda', ir: () => nativoAbrir('contas') }); }, p.quando - Date.now());

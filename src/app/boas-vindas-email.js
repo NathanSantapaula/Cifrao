@@ -41,7 +41,7 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
           ${linha('bvm-s', '<input name="password" type="password" enterkeyhint="go" placeholder="Sua senha" aria-label="Senha">', `<i class="bvm-ok" aria-hidden="true">${I.check}</i><button type="button" class="bvm-ver"></button>`)}</div>
         <div class="bvm-cod"><p></p>${mfaOtp('', 'codigo')}<div class="bvm-re" role="status"></div></div>${tela ? `
         <div class="bvm-pa"><button type="button" class="bvm-li bvm-mt bvm-se" aria-haspopup="listbox" aria-expanded="false" aria-label="País onde você mora"><b class="bd" translate="no"></b><span></span>${I.chev}</button>
-          <div class="bvm-id" role="radiogroup" aria-label="Idioma do app" translate="no"><i aria-hidden="true" data-lente-fora></i>${IDIOMAS.map(([c, n]) => `<button type="button" role="radio" data-id="${c}">${esc(n.replace(/ \(.*/, ''))}</button>`).join('')}</div></div>
+          <div class="bvm-id" role="radiogroup" aria-label="Idioma do app" translate="no" style="--n:${IDIOMAS.length}"><i aria-hidden="true" data-lente-fora></i>${IDIOMAS.map(([c, n]) => `<button type="button" role="radio" data-id="${c}" aria-label="${esc(n)}">${c.toUpperCase()}</button>`).join('')}</div></div>
         <div class="bvm-fo"><div class="bvm-fl"><button type="button" class="bvm-li bvm-mt bvm-se" aria-haspopup="listbox" aria-expanded="false" aria-label="Código do país"><span translate="no"></span>${I.chev}</button>
           <label class="bvm-li bvm-mt"><input name="fone" type="tel" inputmode="tel" autocomplete="tel-national" enterkeyhint="go" maxlength="22" aria-label="Telefone com DDD"></label></div><p>Para o ${esc(primeiroNome())} te ajudar quando você precisar.</p></div>` : ''}</div>
       <div class="bvm-aj" role="status"></div>
