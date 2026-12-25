@@ -146,6 +146,7 @@ function onbUm(d, ok) {
 }
 /* a digitação: a frase inteira já ocupa o lugar dela (nada pula de linha) e as letras acendem no ritmo de quem fala, com pausa na pontuação. Tocar na tela termina a frase */
 function onbDiz(v, txt, o = {}) {
+  if (window.trd) txt = trd(txt); // letra a letra: sai já no idioma escolhido
   const F = ONB.fala, calmo = onbCalmo(); [...F.children].forEach((x) => { if (o.fica && x.classList.contains('onb-mega')) return; if (o.mais) return x.classList.add('foi'); if (calmo || x.classList.contains('sai')) return x.remove(); x.classList.add('sai'); const r = x.offsetTop; x.style.top = r + 'px'; x.animate([{ opacity: getComputedStyle(x).opacity, transform: 'none' }, { opacity: 0, transform: 'translateY(-18px)' }], { duration: 240, easing: 'ease-in', fill: 'forwards' }).onfinish = () => x.remove(); });
   const p = document.createElement('p'); p.className = 'onb-l' + (o.menor ? ' menor' : o.oferta ? ' of' : ''); let forte = false; const limpo = txt.replace(/\*/g, '');
   p.innerHTML = `<span class="hp-sr">${esc(limpo)}</span><span aria-hidden="true">${txt.split(' ').map((w) => { let h = ''; for (const ch of w) { if (ch === '*') { forte = !forte; continue; } h += `<i${forte ? ' class="f"' : ''}>${esc(ch)}</i>`; } return `<u>${h}</u>`; }).join(' ')}</span><em class="onb-cur" aria-hidden="true"></em>`;

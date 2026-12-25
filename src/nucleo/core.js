@@ -219,8 +219,8 @@ async function switchYear(y) {
 }
 // o ano novo a partir do anterior: mesma estrutura, e o que se repetia todo mês (E.seguiaMensal) continua
 function viraAno(year, base) {
-  const p = blankPlan(year, base); const segue = (de, para) => para.forEach((x, k) => { x.valores = E.seguiaMensal(de[k].valores); });
-  segue(base.rendas, p.rendas); segue(base.despesas.filter((d) => !d.parcel), p.despesas); return p;
+  const p = blankPlan(year, base); const segue = (de, para, so1) => para.forEach((x, k) => { x.valores = E.seguiaMensal(de[k].valores, so1(de[k])); });
+  segue(base.rendas, p.rendas, E.rendaMensal); segue(base.despesas.filter((d) => !d.parcel), p.despesas, () => true); /* despesa prevista nasce como "todo mês" */ return p;
 }
 function createPlan(year, base) {
   flush('plan'); // o que ainda não foi gravado é do ano que está saindo da tela
@@ -284,6 +284,7 @@ function finishOb() {
   S.profile.objetivoFoco = S.profile.objetivos[0] ? S.profile.objetivos[0].id : null; objSalvar();
   if (!S.plans[o.anoRef]) createPlan(+o.anoRef, null); else { S.year = +o.anoRef; S.plan = S.plans[S.year]; S.mes = defaultMes(S.year); }
   S.plan.settings.metaAporte = +o.metaAporte || 0; S.plan.settings.metaInvAno = +o.metaInvAno || 0; if (+o.renda > +o.metaAporte && !S.plan.settings.orcPadrao) S.plan.settings.orcPadrao = Math.round(+o.renda - +o.metaAporte); touch('plan'); // o limite de gastos que a pessoa firmou
+  if (+o.renda > 0 && !S.plan.rendas.length) { const v = z12(); for (let m = S.mes; m < 12; m++) v[m] = +o.renda; if (!S.plan.rendaCats.length) S.plan.rendaCats.push(...E.CATS_RENDA()); S.plan.rendas.push({ id: uid(), cat: S.plan.rendaCats[0].id, fonte: '', nome: 'Renda mensal', mensal: true, valores: v }); touch('plan'); } // o que ela contou já entra: o app não pergunta de novo
   try { localStorage.removeItem('fp:diag'); } catch (e) { /* ignora */ }
   S.ob = null; S.view = 'geral'; S.screen = 'app';
 }

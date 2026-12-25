@@ -279,6 +279,16 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
   ok(H.totais.entradas === 96000 + 120600 + 121000 && H.totais.patrimonioInicio === 50000 && H.totais.patrimonioAtual === 116000 && Math.abs(H.totais.crescimentoPct - 1.32) < 1e-9, 'histórico: totais do período e crescimento');
   ok(H.destaques.rendaCresc && H.destaques.rendaCresc.de === 2024 && H.destaques.rendaCresc.para === 2025 && Math.abs(H.destaques.rendaCresc.pct - (120600 / 96000 - 1)) < 1e-9, 'histórico: crescimento da renda só entre anos completos');
   ok(H.destaques.melhorPoupanca.ano === 2026 && H.temHistorico, 'histórico: destaque de melhor poupança e histórico disponível');
+  // carteira: o patrimônio é a soma dos ativos; o que a pessoa contou e ainda não registrou nunca vira queda no gráfico
+  const cX = () => { const p = [1, 2, 3, 4].map((x) => 60000 + x * 1000).concat(new Array(8).fill(64000)); return { patrimonio: p, patrimonioBase: 60000, T: { patrimonio: 64000 } }; };
+  const a1 = E.ajusteCarteira(cX(), 4000, 3, 60000), c1 = E.aplicaCarteira(cX(), a1, 0);
+  ok(a1.u === -60000 && a1.g === 0 && c1.patrimonio[0] === 1000 && c1.patrimonio[3] === 4000 && c1.patrimonioBase === 0 && c1.T.patrimonio === 4000, 'carteira: o que falta registrar sai igual de todos os meses, sem queda');
+  const a2 = E.ajusteCarteira(cX(), 72000, 3, 60000), c2 = E.aplicaCarteira(cX(), a2, 0);
+  ok(a2.u === 0 && a2.g === 8000 && c2.patrimonio[1] === 66000 && c2.patrimonio[3] === 72000 && c2.patrimonioBase === 60000, 'carteira: o rendimento entra aos poucos no ano');
+  const a3 = E.ajusteCarteira(cX(), 1000, 3, 0); ok(a3.u === 0 && a3.g === -63000 && E.ajusteCarteira(cX(), 64000, 3, 0) === null, 'carteira: sem valor informado, a diferença é venda ou perda; igual não muda nada');
+  ok(E.aplicaCarteira(cX(), a2, 1).patrimonioBase === 68000 && E.aplicaCarteira(cX(), a2, -1).patrimonio[3] === 64000, 'carteira: o ano seguinte parte do total ajustado e os anteriores não ganham o rendimento de agora');
+  const HC = E.historico(plans, { patrimonioInicial: 50000, carteira: 70000, hoje: { ano: 2026, mes: 9 } });
+  ok(HC.totais.patrimonioAtual === 70000 && HC.anos[1].patrimonioFim === 40000 && HC.anos[2].patrimonioInicio === 40000 && HC.anos[0].patrimonioFim === 16000, 'histórico: termina no total da carteira e os anos seguem encadeados');
   // âncora: patrimônio informado no diagnóstico de 2026; anos anteriores cadastrados depois não inflam o patrimônio de hoje
   const HA = E.historico(plans, { patrimonioInicial: 50000, ancora: 2026, hoje: { ano: 2026, mes: 9 } });
   ok(HA.anos[2].patrimonioInicio === 50000 && HA.anos[2].patrimonioFim === 80000 && HA.anos[0].patrimonioInicio === 50000 - 12000 - 24000 && HA.anos[1].patrimonioFim === 50000, 'âncora: o ano do diagnóstico parte do valor informado e os anos anteriores descontam os aportes');
@@ -392,6 +402,8 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
   const v = E.repetirValores(89.9, 9);
   ok(v[9] === 0 && v[10] === 89.9 && v[11] === 89.9 && v[0] === 0, 'repetir: só os meses seguintes até dezembro');
   ok(E.seguiaMensal(E.repetirValores(55, 2)).every((x) => x === 55), 'virada do ano: o fixo que ia até dezembro segue em janeiro');
+  { const so = (...x) => new Array(12 - x.length).fill(0).concat(x); ok(E.seguiaMensal(so(70, 70))[0] === 70 && E.seguiaMensal(so(70), true)[0] === 70 && E.seguiaMensal(so(70))[0] === 0, 'virada do ano: quem começou em novembro ou dezembro não perde o que é mensal'); }
+  ok(E.rendaMensal({ cat: 'fixa', nome: 'Salário' }) && !E.rendaMensal({ cat: 'fixa', nome: '13º salário' }) && !E.rendaMensal({ cat: 'extra', nome: 'Freela' }) && E.rendaMensal({ cat: 'extra', nome: 'Freela', mensal: true }) && !E.rendaMensal({ cat: 'fixa', nome: 'Salário', mensal: false }), 'virada do ano: décimo terceiro e bônus não viram renda mensal');
   ok(E.seguiaMensal([0, 0, 0, 0, 0, 0, 0, 0, 0, 80, 90, 90]).every((x) => x === 0) && E.seguiaMensal([]).length === 12, 'virada do ano: valor que mudava começa zerado');
   const desp = [{ id: 'a', nome: 'NETFLIX.COM', valores: E.repetirValores(55, 2) }, { id: 'b', nome: 'Academia', valores: E.repetirValores(120, 0), baixas: { '2026-4': 'x' } }];
   ok(E.acharFixo(desp, 'Netflix.com 03/12', 2026, 5).id === 'a' && !E.acharFixo(desp, 'Netflix', 2026, 2), 'repetir: lançamento cumpre o fixo do mês, não antes dele');
@@ -645,5 +657,17 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(F.pior === 'fica' && F.base === 40 && F.passos[2].parte === .75 && F.fim.find((x) => x.k === 'teste').parte === .4 && E.lerFunil({}).pior === '' && E.lerFunil({ oi: 3, trava: 1 }).pior === '', 'lerFunil: a tela que mais perde, e silêncio com pouca gente');
   const sql = require('fs').readFileSync(require('path').join(__dirname, '../supabase/migrations/020_funil.sql'), 'utf8'), L = sql.match(/not in \(([^)]+)\)/)[1].match(/[a-z-]+/g);
   ok(JSON.stringify(L) === JSON.stringify(E.FUNIL.map((x) => x[0])), 'funil: o banco e o app contam as mesmas telas');
+}
+{ // formas dos widgets do computador
+  const soma = (L) => Math.round(L.reduce((a, x) => a + x.v, 0) * 100) / 100, R = E.rioDinheiro({ fontes: [{ n: 'Extra', v: 1000 }, { n: 'Salário', v: 9000 }], proventos: 200, areas: [{ n: 'Casa', v: 3000 }, { n: 'Lazer', v: 500 }], gastos: 4000, investido: 2000 });
+  ok(soma(R.fontes) === 10200 && soma(R.destinos) === 10200 && R.fontes[0].n === 'Salário' && R.destinos[0].t === 'investido' && R.destinos.find((d) => d.resto).v === 500 && R.destinos[R.destinos.length - 1].v === 4200, 'rioDinheiro: os dois lados somam o mesmo');
+  const F = E.rioDinheiro({ fontes: [{ n: 'Salário', v: 3000 }], areas: [{ n: 'Casa', v: 4000 }], gastos: 4000, investido: 500 });
+  ok(F.fontes.find((x) => x.t === 'reserva').v === 1500 && soma(F.fontes) === soma(F.destinos) && !F.destinos.some((d) => d.t === 'parado') && E.rioDinheiro({}).total === 0, 'rioDinheiro: o que faltou saiu do que estava guardado; vazio não desenha');
+  ok(soma(E.rioDinheiro({ fontes: [{ n: 'S', v: 100 }], areas: [{ n: 'A', v: 80 }, { n: 'B', v: 40 }], gastos: 60 }).destinos.filter((d) => d.t === 'gasto')) === 60, 'rioDinheiro: estorno sem área não faz as áreas passarem do total');
+  const B = E.empacotar([90, 70, 40, 38, 30, 24, 12], 4); let bate = 0; B.forEach((a, i) => B.slice(i + 1).forEach((b) => { if (Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r + 4 - 0.01) bate++; }));
+  ok(B.length === 7 && !bate && E.empacotar([]).length === 0, 'empacotar: nenhuma bolha em cima da outra');
+  const P = E.seContinuar({ inicial: 100000, aporte: 1000, taxa: 10, anos: 10 }); ok(P.anos.length === 10 && Math.abs(P.anos[9].total - P.final) < 0.01 && P.bolso === 220000 && P.vira > 0 && P.vira < 60, 'seContinuar: soma e o mês da virada');
+  ok(E.seContinuar({ inicial: 200000, aporte: 1000, taxa: 10, anos: 5 }).vira === 0 && E.seContinuar({ inicial: 0, aporte: 1000, taxa: 0, anos: 5 }).vira === null, 'seContinuar: já virou, ou nunca vira sem rendimento');
+  const G = E.proventosPagam({ mes: 184, contas: [{ nome: 'Plano', valor: 610 }, { nome: 'Streaming', valor: 40 }] }); ok(G.pagas === 1 && G.prox.nome === 'Plano' && G.falta === 466 && E.proventosPagam({ mes: 0, contas: [] }).prox === null, 'proventosPagam: enche da menor para a maior');
 }
 process.exit(bad ? 1 : 0);

@@ -104,7 +104,7 @@ const abMesDe = (y) => (y === NOW_Y ? NOW_M : 11);
 // anos que têm globo (com patrimônio no mês mostrado)
 function abAnos() {
   if (!temRecurso('patrimonio')) return [];
-  return Object.keys(S.plans).map(Number).sort((a, b) => a - b).filter((y) => { try { const C = y === S.year && S.C ? S.C : E.compute(S.plans[y], planCtx(y)); return C.patrimonio[abMesDe(y)] > 0; } catch (e) { return false; } });
+  return Object.keys(S.plans).map(Number).sort((a, b) => a - b).filter((y) => { try { const C = y === S.year && S.C ? S.C : patrimonioDaCarteira(E.compute(S.plans[y], planCtx(y)), y); return C.patrimonio[abMesDe(y)] > 0; } catch (e) { return false; } });
 }
 
 // chamada a cada desenho do app: abre só uma vez por sessão, para quem tem patrimônio

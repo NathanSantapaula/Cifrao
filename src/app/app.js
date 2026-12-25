@@ -369,7 +369,7 @@ function basPeriodoCorpo() {
 
 /* ---- blocos que o cliente organiza (ordem e quais aparecem), salvos no perfil ---- */
 const BAS_SECS = {
-  inicio: [['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Indique e ganhe', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['adicionar', 'Adicionar', 0], ['patrimonio', 'Patrimônio total', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['semana', 'Dia que mais gasta', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Limite do mês', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
+  inicio: [['plano', 'Meu plano'], ['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Indique e ganhe', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['adicionar', 'Adicionar', 0], ['patrimonio', 'Patrimônio total', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['semana', 'Dia que mais gasta', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Limite do mês', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
   gastos: [['onde', 'Para onde foi o dinheiro'], ['ultimos', 'Últimos gastos']],
   investir: [['patr', 'Evolução do patrimônio'], ['meta', 'Meta e disponível'], ['comp', 'Como está dividido'], ['rec', 'Recomendação do consultor'], ['feitos', 'Investido no período']],
 };
@@ -384,7 +384,7 @@ const basOculto = (aba, id) => { if (basIndFixo(id)) return false; if (((S.profi
 const BAS_GRUPOS = [['mes', 'Dinheiro do mês'], ['sonhos', 'Sonhos'], ['inv', 'Investimentos'], ['cart', 'Cartões'], ['atalho', 'Atalhos'], ['cifrao', 'Do Cifrão'], ['mais', 'Para acompanhar']];
 const BAS_WG = { gastomes: ['mes', 'pmg'], entrou: ['mes', 'pm'], proximas: ['mes', 'mp'], resumo: ['mes', 'm'], calendario: ['mes', 'm'], limite: ['mes', 'm'], contas: ['mes', 'm'], semana: ['mes', 'm'], maior: ['mes', 'm'],
   sonho: ['sonhos', 'mp'], disp: ['inv', 'mp'], patrimonio: ['inv', 'pmg'], meta: ['inv', 'm'], historico: ['inv', 'm'], proventos: ['inv', 'm'], cartao: ['cart', 'pm'], cartoes: ['cart', 'm'], adicionar: ['atalho', 'pm'], indique: ['cifrao', 'mg'],
-  saude: ['mais', 'm'], familia: ['mais', 'mp'], aviso: ['mais', 'm'], globo: ['mais', 'm'], seqinv: ['inv', 'pm'], poupanca: ['mes', 'pm'], limiteuso: ['mes', 'pm'], fluxo: ['mes', 'mp'], categorias: ['mes', 'mp'] };
+  plano: ['mes', 'm'], saude: ['mais', 'm'], familia: ['mais', 'mp'], aviso: ['mais', 'm'], globo: ['mais', 'm'], seqinv: ['inv', 'pm'], poupanca: ['mes', 'pm'], limiteuso: ['mes', 'pm'], fluxo: ['mes', 'mp'], categorias: ['mes', 'mp'] };
 const BAS_TAM_N = { p: 'Pequeno', m: 'Médio', g: 'Grande' };
 const basTamDe = (aba, id) => { if (aba !== 'inicio') return 'm'; const t = (BAS_WG[id] || [, 'm'])[1]; const v = ((S.profile.basTam || {})[aba] || {})[id]; return v && t.includes(v) ? v : t[0]; };
 function basOrdenar(aba, html) {
@@ -438,12 +438,14 @@ function basSecsInicio() {
   const hr = new Date().getHours(); const fase = hr >= 5 && hr < 12 ? 'manha' : hr >= 12 && hr < 18 ? 'tarde' : 'noite';
   const metaM = C.metaAporteMes[j.ate] || 0; const humor = basAvisoNivel() ? 'atento' : rec || (metaM > 0 && D.aportado >= metaM) ? 'festa' : 'calmo';
   const g = objFoco(objAnalise());
-  secs.sonho = `<button class="card bas-sonho" ${basIr(g ? 'sonhos' : 'sonho-novo')}>${g ? `<span class="bas-sonho-l">${objIcone(g, 0)}${basNome(esc(objNomeDe(g)), `${brl0(g.saldo)} de ${brl0(g.valor)}`)}<b class="bas-pct">${pct(g.progresso)}</b></span>${basBarra(g.progresso)}`
-    : `<span class="bas-sonho-l"><span class="obj-ic" aria-hidden="true">${icn('estrela_mais')}</span>${basNome('Qual é o seu sonho?', 'Dê um nome e acompanhe quanto falta')}${I.chev}</span>`}</button>`;
+  const qFoco = !g && ONB_QUERO[(pr.focos || [])[0]]; // o que ela respondeu no cadastro já vem escolhido
+  secs.sonho = `<button class="card bas-sonho" ${g ? basIr('sonhos') : basIr('sonho-novo', qFoco ? { modo: qFoco[1] } : {})}>${g ? `<span class="bas-sonho-l">${objIcone(g, 0)}${basNome(esc(objNomeDe(g)), `${brl0(g.saldo)} de ${brl0(g.valor)}`)}<b class="bas-pct">${pct(g.progresso)}</b></span>${basBarra(g.progresso)}`
+    : qFoco ? `<span class="bas-sonho-l"><img class="bas-sonho-o" src="${onbImg(qFoco[1])}" alt="">${basNome(qFoco[2], 'Diga quanto custa e eu dou a data')}${I.chev}</span>`
+    : `<span class="bas-sonho-l"><span class="obj-ic" aria-hidden="true">${icn('estrela_mais')}</span>${basNome('Qual é o seu sonho?', 'Dê um nome e acompanhe quanto falta')}${I.chev}</span>`}</button>`; secs.plano = rmoHtml();
   // Dá para investir: uma linha só, com ícone, valor e uma ficha curta do estado (ou o botão Investir); a meta vira só uma barra fina
   const dSit = D.disponivel > 0.005 ? '' : D.sobra > 0.005 ? ['ok', 'Tudo investido'] : !(ent > 0) && !(sai > 0) ? ['', 'Sem dados'] : ['', 'Sem sobra'];
   const dMeta = D.meta > 0 ? Math.min(1, (D.aportado || 0) / D.meta) : null;
-  secs.disp = `<section class="card bas-card bas-dp3"><div class="bas-dp3-l"><span class="bas-dp3-t"><small>Dá para investir</small><b>${basCent(D.disponivel)}</b></span>
+  if (!rmoCedo()) secs.disp = `<section class="card bas-card bas-dp3"><div class="bas-dp3-l"><span class="bas-dp3-t"><small>Dá para investir</small><b>${basCent(D.disponivel)}</b></span>
       ${dSit ? `<span class="bas-dp3-st ${dSit[0]}">${dSit[1]}</span>` : `<button class="btn primary bas-dp3-bt" ${basIrInv()}>Investir</button>`}</div>
     ${dMeta != null ? `<div class="bas-dp3-m" aria-label="Meta do mês: ${Math.round(dMeta * 100)}%"><i style="width:${(dMeta * 100).toFixed(1)}%"></i></div><small class="bas-dp3-mt">Meta do mês · ${Math.round(dMeta * 100)}%</small>` : ''}</section>`;
   const ents = j.n === 1 ? p.rendas.filter((r) => +r.valores[j.de] > 0.005).map((r) => basRow(basIr('entrada', { id: r.id }), I_ENTRADA, esc(r.nome), `Entrada · ${MES_LONGO[j.de]}`, `<b class="pos">+${basCent(r.valores[j.de])}</b>`)) : [];
@@ -453,7 +455,7 @@ function basSecsInicio() {
   secs.familia = !famAtiva() ? '' : basTamDe('inicio', 'familia') === 'p' ? famMiniHtml() : `<button class="card bas-card fam-w" ${basIr('familia')} aria-label="Família: quem gastou o quê"><span class="fam-w-t"><b>Família</b><small>${j.n === 1 ? esc(MES_LONGO[j.de]) : 'no período'}</small>${I.chev}</span>${famResumoHtml(j.de, j.ate)}</button>`;
   return secs;
 }
-const BAS_SOBE = ['sonho', 'disp', 'sequencia', 'saude', 'globo', 'limite', 'meta', 'historico', 'aviso', 'ritmo', 'maior', 'resumo']; // widgets que sobem sobre o azul quando são o primeiro
+const BAS_SOBE = ['plano', 'sonho', 'disp', 'sequencia', 'saude', 'globo', 'limite', 'meta', 'historico', 'aviso', 'ritmo', 'maior', 'resumo']; // widgets que sobem sobre o azul quando são o primeiro
 function basInicio() {
   document.documentElement.classList.toggle('bas-sem-arte', S.profile.basArte === false);
   const secs = basSecsInicio(); const hr = new Date().getHours(); const fase = hr >= 5 && hr < 12 ? 'manha' : hr >= 12 && hr < 18 ? 'tarde' : 'noite';
@@ -667,6 +669,7 @@ function basGastos() {
   // como o "Investido": a lista no cartão e, no pé, o botão que abre entradas e gastos mês a mês (basGmPop)
   const gBt = `<button class="bas-mais" data-act="bas-gm-pop">Ver entradas e gastos do ano</button>`;
   secs.ultimos = basSecao('Últimos gastos', reais.length ? basSelBt(sel) : '', `<div class="card bas-inv-bl bas-gm-w">${todos.length ? `<ul class="bas-ult" data-sel-lista>${(sel ? reais : todos.slice(0, 5)).map(linha).join('')}</ul>` : `<div class="bas-inv-vz"><b>Nenhum gasto ${esc(basJanFrase())}</b><small>Quando você gastar, aparece aqui.</small></div>`}${gBt}</div>`);
+  if (rmoSemGasto() && !todos.length) { secs.ultimos = rmoGastosHtml(); delete secs.onde; }
   return `<div class="bas-pg bas-pg-g"><div class="bas-gt-bg">${basTopo()}
     ${basGastoTopoHtml(sai, orc)}</div><div class="bas-gt-folha">${basNaBarra('entradas') ? '' : `<div class="bas-pg-per bas-gt-acoes"><button class="bas-circ bas-en-bt" ${basIr('entradas')}>${I_ENTRADA}<span>Entradas</span></button></div>`}${anGastosAtalho()}${basOrdenar('gastos', secs)}</div></div>`;
 }
@@ -705,7 +708,7 @@ function basInvestir() {
   const janTxt = comPer && j.n > 1 ? basJanFrase() : ult < ultAno ? `até ${MES_LONGO[ult].toLowerCase()}` : ''; // o ano inteiro não precisa de rótulo (o ano já está na tela)
   secs.patr = `<section class="bas-ev" data-pts='${esc(JSON.stringify(pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1)])))}' data-d='${esc(JSON.stringify(dados))}' data-w="${W}" data-h="${H}">
     <div class="bas-ev-h"><small class="bas-ev-k" data-ev="k">Patrimônio em ${MES_LONGO[ini + sel]}</small><b class="bas-ev-v" data-ev="v" data-conta="${serie[sel]}">${basCent(serie[sel])}</b>
-      <p class="bas-ev-var"><span class="bas-ev-pct${up ? '' : ' neg'}">${up ? '↑' : '↓'} ${pct(Math.abs(va), 2)}</span><span>${up ? '+' : '−'}${brl(Math.abs(dif))}${janTxt ? ` ${esc(janTxt)}` : ''}</span></p></div>
+      <p class="bas-ev-var">${Math.abs(dif) < .005 ? '<span class="bas-ev-pct">Seu ponto de partida</span></p></div>' : `<span class="bas-ev-pct${up ? '' : ' neg'}">${up ? '↑' : '↓'} ${pct(Math.abs(va), 2)}</span><span>${up ? '+' : '−'}${brl(Math.abs(dif))}${janTxt ? ` ${esc(janTxt)}` : ''}</span></p></div>`}
     <div class="bas-ev-g" role="img" aria-label="Evolução do patrimônio em ${S.year}. Arraste o dedo para ver cada mês."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bas-ev-ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient><linearGradient id="bas-ev-ln" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0"/><stop offset=".6"/><stop offset="1"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="${2 * W} 0" dur="4s" repeatCount="indefinite"/></linearGradient></defs>
       <path class="bas-ev-a" d="${area}"/><path class="bas-ev-l" d="${curva}"/></svg>
       <span class="bas-ev-pts" aria-hidden="true" style="--m:${esc(masc)}"></span><svg class="bas-ev-sobre" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="bas-ev-l bas-ev-l2" d="${curva}"/></svg>
@@ -732,7 +735,7 @@ function basInvestir() {
     secs.feitos = basSecao(`Investido ${esc(basJanFrase())}`, '', `<div class="card bas-inv-bl">${ativos.length ? `<ul class="bas-ativ">${top.map(([a, v], i) => basRow(basIr('ativo', { id: a.id }), basSemClasse(a) ? BAS_SC_IC : esc(basIniciais(basNomeAt(a))), esc(basNomeAt(a)), v < 0 ? 'Resgate' : E.norm(a.classe) === E.norm(a.nome) ? '' : esc(a.classe || ''), `<b class="${v < 0 ? 'neg' : 'pos'}">${v < 0 ? '−' : '+'}${basCent(Math.abs(v))}</b>`, PAL[i % 6])).join('')}</ul>` : vazio}${bt}</div>`); }
   // Investimento: pílula compacta na linha do período (aportar, resgatar ou importar ficam na tela que ela abre)
   const patrTopo = secs.patr || ''; delete secs.patr;
-  return `<div class="bas-pg bas-pg-i"><div class="bas-gt-bg bas-pt-bg">${basTopo()}${patrTopo}</div><div class="bas-gt-folha">${extras ? `<div class="bas-pg-per bas-pt-acoes">${extras}</div>` : ''}${basOrdenar('investir', secs)}${temRecurso('carteira') && cartModel().items.some((i) => i.aoVivo) ? '' : '<p class="bas-disc keep">Valores a custo, sem cotação de mercado.</p>'}</div></div>`;
+  return `<div class="bas-pg bas-pg-i"><div class="bas-gt-bg bas-pt-bg">${basTopo()}${patrTopo}</div><div class="bas-gt-folha">${extras ? `<div class="bas-pg-per bas-pt-acoes">${extras}</div>` : ''}${semPlano() ? '' : guiFaltaHtml()}${basOrdenar('investir', secs)}${temRecurso('carteira') && cartModel().items.some((i) => i.aoVivo) ? '' : '<p class="bas-disc keep">Valores a custo, sem cotação de mercado.</p>'}</div></div>`;
 }
 // o gráfico do patrimônio segue o dedo (manipulação direta): o mês mais perto do toque aparece em cima, sem redesenhar
 const BAS_EV_COR = [[0, [61, 139, 255]], [0.55, [56, 214, 255]], [1, [150, 248, 255]]];
@@ -3485,7 +3488,7 @@ const BAS_SN2_PASSOS = 3;
 function basTelaSonhoNovo(o) {
   if (!o.ini) { o.ini = 1; const ge = o.edit && objLista().find((x) => x.id === o.edit);
     S.basSn2 = ge ? { p: 0, ed: ge.id, tipo: ge.tipo || 'outro', nome: ge.nome || '', valor: ge.valor ? (ge.valor % 1 ? nf.format(ge.valor) : basInt(ge.valor)) : '', ano: ge.ano || null }
-      : { p: 0, tipo: 'viagem', nome: '', valor: '', ano: NOW_Y + 3 }; }
+      : { p: o.modo ? 2 : 0, tipo: o.modo || 'viagem', nome: '', valor: '', ano: NOW_Y + 3 }; }
   const st = S.basSn2; const tipos = OBJETIVOS; const nomeT = (t) => (tipos.find((x) => x[0] === t) || [, 'Sonho'])[1];
   const barra = st.p < BAS_SN2_PASSOS ? `<div class="bas-sn2-nh"><button class="bas-gp-x" ${st.p ? `data-act="bas-sn2-ir" data-p="${st.p - 1}"` : 'data-act="bas-voltar"'} aria-label="${st.p ? 'Voltar' : 'Fechar'}">${st.p ? I_VOLTA : I.x}</button><span class="bas-sn2-prog" aria-label="Passo ${st.p + 1} de ${BAS_SN2_PASSOS}">${[0, 1, 2].map((k) => `<i class="${k <= st.p ? 'on' : ''}"></i>`).join('')}</span><span class="bas-sn2-nh-v" aria-hidden="true"></span></div>` : '';
   let corpo = '';
@@ -4649,7 +4652,7 @@ function basSalvar(f) {
       const r = t.id ? p.rendas.find((x) => x.id === t.id) : null; const v = val('valor'); const nome = (d.nome || '').trim();
       if (Number.isNaN(v) || v < 0 || (!r && !(v > 0))) return basErro(f, 'Informe quanto entrou, como 2.500,00.'); if (!nome) return basErro(f, 'Diga de onde veio, como Salário.');
       if (!p.rendaCats.length) p.rendaCats.push(...E.CATS_RENDA());
-      const alvo = r || { id: uid(), cat: p.rendaCats[0].id, fonte: '', valores: z12() }; alvo.nome = nome; if (BAS_REN_IC[d.rendaIc]) alvo.icone = d.rendaIc; if (d.cat && p.rendaCats.some((c) => c.id === d.cat)) alvo.cat = d.cat; if (d.todo) fillFrom(alvo.valores, E.r2(v), m); else alvo.valores[m] = E.r2(v); famAplicar(alvo, d); if (!r) p.rendas.push(alvo);
+      const alvo = r || { id: uid(), cat: p.rendaCats[0].id, fonte: '', valores: z12() }; alvo.nome = nome; if (BAS_REN_IC[d.rendaIc]) alvo.icone = d.rendaIc; if (d.cat && p.rendaCats.some((c) => c.id === d.cat)) alvo.cat = d.cat; if (d.todo || !r) alvo.mensal = !!d.todo; /* na virada do ano, só o mensal continua */ if (d.todo) fillFrom(alvo.valores, E.r2(v), m); else alvo.valores[m] = E.r2(v); famAplicar(alvo, d); if (!r) p.rendas.push(alvo);
       // só para gastos (benefício): guarda o cartão e põe ele nas Minhas instituições, para aparecer em "Pago com"
       if (d.uso === 'gasto') { alvo.soGasto = true; alvo.inst = instDe(d.inst) ? d.inst : 'ifood'; if (!instMinhas().includes(alvo.inst)) instMinhaAlternar(alvo.inst, true); } else { delete alvo.soGasto; delete alvo.inst; }
       ok(r ? 'Entrada atualizada.' : 'Entrada anotada.'); return;

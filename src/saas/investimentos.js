@@ -233,12 +233,11 @@ function cartModel(opt) { // opt (opcional): { plan, C, mes, aporte } para calcu
   });
   return { items, sumAlvo, total, mes, D, aporte, rb };
 }
-// patrimônio de hoje = total da carteira (o que o dinheiro virou, com a rentabilidade); os meses passados ficam como estão
-function patrimonioDaCarteira(C) {
-  const hoje = new Date(); if (!C || S.year !== hoje.getFullYear() || !S.plan || !(S.plan.ativos || []).length || !S.profile) return;
-  const m = hoje.getMonth(); const d = cartModel({ C }).total - C.patrimonio[m]; if (Math.abs(d) < 0.005) return;
-  for (let k = 0; k < 12; k++) C.patrimonio[k] += d * Math.min(1, (k + 1) / (m + 1)); /* a diferença (rentabilidade e vendas que o banco não manda) vai entrando aos poucos no ano, sem degrau no mês atual */
-  C.T.patrimonio = C.patrimonio[11];
+// patrimônio = total da carteira, em qualquer ano aberto e em toda conta do app (telas, histórico, assistente, relatórios): sempre por aqui
+function carteiraHoje() { const p = S.plans && S.plans[NOW_Y]; if (!p || !(p.ativos || []).length || !S.profile) return null; const C = E.compute(p, planCtx(NOW_Y)); return { p, C, total: cartModel({ plan: p, C, mes: NOW_M, aporte: 0 }).total }; }
+function patrimonioDaCarteira(C, ano = S.year) {
+  const h = C && carteiraHoje(); if (!h) return C;
+  return E.aplicaCarteira(C, E.ajusteCarteira(h.C, h.total, NOW_M, E.partidaDe(h.p, S.pesFiltro ? 0 : S.profile.patrimonioInicial)), ano - NOW_Y);
 }
 /* Carteira: widgets organizáveis (mesmo sistema da Visão geral) sobre E.analiseCarteira.
    O editor de alvos é visual (controle deslizante e campos por ativo) e grava no perfil (S.profile.carteira). */

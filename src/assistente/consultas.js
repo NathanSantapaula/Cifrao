@@ -11,7 +11,7 @@ const iaqIso = (i) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, 
 const iaqHoje = () => NOW_Y * 12 + NOW_M;
 const iaqAnos = () => Object.keys(S.plans || {}).map(Number).filter((y) => y > 1999 && y < 2101 && S.plans[y]).sort((a, b) => a - b);
 function iaqAno(y) {
-  if (!(y in IAQ_C)) { const p = S.plans && S.plans[y]; try { const ctx = planCtx(y); IAQ_C[y] = p ? { p, C: E.compute(p, ctx), carry: ctx.carry } : null; } catch (e) { IAQ_C[y] = null; } }
+  if (!(y in IAQ_C)) { const p = S.plans && S.plans[y]; try { const ctx = planCtx(y); IAQ_C[y] = p ? { p, C: patrimonioDaCarteira(E.compute(p, ctx), y), carry: ctx.carry } : null; } catch (e) { IAQ_C[y] = null; } }
   return IAQ_C[y];
 }
 const iaqVal = (met, i) => { const a = iaqAno(Math.floor(i / 12)); return a ? iaqR(a.C[IAQ_MET[met]][i % 12]) : null; };
@@ -281,7 +281,7 @@ function iarPdfBlob(r) {
   if (r.metas && r.metas.length) { titulo('Seus sonhos');
     r.metas.forEach((g) => { cabe(40); const f = g.alvo ? Math.min(1, g.atual / g.alvo) : 0; doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...NAV); doc.text(T(g.rotulo), M, y + 9);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...CIN); doc.text(T(`${iarFmt(g.atual, 'reais')} de ${iarFmt(g.alvo, 'reais')} · ${fmtPct(f * 100)}`), W - M, y + 9, { align: 'right' });
-      doc.setFillColor(233, 238, 255); doc.roundedRect(M, y + 16, CW, 9, 4.5, 4.5, 'F'); doc.setFillColor(47, 181, 122); doc.roundedRect(M, y + 16, Math.max(9, CW * f), 9, 4.5, 4.5, 'F'); y += 38; }); y += 8; }
+      doc.setFillColor(233, 238, 255); doc.roundedRect(M, y + 16, CW, 9, 4.5, 4.5, 'F'); doc.setFillColor(47, 181, 122); doc.roundedRect(M, y + 16, Math.max(9, CW * f), 9, 4.5, 4.5, 'F'); y += 38; }); y += 20; }
   if (r.leitura && r.leitura.length) { titulo('Leitura do período');
     r.leitura.forEach((f) => { cabe(18); doc.setFillColor(...AZ); doc.circle(M + 3, y - 3.5, 2.4, 'F'); texto(f, 10.5, 12); y += 4; }); y += 10; }
   r.secoes.forEach((s) => { titulo(s.titulo || 'Observações'); texto(s.texto, 10.5); y += 12; });
@@ -289,7 +289,8 @@ function iarPdfBlob(r) {
     styles: { font: 'helvetica', fontSize: 9, textColor: NAV, cellPadding: 6 }, headStyles: { fillColor: [11, 26, 143], textColor: 255, fontStyle: 'bold', cellPadding: 8 }, didParseCell: (c) => { if (c.section === 'head' && al[c.column.index]) c.cell.styles.halign = al[c.column.index].halign; if (c.section === 'body' && /^-\s?R\$/.test(c.cell.raw)) c.cell.styles.textColor = [200, 45, 72]; },
     alternateRowStyles: { fillColor: [243, 246, 255] }, columnStyles: al }); y = doc.lastAutoTable.finalY + 26; };
   const dir = (tp) => { const o = {}; tp.forEach((x, k) => { if (x !== 'texto') o[k] = { halign: 'right' }; }); return o; };
-  if (r.tabela) { titulo(r.tabT || (r.local ? 'Números mês a mês' : 'Dados')); tab(r.tabela.colunas, r.tabela.linhas.map((l) => l.map((v, k) => iarFmt(v, r.tabela.tipos[k]))), dir(r.tabela.tipos)); }
+  const inteira = (n) => { const h = 60 + n * 23; if (y + h > H - 62 && h < H - 140) { doc.addPage(); y = 78; } }; // tabela que cabe numa página não se parte em duas
+  if (r.tabela) { inteira(r.tabela.linhas.length); titulo(r.tabT || (r.local ? 'Números mês a mês' : 'Dados')); tab(r.tabela.colunas, r.tabela.linhas.map((l) => l.map((v, k) => iarFmt(v, r.tabela.tipos[k]))), dir(r.tabela.tipos)); }
   if (r.lanc && r.lanc.length) { titulo('Lançamentos do período'); tab(['Data', 'Descrição', 'Categoria', 'Valor'], r.lanc.map((l) => [l.data.split('-').reverse().join('/'), l.descricao, l.categoria, iarFmt(l.valor, 'reais')]), { 3: { halign: 'right' } }); }
   const n = doc.getNumberOfPages();
   const selo = papelSelo(PAPEL.azul), lg = (w) => [w, w * 302 / 901];

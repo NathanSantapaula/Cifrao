@@ -60,7 +60,7 @@ function drawFluxo() {
     sobra: ['Sobra de cada mês (entradas menos gastos)', [{ color: 'var(--c1)', values: C.investAlocado }], []] }[md] || null; if (!cfg) return;
   chartBarsPer(el, { labels: MES, cur, aria: cfg[0], bars: cfg[1], marks: cfg[2], tip: (i) => `<b>${MES[i]}</b><br>Entradas: ${brl0(C.receita[i])}<br>Gastos: ${brl0(C.despesas[i])}<br>Sobra: ${brl0(C.investAlocado[i])}` });
 }
-function cAnoAnterior() { const y = S.year - 1; if (!S.plans[y]) return null; if (!S.cPrev || S.cPrev.seq !== S.renderSeq || S.cPrev.y !== y) S.cPrev = { seq: S.renderSeq, y, C: E.compute(S.plans[y], planCtx(y)) }; return S.cPrev.C; }
+function cAnoAnterior() { const y = S.year - 1; if (!S.plans[y]) return null; if (!S.cPrev || S.cPrev.seq !== S.renderSeq || S.cPrev.y !== y) S.cPrev = { seq: S.renderSeq, y, C: patrimonioDaCarteira(E.compute(S.plans[y], planCtx(y)), y) }; return S.cPrev.C; }
 function varBase(chave) {
   const soma = (A, a, b) => { let t = 0; for (let i = a; i <= b; i++) t += +(A || [])[i] || 0; return t; };
   if (S.periodo) { const [de, ate] = perIntervalo(); const j = E.janelaAnterior(de, ate); return j ? { a: soma(S.C[chave], de, ate), b: soma(S.C[chave], j.de, j.ate), rot: j.de === j.ate ? 'contra ' + MES_LONGO[j.de] : 'contra os ' + (ate - de + 1) + ' meses anteriores' } : null; }
@@ -392,7 +392,7 @@ const histBtn = () => `<button class="hist-btn" data-act="hist-toggle" aria-labe
 let HIST_MEMO = { seq: -1, v: null };
 function histDados() {
   if (HIST_MEMO.seq === S.renderSeq && HIST_MEMO.v) return HIST_MEMO.v;
-  HIST_MEMO = { seq: S.renderSeq, v: E.historico(S.plans, { patrimonioInicial: S.profile.patrimonioInicial, ancora: S.profile.patrimonioAno, hoje: new Date() }) };
+  HIST_MEMO = { seq: S.renderSeq, v: E.historico(S.plans, { patrimonioInicial: S.profile.patrimonioInicial, ancora: S.profile.patrimonioAno, hoje: new Date(), carteira: (carteiraHoje() || {}).total }) };
   return HIST_MEMO.v;
 }
 function histAbas() {

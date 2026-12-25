@@ -683,14 +683,28 @@
      plans: { ano: plano }, o: { patrimonioInicial (do diagnóstico), ancora (ano do diagnóstico), hoje: Date | {ano, mes} }.
      Encadeia os anos em ordem (o patrimônio de cada ano parte do anterior, como em compute), corta o ano corrente
      no mês de hoje e ignora anos futuros. Valores a custo (patrimônio = inicial + aportes), sem variação de mercado. */
+  const partidaDe = (plan, inicial) => { const v = plan && plan.settings ? plan.settings.patrimonioInicial : null; return v != null && v !== '' ? +v || 0 : +inicial || 0; }; // o que a pessoa disse que tinha
+  /* patrimônio = carteira: hoje ele é a soma dos ativos (total). O que a pessoa contou que tinha (inicial) e ainda não está em nenhum ativo
+     sai igual de todos os meses e anos (u); o resto da diferença, rendimento ou venda, entra aos poucos no ano de hoje (g).
+     aplicaCarteira(C, ajuste, quando): quando = -1 (ano anterior), 0 (o de hoje) ou 1 (ano seguinte). */
+  function ajusteCarteira(C, total, mes, inicial) {
+    const d = total - C.patrimonio[mes]; if (Math.abs(d) < 0.005) return null;
+    const u = d < 0 ? -Math.min(-d, Math.max(0, +inicial || 0)) : 0; return { u: r2(u), g: r2(d - u), mes };
+  }
+  function aplicaCarteira(C, a, quando) {
+    if (!a) return C; const g = (k) => (quando < 0 ? 0 : quando > 0 ? a.g : a.g * Math.min(1, (k + 1) / (a.mes + 1)));
+    for (let k = 0; k < 12; k++) C.patrimonio[k] = Math.max(0, C.patrimonio[k] + a.u + g(k));
+    C.patrimonioBase = Math.max(0, C.patrimonioBase + a.u + (quando > 0 ? a.g : 0)); C.T.patrimonio = C.patrimonio[11]; return C;
+  }
   function historico(plans, o) {
     o = o || {}; plans = plans || {};
     const h = o.hoje instanceof Date ? { ano: o.hoje.getFullYear(), mes: o.hoje.getMonth() } : (o.hoje || { ano: 9999, mes: 11 });
     const anosTodos = Object.keys(plans).map(Number).filter((y) => Number.isFinite(y)).sort((a, b) => a - b);
-    const linhas = [];
+    const linhas = []; const ph = plans[h.ano]; const conta = (y) => compute(plans[y], ctxAno(plans, y, o.patrimonioInicial, o.ancora));
+    const aj = o.carteira != null && ph ? ajusteCarteira(conta(h.ano), +o.carteira, h.mes, partidaDe(ph, o.patrimonioInicial)) : null;
     anosTodos.forEach((ano) => {
       const plan = plans[ano]; if (!plan) return;
-      const C = compute(plan, ctxAno(plans, ano, o.patrimonioInicial, o.ancora));
+      const C = conta(ano); if (ano <= h.ano) aplicaCarteira(C, aj, ano - h.ano);
       if (ano > h.ano) return;
       const ult = ano === h.ano ? h.mes : 11; const fat = (arr) => (arr || []).slice(0, ult + 1).reduce((a, v) => a + (+v || 0), 0);
       const entradas = fat(C.receita); const gastos = fat(C.despesas); const aplicado = fat(C.aplicado); const proventos = fat(C.faturamento);
@@ -735,8 +749,11 @@
   /* gastos fixos que se repetem (itens previstos em plan.despesas) */
   // valor repetido do mês seguinte até dezembro
   const repetirValores = (valor, mesDe) => z().map((_, m) => (m > mesDe ? r2(valor) : 0));
-  // virada do ano: o que se repetiu igual em outubro, novembro e dezembro segue no ano novo; o resto começa zerado
-  const seguiaMensal = (v) => { const [a, b, c] = [9, 10, 11].map((m) => +((v || [])[m]) || 0); return new Array(12).fill(c > 0 && a === b && b === c ? c : 0); };
+  // virada do ano: o que se repetiu igual em outubro, novembro e dezembro segue no ano novo; o resto começa zerado.
+  // Quem começou há pouco (nada antes): dois meses iguais bastam, e um só dezembro segue quando é mensal de nascença (so1)
+  const seguiaMensal = (v, so1) => { const L = z().map((_, m) => +((v || [])[m]) || 0), c = L[11]; let n = 0; while (n < 12 && c > 0 && L[11 - n] === c) n++; const novo = L.slice(0, 12 - n).every((x) => !x); return new Array(12).fill(n >= 3 || (novo && (n === 2 || (n === 1 && so1))) ? c : 0); };
+  // renda só de dezembro: segue se foi marcada como mensal ou, sem a marca (dados antigos), se é fixa e não tem cara de extra
+  const rendaMensal = (r) => (r.mensal != null ? !!r.mensal : r.cat === 'fixa' && !r.org /* veio do banco: não dá para saber */ && !/\b13|decimo|bonus|ferias|\bplr\b|premio|natal/.test(norm(r.nome)));
   // gasto fixo que um lançamento real cumpre: mesmo estabelecimento, valor previsto no mês e mês ainda não realizado
   function acharFixo(despesas, desc, ano, m) {
     const k = nomeEstab(desc); if (!k) return null;
@@ -1543,10 +1560,45 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  /* ---------- formas dos widgets do computador (src/saas/formas.js) ---------- */
+  // o rio do dinheiro: de onde veio e para onde foi, sempre com os dois lados somando o mesmo total. O que faltou para cobrir gastos e aportes saiu do que já estava guardado.
+  function rioDinheiro(o) {
+    const pos = (v) => Math.max(0, r2(+v || 0)); const max = o.max || 5; const fontes = (o.fontes || []).map((f) => ({ n: f.n, v: pos(f.v), t: 'renda' })).filter((f) => f.v > 0).sort((a, b) => b.v - a.v);
+    if (pos(o.proventos)) fontes.push({ n: 'Proventos', v: pos(o.proventos), t: 'provento' });
+    const gastos = pos(o.gastos), investido = pos(o.investido); let areas = (o.areas || []).map((a) => ({ n: a.n, v: pos(a.v), t: 'gasto' })).filter((a) => a.v > 0).sort((a, b) => b.v - a.v).slice(0, max);
+    const somaA = r2(areas.reduce((t, a) => t + a.v, 0)); if (somaA > gastos + 0.01) areas = areas.map((a) => Object.assign(a, { v: r2(a.v * gastos / somaA) })); else if (gastos - somaA > 0.5) areas.push({ n: 'Outros gastos', v: r2(gastos - somaA), t: 'gasto', resto: true });
+    const entrou = r2(fontes.reduce((t, f) => t + f.v, 0)), saiu = r2(gastos + investido); if (!(entrou > 0 || saiu > 0)) return { fontes: [], destinos: [], total: 0 };
+    if (saiu - entrou > 0.5) fontes.push({ n: 'Já estava guardado', v: r2(saiu - entrou), t: 'reserva' });
+    const destinos = (investido ? [{ n: 'Investido', v: investido, t: 'investido' }] : []).concat(areas); if (entrou - saiu > 0.5) destinos.push({ n: 'Ficou na conta', v: r2(entrou - saiu), t: 'parado' });
+    return { fontes, destinos, total: Math.max(entrou, saiu) };
+  }
+  // bolhas encostadas umas nas outras sem se sobrepor: a maior no meio, cada uma no lugar livre mais perto do centro. esp > 1 deixa o conjunto mais largo que alto
+  function empacotar(raios, folga = 0, esp = 1.6) {
+    const P = []; raios.forEach((r) => {
+      if (!P.length) { P.push({ x: 0, y: 0, r }); return; } let melhor = null; const livre = (x, y) => P.every((q) => Math.hypot(q.x - x, q.y - y) >= q.r + r + folga - 1e-6);
+      const vale = (x, y) => { const d = Math.hypot(x / esp, y); if ((!melhor || d < melhor.d - 1e-9) && livre(x, y)) melhor = { x, y, d }; };
+      P.forEach((a, i) => { const R1 = a.r + r + folga; for (let k = 0; k < 24; k++) vale(a.x + Math.cos(k / 24 * 2 * Math.PI) * R1, a.y + Math.sin(k / 24 * 2 * Math.PI) * R1);
+        for (let j = i + 1; j < P.length; j++) { const b = P[j], R2 = b.r + r + folga, dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy); if (d > R1 + R2 || d < 1e-9) continue; const t = (R1 * R1 - R2 * R2 + d * d) / (2 * d), h = Math.sqrt(Math.max(0, R1 * R1 - t * t)), mx = a.x + dx * t / d, my = a.y + dy * t / d; vale(mx - dy * h / d, my + dx * h / d); vale(mx + dy * h / d, my - dx * h / d); } });
+      P.push({ x: melhor.x, y: melhor.y, r }); });
+    return P;
+  }
+  // continuando no mesmo ritmo: o valor no fim de cada ano e o mês em que o rendimento passa o aporte (hipótese de retorno constante)
+  function seContinuar(o) {
+    const ini = Math.max(0, +o.inicial || 0), ap = Math.max(0, +o.aporte || 0), tx = +o.taxa || 0, anos = Math.max(1, Math.min(40, Math.round(+o.anos || 10))); const J = jurosCompostos({ inicial: ini, aporte: ap, taxa: tx, meses: anos * 12 });
+    const L = []; for (let a = 1; a <= anos; a++) { const q = J.serie[a * 12 - 1]; L.push({ ano: a, total: q.total, bolso: q.aportado, juros: r2(q.total - q.aportado) }); }
+    let vira = null; if (ap > 0 && tx > 0) { const m = Math.pow(1 + tx / 100, 1 / 12) - 1; const T = projetar(ini, ap, tx, 480); if (ini * m >= ap) vira = 0; else { const k = T.findIndex((v) => v * m >= ap); vira = k < 0 ? null : k + 1; } }
+    return { anos: L, final: J.final, bolso: J.aportado, juros: J.juros, vira };
+  }
+  // o que os proventos de um mês já pagam: as contas da menor para a maior, cada uma cheia antes de começar a próxima
+  function proventosPagam(o) {
+    let resta = Math.max(0, +o.mes || 0); const contas = (o.contas || []).filter((c) => +c.valor > 0).sort((a, b) => a.valor - b.valor).map((c) => { const p = Math.min(1, resta / c.valor); resta = Math.max(0, resta - c.valor); return Object.assign({}, c, { p: r2(p * 100) / 100 }); });
+    const prox = contas.find((c) => c.p < 1) || null; return { contas, pagas: contas.filter((c) => c.p >= 1).length, prox, falta: prox ? r2(prox.valor * (1 - Math.min(1, (contas.filter((c) => c.p >= 1).reduce((t, c) => t - c.valor, +o.mes || 0)) / prox.valor))) : 0 };
+  }
+
+  const api = { rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
-    ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
-    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
+    ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
+    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
     previsaoMes, livreHoje, detectarRecorrentes, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

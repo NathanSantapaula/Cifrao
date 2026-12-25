@@ -18,7 +18,7 @@ function areasDe2(plan, carry, ano, de = 0, ate = 11) {
 function montarRelatorio(o) {
   const { perfil, plans, ano, rec } = o; const id = o.id || 'r'; const plan = plans[ano];
   if (!plan) return { html: '<p class="empty-s">Nenhum planejamento para este ano.</p>', draw() {} };
-  const ctx = ctxDe(perfil, plans, ano); const C = E.compute(plan, ctx); const T = C.T; const cart = carteiraDe(perfil, plans, plan); const areas = areasDe2(plan, ctx.carry, ano);
+  const ctx = ctxDe(perfil, plans, ano); const C = E.compute(plan, ctx); const T = C.T; const cart = carteiraDe(perfil, plans, plan); if (ano === NOW_Y && plan.ativos.length) E.aplicaCarteira(C, E.ajusteCarteira(C, cart.tot, NOW_M, E.partidaDe(plan, perfil.patrimonioInicial)), 0); /* o mesmo total das telas */ const areas = areasDe2(plan, ctx.carry, ano);
   const hoje = new Date().toLocaleDateString('pt-BR'); const comRec = rec && ((rec.carteira || []).length || (rec.notas || '').trim());
   const pr = (perfil.perfilInvestidor && Object.prototype.hasOwnProperty.call(E.PERFIS, perfil.perfilInvestidor.resultado) && E.PERFIS[perfil.perfilInvestidor.resultado].nome) || 'não definido'; // perfil desconhecido não derruba a visão do consultor
   const kp = (l, v) => `<div><small>${l}</small><b>${v}</b></div>`;
