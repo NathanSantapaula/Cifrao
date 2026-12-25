@@ -193,6 +193,31 @@ const CIF_GESTOS = (() => {
     'lampada-eureca': gesto(2900, (u, t) => { const p = t < 1150; return p ? { scaleX: 1 - .06 * sv(t / 700), scaleY: 1 - .06 * sv(t / 700), rotation: .05 * sin(t / 190), lid: .35, ...olha(.03 * sin(t / 260), .012) } : { ...salta(t, [[1230, 460, .16], [1800, 260, .05]], .55), brilho: sv((t - 1200) / 60) * (1 - sv((t - 2350) / 350)), ...abre(1.24, 1.15), ...(t > 1900 ? RI : {}) }; }),
     'lampada-pisca-pisca': gesto(2700, (u, t) => { const c = t / 270, k = Math.floor(c) % 2, v = sin(PI * (c % 1)); return { brilho: k ? v : .15, rotation: .13 * (k ? 1 : -1) * v, x: .025 * (k ? 1 : -1) * v, y: -.035 * v, ...RI }; }),
   };
+  /* ---- lâmpada, o rosto do Cifrão Invest: gestos de quem pensa em dinheiro (25/12/2026) ---- */
+  Object.assign(G, {
+    // o reator falha duas vezes e, na terceira, pega
+    'lampada-tentativas': gesto(2900, (u, t) => { const f = .55 * pico(t, 380, 45) + .8 * pico(t, 800, 55) + .35 * pico(t, 920, 30), on = sv((t - 1350) / 70) * (1 - sv((t - 2500) / 300)); return { brilho: Math.max(f, on), y: .012 * f, rotation: .05 * sin(t / 45) * f, ...olha(0, t < 1300 ? -.034 : 0), ...(t > 1350 ? { ...salta(t, [[1420, 340, .1]]), ...(t > 1800 ? RI : abre(1.22, 1.14)) } : { lid: .2 }) }; }),
+    // farol: gira devagar e o clarão varre a tela
+    'lampada-farol': gesto(3400, (u, t) => { const a = sin(t / 1000 * PI * .62), c = 1 - abs(a); return { yaw: .95 * a, brilho: .25 + .75 * c * c, y: -.03, scaleX: 1 + .05 * c, scaleY: 1 + .05 * c, ...olha(.03 * a, -.004), ...abre(1.06, 1.05), ...(t > 2900 ? RI : {}) }; }),
+    // sobe três degraus, um mais aceso que o outro, e comemora lá em cima
+    'lampada-degraus': gesto(3200, (u, t) => { const n = sv((t - 300) / 170) + sv((t - 760) / 170) + sv((t - 1220) / 170), v = 1 - sv((t - 2300) / 520); return { x: (-.05 + .035 * n) * v * sv(t / 200), y: (.03 - .05 * n) * v - .03 * (pico(t, 385, 60) + pico(t, 845, 60) + pico(t, 1305, 60)), brilho: n / 3 * v, scaleX: 1 + .05 * n / 3 * v, scaleY: 1 + .05 * n / 3 * v, rotation: t > 1500 ? .1 * sin(t / 95) * v : .03 * n, ...(t > 1450 ? RI : { ...olha(.02, -.03), ...abre(1.08, 1.05) }) }; }),
+    // lê: os olhos correm a linha, voltam e descem; no fim, entendeu
+    'lampada-le': gesto(3500, (u, t) => { const L1 = t / 760, k = min(2, Math.floor(L1)), p = min(1, (L1 - k) * 1.2), fim = sv((t - 2450) / 150); return { ...olha((-.036 + .072 * p) * (1 - fim), (.004 + .012 * k) * (1 - fim)), pitch: .15 * (1 - fim), scaleX: 1 + .03 * (1 - fim), scaleY: 1 + .03 * (1 - fim), brilho: .35 + .65 * fim, ...(fim > .5 ? { ...salta(t, [[2560, 300, .08]]), ...RI } : { lid: .16 }) }; }),
+    // alguém puxa a cordinha: clique, acende; clique, apaga; clique, fica acesa
+    'lampada-cordinha': gesto(3000, (u, t) => { const q = [420, 1080, 1740], d = q.reduce((s, c) => s + pico(t, c, 75), 0), n = q.filter((c) => t > c + 40).length; return { y: .05 * d, scaleY: 1 + .09 * d, scaleX: 1 - .05 * d, brilho: n % 2 ? 1 : 0, ...abre(1 + .14 * d + (n % 2 ? .1 : -.05), 1.05), ...olha(0, .02 * d), ...(n > 2 && t > 2050 ? RI : {}) }; }),
+    // pista de dança: gira em torno de si com a luz no compasso
+    'lampada-disco': gesto(3100, (u, t) => { const b = abs(sin(t / 165)); return { yaw: 4 * PI * sv((t - 150) / 2300), brilho: .2 + .8 * b, y: -.035 * b, scaleY: 1 - .04 * (1 - b), skew: .07 * sin(t / 165), ...RI, notas: entre(t, 300, 2600) }; }, 'yaw'),
+    // acorda: se espreguiça apagada e vai clareando
+    'lampada-acorda': gesto(3000, (u, t) => { const e = sv((t - 250) / 900), v = sv((t - 1250) / 500); return { brilho: .9 * sv((t - 700) / 1100), scaleY: .92 + .16 * e - .08 * v, scaleX: 1.05 - .08 * e + .03 * v, y: .03 - .06 * e + .03 * v, ...(t < 1100 ? fecha(1 - .5 * sv((t - 700) / 400)) : t < 1900 ? abre(1.12, 1.08) : RI), rotation: .05 * sin(t / 300) * (1 - v) }; }),
+    // concorda duas vezes, e cada "sim" dá uma piscada de luz
+    'lampada-sim': gesto(2000, (u, t) => { const b = pico(t, 420, 120) + pico(t, 860, 120); return { pitch: .2 * b, y: .018 * b, brilho: b, ...ri(sv((t - 950) / 180)), ...(t < 950 ? abre(1.05) : {}) }; }),
+    // ficou na dúvida: inclina, a luz fraqueja e ela olha para a pessoa
+    'lampada-duvida': gesto(2700, (u, t) => { const q = entre(t, 200, 2000, 280); return { rotation: .17 * q, x: .015 * q, brilho: .35 + .2 * sin(t / 70) * q, ...olha(.026 * sin(t / 420) * q, -.02 * q), leftEyeScaleY: 1 + .14 * q, rightEyeScaleY: 1 - .14 * q }; }),
+    // três pulinhos, um clarão a cada pouso
+    'lampada-pulinhos': gesto(2400, (u, t) => { const L = [[220, 330, .1], [730, 330, .12], [1240, 380, .15]], c = L.reduce((s, [a, d]) => s + pico(t, a + d + 40, 85), 0); return { ...salta(t, L), brilho: .15 + .85 * c, rotation: .08 * sin(t / 160), ...RI }; }),
+    // cumprimenta: tomba para o lado, pisca um olho e a luz pisca junto
+    'lampada-aceno': gesto(2200, (u, t) => { const q = entre(t, 180, 1500, 240), p = entre(t, 620, 1000, 80); return { rotation: -.18 * q + .03 * sin(t / 90) * q, x: -.02 * q, rightWink: p, brilho: .4 + .6 * (1 - p), ...(t > 1050 ? RI : abre(1.08, 1.05)) }; }),
+  });
   /* A coreografia: 24 movimentos que cada forma faz do jeito dela. J = o corpo de cada uma: r (ritmo, menor é mais ligeira), p (peso: quanto amassa e quanto sobe), l (lado por onde começa)
      e fx (o efeito dela). O nome sai `forma:movimento` (ex.: coracao:valsa). f(t, j): t em ms no ritmo dela */
   const J = { cifrao: { r: 1, p: 1, l: 1, fx: 'brilho' }, moeda: { r: .9, p: 1.15, l: -1, fx: 'moedas' }, cadeado: { r: 1.12, p: .72, l: 1, fx: 'brilho' }, mais: { r: .92, p: 1.05, l: -1, fx: 'marcas' }, seta: { r: .84, p: 1.1, l: 1, fx: 'marcas' },

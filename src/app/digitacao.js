@@ -168,17 +168,19 @@ document.addEventListener('keydown', (e) => { const q = e.target.closest && e.ta
   let rec = null;
   document.addEventListener('click', (e) => {
     const b = e.target.closest && e.target.closest('.bas-iax-mic'); if (!b) return; const f = b.closest('form'); const q = f && f.querySelector('[name="q"]'); if (!q) return;
-    if (rec) { rec.stop(); return; }
-    const SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR) { q.focus(); return; } // sem ditado no navegador: o do teclado resolve
+    if (rec) { rec.stop(); return; } if (!window.SpeechRecognition && !window.webkitSpeechRecognition) { q.focus(); return; } /* sem ditado no navegador: o do teclado resolve */ micAntes(() => dita(b, f, q));
+  });
+  const dita = (b, f, q) => {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     const base = q.value ? q.value.replace(/\s*$/, ' ') : ''; rec = new SR(); rec.lang = document.documentElement.lang || 'pt-BR'; rec.interimResults = true; rec.continuous = false;
     // ondas de áudio no lugar do nome enquanto escuta: sobem quando o aparelho percebe som ou fala (sensação de que está captando)
     let lvl = 0.15, tk = 0; const N = 32; const vals = Array(N).fill(0.05); const onda = document.createElement('span'); onda.className = 'bas-iax-onda'; onda.setAttribute('aria-hidden', 'true'); onda.innerHTML = '<i></i>'.repeat(N);
     const barras = [...onda.children]; const anda = () => { lvl = Math.max(0.12, lvl * 0.9); vals.push(Math.min(1, lvl * (0.35 + Math.random() * 0.75))); vals.shift(); barras.forEach((x, k) => x.style.setProperty('--h', vals[k].toFixed(2))); };
     const fim = () => { clearInterval(tk); onda.remove(); f.classList.remove('ditando'); };
-    rec.onstart = () => { b.classList.add('on'); if (typeof basVibra === 'function') basVibra(8); b.before(onda); f.classList.add('ditando'); tk = setInterval(anda, 70); };
+    rec.onstart = () => { micMarca(true); b.classList.add('on'); if (typeof basVibra === 'function') basVibra(8); b.before(onda); f.classList.add('ditando'); tk = setInterval(anda, 70); };
     rec.onsoundstart = rec.onspeechstart = () => { lvl = 1; };
     rec.onresult = (ev) => { lvl = Math.max(lvl, 0.75 + Math.random() * 0.25); q.value = base + [...ev.results].map((r) => r[0].transcript).join(''); q.dispatchEvent(new Event('input', { bubbles: true })); };
-    rec.onend = rec.onerror = () => { b.classList.remove('on'); rec = null; fim(); };
+    rec.onend = rec.onerror = (ev) => { b.classList.remove('on'); rec = null; fim(); if (ev.error) micErro(ev.error, () => dita(b, f, q)); };
     try { rec.start(); } catch (er) { rec = null; q.focus(); }
-  });
+  };
 })();

@@ -1044,14 +1044,14 @@ function basIaTela() {
   const MQ = [[['resumo', I.geral, '#3E6BFF'], ['gastos', I.despesas, '#FF7A59'], ['compra', I.cart, '#B06BFF'], ['previsao', I.up, '#2FB57A'], ['fixos', I.rendas, '#F5A623']],
     [['aporte', I.inv, '#2FB57A'], ['carteira', I.cart, '#3E6BFF'], ['proventos', I.pro, '#F5A623'], ['patrimonio', I.up, '#B06BFF'], ['objetivos', I.check, '#FF5A8A']],
     [['dicas', I.chat, '#B06BFF'], ['reserva', I.lock, '#3E6BFF'], ['produto', I.geral, '#2FB57A'], ['divida', I.despesas, '#FF7A59'], ['renda_extra', I.rendas, '#F5A623']]];
-  const iaInv = iaModo() === 'invest'; const chip = ([k, ic1, cor]) => { const q = iaInv ? k : E.IA_FICHAS[k] || ''; const ic0 = iaInv ? icn(ic1) : ic1; const w = q.split(' '); return `<button class="bas-iax-ch" data-act="ia-perg" data-q="${esc(q)}" style="--c:${cor}"><span class="bas-iax-chi" aria-hidden="true">${ic0}</span><b>${esc(w.slice(0, 2).join(' '))}</b> <em>${esc(w.slice(2).join(' '))}</em></button>`; };
+  const iaInv = iaModo() === 'invest'; const chip = ([k, ic1, cor]) => { const q = E.IA_FICHAS[k] || ''; const ic0 = ic1; const w = q.split(' '); return `<button class="bas-iax-ch" data-act="ia-perg" data-q="${esc(q)}" style="--c:${cor}"><span class="bas-iax-chi" aria-hidden="true">${ic0}</span><b>${esc(w.slice(0, 2).join(' '))}</b> <em>${esc(w.slice(2).join(' '))}</em></button>`; };
   const nome = String((S.profile && (S.profile.apelido || S.profile.nome)) || '').trim().split(/\s+/)[0];
-  const ola = `<div class="bas-iax-ola"><h2>Oi${nome ? `, <span>${esc(nome)}</span>` : ''}</h2><p>${iaInv ? `Sou o ${esc(iaModeloNome())}. Pergunte sobre qualquer investimento.` : 'Pergunte o que quiser sobre o seu dinheiro.'}</p></div>
-    <div class="bas-iax-mq" role="group" aria-label="Sugestões de perguntas">${(iaInv ? IA_INV_MQ : MQ).map((r, i) => `<div class="bas-iax-mr${i % 2 ? ' volta' : ''}"><div>${r.map(chip).join('')}${r.map(chip).join('').replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')}</div></div>`).join('')}</div>`;
-  return `<div class="bas-iax" style="--ico:url('${new URL('assets/img/icon-192.png', document.baseURI).href}')"><span class="bas-iax-brilho" aria-hidden="true"></span>
+  const ola = `<div class="bas-iax-ola"><h2>Oi${nome ? `, <span>${esc(nome)}</span>` : ''}</h2><p>Pergunte o que quiser sobre o seu dinheiro.</p></div>
+    <div class="bas-iax-mq" role="group" aria-label="Sugestões de perguntas">${MQ.map((r, i) => `<div class="bas-iax-mr${i % 2 ? ' volta' : ''}"><div>${r.map(chip).join('')}${r.map(chip).join('').replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')}</div></div>`).join('')}</div>`;
+  return `<div class="bas-iax${iaInv ? ' inv' : ''}"${iaInv ? ' data-acesa' : ''} style="--ico:url('${new URL('assets/img/icon-192.png', document.baseURI).href}')"><span class="bas-iax-brilho" aria-hidden="true"></span>
     <header class="bas-iax-h"><button class="bas-iax-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><span class="bas-iax-hr bas-iax-hc"><span class="bas-iax-pl"><button class="bas-iax-b" data-act="ia-novo" aria-label="Nova conversa">${I_IA_NOVO}</button><button class="bas-iax-b" ${basIr('ia-hist')} aria-label="Histórico">${I_IA_HIST}</button></span></span></header>
-    <div class="bas-iax-topo"><span class="bas-iax-orb" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span><p class="bas-iax-st" aria-live="polite"><span class="ok" data-cif-st>Como posso ajudar?</span><span class="pe">Pensando…</span></p></div>
-    ${ola}
+    <div class="bas-iax-topo"><span class="bas-iax-orb" aria-hidden="true"><span class="cifrao" data-sem-giro${iaInv ? ' data-forma="lampada"' : ''}></span></span><p class="bas-iax-st" aria-live="polite"><span class="ok" data-cif-st>Como posso ajudar?</span><span class="pe">Pensando…</span></p></div>
+    ${iaInv ? ivtHtml() : ola}
     <div class="ia-log bas-iax-log" data-ia-log="b" role="log" aria-live="polite">${st.msgs.length ? iaLogHtml('b') : ''}</div>
     <div class="bas-iax-cs">${card(E.IA_FICHAS.aporte, 'Dá para investir', basCent(D.disponivel), I.inv)}${iaInv ? card('O que é o CDI?', iaCdi().vivo ? 'CDI hoje, ao ano' : 'CDI de referência', iaPc(iaCdi().v, 2), icn('medidor')) : card(E.IA_FICHAS.gastos, `Gastou ${basJanFrase()}`, basCent(sai), I.despesas)}</div>
     <div class="ia-fichas bas-iax-fi" data-ia-fichas role="group" aria-label="Sugestões de perguntas">${iaFichasHtml()}</div>
@@ -1130,7 +1130,12 @@ function basSurpresas() {
 const basCifHost = () => document.querySelector('.bas-iax-orb .cifrao, .bas-iax-av .cifrao'); // depois da 1ª resposta ele mora na conversa (`basIaxPulo`)
 function basCifOlha(el, corpo) { const h = basCifHost(); if (!h || !el) return; const r = el.getBoundingClientRect ? el.getBoundingClientRect() : el;
   h.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: { x: r.left + (r.width || 0) / 2, y: r.top + (r.height || 0) / 2, corpo } })); }
-const basCifFaz = (nome) => { const h = basCifHost(); if (h && h.cifrao) h.cifrao.tocar(nome); };
+const basCifLampada = (h) => !!(h && h.dataset.forma === 'lampada');
+const basCifFaz = (nome) => { const h = basCifHost(); if (h && h.cifrao) h.cifrao.tocar(basCifLampada(h) ? basLampGesto(nome) : nome); };
+// no Invest quem conversa é a lâmpada: cada reação do Cifrão tem as dela
+const BAS_LAMP = [[/calcul|analis|pensan|investig|scan/, ['lampada-tentativas', 'lampada-pensa', 'lampada-le', 'lampada-dimmer']], [/duvida|espi|curios/, ['lampada-duvida', 'lampada-mariposa']], [/alerta|opa|baixo|anima|respira|determin/, ['lampada-farol', 'lampada-morse', 'lampada-sim']],
+  [/dinheiro|cresce|orgulho|chuva/, ['lampada-degraus', 'lampada-eureca', 'lampada-pulinhos']], [/oi$|obrigad|cumprim|aceno|pisc/, ['lampada-aceno', 'lampada-sim', 'lampada-acorda']], [/ideia|sonh/, ['lampada-eureca', 'lampada-cordinha']], [/./, ['lampada-disco', 'lampada-acende', 'lampada-pulinhos', 'lampada-danca', 'lampada-rosqueia']]];
+let basLampN = 0; const basLampGesto = (nome) => { const L = BAS_LAMP.find(([re]) => re.test(nome))[1]; return L[basLampN++ % L.length]; };
 // lê a resposta como uma pessoa leria: boa notícia, alerta, falta de dados ou neutra; cada tipo tem reações que se alternam
 const BAS_CIF_HUMOR = [
   ['aperto', /nao tem sobra|falta[mr]? |atras|sem sobra|apertad/, ['opa', 'anima', 'determinado', 'respira-fundo']],
@@ -2460,29 +2465,16 @@ function basTransicao(dir, fn) {
 }
 
 /* ---- widgets extras do Início (o cliente adiciona em "Organizar esta tela") ---- */
-// modelos de cartão: inspirados em acabamentos conhecidos (black, metal, carbono…), sem logos nem nomes de outras marcas
-const CC_MODELOS = [['banco', 'Do banco'], ['black', 'Black'], ['metal', 'Metal escovado'], ['carbono', 'Fibra de carbono'], ['vidro', 'Vidro'], ['holo', 'Holográfico'], ['fosco', 'Preto fosco'], ['ouro', 'Ouro'], ['platina', 'Platina'], ['aurora', 'Grafite aurora']];
-const CC_COM_COR = ['banco', 'vidro', 'aurora']; // modelos que aceitam a cor escolhida
+
 const I_ENGRENAGEM = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M19.4 10.1l-.2-.1-.2-.2-.5-1.2 0-.3 .1-.3 1-1.4 .1-.3 0-.2-.2-.3-1.3-1.3-.3-.2-.4 .1-1.6 1.1-.4 0-1.3-.5-.2-.2-.2-.3-.3-1.7-.1-.2-.1-.2-.4-.1-1.9 0-.3 .2-.2 .3-.4 1.8-.2 .3-1.3 .6-.3 0-.3-.1-1.4-1-.2-.1-.3 0-.3 .2-1.3 1.3-.2 .3 .1 .4 1.1 1.6 0 .4-.5 1.3-.2 .2-.3 .2-1.7 .3-.2 .1-.2 .1-.1 .4 0 1.9 .2 .3 .3 .2 1.8 .4 .3 .2 .6 1.3 0 .3-.1 .3-1 1.4-.1 .2 0 .3 .2 .3 1.3 1.3 .3 .2 .4-.1 1.6-1.1 .4 0 1.3 .5 .2 .2 .2 .3 .3 1.7 .1 .2 .1 .2 .4 .1 1.9 0 .3-.2 .2-.3 .4-1.8 .2-.3 1.3-.6 .3 0 .3 .1 1.4 1 .3 .1 .2 0 .3-.2 1.4-1.4 .1-.3-.1-.4-1.1-1.5 0-.4 .5-1.3 .2-.2 .3-.2 1.7-.3 .3-.2 .2-.4 0-1.8-.1-.4-.3-.2zM15.4 12.5l-.2 .6-.2 .4-.2 .5-.4 .4-.4 .4-.5 .2-.4 .2-.6 .2-.5 0-.5 0-.6-.2-.4-.2-.5-.2-.4-.4-.4-.4-.2-.5-.2-.4-.2-.6 0-.5 0-.5 .2-.6 .2-.4 .2-.5 .4-.4 .4-.4 .5-.2 .4-.2 .6-.2 .5 0 .5 0 .6 .2 .4 .2 .5 .2 .4 .4 .4 .4 .2 .5 .2 .4 .2 .6 0 .5z"/><path fill-opacity=".42" d="M14.2 12l0-.3-.2-.7-.4-.6-.6-.4-.7-.2-.3 0-.3 0-.7 .2-.6 .4-.4 .6-.1 .3-.1 .7 0 .3 .2 .7 .4 .6 .6 .4 .3 .1 .7 .1 .3 0 .7-.2 .6-.4 .4-.6 .1-.3z"/></g>');
-function basCcEstilo(k) {
-  const e = ((S.profile && S.profile.cartaoEstilo) || {})[k] || {}; const i = instDe(k) || [k, k, '#333', '#fff'];
-  const m = CC_MODELOS.some((x) => x[0] === e.m) ? e.m : 'banco'; const c = /^#[0-9a-f]{6}$/i.test(e.c || '') ? e.c : i[2];
-  return { m, c, attr: `data-m="${m}" style="--cb:${c};--cf:${i[3]}"` };
-}
-function basCartoesHtml() {
-  const j = basJan(); const ents = []; for (let m = j.de; m <= j.ate; m++) entradasMes(m).forEach((e) => ents.push(e)); const sai = basSomaJ(S.C.despesas);
-  const insts = E.gastosPorInst(ents).filter((x) => instDe(x.k));
-  return insts.length ? basSecao('Seus cartões', '', `<div class="bas-cc" role="list">${insts.map((x) => { const i = instDe(x.k);
-    return `<button class="bas-cc-c" role="listitem" ${basCcEstilo(x.k).attr} ${basIr('cartao', { id: x.k })} aria-label="${esc(i[1])}: ver os gastos"><span class="bas-cc-t"><span class="bas-cc-nfc" aria-hidden="true">${CC_NFC}</span>${instIcone(x.k)}</span><span class="bas-cc-n">${esc(i[1])}</span><span class="bas-cc-v"><small>${esc(cap(basJanFrase()))}</small><b>${basCent(x.v)}</b></span><span class="bas-cc-p">${pct(x.v / (sai || 1))}</span></button>`; }).join('')}</div>`) : '';
-}
 // topo de Gastos: o total em destaque e os cartões translúcidos empilhados; tocar abre os cartões na tela, para rodar de lado
 const basGastoInsts = () => { const j = basJan(); const ents = []; for (let m = j.de; m <= j.ate; m++) entradasMes(m).forEach((e) => ents.push(e));
   const l = E.gastosPorInst(ents).filter((x) => instDe(x.k)); instMinhas().forEach((k) => { if (instDe(k) && !l.some((x) => x.k === k)) l.push({ k, v: 0 }); }); return l.sort((a, b) => b.v - a.v); };
 function basGastoTopoHtml(sai, orc) {
   const insts = basGastoInsts(); const uso = orc > 0 ? sai / orc : null;
-  // cartões translúcidos com a textura do modelo de cada um; na frente, aproximação, logo do banco e bandeira, translúcidos, sem valor
+  // cartões de vidro translúcido, só com um toque da cor de cada um (o Nathan recusou os cartões cheios aqui); na frente, aproximação e bandeira
   const pilha = insts.slice(0, 3).map((x, i) => { const st = basCcEstilo(x.k);
-    return `<span class="bas-gt-c" style="--i:${i};z-index:${3 - i};--cb:${st.c};--vtn:bas-ccv${i}"><span class="bas-cc-c bas-cc-mini bas-gt-tx" data-m="${st.m}" style="--cb:${st.c}" aria-hidden="true"></span>${i === 0 ? `<span class="bas-gt-d"><span class="bas-gt-nfc">${CC_NFC}</span>${CC_BAND[basBand(x.k)]}</span>` : ''}</span>`; }).join('');
+    return `<span class="bas-gt-c" style="--i:${i};z-index:${3 - i};--cb:${st.c};--vtn:bas-ccv${i}"><span class="bas-cc-c bas-cc-mini bas-gt-tx" style="--cb:${st.c}" aria-hidden="true"></span>${i === 0 ? `<span class="bas-gt-d"><span class="bas-gt-nfc">${CC_NFC}</span>${CC_BAND[basBand(x.k)]}</span>` : ''}</span>`; }).join('');
   return `<section class="bas-gt"><small>Gastou ${esc(basJanFrase())}</small><b class="bas-gt-v" data-conta="${sai}">${basCent(sai)}</b>
     ${uso != null ? `<button class="bas-gt-chip${uso > 1 ? ' neg' : uso >= 0.8 ? ' warn' : ''}" ${basIr('limite')}>${pct(uso)} do limite do mês</button>` : `<button class="bas-gt-chip" ${basIr('limite')}>Definir limite do mês</button>`}
     ${insts.length ? `<button class="bas-gt-pilha" data-act="bas-ccv" aria-label="Ver seus ${insts.length} cartões">${pilha}</button>` : `<button class="bas-gt-pilha bas-gt-vazia" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-gt-c bas-gt-novo" style="--i:0"><span class="bas-gt-d"><i aria-hidden="true">${I.plus}</i>Adicionar um cartão</span></span></button>`}</section>`;
@@ -2494,9 +2486,6 @@ const CC_BAND = {
   elo: '<svg class="bas-band" viewBox="0 0 2000 620" role="img" aria-label="Elo"><g fill="currentColor"><rect x="0" y="253" width="752" height="114"/><rect x="842" y="4" width="128" height="610"/><rect x="842" y="492" width="360" height="122"/><rect x="1780" y="253" width="220" height="114"/></g><path fill="currentColor" d="M690 510A311 311 0 1 1 763 310H651A199 199 0 1 0 604 438Z"/><path fill="currentColor" fill-rule="evenodd" d="M1541 -1a311 311 0 1 0 0.01 0ZM1541 121a189 189 0 1 1 -0.01 0Z"/></svg>',
   master: '<svg class="bas-band" viewBox="0 0 256 158" role="img" aria-label="Mastercard"><circle cx="79" cy="79" r="79" fill="currentColor" opacity=".55"/><circle cx="177" cy="79" r="79" fill="currentColor" opacity=".55"/></svg>' };
 const basBand = (k) => { const b = ((S.profile.cartaoEstilo || {})[k] || {}).b; if (CC_BAND[b]) return b; let h = 0; for (const c of k) h += c.charCodeAt(0); return h % 2 ? 'master' : 'visa'; };
-// o cartão "de verdade" em pé: é um cartão deitado (logo, chip, aproximação e bandeira nos lugares de sempre) girado 90°, como na mão
-const CC_CHIP = '<svg class="bas-cr-chip" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 9.5h12M0 20.5h12M28 9.5h12M28 20.5h12M20 0v6M20 24v6M12 6h16v18H12z"/></svg>';
-const basCartaoFace = (k) => { const st = basCcEstilo(k); return `<span class="bas-cc-c bas-cc-mini bas-cr" data-m="${st.m}" style="--cb:${st.c}" aria-hidden="true"><span class="bas-cr-in"><span class="bas-cr-t">${instIcone(k)}</span>${CC_CHIP}<span class="bas-cr-nfc">${CC_NFC}</span><span class="bas-cr-b ${basBand(k)}">${CC_BAND[basBand(k)]}</span></span></span>`; };
 function basCcVer() {
   const p = document.querySelector('.bas-gt-pilha'); basSom('toque');
   if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) { basAbrir('cartoes'); return; }
@@ -2665,7 +2654,6 @@ function basExtrasInicio(secs) {
     : basCard(`<div class="bas-ch"><h2 class="bas-h2">Limite do mês</h2></div><p class="bas-p bas-p0">Defina quanto gastar no máximo e acompanhe aqui.</p><button class="btn bas-cta bas-add" ${basIr('limite')}>Definir limite</button>`);
   const f = D.meta > 0 ? D.aportado / D.meta : 0;
   secs.meta = basCard(`<div class="bas-ch"><h2 class="bas-h2">Meta de investimento</h2><button class="lnk strong" ${basIr('meta')}>${D.meta > 0 ? 'Mudar' : 'Definir'}</button></div>${D.meta > 0 && D.aportado < -0.005 ? `<b class="bas-big md">${basCent(0)} <small>de ${brl(D.meta)}</small></b>${basBarra(0)}<p class="bas-p">Resgate de <b>${brl(-D.aportado)}</b> ${esc(basJanFrase())}. Faltam <b>${brl(D.meta)}</b> para a meta.</p>` : D.meta > 0 ? `<b class="bas-big md">${basCent(D.aportado)} <small>de ${brl(D.meta)}</small></b>${basBarra(f)}<p class="bas-p">${f >= 1 ? voz('bas_meta_ok') : `Faltam <b>${brl(D.faltaMeta)}</b> ${esc(basJanFrase())}.`}</p>` : `<p class="bas-p bas-p0">${voz('bas_meta_sem')}</p>`}`);
-  secs.cartoes = basCartoesHtml();
   if (temRecurso('proventos')) secs.proventos = `<ul class="bas-ativ">${basRow(basIr('proventos'), I_PROV, 'Proventos', `${esc(cap(basJanFrase()))} · ${brl(C.T.faturamento)} no ano`, `<b class="pos">${basCent(basSomaJ(C.faturamento))}</b>`)}</ul>`;
 }
 // resumo do mês como imagem (canvas 1080 x 1350), para compartilhar a foto e não o texto; com o olho oculto, sem os valores
@@ -3524,17 +3512,17 @@ function basVozLigar() {
       cta.onclick = !m.perm ? null : (e) => { if (!e.target.closest('[data-act^="ia-perm-"]')) return; cta.onclick = null; t0 = Date.now(); est('pensando', 'Pensando…'); setTimeout(() => { cta.innerHTML = ''; espera(); }, 60); }; if (typeof vozVisual === 'function') vozVisual(w, m, i); cif('animado'); falar(txt); };
     espera(); };
   const ouvir = () => {
-    if (!SR) { est('parado', 'Este aparelho não liberou a fala no navegador. Use o teclado para escrever.'); return; }
+    if (!SR) { est('parado', 'Este celular ainda não entende fala aqui. Use o teclado.'); return; }
     basSom('ia-ouve'); if (fala) { try { fala.cancel(); fala.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* sem voz */ } } // no iPhone a voz precisa de um toque para ser liberada
     if (typeof vozNeuralDestravar === 'function') { vozNeuralParar(); vozNeuralDestravar(); }
     const rec = new SR(); basVozAtivo = rec; rec.lang = 'pt-BR'; rec.interimResults = true; rec.continuous = false; fim = '';
-    rec.onstart = () => { ouvindo = true; est('ouvindo', 'Estou ouvindo…'); { const escuta = () => { if (!ouvindo || !w.isConnected) return; cif('escuta'); setTimeout(escuta, 1700); }; setTimeout(escuta, 300); } t.innerHTML = '<span class="cm">Pode falar</span>'; num.hidden = true; cta.innerHTML = ''; cif('curioso'); basVibra(12); };
+    rec.onstart = () => { micMarca(true); ouvindo = true; est('ouvindo', 'Estou ouvindo…'); { const escuta = () => { if (!ouvindo || !w.isConnected) return; cif('escuta'); setTimeout(escuta, 1700); }; setTimeout(escuta, 300); } t.innerHTML = '<span class="cm">Pode falar</span>'; num.hidden = true; cta.innerHTML = ''; cif('curioso'); basVibra(12); };
     rec.onresult = (e) => { basOlhosVoz(w, .9); let fin = ''; let tmp = ''; for (const r of e.results) { if (r.isFinal) fin += r[0].transcript; else tmp += r[0].transcript; } fim = (fin || tmp).trim();
       t.innerHTML = `<span class="eu">${esc(fin)}</span><span class="eu int">${esc(tmp)}</span>`; };
-    rec.onerror = (e) => { ouvindo = false; basVozAtivo = null; est('parado', e.error === 'not-allowed' || e.error === 'service-not-allowed' ? 'Libere o microfone e o ditado do iPhone para este site e tente de novo.' : e.error === 'no-speech' ? 'Não ouvi nada. Toque e fale de novo.' : 'Não consegui ouvir. Toque e tente de novo.'); };
+    rec.onerror = (e) => { ouvindo = false; basVozAtivo = null; est('parado', micErro(e.error, ouvir) ? 'Toque no Cifrão para falar' : e.error === 'no-speech' ? 'Não ouvi nada. Toque e fale de novo.' : 'Não consegui ouvir. Toque e tente de novo.'); };
     rec.onend = () => { ouvindo = false; basVozAtivo = null; if (fim) pergunta(fim); else if (w.dataset.est === 'ouvindo') est('parado', 'Não ouvi nada. Toque e fale de novo.'); };
     try { rec.start(); } catch (e) { est('parado', 'Não consegui abrir o microfone.'); } };
-  orb.addEventListener('click', () => { if (ouvindo && basVozAtivo) { basVozAtivo.stop(); return; } if (w.dataset.est === 'pensando') return; if (fala) fala.cancel(); ouvir(); });
+  orb.addEventListener('click', () => { if (ouvindo && basVozAtivo) { basVozAtivo.stop(); return; } if (w.dataset.est === 'pensando') return; if (fala) fala.cancel(); if (SR) micAntes(ouvir); else ouvir(); });
   pausa.addEventListener('click', () => { if (fala) fala.cancel(); if (typeof vozNeuralParar === 'function') vozNeuralParar(); });
   // trocar a voz: passa pelas vozes em português do aparelho e diz uma frase de exemplo
   q$('[data-voz-troca]').addEventListener('click', () => { const vs = ['neural'].concat(basVozVozes().map((v) => v.name)); const pref = (S.profile.prefs && S.profile.prefs.vozCifrao) || 'neural';
@@ -3587,11 +3575,6 @@ function basSn2Ligar() {
     setTimeout(() => { if (S.basSn2 && S.basSn2.p === 3) { S.basSn2.p = 4; render(); if (typeof basVibra === 'function') basVibra(30); } }, rm ? 300 : 1900); }
 }
 // cada cartão: os gastos daquele banco no período, por categoria, e a lista
-// Personalizar cartão: o cartão oficial (o de chip) inclinado no alto, os modelos em bolinhas numa coluna à esquerda
-// e, ao lado, o nome, uma frase do modelo, a cor (nos modelos que aceitam) e Pronto. O cartão chega da tela anterior voando (View Transitions).
-const CC_DESC = { banco: 'As cores do seu banco, com um brilho suave.', black: 'Preto profundo com reflexo diagonal, o clássico dos cartões premium.', metal: 'Aço escovado em linhas finas, frio ao toque.',
-  carbono: 'Trama de fibra de carbono, esportiva e discreta.', vidro: 'Vidro fosco translúcido na cor que você escolher.', holo: 'Reflexos de arco-íris que mudam com a luz.',
-  fosco: 'Preto sem brilho, sóbrio e elegante.', ouro: 'Dourado polido, para quem gosta de destaque.', platina: 'Prata clara e luminosa.', aurora: 'Grafite com uma aurora de cor por cima.' };
 // Novo cartão: escolhe o banco (fichas com a logo), e o cartão inclinado no alto já mostra o banco; modelo, cor e bandeira como na edição
 function basTelaCartaoNovo() {
   const livres = INSTITUICOES.filter((x) => x[0] !== 'dinheiro' && !instMinhas().includes(x[0]));
@@ -3601,25 +3584,12 @@ function basTelaCartaoNovo() {
   const bancos = `<div class="bas-ccn-bancos" role="group" aria-label="Banco do cartão">${livres.map((x) => `<button class="bas-ccn-b${x[0] === k ? ' on' : ''}" data-act="bas-ccn-banco" data-v="${esc(x[0])}" aria-pressed="${x[0] === k}">${instIcone(x[0])}<span>${esc(x[1])}</span></button>`).join('')}</div>`;
   return basTelaCartaoEstilo({ id: k, novo: bancos });
 }
-function basTelaCartaoEstilo(o) {
-  const i = instDe(o.id); if (!i) return basSumiu(); const E0 = basCcEstilo(o.id); const nome = (m) => (CC_MODELOS.find((x) => x[0] === m) || [, m])[1];
-  const bola = (m, n) => `<button class="bas-cce-m${m === E0.m ? ' on' : ''} bas-ccm" data-act="bas-cc-mod" data-id="${esc(o.id)}" data-m="${m}" aria-pressed="${m === E0.m}" aria-label="${esc(n)}"><span class="bas-cc-c bas-cc-mini" data-m="${m}" style="--cb:${E0.c};--cf:${i[3]}" aria-hidden="true"></span></button>`;
-  const cores = [[i[2], `Cor do ${i[1]}`]].concat(CORES_DESTAQUE);
-  return basDet(o.novo ? 'Novo cartão' : 'Personalizar cartão', `${o.novo ? `<p class="bas-ccn-k">Banco</p>${o.novo}` : ''}<div class="bas-cce-palco"><div class="bas-cce-card">${basCartaoFace(o.id).replace('class="bas-cc-c ', 'class="bas-cc-c bas-cc-prev ')}</div></div>
-    <div class="bas-cce">
-      <div class="bas-cce-ms" role="group" aria-label="Modelo do cartão">${CC_MODELOS.map(([m, n]) => bola(m, n)).join('')}</div>
-      <div class="bas-cce-t"><h2 data-cce-n>${esc(nome(E0.m))}</h2><p data-cce-d>${esc(CC_DESC[E0.m] || '')}</p>
-        <div class="bas-cce-cores${CC_COM_COR.includes(E0.m) ? '' : ' fora'}" data-cce-cores><small>Cor</small><div class="bas-cores" role="group" aria-label="Cor do cartão">${cores.map(([c, n]) => `<button style="--c:${c}" data-act="bas-cc-cor" data-id="${esc(o.id)}" data-v="${c}" aria-label="${esc(n)}" aria-pressed="${c.toLowerCase() === E0.c.toLowerCase()}"></button>`).join('')}</div></div>
-        <div class="bas-cce-bands" role="group" aria-label="Bandeira do cartão"><small>Bandeira</small><div>${[['visa', 'Visa'], ['master', 'Mastercard'], ['elo', 'Elo']].map(([b, n]) => `<button class="bas-cce-b${basBand(o.id) === b ? ' on' : ''} ${b}" data-act="bas-cc-band" data-id="${esc(o.id)}" data-v="${b}" aria-pressed="${basBand(o.id) === b}" aria-label="${n}">${CC_BAND[b]}</button>`).join('')}</div></div>
-        ${o.novo ? `<button class="btn primary lg bas-cta bas-cce-ok" data-act="bas-ccn-ok" data-id="${esc(o.id)}">Adicionar cartão</button>` : `<button class="btn primary lg bas-cta bas-cce-ok" data-act="bas-voltar">Pronto</button><button class="bas-cce-del" data-act="bas-cc-excluir" data-id="${esc(o.id)}">${I_LIXO}Excluir cartão</button>`}</div>
-    </div>`).replace(olhoHtml(), '');
-}
 // Cartão novo: folha "Preparando seu cartão" (o desenho em traços e pontinhos se monta da esquerda para a direita com a
 // porcentagem subindo), depois "Seu cartão está pronto" com o cartão de verdade, halo na cor dele, brilho e inclinação.
 // Reduzir movimento: abre direto no cartão pronto.
 function basCartaoPronto(k) {
   const i = instDe(k); if (!i) return; document.querySelector('.bas-ccp')?.remove();
-  const st = basCcEstilo(k); const nome = (CC_MODELOS.find((x) => x[0] === st.m) || [, ''])[1]; const menos = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const st = basCcEstilo(k); const nome = CCR_MAT.find((x) => x[0] === st.mt)[1]; const menos = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const arcos = [34, 46, 58, 70, 82, 94, 106].map((r) => `<circle cx="48" cy="97" r="${r}"/>`).join('');
   const rascunho = `<svg class="bas-ccp-r" viewBox="0 0 316 200" aria-hidden="true"><defs><pattern id="ccp-pt" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".7"/></pattern>
     <clipPath id="ccp-cl"><rect x="1" y="1" width="314" height="198" rx="18"/></clipPath></defs>
@@ -3664,21 +3634,6 @@ function basCartaoExcluir(k) {
         if (mudou && pl !== S.plan) savePlanNow(+y).catch(() => {}); }
       touch('plan'); instMinhaAlternar(k, false); const est = Object.assign({}, S.profile.cartaoEstilo || {}); delete est[k]; S.profile.cartaoEstilo = est; touch('profile');
       basRetorno('apaga'); basLimpar(); render(); toast(`Cartão ${i[1]} excluído.`); } });
-}
-// escolha do modelo ou da cor: grava no perfil e troca só a prévia e as miniaturas, sem redesenhar
-function basCcGrava(k, campo, v) {
-  const est = Object.assign({}, S.profile.cartaoEstilo || {}); est[k] = Object.assign({}, est[k], { [campo]: v }); S.profile.cartaoEstilo = est; touch('profile');
-  const E0 = basCcEstilo(k); const pv = document.querySelector('.bas-cc-prev'); if (pv) { pv.dataset.m = E0.m; pv.style.setProperty('--cb', E0.c); }
-  document.querySelectorAll('.bas-ccm').forEach((b) => { const on = b.dataset.m === E0.m; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); const mm = b.querySelector('.bas-cc-mini'); if (mm) mm.style.setProperty('--cb', E0.c); });
-  document.querySelectorAll('[data-act="bas-cc-cor"]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v.toLowerCase() === E0.c.toLowerCase()));
-  const n = document.querySelector('[data-cce-n]'); if (n) { n.textContent = (CC_MODELOS.find((x) => x[0] === E0.m) || [, ''])[1]; n.classList.remove('troca'); void n.offsetWidth; n.classList.add('troca'); }
-  const d = document.querySelector('[data-cce-d]'); if (d) d.textContent = CC_DESC[E0.m] || '';
-  const cs = document.querySelector('[data-cce-cores]'); if (cs) cs.classList.toggle('fora', !CC_COM_COR.includes(E0.m));
-  if (campo === 'b') { const b = basBand(k); document.querySelectorAll('.bas-cce-b').forEach((x) => { const on = x.dataset.v === b; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on); });
-    const cc = document.querySelector('.bas-cce-card'); const slot = cc && cc.querySelector('.bas-cr-b');
-    if (cc && slot) { cc.classList.add('band'); clearTimeout(cc._t); setTimeout(() => { slot.className = `bas-cr-b ${b} nova`; slot.innerHTML = CC_BAND[b]; }, 380); cc._t = setTimeout(() => cc.classList.remove('band'), 2000); } }
-  const card = document.querySelector('.bas-cce-card'); if (card && campo === 'm') { card.classList.remove('gira'); void card.offsetWidth; card.classList.add('gira'); }
-  basSom('toque');
 }
 function basTelaCartao(o) {
   const i = instDe(o.id); if (!i) return basSumiu(); const j = basJan(); const ents = []; for (let m = j.de; m <= j.ate; m++) entradasMes(m).forEach((e) => { if ((e.inst || '') === o.id && +e.valor > 0) { e.m = m; ents.push(e); } });
@@ -3929,15 +3884,15 @@ function basIaxPulo() {
     const meio = Math.min(de, ny) - 46;
     const a = av.animate([{ transform: `translateY(${de}px) scale(1)` }, { transform: `translateY(${de + 6}px) scale(1.08, .86)`, offset: .14 }, { transform: `translateY(${meio}px) scale(.62)`, offset: .52 }, { transform: `translateY(${ny + 4}px) scale(1.1, .88)`, offset: .86 }, { transform: `translateY(${ny}px) scale(1)` }], { duration: 720, easing: 'cubic-bezier(.35, .1, .3, 1)' });
     av.style.transform = `translateY(${ny}px)`;
-    a.finished.then(() => { try { window.Cifrao && window.Cifrao.forma(cif, 'cifrao'); } catch (e) { /* ignora */ } }, () => {}); // a reação à resposta vem de `basCifConversa`, depois do pulo
+    a.finished.then(() => { try { window.Cifrao && window.Cifrao.forma(cif, basCifLampada(cif) ? 'lampada' : 'cifrao', basCifLampada(cif)); } catch (e) { /* ignora */ } }, () => {}); // a reação à resposta vem de `basCifConversa`, depois do pulo
   };
   // pensando enquanto a resposta não chega
   // uma vez por resposta: depois da primeira o Cifrão mora dentro da conversa, e cada mudança dele refazia o "pensando" sem parar (ele congelava)
   let pensou = null;
-  new MutationObserver(() => { const d = log.querySelector('.ia-m.dig'); if (!d || d === pensou) return; pensou = d; try { window.Cifrao && window.Cifrao.expressao(cif, Math.random() < .5 ? 'pensando' : 'analisa'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
+  new MutationObserver(() => { const d = log.querySelector('.ia-m.dig'); if (!d || d === pensou) return; pensou = d; try { window.Cifrao && window.Cifrao.expressao(cif, basCifLampada(cif) ? basLampGesto('pensando') : Math.random() < .5 ? 'pensando' : 'analisa'); } catch (e) { /* ignora */ } }).observe(log, { childList: true, subtree: true });
   // parado, de tempos em tempos ele faz um gesto pequeno para parecer vivo
   const vivo = setInterval(() => { if (!cif.isConnected) { clearInterval(vivo); return; } if (quieto || document.hidden || (cif.cifrao && (cif.cifrao.seq || cif.cifrao.mao || cif.cifrao.rot))) return;
-    const G = ['espiada', 'curioso', 'piscadela', 'animado', 'espiando', 'carinho', 'sim', 'feliz', 'cantarola', 'piscada-dupla', 'ideia', 'convencido', 'sonha', 'pendulo', 'onda-corpo', 'cumprimenta', 'borboleta', 'respira-fundo', 've-ideia']; try { window.Cifrao.expressao(cif, G[Math.floor(Math.random() * G.length)]); } catch (e) { /* ignora */ } }, 3800);
+    const G = ['espiada', 'curioso', 'piscadela', 'animado', 'espiando', 'carinho', 'sim', 'feliz', 'cantarola', 'piscada-dupla', 'ideia', 'convencido', 'sonha', 'pendulo', 'onda-corpo', 'cumprimenta', 'borboleta', 'respira-fundo', 've-ideia']; if (basCifLampada(cif)) { const L = window.Cifrao.FORMAS.lampada.gestos.filter((x) => !x.includes(':')); G.splice(0, G.length, ...L); } try { window.Cifrao.expressao(cif, G[Math.floor(Math.random() * G.length)]); } catch (e) { /* ignora */ } }, 3800);
   new MutationObserver(() => requestAnimationFrame(ajeita)).observe(log, { childList: true });
   ajeita();
 }
@@ -4775,7 +4730,8 @@ function basAcao(act, ds, el) {
     case 'bas-rs-modo': { const op = basRsOp(); if (ds.v !== 'pct' && ds.v !== 'val') return true; op.modo = ds.v; touch('profile'); basSom('toque'); render(); return true; }
     case 'bas-rs-it': { const op = basRsOp(); if (!BAS_RS_ITENS.some((x) => x[0] === ds.k)) return true; op.it[ds.k] = op.it[ds.k] ? 0 : 1; touch('profile'); basSom('toque'); render(); return true; }
     case 'bas-cq-share': basConquistaPng(+ds.q).then((b) => basEnviaPng(b, `${(CFG.marca || 'cifrao').toLowerCase()}-conquista-${ds.q}-meses.png`, 'Minha conquista')); return true;
-    case 'bas-cc-mod': if (instDe(ds.id) && CC_MODELOS.some((x) => x[0] === ds.m)) basCcGrava(ds.id, 'm', ds.m); return true;
+    case 'ccr-aba': case 'ccr-usa': return ccrAcao(act, ds);
+    case 'ivt-v': case 'ivt-m': case 'ivt-t': return ivtAcao(act, ds);
     case 'bas-cat-ed': basUltPop('bas-catic-tpl', 'Ícone da categoria', 'Escolha como ela aparece'); return true;
     case 'bas-cat-ic': basCatIcGrava(ds.area, ds.v); basSom('toque'); render(); return true;
     case 'bas-ccn-banco': if (instDe(ds.v)) { S.basCcNovo = ds.v; basSom('toque'); render(); } return true;
@@ -4795,8 +4751,6 @@ function basAcao(act, ds, el) {
     case 'bas-ap-mes': S.basApMes = +ds.m; basSom('toque'); basApPop(); return true;
     case 'bas-ap-pop': S.basApMes = null; S.basApAno = null; basApPop(); return true;
     case 'bas-ap-ano': S.basApAno = +ds.v; S.basApMes = null; basSom('toque'); basApPop(); return true;
-    case 'bas-cc-band': if (instDe(ds.id) && CC_BAND[ds.v]) basCcGrava(ds.id, 'b', ds.v); return true;
-    case 'bas-cc-cor': if (instDe(ds.id) && /^#[0-9a-f]{6}$/i.test(ds.v || '')) basCcGrava(ds.id, 'c', ds.v); return true;
     case 'bas-gasto-rec': { const f = el.closest('form'); const x = basMemGastos().get(ds.k); if (f && x) { f.querySelector('[name="desc"]').value = x.desc; basGastoLembra(f, x, true); basSom('toque'); } return true; }
     case 'bas-sn2-ir': { const st = S.basSn2; if (!st) return true; st.p = Math.max(0, Math.min(2, +ds.p)); basSom('toque'); render(); setTimeout(() => { const i = document.querySelector('[data-sn2]'); if (i && st.p === 1) i.focus(); }, 60); return true; }
     case 'bas-sn2-ano': { const st = S.basSn2; if (!st) return true;

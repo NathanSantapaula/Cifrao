@@ -190,6 +190,7 @@
     cor: ['sonhoPct', 50, 'Chegue à metade de um sonho', '%'], coracoes: ['sonhoPct', 100, 'Realize um sonho', '%'],
     estrelas: ['seq', 3, 'Invista 3 meses seguidos', 'meses'], medalha: ['seq', 6, 'Invista 6 meses seguidos', 'meses'], coroa: ['seq', 12, 'Invista 12 meses seguidos', 'meses'],
     moedas: ['proventos', 1, 'Receba o seu primeiro provento', ''], brilho: ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'],
+    'c-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'c-facetas': ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'], // relevos do cartão (cartoes.js)
     'w-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'w-medalhas': ['seq', 6, 'Invista 6 meses seguidos', 'meses'], 'w-marco': ['patrimonio', 1000, 'Registre R$ 1.000 investidos', 'reais'],
   };
   // situação de cada prêmio: d = { gastos, limite, passos, sonhos, sonhoPct, seq, proventos, patrimonio }; ganhos = os que já foram dados (não voltam atrás se o número cair)

@@ -1,0 +1,84 @@
+/* Cartão de banco (src/app/cartoes.js): a frente é uma imagem pintada com luz; aqui ficam a forma, a sombra e a tela de personalizar */
+[data-ccr] { background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; background-color: var(--cb); color: var(--ci, #fff); }
+[data-ccr][data-cristal] { background-color: color-mix(in srgb, var(--cb) 18%, transparent); -webkit-backdrop-filter: blur(9px) saturate(150%); backdrop-filter: blur(9px) saturate(150%); }
+/* curva de um cartão de verdade (3,18 mm em 85,6 mm): --rv em pé, --rd deitado; em porcentagem, para valer em qualquer tamanho */
+:root { --rv: 5.9% / 3.72%; --rd: 3.72% / 5.9%; }
+html body .bas-cc-c.bas-cc-mini.bas-cr.ccr { border-radius: var(--rv) !important; }
+html body .bas-rol-f:not(.bas-rol-novo) { border-radius: var(--rd); }
+.bas-cc-c.bas-cc-mini.bas-cr.ccr { background: none; box-shadow: 0 26px 44px -22px rgba(0, 0, 0, .62), 0 6px 14px -8px rgba(0, 0, 0, .4); }
+.bas-cc-c.bas-cr.ccr::after, .bas-cc-c.bas-cr.ccr::before { display: none; }
+.bas-cr.ccr .bas-cr-in { border-radius: var(--rd); }
+.bas-cc-c[data-ccr] .bas-cc-nfc svg { stroke: currentColor; }
+.bas-cc-c[data-ccr]::after { opacity: .5; }
+
+/* personalizar */
+.ccr-pg { display: flex; flex-direction: column; gap: 14px; }
+.ccr-palco { position: sticky; top: 0; z-index: 4; margin: 0 -16px; padding: 10px 26px 26px; perspective: 1100px; touch-action: pan-y; }
+/* véu: o que rola por baixo some antes de encostar no cartão */
+.ccr-palco::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--bg) 88%, transparent); opacity: 0; transition: opacity 180ms; } .ccr-palco.cola::before { opacity: 1; }
+.ccr-palco::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 12px; height: 30px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--cb) 55%, #000), transparent); opacity: .55; }
+.ccr-3d { position: relative; width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 1.586; border-radius: var(--rd); transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 700ms cubic-bezier(.2, .9, .25, 1); }
+.ccr-palco:not(.mexe) .ccr-3d { animation: ccr-respira 9s ease-in-out infinite; } .ccr-palco.mexe .ccr-3d { transition-duration: 90ms; }
+@keyframes ccr-respira { 0%, 100% { transform: rotateX(3deg) rotateY(-7deg); } 50% { transform: rotateX(-2deg) rotateY(7deg); } }
+.ccr-frente { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; box-shadow: 0 30px 46px -26px rgba(0, 0, 0, .7), 0 8px 18px -10px rgba(0, 0, 0, .45); }
+/* o reflexo que corre quando ele inclina */
+.ccr-frente::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 70% at var(--gx, 30%) var(--gy, 0%), rgba(255, 255, 255, .26), transparent 70%); mix-blend-mode: soft-light; }
+.ccr-frente::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .5) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; opacity: 0; mix-blend-mode: soft-light; }
+.ccr-3d.troca .ccr-frente::after { animation: ccr-luz 900ms cubic-bezier(.3, .7, .2, 1); }
+@keyframes ccr-luz { 0% { background-position: 160% 0; opacity: 1; } 100% { background-position: -60% 0; opacity: 1; } }
+.ccr-ed { display: flex; flex-direction: column; gap: 16px; }
+.ccr-abas { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 2px; padding: 4px; border-radius: 999px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
+.ccr-abas button { min-height: 40px; padding: 0 6px; border: 0; border-radius: 999px; background: none; color: var(--ink-2); font: inherit; font-size: 14px; font-weight: 650; cursor: pointer; transition: background 200ms, color 200ms; }
+.ccr-abas button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.ccr-pn { animation: ccr-pn 300ms var(--ease-out); } @keyframes ccr-pn { from { opacity: 0; transform: translateY(6px); } }
+.ccr-pn h3 { margin: 20px 2px 10px; font-size: 14px; font-weight: 650; color: var(--ink-2); }
+.ccr-gr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 14px; }
+.ccr-bt { position: relative; display: flex; flex-direction: column; gap: 9px; min-width: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.ccr-bt > i { display: block; width: 100%; aspect-ratio: 1.586; border-radius: var(--rd); box-shadow: 0 12px 20px -12px rgba(0, 0, 0, .5); transition: transform 220ms var(--ease-out), box-shadow 200ms; }
+.ccr-bt:active > i { transform: scale(.965); } .ccr-bt.on > i { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--accent); }
+.ccr-bt small { padding-left: 3px; font-size: 14px; font-weight: 600; color: var(--ink-2); } .ccr-bt.on small { color: var(--ink); }
+.ccr-bt.trava > i { filter: saturate(.35) brightness(.7); } .ccr-bt.trava em { display: flex; align-items: flex-start; gap: 5px; margin: -6px 0 0 3px; font-size: 12.5px; line-height: 1.3; font-style: normal; color: var(--ink-3); }
+.ccr-bt em svg { flex: none; width: 14px; height: 14px; margin-top: 1px; fill: currentColor; stroke: none; }
+.ccr-cores { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px 8px; justify-items: center; }
+.ccr-cores > * { position: relative; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; cursor: pointer; background: radial-gradient(circle at 34% 26%, rgba(255, 255, 255, .42), transparent 52%), var(--c); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent); transition: transform 180ms var(--ease-out); }
+.ccr-cores > :active { transform: scale(.92); } .ccr-cores > [aria-pressed="true"], .ccr-cores > .on { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--accent); }
+.ccr-livre { background: conic-gradient(from 210deg, #ff5a5a, #ffc246, #58d68d, #35b6ff, #7a6bff, #ff5ac8, #ff5a5a); } .ccr-livre input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.ccr-nome { display: flex; flex-direction: column; gap: 8px; } .ccr-nome span { margin-left: 2px; font-size: 14px; font-weight: 650; color: var(--ink-2); }
+.ccr-nome input { width: 100%; min-height: 52px; padding: 0 16px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: inherit; font-size: 17px; }
+.ccr-op { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; }
+.ccr-op button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 8px; border: 0; border-radius: 16px; background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--ink); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.ccr-op button.on { box-shadow: inset 0 0 0 2.5px var(--accent); }
+.ccr-op i { width: 22px; height: 17px; border-radius: 4px; background: linear-gradient(135deg, #f4f6f9, #b3b9c2 45%, #dde1e7 60%, #8f96a1); } .ccr-op .chip-ouro i { background: linear-gradient(135deg, #fbeec4, #d3ac5b 45%, #f0d99a 60%, #a97f33); } .ccr-op .chip-preto i { background: linear-gradient(135deg, #5a5e67, #26282e 45%, #43464e 60%, #131418); }
+.ccr-op .bas-band { width: 54px; height: 20px; color: var(--ink) !important; } .ccr-op .master .bas-band { width: 36px; height: 23px; }
+.ccr-pg .bas-ccn-bancos { margin-bottom: 0; }
+.ccr-pg > .bas-cta { width: 100%; justify-content: center; margin-top: 8px; }
+/* o cartão voa da tela do cartão até aqui */
+.bas-ct2-card .bas-cr { view-transition-name: bas-cc-oficial; }
+html[data-vt="cc"]::view-transition-old(root) { animation: 220ms ease both bas-vt-some; }
+html[data-vt="cc"]::view-transition-new(root) { animation: 360ms 120ms cubic-bezier(.2, .85, .2, 1) both bas-vt-surge; }
+/* no computador: os cartões inteiros em leque e, ao lado, quanto saiu de cada um */
+.cw { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 34px; align-items: center; container-type: inline-size; } .cw-p { position: relative; max-width: 360px; padding-top: calc((var(--n) - 1) * 44px); }
+.cw-p::before { content: ""; display: block; aspect-ratio: 1.586; }
+.cw-c { position: absolute; left: 0; right: 0; bottom: 0; aspect-ratio: 1.586; padding: 0; border: 0; border-radius: var(--rd); cursor: pointer; z-index: calc(9 - var(--k)); transform-origin: 50% 0; transform: translateY(calc(var(--k) * -44px)) scale(calc(1 - var(--k) * .045)); box-shadow: 0 18px 30px -16px rgba(4, 8, 50, .55), 0 2px 6px -2px rgba(4, 8, 50, .3); transition: transform 560ms cubic-bezier(.3, 1.15, .35, 1); }
+.cw-c::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: #04061c; opacity: calc(var(--k) * .09); pointer-events: none; transition: opacity 400ms; }
+.cw-p:hover .cw-c:not([style*="--k:0"]) { transform: translateY(calc(var(--k) * -50px)) scale(calc(1 - var(--k) * .045)); }
+.cw-i { min-width: 0; } .cw-i > small { font-size: 13px; color: var(--ink-3); } .cw-i > b { display: block; margin: 2px 0 14px; font-size: 28px; font-weight: 700; letter-spacing: -.025em; font-variant-numeric: tabular-nums; }
+.cw-i ul { list-style: none; margin: 0 -12px; padding: 0; } .cw-i li button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto 38px; gap: 10px; align-items: center; width: 100%; min-height: 46px; padding: 0 12px; border: 0; border-radius: 14px; background: none; color: inherit; font: inherit; font-size: 14.5px; text-align: left; cursor: pointer; transition: background 200ms; }
+.cw-i li button:is(.on, :focus-visible) { background: color-mix(in srgb, var(--ink) 6%, transparent); } .cw-i li i { width: 20px; height: 13px; border-radius: 3.5px; background: linear-gradient(150deg, rgba(255, 255, 255, .35), transparent 60%), var(--c); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 22%, transparent); }
+.cw-i li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; } .cw-i li b { font-weight: 650; font-variant-numeric: tabular-nums; } .cw-i li small { text-align: right; font-size: 12.5px; color: var(--ink-3); }
+.cw-i .lnk { margin-top: 8px; }
+/* a vitrine e a janela do cartão */
+.cw-grade .cw-g-c { display: grid; grid-template-columns: 1fr auto; gap: 12px 10px; align-items: end; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.cw-g-c > i { grid-column: 1 / -1; display: block; aspect-ratio: 1.586; border-radius: var(--rd); box-shadow: 0 20px 30px -18px rgba(0, 0, 0, .6); transition: transform 300ms var(--ease-out); } .cw-g-c:hover > i { transform: translateY(-4px); }
+.cw-g-c span { display: grid; min-width: 0; padding-left: 4px; font-size: 14.5px; } .cw-g-c small { font-size: 12.5px; color: var(--ink-2); } .cw-g-c .v { padding-right: 4px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.cc-jan .ccr-palco { position: relative; margin: 0; padding: 6px 10px 26px; } .cc-jan .ccr-palco::before { display: none; }
+.cc-jan-v { display: grid; margin: 0 0 4px; } .cc-jan-v small { font-size: 13px; color: var(--ink-2); } .cc-jan-v b { font-size: 30px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cc-jan-a { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; } .cc-jan-a li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 12px; align-items: center; font-size: 14px; }
+.cc-jan-a li > span { display: grid; gap: 6px; } .cc-jan-a i { display: block; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; } .cc-jan-a u { display: block; height: 100%; border-radius: inherit; }
+.cc-jan-a .v { gap: 0; text-align: right; font-variant-numeric: tabular-nums; } .cc-jan-a small { font-size: 12px; color: var(--ink-2); }
+@media (max-width: 760px) { .cw { grid-template-columns: 1fr; gap: 20px; } }
+@media (prefers-reduced-motion: reduce) { .cw-c, .ccr-3d, .ccr-palco:not(.mexe) .ccr-3d, .ccr-3d.troca .ccr-frente::after, .ccr-pn { animation: none; transition: none; } }
+/* a área que rola numa janela recebe o foco ao abrir; ela não é um controle */
+.mbody:focus-visible { outline: none; }
+/* topo de Gastos: vidro translúcido tingido pela cor de cada cartão */
+.bas-cc-c.bas-gt-tx { position: absolute; inset: 0; width: auto; aspect-ratio: auto; padding: 0; border-radius: inherit; opacity: .38; box-shadow: none; transform: none; pointer-events: none; }

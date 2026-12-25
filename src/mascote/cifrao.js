@@ -1290,7 +1290,7 @@ function passoAtor(a, dt) {
   }
 }
 requestAnimationFrame(quadro);
-window.Cifrao = Object.freeze({ montar, REPOUSO, EXPRESSOES, HUMORES, TELAS: Object.keys(ROTEIROS), SEQUENCIAS: Object.keys(K),
+window.Cifrao = Object.freeze({ montar, contorno: FORMAS.cifrao, REPOUSO, EXPRESSOES, HUMORES, TELAS: Object.keys(ROTEIROS), SEQUENCIAS: Object.keys(K),
   FORMAS: Object.fromEntries(Object.entries(FORMAS).map(([k, v]) => [k, { gestos: v.gestos || [] }])),
   expressao: (host, nome) => host?.cifrao?.tocar(nome),
   bravo: (host, on) => { const a = host?.cifrao; if (a) { a.bravo = !!on; a.reler = true; if (on) a.seq = null; } },

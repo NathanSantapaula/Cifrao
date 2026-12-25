@@ -810,33 +810,14 @@ button.bas-cc-c { border: 0; font: inherit; text-align: left; cursor: pointer; t
 /* ---------- rodada 11: cartões personalizáveis, engrenagem e a análise do ano ---------- */
 .bas-nav-r { display: inline-flex; align-items: center; gap: 8px; }
 /* modelos do cartão (data-m); "banco" é o desenho de sempre, com a cor do banco ou a escolhida */
-.bas-cc-c[data-m="black"] { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, .035) 0 1px, transparent 1px 7px), radial-gradient(120% 90% at 85% -10%, #3b3b42, transparent 55%), linear-gradient(160deg, #18181c, #050506); box-shadow: 0 16px 32px -14px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .18); }
-.bas-cc-c[data-m="metal"] { color: #15171a; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .14) 0 1px, transparent 1px 3px), linear-gradient(115deg, #8f959c, #e8eaec 28%, #8a9097 52%, #d8dbde 78%, #7a8087); box-shadow: 0 16px 32px -14px rgba(60, 70, 80, .7), inset 0 1px 0 rgba(255, 255, 255, .7); }
-.bas-cc-c[data-m="carbono"] { background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, .12), transparent 55%), repeating-linear-gradient(45deg, #1d1e22 0 5px, #2a2b30 5px 10px), #1d1e22; box-shadow: 0 16px 32px -14px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .15); }
-.bas-cc-c[data-m="vidro"] { background: linear-gradient(135deg, color-mix(in srgb, var(--cb) 60%, transparent), color-mix(in srgb, var(--cb) 18%, transparent)); -webkit-backdrop-filter: blur(16px) saturate(170%); backdrop-filter: blur(16px) saturate(170%);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35), inset 0 1px 0 rgba(255, 255, 255, .5), 0 16px 32px -16px var(--cb); }
-.bas-cc-c[data-m="holo"] { color: #1d1d2b; background: linear-gradient(120deg, #a9c1ff, #f6a9ff 25%, #a9fff0 50%, #fff3a9 75%, #a9c1ff); background-size: 300% 100%; animation: bas-holo-cc 8s linear infinite; box-shadow: 0 16px 32px -14px rgba(140, 120, 255, .6), inset 0 1px 0 rgba(255, 255, 255, .8); }
-@keyframes bas-holo-cc { to { background-position: 300% 0; } }
-.bas-cc-c[data-m="fosco"] { background: radial-gradient(rgba(255, 255, 255, .05) 1px, transparent 1.2px) 0 0 / 3px 3px, linear-gradient(160deg, #1a1a1d, #0c0c0e); box-shadow: 0 16px 32px -14px rgba(0, 0, 0, .8), inset 0 0 0 1px rgba(255, 255, 255, .06); }
-.bas-cc-c[data-m="fosco"]::after { display: none; }
-.bas-cc-c[data-m="ouro"] { color: #2b2006; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .1) 0 1px, transparent 1px 3px), linear-gradient(120deg, #8a6a1f, #ecca6c 30%, #a8832e 55%, #f4dd90 78%, #8a6a1f); box-shadow: 0 16px 32px -14px rgba(170, 130, 40, .7), inset 0 1px 0 rgba(255, 255, 255, .6); }
-.bas-cc-c[data-m="platina"] { color: #1d1d1f; background: linear-gradient(120deg, #c9ced4, #ffffff 34%, #b5bac2 60%, #eef0f3); box-shadow: 0 16px 32px -14px rgba(90, 100, 120, .55), inset 0 1px 0 #fff; }
-.bas-cc-c[data-m="aurora"] { background: radial-gradient(90% 100% at 0% 100%, color-mix(in srgb, var(--cb) 75%, transparent), transparent 60%), radial-gradient(70% 80% at 100% 0%, color-mix(in srgb, var(--accent) 55%, transparent), transparent 60%), linear-gradient(160deg, #23242a, #121317); box-shadow: 0 16px 32px -14px var(--cb), inset 0 1px 0 rgba(255, 255, 255, .2); }
-.bas-cc-c:is([data-m="metal"], [data-m="holo"], [data-m="ouro"], [data-m="platina"]) .bas-cc-nfc svg { stroke: currentColor; opacity: .7; }
 /* tela de personalização: prévia, modelos em miniatura */
-.bas-cc-prev { transition: background 300ms ease, box-shadow 300ms ease; }
-.bas-ccms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.bas-ccm { display: flex; flex-direction: column; align-items: stretch; gap: 6px; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-align: left; }
 .bas-cc-c.bas-cc-mini { width: 100%; padding: 10px; border-radius: 14px; transition: transform 140ms var(--ease-out), box-shadow 200ms ease; } .bas-cc-mini .bas-cc-nfc svg { width: 16px; height: 16px; }
-.bas-ccm small { font-size: 13px; font-weight: 650; color: var(--ink-2); padding-left: 2px; }
-.bas-ccm:active .bas-cc-mini { transform: scale(.96); }
-.bas-ccm.on .bas-cc-mini { outline: 2.5px solid var(--accent); outline-offset: 3px; } .bas-ccm.on small { color: var(--accent); }
 /* Patrimônio ano a ano: dica de que o ano abre a análise */
 /* análise do ano */
 .bas-ah-anos { display: flex; gap: 8px; margin: 2px 0 12px; overflow-x: auto; scrollbar-width: none; }
 .bas-ah-anos button { flex: none; min-width: 72px; min-height: 40px; border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-2); font: inherit; font-weight: 650; }
 .bas-ah-anos button.on { background: var(--ink); color: var(--bg); }
-@media (prefers-reduced-motion: reduce) { .bas-cc-c[data-m="holo"] { animation: none; } .bas-cc-prev, .bas-cc-c.bas-cc-mini { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-cc-c.bas-cc-mini { transition: none; } }
 
 /* ---------- rodada 12: recorde, sequência, cartões 3D, assistente vivo, fundo pela hora, linha do sonho ---------- */
 /* recorde do patrimônio: selo dourado e um brilho que passa pelo número quando a contagem termina */
@@ -1246,7 +1227,6 @@ body:is([data-ui="basico"], [data-ui="completo"]) { --bas-marca: #1E3BD8; --c2: 
   background: linear-gradient(180deg, rgba(255, 255, 255, .26), rgba(255, 255, 255, .1)); border: 1px solid rgba(255, 255, 255, .38); border-bottom: 0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 -8px 22px -12px rgba(0, 0, 0, .3); }
 .bas-gt-c:not([style*="--i:0"]) { opacity: 1; filter: brightness(calc(1 - var(--i) * .06)); }
-.bas-cc-c.bas-gt-tx { position: absolute; inset: 0; width: auto; aspect-ratio: auto; padding: 0; border-radius: inherit; opacity: .38; box-shadow: none; transform: none; pointer-events: none; }
 .bas-gt-d { position: absolute; left: 20px; right: 20px; top: 20px; display: flex; align-items: center; gap: 18px; font-size: 15px; font-weight: 600; letter-spacing: .04em; color: rgba(255, 255, 255, .78); font-variant-numeric: tabular-nums; }
 
 /* logo do banco translúcida no cartão da frente, no lugar do nome */
@@ -1293,7 +1273,6 @@ body[data-ui="basico"] :is(.bas-inv-pl, .btn.primary):active { transform: scale(
 .bas-gt-pilha.abre .bas-gt-c[style*="--i:0"] { transform: translateY(-34px) scale(1.04); }
 /* o cartão em pé, na proporção de um cartão de verdade */
 .bas-cc-c.bas-rc { position: relative; display: block; width: 100%; aspect-ratio: .63; padding: 18px; border-radius: 22px; overflow: hidden; color: #fff; }
-.bas-rc:is([data-m="metal"], [data-m="holo"], [data-m="ouro"], [data-m="platina"]) .bas-band { color: rgba(0, 0, 0, .45); }
 .bas-rc-fila { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; padding: 26px calc(50% - 105px) 14px; margin: 0 -16px; perspective: 1100px; }
 .bas-rc-fila::-webkit-scrollbar { display: none; }
 .bas-rc-i { flex: none; width: 210px; margin: 0 -14px; padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; gap: 16px;
@@ -1377,13 +1356,7 @@ body[data-ui="basico"] :is(.bas-inv-pl, .btn.primary):active { transform: scale(
 /* ===== Tela do cartão, rodada 3 ===== */
 /* o cartão usa o modelo escolhido; só o "Do banco" ganha o degradê limpo na cor do banco */
 .bas-cc-c.bas-cc-mini.bas-cr { display: block; width: 100%; aspect-ratio: .63; padding: 0; border-radius: 20px; flex: none; }
-.bas-cr[data-m="banco"] { background:
-    radial-gradient(130% 65% at 90% 0%, rgba(255, 255, 255, .26), transparent 55%),
-    radial-gradient(circle at 75% 62%, transparent 30%, rgba(255, 255, 255, .06) 30.5%, transparent 32%, transparent 46%, rgba(255, 255, 255, .05) 46.5%, transparent 48%),
-    radial-gradient(90% 55% at 0% 100%, rgba(0, 0, 0, .28), transparent 60%),
-    linear-gradient(160deg, color-mix(in srgb, var(--cb) 80%, #fff) 0%, var(--cb) 42%, color-mix(in srgb, var(--cb) 62%, #000) 100%); }
 .bas-cr .bas-cr-nfc svg { stroke: currentColor; opacity: .8; }
-.bas-cr:is([data-m="metal"], [data-m="holo"], [data-m="ouro"], [data-m="platina"]) .bas-cr-b .bas-band { color: rgba(0, 0, 0, .55); }
 /* chip: desenho com os contatos, metal champanhe suave */
 svg.bas-cr-chip { position: absolute; left: 8%; top: 37%; width: 15%; height: auto; aspect-ratio: 4 / 3; border-radius: 4px; overflow: visible;
   background: linear-gradient(140deg, #f1e3bb 0%, #d4b56f 35%, #ecd9a5 55%, #b99550 100%); box-shadow: inset 0 0 0 .5px rgba(80, 58, 18, .45), 0 .5px 1px rgba(0, 0, 0, .3); }
@@ -2100,55 +2073,15 @@ body[data-bas-ia="1"]:not(:has(.bas-iax)) #view { padding-bottom: calc(28px + en
 .bas-ccv-p i.on { opacity: 0; }
 /* ===== Personalizar cartão, refeito (referência de cartão virtual): o cartão oficial inclinado e cortado à direita no alto,
    modelos em bolinhas numa coluna à esquerda, nome e frase do modelo ao lado, cor e Pronto ===== */
-.bas-cce-palco { position: relative; height: 300px; margin: 4px -16px 8px; overflow: hidden; }
-.bas-cce-card { position: absolute; width: 196px; left: 50%; top: 50%; transform: translate(-36%, -50%) rotate(-66deg); }
-.bas-cce-card .bas-cr { box-shadow: 0 40px 60px -30px rgba(0, 0, 0, .55); }
-.bas-cce-card.gira { animation: bas-cce-gira 520ms cubic-bezier(.2, .85, .2, 1); }
-@keyframes bas-cce-gira { 40% { transform: translate(-36%, -50%) rotate(-60deg) scale(1.04); } }
-.bas-cce { display: grid; grid-template-columns: 64px 1fr; gap: 16px; align-items: start; }
-.bas-cce-ms { display: flex; flex-direction: column; gap: 12px; max-height: 340px; overflow-y: auto; padding: 6px; margin: -6px; scrollbar-width: none; scroll-snap-type: y proximity;
-  -webkit-mask-image: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 22px), transparent); mask-image: linear-gradient(180deg, transparent, #000 14px, #000 calc(100% - 22px), transparent); }
-.bas-cce-ms::-webkit-scrollbar { display: none; }
-.bas-cce-m { flex: none; width: 52px; height: 52px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; scroll-snap-align: center; transition: transform 200ms var(--ease-out); }
-.bas-cce-m .bas-cc-mini { display: block; width: 100%; height: 100%; border-radius: 50%; overflow: hidden; aspect-ratio: auto; min-height: 0; }
-.bas-cce-m.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); transform: scale(1.06); }
-.bas-cce-m:active { transform: scale(.94); }
-.bas-cce-t { display: flex; flex-direction: column; gap: 10px; padding-top: 4px; }
-.bas-cce-t h2 { margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -.02em; } .bas-cce-t h2.troca { animation: bas-st-troca 380ms cubic-bezier(.2, .85, .2, 1) both; }
-.bas-cce-t p { margin: 0; font-size: 15px; line-height: 1.45; color: var(--ink-2); min-height: 44px; }
-.bas-cce-cores { display: flex; flex-direction: column; gap: 8px; transition: opacity 200ms; } .bas-cce-cores small { font-size: 13px; color: var(--ink-3); }
-.bas-cce-cores.fora { opacity: .35; pointer-events: none; }
-.bas-cce-cores .bas-cores { flex-wrap: wrap; gap: 8px; } .bas-cce-cores .bas-cores button { width: 28px; height: 28px; }
-.bas-cce-ok { margin-top: 8px; width: 100%; justify-content: center; }
 /* o cartão voa da tela do cartão até a edição (e volta): os dois são o mesmo elemento para o navegador */
-.bas-ct2-card .bas-cr, .bas-cce-card .bas-cr { view-transition-name: bas-cc-oficial; }
 html[data-vt="cc"]::view-transition-old(root) { animation: 220ms ease both bas-vt-some; }
 html[data-vt="cc"]::view-transition-new(root) { animation: 360ms 120ms cubic-bezier(.2, .85, .2, 1) both bas-vt-surge; }
 html[data-vt="cc"]::view-transition-group(bas-cc-oficial) { animation-duration: 620ms; animation-timing-function: cubic-bezier(.3, .9, .2, 1); }
-@media (prefers-reduced-motion: reduce) { .bas-cce-card.gira { animation: none; } }
 /* posição exata da referência: deitado na horizontal (o cartão de chip é em pé, por isso -90°), inclinado ~20° subindo para a direita,
    grande e saindo pela borda direita */
-.bas-cce-palco { height: 372px; margin-top: -6px; }
-.bas-cce-card { width: 270px; left: 64%; top: 50%; transform: translate(-50%, -50%) rotate(-110deg); }
-@keyframes bas-cce-gira { 40% { transform: translate(-50%, -50%) rotate(-104deg) scale(1.04); } }
-.bas-cce-palco { height: 360px; } .bas-cce-card { top: 56%; width: 258px; }
-.bas-cce-palco { overflow: visible; overflow-x: clip; height: 370px; } .bas-cce-card { top: 54%; }
-.bas-cce-palco { margin-top: 30px; height: 384px; } .bas-cce-card { top: 52%; }
-.bas-cce { margin-top: 22px; }
 /* bandeira: Elo no cartão e a escolha das três na edição */
 .bas-cr-b.elo .bas-band { width: 26cqw; }
-.bas-cce-bands { display: flex; flex-direction: column; gap: 8px; } .bas-cce-bands small { font-size: 13px; color: var(--ink-3); }
-.bas-cce-bands > div { display: flex; gap: 8px; }
-.bas-cce-b { flex: 1; height: 44px; display: grid; place-items: center; padding: 0 10px; border: 0; border-radius: 14px; cursor: pointer; color: #fff; background: #1C1C22;
-  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .12); transition: transform 180ms var(--ease-out); }
-.bas-cce-b .bas-band { width: 100%; max-width: 56px; height: 18px; color: #fff; } .bas-cce-b.master .bas-band { max-width: 34px; height: 22px; }
-.bas-cce-b.on { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--accent); } .bas-cce-b:active { transform: scale(.95); }
 /* o cartão vai para o lado mostrar a ponta com a bandeira e volta */
-.bas-cce-card { transition: transform 620ms cubic-bezier(.3, .9, .2, 1); }
-.bas-cce-card.band { transform: translate(-112%, -50%) rotate(-110deg); }
-.bas-cr-b.nova { animation: bas-band-pop 520ms cubic-bezier(.2, .85, .2, 1.3) both; }
-@keyframes bas-band-pop { from { transform: scale(.3); opacity: 0; filter: blur(4px); } 60% { transform: scale(1.15); opacity: 1; filter: none; } }
-@media (prefers-reduced-motion: reduce) { .bas-cce-card { transition: none; } .bas-cr-b.nova { animation: none; } }
 /* a regra antiga girava qualquer svg do selo enquanto pensava, inclusive o Cifrão: ele fica de pé */
 .bas-iax-orb .cifrao svg, .bas-iax:has(.ia-m.dig) .bas-iax-orb .cifrao svg { animation: none !important; transform: none !important; }
 /* ===== Dá para investir, enxuto: ícone, valor e uma ficha de estado numa linha; a meta do mês numa barra fina ===== */
@@ -2265,7 +2198,6 @@ html[data-vt="cc"]::view-transition-group(bas-cc-oficial) { animation-duration: 
 .bas-ccn-b .inst-ic { width: 32px; height: 32px; border-radius: 50%; }
 .bas-ccn-b.on { color: #fff; background: var(--accent); box-shadow: 0 10px 22px -12px var(--accent); }
 .bas-ccn-b:active { transform: scale(.95); }
-.bas-ccn-bancos + .bas-cce-palco { margin-top: 10px; }
 /* o cartão "+" é opaco: o cartão do lado não aparece borrado através dele */
 .bas-rc-novo { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* pontos de Seus cartões no jeito do iPhone: o ponto atual vira uma pílula azul e o anterior encolhe junto, sem nada por cima */
@@ -6474,7 +6406,6 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
 .bas-ccp-c { --p: 0; position: relative; width: min(300px, 74vw); aspect-ratio: 316 / 200; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 500ms cubic-bezier(.2, .9, .2, 1); }
 .bas-ccp-real { position: absolute; left: 50%; top: 50%; width: 63.3%; transform: translate(-50%, -50%) rotate(-90deg); opacity: 0; filter: blur(6px) saturate(.4) brightness(1.6);
   transition: opacity 520ms ease, filter 700ms cubic-bezier(.2, .9, .2, 1); }
-.bas-ccp-real .bas-cr { border-radius: 16px; }
 /* o rascunho: pontinhos (como gravura) e traços finos, revelados por um corte que anda com --p */
 .bas-ccp-r { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--ink-3); clip-path: inset(-2px calc((1 - var(--p)) * 100%) -2px -2px);
   transition: opacity 420ms ease, filter 420ms ease; }
@@ -6501,7 +6432,7 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
 .bas-ccp.pronto .bas-ccp-real { opacity: 1; filter: none; }
 .bas-ccp.pronto .bas-ccp-halo { animation: bas-ccp-halo 1.6s cubic-bezier(.2, .8, .2, 1) forwards, bas-ccp-respira 3.2s ease-in-out 1.6s infinite; }
 .bas-ccp.pronto .bas-ccp-c { animation: bas-ccp-pousa 900ms cubic-bezier(.2, .9, .25, 1.15); }
-.bas-ccp.pronto .bas-ccp-real::after { content: ""; position: absolute; inset: 0; border-radius: 16px; pointer-events: none; mix-blend-mode: soft-light;
+.bas-ccp.pronto .bas-ccp-real::after { content: ""; position: absolute; inset: 0; border-radius: var(--rv); pointer-events: none; mix-blend-mode: soft-light;
   background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .85) 48%, transparent 60%) no-repeat; background-size: 250% 100%; animation: bas-ccp-brilho 1.3s ease 450ms both; }
 .bas-ccp.pronto .bas-ccp-p { opacity: 0; }
 .bas-ccp.pronto .bas-ccp-n, .bas-ccp.pronto .bas-ccp-ok { opacity: 1; transform: none; pointer-events: auto; }
@@ -6682,7 +6613,7 @@ html body .bas-iax-mod { flex: 0 1 auto; margin-right: auto; display: inline-fle
 .iam-w .bas-gp-f { --k: #3b6cff; transition: transform 420ms cubic-bezier(.2, 1, .3, 1), --k .4s; } .iam-w .bas-gp-f[data-foco="invest"] { --k: #12a36f; } .iam-w .iam-ed svg { width: 19px; height: 19px; }
 .iam2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0; }
 html body .iam-c { position: relative; isolation: isolate; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; min-width: 0; height: 252px; padding: 0 15px 16px; border: 0; border-radius: 30px; font: inherit; text-align: left; color: #fff; cursor: pointer; background: linear-gradient(170deg, #6d8fff, #1428f5 58%, #0b1a8f); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55), inset 0 0 0 .5px rgba(255, 255, 255, .3); transition: transform .5s cubic-bezier(.3, 1.4, .4, 1), filter .4s, opacity .4s, box-shadow .4s; -webkit-tap-highlight-color: transparent; }
-html body .iam-c.m-invest { background: linear-gradient(170deg, #4fe3a4, #0b8f60 56%, #04553a); } .iam-c .lz { position: absolute; z-index: -1; left: 50%; top: 74px; width: 260px; height: 260px; margin: -130px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .5), transparent); }
+html body .iam-c.m-invest { background: linear-gradient(170deg, color-mix(in srgb, var(--lz) 62%, #070a16), #0a0d1a 72%); } .iam-c .lz { position: absolute; z-index: -1; left: 50%; top: 74px; width: 260px; height: 260px; margin: -130px; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 255, 255, .5), transparent); }
 .iam-c .cif { flex: 1; align-self: center; display: block; width: 138px; margin: 4px 0 -4px; transition: transform .6s cubic-bezier(.3, 1.4, .4, 1); transform-origin: 50% 100%; } .iam-c .cif .cifrao { display: block; width: 138px; height: 138px; }
 .iam-c small { font-size: 12.5px; font-weight: 560; color: rgba(255, 255, 255, .8); } .iam-c b { max-width: 100%; overflow: hidden; font-size: 19px; font-weight: 690; line-height: 1.15; letter-spacing: -.032em; text-overflow: ellipsis; white-space: nowrap; } .iam-c .d { margin-top: 4px; font-size: 13px; line-height: 1.28; color: rgba(255, 255, 255, .86); }
 .iam-c em { position: absolute; left: 12px; top: 12px; padding: 4px 10px; border-radius: 99px; font-size: 11.5px; font-style: normal; font-weight: 640; background: rgba(255, 255, 255, .22); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .5); }
@@ -6785,9 +6716,15 @@ html:root:root body .bas-filt.bas-gp .fam-fsel { margin: 0 0 14px; padding: 0 0 
 html:root:root body .bas-filt.bas-gp .fam-fsel.some .fam-fp:not(.on) .fam-av { opacity: .42; } html:root:root body .bas-filt.bas-gp .fam-fp small { font-size: 12.5px; opacity: .8; } html:root:root body .bas-filt.bas-gp .fam-fsel-d { font-size: 12.5px; }
 html:root:root body .bas-filt.bas-gp .fam-fp.on .fam-av { box-shadow: 0 0 0 2.5px var(--ff-c), 0 0 0 5px var(--fc); }
 
-/* ---- com quem falar: o lápis só vale para o Invest, e a lâmpada acende no verde do cartão ---- */
+/* ---- com quem falar: o lápis só vale para o Invest, e a lâmpada acende no escuro, na cor do tema ---- */
 .iam-w .bas-gp-f:not([data-foco="invest"]) .iam-ed { visibility: hidden; }
-.iam-c.m-invest { --cif-luz: #1BE08F; } .iam-c.m-invest .lz { background: radial-gradient(closest-side, rgba(170, 255, 215, .75), rgba(60, 240, 160, .28) 55%, transparent); animation: iam-luz 3.7s ease-in-out infinite; } @keyframes iam-luz { 50% { opacity: .72; transform: scale(1.08); } }
+.iam-c.m-invest .lz { background: radial-gradient(closest-side, color-mix(in srgb, var(--lz) 60%, #fff), color-mix(in srgb, var(--lz) 45%, transparent) 50%, transparent); animation: iam-luz 3.7s ease-in-out infinite; } @keyframes iam-luz { 50% { opacity: .72; transform: scale(1.08); } }
 @media (prefers-reduced-motion: reduce) { .iam-c.m-invest .lz { animation: none; } }
 html:root:root body .bas-filt.bas-gp .fam-fsel { margin: 0; padding: 0; border: 0; } html:root:root body .bas-filt.bas-gp .fam-fsel-h b { font-size: 15px; font-weight: 700; } html:root:root body .bas-filt.bas-gp .bas-filt-cal .bas-per-m:not([aria-pressed="true"]) { background: var(--ff-p) !important; }
 html[data-topo="tema"][data-theme="light"] body :is(.bas-gt-bg, .bas-noite) .bas-eu-m .eu-f.vd.vd :is(.av.av:not(:has(img)), .av.av svg, .av.av *) { color: var(--ink) !important; } /* o vidro do topo claro é branco: a letra e a câmera brancas sumiam nele */
+/* Cifrão Invest: a lâmpada acesa é o rosto da conversa */
+.bas-iax.inv, .iam-c.m-invest { --lz: var(--bas-tom-1); } :root[data-custom] :is(.bas-iax.inv, .iam-c.m-invest) { --lz: var(--accent); } /* a luz da lâmpada é a cor do tema da pessoa, a mesma conta de `cores` em cifrao-3d.js */
+html body .bas-iax.inv .bas-iax-orb { --cif-size: 96px; } html body .bas-iax.inv .bas-iax-orb::after { background: radial-gradient(38% 30% at 32% 24%, rgba(255, 255, 255, .6), transparent 70%), linear-gradient(165deg, color-mix(in srgb, var(--lz) 62%, #fff), var(--lz) 62%, color-mix(in srgb, var(--lz) 82%, #000)) !important; box-shadow: 0 18px 34px -16px var(--lz) !important; animation: bas-gota 9s ease-in-out infinite; }
+html body .bas-iax.inv .bas-iax-ola h2 span { background: linear-gradient(90deg, var(--accent), var(--lz)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html body .bas-iax.inv:has(.ia-m.dig) .bas-iax-orb::after { animation: bas-gota-gira 1.6s linear infinite; } @media (prefers-reduced-motion: reduce) { html body .bas-iax.inv .bas-iax-orb::after { animation: none; } }
+.bas-iax.inv .bas-iax-orb .cifrao { margin: -26px 0 0; }

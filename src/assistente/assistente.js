@@ -459,10 +459,10 @@ function iaResumoNuvem(d) {
 }
 // texto da IA: valores em reais somem com o olho fechado
 const iaSemMarca = (t) => String(t).replace(/⟦(-?[\d.]+)⟧/g, (_, n) => brl0(+n)); // valor guardado sem formato (modos.js)
-const iaTxtIa = (t) => (oculto() ? String(t).replace(/R\$\s?-?[\d.,]+(\s?(mil|milhões|milhão|k))?/gi, brl(0)) : String(t));
+const iaTxtIa = (t) => (oculto() ? String(t).replace(/R\$\s?-?[\d.,]+(\s?(milhões|milhão|mil|k))?/gi, brl(0)) : String(t));
 
 // valores em reais e percentuais da resposta ganham destaque próprio (o texto já vem escapado)
-const iaRealca = (h) => h.replace(/R\$\s?(?:-?\d+(?:\.\d{3})*(?:,\d+)?(?:\s?(?:mil|milhões|milhão))?|[•*]+)/g, '<b class="ia-val">$&</b>').replace(/(^|[\s(])(-?\d+(?:[.,]\d+)?%)/g, '$1<b class="ia-pct">$2</b>');
+const iaRealca = (h) => h.replace(/R\$\s?(?:-?\d+(?:\.\d{3})*(?:,\d+)?(?:\s?(?:milhões|milhão|mil))?|[•*]+)/g, '<b class="ia-val">$&</b>').replace(/(^|[\s(])(-?\d+(?:[.,]\d+)?%)/g, '$1<b class="ia-pct">$2</b>');
 /* ---------- conversa ---------- */
 const iaRapido = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 function iaEnviar(q) {

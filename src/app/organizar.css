@@ -27,7 +27,7 @@
 .card.bas-wg > :not(.bas-wg-r) { position: relative; z-index: 1; } .card.bas-wg > .bas-wg-r { z-index: 1; }
 /* cartão deitado: a face em pé do app, girada 90° dentro de uma caixa na proporção de um cartão de verdade */
 .bas-wg-cf { --w: 100%; position: relative; display: block; width: var(--w); aspect-ratio: 1.586; container-type: inline-size; flex: none; }
-.bas-wg-cf .bas-cc-c.bas-cr { position: absolute; left: 50%; top: 50%; width: 63cqw !important; transform: translate(-50%, -50%) rotate(-90deg); border-radius: 12cqw; box-shadow: 0 14px 28px -12px rgba(0, 0, 0, .7), inset 0 1px 0 rgba(255, 255, 255, .3); }
+.bas-wg-cf .bas-cc-c.bas-cr { position: absolute; left: 50%; top: 50%; width: 63cqw !important; transform: translate(-50%, -50%) rotate(-90deg); box-shadow: 0 14px 28px -12px rgba(0, 0, 0, .7); }
 .t-p .bas-wg-ct { justify-content: space-between; gap: 8px; } .t-p .bas-wg-ct .bas-wg-cf { width: 86%; }
 .t-p .bas-wg-ct .bas-wg-t b { font-size: 18px; }
 .bas-wg-cf.sai { position: absolute; z-index: 3; top: -10px; right: 16px; width: 136px; transform: rotate(-10deg); pointer-events: none; animation: bas-ct-sai 700ms cubic-bezier(.3, 1.4, .5, 1) both; }

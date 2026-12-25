@@ -4,6 +4,10 @@
 <dict>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>O Cifrão usa o microfone quando você toca para falar com ele ou ditar uma pergunta.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>O Cifrão transforma a sua fala em texto para responder ou anotar um gasto.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>O Cifrão usa o Face ID para proteger os seus dados ao abrir.</string>
 	<key>CFBundleDevelopmentRegion</key>
