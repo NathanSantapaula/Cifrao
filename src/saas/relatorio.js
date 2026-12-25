@@ -74,7 +74,8 @@ async function abrirCliente(id) {
   const c = (S.clients || []).find((x) => x.id === id); let d;
   openModal({ title: c ? c.nome || c.email : 'Cliente', ok: 'Fechar', noCancel: true, wide: true, noFocus: true, body: '<div class="skel" style="height:120px"></div>', onOk: () => true });
   try { d = await Store.loadClient(id); } catch (e) { closeModal(); toast('Não foi possível abrir este cliente. Confira as regras do banco.'); return; }
-  const perfil = hydrateProfile(d.perfil || (c ? Object.assign({}, c.dados, { nome: c.nome, email: c.email, whatsapp: c.whatsapp }) : {})); // fora da Assessoria o banco não entrega o perfil: vale o resumo da lista const planos = {}; Object.keys(d.planos || {}).forEach((y) => { planos[y] = hydratePlan(d.planos[y]); });
+  const perfil = hydrateProfile(d.perfil || (c ? Object.assign({}, c.dados, { nome: c.nome, email: c.email, whatsapp: c.whatsapp }) : {})); // fora da Assessoria o banco não entrega o perfil: vale o resumo da lista
+  const planos = {}; Object.keys(d.planos || {}).forEach((y) => { planos[y] = hydratePlan(d.planos[y]); });
   const anos = Object.keys(planos).map(Number).sort(); const ano = anos.includes(NOW_Y) ? NOW_Y : anos[anos.length - 1];
   const rel = ano ? montarRelatorio({ perfil, plans: planos, ano, rec: d.recomendacao, id: 'relc' }) : null; const rec = d.recomendacao || { carteira: [], notas: '' };
   const semVisao = !ano ? `<div class="notice">Os planejamentos só ficam visíveis para clientes com a Assessoria ativa (${d.assinatura.plano === 'completo' ? 'sem planejamento criado ainda' : 'plano atual: ' + esc(nomePlano(d.assinatura.plano))}). Você ainda pode registrar uma recomendação.</div>` : '';

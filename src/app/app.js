@@ -409,7 +409,7 @@ function basFolha(tit, html, cls) {
 // Adicione widgets: a prévia real de cada widget que ainda não está na tela, no tamanho em que ele entra, separados por grupo
 function basGaleria() {
   const secs = basSecsInicio(); const nomes = Object.fromEntries(BAS_SECS.inicio.map((x) => [x[0], x[1]]));
-  const grupos = BAS_GRUPOS.map(([g, t]) => { const ids = BAS_SECS.inicio.map((x) => x[0]).filter((id) => (BAS_WG[id] || ['mais'])[0] === g && basOculto('inicio', id)); // só os que ainda não estão na tela if (!ids.length) return '';
+  const grupos = BAS_GRUPOS.map(([g, t]) => { const ids = BAS_SECS.inicio.map((x) => x[0]).filter((id) => (BAS_WG[id] || ['mais'])[0] === g && basOculto('inicio', id)); if (!ids.length) return ''; // só os que ainda não estão na tela
     return `<h3 class="bas-gal-h">${t}</h3><div class="bas-gal-g">${ids.map((id) => { const na = !basOculto('inicio', id); const tm = basTamDe('inicio', id);
       return `<div class="bas-gal-i t-${tm}${na ? ' na' : ''}"><div class="bas-gal-pv" inert aria-hidden="true"><div class="bas-sec t-${tm}" data-pv="${id}">${secs[id] || `<div class="card bas-gal-vz"><small>Aparece aqui com os seus dados</small></div>`}</div></div>
         <button class="bas-gal-b" data-act="bas-wg-add" data-id="${id}" aria-label="${na ? `${esc(nomes[id])}: já está na tela` : `Adicionar ${esc(nomes[id])}`}"${na ? ' disabled' : ''}><i aria-hidden="true">${na ? I.check : I.plus}</i></button><span class="bas-gal-n">${esc(nomes[id])}${(BAS_WG[id] || [, 'm'])[1].length > 1 ? `<small>${[...BAS_WG[id][1]].map((x) => BAS_TAM_N[x]).join(' · ')}</small>` : ''}</span></div>`; }).join('')}</div>`; }).join('');
@@ -437,11 +437,13 @@ function basSecsInicio() {
   // fundo do painel pela hora do dia: manhã, tarde ou noite
   const hr = new Date().getHours(); const fase = hr >= 5 && hr < 12 ? 'manha' : hr >= 12 && hr < 18 ? 'tarde' : 'noite';
   const metaM = C.metaAporteMes[j.ate] || 0; const humor = basAvisoNivel() ? 'atento' : rec || (metaM > 0 && D.aportado >= metaM) ? 'festa' : 'calmo';
-  const g = objFoco(objAnalise());
+  secs.plano = rmoHtml(); const A1 = objAnalise(); const g = objFoco(A1);
   const qFoco = !g && ONB_QUERO[(pr.focos || [])[0]]; // o que ela respondeu no cadastro já vem escolhido
-  secs.sonho = `<button class="card bas-sonho" ${g ? basIr('sonhos') : basIr('sonho-novo', qFoco ? { modo: qFoco[1] } : {})}>${g ? `<span class="bas-sonho-l">${objIcone(g, 0)}${basNome(esc(objNomeDe(g)), `${brl0(g.saldo)} de ${brl0(g.valor)}`)}<b class="bas-pct">${pct(g.progresso)}</b></span>${basBarra(g.progresso)}`
+  // o plano já mostra o sonho principal: aqui entra o próximo da lista (ou nada, se só existe ele)
+  const noPlano = g && !basOculto('inicio', 'plano') && secs.plano.includes(`data-id="${esc(g.id)}"`); const gs = noPlano ? A1.itens.find((x) => x.id !== g.id && x.status !== 'concluido' && +x.valor > 0) : g;
+  secs.sonho = noPlano && !gs ? '' : `<button class="card bas-sonho" ${gs ? basIr('sonhos') : basIr('sonho-novo', qFoco ? { modo: qFoco[1] } : {})}>${gs ? `<span class="bas-sonho-l">${objIcone(gs, 0)}${basNome(esc(objNomeDe(gs)), `${brl0(gs.saldo)} de ${brl0(gs.valor)}`)}<b class="bas-pct">${pct(gs.progresso)}</b></span>${basBarra(gs.progresso)}`
     : qFoco ? `<span class="bas-sonho-l"><img class="bas-sonho-o" src="${onbImg(qFoco[1])}" alt="">${basNome(qFoco[2], 'Diga quanto custa e eu dou a data')}${I.chev}</span>`
-    : `<span class="bas-sonho-l"><span class="obj-ic" aria-hidden="true">${icn('estrela_mais')}</span>${basNome('Qual é o seu sonho?', 'Dê um nome e acompanhe quanto falta')}${I.chev}</span>`}</button>`; secs.plano = rmoHtml(); if (g && !basOculto('inicio', 'plano') && secs.plano.includes(`data-id="${esc(g.id)}"`) && objLista().length === 1) delete secs.sonho; // o plano já é o sonho dela
+    : `<span class="bas-sonho-l"><span class="obj-ic" aria-hidden="true">${icn('estrela_mais')}</span>${basNome('Qual é o seu sonho?', 'Dê um nome e acompanhe quanto falta')}${I.chev}</span>`}</button>`;
   // Dá para investir: uma linha só, com ícone, valor e uma ficha curta do estado (ou o botão Investir); a meta vira só uma barra fina
   const dSit = D.disponivel > 0.005 ? '' : D.sobra > 0.005 ? ['ok', 'Tudo investido'] : !(ent > 0) && !(sai > 0) ? ['', 'Sem dados'] : ['', 'Sem sobra'];
   const dMeta = D.meta > 0 ? Math.min(1, (D.aportado || 0) / D.meta) : null;
@@ -2328,7 +2330,8 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
     const orc = S.plan.orcamento && S.plan.orcamento[m] != null ? +S.plan.orcamento[m] : +st.orcPadrao || 0;
     const fr = (falta, de) => falta >= 0 ? `Faltam <b>${brl(falta)}</b> do limite de ${de}` : `<b>${brl(-falta)}</b> acima do limite de ${de}`;
     if (L) lim = `<p class="bas-fe-lim${L.falta < 0 ? ' passou' : ''}">${fr(L.falta, esc(ar))}</p>`;
-    else if (orc > 0) { const tot = Object.values(g).reduce((s, x) => s + (+x || 0), 0); const f = E.r2(orc - tot); lim = `<p class="bas-fe-lim${f < 0 ? ' passou' : ''}">${fr(f, esc(MES_LONGO[m]))}</p>`; }
+    else if (orc > 0) { const tot = Object.values(g).reduce((s, x) => s + (+x || 0), 0); const f = E.r2(orc - tot); const h = new Date(); const d = new Date(S.year, m + 1, 0).getDate() - h.getDate(); // amanhã em diante, só no mês de hoje
+      lim = `<p class="bas-fe-lim${f < 0 ? ' passou' : ''}">${fr(f, esc(MES_LONGO[m]))}${f > 0 && d > 0 && S.year === h.getFullYear() && m === h.getMonth() ? `<br>São <b>${brl0(f / d)}</b> por dia a partir de amanhã` : ''}</p>`; }
   } catch (e) { lim = ''; }
   const quemM = quem && famAtiva() ? famMembro(quem) : null;
   const linha = (a, b) => `<div><dt>${a}</dt><dd>${b}</dd></div>`;
@@ -2347,18 +2350,18 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
   let pushed = false; let fechado = false;
   const onPop = () => fecha(true);
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecha(); } };
-  function fecha(doPop) { if (fechado) return; fechado = true; clearInterval(tOnda); if (window.basRenderPend) window.basRenderPend(); // a tela de baixo fica pronta antes de aparecer removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true);
+  function fecha(doPop) { if (fechado) return; fechado = true; clearInterval(tOnda); removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true); if (window.basRenderPend) window.basRenderPend(); // a tela de baixo fica pronta antes de aparecer
     if (pushed && !doPop && history.state && history.state.basFe) history.back();
     el.classList.add('sai'); setTimeout(() => el.remove(), menos ? 0 : 320); }
   el.querySelector('.bas-fe-bt').addEventListener('click', () => { basSom('toque'); fecha(); });
   // tocar no círculo solta novas ondas (e uma vibração leve)
   const palco = el.querySelector('.bas-fe-palco'); palco.removeAttribute('aria-hidden');
   const bola = el.querySelector('.bas-fe-bola'); bola.setAttribute('role', 'button'); bola.tabIndex = 0; bola.setAttribute('aria-label', 'Soltar ondas');
-  const onda = () => { if (menos) return; for (let k = 0; k < 2; k++) { const o = document.createElement('i'); o.className = 'bas-fe-aro nova'; o.style.animationDelay = k * 160 + 'ms'; palco.insertBefore(o, bola); o.addEventListener('animationend', () => o.remove()); }
+  const onda = () => { if (menos) return; for (let k = 0; k < 2; k++) { const o = document.createElement('i'); o.className = 'bas-fe-aro nova'; o.style.animationDelay = k * 160 + 'ms'; palco.insertBefore(o, bola.parentNode === palco ? bola : null); o.addEventListener('animationend', () => o.remove()); }
     bola.animate([{ transform: 'scale(1)' }, { transform: 'scale(.92)' }, { transform: 'scale(1.04)' }, { transform: 'scale(1)' }], { duration: 520, easing: 'ease-out' }); basVibra(10); basSom('toque'); };
   bola.addEventListener('click', onda); bola.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onda(); } });
   // ondas sozinhas, de tempos em tempos, enquanto a tela está aberta (tocar solta mais)
-  const ondaAuto = () => { if (fechado || menos || document.hidden) return; for (let k = 0; k < 2; k++) { const o = document.createElement('i'); o.className = 'bas-fe-aro nova'; o.style.animationDelay = k * 220 + 'ms'; palco.insertBefore(o, bola); o.addEventListener('animationend', () => o.remove()); } };
+  const ondaAuto = () => { if (fechado || menos || document.hidden) return; for (let k = 0; k < 2; k++) { const o = document.createElement('i'); o.className = 'bas-fe-aro nova'; o.style.animationDelay = k * 220 + 'ms'; palco.insertBefore(o, bola.parentNode === palco ? bola : null); o.addEventListener('animationend', () => o.remove()); } };
   const tOnda = setInterval(ondaAuto, 2600); setTimeout(ondaAuto, 1300);
   addEventListener('keydown', onKey, true);
   // o voltar do formulário (history.back de basFechar) chega antes; só então a tela ganha a sua entrada no histórico

@@ -38,7 +38,7 @@ body[data-ui="basico"] .main:has(> * > .bas > .bas-lan, > .bas > .bas-lan, .bas-
   background: color-mix(in srgb, var(--ink) 6%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); outline: none; }
 .bas-lan .bas-gf-nome::placeholder { color: var(--ink-3); }
 .bas-lan .bas-gf-nome:focus { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ti-cl) 55%, transparent); }
-.bas-lan .bas-lembra { margin: -4px 0 0; font-size: .85rem; color: var(--ti); text-align: center; }
+.bas-lan .bas-lembra { margin: -4px 0 0; font-size: .85rem; color: var(--ink-2); text-align: center; }
 .bas-lan-fonte { position: relative; width: min(100%, 340px); }
 .bas-lan-fonte .bas-ef-ic { position: absolute; z-index: 1; left: 8px; top: 50%; translate: 0 -50%; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--ti-cl) 70%, #fff), var(--ti)); pointer-events: none; }
 .bas-lan-fonte .bas-ef-ic svg { width: 17px; height: 17px; }

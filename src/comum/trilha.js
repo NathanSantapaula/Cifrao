@@ -43,16 +43,20 @@ function trilhaSync() {
   if (!T || semPlano() || !trilhaMostrar(T) || (modoBasico() && ((S.basPilha || []).length || basAba() !== 'inicio'))) { if (el) el.remove(); return; }
   const p = S.profile; const vistas = p.trilhaVistas || []; const novas = T.itens.filter((i) => i.feito && !vistas.includes(i.id)).map((i) => i.id);
   if (!el) { el = document.createElement('button'); el.id = 'trj-pilula'; el.type = 'button'; el.dataset.act = 'trilha-abrir'; document.body.append(el); }
-  el.className = `trj-pil${modoBasico() ? '' : ' pc'}${novas.length ? ' nova' : ''}${T.completa ? ' completa' : ''}`;
+  el.className = `trj-pil${modoBasico() ? scrollY > 90 ? ' mini' : '' : ' pc'}${novas.length ? ' nova' : ''}${T.completa ? ' completa' : ''}`;
   el.setAttribute('aria-label', `Primeiros passos: ${T.feitas} de ${T.total}`);
   el.innerHTML = `<span class="trj-pil-a">${trilhaAnel(T.feitas / T.total, 15, 4)}<b>${T.completa ? TRILHA_IC.ok : T.feitas}</b></span><span class="trj-pil-t"><b>${T.completa ? 'Jornada completa' : 'Primeiros passos'}</b><small>${T.completa ? 'Toque para ver' : `${T.feitas} de ${T.total} · ${esc(T.proxima.t.toLowerCase())}`}</small></span>`;
   if (novas.length) { p.trilhaVistas = vistas.concat(novas); touch('profile'); setTimeout(() => trilhaComemora(T.completa), 300); }
   if (!p.trilhaAberta && !T.completa && trilhaLivre()) setTimeout(() => { if (S.profile !== p || p.trilhaAberta || !trilhaLivre()) return; p.trilhaAberta = true; S.chegou = true; touch('profile'); if (modoBasico()) guiAbrir(); else trilhaAbrir(); }, modoBasico() ? 3200 : 1400); // no App, um instante para ela ver o próprio plano
 }
 
+// rolando o Início, a pílula vira só o anel no canto, para não tapar os cartões
+addEventListener('scroll', () => { const el = document.getElementById('trj-pilula'); if (el && !el.classList.contains('pc')) el.classList.toggle('mini', scrollY > 90); }, { passive: true });
+
 function trilhaComemora(completa) {
   try { if (typeof basSom === 'function') basSom(completa ? 'conquista' : 'sonho-ok'); if (typeof basRetorno === 'function') basRetorno('ok'); } catch (e) { /* sem som */ }
-  toast(completa ? 'Jornada completa. O app agora é todo seu!' : 'Passo concluído. Mais perto de ter o app com a sua cara.');
+  const s = !completa && modoBasico() && document.querySelector('#trj-pilula small'); // no App, a própria pílula conta: nada de balão por cima dela
+  if (s) { const t = s.textContent; s.textContent = 'Mais um passo feito'; setTimeout(() => { if (s.isConnected) s.textContent = t; }, 2600); } else toast(completa ? 'Jornada completa. O app agora é todo seu!' : 'Passo concluído. Mais perto de ter o app com a sua cara.');
   if (completa) { S.profile.trilhaFesta = 'vista'; touch('profile'); }
 }
 

@@ -1125,7 +1125,12 @@
     Object.keys(lista).forEach((id) => lista[id].forEach((k) => { if (k.length > tam && iaTem(t, k)) { melhor = id; tam = k.length; } }));
     return melhor;
   }
-  const iaIntencao = (texto) => iaMelhor(IA_INTENCOES, texto) || 'nao_entendi';
+  // "posso gastar 300 hoje?", "dá pra pagar 150 no jantar?": gasto com valor é compra (responde se cabe), não o orçamento do mês
+  const IA_GASTO = /^(?!.*\bquanto\b).*(\b(posso|podemos|da (pra|para)|consigo|vale a pena|compensa|devo)\b.*\b(gastar|pagar|sair|jantar|pedir|dar|torrar)\b|\b(cabe|cabem)\b)/;
+  const iaIntencao = (texto) => {
+    const id = iaMelhor(IA_INTENCOES, texto) || 'nao_entendi';
+    return ['orcamento', 'posso_gastar', 'gastos', 'sobra', 'previsao', 'recomendar', 'nao_entendi'].includes(id) && !iaProduto(texto) && IA_GASTO.test(iaLimpo(texto)) && iaValor(texto) ? 'compra' : id;
+  };
   const iaProduto = (texto) => iaMelhor(IA_PRODUTOS, texto);
   // valor em reais citado na pergunta: "R$ 2.500,90", "3000", "3 mil", "2,5 mil", "10k" (anos soltos e "10x" não contam)
   function iaValor(texto) {
@@ -1183,8 +1188,9 @@
         if (n) return r(v / n <= sobraPos ? 'ia_compra_parc_ok' : 'ia_compra_parc_pesa', { valor: v, n, parcela: r2(v / n), sobra: sobraPos }, cta, sugC);
         if (receita > 0 && v > receita * 3) { const meses = sobraPos > 0 ? Math.ceil(v / sobraPos) : null;
           return r(meses && meses <= 120 ? 'ia_compra_grande' : 'ia_compra_grande_sem', { valor: v, meses }, { rotulo: 'Criar um objetivo', acao: 'objetivos' }, ['objetivos', 'guardar']); }
-        if (orc > 0 && v <= resto) return r('ia_compra_cabe', { valor: v, restante: resto - v }, cta, sugC);
-        if (v <= sobraPos) return r(orc > 0 ? 'ia_compra_sobra' : 'ia_compra_sobra_livre', { valor: v, excesso: v - Math.max(0, resto), sobra: sobraPos - v }, cta, sugC);
+        // mais da metade do que resta e ainda com dias pela frente: cabe, mas os próximos dias ficam curtos
+        if (orc > 0 && v <= resto) return r(v > resto / 2 && faltam > 3 ? 'ia_compra_aperta' : 'ia_compra_cabe', { valor: v, restante: r2(resto - v), porDia: r2((resto - v) / Math.max(1, faltam - 1)), dias: Math.max(1, faltam - 1) }, cta, sugC);
+        if (v <= sobraPos) return orc > 0 ? r(resto > 0 ? 'ia_compra_sobra' : 'ia_compra_acabou', { valor: v, excesso: r2(v - Math.max(0, resto)), sobra: r2(sobraPos - v) }, cta, sugC) : r('ia_compra_sobra_livre', { valor: v, sobra: r2(sobraPos - v) }, cta, sugC);
         return r('ia_compra_nao', { valor: v, falta: v - sobraPos }, cta, ['objetivos', 'dicas', 'orcamento']);
       }
       case 'investir': {

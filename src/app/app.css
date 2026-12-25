@@ -718,7 +718,7 @@ button.bas-cc-c { border: 0; font: inherit; text-align: left; cursor: pointer; t
 /* Novo gasto e Investimento: título e subtítulo alinhados à esquerda, colados */
 /* gasto inteligente: recentes, dica do que lembra e o banco em fichas com o ícone */
 .bas-rec small { display: block; margin: 0 2px 8px; font-size: 13px; font-weight: 600; color: var(--ink-2); }
-.bas-lembra { margin: -6px 2px 0; font-size: 13px; color: var(--accent); }
+.bas-lembra { margin: -6px 2px 0; font-size: 13px; color: var(--ink-2, var(--muted)); }
 /* gráfico do patrimônio (Investir) com versão própria no tema claro: superfície clara com a aurora da cor de destaque */
 :root[data-theme="light"] .bas-ev:not(.bas-pv-card) { --bas-noite-ink: var(--ink); --bas-noite-2: var(--ink-2); --bas-noite-pos: var(--pos); --bas-noite-neg: var(--neg);
   background: radial-gradient(110% 70% at 90% -10%, color-mix(in srgb, var(--accent) 24%, transparent), transparent 62%), radial-gradient(90% 60% at -5% 110%, color-mix(in srgb, var(--accent-2) 14%, transparent), transparent 60%), var(--surface);

@@ -373,6 +373,8 @@ function ivEspecial(r) {
   if (id === 'previsao' && C() && v.projecao != null) return { tipo: 'iv_medidor', titulo: 'Como o mês deve fechar', gasto: +v.projecao, limite: +C().receita[m()] || 0, rotuloLimite: 'Entradas', rotuloGasto: 'Gasto previsto', porDia: v.porDia, mes: m(), previsto: true };
   if (['compra', 'investir', 'produto'].includes(id) && v.valor > 0) {
     if (v.n && v.parcela) return { tipo: 'iv_cabe', titulo: `${v.n}x de ${ivR(v.parcela)}`, custa: +v.parcela, tem: +v.sobra || 0, rotuloCusta: 'Parcela', rotuloTem: 'Sobra por mês', n: v.n };
+    // a frase fala do orçamento: o quadro compara com o que resta dele, não com a sobra do mês
+    if (v.excesso != null) return { tipo: 'iv_cabe', titulo: 'Cabe no orçamento?', custa: +v.valor, tem: Math.max(0, E.r2(v.valor - v.excesso)), rotuloCusta: 'Custa', rotuloTem: 'Resta no orçamento', passa: true };
     const tem = v.livre != null ? v.livre : v.sobra != null ? (+v.sobra || 0) + (+v.valor || 0) : v.restante != null ? (+v.restante || 0) + (+v.valor || 0) : null;
     if (tem != null) return { tipo: 'iv_cabe', titulo: id === 'compra' ? 'Essa compra cabe?' : 'Esse valor cabe?', custa: +v.valor, tem: +tem, rotuloCusta: id === 'compra' ? 'Custa' : 'Quer investir', rotuloTem: 'Você tem livre', meses: v.meses };
   }
@@ -408,7 +410,7 @@ function ivHtml(c) {
   if (c.tipo === 'iv_cabe') { const mx = Math.max(c.custa, c.tem, 1); const ok = c.custa <= c.tem;
     return `<div class="iv-cb ${ok ? 'ok' : 'neg'}"><div class="iv-cb-r" style="--f:${ivF(c.tem / mx)}"><span>${c.rotuloTem}</span><b>${ivR(c.tem, true)}</b><i class="tem"></i></div>
       <div class="iv-cb-r" style="--f:${ivF(c.custa / mx)}"><span>${c.rotuloCusta}</span><b>${ivR(c.custa, true)}</b><i class="custa"></i></div>
-      <div class="iv-cb-v">${ok ? `Cabe · sobram ${ivR(c.tem - c.custa, true)}` : `Faltam ${ivR(c.custa - c.tem, true)}`}${!ok && c.meses ? ` · ~${c.meses} ${c.meses === 1 ? 'mês' : 'meses'} guardando` : ''}</div></div>`; }
+      <div class="iv-cb-v">${ok ? `Cabe · sobram ${ivR(c.tem - c.custa, true)}` : c.passa ? `Passa ${ivR(c.custa - c.tem, true)} do orçamento` : `Faltam ${ivR(c.custa - c.tem, true)}`}${!ok && c.meses ? ` · ~${c.meses} ${c.meses === 1 ? 'mês' : 'meses'} guardando` : ''}</div></div>`; }
   if (c.tipo === 'iv_pilha') { const t = c.partes.reduce((s, x) => s + x.valor, 0) || 1;
     return `<div class="iv-cat iv-pl"><div class="iv-cat-h"><b>${ivR(c.partes[0].valor, true)}</b><small>já investido</small></div>
       <div class="iv-cat-b">${c.partes.map((x, k) => `<i style="flex:${Math.max(.02, x.valor / t).toFixed(3)};--c:${k ? '#19B7A5' : '#3B6CFF'};--k:${k}"></i>`).join('')}</div>

@@ -368,7 +368,8 @@ function abFx(ctx, camada) {
   if (!fundo && n === 'cifrao') { // o Cifrão dá uma volta em órbita do globo e acena quando passa na frente (some atrás do globo)
     if (!F.h) { const h = document.createElement('div'); h.className = 'ab-fx-cif'; h.setAttribute('aria-hidden', 'true'); const c = document.createElement('span'); c.className = 'cifrao'; c.setAttribute('data-sem-giro', '');
       Object.assign(h.style, { position: 'absolute', left: '0', top: '0', width: '44px', height: '44px', pointerEvents: 'none', willChange: 'transform, opacity', filter: `drop-shadow(0 0 10px ${abRgba(A.T.acc, 0.6)})` });
-      if (A.T.escuro || A.T.noite) { h.style.setProperty('--cif-body', '#FFFFFF'); h.style.setProperty('--cif-eyes', '#06122A'); } // fundo escuro: o Cifrão branco de sempre (hex de 6 dígitos: o mascote só lê assim) Object.assign(c.style, { display: 'block', width: '100%', height: '100%' });
+      if (A.T.escuro || A.T.noite) { h.style.setProperty('--cif-body', '#FFFFFF'); h.style.setProperty('--cif-eyes', '#06122A'); } // fundo escuro: o Cifrão branco de sempre (hex de 6 dígitos: o mascote só lê assim)
+      Object.assign(c.style, { display: 'block', width: '100%', height: '100%' });
       h.appendChild(c); A.el.insertBefore(h, A.cv.nextSibling); F.h = h; }
     const k = A.kc * A.kc * (3 - 2 * A.kc); const oy = cy + R * (0.25 - 0.87 * k), rx = R * (1.15 - 0.05 * k), ry = R * (0.42 - 0.2 * k); const a = Math.PI - q * Math.PI * 2; const sn = Math.sin(a);
     const x = A.ox + (cx + rx * Math.cos(a)) * A.z, y = A.oy + (oy + ry * sn) * A.z; F.h.style.transform = `translate(${x - 22}px, ${y - 22}px) scale(${0.8 + 0.25 * sn})`;

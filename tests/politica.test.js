@@ -17,4 +17,7 @@ const csp = le('index.html').match(/Content-Security-Policy" content="([^"]+)"/)
 const sem = hosts.filter((x) => !DONO[x] || !quem.includes(DONO[x])); ok(hosts.length > 5 && !sem.length, 'todo endereço liberado na página está na política' + (sem.length ? ': falta ' + sem.join(', ') : ''));
 ok(/generativelanguage\.googleapis\.com/.test(le('supabase/functions/assistente/index.ts')) && quem.includes('gemini'), 'a IA que a função usa é a que a política diz');
 ok(/iaTemNuvem\(\) && iaPermLigada\(\)/.test(le('src/assistente/assistente.js')), 'a IA de fora só recebe com a permissão');
+// traduções: mesma quantidade de textos nos três idiomas e nenhuma letra trocada por "?" (já aconteceu com os acentos)
+const I18 = ['pt', 'en', 'es'].map((l) => JSON.parse(le(`assets/i18n/${l}.json`))); const quebrado = I18.flat().filter((x) => /\p{L}\?\p{L}|(^| )\?\p{L}| \? /u.test(x));
+ok(I18.every((x) => x.length === I18[0].length) && !quebrado.length, 'traduções alinhadas e com os acentos inteiros' + (quebrado.length ? ': ' + quebrado.slice(0, 3).join(' | ') : ''));
 if (ruim) process.exit(1);
