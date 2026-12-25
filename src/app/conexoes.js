@@ -88,20 +88,17 @@ function cxIcs(dia) {
   return { n: ev.length, txt: ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Cifrao//Contas//PT', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:Contas do Cifrão', ...ev, 'END:VCALENDAR'].join('\r\n') + '\r\n' };
 }
 async function cxPlanilha() {
-  const X = await loadXlsx(); const wb = X.utils.book_new();
-  const mm = [['Mês', 'Entradas', 'Gastos', 'Sobra', 'Aportes']].concat(Array.from({ length: 12 }, (_, m) => { const d = cxMes(m); return [d.nome, d.ent, d.sai, d.sob, d.apl]; }));
-  X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet(mm), 'Mês a mês');
-  const d = cxMes(S.mes); X.utils.book_append_sheet(wb, X.utils.aoa_to_sheet([['Dia', 'Gasto', 'Área', 'Valor']].concat(d.gastos.map((x) => [x.dia || '', x.nome, x.area, x.valor]))), `Gastos de ${d.nome}`.slice(0, 31));
-  return new Blob([X.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+  const d = cxMes(S.mes); return papelPlanilha({ titulo: `Mês a mês de ${S.year}`, folhas: [{ nome: 'Mês a mês', cols: [['Mês', 'texto', 18], ['Entradas', 'reais'], ['Gastos', 'reais'], ['Sobra', 'reais'], ['Aportes', 'reais']], linhas: Array.from({ length: 12 }, (_, m) => { const x = cxMes(m); return [x.nome, x.ent, x.sai, x.sob, x.apl]; }), soma: [1, 2, 3, 4] },
+    { nome: `Gastos de ${d.nome}`, titulo: `Gastos de ${d.nome}`, cols: [['Dia', 'numero', 9], ['Gasto', 'texto', 36], ['Área', 'texto', 22], ['Valor', 'reais']], linhas: d.gastos.map((x) => [x.dia || '', x.nome, x.area, x.valor]), soma: [3] }] });
 }
 function cxDoc() {
-  const d = cxMes(S.mes); const tr = (a) => `<tr>${a.map((x) => `<td style="padding:4px 10px;border-bottom:1px solid #ddd">${esc(String(x))}</td>`).join('')}</tr>`;
+  const d = cxMes(S.mes); const tr = (a) => `<tr>${a.map((x, k) => `<td style="padding:7px 10px;border-bottom:1px solid #DEE5FF;color:#0B1240${k ? ';text-align:right' : ''}">${esc(String(x))}</td>`).join('')}</tr>`, h2 = (t) => `<h2 style="margin:26px 0 8px;font-size:15pt;color:#1428F5">${t}</h2>`, tab = (c) => `<table width="100%" cellspacing="0" style="border-collapse:collapse;font-size:11pt">${c}</table>`;
   const html = `<html><head><meta charset="utf-8"><title>Resumo de ${d.nome}</title></head><body style="font-family:Arial,sans-serif">
-    <h1>Resumo de ${d.nome} de ${d.ano}</h1><p>Feito pelo Cifrão em ${cxHoje().split('-').reverse().join('/')}.</p>
-    <h2>O mês em números</h2><table>${tr(['Entrou', cxR(d.ent)])}${tr(['Saiu', cxR(d.sai)])}${tr(['Sobrou', cxR(d.sob)])}${tr(['Investido', cxR(d.apl)])}</table>
-    <h2>Para onde foi o dinheiro</h2><table>${d.areas.map(([a, v]) => tr([a, cxR(v), d.sai > 0 ? Math.round((v / d.sai) * 100) + '%' : ''])).join('') || tr(['Nenhum gasto anotado'])}</table>
-    <h2>Contas do mês</h2><table>${d.contas.itens.map((c) => tr([c.nome, cxR(c.valor), c.pago ? 'Paga' : 'Falta pagar'])).join('') || tr(['Nenhuma conta fixa'])}</table>
-    <p>Falta pagar: ${cxR(d.contas.falta)}</p></body></html>`;
+    <table width="100%" cellspacing="0" style="background:#1428F5"><tr><td style="padding:26px 24px;color:#FFFFFF"><b style="font-size:13pt">${esc(CFG.marca || 'Cifrão')}</b><br><br><b style="font-size:24pt">Resumo de ${d.nome} de ${d.ano}</b><br><span style="font-size:10pt">${papelNome() ? `Preparado para ${esc(papelNome())} · ` : ''}${cxHoje().split('-').reverse().join('/')}</span></td></tr></table>
+    ${h2('O mês em números')}${tab(tr(['Entrou', cxR(d.ent)]) + tr(['Saiu', cxR(d.sai)]) + tr(['Sobrou', cxR(d.sob)]) + tr(['Investido', cxR(d.apl)]))}
+    ${h2('Para onde foi o dinheiro')}${tab(d.areas.map(([a, v]) => tr([a, cxR(v), d.sai > 0 ? Math.round((v / d.sai) * 100) + '%' : ''])).join('') || tr(['Nenhum gasto anotado']))}
+    ${h2('Contas do mês')}${tab(d.contas.itens.map((c) => tr([c.nome, cxR(c.valor), c.pago ? 'Paga' : 'Falta pagar'])).join('') || tr(['Nenhuma conta fixa']))}
+    <p style="color:#0B1240"><b>Falta pagar: ${cxR(d.contas.falta)}</b></p><p style="margin-top:30px;border-top:1px solid #DEE5FF;padding-top:8px;font-size:9pt;color:#5F689A">Feito no ${esc(CFG.marca || 'Cifrão')}, com os números que você anotou. Não é indicação de investimento.</p></body></html>`;
   return new Blob(['﻿', html], { type: 'application/msword' });
 }
 function cxResumoTexto() {

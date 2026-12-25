@@ -207,6 +207,7 @@ const IAR_LIBS = {
   jspdf: ['jspdf/2.5.1/jspdf.umd.min.js', 'sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk', () => window.jspdf],
   autotable: ['jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js', 'sha384-fCAW/rDWORTbQXSiB7mOg0QtQ5c+r0f544y6XoKjuVva0nMBlCpNUjiFeG5iMdS3', () => window.jspdf && window.jspdf.jsPDF.API.autoTable],
   xlsx: ['xlsx/0.18.5/xlsx.full.min.js', 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw', () => window.XLSX],
+  exceljs: ['exceljs/4.4.0/exceljs.min.js', 'sha384-Pqp51FUN2/qzfxZxBCtF0stpc9ONI6MYZpVqmo8m20SoaQCzf+arZvACkLkirlPz', () => window.ExcelJS], // planilha com capa, cores e filtros (papel.js)
 };
 const IAR_CARGA = {};
 function iarLib(n) {
@@ -218,7 +219,7 @@ function iarLib(n) {
 }
 // baixa as bibliotecas logo que aparece um relatório: no iPhone o compartilhar precisa sair perto do toque
 let iarPrep = false;
-function iarPreparar() { if (iarPrep) return; iarPrep = true; setTimeout(() => { iarLib('jspdf').then(() => iarLib('autotable')).catch(() => {}); iarLib('xlsx').catch(() => {}); }, 1200); }
+function iarPreparar() { if (iarPrep) return; iarPrep = true; setTimeout(() => { iarLib('jspdf').then(() => iarLib('autotable')).catch(() => {}); iarLib('exceljs').catch(() => {}); papelPronto(); }, 1200); }
 const iarNomeArq = (r, ext) => `${(r.titulo || 'relatorio').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^\w]+/g, '-').replace(/^-|-$/g, '').toLowerCase().slice(0, 50) || 'relatorio'}.${ext}`;
 // iPhone: o compartilhar (Salvar em Arquivos, AirDrop, WhatsApp) só funciona dentro do toque, por isso tudo aqui é síncrono até chamar share
 function iarSalvar(blob, nome) {
@@ -234,54 +235,49 @@ const iarPdfTxt = (s) => String(s == null ? '' : s).replace(/[–—−]/g, '-')
 // gráfico do PDF: desenhado num canvas branco (mesmo desenho do cartão, nas cores do Cifrão)
 function iarCanvas(g) {
   const W = 1000; const H = 420; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-  const cores = ['#1428F5', '#5B8CFF', '#2FB57A', '#F5A623']; const n = g.rotulos.length; x.font = '22px Helvetica, Arial, sans-serif';
+  const cores = PAPEL.cores; const n = g.rotulos.length; papelLetra(x, 22, 560);
   if (g.tipo === 'pizza') {
     const v = g.series[0].valores.map((a) => Math.max(0, a)); const tot = v.reduce((t, a) => t + a, 0) || 1; let a0 = -Math.PI / 2;
-    v.forEach((a, k) => { const a1 = a0 + (a / tot) * 2 * Math.PI; x.beginPath(); x.moveTo(210, 210); x.arc(210, 210, 180, a0, a1); x.closePath(); x.fillStyle = `hsl(${226 + k * 37} 85% ${45 + (k % 4) * 9}%)`; x.fill(); a0 = a1;
-      if (k < 10) { x.fillRect(460, 40 + k * 36, 22, 22); x.fillStyle = '#0B1240'; x.fillText(`${g.rotulos[k]}  ${Math.round((a / tot) * 100)}%  ${iarFmt(a, g.unidade)}`, 494, 59 + k * 36); } });
-    x.beginPath(); x.arc(210, 210, 90, 0, 2 * Math.PI); x.fillStyle = '#fff'; x.fill(); return cv;
+    v.forEach((a, k) => { const a1 = a0 + (a / tot) * 2 * Math.PI; x.beginPath(); x.moveTo(210, 210); x.arc(210, 210, 180, a0, a1); x.closePath(); x.fillStyle = cores[k % cores.length]; x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 7; x.stroke(); a0 = a1;
+      if (k < 9) { const yy = 34 + k * 40; papelCaixa(x, 470, yy, 20, 20, 7); x.fill(); x.fillStyle = '#0B1240'; papelLetra(x, 22, 600); x.fillText(String(g.rotulos[k]).slice(0, 24), 504, yy + 18); x.textAlign = 'right'; x.fillText(`${Math.round((a / tot) * 100)}%`, 830, yy + 18); papelLetra(x, 20, 500); x.fillStyle = PAPEL.cinza; x.fillText(iarFmt(a, g.unidade), 985, yy + 18); x.textAlign = 'left'; } });
+    x.beginPath(); x.arc(210, 210, 112, 0, 2 * Math.PI); x.fillStyle = '#fff'; x.fill(); x.textAlign = 'center'; x.fillStyle = PAPEL.cinza; papelLetra(x, 19, 540); x.fillText('Total', 210, 196); x.fillStyle = PAPEL.navy; papelLetra(x, 29, 700, -.03); x.fillText(iarCurto(tot, g.unidade), 210, 230); return cv;
   }
   const all = g.series.flatMap((s) => s.valores); const mx = Math.max(0, ...all); const mn = Math.min(0, ...all); const rg = mx - mn || 1; const l = 110; const t = 30; const ih = H - t - 60; const iw = W - l - 20;
-  const y = (v) => t + ((mx - v) / rg) * ih; x.strokeStyle = '#E3E8FF'; x.lineWidth = 2; x.fillStyle = '#5A6390'; x.textAlign = 'right';
+  const y = (v) => t + ((mx - v) / rg) * ih; x.strokeStyle = '#E9EDFF'; x.lineWidth = 2; x.fillStyle = PAPEL.cinza; x.textAlign = 'right';
   for (let k = 0; k <= 4; k++) { const v = mn + (rg * k) / 4; x.beginPath(); x.moveTo(l, y(v)); x.lineTo(W - 20, y(v)); x.stroke(); x.fillText(iarCurto(v, g.unidade), l - 12, y(v) + 7); }
   x.textAlign = 'center'; const passo = n > 12 ? Math.ceil(n / 12) : 1; g.rotulos.forEach((r, k) => { if (!(k % passo)) x.fillText(r.slice(0, 9), l + (iw / n) * (k + 0.5), H - 22); });
-  if (g.tipo === 'linha') g.series.forEach((s, j) => { x.strokeStyle = cores[j]; x.lineWidth = 5; x.lineJoin = 'round'; x.beginPath(); s.valores.forEach((v, k) => { const px = l + (iw / n) * (k + 0.5); if (k) x.lineTo(px, y(v)); else x.moveTo(px, y(v)); }); x.stroke(); });
-  else { const bw = iw / n; const b = (bw * 0.7) / g.series.length; g.series.forEach((s, j) => { x.fillStyle = cores[j]; s.valores.forEach((v, k) => { const y0 = y(Math.max(0, v)); x.fillRect(l + bw * k + bw * 0.15 + b * j, y0, Math.max(2, b - 3), Math.max(2, Math.abs(y(v) - y(0)))); }); }); }
-  if (g.series.length > 1) { x.textAlign = 'left'; g.series.forEach((s, j) => { x.fillStyle = cores[j]; x.fillRect(l + j * 220, 2, 18, 18); x.fillStyle = '#0B1240'; x.fillText(s.nome, l + j * 220 + 26, 19); }); }
+  if (g.tipo === 'linha') g.series.forEach((s, j) => { if (!j) { const ar = x.createLinearGradient(0, t, 0, t + ih); ar.addColorStop(0, 'rgba(20,40,245,.24)'); ar.addColorStop(1, 'rgba(20,40,245,0)'); x.fillStyle = ar; x.beginPath(); s.valores.forEach((v, k) => x.lineTo(l + (iw / n) * (k + 0.5), y(v))); x.lineTo(l + (iw / n) * (n - .5), y(Math.max(0, mn))); x.lineTo(l + iw / n / 2, y(Math.max(0, mn))); x.fill(); } x.strokeStyle = cores[j]; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round'; x.beginPath(); s.valores.forEach((v, k) => { const px = l + (iw / n) * (k + 0.5); if (k) x.lineTo(px, y(v)); else x.moveTo(px, y(v)); }); x.stroke(); });
+  else { const bw = iw / n; const b = (bw * 0.7) / g.series.length; g.series.forEach((s, j) => { s.valores.forEach((v, k) => { const y0 = y(Math.max(0, v)), h = Math.max(2, Math.abs(y(v) - y(0))), w = Math.max(2, b - 4), gr = x.createLinearGradient(0, y0, 0, y0 + h); gr.addColorStop(0, cores[j]); gr.addColorStop(1, cores[j] + 'B0'); x.fillStyle = gr; papelCaixa(x, l + bw * k + bw * 0.15 + b * j, y0, w, h, Math.min(9, w / 2, h)); x.fill(); }); }); }
+  if (g.series.length > 1) { x.textAlign = 'left'; g.series.forEach((s, j) => { x.fillStyle = cores[j]; papelCaixa(x, l + j * 220, 2, 18, 18, 6); x.fill(); x.fillStyle = '#0B1240'; x.fillText(s.nome, l + j * 220 + 26, 19); }); }
   return cv;
 }
 const iarHoje = () => new Date().toLocaleDateString('pt-BR');
-const iarLibPronta = (act) => (act === 'iar-pdf' ? !!(IAR_LIBS.jspdf[2]() && IAR_LIBS.autotable[2]()) : !!IAR_LIBS.xlsx[2]());
-const iarCarregar = (act) => (act === 'iar-pdf' ? iarLib('jspdf').then(() => iarLib('autotable')) : iarLib('xlsx'));
+const iarLibPronta = (act) => !!(PAPEL_IMG.cifrao && PAPEL_IMG.cifrao.v) && (act === 'iar-pdf' ? !!(IAR_LIBS.jspdf[2]() && IAR_LIBS.autotable[2]()) : !!IAR_LIBS.exceljs[2]());
+const iarCarregar = (act) => Promise.all([papelPronto(), act === 'iar-pdf' ? iarLib('jspdf').then(() => iarLib('autotable')) : iarLib('exceljs')]);
 // PDF com cara de relatório de banco digital: capa azul com a marca, kpis em cartões, gráfico, ranking, sonhos, leitura e tabelas zebradas
 function iarPdfBlob(r) {
   const doc = new window.jspdf.jsPDF({ unit: 'pt', format: 'a4' }); const W = 595; const H = 842; const M = 40; const CW = W - M * 2; const T = iarPdfTxt;
   const AZ = [20, 40, 245]; const NAV = [11, 18, 64]; const CIN = [96, 104, 150]; const BR = [255, 255, 255];
   const opac = (o) => { try { doc.setGState(new doc.GState({ opacity: o })); } catch (e) { /* sem transparência: segue opaco */ } };
-  const HC = 230; for (let k = 0; k < 80; k++) { const f = k / 79; doc.setFillColor(Math.round(72 - 62 * f), Math.round(122 - 100 * f), Math.round(255 - 130 * f)); doc.rect(0, (HC / 80) * k, W, HC / 80 + 1, 'F'); }
-  opac(0.09); doc.setFillColor(...BR); doc.circle(W - 40, 20, 140, 'F'); doc.circle(W - 170, HC + 20, 80, 'F'); opac(1);
-  doc.setFillColor(...BR); doc.circle(M + 14, 46, 14, 'F'); doc.setTextColor(...AZ); doc.setFont('helvetica', 'bold'); doc.setFontSize(17); doc.text('$', M + 14, 52, { align: 'center' });
-  doc.setTextColor(...BR); doc.setFontSize(18); doc.text(T(CFG.marca || 'Cifrão'), M + 36, 52); doc.setFont('helvetica', 'normal'); doc.setFontSize(10); doc.text(T('Relatório financeiro'), W - M, 52, { align: 'right' });
-  doc.setFont('helvetica', 'bold'); doc.setFontSize(26); const tl = doc.splitTextToSize(T(r.titulo), CW).slice(0, 2); doc.text(tl, M, 120);
-  doc.setFont('helvetica', 'normal'); doc.setFontSize(12); if (r.comp) doc.text(T(`Comparado com ${r.comp}`), M, 120 + tl.length * 30);
-  doc.setFontSize(9); opac(0.8); doc.text(T(`Gerado em ${iarHoje()}`), M, HC - 24); opac(1);
+  const HC = 262, img = (cv, tipo, ...xywh) => doc.addImage(cv.toDataURL(tipo === 'JPEG' ? 'image/jpeg' : 'image/png', .93), tipo, ...xywh, undefined, 'FAST'); doc.setProperties({ title: r.titulo, author: CFG.marca || 'Cifrão', creator: CFG.marca || 'Cifrão' });
+  img(papelCapa({ titulo: r.titulo, tipo: r.tipo, sub: r.comp ? `Comparado com ${r.comp}` : r.sub, nome: r.nome || papelNome() }, W, HC), 'JPEG', 0, 0, W, HC); // a capa inteira é desenhada em papel.js, com a fonte do app
   let y = HC + 34;
-  const cabe = (h) => { if (y + h > H - 56) { doc.addPage(); y = 54; } };
-  const titulo = (t) => { cabe(46); doc.setFont('helvetica', 'bold'); doc.setFontSize(11); doc.setTextColor(...AZ); doc.text(T(t.toUpperCase()), M, y); doc.setDrawColor(222, 229, 255); doc.setLineWidth(1); doc.line(M, y + 7, W - M, y + 7); y += 26; };
+  const cabe = (h) => { if (y + h > H - 62) { doc.addPage(); y = 78; } };
+  const titulo = (t) => { cabe(60); doc.setFillColor(...AZ); doc.roundedRect(M, y - 11, 4, 15, 2, 2, 'F'); doc.setFont('helvetica', 'bold'); doc.setFontSize(14.5); doc.setTextColor(...NAV); doc.text(T(t), M + 12, y + 1); y += 24; };
   const texto = (t, tam, x0) => { doc.setFont('helvetica', 'normal'); doc.setFontSize(tam); doc.setTextColor(...NAV); doc.splitTextToSize(T(t), CW - (x0 || 0)).forEach((l) => { cabe(tam * 1.5); doc.text(l, M + (x0 || 0), y); y += tam * 1.45; }); };
   if (r.resumo) { texto(r.resumo, 11.5); y += 12; }
   if (r.kpis && r.kpis.length) { const cw = (CW - 20) / 3; const ch = 68; titulo('Resumo do período');
     r.kpis.forEach((k, j) => { const cx = M + (j % 3) * (cw + 10); if (j % 3 === 0) { if (j) y += ch + 10; cabe(ch + 10); }
-      doc.setFillColor(243, 246, 255); doc.setDrawColor(222, 229, 255); doc.roundedRect(cx, y, cw, ch, 10, 10, 'FD'); doc.setFillColor(...AZ); doc.roundedRect(cx, y + 14, 3, 20, 1.5, 1.5, 'F');
-      doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...CIN); doc.text(T(k.rotulo), cx + 12, y + 21);
-      doc.setFont('helvetica', 'bold'); doc.setFontSize(15); doc.setTextColor(...NAV); doc.text(T(iarFmt(k.valor, k.unidade || 'reais')), cx + 12, y + 42);
-      if (k.variacao != null) { const bom = (k.variacao >= 0) !== !!k.inverso; doc.setFontSize(8.5); doc.setTextColor(...(Math.abs(k.variacao) < 0.05 ? CIN : bom ? [22, 150, 96] : [214, 52, 76])); doc.text(T(`${Math.abs(k.variacao) < 0.05 ? 'estável' : `${k.variacao >= 0 ? '+' : '-'}${fmtPct(Math.abs(k.variacao))}`} vs. ${r.comp || 'anterior'}`), cx + 12, y + 57); } });
+      const pr = j === 0; /* o primeiro número é o protagonista: cartão azul */ if (pr) doc.setFillColor(...AZ); else doc.setFillColor(243, 246, 255); doc.roundedRect(cx, y, cw, ch, 14, 14, 'F');
+      doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...(pr ? [214, 223, 255] : CIN)); doc.text(T(k.rotulo), cx + 14, y + 22);
+      doc.setFont('helvetica', 'bold'); doc.setFontSize(16.5); doc.setTextColor(...(pr ? BR : NAV)); doc.text(T(iarFmt(k.valor, k.unidade || 'reais')), cx + 14, y + 42);
+      if (k.variacao != null) { const bom = (k.variacao >= 0) !== !!k.inverso; doc.setFontSize(8.5); doc.setTextColor(...(pr ? [226, 233, 255] : Math.abs(k.variacao) < 0.05 ? CIN : bom ? [22, 150, 96] : [214, 52, 76])); doc.text(T(`${Math.abs(k.variacao) < 0.05 ? 'estável' : `${k.variacao >= 0 ? '+' : '-'}${fmtPct(Math.abs(k.variacao))}`} vs. ${r.comp || 'anterior'}`), cx + 14, y + 57); } });
     y += ch + 26; }
-  if (r.grafico) { titulo(r.local ? 'Entradas e gastos, mês a mês' : 'Gráfico'); const cv = iarCanvas(r.grafico); const h = (CW * cv.height) / cv.width; cabe(h + 10); doc.addImage(cv.toDataURL('image/png'), 'PNG', M, y, CW, h); y += h + 24; }
+  if (r.grafico) { const pz = r.grafico.tipo === 'pizza'; titulo(r.local ? 'Entradas e gastos, mês a mês' : pz ? 'Como está dividido' : 'Mês a mês'); const cv = iarCanvas(r.grafico), lg = pz ? CW * .84 : CW, h = (lg * cv.height) / cv.width; cabe(h + 10); img(cv, 'PNG', M, y, lg, h); y += h + 22; }
   if (r.ranking && r.ranking.length) { titulo('Onde foi o dinheiro'); const mx = Math.max(1, ...r.ranking.map((x) => x.valor)); const bx = M + 180; const bw = CW - 280;
     r.ranking.forEach((x, k) => { cabe(24); doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.setTextColor(...NAV); doc.text(T(`${k + 1}. ${x.rotulo}`.slice(0, 30)), M, y + 9); doc.text(T(iarFmt(x.valor, 'reais')), W - M, y + 9, { align: 'right' });
       doc.setFillColor(233, 238, 255); doc.roundedRect(bx, y + 3, bw, 8, 4, 4, 'F'); doc.setFillColor(...AZ); doc.roundedRect(bx, y + 3, Math.max(6, (bw * x.valor) / mx), 8, 4, 4, 'F');
-      if (x.pct != null) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...CIN); doc.text(T(fmtPct(x.pct)), bx + bw + 6, y + 10); } y += 22; }); y += 12; }
+      if (x.pct != null) { doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...CIN); doc.text(T(fmtPct(x.pct)), bx + bw + 6, y + 10); } y += 22; }); y += 20; }
   if (r.metas && r.metas.length) { titulo('Seus sonhos');
     r.metas.forEach((g) => { cabe(40); const f = g.alvo ? Math.min(1, g.atual / g.alvo) : 0; doc.setFont('helvetica', 'bold'); doc.setFontSize(10.5); doc.setTextColor(...NAV); doc.text(T(g.rotulo), M, y + 9);
       doc.setFont('helvetica', 'normal'); doc.setFontSize(9); doc.setTextColor(...CIN); doc.text(T(`${iarFmt(g.atual, 'reais')} de ${iarFmt(g.alvo, 'reais')} · ${fmtPct(f * 100)}`), W - M, y + 9, { align: 'right' });
@@ -289,36 +285,28 @@ function iarPdfBlob(r) {
   if (r.leitura && r.leitura.length) { titulo('Leitura do período');
     r.leitura.forEach((f) => { cabe(18); doc.setFillColor(...AZ); doc.circle(M + 3, y - 3.5, 2.4, 'F'); texto(f, 10.5, 12); y += 4; }); y += 10; }
   r.secoes.forEach((s) => { titulo(s.titulo || 'Observações'); texto(s.texto, 10.5); y += 12; });
-  const tab = (head, body, al) => { cabe(70); doc.autoTable({ startY: y, head: [head.map(T)], body: body.map((l) => l.map(T)), margin: { left: M, right: M, top: 54, bottom: 56 }, theme: 'plain',
-    styles: { font: 'helvetica', fontSize: 9, textColor: NAV, cellPadding: 6 }, headStyles: { fillColor: AZ, textColor: 255, fontStyle: 'bold' },
+  const tab = (head, body, al) => { cabe(70); doc.autoTable({ startY: y, head: [head.map(T)], body: body.map((l) => l.map(T)), margin: { left: M, right: M, top: 70, bottom: 62 }, theme: 'plain',
+    styles: { font: 'helvetica', fontSize: 9, textColor: NAV, cellPadding: 6 }, headStyles: { fillColor: [11, 26, 143], textColor: 255, fontStyle: 'bold', cellPadding: 8 }, didParseCell: (c) => { if (c.section === 'head' && al[c.column.index]) c.cell.styles.halign = al[c.column.index].halign; if (c.section === 'body' && /^-\s?R\$/.test(c.cell.raw)) c.cell.styles.textColor = [200, 45, 72]; },
     alternateRowStyles: { fillColor: [243, 246, 255] }, columnStyles: al }); y = doc.lastAutoTable.finalY + 26; };
   const dir = (tp) => { const o = {}; tp.forEach((x, k) => { if (x !== 'texto') o[k] = { halign: 'right' }; }); return o; };
-  if (r.tabela) { titulo(r.local ? 'Números mês a mês' : 'Dados'); tab(r.tabela.colunas, r.tabela.linhas.map((l) => l.map((v, k) => iarFmt(v, r.tabela.tipos[k]))), dir(r.tabela.tipos)); }
+  if (r.tabela) { titulo(r.tabT || (r.local ? 'Números mês a mês' : 'Dados')); tab(r.tabela.colunas, r.tabela.linhas.map((l) => l.map((v, k) => iarFmt(v, r.tabela.tipos[k]))), dir(r.tabela.tipos)); }
   if (r.lanc && r.lanc.length) { titulo('Lançamentos do período'); tab(['Data', 'Descrição', 'Categoria', 'Valor'], r.lanc.map((l) => [l.data.split('-').reverse().join('/'), l.descricao, l.categoria, iarFmt(l.valor, 'reais')]), { 3: { halign: 'right' } }); }
   const n = doc.getNumberOfPages();
-  for (let p = 1; p <= n; p++) { doc.setPage(p); doc.setDrawColor(222, 229, 255); doc.setLineWidth(0.8); doc.line(M, H - 40, W - M, H - 40);
-    doc.setFont('helvetica', 'normal'); doc.setFontSize(8); doc.setTextColor(...CIN); doc.text(T(`${CFG.marca || 'Cifrão'} · ${iarHoje()} · Números do seu planejamento, calculados pelo app. Sem indicação de investimentos.`), M, H - 26); doc.text(`${p} de ${n}`, W - M, H - 26, { align: 'right' }); }
+  const selo = papelSelo(PAPEL.azul), lg = (w) => [w, w * 302 / 901];
+  for (let p = 1; p <= n; p++) { doc.setPage(p); if (p > 1) { img(selo, 'PNG', M, 28, ...lg(58)); doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...CIN); doc.text(T(r.titulo).slice(0, 70), W - M, 42, { align: 'right' }); }
+    doc.setDrawColor(222, 229, 255); doc.setLineWidth(0.8); doc.line(M, H - 46, W - M, H - 46); img(selo, 'PNG', M, H - 36, ...lg(42)); doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...CIN); doc.text(T(`Feito em ${iarHoje()} com os números do seu planejamento. Não é indicação de investimento.`), M + 54, H - 25);
+    doc.setFillColor(...AZ); doc.roundedRect(W - M - 34, H - 37, 34, 17, 8.5, 8.5, 'F'); doc.setTextColor(...BR); doc.setFont('helvetica', 'bold'); doc.text(`${p} de ${n}`, W - M - 17, H - 25.8, { align: 'center' }); }
   return doc.output('blob');
 }
-function iarXlsxBlob(r) {
-  const X = window.XLSX; const wb = X.utils.book_new(); const fmtZ = { reais: '"R$" #,##0.00', pct: '0.0%', numero: '#,##0.##' };
-  // números de verdade nas células (somáveis), com formato de real ou percentual
-  const folha = (cols, tipos, linhas, larg) => { const ws = X.utils.aoa_to_sheet([cols].concat(linhas.map((l) => l.map((v, k) => (tipos[k] === 'pct' && v != null ? v / 100 : v)))));
-    linhas.forEach((l, i) => l.forEach((v, k) => { const c = ws[X.utils.encode_cell({ r: i + 1, c: k })]; if (c && c.t === 'n' && fmtZ[tipos[k]]) c.z = fmtZ[tipos[k]]; }));
-    ws['!cols'] = cols.map((c, k) => ({ wch: (larg && larg[k]) || (tipos[k] === 'texto' ? 28 : 16) })); return ws; };
-  const res = [[r.titulo, ''], [r.comp ? `Comparado com ${r.comp}` : '', ''], ['Gerado em', iarHoje()], []]; const fmts = [];
-  if (r.kpis && r.kpis.length) { res.push(['Indicador', 'Valor', 'Variação']); r.kpis.forEach((k) => { fmts.push([res.length, k.unidade || 'reais']); res.push([k.rotulo, k.unidade === 'pct' ? k.valor / 100 : k.valor, k.variacao == null ? '' : k.variacao / 100]); }); res.push([]); }
-  if (r.resumo) res.push(['Resumo', r.resumo]);
-  (r.leitura || []).forEach((f, k) => res.push([k ? '' : 'Leitura do período', f])); r.secoes.forEach((s) => res.push([s.titulo, s.texto]));
-  const w1 = X.utils.aoa_to_sheet(res); fmts.forEach(([row, u]) => { const c = w1[X.utils.encode_cell({ r: row, c: 1 })]; if (c && c.t === 'n') c.z = fmtZ[u]; const v = w1[X.utils.encode_cell({ r: row, c: 2 })]; if (v && v.t === 'n') v.z = '+0.0%;-0.0%'; });
-  w1['!cols'] = [{ wch: 26 }, { wch: 90 }, { wch: 12 }]; X.utils.book_append_sheet(wb, w1, 'Resumo');
-  const g = r.grafico;
-  if (r.tabela) X.utils.book_append_sheet(wb, folha(r.tabela.colunas, r.tabela.tipos, r.tabela.linhas), 'Dados');
-  else if (g) X.utils.book_append_sheet(wb, folha([''].concat(g.series.map((s) => s.nome || 'Valor')), ['texto'].concat(g.series.map(() => g.unidade)), g.rotulos.map((rt, k) => [rt].concat(g.series.map((s) => s.valores[k])))), 'Dados');
-  if (r.ranking && r.ranking.length) X.utils.book_append_sheet(wb, folha(['Categoria', 'Gasto', '% dos gastos'], ['texto', 'reais', 'pct'], r.ranking.map((c) => [c.rotulo, c.valor, c.pct == null ? null : c.pct])), 'Categorias');
-  if (r.lanc && r.lanc.length) X.utils.book_append_sheet(wb, folha(['Data', 'Descrição', 'Categoria', 'Valor'], ['texto', 'texto', 'texto', 'reais'], r.lanc.map((l) => [l.data, l.descricao, l.categoria, l.valor]), [12, 34, 22, 14]), 'Lançamentos');
-  if (r.metas && r.metas.length) X.utils.book_append_sheet(wb, folha(['Sonho', 'Juntado', 'Objetivo', 'Progresso'], ['texto', 'reais', 'reais', 'pct'], r.metas.map((m) => [m.rotulo, m.atual, m.alvo, m.alvo ? (m.atual / m.alvo) * 100 : 0])), 'Sonhos');
-  return new Blob([X.write(wb, { bookType: 'xlsx', type: 'array' })], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+function iarXlsxBlob(r) { // números de verdade nas células (somáveis); o visual é o de papelPlanilha
+  const F = [], g = r.grafico, res = [].concat((r.kpis || []).map((k) => [k.rotulo, iarFmt(k.valor, k.unidade || 'reais'), k.variacao == null ? '' : `${k.variacao >= 0 ? '+' : ''}${fmtPct(k.variacao)}`]), r.resumo ? [['Resumo', r.resumo, '']] : [], (r.leitura || []).map((f, k) => [k ? '' : 'Leitura do período', f, '']), r.secoes.map((s) => [s.titulo || 'Observações', s.texto, '']));
+  if (res.length) F.push({ nome: 'Resumo', cols: [['Indicador', 'texto', 26], ['Valor', 'texto', 78], [r.comp ? `Contra ${r.comp}` : 'Variação', 'texto', 18]], linhas: res });
+  if (r.tabela) F.push({ nome: 'Dados', cols: r.tabela.colunas.map((c, k) => [c, r.tabela.tipos[k]]), linhas: r.tabela.linhas, soma: r.tabela.tipos.flatMap((t, k) => (t === 'reais' && k ? [k] : [])) });
+  else if (g) F.push({ nome: 'Dados', cols: [['Período', 'texto', 20]].concat(g.series.map((s) => [s.nome || 'Valor', g.unidade])), linhas: g.rotulos.map((rt, k) => [rt].concat(g.series.map((s) => s.valores[k]))) });
+  if (r.ranking && r.ranking.length) F.push({ nome: 'Categorias', cols: [['Categoria', 'texto', 30], ['Gasto', 'reais'], ['% dos gastos', 'pct']], linhas: r.ranking.map((c) => [c.rotulo, c.valor, c.pct == null ? null : c.pct]), soma: [1] });
+  if (r.lanc && r.lanc.length) F.push({ nome: 'Lançamentos', cols: [['Data', 'data', 14], ['Descrição', 'texto', 36], ['Categoria', 'texto', 22], ['Valor', 'reais']], linhas: r.lanc.map((l) => [l.data, l.descricao, l.categoria, l.valor]), soma: [3] });
+  if (r.metas && r.metas.length) F.push({ nome: 'Sonhos', cols: [['Sonho', 'texto', 30], ['Juntado', 'reais'], ['Objetivo', 'reais'], ['Progresso', 'pct']], linhas: r.metas.map((m) => [m.rotulo, m.atual, m.alvo, m.alvo ? (m.atual / m.alvo) * 100 : 0]) });
+  return papelPlanilha({ titulo: r.titulo, sub: r.comp ? `Comparado com ${r.comp}` : '', folhas: F.length ? F : [{ nome: 'Resumo', cols: [['Relatório', 'texto', 60]], linhas: [[r.titulo]] }] });
 }
 function iaRelAcao(act, ds) {
   if (act !== 'iar-pdf' && act !== 'iar-xlsx') return false;
@@ -331,7 +319,7 @@ function iaRelAcao(act, ds) {
   if (!iarLibPronta(act)) { bts.forEach((b) => { b.disabled = true; }); avisa('Preparando o arquivo…');
     iarCarregar(act).then(() => avisa('Pronto! Toque de novo para salvar.'), () => avisa('Não consegui preparar agora. Confira a internet e tente de novo.')).finally(() => bts.forEach((b) => { b.disabled = false; }));
     return true; }
-  try { const pdf = act === 'iar-pdf'; iarSalvar(pdf ? iarPdfBlob(m.rel) : iarXlsxBlob(m.rel), iarNomeArq(m.rel, pdf ? 'pdf' : 'xlsx')); } catch (e) { avisa('Não consegui gerar o arquivo. Tente de novo.'); }
+  try { if (act === 'iar-pdf') iarSalvar(iarPdfBlob(m.rel), iarNomeArq(m.rel, 'pdf')); else iarXlsxBlob(m.rel).then((b) => iarSalvar(b, iarNomeArq(m.rel, 'xlsx')), () => avisa('Não consegui gerar a planilha. Tente o PDF.')); } catch (e) { avisa('Não consegui gerar o arquivo. Tente de novo.'); }
   return true;
 }
 /* ---------- visual da resposta (mostrar_visual): kpis, comparação, progresso, gráfico, ranking, linha do tempo e referências ---------- */

@@ -3,6 +3,7 @@ import Capacitor
 import LocalAuthentication
 import UserNotifications
 import WidgetKit
+import StoreKit
 import SwiftUI
 import AppIntents
 
@@ -202,6 +203,7 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "compartilhado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "atalhoPendente", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "icone", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "avaliar", returnType: CAPPluginReturnPromise),
     ]
     weak var tela: NativoViewController?
 
@@ -217,6 +219,14 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async {
             if forca == "selecao" { UISelectionFeedbackGenerator().selectionChanged() } // o "tic" das abas e seletores do iOS
             else { UIImpactFeedbackGenerator(style: forca == "media" ? .medium : .light).impactOccurred() }
+            call.resolve()
+        }
+    }
+
+    // a janela de estrelas da própria Apple, por cima do app (ela decide se aparece: no máximo 3 vezes por ano)
+    @objc func avaliar(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            if let cena = self.tela?.view.window?.windowScene { SKStoreReviewController.requestReview(in: cena) }
             call.resolve()
         }
     }

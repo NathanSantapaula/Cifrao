@@ -371,7 +371,7 @@ function basPeriodoCorpo() {
 const BAS_SECS = {
   inicio: [['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Indique e ganhe', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['adicionar', 'Adicionar', 0], ['patrimonio', 'Patrimônio total', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['semana', 'Dia que mais gasta', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Limite do mês', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
   gastos: [['onde', 'Para onde foi o dinheiro'], ['ultimos', 'Últimos gastos']],
-  investir: [['patr', 'Evolução do patrimônio'], ['meta', 'Meta e disponível'], ['comp', 'Como está dividido'], ['feitos', 'Investido no período']],
+  investir: [['patr', 'Evolução do patrimônio'], ['meta', 'Meta e disponível'], ['comp', 'Como está dividido'], ['rec', 'Recomendação do consultor'], ['feitos', 'Investido no período']],
 };
 function basOrdemDe(aba) {
   const ids = BAS_SECS[aba].map((x) => x[0]); const o = ((S.profile.basOrdem || {})[aba] || []).filter((id) => ids.includes(id));
@@ -720,9 +720,10 @@ function basInvestir() {
     if (tt > 0) { const cls = Object.values(K.classes.reduce((o, c) => { const n = c.classe || 'Outros'; (o[n] = o[n] || { classe: n, valor: 0 }).valor += c.valor; return o; }, {})).sort((a, b) => b.valor - a.valor); /* a mesma classe em dois tipos (CDB e Tesouro) é uma linha só */
       secs.comp = basSecao('Como está dividido', '', `<div class="card bas-comp" ${basIr('carteira')} role="button" tabindex="0" aria-label="Ver a carteira"><div class="bas-comp-b" aria-hidden="true">${cls.map((c, i) => `<i style="flex:${c.valor.toFixed(2)};--bc:${PAL[i % 6]}"></i>`).join('')}</div>
         <ul class="bas-comp-l">${cls.map((c, i) => `<li><i style="--bc:${PAL[i % 6]}"></i><span>${esc(c.classe || 'Outros')}</span><b>${pct(c.valor / tt)}</b></li>`).join('')}</ul></div>`); } }
+  secs.rec = cvtRec();
   // acompanhar: botões redondos só com o ícone, ao lado do período (o nome fica no aria-label e no title)
   const atalho = (attrs, ic0, nome) => `<button class="bas-circ" ${attrs} aria-label="${nome}" title="${nome}">${ic0}</button>`;
-  const extras = [temRecurso('proventos') && !basNaBarra('proventos') ? atalho(basIr('proventos'), I_PROV, 'Proventos') : '', temRecurso('carteira') && !basNaBarra('carteira') ? atalho(basIr('carteira'), I_CART, 'Minha carteira') : '',
+  const extras = [!basNaBarra('proventos') ? atalho(cvtIr('proventos'), I_PROV, 'Proventos') : '', !basNaBarra('carteira') ? atalho(cvtIr('carteira'), I_CART, 'Minha carteira') : '',
     temRecurso('carteira_recomendada') && S.recomendacao && (S.recomendacao.carteira || []).length ? atalho(basIr('carteira'), I_REC, `Recomendação do ${esc(primeiroNome())}`) : ''].filter(Boolean).join('');
   const ativos = S.plan.ativos.map((a) => [a, (a.ap || []).slice(j.de, j.ate + 1).reduce((s, v) => s + (+v || 0), 0)]).filter((x) => Math.abs(x[1]) > 0.005);
   { const top = ativos.slice().sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 5); const resto = ativos.length - top.length;
@@ -811,105 +812,12 @@ function iaOuvir(el) {
   setTimeout(() => { if (!foi && window.iaFalaAtual === us && !fala.speaking) { fim(); toast('A voz não saiu. Confira se o iPhone está no silencioso e o volume.'); } }, 2500);
   if (tocando) { try { fala.speak(new SpeechSynthesisUtterance('')); } catch (e) { /* ok */ } setTimeout(vai, 120); } else vai(); /* a fala vazia segura a liberação do toque no iPhone */ // logo depois de cancelar, o iPhone engole a fala nova: espera um instante
 }
-// compartilhar: só texto vira texto; resposta com gráfico vira uma imagem com o Cifrão no alto (aro de luz em volta), o texto e o gráfico num cartão de vidro
+// compartilhar uma resposta: sempre uma imagem do Cifrão (papelResposta), com a pergunta, a resposta e os gráficos como aparecem na conversa
 async function iaPartilhar(el) {
-  const msg = iaMsgDe(el); const t = iaTxtDe(el); const vis = msg ? [...msg.querySelectorAll('.iav')] : []; const marca = CFG.marca || 'Cifrão';
-  if (!vis.length) { if (navigator.share) { navigator.share({ title: marca, text: t }).catch(() => {}); return; } (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Resposta copiada. É só colar onde quiser.'), () => toast('Não deu para compartilhar neste aparelho.')); return; }
-  const W = 1080; const fonte = getComputedStyle(document.body).fontFamily; const cv = document.createElement('canvas'); const x = cv.getContext('2d');
-  const quebra = (s, px, peso, larg) => { x.font = `${peso} ${px}px ${fonte}`; const out = []; String(s).split('\n').forEach((par) => { let l = ''; par.split(' ').forEach((w) => { const n = l ? `${l} ${w}` : w; if (x.measureText(n).width > larg && l) { out.push(l); l = w; } else l = n; }); if (l) out.push(l); }); return out; };
-  const lt = quebra(t, 40, 500, W - 200); const lv = vis.map((v) => v.innerText.split('\n').map((s) => s.trim()).filter(Boolean));
-  const hv = lv.reduce((h, ls) => h + 60 + ls.length * 52, 0); const H = Math.max(1350, 430 + lt.length * 56 + 40 + hv + 140); cv.width = W; cv.height = H;
-  const ic = new Image(); ic.src = new URL('assets/img/icon-preto-512.png', document.baseURI).href; try { if (ic.decode) await ic.decode(); } catch (e) { /* sem ícone */ }
-  { const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#3B6CFF'); g.addColorStop(.42, '#1428F5'); g.addColorStop(.8, '#0A1290'); g.addColorStop(1, '#03061F'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-  { const g = x.createRadialGradient(W / 2, 170, 0, W / 2, 170, 420); g.addColorStop(0, 'rgba(160,195,255,0.6)'); g.addColorStop(1, 'rgba(160,195,255,0)'); x.fillStyle = g; x.fillRect(0, 0, W, 600); }
-  [118, 146, 178].forEach((r, k) => { x.strokeStyle = `rgba(255,255,255,${0.32 - k * 0.09})`; x.lineWidth = 3; x.beginPath(); x.arc(W / 2, 170, r, 0, Math.PI * 2); x.stroke(); }); // aros em volta do Cifrão
-  if (ic.complete && ic.naturalWidth) { x.save(); x.beginPath(); x.arc(W / 2, 170, 92, 0, Math.PI * 2); x.clip(); x.drawImage(ic, W / 2 - 100, 70, 200, 200); x.restore(); }
-  let y = 430; x.textAlign = 'left'; x.fillStyle = '#fff'; x.font = `500 40px ${fonte}`; lt.forEach((l) => { x.fillText(l, 100, y); y += 56; }); y += 30;
-  lv.forEach((ls) => { const h = 40 + ls.length * 52; x.fillStyle = 'rgba(255,255,255,0.12)'; x.beginPath(); x.roundRect(80, y, W - 160, h, 40); x.fill(); x.strokeStyle = 'rgba(255,255,255,0.22)'; x.lineWidth = 2; x.stroke();
-    let yy = y + 64; ls.forEach((l, k) => { const big = k === 1 && /\d/.test(l); x.font = `${big ? 800 : k ? 500 : 700} ${big ? 50 : k ? 34 : 28}px ${fonte}`; x.fillStyle = k ? '#fff' : 'rgba(255,255,255,0.7)'; x.fillText(l.length > 48 ? `${l.slice(0, 47)}…` : l, 120, yy); yy += 52; }); y += h + 30; });
-  x.textAlign = 'center'; x.font = `500 30px ${fonte}`; x.fillStyle = 'rgba(245,245,247,0.55)'; x.fillText(`Feito com ${marca}`, W / 2, H - 70);
-  const blob = await new Promise((ok) => cv.toBlob((b) => ok(b), 'image/png')); basEnviaPng(blob, "cifrao-resposta.png", `${marca}: resposta`);
-}
-/* ===== Assessoria: a página do cliente com o assessor (plano Assessoria e o consultor) =====
-   conversa (mensagens e relatórios que ele envia), estratégia da carteira (alvos), relatório dos investimentos em PDF e agenda */
-const I_ASS = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M6 7.4l-.6 0-.6 .2-.5 .2-.5 .3-.5 .4-.4 .5-.3 .5-.2 .5-.2 .6 0 .6 0 6.4 0 .6 .2 .6 .2 .5 .3 .5 .4 .5 .5 .4 .5 .3 .5 .2 .6 .2 .6 0 12 0 .6 0 .6-.2 .5-.2 .5-.3 .5-.4 .4-.5 .3-.5 .2-.5 .2-.6 0-.6 0-6.4 0-.6-.2-.6-.2-.5-.3-.5-.4-.5-.5-.4-.5-.3-.5-.2-.6-.2-.6 0zM13 12.2l.3 .1 .2 .2 .2 .2 .1 .3 0 1.2-.1 .3-.2 .2-.4 .3-.3 0-1.8 0-.3-.1-.2-.2-.3-.4 0-.3 0-1 .1-.3 .2-.2 .2-.2 .3-.1z"/><path fill-opacity=".42" d="M10.3 2.8l-.3 .1-.7 .3-.2 .3-.4 .6-.3 .6 0 1.6 1.9 0 0-.8 .2-.4 .3-.3 .5-.1 1.6 0 .4 .2 .2 .2 .2 .3 0 .9 1.9 0 0-1.2-.1-.7-.3-.7-.5-.5-.4-.1-.6-.3z"/></g>');
-const basAssPode = () => temRecurso('carteira_recomendada') || !!S.isAdmin;
-const ASS_DEMO = () => { const d = (n) => new Date(Date.now() - n * 864e5).toISOString(); const nome = primeiroNome();
-  return [{ id: 'd1', de: 'assessor', texto: `Oi, ${nome}! Este é o nosso canal. Por aqui eu mando a estratégia da sua carteira, os relatórios e os recados do mês.`, criado_em: d(9) },
-    { id: 'd2', de: 'assessor', texto: 'Mandei o relatório de novembro. Sua carteira está bem perto dos alvos; vale reforçar renda fixa no próximo aporte.', anexo: 'demo:relatorio', anexo_nome: 'Relatório de novembro.pdf', criado_em: d(3) },
-    { id: 'd3', de: 'assessor', texto: 'Quando puder, marque nossa conversa do mês pela agenda aqui em cima.', criado_em: d(1) }]; };
-function assCarregar(forca) {
-  if (S.assCarr && !forca) return; S.assCarr = true;
-  Promise.resolve(typeof Store.listMensagens === 'function' ? Store.listMensagens(S.user && S.user.id) : null)
-    .then((l) => { S.assOk = Array.isArray(l); S.assMsgs = Array.isArray(l) ? (Store.mode === 'cloud' ? l : ASS_DEMO().concat(l)) : []; })
-    .catch(() => { S.assOk = false; S.assMsgs = []; })
-    .then(() => { if (document.querySelector('.bas-pg-ass, .bas-pg-assc')) render(); });
-}
-const assQuando = (iso) => { const t = new Date(iso); const h = new Date(); const dd = Math.round((new Date(h.toDateString()) - new Date(t.toDateString())) / 864e5);
-  return dd === 0 ? t.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : dd === 1 ? 'ontem' : dd < 7 ? `há ${dd} dias` : t.toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' }); };
-function basTelaAssessoria() {
-  assCarregar(); const nome = CFG.consultor || 'Seu assessor'; const curto = primeiroNome(); const msgs = S.assMsgs || []; const rec = S.recomendacao;
-  const acao = (a, ic0, l) => `<button class="bas-ass-a" ${a}><span class="bas-ass-ai" aria-hidden="true">${ic0}</span><small>${l}</small></button>`;
-  const agenda = CFG.agendaUrl ? `href="${esc(CFG.agendaUrl)}" target="_blank" rel="noopener"` : 'data-act="contact"';
-  const hero = `<div class="bas-ass-eu"><span class="bas-ass-foto"><img src="assets/img/nathan.jpg" alt=""></span><span class="bas-ass-selo">Assessoria</span>
-      <small>Sua assessoria</small><h1>${esc(nome)}</h1><p>${esc(CFG.consultorCargo || 'Assessor de investimentos')}</p></div>
-    <div class="bas-ass-acs">${acao(basIr('ass-chat'), I.chat, 'Mensagem')}<a class="bas-ass-a" ${agenda}><span class="bas-ass-ai" aria-hidden="true">${I_CAL}</span><small>Agendar</small></a>${acao('data-act="ass-relatorio"', I_DOC, 'Relatório')}${acao('data-act="ass-ir" data-v="estrategia"', I_ALVO_ASS, 'Estratégia')}</div>`;
-  // caixa de entrada: a última mensagem e o que há de novo; a conversa inteira abre numa tela própria
-  const ult = msgs[msgs.length - 1]; const novas = assNovas(); const nRel = msgs.filter((m) => m.anexo).length;
-  const conversa = `<button class="card bas-ass-cx${novas ? ' nova' : ''}" ${basIr('ass-chat')} id="ass-conversa"><span class="bas-ass-cxf"><img src="assets/img/nathan.jpg" alt="">${novas ? `<i>${novas}</i>` : ''}</span>
-    <span class="bas-ass-cxt"><span class="bas-ass-cxh"><b>${esc(curto)}</b>${ult ? `<time>${esc(assQuando(ult.criado_em))}</time>` : ''}</span><span class="bas-ass-cxm">${ult ? `${ult.de === 'cliente' ? 'Você: ' : ''}${esc(ult.texto)}` : S.assMsgs ? `Escreva para o ${esc(curto)} quando quiser.` : 'Carregando…'}</span>
-      <span class="bas-ass-cxs">${msgs.length ? `${msgs.length} ${msgs.length === 1 ? 'mensagem' : 'mensagens'}` : 'Nenhuma mensagem'}${nRel ? ` · ${nRel} ${nRel === 1 ? 'relatório' : 'relatórios'}` : ''}</span></span>${I.chev}</button>`;
-  // estratégia: a carteira recomendada (alvo de cada ativo) contra o que você tem hoje
-  let est;
-  if (rec && (rec.carteira || []).length) { let M = null; try { M = cartModel(); } catch (e) { M = null; }
-    const atual = (n) => { const it = M && M.items.find((i) => E.norm(i.a.nome) === E.norm(n)); return it ? it.pctAtual : null; }; const soma = rec.carteira.reduce((t, x) => t + (+x.alvo || 0), 0) || 1;
-    est = `<div class="card bas-ass-est">${(rec.notas || '').trim() ? `<p class="bas-ass-nota"><span aria-hidden="true">“</span>${esc(rec.notas.trim())}</p>` : ''}
-      <div class="bas-ass-barra" aria-hidden="true">${rec.carteira.map((x, i) => `<i style="flex:${+x.alvo || 0};--bc:${PAL[i % 6]}"></i>`).join('')}</div>
-      <ul class="bas-ass-alvos">${rec.carteira.map((x, i) => { const a = atual(x.nome); return `<li><i style="--bc:${PAL[i % 6]}"></i><span>${esc(x.nome)}<small>${esc(x.classe || '')}</small></span><b>${fmtPct(((+x.alvo || 0) / soma) * 100)}</b>${a != null ? `<em>hoje ${fmtPct(a) === '–' ? '0%' : fmtPct(a)}</em>` : '<em>novo</em>'}</li>`; }).join('')}</ul>
-      <div class="bas-ass-bts"><button class="btn primary bas-cta" data-act="bas-rec-aplicar">Usar como meus alvos</button><button class="btn bas-ass-b2" ${basIr('alvos')}>Ajustar meus alvos</button></div>
-      ${rec.atualizado_em ? `<small class="bas-ass-at">Atualizada ${esc(assQuando(rec.atualizado_em))}</small>` : ''}</div>`; }
-  else est = `<div class="card bas-ass-est vazio"><p>O ${esc(curto)} ainda não enviou a estratégia da sua carteira. Enquanto isso, você pode definir os seus alvos.</p><button class="btn bas-ass-b2" ${basIr('alvos')}>Definir meus alvos</button></div>`;
-  // relatórios: os que o assessor mandou e o dos seus investimentos, gerado na hora
-  const rels = msgs.filter((m) => m.anexo).slice().reverse();
-  const relat = `<div class="card bas-ass-rel"><button class="bas-ass-ger" data-act="ass-relatorio"><span class="bas-ass-gi" aria-hidden="true">${I_DOC}</span><span><b>Relatório dos meus investimentos</b><small>PDF com a carteira, as classes e os alvos de hoje</small></span>${I.chev}</button>
-    ${rels.map((m) => `<button class="bas-ass-ger" data-act="ass-anexo" data-id="${esc(m.id)}"><span class="bas-ass-gi ele" aria-hidden="true"><img src="assets/img/nathan.jpg" alt=""></span><span><b>${esc(m.anexo_nome || 'Relatório')}</b><small>Enviado pelo ${esc(curto)} ${esc(assQuando(m.criado_em))}</small></span>${I.chev}</button>`).join('')}</div>`;
-  const agendaCard = `<a class="card bas-ass-ag" ${agenda}><span class="bas-ass-agi" aria-hidden="true">${I_CAL}</span><span><b>Marque a nossa conversa</b><small>Escolha um horário na agenda do ${esc(curto)}</small></span>${I.chev}</a>`;
-  return `<div class="bas-pg bas-pg-ass"><div class="bas-gt-bg bas-pt-bg bas-ass-bg"><span class="bas-ass-luz" aria-hidden="true"></span>
-    <header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>Assessoria</b><span class="bas-noite-r">${olhoHtml()}</span></header>${hero}</div>
-    <div class="bas-gt-folha bas-ass-folha">${basSecao('Conversa', S.assOk === false && Store.mode === 'cloud' ? '<small class="bas-pv2-q">em breve</small>' : '', conversa)}${basSecao('Estratégia da carteira', '', `<div id="ass-estrategia">${est}</div>`)}${basSecao('Relatórios', '', relat)}${basSecao('Agenda', '', agendaCard)}</div></div>`;
-}
-const I_ALVO_ASS = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M12 2.6a9.4 9.4 0 1 1 0 18.8a9.4 9.4 0 1 1 0-18.8ZM12 6.3a5.7 5.7 0 1 0 0 11.4a5.7 5.7 0 1 0 0-11.4Z"/><path fill-opacity=".42" d="M12 8.9a3.1 3.1 0 1 1 0 6.2a3.1 3.1 0 1 1 0-6.2Z"/></g>');
-const assVisto = () => { try { return +localStorage.getItem('fp:assVisto') || 0; } catch (e) { return 0; } };
-const assNovas = () => (S.assMsgs || []).filter((m) => m.de === 'assessor' && new Date(m.criado_em).getTime() > assVisto()).length;
-function basTelaAssChat() {
-  assCarregar(); try { localStorage.setItem('fp:assVisto', String(Date.now())); } catch (e) { /* sem armazenamento */ }
-  const curto = primeiroNome(); const msgs = S.assMsgs || [];
-  const anexo = (m) => (m.anexo ? `<button class="bas-ass-arq" data-act="ass-anexo" data-id="${esc(m.id)}"><span aria-hidden="true">${I_DOC}</span><span><b>${esc(m.anexo_nome || 'Relatório')}</b><small>Toque para abrir</small></span></button>` : '');
-  const bolha = (m) => `<li class="bas-ass-m ${m.de === 'assessor' ? 'ele' : 'eu'}">${m.de === 'assessor' ? '<img class="bas-ass-mf" src="assets/img/nathan.jpg" alt="" aria-hidden="true">' : ''}<div><p>${esc(m.texto)}</p>${anexo(m)}<time>${esc(assQuando(m.criado_em))}</time></div></li>`;
-  return `<div class="bas-pg bas-pg-assc"><header class="bas-assc-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><img src="assets/img/nathan.jpg" alt=""><span><b>${esc(CFG.consultor || curto)}</b><small>${esc(CFG.consultorCargo || 'Consultor de investimentos')}</small></span></header>
-    <div class="bas-assc-l">${msgs.length ? `<ul class="bas-ass-l">${msgs.map(bolha).join('')}</ul>` : `<p class="bas-ass-vazio">${S.assMsgs ? `Nenhuma mensagem ainda. Escreva para o ${esc(curto)}.` : 'Carregando a conversa…'}</p>`}</div>
-    ${S.assOk === false && Store.mode === 'cloud' ? `<p class="bas-ass-vazio bas-assc-f" style="padding:14px;text-align:center">A conversa com o ${esc(curto)} será liberada em breve.</p>` : `<div class="bas-ass-f bas-assc-f"><textarea id="ass-txt" rows="1" maxlength="2000" placeholder="Escreva para o ${esc(curto)}…" aria-label="Mensagem para o assessor"></textarea><button class="bas-ass-env" data-act="ass-enviar" aria-label="Enviar">${icn('gasto', 'bas-iax-seta')}</button></div>`}</div>`;
-}
-// relatório dos investimentos: mesmo PDF dos relatórios do assistente (carteira, classes e alvos)
-async function assRelatorio() {
-  let M; try { M = cartModel(); } catch (e) { M = null; } if (!M || !M.items.length) { toast('Cadastre seus investimentos para gerar o relatório.'); return; }
-  const cls = {}; M.items.forEach((i) => { const c = i.a.classe || 'Outros'; cls[c] = (cls[c] || 0) + i.valor; });
-  const r = iaRelLimpa({ titulo: 'Meus investimentos', resumo: `Total investido de ${brl(M.total)} em ${M.items.length} ativos, em ${new Date().toLocaleDateString('pt-BR')}. ${M.sumAlvo > 0 ? 'A coluna Alvo mostra o peso que cada ativo deveria ter.' : 'Ainda sem alvos definidos.'}`,
-    tabela: { colunas: ['Ativo', 'Classe', 'Valor', 'Hoje', 'Alvo'], tipos: ['texto', 'texto', 'reais', 'pct', 'pct'], linhas: M.items.slice().sort((a, b) => b.valor - a.valor).map((i) => [i.a.nome, i.a.classe || '', i.valor, i.pctAtual, i.pctAlvo]) },
-    grafico: { tipo: 'pizza', unidade: 'reais', rotulos: Object.keys(cls), series: [{ nome: 'Valor', valores: Object.values(cls) }] } });
-  toast('Montando o relatório…');
-  try { await iarLib('jspdf'); await iarLib('autotable'); iarSalvar(iarPdfBlob(r), iarNomeArq(r, 'pdf')); } catch (e) { toast('Não foi possível montar o PDF agora.'); }
-}
-async function assAnexo(id) {
-  const m = (S.assMsgs || []).find((x) => String(x.id) === String(id)); if (!m || !m.anexo) return;
-  if (m.anexo === 'demo:relatorio') { assRelatorio(); return; }
-  try { const u = await Store.urlAnexo(m.anexo); if (u) window.open(u, '_blank', 'noopener'); } catch (e) { toast('Não foi possível abrir o arquivo agora.'); }
-}
-async function assEnviar() {
-  const t = document.getElementById('ass-txt'); const txt = t ? t.value.trim() : ''; if (!txt) { if (t) t.focus(); return; }
-  const m = { id: 'l' + Date.now(), de: 'cliente', texto: txt.slice(0, 2000), criado_em: new Date().toISOString() };
-  try { await Store.enviarMensagem(S.user && S.user.id, m); S.assMsgs = (S.assMsgs || []).concat(m); t.value = ''; basSom('ok'); try { localStorage.setItem('fp:assVisto', String(Date.now())); } catch (er) { /* ok */ } render(); setTimeout(() => { const l = document.querySelector('.bas-ass-l'); if (l && l.lastElementChild) l.lastElementChild.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }, 60); }
-  catch (e) { toast(e && e.message ? e.message : 'Não foi possível enviar agora.'); }
+  const msg = iaMsgDe(el), t = iaTxtDe(el), marca = CFG.marca || 'Cifrão'; let q = msg; while (q && !q.matches('.eu, .ia-eu, [data-de="eu"]')) q = q.previousElementSibling; const larg = 640;
+  const vis = [...((msg && msg.querySelectorAll('.iav')) || [])].map((v) => { const b = v.getBoundingClientRect(), k = larg / b.width, cv = papelTela(larg, b.height * k), x = cv.getContext('2d'); x.scale(k, k); try { OndaLib.drawDom(x, v, { origin: { left: b.left, top: b.top } }); } catch (e) { return null; } return cv; }).filter(Boolean);
+  let blob = null; try { blob = await papelResposta(q ? q.innerText.trim() : '', t, vis); } catch (e) { /* aparelho sem canvas: vai o texto */ }
+  if (blob) return basEnviaPng(blob, 'cifrao-resposta.png', `${marca}: resposta`); if (navigator.share) navigator.share({ title: marca, text: t }).catch(() => {});
 }
 /* ---- Assistente com os avisos (o sino agora mora aqui): abas Conversa e Avisos ---- */
 function basAvisosLista() {
@@ -4915,6 +4823,7 @@ function basAcao(act, ds, el) {
     case 'bas-rolar': { const a = document.getElementById(ds.alvo); if (a) a.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); return true; }
     case 'bas-tema-ciclo': { const ord = ['auto', 'light', 'oled']; const v = ord[(ord.indexOf(S.profile.prefs.tema) + 1) % 3]; if (v !== 'auto') S.profile.prefs.tema = v; definirTema(v === 'auto' ? 'auto-on' : v); render(); toast(`Tema: ${{ auto: 'automático', light: 'claro', oled: 'escuro' }[v]}.`); return true; }
     case 'bas-voltar': basFechar(); return true;
+    case 'bas-plano': ofrAbrir(ds.plano); return true; // o que o plano dela não tem (convite.js)
     case 'ia-novo': iaNovoChat(); basSom('toque'); if ((basPilha().slice(-1)[0] || {}).t === 'ia-hist') basFechar(); else render(); return true;
     case 'ia-hist-abrir': if (iaHistAbrir(ds.id)) { basSom('toque'); basFechar(); } return true;
     case 'bas-sq-dia': { const w = el.closest('.bas-sq-fila'); if (w) { w.querySelectorAll('.bas-sq-dia').forEach((b) => b.classList.toggle('sel', b === el)); w.querySelector('.bas-sq-fila-r').textContent = el.dataset.r; basSom('vidrinho', 0, { h: 1 - [...w.querySelectorAll('.bas-sq-dia')].indexOf(el) / 12 }); } return true; }
@@ -5042,7 +4951,6 @@ function basAcao(act, ds, el) {
     case 'ass-enviar': assEnviar(); return true;
     case 'ass-anexo': assAnexo(ds.id); return true;
     case 'ass-relatorio': assRelatorio(); return true;
-    case 'ass-ir': { const a = document.getElementById(ds.v === 'conversa' ? 'ass-conversa' : 'ass-estrategia'); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'start' }); if (ds.v === 'conversa') setTimeout(() => { const t = document.getElementById('ass-txt'); if (t) t.focus({ preventScroll: true }); }, 450); return true; }
     case 'bas-globo': if (typeof aberturaAbrir === 'function') aberturaAbrir(); return true;
     case 'ia-ir': { if (!modoBasico()) return false; // atalhos das respostas do assistente levam às telas do Simples
       const msg = iaEstado().msgs[+ds.i]; const c = msg && msg.r && msg.r.cta; if (!c) return true;

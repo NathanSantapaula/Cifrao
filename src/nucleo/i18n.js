@@ -18,7 +18,7 @@ function trocarIdioma(cod) {
   const cod = idiomaAtual(); const h = document.documentElement;
   h.lang = cod === 'pt' ? 'pt-BR' : cod; if (cod === 'ar') h.dir = 'rtl';
   if (cod === 'pt') return;
-  const V = '20261225a';
+  const V = '20261225b';
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const re = new RegExp('R\\$\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
   const fmtMes = new Intl.DateTimeFormat(cod, { month: 'long' });
@@ -40,6 +40,7 @@ function trocarIdioma(cod) {
     const out = busca(s, 0); if (out == null || out === s) return null;
     return t.match(/^\s*/)[0] + out + t.match(/\s*$/)[0];
   };
+  window.trd = (t) => traduz(t) || t; // texto digitado letra a letra: já sai no idioma escolhido
   const pula = (el) => !el || el.closest('script, style, [translate="no"], textarea, input');
   const texto = (n) => { if (pula(n.parentElement)) return; const t = traduz(n.nodeValue); if (t != null && t !== n.nodeValue) n.nodeValue = t; };
   const ATR = ['aria-label', 'placeholder', 'title'];

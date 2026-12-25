@@ -7,22 +7,26 @@
 
 const TRILHA_SUB = { gasto: 'Leva 10 segundos. Cada gasto anotado ensina o app a cuidar do seu mês.', renda: 'É a base de tudo: com ela o app calcula quanto dá para gastar e guardar.',
   sonho: 'Uma viagem, a reserva, a casa. O app mostra quanto guardar e quando chega.', importar: 'Um arquivo do banco traz o mês inteiro de uma vez, já organizado.',
-  captura: 'Conecte o banco ou o celular e os gastos passam a entrar sozinhos.' };
+  captura: 'Conecte o banco ou o celular e os gastos passam a entrar sozinhos.',
+  fixos: 'Aluguel, luz, escola: o app reserva esse dinheiro antes de dizer quanto sobra.', limite: 'Diga até onde quer ir. O app avisa antes de passar.', banco: 'Conecte uma vez, ou traga um extrato, e o mês entra inteiro.', invest: 'Tudo o que você tem, num lugar só e com o total à vista.',
+  meta: 'Um valor por mês. O app mostra se você chegou lá.', perfil: 'Poucas perguntas para saber quanto risco combina com você.', nathan: 'Diga o que você quer resolver primeiro.' };
 const TRILHA_IC = {
   gasto: icn('carteira'),
   renda: icn('rendas'),
   sonho: icn('estrela'),
   importar: icn('doc_baixa'),
-  captura: icn('raio'),
+  captura: icn('raio'), fixos: icn('casa'), limite: icn('medidor'), banco: icn('banco'), invest: icn('barras'), meta: icn('alvo'), perfil: icn('escudo'), nathan: icn('balao'),
   ok: icn('check'),
   globo: icn('globo'),
 };
 
-function trilhaDados() { return E.trilhaComeco(S.plans, S.profile); }
+const trilhaDados = () => E.trilhaComeco(S.plans, S.profile, planoAtual()); // cada plano tem o seu caminho
 function trilhaMostrar(T) {
   const p = S.profile; if (!p || p.trilhaOculta || S.isAdmin || S.screen !== 'app') return false;
+  // plano novo: a jornada recomeça com os passos dele (o que já estava feito não comemora de novo)
+  const pl = planoAtual(); if (p.trilhaPlano !== pl) { const antes = p.trilhaPlano; Object.assign(p, { trilhaPlano: pl, trilhaVistas: T.itens.filter((i) => i.feito).map((i) => i.id) }); if (antes) Object.assign(p, { trilhaEm: new Date().toISOString(), trilhaAberta: false, trilhaFesta: '' }); touch('profile'); }
   if (T.completa) return p.trilhaFesta !== 'vista';
-  return E.diasDeConta(p.criadoEm) < 60;
+  return E.diasDeConta(p.trilhaEm || p.criadoEm) < 60;
 }
 // a jornada só abre sozinha depois do Face ID, do Tudo pronto e do tour, e com a tela livre
 const trilhaLivre = () => S.screen === 'app' && !!S.profile && !TOUR && !(typeof AB !== 'undefined' && AB) && !S.profile.tourPendente && !S.profile.bvPronto && !document.querySelector('.trj, .bv-fid, .bv-pronto, .ofr-tela, .tst, dialog[open]');
@@ -41,7 +45,7 @@ function trilhaSync() {
   el.setAttribute('aria-label', `Primeiros passos: ${T.feitas} de ${T.total}`);
   el.innerHTML = `<span class="trj-pil-a">${trilhaAnel(T.feitas / T.total, 15, 4)}<b>${T.completa ? TRILHA_IC.ok : T.feitas}</b></span><span class="trj-pil-t"><b>${T.completa ? 'Jornada completa' : 'Primeiros passos'}</b><small>${T.completa ? 'Toque para ver' : `${T.feitas} de ${T.total} · ${esc(T.proxima.t.toLowerCase())}`}</small></span>`;
   if (novas.length) { p.trilhaVistas = vistas.concat(novas); touch('profile'); setTimeout(() => trilhaComemora(T.completa), 300); }
-  if (!p.trilhaAberta && !T.completa && trilhaLivre()) setTimeout(() => { if (S.profile !== p || p.trilhaAberta || !trilhaLivre()) return; p.trilhaAberta = true; touch('profile'); trilhaAbrir(); }, 1400);
+  if (!p.trilhaAberta && !T.completa && trilhaLivre()) setTimeout(() => { if (S.profile !== p || p.trilhaAberta || !trilhaLivre()) return; p.trilhaAberta = true; touch('profile'); if (modoBasico()) guiAbrir(); else trilhaAbrir(); }, 1400);
 }
 
 function trilhaComemora(completa) {
@@ -66,7 +70,7 @@ function trilhaAbrir() {
     <header class="trj-top"><button type="button" class="trj-x" data-act="trilha-fechar" aria-label="Fechar">×</button></header>
     <div class="trj-cab"><span class="trj-grande">${trilhaAnel(f, 54, 8)}<span><b>${Math.round(f * 100)}%</b><small>${T.feitas} de ${T.total}</small></span></span>
       <h2>${T.completa ? 'Você chegou lá' : T.feitas ? 'Continue de onde parou' : 'Sua jornada começa aqui'}</h2>
-      <p>${T.completa ? 'O app já conhece o seu dinheiro. Agora é só acompanhar.' : 'Cinco passos curtos e o app passa a cuidar do seu dinheiro do seu jeito.'}</p></div>
+      <p>${T.completa ? 'O app já conhece o seu dinheiro. Agora é só acompanhar.' : 'Passos curtos, um por vez, e o app passa a cuidar do seu dinheiro do seu jeito.'}</p></div>
     <ol class="trj-cam">${T.itens.map(passo).join('')}${premio}</ol>
     <button type="button" class="trj-esc" data-act="trilha-esconder">Não mostrar mais</button>`;
   document.body.append(el); setTimeout(() => el.classList.add('on'), 20);
@@ -78,11 +82,8 @@ function trilhaFechar() { const el = document.querySelector('.trj'); if (!el) re
 // leva ao lugar de cada missão, no App ou no computador
 function trilhaIr(id) {
   trilhaFechar();
-  if (modoBasico()) {
-    const app = { gasto: () => basAbrir('gasto'), renda: () => basAbrir('entrada'), sonho: () => basAbrir('sonho-novo'), importar: () => basIngAbrir(), captura: () => basAbrir('anotar') };
-    return setTimeout(app[id] || (() => {}), 200);
-  }
+  if (modoBasico()) return setTimeout(guiAbrir, 200, id); // no App, o Cifrão pergunta e já grava (guiado.js)
   const saas = { gasto: () => (typeof openLanc === 'function' ? openLanc() : null), renda: () => { S.view = 'rendas'; render(); }, sonho: () => { S.view = 'futuro'; render(); },
-    importar: () => (typeof abrirIngestao === 'function' ? abrirIngestao() : null), captura: () => (typeof ofAbrir === 'function' ? ofAbrir() : null) };
+    importar: () => (typeof abrirIngestao === 'function' ? abrirIngestao() : null), captura: () => (typeof ofAbrir === 'function' ? ofAbrir() : null), fixos: () => openLanc(), limite: () => { S.view = 'despesas'; render(); }, banco: () => ofAbrir(), invest: () => { S.view = 'inv'; render(); }, meta: () => { S.view = 'inv'; render(); }, perfil: () => refazerPerfil(), nathan: () => { S.profile.guiaNathan = 'sim'; touch('profile'); pfAbrirUrl(waLink(baseMsg('Acabei de entrar na Assessoria.'))); } };
   setTimeout(saas[id] || (() => {}), 200);
 }

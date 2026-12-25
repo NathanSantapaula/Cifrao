@@ -51,13 +51,13 @@ function bvLigar() {
 }
 
 const BV_TOUR = [
-  { t: 'Bem-vindo ao seu Cifrão', d: 'Em menos de um minuto mostramos o essencial. Dá para pular quando quiser.' },
-  { s: '[data-act="bas-aba"][data-v="inicio"]', t: 'Início', d: 'O que entrou, o que saiu e o que sobrou no mês, e quanto dá para investir.' },
-  { s: '[data-act="bas-aba"][data-v="gastos"]', t: 'Gastos', d: 'Anote um gasto ou importe o extrato. Veja para onde foi o dinheiro.' },
-  { s: '[data-act="bas-aba"][data-v="investir"]', t: 'Patrimônio', d: 'Seus investimentos, quanto aportou e os seus sonhos.' },
-  { s: '.bas-ia-fab', t: 'O Cifrão', d: 'Tire dúvidas, veja avisos e peça para ele mostrar como fazer qualquer coisa.' },
-  { s: '.olho', t: 'Esconder valores', d: 'Em público? Toque no olho e os valores em reais ficam ocultos.' },
-  { s: '.bas-eu-m', t: 'Seu perfil', d: 'Planejamento, cores, plano e conta ficam aqui.' },
+  { get t() { const n = (S.profile.apelido || S.profile.nome || '').trim().split(' ')[0]; return n ? `Oi, ${n}. Eu sou o Cifrão.` : 'Oi. Eu sou o Cifrão.'; }, d: 'Vou te mostrar a casa em menos de um minuto.' },
+  { s: '[data-act="bas-aba"][data-v="inicio"]', t: 'Início', d: 'Tudo começa aqui: quanto entrou, quanto saiu e quanto ainda é seu.' },
+  { s: '[data-act="bas-aba"][data-v="gastos"]', t: 'Gastos', d: 'Cada compra cai aqui. Eu separo por tipo e aviso antes do limite.' },
+  { s: '[data-act="bas-aba"][data-v="investir"]', t: 'Patrimônio', d: 'Tudo o que você tem, num número só. E quanto falta para o sonho.' },
+  { s: '.bas-ia-fab', t: 'Eu moro aqui', d: 'Pergunte “posso gastar?” e eu respondo com os seus números.' },
+  { s: '.olho', t: 'Tem gente olhando?', d: 'Toque no olho e os valores somem na hora.' },
+  { s: '.bas-eu-m', t: 'Este canto é seu', d: 'Plano, cores, metas e segurança ficam aqui.' },
 ];
 // chamada por tourTalvez no App: primeiro a tela Tudo pronto (uma vez), depois o tour
 function bvTalvez() {

@@ -579,7 +579,12 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(T1.feitas === 4 && T1.proxima.id === 'captura', 'trilhaComeco: gasto, renda, sonho e extrato vêm dos dados; falta a captura');
   ok(E.trilhaComeco(pl, { objetivos: [{}], capturados: [{ id: 'c' }] }).completa, 'trilhaComeco: com a captura, completa');
   ok(E.trilhaComeco({ 2026: { lancamentos: [], rendas: [{ valores: [0, 0] }], despesas: [{ valores: [0, 80] }] } }, {}).itens[0].feito, 'trilhaComeco: conta fixa também conta como primeiro gasto');
+  { const O = E.trilhaComeco(pl, {}, 'organizacao'), I = E.trilhaComeco({ 2026: { ativos: [{}], settings: { metaAporte: 500, orcPadrao: 3000 } } }, {}, 'investidor'), A = E.trilhaComeco({}, { perfilInvestidor: { resultado: 'moderado' }, guiaNathan: 'x' }, 'completo');
+    ok(O.itens.map((i) => i.id).join() === 'renda,fixos,limite,gasto,captura,sonho' && O.feitas === 2 && O.proxima.id === 'fixos', 'trilhaComeco: Organizador tem o caminho dele e reconhece renda e gasto');
+    ok(I.itens.filter((i) => i.feito).map((i) => i.id).join() === 'invest,meta', 'trilhaComeco: Investidor reconhece a carteira e a meta'); ok(A.proxima.id === 'renda' && A.feitas === 2 && E.trilhaComeco({}, {}, 'gratis').total === 5, 'trilhaComeco: Assessoria começa pelo consultor; sem plano, os passos de sempre'); }
   ok(E.diasDeConta('2026-12-01T00:00:00Z', Date.parse('2026-12-15T12:00:00Z')) === 14 && E.diasDeConta(null) === 9999, 'diasDeConta: dias desde a criação; sem data, conta antiga'); }
+  { const h = Date.parse('2026-12-25T12:00:00Z'), b = { dias: 20, usos: 30, sobra: 10, aviso: false }, f = (x) => E.horaDeAvaliar(Object.assign({}, b, x), h);
+    ok(f({}) && !f({ dias: 3 }) && !f({ usos: 5 }) && !f({ sobra: -1 }) && !f({ aviso: true }) && !f({ vezes: 3 }) && !f({ ultima: '2026-11-25T00:00:00Z' }) && f({ ultima: '2026-06-01T00:00:00Z', vezes: 1 }), 'horaDeAvaliar: só em momento bom, com intervalo e no máximo 3 vezes'); }
 { const tx = E.taxaDoAtivo;
   ok(tx('CDB Banco Inter · 110% CDI · dez/2027').p === 1.1 && tx('Tesouro Selic 2029').tipo === 'cdi' && tx('Tesouro IPCA+ 2035', 'IPCA + 6,5%').x === 0.065 && tx('LCI pré 12% a.a.').x === 0.12 && tx('CDB CDI + 1,5%').tipo === 'cdi+' && tx('ITSA4', '', 'Ação') === null, 'taxaDoAtivo: lê CDI, Selic, IPCA+, pré e CDI+ do nome ou do Open Finance');
   const hoje = Date.parse('2026-12-15T12:00:00Z');

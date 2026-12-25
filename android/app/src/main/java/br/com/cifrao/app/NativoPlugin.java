@@ -18,6 +18,8 @@ import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import com.google.android.play.core.review.ReviewManager;
+import com.google.android.play.core.review.ReviewManagerFactory;
 import org.json.JSONObject;
 
 /* O que o Android dá de nativo ao Cifrão (mesmo nome do plugin do iPhone, "Nativo"): vibração de verdade, lembretes de contas,
@@ -40,6 +42,16 @@ public class NativoPlugin extends Plugin {
     static void avisar(String evento, JSObject o) {
         NativoPlugin p = vivo;
         if (p != null) p.notifyListeners(evento, o);
+    }
+
+    // a janela de estrelas do Google Play por cima do app (o Google decide se aparece e não conta o que a pessoa fez)
+    @PluginMethod
+    public void avaliar(PluginCall call) {
+        ReviewManager m = ReviewManagerFactory.create(getContext());
+        m.requestReviewFlow().addOnCompleteListener(t -> {
+            if (!t.isSuccessful()) { call.resolve(); return; }
+            m.launchReviewFlow(getActivity(), t.getResult()).addOnCompleteListener(x -> call.resolve());
+        });
     }
 
     // trava com o Cifrão: o app pergunta se está travado ao carregar, avisa quando a tela dele apareceu e pede a digital

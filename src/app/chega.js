@@ -8,6 +8,7 @@ const chegaPonto = (el, d) => { const r = el.getBoundingClientRect(), x = r.left
 /* ---------- aviso no alto ---------- */
 // n: { titulo, texto, grupo, nivel, ir } ; ir() é o toque. Um por vez: o novo toma o lugar do anterior.
 function chegaAviso(n) {
+  if (document.querySelector('.gui, .ppf, .tour, .avl')) return void setTimeout(chegaAviso, 1500, n); // nada interrompe o primeiro uso nem o guia: espera acabar
   document.querySelectorAll('.chega').forEach((x) => x.remove());
   const el = document.createElement('div'); el.className = 'chega'; el.setAttribute('role', 'status');
   el.innerHTML = `<button type="button" class="chega-c">${avCartao(n)}</button>`; // a cena do aviso (aviso-cenas.js)
@@ -119,7 +120,7 @@ function chegaVez() {
   const nova = CHEGA_NOVAS[0]; const p = S.profile;
   if (nova && p.novaVista !== nova.id) { p.novaVista = nova.id; touch('profile'); if (String(p.criadoEm || '').slice(0, 10) < nova.em) { chegaNova(nova); chegaSync(); return; } }
   const vistos = chegaVistos(); const L = notifLista().filter((n) => !n.lida && !vistos.includes(n.id));
-  const n = chegaEntrou ? L.find((x) => !chegaEntrou.has(x.id)) : L[0]; if (!chegaEntrou) chegaEntrou = new Set(L.map((x) => x.id)); if (!n) return;
+  const n = chegaEntrou ? L.find((x) => !chegaEntrou.has(x.id)) : L[0]; if (!chegaEntrou) chegaEntrou = new Set(L.map((x) => x.id)); if (!n) return void avalTalvez();
   chegaEntrou.add(n.id); try { localStorage.setItem('fp:chega', JSON.stringify({ dia: hojeISO(), ids: vistos.concat(n.id) })); } catch (e) { /* sem armazenamento: pode repetir */ }
   chegaAviso(Object.assign({}, n, { ir: () => chegaIr(n.id) }));
 }

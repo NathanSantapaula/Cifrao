@@ -109,25 +109,32 @@ const IA_INV_MQ = [[['O que é CDB?', 'banco', '#3E6BFF'], ['LCI ou CDB: qual re
   [['Por que o meu Tesouro caiu? É a marcação a mercado?', 'alerta', '#FF7A59'], ['Como diversificar?', 'conexao', '#2FB57A'], ['Quais são os sinais de golpe?', 'cadeado', '#FF5A8A'], ['CDB 110% do CDI ou LCI 92% do CDI?', 'medidor', '#3E6BFF'], ['Como declarar investimentos?', 'doc', '#B06BFF']]];
 const iaInvFichas = () => { const u = iaEstado().msgs.slice().reverse().find((m) => m.de === 'ia'); const rel = u && u.base && u.base.rel && u.base.rel.length ? u.base.rel : null; return rel ? rel.map((k) => Base.TEMAS[k].t) : iaModo() === 'invest' ? IA_INV_MQ.map((l) => l[0][0]).concat('Como diversificar?') : null; };
 
-function iaModelosHtml() {
-  const at = iaModo(); const linha = (m, desc, extra) => `<li class="iam-l${at === m ? ' on' : ''}"><button type="button" data-act="ia-modelo" data-v="${m}" aria-pressed="${at === m}"><span class="iam-ic${m === 'invest' ? ' invest' : ''}" aria-hidden="true">${icn(m === 'invest' ? 'tendencia' : 'balao')}</span><span class="iam-n"><b data-iam-n="${m}">${esc(iaModeloNome(m))}</b><small>${desc}</small></span><span class="iam-ok" aria-hidden="true">${at === m ? icn('check') : ''}</span></button>${extra || ''}</li>`;
-  const n = Object.values(Base.TEMAS).filter((t) => t.m === 'inv').length;
-  return `<button class="bas-gp-fundo" data-act="ia-modelos-x" aria-label="Fechar"></button><div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
-    <header class="iam-h"><button type="button" data-act="ia-modelos-x" aria-label="Fechar">${icn('x')}</button><b>Escolher modelo</b><i></i></header>
-    <ul class="iam">${linha('advisor', 'Conselheiro das suas finanças: gastos, metas, dívidas e sonhos')}${linha('invest', 'Especialista só em investimentos: produtos, impostos e mercado', `<button type="button" class="iam-ed" data-act="ia-modelo-nome" aria-label="Mudar o nome deste modelo">${icn('lapis')}</button>`)}</ul>
+// escolher modelo: dois personagens vivos, cada um com o seu assunto e as suas perguntas. Tocar num deles põe em foco (cor da folha, perguntas e botão mudam); o botão ou uma pergunta troca
+const IA_MOD = { advisor: { f: 'cifrao', a: 'O seu dinheiro', d: 'Gastos, metas e sonhos', q: ['Quanto posso gastar hoje?', 'Quanto posso investir?', 'Onde mais gastei?'] }, invest: { f: 'seta', a: 'O mercado', d: 'Produtos, impostos e risco', q: ['Como começar a investir?', 'CDB 110% do CDI ou LCI 92% do CDI?', 'Como diversificar?'] } };
+function iaModelosHtml(foco) {
+  const at = iaModo(), f = foco || at, n = Object.values(Base.TEMAS).filter((t) => t.m === 'inv').length;
+  const carta = (m) => `<button type="button" class="iam-c m-${m}" data-iam="${m}" role="radio" aria-checked="${m === f}"><i class="lz" aria-hidden="true"></i><span class="cif" aria-hidden="true">${bvCif(IA_MOD[m].f, '#FFFFFF')}</span>${m === at ? '<em>Em uso</em>' : ''}<small>${IA_MOD[m].a}</small><b data-iam-n="${m}">${esc(iaModeloNome(m))}</b><span class="d">${IA_MOD[m].d}</span></button>`;
+  return `<button class="bas-gp-fundo" data-act="ia-modelos-x" aria-label="Fechar"></button><div class="bas-gp-f" data-foco="${f}"><i class="bas-gp-alca" aria-hidden="true"></i>
+    <header class="iam-h"><button type="button" data-act="ia-modelos-x" aria-label="Fechar">${icn('x')}</button><b>Com quem você quer falar?</b><button type="button" data-act="ia-modelo-nome" class="iam-ed" aria-label="Mudar o nome do especialista">${icn('lapis')}</button></header>
+    <div class="iam2" role="radiogroup" aria-label="Modelo">${carta('advisor')}${carta('invest')}</div>
     <form class="iam-f" hidden><label for="iam-nome">Nome do especialista</label><span><input id="iam-nome" maxlength="24" autocomplete="off" value="${esc(iaModeloNome('invest'))}"><button type="submit" class="btn primary">Salvar</button></span></form>
-    <p class="iam-p">${esc(iaModeloNome('invest'))} estuda ${n} temas a partir de fontes oficiais, como CVM, Banco Central, B3, Tesouro e Receita. Nenhum modelo indica ativos.</p></div>`;
+    <div class="iam-q">${IA_MOD[f].q.map((q, i) => `<button type="button" style="--i:${i}" data-act="ia-modelo" data-v="${f}" data-q="${esc(q)}">${esc(q)}${icn('seta_d')}</button>`).join('')}</div>
+    <button type="button" class="iam-go" data-act="ia-modelo" data-v="${f}"><span>${f === at ? 'Continuar com' : 'Conversar com'} ${esc(iaModeloNome(f))}</span></button>
+    <p class="iam-p">${f === 'invest' ? `${n} temas de fontes oficiais, como CVM, Banco Central e B3. Não indica ativos.` : 'Responde com os seus números. Não indica ativos.'}</p></div>`;
 }
 function iaModelosAbrir() {
   document.querySelector('.iam-w')?.remove(); const w = document.createElement('div'); w.className = 'bas-gp bas-pp iam-w'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Escolher modelo');
   w.innerHTML = iaModelosHtml(); document.body.appendChild(w); if (typeof basSom === 'function') basSom('abre'); if (typeof basGpArrastar === 'function') basGpArrastar(w);
   w.addEventListener('submit', (e) => { e.preventDefault(); e.stopPropagation(); const v = w.querySelector('#iam-nome').value.replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 24); if (v && v !== `${CFG.marca || 'Cifrão'} Invest`) S.profile.prefs.iaInvestNome = v; else delete S.profile.prefs.iaInvestNome; touch('profile'); w.innerHTML = iaModelosHtml(); render(); });
+  w.addEventListener('click', (e) => { const b = e.target.closest('[data-iam]'); if (!b) return; const m = b.dataset.iam, fl = w.querySelector('.bas-gp-f'); if (fl.dataset.foco === m) return iaModeloTrocar(m); // o segundo toque já entra
+    const novo = document.createElement('div'); novo.innerHTML = iaModelosHtml(m); fl.dataset.foco = m; w.querySelectorAll('[data-iam]').forEach((x) => x.setAttribute('aria-checked', x === b)); for (const k of ['.iam-q', '.iam-go', '.iam-p']) w.querySelector(k).replaceWith(novo.querySelector(k)); // só o que muda: os dois personagens seguem vivos
+    if (typeof basSom === 'function') basSom('cor'); if (typeof basVibra === 'function') basVibra(8); if (window.Cifrao) Cifrao.expressao(b.querySelector('.cifrao'), m === 'invest' ? 'celebraInv' : 'wink'); });
   w.addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); iaModelosFechar(); } });
-  requestAnimationFrame(() => { w.classList.add('on'); w.querySelector('.iam-l.on button').focus({ preventScroll: true }); });
+  requestAnimationFrame(() => { w.classList.add('on'); w.querySelector('.iam-c[aria-checked="true"]').focus({ preventScroll: true }); });
 }
 function iaModelosFechar() { const w = document.querySelector('.iam-w'); if (!w) return; w.classList.remove('on'); w.classList.add('sai'); setTimeout(() => w.remove(), 300); const b = document.querySelector('.bas-iax-mod'); if (b) b.focus({ preventScroll: true }); }
 function iaModeloTrocar(v, q) {
-  const novo = v === 'invest' ? 'invest' : 'advisor'; iaModelosFechar(); if (novo === iaModo()) return;
+  const novo = v === 'invest' ? 'invest' : 'advisor'; iaModelosFechar(); if (novo === iaModo()) { if (q) iaEnviar(q); return; }
   if (iaEstado().pend) { toast('Espere a resposta terminar para trocar de modelo.'); return; }
   iaNovoChat(); S.profile.prefs.iaModo = novo; S.iaMais = false; touch('profile'); if (typeof basSom === 'function') basSom('toque'); render(); if (q) iaEnviar(q); // cada modelo tem a sua conversa; a anterior fica no histórico
 }

@@ -1468,7 +1468,10 @@
   // trilha de começo do cliente novo: 5 missões, cada uma conferida nos próprios dados (nada a marcar à mão)
   const TRILHA = [['gasto', 'Anote o seu primeiro gasto'], ['renda', 'Diga quanto entra por mês'], ['sonho', 'Crie o seu primeiro sonho'],
     ['importar', 'Traga um extrato do banco'], ['captura', 'Ligue a captura automática']];
-  function trilhaComeco(planos, perfil) {
+  // com o plano, o caminho é o dele (guiado.js e trilha.js); sem, os cinco passos de sempre
+  const TRILHA_T = { renda: 'Quanto entra por mês', fixos: 'As contas de todo mês', limite: 'O seu limite de gastos', gasto: 'O seu primeiro gasto', captura: 'Anotar sozinho', sonho: 'O seu sonho', banco: 'Os seus bancos', invest: 'Onde está o seu dinheiro', meta: 'Quanto investir por mês', perfil: 'O seu perfil de investidor', nathan: 'Conversar com o consultor' };
+  const TRILHA_PLANO = { organizacao: ['renda', 'fixos', 'limite', 'gasto', 'captura', 'sonho'], investidor: ['renda', 'fixos', 'banco', 'invest', 'meta', 'sonho'], completo: ['nathan', 'renda', 'fixos', 'banco', 'invest', 'perfil'] };
+  function trilhaComeco(planos, perfil, plano) {
     const ps = Object.values(planos || {}).filter(Boolean); const pf = perfil || {};
     const lanc = ps.flatMap((p) => p.lancamentos || []); const soma = (it) => (it || []).some((x) => (x.valores || []).some((v) => +v > 0));
     const feito = {
@@ -1478,11 +1481,16 @@
       importar: lanc.some((l) => ['import', 'ofx', 'csv', 'b3', 'pluggy', 'arquivo'].includes(l.origem)) || (pf.pluggyItens || []).length > 0,
       captura: (pf.pluggyItens || []).length > 0 || (pf.capturados || []).length > 0 || lanc.some((l) => l.origem === 'captura'),
     };
-    const itens = TRILHA.map(([id, t]) => ({ id, t, feito: !!feito[id] })); const n = itens.filter((i) => i.feito).length;
+    feito.fixos = ps.some((p) => soma(p.despesas)); feito.limite = ps.some((p) => +((p.settings || {}).orcPadrao) > 0 || Object.values((p.settings || {}).limites || {}).some((v) => +v > 0)); feito.banco = feito.importar;
+    feito.invest = ps.some((p) => (p.ativos || []).length > 0); feito.meta = ps.some((p) => +((p.settings || {}).metaAporte) > 0); feito.perfil = !!(pf.perfilInvestidor && pf.perfilInvestidor.resultado); feito.nathan = !!pf.guiaNathan;
+    if (TRILHA_PLANO[plano]) feito.gasto = lanc.some((l) => +l.valor > 0);
+    const itens = (TRILHA_PLANO[plano] ? TRILHA_PLANO[plano].map((id) => [id, TRILHA_T[id]]) : TRILHA).map(([id, t]) => ({ id, t, feito: !!feito[id] })); const n = itens.filter((i) => i.feito).length;
     return { itens, feitas: n, total: itens.length, completa: n === itens.length, proxima: itens.find((i) => !i.feito) || null };
   }
   // dias desde a criação da conta (sem data: conta antiga, conta como veterana)
   const diasDeConta = (criadoEm, hoje = Date.now()) => { const t = Date.parse(criadoEm || ''); return Number.isFinite(t) ? Math.floor((hoje - t) / 864e5) : 9999; };
+  // pedir a nota na loja só num momento bom: conta com história, uso de verdade, mês no azul e sem aviso sério; no máximo 3 vezes, com 120 dias entre elas
+  const horaDeAvaliar = (o, hoje = Date.now()) => o.dias >= 7 && o.dias < 9999 && o.usos >= 12 && o.sobra >= 0 && !o.aviso && !(o.vezes >= 3) && (!o.ultima || hoje - Date.parse(o.ultima) >= 120 * 864e5);
   // taxa da renda fixa lida do nome ou do Open Finance: "110% CDI", "CDI + 1%", "IPCA + 6,5%", "Tesouro Selic", "pré 12% a.a."
   function taxaDoAtivo(nome, taxaOf, tipo) {
     const t = `${taxaOf || ''} ${nome || ''} ${tipo || ''}`; const n = (x) => +String(x).replace(',', '.');
@@ -1517,7 +1525,7 @@
     return { itens, custo, mercado, ganho: r2(mercado - custo), pct: custo > 0 ? (mercado - custo) / custo : 0,
       cobertura: custo > 0 ? cb / custo : 0, pctDoCdi: cdiG > 0.005 && cb > 0 ? gb / cdiG : null };
   }
-  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     ativoKey, buildAssetTree, rebalance, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

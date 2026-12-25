@@ -110,7 +110,8 @@ function basPerfil() {
   const b4 = pfG('Ajuda', [
     pfLi(basIr('novidades'), PF_IC.novidades, 'Novidades', esc(CHEGA_NOVAS[0].titulo)),
     pfLi(basIr('pf-suporte'), PF_IC.suporte, 'Suporte', `Guias, assistente e o ${esc(primeiroNome())}`),
-    pfLi(basIr('pf-feedback'), PF_IC.feedback, 'Enviar feedback', 'Sugestão, problema ou elogio')
+    pfLi(basIr('pf-feedback'), PF_IC.feedback, 'Enviar feedback', 'Sugestão, problema ou elogio'),
+    avalPl() && avalLoja() ? pfLi('data-act="pf-avaliar"', icn('estrela'), 'Avaliar na loja', 'A sua nota ajuda outra pessoa') : ''
   ]) + pfG('Informações do app', [
     pfLi('data-act="pf-doc" data-v="termos"', PF_IC.termos, 'Termos de uso'),
     pfLi('data-act="pf-doc" data-v="politica"', PF_IC.privacidade, 'Política de privacidade'),
@@ -120,7 +121,7 @@ function basPerfil() {
   // 5. Indicar, parceria e exportar
   const b5 = `<section class="pp-g pp-b5"><ul class="card pp-l">${pfLi(basIr('pf-indicar'), PF_IC.presente, CFG.indicacao ? 'Indique e ganhe' : `Indique o ${esc(CFG.marca || 'Cifrão')}`, CFG.indicacao ? `${esc(String(CFG.indicacao.meses))} meses grátis indicando amigos` : 'Compartilhe o seu link com um amigo')}</ul>
     <ul class="card pp-l pp-solto">${pfLi('data-act="pf-afiliado"', PF_IC.megafone, 'Seja parceiro', CFG.afiliadoPct ? `Ganhe ${esc(String(CFG.afiliadoPct))}% por assinatura que você trouxer` : `Fale com o ${esc(primeiroNome())} sobre indicar clientes`)}</ul>
-    <ul class="card pp-l pp-solto">${pfLi(basIr('pf-exportar'), PF_IC.exportar, 'Exportar transações', 'Excel ou CSV, com filtros')}</ul></section>`;
+    <ul class="card pp-l pp-solto">${pfLi(basIr('pf-exportar'), PF_IC.exportar, 'Exportar transações', 'Extrato em PDF, Excel ou CSV')}</ul></section>`;
   // consultor: clientes
   const cli = S.isAdmin && cloud ? pfG('Consultor', [pfLi(basIr('clientes'), PF_IC.familia, 'Clientes', 'Cadastros e planos')]) : '';
   // 6. Sair, recomeçar e excluir
@@ -337,6 +338,8 @@ function pfExLinhas(o) {
   anos.forEach((y) => { const p = S.plans[y]; if (!p) return;
     if (o.tipos.includes('gasto')) (p.lancamentos || []).forEach((l) => { const d = String(l.data || ''); const m = +d.slice(5, 7) - 1; if (!noPer(y, m)) return; const v = +l.valor || 0; if (!v) return;
       out.push([d, 'Gasto', l.nome || l.desc || '', l.area || l.categoria || '', l.inst ? (instDe(l.inst) || [0, l.inst])[1] : '', -Math.abs(v)]); });
+    // contas de todo mês e parcelas até hoje também saíram: sem elas o saldo do extrato ficava maior do que é
+    if (o.tipos.includes('gasto')) { const carry = E.carryItems(S.plans, y); for (let m = 0; m < 12 && (y < NOW_Y || (y === NOW_Y && m <= NOW_M)); m++) if (noPer(y, m)) E.contasMes({ despesas: p.despesas, carry, ano: y, mes: m }).itens.forEach((c) => { if (!c.pago && +c.valor) out.push([dia1(y, m), 'Gasto', c.nome + (c.parcela ? ` (${c.parcela.i}/${c.parcela.n})` : ''), c.area || 'Contas', c.inst ? (instDe(c.inst) || [0, c.inst])[1] : '', -Math.abs(+c.valor)]); }); }
     if (o.tipos.includes('entrada')) (p.rendas || []).forEach((r) => (r.valores || []).forEach((v, m) => { if (+v && noPer(y, m)) out.push([dia1(y, m), 'Entrada', r.nome || '', r.cat || r.categoria || '', r.inst ? (instDe(r.inst) || [0, r.inst])[1] : '', +v]); }));
     (p.ativos || []).forEach((a) => { for (let m = 0; m < 12; m++) { if (!noPer(y, m)) continue;
       if (o.tipos.includes('aporte') && +(a.ap || [])[m]) out.push([dia1(y, m), +a.ap[m] > 0 ? 'Aporte' : 'Resgate', a.nome || '', a.classe || a.tipo || '', '', -(+a.ap[m])]);
@@ -345,7 +348,7 @@ function pfExLinhas(o) {
   return out.filter((r) => !o.cat || E.norm(r[3]) === E.norm(o.cat)).sort((a, b) => String(b[0]).localeCompare(String(a[0])));
 }
 function basTelaExportar() {
-  const o = S.pfEx || (S.pfEx = { per: 'ano', tipos: ['gasto', 'entrada'], cat: '', fmt: 'xlsx' });
+  const o = S.pfEx || (S.pfEx = { per: 'ano', tipos: ['gasto', 'entrada'], cat: '', fmt: 'pdf' });
   const cats = [...new Set(pfExLinhas(Object.assign({}, o, { cat: '' })).map((r) => r[3]).filter(Boolean))].sort();
   if (o.cat && !cats.includes(o.cat)) o.cat = '';
   const n = pfExLinhas(o).length;
@@ -354,17 +357,18 @@ function basTelaExportar() {
     <section class="pp-g"><h2 class="pp-gh">Período</h2>${chips('per', PF_EX_PER.map(([v, t]) => [v, v === 'mes' ? `${cap(MES_LONGO[S.mes])} de ${S.year}` : v === 'ano' ? String(S.year) : t]))}</section>
     <section class="pp-g"><h2 class="pp-gh">O que entra</h2>${chips('tipos', PF_EX_TIPOS, true)}</section>
     ${cats.length ? `<section class="pp-g"><h2 class="pp-gh">Categoria</h2><label class="pp-sel"><select data-pf-ex-cat aria-label="Categoria"><option value="">Todas as categorias</option>${cats.map((x) => `<option${x === o.cat ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>${PF_CHEV}</label></section>` : ''}
-    <section class="pp-g"><h2 class="pp-gh">Formato</h2>${chips('fmt', [['xlsx', 'Excel (.xlsx)'], ['csv', 'CSV']])}</section>
-    <div class="pp-pe"><button type="button" class="pp-bt" data-act="pf-ex-baixar"${n ? '' : ' disabled'}>${PF_IC.baixar}Baixar ${o.fmt === 'csv' ? 'CSV' : 'Excel'}</button></div>`);
+    <section class="pp-g"><h2 class="pp-gh">Formato</h2>${chips('fmt', [['pdf', 'Extrato (PDF)'], ['xlsx', 'Excel'], ['csv', 'CSV']])}</section>
+    <div class="pp-pe"><button type="button" class="pp-bt" data-act="pf-ex-baixar"${n ? '' : ' disabled'}>${PF_IC.baixar}Baixar ${{ csv: 'CSV', xlsx: 'Excel', pdf: 'extrato' }[o.fmt]}</button></div>`);
 }
 async function pfExBaixar() {
   const o = S.pfEx; const rows = pfExLinhas(o); if (!rows.length) return;
   const cab = ['Data', 'Tipo', 'Descrição', 'Categoria', 'Instituição', 'Valor (R$)'];
   const nome = `${(CFG.marca || 'cifrao').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}-transacoes-${o.per === 'mes' ? `${S.year}-${String(S.mes + 1).padStart(2, '0')}` : o.per === 'ano' ? S.year : 'todas'}`;
   if (o.fmt === 'csv') { const q = (x) => `"${String(x).replace(/"/g, '""')}"`; saveFile(`${nome}.csv`, '\ufeff' + [cab].concat(rows.map((r) => r.slice(0, 5).concat(String(r[5].toFixed(2)).replace('.', ',')))).map((r) => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8'); basSom('ok'); toast('Arquivo CSV pronto.'); return; }
-  try { const X = await loadXlsx(); const ws = X.utils.aoa_to_sheet([cab].concat(rows)); ws['!cols'] = [12, 10, 34, 18, 18, 14].map((w) => ({ wch: w }));
-    for (let i = 1; i <= rows.length; i++) { const c = ws[X.utils.encode_cell({ r: i, c: 5 })]; if (c) c.z = '"R$" #,##0.00'; }
-    const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Transações'); saveFile(`${nome}.xlsx`, X.write(wb, { type: 'array', bookType: 'xlsx' }), 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); basSom('ok'); toast('Planilha pronta.'); }
+  const per = o.per === 'mes' ? `${cap(MES_LONGO[S.mes])} de ${S.year}` : o.per === 'ano' ? String(S.year) : 'Todo o período', titulo = `Extrato · ${per}`, soma = (f) => rows.reduce((t, r) => t + (f(r) ? r[5] : 0), 0), ent = soma((r) => r[5] > 0), sai = soma((r) => r[5] < 0);
+  if (o.fmt === 'pdf') { toast('Montando o seu extrato…'); try { await iarCarregar('iar-pdf'); const cats = {}; rows.forEach((r) => { if (r[1] === 'Gasto') cats[r[3] || 'Outros'] = (cats[r[3] || 'Outros'] || 0) - r[5]; }); const L = Object.entries(cats).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 8), T = L.reduce((t, x) => t + x[1], 0);
+      iarSalvar(iarPdfBlob({ titulo, tipo: 'Extrato', secoes: [], kpis: [{ rotulo: 'Saldo do período', valor: ent + sai }, { rotulo: 'Entrou', valor: ent }, { rotulo: 'Saiu', valor: -sai }], ranking: L.map(([rotulo, valor]) => ({ rotulo, valor, pct: valor / T * 100 })), tabT: 'Movimentações', tabela: { colunas: ['Data', 'Descrição', 'Tipo', 'Categoria', 'Banco', 'Valor'], tipos: ['texto', 'texto', 'texto', 'texto', 'texto', 'reais'], linhas: rows.map((r) => [String(r[0]).split('-').reverse().join('/'), r[2], r[1], r[3], r[4], r[5]]) } }), `${nome}.pdf`); basSom('ok'); } catch (e) { toast('Não deu para montar o PDF agora. Tente o CSV.'); } return; }
+  try { const b = await papelPlanilha({ titulo, sub: `${rows.length} ${rows.length === 1 ? 'transação' : 'transações'}`, folhas: [{ nome: 'Transações', cols: [['Data', 'data', 14], ['Tipo', 'texto', 13], ['Descrição', 'texto', 36], ['Categoria', 'texto', 20], ['Instituição', 'texto', 20], ['Valor', 'reais', 18]], linhas: rows, soma: [5] }] }); iarSalvar(b, `${nome}.xlsx`); basSom('ok'); toast('Planilha pronta.'); }
   catch (e) { toast('Não deu para gerar o Excel agora. Tente o CSV.'); }
 }
 
@@ -451,6 +455,7 @@ function pfAcao(a, el) {
     case 'pf-beta': S.profile.prefs.beta = !S.profile.prefs.beta; touch('profile'); basSom('toque'); render(); toast(S.profile.prefs.beta ? 'Recursos beta ligados. Eles aparecem com o selo Beta.' : 'Recursos beta desligados.'); return true;
     case 'pf-trava': pfTravaEscolher(ds.v); return true;
     case 'pf-trava-apos': travaSalvar(Object.assign(travaCfg(), { apos: +ds.v })); basSom('toque'); render(); return true;
+    case 'pf-avaliar': avalIr(); return true;
     case 'pf-gerenciar': pfGerenciar(false); return true;
     case 'pf-motivo': S.pfMotivo = S.pfMotivo === ds.v ? '' : ds.v; basSom('toque'); render(); return true;
     case 'pf-cancelar-ok': if (S.pfMotivo) { S.profile.cancelamento = { motivo: S.pfMotivo, em: new Date().toISOString() }; touch('profile'); } pfGerenciar(true); return true;

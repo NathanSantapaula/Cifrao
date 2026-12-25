@@ -2,6 +2,7 @@
    No Início, o toque num bloqueado abre a oferta (ofrAbrir). Nas outras telas, ou ao mandar algo para o assistente, abre esta tela (tstAbre): o teste em datas reais,
    sem cartão. Aceitou? O app abre e faz na hora o que a pessoa tentou (a pergunta é respondida, a tela é aberta). Recusou: uma vez por visita, o plano mais barato (tstMenos).
    Teste já usado: tstFim, com o que ela construiu. App das lojas: a oferta.
+   O convite que aparece dentro das telas, embaixo dos cartões, é o de convite.js.
    Só diga aqui o que acontece de verdade: o teste não pede cartão, o aviso é dentro do app 2 dias antes (tgAviso) e nada é cobrado no fim. */
 const TST_CTX = { // a = o que a pessoa ganha agora
   ia: 'Eu já respondo a sua pergunta.', gastos: 'E você já anota o primeiro gasto.', investir: 'E você já vê onde investir este mês.', entradas: 'E você já anota o que entra.',
@@ -61,16 +62,15 @@ function tstBloqueio(el) {
 const ofrLivre = (t) => /^(perfil$|config|pf-|privacidade|contato|excluir|novidade|familia)/.test(t) && !['pf-conexoes', 'pf-inst'].includes(t);
 const ofrNoPerfil = () => { const t = basTopoPilha(); return t ? ofrLivre(t.t) : basAba() === 'perfil'; };
 function ofrAppSync() { // fim do render()
-  const on = semPlano() && modoBasico(), t = on && basTopoPilha(); document.body.toggleAttribute('data-travado', on && !ofrNoPerfil()); let b = document.getElementById('ofr-cta');
+  const on = semPlano() && modoBasico(), t = on && basTopoPilha(); document.body.toggleAttribute('data-travado', on && !ofrNoPerfil());
   if (t && !ofrLivre(t.t) && t.t !== 'ia') { S.basPilha = []; return void setTimeout(render); } // tela que ficou aberta de quando havia plano
-  if (on && !ofrNoPerfil()) document.querySelectorAll('#view :is(.bas-secs, .bas-gt-folha) .card').forEach((x) => { if (x.parentElement.closest('.card') || x.querySelector(':scope > .ofr-lk')) return; const k = document.createElement('span'); k.className = 'ofr-lk'; k.innerHTML = OFR_CAD; x.append(k); });
-  if (!on || t || basAba() !== 'inicio') { if (b) b.remove(); return; }
-  if (!b) { b = document.createElement('button'); b.id = 'ofr-cta'; b.type = 'button'; b.dataset.glassSkip = ''; b.innerHTML = `${OFR_CAD}<span><b>Destravar o meu Cifrão</b><small>A partir de ${esc(brl(precoPlano('organizacao')))} por mês</small></span>`; b.addEventListener('click', () => ofrAbrir()); document.body.append(b); }
+  cvtSync();
+  if (!on || t || basAba() !== 'inicio') return;
   let viu = 1; try { viu = sessionStorage.getItem('fp:ofr'); } catch (e) { /* sem armazenamento: não insiste */ } if (!viu) setTimeout(() => { if (semPlano() && !document.querySelector('.ofr-tela, .tst, dialog[open]')) { if (tstUsou()) { try { sessionStorage.setItem('fp:ofr', '1'); } catch (e) { /* ok */ } tstFim(); } else ofrAbrir(); } }, 1400); // uma vez por visita
 }
 // travado: trocar de aba, abrir o assistente, voltar e escrever no campo dele funcionam; todo o resto para aqui e chama o convite
 for (const tipo of ['click', 'pointerdown', 'touchstart', 'submit']) document.addEventListener(tipo, (e) => {
   const el = e.target; if (!document.body.hasAttribute('data-travado') || !el.closest || !el.closest('#view, #tabbar, .bas-cif-solto')) return;
-  if (el.closest('#tabbar .bas-tabs, [data-act="bas-aba"], [data-v="perfil"], [data-act="bas-voltar"], input[name="q"]') || (tipo === 'click' && el.closest('[data-act="bas-ia-fab"]'))) return;
+  if (el.closest('#tabbar .bas-tabs, [data-act="bas-aba"], [data-v="perfil"], [data-act="bas-voltar"], input[name="q"], [data-cvt] *, #ofr-cta *, [data-cvt]') || (tipo === 'click' && el.closest('[data-act="bas-ia-fab"]'))) return;
   e.stopImmediatePropagation(); if (tipo !== 'click' && tipo !== 'submit') return; e.preventDefault(); if (tipo === 'submit' ? el.elements.q && el.elements.q.value.trim() : el.closest('button, a, input, label, [data-act], .card, .bas-wg, .bas-cif-solto')) tstBloqueio(el);
 }, { capture: true, passive: tipo === 'touchstart' });
