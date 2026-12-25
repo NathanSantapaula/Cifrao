@@ -485,7 +485,11 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
   const h3 = E.saudeFinanceira({ C: { receita: [5000, 5000, 5000, 5000].concat(z().slice(4)), despesas: z(), patrimonio: z() }, ult: 3, fixosMes: 0 });
   ok(h3.nota === null, 'saúde financeira: renda sem nenhum gasto não dá nota (era 100, Base sólida)');
   const h4 = E.saudeFinanceira({ C: { receita: Cq.receita, despesas: Cq.despesas, patrimonio: z() }, ult: 3, fixosMes: 0, objetivo: { status: 'no-prazo' } });
-  ok(h4.nota != null && h4.nota < 100 && h4.itens[0].sit === 'baixo', 'saúde financeira: reserva zero nunca dá nota máxima'); }
+  ok(h4.nota != null && h4.nota < 100 && h4.itens[0].sit === 'baixo', 'saúde financeira: reserva zero nunca dá nota máxima');
+  const bom = { C: Cq, ult: 3, fixosMes: 2000, objetivo: { progresso: 0.4, status: 'no-prazo' } }, com = (l) => E.saudeFinanceira({ ...bom, limite: l }), lim = (r) => r.itens.find((x) => x.id === 'limite');
+  ok(E.saudeFinanceira(bom).nota === 100 && !lim(E.saudeFinanceira(bom)) && !lim(com(0)), 'saúde financeira: sem limite definido, ele não entra na conta');
+  ok(com(3500).nota === 100 && lim(com(3500)).sit === 'ok', 'saúde financeira: dentro do limite, a nota segue cheia');
+  ok(com(2800).nota === 92 && lim(com(2800)).sit === 'atencao' && com(2000).nota === 85 && lim(com(2000)).sit === 'baixo' && lim(com(2000)).valor === 1.5, 'saúde financeira: limite do mês estourado tira nota (era 100, Base sólida)'); }
 
 // os scripts da interface dividem o escopo global: um nome de topo repetido entre arquivos derruba o arquivo inteiro no navegador
 { const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..', 'src'); const dono = {}; const rep = [];

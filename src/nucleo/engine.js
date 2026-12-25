@@ -795,8 +795,8 @@
     const out = {}; for (let m = Math.max(0, de); m <= Math.min(11, ate); m++) { const g = gastosAreaMes(plan, carry, m); Object.keys(g).forEach((k) => { out[k] = r2((out[k] || 0) + g[k]); }); }
     return out;
   }
-  /* saúde financeira do App: quatro indicadores com situação (ok, atencao, baixo) e uma nota de 0 a 100, até o mês ult.
-     o: { C (compute), ult, fixosMes (contas fixas e parcelas do mês ult), objetivo (o principal, de analiseObjetivos) } */
+  /* saúde financeira do App: até cinco indicadores com situação (ok, atencao, baixo) e uma nota de 0 a 100, até o mês ult.
+     o: { C (compute), ult, fixosMes (contas fixas e parcelas do mês ult), objetivo (o principal, de analiseObjetivos), limite (o do mês ult; só entra na conta se existir) } */
   function saudeFinanceira(o) {
     const C = o.C || {}; const ult = Math.max(0, Math.min(11, o.ult == null ? 11 : o.ult)); const ate = (a) => (a || []).slice(0, ult + 1);
     const rec = ate(C.receita); const gas = ate(C.despesas); const recT = sum(rec); const gasT = sum(gas);
@@ -814,6 +814,7 @@
       { id: 'fixos', valor: fixos, meta: 0.5, nota: nF, sit: sit(nF) },
       { id: 'sonho', valor: g ? g.progresso : null, status: g ? g.status : null, nota: nS, sit: sit(nS) },
     ];
+    if (+o.limite > 0) { const uso = (gas[ult] || 0) / o.limite, nL = uso <= 1 ? 1 : uso <= 1.1 ? 0.6 : 0.25; itens.splice(3, 0, { id: 'limite', valor: r2(uso), meta: 1, nota: nL, sit: sit(nL) }); }
     const com = itens.filter((x) => x.nota != null);
     return { itens, nota: mediaGasto > 0 && com.length ? Math.round((sum(com.map((x) => x.nota)) / com.length) * 100) : null, mediaGasto: r2(mediaGasto), mediaRenda: r2(mediaRenda) };
   }
