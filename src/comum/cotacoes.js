@@ -11,13 +11,21 @@ function cotDados() {
   if (!S.cot) { try { S.cot = JSON.parse(localStorage.getItem(COT_CHAVE) || 'null'); } catch (e) { S.cot = null; } }
   return S.cot || { precos: {} };
 }
+// índices do dia; o que não veio desta vez fica como estava, com a hora antiga à vista
+const cotIndices = (c, d) => ({ cdi: d.cdi || c.cdi, ipca: d.ipca || c.ipca, ipcaMes: d.ipcaMes || c.ipcaMes, mercado: { dolar: d.mercado?.dolar || c.mercado?.dolar || null, ibov: d.mercado?.ibov || c.mercado?.ibov || null }, mEm: d.mercado ? Date.now() : c.mEm || 0 });
+// só os índices, para a tela do Cifrão Invest: no máximo a cada 5 minutos, o mesmo prazo do servidor. Devolve true se algo mudou
+let cotMBusca = 0;
+async function cotMercado() {
+  const c = cotDados(); if (!Store.cotacoes || Date.now() - (c.mEm || 0) < 3e5 || Date.now() - cotMBusca < 6e4) return false; cotMBusca = Date.now();
+  try { const d = await Store.cotacoes([]); if (!d) return false; const n = cotDados(); S.cot = { ...n, precos: n.precos || {}, ...cotIndices(n, d) }; try { localStorage.setItem(COT_CHAVE, JSON.stringify(S.cot)); } catch (e) { /* sem armazenamento */ } return true; } catch (e) { return false; }
+}
 // uma vez por sessão (e no máximo a cada hora), no fim do render(): busca as cotações dos ativos de todos os anos
 async function cotAtualizar() {
   if (cotBuscando || S.cotSessao || S.screen !== 'app' || !S.plans || !Store.cotacoes) return; S.cotSessao = true;
   const c = cotDados(); if (c.em && Date.now() - Date.parse(c.em) < 3600e3 && c.cdi) return;
   const ts = [...new Set(Object.values(S.plans).flatMap((p) => (p.ativos || []).map(cotTicker)).filter(Boolean))].slice(0, 60);
   cotBuscando = true;
-  try { const d = await Store.cotacoes(ts); if (d) { S.cot = { precos: { ...(c.precos || {}), ...(d.precos || {}) }, cdi: d.cdi, ipca: d.ipca, em: d.em }; try { localStorage.setItem(COT_CHAVE, JSON.stringify(S.cot)); } catch (e) { /* sem armazenamento */ } render(); } }
+  try { const d = await Store.cotacoes(ts); if (d) { S.cot = { precos: { ...(c.precos || {}), ...(d.precos || {}) }, ...cotIndices(c, d), em: d.em }; try { localStorage.setItem(COT_CHAVE, JSON.stringify(S.cot)); } catch (e) { /* sem armazenamento */ } render(); } }
   catch (e) { /* sem conexão: fica o que já havia */ } finally { cotBuscando = false; }
 }
 // aplicações e resgates do ativo em todos os anos, no formato do engine

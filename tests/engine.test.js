@@ -681,4 +681,5 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
 { const M = E.marcoPatrimonio(30000); ok(M.de === 25000 && M.ate === 50000 && M.pct === 0.2 && M.falta === 20000 && E.marcoPatrimonio(3e6).ate === 4e6 && E.marcoPatrimonio(1e6).de === 1e6 && E.marcoPatrimonio(-5).ate === 1000, 'marcoPatrimonio: o próximo número redondo'); }
 { const P = E.premios({ gastos: 4, seq: 3, patrimonio: 9999 }, {}); ok(!P.bone.ok && P.bone.tem === 4 && P.bone.pct === 0.4 && P.estrelas.ok && P['w-ceu'].ok && !P.brilho.ok && P.brilho.pct === 0.99, 'premios: o que falta e o que já saiu');
   ok(E.premios({}, { coroa: '2026-01' }).coroa.ok && E.premios(null).bone.tem === 0 && !['boina', 'cartola', 'gravata', 'borboleta', 'lua', 'liso', 'pilula', 'fofo'].some((x) => x in E.PREMIOS), 'premios: o ganho não volta atrás, sem dados não quebra e nada do que já existia ficou travado'); }
+{ const t = Date.parse('2026-12-23T20:17:00Z'), n = Date.parse('2026-12-24T01:30:00Z'); ok(E.diaCotacao(t, n).hoje && !E.diaCotacao(t, n + 2 * 3600e3).hoje && E.diaCotacao(t, n).dia === '23/12', 'cotação: o dia vira à meia-noite de Brasília'); }
 process.exit(bad ? 1 : 0);

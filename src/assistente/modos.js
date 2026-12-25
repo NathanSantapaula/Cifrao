@@ -41,7 +41,7 @@ function iaComparaMsg(ids) {
 }
 // q: pergunta; id: intenção do engine. Devolve os campos da mensagem ou null (segue o caminho de sempre)
 function iaBaseResp(q, id) {
-  const inv = iaModo() === 'invest'; const qn = E.norm(q); const exato = Object.keys(Base.TEMAS).find((k) => Base.TEMAS[k].t === q); if (exato) return iaTemaMsg(exato, q);
+  const inv = iaModo() === 'invest'; if (inv && q === IVT_MEU) return ivtMeu(); const qn = E.norm(q); const exato = Object.keys(Base.TEMAS).find((k) => Base.TEMAS[k].t === q); if (exato) return iaTemaMsg(exato, q);
   const pedeIndica = !IA_FORA.has(id) && !/o que (e|sao)|como funciona|diferenca/.test(qn) && /\b(qual|quais|que|melhor|melhores|indica|indique|recomenda|recomende|sugere)\b.*\b(acao|acoes|fii|fiis|fundos?|ativos?|cripto|criptomoeda|cdb|papel|papeis|investimentos?)\b.*\b(compro|comprar|invisto|investir|aplico|aplicar|agora|hoje|subir|escolho)\b|\b(me )?(indica|indique|recomenda|recomende|sugere)\b/.test(qn) || /\b(devo|posso) comprar\b.*\b(acao|acoes|fii|cripto|bitcoin)\b|\b(acao|acoes|fii|fiis|cripto) (devo|eu devo|posso) comprar\b/.test(qn);
   const K = Base.contas(q, { cdi: iaCdi().v, ano: NOW_Y, valor: E.iaValor(q.replace(/\d+(?:,\d+)?\s*%/g, ' ').replace(/\b\d+\s*(anos?|mes(es)?|dias?)\b/gi, ' ')) }); if (K) return iaContasMsg(K);
   const conceito = IA_CONCEITO.test(qn); const pessoal = IA_PESSOAL.test(qn); const cit = Base.citados(q); const L = Base.buscar(q, inv ? 'inv' : null); const top = L[0];

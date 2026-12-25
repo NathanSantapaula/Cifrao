@@ -52,6 +52,10 @@ function ofrGanhos(id) {
         t('w fam', `<svg viewBox="0 0 320 60" preserveAspectRatio="none">${[40, 120, 200, 280].map((x, k) => `<path d="M${x} 60C${x} 26 160 40 160 0"/><path class="lz2" style="--k:${k}" d="M${x} 60C${x} 26 160 40 160 0"/>`).join('')}</svg><span class="jt"><small>Juntos</small><b>${ofrN(N.patr * 3.4)}</b></span><span class="pe">${[['coracao', 'Mãe'], ['balao', 'Pai'], ['mais', 'Lia'], ['seta', 'Você']].map(([f, n], k) => `<i style="--k:${k}"><img src="assets/img/formas/${f}.webp" alt=""><em>${n}</em></i>`).join('')}</span>`, 'A família junta', `Cada convidado paga só ${famPrecoTxt('completo')} por mês`)]).join('');
 }
 
+// o que os blocos de cima não mostram, com as mesmas palavras da oferta do computador (planoVale)
+const OFR_MAIS = { organizacao: [3, 4, 5], investidor: [1, 5], completo: [2, 3] };
+const ofrMais = (id) => { const L = planoVale(id).itens; return `<li class="w mais">${OFR_MAIS[id].map((i) => `<p><b>${esc(L[i][0].replace(/\.$/, ''))}</b><small>${esc(L[i][1])}</small></p>`).join('')}</li>`; };
+
 /* ---------- as cenas ---------- */
 // o celular (só na primeira; desenho escolhido pelo Nathan): em cima o total, com os bancos ao vivo no Investidor e "A custo" no Organizador; embaixo, uma linha por coisa que o app faz. O que o plano não inclui fica apagado, com o cadeado e o nome do plano que abre
 function ofrCelHtml() {
@@ -141,6 +145,7 @@ function ofrPc() {
 const ofrMesDe = (id, anual) => (anual ? precoAnual(id) / 12 : precoPlano(id));
 // põe a oferta em `host`; `fim(plano)` recebe a escolha ('gratis' = fechou no X)
 function ofrPoe(host, fim) {
+  if (typeof apcOferta === 'function' && apcPc()) return apcOferta(host, fim); // computador: os três planos lado a lado (src/saas/anuncio-pc.js)
   const o = ofrO(), largo = onbLargo(), R$ = (v) => brl(v).replace(/\u00a0/g, ' '); o.plano = o.plano || 'investidor'; if (o.anual == null) o.anual = true;
   const legal = `<nav class="ofr-lg" aria-label="Mais opções"><button type="button" data-f="restaura">Restaurar compra</button><button type="button" data-f="termos">Termos</button><button type="button" data-f="termos">Privacidade</button></nav>`; let cel = null;
   const d = document.createElement('div'); d.className = 'ofr'; d.innerHTML = `<div class="ofr-rola"><section class="ofr-palco" aria-label="O que o Cifrão faz por você"><header class="ofr-topo"><button type="button" class="ofr-x" data-f="gratis" aria-label="Fechar">${icn('x')}</button><div class="ofr-pts" role="tablist" aria-label="Cenas"></div><button type="button" data-f="conta" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.200" r="4"/><path d="M4.500 19.400c0-3.700 3.300-6 7.500-6s7.500 2.300 7.500 6v.6h-15z"/></svg></button></header><h2 class="ofr-leg" aria-live="polite"></h2><div class="ofr-pal"></div></section>
@@ -168,7 +173,7 @@ function ofrPoe(host, fim) {
     q('.ofr-n').textContent = tt ? (naLoja() ? `Depois, ${R$(precoAnual(id))} por ano. Cancele antes e não paga.` : `Depois, ${R$(precoAnual(id))} por ano, se quiser.`) : an ? `${R$(precoAnual(id))} por ano, num pagamento só.` : `${R$(precoPlano(id))} por mês. Cancele quando quiser.`;
     q('.ofr-tag').textContent = tt ? `${CFG.testeDias} dias grátis para testar tudo` : id === 'completo' ? `O Cifrão e o ${primeiroNome()}` : 'O que você destrava';
     const cx = q('.ofr-cx'), tem = ofrRank(id) >= ofrRank('investidor'); cx.classList.toggle('preso', !tem); cx.querySelector(':scope > small').textContent = tem ? 'A mesma conta, em tela inteira.' : 'Seu dinheiro em tela inteira.'; q('.ofr-so > span').textContent = tem ? `Incluso ${id === 'completo' ? 'na' : 'no'} ${nome}` : `A partir do ${nomePlano('investidor')}`;
-    if (novo) { q('.ofr-pts').innerHTML = lista().map((k) => `<button type="button" role="tab" data-aba="${k}" aria-label="${esc(ofrTit(k))}"><i><u></u></i></button>`).join(''); q('.ofr-gn h3').textContent = ofrGanhosTit(id); q('.ofr-gn ul').innerHTML = ofrGanhos(id); ve(); }
+    if (novo) { q('.ofr-pts').innerHTML = lista().map((k) => `<button type="button" role="tab" data-aba="${k}" aria-label="${esc(ofrTit(k))}"><i><u></u></i></button>`).join(''); q('.ofr-gn h3').textContent = ofrGanhosTit(id); q('.ofr-gn ul').innerHTML = ofrGanhos(id) + ofrMais(id); ve(); }
     if (dela && antes !== id) { mexeu = 1; onbSom(abriu ? 'cadeado' : 'cor'); onbVibra(8); rola.scrollTo({ top: 0, behavior: onbCalmo() ? 'auto' : 'smooth' }); vai('planos'); } else if (dela) vai('planos', true); else if (novo && aba) vai(aba);
   };
   setTimeout(ofrLente, 900, q('.ofr-seg'));
@@ -234,5 +239,5 @@ function ofrAbrir(plano) {
   OFR_O = { nome: p.apelido || p.nome || '', inst: p.instituicoes || [], renda: p.rendaMensal, metaAporte: pl && pl.metaAporte, patrimonio: p.patrimonioInicial, quero: ONB_QUERO[(p.focos || [])[0]] ? p.focos[0] : g && { imovel: 'casa', viagem: 'viagem', independencia: 'livre', filhos: 'familia' }[g.tipo], plano: OFR_ABAS[plano] ? plano : 'investidor', anual: true, ultima: ofrUltimaViu() };
   const t = document.createElement('div'); t.className = 'ofr-tela'; t.setAttribute('role', 'dialog'); t.setAttribute('aria-modal', 'true'); t.setAttribute('aria-label', 'Escolha o seu plano'); t.dataset.glassSkip = ''; document.body.append(t); document.documentElement.classList.add('com-ofr'); addEventListener('keydown', ofrEsc); basSom('abre');
   ofrPoe(t, (id) => { const o = OFR_O; if (!!S.profile.primeiroMes !== !!o.primeiro) { S.profile.primeiroMes = !!o.primeiro; touch('profile'); } if (id === 'gratis') { basSom('fecha'); return ofrFecha(); } S.checkoutAnual = !!o.anual; const teste = o.teste && tgPode(); ofrFecha(); if (teste) tgComeca(); else iniciarCheckout(id); });
-  if (!onbCalmo()) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); t.querySelector('.ofr-ok').focus({ preventScroll: true });
+  if (!onbCalmo()) t.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320 }); t.querySelector('.ofr-ok, .pl[data-id="investidor"] .apc-ok').focus({ preventScroll: true, focusVisible: false });
 }
