@@ -23,7 +23,8 @@ const varre = (d) => fsC.readdirSync(d, { withFileTypes: true }).forEach((f) => 
   fsC.readFileSync(p, 'utf8').split(/\r?\n/).forEach((l, n) => { const m = l.match(/\S.*?[;{}] \/\/ (.*;)\s*$/); if (!m) return;
     const ps = m[1].split(/(?<=\s)(?=(?:const|let|if|return|for|await) |[\w$.]+\()/); for (let i = 0; i < ps.length; i++) { const c = ps.slice(i).join(''); if (c.length < 12 || !/[=(]/.test(c)) continue; try { new vm.Script(`(async()=>{${c}\n})`); engolido.push(p + ':' + (n + 1)); break; } catch (e) { /* é texto mesmo */ } } }); });
 varre(require('path').join(__dirname, '../src')); ok(!engolido.length, 'nenhum código depois de // na mesma linha' + (engolido.length ? ': ' + engolido.join(', ') : ''));
-// traduções: mesma quantidade de textos nos três idiomas e nenhuma letra trocada por "?" (já aconteceu com os acentos)
-const I18 = ['pt', 'en', 'es'].map((l) => JSON.parse(le(`assets/i18n/${l}.json`))); const quebrado = I18.flat().filter((x) => /\p{L}\?\p{L}|(^| )\?\p{L}| \? /u.test(x));
+// traduções: mesma quantidade de textos em todos os idiomas ligados e nenhuma letra trocada por "?" (já aconteceu com os acentos)
+const LG = le('src/nucleo/i18n.js').match(/\.filter\(\(x\) => \[([^\]]+)\]/)[1].match(/[a-z]{2}/g); const I18 = LG.map((l) => JSON.parse(le(`assets/i18n/${l}.json`))); // o francês escreve " ?" com espaço
+const quebrado = I18.flatMap((T, k) => T.filter((x) => (LG[k] === 'fr' ? /\p{L}\?\p{L}|(^| )\?\p{L}/u : /\p{L}\?\p{L}|(^| )\?\p{L}| \? /u).test(x)));
 ok(I18.every((x) => x.length === I18[0].length) && !quebrado.length, 'traduções alinhadas e com os acentos inteiros' + (quebrado.length ? ': ' + quebrado.slice(0, 3).join(' | ') : ''));
 if (ruim) process.exit(1);

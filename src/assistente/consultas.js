@@ -231,7 +231,7 @@ function iarSalvar(blob, nome) {
   baixa();
 }
 // Helvetica do PDF só tem o latim básico: troca o resto por equivalentes
-const iarPdfTxt = (s) => (window.trd || String)(String(s == null ? '' : s)).replace(/[–—−]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/[•·]/g, '-').replace(/[^\x00-\xFF]/g, '');
+const iarPdfTxt = (s) => (window.trd || String)(String(s == null ? '' : s)).replace(/[–—−]/g, '-').replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/…/g, '...').replace(/[•·]/g, '-').replace(/œ/g, 'oe').replace(/Œ/g, 'Oe').replace(/[^\x00-\xFF]/g, '');
 // gráfico do PDF: desenhado num canvas branco (mesmo desenho do cartão, nas cores do Cifrão)
 function iarCanvas(g) {
   const W = 1000; const H = 420; const cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
