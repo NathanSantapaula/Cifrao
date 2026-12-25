@@ -11,11 +11,11 @@ function ccrBorra(a, W, H, r) {
 }
 const ccrSorte = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 function ccrLuz({ W, H, mt, cor: B, lum, a, folha, cru, F }) {
-  const u = W / 880, D = new Uint8ClampedArray(W * H * 4), metal = mt === 'aco', cristal = mt === 'cristal', perola = mt === 'perola', escuro = lum < .16, claro = lum > .7, verniz = (a === 'simbolo' || a === 'cifrao') && !metal && !cristal, quente = B[0] > .75 && B[1] > .65 && B[2] < .5, estampa = a === 'cedula' || a === 'ceu' ? (metal ? .45 : .8) : 0;
+  const u = W / 880, D = new Uint8ClampedArray(W * H * 4), metal = mt === 'aco', cristal = mt === 'cristal', perola = mt === 'perola', escuro = lum < .16, claro = lum > .7, quente = B[0] > .75 && B[1] > .65 && B[2] < .5, estampa = a === 'cedula' || a === 'ceu' ? (metal ? .45 : .8) : 0;
   const r6 = Math.round(6 * u), fino = ccrBorra(cru, W, H, estampa ? Math.round(.9 * u) : Math.max(1, Math.round(1.3 * u))), lg = ccrBorra(ccrBorra(cru, W, H, r6), W, H, r6), R = ccrSorte(4711), alt = new Float32Array(W * H); for (let i = 0; i < alt.length; i++) alt[i] = fino[i] * .55 + lg[i] * .75;
   // riscos do metal escovado: cada linha tem o seu tom, que muda devagar ao longo dela
   const e1 = new Float32Array(H), e2 = new Float32Array(H); for (let y = 0; y < H; y++) { e1[y] = R() - .5; e2[y] = R() * 6.28; } const ruido = new Float32Array(4096); for (let i = 0; i < 4096; i++) ruido[i] = R() - .5;
-  const raio = 32.7 * u, bz = 2.4 * u, ganho = (metal ? 5.2 : cristal ? 6 : verniz ? 1.5 : 4.4) * u; let rn = 0;
+  const raio = 32.7 * u, bz = 2.4 * u, ganho = (metal ? 5.2 : cristal ? 6 : 4.4) * u; let rn = 0;
   for (let y = 0, p = 0; y < H; y++) for (let z = 0; z < W; z++, p++) {
     const U = z / W, V = y / H, h = alt[p], hx = z < W - 1 ? alt[p + 1] - h : 0, hy = y < H - 1 ? alt[p + W] - h : 0; if (!(z & 1023)) rn = (R() * 4096) | 0; const gr = ruido[(p * 7 + rn) & 4095];
     let nx = -hx * ganho, ny = -hy * ganho; if (F) { nx += (F[p * 4] - 128) / 256; ny += (F[p * 4 + 1] - 128) / 256; }
@@ -30,7 +30,6 @@ function ccrLuz({ W, H, mt, cor: B, lum, a, folha, cru, F }) {
     } else {
       luz = (escuro ? 1.32 : claro ? 1.06 : 1.13) - macro * (escuro ? .62 : claro ? .2 : .42) + dif * (claro ? .32 : .5) + h * (claro ? -.05 : .07) + gr * .028;
       const s = (U * .8 + V * .6 - .2 + (nx + ny) * .16) / .34; sp = Math.exp(-s * s) * (perola ? .17 : escuro ? .1 : .085);
-      if (verniz) { const k = fino[p] / .535, v = k < 0 ? 0 : k > 1 ? 1 : k, z1 = (U * .92 + V * .5 - .86) / .3, bri = Math.exp(-z1 * z1); luz += v * (claro ? -.045 : .05); sp += v * (escuro ? .05 : claro ? .14 : .1) * bri; } // verniz localizado: liso sobre o fosco, só o brilho muda
       if (perola) { const t = (U * 1.3 - V * .9 + nx * .6 + h * .3) * 6.2, k = claro ? .13 : .12, m = claro ? 0 : .7; r += (m + Math.cos(t)) * k * .6; g += (m + Math.cos(t + 2.1)) * k * .45; b += (m + Math.cos(t + 4.1)) * k * .85; }
       if (escuro) { r += .022; g += .022; b += .026; }
     }

@@ -13,7 +13,7 @@ const CCR_ANTIGO = { black: ['mate', '#101114', 'simbolo'], metal: ['aco', '#BFC
   fosco: ['mate', '#101114', 'liso'], ouro: ['aco', '#C9A255', 'liso'], platina: ['aco', '#ECEEF2', 'liso'], aurora: ['perola', '#3B3F47', 'simbolo'] };
 // usado também na tela do Open Finance (importar.js)
 const CC_CHIP = '<svg class="bas-cr-chip" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 9.5h12M0 20.5h12M28 9.5h12M28 20.5h12M20 0v6M20 24v6M12 6h16v18H12z"/></svg>';
-const CCR_GUARDA = 'cifrao-cartoes-6'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
+const CCR_GUARDA = 'cifrao-cartoes-7'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
 const CCR = { img: new Map(), logo: new Map(), fila: [], roda: false, aba: 'prontos' };
 
 const ccrRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -73,13 +73,11 @@ function ccrMarca(x, m, sigla, cx, cy, w, h, cor) {
   const e = Math.min(w / m.naturalWidth, h / m.naturalHeight), lw = Math.max(1, Math.round(m.naturalWidth * e)), lh = Math.max(1, Math.round(m.naturalHeight * e));
   const t = ccrTela(lw, lh), y = t.getContext('2d'); y.imageSmoothingQuality = 'high'; y.drawImage(m, 0, 0, lw, lh); y.globalCompositeOperation = 'source-in'; y.fillStyle = cor; y.fillRect(0, 0, lw, lh); x.drawImage(t, cx - lw / 2, cy - lh / 2);
 }
+// (o símbolo do banco em relevo foi escolhido pelo Nathan em 25/12/2026: não trocar por verniz nem por letra gigante)
 // a arte em alturas: branco = para cima, preto = gravado; cinza médio = a superfície
 function ccrArte(st, W, H, logo, sigla) {
-  const c = ccrTela(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#808080'; x.fillRect(0, 0, W, H); const u = W / 880; let amp = 0;
-  if (st.a === 'simbolo') { x.save(); const vezes = (w, h) => { amp = logo ? Math.min(w / logo.naturalWidth, h / logo.naturalHeight) : 0; }, pr = logo ? logo.naturalWidth / logo.naturalHeight : 2;
-    if (st.k === 'xp') { vezes(H * .64, H * .64); ccrMarca(x, logo, sigla, W * .745, H * .42, H * .64, H * .64, '#c4c4c4'); } // o quadrado da XP aparece inteiro, acima da bandeira
-    else if (pr > 1.45) { const h = H * (pr > 3 ? 1.25 : 1.5); x.translate(W * .43, H * .54); x.rotate(-.12); vezes(h * pr, h); ccrMarca(x, logo, sigla, h * pr / 2, 0, h * pr, h, '#c4c4c4'); } // nome escrito: só o começo dele, enorme, para virar desenho e não uma palavra cortada
-    else { x.translate(W * .75, H * .52); x.rotate(-.12); vezes(W * .84, H * 1.3); ccrMarca(x, logo, sigla, 0, 0, W * .84, H * 1.3, '#c4c4c4'); } x.restore(); }
+  const c = ccrTela(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#808080'; x.fillRect(0, 0, W, H); const u = W / 880;
+  if (st.a === 'simbolo') { x.save(); x.translate(W * .735, H * .5); if (st.k === 'xp') ccrMarca(x, logo, sigla, 0, 0, H * .8, H * .8, '#c4c4c4'); else { x.rotate(-.12); ccrMarca(x, logo, sigla, 0, 0, W * .74, H * 1.12, '#c4c4c4'); } /* o quadrado da XP aparece inteiro */ x.restore(); }
   else if (st.a === 'curvas') { // curvas de nível, como num mapa
     x.lineWidth = 1.7 * u; x.strokeStyle = '#4a4a4a'; x.lineJoin = 'round';
     for (let i = 0; i < 26; i++) { x.beginPath(); for (let k = 0; k <= 120; k++) { const t = k / 120 * Math.PI * 2, r = (24 + i * 27) * u; const f = r * (1 + .17 * Math.sin(t * 2 + i * .13 + .6) + .1 * Math.sin(t * 3 - i * .17) + .05 * Math.sin(t * 5 + i * .3)); x[k ? 'lineTo' : 'moveTo'](W * .78 + Math.cos(t) * f * 1.25, H * .36 + Math.sin(t) * f); } x.closePath(); x.stroke(); } }
@@ -92,9 +90,7 @@ function ccrArte(st, W, H, logo, sigla) {
     for (let i = 0; i < 150; i++) { x.fillStyle = `rgba(230,230,230,${.25 + R() * .5})`; x.beginPath(); x.arc(R() * W, R() * H, (.7 + R() * 1.5) * u, 0, 7); x.fill(); }
     x.strokeStyle = '#a8a8a8'; x.lineWidth = 1.8 * u; C.l.forEach(([a, b]) => { x.beginPath(); x.moveTo(...px(C.e[a])); x.lineTo(...px(C.e[b])); x.stroke(); });
     C.e.forEach((p) => { const [a, b] = px(p), r = p[2] * 5.2 * u; x.fillStyle = '#ffffff'; x.beginPath(); for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * .36 : r; x[i ? 'lineTo' : 'moveTo'](a + Math.cos(t) * q, b + Math.sin(t) * q); } x.fill(); }); }
-  const d = x.getImageData(0, 0, W, H).data, a = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = (d[i * 4] - 128) / 127;
-  if (amp > .8) { const r = Math.max(1, Math.round(amp * 1.1)), b = ccrBorra(ccrBorra(a, W, H, r), W, H, r), k = 1 + r * .9; for (let i = 0; i < a.length; i++) a[i] = Math.max(0, Math.min(.535, (b[i] - .2675) * k + .2675)); } // logo ampliada: desfoca e corta de novo, para a borda sair lisa
-  return a;
+  const d = x.getImageData(0, 0, W, H).data, a = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = (d[i * 4] - 128) / 127; return a;
 }
 // lapidado: triângulos planos, cada um com a sua inclinação
 function ccrFacetas(W, H) {
