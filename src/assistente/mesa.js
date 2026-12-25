@@ -27,8 +27,8 @@ function ivtVive() {
   if (IVT.abriu || iaEstado().msgs.length || matchMedia('(prefers-reduced-motion: reduce)').matches) { IVT.abriu = true; return; } IVT.abriu = true;
   // a lâmpada enorme, no meio do espaço livre; inteira acima do campo, que é translúcido
   const orb = w.querySelector('.bas-iax-orb'), W = w.getBoundingClientRect(), o = orb.getBoundingClientRect(), a = w.querySelector('.ivt-a').getBoundingClientRect(), f = w.querySelector('.bas-iax-f').getBoundingClientRect(); if (!(o.width > 0)) return;
-  const alto = f.top - a.bottom, k = Math.min(W.width * .94, (alto - 14) / 1.12 /* o desenho passa um pouco da caixa */) / o.width; if (k < 1.3) return;
-  w.style.setProperty('--dx', `${W.left + W.width / 2 - o.left - o.width / 2}px`); w.style.setProperty('--dy', `${a.bottom + alto / 2 - o.top - o.height / 2}px`); w.style.setProperty('--k', k.toFixed(3)); w.classList.add('ivt-abre');
+  const alto = f.top - a.bottom, k = Math.min(W.width * .94, (alto - 12) / 1.3 /* o desenho passa da caixa, mais ainda quando estica num gesto */) / o.width; if (k < 1.3) return;
+  w.style.setProperty('--dx', `${W.left + W.width / 2 - o.left - o.width / 2}px`); w.style.setProperty('--dy', `${a.bottom + alto / 2 + 4 - o.top - o.height / 2}px`); w.style.setProperty('--k', k.toFixed(3)); w.classList.add('ivt-abre');
   let foi = false; const vai = () => { if (foi) return; foi = true; w.removeEventListener('pointerdown', vai); w.removeEventListener('focusin', vai); if (!w.isConnected) return; w.classList.add('ivt-voa'); w.classList.remove('ivt-abre'); basSom('widget'); basVibra(8); setTimeout(() => { if (!w.isConnected) return; w.classList.remove('ivt-voa'); basCifFaz('ideia'); }, 1100); };
   w.addEventListener('pointerdown', vai); w.addEventListener('focusin', vai);
   const t0 = performance.now(), espera = () => { if (foi || !w.isConnected) return; if (w.querySelector('.cifrao.tres') || performance.now() - t0 > 2500) return void setTimeout(vai, 1700); setTimeout(espera, 80); }; espera();
