@@ -6364,7 +6364,7 @@
 "el saldo de hoy ({0}) actualizado en la cartera.",
 "inversiones tienen",
 "Actualizar cartera",
-"Conectar banco en vivo (Open Finance)",
+"Conectar tu banco (Open Finance)",
 "en tu {0}. Si algo no quedó bien, toca Deshacer en el aviso.",
 "Saldos de las inversiones actualizados en la cartera.",
 "De quién es",
@@ -10233,5 +10233,10 @@
 "Si invierto {0}",
 "{0} menos en el mes. Oscilar es normal: lo que cuenta son los próximos meses.",
 "{0} meses seguidos, un piso por mes.",
-"Tu récord es de {0}"
+"Tu récord es de {0}",
+"Tu plan. {0}: {1} de {2}",
+"Tu plan. Tu reserva estará lista en {0}: {1} de {2}",
+"y la",
+"Límite estándar por mes",
+"Meta estándar por mes"
 ]

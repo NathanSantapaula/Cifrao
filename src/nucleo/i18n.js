@@ -5,7 +5,7 @@
 'use strict';
 const IDIOMAS = [['pt', 'Português (Brasil)'], ['en', 'English'], ['es', 'Español'], ['fr', 'Français'], ['de', 'Deutsch'], ['it', 'Italiano'], ['nl', 'Nederlands'],
   ['ru', 'Русский'], ['zh', '中文 (简体)'], ['ja', '日本語'], ['ko', '한국어'], ['hi', 'हिन्दी'], ['ar', 'العربية']]
-  .filter((x) => ['pt', 'en', 'es', 'fr', 'de'].includes(x[0])); // shortcut: só os idiomas já traduzidos aparecem; incluir o código quando o assets/i18n/<código>.json ficar pronto
+  .filter((x) => ['pt', 'en', 'es', 'fr', 'de', 'it'].includes(x[0])); // shortcut: só os idiomas já traduzidos aparecem; incluir o código quando o assets/i18n/<código>.json ficar pronto
 const OLA = { pt: 'Olá', en: 'Hello', es: 'Hola', fr: 'Bonjour', de: 'Hallo', it: 'Ciao', nl: 'Hallo', ru: 'Привет', zh: '你好', ja: 'こんにちは', ko: '안녕하세요', hi: 'नमस्ते', ar: 'مرحبًا' };
 const idiomaAtual = () => { try { const v = localStorage.getItem('fp:idioma'); return IDIOMAS.some((x) => x[0] === v) ? v : 'pt'; } catch (e) { return 'pt'; } };
 // O nome da marca em cada idioma. Fora do português ninguém digita nem procura "ã": vai sem o til, no texto e no logo (classe .marca-til).
@@ -22,7 +22,7 @@ function trocarIdioma(cod) {
   h.lang = cod === 'pt' ? 'pt-BR' : cod; if (cod === 'ar') h.dir = 'rtl';
   window.trd = (t) => t; // em português, ou enquanto o dicionário não chega
   if (cod === 'pt') return;
-  const V = '20261226g';
+  const V = '20261226i';
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const re = new RegExp('R\\$\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
   const reData = new RegExp('^(em )?(' + MES.join('|') + ') de (\\d{4})$', 'i');

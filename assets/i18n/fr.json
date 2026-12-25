@@ -1418,7 +1418,7 @@
 "Continuer {0}",
 "Ensuite, tu passeras directement au paiement. Tu pourras faire le diagnostic plus tard.",
 "Mot de passe",
-"Créer un mot de passe",
+"Mot de passe",
 "Maintenant, ton accès",
 "J’ai lu et j’accepte les",
 "conditions et la politique de confidentialité",
@@ -10233,5 +10233,10 @@
 "Si j’investis {0}",
 "{0} en moins ce mois-ci. Les variations font partie du jeu : ce sont les prochains mois qui comptent.",
 "{0} mois d’affilée, un étage par mois.",
-"Ton record est de {0}"
+"Ton record est de {0}",
+"Ton plan. {0} : {1} sur {2}",
+"Ton plan. Ta réserve sera prête en {0} : {1} sur {2}",
+"et la",
+"Limite mensuelle par défaut",
+"Objectif mensuel par défaut"
 ]

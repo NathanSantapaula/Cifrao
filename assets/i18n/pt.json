@@ -10233,5 +10233,10 @@
 "Se eu investir {0}",
 "{0} a menos no mês. Oscilar faz parte: o que conta são os próximos meses.",
 "{0} meses seguidos, um andar por mês.",
-"Seu recorde é de {0}"
+"Seu recorde é de {0}",
+"Seu plano. {0}: {1} de {2}",
+"Seu plano. Sua reserva fica pronta em {0}: {1} de {2}",
+"e a",
+"Limite padrão por mês",
+"Meta padrão por mês"
 ]

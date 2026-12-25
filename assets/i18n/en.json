@@ -6364,7 +6364,7 @@
 "today's balance ({0}) updated in your portfolio.",
 "investments have",
 "Update portfolio",
-"Connect bank live (Open Finance)",
+"Connect your bank (Open Finance)",
 "in your {0}. If something isn't right, tap Undo in the message.",
 "Investment balances updated in your portfolio.",
 "Whose is it",
@@ -10233,5 +10233,10 @@
 "If I invest {0}",
 "{0} less this month. Ups and downs are normal: what counts are the next months.",
 "{0} months in a row, one floor per month.",
-"Your record is {0}"
+"Your record is {0}",
+"Your plan. {0}: {1} of {2}",
+"Your plan. Your emergency fund will be ready in {0}: {1} of {2}",
+"and the",
+"Default monthly limit",
+"Default monthly goal"
 ]
