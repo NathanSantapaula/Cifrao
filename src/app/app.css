@@ -1734,7 +1734,7 @@ body[data-bas-ia="1"] .bas-ia-fab { display: none !important; }
 .bas-pi-ref { width: 100%; justify-content: center; }
 /* o Cifrão sai um pouco da bolinha (maior que ela e subindo pela borda de cima), para mostrar que ele não vive preso ali */
 .bas-iax-orb { --cif-size: 92px; }
-.bas-iax-orb .cifrao { position: relative; z-index: 1; margin: -26px -10px 0 0; filter: drop-shadow(0 10px 16px rgba(0, 10, 60, .35)); }
+.bas-iax-orb .cifrao { position: relative; z-index: 1; margin: -26px -10px 0 0; filter: drop-shadow(0 10px 16px rgba(0, 10, 60, .35)); } .bas-iax .cifrao[data-forma="lampada"] { filter: drop-shadow(0 10px 16px color-mix(in srgb, color-mix(in srgb, var(--lz, #1428f5) 55%, #000) 38%, transparent)); } /* a sombra da lâmpada é da cor do tema, como a luz */
 /* ===== Selo do assistente como uma gota viva: forma orgânica que muda devagar, degradê que gira por dentro,
    brilho de vidro no alto e o Cifrão saindo dela ===== */
 .bas-iax-orb { width: 86px; height: 82px; border-radius: 46% 54% 58% 42% / 52% 44% 56% 48%;
