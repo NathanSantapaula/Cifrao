@@ -294,10 +294,39 @@ function famPrevia() {
   const cif = /^cif:(\w+):(\w+)$/.exec(f.av.value); const avatar = f.foto.value ? { tipo: 'foto', data: f.foto.value } : f.av.value === 'foto' ? atual : cif ? { tipo: 'cif', forma: cif[1], pose: cif[2] } : null;
   f.querySelector('[data-fam-prev]').innerHTML = famAv({ nome: f.nome.value || '?', cor: f.cor.value, avatar }, 'xxl');
 }
+/* ---------- quem ainda não tem o plano: a tela mostra como a Família funciona, com uma casa de exemplo ----------
+   Os gastos caem e vão para o dono (tocar numa pessoa mostra só a parte dela, como o filtro de verdade), o que cada um investe soma no mesmo sonho e os dois jeitos de usar. O acerto de quem deve a quem não aparece: saiu do app. */
+const FAM_EX = { p: [['Você', '#FF6B2C', 'cifrao'], ['Rafa', '#E8457A', 'coracao'], ['Lia', '#22A06B', 'estrela']].map(([nome, cor, forma], i) => ({ id: `ex${i}`, nome, cor, avatar: { tipo: 'cif', forma, pose: 'inteiro' } })),
+  g: [[0, 'Mercado', 'Alimentação', 420], [1, 'Escola', 'Educação', 980], [2, 'Cinema', 'Lazer', 64], [0, 'Luz', 'Casa', 187], [1, 'Farmácia', 'Saúde', 93], [2, 'Lanche', 'Alimentação', 138], [0, 'Aluguel', 'Casa', 1400]], sonho: [14200, 9600, 4600, 45000] };
+const famExSoma = (i, n = FAM_EX.g.length) => FAM_EX.g.slice(0, n).reduce((t, x) => t + (i == null || x[0] === i ? x[3] : 0), 0);
 function famVitrineHtml() {
-  return `<section class="fam-hero fam-vit"><span class="fam-pilha xl" aria-hidden="true">${FAM_CORES.slice(0, 3).map((c, i) => `<span class="fam-av" style="--fc:${c}"><span class="av">${'ABC'[i]}</span></span>`).join('')}</span>
-    <h2>Planejem em família</h2><p>Os gastos, entradas e sonhos de cada pessoa da casa, quem gastou o quê e contas juntas com quem já usa o app.</p>
-    <button class="btn primary" data-act="upgrade" data-plano="completo">Conhecer o plano ${esc(nomePlano('completo'))}</button>${Store.mode === 'cloud' ? `<button type="button" class="fj-outro" ${basIr('familia-juntar', {})}>Recebi um código de convite</button>` : ''}</section>`;
+  requestAnimationFrame(famVitLiga); const P = FAM_EX.p, [a, b, c, meta] = FAM_EX.sonho, ex = '<i class="ex">Exemplo</i>';
+  return `<div class="fam-vit"><section class="fv">${ex}<p class="fv-k">A casa gastou em ${esc(MES_LONGO[NOW_M])}</p><b class="fv-n">${brl0(famExSoma())}</b>
+      <div class="fv-pal">${P.map((m, i) => `<button type="button" class="fv-p" data-fv="${i}" aria-pressed="false">${famAv(m)}<b>${m.nome}</b><small>${brl0(famExSoma(i))}</small></button>`).join('')}</div>
+      <div class="fv-b" aria-hidden="true">${P.map((m, i) => `<i style="--fc:${m.cor};flex-grow:${famExSoma(i)}"></i>`).join('')}</div><p class="fv-l" aria-live="polite">Toque em alguém para ver só a parte da pessoa.</p></section>
+    <section class="card fv-so">${ex}<img src="${onbImg('viagem')}" alt=""><h2>O mesmo sonho,<br>somando de todo lado</h2><p><b>${brl0(a + b + c)}</b> de ${brl0(meta)}</p>
+      <div class="fv-t" aria-hidden="true">${[a, b, c].map((v, i) => `<i style="--fc:${P[i].cor};--w:${(v / meta * 100).toFixed(1)}%;--i:${i}">${famAv(P[i])}</i>`).join('')}</div></section>
+    <section class="fv-2"><div class="card"><span class="fv-ap um" aria-hidden="true"><span>${P.map((m) => famAv(m)).join('')}</span></span><b>Você anota por todos</b><small>Filhos ou pais, tudo na sua conta</small></div>
+      <div class="card"><span class="fv-ap" aria-hidden="true">${[0, 1].map((i) => `<span>${famAv(P[i])}</span>`).join('<i></i>')}</span><b>Cada um no seu</b><small>Um vê o do outro, ninguém mexe</small></div></section>
+    ${Store.mode === 'cloud' ? `<button type="button" class="card fv-cod" ${basIr('familia-juntar', {})}><span>${I_FAM_JUNTAR}</span><b>Recebi um código de convite</b>${I.chev}</button>` : ''}
+    <button type="button" class="fv-pl" data-act="upgrade" data-plano="completo">A Família faz parte da ${esc(nomePlano('completo'))}${I.chev}</button></div>`;
+}
+function famVitLiga() {
+  const d = document.querySelector('.fam-vit'); if (!d || d.dataset.on) return; d.dataset.on = '1'; const q = (s) => d.querySelector(s), pal = q('.fv-pal'), P = [...d.querySelectorAll('.fv-p')], F = [...d.querySelectorAll('.fv-b i')], n = q('.fv-n'), k = q('.fv-k'), l = q('.fv-l'), dica = l.textContent, casa = k.textContent; let feitos = 0, sel = null, vez = 0;
+  const poe = () => { const mx = Math.max(1, ...P.map((_, i) => famExSoma(i, feitos))); P.forEach((b, i) => { const v = famExSoma(i, feitos); b.querySelector('small').textContent = brl0(v); b.style.setProperty('--s', (.78 + .3 * Math.sqrt(v / mx)).toFixed(3)); F[i].style.flexGrow = Math.max(.001, v); }); };
+  const conta = (v) => { const de = +n.dataset.v || 0; n.dataset.v = v; if (onbCalmo()) n.textContent = brl0(v); else bvConta(n, de, v, (x) => brl0(Math.min(Math.max(x, Math.min(de, v)), Math.max(de, v)))); }; // preso entre os dois valores: no primeiro quadro a conta podia passar para trás
+  const fim = () => { vez++; pal.querySelectorAll('.fv-g').forEach((x) => x.remove()); feitos = FAM_EX.g.length; S.famVitFoi = true; poe(); };
+  const escolhe = (i) => { if (feitos < FAM_EX.g.length) fim(); sel = sel === i ? null : i; P.forEach((b, j) => b.setAttribute('aria-pressed', sel === j)); d.classList.toggle('fv-foco', sel != null); F.forEach((f, j) => f.classList.toggle('fora', sel != null && sel !== j)); k.textContent = sel == null ? casa : `${FAM_EX.p[sel].nome} gastou em ${MES_LONGO[NOW_M]}`; conta(famExSoma(sel));
+    l.innerHTML = sel == null ? dica : FAM_EX.g.filter((x) => x[0] === sel).map(([, nome, , v]) => `<span>${nome} <b>${brl0(v)}</b></span>`).join(''); };
+  P.forEach((b, i) => b.addEventListener('click', () => { onbVibra(7); basSom('vidrinho', 0, { h: .4 + i * .2 }); escolhe(i); }));
+  new IntersectionObserver((L, o) => { if (!L[0].isIntersecting) return; o.disconnect(); q('.fv-so').classList.add('fv-viu'); }, { threshold: .5 }).observe(q('.fv-so'));
+  if (S.famVitFoi || onbCalmo()) { n.dataset.v = famExSoma(); return fim(); }
+  // cada gasto aparece, para um instante e vai para o dono, que cresce ao receber
+  poe(); n.textContent = brl0(0); const minha = ++vez, espera = (ms) => new Promise((r) => setTimeout(r, ms));
+  (async () => { await espera(500); for (const [i, nome, area, v] of FAM_EX.g) { if (vez !== minha || !d.isConnected) return; const g = document.createElement('span'); g.className = 'fv-g'; g.innerHTML = `${basCatIc(area)}<b>${nome}</b>${brl0(v)}`; pal.append(g);
+      const a = g.getBoundingClientRect(), b = P[i].querySelector('.fam-av').getBoundingClientRect(), x = b.left + b.width / 2 - a.left - a.width / 2, y = b.top + b.height / 2 - a.top - a.height / 2;
+      const an = g.animate([{ opacity: 0, transform: 'translateY(-14px) scale(.8)', easing: 'cubic-bezier(.2, 1.3, .3, 1)' }, { opacity: 1, transform: 'none', offset: .3 }, { opacity: 1, transform: 'none', offset: .52, easing: 'cubic-bezier(.6, 0, .7, .4)' }, { opacity: 1, transform: `translate(${x}px, ${y}px) scale(.42)`, offset: .96 }, { opacity: 0, transform: `translate(${x}px, ${y}px) scale(.2)` }], { duration: 1020, fill: 'both' });
+      await an.finished.catch(() => {}); g.remove(); if (vez !== minha || !d.isConnected) return; feitos++; poe(); conta(famExSoma(null, feitos)); P[i].firstElementChild.animate([{ scale: 1 }, { scale: 1.14 }, { scale: 1 }], { duration: 420, easing: 'cubic-bezier(.3, 1.5, .4, 1)' }); } S.famVitFoi = true; })();
 }
 // painel do computador: um resumo e o atalho para a tela Família
 function famAdmHtml() {
