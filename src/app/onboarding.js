@@ -21,7 +21,7 @@ const ONB_RET = 8; // hipótese conservadora do rendimento, em % ao ano
 const ONB_CURVA = 'cubic-bezier(.22, 1, .32, 1)';
 let ONB = null;
 const ONB_PAROU = {}; // a conversa mudou de rumo no meio de uma fala (voltar, sair): quem esperava para aqui
-const onbImg = (k) => `assets/img/o3/${k}.png?v=4`;
+const onbImg = (k) => `assets/img/o3/${k}.webp?v=5`;
 const onbCalmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const onbLargo = () => innerWidth >= 900;
 const onbSom = (n, x) => { if (typeof basSom === 'function') basSom(n, 0, x); };

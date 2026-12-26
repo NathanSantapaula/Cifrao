@@ -1,6 +1,6 @@
 # Objetos 3D do app, modelados e renderizados no Blender (Cycles), com a mesma luz de estúdio e fundo transparente.
 # Uso: "E:/tools/blender/blender.exe" -b --factory-startup --python scripts/objetos3d.py -- <pasta de saída> <objeto,objeto...> [amostras] [px]
-# Sai PNG; scripts/objetos3d-webp.py corta e grava em assets/img. Objeto novo: uma função com @peca.
+# Com MALHA=1 sai a malha para o 3D vivo dos sonhos (assets/3d/o3). Sai PNG; scripts/objetos3d-webp.py corta e grava em assets/img. Objeto novo: uma função com @peca.
 import bpy, sys, math, os
 from math import sin, cos, pi, radians as rd
 from mathutils import Vector, Matrix
@@ -38,6 +38,7 @@ def fino(cor='#eef2ff', borda=.62, meio=.07):  # vidro fino: some no meio, acend
     m = bpy.data.materials.new('fino'); m.use_nodes = True; nt = m.node_tree; n = nt.nodes; l = nt.links; n.clear(); out = n.new('ShaderNodeOutputMaterial'); tr = n.new('ShaderNodeBsdfTransparent'); b = n.new('ShaderNodeBsdfPrincipled'); b.inputs['Base Color'].default_value = lin(cor); b.inputs['Roughness'].default_value = .5; b.inputs['Emission Color'].default_value = lin(cor); b.inputs['Emission Strength'].default_value = .25
     g = n.new('ShaderNodeBsdfGlossy'); g.inputs['Roughness'].default_value = .04; lw = n.new('ShaderNodeLayerWeight'); lw.inputs['Blend'].default_value = .5; pw = n.new('ShaderNodeMath'); pw.operation = 'POWER'; pw.inputs[1].default_value = 2.6; mr = n.new('ShaderNodeMapRange'); mr.inputs[3].default_value = meio; mr.inputs[4].default_value = borda; l.new(lw.outputs['Facing'], pw.inputs[0]); l.new(pw.outputs[0], mr.inputs[0])
     a = n.new('ShaderNodeMixShader'); l.new(mr.outputs[0], a.inputs[0]); l.new(tr.outputs[0], a.inputs[1]); l.new(b.outputs[0], a.inputs[2]); p5 = n.new('ShaderNodeMath'); p5.operation = 'POWER'; p5.inputs[1].default_value = 4; l.new(lw.outputs['Facing'], p5.inputs[0]); f = n.new('ShaderNodeMapRange'); f.inputs[3].default_value = .05; f.inputs[4].default_value = .5; l.new(p5.outputs[0], f.inputs[0]); z = n.new('ShaderNodeMixShader'); l.new(f.outputs[0], z.inputs[0]); l.new(a.outputs[0], z.inputs[1]); l.new(g.outputs[0], z.inputs[2]); l.new(z.outputs[0], out.inputs[0]); return m
+ouroc = lambda rug=.24: mat('ouroc', '#ffb61f', rug, metal=.3, capa=1, emi=.1)  # ouro claro: a face de frente não escurece
 ouro = lambda rug=.2: mat('ouro', '#ffd473', rug + .06, metal=1); prata = lambda rug=.2, cor='#dfe5fb': mat('prata', cor, rug, metal=1)
 def obj(me, m=None, liso=True):
     o = me if isinstance(me, bpy.types.Object) else bpy.data.objects.new('o', me)
@@ -128,7 +129,7 @@ def porquinho():
     for k in range(48):
         t = 2*pi*k/48; x = .45*(1 if cos(t) > 0 else -1)*abs(cos(t))**.35*1.08; y = .118*(1 if sin(t) > 0 else -1)*abs(sin(t))**.8; h = max(corpo.ray_cast(Vector((x*1.03 - .2, y*1.15, 3)), Vector((0, 0, -1)))[1].z, .7); aro.append((x - .2, y, h))
     curva(rosa, aro, .034, True)
-    moeda(ouro(.18), (-.2, 0, 1.05), (90, 0, 0), .4, .3)
+    moeda(ouroc(), (-.2, 0, 1.05), (90, 0, 0), .4, .3)
     grupo([o for o in bpy.data.objects if o.parent is None and o.type in ('MESH', 'CURVE')], (0, 0, -.12), (0, 0, -38))
     estudio(); camera(alt=27, escala=3.0, alvo=(0, 0, .05))
 @peca
@@ -136,14 +137,16 @@ def presente():
     azul = mat('azul', '#2146ff', .3, capa=1, capa_rug=.06); tampa = mat('tampa', '#3b61ff', .28, capa=1, capa_rug=.05); fita = mat('fita', '#f6f7ff', .22, capa=.8, sss=.15)
     caixa(azul, (0, 0, -.38), (1.62, 1.62, 1.2), .07); caixa(tampa, (0, 0, .36), (1.78, 1.78, .42), .08)
     for r in (0, 90): caixa(fita, (0, 0, -.38), (.36, 1.66, 1.21), .015, (0, 0, r)); caixa(fita, (0, 0, .362), (.36, 1.82, .435), .03, (0, 0, r))
-    def laco(ang, tam, inc, alt):  # alça de fita larga, com espessura e dobra
-        P = [(0, 0), (.22, .1), (.55, .34), (.86, .46), (1.02, .34), (.98, .14), (.72, .02), (.36, -.02), (0, 0)]; d = bpy.data.curves.new('l', 'CURVE'); d.dimensions = '3D'; d.extrude = .17; d.bevel_depth = .012; d.bevel_resolution = 4; d.resolution_u = 32; s = d.splines.new('BEZIER'); s.bezier_points.add(len(P) - 1)
-        for q, (x, z) in zip(s.bezier_points, P): q.co = (x*tam, 0, z*tam); q.handle_left_type = q.handle_right_type = 'AUTO'
-        o = bpy.data.objects.new('l', d); C.scene.collection.objects.link(o); d.materials.append(fita); d.twist_mode = 'Z_UP'
-        for q in s.bezier_points: q.tilt = rd(90)
-        so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .03; return poe(o, (0, 0, alt), (0, -inc, ang))
-    for a, t, i in ((0, .86, 14), (180, .86, 14), (90, .8, 20), (270, .8, 20), (45, .66, 42), (135, .66, 42), (225, .66, 42), (315, .66, 42)): laco(a, t, i, .6)
-    esfera(fita, (0, 0, .72), (.2, .2, .17))
+    def laco(ang, tam, inc, alt):  # alça de fita larga: gota no perfil, estreita no nó e cheia na ponta
+        N = 56; K = 8; V = []; F = []
+        for k in range(N + 1):
+            t = 2*pi*k/N; x = tam*(1 - cos(t))/2; z = tam*.6*sin(t)*sin(t/2)**.7; w = .08 + .15*sin(t/2)**.8
+            for q in range(K + 1): u = 2*q/K - 1; V.append((x, u*w, z*(1 - .06*u*u)))
+        for k in range(N):
+            for q in range(K): a = k*(K+1) + q; F.append((a, a + 1, a + K + 2, a + K + 1))
+        me = bpy.data.meshes.new('l'); me.from_pydata(V, [], F); o = obj(me, fita); so = o.modifiers.new('s', 'SOLIDIFY'); so.thickness = .035; so.offset = 0; bisel(o, .012, 3); return poe(o, (0, 0, alt), (0, -inc, ang))
+    for a, t, i in ((0, .84, 20), (180, .84, 20), (90, .84, 20), (270, .84, 20), (45, .66, 54), (135, .66, 54), (225, .66, 54), (315, .66, 54)): laco(a, t, i, .6)
+    esfera(fita, (0, 0, .78), (.17, .17, .15))
     grupo([o for o in bpy.data.objects if o.parent is None], (0, 0, -.12), (0, 0, 32)); estudio(); camera(alt=24, escala=3.25)
 @peca
 def moedas(): moeda(prata(.2), (0, 0, 0), (0, 0, 0)); estudio(); camera(alt=26, escala=2.2)
@@ -419,7 +422,91 @@ def gui_envelope():  # o papel fica no meio: fundo e frente do envelope em vidro
     for d in (-1, 1): extruda(vd, [(d*1.47, -.68), (d*1.47, .7), (d*.04, -.12)] if d > 0 else [(d*1.47, .7), (d*1.47, -.68), (d*.04, -.12)], .05, .02, (0, -.09, 0))
     extruda(vd, [(-1.44, -.72), (1.44, -.72), (.1, .12), (0, .16), (-.1, .12)], .06, .025, (0, -.14, 0)); tubo(az, (0, -.21, .02), .27, .08, (90, 0, 0), .035); extruda(br, [(a*.17, b*.17) for a, b in contorno()], .04, .012, (0, -.26, .02)); estudio(); camera(alt=5, escala=3.2)
 
+@peca
+def diamante():  # lapidação brilhante de verdade: mesa, coroa e pavilhão em facetas
+    d = mat('d', '#9fd8ff', .03, capa=1, trans=.0, metal=.12); import bmesh; n = 16; me = bpy.data.meshes.new('d'); V = [(0, 0, -1.0)]; F = []
+    aneis = [(8, .56, .5, 0), (8, .78, .36, .5), (16, 1.0, .1, 0), (16, 1.0, .03, 0), (8, .52, -.45, .5)]; ini = []
+    for q, r, z, f in aneis: ini.append(len(V)); V += [(r*cos(2*pi*(k + f)/q), r*sin(2*pi*(k + f)/q), z) for k in range(q)]
+    A, B, G, H, I = ini; F.append(tuple(A + k for k in range(8)))
+    for k in range(8):
+        j = (k + 1) % 8; F += [(A+k, B+k, A+j), (B+k, G+2*k+1, G+(2*k+2) % 16, A+j)[:0] or (A+j, B+k, G+(2*k+2) % 16, B+j)]; F += [(B+k, G+2*k, G+2*k+1), (B+k, G+2*k+1, G+(2*k+2) % 16)]
+        F += [(I+k, H+(2*k+1), H+2*k), (I+k, H+(2*k+2) % 16, H+2*k+1), (I+k, 0, I+j, H+(2*k+2) % 16)]
+    for k in range(16): j = (k + 1) % 16; F.append((G+k, H+k, H+j, G+j))
+    me.from_pydata(V, [], F); bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
+    cores = ['#d9f1ff', '#6db9ff', '#ffffff', '#2f86ff', '#a8dcff', '#0f5cf0']; me2 = me; o = obj(me, liso=False)
+    for i, c in enumerate(cores): me.materials.append(mat('f%d' % i, c, .04, capa=1, metal=.1))  # cada faceta devolve uma luz diferente, como a pedra cortada
+    for i, p in enumerate(me.polygons): p.material_index = 2 if len(p.vertices) == 8 else (i*7 + i//5) % 6
+    bisel(o, .008, 2); o.rotation_euler = (rd(0), 0, rd(11)); cena(0, 18, 2.5, .22)
+@peca
+def estrela():
+    m = ouroc(.2); P = []; n = 5  # pontas redondas e o miolo estufado, como um balão macio
+    for k in range(10): a = pi/2 + 2*pi*k/10; r = .5 if k % 2 else 1.02; P.append((r*cos(a), r*sin(a)))
+    L = [extruda(m, P, .34, 0)]; o = funde(L, m, .024, 70)
+    for x in [o]:
+        C.view_layer.objects.active = x; [bpy.ops.object.modifier_apply(modifier=q.name) for q in list(x.modifiers)]
+        for v in x.data.vertices: r = math.hypot(v.co.x, v.co.z); v.co.y *= 1 + 1.15*max(0, 1 - r/.95)**1.1
+        x.data.shade_smooth()
+    cena(-20, 10, 2.5)
+@peca
+def trofeu():
+    m = ouroc(.17); az = mat('a', '#1f3fe0', .28, capa=1, capa_rug=.05); esc = mat('e', '#16207a', .35, capa=.8)
+    torno(m, [(0, .0), (.16, .01), (.36, .1), (.52, .28), (.62, .56), (.66, .86), (.675, 1.0), (.72, 1.04), (.73, 1.08), (.7, 1.12), (.65, 1.1), (.61, 1.0), (.56, .62), (.46, .34), (.3, .18), (0, .12)])
+    torno(m, [(0, -.62), (.36, -.62), (.38, -.58), (.36, -.53), (.24, -.49), (.13, -.4), (.09, -.28), (.1, -.2), (.17, -.15), (.18, -.1), (.12, -.06), (.12, .02), (0, .03)])
+    for d in (-1, 1): curva(m, [(d*.64, 0, .92), (d*.86, 0, 1.02), (d*1.08, 0, .86), (d*1.04, 0, .56), (d*.8, 0, .36), (d*.5, 0, .3)], .062, taper=[1.1, 1, 1, 1, .95, 1.1])
+    caixa(az, (0, 0, -.76), (.98, .98, .28), .06); caixa(esc, (0, 0, -.96), (1.18, 1.18, .16), .05); caixa(m, (0, -.5, -.76), (.5, .03, .14), .014)
+    P = []  # estrela em relevo na taça
+    for k in range(10): a = pi/2 + 2*pi*k/10; r = .095 if k % 2 else .21; P.append((r*cos(a), r*sin(a)))
+    e = extruda(mat('b', '#fff6d8', .2, capa=1), P, .09, .025, (0, -.63, .62), (-9, 0, 0)); cena(-24, 14, 2.75, -.1)
+@peca
+def maleta():
+    c = mat('c', '#a8562c', .34, capa=.75, capa_rug=.18, ruido=.12); esc = mat('e', '#6f3216', .4, capa=.5); m = ouroc(.2); cl = mat('cl', '#e9b27a', .5)
+    placa(c, (0, 0, -.12), 2.0, 1.3, .62, .2, .1); placa(esc, (0, 0, .2), 2.014, .634, .03, .1, .008, (90, 0, 0))
+    for x in (-.62, .62): placa(esc, (x, 0, -.12), .2, 1.33, .655, .05, .02); placa(m, (x, -.345, .2), .26, .3, .05, .06, .018); tubo(esc, (x, -.38, .14), .03, .03, (90, 0, 0), .008); [tubo(m, (x, -.335, z), .028, .03, (90, 0, 0), .01) for z in (-.62, -.42)]
+    curva(esc, [(-.36, 0, .52), (-.36, 0, .82), (-.2, 0, .92), (.2, 0, .92), (.36, 0, .82), (.36, 0, .52)], .066)
+    for x in (-.36, .36): caixa(m, (x, 0, .555), (.2, .2, .07), .025)
+    placa(cl, (0, -.32, -.32), .5, .26, .03, .05, .01); extruda(esc, [(a*.1, b*.1) for a, b in contorno()], .02, .006, (0, -.342, -.32))
+    cena(-26, 16, 2.75, -.05)
+
 VARIAS = {'gui_pote', 'gui_cama', 'gui_redoma'}  # estas renderizam os próprios quadros
+def malha(nome):  # a mesma peça para o 3D vivo (src/comum/sonhos-3d.js): malha por material, com a sombra dos vãos já pronta em cada ponto
+    import struct, json, array; dg = C.evaluated_depsgraph_get(); G = {}; T = Matrix.Rotation(rd(-float(os.environ.get('TILT', '8'))), 4, 'X').inverted(); tris = 0; alvo = int(os.environ.get('TRI', '16000'))
+    bruto = []
+    for o in [x for x in bpy.data.objects if x.type in ('MESH', 'CURVE') and not x.hide_render]:
+        e = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e, preserve_all_data_layers=True, depsgraph=dg); me.transform(T @ o.matrix_world); me.calc_loop_triangles(); bruto.append((o, me)); tris += len(me.loop_triangles)
+    for o in list(bpy.data.objects):
+        if o.type in ('MESH', 'CURVE'): bpy.data.objects.remove(o)
+    L = []; raiz = sum(math.sqrt(len(me.loop_triangles)) for o, me in bruto)
+    for o, me in bruto:
+        n = bpy.data.objects.new('x', me); C.scene.collection.objects.link(n); k = len(me.loop_triangles)
+        if tris > alvo and k > 300: d = n.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, max(300, alvo*math.sqrt(k)/raiz)/k)  # peça pequena guarda mais detalhe
+        L.append(n)
+    dg = C.evaluated_depsgraph_get(); bv = []; from mathutils.bvhtree import BVHTree; VV = []; FF = []; pronto = []
+    for n in L:
+        me = bpy.data.meshes.new_from_object(n.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); me.calc_loop_triangles(); b = len(VV); VV += [v.co.copy() for v in me.vertices]; FF += [tuple(b + i for i in t.vertices) for t in me.loop_triangles]; pronto.append(me)
+    bvh = BVHTree.FromPolygons(VV, FF); import random; random.seed(3); D = []
+    for k in range(48): z = 1 - (k + .5)/48; r = math.sqrt(1 - z*z); a = k*2.39996; D.append(Vector((r*cos(a), r*sin(a), z)))
+    tam = max(max(v[i] for v in VV) - min(v[i] for v in VV) for i in range(3)); alc = tam*.42; cache = {}
+    def ao(p, n):
+        q = n.to_track_quat('Z', 'Y'); s = 0
+        for d in D: h = bvh.ray_cast(p + n*tam*.002, q @ d, alc); s += 1 if h[0] is None else min(1, h[3]/alc)*.75
+        return s/48
+    for me in pronto:
+        ns = me.corner_normals
+        for t in me.loop_triangles:
+            m = me.materials[t.material_index] if me.materials else None; g = G.setdefault(m.name if m else '-', {'m': m, 'v': {}, 'P': [], 'I': []})
+            for li in t.loops:
+                v = me.vertices[me.loops[li].vertex_index].co; nn = ns[li].vector; ch = (round(v.x, 4), round(v.y, 4), round(v.z, 4), round(nn.x, 1), round(nn.y, 1), round(nn.z, 1)); i = g['v'].get(ch)
+                if i is None: i = g['v'][ch] = len(g['P']); g['P'].append((v.copy(), nn.copy()))
+                g['I'].append(i)
+    esc = max(max(abs(c) for c in v) for v in VV); cab = {'e': round(esc, 5), 'g': []}; pos = array.array('h'); nor = array.array('b'); idx = array.array('H'); nt = 0
+    for g in G.values():
+        assert len(g['P']) < 65536; b = next(x for x in g['m'].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs; lin1 = lambda c: [round(x, 4) for x in list(c)[:3]]
+        cab['g'].append({'n': len(g['P']), 'i': len(g['I']), 'c': lin1(b['Base Color'].default_value), 'r': round(b['Roughness'].default_value, 3), 'm': round(b['Metallic'].default_value, 3), 'k': round(b['Coat Weight'].default_value, 3), 'kr': round(b['Coat Roughness'].default_value, 3), 'x': round(b['Emission Strength'].default_value, 3)})
+        for p, n in g['P']: pos.extend((round(p.x/esc*32767), round(p.z/esc*32767), round(-p.y/esc*32767), 0)); nor.extend((round(n.x*127), round(n.z*127), round(-n.y*127), round((.38 + .62*ao(p, n))*127)))
+        idx.extend(g['I']); nt += len(g['I'])//3
+    h = json.dumps(cab, separators=(',', ':')).encode(); h += b' '*(-len(h) % 4); f = os.path.join(SAI, nome + '.bin'); open(f, 'wb').write(struct.pack('<I', len(h)) + h + pos.tobytes() + nor.tobytes() + idx.tobytes()); print('malha', nome, nt, 'tri', os.path.getsize(f)//1024, 'KB', flush=True)
+MALHA = os.environ.get('MALHA')  # MALHA=1: em vez da foto, grava <objeto>.bin
+
 for q in QUAIS:
-    try: limpa(); PECAS[q](); q in VARIAS or render(q)
+    try: limpa(); PECAS[q](); malha(q) if MALHA else q in VARIAS or render(q)
     except Exception as e: import traceback; traceback.print_exc()
