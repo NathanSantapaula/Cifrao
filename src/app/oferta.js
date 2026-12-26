@@ -5,8 +5,8 @@
 'use strict';
 let OFR_O = null; // o que ela já disse e a escolha em andamento (sai do perfil, em ofrAbrir)
 const ofrO = () => OFR_O || {};
-const OFR_ABAS = { organizacao: ['planos', 'gastos', 'ia'], investidor: ['planos', 'bancos', 'gastos', 'rende', 'ia'], completo: ['planos', 'nathan', 'bancos', 'rende', 'ia'] };
-const OFR_TIT = { planos: 'Seus bancos numa tela só', bancos: 'Tudo atualiza sozinho', gastos: 'Nenhum gasto escapa', rende: 'Veja seu dinheiro crescer', ia: 'Pergunte antes de gastar', nathan: () => `O ${primeiroNome()} diz onde investir` };
+const OFR_ABAS = { organizacao: ['planos', 'gastos', 'sonho', 'ia'], investidor: ['planos', 'bancos', 'gastos', 'rende', 'sonhos', 'ia'], completo: ['planos', 'nathan', 'bancos', 'rende', 'sonhos', 'ia'] };
+const OFR_TIT = { planos: 'Seus bancos numa tela só', bancos: 'Tudo atualiza sozinho', gastos: 'Nenhum gasto escapa', rende: 'Veja seu dinheiro crescer', sonho: 'Seu sonho ganha uma data', sonhos: 'Seu sonho ganha uma data', ia: 'Pergunte antes de gastar', nathan: () => `O ${primeiroNome()} diz onde investir` };
 const OFR_TIT1 = { organizacao: 'Seu dinheiro organizado', investidor: OFR_TIT.planos, completo: 'Saiba onde investir' }; // a primeira cena fala do plano escolhido
 const ofrTit = (k) => (k === 'planos' ? OFR_TIT1[ofrO().plano] || OFR_TIT.planos : typeof OFR_TIT[k] === 'function' ? OFR_TIT[k]() : OFR_TIT[k]);
 const OFR_CARGO = (typeof CFG === 'object' && CFG.consultorCargo) || 'Assessor de investimentos';
@@ -52,10 +52,6 @@ function ofrGanhos(id) {
         t('w fam', `<svg viewBox="0 0 320 60" preserveAspectRatio="none">${[40, 120, 200, 280].map((x, k) => `<path d="M${x} 60C${x} 26 160 40 160 0"/><path class="lz2" style="--k:${k}" d="M${x} 60C${x} 26 160 40 160 0"/>`).join('')}</svg><span class="jt"><small>Juntos</small><b>${ofrN(N.patr * 3.4)}</b></span><span class="pe">${[['coracao', 'Mãe'], ['balao', 'Pai'], ['mais', 'Lia'], ['seta', 'Você']].map(([f, n], k) => `<i style="--k:${k}"><img src="assets/img/formas/${f}.webp" alt=""><em>${n}</em></i>`).join('')}</span>`, 'A família junta', `Cada convidado paga só ${famPrecoTxt('completo')} por mês`)]).join('');
 }
 
-// o que os blocos de cima não mostram, com as mesmas palavras da oferta do computador (planoVale)
-const OFR_MAIS = { organizacao: [3, 4, 5], investidor: [1, 5], completo: [2, 3] };
-const ofrMais = (id) => { const L = planoVale(id).itens; return `<li class="w mais">${OFR_MAIS[id].map((i) => `<p><b>${esc(L[i][0].replace(/\.$/, ''))}</b><small>${esc(L[i][1])}</small></p>`).join('')}</li>`; };
-
 /* ---------- as cenas ---------- */
 // o celular (só na primeira; desenho escolhido pelo Nathan): em cima o total, com os bancos ao vivo no Investidor e "A custo" no Organizador; embaixo, uma linha por coisa que o app faz. O que o plano não inclui fica apagado, com o cadeado e o nome do plano que abre
 function ofrCelHtml() {
@@ -78,11 +74,19 @@ const OFR_CENAS = {
     return `<div class="ofr-leq" aria-hidden="true"><i class="lz"></i>${ofrBancos().slice(0, 3).reverse().map((k, i) => `<i class="ct ${'abc'[i]}" style="--cc:${instDe(k)[2]}"><img src="assets/img/inst/pronto/${k}.png" alt=""><i class="ofr-ch"></i>${nfc}<b>${nome}</b><em>•••• ${[4821, 7305, 1946][i]}</em><u></u></i>`).join('')}${[['Mercado', 'Alimentação', 214, '#12a36f'], ['Uber', 'Transporte', 38, '#1c3cf0'], ['Farmácia', 'Saúde', 63, '#f0436b']].map(([n, c, v, cor], i) => `<span class="cp" style="--k:${i};--c:${cor}"><i>${basCatIc(c)}</i><span><b>${n}</b><small>${c}</small></span><b>R$ ${v}</b></span>`).join('')}</div>`; },
   // os proventos de cada mês sobem em colunas de vidro e a moeda pula em cima da última
   rende: () => `<div class="ofr-ren" aria-hidden="true"><i class="lz"></i>${[.24, .35, .31, .48, .6, .78, 1].map((h, i) => `<i class="co" style="--k:${i};--h:${h}"><u></u></i>`).join('')}<span class="eu">${bvCif('moeda', '#FFC23D')}</span></div><div class="ofr-nv paga" aria-hidden="true">${OFR_PETRO}<span><b>Petrobras pagou você</b><small>Dividendo, agora mesmo</small></span><b>+ R$ 56,10</b></div>`,
+  // o caminho dos sonhos: cada um no mês em que chega. Do Investidor para cima (basPago), ela guarda mais e o dela anda para mais perto; a conta é simples, sem rendimento
+  sonho: () => ofrCaminho(false), sonhos: () => ofrCaminho(true),
   // o Cifrão de verdade (cifrao.js), a pergunta e a resposta
   // como na conversa do app: ele fica em pé atrás do cartão de vidro da resposta
   ia: () => { const N = ofrNums(), pode = N.sobra > 200; return `<div class="ofr-con" aria-hidden="true"><i class="lz"></i><p class="q">Posso gastar R$ 200 hoje?</p><span class="eu">${bvCif('cifrao', '#FFFFFF')}</span><div class="r"><span class="dg"><i></i><i></i><i></i></span><span class="tx"><b>${pode ? 'Pode, sim!' : 'Melhor esperar.'}</b>${pode ? `Ainda sobram <em>R$ ${nf0(N.sobra - 200)}</em> este mês.` : 'Passa do limite do mês.'}</span><span class="ba"><i style="--f:${Math.min(1, (N.gasto + 200) / N.lim).toFixed(2)}"></i></span></div></div>`; },
   nathan: () => { const N = ofrNums(); return `<div class="ofr-nat" aria-hidden="true"><i class="lz"></i><i class="ob"><b></b></i><i class="ob o2"><b></b></i><span class="ft">${ofrRosto()}</span>${[['cofre', 'Renda fixa', '#2f55ff'], ['sobe', 'Renda variável', '#12a36f']].map(([ic, n, c], k) => `<span class="tg t${k}" style="--k:${k};--c:${c}"><span><i>${ofrIc(ic)}</i>${n}</span></span>`).join('')}<span class="nm"><svg viewBox="0 0 24 24"><path class="s" d="m12 1.800 2.700 2.100 3.400-.3 1 3.200 2.900 1.800-1.100 3.200 1.100 3.200-2.900 1.800-1 3.200-3.400-.3-2.700 2.100-2.700-2.100-3.400.3-1-3.200L2 15l1.100-3.200L2 8.600l2.900-1.800 1-3.200 3.400.3Z"/><path class="v" d="m8 11.900 2.800 2.800L16 9.300"/></svg>${OFR_CARGO}</span><p class="r">${N.n ? `${esc(N.n)}, invista` : 'Invista'} em<br><b>renda fixa</b> este mês</p></div>`; },
 };
+function ofrCaminho(mais) {
+  const N = ofrNums(), [oi] = ofrOutro(), m2 = Math.round(N.ap * 1.4 / 10) * 10, perto = Math.ceil(24 * N.ap / m2), antes = 24 - perto, par = (a, b) => (mais ? `<span class="tr"><i>${a}</i><i>${b}</i></span>` : a);
+  return `<div class="ofr-cam${mais ? ' mais' : ''}" aria-hidden="true"><i class="lz"></i><svg viewBox="0 0 344 200" preserveAspectRatio="none"><defs><linearGradient id="ofr-cam-g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d9dff" stop-opacity=".6"/><stop offset="1" stop-color="#2447ff" stop-opacity="0"/></linearGradient></defs><path class="ar" d="M0 176C120 160 220 118 344 40V200H0Z"/><path class="li" d="M0 176C120 160 220 118 344 40"/></svg>
+    <span class="pt a"><img src="${onbImg(oi)}" alt=""></span><span class="pt eu"><img src="${onbImg(N.q[1])}" alt=""></span>
+    <div class="ca"><p><small>Guardando por mês</small><b>${par(`R$ ${nf0(N.ap)}`, `R$ ${nf0(m2)}`)}</b></p><p><small>${esc(N.q[2])}</small><b>${par(ofrMes(24), ofrMes(perto))}</b></p>${mais ? `<i class="re"><u></u></i><em>${antes} meses antes</em>` : ''}</div></div>`;
+}
 // o globo: esfera de vidro com continentes em pontos girando e os bancos em duas órbitas cruzadas, cada um com o seu rastro. Tudo num canvas só, porque o Safari perde a máscara dos ícones em peças que giram em 3D. O canvas passa GF px da cena em cima e embaixo, para o brilho nunca ser cortado. Para sozinho quando a cena sai
 let OFR_TERRA = null;
 function ofrGlobo(cn) {
@@ -131,45 +135,41 @@ function ofrPlano(raiz, id) {
   let k = 0; raiz.querySelectorAll('[data-min]').forEach((x) => { const fora = ofrRank(x.dataset.min) > ofrRank(id), antes = x.classList.contains('fora'); x.classList.toggle('fora', fora); x.classList.toggle('sel', x.dataset.min === id); x.style.setProperty('--d', `${antes && !fora ? k++ * 140 : 0}ms`); }); return k;
 }
 function ofrConta(el) { const fim = +el.dataset.ct, t0 = performance.now(), v = (el._v = (el._v || 0) + 1); const q = (t) => { if (el._v !== v || !el.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / 1100)); el.textContent = nf0(fim * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(q); }; requestAnimationFrame(q); }
-/* O computador (o SaaS novo): um notebook que se abre e passeia sozinho por quatro momentos, com um fio de luz só do começo ao fim.
-   A mesma linha é o patrimônio subindo, vira o que sobra no rio do dinheiro, fecha-se na maior bolha dos gastos e se desenrola no caminho até o sonho.
-   Desenho próprio, no visual do painel: moldura azul, menu de vidro, folha clara e um cartão azul protagonista. Anda só à vista (ofrPcLiga). */
-const OFR_PC_MENU = [['casa', 'Início'], ['carteira', 'Dinheiro'], ['barras', 'Investir'], ['bandeira', 'Sonhos']], OFR_PC_CENAS = [0, 1, 1, 3], OFR_PC_N = 72; // OFR_PC_CENAS: qual aba do menu acende em cada momento
-// as faixas do rio: [nome, quanto leva, altura em que sai, altura em que chega, tom]. A sobra é a própria linha
-const OFR_PC_RIO = [['Casa', 50, 82, 42, .2], ['Comida', 32, 123, 105, .3], ['Transporte', 18, 148, 156, .42]], OFR_PC_BOLHAS = [['Alimentação', 92, 142, 48, .5], ['Transporte', 366, 72, 36, .36], ['Lazer', 372, 178, 42, .24], ['Saúde', 52, 58, 27, .3], ['Compras', 446, 126, 25, .2]];
-const ofrPcSuave = (x) => { x = Math.max(0, Math.min(1, x)); return x * x * x * (x * (x * 6 - 15) + 10); };
-// a linha em cada momento, sempre com os mesmos pontos: por isso uma forma escorre para a outra. Devolve [x, y] de u = 0 a 1
-const OFR_PC_LINHA = [
-  (u) => [-6 + u * 446, 206 - 150 * (u * .62 + u * u * .38) + Math.sin(u * 11) * 5 * (1 - u * .6)],
-  (u) => [-14 + u * 510, 168 + 34 * ofrPcSuave((u - .22) / .56)],
-  (u) => { const a = Math.PI * (.75 + u * 2); return [236 + Math.cos(a) * 45, 122 + Math.sin(a) * 45]; },
-  (u) => [-6 + u * 500, 214 - 128 * Math.pow(u, 1.35)]], OFR_PC_GROSSO = [5.5, 24, 91, 5.5];
+/* O computador (o SaaS): um notebook que passeia pelas páginas de verdade, cada uma com os seus quadros no lugar em que ficam no painel: Início, Gastos, Carteira e Sonhos, que fica mais tempo.
+   O cartão azul protagonista é um só (`.ct`): muda de lugar e de forma de uma página para a outra e vira o patrimônio, a maior bolha, a carteira e o caminho dos sonhos. Mudou o painel? Confira com assets/img/pc. */
+const OFR_PC_MENU = [['casa', 'Início'], ['carteira', 'Dinheiro'], ['barras', 'Investir'], ['bandeira', 'Sonhos'], ['relatorio', 'Relatório']], OFR_PC_TEMPO = [3800, 3800, 3800, 6400];
+const OFR_PC_BOLHAS = [['Alimentação', 16.8, 6.6, 5.3, 1], ['Transporte', 3.4, 4.4, 4.4], ['Lazer', 1.9, 9.4, 4.8], ['Saúde', 5, 14, 3.4], ['Compras', 15.8, 12.8, 4]];
+const ofrMes = (n) => { const d = new Date(NOW_Y, NOW_M + n, 1); return `${MES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`; };
+const ofrOutro = () => (ofrNums().q[1] === 'viagem' ? ['imovel', 'Sua casa'] : ['viagem', 'Viagem']); // o sonho que acompanha o dela nos desenhos
 function ofrPc() {
-  const N = ofrNums(), renda = N.lim + N.ap, casa = N.q[1] === 'viagem' ? 'imovel' : 'viagem', r = (v) => `R$ ${nf0(v)}`;
-  const faixa = ([, g, y0, y1, o]) => `<path style="--g:${g};--o:${o}" d="M-14 ${y0}H95C190 ${y0} 200 ${y1} 300 ${y1}H500"/>`;
-  return `<div class="ofr-pc" aria-hidden="true" data-k="0"><i class="ha"></i><div class="nb"><div class="tp"><div class="te"><header><b>cifrão</b><i class="bu">${icn('lupa')}</i><em></em></header>
+  const N = ofrNums(), R = (v) => `R$ ${nf0(v)}`, [oi, on] = ofrOutro(), eu = esc(N.q[2]), I = ofrInveste(), y = (x) => 130 - 72 * Math.pow(x / 463, 1.25), C = 264;
+  const cd = (x, t, w, h, c, html) => `<div class="cd ${c}" style="left:${x}em;top:${t}em;width:${w}em;height:${h}em">${html}</div>`, pg = (k, t, bt, html) => `<div class="pg k${k}"><strong>${t}</strong>${bt}${html}</div>`, ba = (f) => `<i class="ba"><u style="width:${f}%"></u></i>`;
+  const cam = Array.from({ length: 24 }, (_, i) => `${i * 20.2} ${y(i * 20.2).toFixed(1)}`).join('L'), so = (x, img, n, q, g) => `<i class="so2${g ? ' g' : ''}" style="left:${x / 10}em;top:${(y(x) / 10).toFixed(2)}em"><img src="${onbImg(img)}" alt=""><b>${n}</b><small>${ofrMes(q)}</small></i>`;
+  const sonho = (x, img, n, v, f) => cd(x, 22.4, 22.5, 6.8, 'sn', `<img src="${onbImg(img)}" alt=""><span><b>${n}</b><em>${v}</em>${ba(f)}</span>`);
+  return `<div class="ofr-pc" aria-hidden="true" data-k="0"><p class="lg">${['O mês inteiro numa tela só', 'Para onde foi cada real', 'Onde pôr o próximo aporte', 'Cada sonho no mês em que chega'].map((t, k) => `<span class="k${k}">${t}</span>`).join('')}</p><i class="ha"></i><div class="nb"><div class="tp"><div class="te"><header><b>cifrão</b><i class="bu">${icn('lupa')}</i><span><i></i><i></i><em></em></span></header>
     <nav><u></u>${OFR_PC_MENU.map(([ic, n]) => `<span>${icn(ic)}<small>${n}</small></span>`).join('')}</nav>
-    <div class="fo"><div class="tt">${[['Você tem', r(N.patr)], [`Entraram ${r(renda)}`, `Sobraram ${r(N.ap)}`], ['Para onde foi', 'Casa levou 45%'], ['O seu caminho', `${esc(N.q[2])}, com data`]].map(([a, b], k) => `<p class="k${k}"><small>${a}</small><strong>${b}</strong></p>`).join('')}</div>
-      <div class="ct"><svg viewBox="0 0 480 244" preserveAspectRatio="xMidYMid slice"><defs><pattern id="ofr-pc-p" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="1.7" fill="#fff"/></pattern><linearGradient id="ofr-pc-g" x1="0" y1="0" x2="0" y2="1"><stop offset=".25" stop-color="#1a35f4" stop-opacity="0"/><stop offset="1" stop-color="#1629ea"/></linearGradient></defs>
-        <g class="ma"><path class="ar"/><rect width="480" height="244" fill="url(#ofr-pc-g)"/></g><g class="rio">${OFR_PC_RIO.map(faixa).join('')}</g><g class="bo">${OFR_PC_BOLHAS.map(([, x, y, g, o], i) => `<circle style="--i:${i};--o:${o}" cx="${x}" cy="${y}" r="${g}"/>`).join('')}</g><path class="br"/><path class="li"/></svg>
-        <div class="ro">${OFR_PC_RIO.map(([n, , , y]) => `<span style="top:${(y / 2.44).toFixed(1)}%">${n}</span>`).join('')}<span class="sobra" style="top:82.8%">Sobra</span></div>
-        <div class="bi">${OFR_PC_BOLHAS.map(([ic, x, y], i) => `<i style="--i:${i};left:${(x / 4.8).toFixed(1)}%;top:${(y / 2.44).toFixed(1)}%">${basCatIc(ic)}</i>`).join('')}<b style="left:49.2%;top:50%">${icn('casa')}45%</b></div>
-        <div class="po"><i style="left:32%;top:75%"><img src="${onbImg(casa)}" alt=""></i><i class="g" style="left:76%;top:49%"><img src="${onbImg(N.q[1])}" alt=""></i></div><i class="fi"></i></div></div>
+    <div class="fo">
+      ${pg(0, `${R(N.ap)} livres para investir`, '<i class="bt"></i>', cd(30.9, 5.2, 15.4, 16, 'ob', `<svg viewBox="0 0 120 104"><path d="M26 92a48 48 0 1 1 68 0"/><path class="p" d="M26 92a48 48 0 1 1 68 0"/></svg><img src="${onbImg(N.q[1])}" alt=""><b>46%</b><small>${eu}</small>`)
+        + cd(0, 22.4, 46.3, 6.4, 'kp', [['Poupança', `${Math.round(N.ap / (N.lim + N.ap) * 100)}%`], ['Limite do mês', '62%', 62], ['Meta de aportes', '80%', 80], ['Proventos', 'R$ 148']].map(([a, b, f]) => `<span><small>${a}</small><b>${b}</b>${f ? ba(f) : ''}</span>`).join('')) + cd(0, 30, 22.5, 8, '', '') + cd(23.8, 30, 22.5, 8, '', ''))}
+      ${pg(1, 'Gastos', '<i class="bt az">+ Novo gasto</i>', cd(0, 5.2, 22.5, 18, 'bo', `<small>Para onde foi</small>${OFR_PC_BOLHAS.map(([n, x, t, d, c], i) => `<i class="${c ? 'c' : ''}" style="--i:${i};left:${x}em;top:${t}em;width:${d}em;height:${d}em">${basCatIc(n)}</i>`).join('')}`)
+        + cd(23.8, 5.2, 22.5, 18, 'co', `<small>Contas do mês</small>${[['Aluguel', 1.4, 4, 8, 12.6, 1], ['Luz', 10, 4, 5.3, 6, 1], ['Água', 15.9, 4, 5.2, 6, 1], ['Academia', 10, 10.6, 11.1, 6]].map(([n, x, t, w, h, ok], i) => `<i class="${ok ? 'ok' : ''}" style="--i:${i};left:${x}em;top:${t}em;width:${w}em;height:${h}em"><u></u><b>${n}</b></i>`).join('')}`)
+        + cd(0, 24.4, 22.5, 9, 'an', [72, 40, 88].map((f) => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="p" cx="20" cy="20" r="16" stroke-dasharray="${f} 101"/></svg>`).join('')) + cd(23.8, 24.4, 22.5, 9, 'ca', Array.from({ length: 14 }, (_, i) => `<i style="--o:${[.2, .5, 0, .8, .3, 0, .6, .15, .9, .4, 0, .55, .25, .7][i]}"></i>`).join('')))}
+      ${pg(2, 'Carteira', '<i class="bt"></i>', cd(17.7, 5.2, 28.6, 13.6, 'iv', `<small>Onde investir <b>${R(N.ap)}</b></small><span>${I.map(([n, f, v], k) => `<i style="--i:${k};flex:${Math.max(.36, f)}"><em>${k === 2 ? 'Fundos' : n}</em><b>R$ ${v}</b></i>`).join('')}</span>`) + cd(17.7, 20, 28.6, 13, 'pv', `<small>Proventos</small><span>${[30, 44, 38, 58, 50, 72, 64, 100].map((h, i) => `<i style="--i:${i};height:${h}%"></i>`).join('')}</span>`))}
+      ${pg(3, 'Sonhos', '<i class="bt az">+ Novo sonho</i>', sonho(0, oi, on, 'No ritmo', 72) + sonho(23.8, N.q[1], eu, 'No ritmo', 46))}
+      <div class="ct"><svg width="0" height="0"><defs><pattern id="ofr-pc-p" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.500" cy="4.500" r="1.200" fill="#fff"/></pattern></defs></svg>
+        <div class="h k0"><small>Patrimônio</small><strong>${R(N.patr)}</strong><svg viewBox="0 0 296 160"><path class="ar" d="M0 134C70 126 96 98 146 90S226 62 268 40V160H0Z"/><path class="li" d="M0 134C70 126 96 98 146 90S226 62 268 40"/></svg><i class="fi"></i></div>
+        <div class="h k1">${icn('casa')}<b>Casa</b><small>45%</small></div>
+        <div class="h k2"><svg viewBox="0 0 120 120">${I.map(([, f], k) => { const d = I.slice(0, k).reduce((a, q) => a + q[1], 0); return `<circle class="a${k}" cx="60" cy="60" r="42" stroke-dasharray="${(f * C - 5).toFixed(1)} ${C}" stroke-dashoffset="${(-d * C).toFixed(1)}"/>`; }).join('')}</svg><small>Total hoje</small><strong>${R(N.patr)}</strong>${I.map(([n, f], k) => `<p class="a${k}"><i></i>${k === 2 ? 'Fundos' : n}<b>${Math.round(f * 100)}%</b></p>`).join('')}</div>
+        <div class="h k3"><small>O seu caminho</small><strong>${eu} chega em ${ofrMes(24)}</strong><svg viewBox="0 0 463 160"><path class="ar" d="M${cam}V160H0Z"/><path class="li" d="M${cam}"/></svg>${so(150, oi, on, 8)}${so(384, N.q[1], eu, 24, 1)}</div></div></div>
     <svg class="cu" viewBox="0 0 24 24"><path d="M5 3l14 8.500-6.200 1.300-3.300 5.700Z"/></svg><i class="rf"></i></div></div><div class="bs"><i class="te2"></i><i class="tr"></i></div></div></div>`;
 }
-// o passeio: 3,6 s em cada momento e 1,2 s para a linha virar a próxima forma. O resto (menu, câmera, textos) segue o data-k pelo CSS
+// o passeio: a seta escolhe a aba e o data-k leva o resto (menu, câmera, quadros) pelo CSS. Só anda à vista
 function ofrPcLiga(pc) {
-  if (!pc || pc.dataset.on) return; pc.dataset.on = 1; const li = pc.querySelector('.li'), br = pc.querySelector('.br'), ar = pc.querySelector('.ar'), nav = pc.querySelector('nav'), cu = pc.querySelector('.cu'), PARA = 3600, MUDA = 1200; let k = 0, t = -900, ant = 0, visto = false, anda = false, ult = '';
-  const poe = (a, b, m) => { // m: 0 = forma a, 1 = forma b
-    const A = OFR_PC_LINHA[a], B = OFR_PC_LINHA[b], L = [], g = OFR_PC_GROSSO[a] + (OFR_PC_GROSSO[b] - OFR_PC_GROSSO[a]) * ofrPcSuave(m);
-    for (let i = 0; i < OFR_PC_N; i++) { const u = i / (OFR_PC_N - 1), p = ofrPcSuave(Math.max(0, Math.min(1, m * 1.35 - u * .35))), x = A(u), y = B(u); L.push(`${(x[0] + (y[0] - x[0]) * p).toFixed(1)} ${(x[1] + (y[1] - x[1]) * p).toFixed(1)}`); }
-    const d = `M${L.join('L')}`; if (d === ult) return; ult = d; li.setAttribute('d', d); br.setAttribute('d', d); ar.setAttribute('d', `${d}V244H-6Z`); li.style.strokeWidth = g.toFixed(1); br.style.strokeWidth = (g + 13).toFixed(1); };
-  const vai = (n) => { k = n; pc.dataset.k = n; nav.style.setProperty('--m', OFR_PC_CENAS[n]); nav.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i === OFR_PC_CENAS[n])); };
-  poe(0, 0, 0); vai(0); if (onbCalmo()) return void pc.classList.add('foi', 'calmo');
-  const q = (n) => { if (!pc.isConnected) return void olho.disconnect(); if (!visto || document.hidden) { anda = false; ant = 0; return; } t += ant ? Math.min(250, n - ant) : 0; ant = n;
-    if (t > PARA) { const m = (t - PARA) / MUDA, b = (k + 1) % 4; if (!cu.classList.contains('to') && OFR_PC_CENAS[b] !== OFR_PC_CENAS[k]) { cu.style.setProperty('--m', OFR_PC_CENAS[b]); cu.classList.add('to'); } if (m >= .12 && pc.dataset.k !== String(b)) { const era = k; vai(b); k = era; } if (m >= 1) { cu.classList.remove('to'); k = b; t = 0; poe(b, b, 0); } else poe(k, b, Math.max(0, (m - .12) / .88)); }
-    requestAnimationFrame(q); };
-  const olho = new IntersectionObserver((L) => { visto = L[L.length - 1].isIntersecting; if (visto) { pc.classList.add('foi'); if (!anda) { anda = true; requestAnimationFrame(q); } } }, { threshold: .25 }); olho.observe(pc);
+  if (!pc || pc.dataset.on) return; pc.dataset.on = 1; const nav = pc.querySelector('nav'), cu = pc.querySelector('.cu'), PASSO = 200, VAI = 400; let k = 0, t = 0, visto = false;
+  const vai = (n) => { k = n; pc.dataset.k = n; nav.style.setProperty('--m', n); nav.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i === n)); };
+  vai(0); if (onbCalmo()) return void pc.classList.add('foi', 'calmo'); cu.addEventListener('animationend', () => cu.classList.remove('to'));
+  const olho = new IntersectionObserver((L) => { visto = L[L.length - 1].isIntersecting; if (visto) pc.classList.add('foi'); }, { threshold: .25 }); olho.observe(pc);
+  const rel = setInterval(() => { if (!pc.isConnected) { clearInterval(rel); return olho.disconnect(); } if (!visto || document.hidden) return; t += PASSO; const fim = OFR_PC_TEMPO[k]; if (t === fim - VAI) { cu.style.setProperty('--m', (k + 1) % 4); cu.classList.add('to'); } if (t >= fim) { t = 0; vai((k + 1) % 4); } }, PASSO);
 }
 
 /* ---------- a tela ---------- */
@@ -182,7 +182,7 @@ function ofrPoe(host, fim) {
   const legal = `<nav class="ofr-lg" aria-label="Mais opções"><button type="button" data-f="restaura">Restaurar compra</button><button type="button" data-f="termos">Termos</button><button type="button" data-f="termos">Privacidade</button></nav>`; let cel = null;
   const d = document.createElement('div'); d.className = 'ofr'; d.innerHTML = `<div class="ofr-rola"><section class="ofr-palco" aria-label="O que o Cifrão faz por você"><header class="ofr-topo"><button type="button" class="ofr-x" data-f="gratis" aria-label="Fechar">${icn('x')}</button><div class="ofr-pts" role="tablist" aria-label="Cenas"></div><button type="button" data-f="conta" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.200" r="4"/><path d="M4.500 19.400c0-3.700 3.300-6 7.500-6s7.500 2.300 7.500 6v.6h-15z"/></svg></button></header><h2 class="ofr-leg" aria-live="polite"></h2><div class="ofr-pal"></div></section>
     <section class="ofr-gn"><span class="ofr-tag"></span><h3></h3><ul></ul></section>
-    <button type="button" class="ofr-cx" data-v="investidor"><span class="ofr-so">${OFR_CAD}<span></span></span><b>No computador também</b><small></small>${ofrPc()}</button>
+    <button type="button" class="ofr-cx" data-v="investidor"><span class="ofr-so">${OFR_CAD}<span></span></span><b>No computador também</b>${ofrPc()}</button>
     ${legal}<p class="ofr-ex">Os valores das cenas são exemplos.</p></div>
     <section class="ofr-folha" aria-label="Escolha o seu plano"><div class="ofr-seg" role="radiogroup" aria-label="Plano"><i aria-hidden="true" data-lente-fora></i>${OFR_PLANOS.map((id) => `<button type="button" role="radio" data-v="${id}">${esc(nomePlano(id))}</button>`).join('')}</div>
       <div class="ofr-per" role="radiogroup" aria-label="Pagamento"><button type="button" role="radio" data-p="0"><span>Mensal</span><b></b></button><button type="button" role="radio" data-p="1"><span>Anual <em>2 meses grátis</em></span><b></b></button></div>
@@ -204,8 +204,8 @@ function ofrPoe(host, fim) {
     const desce = paga && ofrRank(id) < ofrRank(paga); q('.ofr-ok span').textContent = id === paga ? 'Este já é o seu plano' : desce ? `Mudar para o ${nome}` : tt ? `Começar ${CFG.testeDias} dias grátis` : `Assinar ${id === 'completo' ? 'a' : 'o'} ${nome}`;
     q('.ofr-n').textContent = id === paga ? 'Tudo isto já está aberto para você.' : tt ? (naLoja() ? `Depois, ${R$(precoAnual(id))} por ano. Cancele antes e não paga.` : `Depois, ${R$(precoAnual(id))} por ano, se quiser.`) : an ? `${R$(precoAnual(id))} por ano, num pagamento só.` : `${R$(precoPlano(id))} por mês. Cancele quando quiser.`;
     q('.ofr-tag').textContent = id === paga ? 'O seu plano de hoje' : desce ? 'O que continua com você' : tt ? `${CFG.testeDias} dias grátis para testar tudo` : id === 'completo' ? `O Cifrão e o ${primeiroNome()}` : 'O que você destrava';
-    const cx = q('.ofr-cx'), tem = ofrRank(id) >= ofrRank('investidor'); cx.classList.toggle('preso', !tem); cx.querySelector(':scope > small').textContent = tem ? 'A mesma conta, em tela inteira.' : 'Seu dinheiro em tela inteira.'; q('.ofr-so > span').textContent = tem ? `Incluso ${id === 'completo' ? 'na' : 'no'} ${nome}` : `A partir do ${nomePlano('investidor')}`;
-    if (novo) { q('.ofr-pts').innerHTML = lista().map((k) => `<button type="button" role="tab" data-aba="${k}" aria-label="${esc(ofrTit(k))}"><i><u></u></i></button>`).join(''); q('.ofr-gn h3').textContent = ofrGanhosTit(id); q('.ofr-gn ul').innerHTML = ofrGanhos(id) + ofrMais(id); ve(); }
+    const cx = q('.ofr-cx'), tem = ofrRank(id) >= ofrRank('investidor'); cx.classList.toggle('preso', !tem); q('.ofr-so > span').textContent = tem ? `Incluso ${id === 'completo' ? 'na' : 'no'} ${nome}` : `A partir do ${nomePlano('investidor')}`;
+    if (novo) { q('.ofr-pts').innerHTML = lista().map((k) => `<button type="button" role="tab" data-aba="${k}" aria-label="${esc(ofrTit(k))}"><i><u></u></i></button>`).join(''); q('.ofr-gn h3').textContent = ofrGanhosTit(id); q('.ofr-gn ul').innerHTML = ofrGanhos(id); ve(); }
     if (dela && antes !== id) { mexeu = 1; onbSom(abriu ? 'cadeado' : 'cor'); onbVibra(8); rola.scrollTo({ top: 0, behavior: onbCalmo() ? 'auto' : 'smooth' }); vai('planos'); } else if (dela) vai('planos', true); else if (novo && aba) vai(aba);
   };
   setTimeout(ofrLente, 900, q('.ofr-seg'));

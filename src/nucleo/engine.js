@@ -1569,6 +1569,22 @@
     if (F.length >= 6) { const a = md(F.slice(0, 3)), b = md(F.slice(-3)); if (a - b >= a * .05) o.economia = r2(a - b); }
     o.meses = vivos.size; o.investido = r2(Math.max(0, o.investido)); o.proventos = r2(o.proventos); return o;
   }
+  // o que vale pedir ao consultor, tirado só dos números da pessoa (até 3, o mais urgente primeiro). areas: [{ area, valores[12] }] = gasto por mês
+  function sugestoesPedido(o) {
+    const L = [], m = o.mes, livre = +o.livre || 0; if (livre >= 100) L.push({ id: 'livre', v: r2(livre) });
+    if (o.aderencia != null && o.aderencia < 0.9) L.push({ id: 'plano', pct: Math.round(o.aderencia * 100) });
+    const sobe = (o.areas || []).map((a) => { const ant = [m - 1, m - 2, m - 3].filter((k) => k >= 0 && a.valores[k] > 0.5).map((k) => a.valores[k]); if (ant.length < 2) return null; // com um mês só não dá para dizer que subiu
+      const md = sum(ant) / ant.length, v = +a.valores[m] || 0; return v - md >= 100 && v >= md * 1.25 ? { id: 'area', area: a.area, v: r2(v), pct: Math.round((v / md - 1) * 100), mais: v - md, valores: ant.reverse().concat(v) } : null; }).filter(Boolean).sort((a, b) => b.mais - a.mais)[0];
+    if (sobe) L.push(sobe); const R = o.reserva; if (R && R.cobertos != null && R.cobertos < R.meses - 0.05) L.push({ id: 'reserva', cobertos: Math.floor(R.cobertos * 10) / 10, meses: R.meses });
+    return L.slice(0, 3);
+  }
+  // os pedidos vão como recado comum: a primeira linha diz o que é ("Pedido de análise: assunto") e o resto é o texto. Respondido = o consultor escreveu depois
+  const PEDIDO = 'Pedido de análise: ';
+  const lerPedido = (t) => { const x = String(t || ''); if (!x.startsWith(PEDIDO)) return null; const i = x.indexOf('\n'); return { assunto: x.slice(PEDIDO.length, i < 0 ? undefined : i).trim(), texto: i < 0 ? '' : x.slice(i + 1).trim() }; };
+  function pedidos(msgs) {
+    const L = (msgs || []).slice().sort((a, b) => Date.parse(a.criado_em) - Date.parse(b.criado_em));
+    return L.map((m, i) => { const p = m.de === 'cliente' && lerPedido(m.texto); if (!p) return null; const r = L.slice(i + 1).find((x) => x.de === 'assessor'); return Object.assign(p, { id: m.id, em: m.criado_em, resposta: r || null }); }).filter(Boolean).reverse();
+  }
   // clientes que escreveram e ainda não tiveram resposta: o que espera há mais tempo primeiro. desde = a primeira mensagem sem resposta; texto e fim = a última
   function semResposta(msgs) {
     const por = new Map(); (msgs || []).slice().sort((a, b) => Date.parse(a.criado_em) - Date.parse(b.criado_em)).forEach((m) => {
@@ -1659,7 +1675,7 @@
     const prox = contas.find((c) => c.p < 1) || null; return { contas, pagas: contas.filter((c) => c.p >= 1).length, prox, falta: prox ? r2(prox.valor * (1 - Math.min(1, (contas.filter((c) => c.p >= 1).reduce((t, c) => t - c.valor, +o.mes || 0)) / prox.valor))) : 0 };
   }
 
-  const api = { metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { sugestoesPedido, PEDIDO, lerPedido, pedidos, metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

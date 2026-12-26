@@ -1,6 +1,6 @@
 /* Assessoria: a página do cliente com o consultor (plano Assessoria e o próprio consultor), refeita em 25/12/2026.
    Ordem: o Nathan falando com ela (a última mensagem dele, com o aro do plano em volta), quanto pôr em cada tipo este mês, a carteira
-   de hoje caminhando até o plano, os relatórios como capas e a conversa marcada. Sem estratégia ainda: o que falta ela fazer para ele montar.
+   de hoje caminhando até o plano, a pasta com as entregas, o pedido de análise e a conversa marcada. Sem estratégia ainda: o que falta ela fazer para ele montar.
    As contas saem de E.analiseCarteira com os alvos que ELE gravou (S.recomendacao): nada aqui inventa recomendação. Carrega antes de app.js. */
 const I_ASS = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M6 7.4l-.6 0-.6 .2-.5 .2-.5 .3-.5 .4-.4 .5-.3 .5-.2 .5-.2 .6 0 .6 0 6.4 0 .6 .2 .6 .2 .5 .3 .5 .4 .5 .5 .4 .5 .3 .5 .2 .6 .2 .6 0 12 0 .6 0 .6-.2 .5-.2 .5-.3 .5-.4 .4-.5 .3-.5 .2-.5 .2-.6 0-.6 0-6.4 0-.6-.2-.6-.2-.5-.3-.5-.4-.5-.5-.4-.5-.3-.5-.2-.6-.2-.6 0zM13 12.2l.3 .1 .2 .2 .2 .2 .1 .3 0 1.2-.1 .3-.2 .2-.4 .3-.3 0-1.8 0-.3-.1-.2-.2-.3-.4 0-.3 0-1 .1-.3 .2-.2 .2-.2 .3-.1z"/><path fill-opacity=".42" d="M10.3 2.8l-.3 .1-.7 .3-.2 .3-.4 .6-.3 .6 0 1.6 1.9 0 0-.8 .2-.4 .3-.3 .5-.1 1.6 0 .4 .2 .2 .2 .2 .3 0 .9 1.9 0 0-1.2-.1-.7-.3-.7-.5-.5-.4-.1-.6-.3z"/></g>');
 const basAssPode = () => temRecurso('carteira_recomendada') || !!S.isAdmin;
@@ -33,15 +33,16 @@ function asnPlano() {
 }
 
 /* ---- as peças ---- */
+const ASN_FOTO = 'assets/img/nathan-busto.webp'; let ASN_IMG = null; // a foto já fica na memória antes de a tela abrir: sem ela, a cena começava vazia
 const ASN_R = 128, ASN_V = Math.PI * 2 * ASN_R;
 function asnAro(P) { // o plano dele é o aro em volta da foto
   const L = P ? P.C.filter((c) => c.alvo > 0) : [{ alvo: 100, cor: 'rgba(255,255,255,.5)' }]; let ini = 0;
-  return `<svg class="aro" viewBox="0 0 300 300" aria-hidden="true">${L.map((c, i) => { const w = ASN_V * c.alvo / 100, vao = L.length > 1 ? 15 : 0, h = `<circle cx="150" cy="150" r="${ASN_R}" style="stroke:color-mix(in srgb, ${c.cor} 62%, #fff);--l:${Math.max(.5, w - vao).toFixed(1)};--i:${i}" stroke-dashoffset="${(-ini - vao / 2).toFixed(1)}"/>`; ini += w; return h; }).join('')}</svg>`;
+  return `<svg class="aro" viewBox="0 0 300 300" aria-hidden="true">${L.map((c, i) => { const w = ASN_V * c.alvo / 100, vao = L.length > 1 ? 15 : 0, h = `<circle cx="150" cy="150" r="${ASN_R}" style="--cc:${c.cor};stroke:color-mix(in srgb, ${c.cor} 62%, #fff);--l:${Math.max(.5, w - vao).toFixed(1)};--i:${i}" stroke-dashoffset="${(-ini - vao / 2).toFixed(1)}"/>`; ini += w; return h; }).join('')}<circle class="luz" cx="150" cy="150" r="${ASN_R}"/></svg>`;
 }
 function asnPalco(P) {
   const msgs = S.assMsgs || [], u = msgs.filter((m) => m.de === 'assessor').pop(), novas = assNovas(), curto = esc(primeiroNome()), eu = asnEu();
   const fala = u ? esc(u.texto) : S.assMsgs ? `${eu ? `${esc(eu)}, e` : 'E'}ste é o nosso canal. Escreva quando quiser.` : '';
-  return `<div class="asn-pal">${asnAro(P)}<span class="cif" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><img class="ele" src="assets/img/nathan-busto.webp" alt="" decoding="async">
+  return `<div class="asn-pal">${asnAro(P)}<span class="cif" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><img class="ele" src="${ASN_FOTO}" alt="" decoding="sync">
     <button class="fala${fala ? '' : ' espera'}" ${basIr('ass-chat')}><span class="h"><b>${curto}</b>${u ? `<time>${esc(assQuando(u.criado_em))}</time>` : ''}${novas ? `<i>${novas} ${novas === 1 ? 'nova' : 'novas'}</i>` : ''}</span><span class="t">${fala || '<s></s><s></s><s></s>'}</span></button></div>
     <div class="asn-bt"><button class="ok" ${basIr('ass-chat')}>${icn('balao')}Responder</button><a class="vd" ${asnAgenda()}>${icn('cal')}Marcar conversa</a></div>`;
 }
@@ -71,24 +72,88 @@ function asnFalta() {
     <div class="pt" aria-hidden="true">${T.itens.map((i, k) => `<i class="${i.feito ? 'ok' : ''}" style="--i:${k}">${icn(i.feito ? 'check' : (GUI[i.id] || {}).ic || 'doc')}</i>`).join('')}</div>
     ${n ? '<button class="btn primary bas-cta" data-asn="gui">Continuar</button>' : ''}<button class="btn bas-ass-b2" ${basIr('alvos')}>Definir meus próprios alvos</button></div>`;
 }
+/* ---- a pasta: tudo o que a Assessoria entrega, cada folha no estado de verdade. Folha pronta abre; a que ele ainda não mandou é um molde, e tocar nela já deixa o pedido escrito ---- */
 const asnMesDe = (m) => { const t = E.norm(m.anexo_nome || ''), L = [...Array(12)].map((_, i) => new Date(2026, i, 15).toLocaleDateString('pt-BR', { month: 'long' })); return L.find((x) => t.includes(E.norm(x))) || L[new Date(m.criado_em).getMonth()]; };
-function asnCapas() { // cada relatório é uma capa do papel timbrado
-  const L = (S.assMsgs || []).filter((m) => m.anexo).slice().reverse(), cap = (at, t, s, novo) => `<button class="capa${novo ? ' novo' : ''}" ${at}><span class="lg" aria-hidden="true">${logoMarca()}</span><b>${esc(t)}</b><small>${esc(s)}</small>${novo ? `<i aria-hidden="true">${icn('doc_baixa')}</i>` : CFG.fotoRosto ? `<img src="${esc(CFG.fotoRosto)}" alt="">` : ''}</button>`;
-  return `<div class="asn-cps">${cap('data-act="ass-relatorio"', 'Agora', 'Gerar o meu em PDF', true)}${L.map((m) => { const n = asnMesDe(m); return cap(`data-act="ass-anexo" data-id="${esc(m.id)}"`, n[0].toUpperCase() + n.slice(1), `Do ${primeiroNome()}, ${assQuando(m.criado_em)}`); }).join('')}</div>`;
+function asnFolhas(P) { // [pronta, título, estado, desenho, atributos, id, nome curto]: as prontas vêm antes
+  const nat = primeiroNome(), F = [], an = (S.assMsgs || []).filter((m) => m.anexo).slice(-3).reverse(), invest = (() => { try { return cartModel().items.length; } catch (e) { return 0; } })(), H = (histDados().anos || []).find((l) => l.ano === NOW_Y && l.preenchido), falta = `O ${nat} ainda não enviou`, mes = MES_LONGO[NOW_M], M = (t) => t[0].toUpperCase() + t.slice(1), pd = (a) => E.pedidos(S.assMsgs).some((p) => !p.resposta && p.assunto === a), vazia = (a, k) => (pd(a) ? ['Pedido enviado', basIr('ass-chat')] : [falta, `data-asn-pede="${k}"`]), [cs, ca] = vazia('Carteira recomendada', 'carteira'), [rs, ra] = vazia(`Relatório de ${mes}`, 'relatorio');
+  an.forEach((m) => F.push([1, `Relatório de ${asnMesDe(m)}`, `Do ${nat}, ${assQuando(m.criado_em)}`, 'linha', `data-act="ass-anexo" data-id="${esc(m.id)}"`, `r${m.id}`, M(asnMesDe(m))]));
+  F.push(H ? [1, 'O seu ano, até aqui', 'Pronto para abrir', 'ano', basIr('ano-hist', { id: NOW_Y }), 'ano', 'O seu ano'] : [0, 'O seu ano, até aqui', 'Falta anotar o primeiro mês', 'ano', 'data-asn="gui"', 'ano', 'O seu ano']);
+  F.push(invest ? [1, 'Investimentos de hoje', 'Gerar em PDF', 'pdf', 'data-act="ass-relatorio"', 'pdf', 'PDF de hoje'] : [0, 'Investimentos de hoje', 'Falta cadastrar o primeiro', 'pdf', basIr('aporte'), 'pdf', 'PDF de hoje']);
+  F.push(P ? [1, 'Carteira recomendada', `Do ${nat}${P.em ? `, ${assQuando(P.em)}` : ''}`, 'anel', 'data-asn="cam"', 'cart', 'Carteira'] : [0, 'Carteira recomendada', cs, 'anel', ca, 'cart', 'Carteira']);
+  if (!an.length) F.push([0, `Relatório de ${mes}`, rs, 'linha', ra, 'rel', M(mes)]); return F.sort((x, y) => y[0] - x[0]);
+}
+// "Na mesa": uma capa grande por entrega; as fichas embaixo trocam a capa. A que o Nathan ainda não enviou fica apagada e leva ao pedido pronto
+const ASN_ARTE = { ano: () => bvCif('cifrao', '#FFFFFF'), pdf: () => bvCif('moeda', '#FFFFFF'), linha: () => '<svg viewBox="0 0 60 44"><path d="M4 38C18 36 23 24 32 22S46 12 56 5"/></svg>',
+  anel: () => '<svg viewBox="0 0 44 44"><g transform="rotate(-90 22 22)"><circle cx="22" cy="22" r="15" stroke-dasharray="52 95"/><circle cx="22" cy="22" r="15" stroke-dasharray="20 95" stroke-dashoffset="-58" opacity=".62"/><circle cx="22" cy="22" r="15" stroke-dasharray="9 95" stroke-dashoffset="-82" opacity=".34"/></g></svg>' };
+const asnMesaK = (F) => { const k = F.findIndex((f) => f[5] === S.asnMesa); return k < 0 ? 0 : k; };
+function asnCapa(F, k) {
+  const [ok, t, sub, a, at] = F[k], pede = /asn-pede/.test(at);
+  return `<button type="button" class="cp ${a}${ok ? '' : ' mo'}" ${at}>${logoMarca()}<span class="asn-ar" aria-hidden="true">${ASN_ARTE[a]()}</span><span class="t"><b>${esc(t)}</b><small>${esc(sub)}</small>${pede ? '<em>Pedir</em>' : ''}</span></button>`;
+}
+function asnMesa(P) {
+  const F = asnFolhas(P), k = asnMesaK(F);
+  return `<div class="asn-ms"><div class="pi">${asnCapa(F, k)}</div><div class="fi" role="group" aria-label="O que está na mesa">${F.map((f, i) => `<button type="button" class="${f[0] ? '' : 'mo'}" data-asn-ms="${esc(f[5])}" aria-pressed="${i === k}">${esc(f[6])}</button>`).join('')}</div></div>`;
+}
+function asnMesaVai(id, lado) {
+  const c = document.querySelector('#view .asn-ms'), F = c && asnFolhas(asnPlano()), de = c && asnMesaK(F); if (!c) return; S.asnMesa = id; const k = asnMesaK(F); if (k === de) return;
+  c.querySelectorAll('.fi button').forEach((b, i) => { b.setAttribute('aria-pressed', i === k); if (i === k) b.parentNode.scrollTo({ left: b.offsetLeft - 60, behavior: onbCalmo() ? 'auto' : 'smooth' }); });
+  const pi = c.querySelector('.pi'), velha = pi.lastElementChild, d = lado || (k > de ? 1 : -1); pi.querySelectorAll('.sai').forEach((x) => x.remove()); pi.insertAdjacentHTML('afterbegin', asnCapa(F, k)); const nova = pi.firstElementChild; if (typeof Cifrao !== 'undefined' && Cifrao.liga) Cifrao.liga(nova);
+  if (onbCalmo()) return velha.remove(); velha.classList.add('sai'); velha.animate([{ transform: 'none', opacity: 1 }, { transform: `translateX(${-d * 108}%) rotate(${-d * 7}deg)`, opacity: 1, offset: .9 }, { transform: `translateX(${-d * 112}%) rotate(${-d * 7}deg)`, opacity: 0 }], { duration: 420, easing: 'cubic-bezier(.5, 0, .7, .4)', fill: 'forwards' }).finished.then(() => velha.remove(), () => {});
+  nova.animate([{ transform: 'translateY(-17px) scale(.93)', filter: 'brightness(.5)' }, { transform: 'none', filter: 'none' }], { duration: 620, easing: 'cubic-bezier(.2, 1.25, .3, 1)' });
+}
+/* ---- o pedido: sai dos números dela (E.sugestoesPedido) e vai como recado comum, com o dado junto; em Clientes ele aparece em "Esperando você" ---- */
+const asnR$ = (v) => `R$ ${nf0(v)}`; // o recado leva o número de verdade; na tela, com o olho fechado, passa por brl0
+function asnSugestoes(P) {
+  if (!S.plan || !S.C) return []; const c = planCtx().carry, m = NOW_M, por = {}; if (S.year === NOW_Y) for (let k = Math.max(0, m - 3); k <= m; k++) { const g = E.gastosAreaMes(S.plan, c, k); Object.keys(g).forEach((a) => { (por[a] = por[a] || Array(12).fill(0))[k] = g[a]; }); }
+  return E.sugestoesPedido({ mes: m, livre: S.year === NOW_Y ? E.disponivelAporte({ C: S.C, mes: m, ate: m, metaMes: S.C.metaAporteMes }).disponivel : 0, aderencia: P ? P.K.aderencia : null, areas: Object.keys(por).map((area) => ({ area, valores: por[area] })), reserva: E.metaReserva({ C: S.C, varia: !!S.profile.rendaVaria, patrimonio: S.C.patrimonio[m], hoje: { ano: NOW_Y, mes: m } }) });
+}
+// cada pedido: [título, assunto, texto com o dado entre ⟦ ⟧, pergunta curta]. d = como escrever o dinheiro
+function asnTextos(P, d) {
+  const mes = MES_LONGO[NOW_M], n1 = (v) => v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }), nat = primeiroNome(), T = {};
+  asnSugestoes(P).forEach((x) => { T[x.id] = { livre: () => [`${d(x.v)} parados`, `${d(x.v)} livres em ${mes}`, `${nat}, sobraram ⟦${d(x.v)}⟧ em ${mes} e eu ainda não investi. Onde ponho?`, 'Onde ponho este dinheiro?'], plano: () => [`Carteira ${x.pct}% no plano`, `Carteira ${x.pct}% no plano`, `${nat}, a minha carteira está ⟦${x.pct}%⟧ no plano que você montou. O que eu ajusto primeiro?`, 'O que eu ajusto primeiro?'],
+    area: () => [`${x.area} subiu ${x.pct}%`, `${x.area} subiu ${x.pct}%`, `${nat}, ${x.area} subiu ⟦${x.pct}%⟧ em ${mes} e já soma ⟦${d(x.v)}⟧. Isso atrapalha o meu plano?`, 'Isso atrapalha o meu plano?'], reserva: () => [`Reserva para ${n1(x.cobertos)} ${x.cobertos >= 2 ? 'meses' : 'mês'}`, `Reserva cobre ${n1(x.cobertos)} de ${x.meses} meses`, `${nat}, a minha reserva cobre ⟦${n1(x.cobertos)} de ${x.meses} meses⟧. Está bom para mim ou é melhor completar antes de investir?`, 'Está bom para mim?'] }[x.id](); });
+  if (S.asnPed === 'carteira') T.carteira = ['Carteira recomendada', 'Carteira recomendada', `${nat}, pode montar a minha ⟦carteira recomendada⟧?`, 'Pode montar a minha?']; if (S.asnPed === 'relatorio') T.relatorio = [`Relatório de ${mes}`, `Relatório de ${mes}`, `${nat}, pode me mandar o ⟦relatório de ${mes}⟧?`, 'Pode me mandar?']; return T;
+}
+// o desenho de cada pedido usa os números dela
+const ASN_PIC = { livre: () => bvCif('moeda', '#FFFFFF'), reserva: (x) => asnAnel(x.cobertos / x.meses), plano: (x) => asnAnel(x.pct / 100), carteira: () => ASN_ARTE.anel(), relatorio: () => ASN_ARTE.linha(), outra: () => icn('balao'),
+  area: (x) => { const v = x.valores || [], mx = Math.max(...v, 1); return `<span class="ba">${v.map((n) => `<u style="height:${Math.max(16, n / mx * 100).toFixed(0)}%"></u>`).join('')}</span>`; } };
+const asnAnel = (p) => `<svg viewBox="0 0 44 44"><circle class="mol" cx="22" cy="22" r="17"/><circle cx="22" cy="22" r="17" pathLength="100" stroke-dasharray="${Math.max(3, Math.min(1, p) * 100).toFixed(0)} 100" transform="rotate(-90 22 22)"/></svg>`;
+function asnPede(P) { // cada linha é uma pergunta pronta; tocar abre o recado para conferir antes de enviar
+  const nat = esc(primeiroNome()); if (S.assOk === false && Store.mode === 'cloud') return ''; const PD = E.pedidos(S.assMsgs), espera = PD.filter((p) => !p.resposta).map((p) => p.assunto), T = asnTextos(P, brl0), R = asnTextos(P, asnR$), X = {}; asnSugestoes(P).forEach((x) => { X[x.id] = x; });
+  Object.keys(T).forEach((k) => { if (espera.includes(R[k][1])) delete T[k]; }); // já pedido e ainda sem resposta: não repete
+  const vem = ['carteira', 'relatorio'], ids = Object.keys(T).sort((a, b) => vem.includes(b) - vem.includes(a)), u = PD[0], marca = (t) => esc(t).replace(/⟦(.+?)⟧/g, '<b>$1</b>'), L = ids.map((k) => [k, T[k][0], T[k][3], `<p class="tx" data-k="${k}">${marca(T[k][2])}</p>`]).concat([['outra', 'Outra coisa', 'Escreva do seu jeito', `<textarea rows="3" maxlength="1500" placeholder="Escreva o que você quer que o ${nat} olhe" aria-label="O seu pedido"></textarea>`]]);
+  return `<div class="asn-pd">${L.map(([k, t, q, corpo]) => { const ab = S.asnPed === k; return `<div class="li${ab ? ' asn-ab' : ''}"><button type="button" class="ln" data-asn-pede="${k}" aria-expanded="${ab}"><span class="pc ${k}" aria-hidden="true">${ASN_PIC[k](X[k])}</span><span class="n"><b>${esc(t)}</b><small>${esc(q)}</small></span><i aria-hidden="true">${icn('seta_d')}</i></button>${ab ? `<div class="asn-cx">${corpo}<button type="button" class="ok" data-asn-pede="enviar">Enviar ao ${nat}</button></div>` : ''}</div>`; }).join('')}</div>
+    ${u ? `<button type="button" class="asn-es${u.resposta ? ' foi' : ''}" ${basIr('ass-chat')}>${ofrRosto()}<span><b>${u.resposta ? 'Respondido' : 'Pedido enviado'}, ${esc(assQuando(u.resposta ? u.resposta.criado_em : u.em))}</b><small class="a">${esc(S.privado ? u.assunto.replace(/R\$\s?[\d.,]+/g, 'R$ ••••') : u.assunto)}</small><small class="r">${u.resposta ? esc(u.resposta.texto || 'Mandou um arquivo para você.') : 'A resposta aparece aqui e na conversa.'}</small></span></button>` : ''}`;
+}
+// o pedido se refaz sozinho, sem redesenhar a tela; tocar na linha aberta fecha
+function asnPedeRefaz(k, rola) {
+  const c = document.querySelector('#view .asn-pw'); if (!c) return; if (k) S.asnPed = S.asnPed === k && !rola ? '' : k; c.innerHTML = asnPede(asnPlano()); if (typeof Cifrao !== 'undefined' && Cifrao.liga) Cifrao.liga(c); const x = c.querySelector('.asn-cx'); if (!x || !k) return;
+  if (!onbCalmo()) x.animate([{ height: '0px', opacity: 0 }, { height: `${x.offsetHeight}px`, opacity: 1 }], { duration: 380, easing: ONB_CURVA }); setTimeout(() => x.isConnected && x.parentNode.scrollIntoView({ block: rola ? 'center' : 'nearest', behavior: onbCalmo() ? 'auto' : 'smooth' }), rola ? 0 : 390); if (k === 'outra') x.querySelector('textarea').focus({ preventScroll: true });
+}
+async function asnPedeEnvia(b) {
+  const c = b.closest('.asn-cx'), l = c.querySelector('textarea'), p = c.querySelector('.tx'), livre = l && l.value.trim(); if (l && !livre) return l.focus(); const x = p && asnTextos(asnPlano(), asnR$)[p.dataset.k]; if (!l && !x) return asnPedeRefaz();
+  const m = { id: `l${Date.now()}`, de: 'cliente', texto: `${E.PEDIDO}${l ? livre.split('\n')[0].slice(0, 60) + (livre.length > 60 ? '…' : '') : x[1]}\n${l ? livre : x[2].replace(/[⟦⟧]/g, '')}`, criado_em: new Date().toISOString() }; b.disabled = true;
+  try { await Store.enviarMensagem(S.user && S.user.id, m); S.assMsgs = (S.assMsgs || []).concat(m); S.asnPed = ''; basSom('ok'); onbVibra(12); asnPedeRefaz(); const pi = document.querySelector('#view .asn-ms .pi'); if (pi) { const F = asnFolhas(asnPlano()); pi.innerHTML = asnCapa(F, asnMesaK(F)); } const e = document.querySelector('#view .asn-es'); if (e) { e.scrollIntoView({ block: 'nearest', behavior: onbCalmo() ? 'auto' : 'smooth' }); if (!onbCalmo()) e.animate([{ opacity: 0, transform: 'translateY(-26px) scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 620, easing: 'cubic-bezier(.2, 1.3, .3, 1)' }); } }
+  catch (e) { b.disabled = false; toast(e && e.message ? e.message : 'Não foi possível enviar agora. O pedido continua aqui.'); }
 }
 function basTelaAssessoria() {
   assCarregar(); const P = asnPlano(), curto = esc(primeiroNome());
   return `<div class="bas-pg asn"><div class="bas-gt-bg bas-pt-bg asn-bg"><header class="bas-pv2-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><b>Assessoria</b><span class="bas-noite-r">${olhoHtml()}</span></header>${asnPalco(P)}</div>
-    <div class="bas-gt-folha asn-fo">${P ? basSecao('Neste mês', '', asnMes(P)) + basSecao('Até o plano', '', asnCaminho(P)) : basSecao('O seu plano', '', asnFalta())}${basSecao('Relatórios', '', asnCapas())}
+    <div class="bas-gt-folha asn-fo">${P ? basSecao('Neste mês', '', asnMes(P)) + basSecao('Até o plano', '', asnCaminho(P)) : basSecao('O seu plano', '', asnFalta())}${basSecao('Na mesa', '', asnMesa(P))}${(S.assOk === false && Store.mode === 'cloud') ? '' : `${basSecao(`Peça ao ${curto}`, '', '')}<p class="asn-pl keep">Tirado dos seus números. O dado vai junto.</p><div class="asn-pw">${asnPede(P)}</div>`}
       <a class="asn-vej" ${asnAgenda()}><span class="fo" aria-hidden="true">${ofrRosto()}<span class="cif">${bvCif('cifrao', '#FFFFFF')}</span></span><b>Olho no olho<br>é outra conversa.</b><span class="vai">Ver os horários do ${curto}${icn('seta_d')}</span></a></div></div>`;
 }
 // fim do render(): a carteira caminha até o plano na primeira vez que aparece; trocar o estado não redesenha a tela
 function asnSync() {
+  if (!ASN_IMG && S.screen === 'app' && basAssPode()) { ASN_IMG = new Image(); ASN_IMG.src = ASN_FOTO; }
   const d = document.querySelector('#view .asn'); if (!d || d.dataset.vivo) return; d.dataset.vivo = '1'; const c = d.querySelector('.asn-cam');
   const poe = (k) => { const P = asnPlano(); if (!P || !c.isConnected) return; S.asnV = k; c.dataset.e = k; c.querySelectorAll('[data-asn]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.asn === k)); c.querySelectorAll('.fx i').forEach((x, i) => { x.style.flexGrow = Math.max(.01, P.C[i][k]).toFixed(2); });
     c.querySelectorAll(':scope > ul b').forEach((b, i) => { const de = parseFloat(b.textContent) || 0; if (onbCalmo()) b.textContent = asnPc(P.C[i][k]); else bvConta(b, de, P.C[i][k], asnPc); }); };
-  d.addEventListener('click', (e) => { const b = e.target.closest('[data-asn]'); if (!b) return; if (b.dataset.asn === 'gui') return void guiAbrir(); onbVibra(6); basSom('vidrinho', 0, { h: b.dataset.asn === 'alvo' ? .9 : .5 }); poe(b.dataset.asn); });
-  if (S.asnFoi || onbCalmo()) d.classList.add('foi'); else setTimeout(() => { S.asnFoi = true; d.classList.add('foi'); }, 2200); // a entrada toca uma vez por sessão
+  d.addEventListener('click', (e) => { const f = e.target.closest('[data-asn-ms]'); if (f) { onbVibra(6); basSom('vidrinho', 0, { h: .5 }); return void asnMesaVai(f.dataset.asnMs); } const b = e.target.closest('[data-asn-pede]'); if (!b) return; if (b.dataset.asnPede === 'enviar') return void asnPedeEnvia(b); onbVibra(6); basSom('vidrinho', 0, { h: .6 }); asnPedeRefaz(b.dataset.asnPede, !!b.closest('.asn-ms')); });
+  let x0 = null; const ms = d.querySelector('.asn-ms .pi'), fi = d.querySelector('.asn-ms [aria-pressed="true"]'); if (fi) fi.parentNode.scrollLeft = fi.offsetLeft - 60; ms.addEventListener('touchstart', (e) => { x0 = [e.touches[0].clientX, e.touches[0].clientY]; }, { passive: true }); // passar o dedo na capa também troca
+  ms.addEventListener('touchend', (e) => { if (!x0) return; const t = e.changedTouches[0], dx = t.clientX - x0[0]; if (Math.abs(dx) < 46 || Math.abs(dx) < Math.abs(t.clientY - x0[1]) * 1.4) return; if (e.cancelable) e.preventDefault(); const F = asnFolhas(asnPlano()), k = asnMesaK(F) + (dx < 0 ? 1 : -1); if (F[k]) { onbVibra(6); asnMesaVai(F[k][5]); } });
+  d.addEventListener('click', (e) => { const b = e.target.closest('[data-asn]'); if (!b) return; if (b.dataset.asn === 'gui') return void guiAbrir(); if (b.dataset.asn === 'cam') return void (c && c.scrollIntoView({ block: 'center', behavior: onbCalmo() ? 'auto' : 'smooth' })); onbVibra(6); basSom('vidrinho', 0, { h: b.dataset.asn === 'alvo' ? .9 : .5 }); poe(b.dataset.asn); });
+  const ja = S.asnEm ? Date.now() - S.asnEm : 0, DUR = 1900; // a entrada toca uma vez por sessão; se a tela for redesenhada no meio (as mensagens chegam), segue de onde estava
+  if (ja > DUR || onbCalmo()) d.classList.add('foi'); else { d.style.setProperty('--ja', `${ja}ms`); const vai = () => { if (d.classList.contains('pronta')) return; d.classList.add('pronta'); S.asnEm = S.asnEm || Date.now(); setTimeout(() => d.classList.add('foi'), DUR - ja); }; if (ja) vai(); else { ASN_IMG.decode().then(vai, vai); setTimeout(vai, 1500); } }
   if (!c || S.asnAndou || onbCalmo()) return; new IntersectionObserver((L, o) => { if (!L[L.length - 1].isIntersecting) return; o.disconnect(); S.asnAndou = true; setTimeout(() => { if ((S.asnV || 'atual') === 'atual') poe('alvo'); }, 900); }, { threshold: .55 }).observe(c);
 }
 
@@ -98,7 +163,8 @@ function basTelaAssChat() {
   assCarregar(); try { localStorage.setItem('fp:assVisto', String(Date.now())); } catch (e) { /* sem armazenamento */ }
   const curto = primeiroNome(), msgs = S.assMsgs || [], fechado = S.assOk === false && Store.mode === 'cloud', rosto = CFG.fotoRosto || 'assets/img/nathan.jpg';
   const anexo = (m) => (m.anexo ? `<button class="bas-ass-arq" data-act="ass-anexo" data-id="${esc(m.id)}"><span aria-hidden="true">${I_DOC}</span><span><b>${esc(m.anexo_nome || 'Relatório')}</b><small>Toque para abrir</small></span></button>` : '');
-  const bolha = (m, i) => { const ele = m.de === 'assessor', fim = !msgs[i + 1] || msgs[i + 1].de !== m.de; return `<li class="bas-ass-m ${ele ? 'ele' : 'eu'}${fim ? ' fim' : ''}">${ele ? `<img class="bas-ass-mf" src="${esc(rosto)}" alt="" aria-hidden="true">` : ''}<div><p>${esc(m.texto)}</p>${anexo(m)}<time>${esc(assQuando(m.criado_em))}</time></div></li>`; };
+  const pedido = (m) => { const p = E.lerPedido(m.texto); return p ? `<span class="asn-bp"><small>Pedido de análise</small><b>${esc(p.assunto)}</b></span>${p.texto && p.texto !== p.assunto ? `<p>${esc(p.texto)}</p>` : ''}` : `<p>${esc(m.texto)}</p>`; };
+  const bolha = (m, i) => { const ele = m.de === 'assessor', fim = !msgs[i + 1] || msgs[i + 1].de !== m.de; return `<li class="bas-ass-m ${ele ? 'ele' : 'eu'}${fim ? ' fim' : ''}">${ele ? `<img class="bas-ass-mf" src="${esc(rosto)}" alt="" aria-hidden="true">` : ''}<div>${pedido(m)}${anexo(m)}<time>${esc(assQuando(m.criado_em))}</time></div></li>`; };
   return `<div class="bas-pg bas-pg-assc asn-ch"><header class="bas-assc-h"><button class="bell bas-cal-b" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><img src="${esc(rosto)}" alt=""><span><b>${esc(CFG.consultor || curto)}</b><small>${esc(CFG.consultorCargo || 'Consultor de investimentos')}</small></span><a class="bell ag" ${asnAgenda()} aria-label="Marcar conversa">${icn('cal')}</a></header>
     <div class="bas-assc-l">${msgs.length ? `<ul class="bas-ass-l">${msgs.map(bolha).join('')}</ul>` : `<p class="bas-ass-vazio">${S.assMsgs ? `Escreva para o ${esc(curto)}. Ele responde por aqui.` : 'Carregando a conversa…'}</p>`}</div>
     ${fechado ? `<p class="bas-ass-vazio bas-assc-f" style="padding:14px;text-align:center">A conversa com o ${esc(curto)} será liberada em breve.</p>` : `<div class="bas-assc-f"><div class="asn-pr">${ASN_PRONTAS.map((t) => `<button type="button" data-asn-t="${esc(t)}">${esc(t)}</button>`).join('')}</div><div class="bas-ass-f"><textarea id="ass-txt" rows="1" maxlength="2000" placeholder="Escreva para o ${esc(curto)}…" aria-label="Mensagem para o ${esc(curto)}"></textarea><button class="bas-ass-env" data-act="ass-enviar" aria-label="Enviar">${icn('gasto', 'bas-iax-seta')}</button></div></div>`}</div>`;
