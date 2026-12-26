@@ -22,7 +22,7 @@ function trocarIdioma(cod) {
   h.lang = cod === 'pt' ? 'pt-BR' : cod; if (cod === 'ar') h.dir = 'rtl';
   window.trd = (t) => t; // em português, ou enquanto o dicionário não chega
   if (cod === 'pt') return;
-  const V = '20261227a';
+  const V = '20261227b';
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const re = new RegExp('R\\$\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
   const reData = new RegExp('^(em )?(' + MES.join('|') + ') de (\\d{4})$', 'i');
@@ -42,10 +42,10 @@ function trocarIdioma(cod) {
     const t = new Intl.DateTimeFormat(cod, { day: 'numeric', month: nm.length === 3 ? 'short' : 'long', ...(x[4] ? { year: 'numeric' } : {}), ...(w >= 0 ? { weekday: 'short' } : {}) }).format(new Date(a, mi, +x[2])); return w >= 0 ? t[0].toUpperCase() + t.slice(1) : t; };
   const so1 = (w) => w.toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '');
   const busca = (s, prof) => { const so = mesTr(s) || dataTr(s); if (so) return so;
-    // o ponto ou a vírgula depois do número é da frase ("Passou R$ 90. Dá para…"); só se assim não achar vale a chave antiga, que os levava junto
-    const v2 = []; const t2 = D.get(s.replace(re, (m) => { const f = m.match(/[.,]+$/); v2.push(f ? m.slice(0, -f[0].length) : m); return '{' + (v2.length - 1) + '}' + (f ? f[0] : ''); })); if (t2 != null && v2.length) { const o = t2.replace(/\{(\d+)\}/g, (_, i) => valor(v2[+i] || '', 9)); if (o !== s) return o; }
     const vals = []; const k = s.replace(re, (m) => { vals.push(m); return '{' + (vals.length - 1) + '}'; });
     const dt = s.match(reData); if (dt) return `${dt[1] ? { es: 'en ', en: 'in ', fr: 'en ', de: 'im ', it: 'a ' }[cod] || '' : ''}${mesTr(dt[2])}${cod === 'es' ? ' de ' : ' '}${dt[3]}`; // "junho de 2027", "em junho de 2027"
+    // o ponto ou a vírgula depois do número é da frase ("Passou R$ 90. Dá para…"); só se assim não achar vale a chave antiga, que os levava junto
+    const v2 = []; const t2 = D.get(s.replace(re, (m) => { const f = m.match(/[.,]+$/); v2.push(f ? m.slice(0, -f[0].length) : m); return '{' + (v2.length - 1) + '}' + (f ? f[0] : ''); })); if (t2 != null && v2.length) { const o = t2.replace(/\{(\d+)\}/g, (_, i) => valor(v2[+i] || '', 9)); if (o !== s) return o; }
     const tr = D.get(k) || (vals.length && !/\p{L}/u.test(k) ? k : null); if (tr != null) { const o = tr.replace(/\{(\d+)\}/g, (_, i) => valor(vals[+i] || '', 9)); return o === s && tr === k ? null : o; } // "janeiro: R$ 10" não tem palavra: só o mês muda
     if (prof === 8) return null; // só o texto exato
     // duas frases prontas juntas ("Cansou de digitar? Seus bancos entram sozinhos"): cada uma tem a sua tradução
