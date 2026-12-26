@@ -5421,7 +5421,11 @@ body[data-ui="basico"]:has(#tabbar .bas-ins) .bas-pg-ctw > .bas-gt-folha { paddi
 .bas-rol-n.on { opacity: 1; transform: none; filter: none; }
 .bas-rol-n small { font-size: 16px; color: var(--ink-3); } .bas-rol-n b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; } .bas-rol-n em { font-style: normal; font-size: 16px; color: var(--ink-2); }
 /* Gastos -> Seus cartões: os três cartões da pilha voam até a roleta (e voltam), um atrás do outro */
-html[data-vt="ccv"] :is(.bas-gt-c, .bas-rol-i)[style*="--vtn"] { view-transition-name: var(--vtn); }
+html[data-vt="ccv"] :is(.bas-gt-c, .bas-rol-i)[style*="--vtn"], html[data-vt="volta"] .bas-rol-i[style*="--vtn"] { view-transition-name: var(--vtn); }
+/* o da frente sempre por cima; ao voltar de um cartão, ele chega logo depois da página que sai e os de trás em seguida (juntos, um apareceria através do outro) */
+::view-transition-group(bas-ccv0) { z-index: 3; } ::view-transition-group(bas-ccv1), ::view-transition-group(bas-ccv2) { z-index: 1; }
+html[data-vt="volta"]::view-transition-new(bas-ccv0) { animation: 170ms 70ms ease-out both bas-vt-surge; }
+html[data-vt="volta"]::view-transition-new(bas-ccv1), html[data-vt="volta"]::view-transition-new(bas-ccv2) { animation: 180ms 230ms ease-out both bas-vt-some reverse; }
 html[data-vt="ccv"]::view-transition-old(root) { animation: 200ms ease both bas-vt-some; }
 html[data-vt="ccv"]::view-transition-new(root) { animation: 380ms 140ms cubic-bezier(.2, .85, .2, 1) both bas-vt-surge; }
 /* saída: a carteira recua, encolhe e desfoca; Gastos aparece por baixo */

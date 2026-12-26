@@ -2456,7 +2456,10 @@ function basTransicao(dir, fn) {
 const I_ENGRENAGEM = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M19.4 10.1l-.2-.1-.2-.2-.5-1.2 0-.3 .1-.3 1-1.4 .1-.3 0-.2-.2-.3-1.3-1.3-.3-.2-.4 .1-1.6 1.1-.4 0-1.3-.5-.2-.2-.2-.3-.3-1.7-.1-.2-.1-.2-.4-.1-1.9 0-.3 .2-.2 .3-.4 1.8-.2 .3-1.3 .6-.3 0-.3-.1-1.4-1-.2-.1-.3 0-.3 .2-1.3 1.3-.2 .3 .1 .4 1.1 1.6 0 .4-.5 1.3-.2 .2-.3 .2-1.7 .3-.2 .1-.2 .1-.1 .4 0 1.9 .2 .3 .3 .2 1.8 .4 .3 .2 .6 1.3 0 .3-.1 .3-1 1.4-.1 .2 0 .3 .2 .3 1.3 1.3 .3 .2 .4-.1 1.6-1.1 .4 0 1.3 .5 .2 .2 .2 .3 .3 1.7 .1 .2 .1 .2 .4 .1 1.9 0 .3-.2 .2-.3 .4-1.8 .2-.3 1.3-.6 .3 0 .3 .1 1.4 1 .3 .1 .2 0 .3-.2 1.4-1.4 .1-.3-.1-.4-1.1-1.5 0-.4 .5-1.3 .2-.2 .3-.2 1.7-.3 .3-.2 .2-.4 0-1.8-.1-.4-.3-.2zM15.4 12.5l-.2 .6-.2 .4-.2 .5-.4 .4-.4 .4-.5 .2-.4 .2-.6 .2-.5 0-.5 0-.6-.2-.4-.2-.5-.2-.4-.4-.4-.4-.2-.5-.2-.4-.2-.6 0-.5 0-.5 .2-.6 .2-.4 .2-.5 .4-.4 .4-.4 .5-.2 .4-.2 .6-.2 .5 0 .5 0 .6 .2 .4 .2 .5 .2 .4 .4 .4 .4 .2 .5 .2 .4 .2 .6 0 .5z"/><path fill-opacity=".42" d="M14.2 12l0-.3-.2-.7-.4-.6-.6-.4-.7-.2-.3 0-.3 0-.7 .2-.6 .4-.4 .6-.1 .3-.1 .7 0 .3 .2 .7 .4 .6 .6 .4 .3 .1 .7 .1 .3 0 .7-.2 .6-.4 .4-.6 .1-.3z"/></g>');
 // topo de Gastos: o total em destaque e os cartões translúcidos empilhados; tocar abre os cartões na tela, para rodar de lado
 const basGastoInsts = () => { const j = basJan(); const ents = []; for (let m = j.de; m <= j.ate; m++) entradasMes(m).forEach((e) => ents.push(e));
-  const l = E.gastosPorInst(ents).filter((x) => instDe(x.k)); instMinhas().forEach((k) => { if (instDe(k) && !l.some((x) => x.k === k)) l.push({ k, v: 0 }); }); return l.sort((a, b) => b.v - a.v); };
+  const l = E.gastosPorInst(ents).filter((x) => instDe(x.k)); instMinhas().forEach((k) => { if (instDe(k) && !l.some((x) => x.k === k)) l.push({ k, v: 0 }); }); l.forEach((x) => basInstPronta(x.k)); return l.sort((a, b) => b.v - a.v); };
+// o símbolo do banco é uma máscara: carregado antes, não aparece vazio quando a tela entra
+const BAS_INST_IMG = new Map();
+function basInstPronta(k) { const i = instDe(k); if (!i || !i[5] || BAS_INST_IMG.has(k)) return; const m = new Image(); m.src = `assets/img/inst/${typeof i[5] === 'string' ? i[5] : i[6] || i[0] + '.svg'}`; BAS_INST_IMG.set(k, m); }
 function basGastoTopoHtml(sai, orc) {
   const insts = basGastoInsts(); const uso = orc > 0 ? sai / orc : null;
   // cartões de vidro translúcido, só com um toque da cor de cada um (o Nathan recusou os cartões cheios aqui); na frente, aproximação e bandeira
@@ -2483,7 +2486,7 @@ function basTelaCartoes() {
   if (!insts.length) return basDet('Seus cartões', basCard(basVazio('Nenhum cartão com gasto no período.', ['Anotar um gasto', basIr('gasto')])), `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_FILTRO}</button>`);
   // roleta vertical: os cartões deitados em fila; a rolagem gira a fila (em loop quando há cartões suficientes)
   const N = insts.length + 1; const K = N >= 4 ? 41 : 1;
-  const cards = insts.map((x, i) => `<button class="bas-rol-i" role="listitem" data-i="${i}" style="--cb:${basCcEstilo(x.k).c}${i < 3 ? `;--vtn:bas-ccv${i}` : ''}" ${basIr('cartao', { id: x.k })} aria-label="${esc(instDe(x.k)[1])}: ver os gastos"><span class="bas-rol-f">${basCartaoFace(x.k)}</span></button>`).join('')
+  const cards = insts.map((x, i) => `<button class="bas-rol-i" role="listitem" data-i="${i}" style="--cb:${basCcEstilo(x.k).c}" ${basIr('cartao', { id: x.k })} aria-label="${esc(instDe(x.k)[1])}: ver os gastos"><span class="bas-rol-f">${basCartaoFace(x.k)}</span></button>`).join('')
     + `<button class="bas-rol-i" role="listitem" data-i="${insts.length}" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-rol-f bas-rol-novo"><i>${I.plus}</i><b>Adicionar cartão</b></span></button>`;
   const infos = insts.map((x) => `<div class="bas-rol-n"><small>${instIcone(x.k)}${esc(instDe(x.k)[1])}</small><b>${basCent(x.v)}</b><em>${x.v > 0 ? `${pct(x.v / (tot || 1))} dos gastos ${esc(basJanFrase())}` : `sem gastos ${esc(basJanFrase())}`}</em></div>`).join('')
     + '<div class="bas-rol-n"><small>Novo</small><b>Adicionar cartão</b><em>Escolha o seu banco</em></div>';
@@ -2590,6 +2593,12 @@ function basLogoPlana(raiz) {
     img.src = u;
   });
 }
+// o lugar do cartão no tambor (perspectiva 900, raio 210), numa matriz só e já dividida pela distância: ao vivo é igual a perspective() + rotateX(),
+// mas a foto que o Safari tira para trocar de tela ignora a perspectiva, e assim ela sai do tamanho certo (antes o cartão de trás entrava maior e depois encolhia)
+function basRolMatriz(d, ad) {
+  const q = Math.min(ad, 1.5), a = d * 25 * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), s = 1 - q * .02, z = 210 * c - 210 - q * 90, w = 1 - z / 900;
+  return `matrix3d(${[s, 0, 0, 0, 0, s * c, s * n, -s * n / 900, 0, -n, c, -c / 900, 0, -210 * n, z, w].map((v) => +(v / w).toFixed(8)).join(',')}) translate(-50%, -50%)`; // origem no centro do palco
+}
 function basRcLigar() {
   const f = document.querySelector('.bas-rol'); if (!f || f.dataset.lig) return; f.dataset.lig = '1';
   basLogoPlana(f); const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1; const PASSO = 92; // px de arrasto por cartão
@@ -2600,8 +2609,8 @@ function basRcLigar() {
   const passo = () => { const k = ((Math.round(p) % N) + N) % N;
     it.forEach((e, i) => { let d = i - p; if (loop) { d = ((d % N) + N) % N; if (d > N - 1.5) d -= N; } // em loop, d fica em [-1.5, N-1.5)
       // tambor: a frente no centro, o próximo atrás em cima, o anterior atrás embaixo; os demais somem atrás do tambor
-      const ad = Math.abs(d); const t = `perspective(900px) translateZ(${(-210 - Math.min(ad, 1.5) * 90).toFixed(1)}px) rotateX(${(d * 25).toFixed(2)}deg) translateZ(210px) scale(${(1 - Math.min(ad, 1.5) * .02).toFixed(3)}) translate(-50%, -50%)`; // a perspectiva vai em cada cartão (origem no centro do palco): no Safari um cartão às vezes saía do 3D do palco e aparecia achatado // os de trás recuam inteiros: no Safari a ordem é pela profundidade real, não pelo z-index
-      const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = 50 - Math.round(ad * 10); e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', ad.toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : ''; e.classList.toggle('frente', ad < 0.5);
+      const ad = Math.abs(d), t = basRolMatriz(d, ad);
+      const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = 50 - Math.round(ad * 10); e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', ad.toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : ''; e.classList.toggle('frente', ad < 0.5); const v = ad < 0.5 ? 0 : ad < 1.5 ? (d > 0 ? 1 : 2) : -1; if (v < 0) e.style.removeProperty('--vtn'); else e.style.setProperty('--vtn', `bas-ccv${v}`); // os três à vista têm nome próprio na troca de tela
     });
     if (k !== atual) { if (atual >= 0) basSom('carta'); atual = k; S.basRolAt = k; inf.forEach((n, i) => n.classList.toggle('on', i === k)); pts.forEach((x, i) => x.classList.toggle('on', i === k)); if (num) num.textContent = String(k + 1).padStart(2, '0'); f.style.setProperty('--g', it[k].style.getPropertyValue('--cb') || 'var(--accent)'); }
   };
