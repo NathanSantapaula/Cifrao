@@ -73,7 +73,7 @@ function wdSonhoLigar() {
 function wdSonhoRoda() {
   if (WDS.raf || !WDS.ver.size) return;
   const laco = (a) => { WDS.ver.forEach((h) => { if (!h.isConnected) { WDS.io.unobserve(h); WDS.ver.delete(h); } }); if (!WDS.ver.size || document.hidden || !O3) { WDS.raf = 0; return; }
-    WDS.raf = requestAnimationFrame(laco); if (a - WDS.ant < 30 || O3.raf) return; WDS.ant = a; wdSonhoPinta([...WDS.ver], a); };
+    WDS.raf = requestAnimationFrame(laco); if (a - WDS.ant < 30 || O3.raf || document.documentElement.classList.contains('com-ofr') /* há uma tela inteira por cima */) return; WDS.ant = a; wdSonhoPinta([...WDS.ver], a); };
   WDS.raf = requestAnimationFrame(laco);
 }
 // a primeira e a última linha da figura (os brilhos em volta, de um ou dois pontos, não contam)
