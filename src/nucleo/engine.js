@@ -184,12 +184,12 @@
   /* itens que a pessoa ganha usando o app (peças do Seu Cifrão e widgets). Cada um: [dado, quanto precisa, o que fazer, a unidade do que falta].
      O que já existia antes das metas (boina, cartola, gravata, lua...) nunca entra aqui: não se tira nada de ninguém */
   const PREMIOS = {
-    bone: ['gastos', 10, 'Anote 10 gastos', 'anotados'], sorriso: ['gastos', 50, 'Anote 50 gastos', 'anotados'],
-    calmo: ['limite', 1, 'Feche um mês dentro do limite', 'meses'], gorro: ['limite', 3, 'Feche 3 meses dentro do limite', 'meses'],
+    bone: ['gastos', 10, 'Anote 10 gastos', 'anotados'],
+    gorro: ['limite', 3, 'Feche 3 meses dentro do limite', 'meses'],
     capelo: ['passos', 100, 'Complete os primeiros passos', '%'], laco: ['sonhos', 2, 'Crie 2 sonhos', 'criados'],
-    cor: ['sonhoPct', 50, 'Chegue à metade de um sonho', '%'], coracoes: ['sonhoPct', 100, 'Realize um sonho', '%'],
+    coracoes: ['sonhoPct', 100, 'Realize um sonho', '%'],
     estrelas: ['seq', 3, 'Invista 3 meses seguidos', 'meses'], medalha: ['seq', 6, 'Invista 6 meses seguidos', 'meses'], coroa: ['seq', 12, 'Invista 12 meses seguidos', 'meses'],
-    moedas: ['proventos', 1, 'Receba o seu primeiro provento', ''], brilho: ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'],
+    moedas: ['proventos', 1, 'Receba o seu primeiro provento', ''],
     'c-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'c-facetas': ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'], // relevos do cartão (cartoes.js)
     'w-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'w-medalhas': ['seq', 6, 'Invista 6 meses seguidos', 'meses'], 'w-marco': ['patrimonio', 1000, 'Registre R$ 1.000 investidos', 'reais'],
   };

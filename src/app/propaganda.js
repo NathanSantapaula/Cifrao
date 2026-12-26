@@ -13,7 +13,7 @@ const PPG_ARTE = {
   aporte: () => `<div class="a-apo"><b class="din">R$ 1.000</b><i></i><i></i><i></i><ul><li><u style="--f:.6"></u>Renda fixa<em>R$ 600</em></li><li><u style="--f:.25"></u>Ações<em>R$ 250</em></li><li><u style="--f:.15"></u>Fundos<em>R$ 150</em></li></ul></div>`,
   nathan: () => `<div class="a-nat"><span class="ro">${ofrRosto()}</span><p>Me mostra o seu mês.<br>A gente ajusta junto.</p></div>`,
   papel: () => `<div class="a-pap"><div class="fo"><i></i><b></b><b></b><s></s><s></s><s></s></div>${ppgCif()}</div>`,
-  familia: () => `<div class="a-fam">${['#ff8fb0', '#7fe0ff', '#ffd27a'].map((c, i) => `<span style="--c:${c};--i:${i}">${ppgCif(i % 2 ? 'cifrao-olha' : 'cifrao')}</span>`).join('')}</div>`,
+  familia: () => `<div class="a-fam">${[['#ff8fb0', 'coracao'], ['#7fe0ff', 'cifrao'], ['#ffd27a', 'estrela']].map(([c, f], i) => `<span style="--c:${c};--i:${i}">${bvCif(f, '#FFFFFF')}</span>`).join('')}</div>`,
 };
 // [cena, plano, cor do fundo, título, frase, [três tempos do filme]]
 const PPG = [

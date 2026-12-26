@@ -97,7 +97,7 @@ function basicoBarra() {
   setTimeout(() => document.querySelectorAll('.bas-nb-real').forEach((t) => basNbForma(t)), 0); // prévia em Barra de navegação: mesma forma da barra
 }
 // HTML da barra; pv = prévia (sem caixa de inserir nem gota, lente parada na primeira aba)
-const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela.">${BAS_FAB_VAGA}<span class="cifrao" aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" data-cor="${S.profile && S.profile.prefs ? basTopoDe(null, k) : 'azul'}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>`;
+const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela.">${BAS_FAB_VAGA}<span class="cifrao" data-calmo aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" data-cor="${S.profile && S.profile.prefs ? basTopoDe(null, k) : 'azul'}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>`;
 // Cifrão no meio: a barra é uma forma só, com uma elevação suave em volta dele (arco + cantos arredondados),
 // e a caixa de inserir em cima ganha um recorte paralelo. As formas são SVG feitos na largura real e usados como máscara.
 function basNbForma(tb = document.querySelector('#tabbar')) {
@@ -153,15 +153,8 @@ function basNavMiniLigar() {
 // parando nas informações e comentando cada uma; tocar nele (ou na bolinha) o leva de volta
 function basIaFabLigar() {
   const b = document.querySelector('.bas-ia-fab'); if (!b || b.dataset.lig) return; b.dataset.lig = '1'; let t = 0;
-  // na bolinha ele só pisca e mexe os olhos: sem os gestos grandes da landing
-  // na bolinha ele fica quieto (sem seguir o dedo nem fazer gestos) e só pisca de vez em quando; as animações são do Cifrão solto
-  // só aquieta quando a reação acabou: aquietar no meio dela deixava o Cifrão parado numa pose torta
-  const calmo = () => { const h = b.querySelector('.cifrao'); if (!h || !h.cifrao) { setTimeout(calmo, 120); return; } h.cifrao.gestoEm = 1e15;
-    const quieto = () => { if (!h.isConnected) return; if (h.cifrao.seq || h.cifrao.aperto) { setTimeout(quieto, 250); return; } h.setAttribute('data-scroll-suspended', ''); };
-    const pisca = () => { if (!h.isConnected) return; if (b.classList.contains('vazia')) { setTimeout(pisca, 4000); return; } h.removeAttribute('data-scroll-suspended'); h.cifrao.tocar('wink'); setTimeout(quieto, 300); setTimeout(pisca, 6000 + Math.random() * 4000); };
-    b.addEventListener('pointerdown', () => { h.removeAttribute('data-scroll-suspended'); setTimeout(quieto, 400); }); // tocar: ele reage por inteiro e depois sossega
-    b._reage = (n) => { if (!h.isConnected || b.classList.contains('vazia')) return; h.removeAttribute('data-scroll-suspended'); h.cifrao.tocar(n); setTimeout(quieto, 300); }; // a reação ao que abriu na tela
-    quieto(); setTimeout(pisca, 3000); }; calmo();
+  // na bolinha ele é calmo (data-calmo, em cifrao.js): respira, olha em volta e faz só gestos pequenos, mas nunca para. Antes era congelado entre uma piscada e outra, na pose em que estivesse
+  b._reage = (n) => { const h = b.querySelector('.cifrao'); if (h && h.cifrao && !b.classList.contains('vazia')) h.cifrao.tocar(n); }; // a reação ao que abriu na tela
   b.addEventListener('pointerdown', (e) => { clearTimeout(t); const id = e.pointerId; t = setTimeout(() => { S.basCifPasseio = true; if (typeof basVibra === 'function') basVibra(20); b.setPointerCapture(id); basCifSolta(b, e.clientX, e.clientY, b); }, 420); });
   ['pointerup', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => clearTimeout(t)));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -1236,7 +1229,7 @@ function basDesenhar() {
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }
   { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) basNumSobe(n); const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar(); basDvLigar();
   rvLigar(); rvPostal(); // retrospectivas (retro.js)
-  basSeqLigar();
+  basSeqLigar(); wdSonhoLigar();
   basSurpresas();
   const c = document.querySelector('.bas-membro');
   if (c && !c.dataset.tilt && !matchMedia('(prefers-reduced-motion: reduce)').matches) { c.dataset.tilt = '1';
@@ -2456,7 +2449,10 @@ function basTransicao(dir, fn) {
 const I_ENGRENAGEM = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M19.4 10.1l-.2-.1-.2-.2-.5-1.2 0-.3 .1-.3 1-1.4 .1-.3 0-.2-.2-.3-1.3-1.3-.3-.2-.4 .1-1.6 1.1-.4 0-1.3-.5-.2-.2-.2-.3-.3-1.7-.1-.2-.1-.2-.4-.1-1.9 0-.3 .2-.2 .3-.4 1.8-.2 .3-1.3 .6-.3 0-.3-.1-1.4-1-.2-.1-.3 0-.3 .2-1.3 1.3-.2 .3 .1 .4 1.1 1.6 0 .4-.5 1.3-.2 .2-.3 .2-1.7 .3-.2 .1-.2 .1-.1 .4 0 1.9 .2 .3 .3 .2 1.8 .4 .3 .2 .6 1.3 0 .3-.1 .3-1 1.4-.1 .2 0 .3 .2 .3 1.3 1.3 .3 .2 .4-.1 1.6-1.1 .4 0 1.3 .5 .2 .2 .2 .3 .3 1.7 .1 .2 .1 .2 .4 .1 1.9 0 .3-.2 .2-.3 .4-1.8 .2-.3 1.3-.6 .3 0 .3 .1 1.4 1 .3 .1 .2 0 .3-.2 1.4-1.4 .1-.3-.1-.4-1.1-1.5 0-.4 .5-1.3 .2-.2 .3-.2 1.7-.3 .3-.2 .2-.4 0-1.8-.1-.4-.3-.2zM15.4 12.5l-.2 .6-.2 .4-.2 .5-.4 .4-.4 .4-.5 .2-.4 .2-.6 .2-.5 0-.5 0-.6-.2-.4-.2-.5-.2-.4-.4-.4-.4-.2-.5-.2-.4-.2-.6 0-.5 0-.5 .2-.6 .2-.4 .2-.5 .4-.4 .4-.4 .5-.2 .4-.2 .6-.2 .5 0 .5 0 .6 .2 .4 .2 .5 .2 .4 .4 .4 .4 .2 .5 .2 .4 .2 .6 0 .5z"/><path fill-opacity=".42" d="M14.2 12l0-.3-.2-.7-.4-.6-.6-.4-.7-.2-.3 0-.3 0-.7 .2-.6 .4-.4 .6-.1 .3-.1 .7 0 .3 .2 .7 .4 .6 .6 .4 .3 .1 .7 .1 .3 0 .7-.2 .6-.4 .4-.6 .1-.3z"/></g>');
 // topo de Gastos: o total em destaque e os cartões translúcidos empilhados; tocar abre os cartões na tela, para rodar de lado
 const basGastoInsts = () => { const j = basJan(); const ents = []; for (let m = j.de; m <= j.ate; m++) entradasMes(m).forEach((e) => ents.push(e));
-  const l = E.gastosPorInst(ents).filter((x) => instDe(x.k)); instMinhas().forEach((k) => { if (instDe(k) && !l.some((x) => x.k === k)) l.push({ k, v: 0 }); }); return l.sort((a, b) => b.v - a.v); };
+  const l = E.gastosPorInst(ents).filter((x) => instDe(x.k)); instMinhas().forEach((k) => { if (instDe(k) && !l.some((x) => x.k === k)) l.push({ k, v: 0 }); }); l.forEach((x) => basInstPronta(x.k)); return l.sort((a, b) => b.v - a.v); };
+// o símbolo do banco é uma máscara: carregado antes, não aparece vazio quando a tela entra
+const BAS_INST_IMG = new Map();
+function basInstPronta(k) { const i = instDe(k); if (!i || !i[5] || BAS_INST_IMG.has(k)) return; const m = new Image(); m.src = `assets/img/inst/${typeof i[5] === 'string' ? i[5] : i[6] || i[0] + '.svg'}`; BAS_INST_IMG.set(k, m); }
 function basGastoTopoHtml(sai, orc) {
   const insts = basGastoInsts(); const uso = orc > 0 ? sai / orc : null;
   // cartões de vidro translúcido, só com um toque da cor de cada um (o Nathan recusou os cartões cheios aqui); na frente, aproximação e bandeira
@@ -2483,7 +2479,7 @@ function basTelaCartoes() {
   if (!insts.length) return basDet('Seus cartões', basCard(basVazio('Nenhum cartão com gasto no período.', ['Anotar um gasto', basIr('gasto')])), `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_FILTRO}</button>`);
   // roleta vertical: os cartões deitados em fila; a rolagem gira a fila (em loop quando há cartões suficientes)
   const N = insts.length + 1; const K = N >= 4 ? 41 : 1;
-  const cards = insts.map((x, i) => `<button class="bas-rol-i" role="listitem" data-i="${i}" style="--cb:${basCcEstilo(x.k).c}${i < 3 ? `;--vtn:bas-ccv${i}` : ''}" ${basIr('cartao', { id: x.k })} aria-label="${esc(instDe(x.k)[1])}: ver os gastos"><span class="bas-rol-f">${basCartaoFace(x.k)}</span></button>`).join('')
+  const cards = insts.map((x, i) => `<button class="bas-rol-i" role="listitem" data-i="${i}" style="--cb:${basCcEstilo(x.k).c}" ${basIr('cartao', { id: x.k })} aria-label="${esc(instDe(x.k)[1])}: ver os gastos"><span class="bas-rol-f">${basCartaoFace(x.k)}</span></button>`).join('')
     + `<button class="bas-rol-i" role="listitem" data-i="${insts.length}" ${basIr('cartao-novo')} aria-label="Adicionar um cartão"><span class="bas-rol-f bas-rol-novo"><i>${I.plus}</i><b>Adicionar cartão</b></span></button>`;
   const infos = insts.map((x) => `<div class="bas-rol-n"><small>${instIcone(x.k)}${esc(instDe(x.k)[1])}</small><b>${basCent(x.v)}</b><em>${x.v > 0 ? `${pct(x.v / (tot || 1))} dos gastos ${esc(basJanFrase())}` : `sem gastos ${esc(basJanFrase())}`}</em></div>`).join('')
     + '<div class="bas-rol-n"><small>Novo</small><b>Adicionar cartão</b><em>Escolha o seu banco</em></div>';
@@ -2590,6 +2586,12 @@ function basLogoPlana(raiz) {
     img.src = u;
   });
 }
+// o lugar do cartão no tambor (perspectiva 900, raio 210), numa matriz só e já dividida pela distância: ao vivo é igual a perspective() + rotateX(),
+// mas a foto que o Safari tira para trocar de tela ignora a perspectiva, e assim ela sai do tamanho certo (antes o cartão de trás entrava maior e depois encolhia)
+function basRolMatriz(d, ad) {
+  const q = Math.min(ad, 1.5), a = d * 25 * Math.PI / 180, c = Math.cos(a), n = Math.sin(a), s = 1 - q * .02, z = 210 * c - 210 - q * 90, w = 1 - z / 900;
+  return `matrix3d(${[s, 0, 0, 0, 0, s * c, s * n, -s * n / 900, 0, -n, c, -c / 900, 0, -210 * n, z, w].map((v) => +(v / w).toFixed(8)).join(',')}) translate(-50%, -50%)`; // origem no centro do palco
+}
 function basRcLigar() {
   const f = document.querySelector('.bas-rol'); if (!f || f.dataset.lig) return; f.dataset.lig = '1';
   basLogoPlana(f); const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1; const PASSO = 92; // px de arrasto por cartão
@@ -2600,8 +2602,8 @@ function basRcLigar() {
   const passo = () => { const k = ((Math.round(p) % N) + N) % N;
     it.forEach((e, i) => { let d = i - p; if (loop) { d = ((d % N) + N) % N; if (d > N - 1.5) d -= N; } // em loop, d fica em [-1.5, N-1.5)
       // tambor: a frente no centro, o próximo atrás em cima, o anterior atrás embaixo; os demais somem atrás do tambor
-      const ad = Math.abs(d); const t = `perspective(900px) translateZ(${(-210 - Math.min(ad, 1.5) * 90).toFixed(1)}px) rotateX(${(d * 25).toFixed(2)}deg) translateZ(210px) scale(${(1 - Math.min(ad, 1.5) * .02).toFixed(3)}) translate(-50%, -50%)`; // a perspectiva vai em cada cartão (origem no centro do palco): no Safari um cartão às vezes saía do 3D do palco e aparecia achatado // os de trás recuam inteiros: no Safari a ordem é pela profundidade real, não pelo z-index
-      const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = 50 - Math.round(ad * 10); e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', ad.toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : ''; e.classList.toggle('frente', ad < 0.5);
+      const ad = Math.abs(d), t = basRolMatriz(d, ad);
+      const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = 50 - Math.round(ad * 10); e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', ad.toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : ''; e.classList.toggle('frente', ad < 0.5); const v = ad < 0.5 ? 0 : ad < 1.5 ? (d > 0 ? 1 : 2) : -1; if (v < 0) e.style.removeProperty('--vtn'); else e.style.setProperty('--vtn', `bas-ccv${v}`); // os três à vista têm nome próprio na troca de tela
     });
     if (k !== atual) { if (atual >= 0) basSom('carta'); atual = k; S.basRolAt = k; inf.forEach((n, i) => n.classList.toggle('on', i === k)); pts.forEach((x, i) => x.classList.toggle('on', i === k)); if (num) num.textContent = String(k + 1).padStart(2, '0'); f.style.setProperty('--g', it[k].style.getPropertyValue('--cb') || 'var(--accent)'); }
   };
@@ -4453,10 +4455,11 @@ document.addEventListener('focusout', (e) => { if (!e.target.matches || !e.targe
   const desce = (t) => Math.min(t * 0.55, 96); // a tela desce menos que o dedo, como uma mola
   const cg = () => document.querySelector('body > .bas-fr-cif');
   const poe = (t, op) => { app.style.transform = t ? `translateY(${desce(t)}px)` : ''; app.classList.toggle('bas-puxa', !!t); const k = cg(); if (k) k.style.translate = t ? `0 ${desce(t)}px` : ''; w.style.transform = `translate(-50%, ${desce(t) / 2 - 17}px)`; w.style.opacity = op; pose(t * 3); };
-  addEventListener('touchstart', (e) => { if (indo || S.screen !== 'app' || scrollY > 8 || S.basEdita || e.touches.length > 1 || document.body.dataset.basFolha === '1' || document.querySelector('.bas-gp, .bas-pp') || e.target.closest('.bas-tabs, .bas-ia-fab, .tabbar, input, textarea, [data-desl]')) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; app.style.transition = 'none'; app.style.willChange = 'transform'; const k = cg(); if (k) k.style.transition = 'none'; }, { passive: true });
+  addEventListener('touchstart', (e) => { if (indo || S.screen !== 'app' || basPilha().length || !e.target.closest('#app') /* só nas abas da barra: tela, folha ou aviso por cima não recarrega */ || scrollY > 8 || S.basEdita || e.touches.length > 1 || document.body.dataset.basFolha === '1' || document.querySelector('.bas-gp, .bas-pp') || e.target.closest('.bas-tabs, .bas-ia-fab, .tabbar, input, textarea, [data-desl]')) { y0 = null; return; } y0 = e.touches[0].clientY; d = 0; app.style.transition = 'none'; app.style.willChange = 'transform'; const k = cg(); if (k) k.style.transition = 'none'; }, { passive: true });
   addEventListener('touchmove', (e) => { if (y0 == null || indo) return; d = Math.max(0, e.touches[0].clientY - y0); if (scrollY > 8) d = 0; // o app pode parar uns px abaixo do topo
     poe(d, Math.min(1, d / PONTO)); w.classList.toggle('pronto', d >= PONTO); }, { passive: true });
-  addEventListener('touchend', () => { if (y0 == null || indo) return; y0 = null; app.style.transition = 'transform 260ms cubic-bezier(.2, .8, .3, 1)';
+  addEventListener('touchcancel', () => { if (y0 == null || indo) return; y0 = null; d = 0; app.style.willChange = ''; w.classList.remove('pronto'); poe(0, 0); }); // o iPhone tomou o toque: volta ao lugar
+  addEventListener('touchend', () => { if (y0 == null || indo) return; y0 = null; app.style.transition = 'transform 260ms cubic-bezier(.2, .8, .3, 1)'; app.style.willChange = ''; // will-change esquecido prendia o que é fixo na tela
     { const k = cg(); if (k) k.style.transition = 'translate 260ms cubic-bezier(.2, .8, .3, 1)'; }
     if (d < PONTO) { poe(0, 0); return; }
     indo = true; w.classList.remove('pronto'); basSom('moeda-gira'); try { navigator.vibrate && navigator.vibrate(8); } catch (e) { /* ignora */ }

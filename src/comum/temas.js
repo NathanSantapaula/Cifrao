@@ -139,7 +139,8 @@ function voz(chave, vars) {
 const CIF_PADRAO = { olhos: '', chapeu: '', gravata: '', orbita: '' };
 // quem tinha escolhido outra personalidade continua com o rosto dela até trocar os olhos
 const CIF_ROSTO = { direto: 'pilula', formal: 'pilula', acolhedor: 'fofo', parceiro: 'liso' };
-const cifOpcoes = () => { const p = (typeof S !== 'undefined' && S.profile && S.profile.prefs) || {}; return Object.assign({}, CIF_PADRAO, { olhos: CIF_ROSTO[p.voz] || '' }, p.cif || {}); };
+const CIF_SAIU = ['sorriso', 'calmo', 'cor', 'brilho']; // olhos que o Nathan tirou (26/12/2026): quem usava volta ao Clássico
+const cifOpcoes = () => { const p = (typeof S !== 'undefined' && S.profile && S.profile.prefs) || {}, o = Object.assign({}, CIF_PADRAO, { olhos: CIF_ROSTO[p.voz] || '' }, p.cif || {}); if (CIF_SAIU.includes(o.olhos)) o.olhos = ''; return o; };
 function cifAplicar() {
   const d = document.documentElement.dataset, o = cifOpcoes();
   for (const k of Object.keys(CIF_PADRAO)) d['cif' + k[0].toUpperCase() + k.slice(1)] = o[k];

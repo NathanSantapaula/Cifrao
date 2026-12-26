@@ -176,16 +176,71 @@ function o3Ilha(M, g, r) {
 }
 // pseudoaleatório fixo (a mesma cena em todo aparelho)
 const o3Sorte = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
+// ---- o solitário: brilhante lapidado de verdade e o engaste que nasce do aro ----
+// lapidação brilhante de 57 facetas: mesa, 8 estrelas, 8 bezéis e 16 de cintura na coroa; 16 de cintura e 8 principais no pavilhão. Raio 1, cintura em y = 0
+function o3Lapida() {
+  const P = (r, y, a) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), q = Math.PI / 8, H = .33, C = .016, F = -.86, tri = [], planos = [];
+  const face = (...v) => { const n = new THREE.Vector3().crossVectors(v[1].clone().sub(v[0]), v[2].clone().sub(v[0])).normalize(), m = v.reduce((x, y) => x.add(y), new THREE.Vector3()).divideScalar(v.length); if (n.dot(m) < 0) { n.negate(); v.reverse(); }
+    planos.push(new THREE.Vector4(n.x, n.y, n.z, n.dot(v[0]))); for (let k = 1; k < v.length - 1; k++) tri.push([v[0], v[k], v[k + 1], n]); };
+  const mesa = []; for (let k = 0; k < 8; k++) mesa.push(P(.57, H, 2 * k * q)); face(...mesa);
+  // o bezel é um plano que passa pelo canto da mesa e pela cintura; estrela e cintura fecham os vãos
+  const y1 = H - (.775 - .57) * (H - C) / (1 - .57);
+  for (let k = 0; k < 8; k++) { const a = 2 * k * q, t0 = P(.57, H, a), t1 = P(.57, H, a + 2 * q), m = P(.775 / Math.cos(q) * .985, y1 - .006, a + q), mA = P(.775 / Math.cos(q) * .985, y1 - .006, a - q), g0 = P(1, C, a), g1 = P(1, C, a + q), g2 = P(1, C, a + 2 * q);
+    face(t0, t1, m); face(t0, m, g0); face(t0, g0, mA); face(m, g1, g0); face(m, g2, g1); // estrela, bezel (duas metades), cintura
+    const b0 = P(1, -C, a), b1 = P(1, -C, a + q), b2 = P(1, -C, a + 2 * q), f = new THREE.Vector3(0, F, 0), l0 = P(.24, -C + (F + C) * .775, a + q); face(b0, b1, l0); face(b1, b2, l0); const lA = P(.24, -C + (F + C) * .775, a - q); face(b0, l0, f, lA); }
+  const g = new THREE.BufferGeometry(), p = [], nm = []; tri.forEach(([a, b, c, n]) => [a, b, c].forEach((v) => { p.push(v.x, v.y, v.z); nm.push(n.x, n.y, n.z); }));
+  for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2, b = (k + 1) / 64 * Math.PI * 2; [[a, -C], [a, C], [b, C], [a, -C], [b, C], [b, -C]].forEach(([z, y]) => { const v = P(1, y, z); p.push(v.x, v.y, v.z); nm.push(Math.cos(z), 0, Math.sin(z)); }); } // o fio da cintura
+  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nm, 3)); return { g, planos };
+}
+// a luz entra, bate nas facetas por dentro (reflexão total) e sai em outra cor: é o que faz o diamante faiscar quando gira
+function o3Brilhante(planos) {
+  return new THREE.ShaderMaterial({ uniforms: { pl: { value: planos } },
+    vertexShader: `varying vec3 vP, vN, vD; varying mat3 vM; void main() { vP = position; vN = normal; mat3 m = mat3(modelMatrix); vM = m; vec4 w = modelMatrix * vec4(position, 1.); vD = (w.xyz - cameraPosition) * m; gl_Position = projectionMatrix * viewMatrix * w; }`,
+    fragmentShader: `#define N ${planos.length}
+      uniform vec4 pl[N]; varying vec3 vP, vN, vD; varying mat3 vM;
+      float luz(vec3 d, vec3 l, float k) { return smoothstep(k, k + (1. - k) * .55, dot(d, normalize(l))); }
+      vec3 estudio(vec3 q) { vec3 d = normalize(vM * q); vec3 c = mix(vec3(.02, .035, .08), vec3(.5, .63, .88), smoothstep(-.55, .95, d.y)); // o mesmo estúdio de reflexos dos outros objetos, com janelas menores
+        c += vec3(1.75) * luz(d, vec3(.1, 1., .35), .84) + vec3(1.6) * luz(d, vec3(-1., .35, .5), .88) + vec3(.55, .85, 1.35) * luz(d, vec3(1., .2, -.2), .86) + vec3(1.35, 1.15, .85) * luz(d, vec3(.25, .15, 1.), .93);
+        c += vec3(.9, 1., 1.2) * luz(d, vec3(-.5, .1, -1.), .86) + vec3(1.7) * luz(d, vec3(.7, .75, .6), .95) + vec3(.8, .75, 1.1) * luz(d, vec3(-.4, -.7, .5), .9) + vec3(1.1, .9, .6) * luz(d, vec3(.6, -.8, .2), .93); return c; }
+      void main() { vec3 n = normalize(vN), v = normalize(vD); float f0 = .17 + .83 * pow(1. - max(dot(-v, n), 0.), 5.);
+        vec3 cor = estudio(reflect(v, n)) * f0, d = refract(v, n, 1. / 2.42), p = vP; float t = 1. - f0;
+        for (int i = 0; i < 6; i++) { float m = 1e3; vec3 k = n; for (int j = 0; j < N; j++) { float e = dot(pl[j].xyz, d); if (e > 1e-4) { float h = (pl[j].w - dot(pl[j].xyz, p)) / e; if (h < m) { m = h; k = pl[j].xyz; } } }
+          p += d * max(m, 0.); vec3 s = refract(d, -k, 2.42);
+          if (dot(s, s) > 0.) { float r = .17 + .83 * pow(1. - max(dot(s, k), 0.), 5.); vec3 a = refract(d, -k, 2.33), b = refract(d, -k, 2.53); if (dot(a, a) == 0.) a = s; if (dot(b, b) == 0.) b = s; // o fogo: vermelho e azul saem em ângulos diferentes
+            cor += t * (1. - r) * vec3(estudio(a).r, estudio(s).g, estudio(b).b); t *= r; }
+          d = reflect(d, k); }
+        cor += t * estudio(d) * .6; float y = dot(cor, vec3(.3, .55, .15)); cor = max(mix(vec3(y), cor, 1.35), 0.); gl_FragColor = vec4(cor * 1.15, 1.);
+        #include <tonemapping_fragment>
+        #include <encodings_fragment>
+      }` });
+}
+// haste que muda de grossura ao longo da curva, com a ponta redonda
+function o3Haste(pts, raios, mat) {
+  const cv = new THREE.CatmullRomCurve3(pts), S = 44, R = 14, p = [], ix = [], b = new THREE.Vector3(-pts[0].z, 0, pts[0].x).normalize();
+  for (let i = 0; i <= S; i++) { const u = i / S, c = cv.getPoint(u), t = cv.getTangent(u), n = new THREE.Vector3().crossVectors(t, b), x = u * (raios.length - 1), k = Math.min(raios.length - 2, Math.floor(x)), z = x - k, r = raios[k] + (raios[k + 1] - raios[k]) * (z * z * (3 - 2 * z));
+    for (let j = 0; j < R; j++) { const a = j / R * Math.PI * 2; p.push(...c.clone().addScaledVector(b, Math.cos(a) * r).addScaledVector(n, Math.sin(a) * r).toArray()); if (i < S) { const q = i * R + j, w = i * R + (j + 1) % R; ix.push(q, q + R, w, w, q + R, w + R); } } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
+  const o = new THREE.Group(), pt = new THREE.Mesh(new THREE.SphereGeometry(raios[raios.length - 1] * 1.04, 20, 14), mat); pt.position.copy(pts[pts.length - 1]); o.add(new THREE.Mesh(g, mat), pt); return o;
+}
+function o3Solitario(M) {
+  const T = THREE, g = new T.Group(), R = .238, Y = .872; const { g: geo, planos } = o3Lapida(); M.brilhante = M.brilhante || o3Brilhante(planos);
+  const gema = new T.Mesh(geo, M.brilhante); gema.scale.setScalar(R); gema.position.y = Y; gema.rotation.y = Math.PI / 8; g.add(gema);
+  // a base cresce do aro, afina e abre na galeria que une as garras
+  const cv = new T.CatmullRomCurve3([[.1, .636], [.086, .66], [.062, .682], [.051, .7], [.059, .718], [.078, .73]].map(([r, y]) => new T.Vector3(r, y, 0))).getPoints(28).map((v) => V2(v.x, v.y));
+  g.add(new T.Mesh(new T.LatheGeometry(cv.concat([V2(.07, .736), V2(0, .73)]), 56), M.ouro));
+  const gal = new T.Mesh(new T.TorusGeometry(.152, .011, 14, 72), M.ouro); gal.rotation.x = Math.PI / 2; gal.position.y = .758; g.add(gal);
+  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); // seis garras: sobem em tulipa, encostam na cintura e dobram sobre a coroa
+    g.add(o3Haste([[.05, .715], [.1, .727], [.157, .765], [.21, .815], [.247, .862], [.25, .888], [.232, .909], [.207, .923]].map(([r, y]) => new T.Vector3(c * r, y, s * r)), [.016, .0175, .0165, .0165, .017, .018, .0185], M.ouro)); }
+  return g;
+}
 const O3_OBJ = {
-  // par de alianças de ouro entrelaçadas de verdade (uma passa por dentro da outra), solitário lapidado com garras; entra girando e o diamante brilha
+  // par de alianças de ouro entrelaçadas de verdade (uma passa por dentro da outra), solitário lapidado com seis garras (o3Solitario); entra girando e o diamante brilha
   casamento(M) {
     const T = THREE; const g = new T.Group(); const par = new T.Group(); g.add(par);
     const perfil = []; for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2; const c = Math.cos(a), s = Math.sin(a); perfil.push(V2(0.6 + 0.07 * Math.sign(c) * Math.pow(Math.abs(c), 0.55), 0.12 * Math.sign(s) * Math.pow(Math.abs(s), 0.55))); }
     const aroG = new T.LatheGeometry(perfil, 128); aroG.rotateX(Math.PI / 2); // aro de seção arredondada, eixo em z
     const a1 = new T.Group(); a1.add(new T.Mesh(aroG, M.ouro));
-    const cesto = new T.Mesh(new T.LatheGeometry([V2(0, 0), V2(0.05, 0), V2(0.1, 0.04), V2(0.14, 0.12), V2(0.12, 0.135), V2(0, 0.1)], 32), M.ouro); cesto.position.y = 0.63; a1.add(cesto);
-    const gema = new T.Mesh(new T.LatheGeometry([V2(0, -0.2), V2(0.24, 0), V2(0.24, 0.03), V2(0.15, 0.12), V2(0, 0.12)], 10), M.diamante); gema.position.y = 0.83; a1.add(gema);
-    for (let i = 0; i < 4; i++) { const ang = (i / 4) * Math.PI * 2 + Math.PI / 4; const p = new T.Mesh(new T.CylinderGeometry(0.02, 0.024, 0.24, 10), M.ouro); p.position.set(Math.cos(ang) * 0.19, 0.8, Math.sin(ang) * 0.19); p.rotation.z = -Math.cos(ang) * 0.3; p.rotation.x = Math.sin(ang) * 0.3; a1.add(p); }
+    a1.add(o3Solitario(M));
     // elo de corrente: a 2ª aliança fica no plano que contém a reta entre os centros (a), girado alfa em torno dela; cada uma atravessa o disco da outra
     const a = new T.Vector3(Math.cos(-0.6), Math.sin(-0.6), 0); const fora = new T.Vector3().crossVectors(a, new T.Vector3(0, 0, 1)); const al = 0.95;
     const w = new T.Vector3(0, 0, Math.cos(al)).addScaledVector(fora, Math.sin(al)); const a2 = new T.Mesh(aroG, M.ouro);

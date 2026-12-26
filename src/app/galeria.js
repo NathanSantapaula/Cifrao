@@ -29,7 +29,7 @@ function galGrade(aba) {
 // cada prévia encolhe até caber no seu quadro: lê todas primeiro, escreve depois
 function galEncaixa(w, max) {
   const L = [...w.querySelectorAll('.gal-q')].map((q) => { const e = q.firstElementChild; return [e, q.clientWidth, q.clientHeight, e.offsetWidth, e.offsetHeight]; });
-  L.forEach(([e, lq, aq, l, a]) => { const larga = e.closest('.larga'), k = Math.min(max || .86, (lq - (larga ? 28 : 16)) / l, larga ? 9 : (aq - 16) / a); e.style.transform = `translate(-50%, -50%) scale(${k.toFixed(3)})`; if (larga) e.parentElement.style.height = `${Math.round(a * k + 28)}px`; }); // o largo ocupa a linha inteira e o quadro acompanha a altura dele
+  L.forEach(([e, lq, aq, l, a]) => { const larga = e.closest('.larga'), k = Math.min(max || .86, (lq - (larga ? 28 : 16)) / l, larga ? 9 : (aq - 16) / a); e.style.transform = `translate(-50%, -50%) scale(${k.toFixed(3)})`; if (larga) e.parentElement.style.height = `${Math.round(a * k + 28)}px`; }); wdSonhoLigar(); // o largo ocupa a linha inteira e o quadro acompanha a altura dele
 }
 function basGaleria(abre) {
   const prem = abre && galPrem(abre), aba = S.galAba = prem ? 'ganhos' : (abre ? (BAS_WG[abre] || ['voce'])[0] : 'voce');
