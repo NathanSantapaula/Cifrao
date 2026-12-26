@@ -686,4 +686,5 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
 { const P = E.premios({ gastos: 4, seq: 3, patrimonio: 9999 }, {}); ok(!P.bone.ok && P.bone.tem === 4 && P.bone.pct === 0.4 && P.estrelas.ok && P['w-ceu'].ok && !P.brilho.ok && P.brilho.pct === 0.99, 'premios: o que falta e o que já saiu');
   ok(E.premios({}, { coroa: '2026-01' }).coroa.ok && E.premios(null).bone.tem === 0 && !['boina', 'cartola', 'gravata', 'borboleta', 'lua', 'liso', 'pilula', 'fofo'].some((x) => x in E.PREMIOS), 'premios: o ganho não volta atrás, sem dados não quebra e nada do que já existia ficou travado'); }
 { const t = Date.parse('2026-12-23T20:17:00Z'), n = Date.parse('2026-12-24T01:30:00Z'); ok(E.diaCotacao(t, n).hoje && !E.diaCotacao(t, n + 2 * 3600e3).hoje && E.diaCotacao(t, n).dia === '23/12', 'cotação: o dia vira à meia-noite de Brasília'); }
+ok(E.comissaoParceiro(54.75, 20) === 10.95 && E.comissaoParceiro(5.49, 20) === 1.1 && E.comissaoParceiro('', 20) === 0 && E.comissaoParceiro(54.75) === 0, 'comissão do parceiro: porcentagem do preço, ao centavo; sem preço ou sem porcentagem, zero');
 process.exit(bad ? 1 : 0);

@@ -117,7 +117,7 @@ function basPerfil() {
   ]);
   // 5. Indicar, parceria e exportar
   const b5 = `<section class="pp-g pp-b5"><ul class="card pp-l">${pfLi(basIr('pf-indicar'), PF_IC.presente, CFG.indicacao ? 'Indique e ganhe' : `Indique o ${esc(CFG.marca || 'Cifrão')}`, CFG.indicacao ? `${esc(String(CFG.indicacao.meses))} meses grátis indicando amigos` : 'Compartilhe o seu link com um amigo')}</ul>
-    <ul class="card pp-l pp-solto">${pfLi('data-act="pf-afiliado"', PF_IC.megafone, 'Seja parceiro', CFG.afiliadoPct ? `Ganhe ${esc(String(CFG.afiliadoPct))}% por assinatura que você trouxer` : `Fale com o ${esc(primeiroNome())} sobre indicar clientes`)}</ul>
+    <ul class="card pp-l pp-solto">${pfLi(pfParceiroOn() ? basIr('pf-parceiro') : 'data-act="pf-afiliado"', PF_IC.megafone, 'Seja parceiro', pfParceiroOn() ? `${+CFG.afiliadoPct}% da mensalidade de quem você indicar` : `Fale com o ${esc(primeiroNome())} sobre indicar clientes`)}</ul>
     <ul class="card pp-l pp-solto">${pfLi(basIr('pf-exportar'), PF_IC.exportar, 'Exportar transações', 'Extrato em PDF, Excel ou CSV')}</ul></section>`;
   // consultor: clientes
   const cli = S.isAdmin && cloud ? pfG('Consultor', [pfLi(basIr('clientes'), PF_IC.familia, 'Clientes', (S.rcd || []).length ? `<span class="pp-ok">${S.rcd.length} esperando resposta</span>` : 'Cadastros e planos')]) : '';
@@ -184,6 +184,18 @@ function basTelaIndicar() {
       <button type="button" class="go" data-act="pf-indicar">${PF_IC.partilhar}Mandar o convite</button><button type="button" class="cod" data-act="pf-copiar" aria-label="Copiar o link com o código ${pfCodigo()}">${PF_IC.copiar}<span translate="no">${pfCodigo()}</span></button></section>
     ${temRecurso('familia') ? pfG('', [pfLi(basIr('familia-juntar'), PF_IC.familia, 'É da família?', `No plano juntos, cada um paga só ${esc(famPrecoTxt('completo'))} por mês`)]) : ''}
     ${pfG('Como funciona', passos.map(([t, s], i) => pfLi('', `<span class="pp-num">${i + 1}</span>`, t, s)))}`);
+}
+// Seja parceiro (decisão do Nathan, 26/12/2026): CFG.afiliadoPct da mensalidade, enquanto a pessoa pagar, por até CFG.afiliadoMeses meses.
+// Não existe contagem nem pagamento automático: ele confere e paga. A tela não pode dizer outra coisa, nem somar ganhos imaginados
+const pfParceiroOn = () => +CFG.afiliadoPct > 0 && +CFG.afiliadoMeses > 0;
+function basTelaParceiro() {
+  const pct = +CFG.afiliadoPct, m = +CFG.afiliadoMeses, eu = esc(primeiroNome()), pr = precoPlano('investidor'), marca = esc(CFG.marca || 'Cifrão');
+  const passos = [[`Combine com o ${eu}`, 'Ele registra o seu código como parceiro.'], ['Mande o seu link', 'Quem criar a conta por ele fica ligado ao seu código.'], ['A pessoa assina e paga', 'Em teste grátis ou sem plano, ainda não há comissão.'], [`O ${eu} confere e paga você`, 'A conferência é feita por ele, não pelo app.']];
+  return pfDet('Seja parceiro', `<section class="ind par" data-glass-skip><div class="ind-c" aria-hidden="true"><i class="lz"></i><span class="a">${bvCif('cifrao', '#FFFFFF')}</span><span class="b">${bvCif('moeda', '#FFFFFF')}</span></div><h2>${pct}% da mensalidade</h2>
+      <p class="par-p">De cada pessoa que assinar o ${marca} pelo seu link, enquanto ela pagar e por até ${m} meses.</p>${pr > 0 ? `<p class="par-ex"><span>${esc(nomePlano('investidor'))} mensal, ${brl(pr)}</span><b>${brl(E.comissaoParceiro(pr, pct))}<small> por mês, por pessoa</small></b></p>` : ''}
+      <button type="button" class="go" data-act="pf-afiliado">Quero ser parceiro</button><button type="button" class="cod" data-act="pf-copiar" aria-label="Copiar o link com o código ${pfCodigo()}">${PF_IC.copiar}<span translate="no">${pfCodigo()}</span></button></section>
+    ${pfG('Como funciona', passos.map(([t, s], i) => pfLi('', `<span class="pp-num">${i + 1}</span>`, t, s)))}
+    <p class="pp-nota">Se a assinatura for cancelada ou devolvida, a comissão para.</p>`);
 }
 async function pfIndicar() {
   const url = pfIndLink(); const txt = pfIndMsg();
@@ -448,7 +460,7 @@ function pfAcao(a, el) {
     case 'pf-ex-baixar': pfExBaixar(); return true;
     case 'pf-indicar': pfIndicar(); return true;
     case 'pf-copiar': pfCopiar(pfIndLink(), 'Link copiado. É só colar e mandar.'); return true;
-    case 'pf-afiliado': { const url = waLink(baseMsg(`Quero saber como ser parceiro do ${CFG.marca || 'Cifrão'} e indicar clientes.`)); if (url) pfAbrirUrl(url); else toast(`Fale com o ${primeiroNome()} sobre a parceria.`); return true; }
+    case 'pf-afiliado': { const url = waLink(baseMsg(`Quero ser parceiro do ${CFG.marca || 'Cifrão'} e indicar clientes. O meu código é ${pfCodigo()}.`)); if (url) pfAbrirUrl(url); else toast(`Fale com o ${primeiroNome()} sobre a parceria.`); return true; }
     case 'pf-recomecar': pfRecomecar(); return true;
     case 'loja-restaurar': if (typeof lojaRestaurar === 'function') lojaRestaurar(); return true;
     default: return false;
@@ -461,5 +473,5 @@ function pfSync() {
   pfTravaSync();
 }
 
-Object.assign(BAS_TELAS, { 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-cancelar': basTelaCancelar, 'pf-suporte': basTelaSuporte, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar });
-BAS_SEM_OLHO.push('pf-perso', 'pf-conexoes', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-cancelar', 'pf-suporte', 'pf-feedback', 'pf-exportar', 'pf-indicar');
+Object.assign(BAS_TELAS, { 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-cancelar': basTelaCancelar, 'pf-suporte': basTelaSuporte, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });
+BAS_SEM_OLHO.push('pf-perso', 'pf-conexoes', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-cancelar', 'pf-suporte', 'pf-feedback', 'pf-exportar', 'pf-indicar', 'pf-parceiro');
