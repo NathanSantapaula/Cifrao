@@ -31,7 +31,7 @@ function trilhaMostrar(T) {
 // a jornada só abre sozinha depois do Face ID, do Tudo pronto e do tour, e com a tela livre
 // conta nova no App que ainda não passou pelo primeiro uso guiado: ele vem antes dos pedidos e do tour
 const trilhaPrimeiro = () => { if (!modoBasico() || !S.profile || S.profile.trilhaAberta || semPlano()) return false; const T = trilhaDados(); return !!T && !T.completa && trilhaMostrar(T); };
-const trilhaLivre = () => S.screen === 'app' && !!S.profile && !TOUR && !(typeof AB !== 'undefined' && AB) && (trilhaPrimeiro() || (!S.profile.tourPendente && !S.profile.bvPronto)) && !document.querySelector('.trj, .bv-fid, .bv-pronto, .ofr-tela, .tst, dialog[open]');
+const trilhaLivre = () => S.screen === 'app' && !!S.profile && !TOUR && !(typeof AB !== 'undefined' && AB) && (trilhaPrimeiro() || (!S.profile.tourPendente && !S.profile.bvPronto)) && !document.querySelector('.trj, .bv-fid, .bv-pronto, .ofr-tela, .tst, .ppf, .bas-gp, dialog[open]');
 function trilhaHtml() { return ''; } // o cartão no meio da tela saiu: agora é a pílula e a tela da jornada
 
 // anel de progresso (SVG) usado na pílula e no topo da jornada
