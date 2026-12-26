@@ -143,6 +143,7 @@ const CIF_SAIU = ['sorriso', 'calmo', 'cor', 'brilho']; // olhos que o Nathan ti
 const cifOpcoes = () => { const p = (typeof S !== 'undefined' && S.profile && S.profile.prefs) || {}, o = Object.assign({}, CIF_PADRAO, { olhos: CIF_ROSTO[p.voz] || '' }, p.cif || {}); if (CIF_SAIU.includes(o.olhos)) o.olhos = ''; return o; };
 function cifAplicar() {
   const d = document.documentElement.dataset, o = cifOpcoes();
+  d.cifPecas = Object.entries(o.formas || {}).filter((x) => x[1]).map((x) => x.join('-')).join(' '); // as peças das outras formas: { lampada: 'cupula' }
   for (const k of Object.keys(CIF_PADRAO)) d['cif' + k[0].toUpperCase() + k.slice(1)] = o[k];
   if (window.Cifrao && window.Cifrao.reler) window.Cifrao.reler();
 }

@@ -615,7 +615,7 @@ const CHAVES = Object.keys(REPOUSO);
 /* Personalidades (Ajustes > Seu Cifrão): o mesmo Cifrão, só o rosto muda. olhos: '' = os de sempre (com brilho),
    'liso' = sem a sombra e o brilho do olho, 'pilula' = olhos sérios em pílula, retos e inclinados; bochecha = rubor.
    Vale o data-perso do próprio Cifrão ou o da página (html[data-cif-perso]). */
-const PERSO = { liso: { liso: 1 }, pilula: { liso: 1 }, fofo: { bochecha: 1 } };
+const PERSO = { liso: { liso: 1 }, pilula: { liso: 1 }, fofo: { bochecha: 1 } }; // cilios e sobrancelha: em volta do olho, só na pele 3D (extras, em cifrao-3d.js)
 // opções do Cifrão (Ajustes > Seu Cifrão): o data-* do próprio Cifrão manda; senão vale o html[data-cif-*] da página
 const opcao = (a, k) => a.host.dataset[k] ?? document.documentElement.dataset['cif' + k[0].toUpperCase() + k.slice(1)] ?? '';
 const persoDe = (a) => PERSO[a.olhos] || {};
@@ -978,7 +978,7 @@ function soUm(a, act) {
 function desenhar(a, act) {
   act = soUm(a, act);
   if ((a.nq = (a.nq || 0) + 1) % 20 === 1 || a.reler) { a.reler = false;
-    a.op = { gravata: opcao(a, 'gravata'), chapeu: opcao(a, 'chapeu'), orbita: opcao(a, 'orbita') }; a.olhos = opcao(a, 'olhos');
+    a.op = { gravata: opcao(a, 'gravata'), chapeu: opcao(a, 'chapeu'), orbita: opcao(a, 'orbita'), pecas: opcao(a, 'pecas') /* das outras formas: 'lampada-cupula estrela-touca' */ }; a.olhos = opcao(a, 'olhos');
     // olho claro (Cifrão preto) e as personalidades de olho liso ou em pílula ficam sem o reflexo
     a.semReflexo = claro(getComputedStyle(a.host).getPropertyValue('--cif-eyes')) || !!persoDe(a).liso;
     // olho claro: o gradiente escuro do volume deixaria o olho preto no corpo preto, então usa a cor do olho
