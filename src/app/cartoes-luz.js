@@ -15,7 +15,7 @@ function ccrLuz({ W, H, mt, cor: B, lum, a, folha, cru, F }) {
   const r6 = Math.round(6 * u), fino = ccrBorra(cru, W, H, estampa ? Math.round(.9 * u) : Math.max(1, Math.round(1.3 * u))), lg = ccrBorra(ccrBorra(cru, W, H, r6), W, H, r6), R = ccrSorte(4711), alt = new Float32Array(W * H); for (let i = 0; i < alt.length; i++) alt[i] = fino[i] * .55 + lg[i] * .75;
   // riscos do metal escovado: cada linha tem o seu tom, que muda devagar ao longo dela
   const e1 = new Float32Array(H), e2 = new Float32Array(H); for (let y = 0; y < H; y++) { e1[y] = R() - .5; e2[y] = R() * 6.28; } const ruido = new Float32Array(4096); for (let i = 0; i < 4096; i++) ruido[i] = R() - .5;
-  const raio = 32.7 * u, bz = 2.4 * u, ganho = (metal ? 5.2 : cristal ? 6 : 4.4) * u; let rn = 0;
+  const raio = 54.1 * u, bz = 2.4 * u, ganho = (metal ? 5.2 : cristal ? 6 : 4.4) * u; let rn = 0;
   for (let y = 0, p = 0; y < H; y++) for (let z = 0; z < W; z++, p++) {
     const U = z / W, V = y / H, h = alt[p], hx = z < W - 1 ? alt[p + 1] - h : 0, hy = y < H - 1 ? alt[p + W] - h : 0; if (!(z & 1023)) rn = (R() * 4096) | 0; const gr = ruido[(p * 7 + rn) & 4095];
     let nx = -hx * ganho, ny = -hy * ganho; if (F) { nx += (F[p * 4] - 128) / 256; ny += (F[p * 4 + 1] - 128) / 256; }
