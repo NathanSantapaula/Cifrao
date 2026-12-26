@@ -71,6 +71,9 @@
     return { c, w: tam, h: tam, base: b / k }; // base = onde ele encosta no chão
   }
   const foto = async (src) => { const i = new Image(); i.src = new URL(src, document.baseURI).href; try { await i.decode(); return i; } catch (e) { return null; } };
+  // objeto em 3D de verdade (renders de scripts/objetos3d.py), no tamanho da tela; base e topo = onde a figura começa e termina na imagem
+  async function objeto(src, tam) { const i = await foto(src); if (!i) return null; const k = Math.min(2, window.devicePixelRatio || 1), n = Math.ceil(tam * k), c = tela(n, n), x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, n, n);
+    const d = x.getImageData(0, 0, n, n).data, cheia = (j) => { for (let q = 0; q < n; q += 2) if (d[(j * n + q) * 4 + 3] > 150) return true; return false; }; let a = 0, b = n - 1; while (a < b && !cheia(a)) a++; while (b > a && !cheia(b)) b--; return { c, w: tam, h: tam, topo: a / k, base: b / k }; }
   // põe um sprite com o pé em (cx, chão), girado e amassado em torno do pé
   const poe = (x, s, cx, y, o = {}) => { if (!s) return; const b = s.base ?? s.h, k = o.s ?? 1; x.save(); x.translate(cx, y); if (o.r) x.rotate(o.r); x.scale(k * (o.sx ?? 1), k * (o.sy ?? 1)); if (o.a != null) x.globalAlpha = o.a; x.drawImage(s.c, -s.w / 2, -b, s.w, s.h); x.restore(); };
   // sombra comprida no chão: a silhueta deitada para o lado contrário da luz
@@ -190,8 +193,9 @@
   const loc = () => { const i = typeof idiomaAtual === 'function' ? idiomaAtual() : 'pt'; return i === 'pt' ? 'pt-BR' : i; };
   const mesCurto = (m) => { try { return new Intl.DateTimeFormat(loc(), { month: 'short' }).format(new Date(2026, m, 15)).replace('.', '').toLowerCase(); } catch (e) { return MES[m].toLowerCase(); } };
   const letraDia = (d) => { try { return new Intl.DateTimeFormat(loc(), { weekday: 'narrow' }).format(d); } catch (e) { return 'DSTQQSS'[d.getDay()]; } };
+  const nomeDia = (d, w = 'short') => { try { return new Intl.DateTimeFormat(loc(), { weekday: w }).format(d).replace('.', ''); } catch (e) { return ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'][d.getDay()]; } };
   const palavra = (t) => (window.trd ? window.trd(t) : t);
-  const RV = window.RV = { mesCurto, letraDia, palavra, cl, mix, p, sai, vai, cai, mola, treme, acaso, rgb, cor, css, tela, ceu, luz, brilha, sombra, argila, letra, icone, foto, poe, deita, silhueta, redondo, macia, anda, cara, forma, olha, som, html, linha, uma, quieto, FONTE, TONS,
+  const RV = window.RV = { mesCurto, letraDia, nomeDia, objeto, palavra, cl, mix, p, sai, vai, cai, mola, treme, acaso, rgb, cor, css, tela, ceu, luz, brilha, sombra, argila, letra, icone, foto, poe, deita, silhueta, redondo, macia, anda, cara, forma, olha, som, html, linha, uma, quieto, FONTE, TONS,
     // R$ pequeno, o número grande; com o olho fechado, a máscara de sempre
     reais: (v) => { const t = brl0(v), m = /^(-?)(R\$)\s*(.*)$/.exec(t); return m ? `<i>${m[1]}R$</i>${esc(m[3])}` : esc(t); },
     // para os testes e as fotos: vai a uma cena num instante exato e para ali

@@ -36,7 +36,7 @@
 .rv-eti { position: absolute; font-size: 15px; font-weight: 600; white-space: nowrap; text-shadow: 0 1px 10px rgba(4, 8, 50, .6); } .rv-eti b { font-weight: 800; }
 .rv-t[data-k="onde"] { color: #1a1650; } .rv-t[data-k="onde"] .rv-h.g { max-width: 58%; } .rv-t[data-k="onde"] .rv-p { max-width: 60%; color: #3a2c5e; text-shadow: none; } .rv-t[data-k="onde"] .rv-p b { color: inherit; }
 .rv-t[data-k="onde"] .rv-eti { color: #fff; }  .rv-t[data-k="onde"] .rv-eti { right: 20px; text-align: right; } .rv-t[data-k="onde"] .e0 { bottom: calc(5% + 24px); } .rv-t[data-k="onde"] .e1 { bottom: 5%; }
-.rv-t[data-k="pesa"] .rv-eti { bottom: 9.5%; width: 40%; text-align: center; } .rv-t[data-k="pesa"] .g0 { left: 4%; opacity: .8; } .rv-t[data-k="pesa"] .g1 { right: 4%; }
+.rv-t.baixo .rv-p { text-wrap: balance; } .rv-t[data-k="pesa"] .rv-eti b { display: block; margin-top: 1px; font-size: 21px; letter-spacing: -.03em; } .rv-t[data-k="pesa"] .rv-eti { bottom: 7%; width: 40%; text-align: center; } .rv-t[data-k="pesa"] .g0 { left: 4%; opacity: .8; } .rv-t[data-k="pesa"] .g1 { right: 4%; }
 .rv-t.centro { align-items: center; text-align: center; } .rv-p .sobe { color: #8cf7b8; }
 /* a outra versão: nome e valor na nascente de cada rio, e os quatro números do fim */
 .rv-eti.f { left: 24px; width: 42%; font-size: 15px; line-height: 1.24; } .rv-eti.f .rv-l > span { overflow: hidden; text-overflow: ellipsis; } .rv-eti.f b { display: block; font-size: 21px; letter-spacing: -.03em; }

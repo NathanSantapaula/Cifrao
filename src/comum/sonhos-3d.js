@@ -2,7 +2,7 @@
    Three.js r128 vem do cdnjs só quando essa voz está escolhida, com verificação de integridade (SRI).
    Um único renderizador é reaproveitado: a cada desenho da tela o canvas muda para o card novo (o3Ligar).
    Estúdio: reflexos de softbox gerados na hora (PMREM), luz principal, contraluz azul, tom ACES e sombra de contato suave.
-   Os objetos são modelados aqui com geometria (sem arquivos); cada um tem a sua animação de entrada (userData.entra).
+   Os objetos são modelados aqui com geometria ou vêm prontos do Blender (O3_MALHAS); cada um tem a sua animação de entrada (userData.entra).
    Arrastar gira o objeto, pinça/roda amplia até 1,5x; ao soltar volta devagar ao repouso.
    Sem WebGL, ou se a biblioteca não carregar, o card volta a mostrar a foto do objetivo. Com "reduzir movimento", o objeto fica parado. */
 'use strict';
@@ -26,7 +26,7 @@ function o3Biblioteca() {
 function o3Mat() {
   const T = THREE; const fis = (o) => new T.MeshPhysicalMaterial(o);
   return {
-    ouro: fis({ color: 0xF4C55A, metalness: 1, roughness: 0.17, clearcoat: 0.5, clearcoatRoughness: 0.08 }),
+    ouro: fis({ color: 0xFFB728, metalness: 0.6, roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.06 }),
     rose: fis({ color: 0xF0B49A, metalness: 1, roughness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.08 }),
     platina: fis({ color: 0xE8EDF4, metalness: 1, roughness: 0.14, clearcoat: 0.6 }),
     diamante: fis({ color: 0xF2FAFF, metalness: 0.15, roughness: 0, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 3.2, flatShading: true }),
@@ -1124,10 +1124,30 @@ const O3_VARIA = {
   outro: [['outro', 'Estrela'], ['pet', 'Pet'], ['pet-casinha', 'Casinha pet'], ['tecnologia', 'Tecnologia'], ['saude', 'Saúde'], ['festa', 'Festa'], ['cartao', 'Cartão Legacy XP'], ['trofeu', 'Troféu'], ['presente', 'Presente'], ['diamante', 'Diamante']],
 };
 
+/* ---------- peças modeladas no Blender ---------- */
+// malhas de assets/3d/o3 (MALHA=1 em scripts/objetos3d.py): cores já em linear e a sombra dos vãos pronta em cada ponto. Sem o arquivo, vale o modelo desenhado aqui
+const O3_MALHAS = { 'reserva-porquinho': 0, presente: 0, diamante: 0, outro: 0, trofeu: 0, imovel: 0, 'negocio-maleta': 0, saude: 0, 'viagem-mala': 0, educacao: 0 };
+function o3Malha(tipo) {
+  if (!(tipo in O3_MALHAS) || O3_MALHAS[tipo]) return Promise.resolve(O3_MALHAS[tipo] && O3_MALHAS[tipo].then ? O3_MALHAS[tipo] : null);
+  return (O3_MALHAS[tipo] = fetch(`assets/3d/o3/${tipo}.bin`).then((r) => { if (!r.ok) throw new Error(tipo); return r.arrayBuffer(); }).then((b) => {
+    const n = new Uint32Array(b, 0, 1)[0], cab = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), V = cab.g.reduce((a, g) => a + g.n, 0); let v = 0, i = 0;
+    const pos = new Int16Array(b, 4 + n, V * 4), nor = new Int8Array(b, 4 + n + V * 8, V * 4), idx = new Uint16Array(b, 4 + n + V * 12);
+    O3_MALHAS[tipo] = { g: cab.g.map((g) => { const p = new Float32Array(g.n * 3), q = new Float32Array(g.n * 3), c = new Float32Array(g.n * 3);
+      for (let k = 0; k < g.n; k++) for (let j = 0; j < 3; j++) { p[k * 3 + j] = pos[(v + k) * 4 + j] / 32767 * cab.e; q[k * 3 + j] = nor[(v + k) * 4 + j] / 127; c[k * 3 + j] = nor[(v + k) * 4 + 3] / 127; }
+      const d = { ...g, p, q, s: c, f: idx.slice(i, i + g.i) }; v += g.n; i += g.i; return d; }) };
+  }).catch(() => { O3_MALHAS[tipo] = 0; }));
+}
+function o3DaMalha(L) {
+  const T = THREE, o = new T.Group();
+  L.g.forEach((g) => { const geo = new T.BufferGeometry(); [['position', g.p], ['normal', g.q], ['color', g.s]].forEach(([k, a]) => geo.setAttribute(k, new T.BufferAttribute(a, 3))); geo.setIndex(new T.BufferAttribute(g.f, 1));
+    const m = new T.MeshPhysicalMaterial({ color: new T.Color(...g.c), roughness: g.r, metalness: g.m, clearcoat: g.k, clearcoatRoughness: g.kr, vertexColors: true }); if (g.x) { m.emissive = m.color.clone(); m.emissiveIntensity = g.x; } m.userData.lin = true; o.add(new T.Mesh(geo, m)); });
+  return o;
+}
+
 /* ---------- estúdio ---------- */
 function o3Estudio(renderer) {
   const T = THREE; const pm = new T.PMREMGenerator(renderer); const s = new T.Scene();
-  s.add(new T.Mesh(new T.BoxGeometry(12, 12, 12), new T.MeshBasicMaterial({ color: 0x0A1530, side: T.BackSide })));
+  s.add(new T.Mesh(new T.BoxGeometry(12, 12, 12), new T.MeshBasicMaterial({ color: 0x1C2850, side: T.BackSide })));
   const caixa = (cor, f, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(cor).multiplyScalar(f), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   caixa(0xFFFFFF, 7, 5, 2.2, 0, 5.5, 1.5); caixa(0xFFFFFF, 3.2, 2, 5, -5.5, 1, 2); caixa(0x8EC5FF, 4.5, 2, 5, 5.5, 0.5, -1.5); caixa(0xFFE0B0, 2.4, 4, 1.2, 0, -3, 5.5); caixa(0xB5A8FF, 2, 3, 3, -2, 2, -5.5); caixa(0xFFF3DC, 1.6, 3, 1.6, 1.2, 1.6, 5.5); // softbox frontal: faces planas de metal não ficam escuras
   const t = pm.fromScene(s, 0.03).texture; pm.dispose(); return t;
@@ -1162,7 +1182,7 @@ function o3Criar() {
 function o3Descartar(o) { o.traverse((n) => { if (n.geometry) n.geometry.dispose(); const ms = Array.isArray(n.material) ? n.material : n.material ? [n.material] : []; ms.forEach((m) => { if (m.bumpMap) m.bumpMap.dispose(); if (m.map) m.map.dispose(); if (!Object.values(O3.M).includes(m)) m.dispose(); }); }); }
 // monta um objeto pronto para a cena: cores convertidas e enquadrado (sempre o mesmo espaço, centralizado)
 function o3Montar(tipo, M) {
-  const T = THREE; const o = (O3_OBJ[tipo] || O3_OBJ.outro)(M);
+  const T = THREE; const o = O3_MALHAS[tipo] && O3_MALHAS[tipo].g ? o3DaMalha(O3_MALHAS[tipo]) : (O3_OBJ[tipo] || O3_OBJ.outro)(M);
   // as cores foram escritas em sRGB (como no CSS); o renderizador trabalha em linear: converte uma vez por material
   o.traverse((n) => { (Array.isArray(n.material) ? n.material : n.material ? [n.material] : []).forEach((m) => {
     if (m.userData.lin) return; m.userData.lin = true; ['color', 'emissive', 'sheen'].forEach((k) => { if (m[k] && m[k].isColor) m[k].convertSRGBToLinear(); }); }); });
@@ -1182,7 +1202,7 @@ function o3Objeto(tipo) {
 const O3_MINI = new Map();
 function o3Miniaturas(tipos, px) {
   if (!o3Suporta()) return Promise.resolve(O3_MINI);
-  return o3Biblioteca().then(() => {
+  return Promise.all([o3Biblioteca(), ...tipos.map(o3Malha)]).then(() => {
     const falta = tipos.filter((t) => !O3_MINI.has(t)); if (!falta.length) return O3_MINI; const T = THREE;
     const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(px || 256, px || 256, false); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.setClearColor(0x000000, 0);
     const sc = new T.Scene(); sc.environment = o3Estudio(r); const cam = o3Camera(); const sombra = o3Sombra(); sombra.visible = false; sc.add(sombra);
@@ -1236,7 +1256,7 @@ function o3Gesto(card) {
 function o3Ligar(card, tipo, falhou) {
   const host = card.querySelector('.ob3d-gl'); if (!host) return;
   if (!o3Suporta()) { falhou(); return; }
-  o3Biblioteca().then(() => {
+  Promise.all([o3Biblioteca(), o3Malha(tipo)]).then(() => {
     if (!host.isConnected) return;
     try { if (!O3) { o3Criar(); O3.t0 = performance.now(); } } catch (e) { falhou(); return; }
     if (O3.host && O3.host !== host) { O3.io.unobserve(O3.host); O3.ro.unobserve(O3.host); }
