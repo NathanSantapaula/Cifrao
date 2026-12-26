@@ -1565,7 +1565,7 @@
     const L = [], m = o.mes, livre = +o.livre || 0; if (livre >= 100) L.push({ id: 'livre', v: r2(livre) });
     if (o.aderencia != null && o.aderencia < 0.9) L.push({ id: 'plano', pct: Math.round(o.aderencia * 100) });
     const sobe = (o.areas || []).map((a) => { const ant = [m - 1, m - 2, m - 3].filter((k) => k >= 0 && a.valores[k] > 0.5).map((k) => a.valores[k]); if (ant.length < 2) return null; // com um mês só não dá para dizer que subiu
-      const md = sum(ant) / ant.length, v = +a.valores[m] || 0; return v - md >= 100 && v >= md * 1.25 ? { id: 'area', area: a.area, v: r2(v), pct: Math.round((v / md - 1) * 100), mais: v - md } : null; }).filter(Boolean).sort((a, b) => b.mais - a.mais)[0];
+      const md = sum(ant) / ant.length, v = +a.valores[m] || 0; return v - md >= 100 && v >= md * 1.25 ? { id: 'area', area: a.area, v: r2(v), pct: Math.round((v / md - 1) * 100), mais: v - md, valores: ant.reverse().concat(v) } : null; }).filter(Boolean).sort((a, b) => b.mais - a.mais)[0];
     if (sobe) L.push(sobe); const R = o.reserva; if (R && R.cobertos != null && R.cobertos < R.meses - 0.05) L.push({ id: 'reserva', cobertos: Math.floor(R.cobertos * 10) / 10, meses: R.meses });
     return L.slice(0, 3);
   }
