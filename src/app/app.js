@@ -97,7 +97,7 @@ function basicoBarra() {
   setTimeout(() => document.querySelectorAll('.bas-nb-real').forEach((t) => basNbForma(t)), 0); // prévia em Barra de navegação: mesma forma da barra
 }
 // HTML da barra; pv = prévia (sem caixa de inserir nem gota, lente parada na primeira aba)
-const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela.">${BAS_FAB_VAGA}<span class="cifrao" aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" data-cor="${S.profile && S.profile.prefs ? basTopoDe(null, k) : 'azul'}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>`;
+const basBarraHtml = (a, av, pv) => `<button class="bas-ia-fab${!pv && document.querySelector('.bas-cif-solto') ? ' vazia' : ''}" data-act="bas-ia-fab" aria-label="Assistente${av ? `: ${av} avisos novos` : ''}. Segure e arraste para o Cifrão andar pela tela.">${BAS_FAB_VAGA}<span class="cifrao" data-calmo aria-hidden="true"></span></button>${pv ? '' : basInsHtml(a)}<div class="bas-tabs"${pv ? ` style="--i:0;--n:${basAbas().length + (basMeio() ? 1 : 0)}"` : ''}><span class="bas-tab-lente" data-lente-fora aria-hidden="true"></span>${((bt) => (basMeio() ? `<span class="bas-tab-lado">${bt.slice(0, 2).join('')}</span><span class="bas-tab-meio" aria-hidden="true"></span><span class="bas-tab-lado">${bt.slice(2).join('')}</span>` : bt.join('')))(basAbas().map(([k, l, i]) => `<button data-act="bas-aba" data-v="${k}" data-cor="${S.profile && S.profile.prefs ? basTopoDe(null, k) : 'azul'}" aria-label="${l}" ${a === k ? 'aria-current="page"' : ''}>${i}<span class="bas-tab-n">${l}</span></button>`))}</div>`;
 // Cifrão no meio: a barra é uma forma só, com uma elevação suave em volta dele (arco + cantos arredondados),
 // e a caixa de inserir em cima ganha um recorte paralelo. As formas são SVG feitos na largura real e usados como máscara.
 function basNbForma(tb = document.querySelector('#tabbar')) {
@@ -153,15 +153,8 @@ function basNavMiniLigar() {
 // parando nas informações e comentando cada uma; tocar nele (ou na bolinha) o leva de volta
 function basIaFabLigar() {
   const b = document.querySelector('.bas-ia-fab'); if (!b || b.dataset.lig) return; b.dataset.lig = '1'; let t = 0;
-  // na bolinha ele só pisca e mexe os olhos: sem os gestos grandes da landing
-  // na bolinha ele fica quieto (sem seguir o dedo nem fazer gestos) e só pisca de vez em quando; as animações são do Cifrão solto
-  // só aquieta quando a reação acabou: aquietar no meio dela deixava o Cifrão parado numa pose torta
-  const calmo = () => { const h = b.querySelector('.cifrao'); if (!h || !h.cifrao) { setTimeout(calmo, 120); return; } h.cifrao.gestoEm = 1e15;
-    const quieto = () => { if (!h.isConnected) return; if (h.cifrao.seq || h.cifrao.aperto) { setTimeout(quieto, 250); return; } h.setAttribute('data-scroll-suspended', ''); };
-    const pisca = () => { if (!h.isConnected) return; if (b.classList.contains('vazia')) { setTimeout(pisca, 4000); return; } h.removeAttribute('data-scroll-suspended'); h.cifrao.tocar('wink'); setTimeout(quieto, 300); setTimeout(pisca, 6000 + Math.random() * 4000); };
-    b.addEventListener('pointerdown', () => { h.removeAttribute('data-scroll-suspended'); setTimeout(quieto, 400); }); // tocar: ele reage por inteiro e depois sossega
-    b._reage = (n) => { if (!h.isConnected || b.classList.contains('vazia')) return; h.removeAttribute('data-scroll-suspended'); h.cifrao.tocar(n); setTimeout(quieto, 300); }; // a reação ao que abriu na tela
-    quieto(); setTimeout(pisca, 3000); }; calmo();
+  // na bolinha ele é calmo (data-calmo, em cifrao.js): respira, olha em volta e faz só gestos pequenos, mas nunca para. Antes era congelado entre uma piscada e outra, na pose em que estivesse
+  b._reage = (n) => { const h = b.querySelector('.cifrao'); if (h && h.cifrao && !b.classList.contains('vazia')) h.cifrao.tocar(n); }; // a reação ao que abriu na tela
   b.addEventListener('pointerdown', (e) => { clearTimeout(t); const id = e.pointerId; t = setTimeout(() => { S.basCifPasseio = true; if (typeof basVibra === 'function') basVibra(20); b.setPointerCapture(id); basCifSolta(b, e.clientX, e.clientY, b); }, 420); });
   ['pointerup', 'pointercancel'].forEach((ev) => b.addEventListener(ev, () => clearTimeout(t)));
   b.addEventListener('contextmenu', (e) => e.preventDefault());
