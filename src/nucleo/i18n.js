@@ -22,7 +22,7 @@ function trocarIdioma(cod) {
   h.lang = cod === 'pt' ? 'pt-BR' : cod; if (cod === 'ar') h.dir = 'rtl';
   window.trd = (t) => t; // em português, ou enquanto o dicionário não chega
   if (cod === 'pt') return;
-  const V = '20261226m';
+  const V = '20261227a';
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
   const re = new RegExp('R\\$\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
   const reData = new RegExp('^(em )?(' + MES.join('|') + ') de (\\d{4})$', 'i');
@@ -36,11 +36,14 @@ function trocarIdioma(cod) {
   const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], reDia = /^(?:(dom|seg|ter|qua|qui|sex|sáb)[\p{L}-]*[.,]*\s+)?(\d{1,2}) de (\p{L}{3,9})\.?(?: de (\d{4}))?$/iu;
   const dataTr = (s) => { const c = s.match(/^(\p{L}{3})\.? (?:de )?(\d{4})$/u), ci = c ? MES.findIndex((n) => n.startsWith(c[1].toLowerCase())) : -1; // "Mai 2029"
     if (ci >= 0) { const t = new Intl.DateTimeFormat(cod, { month: 'short', year: 'numeric' }).format(new Date(+c[2], ci, 1)); return c[1][0] === c[1][0].toUpperCase() ? t[0].toUpperCase() + t.slice(1) : t; }
+    if (/^\p{L}{3}\/\d{2}(?: [—–-] \p{L}{3}\/\d{2})?$/u.test(s)) return s.replace(/\p{L}{3}(?=\/)/gu, (m) => { const i = MES.findIndex((n) => n.startsWith(m.toLowerCase())); if (i < 0) return m; const c3 = new Intl.DateTimeFormat(cod, { month: 'short' }).format(new Date(2024, i, 1)).replace('.', ''); return m === m.toUpperCase() ? c3.toUpperCase() : c3[0].toUpperCase() + c3.slice(1); }); // "Out/26", "AGO/26 — OUT/26"
     const x = s.match(reDia); if (!x) return null; const nm = x[3].toLowerCase(), mi = MES.findIndex((n) => n === nm || (nm.length === 3 && n.startsWith(nm))); if (mi < 0) return null;
     const w = x[1] ? DIAS.indexOf(x[1].toLowerCase()) : -1; let a = +x[4] || 2024; if (w >= 0) while (new Date(a, mi, +x[2]).getDay() !== w && a < 2060) a++; // sem o ano, acha um em que o dia da semana bate
     const t = new Intl.DateTimeFormat(cod, { day: 'numeric', month: nm.length === 3 ? 'short' : 'long', ...(x[4] ? { year: 'numeric' } : {}), ...(w >= 0 ? { weekday: 'short' } : {}) }).format(new Date(a, mi, +x[2])); return w >= 0 ? t[0].toUpperCase() + t.slice(1) : t; };
   const so1 = (w) => w.toLowerCase().replace(/^[^\p{L}\d]+|[^\p{L}\d]+$/gu, '');
   const busca = (s, prof) => { const so = mesTr(s) || dataTr(s); if (so) return so;
+    // o ponto ou a vírgula depois do número é da frase ("Passou R$ 90. Dá para…"); só se assim não achar vale a chave antiga, que os levava junto
+    const v2 = []; const t2 = D.get(s.replace(re, (m) => { const f = m.match(/[.,]+$/); v2.push(f ? m.slice(0, -f[0].length) : m); return '{' + (v2.length - 1) + '}' + (f ? f[0] : ''); })); if (t2 != null && v2.length) { const o = t2.replace(/\{(\d+)\}/g, (_, i) => valor(v2[+i] || '', 9)); if (o !== s) return o; }
     const vals = []; const k = s.replace(re, (m) => { vals.push(m); return '{' + (vals.length - 1) + '}'; });
     const dt = s.match(reData); if (dt) return `${dt[1] ? { es: 'en ', en: 'in ', fr: 'en ', de: 'im ', it: 'a ' }[cod] || '' : ''}${mesTr(dt[2])}${cod === 'es' ? ' de ' : ' '}${dt[3]}`; // "junho de 2027", "em junho de 2027"
     const tr = D.get(k) || (vals.length && !/\p{L}/u.test(k) ? k : null); if (tr != null) { const o = tr.replace(/\{(\d+)\}/g, (_, i) => valor(vals[+i] || '', 9)); return o === s && tr === k ? null : o; } // "janeiro: R$ 10" não tem palavra: só o mês muda
