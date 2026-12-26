@@ -45,28 +45,12 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 
 /* 5: o bilhete de indicar (recorte dos dois lados, como um ingresso), parceria e exportar */
 .pp-b5 { margin-top: 34px; }
-.pp-tk { position: relative; display: flex; align-items: stretch; min-height: 140px; border-radius: var(--pp-r); color: #fff;
-  background: radial-gradient(120% 140% at 0 0, rgba(255, 255, 255, .22), transparent 55%), linear-gradient(135deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5));
-  -webkit-mask: radial-gradient(circle 10px at calc(100% - 120px) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 10px at calc(100% - 120px) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat;
-          mask: radial-gradient(circle 10px at calc(100% - 120px) 0, #0000 97%, #000) top / 100% 51% no-repeat, radial-gradient(circle 10px at calc(100% - 120px) 100%, #0000 97%, #000) bottom / 100% 51% no-repeat; }
-.pp-tk::after { content: ''; position: absolute; top: 16px; bottom: 16px; right: 120px; border-left: 2px dashed rgba(255, 255, 255, .28); }
-.pp-tk-c { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px; padding: 22px 18px 20px 22px; }
-.pp-tk-c > b { font-size: 21px; font-weight: 700; letter-spacing: -.02em; }
-.pp-tk-c > small { font-size: 14.5px; line-height: 1.35; color: rgba(255, 255, 255, .82); }
-.pp-tk-pts { display: flex; gap: 9px; margin-top: auto; padding-top: 12px; }
-.pp-tk-pts i { width: 30px; height: 30px; border-radius: 50%; background: rgba(255, 255, 255, .24); }
-.pp-tk-pts i.on { background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25); }
-.pp-tk-cod { margin-top: auto; padding-top: 12px; font-size: 22px; font-weight: 700; letter-spacing: .18em; font-variant-numeric: tabular-nums; }
-.pp-tk-n { flex: none; width: 120px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-align: center; }
-.pp-tk-n b { font-size: 46px; font-weight: 800; line-height: 1; letter-spacing: -.03em; }
-.pp-tk-n small { font-size: 13.5px; color: rgba(255, 255, 255, .85); }
-.pp-tk-n.ic svg { width: 46px; height: 46px; fill: #fff; } .pp-tk-n.ic .s { opacity: .5; }
-.pp-tk-bt { width: 100%; height: 56px; margin-top: 10px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 600; color: #fff; cursor: pointer;
-  background: linear-gradient(135deg, color-mix(in srgb, var(--bas-tom-1, #3b6cff) 88%, #fff), var(--bas-tom-1, #3b6cff)); box-shadow: 0 10px 24px -14px var(--bas-tom-2, #1428f5); }
-.pp-tk-bt svg { width: 21px; height: 21px; fill: #fff; } .pp-tk-bt svg .s { opacity: .55; }
-.pp-tk-bt:active { transform: scale(.985); }
-.pp-tk-mais { display: block; margin: 10px auto 0; padding: 6px 12px; border: 0; background: none; font: inherit; font-size: 14.5px; font-weight: 600; color: var(--pp-ac); cursor: pointer; }
-.pp-tk.grande { min-height: 170px; } .pp-tk.grande .pp-tk-c > b { font-size: 24px; }
+.ind { position: relative; isolation: isolate; overflow: hidden; margin: 0 0 20px; padding: 14px 18px 20px; border-radius: 36px; text-align: center; color: #fff; background: linear-gradient(180deg, #050a36, #0b1a8f 46%, #1428f5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 30px 50px -32px rgba(10, 24, 160, .95); }
+.ind-c { position: relative; height: 190px; } .ind-c > .lz { position: absolute; z-index: -1; left: 50%; top: -70px; width: 360px; height: 320px; margin-left: -180px; border-radius: 50%; background: radial-gradient(closest-side, #7c9fff, rgba(76, 118, 255, .4) 50%, transparent); } .ind-c span:not(.cifrao) { position: absolute; bottom: 0; } .ind-c .cifrao { display: block; width: 100%; height: 100%; } .ind-c .a { left: calc(50% - 130px); width: 180px; height: 180px; } .ind-c .b { left: calc(50% + 12px); width: 118px; height: 118px; }
+#view .ind h2 { margin: 2px 0 0; font-size: clamp(29px, 8.600vw, 35px); font-weight: 710; line-height: 1.03; letter-spacing: -.05em; color: #fff; text-transform: none; }
+.ind .pts { display: flex; justify-content: center; gap: 9px; margin: 14px 0 0; } .ind .pts i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); } .ind .pts .on { background: #fff; }
+.ind .msg { margin: 18px 0 16px 34px; padding: 13px 16px; border-radius: 24px 24px 7px 24px; background: #fff; color: #050a36; font-size: 15px; line-height: 1.38; letter-spacing: -.012em; text-align: left; } .ind .msg b { display: block; margin-top: 3px; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; color: #1428f5; }
+.ind button { border: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } .ind .go { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; border-radius: 99px; background: #fff; color: #050a36; font-size: 17px; font-weight: 660; letter-spacing: -.02em; box-shadow: 0 0 0 5px rgba(255, 255, 255, .16), 0 18px 34px -14px rgba(2, 6, 50, .8); } .ind .go:active { transform: scale(.98); } .ind svg { width: 20px; height: 20px; fill: currentColor; } .ind .cod { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin: 10px 0 -8px; padding: 0 14px; background: none; color: rgba(255, 255, 255, .9); font-size: 15px; font-weight: 600; letter-spacing: .14em; } .ind button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .pp-l.pp-solto { margin-top: 14px; }
 
 /* 6: sair, recomeçar e excluir, em vermelho e cada um no seu cartão */
@@ -83,7 +67,7 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 .pp-chips.rola { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: 0 -18px; padding: 2px 18px; } .pp-chips.rola::-webkit-scrollbar { display: none; }
 .pp-chips > button { flex: none; height: 42px; display: inline-flex; align-items: center; gap: 6px; padding: 0 16px; border: 1px solid var(--line); border-radius: 21px; background: var(--pp-card); font: inherit; font-size: 15px; font-weight: 500; color: var(--ink); cursor: pointer; transition: background .15s, color .15s; }
 .pp-chips > button svg { width: 16px; height: 16px; }
-.pp-chips > [aria-checked="true"] { background: linear-gradient(135deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5)); border-color: transparent; color: #fff; font-weight: 600; }
+.pp-chips > [aria-checked="true"] { background: linear-gradient(135deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5)); border-color: transparent; color: #fff; }
 .pp-add { padding: 14px 18px 16px; } .pp-add > small { display: block; margin-bottom: 10px; font-size: 13.5px; color: var(--ink-3); }
 .pp-pe { display: flex; flex-direction: column; gap: 10px; margin-top: 28px; }
 .pp-bt { width: 100%; height: 58px; display: flex; align-items: center; justify-content: center; gap: 10px; border: 0; border-radius: 999px; font: inherit; font-size: 17px; font-weight: 600; color: #fff; cursor: pointer; background: linear-gradient(135deg, var(--bas-tom-1, #3b6cff), var(--bas-tom-2, #1428f5)); box-shadow: 0 12px 26px -16px var(--bas-tom-2, #1428f5); }
@@ -184,7 +168,7 @@ html body .pp-sf-c input { flex: 1; min-width: 0; height: 100%; margin: 0; paddi
 .pp-fb-tx:focus { border-color: var(--pp-ac); }
 
 @media (prefers-reduced-motion: reduce) { .pp-pi-arco :is(.a, .pt) { animation: none; } }
-html[data-cantos="reto"] .pp { --pp-r: 8px; } html[data-cantos="reto"] .pp :is(.pp-ic, .pp-red, .pp-bt, .pp-tk-bt) { border-radius: 6px; }
+html[data-cantos="reto"] .pp { --pp-r: 8px; } html[data-cantos="reto"] .pp :is(.pp-ic, .pp-red, .pp-bt) { border-radius: 6px; }
 html[data-cantos="suave"] .pp { --pp-r: 16px; }
 
 /* Configurações lisas (bas-pg-liso): a prévia de Aparência e o "Olá" de Idioma eram desenhados para o topo azul e sumiam no claro */

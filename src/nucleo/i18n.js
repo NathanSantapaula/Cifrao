@@ -111,6 +111,6 @@ function trocarIdioma(cod) {
   if (D) pronto();
   Promise.all(['pt', cod].map((c) => fetch(`assets/i18n/${c}.json?v=${V}`).then((r) => r.json()))).then(([pt, tr]) => {
     const tinha = !!D; monta(pt, tr); try { Object.keys(localStorage).forEach((k) => { if (k.startsWith('fp:i18n:') && k !== chave) localStorage.removeItem(k); }); localStorage.setItem(chave, JSON.stringify([pt, tr])); } catch (e) { /* ignora */ }
-    if (!tinha) pronto();
+    if (!tinha) { pronto(); try { if (S.screen === 'app') render(); } catch (e) { /* o app ainda não abriu */ } } // o que se traduz inteiro ao desenhar (o título do Início) precisa do dicionário
   }).catch(() => { /* sem dicionário, fica em português */ });
 })();

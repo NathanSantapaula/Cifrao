@@ -182,51 +182,9 @@
   if (typeof basMedalhaLigar === 'function') { const v = basMedalhaLigar; basMedalhaLigar = function () {
     const w = document.querySelector('.bas-m3'); if (w && !w.dataset.lig) { toca('conquista', 0.15); hap('conquista'); } return v.apply(this, arguments); }; }
 
-  /* ---------- retrospectiva: uma trilha por tela, num barramento próprio (trocar ou fechar a tela corta tudo) ---------- */
-  let RT = null; // { w, i, g, iv }
-  const corta = () => { if (!RT) return; const r = RT; RT = null; clearInterval(r.iv); try { const t = AC.currentTime; r.g.gain.cancelScheduledValues(t); r.g.gain.setTargetAtTime(0.0001, t, 0.03); setTimeout(() => r.g.disconnect(), 400); } catch (e) { /* ignora */ } };
-  const vivo = (w) => RT && RT.w === w && +w.dataset.i === RT.i;
-  // um barramento por (retrospectiva, tela); criado no primeiro som da tela
-  function bus(w) { if (vivo(w)) return RT; corta(); const ac = ctx(); if (!ac || !ligado() || !w.isConnected) return null; const g = ac.createGain(); g.connect(MESTRE);
-    const i = +w.dataset.i; RT = { w, i, g, n: 0, iv: setInterval(() => { if (!w.isConnected || +w.dataset.i !== i) corta(); }, 200) }; return RT; }
-  const rt = (w, tipo, em, x) => { const b = bus(w); if (b) toca(tipo, em, x, b.g); };
-  const rtM = (w, tipo, em, x) => { if (!rm()) rt(w, tipo, em, x); }; // ganchos da cena: no movimento reduzido tudo dispara junto, então ficam mudos
-  if (typeof basRtAto === 'function') { const v = basRtAto; basRtAto = function (w, s) { try { if (bus(w)) trilha(w, s); } catch (e) { /* ignora */ } return v.apply(this, arguments); }; }
-  // número contando (ease-out de 4ª potência em 1,5 s): ticks cada vez mais espaçados e um sino no fim
-  if (typeof basRtConta === 'function') { const v = basRtConta; basRtConta = function (b, atraso = 0) {
-    const w = b.closest && b.closest('.bas-wr');
-    if (w && !rm()) { const N = 16; for (let j = 1; j <= N; j++) rt(w, 'tick', atraso / 1000 + (1 - Math.pow(1 - j / N, 0.25)) * 1.5, { f: 1900 + j * 40 }); rt(w, 'moeda', atraso / 1000 + 1.5, { f: NT(88) }); }
-    return v.apply(this, arguments); }; }
-  // as viradas do Cifrão na cena viram som no mesmo instante
-  if (typeof basRtForma === 'function') { const v = basRtForma; basRtForma = function (w, nome) {
-    if (nome === 'moeda') rtM(w, 'moeda'); else if (nome === 'seta') { rtM(w, 'whoosh', 0, { d: 0.4, de: 500, para: 3500 }); rtM(w, 'brilho', 0.05, { b: 81 }); hap('leve'); }
-    else if (nome === 'cadeado') { rtM(w, 'cadeado'); rtM(w, 'brilho', 0.15, { b: 86, v: 0.8 }); hap('cadeado'); } else if (nome === 'mais') { rtM(w, 'acorde', 0, { b: 77 }); hap('sucesso'); }
-    return v.apply(this, arguments); }; }
-  if (typeof basRtFaisca === 'function') { const v = basRtFaisca; basRtFaisca = function (w) {
-    if (!rm() && vivo(w)) { const k = RT.n++; rtM(w, 'pop', 0, { f: 500 + k * 70, v: 0.03 }); rtM(w, 'tick', 0.02, { f: NT(84 + PENTA[k % PENTA.length]), v: 0.016 }); hap('leve'); }
-    return v.apply(this, arguments); }; }
-  if (typeof basRtPouso === 'function') { const v = basRtPouso; basRtPouso = function (w, atraso = 0) { rtM(w, 'baque', atraso / 1000 + 0.05, { v: 0.025 }); return v.apply(this, arguments); }; }
-
-  // o que não passa pelas funções acima, sincronizado com o CSS de basico.css (.bas-rt-s.vai ...)
-  function trilha(w, s) {
-    const k = s.dataset.k, ruim = w.classList.contains('ruim'), q = (sel) => s.querySelectorAll(sel), r = (tipo, ms, x) => rt(w, tipo, ms / 1000, x);
-    if (+w.dataset.i > 0) r('whoosh', 0, { d: 0.7, v: 0.03, de: 250, para: 1800 }); // a tela nova abre em círculo (780 ms)
-    if (rm()) { r(k === 'fim' && !ruim ? 'acorde' : 'brilho', 150); return; } // movimento reduzido: um som só por tela
-    if (k === 'abre') { r('brilho', 260, { b: 79 }); r('acorde', 1800, { b: 72 }); r('brilho', 3700, { b: 86 }); }
-    else if (k === 'entrou') q('.rt-fontes > span').forEach((_, j) => r('rio', 1100 + j * 650, { k: j })); // rios de luz (rt-traca 900 ms cada)
-    else if (k === 'bolhas') { // cada bolha nasce com um pop (--d), o contador de pagamentos tica, a carona sobe
-      const B = JSON.parse((s.querySelector('.rt-bolhas') || {}).dataset?.b || '[]');
-      B.forEach((_, j) => r('pop', 250 + ((j * 0.31) % 3.2) * 1000, { f: 380 + (j % 7) * 60, v: 0.022 }));
-      const cn = s.querySelector('.rt-conta'); const n = cn ? Math.min(30, +cn.dataset.n || 0) : 0; for (let j = 1; j <= n; j++) r('tick', 1000 + (j / n) * 1800, { f: 2000 + j * 25 });
-      r('pop', 3950, { f: 300, v: 0.05 }); r('sobe', 4500, { d: 2.2, v: 0.03 }); r(ruim ? 'acorde' : 'brilho', 6000, ruim ? { b: 69, menor: true } : { b: 84 });
-    } else if (k === 'dias') { q('.rt-cal i:not(.v)').forEach((c) => { const d = +c.dataset.d || 0; if (d % 2) r('tick', 380 + d * 22, { f: NT(84 + PENTA[d % 6]), v: 0.01 }); }); }
-    else if (k === 'pod') q('.rt-pc').forEach((c) => { const o = +c.style.getPropertyValue('--o') || 0; r('sobe', 350 + o * 160, { d: 0.7, v: 0.018 }); r('tick', 900 + o * 160, { f: NT([76, 79, 84][o] || 76), v: 0.025 }); });
-    else if (k === 'guarda') { const neg = !!s.querySelector('.rt-anel.neg'); r(neg ? 'desce' : 'sobe', 2700, { d: 1.3, v: 0.025 }); r(neg ? 'acorde' : 'brilho', 3900, neg ? { b: 64, menor: true } : { b: 86 }); }
-    else if (k === 'invest') q('.rt-esc i').forEach((b, j) => { const neg = b.classList.contains('neg'), nada = b.classList.contains('nada'); // uma nota por barra subindo
-      r('tick', 300 + j * 90 + 350, { f: NT(neg ? 64 - j : 72 + PENTA[j]), v: nada ? 0.008 : 0.03 }); });
-    else if (k === 'patri') { const dn = !!s.querySelector('.rt-gw.dn'); r(dn ? 'desce' : 'sobe', 1000, { d: 1.7, v: 0.04 }); r('pop', 2700, { f: dn ? 300 : 700, v: 0.05 }); r('brilho', 2800, { b: dn ? 72 : 88, v: 0.8 }); }
-    else if (k === 'sonho') { r('brilho', 200, { b: 84 }); r('sobe', 700, { d: 1.5, v: 0.025 }); r('acorde', 2200, { b: 76 }); r('brilho', 4700, { b: 91 }); }
-    else if (k === 'fim') { q('.bas-rt-res span').forEach((_, j) => r('pop', 80 * j + 200, { f: 600 + j * 90, v: 0.035 }));
-      if (ruim) r('acorde', 900, { b: 67 }); else { r('fanfarra', 900); setTimeout(() => { if (vivo(w)) hap('conquista'); }, 900); r('brilho', 2800, { b: 91 }); r('brilho', 5000, { b: 86 }); } }
-  }
+  /* ---------- retrospectivas (retro.js): as cenas pedem cada som no instante do movimento, num barramento próprio ---------- */
+  let RT = null; // { w, g }
+  window.basRtMudo = () => { if (!RT) return; const g = RT.g; RT = null; try { const t = AC.currentTime; g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.08); setTimeout(() => g.disconnect(), 600); } catch (e) { /* ignora */ } }; // trocar ou fechar a cena corta o que soa
+  window.basRtSom = (w, tipo, x) => { if (rm() || !ligado() || !SONS[tipo]) return; const ac = ctx(); if (!ac || ac.state !== 'running') return; if (!RT || RT.w !== w) { window.basRtMudo(); const g = ac.createGain(); g.connect(MESTRE); RT = { w, g }; } toca(tipo, 0, x || {}, RT.g); };
+  window.basRtCala = (v) => { try { if (RT) RT.g.gain.setTargetAtTime(v ? 0.0001 : 1, AC.currentTime, 0.05); } catch (e) { /* ignora */ } }; // pausa
 })();

@@ -73,7 +73,7 @@ function bvTalvez() {
 function bvPedidos() {
   const P = typeof nativoPl === 'function' ? nativoPl() : null, L = [], liga = () => { basCf().push = true; touch('profile'); };
   const nota = 'Você muda isso quando quiser no Perfil.', nao = 'Agora não';
-  if (P || (typeof Notification !== 'undefined' && Notification.permission === 'default')) L.push({ q: ['Posso te', 'avisar?'], t: 'Receber os avisos', d: 'Conta perto de vencer, limite no fim e meta batida.', sim: 'Permitir', nao, nota, nega: () => { S.profile.prefs.avisosNao = true; touch('profile'); }, faz: async () => { try { if (P) { await (P.pedirAvisos ? P.pedirAvisos() : P.lembretes({ itens: [] })); liga(); } else if (await Notification.requestPermission() === 'granted') liga(); } catch (e) { /* o aparelho recusou */ } } });
+  if (P || (typeof Notification !== 'undefined' && Notification.permission === 'default')) L.push({ q: ['Posso te', 'avisar?'], t: 'Receber os avisos', d: 'Conta perto de vencer, limite no fim e meta batida.', sim: 'Permitir', nao, nota, nega: () => { S.profile.prefs.avisosNao = true; touch('profile'); }, faz: async () => { try { if (await avisosPede()) liga(); } catch (e) { /* o aparelho recusou */ } } });
   return L;
 }
 function bvPronto() {

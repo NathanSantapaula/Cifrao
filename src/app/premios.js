@@ -29,7 +29,7 @@ function premSync() {
   novos.forEach((id) => { g[id] = hoje; }); pr.premNovos = [...new Set((pr.premNovos || []).concat(novos))]; touch('profile');
   if (estreia) return; // quem já usava o app recebe tudo o que já alcançou sem uma fila de avisos: fica marcado como novo na tela
   const id = novos[0], w = PREM_WIDGET[id], it = !w && PC_ITENS.find((x) => x[1] === id), ct = CCR_ARTE.find((x) => x[2] === id);
-  setTimeout(() => { if (document.querySelector('.bas-gp, .bas-pp, dialog[open]')) return; basSom('conquista');
+  setTimeout(() => { if (document.querySelector('.bas-gp, .bas-pp, .bas-wr, dialog[open]')) return; basSom('conquista');
     toastAcao(novos.length > 1 ? `Você ganhou ${novos.length} itens novos` : w ? `Widget novo: ${w[1]}` : ct ? `Relevo novo para o seu cartão: ${ct[1]}` : `Seu Cifrão ganhou: ${it ? it[2] : 'um item'}`, 'Ver', () => (w && novos.length < 2 ? basGaleria(w[0]) : ct && novos.length < 2 && basGastoInsts().length ? (CCR.aba = 'arte', basAbrir('cartao-estilo', { id: basGastoInsts()[0].k })) : (S.basPcLugar = it ? it[0] : 'olhos', basAbrir('config-cif')))); }, 1400);
 }
 const premVisto = (id) => { const L = S.profile.premNovos || []; if (!L.includes(id)) return; S.profile.premNovos = L.filter((x) => x !== id); touch('profile'); };
