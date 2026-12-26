@@ -154,7 +154,7 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
     if (B.vivo && !B.foi) ocupa(0);
   });
   if (tela) {
-    sp.value = S.profile.pais || (S.ob && S.ob.pais) || paisDaqui(); mostraPais(); idioma(paisIdioma(sp.value));
+    sp.value = S.profile.pais || (S.ob && S.ob.pais) || paisDaqui(); mostraPais(); idioma(idiomaAtual() === 'pt' ? paisIdioma(sp.value) : idiomaAtual()); /* quem já escolheu um idioma continua nele */
     const lista = (b, est, rot, ao) => b.addEventListener('click', () => { document.activeElement?.blur(); vidroLista(b, { raiz: '.bvm-pele', host: el, larga: b === bp, rotulo: b.getAttribute('aria-label'), itens: paisItens(rot), escolhido: est.value, ao: (v) => { est.value = v; ao(); } }); });
     lista(bp, sp, paisNome, () => { S.ob.pais = sp.value; obGuarda(); mostraPais(); idioma(paisIdioma(sp.value)); icone(); som('cor'); vibra(6); });
     lista(bd, sd, (c, d) => `${paisNome(c)} +${d}`, () => { S.ob.ddi = S.ob.pais = sp.value = sd.value; obGuarda(); mostraPais(); idioma(paisIdioma(sp.value)); mostraDdi(); ajuda(); pronto(); });

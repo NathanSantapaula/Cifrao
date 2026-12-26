@@ -150,7 +150,7 @@ const NOTIF_MOEDA = ['limite', 'valor', 'restante', 'projecao', 'excesso', 'medi
 
 /* ---------- estado (lido, dispensado) ---------- */
 // valores e percentuais em destaque no meio do texto
-const notifTexto = (t) => esc(t || '').replace(/R\$\s?[\d.,•]*[\d•]|\d+(?:\.\d{3})*(?:,\d+)?%/g, '<strong>$&</strong>');
+const notifTexto = (t) => esc(typeof trd === 'function' ? trd(t || '') : t || '').replace(/R\$\s?[\d.,•]*[\d•]|\d+(?:\.\d{3})*(?:,\d+)?%/g, '<strong>$&</strong>');
 const hojeISO = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 function notifEstado() {
   const p = S.profile; if (!p.notif || typeof p.notif !== 'object') p.notif = { lidas: {}, ocultas: {} };
