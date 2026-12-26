@@ -868,9 +868,9 @@ const BAS_GUIAS = [
   { id: 'organizar', t: 'Como organizo a tela inicial?', k: ['organizar', 'widget', 'ordem', 'tirar bloco', 'personalizar', 'mudar o inicio', 'adicionar bloco'], passos: [
     { ir: basGuiaIr('inicio'), s: '.bas-addw', t: 'Widgets do Início', d: 'Segure um widget até ele balançar: arraste para mudar a ordem, toque no − para tirar e no tamanho para trocar. Adicionar widgets, no fim da tela, mostra todos.' }] },
   { id: 'cor', t: 'Como mudo a cor ou o tema?', k: ['cor', 'tema', 'modo escuro', 'modo claro', 'aparencia', 'chapeu', 'olhos', 'mascote'], passos: [
-    { ir: basGuiaIr('perfil'), s: '[data-t="config-ap"]', t: 'Aparência', d: 'Em Personalização, no Perfil.' },
+    { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pp-pz:has([data-t="config-ap"])', t: 'Aparência', d: 'Em Personalização, no Perfil.' },
     { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-cf-modo', t: 'Tema e cores', d: 'O modo escuro, a cor do topo, o tamanho do texto e o estilo dos cantos.' },
-    { ir: basGuiaIr('perfil'), s: '[data-t="config-cif"]', t: 'Seu Cifrão', d: 'Troque os olhos, o chapéu e o que mais ele usa. Algumas peças você ganha usando o app.' }] },
+    { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pp-pz:has([data-t="config-cif"])', t: 'Seu Cifrão', d: 'Troque os olhos, o chapéu e o que mais ele usa. Algumas peças você ganha usando o app.' }] },
   { id: 'saude', t: 'O que é a saúde financeira?', k: ['saude', 'nota', 'rostinho', 'reserva de emergencia', 'estou bem'], passos: [
     { ir: basGuiaIr('inicio', 'saude'), s: '.bas-sdx', t: 'Saúde financeira', d: 'Uma nota de 0 a 100 pela reserva, pela sobra do ano, pelas contas fixas e pelo seu sonho. Toque para ver cada ponto e o que fazer.' }] },
   { id: 'globo', t: 'O que é o globo?', k: ['globo', 'universo', 'patrimonio total'], passos: [
@@ -3839,13 +3839,15 @@ const BAS_NB_INS = [['resumir', 'Resumir a barra', 'Os botões se encolhem e a c
 const basBarraResumo = () => { const b = basBarraCf(); return `${basAbas().length} abas${basMeio() ? ' · Cifrão no meio' : ''}`; };
 // mini barra de cada estilo, desenhada com blocos
 const basNbPrev = (e) => `<span class="bas-nb-pv ${e}" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k ? '' : 'on'}"><b></b>${e === 'atual' ? '' : '<s></s>'}</i>`).join('')}</span>`;
+// a barra de verdade, como ela está, sem responder ao toque (Barra de navegação e Personalização). Ids próprios: a de verdade fica escondida e o Safari não usa máscara de elemento escondido
+const basBarraPrevia = () => `<div class="bas-nb-hero" aria-hidden="true" inert><div class="tabbar bas-nb-real${basMeio() ? ' meio' : ''}" data-estilo="${basBarraCf().estilo}" data-n="${basAbas().length}">${basBarraHtml('inicio', 0, 1).replace(/(id="|url\(#)(bas-m\w+)/g, '$1$2-pv')}</div></div>`;
 function basTelaConfigBarra() {
   const b = basBarraCf(); const n = basAbas().length; const cheia = n >= 5;
   const li = ([k, l, i]) => { const on = basNaBarra(k); const ori = { entradas: 'Sai do botão em Gastos', carteira: 'Sai do botão em Patrimônio', proventos: 'Sai do botão em Patrimônio', assessoria: 'Sai do seu plano, no Perfil' }[k] || 'Aba principal';
     const pos = b.abas.indexOf(k); const seta = (d, rot, txt, nao) => `<button class="bas-nb-mv" data-act="bas-barra" data-k="mover" data-v="${k}" data-d="${d}" aria-label="${rot} ${l}"${nao ? ' disabled' : ''}>${txt}</button>`;
     const mv = on ? `<span class="bas-nb-mvs">${seta(-1, 'Subir', '↑', pos === 0)}${seta(1, 'Descer', '↓', pos === b.abas.length - 1)}</span>` : '';
     return `<li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#3E6BFF" aria-hidden="true">${i}</span><span class="bas-cf-nm"><b>${l}</b><small>${ori}</small></span>${mv}${basCfSw('bas-barra', on, l, ` data-k="aba" data-v="${k}"${!on && cheia ? ' disabled' : ''}`)}</div></li>`; };
-  const hero = `<div class="bas-nb-hero" aria-hidden="true" inert><div class="tabbar bas-nb-real${basMeio() ? ' meio' : ''}" data-estilo="${b.estilo}" data-n="${n}">${basBarraHtml('inicio', 0, 1).replace(/(id="|url\(#)(bas-m\w+)/g, '$1$2-pv')}</div></div>`; // ids próprios: a barra de verdade fica escondida aqui e o Safari não usa máscara de elemento escondido
+  const hero = basBarraPrevia();
   const folha = `${basCfH('Abas', `${n} de 5`)}<ul class="card bas-cf-l"><li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#3E6BFF" aria-hidden="true">${BAS_IC.inicio}</span><span class="bas-cf-nm"><b>Início</b><small>Sempre na barra, com o Cifrão</small></span><span class="bas-nb-fixo">Fixa</span></div></li>${basAbas().slice(1).concat(basAbasPossiveis().filter((x) => !basNaBarra(x[0]))).map(li).join('')}</ul>
     ${basCfH('Cifrão')}<ul class="card bas-cf-l"><li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#FF8A4C" aria-hidden="true">${BAS_IC_CIF}</span><span class="bas-cf-nm"><b>Cifrão no meio</b><small>${b.estilo === 'rotulo' ? 'Só no estilo Atual' : n === 4 ? 'Entre as abas, no centro da barra' : 'Disponível com 4 abas na barra'}</small></span>${basCfSw('bas-barra', basMeio(), 'Cifrão no meio', ` data-k="meio"${n === 4 && b.estilo !== 'rotulo' ? '' : ' disabled'}`)}</div></li></ul>`;
   return basCfPg('bas-pg-nb', 'Barra de navegação', 'Escolha as abas, a ordem e o jeito da barra. Descer a tela a encolhe.', hero, folha);

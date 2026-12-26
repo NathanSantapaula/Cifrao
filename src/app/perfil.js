@@ -90,16 +90,14 @@ function basPerfil() {
     pfLi(basIr('pf-conexoes'), PF_IC.banco, 'Conexões', of ? `${pfQtd(of, 'banco conectado', 'bancos conectados')} · outras contas` : 'Open Finance, outras contas e anotar gastos'),
     pfLi(basIr('config-not'), PF_IC.notif, 'Notificações', c.push && !avisosNega() ? pfQtd(Object.values(c.avisos).filter(Boolean).length, 'aviso ligado', 'avisos ligados') : 'Pausadas'),
     pfLi(basIr('config-id'), PF_IC.idioma, 'Idioma', null, `<span class="pp-val" translate="no">${esc(((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1]).replace(/\s*\(.*\)/, ''))}</span>${PF_CHEV}`),
-    pfLi('', PF_IC.sons, 'Sons', 'Ao salvar, investir, conquistar e nos avisos', sw('bas-sons', p.prefs.sons !== false, 'Sons')),
-    pfLi('', PF_IC.beta, 'Recursos beta', 'Teste novidades antes de todo mundo', sw('pf-beta', !!p.prefs.beta, 'Recursos beta'))
+    pfLi('', PF_IC.sons, 'Sons', 'Ao salvar, investir, conquistar e nos avisos', sw('bas-sons', p.prefs.sons !== false, 'Sons'))
   ]);
   // 3. Segurança e Assinatura
   const T = travaCfg(); const tg = tgAtivo(); const pago = planoAtual() !== 'gratis' && !tg; const ped = pendente();
   const mfa = !cloud ? 'Com a sua conta na nuvem' : S.mfa && S.mfa.carregado ? (S.mfa.ligado ? '<span class="pp-ok">Ligada</span>' : 'Desligada') : 'Um código a mais ao entrar';
   const b3 = pfG('Segurança', [
     pfLi(basIr('pf-trava'), PF_IC.cadeado, 'Bloqueio do app', T.modo === 'off' ? 'Desligado · o app abre direto' : `<span class="pp-ok">${esc(travaNome())}</span>`),
-    pfLi(basIr('pf-2fa'), PF_IC.escudo, 'Verificação em duas etapas', mfa),
-    pfLi('', PF_IC.privacidade, 'Esconder valores', 'Mostra •••• até tocar no olho', sw('bas-cf-priv', S.privado, 'Esconder valores'))
+    pfLi(basIr('pf-2fa'), PF_IC.escudo, 'Verificação em duas etapas', mfa)
   ]) + pfG('Assinatura', [
     pfLi(basIr('pf-plano'), PF_IC.coroa, 'Plano', `${esc(nomePlano(planoAtual()))} · ${Store.mode === 'local' ? 'demonstração' : S.isAdmin ? 'acesso total' : ped ? `falta concluir o ${esc(nomePlano(ped))}` : tg ? `<span class="pp-ok">teste até ${tgAte()}</span>` : pago ? '<span class="pp-ok">ativo</span>' : 'escolha um para destravar'}`),
     pago && !S.isAdmin ? pfLi('data-act="pf-gerenciar"', PF_IC.ciclo, 'Gerenciar assinatura', pfOndeAssina()) : pfLi('data-act="upgrade" data-plano="' + (PLANOS[planoAtual()].rank < PLANOS.investidor.rank || tg ? 'investidor' : 'completo') + '"', PF_IC.sobe, tg ? `Continuar com o ${esc(nomePlano('investidor'))}` : 'Ver os planos', tg ? 'Assine antes do teste acabar' : 'Compare o que cada plano libera'),
@@ -126,7 +124,8 @@ function basPerfil() {
   // 6. Sair, recomeçar e excluir
   const b6 = `<section class="pp-g pp-b6"><button type="button" class="card pp-red" data-act="bas-sair">${PF_IC.sair}<span>Sair</span></button>
     <button type="button" class="card pp-red" data-act="pf-recomecar">${PF_IC.recomecar}<span>Recomeçar do zero</span></button>
-    <button type="button" class="card pp-red" data-act="bas-excluir-conta">${PF_IC.lixo}<span>Excluir conta</span></button></section>`;
+    <button type="button" class="card pp-red" data-act="bas-excluir-conta">${PF_IC.lixo}<span>Excluir conta</span></button></section>
+    <div class="pp-beta"><span><b>Recursos beta</b><small>Teste novidades antes de todo mundo</small></span>${sw('pf-beta', !!p.prefs.beta, 'Recursos beta')}</div>`;
   return `<div class="bas-pg bas-pg-p">${topo}<div class="bas-gt-folha bas-pf-folha pp">${ppgPerfilHtml()}${b1}${b2}${b3}${b4}${b5}${cli}${b6}</div></div>`;
 }
 
@@ -142,16 +141,16 @@ const pfIndLink = () => `${CFG.siteUrl || location.origin + location.pathname}?i
 // Personalização: quatro cartões com a prévia de verdade de cada escolha (o Cifrão, a barra, as cores e o ícone)
 function basTelaPerso() {
   const c = basCf(); const noite = basEscuro(); const ic = (BAS_ICONES.find((x) => x.id === (S.basIcone || '')) || BAS_ICONES[0]);
-  const n = basAbas().length;
-  const tile = (attrs, prev, nome, sub, cls) => `<button type="button" class="card pp-pz${cls ? ' ' + cls : ''}" ${attrs}><span class="pp-pz-pv" aria-hidden="true">${prev}</span><span class="pp-pz-t"><b>${nome}</b><small>${sub}</small></span></button>`;
-  const cif = `<span class="pp-pz-cif">${BAS_IC_CIF}</span><i class="pp-pz-brilho"></i>`;
-  const barra = `<span class="pp-pz-bar">${Array.from({ length: n }, (_, k) => `<i class="${k ? '' : 'on'}"></i>`).join('')}${basMeio() ? '<b></b>' : ''}</span>`;
+  // a prévia fica fora do botão (que cobre o cartão inteiro), porque a barra de verdade tem os botões dela
+  const tile = (attrs, prev, nome, sub, cls) => `<div class="card pp-pz${cls ? ' ' + cls : ''}"><span class="pp-pz-pv" aria-hidden="true" inert>${prev}</span><button type="button" class="pp-pz-t" ${attrs}><b>${nome}</b><small>${sub}</small></button></div>`;
+  const cif = '<span class="cifrao pp-pz-cif" data-frente data-sem-aviso></span>'; // ele mesmo, com as peças escolhidas
+  const barra = basBarraPrevia(); // a barra de verdade em miniatura
   const cores = `<span class="pp-pz-ap"><i class="bas-ap-cor pp-pz-topo" data-c="${esc(c.topo)}"></i><span class="pp-pz-aa">Aa</span><span class="pp-pz-sol">${noite ? I_CF.lua : I_CF.sol}</span></span>`;
   const icone = `<img class="pp-pz-icon" src="${esc(ic.img)}" alt="">`;
   return pfDet('Personalização', `<p class="pp-intro">Deixe o ${esc(CFG.marca || 'Cifrão')} com a sua cara. Tudo muda na hora.</p>
     <div class="pp-pz-g">
       ${tile(basIr('config-cif'), cif, 'Seu Cifrão', esc(basCifResumo()), 'cif')}
-      ${tile(basIr('config-barra'), barra, 'Barra', esc(basBarraResumo()))}
+      ${tile(basIr('config-barra'), barra, 'Barra', esc(basBarraResumo()), 'nb')}
       ${tile(basIr('config-ap'), cores, 'Aparência', `${noite ? 'Escuro' : 'Claro'} · ${esc(basTopoNome(c.topo, true))}`)}
       ${tile('data-act="bas-icone"', icone, 'Ícone do app', esc(basIconeNome()))}
     </div>`);
