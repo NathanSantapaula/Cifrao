@@ -385,7 +385,7 @@ html[data-vt="aba"]::view-transition-new(root) { animation: 260ms cubic-bezier(.
 .bas-secs.sobe > .bas-sec:first-child > .card { margin-top: 0; box-shadow: var(--spec), var(--shadow-lg); }
 /* tela do período */
 .seg.bas-per-at { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); } .bas-per-at button { padding: 8px 4px; white-space: nowrap; min-height: 40px; }
-@media (max-width: 340px) { .bas-per-at button { padding: 8px 2px; font-size: 12px; letter-spacing: -.02em; } }
+@media (max-width: 340px) { .seg.bas-per-at { grid-template-columns: repeat(4, auto); } .bas-per-at button { padding: 8px 2px; font-size: 12px; letter-spacing: -.02em; } }
 .bas-per-grade { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .bas-per-m { min-height: 48px; border: 0; border-radius: 14px; background: color-mix(in srgb, var(--ink) 5%, transparent); color: var(--ink); font: inherit; font-weight: 600; transition: transform 120ms var(--ease-out); }
 .bas-per-m:active { transform: scale(.95); }

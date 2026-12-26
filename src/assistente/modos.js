@@ -4,7 +4,8 @@
 'use strict';
 const IA_CDI_REF = 0.1365; // CDI de referência quando a cotação ainda não chegou (Selic de 13,75%, Copom de 09/12/2026)
 const iaModo = () => (S.profile && S.profile.prefs && S.profile.prefs.iaModo === 'invest' ? 'invest' : 'advisor');
-const iaModeloNome = (m) => ((m || iaModo()) === 'invest' ? (S.profile && S.profile.prefs && S.profile.prefs.iaInvestNome) || `${CFG.marca || 'Cifrão'} Invest` : `${CFG.marca || 'Cifrão'} Advisor`);
+const iaMarcaEm = (n) => { const t = `${CFG.marca || 'Cifrão'} ${n}`; return typeof trd === 'function' ? trd(t) : t; }; // o nome escolhido pela pessoa não se traduz; o da marca, sim
+const iaModeloNome = (m) => ((m || iaModo()) === 'invest' ? (S.profile && S.profile.prefs && S.profile.prefs.iaInvestNome) || iaMarcaEm('Invest') : iaMarcaEm('Advisor'));
 const iaCdi = () => { const c = typeof cotDados === 'function' ? +cotDados().cdi : 0; return c > 0.005 && c < 1 ? { v: c, vivo: true } : { v: IA_CDI_REF, vivo: false }; };
 const iaDin = (x) => `⟦${Math.round((+x || 0) * 100) / 100}⟧`;
 const iaPc = (x, n) => (x * 100).toLocaleString('pt-BR', { maximumFractionDigits: n == null ? 0 : n }) + '%';
