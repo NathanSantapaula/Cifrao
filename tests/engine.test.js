@@ -697,4 +697,5 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   const t = (d) => `2026-12-${d}T10:00:00Z`, M = [{ id: 1, de: 'cliente', texto: `${E.PEDIDO}R$ 4.999 livres\nOnde ponho?`, criado_em: t(10) }, { id: 2, de: 'assessor', texto: 'Renda fixa.', criado_em: t(11) }, { id: 3, de: 'cliente', texto: 'Obrigado!', criado_em: t(12) }, { id: 4, de: 'cliente', texto: `${E.PEDIDO}Reserva`, criado_em: t(13) }], P = E.pedidos(M);
   ok(P.length === 2 && P[0].id === 4 && !P[0].resposta && P[0].texto === '' && P[1].assunto === 'R$ 4.999 livres' && P[1].texto === 'Onde ponho?' && P[1].resposta.id === 2 && E.lerPedido('Oi') === null && !E.pedidos(null).length, 'pedidos: enviado e respondido saem dos recados');
 }
+ok(E.comissaoParceiro(54.75, 20) === 10.95 && E.comissaoParceiro(5.49, 20) === 1.1 && E.comissaoParceiro('', 20) === 0 && E.comissaoParceiro(54.75) === 0, 'comissão do parceiro: porcentagem do preço, ao centavo; sem preço ou sem porcentagem, zero');
 process.exit(bad ? 1 : 0);

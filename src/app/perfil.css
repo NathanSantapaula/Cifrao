@@ -2,7 +2,7 @@
    Tudo por tokens (claro e escuro); a cor dos ícones é a da marca (--bas-tom-1, que acompanha a cor do topo). */
 .pp { --pp-ac: var(--bas-tom-1, var(--accent)); --pp-tile: color-mix(in srgb, var(--pp-ac) 11%, var(--surface)); --pp-card: var(--surface); --pp-r: 26px; }
 :root[data-theme="oled"] .pp, :root[data-theme="dark"] .pp { --pp-ac: color-mix(in srgb, var(--bas-tom-1, var(--accent)) 72%, #fff); --pp-tile: rgba(255, 255, 255, .065); --pp-card: color-mix(in srgb, var(--surface) 92%, #fff); }
-.bas-pf-folha.pp { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+.bas-pf-folha.pp { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -8px 24px -12px rgba(0, 0, 0, .25), 0 160px 0 0 var(--bg); } /* sem barra de abas aqui; a sombra de baixo continua a folha até o fim da tela */
 
 /* grupo: título fora do cartão, cartão arredondado com as linhas */
 .pp-g { margin: 28px 0 0; }
@@ -31,33 +31,37 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 .pp-dest { color: var(--pp-ac); font-weight: 600; }
 .pp-li .fam-pf-avs { margin-right: 2px; }
 .pp-li .bas-cf-sw { flex: none; }
-.pp-ver { min-height: 60px; } .pp-ver .pp-nm b { font-weight: 500; }
 .pp-troca { padding: 0 18px 16px; } .pp-l > li.pp-troca::before { display: none; }
 .pp-cancela .pp-ic { color: var(--neg); background: color-mix(in srgb, var(--neg) 12%, transparent); }
 .pp-num { font-size: 19px; font-weight: 700; }
 .pp-nota { margin: 14px 22px 0; font-size: 13.5px; line-height: 1.45; text-align: center; color: var(--ink-3); }
-.pp-intro { margin: 2px 4px 16px; font-size: 15.5px; color: var(--ink-2); }
+.pp-intro { text-wrap: balance; margin: 2px 4px 16px; font-size: 15.5px; color: var(--ink-2); }
 
 /* barrinha de progresso dentro da linha */
 .pp-bar { display: block; height: 5px; margin-top: 8px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; }
 .pp-bar > i { display: block; height: 100%; border-radius: inherit; background: var(--pp-ac); }
 .pp-bar.warn > i { background: var(--warn); } .pp-bar.neg > i { background: var(--neg); }
 
-/* 5: o bilhete de indicar (recorte dos dois lados, como um ingresso), parceria e exportar */
-.pp-b5 { margin-top: 34px; }
+/* indicar e parceria */
 .ind { position: relative; isolation: isolate; overflow: hidden; margin: 0 0 20px; padding: 14px 18px 20px; border-radius: 36px; text-align: center; color: #fff; background: linear-gradient(180deg, #050a36, #0b1a8f 46%, #1428f5); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), 0 30px 50px -32px rgba(10, 24, 160, .95); }
 .ind-c { position: relative; height: 190px; } .ind-c > .lz { position: absolute; z-index: -1; left: 50%; top: -70px; width: 360px; height: 320px; margin-left: -180px; border-radius: 50%; background: radial-gradient(closest-side, #7c9fff, rgba(76, 118, 255, .4) 50%, transparent); } .ind-c span:not(.cifrao) { position: absolute; bottom: 0; } .ind-c .cifrao { display: block; width: 100%; height: 100%; } .ind-c .a { left: calc(50% - 130px); width: 180px; height: 180px; } .ind-c .b { left: calc(50% + 12px); width: 118px; height: 118px; }
 #view .ind h2 { margin: 2px 0 0; font-size: clamp(29px, 8.600vw, 35px); font-weight: 710; line-height: 1.03; letter-spacing: -.05em; color: #fff; text-transform: none; }
 .ind .pts { display: flex; justify-content: center; gap: 9px; margin: 14px 0 0; } .ind .pts i { width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, .2); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .4); } .ind .pts .on { background: #fff; }
 .ind .msg { margin: 18px 0 16px 34px; padding: 13px 16px; border-radius: 24px 24px 7px 24px; background: #fff; color: #050a36; font-size: 15px; line-height: 1.38; letter-spacing: -.012em; text-align: left; } .ind .msg b { display: block; margin-top: 3px; overflow: hidden; font-weight: 600; white-space: nowrap; text-overflow: ellipsis; color: #1428f5; }
 .ind button { border: 0; font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; } .ind .go { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px; border-radius: 99px; background: #fff; color: #050a36; font-size: 17px; font-weight: 660; letter-spacing: -.02em; box-shadow: 0 0 0 5px rgba(255, 255, 255, .16), 0 18px 34px -14px rgba(2, 6, 50, .8); } .ind .go:active { transform: scale(.98); } .ind svg { width: 20px; height: 20px; fill: currentColor; } .ind .cod { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin: 10px 0 -8px; padding: 0 14px; background: none; color: rgba(255, 255, 255, .9); font-size: 15px; font-weight: 600; letter-spacing: .14em; } .ind button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-.pp-l.pp-solto { margin-top: 14px; }
+.ind .par-p { max-width: 300px; margin: 9px auto 0; font-size: 16px; line-height: 1.38; color: rgba(255, 255, 255, .88); text-wrap: balance; } .ind .par-ex { display: grid; gap: 3px; margin: 18px 0 16px; padding: 14px 16px 15px; border-radius: 24px; background: rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 .5px rgba(255, 255, 255, .25); font-size: 14.5px; color: rgba(255, 255, 255, .84); } .ind .par-ex b { font-size: 30px; font-weight: 710; line-height: 1.1; letter-spacing: -.045em; color: #fff; } .ind .par-ex small { font-size: 15px; font-weight: 560; letter-spacing: -.015em; }
 
-/* 6: sair, recomeçar e excluir, em vermelho e cada um no seu cartão */
-.pp-b6 { margin-top: 34px; display: flex; flex-direction: column; gap: 12px; }
-.pp-red.card { width: 100%; min-height: 64px; display: flex; align-items: center; gap: 16px; padding: 0 22px; border-radius: 22px; font: inherit; font-size: 17px; font-weight: 500; color: var(--neg); text-align: left; cursor: pointer; }
-.pp-red svg { width: 26px; height: 26px; fill: currentColor; } .pp-red svg .s { opacity: .5; }
-.pp-red:active { background: color-mix(in srgb, var(--neg) 8%, var(--pp-card)); }
+/* a aba Perfil: lista curta, sem títulos; no fim, Sair e Excluir lado a lado e a versão */
+.bas-pf-folha .pp-g { margin-top: 16px; } .bas-pf-folha .pp-li { min-height: 58px; } .bas-pf-folha .pp-ic { width: 38px; height: 38px; border-radius: 12px; } .bas-pf-folha .pp-ic svg { width: 21px; height: 21px; } .bas-pf-folha .pp-l > li + li::before { left: 67px; }
+.pp-val.pp-dest { color: var(--pp-ac); } .pp-val.pp-ok { color: var(--pos); }
+.pp-sai { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 24px; } .pp-sai button { height: 54px; border: 0; border-radius: 99px; font: inherit; font-size: 16px; font-weight: 580; letter-spacing: -.015em; color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); cursor: pointer; } .pp-sai .x { color: var(--neg); } .pp-sai button:active { transform: scale(.97); }
+.pp-beta { display: flex; align-items: center; gap: 10px; margin: 18px 6px 0 10px; font-size: 13.5px; color: var(--ink-3); } .pp-beta small { flex: 1; font-size: inherit; } .pp-beta .bas-cf-sw { flex: none; transform: scale(.72); transform-origin: right center; margin-left: -10px; }
+
+/* cartão azul do alto de Segurança e Backup, na cor do app da pessoa */
+.pp-az { position: relative; isolation: isolate; overflow: hidden; margin: 74px 0 0; padding: 92px 22px 22px; border-radius: 36px; text-align: center; color: #fff; background: radial-gradient(70% 46% at 50% 0, color-mix(in srgb, var(--bas-tom-1) 60%, #fff), transparent 78%), linear-gradient(180deg, color-mix(in srgb, var(--bas-tom-1) 70%, var(--bas-tom-2)), var(--bas-tom-2) 62%, color-mix(in srgb, var(--bas-tom-2) 74%, #02040f)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .42), 0 34px 54px -34px var(--bas-tom-2); overflow: visible; }
+.pp-az .cf { position: absolute; left: 50%; top: -70px; width: 164px; height: 164px; margin-left: -82px; } .pp-az .cf .cifrao { display: block; width: 100%; height: 100%; --cif-size: 164px; }
+#view .pp-az h2 { margin: 0 auto; max-width: 300px; font-size: 27px; font-weight: 710; line-height: 1.06; letter-spacing: -.045em; color: #fff; text-wrap: balance; } .pp-az p { max-width: 290px; margin: 10px auto 0; font-size: 15.5px; line-height: 1.4; color: rgba(255, 255, 255, .86); text-wrap: balance; }
+.pp-az .go { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px; margin-top: 20px; border: 0; border-radius: 99px; font: inherit; font-size: 17px; font-weight: 640; letter-spacing: -.02em; color: #050a36; background: #fff; cursor: pointer; } .pp-az .go:active { transform: scale(.98); } .pp-az .go svg { width: 20px; height: 20px; }
 
 /* escolhas: rádio, fichas e botões de baixo */
 .pp-radio { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); transition: border .2s, background .2s; }
@@ -82,11 +86,10 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 .pp-busca input { flex: 1; min-width: 0; border: 0; background: none; font: inherit; font-size: 16px; color: var(--ink); outline: none; }
 
 /* heróis das telas de dentro (só onde mostram algo) */
-.pp-vz, .pp-sp-hero, .pp-pi-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 18px 20px 6px; }
+.pp-vz, .pp-pi-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 18px 20px 6px; }
 .pp-vz > svg { width: 56px; height: 56px; fill: var(--pp-ac); } .pp-vz > svg .s { opacity: .35; }
-:is(.pp-vz, .pp-sp-hero, .pp-pi-hero) > b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
-:is(.pp-vz, .pp-sp-hero, .pp-pi-hero) > p { margin: 0; max-width: 330px; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
-.pp-sp-cif { width: 96px; height: 96px; display: grid; place-items: center; } .pp-sp-cif .cifrao { width: 86px; height: 86px; }
+:is(.pp-vz, .pp-pi-hero) > b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+:is(.pp-vz, .pp-pi-hero) > p { margin: 0; max-width: 330px; font-size: 15.5px; line-height: 1.45; color: var(--ink-2); }
 
 /* bloqueio: celular de mentira com a tela da trava */
 .pp-tv-hero { display: grid; place-items: center; padding: 8px 0 4px; }
@@ -168,7 +171,7 @@ html body .pp-sf-c input { flex: 1; min-width: 0; height: 100%; margin: 0; paddi
 .pp-fb-tx:focus { border-color: var(--pp-ac); }
 
 @media (prefers-reduced-motion: reduce) { .pp-pi-arco :is(.a, .pt) { animation: none; } }
-html[data-cantos="reto"] .pp { --pp-r: 8px; } html[data-cantos="reto"] .pp :is(.pp-ic, .pp-red, .pp-bt) { border-radius: 6px; }
+html[data-cantos="reto"] .pp { --pp-r: 8px; } html[data-cantos="reto"] .pp :is(.pp-ic, .pp-bt, .pp-sai button) { border-radius: 6px; }
 html[data-cantos="suave"] .pp { --pp-r: 16px; }
 
 /* Configurações lisas (bas-pg-liso): a prévia de Aparência e o "Olá" de Idioma eram desenhados para o topo azul e sumiam no claro */
@@ -182,7 +185,6 @@ html[data-cantos="suave"] .pp { --pp-r: 16px; }
 .bas-cf-sw:disabled { opacity: .4; }
 html body .pp .pp-fr .pp-nm input { height: auto; min-height: 0; margin: 0; padding: 1px 0; border: 0 !important; border-radius: 0; background: none !important; box-shadow: none !important; }
 html body .pp .pp-pi-arco svg { width: 230px !important; height: 127px !important; }
-.pp-sp-ic { color: var(--pp-ac); background: var(--pp-tile); }
 html body .pp .pp-busca input { height: 100%; margin: 0; padding: 0; border: 0 !important; background: none !important; box-shadow: none !important; }
 
 /* tamanho de base das referências (Ajustes do iPhone): linha de 60, quadrado de 34, título de 16 */
@@ -195,28 +197,37 @@ html body .pp .pp-busca input { height: 100%; margin: 0; padding: 0; border: 0 !
 .pp-gh { margin: 0 16px 8px; font-size: 12.5px; font-weight: 500; }
 .pp-g:not(:first-child) { margin-top: 26px; }
 .pp-l.card { border-radius: 22px; }
-.pp-ver { min-height: 50px; }
-.pp-red.card { min-height: 54px; gap: 13px; padding: 0 18px; border-radius: 18px; font-size: 16px; } .pp-red svg { width: 22px; height: 22px; }
-.pp-b6 { gap: 10px; }
 .pp-li .bas-cf-sw { transform: scale(.92); transform-origin: right center; }
 .pp-fr .pp-nm small { font-size: 12.5px; } .pp-fr .pp-nm input { font-size: 16px; }
 
-/* Personalização: grade 2×2, cada cartão com a prévia da escolha */
+/* Personalização: o Cifrão é o protagonista, sobre a luz do tema; embaixo, os três cartões que abrem cada tela */
+body[data-ui="basico"] .bas:has(> .pp > .pz)::before { content: ''; position: absolute; z-index: -1; inset: -140px -16px auto; height: 900px; pointer-events: none; background: radial-gradient(120% 64% at 50% 6%, color-mix(in srgb, var(--bas-tom-1) 30%, transparent), transparent 74%); }
+body[data-ui="basico"] .bas:has(> .pp > .pz) { position: relative; isolation: isolate; }
+.pz { display: grid; gap: 14px; padding: 0; } .pz > section { position: relative; min-width: 0; }
+.pz-h { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 0 2px; } #view .pz-h h2 { margin: 0; font-size: 26px; font-weight: 710; line-height: 1.05; letter-spacing: -.045em; }
+.pz-ir { min-width: 0; height: 40px; display: inline-flex; align-items: center; gap: 7px; padding: 0 12px 0 16px; border: 0; border-radius: 99px; font: inherit; font-size: 15px; font-weight: 560; letter-spacing: -.02em; color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent); -webkit-backdrop-filter: blur(18px) saturate(1.5); backdrop-filter: blur(18px) saturate(1.5); cursor: pointer; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1); } .pz-ir span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .pz-ir:active { transform: scale(.95); } .pz-ir .pp-chev { width: 14px; height: 14px; }
+
+/* o Cifrão: grande, saindo pelo alto do cartão, com as peças à esquerda */
+.pz-cif { height: 316px; margin-top: 62px; border-radius: 42px; color: #fff; background: radial-gradient(62% 58% at 64% 34%, color-mix(in srgb, var(--bas-tom-1) 52%, #fff), transparent 76%), linear-gradient(168deg, var(--bas-tom-1), var(--bas-tom-2) 66%, color-mix(in srgb, var(--bas-tom-2) 72%, #02040f)); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .45), 0 40px 60px -38px var(--bas-tom-2); }
+.pz-cif > .cifrao { position: absolute; right: -4px; top: -66px; width: 304px; height: 304px; --cif-size: 304px; --cif-body: #fff; --cif-eyes: #06122A; cursor: pointer; } .pz-cif > .ch { position: absolute; right: 74px; top: 226px; width: 148px; height: 22px; border-radius: 50%; background: radial-gradient(closest-side, rgba(2, 4, 40, .5), transparent); }
+.pz-cif > .pz-h { position: absolute; left: 22px; right: 18px; bottom: 18px; margin: 0; } #view .pz-cif h2 { color: #fff; font-size: 30px; } .pz-cif .pz-ir { color: #fff; background: rgba(255, 255, 255, .17); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 .5px rgba(255, 255, 255, .3); } .pz-cif .pp-chev { stroke: #fff; opacity: 1; }
+.pz-pcs { position: absolute; left: 18px; top: 20px; display: grid; gap: 10px; } .pz-pcs button { width: 60px; height: 60px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 .5px rgba(255, 255, 255, .28); cursor: pointer; transition: transform .3s cubic-bezier(.3, 1.6, .5, 1), background .2s, box-shadow .2s; } .pz-pcs button:active { transform: scale(.9); } .pz-pcs button { overflow: hidden; } .pz-pcs img { width: 100%; height: 100%; object-fit: cover; } .pz-pcs [aria-pressed="true"] { background: rgba(255, 255, 255, .34); box-shadow: inset 0 0 0 2.5px #fff; }
+
+.pz :is(.pz-ir, .pz-pcs button):focus-visible { outline: 2.500px solid #fff; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pz * { transition: none !important; } }
+/* com cor própria (Personalizado), a tela é a cor dela: a mesma conta dos widgets do Início */
+:root[data-mono]:is(:not([data-topo]), [data-topo=""], [data-topo="azul"], [data-topo="tema"]) .bas:has(> .pp > .pz) { --bas-tom-1: color-mix(in oklab, color-mix(in oklab, var(--u-cor) 55%, var(--u-fill)) 90%, #fff); --bas-tom-2: color-mix(in oklab, color-mix(in oklab, var(--u-cor) 24%, var(--u-fill)) 93%, #000); }
+
+/* os outros três: cartões com a prévia de agora; a Barra ocupa a linha inteira, com ela no tamanho de verdade */
 .pp-pz-g { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-.pp-pz.card { display: flex; flex-direction: column; padding: 8px; border-radius: 24px; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.pp-pz:active { transform: scale(.98); }
+.pp-pz.card { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 8px; border-radius: 24px; }
+.pp-pz:has(.pp-pz-t:active) { transform: scale(.98); }
 .pp-pz-pv { position: relative; height: 112px; border-radius: 17px; display: grid; place-items: center; overflow: hidden; background: var(--pp-tile); }
-.pp-pz-t { display: flex; flex-direction: column; gap: 1px; padding: 10px 8px 6px; }
-.pp-pz-t b { font-size: 16px; font-weight: 600; } .pp-pz-t small { font-size: 13px; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pp-pz.cif .pp-pz-pv { background: radial-gradient(80% 70% at 50% 20%, rgba(255, 255, 255, .28), transparent 70%), linear-gradient(160deg, var(--bas-tom-1), var(--bas-tom-2) 70%, #050a36); }
-.pp-pz-cif { width: 64px; height: 64px; display: grid; place-items: center; color: #fff; filter: drop-shadow(0 8px 14px rgba(0, 0, 30, .45)); animation: pp-pz-flu 4s ease-in-out infinite; }
-.pp-pz-cif svg { width: 64px !important; height: 64px !important; }
-.pp-pz-brilho { position: absolute; left: 50%; bottom: 14px; width: 54px; height: 8px; margin-left: -27px; border-radius: 50%; background: rgba(0, 0, 20, .35); filter: blur(3px); }
-@keyframes pp-pz-flu { 50% { transform: translateY(-5px); } }
-.pp-pz-bar { position: relative; display: flex; align-items: center; justify-content: space-around; width: 82%; height: 40px; padding: 0 8px; border-radius: 20px; background: var(--pp-card); box-shadow: 0 8px 18px -10px rgba(0, 0, 0, .45), inset 0 0 0 1px var(--line); }
-.pp-pz-bar i { width: 13px; height: 13px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 22%, transparent); }
-.pp-pz-bar i.on { width: 30px; height: 26px; border-radius: 13px; background: var(--pp-ac); box-shadow: 0 0 12px color-mix(in srgb, var(--pp-ac) 60%, transparent); }
-.pp-pz-bar b { position: absolute; left: 50%; top: -12px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: linear-gradient(160deg, var(--bas-tom-1), var(--bas-tom-2)); box-shadow: 0 0 0 3px var(--pp-card); }
+.pp-pz-t { display: flex; flex-direction: column; gap: 1px; min-width: 0; padding: 10px 8px 6px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; } .pp-pz-t::after { content: ''; position: absolute; inset: 0; border-radius: inherit; } .pp-pz-t:focus-visible { outline: 0; } .pp-pz:has(.pp-pz-t:focus-visible) { outline: 2px solid var(--pp-ac); outline-offset: 2px; }
+.pp-pz-t b { font-size: 16px; font-weight: 600; } .pp-pz-t small { font-size: 12.5px; letter-spacing: -.015em; color: var(--ink-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pp-pz.nb .pp-pz-pv { height: 88px; }
+:root[data-mono] .pp-pz-topo[data-c="azul"] { --c1: var(--bas-tom-1); --c2: var(--bas-tom-2); }
+.pp-pz.nb { grid-column: 1 / -1; } .pp-pz-pv > .bas-nb-hero { width: 330px; max-width: 100%; margin: 0; padding: 0 !important; }
 .pp-pz-ap { position: relative; width: 82%; height: 78px; border-radius: 16px; overflow: hidden; background: var(--bg); box-shadow: inset 0 0 0 1px var(--line); }
 .pp-pz-ap .pp-pz-topo { position: absolute; inset: 0 0 auto; width: auto !important; height: 34px !important; border-radius: 0 !important; box-shadow: none !important; }
 .pp-pz-aa { position: absolute; left: 10px; bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.02em; }
@@ -224,6 +235,7 @@ html body .pp .pp-busca input { height: 100%; margin: 0; padding: 0; border: 0 !
 :root[data-theme="oled"] .pp-pz-sol { background: linear-gradient(160deg, #6ea2ff, #1e3fd6); }
 .pp-pz-sol svg { width: 16px; height: 16px; }
 .pp-pz-icon { width: 70px; height: 70px; border-radius: 17px; box-shadow: 0 12px 22px -10px rgba(0, 0, 30, .55); }
+@keyframes pp-pz-flu { 50% { transform: translateY(-5px); } }
 
 /* Conexões: o ícone do app no centro, com os apps em órbita, e um cartão por conexão */
 .pp-cx-hero { position: relative; height: 190px; display: grid; place-items: center; }
@@ -246,4 +258,7 @@ html body .pp .pp-busca input { height: 100%; margin: 0; padding: 0; border: 0 !
 .pp-cx-apps { display: flex; gap: 6px; } .pp-cx-apps i { width: 30px; height: 30px; border-radius: 9px; display: grid; place-items: center; background: var(--pp-tile); } .pp-cx-apps img { width: 18px; height: 18px; }
 .pp-cx .pp-insts > * { width: 30px !important; height: 30px !important; }
 .pp-nota svg { width: 13px; height: 13px; vertical-align: -2px; }
-@media (prefers-reduced-motion: reduce) { .pp-pz-cif, .pp-cx-o { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .pp-cx-o { animation: none; } }
+
+/* a logo do ChatGPT é preta: no escuro, clara */
+:root:not([data-theme="light"]) :is(.pp-cx-o, .pp-cx-apps) img[src*="chatgpt"] { filter: invert(1); }

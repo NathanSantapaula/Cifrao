@@ -59,7 +59,7 @@ function tstBloqueio(el) {
     if (ds && ds.act) { const b = document.createElement('button'); Object.assign(b.dataset, ds); b.hidden = true; document.body.append(b); b.click(); b.remove(); } } });
 }
 // telas que continuam abertas sem plano: a conta, a segurança, a ajuda, os próprios dados (LGPD) e a família de quem foi convidado
-const ofrLivre = (t) => /^(perfil$|config|pf-|privacidade|contato|excluir|novidade|familia)/.test(t) && !['pf-conexoes', 'pf-inst'].includes(t);
+const ofrLivre = (t) => /^(perfil$|config|pf-|privacidade|contato|excluir|novidade|familia|duvidas)/.test(t) && !['pf-conexoes', 'pf-inst'].includes(t);
 const ofrNoPerfil = () => { const t = basTopoPilha(); return t ? ofrLivre(t.t) : basAba() === 'perfil'; };
 function ofrAppSync() { // fim do render()
   const on = semPlano() && modoBasico(), t = on && basTopoPilha(); document.body.toggleAttribute('data-travado', on && !ofrNoPerfil());

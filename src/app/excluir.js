@@ -1,4 +1,4 @@
-/* Excluir a conta: uma folha só, aberta na oferta (botão da pessoa), no Perfil do App e no painel do computador.
+/* Excluir a conta: uma folha só, aberta na oferta (botão da pessoa) e no painel do computador. No Perfil do App quem abre é basExcluirConta (app.js), com as caixinhas e a mesma palavra.
    1º passo: o que some, com os números dela, e o plano mais barato. 2º passo (vermelho): só apaga quem digita a palavra; a errada treme e avisa.
    A exclusão continua possível e honesta (LGPD, art. 18, e regra 5.1.1 da Apple): é atrito, nunca bloqueio nem erro de mentira. Conta marcada fica 30 dias guardada (basMarcaExclusao, app.js).
    CSS: .exc em oferta.css, sobre a folha .ofr-ul. */

@@ -31,6 +31,7 @@ window.FP_CONFIG = {
   precoPrimeiroMes: 19.9, // 1º mês do Investidor na última tela da oferta (quem toca no X), uma vez por conta; depois vale o preço normal. 0 desliga
   paymentUrlPrimeiroMes: '', // link de R$ 19,90. Vazio: a pessoa pede pelo WhatsApp
   precoInvestidor: 54.75, // ex.: 49.9. Vazio mostra "Sob consulta" no site
+  afiliadoPct: 20, afiliadoMeses: 12, // Seja parceiro: % da mensalidade que o parceiro recebe por pessoa, enquanto ela pagar, e por quantos meses no máximo. Quem confere e paga é você. 0 desliga a tela
   testeDias: 7, // dias grátis do Investidor anual, sem cartão e uma vez por conta (migration 017, que também tem os 7 dias); 0 desliga
   pacoteMeses: 12, pacoteDesconto: 1 / 6, // anual: 2 meses grátis. Na cobrança automática, ponha os mesmos valores em PACOTE_MESES e DESCONTO_PACOTE
   paymentUrlOrganizacao: '', // link do mensal de R$ 5,49. Vazio: a pessoa pede pelo WhatsApp

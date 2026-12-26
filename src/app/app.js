@@ -308,7 +308,6 @@ const I_PROV = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><pat
 const I_CART = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M11 13l0-7.6-.2-.4-.2-.1-.3-.1-.7 0-1.3 .4-1.3 .5-1.1 .8-1 .9-.9 1.1-.6 1.3-.5 1.3-.2 1.5 .1 1.3 .2 1.3 .5 1.3 .7 1.3 1 1.1 1 .9 1.1 .6 1.3 .6 1.5 .2 1.4 .1 1.4-.2 1.3-.5 1.3-.6 1.1-.9 .9-1 .8-1.1 .5-1.3 .4-1.3 0-.7-.1-.4-.2-.2-.3-.1z"/><path fill-opacity=".42" d="M13.7 2.8l-.4 .1-.1 .1-.2 .2-.1 .3 0 6.9 .1 .3 .1 .2 .2 .1 .3 .1 6.9 0 .2 0 .2-.2 .2-.2 .1-.4-.2-1-.3-.9-.3-.9-.5-.8-.8-1.1-.7-.7-.7-.6-1.2-.7-1.3-.5z"/></g>');
 const I_TEMA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M16.9 12l-.1-.8-.1-.7-.3-.7-.4-.7-.5-.6-.6-.5-.7-.4-.7-.3-.7-.1-.8-.1-.8 .1-.7 .1-.7 .3-.7 .4-.6 .5-.5 .6-.4 .7-.3 .7-.1 .7-.1 .8 .1 .8 .1 .7 .3 .7 .4 .7 .5 .6 .6 .5 .7 .4 .7 .3 .7 .1 .8 .1 .8-.1 .7-.1 .7-.3 .7-.4 .6-.5 .5-.6 .4-.7 .3-.7 .1-.7z"/><path fill-opacity=".42" d="M13.1 1.8l-.2-.3-.3-.2-.6-.1-.4 0-.3 .2-.3 .3-.2 .3-.1 .4 .1 2.4 .2 .5 .3 .3 .3 .2 .4 0 .6-.1 .3-.2 .3-.5 0-.4 0-2.2zM20 5.6l0-.4 0-.4-.2-.3-.3-.3-.5-.2-.4 0-.4 .1-.3 .2-1.7 1.7-.2 .4 0 .4 .1 .5 .4 .5 .3 .2 .4 0 .6-.1 .3-.2 1.6-1.6zM5.6 4l-.4 0-.4 0-.3 .2-.3 .3-.2 .5 0 .4 .1 .4 .2 .3 1.7 1.7 .6 .2 .4 0 .3-.1 .4-.2 .3-.5 0-.4-.1-.6-.2-.3-1.6-1.6zM22.2 13.1l.3-.2 .2-.3 .1-.4 0-.4-.2-.5-.3-.3-.3-.2-.4 0-2.4 0-.5 .2-.3 .3-.2 .3 0 .6 .1 .4 .4 .4 .3 .2 .4 0 2.2 0zM1.8 10.9l-.3 .2-.2 .3-.1 .6 0 .4 .2 .3 .3 .3 .3 .2 .4 .1 2.4-.1 .5-.2 .3-.3 .2-.3 0-.4-.1-.6-.2-.3-.5-.3-.4 0-2.2 0zM4 18.4l0 .4 0 .4 .2 .3 .3 .3 .5 .2 .4 0 .4-.1 .3-.2 1.7-1.7 .2-.6 0-.4-.1-.3-.4-.5-.3-.2-.4 0-.6 .1-.3 .2-1.6 1.6zM18.4 20l.4 0 .4 0 .3-.2 .3-.3 .2-.5 0-.4-.1-.4-.2-.3-1.7-1.7-.4-.2-.4 0-.5 .1-.5 .4-.2 .3 0 .4 .1 .6 .2 .3 1.6 1.6zM10.9 22.2l.2 .3 .3 .2 .4 .1 .4 0 .5-.2 .3-.3 .2-.3 0-.4 0-2.4-.2-.5-.3-.3-.3-.2-.6 0-.4 .1-.4 .4-.2 .3 0 .4 0 2.2z"/></g>');
 const I_APLICAR = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M21.5 10.5l-.4-1.5-.5-1.4-.8-1.2-1-1.2-1.2-1-1.2-.8-1.4-.5-1.5-.4-1.5-.1-1.5 .1-1.5 .4-1.4 .5-1.2 .8-1.2 1-1 1.2-.8 1.2-.5 1.4-.4 1.5-.1 1.5 .1 1.5 .4 1.5 .5 1.4 .8 1.2 1 1.2 1.2 1 1.2 .8 1.4 .5 1.5 .4 1.5 .1 1.5-.1 1.5-.4 1.4-.5 1.2-.8 1.2-1 1-1.2 .8-1.2 .5-1.4 .4-1.5 .1-1.5zM9.6 16.5l0-2.1-2.3 0-.5-.1-.6-.3-.5-.5-.4-.7-.1-.7 0-.8 .3-.5 .3-.5 .4-.3 .6-.3 .7-.1 2.1 0 0-2.3 .1-.5 .3-.6 .5-.5 .7-.4 .7-.1 .8 0 .5 .3 .5 .3 .3 .4 .3 .6 .1 .7 0 2.1 2.3 0 .5 .1 .6 .3 .5 .5 .4 .7 .1 .7 0 .8-.3 .5-.3 .5-.4 .3-.6 .3-.7 .1-2.1 0 0 2.1-.1 .7-.3 .6-.2 .3-.3 .2-.5 .3-.5 .2-.6 0-.6 0-.5-.3-.5-.3-.3-.4-.4-.7z"/><path fill-opacity=".42" d="M10.7 16.6l.2 .6 .5 .4 .6 .2 .4-.1 .4-.2 .3-.3 .2-.6 0-3.3 3.1 0 .4 0 .4-.2 .3-.3 .2-.6 0-.4-.1-.4-.4-.5-.4-.2-.4 0-3.1 0 0-3.1 0-.4-.2-.4-.3-.3-.6-.2-.4 0-.6 .2-.3 .3-.2 .4 0 .4 0 3.1-3.1 0-.4 0-.4 .2-.3 .3-.2 .6 0 .4 .2 .6 .3 .3 .4 .2 .4 0 3.1 0z"/></g>');
-const I_ORDEM = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M8.9 3.4l0-.4-.2-.4-.5-.4-.4-.1-.4 0-.4 .1-.5 .4-.2 .4-.1 .4 0 11.8-.5 0-.4 .2-.4 .4-.1 .3 0 .4 .1 .3 1.8 2.5 .2 .3 .5 .2 .5-.1 .5-.2 1.8-2.6 .2-.4-.1-.5-.2-.5-.5-.2-.7-.1z"/><path fill-opacity=".42" d="M17.2 4.5l-.5-.2-.3-.1-.5 .1-.3 .2-1.8 2.6-.1 .3-.1 .3 .1 .5 .4 .4 .4 .2 .5 0 .1 12 .2 .6 .3 .3 .4 .2 .4 .1 .4-.1 .4-.2 .4-.5 .1-.4 .1-12 .5 0 .4-.2 .4-.4 .1-.5-.1-.3-.1-.3z"/></g>');
 const basIrInv = (o) => (temRecurso('aporte_simples') ? basIr('aporte', o) : `data-act="upgrade" data-plano="${planoMinimoDe('aporte_simples')}"`);
 const basRow = (attrs, ini, nome, sub, dir, cor) => `<li><button ${attrs}><span class="bas-ini" aria-hidden="true"${cor ? ` style="--bc:${cor}"` : ''}>${ini}</span>${basNome(nome, sub)}${dir}</button></li>`;
 const basSecao = (titulo, link, corpo) => `<div class="bas-ch bas-ch-f"><h2 class="bas-h2">${titulo}</h2>${link || ''}</div>${corpo}`;
@@ -805,79 +804,82 @@ function basAvisosLista() {
 /* ---------- Dúvidas: guias passo a passo pela tela (motor em tour.js, tourIniciar) ---------- */
 // leva à aba e, se preciso, abre uma tela; espera o voltar do histórico de basLimpar antes de empilhar a tela nova
 function basGuiaIr(aba, tela, o) {
-  return () => { const tinha = basPilha().length; basLimpar(); S.basAba = aba; if (!tela) { render(); window.scrollTo(0, 0); return; }
-    const abre = () => basAbrir(tela, o || {}); if (tinha) { render(); setTimeout(abre, 260); } else abre(); };
+  return () => { const volta = basPilha().length && history.state && history.state.bas; basLimpar(); S.basAba = aba; if (!tela) { render(); window.scrollTo(0, 0); return; }
+    const abre = () => basAbrir(tela, o || {}); if (!volta) return abre(); render(); // o voltar é assíncrono: se chegasse depois, fecharia a tela recém-aberta
+    let foi = false; const vai = () => { if (foi) return; foi = true; removeEventListener('popstate', vai); setTimeout(abre, 0); }; addEventListener('popstate', vai); setTimeout(vai, 1500); };
 }
-const BAS_SALVAR = '.bas-salvar :is(.bas-pu, .bas-cta:not(.bas-del))';
+const BAS_SALVAR = '.bas-salvar :is(.bas-pu, .bas-cta:not(.bas-del)), .bas-lan-bt';
 // k: começos de palavra que, numa pergunta de ajuda, apontam para o guia ("escond" vale para esconder e escondo)
 const BAS_GUIAS = [
   { id: 'gasto', t: 'Como registro um gasto?', k: ['gasto', 'gastei', 'despesa', 'compra', 'comprei', 'lancar', 'anotar', 'paguei', 'conta fixa', 'parcel'], passos: [
-    { ir: basGuiaIr('gastos'), s: '.bas-ins-b[data-t="gasto"]', t: 'Novo gasto', d: 'Em Gastos, toque em "Inserir gasto", na barra de baixo. No Início também tem o botão Novo gasto.' },
-    { ir: basGuiaIr('gastos', 'gasto'), s: '.bas-fs:has([name="tipo"])', t: 'Como é o gasto', d: 'Uma vez, todo mês ou parcelado. Todo mês vira uma conta fixa; parcelado divide o total pelos meses.' },
+    { ir: basGuiaIr('gastos'), s: '.bas-ins-b[data-t="gasto"]', t: 'Inserir gasto', d: 'Em Gastos, toque em Inserir gasto, na barra de baixo.' },
+    { ir: basGuiaIr('gastos', 'gasto'), s: '.bas-gf-seg', t: 'Como é o gasto', d: 'Uma vez, todo mês ou parcelado. Todo mês vira uma conta fixa; parcelado divide o total pelos meses.' },
     { s: '[name="valor"]', t: 'Valor', d: 'Quanto saiu.' },
-    { s: '[name="desc"]', t: 'O que foi', d: 'Um nome curto. Se o nome já foi usado, o app lembra a categoria e o banco da última vez.' },
-    { s: '.bas-fs:has([name="area"])', t: 'Categoria', d: 'Escolha onde o gasto entra ou crie uma categoria nova.' },
-    { s: '.bas-fs:has([name="inst"])', t: 'Pago com', d: 'O banco ou cartão usado. Ele aparece em Seus cartões, na aba Gastos.' },
-    { s: BAS_SALVAR, t: 'Salvar', d: 'Pronto: o gasto entra no mês, no limite e nos seus números.' }] },
+    { s: '[name="desc"]', t: 'Com o quê', d: 'Um nome curto. Se já foi usado, o app lembra a categoria e o banco da última vez.' },
+    { s: '[data-gf-pick="area"]', t: 'Categoria', d: 'Escolha onde o gasto entra ou crie uma categoria nova.' },
+    { s: '[data-gf-pick="inst"]', t: 'Pago com', d: 'O banco ou cartão usado.' },
+    { s: BAS_SALVAR, t: 'Registrar', d: 'Pronto: o gasto entra no mês, no limite e nos seus números.' }] },
+  { id: 'editar', t: 'Como corrijo ou apago um gasto?', k: ['corrig', 'errad', 'errei', 'editar', 'alterar', 'mudar o valor', 'apagar gasto', 'excluir gasto', 'duplicad', 'repetid', 'parcela errada'], passos: [
+    { ir: basGuiaIr('gastos'), s: '.bas-gt-folha [data-t="gasto-ver"]', t: 'Toque no gasto', d: 'Na lista de Gastos, ou dentro da categoria dele, toque no que está errado. O comprovante abre.' },
+    { s: '.bas-gt-folha [data-t="gasto-ver"]', t: 'Editar ou excluir', d: 'No comprovante, toque em Editar para corrigir. Excluir gasto fica no fim da edição.' }] },
   { id: 'entrada', t: 'Como registro uma entrada, como o salário?', k: ['entrada', 'salario', 'receita', 'renda', 'recebi', 'ganhei', 'freela', 'bonus'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-noite [data-t="entradas"]', t: 'Entrou', d: 'No Início, toque em Entrou para ver todas as entradas do período.' },
-    { ir: basGuiaIr('inicio', 'entradas'), s: '.bas-inv-pl[data-t="entrada"]', t: 'Nova entrada', d: 'Aqui você registra salário, freela, aluguel recebido ou qualquer dinheiro que entrou.' },
-    { ir: basGuiaIr('inicio', 'entrada'), s: '[name="valor"]', t: 'Valor e tipo', d: 'Diga quanto entrou e se é renda fixa (todo mês) ou extra.' },
-    { s: BAS_SALVAR, t: 'Salvar', d: 'A entrada soma no que sobrou do mês e no quanto dá para investir.' }] },
+    { ir: basGuiaIr('gastos'), s: '.bas-en-bt[data-t="entradas"], #tabbar [data-v="entradas"]', t: 'Entradas', d: 'Em Gastos, toque em Entradas para ver tudo o que entrou.' },
+    { ir: basGuiaIr('gastos', 'entradas'), s: '.bas-en-bt[data-t="entrada"], .bas-ins-b[data-t="entrada"]', t: 'Nova entrada', d: 'Salário, freela, aluguel recebido ou qualquer dinheiro que entrou.' },
+    { ir: basGuiaIr('gastos', 'entrada'), s: '[name="valor"]', t: 'Quanto entrou', d: 'Embaixo você diz de onde veio e se é de todo mês ou só desta vez.' },
+    { s: BAS_SALVAR, t: 'Registrar', d: 'A entrada soma no que sobrou do mês e no quanto dá para investir.' }] },
   { id: 'investimento', t: 'Como registro um investimento?', k: ['investimento', 'investi', 'aporte', 'aportar', 'aplicar', 'apliquei', 'resgat', 'tesouro', 'cdb', 'acao', 'acoes'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-bt.prim[data-t="aporte"]', t: 'Investimento', d: 'No Início (ou no topo de Investir), toque em Investimento.' },
-    { ir: basGuiaIr('inicio', 'aporte'), s: '.bas-fs:has([name="modo"])', t: 'Aplicar ou resgatar', d: 'Aplicar quando colocou dinheiro; resgatar quando tirou.' },
-    { s: '.bas-fs:has([name="ativo"])', t: 'Ativo', d: 'Escolha um que você já tem ou cadastre um novo, com nome e tipo.' },
-    { s: '.bas-inv-data', t: 'Data', d: 'O dia em que o dinheiro foi aplicado.' },
-    { s: BAS_SALVAR, t: 'Salvar', d: 'O aporte conta na sua meta, no patrimônio e na sequência.' }] },
+    { ir: basGuiaIr('investir'), s: '.bas-ins-b[data-t="aporte"], .bas-dp-bt', t: 'Investir', d: 'Em Patrimônio, toque em Investir, na barra de baixo.' },
+    { ir: basGuiaIr('investir', 'aporte'), s: '.bas-inv-op', t: 'Aplicar ou resgatar', d: 'Aplicar quando colocou dinheiro; resgatar quando tirou.' },
+    { s: '.bas-inv-sel, .bas-inv-novo', t: 'Ativo', d: 'Escolha um que você já tem ou cadastre um novo.' },
+    { s: '.bas-lan [name="data"]', t: 'Data', d: 'O dia em que o dinheiro foi aplicado.' },
+    { s: BAS_SALVAR, t: 'Registrar', d: 'O aporte conta na sua meta, no patrimônio e na sequência.' }] },
   { id: 'periodo', t: 'Como vejo outro mês ou período?', k: ['mes passado', 'outro mes', 'periodo', 'ano passado', 'trimestre', 'semestre', 'meses', 'calendario', 'trocar o mes'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-per', t: 'Período', d: 'Toque aqui para escolher o mês, vários meses ou o ano. Vale para Início, Gastos e Investir.' },
+    { ir: basGuiaIr('inicio'), s: '#view [data-t="periodo"]', t: 'Período', d: 'Toque no calendário, no alto, para escolher o mês, vários meses ou o ano.' },
     { ir: basGuiaIr('inicio', 'periodo'), s: '[data-act="bas-per-at"]', t: 'Atalhos', d: 'Este mês, 3 meses, 6 meses ou o ano todo, num toque.' },
     { s: '.bas-per-m', t: 'Calendário', d: 'Toque no mês de início e depois no de fim.' },
     { s: '[data-act="bas-ano"]', t: 'Ano', d: 'Troque de ano ou abra o próximo.' }] },
   { id: 'olho', t: 'Como escondo os valores?', k: ['escond', 'ocult', 'olho', 'em publico', 'mostrar os valores', 'mostrar valores'], passos: [
     { ir: basGuiaIr('inicio'), s: '.bas-noite .olho', t: 'Olho', d: 'Toque no olho e os valores em reais ficam ocultos em todas as telas. Toque de novo para mostrar.' }] },
   { id: 'limite', t: 'Como defino um limite de gastos?', k: ['limite', 'orcamento', 'teto', 'gastar menos', 'controlar gastos'], passos: [
-    { ir: basGuiaIr('gastos'), s: '.bas-roda-lim', t: 'Limite do mês', d: 'Em Gastos, toque em Definir limite. O anel de fora mostra quanto já usou.' },
+    { ir: basGuiaIr('gastos'), s: '.bas-gt-chip', t: 'Limite do mês', d: 'Em Gastos, toque aqui para definir ou mudar o limite do mês.' },
     { s: '.bas-onde-a', t: 'Por categoria', d: 'Toque numa categoria para ver os gastos dela e definir um limite só para ela.' },
     { ir: basGuiaIr('perfil'), s: '[data-t="planejamento"]', t: 'Planejamento', d: 'Todos os limites, a meta de investimento e os bancos também ficam em Perfil › Planejamento.' }] },
   { id: 'sonho', t: 'Como crio um sonho?', k: ['sonho', 'objetivo', 'meta de', 'viagem', 'casa propria', 'carro', 'juntar', 'guardar para'], passos: [
-    { ir: basGuiaIr('investir'), s: '.bas-sn.novo', t: 'Novo sonho', d: 'Em Investir, no carrossel Seus sonhos, toque em Novo sonho.' },
-    { ir: basGuiaIr('investir', 'objetivo'), s: '.bas-fs:has([name="tipo"])', t: 'Qual é o sonho', d: 'Escolha o tipo: viagem, casa, carro, aposentadoria e outros.' },
-    { s: '[name="valor"]', t: 'Quanto custa', d: 'O valor que você quer juntar.' },
-    { s: '[name="ano"]', t: 'Até quando', d: 'O ano em que quer chegar lá. O app mostra se o ritmo de hoje chega.' },
-    { s: BAS_SALVAR, t: 'Salvar', d: 'O sonho aparece no Início e em Investir, com o quanto falta.' }] },
+    { ir: basGuiaIr('inicio', 'sonhos'), s: '.bas-sn2-nv', t: 'Novo sonho', d: 'O sonho do Início abre esta tela. Toque em Novo sonho.' },
+    { ir: basGuiaIr('inicio', 'sonho-novo'), s: '.bas-sn2-roda', t: 'Qual é o sonho', d: 'Viagem, casa, carro, aposentadoria e outros. Deslize para escolher.' },
+    { ir: () => { if (S.basSn2) { S.basSn2.p = 2; render(); } }, s: '.bas-sn2-val', t: 'Quanto custa', d: 'O valor que você quer juntar.' },
+    { s: '.bas-sn2-prazo', t: 'Para quando', d: 'O ano em que quer chegar lá, ou sem prazo.' },
+    { s: '[data-act="bas-sn2-criar"]', t: 'Criar meu sonho', d: 'Ele aparece no Início, com o quanto falta.' }] },
   { id: 'importar', t: 'Como importo o extrato do banco?', k: ['importar', 'extrato', 'ofx', 'csv', 'planilha', 'arquivo do banco', 'b3'], passos: [
-    { ir: basGuiaIr('gastos'), s: '[data-act="bas-importar"]', t: 'Importar', d: 'Envie o arquivo do extrato (OFX ou CSV) ou o relatório da B3. Você confere tudo antes de gravar, e nada entra repetido.' }] },
+    { ir: basGuiaIr('gastos', 'gasto'), s: '[data-act="bas-importar"]', t: 'Importar', d: 'Em Inserir gasto, toque neste botão. Envie o arquivo do extrato (OFX ou CSV) ou o relatório da B3. Você confere tudo antes de gravar, e nada entra repetido.' }] },
   { id: 'ondefoi', t: 'Como vejo para onde foi o meu dinheiro?', k: ['para onde', 'onde gasto', 'onde gastei', 'categoria', 'raio', 'gastando muito', 'maior gasto'], passos: [
-    { ir: basGuiaIr('gastos'), s: '.bas-roda, [data-act="bas-arco"]', t: 'O anel', d: 'Cada cor é uma categoria. Toque para ver o valor no centro; toque de novo para abrir.' },
-    { s: '.bas-rx', t: 'Raio-X', d: 'A análise do ano: categorias que mais pesam, gastos que se repetem e o ritmo.' },
-    { s: '.bas-cc-c', t: 'Seus cartões', d: 'Os gastos separados por banco. Toque num cartão para ver só os dele.' }] },
+    { ir: basGuiaIr('gastos'), s: '.bas-onde-a', t: 'Por categoria', d: 'As categorias que mais pesam vêm primeiro. Toque numa para ver os gastos dela.' },
+    { s: '.bas-gt-pilha', t: 'Por banco', d: 'Toque nos cartões para ver só os gastos de cada um.' }] },
   { id: 'sequencia', t: 'O que é a sequência e as medalhas?', k: ['sequencia', 'constelacao', 'medalha', 'estrela', 'ofensiva', 'galaxia', 'escudo'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-sq', t: 'Sequência', d: 'Meses seguidos em que você investiu qualquer valor. Toque para abrir.' },
-    { ir: basGuiaIr('inicio', 'sequencia'), s: '.sqc-cam', t: 'O caminho', d: 'Cada bolinha é um mês. No fim do caminho está a próxima medalha.' },
+    { ir: basGuiaIr('inicio', 'sequencia'), s: '.sqc-cam', t: 'O caminho', d: 'Meses seguidos em que você investiu qualquer valor. Cada bolinha é um mês, até a próxima medalha.' },
     { s: '.sqc-mds', t: 'Medalhas', d: 'Uma a cada marco. Toque numa conquistada para ver de perto, girar e virar.' },
     { s: '.sqc-ceu', t: 'Seu céu', d: 'Cada mês com aporte acende uma estrela de uma constelação real. Toque numa para ver o mês.' }] },
   { id: 'organizar', t: 'Como organizo a tela inicial?', k: ['organizar', 'widget', 'ordem', 'tirar bloco', 'personalizar', 'mudar o inicio', 'adicionar bloco'], passos: [
     { ir: basGuiaIr('inicio'), s: '.bas-addw', t: 'Widgets do Início', d: 'Segure um widget até ele balançar: arraste para mudar a ordem, toque no − para tirar e no tamanho para trocar. Adicionar widgets, no fim da tela, mostra todos.' }] },
   { id: 'cor', t: 'Como mudo a cor ou o tema?', k: ['cor', 'tema', 'modo escuro', 'modo claro', 'aparencia', 'chapeu', 'olhos', 'mascote'], passos: [
-    { ir: basGuiaIr('perfil'), s: '[data-t="config-ap"]', t: 'Aparência', d: 'Em Personalização, no Perfil.' },
+    { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pp-pz:has([data-t="config-ap"])', t: 'Aparência', d: 'Em Personalização, no Perfil.' },
     { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-cf-modo', t: 'Tema e cores', d: 'O modo escuro, a cor do topo, o tamanho do texto e o estilo dos cantos.' },
-    { ir: basGuiaIr('perfil'), s: '[data-t="config-cif"]', t: 'Seu Cifrão', d: 'Troque os olhos, o chapéu e o que mais ele usa. Algumas peças você ganha usando o app.' }] },
+    { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pz-ir[data-t="config-cif"]', t: 'Seu Cifrão', d: 'Troque os olhos, o chapéu e o que mais ele usa. Algumas peças você ganha usando o app.' }] },
   { id: 'saude', t: 'O que é a saúde financeira?', k: ['saude', 'nota', 'rostinho', 'reserva de emergencia', 'estou bem'], passos: [
-    { ir: basGuiaIr('inicio', 'saude'), s: '.bas-sdx', t: 'Saúde financeira', d: 'Uma nota de 0 a 100 pela reserva, pela sobra do ano, pelas contas fixas e pelo seu sonho. Toque para ver cada ponto e o que fazer.' }] },
+    { ir: basGuiaIr('inicio', 'saude'), s: '.bas-sdn-holo', t: 'Saúde financeira', d: 'Uma nota de 0 a 100 pela reserva, pela sobra do ano, pelas contas fixas, pelo limite e pelo seu sonho.' },
+    { s: '.bas-sdn-i', t: 'Cada ponto', d: 'Em dia, atenção ou cuidar. Toque para ir ao lugar de resolver.' }] },
   { id: 'globo', t: 'O que é o globo?', k: ['globo', 'universo', 'patrimonio total'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-globo-btn', t: 'Seu universo', d: 'O seu patrimônio em forma de globo: classes da carteira, aportes e dividendos. Ele abre sozinho ao entrar e por este botão.' }] },
+    { ir: basGuiaIr('perfil'), s: '.bas-pf-av', t: 'Seu universo', d: 'O seu patrimônio em forma de globo: classes, aportes e dividendos. Abre pela bolha do planeta, em volta da sua foto.' }] },
   { id: 'assistente', t: 'O que o assistente faz?', k: ['assistente', 'aviso', 'notificacao', 'sino', 'inteligencia'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-noite .ia-btn', t: 'Assistente', d: 'Pergunte sobre o seu dinheiro, veja os avisos do mês e, em Dúvidas, peça o caminho de qualquer coisa no app.' }] },
+    { ir: basGuiaIr('inicio'), s: '#tabbar .bas-ia-fab', t: 'O Cifrão', d: 'Toque nele, na barra de baixo, e pergunte sobre o seu dinheiro.' }] },
   { id: 'carteira', t: 'Como vejo a carteira e os proventos?', k: ['carteira', 'provento', 'dividendo', 'alvo', 'divisao', 'rebalance'], pago: true, passos: [
     { ir: basGuiaIr('investir'), s: '.bas-circ[data-t="proventos"]', t: 'Proventos', d: 'Os dividendos e juros recebidos, mês a mês.' },
     { s: '.bas-circ[data-t="carteira"]', t: 'Minha carteira', d: 'Como os investimentos estão divididos e onde aportar para chegar nos seus alvos.' }] },
   { id: 'cartao', t: 'Como personalizo o cartão do banco?', k: ['cartao', 'modelo do cartao', 'personalizar cartao', 'cor do cartao'], passos: [
     { ir: basGuiaIr('gastos'), s: '.bas-cc-c', t: 'Seus cartões', d: 'Toque num cartão para ver os gastos dele. Lá, a engrenagem ao lado do olho escolhe o modelo e a cor.' }] },
   { id: 'dados', t: 'Como baixo ou apago os meus dados?', k: ['baixar', 'backup', 'excluir', 'apagar', 'meus dados', 'lgpd', 'privacidade', 'cancelar conta'], passos: [
-    { ir: basGuiaIr('perfil'), s: '.pp [data-act="backup"]', t: 'Baixar meus dados', d: 'Uma cópia de tudo, num arquivo. Fica em Informações do app.' },
-    { s: '.pp [data-act="pf-doc"][data-v="politica"]', t: 'Política de privacidade', d: 'O que fazemos com os seus dados.' },
+    { ir: basGuiaIr('perfil', 'pf-backup'), s: '.pp [data-act="backup"]', t: 'Baixar meus dados', d: 'Uma cópia de tudo, num arquivo. Fica em Perfil › Backup.' },
+    { ir: basGuiaIr('perfil'), s: '.pp [data-act="pf-doc"]', t: 'Termos e privacidade', d: 'O que fazemos com os seus dados.' },
     { s: '.pp [data-act="bas-excluir-conta"]', t: 'Excluir conta', d: 'No fim do Perfil. Apaga a conta e todos os dados, depois de confirmar.' }] },
 ];
 const basGuias = () => BAS_GUIAS.filter((g) => !g.pago || basPago());
@@ -896,23 +898,6 @@ function basGuiaAchar(q) {
 function basGuiaIniciar(id) {
   const g = basGuias().find((x) => x.id === id); if (!g || typeof tourIniciar !== 'function') return; basSom('toque');
   tourIniciar(g.passos.map((p) => Object.assign({}, p)), 'Entendi');
-}
-// Dúvidas: busca solta no alto e os guias numa lista agrupada, cada um com o ícone do assunto numa cor própria
-const basDvIc = () => ({ gasto: [I_GASTO, '#FF6B5E'], entrada: [I_ENTRADA, '#2FBF71'], investimento: [I_APLICAR, '#3D7BFF'], periodo: [I_ANO, '#7C5CFF'], olho: [I.lock, '#8E8E93'],
-  limite: [I_META, '#FF9F0A'], sonho: [I_REC, '#EC4899'], importar: [I_IMPORTAR, '#14B8A6'], ondefoi: [I_RAIOX, '#F97316'], sequencia: [I_REC, '#EAB308'], organizar: [I_ORDEM, '#6366F1'],
-  cor: [I_TEMA, '#A855F7'], saude: [I.check, '#22C55E'], globo: [I.geral, '#0EA5E9'], assistente: [I.chat, '#3D7BFF'], carteira: [I_CART, '#8B5CF6'], cartao: [I.despesas, '#64748B'], dados: [I.lock, '#475569'] });
-function basDuvidasHtml() {
-  const M = basDvIc(); const ic = (id) => { const [svg, cor] = M[id] || [I.chat, '#3D7BFF']; return `<span class="bas-dv-ic" style="--c:${cor}" aria-hidden="true">${svg}</span>`; };
-  return `<label class="bas-dv-b">${typeof I_LUPA !== 'undefined' ? I_LUPA : ''}<input type="search" placeholder="Qual é a sua dúvida?" aria-label="Procurar uma dúvida" data-bas-dv></label>
-    <p class="bas-dv-p">Escolha uma e eu mostro o caminho na tela, passo a passo.</p>
-    <ul class="card bas-dv-l">${basGuias().map((g) => `<li data-k="${esc(basSemAcento(g.t + ' ' + g.k.join(' ')))}"><button data-act="bas-guia" data-id="${g.id}">${ic(g.id)}<span class="bas-n"><b>${esc(g.t)}</b><small>${g.passos.length === 1 ? '1 passo' : `${g.passos.length} passos`}</small></span>${I.chev}</button></li>`).join('')}</ul>
-    <p class="bas-p bas-dv-nada" hidden>Nada com esse nome. Tente outra palavra ou pergunte na Conversa.</p>`;
-}
-// filtra a lista de dúvidas enquanto digita (sem render)
-function basDvLigar() {
-  const i = document.querySelector('[data-bas-dv]'); if (!i || i.dataset.lig) return; i.dataset.lig = '1';
-  i.addEventListener('input', () => { const ws = basSemAcento(i.value).trim().split(/\s+/).filter(Boolean); let n = 0;
-    document.querySelectorAll('.bas-dv-l li').forEach((li) => { const ok = ws.every((w) => li.dataset.k.includes(w)); li.hidden = !ok; if (ok) n++; }); document.querySelector('.bas-dv-nada').hidden = !!n; });
 }
 // tela do assistente no jeito dos apps de IA: escura, com o brilho azul no alto, o selo do assistente no centro,
 // dois cartões com números do mês, as sugestões e a caixa de pergunta embaixo; Avisos e Dúvidas ficam nos botões do alto
@@ -1042,11 +1027,11 @@ function basIaTela() {
       <span class="bas-iax-fr"><label class="bas-iax-mais" for="bas-iax-arq" aria-label="Enviar extrato, fatura ou planilha (PDF, Excel, CSV ou OFX)">${I.plus}</label><input id="bas-iax-arq" type="file" accept=".pdf,.xlsx,.xls,.csv,.ofx,.qfx,.txt" hidden><button type="button" class="bas-iax-mod" data-act="ia-modelos" aria-haspopup="dialog" aria-label="Modelo: ${esc(iaModeloNome())}. Trocar"><span translate="no">${esc(iaModeloNome())}</span>${icn('down')}</button><button type="button" class="bas-iax-mic" aria-label="Ditar a pergunta">${I_MIC}</button><button type="button" class="bas-iax-voz" ${basIr('voz')} aria-label="Conversar por voz com o Cifrão">${ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M6.6 10.6l-.3-.6-.4-.4-.4-.2-.5-.1-.5 .1-.4 .2-.4 .4-.3 .6 0 2.8 .2 .4 .5 .6 .6 .3 .6 0 .4-.2 .6-.5 .3-.6zM14.2 3.8l-.5 .1-.4 .2-.5 .6-.2 .4 0 13.5 .2 .7 .3 .4 .6 .4 .5 .1 .5-.1 .6-.4 .3-.4 .2-.4 0-13.5-.2-.7-.3-.4-.4-.3z"/><path fill-opacity=".42" d="M11.2 7.6l-.2-.4-.5-.6-.4-.2-.5-.1-.5 .1-.4 .2-.4 .4-.3 .6 0 8.8 .2 .4 .3 .4 .4 .3 .4 .2 .8-.1 .4-.2 .5-.6 .2-.4zM18.5 7.8l-.4 .2-.4 .3-.3 .4-.2 .4 0 5.5 .1 .5 .4 .6 .4 .3 .7 .2 .7-.2 .4-.3 .3-.4 .2-.4 0-5.5-.1-.5-.4-.6-.6-.4z"/></g>')}</button><button class="bas-iax-env" aria-label="Enviar">${icn('gasto', 'bas-iax-seta')}</button></span></form>${iaErroHtml()}</div>`;
 }
 function basTelaIa() {
-  const aba = ['avisos', 'duvidas'].includes(S.basIaAba) ? S.basIaAba : 'conversa'; const av = basAvisosNovos();
+  const aba = S.basIaAba === 'avisos' ? 'avisos' : 'conversa'; const av = basAvisosNovos();
   if (aba === 'conversa') { S.iaComecou = true; return basIaTela(); }
   const abas = `<div class="seg bas-ia-abas" role="tablist">${[['conversa', 'Conversa'], ['avisos', `Avisos${av ? ` <em>${av}</em>` : ''}`]].map(([v, l]) => `<button role="tab" class="${aba === v ? 'on' : ''}" data-act="bas-ia-aba" data-v="${v}" aria-selected="${aba === v}">${l}</button>`).join('')}</div>`;
-  const duv = `<button class="bas-circ bas-ia-duv${aba === 'duvidas' ? ' on' : ''}" data-act="bas-ia-aba" data-v="${aba === 'duvidas' ? 'conversa' : 'duvidas'}" aria-label="Dúvidas" aria-pressed="${aba === 'duvidas'}">?</button>`;
-  return basDet(`Assistente ${esc(CFG.marca || '')}`, `${aba === 'duvidas' ? '' : abas}${aba === 'avisos' ? basAvisosLista() : aba === 'duvidas' ? basDuvidasHtml() : `<section class="card ia-card bas-ia">${S.iaComecou ? `${iaConversaHtml('b')}<p class="ia-disc disc">Respostas automáticas a partir do seu planejamento, sem indicação de investimentos.</p>` : iaIntroHtml()}</section>`}`, duv).replace(olhoHtml(), '');
+  const duv = `<button class="bas-circ bas-ia-duv" ${basIr('duvidas')} aria-label="Ajuda">?</button>`;
+  return basDet(`Assistente ${esc(CFG.marca || '')}`, `${abas}${aba === 'avisos' ? basAvisosLista() : `<section class="card ia-card bas-ia">${S.iaComecou ? `${iaConversaHtml('b')}<p class="ia-disc disc">Respostas automáticas a partir do seu planejamento, sem indicação de investimentos.</p>` : iaIntroHtml()}</section>`}`, duv).replace(olhoHtml(), '');
 }
 
 // depois de cada desenho do App (chamado no drawAll): objeto 3D, gráfico que segue o dedo e o cartão que inclina
@@ -1227,7 +1212,7 @@ function basDesenhar() {
   basSelBarraSync();
   const st = document.getElementById('bas-o3');
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }
-  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) basNumSobe(n); const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar(); basDvLigar();
+  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) basNumSobe(n); const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar();
   rvLigar(); rvPostal(); // retrospectivas (retro.js)
   basSeqLigar(); wdSonhoLigar();
   basSurpresas();
@@ -2044,7 +2029,6 @@ function basTelaCarteira() {
 }
 /* ---- App completo: limites, avisos, simulador do sonho e alvos da carteira ---- */
 const I_SINO = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M13.5 3l-.3-.7-.5-.4-.7-.2-.7 .2-.4 .2-.2 .4-.2 .5 .1 .6-.6 .1-.8 .4-.9 .5-.9 .7-.6 .8-.5 .8-.3 .8-.3 1-.1 1.1 0 3.2-.1 .5-1.6 3 0 .3 .1 .3 .2 .3 .2 .2 .5 .1 14.2 0 .5-.1 .3-.4 .2-.4-.1-.5-1.4-2.6-.2-.4 0-3.5-.1-.9-.2-1-.4-.9-.6-1-.6-.8-.7-.5-.9-.6-.9-.4-.6-.1z"/><path fill-opacity=".42" d="M14.6 19.8l-.1-1-5 0-.1 .6 0 .4 .3 .8 .5 .6 .3 .3 .7 .4 .8 .1 .4 0 .8-.3 .6-.5 .3-.3 .2-.3z"/></g>');
-const I_IMPORTAR = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M13.5 2.8l-.1-.5-.2-.4-.3-.3-.4-.2-.5-.1-.5 .1-.4 .2-.3 .3-.2 .4-.1 .5 0 6.8-1 0-.3 .1-.4 .4-.2 .4 .1 .6 .1 .3 2.3 3 .3 .3 .4 .2 .5-.1 .5-.2 2.4-3.2 .2-.5 0-.4-.1-.3-.3-.4-.5-.2-1 0z"/><path fill-opacity=".42" d="M16.7 11.5l0 4.3-.1 .5-.2 .4-.4 .4-.4 .2-.5 .1-6.2 0-.7-.2-.6-.5-.3-.6 0-4.6-.9 0-.6 .2-.4 .2-.5 .2-.4 .4-.4 .4-.2 .5-.2 .4-.2 .6 0 .5 0 3.2 .2 .6 .2 .4 .2 .5 .4 .4 .4 .4 .5 .2 .4 .2 .6 .2 .5 0 10.2 0 .5 0 .6-.2 .4-.2 .5-.2 .4-.4 .4-.4 .2-.5 .2-.4 .2-.6 0-3.2 0-.5-.2-.6-.2-.4-.2-.5-.4-.4-.4-.4-.5-.2-.4-.2-.6-.2z"/></g>');
 const basPago = () => temRecurso('investimentos'); // recursos do App para quem paga (Investidor ou Assessoria)
 // limite de gastos: sem área, o limite do mês (orçamento padrão); com área, o limite daquela categoria (plan.settings.limites)
 function basTelaLimite(o) {
@@ -2139,7 +2123,6 @@ document.addEventListener('input', (e) => { const f = e.target.closest && e.targ
 // alvos da carteira: quanto de cada investimento (em %), gravado em S.profile.carteira como no SaaS
 
 /* ---- App pago: vitrine "Para você", Seu ano, Histórico, Raio-X dos gastos, Resumo do mês, calendário de proventos e recomendação ---- */
-const I_ANO = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M6.9 7l.2 .3 .2 .2 .3 .2 .4 .1 .4-.1 .3-.2 .2-.2 .2-.3 .1-.4-.1-4.4-.1-.3-.2-.3-.4-.3-.6 0-.3 .1-.4 .3-.2 .3-.1 .4 0 4.2zM15 7.1l.2 .3 .3 .2 .3 .1 .4 0 .3-.1 .3-.2 .2-.3 .1-.3 0-4.6-.1-.3-.2-.3-.3-.2-.3-.1-.4 0-.5 .2-.3 .4-.1 .3-.1 4.4zM3.3 19.3l.3 .6 .4 .5 .5 .4 .6 .3 .6 .3 .6 .1 .7 .1 10 0 .7-.1 .6-.1 .6-.3 .6-.3 .5-.4 .4-.5 .3-.6 .3-.6 .1-.6 .1-.7 0-6.7-18.4 0 0 6.7 .1 .7 .1 .6zM9 14.4l-.1 .4-.4 .4-.3 .2-.6 0-.5-.2-.3-.3-.2-.5 0-.4 .1-.4 .4-.4 .3-.2 .6 0 .5 .2 .3 .3 .2 .5zM13.2 14.4l-.2 .5-.3 .3-.3 .2-.6 0-.5-.2-.3-.3-.2-.3 0-.6 .2-.5 .3-.3 .3-.2 .6 0 .5 .2 .3 .3 .2 .3zM17.4 14.4l-.2 .5-.3 .3-.5 .2-.4 0-.5-.2-.3-.3-.2-.3 0-.6 .2-.5 .3-.3 .5-.2 .4 0 .5 .2 .3 .3 .2 .5zM9.1 18l-.2 .6-.2 .3-.5 .3-.4 0-.4 0-.5-.3-.2-.3-.2-.6 .1-.4 .3-.5 .5-.3 .4 0 .4 0 .5 .3 .2 .3zM13.2 18l0 .4-.3 .5-.5 .3-.4 0-.4 0-.5-.3-.3-.5 0-.4 0-.4 .3-.5 .5-.3 .4 0 .4 0 .5 .3 .3 .5z"/><path fill-opacity=".42" d="M5.8 4.6l-.7 .3-.6 .3-.5 .4-.4 .5-.3 .6-.3 .6-.1 .6-.1 1.7 18.4 0-.1-1.7-.1-.6-.3-.6-.3-.6-.4-.5-.5-.4-.6-.3-.6-.3-.1 0 0 2.3-.1 .5-.1 .3-.4 .4-.3 .4-.5 .2-.7 .1-.7 0-.5-.2-.4-.4-.5-.5-.1-.3-.1-.5 0-2.5-3.6 0 0 2.3 0 .3-.2 .5-.4 .6-.3 .4-.5 .2-.7 .1-.5 0-.7-.2-.4-.4-.5-.5-.2-.5 0-.3z"/></g>');
 const I_RAIOX = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M17.7 8l-.4-1.1-.7-1-.8-.9-.9-.8-1-.7-1.1-.4-1.2-.3-1.2-.1-1.2 .1-1.2 .3-1.1 .4-1 .7-.9 .8-.8 .9-.7 1-.4 1.1-.3 1.2-.1 1.2 .1 1.2 .3 1.2 .4 1.1 .7 1 .8 .9 .9 .8 1 .7 1.1 .4 1.2 .3 1.2 .1 1.2-.1 1.2-.3 1.1-.4 .7-.5 .2 .4 4.8 4.7 .3 .2 .4 .1 .6 0 .2 0 .5-.3 .3-.3 .2-.3 .1-.4 0-.3 0-.3-.1-.4-.3-.5-4.6-4.6-.4-.2 .5-.7 .4-1.1 .3-1.2 .1-1.2-.1-1.2zM15.3 12l-.3 .8-.4 .7-.5 .6-.6 .5-.7 .4-.8 .3-.8 .2-.8 .1-.8-.1-.8-.2-.8-.3-.7-.4-.6-.5-.5-.6-.4-.7-.3-.8-.2-.8-.1-.8 .1-.8 .2-.8 .3-.8 .4-.7 .5-.6 .6-.5 .7-.4 .8-.3 .8-.2 .8-.1 .8 .1 .8 .2 .8 .3 .7 .4 .6 .5 .5 .6 .4 .7 .3 .8 .2 .8 .1 .8-.1 .8z"/><path fill-opacity=".42" d="M14.4 9.8l-.1-.7-.2-.6-.4-.5-.4-.5-.5-.4-.5-.4-.6-.2-.7-.1-.6-.1-.6 .1-.7 .1-.6 .2-.5 .4-.5 .4-.4 .5-.4 .5-.2 .6-.1 .7-.1 .6 .1 .6 .1 .7 .2 .6 .4 .5 .4 .5 .5 .4 .5 .4 .6 .2 .7 .1 .6 .1 .6-.1 .7-.1 .6-.2 .5-.4 .5-.4 .4-.5 .4-.5 .2-.6 .1-.7 .1-.6zM7.8 11l-.2-.4 0-.3 .2-.3 .3-.2 .3 0 .3 .1 1.2 1.1 2.4-2.5 .4 0 .2 0 .3 .2 .2 .3 0 .3-.2 .4-2.8 2.9-.3 .2-.3 0-.3-.1z"/></g>');
 const I_PLAY = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M17.6 10.5l-8.3-5-.6-.2-.3 .1-.6 .1-.6 .4-.2 .2-.2 .3-.2 .6 0 10 .2 .6 .4 .5 .6 .4 .6 .1 .6 0 .6-.2 7.8-4.7 .2-.2 .4-.4 .3-.6 0-.3 0-.7-.1-.3-.2-.3z"/></g>');
 const I_PARTILHA = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M7.2 9.6l-1 .2-.5 .2-.5 .3-.5 .4-.4 .5-.3 .5-.2 .5-.2 .6 0 .6 0 4.4 0 .6 .2 .6 .2 .5 .3 .5 .4 .5 .5 .4 .5 .3 .5 .2 .6 .2 .6 0 9.2 0 .6 0 .6-.2 .5-.2 .5-.3 .5-.4 .4-.5 .3-.5 .2-.5 .2-.6 0-.6 0-4.4 0-.6-.2-.6-.2-.5-.3-.5-.4-.5-.5-.4-.5-.3-.5-.2-1-.2 0 6.9-.2 .4-.5 .6-.4 .2-.5 .1-6.4 0-.5-.1-.4-.2-.4-.4-.2-.4-.1-.5z"/><path fill-opacity=".42" d="M12.7 3.4l-.5-.2-.4 0-.3 .1-.3 .2-2 2.8-.2 .4 .1 .4 .1 .3 .3 .4 .5 .2 .6 0 0 7.6 .3 .6 .3 .3 .3 .2 1 0 .1-.1 .5-.4 .2-.4 .1-.4 0-7.4 .6 0 .4-.1 .4-.4 .1-.4 0-.5-.1-.3-1.9-2.6z"/></g>');
@@ -2280,7 +2263,7 @@ function basRecAplicar(el) {
 
 /* ---- sons e transições: efeitos curtos gerados no aparelho (Web Audio, sem arquivos), só nos momentos que importam ---- */
 let BAS_AC = null;
-const basSomLigado = () => false; // o clique de cada toque segue mudo, a pedido do Nathan; os sons dos momentos (sons.js) têm o interruptor em Perfil › Preferências
+const basSomLigado = () => false; // o clique de cada toque segue mudo, a pedido do Nathan; os sons dos momentos (sons.js) têm o interruptor em Perfil › Avisos e sons
 // tipos: toque (trocar de aba, abrir tela), ok (salvar), pago (conta paga, investimento), apaga (excluir), volta (voltar)
 function basSom(tipo) {
   if (!basSomLigado()) return;
@@ -3841,13 +3824,15 @@ const BAS_NB_INS = [['resumir', 'Resumir a barra', 'Os botões se encolhem e a c
 const basBarraResumo = () => { const b = basBarraCf(); return `${basAbas().length} abas${basMeio() ? ' · Cifrão no meio' : ''}`; };
 // mini barra de cada estilo, desenhada com blocos
 const basNbPrev = (e) => `<span class="bas-nb-pv ${e}" aria-hidden="true">${[0, 1, 2, 3].map((k) => `<i class="${k ? '' : 'on'}"><b></b>${e === 'atual' ? '' : '<s></s>'}</i>`).join('')}</span>`;
+// a barra de verdade, como ela está, sem responder ao toque (Barra de navegação e Personalização). Ids próprios: a de verdade fica escondida e o Safari não usa máscara de elemento escondido
+const basBarraPrevia = () => `<div class="bas-nb-hero" aria-hidden="true" inert><div class="tabbar bas-nb-real${basMeio() ? ' meio' : ''}" data-estilo="${basBarraCf().estilo}" data-n="${basAbas().length}">${basBarraHtml('inicio', 0, 1).replace(/(id="|url\(#)(bas-m\w+)/g, '$1$2-pv')}</div></div>`;
 function basTelaConfigBarra() {
   const b = basBarraCf(); const n = basAbas().length; const cheia = n >= 5;
   const li = ([k, l, i]) => { const on = basNaBarra(k); const ori = { entradas: 'Sai do botão em Gastos', carteira: 'Sai do botão em Patrimônio', proventos: 'Sai do botão em Patrimônio', assessoria: 'Sai do seu plano, no Perfil' }[k] || 'Aba principal';
     const pos = b.abas.indexOf(k); const seta = (d, rot, txt, nao) => `<button class="bas-nb-mv" data-act="bas-barra" data-k="mover" data-v="${k}" data-d="${d}" aria-label="${rot} ${l}"${nao ? ' disabled' : ''}>${txt}</button>`;
     const mv = on ? `<span class="bas-nb-mvs">${seta(-1, 'Subir', '↑', pos === 0)}${seta(1, 'Descer', '↓', pos === b.abas.length - 1)}</span>` : '';
     return `<li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#3E6BFF" aria-hidden="true">${i}</span><span class="bas-cf-nm"><b>${l}</b><small>${ori}</small></span>${mv}${basCfSw('bas-barra', on, l, ` data-k="aba" data-v="${k}"${!on && cheia ? ' disabled' : ''}`)}</div></li>`; };
-  const hero = `<div class="bas-nb-hero" aria-hidden="true" inert><div class="tabbar bas-nb-real${basMeio() ? ' meio' : ''}" data-estilo="${b.estilo}" data-n="${n}">${basBarraHtml('inicio', 0, 1).replace(/(id="|url\(#)(bas-m\w+)/g, '$1$2-pv')}</div></div>`; // ids próprios: a barra de verdade fica escondida aqui e o Safari não usa máscara de elemento escondido
+  const hero = basBarraPrevia();
   const folha = `${basCfH('Abas', `${n} de 5`)}<ul class="card bas-cf-l"><li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#3E6BFF" aria-hidden="true">${BAS_IC.inicio}</span><span class="bas-cf-nm"><b>Início</b><small>Sempre na barra, com o Cifrão</small></span><span class="bas-nb-fixo">Fixa</span></div></li>${basAbas().slice(1).concat(basAbasPossiveis().filter((x) => !basNaBarra(x[0]))).map(li).join('')}</ul>
     ${basCfH('Cifrão')}<ul class="card bas-cf-l"><li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#FF8A4C" aria-hidden="true">${BAS_IC_CIF}</span><span class="bas-cf-nm"><b>Cifrão no meio</b><small>${b.estilo === 'rotulo' ? 'Só no estilo Atual' : n === 4 ? 'Entre as abas, no centro da barra' : 'Disponível com 4 abas na barra'}</small></span>${basCfSw('bas-barra', basMeio(), 'Cifrão no meio', ` data-k="meio"${n === 4 && b.estilo !== 'rotulo' ? '' : ' disabled'}`)}</div></li></ul>`;
   return basCfPg('bas-pg-nb', 'Barra de navegação', 'Escolha as abas, a ordem e o jeito da barra. Descer a tela a encolhe.', hero, folha);
@@ -3885,8 +3870,8 @@ function basTelaConfigNot() {
     <div class="bas-nt-pilha">${pilha}</div></div>`;
   const folha = `<ul class="card bas-cf-l">${basCfLi('', '#FF9F43', I_CF.not, 'Notificações no celular', c.push ? 'Ligadas neste aparelho' : nega ? 'Bloqueadas nos ajustes do celular' : 'Pausadas. Você não recebe nenhum aviso.', basCfSw('bas-cf-push', c.push, 'Notificações no celular'))}</ul>
     ${basCfH('Me avise sobre', c.push ? '' : 'Ligue acima para escolher')}<ul class="card bas-cf-l${c.push ? '' : ' apagada'}">${BAS_AVISOS.map(([k, n, s, cor, d]) => basCfLi('', cor, ic(d), n, c.push ? s : 'Desligado enquanto as notificações estão pausadas', basCfSw('bas-cf-sw', c.push && c.avisos[k], n, ` data-k="avisos.${k}"${c.push ? '' : ' disabled'}`))).join('')}</ul>
-    ${basCfH('Toque')}<ul class="card bas-cf-l">${basCfLi('', '#5B8CFF', I_CF.vib, 'Vibração', 'Um toque leve a cada ação', basCfSw('bas-cf-sw', c.vibrar, 'Vibração', ' data-k="vibrar"'))}</ul>`;
-  return basCfPg('bas-pg-not', 'Notificações', 'Escolha o que merece um aviso.', hero, folha);
+    ${basCfH('Toque e som')}<ul class="card bas-cf-l">${basCfLi('', '#FF6B8A', icn('som'), 'Sons', 'Ao salvar, investir e conquistar', basCfSw('bas-sons', S.profile.prefs.sons !== false, 'Sons'))}${basCfLi('', '#5B8CFF', I_CF.vib, 'Vibração', 'Um toque leve a cada ação', basCfSw('bas-cf-sw', c.vibrar, 'Vibração', ' data-k="vibrar"'))}</ul>`;
+  return basCfPg('bas-pg-not', 'Avisos e sons', 'Escolha o que merece um aviso.', hero, folha);
 }
 function basTelaConfigPriv() {
   const hero = `<div class="bas-sg-hero"><span class="bas-sg-ic" aria-hidden="true">${I_CF.priv}</span><span><b>Seus dados são só seus</b><small>Guardados na sua conta, com acesso só seu. Nada é vendido.</small></span></div>`;
@@ -3916,7 +3901,7 @@ function basPlanoCard() {
 }
 
 const BAS_TELAS = { semana: (o) => basTelaSemana(o), importar: basTelaImportar, contas: () => basTelaContas(), gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
-  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, duvidas: () => basDet('Dúvidas', basDuvidasHtml()).replace(olhoHtml(), ''), cartao: basTelaCartao, retro: (o) => basTelaRetro(o), conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, familia: () => basTelaFamilia(), 'familia-pessoa': (o) => basTelaFamiliaPessoa(o), 'familia-juntar': (o) => basTelaFamiliaJuntar(o), privacidade: () => basDet('Privacidade e termos', politicaHtml(CFG, 'privacidade', politicaAcoes())), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
+  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-id': basTelaConfigId, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, cartao: basTelaCartao, retro: (o) => basTelaRetro(o), conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, familia: () => basTelaFamilia(), 'familia-pessoa': (o) => basTelaFamiliaPessoa(o), 'familia-juntar': (o) => basTelaFamiliaJuntar(o), privacidade: () => basDet('Privacidade e termos', politicaHtml(CFG, 'privacidade', politicaAcoes())), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
 
 /* ================= gravação (no mesmo formato do Completo) ================= */
 function basErro(f, msg) { const e = f.querySelector('.bas-err'); e.textContent = msg; e.hidden = false; return false; }
@@ -4022,26 +4007,34 @@ function basSalvar(f) {
 }
 // excluir (segundo toque confirma)
 /* Confirmação de ação perigosa (apagar, desconectar, excluir a conta): cartão vermelho com o que vai sumir, uma caixinha
-   para cada consequência e a última, "Concordo", só libera depois das outras; Excluir só acende com tudo marcado. Voltar é o padrão. */
+   para cada consequência e a última, "Concordo", só libera depois das outras; Excluir só acende com tudo marcado. Voltar é o padrão.
+   Com o.palavra (excluir a conta), há um segundo passo: digitar a palavra; e, se onOk falhar, a folha fica aberta e diz que nada foi apagado. */
 const I_LIXO = icn('lixo');
 function basPerigo(o) {
   document.querySelector('.bas-pg2')?.remove(); const w = document.createElement('div'); w.className = 'bas-pg2';
   w.innerHTML = `<div class="bas-pg2-f" role="alertdialog" aria-modal="true" aria-labelledby="bas-pg2-t" aria-describedby="bas-pg2-d"><header><b id="bas-pg2-t">${esc(o.t)}</b><button type="button" class="bas-pg2-x" data-pg2="x" aria-label="Fechar">${icn('x')}</button></header>
     <div class="bas-pg2-voo"><div class="bas-pg2-card${o.suave ? ' suave' : ''}"><span class="bas-pg2-au" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${esc(o.alvo || o.t)}</b><small id="bas-pg2-d">${esc(o.sub || 'Não dá para desfazer.')}</small><span class="bas-pg2-cif${o.foto ? ' foto' : ''}" aria-hidden="true">${o.foto ? `<img src="${esc(o.foto)}" alt="">` : `<span class="cifrao"${o.forma ? ` data-forma="${esc(o.forma)}"` : ''} data-sem-giro></span>`}</span></div></div>
     ${o.itens.length ? '' : '<!--'}<ul class="bas-pg2-ls">${o.itens.map((x) => `<li><label><input type="checkbox" data-pg2="i"><i aria-hidden="true"></i><span>${esc(x)}</span></label></li>`).join('')}
-      ${o.suave ? '' : '<li class="ag"><label><input type="checkbox" data-pg2="ag" disabled><i aria-hidden="true"></i><span>Li e concordo com tudo acima</span></label></li>'}</ul>${o.itens.length ? '' : '-->'}
+      ${o.suave ? '' : '<li class="ag"><label><input type="checkbox" data-pg2="ag" disabled><i aria-hidden="true"></i><span>Li e concordo com tudo acima</span></label></li>'}</ul>${o.itens.length ? '' : '-->'}${o.palavra ? `<label class="bas-pg2-w" hidden><span>Digite <b translate="no">${esc(o.palavra)}</b> para confirmar</span><input name="w" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" enterkeyhint="done" translate="no"></label><p class="bas-pg2-er" role="alert"></p>` : ''}
     <div class="bas-pg2-bt"><button type="button" class="bas-pg2-v" data-pg2="x">${o.semRisco ? 'Sair' : 'Voltar'}</button><button type="button" class="bas-pg2-ok${o.semRisco ? ' bom' : ''}" data-pg2="ok" ${o.itens.length ? 'disabled' : ''}>${o.semRisco ? '' : I_LIXO}<span>${esc(o.ok || 'Excluir')}</span></button></div></div>`;
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on')); const host = () => w.querySelector('.bas-pg2-cif .cifrao'); const cif = (n) => { try { window.Cifrao.expressao(host(), n); } catch (e) { /* sem mascote */ } };
   /* cada caixinha marcada deixa o Cifrão mais triste e as luzes vermelhas mais fortes */
   const triste = (v) => { w.querySelector('.bas-pg2-card').style.setProperty('--nv', v.toFixed(2)); try { window.Cifrao.tristeza(host(), o.semRisco ? 0 : v); } catch (e) { /* sem mascote */ } };
   setTimeout(() => triste(o.semRisco ? 0 : .2), 500); const q = (k) => [...w.querySelectorAll(`[data-pg2="${k}"]`)];
-  const fecha = () => { removeEventListener('keydown', esc_); w.classList.remove('on'); setTimeout(() => w.remove(), 280); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
+  const vv = window.visualViewport, teclado = () => { w.style.paddingBottom = innerHeight - vv.height > 120 ? `${innerHeight - vv.height - vv.offsetTop + 10}px` : ''; }; if (o.palavra && vv) vv.addEventListener('resize', teclado);
+  const fecha = () => { removeEventListener('keydown', esc_); if (vv) vv.removeEventListener('resize', teclado); w.classList.remove('on'); setTimeout(() => w.remove(), 280); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
   const ag = q('ag')[0] || {}; const ok = q('ok')[0];
-  w.addEventListener('change', () => { const tudo = q('i').every((x) => x.checked);
+  // segundo passo: as caixinhas dão lugar à palavra; o botão só acende com ela certa
+  const pal = w.querySelector('.bas-pg2-w input'), er = w.querySelector('.bas-pg2-er'), certa = () => pal.value.trim().toUpperCase() === o.palavra; let indo = false;
+  const digita = () => { w.querySelector('.bas-pg2-ls').hidden = true; pal.parentElement.hidden = false; w.querySelector('.bas-pg2-f').classList.replace('pronto', 'digita'); ok.disabled = true; basSom('serio'); pal.focus({ preventScroll: true }); };
+  if (pal) { pal.addEventListener('input', () => { er.textContent = ''; ok.disabled = !certa(); w.querySelector('.bas-pg2-f').classList.toggle('pronto', certa()); }); pal.addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); if (certa()) ok.click(); else er.textContent = 'Não é essa a palavra. Sua conta continua aqui.'; }); }
+  w.addEventListener('change', (e) => { if (e.target === pal) return; const tudo = q('i').every((x) => x.checked);
     if (o.suave) { ok.disabled = !tudo; w.querySelector('.bas-pg2-f').classList.toggle('pronto', tudo); triste(.15 + .35 * (q('i').filter((x) => x.checked).length / q('i').length)); basSom('toque'); return; } /* tirar alguém da família: sem o "Li e concordo" e sem o Cifrão bravo */ ag.disabled = !tudo; if (!tudo) ag.checked = false; ok.disabled = !(tudo && ag.checked); w.querySelector('.bas-pg2-f').classList.toggle('pronto', !ok.disabled);
     const n = q('i').filter((x) => x.checked).length; const bravo = !!ag.checked && !o.semRisco; w.querySelector('.bas-pg2-card').classList.toggle('bravo', bravo); /* "Li e concordo": vermelho e muito bravo */
     triste(bravo ? 1 : .2 + .8 * (n / (q('i').length + 1))); try { window.Cifrao.bravo(host(), bravo); if (bravo) window.Cifrao.tristeza(host(), 0); } catch (e) { /* sem mascote */ } basSom('toque'); });
-  w.addEventListener('click', (e) => { if (e.target === w || e.target.closest('[data-pg2="x"]')) { fecha(); if (o.onX) o.onX(); return; } if (e.target.closest('[data-pg2="ok"]') && !ok.disabled) { fecha(); o.onOk(); } });
+  w.addEventListener('click', (e) => { if (indo) return; if (e.target === w || e.target.closest('[data-pg2="x"]')) { fecha(); if (o.onX) o.onX(); return; } if (!e.target.closest('[data-pg2="ok"]') || ok.disabled) return;
+    if (!pal) { fecha(); o.onOk(); return; } if (pal.parentElement.hidden) return digita();
+    indo = true; ok.disabled = true; pal.blur(); Promise.resolve().then(o.onOk).then(fecha, () => { indo = false; ok.disabled = false; er.textContent = 'Não foi possível excluir agora. Sua conta continua aqui. Tente de novo.'; }); });
   setTimeout(() => w.querySelector('.bas-pg2-v').focus(), 60);
 }
 /* Sair da conta: cartão no meio da tela, luz azul, sem caixinhas. O Cifrão de corpo inteiro fica triste;
@@ -4063,9 +4056,11 @@ function basSairConfirma() {
     tri(0); ex('tchau'); w.querySelector('.bas-sx-f').classList.add('vai'); setTimeout(() => { fecha(); basLimpar(); sair(); }, 1000); });
   setTimeout(() => w.querySelector('[data-sx="ficar"]').focus(), 60);
 }
-// excluir a conta: a folha de excluir.js (o que ela perde, o plano mais barato e a palavra para confirmar)
+// excluir a conta no Perfil do App: as caixinhas do que some e, no fim, a palavra digitada (pedido do Nathan, 26/12/2026). A folha azul de excluir.js fica só no botão da pessoa, na oferta, e no computador
 function basExcluirConta() {
-  excluirFolha();
+  const paga = /^(loja|mp)/.test((S.assinatura && S.assinatura.origem) || '') || (typeof naLoja === 'function' && naLoja() && planoAtual() !== 'gratis' && !tgAtivo()); // a cobrança da loja ou do Mercado Pago não para com a exclusão: quem cancela é a pessoa
+  basPerigo({ t: 'Excluir minha conta', alvo: 'Sua conta do Cifrão', sub: 'Ela fica guardada por 30 dias. Mudou de ideia? É só entrar de novo e cancelar.', ok: 'Excluir conta', palavra: excPalavra(),
+    itens: ['Entendo que saio agora e perco o acesso à minha conta.', 'Entendo que, em 30 dias, todos os anos de planejamento, gastos e investimentos são apagados.', paga ? 'Entendo que as conexões com bancos acabam já e que a assinatura eu mesmo cancelo, em Perfil › Plano.' : 'Entendo que as conexões com bancos e a assinatura acabam junto.', 'Entendo que, passados os 30 dias, ninguém, nem o suporte, consegue recuperar.'], onOk: basMarcaExclusao });
 }
 // marca a conta para ser apagada em 30 dias e sai dela
 async function basMarcaExclusao() { const em = new Date(Date.now() + 30 * 864e5); S.profile.exclusao = { pedida: new Date().toISOString(), em: em.toISOString() }; touch('profile'); await flush('profile'); if (SV.profile.failed) { delete S.profile.exclusao; throw new Error('sem gravar'); } // sem gravar a marca, não sai: a pessoa acharia que excluiu
@@ -4211,7 +4206,7 @@ function basAcao(act, ds, el) {
       return true; }
     case 'bas-ev-jan': S.basEvJan = +ds.v; basSom('toque'); render(); return true;
     case 'bas-arco-abrir': { const b = document.querySelector('.bas-roda'); if (b && b.dataset.sel) basAbrir('categoria', { area: b.dataset.sel }); return true; }
-    case 'bas-ia-aba': S.basIaAba = ['avisos', 'duvidas'].includes(ds.v) ? ds.v : 'conversa'; basSom('toque'); render(); return true;
+    case 'bas-ia-aba': S.basIaAba = ds.v === 'avisos' ? 'avisos' : 'conversa'; basSom('toque'); render(); return true;
     case 'bas-guia': basGuiaIniciar(ds.id); return true;
     case 'bas-virar': S.basVirado = !S.basVirado; el.classList.toggle('virado', S.basVirado); basSom('vira'); return true;
     case 'bas-partilhar': basSom('toque'); basPartilhar(ds.m != null ? +ds.m : undefined); return true;
