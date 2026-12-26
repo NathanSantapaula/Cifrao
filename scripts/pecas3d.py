@@ -54,13 +54,14 @@ def malha(f, a, b, h):  # surface nets, com os pontos levados à superfície exa
     dg = lambda a, b: (1.05 - (n[Q[:, a]] * n[Q[:, b]]).sum(1)) * np.linalg.norm(P[Q[:, a]] - P[Q[:, b]], axis=1); o = (dg(0, 2) <= dg(1, 3))[:, None]; F = np.concatenate([np.where(o, Q[:, [0, 1, 2]], Q[:, [0, 1, 3]]), np.where(o, Q[:, [0, 2, 3]], Q[:, [1, 2, 3]])])  # corta cada quadrado pela diagonal que segue a curva
     e = abs(f(P)) / maximum(np.linalg.norm(grad(P), axis=1), .3); print('  fora da superfície: até %.4f' % e.max()) if e.max() > .002 else None; A, B, D = P[F[:, 0]], P[F[:, 1]], P[F[:, 2]]; vira = (np.cross(B - A, D - A) * n[F].mean(1)).sum(1) < 0; F[vira] = F[vira][:, ::-1]
     return P, n, F
-def salva(nome, partes):  # partes: [campo, canto de baixo, canto de cima, passo]
+def salva(nome, partes, esc=1, sombra=None):  # partes: [campo, canto de baixo, canto de cima, passo]; esc = a posição guardada é dividida por ela; sombra = quanto a peça tapa cada ponto do corpo (scripts/pecas-formas.py)
     M = [malha(*p) for p in partes]; reta = lambda f, P: f(P) / maximum(np.linalg.norm(np.stack([(f(P + d) - f(P - d)) / .004 for d in np.eye(3) * .002], -1), axis=1), .25); tudo = lambda P: np.min([reta(p[0], P) for p in partes], 0); b = struct.pack('<I', len(M)); folga = lambda b: b + b'\0' * (-len(b) % 4)
     for P, n, F in M:
         oc = np.zeros(len(P))
         for i in range(1, 6): oc += .62 ** i * maximum(0, i * .02 - tudo(P + n * i * .02)) / (i * .02)
         luz = clip(1 - .7 * oc, 0, 1); assert len(P) < 65536
-        b += struct.pack('<II', len(P), F.size) + folga(np.round(P * 32767).astype('<i2').tobytes()) + np.round(np.c_[n, luz] * 127).astype('<i1').tobytes() + folga(F.astype('<u2').tobytes())
+        b += struct.pack('<II', len(P), F.size) + folga(np.round(P / esc * 32767).astype('<i2').tobytes()) + np.round(np.c_[n, luz] * 127).astype('<i1').tobytes() + folga(F.astype('<u2').tobytes())
+    if sombra is not None: b += sombra(tudo).tobytes()
     os.makedirs('assets/3d/pecas', exist_ok=True); open(f'assets/3d/pecas/{nome}.bin', 'wb').write(b); print(nome, [len(m[0]) for m in M], len(b) // 1024, 'KB')
 
 FUNDO = .84  # as da cabeça são ovais: menos fundas do que largas
@@ -155,4 +156,5 @@ def lua():
     salva('lua', [(f, (-.2,) * 3, (.2,) * 3, .0135)])
 
 PECAS = {f.__name__: f for f in (coroa, cartola, boina, bone, gorro, capelo, borboleta, laco, gravata, medalha, lua)}
-for n in sys.argv[1:] or PECAS: PECAS[n]()
+if __name__ == '__main__':
+    for n in sys.argv[1:] or PECAS: PECAS[n]()

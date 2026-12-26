@@ -190,10 +190,19 @@
     coracoes: ['sonhoPct', 100, 'Realize um sonho', '%'],
     estrelas: ['seq', 3, 'Invista 3 meses seguidos', 'meses'], medalha: ['seq', 6, 'Invista 6 meses seguidos', 'meses'], coroa: ['seq', 12, 'Invista 12 meses seguidos', 'meses'],
     moedas: ['proventos', 1, 'Receba o seu primeiro provento', ''],
+    // peças das outras formas (Seu Cifrão): em cada forma a primeira é livre, estas se ganham
+    'lampada-cordinha': ['gastos', 25, 'Anote 25 gastos', 'anotados'], 'lampada-mariposa': ['mesesProv', 3, 'Receba proventos em 3 meses', 'meses'],
+    'estrela-cometa': ['seq', 4, 'Invista 4 meses seguidos', 'meses'], 'estrela-anel': ['seq', 9, 'Invista 9 meses seguidos', 'meses'],
+    'moeda-louros': ['patrimonio', 5000, 'Chegue a R$ 5 mil investidos', 'reais'], 'moeda-roseta': ['limite', 6, 'Feche 6 meses dentro do limite', 'meses'],
+    'coracao-asinhas': ['sonhos', 3, 'Crie 3 sonhos', 'criados'], 'coracao-presente': ['sonhoPct', 50, 'Chegue à metade de um sonho', '%'],
+    'balao-fone': ['gastos', 50, 'Anote 50 gastos', 'anotados'], 'balao-sino': ['limite', 1, 'Feche um mês dentro do limite', 'mês'],
+    'seta-fogo': ['seq', 2, 'Invista 2 meses seguidos', 'meses'], 'seta-bandeira': ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'],
+    'cadeado-pingente': ['sonhoPct', 100, 'Realize um sonho', '%'], 'cadeado-corrente': ['limite', 3, 'Feche 3 meses dentro do limite', 'meses'],
+    'mais-meia': ['gastos', 100, 'Anote 100 gastos', 'anotados'], 'mais-helice': ['passos', 100, 'Complete os primeiros passos', '%'],
     'c-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'c-facetas': ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'], // relevos do cartão (cartoes.js)
     'w-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'w-medalhas': ['seq', 6, 'Invista 6 meses seguidos', 'meses'], 'w-marco': ['patrimonio', 1000, 'Registre R$ 1.000 investidos', 'reais'],
   };
-  // situação de cada prêmio: d = { gastos, limite, passos, sonhos, sonhoPct, seq, proventos, patrimonio }; ganhos = os que já foram dados (não voltam atrás se o número cair)
+  // situação de cada prêmio: d = { gastos, limite, passos, sonhos, sonhoPct, seq, proventos, mesesProv, patrimonio }; ganhos = os que já foram dados (não voltam atrás se o número cair)
   function premios(d, ganhos) {
     const g = ganhos || {}, o = {};
     for (const id in PREMIOS) { const [k, meta, como, un] = PREMIOS[id], v = Math.max(0, +(d || {})[k] || 0), ok = !!g[id] || v >= meta; o[id] = { id, ok, tem: Math.min(v, meta), meta, pct: ok ? 1 : Math.min(.99, v / meta), como, un }; }
