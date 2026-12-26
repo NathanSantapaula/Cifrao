@@ -1,10 +1,11 @@
 /* Cartão de banco (src/app/cartoes.js): a frente é uma imagem pintada com luz; aqui ficam a forma, a sombra e a tela de personalizar */
 [data-ccr] { background-size: cover !important; background-position: center !important; background-repeat: no-repeat !important; background-color: var(--cb); color: var(--ci, #fff); }
 [data-ccr][data-cristal] { background-color: color-mix(in srgb, var(--cb) 18%, transparent); -webkit-backdrop-filter: blur(9px) saturate(150%); backdrop-filter: blur(9px) saturate(150%); }
-/* curva de um cartão de verdade (3,18 mm em 85,6 mm): --rv em pé, --rd deitado; em porcentagem, para valer em qualquer tamanho */
-:root { --rv: 5.9% / 3.72%; --rd: 3.72% / 5.9%; }
+/* a curva dos cantos é uma só, a do cartão da frente na pilha de Gastos (20 px em 325; pedido do Nathan em 26/12/2026: a do cartão de plástico ficou quadrada demais).
+   --rv em pé, --rd deitado; em porcentagem, para valer em qualquer tamanho */
+:root { --rv: 9.76% / 6.15%; --rd: 6.15% / 9.76%; }
 html body .bas-cc-c.bas-cc-mini.bas-cr.ccr { border-radius: var(--rv) !important; }
-html body .bas-rol-f:not(.bas-rol-novo) { border-radius: var(--rd); }
+html body .bas-rol-f { border-radius: var(--rd); }
 /* o convite para adicionar só aparece quando chega à frente: atrás, a frase saía cortada por baixo do cartão */
 .bas-rol-novo > * { transition: opacity 200ms; } .bas-rol-i:not(.frente) .bas-rol-novo > * { opacity: 0; }
 .bas-cc-c.bas-cc-mini.bas-cr.ccr { background: none; box-shadow: 0 26px 44px -22px rgba(0, 0, 0, .62), 0 6px 14px -8px rgba(0, 0, 0, .4); }

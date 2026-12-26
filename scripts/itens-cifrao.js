@@ -3,7 +3,7 @@
 const fs = require('fs'), [, , PASTA, PW, SITE = 'http://localhost:5173'] = process.argv, LADO = 336, { chromium } = require(PW);
 // recorte em coordenadas do SVG do mascote: x, y, lado
 const LUGAR = { olhos: [215, 95, 520], chapeu: [170, -170, 680], gravata: [330, 420, 520], orbita: [-60, -40, 1100], solta: [60, 60, 880] };
-const ITENS = { olhos: ['classico', 'liso', 'pilula', 'fofo', 'brilho', 'calmo', 'sorriso', 'cor'], chapeu: ['boina', 'cartola', 'bone', 'gorro', 'capelo', 'coroa'], gravata: ['borboleta', 'gravata', 'laco', 'medalha'], orbita: ['lua', 'estrelas', 'moedas', 'coracoes'], solta: ['estrelinha'] }; // solta: a estrela sem rosto que flutua no palco
+const ITENS = { olhos: ['classico', 'liso', 'pilula', 'fofo'], chapeu: ['boina', 'cartola', 'bone', 'gorro', 'capelo', 'coroa'], gravata: ['borboleta', 'gravata', 'laco', 'medalha'], orbita: ['lua', 'estrelas', 'moedas', 'coracoes'], solta: ['estrelinha'] }; // solta: a estrela sem rosto que flutua no palco
 (async () => {
   const L = Object.entries(ITENS).flatMap(([k, v]) => v.map((id) => [k, id])), b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ bypassCSP: true, deviceScaleFactor: 2 }); await p.goto(SITE + '/privacidade.html');
   await p.evaluate((L) => { document.body.innerHTML = L.map(([k, id]) => `<span class="cifrao" id="${id}" data-frente data-sem-aviso data-forma="${k === 'solta' ? 'estrela' : 'cifrao'}" ${k === 'solta' ? 'data-sem-olhos' : `data-${k}="${id === 'classico' ? '' : id}"`} style="display:block;position:relative;width:360px;height:360px;--cif-body:#fff;--cif-eyes:#0B1230"></span>`).join(''); }, L);

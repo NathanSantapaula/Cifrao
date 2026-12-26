@@ -13,7 +13,7 @@
   const SAAS = '.hero-card .hc-acts button, .sx-ia-s button, #view .page-h .btn.primary';
   const PILULA = SAAS + ', .bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
-  const ABAS = '.seg, .per-seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
+  const ABAS = '.seg:not(.bas-filt .seg), .per-seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
   const FORA = '.bh-b, #topo :is(.topo-m, .topo-eu), .topo-ic button, .sa-fab, .sx-ia-f button, .bas-cf-sw, .wg-sw, .bas-aba, .bas-tabs button, .bas-ia-fab, .bas-lan-bt, .bas-desl-b, .bas-ed-x, .bas-ed-t, [data-act="bas-cor"], [data-act="tema-cor"], [data-act="fam-cor"]';
   function redondo(el) {

@@ -7,7 +7,7 @@
 const PC_LUGARES = [['olhos', 'Olhos'], ['chapeu', 'Cabeça'], ['gravata', 'Pescoço'], ['orbita', 'Em volta']];
 // peças: [lugar, valor, nome, reação do Cifrão ao vestir]
 const PC_ITENS = [
-  ['olhos', '', 'Clássico', 'wink'], ['olhos', 'liso', 'Fosco', 'sim'], ['olhos', 'pilula', 'Sério', 'sim'], ['olhos', 'fofo', 'Corado', 'carinho'], ['olhos', 'sorriso', 'Sorriso', 'danca'], ['olhos', 'calmo', 'Tranquilo', 'pendulo'], ['olhos', 'cor', 'Colorido', 'uau'], ['olhos', 'brilho', 'Brilhante', 'uau'],
+  ['olhos', '', 'Clássico', 'wink'], ['olhos', 'liso', 'Fosco', 'sim'], ['olhos', 'pilula', 'Sério', 'sim'], ['olhos', 'fofo', 'Corado', 'carinho'],
   ['chapeu', 'boina', 'Boina', 'proud'], ['chapeu', 'cartola', 'Cartola', 'proud'], ['chapeu', 'bone', 'Boné', 'danca'], ['chapeu', 'gorro', 'Gorro', 'carinho'], ['chapeu', 'capelo', 'Formatura', 'pulinhos'], ['chapeu', 'coroa', 'Coroa', 'milestone'],
   ['gravata', 'borboleta', 'Borboleta', 'estica'], ['gravata', 'gravata', 'Gravata', 'proud'], ['gravata', 'laco', 'Laço', 'carinho'], ['gravata', 'medalha', 'Medalha', 'milestone'],
   ['orbita', 'lua', 'Lua', 'uau'], ['orbita', 'estrelas', 'Estrelas', 'uau'], ['orbita', 'moedas', 'Moedas', 'pulinhos'], ['orbita', 'coracoes', 'Corações', 'carinho'],
