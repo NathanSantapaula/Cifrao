@@ -5,7 +5,7 @@ const PAISES = 'BR55 PT351 US1 ES34 AR54 AF93 ZA27 AL355 DE49 AD376 AO244 AG1268
 const paisDdi = (c) => (PAISES.find((x) => x[0] === c) || PAISES[0])[1];
 const paisNome = (c) => { try { return new Intl.DisplayNames([idiomaAtual() === 'pt' ? 'pt-BR' : idiomaAtual()], { type: 'region' }).of(c); } catch (e) { return c; } };
 const paisBandeira = (c) => (/Windows/.test(navigator.userAgent) ? '' : String.fromCodePoint(...[...c].map((x) => 127397 + x.charCodeAt(0)))); // o Windows não desenha bandeiras
-const paisIdioma = (c) => (/^(BR|PT|AO|MZ|CV|GW|ST|TL)$/.test(c) ? 'pt' : /^(ES|AR|MX|CO|CL|PE|UY|PY|BO|EC|VE|CR|PA|GT|HN|SV|NI|DO|CU|GQ|PR)$/.test(c) ? 'es' : /^(FR|BE|LU|MC|SN|CI|CM|ML|BF|BJ|TG|NE|GA|CG|CD|GN|MG|HT)$/.test(c) ? 'fr' : /^(DE|AT|CH|LI)$/.test(c) ? 'de' : /^(IT|SM|VA)$/.test(c) ? 'it' : 'en');
+const paisIdioma = (c) => { const i = /^(BR|PT|AO|MZ|CV|GW|ST|TL)$/.test(c) ? 'pt' : /^(ES|AR|MX|CO|CL|PE|UY|PY|BO|EC|VE|CR|PA|GT|HN|SV|NI|DO|CU|GQ|PR)$/.test(c) ? 'es' : /^(FR|BE|LU|MC|SN|CI|CM|ML|BF|BJ|TG|NE|GA|CG|CD|GN|MG|HT)$/.test(c) ? 'fr' : /^(DE|AT|CH|LI)$/.test(c) ? 'de' : /^(IT|SM|VA)$/.test(c) ? 'it' : 'en'; return IDIOMAS.some((x) => x[0] === i) ? i : 'en'; }; // idioma ainda escondido (i18n.js) vira inglês
 const paisDaqui = () => { const m = /-([A-Z]{2})\b/.exec(navigator.language || ''); return m && PAISES.some((x) => x[0] === m[1]) ? m[1] : 'BR'; }; // palpite pelo aparelho
 // itens para vidroLista: os mais comuns e depois todos em ordem; `rotulo(código, ddi)` escreve cada linha
 function paisItens(rotulo) {
