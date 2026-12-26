@@ -804,60 +804,59 @@ function basAvisosLista() {
 /* ---------- Dúvidas: guias passo a passo pela tela (motor em tour.js, tourIniciar) ---------- */
 // leva à aba e, se preciso, abre uma tela; espera o voltar do histórico de basLimpar antes de empilhar a tela nova
 function basGuiaIr(aba, tela, o) {
-  return () => { const tinha = basPilha().length; basLimpar(); S.basAba = aba; if (!tela) { render(); window.scrollTo(0, 0); return; }
-    const abre = () => basAbrir(tela, o || {}); if (tinha) { render(); setTimeout(abre, 260); } else abre(); };
+  return () => { const volta = basPilha().length && history.state && history.state.bas; basLimpar(); S.basAba = aba; if (!tela) { render(); window.scrollTo(0, 0); return; }
+    const abre = () => basAbrir(tela, o || {}); if (!volta) return abre(); render(); // o voltar é assíncrono: se chegasse depois, fecharia a tela recém-aberta
+    let foi = false; const vai = () => { if (foi) return; foi = true; removeEventListener('popstate', vai); setTimeout(abre, 0); }; addEventListener('popstate', vai); setTimeout(vai, 1500); };
 }
-const BAS_SALVAR = '.bas-salvar :is(.bas-pu, .bas-cta:not(.bas-del))';
+const BAS_SALVAR = '.bas-salvar :is(.bas-pu, .bas-cta:not(.bas-del)), .bas-lan-bt';
 // k: começos de palavra que, numa pergunta de ajuda, apontam para o guia ("escond" vale para esconder e escondo)
 const BAS_GUIAS = [
   { id: 'gasto', t: 'Como registro um gasto?', k: ['gasto', 'gastei', 'despesa', 'compra', 'comprei', 'lancar', 'anotar', 'paguei', 'conta fixa', 'parcel'], passos: [
-    { ir: basGuiaIr('gastos'), s: '.bas-ins-b[data-t="gasto"]', t: 'Novo gasto', d: 'Em Gastos, toque em "Inserir gasto", na barra de baixo. No Início também tem o botão Novo gasto.' },
-    { ir: basGuiaIr('gastos', 'gasto'), s: '.bas-fs:has([name="tipo"])', t: 'Como é o gasto', d: 'Uma vez, todo mês ou parcelado. Todo mês vira uma conta fixa; parcelado divide o total pelos meses.' },
+    { ir: basGuiaIr('gastos'), s: '.bas-ins-b[data-t="gasto"]', t: 'Inserir gasto', d: 'Em Gastos, toque em Inserir gasto, na barra de baixo.' },
+    { ir: basGuiaIr('gastos', 'gasto'), s: '.bas-gf-seg', t: 'Como é o gasto', d: 'Uma vez, todo mês ou parcelado. Todo mês vira uma conta fixa; parcelado divide o total pelos meses.' },
     { s: '[name="valor"]', t: 'Valor', d: 'Quanto saiu.' },
-    { s: '[name="desc"]', t: 'O que foi', d: 'Um nome curto. Se o nome já foi usado, o app lembra a categoria e o banco da última vez.' },
-    { s: '.bas-fs:has([name="area"])', t: 'Categoria', d: 'Escolha onde o gasto entra ou crie uma categoria nova.' },
-    { s: '.bas-fs:has([name="inst"])', t: 'Pago com', d: 'O banco ou cartão usado. Ele aparece em Seus cartões, na aba Gastos.' },
-    { s: BAS_SALVAR, t: 'Salvar', d: 'Pronto: o gasto entra no mês, no limite e nos seus números.' }] },
+    { s: '[name="desc"]', t: 'Com o quê', d: 'Um nome curto. Se já foi usado, o app lembra a categoria e o banco da última vez.' },
+    { s: '[data-gf-pick="area"]', t: 'Categoria', d: 'Escolha onde o gasto entra ou crie uma categoria nova.' },
+    { s: '[data-gf-pick="inst"]', t: 'Pago com', d: 'O banco ou cartão usado.' },
+    { s: BAS_SALVAR, t: 'Registrar', d: 'Pronto: o gasto entra no mês, no limite e nos seus números.' }] },
   { id: 'editar', t: 'Como corrijo ou apago um gasto?', k: ['corrig', 'errad', 'errei', 'editar', 'alterar', 'mudar o valor', 'apagar gasto', 'excluir gasto', 'duplicad', 'repetid', 'parcela errada'], passos: [
     { ir: basGuiaIr('gastos'), s: '.bas-gt-folha [data-t="gasto-ver"]', t: 'Toque no gasto', d: 'Na lista de Gastos, ou dentro da categoria dele, toque no que está errado. O comprovante abre.' },
     { s: '.bas-gt-folha [data-t="gasto-ver"]', t: 'Editar ou excluir', d: 'No comprovante, toque em Editar para corrigir. Excluir gasto fica no fim da edição.' }] },
   { id: 'entrada', t: 'Como registro uma entrada, como o salário?', k: ['entrada', 'salario', 'receita', 'renda', 'recebi', 'ganhei', 'freela', 'bonus'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-noite [data-t="entradas"]', t: 'Entrou', d: 'No Início, toque em Entrou para ver todas as entradas do período.' },
-    { ir: basGuiaIr('inicio', 'entradas'), s: '.bas-inv-pl[data-t="entrada"]', t: 'Nova entrada', d: 'Aqui você registra salário, freela, aluguel recebido ou qualquer dinheiro que entrou.' },
-    { ir: basGuiaIr('inicio', 'entrada'), s: '[name="valor"]', t: 'Valor e tipo', d: 'Diga quanto entrou e se é renda fixa (todo mês) ou extra.' },
-    { s: BAS_SALVAR, t: 'Salvar', d: 'A entrada soma no que sobrou do mês e no quanto dá para investir.' }] },
+    { ir: basGuiaIr('gastos'), s: '.bas-en-bt[data-t="entradas"], #tabbar [data-v="entradas"]', t: 'Entradas', d: 'Em Gastos, toque em Entradas para ver tudo o que entrou.' },
+    { ir: basGuiaIr('gastos', 'entradas'), s: '.bas-en-bt[data-t="entrada"], .bas-ins-b[data-t="entrada"]', t: 'Nova entrada', d: 'Salário, freela, aluguel recebido ou qualquer dinheiro que entrou.' },
+    { ir: basGuiaIr('gastos', 'entrada'), s: '[name="valor"]', t: 'Quanto entrou', d: 'Embaixo você diz de onde veio e se é de todo mês ou só desta vez.' },
+    { s: BAS_SALVAR, t: 'Registrar', d: 'A entrada soma no que sobrou do mês e no quanto dá para investir.' }] },
   { id: 'investimento', t: 'Como registro um investimento?', k: ['investimento', 'investi', 'aporte', 'aportar', 'aplicar', 'apliquei', 'resgat', 'tesouro', 'cdb', 'acao', 'acoes'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-bt.prim[data-t="aporte"]', t: 'Investimento', d: 'No Início (ou no topo de Investir), toque em Investimento.' },
-    { ir: basGuiaIr('inicio', 'aporte'), s: '.bas-fs:has([name="modo"])', t: 'Aplicar ou resgatar', d: 'Aplicar quando colocou dinheiro; resgatar quando tirou.' },
-    { s: '.bas-fs:has([name="ativo"])', t: 'Ativo', d: 'Escolha um que você já tem ou cadastre um novo, com nome e tipo.' },
-    { s: '.bas-inv-data', t: 'Data', d: 'O dia em que o dinheiro foi aplicado.' },
-    { s: BAS_SALVAR, t: 'Salvar', d: 'O aporte conta na sua meta, no patrimônio e na sequência.' }] },
+    { ir: basGuiaIr('investir'), s: '.bas-ins-b[data-t="aporte"], .bas-dp-bt', t: 'Investir', d: 'Em Patrimônio, toque em Investir, na barra de baixo.' },
+    { ir: basGuiaIr('investir', 'aporte'), s: '.bas-inv-op', t: 'Aplicar ou resgatar', d: 'Aplicar quando colocou dinheiro; resgatar quando tirou.' },
+    { s: '.bas-inv-sel, .bas-inv-novo', t: 'Ativo', d: 'Escolha um que você já tem ou cadastre um novo.' },
+    { s: '.bas-lan [name="data"]', t: 'Data', d: 'O dia em que o dinheiro foi aplicado.' },
+    { s: BAS_SALVAR, t: 'Registrar', d: 'O aporte conta na sua meta, no patrimônio e na sequência.' }] },
   { id: 'periodo', t: 'Como vejo outro mês ou período?', k: ['mes passado', 'outro mes', 'periodo', 'ano passado', 'trimestre', 'semestre', 'meses', 'calendario', 'trocar o mes'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-per', t: 'Período', d: 'Toque aqui para escolher o mês, vários meses ou o ano. Vale para Início, Gastos e Investir.' },
+    { ir: basGuiaIr('inicio'), s: '#view [data-t="periodo"]', t: 'Período', d: 'Toque no calendário, no alto, para escolher o mês, vários meses ou o ano.' },
     { ir: basGuiaIr('inicio', 'periodo'), s: '[data-act="bas-per-at"]', t: 'Atalhos', d: 'Este mês, 3 meses, 6 meses ou o ano todo, num toque.' },
     { s: '.bas-per-m', t: 'Calendário', d: 'Toque no mês de início e depois no de fim.' },
     { s: '[data-act="bas-ano"]', t: 'Ano', d: 'Troque de ano ou abra o próximo.' }] },
   { id: 'olho', t: 'Como escondo os valores?', k: ['escond', 'ocult', 'olho', 'em publico', 'mostrar os valores', 'mostrar valores'], passos: [
     { ir: basGuiaIr('inicio'), s: '.bas-noite .olho', t: 'Olho', d: 'Toque no olho e os valores em reais ficam ocultos em todas as telas. Toque de novo para mostrar.' }] },
   { id: 'limite', t: 'Como defino um limite de gastos?', k: ['limite', 'orcamento', 'teto', 'gastar menos', 'controlar gastos'], passos: [
-    { ir: basGuiaIr('gastos'), s: '.bas-roda-lim', t: 'Limite do mês', d: 'Em Gastos, toque em Definir limite. O anel de fora mostra quanto já usou.' },
+    { ir: basGuiaIr('gastos'), s: '.bas-gt-chip', t: 'Limite do mês', d: 'Em Gastos, toque aqui para definir ou mudar o limite do mês.' },
     { s: '.bas-onde-a', t: 'Por categoria', d: 'Toque numa categoria para ver os gastos dela e definir um limite só para ela.' },
     { ir: basGuiaIr('perfil'), s: '[data-t="planejamento"]', t: 'Planejamento', d: 'Todos os limites, a meta de investimento e os bancos também ficam em Perfil › Planejamento.' }] },
   { id: 'sonho', t: 'Como crio um sonho?', k: ['sonho', 'objetivo', 'meta de', 'viagem', 'casa propria', 'carro', 'juntar', 'guardar para'], passos: [
-    { ir: basGuiaIr('investir'), s: '.bas-sn.novo', t: 'Novo sonho', d: 'Em Investir, no carrossel Seus sonhos, toque em Novo sonho.' },
-    { ir: basGuiaIr('investir', 'objetivo'), s: '.bas-fs:has([name="tipo"])', t: 'Qual é o sonho', d: 'Escolha o tipo: viagem, casa, carro, aposentadoria e outros.' },
-    { s: '[name="valor"]', t: 'Quanto custa', d: 'O valor que você quer juntar.' },
-    { s: '[name="ano"]', t: 'Até quando', d: 'O ano em que quer chegar lá. O app mostra se o ritmo de hoje chega.' },
-    { s: BAS_SALVAR, t: 'Salvar', d: 'O sonho aparece no Início e em Investir, com o quanto falta.' }] },
+    { ir: basGuiaIr('inicio', 'sonhos'), s: '.bas-sn2-nv', t: 'Novo sonho', d: 'O sonho do Início abre esta tela. Toque em Novo sonho.' },
+    { ir: basGuiaIr('inicio', 'sonho-novo'), s: '.bas-sn2-roda', t: 'Qual é o sonho', d: 'Viagem, casa, carro, aposentadoria e outros. Deslize para escolher.' },
+    { ir: () => { if (S.basSn2) { S.basSn2.p = 2; render(); } }, s: '.bas-sn2-val', t: 'Quanto custa', d: 'O valor que você quer juntar.' },
+    { s: '.bas-sn2-prazo', t: 'Para quando', d: 'O ano em que quer chegar lá, ou sem prazo.' },
+    { s: '[data-act="bas-sn2-criar"]', t: 'Criar meu sonho', d: 'Ele aparece no Início, com o quanto falta.' }] },
   { id: 'importar', t: 'Como importo o extrato do banco?', k: ['importar', 'extrato', 'ofx', 'csv', 'planilha', 'arquivo do banco', 'b3'], passos: [
-    { ir: basGuiaIr('gastos'), s: '[data-act="bas-importar"]', t: 'Importar', d: 'Envie o arquivo do extrato (OFX ou CSV) ou o relatório da B3. Você confere tudo antes de gravar, e nada entra repetido.' }] },
+    { ir: basGuiaIr('gastos', 'gasto'), s: '[data-act="bas-importar"]', t: 'Importar', d: 'Em Inserir gasto, toque neste botão. Envie o arquivo do extrato (OFX ou CSV) ou o relatório da B3. Você confere tudo antes de gravar, e nada entra repetido.' }] },
   { id: 'ondefoi', t: 'Como vejo para onde foi o meu dinheiro?', k: ['para onde', 'onde gasto', 'onde gastei', 'categoria', 'raio', 'gastando muito', 'maior gasto'], passos: [
-    { ir: basGuiaIr('gastos'), s: '.bas-roda, [data-act="bas-arco"]', t: 'O anel', d: 'Cada cor é uma categoria. Toque para ver o valor no centro; toque de novo para abrir.' },
-    { s: '.bas-rx', t: 'Raio-X', d: 'A análise do ano: categorias que mais pesam, gastos que se repetem e o ritmo.' },
-    { s: '.bas-cc-c', t: 'Seus cartões', d: 'Os gastos separados por banco. Toque num cartão para ver só os dele.' }] },
+    { ir: basGuiaIr('gastos'), s: '.bas-onde-a', t: 'Por categoria', d: 'As categorias que mais pesam vêm primeiro. Toque numa para ver os gastos dela.' },
+    { s: '.bas-gt-pilha', t: 'Por banco', d: 'Toque nos cartões para ver só os gastos de cada um.' }] },
   { id: 'sequencia', t: 'O que é a sequência e as medalhas?', k: ['sequencia', 'constelacao', 'medalha', 'estrela', 'ofensiva', 'galaxia', 'escudo'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-sq', t: 'Sequência', d: 'Meses seguidos em que você investiu qualquer valor. Toque para abrir.' },
-    { ir: basGuiaIr('inicio', 'sequencia'), s: '.sqc-cam', t: 'O caminho', d: 'Cada bolinha é um mês. No fim do caminho está a próxima medalha.' },
+    { ir: basGuiaIr('inicio', 'sequencia'), s: '.sqc-cam', t: 'O caminho', d: 'Meses seguidos em que você investiu qualquer valor. Cada bolinha é um mês, até a próxima medalha.' },
     { s: '.sqc-mds', t: 'Medalhas', d: 'Uma a cada marco. Toque numa conquistada para ver de perto, girar e virar.' },
     { s: '.sqc-ceu', t: 'Seu céu', d: 'Cada mês com aporte acende uma estrela de uma constelação real. Toque numa para ver o mês.' }] },
   { id: 'organizar', t: 'Como organizo a tela inicial?', k: ['organizar', 'widget', 'ordem', 'tirar bloco', 'personalizar', 'mudar o inicio', 'adicionar bloco'], passos: [
@@ -867,11 +866,12 @@ const BAS_GUIAS = [
     { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-cf-modo', t: 'Tema e cores', d: 'O modo escuro, a cor do topo, o tamanho do texto e o estilo dos cantos.' },
     { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pz-ir[data-t="config-cif"]', t: 'Seu Cifrão', d: 'Troque os olhos, o chapéu e o que mais ele usa. Algumas peças você ganha usando o app.' }] },
   { id: 'saude', t: 'O que é a saúde financeira?', k: ['saude', 'nota', 'rostinho', 'reserva de emergencia', 'estou bem'], passos: [
-    { ir: basGuiaIr('inicio', 'saude'), s: '.bas-sdx', t: 'Saúde financeira', d: 'Uma nota de 0 a 100 pela reserva, pela sobra do ano, pelas contas fixas e pelo seu sonho. Toque para ver cada ponto e o que fazer.' }] },
+    { ir: basGuiaIr('inicio', 'saude'), s: '.bas-sdn-holo', t: 'Saúde financeira', d: 'Uma nota de 0 a 100 pela reserva, pela sobra do ano, pelas contas fixas, pelo limite e pelo seu sonho.' },
+    { s: '.bas-sdn-i', t: 'Cada ponto', d: 'Em dia, atenção ou cuidar. Toque para ir ao lugar de resolver.' }] },
   { id: 'globo', t: 'O que é o globo?', k: ['globo', 'universo', 'patrimonio total'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-globo-btn', t: 'Seu universo', d: 'O seu patrimônio em forma de globo: classes da carteira, aportes e dividendos. Ele abre sozinho ao entrar e por este botão.' }] },
+    { ir: basGuiaIr('perfil'), s: '.bas-pf-av', t: 'Seu universo', d: 'O seu patrimônio em forma de globo: classes, aportes e dividendos. Abre pela bolha do planeta, em volta da sua foto.' }] },
   { id: 'assistente', t: 'O que o assistente faz?', k: ['assistente', 'aviso', 'notificacao', 'sino', 'inteligencia'], passos: [
-    { ir: basGuiaIr('inicio'), s: '.bas-noite .ia-btn', t: 'Assistente', d: 'Pergunte sobre o seu dinheiro, veja os avisos do mês e, em Dúvidas, peça o caminho de qualquer coisa no app.' }] },
+    { ir: basGuiaIr('inicio'), s: '#tabbar .bas-ia-fab', t: 'O Cifrão', d: 'Toque nele, na barra de baixo, e pergunte sobre o seu dinheiro.' }] },
   { id: 'carteira', t: 'Como vejo a carteira e os proventos?', k: ['carteira', 'provento', 'dividendo', 'alvo', 'divisao', 'rebalance'], pago: true, passos: [
     { ir: basGuiaIr('investir'), s: '.bas-circ[data-t="proventos"]', t: 'Proventos', d: 'Os dividendos e juros recebidos, mês a mês.' },
     { s: '.bas-circ[data-t="carteira"]', t: 'Minha carteira', d: 'Como os investimentos estão divididos e onde aportar para chegar nos seus alvos.' }] },

@@ -50,7 +50,7 @@ function tourIr(i) {
     if (T.i && !matchMedia('(prefers-reduced-motion: reduce)').matches) q('.tour-cif').animate([{ transform: 'none' }, { transform: 'translateY(-34px) rotate(-8deg) scale(1.04, 1.1)', offset: .42, easing: 'cubic-bezier(.4, 0, .7, .4)' }, { transform: 'scale(1.1, .84)', offset: .78 }, { transform: 'none' }], { duration: 640, easing: 'cubic-bezier(.2, .8, .4, 1)' }); }
   // voltando, refaz o caminho até a tela deste passo
   const ir = p.ir || (volta && (T.passos.slice(0, T.i + 1).reverse().find((x) => x.ir) || {}).ir); if (ir) ir(); const t0 = performance.now();
-  const achar = () => { if (TOUR !== T || T.passos[T.i] !== p) return; const a = tourAlvo(p.s); if (!a && p.s && performance.now() - t0 < 2000) { setTimeout(achar, 90); return; }
+  const achar = () => { if (TOUR !== T || T.passos[T.i] !== p) return; const a = tourAlvo(p.s); if (!a && p.s && performance.now() - t0 < 4000) { setTimeout(achar, 90); return; }
     if (a) a.scrollIntoView({ block: ir ? 'center' : 'nearest', behavior: 'instant' }); tourPos(); };
   setTimeout(achar, ir ? 120 : 0);
 }
