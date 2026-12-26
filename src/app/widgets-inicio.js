@@ -58,7 +58,43 @@ function wdMorros(L) {
 const WD_O3 = { 'aposentadoria-rede': [18, 27, 82, 80], aposentadoria: [23, 27, 82, 83], 'carro-bike': [17, 27, 90, 74], 'carro-lancha': [20, 34, 80, 67], 'carro-moto': [17, 26, 89, 75], 'carro-suv': [17, 34, 85, 72], carro: [18, 30, 85, 73], cartao: [20, 30, 77, 71], 'casamento-bolo': [23, 23, 77, 83], casamento: [18, 11, 75, 82], diamante: [17, 23, 85, 68], 'educacao-notebook': [17, 21, 84, 88], educacao: [17, 26, 84, 79], festa: [5, 12, 93, 87], 'filhos-carrinho': [16, 22, 86, 85], filhos: [15, 20, 86, 83], 'imovel-ap': [16, 13, 83, 96], 'imovel-praia': [19, 33, 77, 71], imovel: [24, 30, 76, 73], 'independencia-grafico': [17, 19, 82, 84], independencia: [16, 20, 89, 86], 'negocio-foodtruck': [17, 25, 86, 81], 'negocio-maleta': [15, 21, 87, 83], negocio: [17, 19, 86, 88], outro: [18, 19, 84, 84], 'pet-casinha': [25, 33, 75, 70], pet: [16, 16, 86, 88], presente: [16, 19, 82, 89], 'reserva-cofre': [18, 21, 82, 87], 'reserva-porquinho': [27, 18, 77, 86], reserva: [15, 22, 80, 81], saude: [16, 19, 85, 81], tecnologia: [29, 10, 74, 87], trofeu: [20, 16, 83, 87], 'viagem-globo': [26, 23, 81, 85], 'viagem-mala': [27, 10, 73, 91], viagem: [17, 26, 84, 71] };
 // o objeto do sonho ganha cor de baixo para cima; o resto é a sombra dele
 const wdObj = (tipo, f) => { const s = `assets/img/o3/${esc(tipo)}.png?v=4`, [x0, y0, x1, y1] = WD_O3[tipo] || [15, 15, 85, 85], c = 100 - y1 + Math.max(0, Math.min(1, f || 0)) * (y1 - y0);
-  return `<span class="wd-ob" aria-hidden="true"><span style="transform:scale(${(94 / Math.max(x1 - x0, y1 - y0)).toFixed(2)}) translate(${(50 - (x0 + x1) / 2).toFixed(1)}%, ${(50 - (y0 + y1) / 2).toFixed(1)}%)"><img class="s" src="${s}" alt="" decoding="async"><img src="${s}" alt="" decoding="async" style="clip-path:inset(${(100 - c).toFixed(1)}% 0 0 0)"></span></span>`; };
+  return `<span class="wd-ob" aria-hidden="true" data-tipo="${esc(tipo)}" data-f="${Math.max(0, Math.min(1, f || 0)).toFixed(4)}"><span style="transform:scale(${(94 / Math.max(x1 - x0, y1 - y0)).toFixed(2)}) translate(${(50 - (x0 + x1) / 2).toFixed(1)}%, ${(50 - (y0 + y1) / 2).toFixed(1)}%)"><img class="s" src="${s}" alt="" decoding="async"><img src="${s}" alt="" decoding="async" style="clip-path:inset(${(100 - c).toFixed(1)}% 0 0 0)"></span></span>`; };
+/* o objeto de verdade, girando (sonhos-3d.js, com o renderizador emprestado): cada quadro aparece apagado e, por cima, em cor até o nível conquistado,
+   que ondula como água. Fora da tela para; com reduzir movimento, sem WebGL ou enquanto o 3D está em outra tela, fica a imagem ou o último quadro */
+const WDS = { raf: 0, ok: null, ver: new Set(), io: null, ant: 0, t0: 0 }, WDS_FOLGA = 1.35; // o canvas passa do quadro, para nada ser cortado no giro
+function wdSonhoLigar() {
+  const L = [...document.querySelectorAll('.wd-ob[data-tipo]')]; if (!L.length || typeof o3Biblioteca !== 'function' || o3Calmo()) return;
+  if (WDS.ok === null) WDS.ok = !!O3 || o3Suporta(); if (!WDS.ok) return; // confere uma vez só: cada conferência abre um contexto de WebGL
+  const vai = () => { try { if (!O3) { o3Criar(); O3.t0 = performance.now(); } } catch (e) { WDS.ok = false; return; }
+    WDS.io = WDS.io || new IntersectionObserver((es) => { es.forEach((e) => WDS.ver[e.isIntersecting ? 'add' : 'delete'](e.target)); wdSonhoRoda(); });
+    L.forEach((h) => { if (!h.isConnected || h.dataset.gl) return; h.dataset.gl = '1'; h.insertAdjacentHTML('beforeend', '<canvas class="s"></canvas><canvas></canvas>'); WDS.io.observe(h); if (O3 && !O3.raf) wdSonhoPinta([h], performance.now()); }); };
+  if (WDS.t0 && window.THREE) vai(); else setTimeout(() => o3Biblioteca().then(() => (window.requestIdleCallback || ((f) => f()))(vai)).catch(() => {}), 900); // a primeira montagem espera a tela assentar
+}
+function wdSonhoRoda() {
+  if (WDS.raf || !WDS.ver.size) return;
+  const laco = (a) => { WDS.ver.forEach((h) => { if (!h.isConnected) { WDS.io.unobserve(h); WDS.ver.delete(h); } }); if (!WDS.ver.size || document.hidden || !O3) { WDS.raf = 0; return; }
+    WDS.raf = requestAnimationFrame(laco); if (a - WDS.ant < 30 || O3.raf) return; WDS.ant = a; wdSonhoPinta([...WDS.ver], a); };
+  WDS.raf = requestAnimationFrame(laco);
+}
+function wdSonhoPinta(L, a) {
+  L = L.filter((h) => h.dataset.tipo === L[0].dataset.tipo && h.clientWidth); if (!L.length) return; const r = O3.renderer, cam = O3.camera;
+  if (r.getContext().isContextLost()) { // o iPhone derruba o WebGL em segundo plano: volta a imagem e monta de novo
+    document.querySelectorAll('.wd-ob[data-gl]').forEach((h) => { h.classList.remove('gl'); delete h.dataset.gl; h.querySelectorAll('canvas').forEach((c) => c.remove()); WDS.io.unobserve(h); }); WDS.ver.clear(); O3.io.disconnect(); O3.ro.disconnect(); O3 = null; setTimeout(wdSonhoLigar, 1200); return; }
+  o3Objeto(L[0].dataset.tipo); const ud = O3.obj.userData, t = Math.max(0, a - (WDS.t0 = WDS.t0 || a)) / 1000, px = Math.round(Math.max(...L.map((h) => h.clientWidth)) * WDS_FOLGA), at = r.getSize(new THREE.Vector2()), alt = -2 * ud.base, zoom = 2.5 / Math.max(ud.larg, alt * 1.04) / WDS_FOLGA;
+  O3.entrada = a; // a tela do sonho, ao abrir, faz a entrada dela inteira
+  if (at.x !== px || at.y !== px) r.setSize(px, px, false); if (cam.aspect !== 1 || cam.zoom !== zoom) { cam.aspect = 1; cam.zoom = zoom; cam.updateProjectionMatrix(); }
+  if (ud.entra) ud.entra(1, t); else { ud.mola.scale.setScalar(1); ud.mola.rotation.y = 0; }
+  const g = t * .52, sobe = Math.sin(t * 1.3) * .03, k = 1 - Math.pow(1 - Math.min(1, t / 1.5), 3); O3.obj.position.y = sobe; O3.obj.rotation.set(0, 0, 0);
+  O3.pivo.rotation.set(0, 0, 0); O3.pivo.scale.setScalar(1);
+  // gira no eixo do próprio objeto, que já nasce inclinado para a câmera, em volta do centro dele; de frente anda devagar, de lado passa depressa. Depois volta à pose, para as outras telas
+  const o = ud.mola.children[0], ry = o.rotation.y, p0 = o.position.clone(), meio = p0.clone().negate().applyQuaternion(o.quaternion.clone().invert());
+  o.rotation.y = ry + g - .36 * Math.sin(2 * g); o.position.copy(meio.applyQuaternion(o.quaternion)).negate(); r.render(O3.scene, cam); o.rotation.y = ry; o.position.copy(p0);
+  const w = r.domElement.width, tela = (y, z) => (1 - new THREE.Vector3(0, y + sobe, z).project(cam).y) / 2 * w, pe = tela(ud.base, ud.larg * .32), cima = tela(-ud.base, -ud.larg * .32);
+  L.forEach((h) => { const f = +h.dataset.f, y = f < 1 ? pe + (cima - pe) * f * k : -9; h.querySelectorAll('canvas').forEach((c, cheio) => { if (c.width !== w) c.width = c.height = w; const x = c.getContext('2d'); x.clearRect(0, 0, w, w); x.save();
+    if (cheio) { x.beginPath(); x.moveTo(0, w); for (let i = 0; i <= 24; i++) x.lineTo(i / 24 * w, y + (f < 1 ? (Math.sin(i / 24 * 7 + t * 1.9) * .009 + Math.sin(t * 1.1) * (i / 24 - .5) * .07) * w : 0)); x.lineTo(w, w); x.clip(); } // a linha da água
+    x.drawImage(r.domElement, 0, 0); x.restore(); }); h.classList.add('gl'); });
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) wdSonhoRoda(); });
 // até 5 peças; o resto vira uma só
 function wdPecas(K, icK) {
   const L = K.itens.slice(0, K.itens.length > 5 ? 4 : 5), resto = K.itens.slice(L.length), T = L.concat(resto.length ? [{ resto: resto.length, valor: E.sum(resto.map((x) => x.valor)), pago: resto.every((x) => x.pago) }] : []).sort((a, b) => b.valor - a.valor), W = Math.max(250, Math.min(470, document.documentElement.clientWidth) - 66), H = T.length < 3 ? 78 : 122;
@@ -109,7 +145,7 @@ function basWidgetsNovos(secs) {
   /* ---- sonhos e investimentos ---- */
   const A1 = objAnalise(), g = objFoco(A1), qF = !g && ONB_QUERO[(pr.focos || [])[0]]; // o que ela respondeu no cadastro já vem escolhido
   const noPlano = g && !basOculto('inicio', 'plano') && (secs.plano || '').includes(`data-id="${esc(g.id)}"`), gs = noPlano && !P('sonho') ? A1.itens.find((x) => x.id !== g.id && x.status !== 'concluido' && +x.valor > 0) : g; // o plano já mostra o principal: aqui entra o próximo da lista
-  secs.sonho = gs ? wd('sonho', 'sn ld', basIr('sonhos'), `${P('sonho') ? wdObj(obj3dDe(gs), gs.progresso) : ''}<span class="wd-t"><small>${esc(objNomeDe(gs))}</small><b>${Math.floor(gs.progresso * 100)}%</b><em>${P('sonho') ? brl0(gs.saldo) : `${brl0(gs.saldo)} de ${brl0(gs.valor)}`}</em></span>${P('sonho') ? '' : wdObj(obj3dDe(gs), gs.progresso)}`, `${objNomeDe(gs)}: ${pct(gs.progresso)}`)
+  secs.sonho = gs ? wd('sonho', 'sn ld', basIr('sonhos'), `${P('sonho') ? wdObj(obj3dDe(gs), gs.progresso) : ''}<span class="wd-t"><small>${esc(objNomeDe(gs))}</small><b>${gs.progresso < 1 ? Math.min(99, Math.round(gs.progresso * 100)) : 100}%</b><em>${P('sonho') ? brl0(gs.saldo) : `${brl0(gs.saldo)} de ${brl0(gs.valor)}`}</em></span>${P('sonho') ? '' : wdObj(obj3dDe(gs), gs.progresso)}`, `${objNomeDe(gs)}: ${pct(gs.progresso)}`)
     : noPlano ? '' : wd('sonho', 'sn cv', basIr('sonho-novo', qF ? { modo: qF[1] } : {}), `${qF ? `<img src="${onbImg(qF[1])}" alt="" width="72" height="72">` : mais}${wdTopo('Seu sonho', qF ? esc(qF[2]) : 'Criar', P('sonho') ? '' : qF ? 'Diga quanto custa e eu dou a data' : 'Dê um nome e veja quanto falta')}`);
 
   const D = E.disponivelAporte({ C, mes: j.de, ate: j.ate, metaMes: C.metaAporteMes }), ap = Math.max(0, D.aportado || 0), tem = D.disponivel > .005, vazio = !(basSomaJ(C.receita) > 0) && !(basSomaJ(C.despesas) > 0), fI = tem ? ap / (ap + D.disponivel) : D.sobra > .005 ? 1 : 0;
