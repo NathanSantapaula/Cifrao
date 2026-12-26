@@ -63,10 +63,6 @@ html body .pp svg.pp-i, html body .pp svg.pp-i * { fill: currentColor; stroke: n
 #view .pp-az h2 { margin: 0 auto; max-width: 300px; font-size: 27px; font-weight: 710; line-height: 1.06; letter-spacing: -.045em; color: #fff; text-wrap: balance; } .pp-az p { max-width: 290px; margin: 10px auto 0; font-size: 15.5px; line-height: 1.4; color: rgba(255, 255, 255, .86); text-wrap: balance; }
 .pp-az .go { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; height: 56px; margin-top: 20px; border: 0; border-radius: 99px; font: inherit; font-size: 17px; font-weight: 640; letter-spacing: -.02em; color: #050a36; background: #fff; cursor: pointer; } .pp-az .go:active { transform: scale(.98); } .pp-az .go svg { width: 20px; height: 20px; }
 
-/* "?" : falar com alguém, antes dos guias */
-.pp-aj { display: flex; justify-content: space-between; gap: 6px; margin: 16px 4px 26px; } .pp-aj button { flex: 1; min-width: 0; display: grid; justify-items: center; gap: 9px; padding: 0; border: 0; background: none; font: inherit; font-size: 13.5px; font-weight: 540; letter-spacing: -.015em; color: var(--ink); cursor: pointer; }
-.pp-aj i { width: 62px; height: 62px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(150deg, var(--bas-tom-1), var(--bas-tom-2)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), 0 14px 22px -14px var(--bas-tom-2); transition: transform .2s; } .pp-aj button:active i { transform: scale(.92); } .pp-aj svg { width: 26px; height: 26px; }
-
 /* escolhas: rádio, fichas e botões de baixo */
 .pp-radio { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--ink) 22%, transparent); transition: border .2s, background .2s; }
 [aria-checked="true"] > .pp-radio { border: 7px solid var(--pp-ac); background: #fff; }

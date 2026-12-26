@@ -1,6 +1,6 @@
 /* Perfil do App, refeito (dez/2026, referências do Nathan): o topo com a foto fica; embaixo, listas agrupadas no jeito
    Ajustes do iPhone. Lista curta desde 26/12/2026: quatro grupos sem título, só o nome e o valor de agora à direita. Segurança, Backup (cópia, extrato,
-   restaurar e recomeçar) e Indicar reúnem o que antes eram linhas soltas; suporte e feedback moram no "?" (tela duvidas, `pfAjudaHtml`).
+   restaurar e recomeçar) e Indicar reúnem o que antes eram linhas soltas; suporte e feedback moram no "?" (ajuda.js).
    Telas próprias: bloqueio do app (código, senha escrita, Face ID/digital), plano, cancelar, feedback, exportar, indicar,
    instituições com busca e a verificação em duas etapas. Classes CSS com o prefixo pp- (perfil.css). */
 
@@ -261,12 +261,7 @@ function pfGerenciar(cancelar) {
   if (url) pfAbrirUrl(url); else toast(`Fale com o ${primeiroNome()} para mudar a assinatura.`);
 }
 
-/* ---------- 4. ajuda e feedback ---------- */
-// no alto da tela do "?": os quatro jeitos de falar com alguém, antes dos guias
-function pfAjudaHtml() {
-  const wa = waLink(baseMsg('Preciso de ajuda com o app.')), b = (attrs, ic, t) => `<button type="button" ${attrs}><i aria-hidden="true">${ic}</i>${t}</button>`;
-  return `<div class="pp pp-aj">${b(basIr('ia'), PF_IC.outras, 'Perguntar')}${wa ? b(`data-act="pf-url" data-v="${esc(wa)}"`, PF_IC.suporte, 'WhatsApp') : ''}${CFG.email ? b(`data-act="pf-url" data-v="mailto:${esc(CFG.email)}"`, PF_IC.email, 'E-mail') : ''}${b(basIr('pf-feedback'), PF_IC.feedback, 'Feedback')}</div>`;
-}
+/* ---------- 4. feedback ---------- */
 const PF_FB_TIPOS = [['sugestao', 'Sugestão'], ['problema', 'Problema'], ['elogio', 'Elogio']];
 const PF_FB_NOTAS = ['Muito ruim', 'Ruim', 'Ok', 'Bom', 'Ótimo'];
 function basTelaFeedback() {
@@ -468,7 +463,7 @@ function pfAcao(a, el) {
 // grava quem indicou (uma vez, quando já tem perfil) e liga a trava do site; chamada no fim de cada render
 function pfSync() {
   try { const cod = sessionStorage.getItem('fp:ind'); if (cod && S.profile && S.user) { sessionStorage.removeItem('fp:ind'); if (!S.profile.indicadoPor && cod !== pfCodigo()) { S.profile.indicadoPor = { codigo: cod, em: new Date().toISOString() }; touch('profile'); } } } catch (e) { /* ignora */ }
-  pfTravaSync();
+  pfTravaSync(); ajuLigar();
 }
 
 Object.assign(BAS_TELAS, { 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-cancelar': basTelaCancelar, 'pf-seg': basTelaSeg, 'pf-backup': basTelaBackup, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });

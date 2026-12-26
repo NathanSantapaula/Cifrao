@@ -963,14 +963,6 @@ button.bas-cc-c:active { transform: perspective(900px) rotateX(var(--rx, 0deg)) 
 
 /* ---------- assistente: Dúvidas (guias passo a passo pela tela) ---------- */
 .seg.bas-ia-abas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.bas-dv-b { display: flex; align-items: center; gap: 8px; padding: 0 12px; min-height: 44px; border-radius: 14px; background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--ink-3); }
-.bas .bas-dv-b svg { width: 18px; height: 18px; flex: none; }
-.bas-dv-b input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font: inherit; font-size: 16px; color: var(--ink); }
-.bas-dv-p { margin: 10px 2px 2px; font-size: 13px; color: var(--ink-2); }
-.bas-dv-l .bas-ini { font-size: 13px; font-weight: 800; color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, transparent); }
-.bas-dv-l li[hidden] { display: none; }
-.bas-dv-nada { margin: 6px 2px 12px; font-size: 13px; color: var(--ink-3); }
-.bas-dv-l .bas-n b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.3; }
 .bas-form:has(input[name="uso"][value="livre"]:checked) .bas-blk[data-blk="ben"] { display: none; }
 
 /* nas listas, a logo do banco aparece no formato dela (ícone de app), sem a bolinha em volta */
@@ -1844,20 +1836,7 @@ html:has(body[data-bas-ia="1"]), body[data-bas-ia="1"] { overflow: visible; heig
 html:has(.bas-iax), body:has(.bas-iax) { overflow: hidden; height: 100%; overscroll-behavior: none; }
 body[data-bas-ia="1"]:not(:has(.bas-iax)) #view { padding-bottom: calc(28px + env(safe-area-inset-bottom, 0px)); }
 /* ===== Dúvidas, refeita: busca em pílula, lista agrupada com ícone colorido por assunto ===== */
-.bas-dv-b { display: flex; align-items: center; gap: 10px; height: 50px; padding: 0 16px; border-radius: 999px; background: var(--surface); color: var(--ink-3);
   box-shadow: 0 8px 22px -16px rgba(20, 30, 80, .35), inset 0 0 0 .5px var(--line); }
-.bas-dv-b:focus-within { box-shadow: 0 8px 22px -16px rgba(20, 30, 80, .35), inset 0 0 0 1.5px var(--accent); }
-.bas-dv-b svg { width: 19px; height: 19px; flex: none; } .bas-dv-b input { flex: 1; min-width: 0; border: 0; outline: 0; background: none; font: inherit; font-size: 17px; color: var(--ink); }
-.bas-dv-p { margin: 12px 6px 14px; font-size: 14px; color: var(--ink-3); }
-.card.bas-dv-l { list-style: none; margin: 0; padding: 4px 0; border-radius: 22px; overflow: hidden; }
-.bas-dv-l li + li button::before { content: ""; position: absolute; top: 0; left: 64px; right: 0; border-top: .5px solid var(--line); }
-.bas-dv-l li[hidden] + li button::before { display: none; }
-.bas-dv-l button { position: relative; width: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.bas-dv-l button:active { background: var(--surface-2); }
-.bas-dv-l .bas-n { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; } .bas-dv-l b { font-size: 16px; font-weight: 600; line-height: 1.3; } .bas-dv-l small { font-size: 13px; color: var(--ink-3); }
-.bas-dv-l button > svg { width: 16px; height: 16px; flex: none; color: var(--ink-3); }
-.bas-dv-ic { flex: none; width: 34px; height: 34px; border-radius: 10px; display: grid; place-items: center; color: #fff; background: var(--c); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3); }
-.bas-dv-ic svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 /* valores nas respostas do assistente: número em destaque, numa pílula suave da cor do app */
 .ia-m.ia .ia-val { display: inline-block; padding: 0 7px; border-radius: 7px; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: -.01em;
   color: var(--accent); background: color-mix(in srgb, var(--accent) 11%, transparent); }
@@ -5855,7 +5834,7 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
 /* Acessibilidade (item F): alvo de toque de 44 px nos botões de ícone pequenos, sem mudar o desenho; foco visível nos campos sem contorno */
 .bas-oi-x, .bas-pg2-x, .bas-pp-x { position: relative; }
 :is(.bas-oi-x, .bas-pg2-x, .bas-pp-x)::after { content: ""; position: absolute; inset: min(-7px, calc((100% - 44px) / 2)); }
-:is(.bas-vl-in, .bas-jc-in, .bas-dv-b, .bas-iax-f, .bas-gf-vin):has(input:focus-visible), .bas-gf-nome:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:is(.bas-vl-in, .bas-jc-in, .bas-iax-f, .bas-gf-vin):has(input:focus-visible), .bas-gf-nome:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 /* topo da carteira: o título (até 2 linhas) nunca fica atrás da etiqueta "Faltam" (no iPhone a caixa de 2 linhas encolhia) */
 .bas-ctw-bg .bas-ctw-tx b { min-height: 1.15em; flex: none; } .bas-ctw-bg .bas-ctw-tx em { position: relative; margin-top: 10px; }
 /* Excluir: no claro o Cifrão também é branco; o cartão fica mais vermelho para ele aparecer nítido */

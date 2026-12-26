@@ -32,7 +32,7 @@ const JNT_SAIDAS = {
   'Está caro para mim': () => (PLANOS[planoAtual()].rank > PLANOS.organizacao.rank ? [`Dá para ficar no ${nomePlano('organizacao')} por ${brl(precoPlano('organizacao'))} por mês e não perder os gastos, o limite e os sonhos.`, `Ver o ${nomePlano('organizacao')}`, () => ofrAbrir('organizacao')] : [`O ${nomePlano('organizacao')} já é o plano mais barato. Se for só este mês, fale com o ${primeiroNome()}.`, `Falar com o ${primeiroNome()}`, () => pfAbrirUrl(waLink(baseMsg('Queria falar sobre o valor do meu plano.')))]),
   'Não uso o bastante': () => ['Então deixe comigo: ligue uma vez e os gastos entram sozinhos, sem você abrir o app.', 'Ligar o automático', () => basAbrir('anotar')],
   'Faltou algo que eu precisava': () => ['Me conte o que faltou. É assim que a próxima versão nasce.', 'Contar o que faltou', () => basAbrir('pf-feedback')],
-  'Achei difícil de usar': () => ['Eu mostro passo a passo, na sua tela, uma coisa por vez.', 'Me mostre como', () => { S.basIaAba = 'duvidas'; basAbrir('ia'); }],
+  'Achei difícil de usar': () => ['Eu mostro passo a passo, na sua tela, uma coisa por vez.', 'Me mostre como', () => basAbrir('duvidas')],
   'Vou usar outro app': () => ['Os seus dados são seus. Leve tudo em PDF ou Excel antes de ir.', 'Levar os meus dados', () => basAbrir('pf-exportar')],
   'Outro motivo': () => [`Se quiser, conte para o ${primeiroNome()}. Quem responde é ele.`, `Falar com o ${primeiroNome()}`, () => pfAbrirUrl(waLink(baseMsg('Estou pensando em cancelar o Cifrão. Queria conversar antes.')))],
 };
