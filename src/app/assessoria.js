@@ -33,15 +33,16 @@ function asnPlano() {
 }
 
 /* ---- as peças ---- */
+const ASN_FOTO = 'assets/img/nathan-busto.webp'; let ASN_IMG = null; // a foto já fica na memória antes de a tela abrir: sem ela, a cena começava vazia
 const ASN_R = 128, ASN_V = Math.PI * 2 * ASN_R;
 function asnAro(P) { // o plano dele é o aro em volta da foto
   const L = P ? P.C.filter((c) => c.alvo > 0) : [{ alvo: 100, cor: 'rgba(255,255,255,.5)' }]; let ini = 0;
-  return `<svg class="aro" viewBox="0 0 300 300" aria-hidden="true">${L.map((c, i) => { const w = ASN_V * c.alvo / 100, vao = L.length > 1 ? 15 : 0, h = `<circle cx="150" cy="150" r="${ASN_R}" style="stroke:color-mix(in srgb, ${c.cor} 62%, #fff);--l:${Math.max(.5, w - vao).toFixed(1)};--i:${i}" stroke-dashoffset="${(-ini - vao / 2).toFixed(1)}"/>`; ini += w; return h; }).join('')}</svg>`;
+  return `<svg class="aro" viewBox="0 0 300 300" aria-hidden="true">${L.map((c, i) => { const w = ASN_V * c.alvo / 100, vao = L.length > 1 ? 15 : 0, h = `<circle cx="150" cy="150" r="${ASN_R}" style="--cc:${c.cor};stroke:color-mix(in srgb, ${c.cor} 62%, #fff);--l:${Math.max(.5, w - vao).toFixed(1)};--i:${i}" stroke-dashoffset="${(-ini - vao / 2).toFixed(1)}"/>`; ini += w; return h; }).join('')}<circle class="luz" cx="150" cy="150" r="${ASN_R}"/></svg>`;
 }
 function asnPalco(P) {
   const msgs = S.assMsgs || [], u = msgs.filter((m) => m.de === 'assessor').pop(), novas = assNovas(), curto = esc(primeiroNome()), eu = asnEu();
   const fala = u ? esc(u.texto) : S.assMsgs ? `${eu ? `${esc(eu)}, e` : 'E'}ste é o nosso canal. Escreva quando quiser.` : '';
-  return `<div class="asn-pal">${asnAro(P)}<span class="cif" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><img class="ele" src="assets/img/nathan-busto.webp" alt="" decoding="async">
+  return `<div class="asn-pal">${asnAro(P)}<span class="cif" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><img class="ele" src="${ASN_FOTO}" alt="" decoding="sync">
     <button class="fala${fala ? '' : ' espera'}" ${basIr('ass-chat')}><span class="h"><b>${curto}</b>${u ? `<time>${esc(assQuando(u.criado_em))}</time>` : ''}${novas ? `<i>${novas} ${novas === 1 ? 'nova' : 'novas'}</i>` : ''}</span><span class="t">${fala || '<s></s><s></s><s></s>'}</span></button></div>
     <div class="asn-bt"><button class="ok" ${basIr('ass-chat')}>${icn('balao')}Responder</button><a class="vd" ${asnAgenda()}>${icn('cal')}Marcar conversa</a></div>`;
 }
@@ -84,11 +85,13 @@ function basTelaAssessoria() {
 }
 // fim do render(): a carteira caminha até o plano na primeira vez que aparece; trocar o estado não redesenha a tela
 function asnSync() {
+  if (!ASN_IMG && S.screen === 'app' && basAssPode()) { ASN_IMG = new Image(); ASN_IMG.src = ASN_FOTO; }
   const d = document.querySelector('#view .asn'); if (!d || d.dataset.vivo) return; d.dataset.vivo = '1'; const c = d.querySelector('.asn-cam');
   const poe = (k) => { const P = asnPlano(); if (!P || !c.isConnected) return; S.asnV = k; c.dataset.e = k; c.querySelectorAll('[data-asn]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.asn === k)); c.querySelectorAll('.fx i').forEach((x, i) => { x.style.flexGrow = Math.max(.01, P.C[i][k]).toFixed(2); });
     c.querySelectorAll(':scope > ul b').forEach((b, i) => { const de = parseFloat(b.textContent) || 0; if (onbCalmo()) b.textContent = asnPc(P.C[i][k]); else bvConta(b, de, P.C[i][k], asnPc); }); };
   d.addEventListener('click', (e) => { const b = e.target.closest('[data-asn]'); if (!b) return; if (b.dataset.asn === 'gui') return void guiAbrir(); onbVibra(6); basSom('vidrinho', 0, { h: b.dataset.asn === 'alvo' ? .9 : .5 }); poe(b.dataset.asn); });
-  if (S.asnFoi || onbCalmo()) d.classList.add('foi'); else setTimeout(() => { S.asnFoi = true; d.classList.add('foi'); }, 2200); // a entrada toca uma vez por sessão
+  const ja = S.asnEm ? Date.now() - S.asnEm : 0, DUR = 1900; // a entrada toca uma vez por sessão; se a tela for redesenhada no meio (as mensagens chegam), segue de onde estava
+  if (ja > DUR || onbCalmo()) d.classList.add('foi'); else { d.style.setProperty('--ja', `${ja}ms`); const vai = () => { if (d.classList.contains('pronta')) return; d.classList.add('pronta'); S.asnEm = S.asnEm || Date.now(); setTimeout(() => d.classList.add('foi'), DUR - ja); }; if (ja) vai(); else { ASN_IMG.decode().then(vai, vai); setTimeout(vai, 1500); } }
   if (!c || S.asnAndou || onbCalmo()) return; new IntersectionObserver((L, o) => { if (!L[L.length - 1].isIntersecting) return; o.disconnect(); S.asnAndou = true; setTimeout(() => { if ((S.asnV || 'atual') === 'atual') poe('alvo'); }, 900); }, { threshold: .55 }).observe(c);
 }
 
