@@ -404,7 +404,7 @@ def gui_cama():  # cabeceira, travesseiro, colchão e edredom em gomos; a parte 
     fr = []; bpy.ops.mesh.primitive_grid_add(x_subdivisions=200, y_subdivisions=130, size=1); g = obj(C.object, ed); g.scale = (3.24, 1.75, 1); bpy.ops.object.transform_apply(scale=True)
     for v in g.data.vertices:
         x, y = v.co.x, v.co.y; q = (abs(sin(x*pi/.54))*abs(sin((y + .87)*pi/.58)))**.45; v.co.z = .16*q + .03*sin(x*2.3 + y); bx = max(0, abs(x) - 1.42); by = max(0, -.42 - y)
-        v.co.z -= bx*2.6 + by*2.1; v.co.x -= math.copysign(bx*.72, x) if bx else 0; v.co.y += by*.62
+        v.co.z -= max(bx*2.6, by*2.1); v.co.x -= math.copysign(bx*.72, x) if bx else 0; v.co.y += by*.62
     poe(g, (0, -.92, .06)); so = g.modifiers.new('so', 'SOLIDIFY'); so.thickness = .07; g.modifiers.new('sb', 'SUBSURF').render_levels = 1; fr.append(g)
     d = caixa(br, (0, -.1, .12), (3.2, .42, .24), .11, None, 10); d.modifiers.new('s', 'SUBSURF').render_levels = 1; fr.append(d)
     estudio(); camera(alt=20, escala=3.75, alvo=(0, 0, .15)); todos = [o for o in bpy.data.objects if o.type == 'MESH']

@@ -43,8 +43,8 @@ const GUI = {
 };
 const guiLimSub = (v) => { const r = guiRenda(); return `${guiR(v / 30)} por dia${r > v ? ` · sobram ${guiR(r - v)}` : ''}`; }, guiMetaSub = (v) => `${guiR(v * 12)} em um ano, sem contar rendimento`;
 const guiPorta = (L) => `<div class="gui-po">${L.map(([ic, t, s, v]) => `<button type="button" data-porta="${v}">${icn(ic)}<span><b>${t}</b><small>${s}</small></span>${icn('seta_d')}</button>`).join('')}</div>`;
-// ele dorme de verdade nesta tela: olhos fechados e respirando, até a pessoa tocar
-function guiDorme(d) { let n = 0; const eu = d.closest('.gui').querySelector('.eu .cifrao'), vai = () => { const a = eu.cifrao; if (!d.isConnected) return; if (!a) return ++n < 20 ? setTimeout(vai, 200) : 0; Cifrao.expressao(eu, 'dormindo'); a.dorme = true; }; setTimeout(vai, 500); }
+// ele dorme nesta tela: olhos fechados e respirando (o motor às vezes troca o gesto sozinho; aqui o sono volta)
+function guiDorme(d) { const eu = d.closest('.gui').querySelector('.eu .cifrao'), r = setInterval(() => { const a = eu.cifrao; if (!d.isConnected || d.closest('.gui.certo')) return clearInterval(r); if (a && a.seq !== 'dormindo' && !a.mao) { a.dorme = true; a.origem = Object.assign({}, a.atual); a.seq = 'dormindo'; a.seqT = 0; } }, 350); }
 function guiLigaUm(d, muda) { d.querySelectorAll('[data-um]').forEach((b) => b.addEventListener('click', () => { d.querySelectorAll('[data-um]').forEach((x) => x.setAttribute('aria-checked', x === b)); onbVibra(6); basSom('vidrinho', 0, { h: .6 }); if (muda) muda(b.dataset.um); guiReage(d, ['piscadela', 'sim', 'animado'][Math.floor(Math.random() * 3)], 1); })); }
 function guiLigaRegua(d, sub, muda) { const i = d.querySelector('input[type="range"]'); const vai = () => { const v = +i.value; i.style.setProperty('--f', `${v / i.max * 100}%`); d.querySelector('[data-o]').textContent = guiR(v); d.querySelector('[data-s]').textContent = sub(v); muda(v, v / i.max); }; i.addEventListener('input', () => { vai(); basSom('dente'); }); i.addEventListener('change', () => guiReage(d, +i.value ? 'sim' : 'confuso', 1)); vai(); return i; }
 
