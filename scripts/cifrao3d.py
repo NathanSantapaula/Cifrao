@@ -1,7 +1,7 @@
 # Gera assets/3d/cifrao.bin: o Cifrão inflado em 3D a partir do contorno do mascote (CORPO, em src/mascote/cifrao.js). Rode de novo se o desenho mudar.
 # Altura = raiz da solução de Poisson dentro do contorno (o formato de um balão); as normais saem da mesma conta, por isso a luz não tem facetas.
 # Formato: uint32 vértices, uint32 índices, int16[3v] posição (/32767), int8[3v] normal (/127) + folga até múltiplo de 4, uint16[i] índices.
-import re, struct
+import re, struct, sys
 import numpy as np
 from PIL import Image, ImageDraw
 from scipy import ndimage as nd
@@ -62,25 +62,32 @@ def salva(saida, pecas):  # uma ou mais peças no mesmo arquivo
     open(saida, 'wb').write(struct.pack('<II', len(pos2), F.size) + np.round(pos2*32767).astype('<i2').tobytes() + nb + F.astype('<u2').tobytes())
     print(saida, len(pos2), 'vertices', len(F), 'triangulos', pos2.min(0), pos2.max(0))
 
-fonte = open('src/mascote/cifrao.js', encoding='utf-8').read()
-malha(re.search(r'const CORPO = `<path d="([^"]+)"', fonte).group(1), 'assets/3d/cifrao.bin')
-for f in ('mais', 'seta', 'coracao', 'balao', 'estrela'): malha(re.search(r"\n  %s: \{ d: '([^']+)'" % f, fonte).group(1), f'assets/3d/{f}.bin', .36, 9, 20.)  # aparecem menores: malha mais leve (moeda e cadeado são modelados em cifrao-3d.js)
-# Volume redondo, como num torno: de lado a lâmpada tem a mesma cara que de frente. Devolvem a altura ao quadrado em cada ponto
-def linhas(m, e, fundo=.93):  # cada linha é um círculo do tamanho da largura dela
-    H = np.zeros(m.shape)
-    L = np.nonzero(m.any(1))[0]; E = np.array([np.nonzero(m[y])[0][[0, -1]] for y in L], float); liso = lambda v: nd.gaussian_filter1d(v, 4, mode='nearest'); q = liso(((E[:, 1] - E[:, 0] + 1) / 2) ** 2); c = liso(E.mean(1))  # alisa a largura (o quadrado dela), senão o quadriculado vira faixa no vidro
-    for y, a, b in zip(L, q, c): x = np.nonzero(m[y])[0]; H[y, x] = np.clip(a - (x - b) ** 2, 0, None) * (e * fundo) ** 2
-    return H
-def disco(m, e, fundo=.93):  # um disco de borda arredondada, mesmo torto ou curvo no desenho
-    H = np.zeros(m.shape); X = np.nonzero(m.any(0))[0]; c, a = (X[0] + X[-1]) / 2, (X[-1] - X[0] + 1) / 2
-    for x in X: y = np.nonzero(m[:, x])[0]; v = (y - (y[0] + y[-1]) / 2) / ((y[-1] - y[0] + 1) / 2); H[y, x] = np.clip(a * a - (x - c) ** 2, 0, None) * (e * fundo) ** 2 * np.clip(1 - v ** 4, 0, None)
-    return H
-def bulbo(m, e):  # o corte de baixo, onde entraria a rosca, fecha arredondado
-    H = linhas(m, e); y1 = np.nonzero(m.any(1))[0][-1]; X = np.nonzero(m[y1 - 5])[0]; r = .09 / e
-    for x in range(X[0], X[-1] + 1): y = np.nonzero(m[:, x])[0]; H[y, x] *= 1 - np.clip(1 - (y[-1] + .5 - y) / r, 0, 1) ** 3
-    return H
-# lâmpada: três peças separadas, como no desenho do Nathan (bulbo, anel da rosca e base); o contorno inteiro, sem os vãos, está em FORMAS
-LAMPADA = ['M531 118C541 117 552 118 562 118C573 119 583 120 593 121C604 123 614 125 624 128C634 131 644 134 654 138C664 142 673 146 683 151C692 156 701 162 709 168C717 175 726 181 733 189C741 196 748 204 754 212C761 220 767 229 773 237C778 246 783 256 787 265C792 275 796 284 799 294C802 304 805 315 807 325C809 335 810 346 811 356C812 367 812 377 812 388C812 398 811 409 809 419C808 429 805 440 803 450C800 460 797 470 793 480C789 489 785 499 780 509C776 518 770 527 765 536C759 544 753 553 746 561C740 569 733 577 726 585C719 593 711 600 704 608C697 615 689 623 682 631C676 639 669 647 663 656C657 665 654 676 648 683C641 691 632 696 622 701C613 705 602 707 592 709C582 711 571 713 561 714C550 715 540 716 530 716C519 716 508 716 498 716C488 716 477 715 467 714C456 713 445 712 435 710C425 708 413 707 406 701C398 695 396 683 390 674C385 665 380 655 374 647C368 638 360 631 353 624C345 616 337 610 329 603C321 597 312 591 303 585C295 578 287 572 279 565C271 558 263 551 256 543C249 535 243 527 237 518C231 509 226 500 222 491C217 481 214 471 211 461C208 451 206 441 205 430C204 420 203 409 204 399C204 388 205 378 207 367C209 357 212 347 215 337C218 327 222 317 226 307C230 298 235 289 241 280C246 271 252 262 258 253C264 245 271 237 278 229C285 222 293 214 301 207C309 200 317 194 325 187C334 181 342 175 351 170C360 164 369 159 379 154C388 150 398 146 408 142C418 138 427 135 438 132C448 129 458 126 468 124C478 122 489 121 499 120C510 119 520 118 531 118Z',
-    'M631 719C635 719 641 720 645 722C650 724 654 728 656 733C658 737 658 743 658 748C657 752 655 758 652 762C650 766 646 770 642 772C637 775 633 777 628 779C623 781 618 782 613 784C608 785 603 786 598 788C594 789 589 790 584 791C579 792 574 793 569 794C563 794 558 795 553 796C548 796 543 797 538 798C533 798 528 799 523 799C518 799 513 800 508 800C503 800 498 800 492 800C487 800 482 800 477 800C472 800 467 799 462 799C457 799 452 799 447 798C442 798 437 797 432 797C426 796 421 796 416 794C412 793 407 791 403 787C399 784 396 780 393 776C391 771 390 766 390 761C390 756 392 751 394 746C397 742 400 738 404 735C408 732 414 731 419 731C424 730 429 731 434 732C439 732 444 733 449 734C454 734 459 735 464 735C469 735 475 736 480 736C485 736 490 737 495 737C500 737 505 737 510 737C515 737 520 737 525 737C530 737 536 736 541 736C546 736 551 735 556 735C561 734 566 733 571 733C576 732 581 731 586 730C591 729 596 728 601 727C606 726 611 725 616 723C621 722 626 719 631 719Z',
-    'M621 802C625 803 629 804 632 806C635 809 637 813 638 816C639 820 639 824 638 828C637 832 635 836 632 839C630 842 627 845 623 847C620 849 616 850 613 852C609 854 605 856 602 858C600 861 598 865 595 868C593 871 590 874 587 877C584 879 581 882 577 884C574 886 570 888 567 890C563 891 559 893 555 894C552 895 548 896 544 896C540 897 536 897 532 897C528 898 524 898 520 897C516 897 512 897 508 896C504 895 500 894 496 893C492 892 488 890 485 889C481 887 478 885 474 882C471 880 469 877 465 874C462 872 459 869 456 868C452 866 448 867 444 866C440 865 436 865 432 863C428 861 425 859 422 856C419 854 417 850 416 846C414 842 414 838 414 834C415 830 417 826 419 823C422 821 426 818 429 817C433 816 437 818 441 818C445 818 449 819 453 819C458 819 462 819 466 819C470 819 474 820 478 820C482 820 486 820 490 820C494 820 498 820 502 820C506 820 510 819 514 819C518 819 522 819 526 819C530 819 534 818 538 818C542 817 546 817 550 816C554 816 558 815 562 815C566 814 570 814 574 813C578 812 582 811 586 811C589 810 593 809 597 808C601 807 605 806 609 805C613 804 617 802 621 802Z']
-salva('assets/3d/lampada.bin', [infla(LAMPADA[0], .5, 8, 16., bulbo), infla(LAMPADA[1], .24, 5, 8., disco), infla(LAMPADA[2], .22, 5, 8., lambda m, e: np.minimum(disco(m, e), linhas(m, e)))])
+fonte = open('src/mascote/cifrao.js', encoding='utf-8').read(); SO = sys.argv[1:]  # python scripts/cifrao3d.py lampada: refaz só ela
+if not SO: malha(re.search(r'const CORPO = `<path d="([^"]+)"', fonte).group(1), 'assets/3d/cifrao.bin')
+for f in () if SO else ('mais', 'seta', 'coracao', 'balao', 'estrela'): malha(re.search(r"\n  %s: \{ d: '([^']+)'" % f, fonte).group(1), f'assets/3d/{f}.bin', .36, 9, 20.)  # aparecem menores: malha mais leve (moeda e cadeado são modelados em cifrao-3d.js)
+# Lâmpada: uma peça só, como uma de verdade (pedido do Nathan, 26/12/2026): o bulbo é o traço dele, girado como num torno (de lado tem a mesma cara que de frente), e o vidro
+# afina e entra na rosca, com o filete em espiral, o ombro e a ponta de contato. Nada solto. Grava a malha e o contorno de frente em FORMAS (cifrao.js), o mesmo volume.
+BULBO = 'M531 118C541 117 552 118 562 118C573 119 583 120 593 121C604 123 614 125 624 128C634 131 644 134 654 138C664 142 673 146 683 151C692 156 701 162 709 168C717 175 726 181 733 189C741 196 748 204 754 212C761 220 767 229 773 237C778 246 783 256 787 265C792 275 796 284 799 294C802 304 805 315 807 325C809 335 810 346 811 356C812 367 812 377 812 388C812 398 811 409 809 419C808 429 805 440 803 450C800 460 797 470 793 480C789 489 785 499 780 509C776 518 770 527 765 536C759 544 753 553 746 561C740 569 733 577 726 585C719 593 711 600 704 608C697 615 689 623 682 631C676 639 669 647 663 656C657 665 654 676 648 683C641 691 632 696 622 701C613 705 602 707 592 709C582 711 571 713 561 714C550 715 540 716 530 716C519 716 508 716 498 716C488 716 477 715 467 714C456 713 445 712 435 710C425 708 413 707 406 701C398 695 396 683 390 674C385 665 380 655 374 647C368 638 360 631 353 624C345 616 337 610 329 603C321 597 312 591 303 585C295 578 287 572 279 565C271 558 263 551 256 543C249 535 243 527 237 518C231 509 226 500 222 491C217 481 214 471 211 461C208 451 206 441 205 430C204 420 203 409 204 399C204 388 205 378 207 367C209 357 212 347 215 337C218 327 222 317 226 307C230 298 235 289 241 280C246 271 252 262 258 253C264 245 271 237 278 229C285 222 293 214 301 207C309 200 317 194 325 187C334 181 342 175 351 170C360 164 369 159 379 154C388 150 398 146 408 142C418 138 427 135 438 132C448 129 458 126 468 124C478 122 489 121 499 120C510 119 520 118 531 118Z'
+def lampada(voltas=80, fundo=.93):
+    n = [float(x) for x in re.findall(r'-?\d+\.?\d*', BULBO)]; p0 = np.array(n[:2]); P = []
+    for b in np.array(n[2:]).reshape(-1, 3, 2):
+        for t in np.linspace(0, 1, 16, endpoint=False): P.append((1-t)**3*p0 + 3*(1-t)**2*t*b[0] + 3*(1-t)*t*t*b[1] + t**3*b[2])
+        p0 = b[2]
+    P = np.array(P); y0, y1, yb = P[:, 1].min(), 897., 690.; k = P[:, 1].argmin(); P = np.roll(P, -k, 0); j = P[:, 1].argmax(); L, R = P[j:], P[:j + 1]  # os dois lados do traço, do alto ao fundo
+    if L[:, 0].mean() > R[:, 0].mean(): L, R = R, L
+    ys = np.linspace(y0, y1, 1600); lado = lambda A: np.interp(ys, *(lambda o: (np.maximum.accumulate(A[o, 1]), A[o, 0]))(np.argsort(A[:, 1])))
+    pas = lambda a, b, y: (lambda t: t*t*(3-2*t))(np.clip((y - a) / (b - a), 0, 1)); l, r = lado(L), lado(R); a2, c = ((r - l) / 2) ** 2, (l + r) / 2
+    liso = lambda v, d: nd.gaussian_filter1d(v, d / (ys[1] - ys[0]), mode='nearest'); a2 = np.where(ys < y0 + 30, a2, liso(a2, 5))
+    base = np.interp(ys, [660, 700, 716, 730, 835, 846, 897], [138, 116, 107, 105, 97, 92, 92]); base = liso(base, 7); q = np.clip((ys - 842) / 24, 0, 1); ponta = 43 * np.sqrt(np.clip(1 - np.clip((ys - 866) / 31, 0, 1) ** 2.4, 0, 1))
+    base = np.where(ys < 842, base, np.where(ys < 866, 45 + (base - 45) * np.sqrt(np.clip(1 - q ** 2.2, 0, 1)), 0)); base = np.maximum(np.where(ys < 866, base, 0), np.where(ys > 838, ponta, 0)); h2 = np.where(ys < 880, liso(base ** 2, 2.5), base ** 2)  # ombro redondo e a ponta de contato
+    w = pas(636, 706, ys); a2 = a2 * (1 - w) + h2 * w; c = liso(c * (1 - w) + 521 * w, 14); a2[[0, -1]] = 0; a = np.sqrt(np.clip(a2, 0, None))
+    s = np.r_[0, np.cumsum(np.hypot(np.diff(a), np.diff(ys)) * np.where(ys[1:] > 690, 1.9, 1))]; K = 104; vy = np.interp(np.linspace(0, s[-1], K), s, ys)  # as fileiras se juntam na rosca, onde o desenho é mais fino
+    def ponto(y, t):  # y de cima para baixo, t em volta
+        fil = 8.8 * np.sin(2 * np.pi * (y - 724) / 47 - t) * pas(708, 730, y) * (1 - pas(822, 842, y)); A = np.interp(y, ys, a) + fil; C = np.interp(y, ys, c); return np.stack([(C + A * np.cos(t) - 500) / 500, (520 - y) / 500, A * np.sin(t) * fundo / 500], -1)
+    t = np.arange(voltas) / voltas * 2 * np.pi; Y, TT = np.meshgrid(vy[1:-1], t, indexing='ij'); V = ponto(Y, TT); e = .6; dt = ponto(Y, TT + .01) - ponto(Y, TT - .01); dy = ponto(np.minimum(Y + e, y1), TT) - ponto(np.maximum(Y - e, y0), TT); N = np.cross(dt, dy); N /= np.linalg.norm(N, axis=-1)[..., None]
+    if (N[len(N) // 3, 0] @ np.array([1, 0, 0])) < 0: N = -N
+    m = K - 2; V = np.r_[V.reshape(-1, 3), ponto(np.array([y0, y1]), np.zeros(2))]; N = np.r_[N.reshape(-1, 3), [[0, 1, 0], [0, -1, 0]]]; I = lambda i, j: i * voltas + j % voltas; F = [q for i in range(m - 1) for j in range(voltas) for q in ((I(i, j), I(i, j+1), I(i+1, j)), (I(i, j+1), I(i+1, j+1), I(i+1, j)))] + [q for j in range(voltas) for q in ((m*voltas, I(0, j+1), I(0, j)), (m*voltas+1, I(m-1, j), I(m-1, j+1)))]
+    F = np.array(F); A, B, D = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; vira = (np.cross(B - A, D - A) * N[F].mean(1)).sum(1) < 0; F[vira] = F[vira][:, ::-1]; salva('assets/3d/lampada.bin', [(V, N, F)])
+    q = np.interp(np.linspace(0, s[-1], 74), s, ys); D, E = (np.c_[(lambda p: (p[:, 0] * 500 + 500, 520 - p[:, 1] * 500))(ponto(q, np.full(len(q), g)))] for g in (0, np.pi)); O = np.r_[D, E[1:-1][::-1]]; Z = lambda k: O[k % len(O)]; f = lambda p: '%g %g' % tuple(np.round(p, 1)); d = 'M' + f(O[0]) + ''.join('C' + ' '.join(f(x) for x in (Z(i) + (Z(i+1) - Z(i-1)) / 6, Z(i+1) - (Z(i+2) - Z(i)) / 6, Z(i+1))) for i in range(len(O))) + 'Z'
+    novo, k = re.subn(r"(\n  lampada: \{ d: ')[^']+'", lambda g: g.group(1) + d + "'", open('src/mascote/cifrao.js', encoding='utf-8', newline='').read()); assert k == 1; open('src/mascote/cifrao.js', 'w', encoding='utf-8', newline='').write(novo)
+lampada()
