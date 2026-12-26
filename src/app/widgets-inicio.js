@@ -76,6 +76,12 @@ function wdSonhoRoda() {
     WDS.raf = requestAnimationFrame(laco); if (a - WDS.ant < 30 || O3.raf) return; WDS.ant = a; wdSonhoPinta([...WDS.ver], a); };
   WDS.raf = requestAnimationFrame(laco);
 }
+// a primeira e a última linha da figura (os brilhos em volta, de um ou dois pontos, não contam)
+function wdSonhoMede(tela) {
+  const N = 72, c = WDS.reg = WDS.reg || Object.assign(document.createElement('canvas'), { width: N, height: N }), x = c.getContext('2d', { willReadFrequently: true }); x.clearRect(0, 0, N, N); x.drawImage(tela, 0, 0, N, N);
+  const d = x.getImageData(0, 0, N, N).data, cheia = []; for (let y = 0; y < N; y++) { let n = 0; for (let i = 0; i < N; i++) if (d[(y * N + i) * 4 + 3] > 110) n++; if (n > 2) cheia.push(y); }
+  return cheia.length ? [cheia[0] / N, (cheia[cheia.length - 1] + 1) / N] : null;
+}
 function wdSonhoPinta(L, a) {
   L = L.filter((h) => h.dataset.tipo === L[0].dataset.tipo && h.clientWidth); if (!L.length) return; const r = O3.renderer, cam = O3.camera;
   if (r.getContext().isContextLost()) { // o iPhone derruba o WebGL em segundo plano: volta a imagem e monta de novo
@@ -89,7 +95,9 @@ function wdSonhoPinta(L, a) {
   // gira no eixo do próprio objeto, que já nasce inclinado para a câmera, em volta do centro dele; de frente anda devagar, de lado passa depressa. Depois volta à pose, para as outras telas
   const o = ud.mola.children[0], ry = o.rotation.y, p0 = o.position.clone(), meio = p0.clone().negate().applyQuaternion(o.quaternion.clone().invert());
   o.rotation.y = ry + g - .36 * Math.sin(2 * g); o.position.copy(meio.applyQuaternion(o.quaternion)).negate(); r.render(O3.scene, cam); o.rotation.y = ry; o.position.copy(p0);
-  const w = r.domElement.width, tela = (y, z) => (1 - new THREE.Vector3(0, y + sobe, z).project(cam).y) / 2 * w, pe = tela(ud.base, ud.larg * .32), cima = tela(-ud.base, -ud.larg * .32);
+  // o nível vai do pé ao alto da figura como ela aparece: medidos na primeira volta, um pedaço do giro por vez, e seguidos com suavidade
+  const w = r.domElement.width, q = Math.floor(((g / (Math.PI * 2)) % 1) * 16), M = ud.alturas = ud.alturas || []; if (!M[q]) M[q] = wdSonhoMede(r.domElement) || [w * .1, w * .9].map((v) => v / w);
+  const A = ud.agora = ud.agora || M[q].slice(); A[0] += (M[q][0] - A[0]) * .08; A[1] += (M[q][1] - A[1]) * .08; const cima = A[0] * w, pe = A[1] * w;
   L.forEach((h) => { const f = +h.dataset.f, y = f < 1 ? pe + (cima - pe) * f * k : -9; h.querySelectorAll('canvas').forEach((c, cheio) => { if (c.width !== w) c.width = c.height = w; const x = c.getContext('2d'); x.clearRect(0, 0, w, w); x.save();
     if (cheio) { x.beginPath(); x.moveTo(0, w); for (let i = 0; i <= 24; i++) x.lineTo(i / 24 * w, y + (f < 1 ? (Math.sin(i / 24 * 7 + t * 1.9) * .009 + Math.sin(t * 1.1) * (i / 24 - .5) * .07) * w : 0)); x.lineTo(w, w); x.clip(); } // a linha da água
     x.drawImage(r.domElement, 0, 0); x.restore(); }); h.classList.add('gl'); });

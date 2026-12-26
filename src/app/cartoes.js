@@ -77,7 +77,7 @@ function ccrMarca(x, m, sigla, cx, cy, w, h, cor) {
 // a arte em alturas: branco = para cima, preto = gravado; cinza médio = a superfície
 function ccrArte(st, W, H, logo, sigla) {
   const c = ccrTela(W, H), x = c.getContext('2d', { willReadFrequently: true }); x.fillStyle = '#808080'; x.fillRect(0, 0, W, H); const u = W / 880;
-  if (st.a === 'simbolo') { x.save(); x.translate(W * .735, H * .5); if (st.k === 'xp') ccrMarca(x, logo, sigla, 0, 0, H * .8, H * .8, '#c4c4c4'); else { x.rotate(-.12); ccrMarca(x, logo, sigla, 0, 0, W * .74, H * 1.12, '#c4c4c4'); } /* o quadrado da XP aparece inteiro */ x.restore(); }
+  if (st.a === 'simbolo') { x.save(); if (st.k === 'xp') ccrMarca(x, logo, sigla, W - 56 * u - H * .35, H * .44, H * .7, H * .7, '#c4c4c4'); else { x.translate(W * .735, H * .5); x.rotate(-.12); ccrMarca(x, logo, sigla, 0, 0, W * .74, H * 1.12, '#c4c4c4'); } /* o quadrado da XP aparece inteiro, acima da bandeira e alinhado com ela */ x.restore(); }
   else if (st.a === 'curvas') { // curvas de nível, como num mapa
     x.lineWidth = 1.7 * u; x.strokeStyle = '#4a4a4a'; x.lineJoin = 'round';
     for (let i = 0; i < 26; i++) { x.beginPath(); for (let k = 0; k <= 120; k++) { const t = k / 120 * Math.PI * 2, r = (24 + i * 27) * u; const f = r * (1 + .17 * Math.sin(t * 2 + i * .13 + .6) + .1 * Math.sin(t * 3 - i * .17) + .05 * Math.sin(t * 5 + i * .3)); x[k ? 'lineTo' : 'moveTo'](W * .78 + Math.cos(t) * f * 1.25, H * .36 + Math.sin(t) * f); } x.closePath(); x.stroke(); } }
