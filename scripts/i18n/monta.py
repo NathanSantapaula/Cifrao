@@ -28,6 +28,7 @@ for i,k in enumerate(P):
         continue
     for a,b in RX: t=re.sub(a,b,t)
     t=marca(t)
+    for w,v in {'fr':(('Investidor','Investisseur'),('Organizador','Organisateur'),('Assessoria','Conseil financier')),'de':(('Investidor','Investor'),('Organizador','Organizer'),('Assessoria','Anlageberatung')),'it':(('Investidor','Investitore'),('Organizador','Organizzatore'),('Assessoria','Consulenza'))}[cod]: t=re.sub(r'\b'+w+r'\b',v,t) # nome dos planos igual ao da tela
     if sorted(re.findall(r'\{\d+\}',t))!=sorted(re.findall(r'\{\d+\}',k)) or t.count('|')!=k.count('|') or t.count('*')!=N[i].count('*'): ruim.append(i);
     if sorted(re.findall(r"\{\d+\}",t)) not in (sorted(re.findall(r"\{\d+\}",k)),sorted(re.findall(r"\{\d+\}",N[i]))): t=N[i]
     # espaços das pontas iguais aos do original

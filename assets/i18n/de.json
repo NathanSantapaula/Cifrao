@@ -5030,9 +5030,9 @@
 "Überschuss zum Investieren",
 "Im Diagramm anzeigen",
 "Wofür das Geld jeden Monat draufging",
-"Wechsle zum Investidor-Tarif",
+"Wechsle zum Investor-Tarif",
 "Verfolge dein Vermögen, Einzahlungen und Erträge und erfahre bei jeder Einzahlung, wo du investieren kannst, um dein Portfolio im Gleichgewicht zu halten.",
-"Den Investidor-Tarif kennenlernen",
+"Den Investor-Tarif kennenlernen",
 "Erfasse Einzahlungen unter „Anlagen“, um die Aufteilung deines Portfolios zu sehen.",
 "Importiere einen Kontoauszug oder erfasse Ausgaben, um deine größten Ausgabenkategorien zu sehen.",
 "Wo du am meisten ausgibst",
@@ -10241,5 +10241,7 @@
 "Standardziel pro Monat",
 "Wo ist dein Geld?",
 "Weitere Bank verbinden (Open Finance)",
-"{0} · Demo"
+"{0} · Demo",
+"Tarif Anlageberatung ansehen",
+"Tarif Organizer ansehen"
 ]

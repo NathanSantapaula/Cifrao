@@ -5030,9 +5030,9 @@
 "Left to invest",
 "Show in chart",
 "Where each month went",
-"Upgrade to the Investidor plan",
+"Upgrade to the Investor plan",
 "Track your net worth, contributions and earnings and know where to invest with each contribution to keep your portfolio balanced.",
-"Explore the Investidor plan",
+"Explore the Investor plan",
 "Record contributions in Investments to see your portfolio breakdown.",
 "Import a statement or log expenses to see the ranking of your spending areas.",
 "Where you spend the most",
@@ -10241,5 +10241,7 @@
 "Default monthly goal",
 "Where is your money?",
 "Connect another bank (Open Finance)",
-"{0} · demo"
+"{0} · demo",
+"Learn about the Advisory plan",
+"Learn about the Organizer plan"
 ]
