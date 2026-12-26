@@ -863,7 +863,7 @@ const BAS_GUIAS = [
   { id: 'cor', t: 'Como mudo a cor ou o tema?', k: ['cor', 'tema', 'modo escuro', 'modo claro', 'aparencia', 'chapeu', 'olhos', 'mascote'], passos: [
     { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pp-pz:has([data-t="config-ap"])', t: 'Aparência', d: 'Em Personalização, no Perfil.' },
     { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-cf-modo', t: 'Tema e cores', d: 'O modo escuro, a cor do topo, o tamanho do texto e o estilo dos cantos.' },
-    { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pp-pz:has([data-t="config-cif"])', t: 'Seu Cifrão', d: 'Troque os olhos, o chapéu e o que mais ele usa. Algumas peças você ganha usando o app.' }] },
+    { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pz-ir[data-t="config-cif"]', t: 'Seu Cifrão', d: 'Troque os olhos, o chapéu e o que mais ele usa. Algumas peças você ganha usando o app.' }] },
   { id: 'saude', t: 'O que é a saúde financeira?', k: ['saude', 'nota', 'rostinho', 'reserva de emergencia', 'estou bem'], passos: [
     { ir: basGuiaIr('inicio', 'saude'), s: '.bas-sdx', t: 'Saúde financeira', d: 'Uma nota de 0 a 100 pela reserva, pela sobra do ano, pelas contas fixas e pelo seu sonho. Toque para ver cada ponto e o que fazer.' }] },
   { id: 'globo', t: 'O que é o globo?', k: ['globo', 'universo', 'patrimonio total'], passos: [

@@ -103,22 +103,24 @@ const pfOndeAssina = () => (typeof naLoja === 'function' && naLoja() ? (window.C
 const pfCodigo = () => { const base = String((S.user && S.user.id) || S.profile.email || S.profile.nome || 'cifrao'); let h = 2166136261; for (const ch of base) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619) >>> 0; } const A = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 6; i++) { s += A[h % A.length]; h = Math.floor(h / A.length) || (h ^ 0x9e3779b9) >>> 0; } return s; };
 const pfIndLink = () => `${CFG.siteUrl || location.origin + location.pathname}?ind=${pfCodigo()}`;
 // a recompensa só aparece com CFG.indicacao = { amigos, meses } (decisão do Nathan): sem ela, o cartão convida sem prometer nada
-// Personalização: quatro cartões com a prévia de verdade de cada escolha (o Cifrão, a barra, as cores e o ícone)
+// Personalização (escolha do Nathan, 26/12/2026): o Cifrão grande saindo do cartão, com peças para vestir ali mesmo, e o resto em cartões simples
+// com a prévia de agora: tocar abre a tela de cada um. A roda das cores, a barra que mexia ali e o leque de ícones foram recusados
+function pzPecas() { // até três peças que ela já tem: a que está em uso ou a primeira liberada de cada lugar
+  const o = cifOpcoes(), P = premTodos(), livre = (x) => !P[x[1]] || P[x[1]].ok, de = (k) => PC_ITENS.filter((x) => x[0] === k && x[1] && livre(x));
+  const um = ['chapeu', 'gravata', 'orbita'].map((k) => de(k).find((x) => x[1] === o[k]) || de(k)[0]).filter(Boolean);
+  return um.concat(de('olhos')).slice(0, 3).map(([k, v, n, g]) => `<button type="button" data-act="pf-pz-veste" data-k="${k}" data-v="${v}" data-g="${g}" aria-pressed="${o[k] === v}" aria-label="${esc(n)}"><img src="${pcImg(v)}" alt="" width="46" height="46"></button>`).join('');
+}
 function basTelaPerso() {
-  const c = basCf(); const noite = basEscuro(); const ic = (BAS_ICONES.find((x) => x.id === (S.basIcone || '')) || BAS_ICONES[0]);
+  const c = basCf(), noite = basEscuro(), ic = BAS_ICONES.find((x) => x.id === (S.basIcone || '')) || BAS_ICONES[0];
   // a prévia fica fora do botão (que cobre o cartão inteiro), porque a barra de verdade tem os botões dela
   const tile = (attrs, prev, nome, sub, cls) => `<div class="card pp-pz${cls ? ' ' + cls : ''}"><span class="pp-pz-pv" aria-hidden="true" inert>${prev}</span><button type="button" class="pp-pz-t" ${attrs}><b>${nome}</b><small>${sub}</small></button></div>`;
-  const cif = '<span class="cifrao pp-pz-cif" data-frente data-sem-aviso></span>'; // ele mesmo, com as peças escolhidas
-  const barra = basBarraPrevia(); // a barra de verdade em miniatura
   const cores = `<span class="pp-pz-ap"><i class="bas-ap-cor pp-pz-topo" data-c="${esc(c.topo)}"></i><span class="pp-pz-aa">Aa</span><span class="pp-pz-sol">${noite ? I_CF.lua : I_CF.sol}</span></span>`;
-  const icone = `<img class="pp-pz-icon" src="${esc(ic.img)}" alt="">`;
-  return pfDet('Personalização', `<p class="pp-intro">Deixe o ${esc(CFG.marca || 'Cifrão')} com a sua cara. Tudo muda na hora.</p>
-    <div class="pp-pz-g">
-      ${tile(basIr('config-cif'), cif, 'Seu Cifrão', esc(basCifResumo()), 'cif')}
-      ${tile(basIr('config-barra'), barra, 'Barra', esc(basBarraResumo()), 'nb')}
-      ${tile(basIr('config-ap'), cores, 'Aparência', `${noite ? 'Escuro' : 'Claro'} · ${esc(basTopoNome(c.topo, true))}`)}
-      ${tile('data-act="bas-icone"', icone, 'Ícone do app', esc(basIconeNome()))}
-    </div>`);
+  return pfDet('Personalização', `<div class="pz">
+    <section class="pz-cif" data-glass-skip><i class="ch" aria-hidden="true"></i><span class="cifrao" data-sem-aviso></span><div class="pz-pcs">${pzPecas()}</div>
+      <div class="pz-h"><h2>Seu Cifrão</h2><button type="button" class="pz-ir" ${basIr('config-cif')} aria-label="Seu Cifrão: todas as peças"><span>Peças</span>${PF_CHEV}</button></div></section>
+    <div class="pp-pz-g">${tile(basIr('config-barra'), basBarraPrevia(), 'Barra', esc(basBarraResumo()), 'nb')}
+      ${tile(basIr('config-ap'), cores, 'Aparência', `${noite ? 'Escuro' : 'Claro'} · ${c.topo === 'azul' && document.documentElement.dataset.mono ? 'Sua cor' : esc(basTopoNome(c.topo, true))}`)}
+      ${tile('data-act="bas-icone"', `<img class="pp-pz-icon" src="${esc(ic.img)}" alt="">`, 'Ícone do app', esc(basIconeNome()))}</div></div>`);
 }
 // Conexões: o que liga o Cifrão ao resto, cada uma num cartão com o estado e quem está ligado
 function basTelaConexoesPf() {
@@ -450,6 +452,8 @@ function pfAcao(a, el) {
     case 'pf-fb-enviar': pfFbEnviar(); return true;
     case 'pf-ex': { const o = S.pfEx; if (ds.k === 'tipos') { o.tipos = o.tipos.includes(ds.v) ? o.tipos.filter((x) => x !== ds.v) : o.tipos.concat(ds.v); } else o[ds.k] = ds.v; basSom('toque'); render(); return true; }
     case 'pf-ex-baixar': pfExBaixar(); return true;
+    case 'pf-pz-veste': { const o = S.profile.prefs.cif = cifOpcoes(), tira = o[ds.k] === ds.v; o[ds.k] = tira ? '' : ds.v; premVisto(ds.v); touch('profile'); cifAplicar(); basSom('cor'); el.setAttribute('aria-pressed', String(!tira));
+      const h = document.querySelector('.pz-cif > .cifrao'); if (h && h.cifrao) h.cifrao.tocar(tira ? 'sim' : ds.g); return true; }
     case 'pf-ex-abrir': S.pfEx = Object.assign({ per: 'ano', tipos: ['gasto', 'entrada'], cat: '' }, S.pfEx, { fmt: ds.v }); basAbrir('pf-exportar'); return true;
     case 'pf-bk-ler': pfBkLer(); return true;
     case 'pf-indicar': pfIndicar(); return true;

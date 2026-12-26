@@ -4509,7 +4509,7 @@ html[data-theme="light"] body.bas-nav-liq #tabbar .bas-ins-b, html[data-theme="l
 
 /* ===== Prévia da Barra de navegação: a barra de verdade (mesmo HTML e CSS), parada no lugar e sem toque ===== */
 .bas-nb-hero { padding: 26px 0 14px; }
-body[data-ui="basico"] .bas-nb-hero .tabbar.bas-nb-real, body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .bas-nb-hero .tabbar.bas-nb-real.meio { position: relative !important; inset: auto !important; left: auto !important; right: auto !important; bottom: auto !important; transform: none !important; translate: none !important; animation: none !important; z-index: 0 !important;
+body[data-ui="basico"] .bas-nb-hero .tabbar.bas-nb-real, body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .bas-nb-hero .tabbar.bas-nb-real.meio { position: relative !important; scale: none !important; inset: auto !important; left: auto !important; right: auto !important; bottom: auto !important; transform: none !important; translate: none !important; animation: none !important; z-index: 0 !important;
   display: block !important; width: calc(100% - 64px) !important; max-width: 320px; margin: 0 64px 0 0; opacity: 1 !important; visibility: visible !important; pointer-events: none; }
 body[data-ui="basico"][data-screen="app"]:not(.bas-nav-mini) .bas-nb-hero .tabbar.bas-nb-real.meio { width: 100% !important; max-width: 360px; margin: 18px auto 0; }
 .bas-nb-hero:has(.bas-nb-real:not(.meio)) { justify-content: center; }
