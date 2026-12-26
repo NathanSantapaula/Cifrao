@@ -615,7 +615,7 @@ const CHAVES = Object.keys(REPOUSO);
 /* Personalidades (Ajustes > Seu Cifrão): o mesmo Cifrão, só o rosto muda. olhos: '' = os de sempre (com brilho),
    'liso' = sem a sombra e o brilho do olho, 'pilula' = olhos sérios em pílula, retos e inclinados; bochecha = rubor.
    Vale o data-perso do próprio Cifrão ou o da página (html[data-cif-perso]). */
-const PERSO = { liso: { liso: 1 }, pilula: { liso: 1 }, fofo: { bochecha: 1 }, brilho: { tam: 1.13, tri: .62 }, calmo: { meia: 1 }, sorriso: { sorri: 1 }, cor: {} };
+const PERSO = { liso: { liso: 1 }, pilula: { liso: 1 }, fofo: { bochecha: 1 } };
 // opções do Cifrão (Ajustes > Seu Cifrão): o data-* do próprio Cifrão manda; senão vale o html[data-cif-*] da página
 const opcao = (a, k) => a.host.dataset[k] ?? document.documentElement.dataset['cif' + k[0].toUpperCase() + k.slice(1)] ?? '';
 const persoDe = (a) => PERSO[a.olhos] || {};
@@ -1035,8 +1035,7 @@ function desenhar(a, act) {
   for (let [side, cx, oy, wink, smile, ey] of [['left', lx, ly, act.leftWink, act.leftEyeSmile, act.leftEyeScaleY], ['right', rx, ry, act.rightWink, act.rightEyeSmile, act.rightEyeScaleY]]) {
     const tilt = tilt0 + (side === 'left' ? -abre : abre), k = side === 'left' ? k0 : k0 * dir;
     const fc = (side === 'left' ? a.fechaL : a.fechaR) || 0; wink = Math.max(wink, Math.min(1, fc / .55));
-    if (cara.sorri && !a.tristeza && !a.bravo && Math.abs(act.lid || 0) < .1) smile = Math.max(smile, .95);
-    const w = Math.max(.5, 90 * k * gordo * act.eyeScaleX * (cara.tam || 1)), h = Math.max(.5, 154 * k * (cara.tam || 1) * ey * Math.max(.06, 1 - wink * .94));
+    const w = Math.max(.5, 90 * k * gordo * act.eyeScaleX), h = Math.max(.5, 154 * k * ey * Math.max(.06, 1 - wink * .94));
     const sp2 = (side === 'left' ? -70 : 70) * (act.eyeSpacing - 1);
     a[side].setAttribute('transform', `translate(${sp2 + act.gazeX * 1000} ${act.gazeY * 1000}) rotate(${tilt + act.eyeTilt * 180 / Math.PI} ${cx} ${oy})`);
     const pil = a.olhos === 'pilula' && a.forma === 'cifrao';
@@ -1044,7 +1043,7 @@ function desenhar(a, act) {
     a[side === 'left' ? 'le' : 're'].setAttribute('d', fc > .55 ? fechadoD(cx, oy, w, (fc - .55) / .45, k) : pil ? pilula(cx, oy, w * .78, h * .92) : olhoD(cx, oy, w, h, smile, act.lid || 0, side === 'left' ? 1 : -1));
     // triste: olho de "quase chorando" (o brilho cresce e ganha uma segunda bolinha, como o emoji); bravo: olho liso, sem brilho
     if (a.pele) (a.olho3 ||= {})[side] = { cx, oy, k, smile, w: w * (.5 + .5 / act.eyeScaleX) * (a.semReflexo ? 1.05 : 1.15) * (pil ? .7 : 1), h: h * (pil ? .92 : 1), tipo: fc > .55 ? 'fecha' : pil ? 'pil' : '', lid: act.lid || 0, dentro: side === 'left' ? 1 : -1, so: Math.abs(act.rightWink - act.leftWink) > .5, fecha: Math.min(1, wink),
-      rot: (tilt + (pil ? 24 : 0)) * Math.PI / 180 + act.eyeTilt, dx: sp2 + act.gazeX * 1000, dy: act.gazeY * 1000, tri: Math.max(a.tristeza || 0, cara.tri || 0), bri: a.semReflexo ? 0 : 1, meia: cara.meia && !a.tristeza && !a.bravo && smile < .3 ? 1 : 0 };
+      rot: (tilt + (pil ? 24 : 0)) * Math.PI / 180 + act.eyeTilt, dx: sp2 + act.gazeX * 1000, dy: act.gazeY * 1000, tri: a.tristeza || 0, bri: a.semReflexo ? 0 : 1 };
     const tri = a.tristeza || 0; const bri = a[side === 'left' ? 'lb' : 'rb']; const bri2 = a[side === 'left' ? 'lc' : 'rc'];
     if (bri) { const ab = h / (154 * k), li = Math.abs(act.lid || 0), vis = a.semReflexo || a.bravo ? 0 : ease((ab - .5) / .3) * Math.max(0, 1 - smile * 2.2) * (1 - ease((li - .55) / .3) * (tri ? 0 : 1)), tm = Math.min(1, ab);
       bri.setAttribute('transform', `translate(${cx - 20 * k - 8 * tri * k} ${oy - 43 * k * tm + (6 * tri + 26 * li) * k}) scale(${k * tm * (1 + .75 * tri)})`); bri.setAttribute('opacity', String(vis));
@@ -1140,7 +1139,7 @@ let ultimoPonteiro = 0;
 for (const tipo of ['pointermove', 'pointerdown']) addEventListener(tipo, (e) => {
   const t = performance.now(); if (tipo === 'pointermove' && t - ultimoPonteiro < 140 || menos.matches) return; ultimoPonteiro = t;
   for (const a of atores) {
-    if (!a.visivel || a.host.hasAttribute('data-scroll-suspended')) continue;
+    if (!a.visivel || a.host.hasAttribute('data-scroll-suspended') || calmo(a)) continue;
     const r = a.host.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
     const dx = (e.clientX - cx) / (innerWidth / 2), dy = (e.clientY - cy) / (innerHeight / 2);
     if (Math.abs(dx) < .02 && Math.abs(dy) < .02) continue;
@@ -1154,7 +1153,10 @@ for (const ev of ['pointermove', 'pointerdown', 'keydown', 'scroll', 'touchstart
   ultimaAcao = performance.now();
   let um = true; for (const a of atores) if (a.dorme) { a.dorme = false; a.seq = null; a.origem = { ...a.atual }; if (um && a.visivel) { um = false; a.tocar('acordando'); } else { a.gestoEm = a.elapsed + 3000 + Math.random() * 5000; } }
 }, { passive: true, capture: true });
+// data-calmo (a bolinha da barra): vivo o tempo todo, mas sem gestos grandes, sem cochilar e sem seguir o dedo. Com a bolinha vazia ele não aparece, e não gasta bateria
+const calmo = (a) => a.host.hasAttribute('data-calmo'), CALMOS = ['wink', 'espreita', 'wink', 'glance-left', 'sim', 'glance-right', 'wink', 'curioso'];
 function quadro(t) {
+  if (t === prev) return; // o vigia pode ter religado o relógio: dois no mesmo quadro viram um só
   const dt = Math.max(0, Math.min(prev ? t - prev : 16.67, 40)) * LENTO;
   prev = t; RELOGIO += dt;
   requestAnimationFrame(quadro); // agendado antes: um erro num ator não congela todos os Cifrões
@@ -1221,19 +1223,19 @@ function passoAtor(a, dt) {
     // A troca de forma corre no relógio, mesmo quando a rolagem dirige a pose.
     if (a.mt < 1) { a.mt = Math.min(1, a.mt + dt / TROCA); if (a.mt === 1 && a.fila) { const n = a.fila; a.fila = null; virar(a, n); } if (a.host.hasAttribute('data-scroll-suspended')) desenhar(a, a.atual); }
     else if (a.forma !== 'cifrao' && !a.seq && !a.fixa && !a.rot && (a.tForma += dt) > 1800) virar(a, 'cifrao');
-    if (a.host.hasAttribute('data-scroll-suspended')) return;
+    if (a.host.hasAttribute('data-scroll-suspended') || a.host.parentNode.classList.contains('vazia')) return;
     if (menos.matches) { const pv = privado() ? 2 : 1; a.fechaL = a.fechaR = pv - 1; if (a.reduzido !== pv) desenhar(a, REPOUSO); a.reduzido = pv; return; }
     a.reduzido = false; a.elapsed += dt;
     a.atencao = passoAtencao(a.atencao, dt);
     let act = a.atencao.pose;
     // muito tempo sem ninguém mexer: cochila (e acorda num susto quando alguém volta)
-    if (!a.seq && !a.rot && !a.tristeza && !a.bravo && a.gestoEm < 1e14 && performance.now() - ultimaAcao > 45000 + a.fase * 700) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
+    if (!a.seq && !a.rot && !a.tristeza && !a.bravo && a.gestoEm < 1e14 && !calmo(a) && performance.now() - ultimaAcao > 45000 + a.fase * 700) { a.dorme = true; a.origem = { ...a.atual }; a.seq = 'dormindo'; a.seqT = 0; }
     const gs = FORMAS[a.forma].gestos;
-    if (!a.seq && a.elapsed >= a.gestoEm && a.forma === 'cifrao' && a.gestoI > 1 && Math.random() < .12 && muda(a)) { a.gestoI++; a.gestoEm = a.elapsed + 6000; }
-    if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = gs && a.gestoI % 2 ? umGesto(gs) : atoa(a); a.gestoI++;
+    if (!a.seq && a.elapsed >= a.gestoEm && a.forma === 'cifrao' && !calmo(a) && a.gestoI > 1 && Math.random() < .12 && muda(a)) { a.gestoI++; a.gestoEm = a.elapsed + 6000; }
+    if (!a.seq && a.elapsed >= a.gestoEm) { a.origem = { ...a.atual }; let g = calmo(a) ? CALMOS[a.gestoI % CALMOS.length] : gs && a.gestoI % 2 ? umGesto(gs) : atoa(a); a.gestoI++;
       // data-sem-giro: o Cifrão fica de pé (sem giros, cambalhota ou derreter), como no selo do assistente
       if (semGiro(a.host)) while (GIROS.has(g)) g = atoa(a);
-      for (let i = 0; i < 6 && repete(a, g); i++) g = gs && !a.fixa ? umGesto(gs) : atoa(a);
+      for (let i = 0; i < 6 && !calmo(a) && repete(a, g); i++) g = gs && !a.fixa ? umGesto(gs) : atoa(a);
       if (semGiro(a.host) && GIROS.has(g)) g = 'espreita'; if (repete(a, g)) a.gestoEm = a.elapsed + 1500 + Math.random() * 2500; else { a.seq = g; a.seqT = 0; anota(a, g); } }
     if (a.seq) {
       a.seqT += dt;
@@ -1288,10 +1290,20 @@ function passoAtor(a, dt) {
     if (!Number.isFinite(next.x + next.y + next.yaw + next.pitch + next.rotation + next.scaleX + next.scaleY)) { Object.assign(next, REPOUSO); a.seq = null; } // trava: pose inválida nunca chega ao desenho
     const m = a.seq && a.seq.startsWith('celebra') ? next : gelatina(a, a.atual, next, dt);
     a.atual = next;
-    desenhar(a, m);
+    desenhar(a, m); a.em = performance.now();
   }
 }
 requestAnimationFrame(quadro);
+/* Vigia: uma vez por segundo, quem está à vista tem de estar se mexendo. O observador, o relógio ou o WebGL podem se perder (o iPhone, ao voltar do segundo plano), e uma cena que some
+   no meio pode deixar pose ou bolinha para trás. Quem parou volta ao repouso e segue. Pose dirigida (data-scroll-suspended), reduzir movimento e bolinha vazia param de propósito. */
+setInterval(() => { if (document.hidden || menos.matches) return; const t = performance.now();
+  if (t - prev > 900) requestAnimationFrame(quadro);
+  if (typeof basCifVazia === 'function') basCifVazia(); if (window.Cif3D) Cif3D.vigia();
+  for (const a of atores) { const h = a.host; if (!h.isConnected || h.hasAttribute('data-scroll-suspended') || h.parentNode.classList.contains('vazia')) { a.em = t; continue; }
+    const r = h.getBoundingClientRect(); if (!r.width || r.bottom < 0 || r.right < 0 || r.top > innerHeight || r.left > innerWidth) { a.em = t; continue; }
+    a.visivel = true; if (t - (a.em ||= t) < 1500) continue;
+    pararRoteiro(a); a.junta = a.mao = a.fila = a.seq = null; a.aperto = false; a.mimo = 0; a.mt = 1; a.atual = { ...REPOUSO }; a.origem = { ...REPOUSO }; a.atencao = novaAtencao(t); a.em = t; }
+}, 1000);
 window.Cifrao = Object.freeze({ montar, contorno: FORMAS.cifrao, REPOUSO, EXPRESSOES, HUMORES, TELAS: Object.keys(ROTEIROS), SEQUENCIAS: Object.keys(K),
   FORMAS: Object.fromEntries(Object.entries(FORMAS).map(([k, v]) => [k, { gestos: v.gestos || [] }])),
   expressao: (host, nome) => host?.cifrao?.tocar(nome),
