@@ -88,7 +88,7 @@ function basPerfil() {
       L(basIr('pf-seg'), PF_IC.escudo, 'Segurança', T.modo === 'off' ? '' : esc(travaNome())), L(basIr('pf-backup'), PF_IC.baixar, 'Backup'), L('data-act="pf-doc" data-v="termos"', PF_IC.termos, 'Termos e privacidade')],
     [S.isAdmin && Store.mode === 'cloud' ? L(basIr('clientes'), PF_IC.familia, 'Clientes', (S.rcd || []).length ? `<span class="pp-val pp-dest">${S.rcd.length} esperando</span>` : '') : '',
       L(basIr('novidades'), PF_IC.novidades, 'Novidades'), L(basIr('pf-indicar'), PF_IC.presente, pfParceiroOn() ? 'Indicar e ser parceiro' : 'Indicar'), avalPl() && avalLoja() ? L('data-act="pf-avaliar"', icn('estrela'), 'Avaliar na loja') : '']
-  ].map((x) => pfG('', x)).join('');
+  ].map((x, i) => pfG(['Conta', 'Preferências', 'Assinatura e segurança', 'Sobre o app'][i], x)).join('');
   const pe = `<div class="pp-sai"><button type="button" data-act="bas-sair">Sair</button><button type="button" class="x" data-act="bas-excluir-conta">Excluir conta</button></div>
     <div class="pp-beta"><small>Versão ${esc(pfVersao())}</small><span>Recursos beta</span>${basCfSw('pf-beta', !!p.prefs.beta, 'Recursos beta')}</div>`;
   return `<div class="bas-pg bas-pg-p">${topo}<div class="bas-gt-folha bas-pf-folha pp">${ppgPerfilHtml()}${listas}${pe}</div></div>`;

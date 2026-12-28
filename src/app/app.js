@@ -201,7 +201,7 @@ function basLenteLigar(tb, bar) {
   // o fundo que aparece dentro da lente: o tom do vidro da barra
   const fundo = (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); (claro() ? ['#FFFFFF', '#FAFAFA', '#FAFAFA'] : ['#232325', '#1C1C1E', '#1C1C1E']).forEach((c, i) => g.addColorStop(i / 2, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); };
   const monta = () => {
-    clearTimeout(t); if (tb._lente || !bar.isConnected) return; const st = window.OndaLib ? OndaLib.glassEngineState() : 'building'; if (st === 'building') { t = setTimeout(monta, 250); return; } bar.removeEventListener('pointerdown', monta, true); if (st === 'none') return; // montando: até lá vale a lente em CSS
+    clearTimeout(t); if (tb._lente || !bar.isConnected) return; const st = window.OndaLib && typeof barraLente === 'function' ? OndaLib.glassEngineState() : 'building'; if (st === 'building') { t = setTimeout(monta, 250); return; } bar.removeEventListener('pointerdown', monta, true); if (st === 'none') return; // montando: até lá vale a lente em CSS
     const L = barraLente(tb, bar, { escolhido: () => bar.querySelector('button[aria-current]'), marca: (b) => (nome() ? b : bar.querySelector('.bas-tab-lente')), fundo, pode: () => !document.body.classList.contains('bas-nav-mini'),
       cores: () => ({ cor: getComputedStyle(bar.querySelector('.bas-tab-lente')).backgroundColor, pista: claro() ? '#FAFAFA' : '#1C1C1E', tons: [...bar.querySelectorAll('button')].map((b) => getComputedStyle(b).caretColor) }),
       chegou: () => { if (tb._espera) setTimeout(() => { if (tb._lente !== L) return; L.para(); basNavMiniLigar(); basNbForma(); }, 0); } });
