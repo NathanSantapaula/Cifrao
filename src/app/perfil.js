@@ -489,23 +489,24 @@ function pfAcao(a, el) {
 // grava quem indicou (uma vez, quando já tem perfil) e liga a trava do site; chamada no fim de cada render
 /* ---------- País e idioma (tela config-id) ---------- */
 const idpBandeira = (c) => (c ? `assets/img/bandeiras/${c.toLowerCase()}.svg` : ''); // flag-icons, MIT (LICENCA.txt na pasta)
+const IDP_BAND = { pt: 'br', en: 'us', es: 'es', fr: 'fr', de: 'de', it: 'it' };
 function basTelaPaisIdioma() {
-  const pais = S.profile.pais || '', cur = idiomaAtual();
-  return `<div class="bas-pg pid"><button type="button" class="pid-x" data-act="bas-voltar" data-glass-skip aria-label="Voltar">${I.chev}</button>
-    <div class="pid-d">${discoVidro(null, idpBandeira(pais))}</div>
-    <h1 id="pid-t">Onde você mora</h1><button type="button" class="pid-p" data-glass-skip aria-haspopup="listbox" aria-expanded="false" aria-describedby="pid-t"><span${pais ? ' translate="no"' : ''}>${pais ? esc(paisNome(pais)) : 'Escolher o país'}</span>${I.chev}</button>
-    <h2 id="pid-l">O app fala com você em</h2><div class="bvm-id" role="radiogroup" aria-labelledby="pid-l" translate="no" style="--n:${IDIOMAS.length};--i:${IDIOMAS.findIndex(([c]) => c === cur)}"><i aria-hidden="true" data-lente-fora></i>${IDIOMAS.map(([c, n]) => `<button type="button" role="radio" data-id="${c}" aria-checked="${c === cur}" aria-label="${esc(n)}">${esc(OLA[c])}</button>`).join('')}</div>
-    <p class="pid-n" translate="no">${esc(IDIOMAS.find(([c]) => c === cur)[1])}</p><button type="button" class="pid-m" data-glass-skip ${basIr('pf-moeda')}>Moeda do app<span translate="no">${esc(mSim)}</span>${I.chev}</button><div class="pid-s" role="status" hidden></div></div>`;
+  const pais = S.profile.pais || '', cur = idiomaAtual(), mo = (moAtual() || { c: 'BRL' }).c;
+  const lingua = ([c, n]) => `<li><button type="button" class="pp-li" role="radio" aria-checked="${c === cur}" data-id="${c}"><img class="mo-b" src="${idpBandeira(IDP_BAND[c] || c)}" alt=""><span class="pp-nm" translate="no"><b>${esc(n)}</b></span><span class="mo-s">${c === cur ? I.check : ''}</span></button></li>`;
+  return pfDet('País e idioma', `<div class="pid mo-l"><section class="pp-az" data-glass-skip><div class="cf pid-d">${pais ? discoVidro(null, idpBandeira(pais)) : bvCif('cifrao', '#FFFFFF')}</div><h2 class="pid-p"${pais ? ' translate="no"' : ''}>${pais ? esc(paisNome(pais)) : 'Onde você mora?'}</h2><p>${pais ? 'Onde você mora' : 'Escolha o seu país'}</p><button type="button" class="go" aria-haspopup="listbox" aria-expanded="false">${pais ? 'Trocar de país' : 'Escolher o país'}</button></section>
+    <div class="card pid-s" role="status" hidden></div>
+    <section class="pp-g"><h2 class="pp-gh">Idioma</h2><ul class="card pp-l" role="radiogroup" aria-label="Idioma">${IDIOMAS.map(lingua).join('')}</ul></section>
+    <section class="pp-g"><h2 class="pp-gh">Moeda do app</h2><ul class="card pp-l"><li><button type="button" class="pp-li" ${basIr('pf-moeda')}><img class="mo-b" src="${moBand(mo)}" alt=""><span class="pp-nm"><b>${esc(moNome(mo))}</b></span><span class="pp-val" translate="no">${esc(mSim)}</span>${PF_CHEV}</button></li></ul></section></div>`);
 }
 function idpLigar() {
-  const el = document.querySelector('.pid'); if (!el || el._lig) return; el._lig = true; const q = (s) => el.querySelector(s), bp = q('.pid-p'), seg = q('.bvm-id'), sug = q('.pid-s'); let indo = false;
-  const liga = () => bvFaceLigar(q('.dv')); liga(); ofrLente(seg, '#1c2a86');
+  const el = document.querySelector('.pid'); if (!el || el._lig) return; el._lig = true; const q = (x) => el.querySelector(x), bp = q('.go'), sug = q('.pid-s'); let indo = false;
+  const liga = () => bvFaceLigar(q('.dv')); liga();
   // trocar a língua recarrega o app: grava o que estiver pendente antes
-  const fala = async (c) => { if (indo || c === idiomaAtual()) return; indo = true; seg.style.setProperty('--i', IDIOMAS.findIndex(([x]) => x === c)); seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.id === c)); if (seg._lente) seg._lente.sync(true); q('.pid-n').textContent = IDIOMAS.find(([x]) => x === c)[1]; sug.hidden = true; basSom('cor'); basVibra(6);
-    await Promise.all([Promise.resolve(flush('profile')).catch(() => {}), new Promise((r) => setTimeout(r, 520))]); trocarIdioma(c); };
-  seg.addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) fala(b.dataset.id); });
+  const fala = async (c) => { if (indo || c === idiomaAtual()) return; indo = true; el.querySelectorAll('[data-id]').forEach((b) => { const on = b.dataset.id === c; b.setAttribute('aria-checked', on); b.querySelector('.mo-s').innerHTML = on ? I.check : ''; }); sug.hidden = true; basSom('cor'); basVibra(6);
+    await Promise.all([Promise.resolve(flush('profile')).catch(() => {}), new Promise((r) => setTimeout(r, 420))]); trocarIdioma(c); };
+  el.addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) fala(b.dataset.id); });
   bp.addEventListener('click', () => vidroLista(bp, { raiz: '.pid', host: el, centro: true, rotulo: 'Onde você mora', itens: paisItens(paisNome), escolhido: S.profile.pais || '', ao: (c) => {
-    if (c === S.profile.pais) return; S.profile.pais = c; touch('profile'); basSom('cor'); basVibra(8); const n = bp.firstElementChild; n.setAttribute('translate', 'no'); n.textContent = paisNome(c);
+    if (c === S.profile.pais) return; S.profile.pais = c; touch('profile'); basSom('cor'); basVibra(8); const n = q('.pid-p'); n.setAttribute('translate', 'no'); n.textContent = paisNome(c); n.nextElementSibling.textContent = 'Onde você mora'; bp.textContent = 'Trocar de país';
     const d = q('.pid-d'); d.innerHTML = discoVidro(null, idpBandeira(c)); liga(); q('.dv')._pulso({ ry: 620, y: -190, q: -1.4 }); // a bandeira nova chega girando
     const l = paisIdioma(c); sug.hidden = l === idiomaAtual(); if (!sug.hidden) { sug.innerHTML = `<span>Mudar o app para <b translate="no">${esc(IDIOMAS.find(([x]) => x === l)[1])}</b>?</span><button type="button">Mudar</button>`; sug.lastChild.onclick = () => fala(l); } } }));
 }
