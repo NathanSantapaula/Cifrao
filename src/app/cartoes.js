@@ -13,7 +13,7 @@ const CCR_ANTIGO = { black: ['mate', '#101114', 'simbolo'], metal: ['aco', '#BFC
   fosco: ['mate', '#101114', 'liso'], ouro: ['aco', '#C9A255', 'liso'], platina: ['aco', '#ECEEF2', 'liso'], aurora: ['perola', '#3B3F47', 'simbolo'] };
 // usado também na tela do Open Finance (importar.js)
 const CC_CHIP = '<svg class="bas-cr-chip" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 9.5h12M0 20.5h12M28 9.5h12M28 20.5h12M20 0v6M20 24v6M12 6h16v18H12z"/></svg>';
-const CCR_GUARDA = 'cifrao-cartoes-8'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
+const CCR_GUARDA = 'cifrao-cartoes-9'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
 const CCR = { img: new Map(), logo: new Map(), fila: [], roda: false, aba: 'prontos' };
 
 const ccrRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -56,7 +56,7 @@ function ccrPede(q, st, tipo) {
   setTimeout(passo, 0);
 }
 function ccrLogo(k) {
-  if (!CCR.logo.has(k)) CCR.logo.set(k, new Promise((ok) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = `assets/img/inst/relevo/${k}.webp`; }));
+  if (!CCR.logo.has(k)) CCR.logo.set(k, new Promise((ok) => { const m = new Image(); m.onload = () => ok(m); m.onerror = () => ok(null); m.src = `assets/img/inst/relevo/${k}.webp?v=${CCR_GUARDA.split('-')[2]}`; }));
   return CCR.logo.get(k);
 }
 
@@ -80,7 +80,7 @@ function ccrArte(st, W, H, logo, sigla) {
   if (st.a === 'simbolo') { x.save(); if (st.k === 'xp') ccrMarca(x, logo, sigla, W - 56 * u - H * .35, H * .44, H * .7, H * .7, '#c4c4c4'); else { x.translate(W * .735, H * .5); x.rotate(-.12); ccrMarca(x, logo, sigla, 0, 0, W * .74, H * 1.12, '#c4c4c4'); } /* o quadrado da XP aparece inteiro, acima da bandeira e alinhado com ela */ x.restore(); }
   else if (st.a === 'curvas') { // curvas de nível, como num mapa
     x.lineWidth = 1.7 * u; x.strokeStyle = '#4a4a4a'; x.lineJoin = 'round';
-    for (let i = 0; i < 26; i++) { x.beginPath(); for (let k = 0; k <= 120; k++) { const t = k / 120 * Math.PI * 2, r = (24 + i * 27) * u; const f = r * (1 + .17 * Math.sin(t * 2 + i * .13 + .6) + .1 * Math.sin(t * 3 - i * .17) + .05 * Math.sin(t * 5 + i * .3)); x[k ? 'lineTo' : 'moveTo'](W * .78 + Math.cos(t) * f * 1.25, H * .36 + Math.sin(t) * f); } x.closePath(); x.stroke(); } }
+    for (let i = 0; i < 26; i++) { x.beginPath(); for (let k = 0; k <= 120; k++) { const t = k / 120 * Math.PI * 2, r = (24 + i * 27) * u, g = 12 * (1 - Math.exp(-i / 12)) /* o giro diminui para fora: com ele constante, as linhas de fora se cruzavam */; const f = r * (1 + .17 * Math.sin(t * 2 + g * .13 + .6) + .1 * Math.sin(t * 3 - g * .17) + .05 * Math.sin(t * 5 + g * .3)); x[k ? 'lineTo' : 'moveTo'](W * .78 + Math.cos(t) * f * 1.25, H * .36 + Math.sin(t) * f); } x.closePath(); x.stroke(); } }
   else if (st.a === 'cedula') { // rosácea de papel-moeda
     x.lineWidth = 1.15 * u; x.strokeStyle = '#505050';
     [[.8, .5, 250, 34, 9, .2], [.8, .5, 128, 22, 12, .24]].forEach(([cx, cy, R, n, p, amp]) => { for (let j = 0; j < n; j++) { x.beginPath(); for (let k = 0; k <= 240; k++) { const t = k / 240 * Math.PI * 2, r = R * u * (.74 + amp * Math.cos(p * t + j / n * Math.PI * 2)); x[k ? 'lineTo' : 'moveTo'](W * cx + Math.cos(t) * r, H * cy + Math.sin(t) * r); } x.stroke(); } });
