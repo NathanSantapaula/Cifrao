@@ -10489,5 +10489,8 @@
 "Device removed.",
 "Signed out of other devices.",
 "Change country",
-"Choose your country"
+"Choose your country",
+"should be left, counting what you’ve already spent",
+"{0} {1} plan",
+"{0} and {1} more"
 ]

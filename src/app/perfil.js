@@ -412,32 +412,31 @@ function basTelaPlanejamentoPf() {
   const st = S.plan.settings; const C = S.C; const m = basJan().ate; const MS = esc(MES_LONGO[m].toLowerCase());
   const meta = +C.metaAporteMes[m] || 0; const orc = +C.orcamento[m] || 0; const metaAno = +st.metaInvAno || meta * 12;
   const ent = +((C.rendas || [])[m]) || 0; const sai = +((C.despesas || [])[m]) || 0; const inv = Math.max(0, +((C.aplicado || [])[m]) || 0); // o que foi de fato aplicado no mês (investAlocado é a sobra e pode ser negativa)
-  const sobra = ent - (orc || sai) - meta;
+  const sobra = ent - Math.max(orc, sai) - Math.max(meta, inv); // passou do limite ou investiu além da meta: vale o que já saiu de verdade
   const bar = (f, cls) => `<span class="pp-bar${cls ? ' ' + cls : ''}"><i style="width:${Math.max(0, Math.min(1, f)) * 100}%"></i></span>`;
-  // o cartão azul (o mesmo de Segurança e Backup): o que entra vira um tubo de vidro com três partes, gastar, investir e livre; tocar numa parte leva a mudá-la
-  const base = orc || sai, tot = Math.max(ent, base + meta), leg = (tela, cls, rot, v, vz) => `<button type="button" class="${cls}" ${basIr(tela)}><small>${rot}</small><b>${v ? brl0(v) : vz}</b></button>`;
-  const tubo = `<div class="pp-tb" aria-hidden="true">${[['g', base], ['i', meta], [sobra < 0 ? 'f' : 'l', sobra < 0 ? 0 : sobra]].map(([k, v]) => (v > 0 ? `<i class="${k}" style="flex-grow:${(v / tot).toFixed(4)}"></i>` : '')).join('')}${sobra < 0 ? `<u style="left:${(ent / tot * 100).toFixed(1)}%"></u>` : ''}</div>
-    <div class="pp-tl">${leg('limite', 'g', orc ? 'Gastar até' : 'Já saiu', base, 'Definir')}${leg('meta', 'i', 'Investir', meta, 'Definir')}${leg('entradas', sobra < 0 ? 'f' : 'l', sobra < 0 ? 'Falta' : 'Livre', Math.abs(sobra), brl0(0))}</div>`;
-  const resumo = ent ? pfAzul('moeda', sobra >= 0 ? `Sobram ${brl0(sobra)}<br>livres em ${MS}` : `Faltam ${brl0(-sobra)}<br>para fechar ${MS}`, '', tubo) : pfAzul('moeda', 'Quanto entra<br>por mês?', 'Com a renda anotada, o app mostra quanto dá para gastar e guardar.', `<button type="button" class="go" ${basIr('entradas')}>Anotar a renda</button>`);
+  // o cartão azul das outras telas do Perfil com a organização de sempre: um número, uma frase e os três valores do mês (tocar num deles o muda)
+  const bl = (tela, rot, v, vz) => `<button type="button" ${basIr(tela)}><small>${rot}</small><b>${v ? brl0(v) : vz}</b></button>`;
+  const resumo = `<section class="pp-az pp-rs" data-glass-skip><span class="cf" aria-hidden="true">${bvCif('moeda', '#FFFFFF')}</span>${ent ? `<small class="rt">Plano de ${MS} · ${S.year}</small><h2>${brl0(Math.abs(sobra))}</h2><p>${sobra < 0 ? 'faltam para fechar o mês' : orc && sai > orc ? 'devem sobrar, contando o que já saiu' : 'devem sobrar livres no fim do mês'}</p>` : '<h2 class="vz">Comece pela renda</h2><p>Anote quanto entra e o app mostra quanto sobra.</p>'}
+    <div class="tr">${bl('entradas', 'Entra', ent, 'Anotar')}${bl('limite', 'Gastar até', orc, 'Definir')}${bl('meta', 'Investir', meta, 'Definir')}</div></section>`;
   const fL = orc ? sai / orc : 0; const fM = meta ? inv / meta : 0;
-  const metas = pfG(`Como está ${MS}`, [
-    ent ? pfLi(basIr('entradas'), PF_IC.moedas, 'Entra', '', `<span class="pp-val">${brl0(ent)}</span>${PF_CHEV}`) : '',
-    pfLi(basIr('meta'), PF_IC.sobe, 'Investir', meta ? `${fM >= 1 ? 'Meta batida' : `Faltam ${brl0(meta - inv)}`}${bar(fM)}` : 'Comece com um valor que caiba no bolso', `<span class="pp-val">${meta ? brl0(inv) : 'Definir'}</span>${PF_CHEV}`),
-    pfLi(basIr('limite'), PF_IC.pizza, 'Gastar', orc ? `${fL > 1 ? `<em class="pp-ng">Passou ${brl0(sai - orc)}</em>` : `Cabem ${brl0(orc - sai)}`}${bar(fL, fL > 1 ? 'neg' : fL >= 0.8 ? 'warn' : '')}` : 'O app avisa perto do limite', `<span class="pp-val">${orc ? brl0(sai) : 'Definir'}</span>${PF_CHEV}`)
+  const metas = pfG('Metas', [
+    pfLi(basIr('meta'), PF_IC.sobe, 'Investir por mês', meta ? `${fM >= 1 ? 'Meta batida' : `Faltam ${brl0(meta - inv)}`}${bar(fM)}` : 'Comece com um valor que caiba no bolso', `<span class="pp-val">${meta ? brl0(meta) : 'Definir'}</span>${PF_CHEV}`),
+    pfLi(basIr('limite'), PF_IC.pizza, 'Gastar no máximo', orc ? `${fL > 1 ? `<em class="pp-ng">Passou ${brl0(sai - orc)}</em>` : `Cabem ${brl0(orc - sai)}`}${bar(fL, fL > 1 ? 'neg' : fL >= 0.8 ? 'warn' : '')}` : 'O app avisa perto do limite', `<span class="pp-val">${orc ? brl0(orc) : 'Definir'}</span>${PF_CHEV}`),
+    pfLi(basIr('ponto'), PF_IC.plano, `Meta de ${S.year}`, st.metaInvAno ? 'Definida por você' : 'Soma das metas de cada mês', `<span class="pp-val">${metaAno ? brl0(metaAno) : 'Definir'}</span>${PF_CHEV}`)
   ]);
   const lim = st.limites || {}; const g = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m); const L = E.analiseLimites(lim, g);
   const tem = (a) => L.some((x) => E.norm(x.area) === E.norm(a));
   const livres = Object.keys(g).sort((a, b) => g[b] - g[a]).concat(BAS_AREAS).filter((a, i, arr) => !tem(a) && arr.findIndex((b) => E.norm(b) === E.norm(a)) === i);
   // quem passou vem primeiro e diz isso em palavras; a barra fica só para quem ainda tem espaço. Mais de quatro, o resto abre no toque
   const LO = L.slice().sort((a, b) => (b.sit === 'passou') - (a.sit === 'passou') || b.uso - a.uso);
-  const lin = (x) => pfLi(basIr('limite', { area: x.area }), `<span class="pp-cat">${basCatIc(x.area)}</span>`, esc(x.area), x.sit === 'passou' ? `Limite de ${brl0(x.limite)}` : `Cabem ${brl0(x.falta)} de ${brl0(x.limite)}${bar(x.uso, x.sit === 'perto' ? 'warn' : '')}`, `${x.sit === 'passou' ? `<span class="pp-val pp-ng">Passou ${brl0(-x.falta)}</span>` : ''}${PF_CHEV}`);
+  const lin = (x) => pfLi(basIr('limite', { area: x.area }), `<span class="pp-cat">${basCatIc(x.area)}</span>`, esc(x.area), `${x.sit === 'passou' ? `<em class="pp-ng">Passou ${brl0(-x.falta)}</em>` : `Cabem ${brl0(x.falta)}`}${bar(x.uso, x.sit === 'passou' ? 'neg' : x.sit === 'perto' ? 'warn' : '')}`, `<span class="pp-val">${brl0(x.limite)}</span>${PF_CHEV}`);
   const limites = `<section class="pp-g"><h2 class="pp-gh">Limites por categoria</h2><ul class="card pp-l">${LO.slice(0, 4).map(lin).join('')}${LO.length > 4 ? `<li class="pp-mais"><details><summary>Ver os ${LO.length} limites${I.chev}</summary><ul class="pp-l">${LO.slice(4).map(lin).join('')}</ul></details></li>` : ''}
     ${livres.length ? `<li class="pp-add"><small>${L.length ? 'Pôr limite em' : 'Escolha uma categoria para pôr limite'}</small><div class="pp-chips rola">${livres.map((a) => `<button type="button" ${basIr('limite', { area: a })}>${I.plus}${esc(a)}</button>`).join('')}</div></li>` : ''}</ul></section>`;
   const mi = instMinhas();
-  const val = (v) => `<span class="pp-val">${v}</span>${PF_CHEV}`;
-  const mo = moAtual(), ajustes = pfG('Ajustes do plano', [pfLi(basIr('pf-moeda'), PF_IC.moedas, 'Moeda do app', '', val(`<span translate="no">${esc(mSim)} ${mo ? mo.c : 'BRL'}</span>`)), pfLi(basIr('ponto'), PF_IC.plano, `Meta de ${S.year}`, '', val(metaAno ? brl0(metaAno) : 'Definir')), pfLi(basIr('ponto'), PF_IC.sobe, 'Patrimônio inicial', '', val(+st.patrimonioInicial > 0 ? brl0(+st.patrimonioInicial) : 'Automático')), pfLi(basIr('ano'), PF_IC.calendario, 'Ano', '', val(S.year)),
-    pfLi(basIr('pf-inst'), PF_IC.banco, 'Bancos e cartões', '', mi.length ? `<span class="pp-insts">${mi.slice(0, 3).map((k) => instIcone(k)).join('')}</span>${PF_CHEV}` : val('Escolher'))]);
-  return basDet('Planejamento', `<div class="pp">${resumo}${metas}${limites}${ajustes}</div>`);
+  const mo = moAtual(), val = (v) => `<span class="pp-val">${v}</span>${PF_CHEV}`;
+  const bancos = pfG('Bancos e cartões', [pfLi(basIr('pf-inst'), PF_IC.banco, 'Minhas instituições', mi.length ? esc(mi.slice(0, 2).map((k) => (instDe(k) || [0, k])[1]).join(', ') + (mi.length > 2 ? ` e mais ${mi.length - 2}` : '')) : 'Marque os bancos que você usa', `<span class="pp-insts">${mi.slice(0, 3).map((k) => instIcone(k)).join('')}</span>${PF_CHEV}`)]);
+  const anos = pfG('Ano e ponto de partida', [pfLi(basIr('ano'), PF_IC.calendario, 'Ano do planejamento', '', val(S.year)), pfLi(basIr('ponto'), PF_IC.sobe, `Patrimônio no início de ${S.year}`, +st.patrimonioInicial > 0 ? brl(+st.patrimonioInicial) : 'Calculado pelo app'), pfLi(basIr('pf-moeda'), PF_IC.moedas, 'Moeda do app', '', val(`<span translate="no">${esc(mSim)} ${mo ? mo.c : 'BRL'}</span>`))]);
+  return basDet('Planejamento', `<div class="pp">${resumo}${metas}${limites}${bancos}${anos}</div>`);
 }
 // minhas instituições: busca, as marcadas primeiro e a grade (mesmo input data-bas-inst que o app já grava)
 function basTelaInst() {
