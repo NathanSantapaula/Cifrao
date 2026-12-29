@@ -26,6 +26,10 @@
       tras: (v) => chao(160) + p('M106 42q-6-34-36-30T38 40', 'corda') + g('a-faisca', N(8, (i) => r(37, 28, 3, 10, 1.5, i % 2 ? 'cat1' : 'vm', `transform="rotate(${i * 45} 38.5 40)"`)) + c(38, 40, 5, 'm')) + r(94, 38, 26, 18, 6, 'm2') + c(107, 98, 48, 'm') + cat({ area: v.area }, 107, 98, 0.1) + c(107, 98, 30, 'esc') + cat(v, 107, 98, 34) },
     n_prev_negativo_2: { cor: ['#0A1A33', '#125E8A', '#D6F3FF'], lay: 'd', larga: 1, cif: [40, 46, 58], gestos: ['cifrao:espreita', 'glance-right', 'cifrao:tic-tac'], anda: 'boia', // iceberg à vista: ainda dá para desviar
       tras: () => p('M92 92L104 40l14-16 12 22 10 6 12 40Z', 'm') + p('M104 40l14-16 12 22-12 10Z', 'neve'), frente: () => g('a-flutua', p('M4 74H76L66 98H16Z', 'vm') + r(2, 70, 78, 9, 4, 'm')) + onda(94, 6, 70, 280, 'l4', '--t:4.4s') + onda(106, 5, 90, 270, 'l5', '--t:3.2s') },
+    n_repetida_2: { cor: ['#111B3F', '#3F51B5', '#C5CEFF'], lay: 'e', forma: 'moeda', cif: [124, 118, 66], gestos: ['moeda-quica', 'glance-left', 'opa'], // dois cartões iguais, um em cima do outro
+      tras: (v, x) => chao(160) + r(10, 34, 108, 70, 13, 'claro') + g('a-vira', r(24, 52, 108, 70, 13, 'm') + r(24, 66, 108, 11, 0, 'esc') + tx(x.valor || '', 78, 108, 20, 92, 'tx tv'), D(.6)) },
+    n_sincero_2: { cor: ['#1B0B33', '#6D28D9', '#E4CCFF'], lay: 'd', cif: [85, 104, 92], gestos: ['passinho', 'cifrao:brinda', 'wink'], // noite de humor: ele no palco, debaixo do refletor
+      tras: () => p('M70 -8L22 156H148L100 -8Z', 'facho') + r(26, 148, 118, 16, 8, 'm') + p('M136 72V148', 'haste') + c(136, 64, 10, 'esc') },
     n_assinatura_2: { cor: ['#1E1033', '#7A1FA2', '#FFA5C3'], lay: 'e', cif: [142, 128, 52], gestos: ['glance-left', 'opa', 'mimado'], // a TV mostra o preço novo
       tras: (v, x) => chao(162) + p('M52 6L74 30L98 4', 'haste') + r(10, 28, 136, 98, 20, 'm') + r(20, 38, 116, 78, 13, 'esc') + tx(x.antes || '', 78, 60, 15, 90, 'tx risca') + g('a-vira', tx(x.valor || '', 78, 92, 27, 104, 'tx'), D(.7)) + p('M36 126l-8 22M120 126l8 22', 'haste') },
     /* lembretes */

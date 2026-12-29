@@ -204,6 +204,15 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
     const pa = base(); pa.lancamentos = [6, 7, 8].map((mm) => L(mm, 5, 39.9, 'Netflix')).concat([L(9, 5, 44.9, 'Netflix')]);
     const as = acha(pa, 12, 'n_assinatura'); ok(as && as.vars.antes === 39.9 && Math.abs(as.vars.porAno - 60) < 0.01, 'assinatura mais cara: valor antigo, novo e diferença no ano');
     pa.lancamentos[3].valor = 39.9; ok(!acha(pa, 12, 'n_assinatura'), 'assinatura com o mesmo valor não avisa');
+    const pr = base(); pr.lancamentos = [L(9, 11, 89.9, 'Posto Ipiranga'), L(9, 12, 89.9, 'POSTO IPIRANGA 12/2')];
+    const rp = acha(pr, 12, 'n_repetida'); ok(rp && rp.vars.valor === 89.9 && /^rep:2026-10:/.test(rp.id), 'cobrança repetida: mesmo lugar e valor em até um dia');
+    ok(!acha(pr, 25, 'n_repetida'), 'cobrança repetida antiga (mais de 10 dias) não avisa');
+    pr.lancamentos[1].valor = 90; ok(!acha(pr, 12, 'n_repetida'), 'valores diferentes não são cobrança repetida');
+    pr.lancamentos = [L(9, 11, 8, 'Metro'), L(9, 11, 8, 'Metro')]; ok(!acha(pr, 12, 'n_repetida'), 'passagem barata duas vezes no dia não é cobrança repetida');
+    pr.lancamentos = [L(8, 3, 30, 'Padaria'), L(8, 3, 30, 'Padaria'), L(9, 11, 30, 'Padaria'), L(9, 11, 30, 'Padaria')]; ok(!acha(pr, 12, 'n_repetida'), 'quem compra sempre em dobro não é avisado');
+    const ps = base(); ps.lancamentos = [1, 3, 5, 8, 10].map((d, i) => Object.assign(L(9, d, i < 4 ? 100 : 300, 'x' + i), { area: i < 4 ? 'Mercado' : 'Delivery' }));
+    const sc = acha(ps, 20, 'n_sincero'); ok(sc && sc.vars.area === 'Mercado' && Math.abs(sc.vars.pct - 400 / 700) < 0.001, 'comentário sincero: a área que mais pesou e quanto dela');
+    ok(!acha(ps, 12, 'n_sincero'), 'comentário sincero só na segunda metade do mês');
     const pc = base(); ok(!acha(pc, 12, 'n_contas'), 'contas: quem nunca marca como paga não recebe o aviso');
     pc.despesas[0].baixas = { '2026-9': 1 }; pc.despesas.push({ id: 'd2', cat: 'fixa', area: 'Casa', nome: 'Luz', valores: new Array(12).fill(150) });
     const co = acha(pc, 12, 'n_contas'); ok(co && co.vars.qtd === 1 && co.vars.conta === 'Luz' && Math.abs(co.vars.valor - 150) < 0.01, 'contas: uma em aberto, com nome e valor');

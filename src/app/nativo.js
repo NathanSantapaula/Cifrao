@@ -79,23 +79,16 @@ async function nativoNota() {
   });
 }
 
-// lembrete de contas: dia 5 às 10h do mês atual (se ainda não passou) e dos 2 seguintes, sem valores (aparece na tela bloqueada)
+// avisos de hora marcada (avAgenda, lembretes.js): o aparelho guarda os próximos e mostra mesmo com o app fechado
 function nativoLembretes() {
-  const P = nativoPl(); if (!P || !S.plans || !S.profile) return;
-  if (S.profile.bvPronto || (S.profile.prefs.avisosNao && !basCf().push)) return; // no iPhone, esta chamada abre a permissão do sistema: quem pede é o cartão (bvPedidos)
-  const hoje = new Date(); const itens = [];
-  for (let k = 0; k < 3; k++) {
-    const d = new Date(hoje.getFullYear(), hoje.getMonth() + k, 5, 10, 0); if (d <= hoje) continue;
-    const ano = d.getFullYear(); const plan = S.plans[ano]; if (!plan) continue;
-    const ctx = E.ctxAno(S.plans, ano, S.profile.patrimonioInicial || 0, S.profile.patrimonioAno);
-    const n = E.contasMes({ ano, mes: d.getMonth(), despesas: plan.despesas, carry: ctx.carry }).itens.filter((x) => !x.pago).length;
-    if (n) itens.push({ id: `contas-${ano}-${d.getMonth()}`, quando: d.getTime(), titulo: 'Contas do mês', corpo: n === 1 ? 'Você tem 1 conta para pagar este mês.' : `Você tem ${n} contas para pagar este mês.` });
-  }
-  const j = JSON.stringify(itens); if (j === nativoLembUlt) return; nativoLembUlt = j;
-  P.lembretes({ itens: itens.map((i) => ({ ...i, titulo: trd(i.titulo), corpo: trd(i.corpo) })) }).catch(() => {});
+  const P = nativoPl(); if (!P || !S.plans || !S.profile || typeof avAgenda !== 'function') return;
+  if (S.profile.bvPronto) return; // no iPhone, esta chamada abre a permissão do sistema: quem pede é o cartão (bvPedidos)
+  const parado = S.profile.prefs.avisosNao && !basCf().push; if (parado && !nativoLembUlt) return; // nunca aceitou: não há o que tirar
+  const itens = parado ? [] : avAgenda(new Date()); const j = JSON.stringify(itens); if (j === nativoLembUlt) return; nativoLembUlt = j;
+  P.lembretes({ itens: itens.map((i) => ({ id: i.id, quando: i.quando, titulo: trd(i.titulo), corpo: trd(i.corpo) })) }).catch(() => {});
   // o iPhone não mostra o lembrete com o app aberto: nessa hora ele chega no alto do App
   clearTimeout(nativoLembT); const p = itens[0]; if (!p || !nativoIos() || p.quando - Date.now() > 864e5) return;
-  nativoLembT = setTimeout(() => { if (Date.now() - p.quando < 60e3 && !document.hidden && modoBasico() && S.screen === 'app') chegaAviso({ titulo: p.titulo, texto: p.corpo, grupo: 'lembrete', cena: 'agenda', ir: () => nativoAbrir('contas') }); }, p.quando - Date.now());
+  nativoLembT = setTimeout(() => { if (Date.now() - p.quando < 60e3 && !document.hidden && modoBasico() && S.screen === 'app') chegaAviso({ titulo: p.titulo, texto: p.corpo, grupo: 'lembrete', cena: 'agenda', ir: () => (p.ir === 'contas' ? nativoAbrir('contas') : basLimpar()) }); }, p.quando - Date.now());
 }
 
 // atalho do ícone, do painel rápido ou do widget: cifrao://abrir/<gasto|entrada|investir|assistente|inicio>

@@ -927,6 +927,14 @@
       if (agora > 0 && agora <= antes * 0.85 && antes - agora >= 100) push(`econ:${per}`, 'conquista', 'positivo', 'n_economia', { valor: antes - agora, mesAnt: MES_LONGO[m - 1], pct: 1 - agora / antes }, nav('Ver gastos', 'despesas', m));
     }
     if (doMes.length) { const parado = dia - Math.max(...doMes.map((x) => x.d.dia)); if (parado >= 5) push(`parado:${per}:${dia - parado}`, 'lembrete', 'info', 'n_sem_anotar', { parado }, nav('Anotar gastos', 'despesas', m)); }
+    { // cobrança repetida: mesmo lugar e mesmo valor em até um dia, nos últimos 10 dias; quem costuma comprar em dobro ali não é avisado
+      const g = {}; lancs.forEach((x) => { const k = nomeEstab(x.nome); if (k && x.v >= 10) (g[k + '|' + x.v.toFixed(2)] = g[k + '|' + x.v.toFixed(2)] || []).push(x); });
+      let rep = null; Object.keys(g).forEach((k) => { const L = g[k].sort((a, b) => a.d.mes - b.d.mes || a.d.dia - b.d.dia); const pares = L.filter((x, i) => i && x.d.mes === L[i - 1].d.mes && x.d.dia - L[i - 1].d.dia <= 1);
+        const u = pares[0]; if (pares.length === 1 && u.d.mes === m && u.d.dia <= dia && dia - u.d.dia <= 10 && (!rep || u.v > rep.v)) rep = u; });
+      if (rep) push(`rep:${per}:${norm(nomeEstab(rep.nome)).replace(/[^a-z0-9]+/g, '-')}-${rep.d.dia}`, 'orcamento', 'alerta', 'n_repetida', { nome: rep.nome, valor: rep.v, dia: rep.d.dia }, nav('Ver gastos', 'despesas', m)); }
+    if (dia >= 15 && doMes.length >= 5) { // comentário sincero: a área que mais pesou no que foi anotado (só para quem liga em Avisos e sons)
+      const a = {}; let t = 0; (plan.lancamentos || []).forEach((l) => { const d = parseDataISO(l.data), v = +l.valor || 0; if (!d || d.ano !== h.ano || d.mes !== m || d.dia > dia || !(v > 0)) return; const k = l.area || 'Outros'; a[k] = (a[k] || 0) + v; t += v; });
+      const k = Object.keys(a).sort((x, y) => a[y] - a[x])[0]; if (k && a[k] / t >= 0.3) push(`sincero:${per}`, 'lembrete', 'info', 'n_sincero', { area: k, pct: a[k] / t, valor: a[k] }, nav('Ver gastos', 'despesas', m)); }
     if (dia >= 10) { const cm = contasMes({ despesas: plan.despesas, carry: o.carry, ano: h.ano, mes: m }); const abertas = cm.itens.filter((x) => !x.pago);
       if (abertas.length && abertas.length < cm.itens.length) push(`contas:${per}`, 'lembrete', 'info', 'n_contas', { qtd: abertas.length, conta: abertas[0].nome, valor: cm.falta, f: cm.total > 0 ? cm.pago / cm.total : 0 }, nav('Ver contas', 'despesas', m)); } // só para quem marca as contas pagas
     if (m >= 3) { // assinatura mais cara: uma cobrança por mês, igual nos 3 meses anteriores e maior agora

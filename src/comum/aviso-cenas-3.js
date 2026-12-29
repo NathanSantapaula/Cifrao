@@ -2,7 +2,7 @@
    (o coração que acelera, a seta de paraquedas, a moeda que nasce do ovo, a estrela que falta no céu). */
 'use strict';
 (() => {
-  const { N, r, c, p, g, D, tx, moeda, cat, lim, onda, chao } = avCartao.kit;
+  const { N, r, c, p, g, D, tx, moeda, cat, arco, lim, onda, chao } = avCartao.kit;
   const est = (x, y, q, k, e) => p('M' + Array.from({ length: 10 }, (_, i) => { const z = i % 2 ? q * .46 : q, a = i * .6283; return `${(x + z * Math.sin(a)).toFixed(1)} ${(y - z * Math.cos(a)).toFixed(1)}`; }).join('L') + 'Z', k, e);
   const M = {
     /* orçamento */
@@ -26,6 +26,10 @@
       tras: (v) => r(-24, 100, 200, 30, 0, 'm2') + N(5, (i) => `<rect x="${44 + i * 17}" y="58" width="9" height="42" rx="3" class="m a-domino" ${D(.6 + i * .22, 4)}/>`) + r(128, 52, 40, 48, 10, 'vm') + cat(v, 145, 76, 26) },
     n_prev_negativo_3: { cor: ['#0D1B3E', '#3A6EA5', '#FFE0D0'], lay: 'e', forma: 'seta', cif: [85, 116, 66], gestos: ['seta-paraquedas', 'seta:balanco', 'seta:flerta'], anda: 'plana', // está caindo, mas de paraquedas dá para pousar bem
       tras: () => N(3, (i) => p(`M${16 + i * 58} ${150 - i * 34}v-26`, 'vel a-sobe2', D(i * .4, 1.700))) + g('a-plana', p('M22 58L78 104M148 58L92 104M62 60L82 100M108 60L88 100', 'fio') + p('M14 60C14 22 46 4 85 4s71 18 71 56q-12-10-23.700 0-12-10-23.700 0-12-10-23.700 0-12-10-23.700 0-12-10-23.700 0-12-10-23.500 0Z', 'vm') + p('M61.400 60C61.400 28 70 8 85 4c15 4 23.600 24 23.600 56q-12-10-23.700 0-12-10-23.500 0Z', 'm')) },
+    n_repetida_3: { cor: ['#3A1402', '#C2410C', '#FFD0A8'], lay: 'd', forma: 'balao', cif: [92, 122, 74], gestos: ['balao-conversa', 'balao:espreita', 'balao-plim'], // duas moedas iguais lado a lado
+      tras: () => chao(162) + moeda(48, 46, 30, 'a-pend') + moeda(122, 46, 30, 'a-vira', D(.6)) + p('M80 40h10M80 52h10', 'haste') },
+    n_sincero_3: { cor: ['#052E2B', '#0D9488', '#B8FFF1'], lay: 'e', cif: [112, 116, 82], gestos: ['espreita', 'opa', 'cifrao:balanco'], // a fatia maior da pizza é a dela
+      tras: (v) => chao(162) + c(66, 70, 52, 'claro') + p(`${arco(66, 70, 52, 0, lim(v.pct || .5, .06, .98))}L66 70Z`, 'm a-vira', D(.5)) },
     n_assinatura_3: { cor: ['#1C1917', '#57534E', '#FFC48A'], lay: 'd', forma: 'seta', cif: [85, 104, 78], gestos: ['seta-escada', 'seta:pulso', 'seta-grafico'], anda: 'topo', // o preço pegou o elevador
       tras: (v, x) => r(20, -4, 130, 176, 14, 'm') + r(34, 40, 102, 130, 8, 'esc') + p('M85 40V170', 'fio') + r(34, 8, 102, 24, 9, 'esc') + g('a-vira', tx(`▲ ${x.valor || ''}`, 85, 26, 16, 94, 'tx tam'), D(.6)) },
     /* recados da Assessoria */

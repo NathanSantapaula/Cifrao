@@ -77,7 +77,7 @@ function basPerfil() {
 
   // a lista curta (26/12/2026): só o nome e, à direita, o valor de agora. O que é do mesmo assunto mora na tela de dentro
   const L = (attrs, icone, nome, val) => pfLi(attrs, icone, nome, '', val ? `${/^</.test(val) ? val : `<span class="pp-val">${val}</span>`}${PF_CHEV}` : null);
-  const T = travaCfg(), ped = pendente(), nAv = c.push && !avisosNega() ? Object.values(c.avisos).filter(Boolean).length : 0;
+  const T = travaCfg(), ped = pendente(), nAv = c.push && !avisosNega() ? avLigados().length : 0;
   const listas = [
     [L(basIr('perfil'), PF_IC.user, 'Dados pessoais'), L(basIr('perfil-inv'), PF_IC.perfil, 'Perfil de investidor', pi ? esc(pi.nome) : '<span class="pp-val pp-dest">Descobrir</span>'),
       temRecurso('familia') || planoAtual() !== 'completo' ? L(basIr('familia'), PF_IC.familia, 'Família', fam ? `<span class="fam-pf-avs">${fam.slice(0, 3).map((m) => famAv(m, 'mini')).join('')}</span>` : '') : '',
@@ -474,6 +474,8 @@ function pfAcao(a, el) {
   const ds = el.dataset;
   switch (a) {
     case 'pf-beta': S.profile.prefs.beta = !S.profile.prefs.beta; touch('profile'); basSom('toque'); render(); toast(S.profile.prefs.beta ? 'Recursos beta ligados. Eles aparecem com o selo Beta.' : 'Recursos beta desligados.'); return true;
+    case 'pf-av-hora': avCf().hora = ds.v; touch('profile'); basSom('toque'); avTroca('dia', true); return true;
+    case 'pf-av-dia': avCf().contasDia = +ds.v; touch('profile'); basSom('toque'); avTroca('contas', true); return true;
     case 'pf-insta': pfAbrirUrl(`https://www.instagram.com/${pfInsta()}/`); return true;
     case 'pf-ac-sai': acSai(ds.id, el); return true; case 'pf-ac-todos': acSai('', el); return true;
     case 'pf-trava': pfTravaEscolher(ds.v); return true;

@@ -15,7 +15,7 @@ const NOTIF_TIT = {
   n_resumo_sobra: '{MesAnt} fechou no azul', n_resumo_deficit: '{MesAnt} fechou no vermelho',
   n_aporte: 'Lembrete de aporte', n_aporte_meta: 'Lembrete de aporte', n_aporte_sobra: 'Sobra pronta para investir', n_aporte_falta: 'Falta pouco para a meta de aporte',
   n_meta_batida: 'Meta de aporte batida', n_proventos: 'Proventos de {mes}',
-  n_economia: '{oi}você está gastando menos', n_contas: '{contas} para pagar em {mes}', n_sem_anotar: '{oi}faltou anotar alguma coisa?', n_assinatura: '{nome} ficou mais caro',
+  n_economia: '{oi}você está gastando menos', n_contas: '{contas} para pagar em {mes}', n_sem_anotar: '{oi}faltou anotar alguma coisa?', n_assinatura: '{nome} ficou mais caro', n_repetida: '{nome} cobrou duas vezes?', n_sincero: '{oi}vou ser sincero sobre {mes}',
   n_patr_marco: '{oi}você passou de {valor}', n_sonho_marco: '{sonho}: já são {pct}', n_sonho_ok: '{sonho} está ao seu alcance',
   n_cart_sem_alvo: 'Defina o alvo da sua carteira', n_cart_alvo: 'Alvos da carteira somam {soma}', n_cart_abaixo: 'Oportunidade em {ativo}', n_cart_abaixo_sug: 'Oportunidade em {ativo}', n_cart_acima: '{ativo} acima do alvo',
 };
@@ -25,6 +25,8 @@ const NOTIF_VOZ = {
     n_contas: 'Ainda {faltaPl} {valor} em contas de {mes}. A maior é {conta}.',
     n_sem_anotar: 'O último gasto anotado foi há {parado} dias. Leva um minuto para deixar {mes} em dia.',
     n_assinatura: 'A cobrança passou de {antes} para {valor}. No ano, são {porAno} a mais. Ainda vale a pena?',
+    n_repetida: 'Há duas compras iguais de {valor}, com até um dia de diferença. Vale conferir no extrato se uma delas foi engano.',
+    n_sincero: '{area} ficou com {pct} do que você gastou até aqui: {valor}. Se fosse funcionário, já merecia um crachá.',
     n_patr_marco: 'O seu patrimônio passou dessa marca em {mes}. É o resultado da sua constância.',
     n_sonho_marco: 'Faltam {falta} para chegar lá. Cada aporte encurta o caminho.', n_sonho_ok: 'O valor que você definiu já foi alcançado. Hora de planejar o próximo passo.',
     n_comecar: 'Importe o extrato do banco ou cadastre suas rendas. A partir daí eu acompanho orçamento, aportes e carteira e aviso você por aqui.',
@@ -58,7 +60,7 @@ const NOTIF_VOZ = {
     n_cart_acima: '{ativo} está {pp} acima do alvo. Sem vender nada: direcione os próximos aportes para os demais ativos.',
   },
   direto: {
-    n_economia: '{valor} a menos que no mesmo dia de {mesAnt}.', n_contas: '{valor} em aberto. A maior é {conta}.', n_sem_anotar: 'Último gasto anotado há {parado} dias.',
+    n_economia: '{valor} a menos que no mesmo dia de {mesAnt}.', n_contas: '{valor} em aberto. A maior é {conta}.', n_sem_anotar: 'Último gasto anotado há {parado} dias.', n_repetida: 'Duas de {valor} em até um dia. Confira.', n_sincero: '{area} levou {pct} do mês. Quase virou sócio.',
     n_assinatura: 'De {antes} para {valor}. No ano, {porAno} a mais.', n_patr_marco: 'Marca alcançada em {mes}.', n_sonho_marco: 'Faltam {falta}.', n_sonho_ok: 'Valor alcançado.',
     n_comecar: 'Importe o extrato ou cadastre rendas. O resto eu acompanho.',
     n_lim_passou: '{area}: {valor} acima do limite de {limite}.',
@@ -95,6 +97,8 @@ const NOTIF_VOZ = {
     n_contas: 'Ainda {faltaPl} {valor} em contas de {mes}. A maior é {conta}. Quando pagar, é só marcar aqui.',
     n_sem_anotar: 'Faz {parado} dias que você não anota nenhum gasto. Vamos colocar {mes} em dia juntos?',
     n_assinatura: 'A cobrança subiu de {antes} para {valor}. No ano, são {porAno} a mais. Você ainda usa bastante?',
+    n_repetida: 'Encontrei duas compras iguais de {valor}, quase juntas. Pode ser só coincidência, mas dá uma olhada?',
+    n_sincero: 'Com carinho: {area} levou {pct} do que você gastou, {valor}. Se fez você feliz, tudo bem. Só não deixa virar aluguel.',
     n_patr_marco: 'Seu patrimônio passou dessa marca em {mes}. Que orgulho de ver você chegar até aqui!',
     n_sonho_marco: 'Faltam só {falta}. Olha o quanto você já caminhou!', n_sonho_ok: 'Você juntou o valor que queria. Que conquista! Bora realizar?',
     n_comecar: 'Vamos começar? Importe o extrato ou cadastre suas rendas e, daqui em diante, eu fico de olho em tudo para você.',
@@ -133,7 +137,7 @@ Object.keys(NOTIF_VOZ).forEach((t) => { if (VOZ[t]) Object.assign(VOZ[t], NOTIF_
 // no bloco do aviso cabem duas linhas curtas: sem repetir o título (o que falta aqui usa a voz direta)
 const NOTIF_CURTO = {
   n_orc_estouro: 'Passou {valor}. Dá para segurar até o fim do mês.', n_orc_90: 'Restam {restante}, e {prazo}.', n_orc_ritmo: 'Nesse ritmo, passa {excesso}. O ideal é {porDia} por dia.', n_orc_75: 'Restam {restante}, e {prazo}.', n_orc_definir: 'Com um limite, eu aviso antes de estourar.',
-  n_area_alta: 'Foram {valor}, {pct} acima da média.', n_lim_passou: 'Foram {valor} além dos {limite}.', n_lim_perto: '{pct} usado. Restam {restante}.', n_lim_ritmo: 'Nesse ritmo, os {limite} acabam no dia {dia}.', n_prev_negativo: 'Nesse ritmo, faltariam {valor}.', n_assinatura: 'No ano, são {porAno} a mais.',
+  n_area_alta: 'Foram {valor}, {pct} acima da média.', n_lim_passou: 'Foram {valor} além dos {limite}.', n_lim_perto: '{pct} usado. Restam {restante}.', n_lim_ritmo: 'Nesse ritmo, os {limite} acabam no dia {dia}.', n_prev_negativo: 'Nesse ritmo, faltariam {valor}.', n_assinatura: 'No ano, são {porAno} a mais.', n_repetida: 'Duas de {valor} em até um dia. Vale conferir.', n_sincero: '{area} levou {pct}. Quase virou sócio.',
   n_entradas_falta: 'Nada entrou em {mes} ainda. Já recebeu?', n_entradas_conferir: 'São {valor}. Bate com o banco?', n_extrato: 'Eu separo tudo por categoria.', n_fechamento: 'Restam {restante}, cerca de {porDia} por dia.', n_fechamento_livre: '{Prazo}. Os gastos somam {valor}.',
   n_resumo_sobra: 'Sobraram {valor}. Qual vai ser o destino?', n_resumo_deficit: 'Faltaram {valor}. Vamos ajustar o próximo.', n_aporte: '{mes} ainda está sem aporte.', n_aporte_meta: 'A meta é {meta}, e {mes} ainda está sem aporte.', n_aporte_sobra: '{sobra} de {mesAnt} podem trabalhar por você.',
   n_meta_batida: 'Você investiu {valor} em {mes}.', n_proventos: 'Seus investimentos pagaram {valor}.', n_economia: '{valor} a menos que no mesmo dia de {mesAnt}.', n_contas: '{valor} em aberto. A maior é {conta}.', n_patr_marco: 'Marca alcançada em {mes}.', n_sonho_marco: 'Faltam {falta} para chegar lá.', n_sonho_ok: 'O valor está completo. Bora realizar?',
@@ -198,11 +202,14 @@ function notifVars(v) {
 const preencher = (t, vars) => String(t || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] != null ? vars[k] : ''));
 
 // Gera a lista atual (chamada a cada renderização: os avisos acompanham os dados em tempo real)
+// de qual chave de Avisos e sons é cada aviso (pelo começo do id); fora daqui (primeiros passos, registrar entradas, extrato) sempre aparece
+const AV_DE = { orc: 'limite', orcdef: 'limite', area: 'limite', lim: 'limite', limprev: 'limite', prev: 'limite', contas: 'contas', rep: 'repetida', assin: 'assin', resumo: 'resumo', 'lem:fech': 'resumo', sincero: 'sincero', prov: 'prov', meta: 'conq', econ: 'conq', patr: 'conq', sonho: 'conq', cart: 'carteira', 'lem:ap': 'carteira', 'lem:apfalta': 'carteira' };
+const avisoQuer = (id) => { const p = String(id).split(':'), k = AV_DE[`${p[0]}:${p[1]}`] || AV_DE[p[0]]; return !k || typeof basCf !== 'function' || !!basCf().avisos[k]; };
 function notifLista() {
   if (S.screen !== 'app' || !S.profile) return [];
   const ctx = notifContexto(); if (!ctx) return [];
   const st = notifEstado(); const abas = navItems().map((i) => i[0]);
-  return E.notificacoes(ctx).filter((n) => !st.ocultas[n.id]).map((n) => {
+  return E.notificacoes(ctx).filter((n) => !st.ocultas[n.id] && avisoQuer(n.id)).map((n) => {
     const vars = notifVars(n.vars);
     const cta = n.cta && (n.cta.acao !== 'nav' || abas.includes(n.cta.view)) ? n.cta : null;
     return Object.assign({}, n, { lida: !!st.lidas[n.id], titulo: preencher(NOTIF_TIT[n.chave], vars).replace(/^./, (c) => c.toUpperCase()), texto: voz(n.chave, vars), curto: preencher(NOTIF_CURTO[n.chave] || NOTIF_VOZ.direto[n.chave], vars).replace(/^./, (c) => c.toUpperCase()), cta, ano: ctx.hoje.getFullYear() });

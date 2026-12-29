@@ -3460,8 +3460,8 @@ button.bas-cf-li { cursor: pointer; } button.bas-cf-li:active { opacity: .7; }
 /* Idioma */
 .bas-cf-li.off .bas-cf-nm { opacity: .5; }
 /* Notificações: a prévia de um aviso */
-.bas-nt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.35; color: rgba(255, 255, 255, .88); }
-.bas-nt-tx b { display: flex; justify-content: space-between; font-size: 15px; color: #fff; } .bas-nt-tx b small { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, .55); }
+
+
 /* Privacidade e Segurança */
 .bas-sg-hero { display: flex; align-items: center; gap: 14px; padding: 18px; }
 .bas-sg-ic { flex: none; width: 54px; height: 54px; border-radius: 17px; display: grid; place-items: center; background: linear-gradient(160deg, rgba(255, 255, 255, .3), rgba(255, 255, 255, .1)); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .4), 0 0 24px color-mix(in srgb, var(--bas-luz-1, rgb(140, 200, 255)) 35%, transparent); }
@@ -3521,31 +3521,28 @@ html[data-topo="tema"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas
 html[data-topo="tema"][data-theme="light"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-azul-1: #D6DBE7; --bas-azul-2: #E3E7EF; --bas-azul-3: #EEF0F5; }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) { color: var(--ink); --lg-bg: rgba(20, 30, 60, .06); --lg-bg-on: rgba(20, 30, 60, .12); --lg-aro: rgba(20, 30, 60, .14); --lg-aro-b: rgba(20, 30, 60, .05); --lg-txt: var(--ink); }
 /* Notificações v2: tela de bloqueio com a hora e os avisos empilhados, com o ícone do app */
-.bas-nt-ls { position: relative; margin: 18px 0 44px; padding: 20px 12px 12px; border-radius: 30px; overflow: hidden; text-align: center; color: #fff;
-  background: radial-gradient(120% 70% at 50% 0%, color-mix(in srgb, var(--bas-luz-1, rgb(150, 190, 255)) 35%, transparent), transparent 62%), linear-gradient(180deg, rgba(10, 16, 70, .5), rgba(4, 7, 30, .78));
-  box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .26), inset 0 1px 0 rgba(255, 255, 255, .2), 0 24px 48px -26px rgba(0, 0, 40, .9); }
-.bas-nt-hora { display: block; font-size: 54px; font-weight: 700; letter-spacing: -.03em; line-height: 1; background: linear-gradient(180deg, #FFFFFF, #C6D4FF); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.bas-nt-dia { display: block; margin: 6px 0 16px; font-size: 14px; font-weight: 600; color: rgba(255, 255, 255, .78); } .bas-nt-dia::first-letter { text-transform: uppercase; }
-.bas-nt-pilha { display: grid; gap: 8px; text-align: left; }
-.bas-nt-n, .bas-nt-zz { display: flex; align-items: flex-start; gap: 12px; padding: 12px; border-radius: 20px; background: rgba(255, 255, 255, .15); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .24);
-  -webkit-backdrop-filter: blur(20px) saturate(1.6); backdrop-filter: blur(20px) saturate(1.6); animation: bas-nt-in 560ms cubic-bezier(.2, .9, .2, 1) both; animation-delay: calc(var(--i, 0) * 90ms); }
-.bas-nt-n[style*="--i:1"] { opacity: .92; } .bas-nt-n[style*="--i:2"] { opacity: .82; }
-@keyframes bas-nt-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
-.bas-nt-ico { flex: none; width: 40px; height: 40px; border-radius: 11px; box-shadow: 0 6px 12px -6px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .2); }
-.bas-nt-ls .bas-nt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; font-size: 13.5px; line-height: 1.35; color: rgba(255, 255, 255, .82); }
-.bas-nt-ls .bas-nt-tx b { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: rgba(255, 255, 255, .7); }
-.bas-nt-ls .bas-nt-tx b small { font-size: 12px; font-weight: 500; color: rgba(255, 255, 255, .5); }
-.bas-nt-ls .bas-nt-tx em { font-style: normal; font-size: 15px; font-weight: 700; color: #fff; }
+
+
+
+
+
+
+
+
+
+
+
+
 /* como uma tela de bloqueio de verdade: o fundo é sempre o papel de parede azul da marca (não segue a cor do topo) e os avisos são vidro do iOS: escuro com letra branca no tema escuro, claro com letra preta no claro; o :not(#_) só vence a regra do topo na cor do tema, que pinta todo texto do topo */
-html[data-theme] body .bas-nt-ls:not(#_) { background: radial-gradient(120% 70% at 50% 0%, rgba(120, 150, 255, .45), transparent 62%), linear-gradient(180deg, #1c3cf0, #0b1a8f 55%, #050a36); }
-html[data-theme] body .bas-nt-ls:not(#_) :is(.bas-nt-dia) { color: rgba(255, 255, 255, .9) !important; } html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-hora { background: linear-gradient(180deg, #FFFFFF, #D7E0FF); -webkit-background-clip: text; background-clip: text; color: transparent !important; }
-html[data-theme] body .bas-nt-ls:not(#_) :is(.bas-nt-n, .bas-nt-zz) { background: rgba(22, 24, 40, .52); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .16); }
-html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx :is(b, em) { color: #fff !important; } html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx > span { color: rgba(255, 255, 255, .86) !important; } html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx b small { color: rgba(255, 255, 255, .6) !important; }
-html[data-theme="light"] body .bas-nt-ls:not(#_) :is(.bas-nt-n, .bas-nt-zz) { background: rgba(246, 247, 252, .84); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .6), 0 6px 16px -10px rgba(0, 0, 30, .5); }
-html[data-theme="light"] body .bas-nt-ls:not(#_) .bas-nt-tx :is(b, em) { color: #0B0C10 !important; } html[data-theme="light"] body .bas-nt-ls:not(#_) .bas-nt-tx > span { color: rgba(11, 12, 16, .78) !important; } html[data-theme="light"] body .bas-nt-ls:not(#_) .bas-nt-tx b small { color: rgba(11, 12, 16, .5) !important; }
-html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx b { font-weight: 600; } .bas-nt-n[style*="--i:1"], .bas-nt-n[style*="--i:2"] { opacity: 1; }
-.bas-nt-zz .bas-nt-tx b { font-size: 15px; color: #fff; } .bas-nt-ls.off .bas-nt-ico { filter: grayscale(1) brightness(.85); }
-@media (prefers-reduced-motion: reduce) { .bas-nt-n, .bas-nt-zz { animation: none; } .bas-ap-th { transition: none; } }
+
+
+
+
+
+
+
+
+@media (prefers-reduced-motion: reduce) { .bas-ap-th { transition: none; } }
 .bas-ap-op.bas-ap-topo { grid-template-columns: repeat(2, 1fr); } .bas-ap-topo .bas-ap-tp { height: 78px; }
 /* topo na cor do tema, no claro: o texto branco do topo passa ao escuro do tema (menos onde há fundo escuro próprio) */
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(b, strong, small, span, p, em, h1, h2, h3, header, label):not(.bas-ev-pct, .bas-ev-pct *, .bas-ap-pb, .bas-pv2-g small, .bas-rl-seg [aria-pressed="true"], .bas-rl-seg [aria-pressed="true"] *, .bas-pf-av, .bas-pf-av *) { color: var(--ink) !important; }

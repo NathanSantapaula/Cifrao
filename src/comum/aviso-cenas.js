@@ -46,6 +46,10 @@ const avCartao = (() => {
       frente: () => g('a-abre', p('M17 72C20 36 48 16 85 16S150 36 153 72q-11-11-22.700 0q-11-11-22.700 0q-11-11-22.700 0q-11-11-22.700 0q-11-11-22.700 0q-11-11-22.500 0Z', 'az') + p('M62 68C62 40 72 22 85 16M108 68C108 40 98 22 85 16', 'costura') + p('M34 46q12-18 32-22', 'luz')) + c(85, 14, 4, 'm') },
     n_assinatura: { cor: ['#5B1A12', '#C2412D', '#FFB4A2'], lay: 'd', forma: 'mais', cif: [128, 134, 62], gestos: ['mais-quica', 'mais-elastico', 'mais-ioio'], // a etiqueta trocou de preço
       tras: (v, x) => g('a-pend', p('M78 -10V30', 'fio') + p('M22 60L66 24q12-8 24 0l44 36q8 7 8 17v46q0 14-14 14H28q-14 0-14-14V77q0-10 8-17Z', 'm') + c(78, 42, 7, 'esc') + tx(x.antes || '', 78, 80, 17, 100, 'tx te risca') + g('a-vira', tx(x.valor || '', 78, 112, 28, 112, 'tx tv'), D(.7))) },
+    n_repetida: { cor: ['#3B0A2A', '#A21C5B', '#FFB3D1'], lay: 'd', cif: [130, 136, 60], gestos: ['opa', 'espreita', 'glance-left'], // o mesmo recibo caiu duas vezes
+      tras: (v, x) => chao(160) + r(20, 22, 84, 112, 12, 'claro') + g('a-vira', r(44, 38, 88, 108, 12, 'm') + r(56, 54, 44, 7, 3, 'esc') + r(56, 68, 60, 7, 3, 'esc') + tx(x.valor || '', 88, 112, 22, 76, 'tx tv') + p('M56 126H120', 'costura'), D(.6)) },
+    n_sincero: { cor: ['#0B1A4F', '#2F50FF', '#BFD0FF'], lay: 'd', cif: [62, 118, 92], gestos: ['cifrao:brinda', 'wink', 'aceno'], // ele fala sem rodeios: o balão traz a fatia
+      tras: (v, x) => chao(162) + g('a-pend', p('M74 14h74q14 0 14 14v36q0 14-14 14H108l-18 18 4-18H74q-14 0-14-14V28q0-14 14-14Z', 'm') + tx(x.pct || '%', 111, 57, 30, 84, 'tx tv')) },
     /* lembretes */
     n_comecar: { cor: ['#050A36', '#1428F5', '#A9C4FF'], lay: 'd', cif: [92, 108, 88], gestos: ['cumprimenta', 'cifrao:desfila', 'toca-aqui'], anda: 'chega', // abre a porta e chega acenando
       tras: () => p('M44 150V34q0-20 20-20h48q20 0 20 20V150Z', 'm') + p('M52 150V38q0-16 16-16h40q16 0 16 16V150Z', 'claro') + p('M52 150L6 172H176L124 150Z', 'facho') + g('a-porta', p('M52 150V38q0-16 16-16h40q16 0 16 16V150Z', 'az2') + c(114, 92, 4, 'o')) },
