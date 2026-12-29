@@ -549,7 +549,7 @@ function moCena(bx, naFrente) {
   return { vai: (i) => { if (!bvQuieto() && fu < 0 && G.frente() !== i) G.vai(i); }, funde: (fim) => { if (bvQuieto()) return fim(); fu = 0; naFrente(1); setTimeout(fim, 1150); } };
 }
 function moFolha(c) {
-  document.querySelector('.bas-sx')?.remove(); const w = document.createElement('div'), de = moAtual(), c0 = de ? de.c : 'BRL', volta = c === 'BRL', nm = moNome(c, true), num = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }); w.className = 'bas-sx mo-f';
+  document.querySelector('.bas-sx')?.remove(); const w = document.createElement('div'), de = moAtual(), c0 = de ? de.c : 'BRL', volta = c === 'BRL', nm = moNome(c, true), num = { format: (v) => v.toLocaleString('pt-BR', v < .1 ? { maximumSignificantDigits: 5 } : { minimumFractionDigits: 2, maximumFractionDigits: 4 }) }; w.className = 'bas-sx mo-f';
   const ex = (() => { const m = defaultMes(S.year), C = S.C || {}; return (+((C.patrimonio || [])[m]) || +((C.rendas || [])[m]) || 1000); })(); // um valor da própria pessoa como exemplo
   const di = (v, x) => { try { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: x, minimumFractionDigits: 0, maximumFractionDigits: v < 100 ? 2 : 0 }).format(v); } catch (e) { return `${x} ${v}`; } }, olho = oculto(), V = olho ? 1000 : ex;
   w.innerHTML = `<div class="bas-sx-f" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mo-t"><i class="bas-sx-alca" aria-hidden="true"></i><div class="bas-sx-c"><div class="mo-c viva" aria-hidden="true"><canvas></canvas>${discoVidro(null, moBand(c0))}${discoVidro(null, moBand(c))}</div><div class="mo-v" aria-hidden="true" translate="no"><span></span></div><p id="mo-t">Mudar para ${esc(nm)}</p>

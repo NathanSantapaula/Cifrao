@@ -56,10 +56,11 @@ Deno.serve(async (req) => {
     await Promise.all(faltam.map(async (t) => { const v = bp[t] ?? (await yahoo(t)); if (v != null) { C[t] = { valor: v, em }; novos.push({ chave: t, valor: v, em }); } }));
     const poe = (k: string, valor: number) => { C[k] = { valor, em }; novos.push({ chave: k, valor, em }); };
     await Promise.all([
-      ...moedas.filter((m) => velho('_m' + m, 3600e3)).map(async (m) => { const r = await indice(m + 'BRL=X'); if (r) poe('_m' + m, r[0]); }),
       ...([['_cdi', 4389], ['_ipca', 13522]] as [string, number][]).filter(([k]) => velho(k, H3) || (k === '_ipca' && !C._ipcam)).map(async ([k, s]) => { const r = await sgs(s); if (r) { poe(k, r[0]); if (k === '_ipca') poe('_ipcam', r[1]); } }),
       ...([['_usd', 'USDBRL=X'], ['_ibov', '^BVSP']] as [string, string][]).filter(([k]) => velho(k, M5)).map(async ([k, s]) => { const r = await indice(s); if (r) { poe(k, r[0]); poe(k + '0', r[1]); poe(k + 't', r[2]); } }),
     ]);
+    // moedas: pelo dólar (USDJPY e USDBRL), que cobre as que não têm par com o real e tem mais casas nas de valor pequeno
+    if (C._usd) await Promise.all(moedas.filter((m) => velho('_m' + m, 3600e3)).map(async (m) => { if (m === 'USD') return poe('_mUSD', C._usd.valor); const r = await indice(`USD${m}=X`); if (r) poe('_m' + m, C._usd.valor / r[0]); }));
     const par = (k: string) => (C[k] && C[k + '0'] && C[k + 't'] ? { v: C[k].valor, ant: C[k + '0'].valor, t: C[k + 't'].valor } : null);
     if (novos.length) await admin.from('cotacoes_cache').upsert(novos, { onConflict: 'chave' });
     const precos: Record<string, { preco: number; em: string }> = {}; for (const t of tickers) if (C[t]) precos[t] = { preco: C[t].valor, em: C[t].em };
