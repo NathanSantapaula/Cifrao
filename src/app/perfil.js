@@ -88,7 +88,7 @@ function basPerfil() {
     [L(basIr('pf-plano'), PF_IC.coroa, 'Plano', ped ? '<span class="pp-val pp-dest">Falta concluir</span>' : esc(tgAtivo() ? `Teste até ${tgAte()}` : nomePlano(planoAtual()))),
       L(basIr('pf-seg'), PF_IC.escudo, 'Segurança', T.modo === 'off' ? '' : esc(travaNome())), L(basIr('pf-backup'), PF_IC.baixar, 'Backup'), L('data-act="pf-doc" data-v="termos"', PF_IC.termos, 'Termos e privacidade')],
     [S.isAdmin && Store.mode === 'cloud' ? L(basIr('clientes'), PF_IC.familia, 'Clientes', (S.rcd || []).length ? `<span class="pp-val pp-dest">${S.rcd.length} esperando</span>` : '') : '',
-      L(basIr('novidades'), PF_IC.novidades, 'Novidades'), L(basIr('pf-indicar'), PF_IC.presente, pfParceiroOn() ? 'Indicar e ser parceiro' : 'Indicar'), avalPl() && avalLoja() ? L('data-act="pf-avaliar"', icn('estrela'), 'Avaliar na loja') : '']
+      L(basIr('novidades'), PF_IC.novidades, 'Novidades'), L(basIr('pf-indicar'), PF_IC.presente, pfParceiroOn() ? 'Indicar e ser parceiro' : 'Indicar'), avalPl() && avalLoja() ? L('data-act="pf-avaliar"', icn('estrela'), 'Avaliar na loja') : '', pfSegueLi()]
   ].map((x, i) => pfG(['Conta', 'Preferências', 'Assinatura e segurança', 'Sobre o app'][i], x)).join('');
   const pe = `<div class="pp-sai"><button type="button" data-act="bas-sair">Sair</button><button type="button" class="x" data-act="bas-excluir-conta">Excluir conta</button></div>
     <div class="pp-beta"><small>Versão ${esc(pfVersao())}</small><span>Recursos beta</span>${basCfSw('pf-beta', !!p.prefs.beta, 'Recursos beta')}</div>`;
@@ -254,6 +254,9 @@ function basTela2fa() { return pfDet('Verificação em duas etapas', `${Store.mo
 /* ---------- 3. assinatura ---------- */
 // as telas Plano e Cancelar ficam em juntos.js
 const PF_MOTIVOS = ['Está caro para mim', 'Não uso o bastante', 'Faltou algo que eu precisava', 'Achei difícil de usar', 'Vou usar outro app', 'Outro motivo'];
+// Siga o Cifrão no Instagram: a última linha do Perfil (CFG.instagram; vazio não aparece). No celular o endereço abre o app do Instagram
+const pfInsta = () => String(CFG.instagram || '').replace(/[^\w.]/g, '');
+const pfSegueLi = () => (pfInsta() ? `<li><button type="button" class="pp-li pp-sg" data-act="pf-insta"><span class="pp-nm"><b>Siga o ${esc(CFG.marca || 'Cifrão')}</b><small translate="no">@${pfInsta()}</small></span><svg viewBox="0 0 44 44" aria-hidden="true"><defs><radialGradient id="pf-ig" cx=".28" cy="1.05" r="1.15"><stop offset="0" stop-color="#FFD776"/><stop offset=".26" stop-color="#FA8E37"/><stop offset=".52" stop-color="#E1306C"/><stop offset=".78" stop-color="#A02EB8"/><stop offset="1" stop-color="#5B51D8"/></radialGradient></defs><rect width="44" height="44" rx="12" fill="url(#pf-ig)"/><rect x="11" y="11" width="22" height="22" rx="7" fill="none" stroke="#fff" stroke-width="2.7"/><circle cx="22" cy="22" r="5.2" fill="none" stroke="#fff" stroke-width="2.7"/><circle cx="28.6" cy="15.4" r="1.7" fill="#fff"/></svg></button></li>` : '');
 function pfAbrirUrl(url) { const B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (B && B.open) B.open({ url }).catch(() => window.open(url, '_blank')); else window.open(url, '_blank', 'noopener'); }
 function pfGerenciar(cancelar) {
   if (typeof naLoja === 'function' && naLoja()) return pfAbrirUrl(window.Capacitor.getPlatform() === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions');
@@ -458,6 +461,7 @@ function pfAcao(a, el) {
   const ds = el.dataset;
   switch (a) {
     case 'pf-beta': S.profile.prefs.beta = !S.profile.prefs.beta; touch('profile'); basSom('toque'); render(); toast(S.profile.prefs.beta ? 'Recursos beta ligados. Eles aparecem com o selo Beta.' : 'Recursos beta desligados.'); return true;
+    case 'pf-insta': pfAbrirUrl(`https://www.instagram.com/${pfInsta()}/`); return true;
     case 'pf-ac-sai': acSai(ds.id, el); return true; case 'pf-ac-todos': acSai('', el); return true;
     case 'pf-trava': pfTravaEscolher(ds.v); return true;
     case 'pf-ajustes': nativoPl().ajustes().catch(() => {}); document.addEventListener('visibilitychange', function v() { if (document.hidden) return; document.removeEventListener('visibilitychange', v); S.pfBio = null; render(); }); return true; // na volta, confere o Face ID de novo
