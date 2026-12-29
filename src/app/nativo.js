@@ -144,7 +144,7 @@ const TRAVA_PIN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="curre
 const TRAVA_OFF_IC = icn('aberto');
 const basVibraSeguro = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração (iPhone) */ } }; // no iPhone navigator.vibrate não existe: chamar direto travava o teclado da senha
 const TRAVA_ERROS = 5; // erros de senha seguidos antes de esperar
-const travaChave = () => { let u = S.user && S.user.id; if (!u) try { u = localStorage.getItem('fp:travaDe'); } catch (e) { /* sem armazenamento */ } return `fp:trava:${u || ''}`; }; // sem sessão carregada ainda (o app abrindo), vale a de quem estava dentro
+const travaChave = () => { let u = S.user && S.user.id; if (!u) try { u = localStorage.getItem('fp:travaDe') || (contaLida() || {}).id; } catch (e) { /* sem armazenamento */ } return `fp:trava:${u || ''}`; }; // sem sessão carregada ainda (o app abrindo), vale a de quem estava dentro
 const travaCfg = () => { try { const c = JSON.parse(localStorage.getItem(travaChave()) || '{}'); return { modo: c.modo || 'off', pin: c.pin || null, senha: c.senha || null, apos: +c.apos || 0, perguntou: !!c.perguntou, rosto: !!c.rosto }; } catch (e) { return { modo: 'off', pin: null, senha: null, apos: 0, perguntou: false, rosto: false }; } };
 const travaSalvar = (c) => { try { localStorage.setItem(travaChave(), JSON.stringify(c)); } catch (e) { /* sem armazenamento: segue sem proteção */ } const P = nativoPl(); if (P) P.travaConfig({ ligada: c.modo !== 'off' }).catch(() => {}); };
 // entrou numa conta: a trava dela passa a valer. A trava antiga não tinha dono: só passa para conta criada antes desta mudança (24/12/2026)
@@ -154,6 +154,7 @@ function travaEntrou() {
 }
 function travaSaiu() { S.pfTravaOk = false; try { localStorage.removeItem('fp:travaDe'); localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } document.querySelector('.cif-trava')?.remove(); const P = nativoPl(); if (P) { P.travaConfig({ ligada: false }).catch(() => {}); P.travaLiberada().catch(() => {}); } }
 const travaNome = () => { const c = travaCfg(); return ({ digital: c.rosto ? 'Face ID' : 'Digital', pin: 'Código de 4 números', senha: 'Senha escrita', off: 'Desligada' })[c.modo] || 'Desligada'; };
+const travaCom = () => ({ digital: travaCfg().rosto ? 'Face ID' : 'a digital', pin: 'o código', senha: 'a senha do app' })[travaCfg().modo] || 'a senha';
 // shortcut: SHA-256 com sal de 16 bytes protege a senha guardada no aparelho; 4 dígitos não aguentam ataque com o aparelho na mão, só barram a curiosidade
 async function travaHash(pin, sal) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(sal + ':' + pin)); return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, '0')).join(''); }
 async function travaConfere(pares) { // pares = os 4 botões tocados (cada um com 2 números): testa as 16 combinações
@@ -181,11 +182,12 @@ function travaTecladoLigar(w, fim, olhar) {
 }
 
 // a tela da trava, com o Cifrão: digital (o Android pede) ou senha de 4 números no teclado de pares
-function nativoTrava() {
+function nativoTrava(volta) { // volta(ok): quem saiu com a conta guardada e está entrando de novo (o plugin também chama aqui, passando um evento)
+  const ao = typeof volta === 'function' ? volta : null;
   const P = nativoPl() || (typeof pfTravaPl === 'function' ? pfTravaPl() : null); if (!P) return;
   if (document.querySelector('.cif-trava')) { P.travaPronta().catch(() => {}); return; }
   const cfg = travaCfg(); const pin = cfg.modo === 'pin' && cfg.pin; const senha = cfg.modo === 'senha' && cfg.senha; const rosto = cfg.rosto;
-  const nome = S.profile && S.profile.nome ? String(S.profile.nome).split(' ')[0] : '';
+  const nome = String((S.profile || (ao && contaLida()) || {}).nome || '').split(' ')[0];
   const w = document.createElement('div'); w.className = `cif-trava${pin ? ' pin' : ''}`; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-labelledby', 'cif-tv-t');
   const subIni = pin ? 'Digite o seu código de 4 números.' : senha ? 'Digite a sua senha para ver os seus números.' : 'Confirme que é você para ver os seus números.';
   w.innerHTML = `<span class="cif-tv-luz" aria-hidden="true"><i></i><i></i></span>
@@ -198,10 +200,11 @@ function nativoTrava() {
   const nervoso = (msg) => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); basVibraSeguro(40); basSom('erro');
     tit.textContent = pin ? 'Código errado' : senha ? 'Senha errada' : 'Hmm, não reconheci'; sub.textContent = msg || (pin ? 'Confira os números e tente de novo.' : senha ? 'Confira e tente de novo.' : rosto ? 'Tente de novo com o Face ID ou o código do iPhone.' : 'Tente de novo com a digital ou a senha do celular.'); };
   const feliz = () => { w.classList.remove('erro'); w.classList.add('ok'); try { C.bravo(h(), false); } catch (e) { /* sem mascote */ } ex('feliz'); tit.textContent = nome ? `Tudo certo, ${nome}!` : 'Tudo certo!'; sub.textContent = 'Seus números estão aqui.'; basSom('cadeado');
-    try { localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } S.pfTravaOk = true; P.travaLiberada().catch(() => {}); setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); };
+    try { localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } S.pfTravaOk = true; P.travaLiberada().catch(() => {}); if (ao) ao(true); setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); };
   const pedir = () => { if (bt) bt.disabled = true; P.desbloquear().then((r) => { if (bt) bt.disabled = false; if (r && r.ok) feliz(); else if (!pin) nervoso(); }).catch(() => { if (bt) bt.disabled = false; }); };
   w._nervoso = () => nervoso();
-  const esqueceu = () => { if (nativoPl()) return pedir(); if (!confirm('Para entrar sem a senha, você sai da conta e entra de novo com o seu e-mail. Continuar?')) return; travaSalvar(Object.assign(travaCfg(), { modo: 'off', pin: null, senha: null })); w.remove(); if (typeof sair === 'function') sair(); };
+  const esqueceu = () => { if (nativoPl()) return pedir(); if (ao) { w.remove(); return ao(false); } if (!confirm('Para entrar sem a senha, você sai da conta e entra de novo com o seu e-mail. Continuar?')) return; travaSalvar(Object.assign(travaCfg(), { modo: 'off', pin: null, senha: null })); w.remove(); if (typeof sair === 'function') sair(true); };
+  if (ao) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cif-tv-lnk'; b.textContent = 'Voltar'; b.onclick = () => { w.classList.add('sai'); setTimeout(() => w.remove(), 500); }; w.append(b); }
   if (senha) {
     const f = w.querySelector('.cif-tv-sf'); const inp = f.querySelector('input'); setTimeout(() => inp.focus(), 700);
     f.addEventListener('submit', async (e) => { e.preventDefault(); if (await pfSenhaConfere(inp.value)) { feliz(); return; }

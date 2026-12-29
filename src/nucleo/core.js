@@ -146,7 +146,7 @@ async function flush(kind, alvo) {
 /* ---------- sessão ---------- */
 async function boot() {
   try {
-    const user = await Store.init();
+    let user = await Store.init(); if (user && contaPresa(user.id)) user = null; // saiu com a conta guardada: só volta pela trava (contaGuarda)
     Store.onAuth(onAuthEvent);
     if (user) await entrarSeguro(user); else S.screen = 'landing';
   } catch (e) { console.error(e); S.screen = 'erro'; S.fatal = 'Não foi possível conectar ao servidor. Verifique sua internet e a configuração do Supabase em src/nucleo/config.js.'; }
@@ -180,6 +180,7 @@ async function entrar(user) {
   S.year = pickYear(); S.plan = S.plans[S.year] || null; S.mes = defaultMes(S.year); if (abriu) touch('plan');
   S.view = 'geral'; S.clients = null; S.mesesAbertos = new Set([defaultMes(S.year)]);
   if (typeof travaEntrou === 'function') travaEntrou();
+  try { localStorage.removeItem('fp:conta'); } catch (e) { /* sem armazenamento */ } // está dentro: a conta só é guardada de novo ao sair
   S.screen = S.profile.onboarded ? 'app' : 'onboarding'; if (S.screen === 'onboarding') { initOb(); }
   if (/[?&]assinatura=(ok|pendente)/.test(location.search)) setTimeout(pgVolta, 300); // voltou do Mercado Pago (pendente = Pix ou boleto ainda não compensou)
   else if (/[?&]assinatura=falhou/.test(location.search)) { try { history.replaceState(null, '', location.pathname + location.hash); } catch (e) { /* ignora */ } setTimeout(() => toast('O pagamento não foi concluído. Nada foi cobrado.'), 600); }
@@ -192,6 +193,7 @@ function pickYear() {
   if (S.plans[NOW_Y]) return NOW_Y; if (ref && S.plans[ref]) return ref; return ys.length ? ys[ys.length - 1] : (ref || NOW_Y); // abre sempre no ano de hoje (o gasto novo já vem com a data de hoje)
 }
 async function onAuthEvent(event, user) {
+  if (event === 'SIGNED_IN' && user && !S.user && contaPresa(user.id)) return; // a sessão guardada acorda sozinha ao voltar para a aba: sem a trava, não entra
   if (event === 'SIGNED_OUT') { if (S.screen !== 'landing') { resetSession(); render(); } return; }
   if (event === 'PASSWORD_RECOVERY') { S.recoveryUser = user; S.screen = 'auth'; S.authMode = 'recovery'; S.authErr = ''; render(); return; }
   if (event === 'SIGNED_IN' && user && typeof BVM !== 'undefined' && BVM && !BVM.ensaio) { if (!BVM.ocupado) BVM.entra(user); return; } // a tela de entrar está aberta: ela mesma carrega a conta e segue (no app, a volta do Google chega aqui)
@@ -210,7 +212,19 @@ async function excluirConta() {
   try { Object.keys(localStorage).filter((k) => k.startsWith('fp:')).forEach((k) => localStorage.removeItem(k)); sessionStorage.clear(); } catch (e) { /* ignora */ }
   resetSession(); render(); toast('Sua conta e seus dados foram excluídos.');
 }
-async function sair() { await flush(); try { await Store.signOut(); } catch (e) { /* ignora */ } resetSession(); render(); }
+async function sair(guarda) { await flush(); S.contaAberta = false; if (guarda && !S.user) guarda = false; const presa = guarda ? contaGuarda() : (contaEsquece(), false); if (!presa) try { await Store.signOut(); } catch (e) { /* ignora */ } resetSession(); render(); }
+/* A conta guardada no aparelho (fp:conta), para voltar sem escrever tudo de novo. Com o bloqueio do app ligado ela fica `preso`: a sessão continua no aparelho e só abre
+   pela trava (Face ID, código ou senha), a mesma proteção de quem não saiu. Sem o bloqueio, a sessão é encerrada de verdade e a volta pede a senha: só nome, e-mail e foto ficam. */
+const contaLida = () => { try { const c = JSON.parse(localStorage.getItem('fp:conta') || 'null'); return c && c.id && c.email ? c : null; } catch (e) { return null; } };
+const contaPresa = (id) => { const c = contaLida(); return !!(c && c.preso && c.id === id); };
+const contaPoe = (c) => { try { localStorage.setItem('fp:conta', JSON.stringify(c)); return true; } catch (e) { return false; } };
+function contaGuarda() {
+  const p = S.profile || {}, c = { id: S.user.id, email: p.email || S.user.email, nome: p.nome || '', avatar: p.avatar || null, preso: typeof travaCfg === 'function' && travaCfg().modo !== 'off' }; if (!c.email) return false;
+  return (contaPoe(c) || contaPoe(Object.assign(c, { avatar: null }))) && c.preso; // sem espaço para a foto, vai sem ela
+}
+function contaEsquece() { const c = contaLida(), id = (S.user && S.user.id) || (c && c.id); try { localStorage.removeItem('fp:conta'); if (id) localStorage.removeItem(`fp:trava:${id}`); } catch (e) { /* sem armazenamento */ } }
+// vai entrar de outro jeito: a sessão guardada acaba, e a conta passa a pedir a senha
+async function contaSolta() { const c = contaLida(); if (!c || !c.preso) return; try { await Store.signOut(); } finally { contaPoe(Object.assign(c, { preso: false })); } }
 
 /* ---------- anos: abrir, criar, excluir (de qualquer tela) ---------- */
 const anoValido = (y) => Number.isInteger(y) && y >= 1990 && y <= 2100;

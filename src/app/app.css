@@ -5331,36 +5331,25 @@ body[data-ui] .bell.bell.bell.bas-filt-b.bas-filt-b.on.on.bas-cal-b, .bell.bas-f
 /* fundo escuro: o Cifrão claro (corpo branco, olhos escuros) */
 html:not([data-theme="light"]) .bas-pg2-card:not(.bravo) .bas-pg2-cif { --cif-body: #fff; --cif-eyes: #000; }
 /* Sair da conta: cartão no meio, vidro do tema, luz azul que respira, Cifrão de corpo inteiro sobre um chão de luz */
-.bas-sx { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 20px; background: rgba(0, 0, 0, 0); transition: background 300ms, backdrop-filter 300ms; }
-.bas-sx.on { background: rgba(0, 0, 0, .4); backdrop-filter: blur(16px) saturate(.8); -webkit-backdrop-filter: blur(16px) saturate(.8); }
-.bas-sx-f { position: relative; isolation: isolate; width: 100%; max-width: 330px; padding: 150px 20px 18px; border-radius: 34px; overflow: hidden; text-align: center; color: var(--ink);
-  background: color-mix(in srgb, var(--surface) 62%, transparent); backdrop-filter: blur(30px) saturate(1.6); -webkit-backdrop-filter: blur(30px) saturate(1.6);
-  box-shadow: 0 30px 80px -24px rgba(0, 0, 0, .6), inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 12%, transparent);
-  opacity: 0; transform: scale(.9) translateY(14px); transition: opacity 260ms, transform 420ms cubic-bezier(.2, 1.2, .3, 1); }
-.bas-sx.on .bas-sx-f { opacity: 1; transform: none; }
-.bas-sx-f.vai { transform: scale(.96) translateY(6px); transition-duration: 900ms; }
-.bas-sx-luz { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
-.bas-sx-luz i { position: absolute; left: 50%; top: 18px; width: 230px; height: 150px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(91, 140, 255, .55), rgba(91, 140, 255, 0)); filter: blur(4px); animation: bas-sx-resp 4s ease-in-out infinite; }
-.bas-sx-luz i + i { top: 60px; width: 160px; height: 90px; background: radial-gradient(closest-side, rgba(56, 214, 255, .45), rgba(56, 214, 255, 0)); animation-delay: -2s; }
-@keyframes bas-sx-resp { 50% { transform: scale(1.18); opacity: .7; } }
-.fica .bas-sx-luz i { background: radial-gradient(closest-side, rgba(52, 199, 89, .55), rgba(52, 199, 89, 0)); }
-.bas-sx-cif { position: absolute; left: 50%; top: 4px; width: 150px; height: 150px; translate: -50% 0; --cif-body: #fff; --cif-eyes: #000; animation: bas-sx-pe 3.6s ease-in-out infinite; }
-.bas-sx-cif .cifrao { width: 100%; height: 100%; display: block; }
-@keyframes bas-sx-pe { 50% { transform: translateY(-5px); } }
-.bas-sx-chao { position: absolute; left: 50%; top: 136px; width: 96px; height: 14px; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(91, 140, 255, .55), transparent); filter: blur(2px); animation: bas-sx-som 3.6s ease-in-out infinite; }
-@keyframes bas-sx-som { 50% { transform: scaleX(.85); opacity: .7; } }
-.bas-sx-f b { display: block; margin-top: 6px; font-size: 22px; letter-spacing: -.02em; }
-.bas-sx-f p { margin: 6px 6px 0; font-size: 14.5px; line-height: 1.4; color: var(--ink-3); }
-.bas-sx-bt { display: grid; gap: 8px; margin-top: 18px; }
-.bas-sx-bt button { height: 52px; border: 0; border-radius: 999px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; transition: transform 120ms, background 200ms; }
-/* Ficar: pílula de vidro na cor do texto do tema (clara no escuro, escura no claro), com um brilho que passa devagar */
-.bas-sx-ok { position: relative; overflow: hidden; color: var(--bg); background: var(--ink); box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 40%, transparent), 0 10px 24px -14px color-mix(in srgb, var(--ink) 80%, transparent); }
-.bas-sx-ok::after { content: ""; position: absolute; top: 0; bottom: 0; left: -40%; width: 30%; background: linear-gradient(100deg, transparent, color-mix(in srgb, var(--bg) 28%, transparent), transparent); animation: bas-sx-bri 3.2s ease-in-out 1s infinite; }
-@keyframes bas-sx-bri { 0% { left: -40%; } 45%, 100% { left: 120%; } }
-.bas-sx-sai { color: var(--ink-3); background: transparent; }
-.bas-sx-sai:active { color: #FF453A; }
-.bas-sx-bt button:active { transform: scale(.97); }
-@media (prefers-reduced-motion: reduce) { .bas-sx, .bas-sx-f { transition: none; } .bas-sx-luz i, .bas-sx-cif, .bas-sx-chao { animation: none; } }
+.bas-sx { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: flex-end; justify-content: center; padding: 0 8px max(8px, env(safe-area-inset-bottom, 0px)); background: rgba(2, 4, 15, 0); transition: background 320ms; overscroll-behavior: contain; }
+.bas-sx.on { background: rgba(2, 4, 15, .46); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); } .bas-sx-f:focus { outline: 0; }
+.bas-sx-f { position: relative; width: 100%; max-width: 440px; padding: 10px 10px 14px; border-radius: 40px; text-align: center; color: var(--ink); touch-action: none; -webkit-user-select: none; user-select: none;
+  background: color-mix(in srgb, var(--surface) 88%, transparent); -webkit-backdrop-filter: blur(34px) saturate(1.7); backdrop-filter: blur(34px) saturate(1.7);
+  box-shadow: 0 30px 80px -20px rgba(2, 4, 30, .6), inset 0 1px 0 color-mix(in srgb, #fff 34%, transparent), inset 0 0 0 .5px color-mix(in srgb, var(--ink) 14%, transparent);
+  transform: translateY(calc(100% + 40px)); transition: transform 520ms cubic-bezier(.2, 1.05, .3, 1); }
+.bas-sx.on .bas-sx-f { transform: none; } .bas-sx.vai .bas-sx-f { transform: translateY(calc(100% + 40px)); transition: transform 460ms cubic-bezier(.5, 0, .8, .4) 520ms; }
+.bas-sx-cena { position: relative; height: clamp(128px, 23vh, 196px); border-radius: 31px; overflow: hidden; background: radial-gradient(90% 80% at 50% 108%, color-mix(in srgb, var(--bas-tom-1, #4673FF) 88%, #fff 12%), transparent 70%), linear-gradient(180deg, #050a36, #0b1a8f 58%, var(--bas-tom-2, #1428f5)); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .24), inset 0 1px 0 rgba(255, 255, 255, .26); }
+.bas-sx-alca { position: absolute; z-index: 2; left: 50%; top: 9px; width: 38px; height: 5px; margin-left: -19px; border-radius: 9px; background: rgba(255, 255, 255, .42); }
+.bas-sx-cena .luz { position: absolute; left: 50%; bottom: -8%; width: 240px; height: 100%; margin-left: -120px; background: radial-gradient(closest-side, rgba(170, 196, 255, .5), transparent); } .bas-sx-cena .chao { position: absolute; left: 50%; bottom: 13px; width: 104px; height: 16px; margin-left: -52px; border-radius: 50%; background: radial-gradient(closest-side, rgba(3, 8, 60, .6), transparent); }
+.bas-sx-cena .cifrao { position: absolute; left: 50%; bottom: 14px; display: block; height: calc(100% - 34px); aspect-ratio: 1; translate: -50% 0; --cif-body: #fff; --cif-eyes: #000; }
+.bas-sx-f > b { display: block; margin-top: 18px; font-size: 25px; line-height: 30px; font-weight: 700; letter-spacing: -.024em; } .bas-sx-f > p { margin: 6px 8px 0; font-size: 16px; line-height: 22px; color: var(--ink-2); }
+.bas-sx-op { margin: 18px 4px 0; padding: 14px 16px 15px; border-radius: 26px; text-align: left; background: color-mix(in srgb, var(--ink) 6%, transparent); box-shadow: inset 0 0 0 .5px color-mix(in srgb, var(--ink) 8%, transparent); } :root[data-theme="light"] .bas-sx-op { background: rgba(255, 255, 255, .78); }
+.bas-sx-op > div { display: flex; align-items: center; gap: 12px; } .bas-sx-op strong { flex: 1; min-width: 0; font-size: 16px; line-height: 20px; font-weight: 600; letter-spacing: -.01em; } .bas-sx-op > p { margin: 10px 0 0; min-height: 40px; font-size: 14.5px; line-height: 20px; color: var(--ink-2); }
+.bas-sx-eu { flex: none; width: 36px; height: 36px; } .bas-sx-eu > * { width: 36px !important; height: 36px !important; font-size: 15px !important; }
+.bas-sx-bt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 4px 0; } .bas-sx-bt button { height: 56px; border: 0; border-radius: 999px; font: 600 17px/1 var(--font); letter-spacing: -.012em; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); cursor: pointer; transition: transform 160ms; } :root[data-theme="light"] .bas-sx-bt button:not(.sai) { background: rgba(255, 255, 255, .86); }
+.bas-sx-bt .sai { color: var(--bg); background: var(--ink); box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--ink) 80%, transparent); } .bas-sx-bt button:active { transform: scale(.97); } .bas-sx-bt button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (min-width: 700px) { .bas-sx { align-items: center; } .bas-sx-f { max-width: 400px; opacity: 0; transform: translateY(30px); transition: transform 420ms cubic-bezier(.2, 1.05, .3, 1), opacity 240ms; } .bas-sx.on .bas-sx-f { opacity: 1; } .bas-sx-cena .bas-sx-alca { display: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-sx, .bas-sx .bas-sx-f { transition: none !important; } }
 /* aba com o botão flutuante de inserir (Investir, Inserir gasto...): a lista rola até passar da caixa e da barra */
 body[data-ui="basico"]:has(#tabbar .bas-ins) .main { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
 /* Carteira zera o espaço do #main (a folha vai até o fim da tela): o espaço do botão flutuante entra na própria folha */

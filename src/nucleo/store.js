@@ -17,6 +17,7 @@ const Store = (() => {
   /* ===================== modo demonstração (navegador) ===================== */
   const Local = {
     mode: 'local',
+    async sessao() { lsDel('fp:out'); return parse(lsGet('fp:user')); },
     async init() { return lsGet('fp:out') === '1' ? null : parse(lsGet('fp:user')); },
     async signUp({ nome, email, whatsapp }) {
       const atual = parse(lsGet('fp:user'));
@@ -134,7 +135,9 @@ const Store = (() => {
     async reenviaCodigo(email) { try { need(await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: siteUrl() } })); } catch (e) { throw mapErr(e); } },
     // 'senha', 'social' ou 'nao'; null = não deu para saber (limite, sem rede ou função ainda não publicada) e a tela pede a senha
     async contaExiste(email) { try { return await Promise.race([sb.rpc('conta_existe', { p_email: String(email).trim() }).then(({ data, error }) => (error ? null : data)), new Promise((r) => setTimeout(r, 5000, null))]); } catch (e) { return null; } },
-    async signOut() { await sb.auth.signOut(); },
+    async signOut() { await sb.auth.signOut({ scope: 'local' }); }, // só deste aparelho: os outros continuam dentro
+    // a sessão que ficou no aparelho (conta guardada com o bloqueio ligado); null = venceu
+    async sessao() { const { data, error } = await sb.auth.getSession(); if (error && !navigator.onLine) throw erro('Sem conexão. Tente de novo.'); return U(data && data.session && data.session.user); },
     async resetPassword(email) { try { need(await sb.auth.resetPasswordForEmail(email, { redirectTo: siteUrl() })); } catch (e) { throw mapErr(e); } },
     async updatePassword(password) { try { need(await sb.auth.updateUser({ password })); } catch (e) { throw mapErr(e); } },
     onAuth(cb) { sb.auth.onAuthStateChange((event, session) => cb(event, U(session && session.user))); },

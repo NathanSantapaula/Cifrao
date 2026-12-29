@@ -35,9 +35,9 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   const linha = (cls, inp, fim) => `<label class="bvm-li bvm-mt ${cls}"><i class="bvm-corre" aria-hidden="true"><b></b></i>${inp}${fim}</label>`;
   el.innerHTML = `<div class="bvm-fora"></div><div class="bvm-pele" data-glass-skip><i class="bvm-cor"></i><i class="bvm-cheia"></i><i class="bvm-luz"></i>
     <form class="bvm-f" novalidate><i class="bvm-alca" aria-hidden="true"></i><button type="button" class="bvm-x bvm-mt" aria-label="Voltar">${I.chev}</button>${tela ? `<div class="bvm-lg">${logoMarca()}</div>` : ''}
-      <div class="bvm-palco"><div class="bvm-vira"><div class="bv-fid-ic bvm-ic" aria-hidden="true">${bvmPlaca()}</div></div></div>
+      <div class="bvm-palco"><div class="bvm-vira"><div class="bv-fid-ic bvm-ic" aria-hidden="true">${bvmPlaca()}</div></div><div class="bvm-rosto" aria-hidden="true"></div></div>
       <h2 id="bvm-t" tabindex="-1"></h2>
-      <div class="bvm-cp"><div class="bvm-cd">${linha('bvm-m', '<input name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="Seu e-mail" aria-label="E-mail">', '')}
+      <div class="bvm-cp"><div class="bvm-cd">${linha('bvm-m', '<input name="email" type="email" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" enterkeyhint="next" placeholder="Seu e-mail" aria-label="E-mail">', '<button type="button" class="bvm-esq" aria-label="Esquecer esta conta neste aparelho">Esquecer</button>')}
           ${linha('bvm-s', '<input name="password" type="password" enterkeyhint="go" placeholder="Sua senha" aria-label="Senha">', `<i class="bvm-ok" aria-hidden="true">${I.check}</i><button type="button" class="bvm-ver"></button>`)}</div>
         <div class="bvm-cod"><p></p>${mfaOtp('', 'codigo')}<div class="bvm-re" role="status"></div></div>${tela ? `
         <div class="bvm-pa"><button type="button" class="bvm-li bvm-mt bvm-se" aria-haspopup="listbox" aria-expanded="false" aria-label="País onde você mora"><b class="bd" translate="no"></b><span></span>${I.chev}</button>
@@ -51,7 +51,8 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
         <p class="bvm-nota">${tela ? '<span class="ac">Ao criar a conta, você aceita os</span>' : ''}<button type="button" data-act="terms">Termos de uso</button><span aria-hidden="true">${tela ? 'e a' : '·'}</span><button type="button" data-act="terms">Privacidade</button></p></div></form></div><i class="bv-topo bvm-topo" aria-hidden="true"></i>`;
   const q = (s) => el.querySelector(s), pele = q('.bvm-pele'), form = q('.bvm-f'), vira = q('.bvm-vira'), ic = q('.bvm-ic'), aj = q('.bvm-aj'), im = form.elements.email, is = form.elements.password, cod = form.elements.codigo, sp = { value: 'BR' }, sd = { value: 'BR' }, bp = q('.bvm-pa .bvm-se'), bd = q('.bvm-fo .bvm-se'), ifo = form.elements.fone, cta = q('.bv-b'), ver = q('.bvm-ver'), re = q('.bvm-re'), trilho = ensaio ? null : bv.querySelector('.bv-trilho'); /* o ensaio não encosta na cena: ela encolhia e voltava sozinha logo depois da abertura */ const vv = window.visualViewport;
   const som = (n, x) => { if (typeof basSom === 'function') basSom(n, 0, x); }, vibra = (ms) => { if (typeof basVibra === 'function') basVibra(ms); }, pulso = (o) => { if (ic._pulso) ic._pulso(o); };
-  const L = (v) => Math.max(0, Math.min(1, v)); const B = BVM = { ensaio: !!ensaio, el, passo: '', vivo: true, alvo: 1, y: 1, v: 0 };
+  const L = (v) => Math.max(0, Math.min(1, v)); const B = BVM = { ensaio: !!ensaio, el, passo: '', vivo: true, alvo: 1, y: 1, v: 0, conta: !tela && !ensaio && abreEm === 'email' ? contaLida() : null };
+  const presa = () => B.passo === 'email' && !!B.conta && B.conta.preso;
 
   /* ---- subir e descer: uma mola só (y: 1 embaixo, 0 no lugar); a cena de trás recua um pouco enquanto a folha sobe ---- */
   const lg = bv.querySelector('.bvg-logo'), lt = lg ? parseFloat(getComputedStyle(lg).top) || 14 : 14, alto = tela ? 0 : lt > 44 ? lt : 8; // abaixo do relógio no app; no navegador, a 8 px da barra. Em tela cheia, a faixa do logo
@@ -103,11 +104,11 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   const diz = (e, padrao) => (e && e.amigavel ? e.message : padrao);
   const esqueci = async () => { if (B.ocupado) return; if (!valido()) { foca(im); return erro('Escreva o seu e-mail para receber o link.', null, im); } ocupa(1); try { await Store.resetPassword(im.value.trim()); ajuda(); linhaDe('Pronto, o link está no seu e-mail.'); som('recado'); } catch (e) { erro(diz(e, 'Não foi possível enviar agora. Tente de novo.')); } ocupa(0); };
   const reenvia = async () => { if (B.ocupado) return; ate = Date.now() + 60000; ajuda(); foca(cod); try { await Store.reenviaCodigo(im.value.trim()); som('recado'); } catch (e) { erro(diz(e, 'Não foi possível enviar agora. Tente de novo.')); } };
-  let eraBom = false; const pronto = () => { if (B.passo === 'pais' || B.passo === 'fone') { humor(); return cta.classList.toggle('ap', B.passo === 'fone' && !E.telefone(paisDdi(sd.value), ifo.value)); } const bom = valido(); if (bom && !eraBom) pulso({ rx: -190, y: 90, q: 1.2 }); eraBom = bom; humor(); cta.classList.toggle('ap', B.passo === 'verifica' ? cod.value.length < 6 : !(bom && (B.passo === 'nova' ? oito() : is.value))); lado(); };
-  const rot = (v) => (tela && B.passo === 'nova' ? ['Continuar', 'Conferindo'] : BVM_T[B.passo].slice(1))[v];
+  let eraBom = false; const pronto = () => { if (presa()) { humor(); return cta.classList.remove('ap'); } if (B.passo === 'pais' || B.passo === 'fone') { humor(); return cta.classList.toggle('ap', B.passo === 'fone' && !E.telefone(paisDdi(sd.value), ifo.value)); } const bom = valido(); if (bom && !eraBom) pulso({ rx: -190, y: 90, q: 1.2 }); eraBom = bom; humor(); cta.classList.toggle('ap', B.passo === 'verifica' ? cod.value.length < 6 : !(bom && (B.passo === 'nova' ? oito() : is.value))); lado(); };
+  const rot = (v) => (presa() ? [`Entrar com ${travaCom()}`, 'Entrando'] : tela && B.passo === 'nova' ? ['Continuar', 'Conferindo'] : BVM_T[B.passo].slice(1))[v];
   const vai = (p) => {
-    if (tela && !ensaio) funil('c-' + p); const ab = aberto(); B.passo = p; el.dataset.passo = p; const nova = p === 'nova', t = BVM_T[p][0], b = rot(0); if (p === 'verifica') { if (ab) cod.focus({ preventScroll: true }); cod.value = ''; mfaOtpPinta(cod); q('.bvm-cod p').textContent = `Digite o código enviado para ${im.value.trim()}`; ate = Date.now() + 60000; som('recado'); }
-    is.autocomplete = nova ? 'new-password' : 'current-password'; rola(q('h2'), nova && tela ? 'Guarde o seu plano' : t); rola(cta.firstElementChild, b); rola(q('.bvm-tr'), p === 'fone' ? 'Agora não' : nova || p === 'pais' ? 'Já tem conta? Entrar' : 'Não tem conta? Criar agora'); if (p === 'pais') document.activeElement?.blur(); if (p === 'fone') { sd.value = S.ob.ddi || sp.value; mostraDdi(); foca(ifo); } is.placeholder = nova ? 'Crie uma senha' : 'Sua senha'; is.setAttribute('aria-label', is.placeholder);
+    if (tela && !ensaio) funil('c-' + p); const ab = aberto(); B.passo = p; el.dataset.passo = p; if (p !== 'email') B.conta = null; const C = B.conta, nova = p === 'nova', t = C ? `Oi de novo${C.nome ? `, ${C.nome.split(' ')[0]}` : ''}` : BVM_T[p][0], b = rot(0); el.classList.toggle('volta', !!C); el.classList.toggle('presa', presa()); if (C) { im.value = C.email; const r = q('.bvm-rosto'), a = C.avatar; if (!r.firstChild) r.innerHTML = a && a.tipo ? avatarHtml(C) : '<span class="cifrao" data-sem-giro></span>'; } im.readOnly = !!C; if (p === 'verifica') { if (ab) cod.focus({ preventScroll: true }); cod.value = ''; mfaOtpPinta(cod); q('.bvm-cod p').textContent = `Digite o código enviado para ${im.value.trim()}`; ate = Date.now() + 60000; som('recado'); }
+    is.autocomplete = nova ? 'new-password' : 'current-password'; rola(q('h2'), nova && tela ? 'Guarde o seu plano' : t); rola(cta.firstElementChild, b); rola(q('.bvm-tr'), C ? 'Entrar com outra conta' : p === 'fone' ? 'Agora não' : nova || p === 'pais' ? 'Já tem conta? Entrar' : 'Não tem conta? Criar agora'); if (p === 'pais') document.activeElement?.blur(); if (p === 'fone') { sd.value = S.ob.ddi || sp.value; mostraDdi(); foca(ifo); } is.placeholder = nova ? 'Crie uma senha' : 'Sua senha'; is.setAttribute('aria-label', is.placeholder);
     icone(); ajuda(); B.abriu = true; if (el.isConnected) cabe(); pronto();
   };
   // país: a bandeira vira na placa, o idioma do app acompanha (dá para trocar) e o código do telefone já vem pronto
@@ -128,8 +129,14 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   };
   const existe = async (mail) => (B.novo === mail ? 'nao' : Store.contaExiste(mail));
   const naoTem = (mail) => { B.novo = mail; erro('Ainda não há conta com este e-mail.', ['Criar agora', () => vai('nova')], im); };
+  /* ---- a conta guardada no aparelho (core.js): abre pela trava ou, sem ela, pede só a senha ---- */
+  const semTrava = async (msg) => { B.conta = Object.assign({}, B.conta, { preso: false }); try { await contaSolta(); } catch (e) { /* sem rede: a sessão já não vale aqui */ } vai('email'); if (msg) linhaDe(msg); };
+  const destranca = () => nativoTrava(async (ok) => { if (!ok) return semTrava('Entre com a senha da sua conta.'); ocupa(1);
+    try { const u = await Store.sessao(); if (u && u.id === B.conta.id) await entra(u); else { ocupa(0); await semTrava('Faz tempo que você não entra. Confirme a sua senha.'); } } catch (e) { erro(diz(e, 'Não foi possível entrar agora. Tente de novo.')); } if (B.vivo && !B.foi) ocupa(0); });
+  const outra = async (esquece) => { if (B.ocupado || !B.alvo || B.foi) return; ocupa(1); try { await contaSolta(); } catch (e) { /* sem rede */ } if (esquece) contaEsquece(); ocupa(0); B.conta = null; im.value = is.value = ''; vai('email'); if (esquece) linhaDe('Pronto, esta conta saiu do aparelho.'); };
+  q('.bvm-esq').addEventListener('click', () => { vibra(6); outra(true); });
   form.addEventListener('submit', async (e) => {
-    e.preventDefault(); if (B.ocupado || !B.alvo || B.foi) return; const mail = im.value.trim(), p = B.passo;
+    e.preventDefault(); if (B.ocupado || !B.alvo || B.foi) return; if (presa()) { document.activeElement?.blur(); return destranca(); } const mail = im.value.trim(), p = B.passo;
     if (p === 'pais') { S.ob.pais = sp.value; S.ob.paisOk = 1; obGuarda(); aceita(); som('ok'); vibra(8); return segue(); }
     if (p === 'fone') { const t = E.telefone(paisDdi(sd.value), ifo.value); if (!t) { foca(ifo); return erro(sd.value === 'BR' ? 'Confira o número, com o DDD.' : 'Confira o número.', null, ifo); } S.ob.fone = t; obGuarda(); som('ok'); vibra(8); return segue(); }
     if (p !== 'verifica') {
@@ -165,7 +172,7 @@ function bvEmailAbrir(bt, ensaio, abreEm = 'email') {
   ver.addEventListener('click', () => { if (!is.value) return esqueci(); is.type = is.type === 'password' ? 'text' : 'password'; lado(); som('esconde'); humor(); });
   form.addEventListener('mousedown', (e) => { if (!e.target.closest('input')) e.preventDefault(); }); // o teclado não desce ao tocar nos botões, arrastar o quadrado ou puxar a folha
   form.addEventListener('touchstart', (e) => { if (!e.target.closest('.bvm-li, button, .otp') && e.cancelable) e.preventDefault(); }, { passive: false });
-  q('.bvm-tr').addEventListener('click', () => { if (B.ocupado || !B.alvo || B.foi) return; vibra(6); som('mostra'); if (B.passo === 'fone') { S.ob.semFone = 1; S.ob.fone = ''; return segue(); } if (B.passo === 'pais') return jaTenho(); vai(B.passo === 'email' ? 'nova' : 'email'); });
+  q('.bvm-tr').addEventListener('click', () => { if (B.ocupado || !B.alvo || B.foi) return; vibra(6); som('mostra'); if (B.conta) return outra(); if (B.passo === 'fone') { S.ob.semFone = 1; S.ob.fone = ''; return segue(); } if (B.passo === 'pais') return jaTenho(); vai(B.passo === 'email' ? 'nova' : 'email'); });
   // no último passo ela lembra que já tinha conta: sai da que acabou de nascer (ainda vazia) e entra na dela; o plano feito agora fica guardado
   const jaTenho = async () => { ocupa(1); try { await flush(); await Store.signOut(); travaSaiu(); S.user = null; im.value = is.value = ''; } catch (e) { ocupa(0); return erro('Não deu para trocar de conta agora. Tente de novo.'); } ocupa(0); vai('email'); };
   q('.bvm-x').addEventListener('click', () => (B.passo === 'verifica' && !B.ocupado ? vai('nova') : B.ocupado ? 0 : B.passo === 'pais' && !S.profile.whatsapp ? vai('fone') : fecha())); // Voltar anda um passo; no código, corrige o e-mail

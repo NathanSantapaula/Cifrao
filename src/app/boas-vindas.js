@@ -47,6 +47,7 @@ function bvLigar() {
   // só a tela à vista se mexe: as moedas e os Cifrões das outras pesavam na abertura
   const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle('viva', e.isIntersecting)), { root: tr, threshold: .02 }); tr.querySelectorAll('.bv-tela').forEach((el) => io.observe(el));
   BV_TELAS.forEach((b, i) => { if (BV_CENAS[b.k]) BV_CENAS[b.k][2](tr.children[i].firstElementChild); }); // boas-vindas-cenas.js
+  if (contaLida() && !S.contaAberta) { S.contaAberta = true; setTimeout(() => entra.isConnected && bvEmailAbrir(entra), 350); } // já tem conta guardada aqui: vai direto para ela
   bvgLigar(bv.querySelector('.bvg'), pe, () => { bv.classList.remove('bv-espera'); setTimeout(() => oncPrepara().catch(() => {}), 1200); setTimeout(() => { if (entra.isConnected && !document.hidden && !document.querySelector('.onb')) bvEmailAbrir(entra, true); }, 2600); }, () => {});
 }
 

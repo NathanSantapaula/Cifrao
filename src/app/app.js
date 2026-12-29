@@ -4037,24 +4037,30 @@ function basPerigo(o) {
     indo = true; ok.disabled = true; pal.blur(); Promise.resolve().then(o.onOk).then(fecha, () => { indo = false; ok.disabled = false; er.textContent = 'Não foi possível excluir agora. Sua conta continua aqui. Tente de novo.'; }); });
   setTimeout(() => w.querySelector('.bas-pg2-v').focus(), 60);
 }
-/* Sair da conta: cartão no meio da tela, luz azul, sem caixinhas. O Cifrão de corpo inteiro fica triste;
-   segurar "Sair" deixa ele quase chorando, "Ficar" faz ele comemorar, e ao sair ele dá tchau. */
+/* Sair da conta (28/12/2026, ideia do Nathan a partir do Revolut): folha de vidro que flutua embaixo, com o Cifrão dentro dela, numa cena no azul da marca (em pé na borda, fora da folha, foi recusado).
+   "Esquecer este aparelho" decide a volta: desligado, a conta fica guardada (contaGuarda, core.js) e abre pelo bloqueio do app ou só com a senha; ligado, sai tudo.
+   No computador não há conta guardada: sair encerra e pronto. */
 function basSairConfirma() {
   document.querySelector('.bas-sx')?.remove(); const w = document.createElement('div'); w.className = 'bas-sx';
-  w.innerHTML = `<div class="bas-sx-f" role="alertdialog" aria-modal="true" aria-labelledby="bas-sx-t" aria-describedby="bas-sx-d"><span class="bas-sx-luz" aria-hidden="true"><i></i><i></i></span>
-    <span class="bas-sx-cif" aria-hidden="true"><span class="cifrao" data-sem-giro></span></span><span class="bas-sx-chao" aria-hidden="true"></span>
-    <b id="bas-sx-t">Já vai?</b><p id="bas-sx-d">Seus dados ficam guardados e seguros. É só entrar de novo com o seu e-mail.</p>
-    <div class="bas-sx-bt"><button type="button" class="bas-sx-ok" data-sx="ficar">Ficar mais um pouco</button><button type="button" class="bas-sx-sai" data-sx="sair">Sair</button></div></div>`;
+  const guarda = !!nativoPl() || basTelaPequena(), trava = travaCfg().modo !== 'off', nome = String(S.profile.nome || '').split(' ')[0];
+  const volta = (esq) => (esq ? `${trava ? 'A conta e o bloqueio do app saem daqui.' : 'A conta sai deste aparelho.'} Na volta, pedimos e-mail e senha.` : `A conta fica guardada aqui. ${trava ? `Na volta, você entra com ${travaCom()}.` : 'Na volta, é só digitar a sua senha.'}`);
+  w.innerHTML = `<div class="bas-sx-f" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="bas-sx-t" aria-describedby="bas-sx-d"><div class="bas-sx-cena" aria-hidden="true"><i class="bas-sx-alca"></i><i class="luz"></i><i class="chao"></i><span class="cifrao" data-sem-giro></span></div><b id="bas-sx-t">${nome ? `Já vai, ${esc(nome)}?` : 'Já vai?'}</b><p id="bas-sx-d">Seus dados continuam seguros.</p>
+    ${guarda ? `<div class="bas-sx-op"><div><span class="bas-sx-eu" aria-hidden="true">${avatarHtml(S.profile)}</span><strong id="bas-sx-e">Esquecer este aparelho</strong><button type="button" class="bas-cf-sw" role="switch" aria-checked="false" aria-labelledby="bas-sx-e" aria-describedby="bas-sx-v"><i>${I_CF.ok}</i></button></div><p id="bas-sx-v" aria-live="polite">${volta(false)}</p></div>` : ''}
+    <div class="bas-sx-bt"><button type="button" data-sx="ficar">Ficar</button><button type="button" class="sai" data-sx="sair">Sair</button></div></div>`;
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
-  const h = () => w.querySelector('.cifrao'); const C = window.Cifrao || {}; const tri = (v) => { try { C.tristeza(h(), v); } catch (e) { /* sem mascote */ } }; const ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
-  setTimeout(() => tri(.45), 450);
-  const fecha = (dep) => { removeEventListener('keydown', esc_); setTimeout(() => { w.classList.remove('on'); setTimeout(() => w.remove(), 300); }, dep || 0); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
-  const sai = w.querySelector('[data-sx="sair"]');
-  sai.addEventListener('pointerdown', () => tri(.72)); sai.addEventListener('pointerleave', () => tri(.45)); sai.addEventListener('focus', () => tri(.65));
-  w.addEventListener('click', (e) => { const b = e.target.closest('[data-sx]'); if (e.target === w) return fecha(); if (!b) return;
-    if (b.dataset.sx === 'ficar') { tri(0); ex('comemorando'); basSom('ok'); w.querySelector('.bas-sx-f').classList.add('fica'); return fecha(900); }
-    tri(0); ex('tchau'); w.querySelector('.bas-sx-f').classList.add('vai'); setTimeout(() => { fecha(); basLimpar(); sair(); }, 1000); });
-  setTimeout(() => w.querySelector('[data-sx="ficar"]').focus(), 60);
+  const f = w.querySelector('.bas-sx-f'), sw = w.querySelector('.bas-cf-sw'), h = () => w.querySelector('.cifrao'), C = window.Cifrao || {}; let foi = false;
+  const tri = (v) => { try { C.tristeza(h(), v); } catch (e) { /* sem mascote */ } }, ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
+  setTimeout(() => { if (!foi) tri(.4); }, 450);
+  const fecha = (dep) => { foi = true; removeEventListener('keydown', esc_); setTimeout(() => { w.classList.remove('on'); f.style.transform = ''; setTimeout(() => w.remove(), 420); }, dep || 0); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
+  if (sw) sw.addEventListener('click', () => { const on = sw.getAttribute('aria-checked') !== 'true'; sw.setAttribute('aria-checked', on); const v = w.querySelector('#bas-sx-v'); v.textContent = volta(on); v.animate([{ opacity: 0 }, { opacity: 1 }], 260); tri(on ? .7 : .4); basVibra(8); });
+  // puxar a folha para baixo também é ficar
+  let y0 = null, dy = 0; f.addEventListener('pointerdown', (e) => { if (e.target.closest('button') || foi) return; y0 = e.clientY; dy = 0; f.setPointerCapture(e.pointerId); f.style.transition = 'none'; });
+  f.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = e.clientY - y0; f.style.transform = `translateY(${dy > 0 ? dy : dy * .12}px)`; });
+  const larga = () => { if (y0 == null) return; y0 = null; f.style.transition = ''; if (dy > 90) fecha(); else f.style.transform = ''; }; f.addEventListener('pointerup', larga); f.addEventListener('pointercancel', larga);
+  w.addEventListener('click', (e) => { if (foi) return; const b = e.target.closest('[data-sx]'); if (e.target === w) return fecha(); if (!b) return;
+    if (b.dataset.sx === 'ficar') { tri(0); ex('comemorando'); basSom('ok'); return fecha(700); }
+    foi = true; tri(0); ex('tchau'); w.classList.add('vai'); setTimeout(() => { fecha(); basLimpar(); sair(guarda && sw.getAttribute('aria-checked') !== 'true'); }, 900); });
+  setTimeout(() => f.focus({ preventScroll: true }), 60);
 }
 // excluir a conta no Perfil do App: as caixinhas do que some e, no fim, a palavra digitada (pedido do Nathan, 26/12/2026). A folha azul de excluir.js fica só no botão da pessoa, na oferta, e no computador
 function basExcluirConta() {
