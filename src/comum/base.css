@@ -3284,7 +3284,7 @@ body[data-ui="basico"]:is([data-screen="landing"], [data-screen="auth"], [data-s
   background: var(--azul-3) linear-gradient(180deg, var(--azul-1) 0, var(--azul-2) 240px, var(--azul-3) 720px) no-repeat !important; }
 
 /* v8: telas do App dentro do SaaS (.sa) e a folha lateral das telas internas (.sa-folha) */
-.sa, .sa-folha { --bas-azul: #0A84FF; --bas-azul-1: #3b6cff; --bas-azul-2: #1428f5; --bas-azul-3: #03061f; }
+.sa, .sa-folha { --bas-azul: #0A84FF; --bas-azul-1: #3b6cff; --bas-azul-2: #1428f5; --bas-azul-3: #0b1a8f; }
 .sa-veu { position: fixed; inset: 0; z-index: 60; background: rgba(3, 6, 31, .45); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); animation: sa-in 200ms ease; }
 .sa-folha { position: fixed; top: 12px; right: 12px; bottom: 12px; z-index: 61; width: min(460px, calc(100vw - 24px)); overflow: auto; overscroll-behavior: contain; padding: 16px;
   border-radius: 28px; background: var(--bg); box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .55); animation: sa-entra 260ms cubic-bezier(.2, .8, .2, 1); }
