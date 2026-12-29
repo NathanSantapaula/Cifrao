@@ -197,7 +197,7 @@
   const palavra = (t) => (window.trd ? window.trd(t) : t);
   const RV = window.RV = { mesCurto, letraDia, nomeDia, objeto, palavra, cl, mix, p, sai, vai, cai, mola, treme, acaso, rgb, cor, css, tela, ceu, luz, brilha, sombra, argila, letra, icone, foto, poe, deita, silhueta, redondo, macia, anda, cara, forma, olha, som, html, linha, uma, quieto, FONTE, TONS,
     // R$ pequeno, o número grande; com o olho fechado, a máscara de sempre
-    reais: (v) => { const t = brl0(v), m = /^(-?)(R\$)\s*(.*)$/.exec(t); return m ? `<i>${m[1]}R$</i>${esc(m[3])}` : esc(t); },
+    reais: (v) => { const t = brl0(v), m = /^(-?)([^\d•-]+?)\s*([\d•].*)$/.exec(t); return m ? `<i>${m[1]}${esc(m[2])}</i>${esc(m[3])}` : esc(t); },
     // para os testes e as fotos: vai a uma cena num instante exato e para ali
     para: (i, t) => { if (!G) return false; if (G.i !== i) { entra(i, true); G.t = 0; } G.ps = null; G.de = null; G.trava = true; const e = G.E[i]; if (!e || !e.pronto) { apronta(i); return false; } if (t < G.t) G.fez = 0; const L = G.C[i].fatos || []; while (G.fez < L.length && L[G.fez][0] <= t) { try { L[G.fez++][1](G, e); } catch (x) { /* um gesto a menos */ } } if (G.h.cifrao && G.h.cifrao.dorme) cara('feliz'); G.t = t; G.dt = 9; desenha(0); numeros(i, t); barras(); return true; }, segue: () => { if (G) G.trava = false; }, ir: (i) => G && entra(i), passo: (dt) => { if (G) { G.trava = true; quadro(dt); } }, agora: () => G, desenha: () => desenha(0) };
 })();

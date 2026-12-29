@@ -102,7 +102,7 @@ function asnMesaVai(id, lado) {
   nova.animate([{ transform: 'translateY(-17px) scale(.93)', filter: 'brightness(.5)' }, { transform: 'none', filter: 'none' }], { duration: 620, easing: 'cubic-bezier(.2, 1.25, .3, 1)' });
 }
 /* ---- o pedido: sai dos números dela (E.sugestoesPedido) e vai como recado comum, com o dado junto; em Clientes ele aparece em "Esperando você" ---- */
-const asnR$ = (v) => `R$ ${nf0(v)}`; // o recado leva o número de verdade; na tela, com o olho fechado, passa por brl0
+const asnR$ = (v) => `${mSim} ${nf0(v)}`; // o recado leva o número de verdade; na tela, com o olho fechado, passa por brl0
 function asnSugestoes(P) {
   if (!S.plan || !S.C) return []; const c = planCtx().carry, m = NOW_M, por = {}; if (S.year === NOW_Y) for (let k = Math.max(0, m - 3); k <= m; k++) { const g = E.gastosAreaMes(S.plan, c, k); Object.keys(g).forEach((a) => { (por[a] = por[a] || Array(12).fill(0))[k] = g[a]; }); }
   return E.sugestoesPedido({ mes: m, livre: S.year === NOW_Y ? E.disponivelAporte({ C: S.C, mes: m, ate: m, metaMes: S.C.metaAporteMes }).disponivel : 0, aderencia: P ? P.K.aderencia : null, areas: Object.keys(por).map((area) => ({ area, valores: por[area] })), reserva: E.metaReserva({ C: S.C, varia: !!S.profile.rendaVaria, patrimonio: S.C.patrimonio[m], hoje: { ano: NOW_Y, mes: m } }) });

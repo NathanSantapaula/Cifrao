@@ -238,7 +238,7 @@ function basTabLigar() {
 // cabeçalho das telas empilhadas: voltar (ou cancelar, nos formulários) e o título grande
 const basNav = (titulo, form, extra, semOlho) => `<header class="bas-nav"><button type="button" class="bas-voltar" data-act="bas-voltar">${form ? 'Cancelar' : I_VOLTA + '<span>Voltar</span>'}</button>${form ? (extra ? `<span class="bas-nav-r">${extra}</span>` : '') : `<span class="bas-nav-r">${extra || ''}${semOlho ? '' : olhoHtml()}</span>`}</header><h1 class="bas-tit">${titulo}</h1>`;
 const basDet = (titulo, corpo, extra, semOlho) => `${basNav(titulo, false, extra, semOlho)}${corpo}`;
-const basValorG = (rot, v) => `<div class="bas-gf"><label class="bas-gf-v"><span class="bas-gf-rot"><b class="r-sempre">${rot}</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco autocomplete="off"></span></label></div>`;
+const basValorG = (rot, v) => `<div class="bas-gf"><label class="bas-gf-v"><span class="bas-gf-rot"><b class="r-sempre">${rot}</b></span><span class="bas-gf-vin"><i aria-hidden="true">${esc(mSim)}</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco autocomplete="off"></span></label></div>`;
 // inserção (gasto, investimento, entrada), no desenho da tela final: título curto na cor do tipo, valor grande, cartão de vidro
 // com as escolhas em linhas e o botão de enviar embaixo; tudo cabe na tela. O envio animado e a ponte com a tela final ficam em digitacao.js
 const BAS_LIXO = icn('lixo');
@@ -252,7 +252,7 @@ function basForm(t, titulo, corpo, o) {
   return `<form class="bas-form" data-form="bas" data-t="${t}" novalidate autocomplete="off">${basNav(titulo, true, o.navR)}${corpo}
     <div class="bas-salvar"><p class="bas-err" role="alert" hidden></p><button class="btn primary lg bas-cta" type="submit">${o.ok || 'Salvar'}</button>${o.excluir ? `<button type="button" class="btn lg bas-cta bas-del" data-act="bas-excluir">${o.excluir}</button>` : ''}</div></form>`;
 }
-const basValor = (nome, v, rot) => `<label class="bas-vl"><span>${rot}</span><span class="bas-vl-in"><i aria-hidden="true">R$</i><input name="${nome}" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco></span></label>`;
+const basValor = (nome, v, rot) => `<label class="bas-vl"><span>${rot}</span><span class="bas-vl-in"><i aria-hidden="true">${esc(mSim)}</i><input name="${nome}" inputmode="decimal" placeholder="0,00" value="${v ? esc(nf.format(v)) : ''}" data-foco></span></label>`;
 const basCampo = (nome, rot, v, extra) => `<label class="bas-fl"><span>${rot}</span><input name="${nome}" value="${esc(v == null ? '' : v)}" ${extra || ''}></label>`;
 const basChips = (nome, ops, sel, rot) => `<fieldset class="bas-fs"><legend>${rot}</legend><div class="bas-chips">${ops.map(([v, l]) => `<label class="bas-chip"><input type="radio" name="${nome}" value="${esc(v)}" ${String(v) === String(sel) ? 'checked' : ''}><span>${esc(l)}</span></label>`).join('')}</div></fieldset>`;
 const basSw = (nome, rot, desc, on) => `<label class="bas-op bas-sw">${basNome(rot, desc)}<span class="wg-sw"><input type="checkbox" name="${nome}" ${on ? 'checked' : ''}><span></span></span></label>`;
@@ -1457,7 +1457,7 @@ function basTelaGasto(o, it) {
   const quem = famQuemTopo(l || it, true);
   return basForm(it ? 'conta' : 'gasto', l || it ? 'Editar gasto' : 'Novo gasto', `<div class="bas-gf bas-lan-topo">
     ${quem ? `<div class="bas-lan-quem">${quem}</div>` : ''}
-    <label class="bas-gf-v"><span class="bas-gf-rot sr"><b class="r-uma">Quanto foi?</b><b class="r-mes">Quanto por mês?</b><b class="r-parc">Valor total da compra</b></span><span class="bas-gf-vin"><i aria-hidden="true">R$</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v0 ? esc(nf.format(v0)) : ''}" data-foco autocomplete="off"></span></label>
+    <label class="bas-gf-v"><span class="bas-gf-rot sr"><b class="r-uma">Quanto foi?</b><b class="r-mes">Quanto por mês?</b><b class="r-parc">Valor total da compra</b></span><span class="bas-gf-vin"><i aria-hidden="true">${esc(mSim)}</i><input name="valor" inputmode="decimal" placeholder="0,00" value="${v0 ? esc(nf.format(v0)) : ''}" data-foco autocomplete="off"></span></label>
     <input class="bas-gf-nome" name="desc" value="${esc(l ? l.desc : it ? it.nome : '')}" placeholder="Com o quê? Ex.: Mercado" list="bas-dl-desc" autocomplete="off" aria-label="Com o quê?"><datalist id="bas-dl-desc">${[...mem.values()].map((x) => `<option value="${esc(x.desc)}">`).join('')}</datalist>
     <p class="bas-p bas-lembra" aria-live="polite" hidden></p>
     <div class="bas-gf-seg" role="radiogroup" aria-label="Como é o gasto">${seg}</div>
@@ -1886,7 +1886,7 @@ function basTelaOndeInvestir() {
     <small class="bas-pv2-k">Disponível para investir em ${esc(MES_LONGO[S.mes])}</small><b class="bas-pv2-t">${basCent(disp)}</b>
     <p class="bas-pv2-var"><span>${comAlvo ? 'Dividido pelos seus alvos. Ajuste como quiser.' : 'Defina seus alvos para o app dividir por você.'}</span></p>
   </div><div class="bas-gt-folha">
-    <div class="card bas-oi-c"><label class="bas-oi-v"><small>Vou investir</small><span><i>R$</i><input data-oi-v inputmode="decimal" value="${disp ? esc(nf.format(disp)) : ''}" placeholder="0,00" aria-label="Quanto vai investir"></span></label>
+    <div class="card bas-oi-c"><label class="bas-oi-v"><small>Vou investir</small><span><i>${esc(mSim)}</i><input data-oi-v inputmode="decimal" value="${disp ? esc(nf.format(disp)) : ''}" placeholder="0,00" aria-label="Quanto vai investir"></span></label>
       <div class="bas-oi-at">${disp > 0 ? `<button data-oi-tudo="${esc(nf.format(disp))}">Usar o disponível</button>` : ''}${comAlvo ? '<button data-oi-sug>Dividir pelos alvos</button>' : `<button ${basIr('alvos')}>Definir alvos</button>`}</div></div>
     <div class="bas-ch bas-oi-ch"><h2 class="bas-h2">Para onde vai</h2><small data-oi-soma></small></div>
     <ul class="card bas-oi-l" data-oi-l></ul>
@@ -1907,7 +1907,7 @@ function basOiLigar() {
     el.className = Math.abs(dif) < 0.01 ? 'ok' : dif < 0 ? 'neg' : ''; if (reg) reg.disabled = !linhas.some((l) => l.s > 0.004) || !temRecurso('aporte_simples');
     pg.dataset.alloc = JSON.stringify(linhas.filter((l) => l.s > 0.004)); };
   const desenha = () => { lista.innerHTML = linhas.length ? linhas.map((l, k) => `<li data-k="${k}"><span class="bas-ct-lg sm" style="--bc:${l.id ? BAS_CT_COR[0] : BAS_CT_COR[3]}">${esc(basSigla(l.n))}</span><span class="bas-ct-an"><b>${esc(l.n)}</b><small>${l.id ? esc(l.c) : `Novo · ${esc(l.c)}`}</small></span>
-      <label class="bas-oi-in"><i>R$</i><input data-oi-s="${k}" inputmode="decimal" value="${esc(fmt(l.s))}" placeholder="0,00" aria-label="Quanto em ${esc(l.n)}"></label><button class="bas-oi-x" data-oi-x="${k}" aria-label="Tirar ${esc(l.n)}">${I.x}</button></li>`).join('')
+      <label class="bas-oi-in"><i>${esc(mSim)}</i><input data-oi-s="${k}" inputmode="decimal" value="${esc(fmt(l.s))}" placeholder="0,00" aria-label="Quanto em ${esc(l.n)}"></label><button class="bas-oi-x" data-oi-x="${k}" aria-label="Tirar ${esc(l.n)}">${I.x}</button></li>`).join('')
     : `<li class="bas-oi-vz">${comAlvo ? 'Digite quanto vai investir ou adicione um ativo.' : 'Adicione os ativos em que vai investir.'}</li>`; status(); };
   const foco = () => { const q = lista.querySelector(`[data-oi-s="${linhas.length - 1}"]`); if (q) q.focus(); };
   // adicionar: janela com duas abas, "Que já tenho" (busca e lista por classe) e "Ativo novo" (nome e a classe escolhida entre as que já existem)
@@ -2088,7 +2088,7 @@ function basTelaSimular(o) {
   if (gS && gS.valor > 0) { const tx = +S.profile.retornoAnual || 10; const v0 = Math.round(gS.aporte) || 0; const mx = Math.max(1000, Math.ceil(Math.max(v0 * 3, (gS.necessario || 0) * 1.5) / 100) * 100);
     return basDet('E se eu guardar mais?', `<form class="bas-sm2" data-id="${esc(gS.id)}" data-tx="${tx}" data-form="nada">
       <div class="card bas-sm2-c"><small class="bas-k">Quanto você guarda por mês para ${esc(objNomeDe(gS))}?</small>
-        <div class="bas-sm2-v"><button type="button" data-sim-d="-100" aria-label="Menos 100 reais">−</button><label><i>R$</i><input data-sim-v inputmode="decimal" value="${esc(basInt(v0))}" aria-label="Valor por mês"></label><button type="button" data-sim-d="100" aria-label="Mais 100 reais">+</button></div>
+        <div class="bas-sm2-v"><button type="button" data-sim-d="-100" aria-label="Menos 100 reais">−</button><label><i>${esc(mSim)}</i><input data-sim-v inputmode="decimal" value="${esc(basInt(v0))}" aria-label="Valor por mês"></label><button type="button" data-sim-d="100" aria-label="Mais 100 reais">+</button></div>
         <input type="range" class="bas-sm2-rg" data-sim-r min="0" max="${mx}" step="50" value="${Math.min(mx, v0)}" style="--f:${(Math.min(mx, v0) / (mx || 1)).toFixed(3)}" aria-label="Arraste para mudar o valor por mês"></div>
       <div class="bas-sm2-out" aria-live="polite">${basSimOut(gS, v0, tx)}</div>
       <div class="card bas-sm2-tx"><button type="button" class="bas-sm2-txb" data-sim-tx-abre aria-expanded="false"><span class="bas-sm2-txi" aria-hidden="true">${I.inv}</span><span>Rendendo<b data-sim-tx-v>${String(tx).replace('.', ',')}% ao ano</b></span><em>Mudar</em></button>
@@ -2109,7 +2109,7 @@ document.addEventListener('click', (e) => { const a = e.target.closest && e.targ
 function basTelaJc(o) {
   const g = o.id ? objAnalise().itens.find((x) => x.id === o.id) : objFoco(objAnalise()); const C = S.C; const ult = S.year === NOW_Y ? NOW_M : 11;
   const v0 = { inicial: Math.round(g ? g.saldo : C.patrimonio[ult]) || 0, aporte: Math.round(g ? g.aporte : +S.plan.settings.metaAporte || 0) || 0, taxa: +S.profile.retornoAnual || 10, anos: 10 };
-  const campo = (k, rot, val, suf) => `<label class="bas-jc-f"><span>${rot}</span><span class="bas-jc-in">${suf ? '' : '<i>R$</i>'}<input data-jc="${k}" inputmode="decimal" value="${esc(nf.format(val))}">${suf ? `<i>${suf}</i>` : ''}</span></label>`;
+  const campo = (k, rot, val, suf) => `<label class="bas-jc-f"><span>${rot}</span><span class="bas-jc-in">${suf ? '' : '<i>${esc(mSim)}</i>'}<input data-jc="${k}" inputmode="decimal" value="${esc(nf.format(val))}">${suf ? `<i>${suf}</i>` : ''}</span></label>`;
   return basDet('E se eu investir mais?', `<form class="bas-jc" data-form="nada">
       <div class="card bas-jc-c">${campo('ini', 'Valor inicial', v0.inicial)}${campo('ap', 'Aporte por mês', v0.aporte)}${campo('tx', 'Taxa ao ano', v0.taxa, '% a.a.')}
         <fieldset class="bas-fs bas-jc-p"><legend>Prazo</legend><div class="bas-chips">${BAS_JC_PRAZOS.map((a) => `<label class="bas-chip"><input type="radio" name="jc-prazo" value="${a}" ${a === v0.anos ? 'checked' : ''}><span>${a} ${a === 1 ? 'ano' : 'anos'}</span></label>`).join('')}</div></fieldset></div>
@@ -2796,7 +2796,7 @@ function basTelaSonhoEd(o) {
     ${(typeof O3_VARIA !== 'undefined' && (O3_VARIA[st.tipo] || []).length > 1) ? `<section class="bas-sne-sec"><small class="bas-sne-k">Modelo</small><div class="bas-sne-mods" role="radiogroup" aria-label="Modelo do sonho">${O3_VARIA[st.tipo].map(([k, nm], i) => { const on = (st.modelo || O3_VARIA[st.tipo][0][0]) === k; return `<button type="button" class="bas-sne-tp${on ? ' on' : ''}" data-act="bas-sne-mod" data-v="${k}" role="radio" aria-checked="${on}"><span class="bas-sn2-arte ri" aria-hidden="true"><img class="o3p" alt="" src="assets/img/o3/${k}.webp?v=5" decoding="async"></span><span>${esc(nm)}</span></button>`; }).join('')}</div></section>` : ''}
     <section class="card bas-sne-cx">
       <label class="bas-sne-l"><small>Nome</small><input data-sn2="nome" value="${esc(st.nome)}" placeholder="${esc(nomeT(st.tipo))}" maxlength="40" aria-label="Nome do sonho"></label>
-      <label class="bas-sne-l"><small>Quanto custa</small><span class="bas-sne-rs"><em>R$</em><input data-sn2="valor" value="${esc(st.valor)}" inputmode="decimal" placeholder="0" aria-label="Quanto custa, em reais"></span></label>
+      <label class="bas-sne-l"><small>Quanto custa</small><span class="bas-sne-rs"><em>${esc(mSim)}</em><input data-sn2="valor" value="${esc(st.valor)}" inputmode="decimal" placeholder="0" aria-label="Quanto custa, em reais"></span></label>
       <div class="bas-sne-l"><small>Para quando</small><div class="bas-sne-pz"><button type="button" data-act="bas-sn2-ano" data-d="-1" aria-label="Um ano antes">−</button><span><b data-sn2-ano>${st.ano || 'Sem prazo'}</b><small data-sn2-anos>${st.ano ? `daqui a ${n} ${n === 1 ? 'ano' : 'anos'}` : 'você pode definir depois'}</small></span><button type="button" data-act="bas-sn2-ano" data-d="1" aria-label="Um ano depois">+</button></div>
         <button type="button" class="bas-sn2-semp bas-sne-semp${st.ano ? '' : ' on'}" data-act="bas-sn2-ano" data-v="0">Sem prazo</button></div></section>
     <section class="card bas-sne-cx">${principal ? `<div class="bas-sne-pri on"><span class="bas-sne-pi" aria-hidden="true">★</span><span><b>Seu sonho principal</b><small>Ele aparece em destaque no Início</small></span></div>`
@@ -2822,7 +2822,7 @@ function basTelaSonhoNovo(o) {
       <input class="bas-sn2-in" data-sn2="nome" value="${esc(st.nome)}" placeholder="${esc(st.tipo === 'viagem' ? 'Ex.: Viagem ao Japão' : st.tipo === 'imovel' ? 'Ex.: Apartamento novo' : st.tipo === 'carro' ? 'Ex.: Carro elétrico' : `Ex.: ${nomeT(st.tipo)}`)}" maxlength="40" enterkeyhint="next" aria-label="Nome do sonho"><p class="bas-sn2-dica">Opcional. Sem nome, ele se chama ${esc(nomeT(st.tipo))}.</p></div>
     <button class="btn primary lg bas-cta bas-sn2-cta" data-act="bas-sn2-ir" data-p="2">Continuar</button>`;
   else if (st.p === 2) corpo = `<div class="bas-sn2-passo"><small class="bas-sn2-q">${esc(st.nome || nomeT(st.tipo))}</small><h2 class="bas-sn2-tt">Quanto ele custa?</h2>
-      <label class="bas-sn2-val"><small>R$</small><input data-sn2="valor" value="${esc(st.valor)}" inputmode="decimal" placeholder="0" aria-label="Quanto custa, em reais"></label>
+      <label class="bas-sn2-val"><small>${esc(mSim)}</small><input data-sn2="valor" value="${esc(st.valor)}" inputmode="decimal" placeholder="0" aria-label="Quanto custa, em reais"></label>
       <small class="bas-sn2-q2">Para quando?</small>
       <div class="bas-sn2-prazo" data-sn2-prazo><button type="button" data-act="bas-sn2-ano" data-d="-1" aria-label="Um ano antes">−</button><span><b data-sn2-ano>${st.ano || 'Sem prazo'}</b><small data-sn2-anos>${st.ano ? `daqui a ${st.ano - NOW_Y} ${st.ano - NOW_Y === 1 ? 'ano' : 'anos'}` : 'você pode definir depois'}</small></span><button type="button" data-act="bas-sn2-ano" data-d="1" aria-label="Um ano depois">+</button></div>
       <button type="button" class="bas-sn2-semp${st.ano ? '' : ' on'}" data-act="bas-sn2-ano" data-v="0">Sem prazo</button></div>
@@ -2886,7 +2886,7 @@ function basVozLigar() {
     t.innerHTML = html;
     const m = txt.match(/R\$\s?[\d.]+(?:,\d{1,2})?/); num.hidden = !m;
     if (m) { const alvo = parseReais(m[0].replace(/R\$\s?/, '')) || 0; num.innerHTML = '<b></b>'; const b = num.firstChild; const t0 = performance.now();
-      const pinta = (v) => { const tx = brl(v); const m0 = tx.match(/^(R\$\s?)(.*?)(,\d+)?$/); b.innerHTML = m0 ? `<span class="rs">R$</span>${esc(m0[2])}<span class="ct">${esc(m0[3] || '')}</span>` : esc(tx); };
+      const pinta = (v) => { const tx = brl(v); const m0 = tx.match(/^([^\d•-]+)(.*?)(,\d+)?$/); b.innerHTML = m0 ? `<span class="rs">${esc(m0[1].trim())}</span>${esc(m0[2])}<span class="ct">${esc(m0[3] || '')}</span>` : esc(tx); };
       const passo = (n) => { const k = Math.min(1, (n - t0) / 900); pinta(alvo * (1 - Math.pow(1 - k, 3))); if (k < 1 && b.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); } };
   const falar = (txt, semEspera) => {
     const ws = [...t.querySelectorAll('.w')]; const acende = (c) => ws.forEach((x) => x.classList.toggle('lido', +x.dataset.c <= c));

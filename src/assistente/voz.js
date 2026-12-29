@@ -53,7 +53,7 @@ function vozExtenso(n) {
 const vozReais = (n, cc) => { const redondo = n >= 1e6 && n % 1e6 === 0; return `${n ? `${vozExtenso(n)}${redondo ? ' de' : ''} ${n === 1 ? 'real' : 'reais'}` : ''}${n && cc ? ' e ' : ''}${cc ? `${vozExtenso(cc)} ${cc === 1 ? 'centavo' : 'centavos'}` : ''}` || 'zero reais'; };
 const vozDec = (b) => (b[0] === '0' ? [...b].map((d) => VZ_U[+d]).join(' ') : vozExtenso(+b));
 function vozNDizer(t) {
-  return String(t).replace(/R\$\s?•+/g, 'um valor escondido').replace(/(-)\s?R\$/g, 'menos R$')
+  return String(t).split(mSim).join('R$').replace(/R\$\s?•+/g, 'um valor escondido').replace(/(-)\s?R\$/g, 'menos R$')
     .replace(/R\$\s?(\d+)(?:,(\d+))?\s?(mil|milhões|milhão|bilhões|bilhão)\b/g, (_, a, b, u) => `${vozExtenso(+a)}${b ? ` vírgula ${vozDec(b)}` : ''} ${u} ${/mil$/.test(u) ? '' : 'de '}reais`)
     .replace(/R\$\s?(\d{1,3}(?:\.\d{3})+|\d+)(?:,(\d{1,2}))?/g, (_, r, c) => vozReais(+r.replace(/\./g, ''), c ? +c.padEnd(2, '0') : 0))
     .replace(/(\d+),(\d+)\s?%/g, (_, a, b) => `${vozExtenso(+a)} vírgula ${vozDec(b)} por cento`).replace(/(\d+)\s?%/g, (_, a) => `${vozExtenso(+a)} por cento`)

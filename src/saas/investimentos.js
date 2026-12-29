@@ -494,7 +494,7 @@ function openAporte() {
       <div data-modo="novo"${tem ? ' hidden' : ''}><label class="fld"><span>Nome do ativo <small>(código, banco ou título)</small></span><input name="nome" autocomplete="off" placeholder="Ex.: PETR4, CDB Banco X"></label>
         <div class="fld-2"><label class="fld"><span>Tipo</span><input name="tipo" list="dl-tipo" value="BOLSA DE VALORES"></label><label class="fld"><span>Classe</span><input name="classe" list="dl-classe" placeholder="Ex.: Ações"></label></div></div>
       <div class="fld-2"><label class="fld"><span>Operação</span><select name="op"><option value="1">Aporte</option><option value="-1">Resgate</option></select></label><label class="fld"><span>Mês</span><select name="mes">${MES_LONGO.map((m, i) => `<option value="${i}"${i === S.mes ? ' selected' : ''}>${m}</option>`).join('')}</select></label></div>
-      <label class="fld"><span>Valor (R$)</span><input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
+      <label class="fld"><span>Valor (${esc(mSim)})</span><input name="valor" inputmode="decimal" placeholder="0,00" autocomplete="off"></label>
       <p class="mmsg small">O valor é somado ao que o ativo já tem no mês, em ${S.year}.</p><datalist id="dl-tipo"></datalist><datalist id="dl-classe"></datalist>`,
     onOk: (d, err) => {
       const v = parseReais(d.valor || ''); const m = +d.mes; let a;

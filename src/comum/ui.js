@@ -1,17 +1,22 @@
 /* Interface comum: formatação, ícones, edição de células, tabelas, modais e contato. */
 'use strict';
 const nf = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const bf = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const bf0 = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL', maximumFractionDigits: 0 });
+let bf, bf0, mSim = 'R$'; // a moeda da pessoa (moedas.js): moedaUsa troca o símbolo no app inteiro
+function moedaUsa(c) {
+  if (moedaUsa.c === c) return; moedaUsa.c = c; mSim = moSim(c);
+  bf = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: c }); bf0 = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: c, minimumFractionDigits: 0, maximumFractionDigits: 0 });
+}
+moedaUsa('BRL');
+const bfP = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }), brlP = (v) => bfP.format(+v || 0); // preço do Cifrão: sempre em reais
 /* Olho oculto: com S.privado ligado, valores em reais viram "R$ ••••" em todo o app; percentuais continuam visíveis.
    Vale só dentro do painel (a página inicial não muda) e fica salvo neste aparelho. */
 const MASCARA = '••••';
 const oculto = () => typeof S !== 'undefined' && !!S.privado && S.screen === 'app';
 // campos de valor em reais digitados pelo cliente: "300.000" é trezentos mil (ponto de milhar), não trezentos
-const parseReais = (txt) => { const t = String(txt == null ? '' : txt).replace(/R\$|\s/g, ''); return /^\d{1,3}(\.\d{3})+$/.test(t) ? +t.replace(/\./g, '') : E.parseValor(t); };
+const parseReais = (txt) => { const t = String(txt == null ? '' : txt).split(mSim).join('').replace(/R\$|\s/g, ''); return /^\d{1,3}(\.\d{3})+$/.test(t) ? +t.replace(/\./g, '') : E.parseValor(t); };
 const fmt = (v) => (Math.abs(v) < 0.005 ? '–' : oculto() ? MASCARA : nf.format(v));
-const brl = (v) => (oculto() ? 'R$ ' + MASCARA : bf.format(Math.abs(v) < 0.005 ? 0 : v));
-const brl0 = (v) => (oculto() ? 'R$ ' + MASCARA : bf0.format(Math.abs(v) < 0.5 ? 0 : v));
+const brl = (v) => (oculto() ? mSim + ' ' + MASCARA : bf.format(Math.abs(v) < 0.005 ? 0 : v));
+const brl0 = (v) => (oculto() ? mSim + ' ' + MASCARA : bf0.format(Math.abs(v) < 0.5 ? 0 : v));
 const pct = (v, d = 0) => (v == null || !isFinite(v) ? '–' : (v * 100).toLocaleString('pt-BR', { maximumFractionDigits: d }) + '%');
 const fmtPct = (v) => (Math.abs(v) < 0.005 ? '–' : v.toLocaleString('pt-BR', { maximumFractionDigits: 2 }) + '%');
 const fmtPp = (v) => (Math.abs(v) < 0.05 ? '–' : (v > 0 ? '+' : '−') + Math.abs(v).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' p.p.');

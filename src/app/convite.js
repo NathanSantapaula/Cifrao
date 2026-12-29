@@ -82,7 +82,7 @@ function cvtSync() { // fim do render(), chamado por ofrAppSync
   const u = document.createElement('section'); u.className = `cvt c-${q}${livre ? ' sem' : ''}`; u.dataset.glassSkip = '';
   u.innerHTML = `<div class="cena"${q === 'nathan' ? '' : ' aria-hidden="true"'}>${{ cofre: cvtCofreHtml, medidor: cvtMedidorHtml, anel: () => cvtAnelHtml(F), nathan: cvtNathanHtml }[q]()}</div><h2>${d.h}</h2><p class="vir">${d.s}</p>
     <ul>${d.g.map(([ic, t]) => `<li>${icn(ic)}<span>${t}</span></li>`).join('')}</ul>
-    ${naLoja() ? '' : `<div class="pr"><span><small>${esc(nomePlano(id))}</small><b>${esc(dia)}<i> por dia</i></b></span><p>${esc(brl(precoAnual(id)))}<br>no plano anual</p></div>`}
+    ${naLoja() ? '' : `<div class="pr"><span><small>${esc(nomePlano(id))}</small><b>${esc(dia)}<i> por dia</i></b></span><p>${esc(brlP(precoAnual(id)))}<br>no plano anual</p></div>`}
     <button type="button" class="ok" data-cvt="ok"><span>${bt}</span>${icn('seta_d')}</button><p class="ri">${icn('escudo')}<span>${risco}</span></p>${livre ? `<button type="button" class="so" data-cvt="so">Só organizar os gastos, por ${tstR$(precoPlano('organizacao'))} por mês</button>` : ''}`;
   cx.append(u); u.querySelector('.ok').addEventListener('click', () => { onbSom('ok'); faz(); }); const so = u.querySelector('.so'); if (so) so.addEventListener('click', () => ofrAbrir('organizacao'));
   // a cena só se mexe à vista: um laço por convite, que morre com ele
@@ -92,5 +92,5 @@ function cvtSync() { // fim do render(), chamado por ofrAppSync
   // os blocos entram um a um; a pílula de baixo some quando o botão grande está à vista
   const entra = new IntersectionObserver((L) => L.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('viu'); entra.unobserve(e.target); } }), { rootMargin: '0px 0px -6% 0px' }); u.querySelectorAll('h2, .vir, li, .pr, .ok').forEach((x) => (onbCalmo() || S.cvtViu === q ? x.classList.add('viu') : entra.observe(x))); S.cvtViu = q;
   if (!livre) return; if (!pil) { pil = document.createElement('button'); pil.id = 'ofr-cta'; pil.type = 'button'; pil.dataset.glassSkip = ''; document.body.append(pil); }
-  pil.innerHTML = `${OFR_CAD}<span><b>${bt}</b><small>${tgPode() ? 'Sem cartão, tudo liberado' : `A partir de ${esc(brl(precoPlano('organizacao')))} por mês`}</small></span>`; pil.onclick = faz; new IntersectionObserver((L) => pil.classList.toggle('some', L[L.length - 1].isIntersecting || L[L.length - 1].boundingClientRect.top < 0)).observe(u.querySelector('.ok'));
+  pil.innerHTML = `${OFR_CAD}<span><b>${bt}</b><small>${tgPode() ? 'Sem cartão, tudo liberado' : `A partir de ${esc(brlP(precoPlano('organizacao')))} por mês`}</small></span>`; pil.onclick = faz; new IntersectionObserver((L) => pil.classList.toggle('some', L[L.length - 1].isIntersecting || L[L.length - 1].boundingClientRect.top < 0)).observe(u.querySelector('.ok'));
 }

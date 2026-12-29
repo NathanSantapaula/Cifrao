@@ -7,7 +7,7 @@
 const TST_CTX = { // a = o que a pessoa ganha agora
   ia: 'Eu já respondo a sua pergunta.', gastos: 'E você já anota o primeiro gasto.', investir: 'E você já vê onde investir este mês.', entradas: 'E você já anota o que entra.',
   carteira: 'E você já vê a sua carteira inteira.', proventos: 'E você já acompanha o que cai na conta.', geral: 'E você continua de onde parou.' };
-const tstR$ = (v) => brl(v).replace(/\u00a0/g, ' ');
+const tstR$ = (v) => brlP(v).replace(/\u00a0/g, ' ');
 const tstBt = (t, k) => `<button type="button" class="tst-ok" data-t="${k}"><span>${t}</span>${icn('seta_d')}</button>`, tstNao = (t, k = 'nao') => `<button type="button" class="tst-n" data-t="${k}">${t}</button>`;
 const tstTopo = (h, sub, q) => `<span class="tst-eu" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span>${q ? `<p class="tst-q"><span>${esc(q)}</span></p>` : ''}<h2 id="tst-t">${h}</h2><p class="tst-s">${sub}</p>`;
 // a moldura: ao(k, t, fim) recebe o botão tocado; fim(depois) fecha e, com "depois", o app se abre num círculo e roda o que estava guardado

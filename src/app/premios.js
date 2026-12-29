@@ -14,12 +14,12 @@ function premDados() {
     sonhos: (S.profile.objetivos || []).length, sonhoPct: Math.max(0, ...objAnalise().itens.map((g) => Math.round((g.progresso || 0) * 100))),
     seq: basSeqDados().Q.maior, proventos: ps.reduce((t, p) => t + (p.ativos || []).reduce((u, a) => u + (a.pr || []).reduce((w, v) => w + (+v || 0), 0), 0), 0) > 0 ? 1 : 0,
     mesesProv: Object.keys(S.plans || {}).reduce((t, y) => t + [...Array(12).keys()].filter((i) => (+y < NOW_Y || (+y === NOW_Y && i <= NOW_M)) && ((S.plans[y] || {}).ativos || []).reduce((u, a) => u + (+(a.pr || [])[i] || 0), 0) > 0).length, 0), // meses em que caiu algum provento
-    patrimonio: Math.max(0, C.patrimonio[Math.min(11, ult)] || 0),
+    patrimonio: Math.max(0, C.patrimonio[Math.min(11, ult)] || 0) / moK(), // os marcos são em reais
   };
 }
 const premTodos = () => E.premios(premDados(), S.profile.premios);
 // quanto falta, em palavras: "4 de 10 anotados"
-const premFalta = (p) => p.un === 'reais' ? `${brl0(p.tem)} de ${brl0(p.meta)}` : p.un === '%' ? `${Math.floor(p.tem)}% de ${p.meta}%` : `${Math.floor(p.tem)} de ${p.meta}${p.un ? ` ${p.un}` : ''}`;
+const premFalta = (p) => p.un === 'reais' ? `${brlP(Math.floor(p.tem)).replace(/,\d+$/, '')} de ${brlP(p.meta).replace(/,\d+$/, '')}` : p.un === '%' ? `${Math.floor(p.tem)}% de ${p.meta}%` : `${Math.floor(p.tem)} de ${p.meta}${p.un ? ` ${p.un}` : ''}`;
 // o prêmio mais perto de sair, entre os pedidos
 const premPerto = (P, ids) => ids.map((id) => P[id]).filter((p) => p && !p.ok).sort((a, b) => b.pct - a.pct)[0] || null;
 

@@ -128,13 +128,13 @@ async function famLigCarregar() {
 }
 /* preço de família: 1/3 do plano de quem convidou (na loja, o preço do produto de família) */
 const FAM_FRACAO = 1 / 3;
-const famPrecoTxt = (pl) => { pl = pl === 'investidor' ? 'investidor' : 'completo'; return naLoja() && lojaPacotesFam[pl] ? lojaPacotesFam[pl].product.priceString : precoPlano(pl) > 0 ? brl(Math.round(precoPlano(pl) * FAM_FRACAO * 100) / 100) : 'Sob consulta'; };
+const famPrecoTxt = (pl) => { pl = pl === 'investidor' ? 'investidor' : 'completo'; return naLoja() && lojaPacotesFam[pl] ? lojaPacotesFam[pl].product.priceString : precoPlano(pl) > 0 ? brlP(Math.round(precoPlano(pl) * FAM_FRACAO * 100) / 100) : 'Sob consulta'; };
 const famMinhaFam = () => (S.famLig || []).find((l) => !l.dono && l.membro) || null; // entrei na família de alguém
 const famPagaFam = () => /familia$/.test(String((S.assinatura || {}).origem || '')) && planoAtual() !== 'gratis';
 const famDia = (t) => { const d = new Date(t); return isNaN(d) ? '' : `${d.getDate()} de ${MES_LONGO[d.getMonth()].toLowerCase()}`; };
 // o cartão da família: inclina com o dedo, brilho holográfico e aurora andando; mostra o preço, o código ou o estado do plano
 function famCartaoHtml(o) {
-  const pl = o.plano === 'investidor' ? 'investidor' : 'completo'; const cheio = precoPlano(pl) > 0 ? brl(precoPlano(pl)) : '';
+  const pl = o.plano === 'investidor' ? 'investidor' : 'completo'; const cheio = precoPlano(pl) > 0 ? brlP(precoPlano(pl)) : '';
   const est = { ok: ['ok', 'Plano ativo'], ativar: ['ativar', 'Falta ativar'], pausa: ['pausa', 'Pausado'] }[o.estado] || null;
   const rostos = (o.rostos || []).slice(0, 4).map((m) => famAv(m)).join('') + (o.vaga ? '<span class="fj-vaga" aria-hidden="true">+</span>' : '');
   const pe = o.codigo ? `<span class="fj-cc-pe"><span><small>Código do convite</small><b class="fj-cc-cod">${esc(o.codigo.slice(0, 4))}<i>·</i>${esc(o.codigo.slice(4))}</b></span><span class="fj-cc-fr"><small>vale</small><b>7 dias</b></span></span>`

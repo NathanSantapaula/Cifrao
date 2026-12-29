@@ -202,7 +202,7 @@ function landingHtml() {
   const temDepo = (CFG.depoimentos || []).some((d) => d && d.texto && d.nome);
   // planos em ordem crescente: cada degrau sobe um pouco e ganha mais cor; a Assessoria fecha em destaque escuro
   const plano = (id, n) => { const i = infoPlano(id); const d = id === 'completo'; const txt = precoPlano(id) <= 0;
-    const antes = d && CFG.precoRegular > precoPlano(id) ? `<s class="hp-antes"><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : '';
+    const antes = d && CFG.precoRegular > precoPlano(id) ? `<s class="hp-antes"><span class="hp-sr">De </span>${esc(brlP(CFG.precoRegular))}</s>` : '';
     return `<article class="hp-card hp-plano n${n + 1}${d ? ' rec hp-dark' : ''}" data-rv>${d ? `<span class="hp-selo">Com o ${esc(nome)}</span>` : ''}
       <span class="hp-nivel" role="img" aria-label="Nível ${n + 1} de 3"><i></i><i></i><i></i></span>
       <h3>${esc(nomePlano(id))}</h3><p class="hp-plano-r">${esc(i.resumo)}</p>
@@ -233,7 +233,7 @@ function landingHtml() {
     <h1 class="hp-h1 hp-in">Seu patrimônio,<br><span class="hp-grad">sob controle.</span></h1>
     <p class="hp-sub hp-in">Importe o extrato, veja para onde vai cada real e saiba exatamente onde investir a cada aporte. Em minutos você descobre seu perfil e recebe um diagnóstico do seu momento financeiro.</p>
     <div class="hp-ctas hp-in"><button class="hp-btn lg" data-act="go-auth" data-mode="signup">${cta}</button><button class="hp-lnk" data-act="contact">Falar com o ${esc(nome)} ${I.chev}</button></div>
-    <ul class="hp-garantias hp-in"><li>A partir de ${esc(brl(precoPlano('organizacao')))} por mês</li><li>Cancele quando quiser</li><li>Seus dados só seus</li></ul>
+    <ul class="hp-garantias hp-in"><li>A partir de ${esc(brlP(precoPlano('organizacao')))} por mês</li><li>Cancele quando quiser</li><li>Seus dados só seus</li></ul>
     ${lpPainelHtml()}
     <p class="hp-cap">Prévia ilustrativa, com valores fictícios. Toque nas abas para ver outras telas.</p>
   </div></section>
@@ -286,7 +286,7 @@ function landingHtml() {
       <form class="hp-fim-f" id="lp-comeco"><label class="hp-sr" for="hp-nome">Como devemos chamar você?</label>
         <input id="hp-nome" name="nome" autocomplete="given-name" placeholder="Como devemos chamar você?" value="${esc(st.nome)}" data-lp="nome">
         <button class="hp-btn lg" type="submit">${logged ? 'Abrir meu painel' : 'Começar agora'}</button></form>
-      <p class="hp-fim-n">A partir de ${esc(brl(precoPlano('organizacao')))} por mês.</p>
+      <p class="hp-fim-n">A partir de ${esc(brlP(precoPlano('organizacao')))} por mês.</p>
     </div>
   </div></section>
 
@@ -419,7 +419,7 @@ function lpPlanosHtml() {
   if (pl.passo === 1) {
     // os cartões de sempre (nível, preço de/por, itens); escolher um pago leva ao Período
     const card = (id, n) => { const i = infoPlano(id); const d = id === 'completo'; const txt = preco(id) <= 0;
-      const antes = d && CFG.precoRegular > preco(id) ? `<s class="hp-antes"><span class="hp-sr">De </span>${esc(brl(CFG.precoRegular))}</s>` : '';
+      const antes = d && CFG.precoRegular > preco(id) ? `<s class="hp-antes"><span class="hp-sr">De </span>${esc(brlP(CFG.precoRegular))}</s>` : '';
       return `<article class="hp-card hp-plano n${n + 1}${d ? ' rec hp-dark' : ''}${pl.plano === id ? ' sel' : ''}">${d ? `<span class="hp-selo">Com o ${esc(nome)}</span>` : ''}
         <span class="hp-nivel" role="img" aria-label="Nível ${n + 1} de 3"><i></i><i></i><i></i></span>
         <h3>${esc(nomePlano(id))}</h3><p class="hp-plano-r">${esc(i.resumo)}</p>
@@ -429,18 +429,18 @@ function lpPlanosHtml() {
         <button class="hp-btn${d ? ' lg' : id === 'organizacao' ? ' vidro' : ''}" data-act="lp-pl" data-k="plano" data-v="${id}">${id === 'organizacao' ? 'Quero o Organizador' : id === 'investidor' ? 'Quero o Investidor' : 'Quero a assessoria'}</button></article>`; };
     corpo = `<div class="hp-grid3 hp-planos">${['organizacao', 'investidor', 'completo'].map(card).join('')}</div>`;
   } else if (pl.passo === 2) {
-    const ops = [['mensal', 'Mensal', `${brl(mensal)}/mês`, 'Renova todo mês. Mude de plano quando quiser.'], ['anual', 'Anual', `${brl(precoAnual(pl.plano))}`, pl.plano === 'investidor' && +CFG.testeDias ? `2 meses grátis e ${CFG.testeDias} dias para testar.` : descAnual(pl.plano) ? '2 meses grátis.' : 'Pague uma vez e use o ano todo.']].slice(0, temAnual(pl.plano) ? 2 : 1);
+    const ops = [['mensal', 'Mensal', `${brlP(mensal)}/mês`, 'Renova todo mês. Mude de plano quando quiser.'], ['anual', 'Anual', `${brlP(precoAnual(pl.plano))}`, pl.plano === 'investidor' && +CFG.testeDias ? `2 meses grátis e ${CFG.testeDias} dias para testar.` : descAnual(pl.plano) ? '2 meses grátis.' : 'Pague uma vez e use o ano todo.']].slice(0, temAnual(pl.plano) ? 2 : 1);
     corpo = `<div class="hm-pl-g g2">${ops.map(([k, n, v, d]) => `<button type="button" class="hm-pl-c${pl.per === k ? ' sel' : ''}" data-act="lp-pl" data-k="per" data-v="${k}" aria-pressed="${pl.per === k}"><b class="hm-pl-n">${n}</b><span class="hm-pl-p"><b>${esc(v)}</b></span><span class="hm-pl-r">${esc(d)}</span><span class="hm-pl-esc">Continuar →</span></button>`).join('')}</div>
       <button type="button" class="hm-pl-volta" data-act="lp-pl" data-k="passo" data-v="1">← Trocar de plano</button>`;
   } else {
     const anual = pl.per === 'anual' && temAnual(pl.plano);
     corpo = `<div class="hm-pl-res"><div><small>Seu plano</small><b class="hm-pl-n">${esc(nomePlano(pl.plano))}${anual ? ' · anual' : ' · mensal'}</b><span class="hm-pl-r">${esc(infoPlano(pl.plano).resumo)}</span></div>
-      <div class="hm-pl-tot"><small>${anual ? 'Total do ano' : 'Por mês'}</small><b>${esc(brl(anual ? precoAnual(pl.plano) : mensal))}</b></div></div>
+      <div class="hm-pl-tot"><small>${anual ? 'Total do ano' : 'Por mês'}</small><b>${esc(brlP(anual ? precoAnual(pl.plano) : mensal))}</b></div></div>
       <ol class="hm-pl-ord"><li>Crie sua conta e faça o diagnóstico</li><li>Pague pelo link seguro do Mercado Pago, no cartão ou no Pix</li><li>O ${esc(nome)} confirma e libera o plano na sua conta</li></ol>
       <div class="hm-ctas">${anual ? `<button class="hp-btn lg" data-act="contact">Combinar o anual com o ${esc(nome)}</button>` : `<button class="hp-btn lg" data-act="go-auth" data-mode="signup" data-plano="${pl.plano}" data-pagar="1">Criar conta e pagar</button>`}<button type="button" class="hp-btn lg vidro" data-act="lp-pl" data-k="passo" data-v="2">Voltar</button></div>`;
   }
   return `${topo}<div class="hm-pl-box">${corpo}</div>
-    <ul class="hm-pl-conf"><li><b>A partir de</b> ${esc(brl(precoPlano('organizacao')))}</li><li><b>Cartão ou Pix</b> pelo Mercado Pago</li><li><b>Mude</b> quando quiser</li></ul>
+    <ul class="hm-pl-conf"><li><b>A partir de</b> ${esc(brlP(precoPlano('organizacao')))}</li><li><b>Cartão ou Pix</b> pelo Mercado Pago</li><li><b>Mude</b> quando quiser</li></ul>
     <p class="hm-pl-leg"><button class="hp-lnk" data-act="terms">Termos de uso e privacidade</button></p>`;
 }
 function lpPlano(el) {

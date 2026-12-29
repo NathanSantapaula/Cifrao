@@ -15,7 +15,7 @@ const SX_CVT = { // página: [cena, título, frase]; v = disponível do mês, j�
 const sxPode = () => S.screen === 'app' && !modoBasico() && !S.isAdmin && !S.wgEdit && !!S.C && !temRecurso('carteira_recomendada');
 const sxLivre = () => { const v = E.disponivelAporte({ C: S.C, mes: mesRef(), ate: mesRef(), metaMes: S.C.metaAporteMes }).disponivel || 0; return v > 100 ? brl0(v) : ''; };
 const sxGuardado = (q) => { try { return +(JSON.parse(localStorage.getItem('fp:sxcv') || '{}')[q] || 0) > Date.now(); } catch (e) { return false; } };
-const sxPreco = () => (naLoja() ? '' : `<span class="sx-cv-pr"><b>${esc(brl(precoAnual('completo') / 365))}</b> por dia<small>${esc(brl(precoAnual('completo')))} no plano anual</small></span>`);
+const sxPreco = () => (naLoja() ? '' : `<span class="sx-cv-pr"><b>${esc(brlP(precoAnual('completo') / 365))}</b> por dia<small>${esc(brlP(precoAnual('completo')))} no plano anual</small></span>`);
 const sxBotao = (t) => `<button type="button" class="sx-cv-ok" data-sxc="ok"><span>${t}</span>${icn('seta_d')}</button>`;
 const sxFoto = (q) => (q === 'nathan' ? apcFoto() : q === 'papel' ? apcImg('relatorio') : `<img src="${onbImg('imovel')}" alt="">`); // fotos de verdade, as mesmas do anúncio em tela inteira
 function sxFaixa(q, tit, sub) {

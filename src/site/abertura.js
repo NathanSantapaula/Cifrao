@@ -98,7 +98,7 @@ function abEstilo(c, a) {
 const abCalmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // valores na cena: o globo tem o próprio olhinho (AB.oc), que começa como o cliente escolheu no painel
 const abOc = () => !!(AB && AB.oc);
-const abR = (v) => (abOc() ? 'R$ ' + MASCARA : bf0.format(Math.abs(v) < 0.5 ? 0 : v));
+const abR = (v) => (abOc() ? mSim + ' ' + MASCARA : bf0.format(Math.abs(v) < 0.5 ? 0 : v));
 // mês mostrado: o atual no ano corrente; nos outros anos, dezembro (o fim do ano, realizado ou previsto)
 const abMesDe = (y) => (y === NOW_Y ? NOW_M : 11);
 // anos que têm globo (com patrimônio no mês mostrado)

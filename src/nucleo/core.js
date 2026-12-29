@@ -86,6 +86,7 @@ function hydrateProfile(p) {
   if (p.prefs.manual === 'midnight') p.prefs.manual = 'oled';
   if (!TEMAS[p.prefs.tema]) p.prefs.tema = 'auto'; if (!VOZES[p.prefs.voz]) p.prefs.voz = 'consultivo';
   p.regras = Array.isArray(p.regras) ? p.regras.slice(0, 300) : [];
+  if (!p.moeda || !(+p.moeda.taxa > 0) || !(+p.moeda.f > 0) || !moOk(p.moeda.c)) delete p.moeda;
   p.objetivos = E.normObjetivos(p, uid); // lista de objetivos (perfis antigos com um objetivo só são convertidos)
   p.objetivoFoco = typeof p.objetivoFoco === 'string' && p.objetivos.some((g) => g.id === p.objetivoFoco) ? p.objetivoFoco : (p.objetivos[0] ? p.objetivos[0].id : null);
   const nt = p.notif && typeof p.notif === 'object' ? p.notif : {}; const mapa = (o) => { const r = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 400).forEach((k) => { if (k.length <= 120 && typeof o[k] === 'string') r[k] = o[k].slice(0, 10); }); return r; };
@@ -94,6 +95,7 @@ function hydrateProfile(p) {
 }
 function blankPlan(year, base) {
   const p = { v: 2, year, updatedAt: Date.now(), settings: { metaAporte: 0, metaInvAno: 0, orcPadrao: 0, patrimonioInicial: null }, rendaCats: E.CATS_RENDA(), rendas: [], catsDesp: E.CATS_DESP(), despesas: [], lancamentos: [], ingestao: { chaves: {}, arquivos: [] }, orcamento: new Array(12).fill(null), metasAporte: new Array(12).fill(null), ativos: [] };
+  const mo = base ? base.moeda : (S.profile || {}).moeda; if (mo) p.moeda = clone(mo); // o ano novo nasce na mesma moeda
   if (base) {
     p.settings = Object.assign({}, base.settings, { metaInvAno: 0, patrimonioInicial: null });
     p.rendaCats = clone(base.rendaCats); p.catsDesp = clone(base.catsDesp);

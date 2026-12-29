@@ -14,7 +14,7 @@ function excPerde() {
   return { L, conta: L[0][0] === 'cofre' };
 }
 function excluirFolha() {
-  if (document.querySelector('.exc') || !S.profile) return; const n = obPn({ nome: S.profile.apelido || S.profile.nome || '' }), P = excPerde(), pal = excPalavra(), R$ = brl(precoPlano('organizacao')).replace(/\u00a0/g, ' '), plano = planoAtual(), oferece = plano !== 'organizacao' && !S.isAdmin;
+  if (document.querySelector('.exc') || !S.profile) return; const n = obPn({ nome: S.profile.apelido || S.profile.nome || '' }), P = excPerde(), pal = excPalavra(), R$ = brlP(precoPlano('organizacao')).replace(/\u00a0/g, ' '), plano = planoAtual(), oferece = plano !== 'organizacao' && !S.isAdmin;
   const h = document.createElement('div'), forte = (t) => esc(trd(t)).replace(/\*(.+?)\*/g, '<b>$1</b>'); h.className = 'ofr exc-h'; h.dataset.glassSkip = '';
   h.innerHTML = `<div class="ofr-ul exc" role="alertdialog" aria-modal="true" aria-labelledby="exc-t"><i class="veu"></i><i class="sir" aria-hidden="true"></i><section><span class="eu" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><i class="alca" aria-hidden="true"></i><h2 id="exc-t" tabindex="-1">${n ? `${esc(n)}, isso` : 'Isso'} seria<br>um erro</h2>
     <div class="exc-1"><p class="exc-p">Some junto com a conta:</p><ul class="exc-l">${P.L.map(([k, t], i) => `<li style="--i:${i}">${ofrIc(k)}<span>${forte(t)}</span></li>`).join('')}</ul>

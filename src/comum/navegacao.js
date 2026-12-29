@@ -58,7 +58,7 @@ function viewHtmlAba() {
   }
 }
 
-function render(opts) { return famComFiltro(() => renderTela(opts)); } // com o filtro de pessoa (família), desenha com o plano daquela pessoa
+function render(opts) { moAplica(); return famComFiltro(() => renderTela(opts)); } // com o filtro de pessoa (família), desenha com o plano daquela pessoa
 function renderTela(opts) {
   const soft = !!(opts && opts.soft);
   if (isEditing() || (soft && isTyping())) { S.needsRender = true; return; }

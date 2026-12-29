@@ -22,16 +22,16 @@ function trocarIdioma(cod) {
   h.lang = cod === 'pt' ? 'pt-BR' : cod; if (cod === 'ar') h.dir = 'rtl';
   window.trd = (t) => t; // em português, ou enquanto o dicionário não chega
   if (cod === 'pt') return;
-  const V = '20261229a';
+  const V = '20261229b';
   const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
-  const re = new RegExp('R\\$\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
+  const re = new RegExp('(?:' + ['R$', ...new Set(MOEDAS.map((x) => moSim(x[0])))].sort((a, b) => b.length - a.length).map((x) => x.replace(/[$.]/g, '\\$&')).join('|') + ')\\s?[\\d.,]+(?:\\s?(?:mil|mi))?|[+−-]?\\d[\\d.,]*%?|(?<![\\p{L}])(' + MES.join('|') + ')(?![\\p{L}])', 'giu');
   const reData = new RegExp('^(em )?(' + MES.join('|') + ') de (\\d{4})$', 'i');
   const fmtMes = new Intl.DateTimeFormat(cod, { month: 'long' });
   const marca = marcaLocal(cod); let D = null; let W = new Map(); let WF = new Map(); let WX = []; const lido = new Map(); // lido: textos já procurados (a tela é redesenhada inteira a cada toque)
   const mesTr = (v) => { const mi = MES.indexOf(v.toLowerCase()); if (mi < 0) return null; const m = fmtMes.format(new Date(2024, mi, 1)); return v[0] === v[0].toLowerCase() ? m : m[0].toUpperCase() + m.slice(1); };
   // valor que entra no lugar de {n}: mês vai para o idioma; texto tenta a própria tradução; número fica como está
   const MIL = { en: ['K', 'M'], es: ['mil', 'M'], fr: ['k', 'M'], de: ['Tsd.', 'Mio.'], it: ['mila', 'mln'] }[cod];
-  const valor = (v, prof) => { if (MIL && /^R\$.* (mil|mi)$/.test(v)) return v.replace(/ mil$/, cod === 'en' ? MIL[0] : ' ' + MIL[0]).replace(/ mi$/, cod === 'en' ? MIL[1] : ' ' + MIL[1]); const m = mesTr(v); if (m) return m; if (prof < 2 && /[A-Za-zÀ-ú]{2}/.test(v)) { const t = busca(v, prof + 1); if (t) return t; } return v; };
+  const valor = (v, prof) => { if (MIL && /^[^\d]+[\d.,]+ (mil|mi)$/.test(v)) return v.replace(/ mil$/, cod === 'en' ? MIL[0] : ' ' + MIL[0]).replace(/ mi$/, cod === 'en' ? MIL[1] : ' ' + MIL[1]); const m = mesTr(v); if (m) return m; if (prof < 2 && /[A-Za-zÀ-ú]{2}/.test(v)) { const t = busca(v, prof + 1); if (t) return t; } return v; };
   // datas escritas pelo app: "21 de dezembro de 2026", "21 de dez. de 2026", "25 de dezembro", "Sex. 25 de dez" (o jeito de cada idioma vem do Intl)
   const DIAS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'], reDia = /^(?:(dom|seg|ter|qua|qui|sex|sáb)[\p{L}-]*[.,]*\s+)?(\d{1,2}) de (\p{L}{3,9})\.?(?: de (\d{4}))?$/iu;
   const dataTr = (s) => { const c = s.match(/^(\p{L}{3})\.? (?:de )?(\d{4})$/u), ci = c ? MES.findIndex((n) => n.startsWith(c[1].toLowerCase())) : -1; // "Mai 2029"

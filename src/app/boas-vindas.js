@@ -118,6 +118,7 @@ function discoVidro(p, img) {
   return `<div class="bv-fid-ic dv" aria-hidden="true">${[7, 6, 5, 4, 3, 2, 1].map((z) => `<i class="dv-l" style="--z:${z}"></i>`).join('')}<i class="dv-r">${im || (foto ? avatarHtml(p) : '')}</i><i class="dv-f">${im || dentro}</i><i class="dv-v"></i></div>`;
 }
 function bvFaceLigar(ic) {
+  if (!ic) return; // a tela trocou antes de ligar
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; let x = 0; let y = 0; let vx = 0; let vy = 0; let g = null; let ta = 0; const t0 = performance.now(); const lim = (ic.offsetWidth || 110) * 0.4;
   const EIXOS = ['x', 'y', 'rx', 'ry', 'rz', 'q']; const at = {}; const ve = {}; EIXOS.forEach((n) => { at[n] = ve[n] = 0; }); let pensa = 0; // q: achata (+) ou estica (-)
   ic._pose = {}; ic._pulso = (o) => { if (!quieto) Object.keys(o).forEach((n) => { ve[n] += o[n]; }); };

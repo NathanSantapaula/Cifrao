@@ -306,7 +306,7 @@ async function ofSincronizar(id, pedir, desdeForcado, ateForcado) {
     const alvo = it.de || ofDesde(ofMesesIt(it)); const curto = it.ultima ? new Date(it.ultima - 10 * 864e5).toISOString().slice(0, 10) : alvo;
     const desde = desdeForcado || (!it.lidoDesde || it.lidoDesde > alvo ? alvo : curto);
     const d = await Store.pluggy({ acao: 'dados', itemId: id, ...(desde ? { desde } : {}), ...(ateForcado ? { ate: ateForcado } : {}) });
-    const antes = Object.fromEntries((it.contas || []).map((c) => [c.id, c.inst]));
+    E.pluggyNaMoeda(d, moK()); const antes = Object.fromEntries((it.contas || []).map((c) => [c.id, c.inst]));
     it.contas = (d.contas || []).map((c) => Object.assign({}, c, { inst: antes[c.id] || ofInstPorNome(c.nome, it.inst) }));
     // bandeira do cartão (Visa, Mastercard, Elo) pelos dados do banco ou pelo nome, sem trocar a que o cliente escolheu
     it.contas.filter((c) => c.credito).forEach((c) => { const t = ((c.credito.bandeira || '') + ' ' + c.nome).toLowerCase(); const b = /visa/.test(t) ? 'visa' : /master/.test(t) ? 'master' : /elo/.test(t) ? 'elo' : '';
@@ -399,7 +399,7 @@ const capHoje = () => { const h = new Date(); return `${h.getFullYear()}-${Strin
 function capRegistrar(o) {
   o = o || {}; if (!S.profile) return null; let valor = FPIngest.numeroBR(String(o.valor == null ? '' : o.valor).replace(/[^\d,.-]/g, '')); let loja = String(o.loja || '').replace(/\s+/g, ' ').trim();
   if (o.texto) { const a = FPIngest.lerAvisoGasto(o.texto); if (!a) return null; valor = a.valor; loja = loja || a.loja; }
-  if (!(valor > 0) || valor > 1e6) return null; valor = Math.round(valor * 100) / 100;
+  if (!(valor > 0) || valor > 1e6) return null; if (o.texto || ['', 'BR'].includes(S.profile.pais || '')) valor *= moK(); /* aviso de banco vem em reais */ valor = Math.round(valor * 100) / 100;
   const cart = String(o.cartao || '').slice(0, 60); const inst = instDe(cart) ? cart : ofInstPorNome(cart, '');
   const c = { id: uid(), data: /^\d{4}-\d{2}-\d{2}$/.test(o.data || '') ? o.data : capHoje(), valor, loja: loja.slice(0, 60) || 'Compra no cartão', inst, origem: String(o.origem || 'celular').slice(0, 20), em: Date.now() };
   if (capLista().some((x) => x.valor === c.valor && x.loja === c.loja && x.data === c.data)) return null; // o mesmo aviso repetido

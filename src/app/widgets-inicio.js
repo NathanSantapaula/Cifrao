@@ -7,7 +7,7 @@
    Tamanhos: p (metade), m (largura toda) e g (alto). Entram em basSecsInicio por basWidgetsNovos(secs); nomes, grupos e tamanhos ficam em BAS_SECS e BAS_WG (app.js). */
 'use strict';
 
-const wdVal = (v) => (Math.abs(v) >= 1e5 ? brl0(v) : basCent(v)), wdCurto = (v) => (Math.abs(v) >= 1e5 && !oculto() ? `R$ ${tickFmt(v)}` : brl0(v)), // sem os centavos a partir de 100 mil; curto onde só cabe pouco
+const wdVal = (v) => (Math.abs(v) >= 1e5 ? brl0(v) : basCent(v)), wdCurto = (v) => (Math.abs(v) >= 1e5 && !oculto() ? `${esc(mSim)} ${tickFmt(v)}` : brl0(v)), // sem os centavos a partir de 100 mil; curto onde só cabe pouco
   wdPc = (f) => `${(Math.max(0, Math.min(1, f || 0)) * 100).toFixed(1)}%`;
 const wdTopo = (k, v, sub) => `<span class="wd-t"><small>${k}</small><b>${v}</b>${sub ? `<em>${sub}</em>` : ''}</span>`;
 let wdN = 0;

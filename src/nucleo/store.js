@@ -38,7 +38,7 @@ const Store = (() => {
     async resetPassword() { throw erro('No modo demonstração não há senha para recuperar.'); },
     async entrarCom() { throw erro('Na demonstração não há login: os dados ficam só neste aparelho.'); },
     async mfaEstado() { return { disponivel: false, ligado: false, pendente: false }; },
-    async cotacoes() { return null; },
+    async cotacoes() { return null; }, async acessos() { return null; }, async acessoSai() {},
     async updatePassword() { throw erro('No modo demonstração não há senha.'); },
     onAuth() { /* sem eventos externos */ },
     async loadAll() {
@@ -135,6 +135,7 @@ const Store = (() => {
     async reenviaCodigo(email) { try { need(await sb.auth.resend({ type: 'signup', email, options: { emailRedirectTo: siteUrl() } })); } catch (e) { throw mapErr(e); } },
     // 'senha', 'social' ou 'nao'; null = não deu para saber (limite, sem rede ou função ainda não publicada) e a tela pede a senha
     async contaExiste(email) { try { return await Promise.race([sb.rpc('conta_existe', { p_email: String(email).trim() }).then(({ data, error }) => (error ? null : data)), new Promise((r) => setTimeout(r, 5000, null))]); } catch (e) { return null; } },
+    async acessos() { return need(await sb.rpc('meus_acessos')) || null; }, async acessoSai(id) { if (id) need(await sb.rpc('encerrar_acesso', { p: id })); else { const { error } = await sb.auth.signOut({ scope: 'others' }); if (error) throw error; } }, // sessões abertas da própria conta (migration 022)
     async signOut() { await sb.auth.signOut({ scope: 'local' }); }, // só deste aparelho: os outros continuam dentro
     // a sessão que ficou no aparelho (conta guardada com o bloqueio ligado); null = venceu
     async sessao() { const { data, error } = await sb.auth.getSession(); if (error && !navigator.onLine) throw erro('Sem conexão. Tente de novo.'); return U(data && data.session && data.session.user); },
@@ -183,7 +184,7 @@ const Store = (() => {
         return codigos.map((c) => c.slice(0, 5) + '-' + c.slice(5));
       } catch (e) { throw mapErr(e); }
     },
-    async cotacoes(tickers) { const { data, error } = await sb.functions.invoke('cotacoes', { body: { tickers } }); if (error || !data || data.erro) return null; return data; },
+    async cotacoes(tickers, moedas) { const { data, error } = await sb.functions.invoke('cotacoes', { body: { tickers, ...(moedas ? { moedas } : {}) } }); if (error || !data || data.erro) return null; return data; },
     async mfaCodigosRestantes() { const { data } = await sb.rpc('mfa_codigos_restantes'); return +data || 0; },
     async mfaRecuperar(codigo) {
       const { data, error } = await sb.functions.invoke('recuperar-2fa', { body: { codigo } });

@@ -4,8 +4,8 @@
    Cada plano tem o seu caminho (E.TRILHA_PLANO, testado): Organizador = contas e limite; Investidor = banco e carteira; Assessoria = perfil e o Nathan.
    O que o cadastro já respondeu aparece feito. Sair no meio não perde nada: a pílula "Primeiros passos" (trilha.js) volta de onde parou.
    Passo novo: a regra em E.trilhaComeco, uma entrada em GUI (diz = a fala; html; liga = eventos; grava devolve false para ficar na tela). */
-const guiN = (el) => { const v = parseReais(el && el.value ? el.value : ''); return v > 0 ? E.r2(v) : 0; }, guiR = (v) => `R$ ${nf0(Math.round(v))}`;
-const guiCampo = (n, v, rot = '') => `<label class="gui-v"><span>R$</span><input name="${n}" inputmode="decimal" autocomplete="off" placeholder="0" value="${v ? nf0(Math.round(v)) : ''}" style="--l:${v ? nf0(Math.round(v)).length : 1}" aria-label="${rot || 'Valor'}"></label>`;
+const guiN = (el) => { const v = parseReais(el && el.value ? el.value : ''); return v > 0 ? E.r2(v) : 0; }, guiR = (v) => `${esc(mSim)} ${nf0(Math.round(v))}`;
+const guiCampo = (n, v, rot = '') => `<label class="gui-v"><span>${esc(mSim)}</span><input name="${n}" inputmode="decimal" autocomplete="off" placeholder="0" value="${v ? nf0(Math.round(v)) : ''}" style="--l:${v ? nf0(Math.round(v)).length : 1}" aria-label="${rot || 'Valor'}"></label>`;
 const guiRegua = (n, v, max, passo, sub) => `<div class="pn gui-rg"><b data-o>${guiR(v)}</b><small data-s>${sub(v)}</small><input type="range" name="${n}" min="0" max="${max}" step="${passo}" value="${v}" aria-label="Valor por mês" style="--f:${max ? v / max * 100 : 0}%"></div>`;
 const guiPainel = (rot, h) => `<div class="pn"><small>${rot}</small>${h}</div>`;
 const guiRenda = () => { const L = (S.C.receita || []); return L[S.mes] || S.profile.rendaMensal || 0; }, guiSaiu = () => (S.C.despesas || [])[S.mes] || 0;

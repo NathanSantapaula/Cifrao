@@ -1501,8 +1501,47 @@
   /* junção de três vias: base = o que este aparelho leu do servidor, local = o que ele quer salvar, srv = o que outro aparelho salvou.
      Mudou só de um lado: vale esse lado. Mudou dos dois: objetos juntam campo a campo, listas com id juntam item a item,
      e no mesmo campo alterado dos dois lados vale o local (conta em conflitos). Apagar de um lado apaga. */
+  /* Moeda. O plano e o perfil guardam em `moeda` = { c: código, f: por quanto os valores já foram multiplicados desde o real, taxa: quantos reais vale 1 }.
+     `f` 1 = nunca convertido (só o símbolo mudou). Multiplica no próprio objeto (plano ou perfil) todo campo de dinheiro; saldo do banco entra junto. */
+  const r6 = (v) => Math.round(v * 1e6) / 1e6;
+  function converteMoeda(x, k) {
+    if (!x || !(k > 0) || !isFinite(k) || k === 1) return x;
+    const n = (v) => (v == null || v === '' || !isFinite(+v) ? v : r6(+v * k)), cp = (o, cs) => { if (o && typeof o === 'object') cs.forEach((c) => { if (o[c] != null) o[c] = n(o[c]); }); }, todos = (o) => { if (o && typeof o === 'object') Object.keys(o).forEach((c) => { o[c] = n(o[c]); }); };
+    cp(x.settings, ['metaAporte', 'metaInvAno', 'orcPadrao', 'patrimonioInicial']); if (x.settings) todos(x.settings.limites); todos(x.orcamento); todos(x.metasAporte);
+    (x.rendas || []).concat(x.despesas || []).forEach((i) => { todos(i.valores); cp(i.parcel, ['total']); });
+    (x.ativos || []).forEach((a) => { todos(a.ap); todos(a.pr); [a.prPartes, a.apPartes].forEach((p) => Object.values(p || {}).forEach(todos)); cp(a.of, ['orig', 'saldo']); });
+    (x.lancamentos || []).forEach((l) => { cp(l, ['valor']); cp(l.estorno, ['valor']); });
+    cp(x, ['patrimonioInicial', 'rendaMensal']); cp(x.objetivo, ['valor']); (x.objetivos || []).concat(x.capturados || []).forEach((o) => cp(o, ['valor']));
+    (x.carteira || []).forEach((e) => { cp(e, ['valor', 'preco']); todos(e.porItem); });
+    (x.pluggyItens || []).forEach((it) => (it.contas || []).forEach((c) => converteConta(c, n, cp)));
+    return x;
+  }
+  function converteConta(c, n, cp) { cp(c, ['saldo']); cp(c.credito, ['limite', 'disponivel', 'minimo']); (c.faturas || []).forEach((f) => cp(f, ['valor', 'minimo'])); }
+  // o que a Pluggy manda vem em reais: passa tudo para a moeda da pessoa antes de qualquer outra conta
+  function pluggyNaMoeda(d, k) {
+    if (!d || !(k > 0) || k === 1) return d; const n = (v) => (v == null || !isFinite(+v) ? v : r6(+v * k)), cp = (o, cs) => { if (o) cs.forEach((c) => { if (o[c] != null) o[c] = n(o[c]); }); };
+    (d.contas || []).forEach((c) => converteConta(c, n, cp)); (d.transacoes || []).forEach((t) => cp(t, ['amount']));
+    (d.investimentos || []).forEach((i) => { cp(i, ['balance', 'amount', 'amountOriginal', 'amountProfit', 'value']); (i.transactions || []).forEach((t) => cp(t, ['amount', 'netAmount', 'value'])); }); return d;
+  }
+  const fMoeda = (x) => (x && x.moeda && x.moeda.f > 0 ? x.moeda.f : 1);
+  // leva o plano (ou o perfil) para a unidade de `m`, pelo quanto falta converter; devolve true se mexeu
+  function alinhaMoeda(x, m) {
+    const f0 = fMoeda(x), f1 = m && m.f > 0 ? m.f : 1, igual = Math.abs(f0 / f1 - 1) < 1e-9, a = x.moeda || null; if (igual && (a ? a.c : 'BRL') === (m ? m.c : 'BRL') && (!a || !m || a.taxa === m.taxa)) return false;
+    if (!igual) { converteMoeda(x, f1 / f0); if (f1 === 1) limpaCentavos(x); } if (m) x.moeda = { c: m.c, f: f1, taxa: m.taxa }; else delete x.moeda; return true;
+  }
+  const limpaCentavos = (x) => { const r = (o) => { if (Array.isArray(o)) o.forEach((v, i) => { if (typeof v === 'number') o[i] = Math.abs(v - r2(v)) < 1e-3 ? r2(v) : v; else r(v); }); else if (o && typeof o === 'object') Object.keys(o).forEach((c) => { const v = o[c]; if (typeof v === 'number') { if (Math.abs(v - r2(v)) < 1e-3) o[c] = r2(v); } else r(v); }); }; [x.settings, x.orcamento, x.metasAporte, x.rendas, x.despesas, x.ativos, x.lancamentos, x.objetivos, x.carteira, x.capturados].forEach(r); ['patrimonioInicial', 'rendaMensal'].forEach((c) => { if (typeof x[c] === 'number') x[c] = r2(x[c]); }); }; // de volta ao real, os centavos ficam exatos
+  // a moeda nova a partir da atual: converter multiplica (e a volta ao real desfaz exatamente o que foi feito); só o símbolo deixa os números como estão
+  function trocaMoeda(atual, c, taxa, converter) {
+    const a = atual || { c: 'BRL', f: 1, taxa: 1 }, t = c === 'BRL' ? 1 : +taxa; if (!(t > 0) || !isFinite(t)) return null;
+    let f = a.f; if (converter) { f = a.f * (a.taxa || 1) / t; if (c === 'BRL' && a.f !== 1) f = 1; if (Math.abs(f - 1) < 1e-9) f = 1; }
+    return c === 'BRL' && f === 1 ? null : { c, f, taxa: t };
+  }
+
   function juntarPlano(base, local, srv) {
     let conflitos = 0;
+    if (local && srv && fMoeda(local) !== fMoeda(srv)) { // um aparelho trocou a moeda e o outro ainda não: os três vão para a mesma unidade antes de comparar
+      const cl = (x) => (x ? JSON.parse(JSON.stringify(x)) : x), alvo = fMoeda(local) !== fMoeda(base) ? local.moeda : srv.moeda; base = cl(base); local = cl(local); srv = cl(srv); [base, local, srv].forEach((x) => { if (x) alinhaMoeda(x, alvo); });
+    }
     const obj = (x) => x && typeof x === 'object' && !Array.isArray(x);
     // a ordem das chaves não conta: o banco (jsonb) devolve o mesmo objeto com as chaves em outra ordem
     const visto = new WeakMap();
@@ -1676,9 +1715,16 @@
   }
 
   // comissão do parceiro, por mês e por pessoa indicada que paga
+  // de onde veio uma sessão, pelo que o navegador diz de si: { pc, nome, onde }. No app das lojas não há o nome do navegador (iPhone) ou há "wv" (Android)
+  function aparelhoDe(ua) {
+    const s = String(ua || ''), t = (r) => r.test(s), ios = t(/iPhone|iPod/), pad = t(/iPad/), and = t(/Android/), pc = !ios && !pad && !and;
+    const nome = ios ? 'iPhone' : pad ? 'iPad' : and ? (t(/Mobile/) ? 'Celular Android' : 'Tablet Android') : t(/Windows/) ? 'Windows' : t(/Macintosh|Mac OS/) ? 'Mac' : t(/CrOS/) ? 'Chromebook' : t(/Linux/) ? 'Linux' : 'Aparelho';
+    const app = ((ios || pad) && t(/AppleWebKit/) && !t(/Safari\//)) || (and && t(/; wv\)/));
+    return { pc, nome, onde: app ? 'App do Cifrão' : t(/Edg(A|iOS)?\//) ? 'Edge' : t(/OPR\/|OPT\//) ? 'Opera' : t(/SamsungBrowser/) ? 'Samsung Internet' : t(/Firefox\/|FxiOS/) ? 'Firefox' : t(/Chrome\/|CriOS/) ? 'Chrome' : t(/Safari\//) ? 'Safari' : '' };
+  }
   const comissaoParceiro = (preco, pct) => r2((+preco || 0) * (+pct || 0) / 100);
 
-  const api = { sugestoesPedido, PEDIDO, lerPedido, pedidos, comissaoParceiro, metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  const api = { sugestoesPedido, PEDIDO, lerPedido, pedidos, comissaoParceiro, aparelhoDe, converteMoeda, pluggyNaMoeda, alinhaMoeda, trocaMoeda, metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,

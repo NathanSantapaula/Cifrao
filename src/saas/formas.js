@@ -25,11 +25,11 @@ function rioDados() {
   return E.rioDinheiro({ maxF: 5, fontes: S.plan.rendas.map((r) => ({ n: r.nome, v: noPer(r.valores) })), proventos: noPer(C.dividendos), gastos: noPer(C.despesas), investido: noPer(C.aplicado),
     areas: areasDe2(S.plan, planCtx().carry, S.year, de, ate).map((a) => ({ n: a.label, v: a.value })) });
 }
-const rioCem = (v, tot) => { const c = v / tot * 100; return c < 1 ? 'menos de R$ 1' : `R$ ${Math.round(c)}`; }; // proporção ("de cada R$ 100"), não é valor da pessoa: aparece mesmo com o olho fechado
+const rioCem = (v, tot) => { const c = v / tot * 100; return c < 1 ? `menos de ${esc(mSim)} 1` : `${esc(mSim)} ${Math.round(c)}`; }; // proporção ("de cada ${esc(mSim)} 100"), não é valor da pessoa: aparece mesmo com o olho fechado
 function rioFrase(R, x, lado) {
   if (!x) { const i = R.destinos.find((d) => d.t === 'investido') || R.destinos.find((d) => d.t === 'parado') || R.destinos[0]; return rioFrase(R, i, 'd'); }
-  const q = `<b>${rioCem(x.v, R.total)}</b>`; if (lado === 'f') return x.t === 'reserva' ? `Faltou um pouco: de cada R$ 100 que saíram, ${q} vieram do que já estava guardado.` : `De cada R$ 100, ${q} vêm de <b>${esc(x.n)}</b>.`;
-  return `De cada R$ 100, ${q} ${x.t === 'investido' ? 'viraram investimento.' : x.t === 'parado' ? 'ainda estão parados na conta.' : x.resto ? 'foram para outros gastos.' : `foram para <b>${esc(x.n)}</b>.`}`;
+  const q = `<b>${rioCem(x.v, R.total)}</b>`; if (lado === 'f') return x.t === 'reserva' ? `Faltou um pouco: de cada ${esc(mSim)} 100 que saíram, ${q} vieram do que já estava guardado.` : `De cada ${esc(mSim)} 100, ${q} vêm de <b>${esc(x.n)}</b>.`;
+  return `De cada ${esc(mSim)} 100, ${q} ${x.t === 'investido' ? 'viraram investimento.' : x.t === 'parado' ? 'ainda estão parados na conta.' : x.resto ? 'foram para outros gastos.' : `foram para <b>${esc(x.n)}</b>.`}`;
 }
 function wRio() {
   const R = rioDados(); return `<section class="card rio"><div class="c-h"><h3>O caminho do dinheiro</h3><small class="c-note">${perFrase()}</small></div>${R.total > 0 ? `<p class="rio-f keep" aria-live="polite">${rioFrase(R)}</p><div class="rio-c" id="d-rio"></div>`

@@ -352,7 +352,7 @@ const IV_MES = ['J', 'F', 'M', 'A', 'M', 'J', 'J', 'A', 'S', 'O', 'N', 'D'];
 // valor que cabe na tela: de 100 mil para cima vira "R$ 78,6 mil" / "R$ 1,2 mi"
 const ivR = (v, curto) => { v = +v || 0; const a = Math.abs(v); if (typeof S !== 'undefined' && S.privado) return brl(v);
   if (!curto || a < 1e5) return brl(v); const s = v < 0 ? '−' : '';
-  return a >= 1e6 ? `${s}R$ ${(a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : `${s}R$ ${(a / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e5 ? 0 : 1 })} mil`; };
+  return a >= 1e6 ? `${s}${esc(mSim)} ${(a / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 })} mi` : `${s}${esc(mSim)} ${(a / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e5 ? 0 : 1 })} mil`; };
 const ivP = (f) => `${Math.round((+f || 0) * 100)}%`;
 const ivF = (x) => Math.max(0, Math.min(1, +x || 0)).toFixed(3);
 function ivDados() { try { return iaDados(); } catch (e) { return {}; } }

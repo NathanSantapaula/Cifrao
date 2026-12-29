@@ -178,7 +178,7 @@ const ofrMesDe = (id, anual) => (anual ? precoAnual(id) / 12 : precoPlano(id));
 function ofrPoe(host, fim) {
   if (typeof apcOferta === 'function' && apcPc()) return apcOferta(host, fim); // computador: os três planos lado a lado (src/saas/anuncio-pc.js)
   const paga = S.profile && S.screen === 'app' && Store.mode !== 'local' && !S.isAdmin && !tgAtivo() && planoAtual() !== 'gratis' ? planoAtual() : ''; // o plano que ela já paga
-  const o = ofrO(), largo = onbLargo(), R$ = (v) => brl(v).replace(/\u00a0/g, ' '); o.plano = o.plano || 'investidor'; if (o.anual == null) o.anual = true;
+  const o = ofrO(), largo = onbLargo(), R$ = (v) => brlP(v).replace(/\u00a0/g, ' '); o.plano = o.plano || 'investidor'; if (o.anual == null) o.anual = true;
   const legal = `<nav class="ofr-lg" aria-label="Mais opções"><button type="button" data-f="restaura">Restaurar compra</button><button type="button" data-f="termos">Termos</button><button type="button" data-f="termos">Privacidade</button></nav>`; let cel = null;
   const d = document.createElement('div'); d.className = 'ofr'; d.innerHTML = `<div class="ofr-rola"><section class="ofr-palco" aria-label="O que o Cifrão faz por você"><header class="ofr-topo"><button type="button" class="ofr-x" data-f="gratis" aria-label="Fechar">${icn('x')}</button><div class="ofr-pts" role="tablist" aria-label="Cenas"></div><button type="button" data-f="conta" aria-label="Sua conta" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8.200" r="4"/><path d="M4.500 19.400c0-3.700 3.300-6 7.500-6s7.500 2.300 7.500 6v.6h-15z"/></svg></button></header><h2 class="ofr-leg" aria-live="polite"></h2><div class="ofr-pal"></div></section>
     <section class="ofr-gn"><span class="ofr-tag"></span><h3></h3><ul></ul></section>
@@ -246,7 +246,7 @@ function ofrUltimaVista() { try { localStorage.setItem('fp:ultVista', '1'); } ca
 // quem toca no X vê, uma vez só, a última condição: o 1º mês do Investidor mais barato. Arrastar para baixo = agora não
 function ofrUltima(host, fim) {
   funil('ultima');
-  const R$ = (v) => brl(v).replace(/\u00a0/g, ' '), pm = R$(+CFG.precoPrimeiroMes), n = ofrNums().n, u = document.createElement('div'); u.className = 'ofr-ul'; u.setAttribute('role', 'dialog'); u.setAttribute('aria-modal', 'true'); u.setAttribute('aria-label', 'Última condição');
+  const R$ = (v) => brlP(v).replace(/\u00a0/g, ' '), pm = R$(+CFG.precoPrimeiroMes), n = ofrNums().n, u = document.createElement('div'); u.className = 'ofr-ul'; u.setAttribute('role', 'dialog'); u.setAttribute('aria-modal', 'true'); u.setAttribute('aria-label', 'Última condição');
   u.innerHTML = `<i class="veu"></i><i class="sir" aria-hidden="true"></i><section><span class="eu" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><i class="alca" aria-hidden="true"></i><h2>${n ? `${esc(n)}, leve` : 'Leve'} o 1º mês<br>por menos</h2>
     <p class="pr"><b>${pm}</b><span><s>${R$(precoPlano('investidor'))}</s>no 1º mês</span></p>
     <ul>${['<b>Bancos e cartões</b> sem digitar', '<b>Onde investir</b> este mês', '<b>“Posso gastar?”</b> Ele responde'].map((t, i) => `<li style="--i:${i}">${icn('check')}<span>${t}</span></li>`).join('')}</ul>

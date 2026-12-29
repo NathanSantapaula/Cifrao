@@ -25,7 +25,7 @@ async function cotAtualizar() {
   const c = cotDados(); if (c.em && Date.now() - Date.parse(c.em) < 3600e3 && c.cdi) return;
   const ts = [...new Set(Object.values(S.plans).flatMap((p) => (p.ativos || []).map(cotTicker)).filter(Boolean))].slice(0, 60);
   cotBuscando = true;
-  try { const d = await Store.cotacoes(ts); if (d) { S.cot = { precos: { ...(c.precos || {}), ...(d.precos || {}) }, ...cotIndices(c, d), em: d.em }; try { localStorage.setItem(COT_CHAVE, JSON.stringify(S.cot)); } catch (e) { /* sem armazenamento */ } render(); } }
+  try { const d = await Store.cotacoes(ts); if (d) { S.cot = { precos: { ...(c.precos || {}), ...(d.precos || {}) }, ...cotIndices(c, d), em: d.em, moedas: { ...(c.moedas || {}), ...(d.moedas || {}) } }; try { localStorage.setItem(COT_CHAVE, JSON.stringify(S.cot)); } catch (e) { /* sem armazenamento */ } render(); } }
   catch (e) { /* sem conexão: fica o que já havia */ } finally { cotBuscando = false; }
 }
 // aplicações e resgates do ativo em todos os anos, no formato do engine
@@ -40,7 +40,7 @@ function ativoMercado(a) {
   const k = E.ativoKey(a); const e = ((S.profile && S.profile.carteira) || []).find((x) => x.k === k) || {}; const c = cotDados();
   const aps = ativoAportes(a); const t = cotTicker(a); const q = t && c.precos ? c.precos[t] : null; const of = a.of || {};
   const r = E.valorMercado({ cdi: c.cdi, ipca: c.ipca, itens: [{ k, nome: a.nome, tipo: a.tipo, classe: a.classe, custo: aps.reduce((s, x) => s + x.v, 0),
-    hoje: e.valor != null ? +e.valor : null, hojeFonte: e.fonte === 'pluggy' ? 'banco' : 'voce', qtd: +e.qtd || null, cotacao: q ? q.preco : null, taxaOf: of.taxa, aportes: aps }] });
+    hoje: e.valor != null ? +e.valor : null, hojeFonte: e.fonte === 'pluggy' ? 'banco' : 'voce', qtd: +e.qtd || null, cotacao: q ? q.preco * moK() : null, taxaOf: of.taxa, aportes: aps }] });
   return Object.assign(r.itens[0], { ticker: t, cotEm: q ? q.em : null, taxa: E.taxaDoAtivo(a.nome, of.taxa, a.tipo), pctDoCdi: r.pctDoCdi, cdi: c.cdi || null, ipca: c.ipca || null, banco: e.fonte === 'pluggy' });
 }
 const cotHa = (iso) => { const m = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 6e4)); return !isFinite(m) ? '' : m < 2 ? 'agora' : m < 60 ? `há ${m} min` : m < 1440 ? `há ${Math.round(m / 60)} h` : `há ${Math.round(m / 1440)} d`; };

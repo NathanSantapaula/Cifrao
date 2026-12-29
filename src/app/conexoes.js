@@ -59,7 +59,7 @@ function cxIr(id) {
 
 /* ---------- o que cada app recebe ---------- */
 // valores nos arquivos (não é tela: o olho oculto vale só para o que aparece no app)
-const cxR = (v) => (+v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const cxR = (v) => bf.format(+v || 0);
 const cxHoje = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function cxMes(m) {
   const C = S.C || {}; const g = (entradasMes(m) || []).filter((x) => x.valor > 0); const areas = {};

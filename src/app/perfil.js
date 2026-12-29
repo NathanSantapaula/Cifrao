@@ -7,6 +7,7 @@
 // ícones em dois tons (a peça .s fica mais clara), pintados na cor da marca dentro do quadrado
 const pfI = (d) => `<svg class="pp-i" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const PF_IC = {
+  celular: pfI('<rect class="s" x="5.5" y="2" width="13" height="20" rx="3.6"/><rect x="9.4" y="17" width="5.2" height="2" rx="1"/>'), monitor: pfI('<rect class="s" x="2.2" y="3.4" width="19.6" height="13.4" rx="3"/><rect x="6.6" y="18.8" width="10.8" height="2.4" rx="1.2"/>'),
   user: pfI('<circle cx="12" cy="7.6" r="4.1"/><path class="s" d="M3.8 20.2c0-4.1 3.7-6.7 8.2-6.7s8.2 2.6 8.2 6.7v.6H3.8z"/>'),
   familia: pfI('<circle cx="9" cy="7.8" r="3.3"/><path d="M2.4 19.4c0-3.5 3-5.7 6.6-5.7s6.6 2.2 6.6 5.7v.6H2.4z"/><circle class="s" cx="17.2" cy="9" r="2.7"/><path class="s" d="M15.7 13.7c3.5-.4 6.3 1.5 6.3 4.9v1.4h-4.6c0-2.5-.5-4.6-1.7-6.3z"/>'),
   perfil: pfI('<rect class="s" x="3" y="12.5" width="4.6" height="8.5" rx="1.6"/><rect class="s" x="9.7" y="8" width="4.6" height="13" rx="1.6"/><rect x="16.4" y="3" width="4.6" height="18" rx="1.6"/>'),
@@ -288,8 +289,25 @@ function basTelaSeg() {
   const T = travaCfg(), on = T.modo !== 'off', m = S.mfa, sw = (act, v, t) => basCfSw(act, v, t);
   const val = (t, ok) => `<span class="pp-val${ok ? ' pp-ok' : ''}">${t}</span>${PF_CHEV}`;
   return pfDet('Segurança', `${pfAzul('cadeado', on ? 'Só você<br>abre aqui' : 'Aberto para quem<br>pegar o celular', on ? `O app pede ${T.modo === 'digital' ? (T.rosto ? 'o seu rosto' : 'a sua digital') : 'a sua senha'} para abrir.` : 'Peça o rosto, a digital ou uma senha antes de mostrar o seu dinheiro.', on ? '' : `<button type="button" class="go" ${basIr('pf-trava')}>Proteger o app</button>`)}
-    ${pfG('', [pfLi(basIr('pf-trava'), PF_IC.cadeado, 'Bloqueio do app', '', val(on ? esc(travaNome()) : 'Desligado', on)), pfLi(basIr('pf-2fa'), PF_IC.escudo, 'Verificação em duas etapas', '', m && m.carregado && m.disponivel !== false ? val(m.ligado ? 'Ligada' : 'Desligada', m.ligado) : null)])}
+    ${pfG('', [pfLi(basIr('pf-trava'), PF_IC.cadeado, 'Bloqueio do app', '', val(on ? esc(travaNome()) : 'Desligado', on)), pfLi(basIr('pf-2fa'), PF_IC.escudo, 'Verificação em duas etapas', '', m && m.carregado && m.disponivel !== false ? val(m.ligado ? 'Ligada' : 'Desligada', m.ligado) : null), pfLi(basIr('pf-acessos'), PF_IC.celular, 'Acessos e dispositivos')])}
     ${pfG('Privacidade', [iaTemNuvem() ? pfLi('', PF_IC.outras, 'IA do Google no assistente', 'Desligada, ele usa só o que está no app', sw('ia-perm', iaPermLigada(), 'IA do Google no assistente')) : '', pfLi('', PF_IC.perfil, 'Contagem anônima de telas', 'Um total por dia, sem nomes', sw('contagem', contagemOk(), 'Contagem anônima de telas'))])}`);
+}
+/* Acessos e dispositivos: onde a conta está aberta agora, celular de um lado e computador do outro. Vem das sessões do Supabase (migration 022);
+   sem resposta do servidor (ou na demonstração), mostra só este aparelho e diz isso */
+function basTelaAcessos() {
+  const A = S.acessos || {}, L = (A.lista || []).length ? A.lista : [{ id: '', atual: true, agente: navigator.userAgent, visto: null }], X = L.map((x) => Object.assign({}, x, E.aparelhoDe(x.agente))), n = X.length;
+  const quando = (d) => { const m = Math.round((Date.now() - Date.parse(d)) / 6e4); return !isFinite(m) ? '' : m < 5 ? 'Agora há pouco' : m < 60 ? `Há ${m} min` : m < 1440 ? `Há ${Math.round(m / 60)} h` : `Em ${dataBR(String(d).slice(0, 10))}`; };
+  const lin = (x) => pfLi('', PF_IC[x.pc ? 'monitor' : 'celular'], `<span translate="no">${esc(x.nome)}</span>${x.atual ? '<em class="ac-e">Este aparelho</em>' : ''}`, x.atual ? `${esc(x.onde)}${x.onde ? ' · ' : ''}Aberto agora` : `${esc(x.onde)}${x.onde ? ' · ' : ''}${quando(x.visto)}`, x.atual ? '' : `<button type="button" class="ac-s" data-act="pf-ac-sai" data-id="${esc(x.id)}" aria-label="Sair em ${esc(x.nome)}">Sair</button>`);
+  const cel = X.filter((x) => !x.pc), pc = X.filter((x) => x.pc), vazio = (t) => `<li class="ac-v">${t}</li>`, grupo = (t, s, G, v) => `<section class="pp-g"><h2 class="pp-gh">${t}</h2><p class="ac-p">${s}</p><ul class="card pp-l">${G.length ? G.map(lin).join('') : vazio(v)}</ul></section>`;
+  return pfDet('Acessos e dispositivos', `<div class="ac-cena${cel.length ? ' c' : ''}${pc.length ? ' p' : ''}" aria-hidden="true"><i class="ac-fio"></i><span class="ac-cel"><b></b></span><span class="ac-cif">${bvCif('cadeado', '#FFFFFF')}</span><span class="ac-pc"><b></b><u></u></span></div>
+    <h2 class="ac-t">${n > 1 ? `Sua conta está aberta<br>em ${n} lugares` : 'Sua conta só está<br>aberta aqui'}</h2>${A.erro ? '<p class="ac-er">Não consegui ver os outros aparelhos agora.</p>' : ''}
+    ${grupo('Celular', 'Onde você usa o app.', cel, A.erro ? 'Sem resposta agora' : 'Nenhum celular aberto')}${grupo('Computador', 'Onde você usa o painel completo.', pc, A.erro ? 'Sem resposta agora' : 'Nenhum computador aberto')}
+    ${n > 1 ? pfG('', [pfLi('data-act="pf-ac-todos"', PF_IC.sair, 'Sair dos outros aparelhos', '', null, 'pp-cancela')]) : ''}<p class="pp-nota">${n > 1 ? 'Não reconhece algum? Saia dele e troque a sua senha. Ele pode levar até 1 hora para fechar.' : 'Quando a conta abrir em outro lugar, ele aparece aqui.'}</p>`);
+}
+async function acLe() { S.acessos = { lendo: true }; let L = null; try { L = await Store.acessos(); } catch (e) { /* sem resposta */ } S.acessos = L ? { lista: L } : { erro: Store.mode === 'cloud' }; if (document.querySelector('.ac-cena')) render(); }
+async function acSai(id, b) {
+  if (!b.dataset.certo) { b.dataset.certo = 1; b.dataset.antes = b.innerHTML; const alvo = b.querySelector('.pp-nm b') || b; alvo.textContent = id ? 'Confirmar' : 'Toque de novo para sair de todos'; b.classList.add('certo'); setTimeout(() => { if (b.isConnected && b.dataset.certo) { b.innerHTML = b.dataset.antes; delete b.dataset.certo; b.classList.remove('certo'); } }, 4000); return; }
+  b.disabled = true; try { await Store.acessoSai(id); basVibra(8); basSom('cadeado'); toast(id ? 'Aparelho removido.' : 'Saiu dos outros aparelhos.'); } catch (e) { toast('Não deu para sair agora. Tente de novo.'); } await acLe();
 }
 function basTelaBackup() {
   const ex = (v, ic, t) => pfLi(`data-act="pf-ex-abrir" data-v="${v}"`, ic, t);
@@ -343,7 +361,7 @@ function basTelaExportar() {
 }
 async function pfExBaixar() {
   const o = S.pfEx; const rows = pfExLinhas(o); if (!rows.length) return;
-  const cab = ['Data', 'Tipo', 'Descrição', 'Categoria', 'Instituição', 'Valor (R$)'];
+  const cab = ['Data', 'Tipo', 'Descrição', 'Categoria', 'Instituição', `Valor (${mSim})`];
   const nome = `${(CFG.marca || 'cifrao').toLowerCase().normalize('NFD').replace(/[^a-z]/g, '')}-transacoes-${o.per === 'mes' ? `${S.year}-${String(S.mes + 1).padStart(2, '0')}` : o.per === 'ano' ? S.year : 'todas'}`;
   if (o.fmt === 'csv') { const q = (x) => `"${String(x).replace(/"/g, '""')}"`; saveFile(`${nome}.csv`, '\ufeff' + [cab].concat(rows.map((r) => r.slice(0, 5).concat(String(r[5].toFixed(2)).replace('.', ',')))).map((r) => r.map(q).join(';')).join('\r\n'), 'text/csv;charset=utf-8'); basSom('ok'); toast('Arquivo CSV pronto.'); return; }
   const per = o.per === 'mes' ? `${cap(MES_LONGO[S.mes])} de ${S.year}` : o.per === 'ano' ? String(S.year) : 'Todo o período', titulo = `Extrato · ${per}`, soma = (f) => rows.reduce((t, r) => t + (f(r) ? r[5] : 0), 0), ent = soma((r) => r[5] > 0), sai = soma((r) => r[5] < 0);
@@ -417,7 +435,7 @@ function basTelaPlanejamentoPf() {
     ${livres.length ? `<li class="pp-add"><small>${L.length ? 'Pôr limite em' : 'Escolha uma categoria para pôr limite'}</small><div class="pp-chips rola">${livres.map((a) => `<button type="button" ${basIr('limite', { area: a })}>${I.plus}${esc(a)}</button>`).join('')}</div></li>` : ''}</ul></section>`;
   const mi = instMinhas();
   const val = (v) => `<span class="pp-val">${v}</span>${PF_CHEV}`;
-  const ajustes = pfG('Ajustes do plano', [pfLi(basIr('ponto'), PF_IC.plano, `Meta de ${S.year}`, '', val(metaAno ? brl0(metaAno) : 'Definir')), pfLi(basIr('ponto'), PF_IC.moedas, 'Patrimônio inicial', '', val(+st.patrimonioInicial > 0 ? brl0(+st.patrimonioInicial) : 'Automático')), pfLi(basIr('ano'), PF_IC.calendario, 'Ano', '', val(S.year)),
+  const mo = moAtual(), ajustes = pfG('Ajustes do plano', [pfLi(basIr('pf-moeda'), PF_IC.moedas, 'Moeda do app', '', val(`<span translate="no">${esc(mSim)} ${mo ? mo.c : 'BRL'}</span>`)), pfLi(basIr('ponto'), PF_IC.plano, `Meta de ${S.year}`, '', val(metaAno ? brl0(metaAno) : 'Definir')), pfLi(basIr('ponto'), PF_IC.sobe, 'Patrimônio inicial', '', val(+st.patrimonioInicial > 0 ? brl0(+st.patrimonioInicial) : 'Automático')), pfLi(basIr('ano'), PF_IC.calendario, 'Ano', '', val(S.year)),
     pfLi(basIr('pf-inst'), PF_IC.banco, 'Bancos e cartões', '', mi.length ? `<span class="pp-insts">${mi.slice(0, 3).map((k) => instIcone(k)).join('')}</span>${PF_CHEV}` : val('Escolher'))]);
   return basDet('Planejamento', `<div class="pp">${resumo}${metas}${limites}${ajustes}</div>`);
 }
@@ -441,6 +459,7 @@ function pfAcao(a, el) {
   const ds = el.dataset;
   switch (a) {
     case 'pf-beta': S.profile.prefs.beta = !S.profile.prefs.beta; touch('profile'); basSom('toque'); render(); toast(S.profile.prefs.beta ? 'Recursos beta ligados. Eles aparecem com o selo Beta.' : 'Recursos beta desligados.'); return true;
+    case 'pf-ac-sai': acSai(ds.id, el); return true; case 'pf-ac-todos': acSai('', el); return true;
     case 'pf-trava': pfTravaEscolher(ds.v); return true;
     case 'pf-ajustes': nativoPl().ajustes().catch(() => {}); document.addEventListener('visibilitychange', function v() { if (document.hidden) return; document.removeEventListener('visibilitychange', v); S.pfBio = null; render(); }); return true; // na volta, confere o Face ID de novo
     case 'pf-trava-apos': travaSalvar(Object.assign(travaCfg(), { apos: +ds.v })); basSom('toque'); render(); return true;
@@ -472,28 +491,88 @@ function pfAcao(a, el) {
 const idpBandeira = (c) => (c ? `assets/img/bandeiras/${c.toLowerCase()}.svg` : ''); // flag-icons, MIT (LICENCA.txt na pasta)
 function basTelaPaisIdioma() {
   const pais = S.profile.pais || '', cur = idiomaAtual();
-  return `<div class="bas-pg idp"><button type="button" class="idp-x" data-act="bas-voltar" data-glass-skip aria-label="Voltar">${I.chev}</button>
-    <div class="idp-d">${discoVidro(null, idpBandeira(pais))}</div>
-    <h1 id="idp-t">Onde você mora</h1><button type="button" class="idp-p" data-glass-skip aria-haspopup="listbox" aria-expanded="false" aria-describedby="idp-t"><span${pais ? ' translate="no"' : ''}>${pais ? esc(paisNome(pais)) : 'Escolher o país'}</span>${I.chev}</button>
-    <h2 id="idp-l">O app fala com você em</h2><div class="bvm-id" role="radiogroup" aria-labelledby="idp-l" translate="no" style="--n:${IDIOMAS.length};--i:${IDIOMAS.findIndex(([c]) => c === cur)}"><i aria-hidden="true" data-lente-fora></i>${IDIOMAS.map(([c, n]) => `<button type="button" role="radio" data-id="${c}" aria-checked="${c === cur}" aria-label="${esc(n)}">${esc(OLA[c])}</button>`).join('')}</div>
-    <p class="idp-n" translate="no">${esc(IDIOMAS.find(([c]) => c === cur)[1])}</p><div class="idp-s" role="status" hidden></div></div>`;
+  return `<div class="bas-pg pid"><button type="button" class="pid-x" data-act="bas-voltar" data-glass-skip aria-label="Voltar">${I.chev}</button>
+    <div class="pid-d">${discoVidro(null, idpBandeira(pais))}</div>
+    <h1 id="pid-t">Onde você mora</h1><button type="button" class="pid-p" data-glass-skip aria-haspopup="listbox" aria-expanded="false" aria-describedby="pid-t"><span${pais ? ' translate="no"' : ''}>${pais ? esc(paisNome(pais)) : 'Escolher o país'}</span>${I.chev}</button>
+    <h2 id="pid-l">O app fala com você em</h2><div class="bvm-id" role="radiogroup" aria-labelledby="pid-l" translate="no" style="--n:${IDIOMAS.length};--i:${IDIOMAS.findIndex(([c]) => c === cur)}"><i aria-hidden="true" data-lente-fora></i>${IDIOMAS.map(([c, n]) => `<button type="button" role="radio" data-id="${c}" aria-checked="${c === cur}" aria-label="${esc(n)}">${esc(OLA[c])}</button>`).join('')}</div>
+    <p class="pid-n" translate="no">${esc(IDIOMAS.find(([c]) => c === cur)[1])}</p><button type="button" class="pid-m" data-glass-skip ${basIr('pf-moeda')}>Moeda do app<span translate="no">${esc(mSim)}</span>${I.chev}</button><div class="pid-s" role="status" hidden></div></div>`;
 }
 function idpLigar() {
-  const el = document.querySelector('.idp'); if (!el || el._lig) return; el._lig = true; const q = (s) => el.querySelector(s), bp = q('.idp-p'), seg = q('.bvm-id'), sug = q('.idp-s'); let indo = false;
+  const el = document.querySelector('.pid'); if (!el || el._lig) return; el._lig = true; const q = (s) => el.querySelector(s), bp = q('.pid-p'), seg = q('.bvm-id'), sug = q('.pid-s'); let indo = false;
   const liga = () => bvFaceLigar(q('.dv')); liga(); ofrLente(seg, '#1c2a86');
   // trocar a língua recarrega o app: grava o que estiver pendente antes
-  const fala = async (c) => { if (indo || c === idiomaAtual()) return; indo = true; seg.style.setProperty('--i', IDIOMAS.findIndex(([x]) => x === c)); seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.id === c)); if (seg._lente) seg._lente.sync(true); q('.idp-n').textContent = IDIOMAS.find(([x]) => x === c)[1]; sug.hidden = true; basSom('cor'); basVibra(6);
+  const fala = async (c) => { if (indo || c === idiomaAtual()) return; indo = true; seg.style.setProperty('--i', IDIOMAS.findIndex(([x]) => x === c)); seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.id === c)); if (seg._lente) seg._lente.sync(true); q('.pid-n').textContent = IDIOMAS.find(([x]) => x === c)[1]; sug.hidden = true; basSom('cor'); basVibra(6);
     await Promise.all([Promise.resolve(flush('profile')).catch(() => {}), new Promise((r) => setTimeout(r, 520))]); trocarIdioma(c); };
   seg.addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) fala(b.dataset.id); });
-  bp.addEventListener('click', () => vidroLista(bp, { raiz: '.idp', host: el, centro: true, rotulo: 'Onde você mora', itens: paisItens(paisNome), escolhido: S.profile.pais || '', ao: (c) => {
+  bp.addEventListener('click', () => vidroLista(bp, { raiz: '.pid', host: el, centro: true, rotulo: 'Onde você mora', itens: paisItens(paisNome), escolhido: S.profile.pais || '', ao: (c) => {
     if (c === S.profile.pais) return; S.profile.pais = c; touch('profile'); basSom('cor'); basVibra(8); const n = bp.firstElementChild; n.setAttribute('translate', 'no'); n.textContent = paisNome(c);
-    const d = q('.idp-d'); d.innerHTML = discoVidro(null, idpBandeira(c)); liga(); q('.dv')._pulso({ ry: 620, y: -190, q: -1.4 }); // a bandeira nova chega girando
+    const d = q('.pid-d'); d.innerHTML = discoVidro(null, idpBandeira(c)); liga(); q('.dv')._pulso({ ry: 620, y: -190, q: -1.4 }); // a bandeira nova chega girando
     const l = paisIdioma(c); sug.hidden = l === idiomaAtual(); if (!sug.hidden) { sug.innerHTML = `<span>Mudar o app para <b translate="no">${esc(IDIOMAS.find(([x]) => x === l)[1])}</b>?</span><button type="button">Mudar</button>`; sug.lastChild.onclick = () => fala(l); } } }));
 }
 function pfSync() {
   try { const cod = sessionStorage.getItem('fp:ind'); if (cod && S.profile && S.user) { sessionStorage.removeItem('fp:ind'); if (!S.profile.indicadoPor && cod !== pfCodigo()) { S.profile.indicadoPor = { codigo: cod, em: new Date().toISOString() }; touch('profile'); } } } catch (e) { /* ignora */ }
-  pfTravaSync(); ajuLigar(); idpLigar();
+  pfTravaSync(); ajuLigar(); idpLigar(); moBusca(); { const c = document.querySelector('.ac-cena'); if (!c) S.acessos = null; else if (!S.acessos) acLe(); }
 }
 
-Object.assign(BAS_TELAS, { 'config-id': basTelaPaisIdioma, 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-planos': basTelaPlanos, 'pf-cancelar': basTelaCancelar, 'pf-seg': basTelaSeg, 'pf-backup': basTelaBackup, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });
-BAS_SEM_OLHO.push('pf-perso', 'pf-conexoes', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-planos', 'pf-cancelar', 'pf-seg', 'pf-backup', 'pf-feedback', 'pf-exportar', 'pf-indicar', 'pf-parceiro');
+/* Moeda do app: a lista com busca e, ao tocar, a folha que pergunta se converte o que já existe ou só muda o símbolo */
+function basTelaMoeda() {
+  const cur = (moAtual() || { c: 'BRL' }).c, q = S.pfMoQ || '';
+  const it = ([c]) => `<li data-q="${esc(basSemAcento(`${c} ${moNome(c)} ${moSim(c)}`.toLowerCase()))}"><button type="button" class="pp-li" role="radio" aria-checked="${c === cur}" data-mo="${c}"><img class="mo-b" src="${moBand(c)}" alt="" loading="lazy"><span class="pp-nm"><b>${esc(moNome(c))}</b><small translate="no">${c}</small></span><span class="mo-s" translate="no">${c === cur ? I.check : moSim(c) === c ? '' : esc(moSim(c))}</span></button></li>`;
+  const atual = MOEDAS.filter((x) => x[0] === cur), pop = MOEDAS.slice(0, 8).filter((x) => x[0] !== cur), resto = MOEDAS.slice(8).filter((x) => x[0] !== cur).sort((a, b) => moNome(a[0]).localeCompare(moNome(b[0])));
+  const g = (t, L) => `<section class="pp-g" data-mo-g><h2 class="pp-gh">${t}</h2><ul class="card pp-l" role="radiogroup" aria-label="${t}">${L.map(it).join('')}</ul></section>`;
+  return pfDet('Moeda do app', `<label class="pp-busca">${PF_IC.busca}<input type="search" data-mo-q value="${esc(q)}" placeholder="Buscar moeda" aria-label="Buscar moeda"></label><div class="mo-l">${g('Em uso', atual)}${g('Populares', pop)}${g('Todas', resto)}</div><p class="pp-nota" data-mo-nada hidden>Nenhuma moeda com esse nome.</p>`);
+}
+const moBusca = () => { const inp = document.querySelector('[data-mo-q]'); if (!inp) return; S.pfMoQ = inp.value; const q = basSemAcento(inp.value.trim().toLowerCase()); let vis = 0; document.querySelectorAll('[data-mo-g]').forEach((g) => { let n = 0; g.querySelectorAll('[data-q]').forEach((l) => { l.hidden = !!q && !l.dataset.q.includes(q); n += !l.hidden; }); g.hidden = !n; vis += n; }); document.querySelector('[data-mo-nada]').hidden = !!vis; };
+document.addEventListener('input', (e) => { if (e.target.matches && e.target.matches('[data-mo-q]')) moBusca(); });
+document.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('[data-mo]'); if (b && b.getAttribute('aria-checked') !== 'true') moFolha(b.dataset.mo); });
+// quantos reais vale 1 unidade: a cotação do dia quando o servidor manda; senão, a pessoa digita
+const moCota = (c) => { const k = cotDados(); return c === 'USD' && k.mercado && k.mercado.dolar ? k.mercado.dolar.v : (k.moedas || {})[c] || 0; };
+async function moBuscaCota(c) {
+  if (c === 'BRL' || !Store.cotacoes) return 0; try { const d = await Store.cotacoes([], [c]); if (!d) return moCota(c); const n = cotDados(); S.cot = { ...n, precos: n.precos || {}, ...cotIndices(n, d), moedas: { ...(n.moedas || {}), ...(d.moedas || {}) } }; } catch (e) { /* sem conexão */ } return moCota(c);
+}
+/* a cena da troca: dois discos de vidro (o mesmo de "Oi de novo", discoVidro) giram um em volta do outro, com luz correndo entre eles.
+   Puxar com o dedo gira. naFrente(i) avisa qual está à vista (0 antiga, 1 nova); funde(fim) junta os dois no novo */
+function moCena(bx, naFrente) {
+  const cv = bx.querySelector('canvas'), D = [...bx.querySelectorAll('.dv')], G = bvGiro(2, 1.05), R = { e: bvQuieto() ? 1 : 0, ve: 0 }, FA = []; let W = 0, H = 0, u = 1, g = null, t = 0, frente = -1, fu = -1; G.lado = -1;
+  const suave = (x) => x * x * (3 - 2 * x), junta = () => (fu < 0 ? 0 : suave(Math.min(1, fu / .45)));
+  const lugar = (i) => { const a = i * G.PASSO + G.g, z = Math.cos(a), sn = Math.sin(a), J = junta(), k = 1 - J; return { z: i ? z * k + J : z * k - J, x: sn * 82 * u * k * R.e, y: (z * 9 + Math.sin(t * 1.4 + i * 2) * 3) * u * k, e: R.e * (1 + .16 * z * k) * (i ? 1 + J * .16 : 1 - J), ry: sn * 34 * k + (i && fu >= 0 ? 720 * (1 - (1 - Math.min(1, fu / 1.1)) ** 3) : 0) + Math.sin(t * .9 + i) * 9 }; };
+  function pinta() {
+    const P = [lugar(0), lugar(1)]; D.forEach((d, i) => { const q = P[i]; d.style.transform = `translate(${q.x.toFixed(1)}px, ${q.y.toFixed(1)}px) scale(${Math.max(.001, q.e).toFixed(3)}) rotateX(${(Math.cos(t * .7 + i) * 9).toFixed(1)}deg) rotateY(${q.ry.toFixed(1)}deg)`; d.style.zIndex = q.z > P[1 - i].z ? 3 : 2; });
+    if (g) { g.clearRect(0, 0, W, H); const [a, b] = P.map((q) => [W / 2 + q.x, H / 2 + q.y]), ac = getComputedStyle(bx).color, k = R.e * (1 - junta()); g.fillStyle = ac;
+      if (k > .02) for (let j = -1; j < 2; j += 2) for (let n = 0; n < 11; n++) { const q = (n / 11 + t * .3) % 1, i1 = 1 - q, f = Math.sin(q * Math.PI); g.globalAlpha = f * .8 * k; g.beginPath(); g.arc(i1 * i1 * a[0] + 2 * i1 * q * W / 2 + q * q * b[0], i1 * i1 * a[1] + 2 * i1 * q * (H / 2 + j * 112 * u) + q * q * b[1], (1 + 1.7 * f) * u, 0, 7); g.fill(); }
+      FA.forEach((f) => { g.globalAlpha = Math.max(0, f.v); g.beginPath(); g.arc(f.x, f.y, f.r * u, 0, 7); g.fill(); }); g.globalAlpha = 1; }
+    const f = fu >= 0 ? 1 : G.frente(); if (f !== frente) { const antes = frente; frente = f; naFrente(f); if (antes >= 0 && G.preso) { basVibra(6); basSom('dente'); } }
+  }
+  const L = bvLaco(bx, (dt) => { t += dt; bvMola(R, 'e', 've', 1, 90, 12, dt); if (fu < 0) return G.anda(dt); fu += dt; if (fu > .42 && !FA.length) for (let n = 0; n < 24; n++) { const a = n / 24 * BV_VOLTA, v = 130 + (n * 47 % 90); FA.push({ x: W / 2, y: H / 2, vx: Math.cos(a) * v * u, vy: Math.sin(a) * v * u, r: 1.4 + n % 3 * .8, v: 1 }); } FA.forEach((f) => { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 1 - 2.2 * dt; f.vy *= 1 - 2.2 * dt; f.v -= dt * 1.5; }); }, pinta);
+  const mede = () => { W = bx.clientWidth; H = bx.clientHeight; if (!W || !H) return; u = H / 168; bx.style.setProperty('--d', `${(104 * u).toFixed(1)}px`); g = bvTela2(cv, W, H, 2); if (!L.on) L.pinta(); }; mede(); new ResizeObserver(mede).observe(bx);
+  bvDedo(bx, { anda: (dx, dt) => { if (fu < 0) G.puxa(-dx / (82 * u), dt); if (bvQuieto()) L.pinta(); }, solta: (q) => G.solta(q), toca: () => { if (fu < 0) { G.vai(G.frente() ? 0 : 1); basSom('vidrinho', 0, { h: .5 }); } } });
+  return { vai: (i) => { if (!bvQuieto() && fu < 0 && G.frente() !== i) G.vai(i); }, funde: (fim) => { if (bvQuieto()) return fim(); fu = 0; naFrente(1); setTimeout(fim, 1150); } };
+}
+function moFolha(c) {
+  document.querySelector('.bas-sx')?.remove(); const w = document.createElement('div'), de = moAtual(), c0 = de ? de.c : 'BRL', volta = c === 'BRL', nm = moNome(c, true), num = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 }); w.className = 'bas-sx mo-f';
+  const ex = (() => { const m = defaultMes(S.year), C = S.C || {}; return (+((C.patrimonio || [])[m]) || +((C.rendas || [])[m]) || 1000); })(); // um valor da própria pessoa como exemplo
+  const di = (v, x) => { try { return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: x, minimumFractionDigits: 0, maximumFractionDigits: v < 100 ? 2 : 0 }).format(v); } catch (e) { return `${x} ${v}`; } }, olho = oculto(), V = olho ? 1000 : ex;
+  w.innerHTML = `<div class="bas-sx-f" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="mo-t"><i class="bas-sx-alca" aria-hidden="true"></i><div class="bas-sx-c"><div class="mo-c viva" aria-hidden="true"><canvas></canvas>${discoVidro(null, moBand(c0))}${discoVidro(null, moBand(c))}</div><div class="mo-v" aria-hidden="true" translate="no"><span></span></div><p id="mo-t">Mudar para ${esc(nm)}</p>
+    <div class="mo-o" role="radiogroup" aria-label="O que fazer com os valores"><i aria-hidden="true"></i><button type="button" role="radio" aria-checked="true" data-m="1">Converter</button><button type="button" role="radio" aria-checked="false" data-m="">Só o símbolo</button></div><p class="mo-d"></p>
+    ${volta ? '' : `<label class="mo-tx"><span translate="no">1 ${esc(c)}</span><span>R$ <input inputmode="decimal" autocomplete="off" placeholder="0,00" aria-label="Quantos reais vale 1 ${esc(nm)}"></span></label>`}
+    <p class="mo-e" role="status"></p><div class="bas-sx-bt"><button type="button" data-k="nao">Cancelar</button><button type="button" class="sai" data-k="ok">Mudar</button></div></div></div>`;
+  document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on')); const f = w.querySelector('.bas-sx-f'), inp = w.querySelector('input'), av = w.querySelector('.mo-e'); let conv = true, mexeu = false; f.focus();
+  const taxa = () => (volta ? 1 : +inp.value.replace(/[^\d,.]/g, '').replace(/\.(?=.*,)/g, '').replace(',', '.') || 0); // aqui "5.437" é a cotação, não cinco mil
+  let lado = 1; const vb = w.querySelector('.mo-v'), kk = () => { const n = E.trocaMoeda(de, c, taxa(), true); return !conv ? 1 : n || volta ? (n ? n.f : 1) / (de ? de.f : 1) : 0; };
+  // o número grande acompanha a moeda da frente: na antiga, o valor de hoje; na nova, como ele fica
+  const mostra = () => { const k = kk(), tx = !lado ? di(V, c0) : k ? di(V * k, c) : moSim(c), s = vb.lastElementChild; if (s.textContent === tx) return; const n = document.createElement('span'); n.textContent = tx; vb.append(n); if (s.textContent && !bvQuieto()) { n.animate([{ opacity: 0, transform: `translateY(${lado ? 22 : -22}px)`, filter: 'blur(6px)' }, { opacity: 1, transform: 'none', filter: 'none' }], { duration: 340, easing: 'cubic-bezier(.2,.9,.3,1)' }); s.animate([{ opacity: 1 }, { opacity: 0, transform: `translateY(${lado ? -22 : 22}px)`, filter: 'blur(6px)' }], { duration: 240, fill: 'forwards' }).onfinish = () => s.remove(); } else s.remove(); };
+  const dz = w.querySelector('.mo-d'), pinta = () => { dz.textContent = !conv ? 'Os números ficam iguais. Só o símbolo muda.' : volta && de && de.f !== 1 ? 'Tudo volta a ser como era antes de converter.' : 'Tudo o que você já anotou passa para a moeda nova.'; w.querySelector('.mo-o').style.setProperty('--i', conv ? 0 : 1); mostra(); };
+  const diz = (t, r) => { av.textContent = t; av.classList.toggle('r', !!r); };
+  const poe = (v) => { if (v > 0 && !mexeu && inp) { inp.value = num.format(v); pinta(); } };
+  if (inp) { poe(moCota(c)); inp.addEventListener('input', () => { mexeu = true; diz(''); pinta(); }); diz('Buscando a cotação de hoje'); moBuscaCota(c).then((v) => { if (!w.isConnected || mexeu) return; poe(v); diz(v > 0 ? 'Cotação de hoje. Você pode mudar.' : 'Não consegui a cotação agora. Digite quanto vale hoje.'); }); }
+  pinta(); const CE = moCena(w.querySelector('.mo-c'), (i) => { lado = i; mostra(); }); let indo = false;
+  const fecha = () => { removeEventListener('keydown', tecla); w.classList.remove('on'); setTimeout(() => w.remove(), 420); }, tecla = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', tecla);
+  w.addEventListener('click', (e) => {
+    if (indo) return; if (e.target === w || e.target.closest('[data-k="nao"]')) return fecha(); const o = e.target.closest('[data-m]');
+    if (o) { conv = !!o.dataset.m; w.querySelectorAll('[data-m]').forEach((x) => x.setAttribute('aria-checked', x === o)); basVibra(6); basSom('dente'); lado = 1; pinta(); CE.vai(1); return; }
+    if (!e.target.closest('[data-k="ok"]')) return; if (!(taxa() > 0)) { diz('Digite quantos reais vale 1 ' + nm + '.', true); inp.focus(); return; }
+    const nova = E.trocaMoeda(de, c, taxa(), conv), troca = (m) => { E.alinhaMoeda(S.profile, m); touch('profile'); render(); }; indo = true; w.classList.add('indo'); basSom('moeda'); basVibra(10); CE.funde(() => { fecha(); troca(nova); toastAcao(`Moeda do app: ${nm}`, 'Desfazer', () => troca(de)); });
+  });
+}
+Object.assign(BAS_TELAS, { 'pf-moeda': basTelaMoeda, 'pf-acessos': basTelaAcessos, 'config-id': basTelaPaisIdioma, 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-planos': basTelaPlanos, 'pf-cancelar': basTelaCancelar, 'pf-seg': basTelaSeg, 'pf-backup': basTelaBackup, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });
+BAS_SEM_OLHO.push('pf-moeda', 'pf-acessos', 'pf-perso', 'pf-conexoes', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-planos', 'pf-cancelar', 'pf-seg', 'pf-backup', 'pf-feedback', 'pf-exportar', 'pf-indicar', 'pf-parceiro');
