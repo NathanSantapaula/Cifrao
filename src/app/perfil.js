@@ -392,17 +392,21 @@ function basTelaPerfilInvPf() {
 }
 function basTelaPlanejamentoPf() {
   const st = S.plan.settings; const C = S.C; const m = basJan().ate; const MS = esc(MES_LONGO[m].toLowerCase());
-  const meta = +st.metaAporte || 0; const orc = +st.orcPadrao || 0; const metaAno = +st.metaInvAno || meta * 12;
+  const meta = +C.metaAporteMes[m] || 0; const orc = +C.orcamento[m] || 0; const metaAno = +st.metaInvAno || meta * 12;
   const ent = +((C.rendas || [])[m]) || 0; const sai = +((C.despesas || [])[m]) || 0; const inv = Math.max(0, +((C.aplicado || [])[m]) || 0); // o que foi de fato aplicado no mês (investAlocado é a sobra e pode ser negativa)
   const sobra = ent - (orc || sai) - meta;
   const bar = (f, cls) => `<span class="pp-bar${cls ? ' ' + cls : ''}"><i style="width:${Math.max(0, Math.min(1, f)) * 100}%"></i></span>`;
-  // o cartão azul (o mesmo de Segurança e Backup): o que entra vira um tubo de vidro com três partes, gastar, investir e livre; tocar numa parte leva a mudá-la
-  const base = orc || sai, tot = Math.max(ent, base + meta), leg = (tela, cls, rot, v, vz) => `<button type="button" class="${cls}" ${basIr(tela)}><small>${rot}</small><b>${v ? brl0(v) : vz}</b></button>`;
-  const tubo = `<div class="pp-tb" aria-hidden="true">${[['g', base], ['i', meta], [sobra < 0 ? 'f' : 'l', sobra < 0 ? 0 : sobra]].map(([k, v]) => (v > 0 ? `<i class="${k}" style="flex-grow:${(v / tot).toFixed(4)}"></i>` : '')).join('')}${sobra < 0 ? `<u style="left:${(ent / tot * 100).toFixed(1)}%"></u>` : ''}</div>
-    <div class="pp-tl">${leg('limite', 'g', orc ? 'Gastar até' : 'Já saiu', base, 'Definir')}${leg('meta', 'i', 'Investir', meta, 'Definir')}${leg('entradas', 'e', 'Entra', ent, 'Anotar')}</div>`;
-  const resumo = ent ? pfAzul('moeda', sobra >= 0 ? `Sobram ${brl0(sobra)}<br>livres em ${MS}` : `Faltam ${brl0(-sobra)}<br>para fechar ${MS}`, '', tubo) : pfAzul('moeda', 'Quanto entra<br>por mês?', 'Com a renda anotada, o app mostra quanto dá para gastar e guardar.', `<button type="button" class="go" ${basIr('entradas')}>Anotar a renda</button>`);
   const fL = orc ? sai / orc : 0; const fM = meta ? inv / meta : 0;
-  const metas = pfG(`Como está ${MS}`, [
+  // o cartão azul: quanto sobra, grande, e o que entra num tubo de vidro. O cheio é o que já aconteceu; puxar as alças muda o plano (plnLigar)
+  const base = orc || sai, tot = Math.max(ent, base + meta), pc = (v) => (v / tot).toFixed(4), corre = !oculto() && !(S.pessoas || []).length;
+  const pega = (k, rot, v) => (corre && (k === 'g' || meta) ? `<button type="button" class="h ${k}" role="slider" data-pl="${k}" aria-label="${rot}" aria-valuemin="0" aria-valuemax="${Math.round(tot)}" aria-valuenow="${Math.round(v)}" aria-valuetext="${esc(brl0(v))}"></button>` : '');
+  const vidro = (tela, k, rot, v, st2, ruim) => `<button type="button" ${basIr(tela)}><small>${rot}</small><b data-plv="${k}">${v ? brl0(v) : 'Definir'}</b><em${ruim ? ' class="r"' : ''}>${st2}</em></button>`;
+  const resumo = ent ? `<section class="pp-az pp-pl" data-glass-skip data-m="${m}" data-ent="${ent}" data-g="${base}" data-i="${meta}" style="--g:${pc(base)};--i:${pc(meta)};--e:${pc(ent)};--sg:${pc(sai)};--si:${pc(inv)}"><span class="cf" aria-hidden="true">${bvCif('moeda', '#FFFFFF')}</span>
+    <h2><b data-plv="l">${brl0(Math.abs(sobra))}</b><span data-pls data-m1="livres em ${MS}" data-m2="a mais do que entra em ${MS}">${sobra >= 0 ? `livres em ${MS}` : `a mais do que entra em ${MS}`}</span></h2>
+    <div class="pp-tb"><i class="g"><s></s></i><i class="i"><s></s></i><u${sobra < 0 ? '' : ' hidden'}></u>${pega('g', 'Quanto gastar', base)}${pega('i', 'Quanto investir', meta)}</div>
+    <div class="pp-pv">${vidro('limite', 'g', orc ? 'Gastar até' : 'Já saiu', base, orc ? (fL > 1 ? `Passou ${brl0(sai - orc)}` : `Cabem ${brl0(orc - sai)}`) : 'Sem limite', fL > 1)}${vidro('meta', 'i', 'Investir', meta, meta ? (fM >= 1 ? 'Meta batida' : `Faltam ${brl0(meta - inv)}`) : 'Sem meta')}</div>
+    <button type="button" class="pp-en" ${basIr('entradas')}>Entram ${brl0(ent)}${I.chev}</button></section>` : pfAzul('moeda', 'Quanto entra<br>por mês?', 'Com a renda anotada, o app mostra quanto dá para gastar e guardar.', `<button type="button" class="go" ${basIr('entradas')}>Anotar a renda</button>`);
+  const metas = ent ? '' : pfG(`Como está ${MS}`, [
     pfLi(basIr('meta'), PF_IC.sobe, 'Investir', meta ? `${fM >= 1 ? 'Meta batida' : `Faltam ${brl0(meta - inv)}`}${bar(fM)}` : 'Comece com um valor que caiba no bolso', `<span class="pp-val">${meta ? brl0(inv) : 'Definir'}</span>${PF_CHEV}`),
     pfLi(basIr('limite'), PF_IC.pizza, 'Gastar', orc ? `${fL > 1 ? `<em class="pp-ng">Passou ${brl0(sai - orc)}</em>` : `Cabem ${brl0(orc - sai)}`}${bar(fL, fL > 1 ? 'neg' : fL >= 0.8 ? 'warn' : '')}` : 'O app avisa perto do limite', `<span class="pp-val">${orc ? brl0(sai) : 'Definir'}</span>${PF_CHEV}`)
   ]);
@@ -489,9 +493,31 @@ function idpLigar() {
     const d = q('.idp-d'); d.innerHTML = discoVidro(null, idpBandeira(c)); liga(); q('.dv')._pulso({ ry: 620, y: -190, q: -1.4 }); // a bandeira nova chega girando
     const l = paisIdioma(c); sug.hidden = l === idiomaAtual(); if (!sug.hidden) { sug.innerHTML = `<span>Mudar o app para <b translate="no">${esc(IDIOMAS.find(([x]) => x === l)[1])}</b>?</span><button type="button">Mudar</button>`; sug.lastChild.onclick = () => fala(l); } } }));
 }
+// Planejamento: puxar uma alça do tubo muda o limite ou a meta na hora; ao soltar, grava (no mês, se ele tiver valor próprio; senão, no padrão) e dá para desfazer
+function plnLigar() {
+  const el = document.querySelector('.pp-pl'), tb = el && el.querySelector('.pp-tb'); if (!tb || el._lig || !tb.querySelector('.h')) return; el._lig = true;
+  const m = +el.dataset.m, ent = +el.dataset.ent, V = { g: +el.dataset.g, i: +el.dataset.i }, tot = Math.max(ent, V.g + V.i), passo = tot >= 20000 ? 100 : tot >= 5000 ? 50 : 10; let P = null;
+  const poe = (k, x) => {
+    const v = Math.max(0, Math.min(tot - V[k === 'g' ? 'i' : 'g'], Math.round(x / passo) * passo)); if (v === V[k]) return; V[k] = v; const l = ent - V.g - V.i, h = tb.querySelector(`.h.${k}`), sp = el.querySelector('[data-pls]');
+    el.style.setProperty('--g', V.g / tot); el.style.setProperty('--i', V.i / tot); el.querySelector(`[data-plv="${k}"]`).textContent = brl0(v); el.querySelector('[data-plv="l"]').textContent = brl0(Math.abs(l)); sp.textContent = l >= 0 ? sp.dataset.m1 : sp.dataset.m2;
+    tb.querySelector('u').hidden = l >= 0; h.setAttribute('aria-valuenow', v); h.setAttribute('aria-valuetext', brl0(v)); basSom('dente', 0, v / tot);
+  };
+  const grava = (k) => {
+    const p = S.plan, st = p.settings, L = k === 'g' ? 'orcamento' : 'metasAporte', c = k === 'g' ? 'orcPadrao' : 'metaAporte', mes = (p[L] || [])[m] != null, antes = mes ? p[L][m] : st[c];
+    const por = (v) => { if (mes) p[L][m] = v; else st[c] = v; touch(); render(); }; if (V[k] === +el.dataset[k]) return; por(V[k]); basVibra(8);
+    toastAcao(`${k === 'g' ? 'Gastar até' : 'Investir'} ${brl0(V[k])}${mes ? ` em ${MES_LONGO[m].toLowerCase()}` : ' por mês'}`, 'Desfazer', () => { if (S.plan === p) por(antes); });
+  };
+  tb.addEventListener('pointerdown', (e) => {
+    if (e.button) return; const r = tb.getBoundingClientRect(), x = (e.clientX - r.left - 6) / (r.width - 12) * tot, dg = Math.abs(x - V.g), di = V.i || tb.querySelector('.h.i') ? Math.abs(x - V.g - V.i) : Infinity, k = di <= dg ? 'i' : 'g';
+    if (Math.min(dg, di) / tot * r.width > 34) return; P = { k, id: e.pointerId, x: e.clientX, v: V[k], w: r.width - 12, on: false };
+  });
+  tb.addEventListener('pointermove', (e) => { if (!P || e.pointerId !== P.id) return; const d = e.clientX - P.x; if (!P.on) { if (Math.abs(d) < 4) return; P.on = true; tb.setPointerCapture(P.id); el.classList.add('puxa'); } poe(P.k, P.v + d / P.w * tot); });
+  const fim = () => { if (!P) return; const q = P; P = null; el.classList.remove('puxa'); if (q.on) grava(q.k); }; tb.addEventListener('pointerup', fim); tb.addEventListener('pointercancel', fim);
+  tb.querySelectorAll('.h').forEach((h) => { h.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key]; if (d) { e.preventDefault(); poe(h.dataset.pl, V[h.dataset.pl] + d * passo); clearTimeout(tb._t); tb._t = setTimeout(() => { if (h.isConnected) grava(h.dataset.pl); }, 900); } }); });
+}
 function pfSync() {
   try { const cod = sessionStorage.getItem('fp:ind'); if (cod && S.profile && S.user) { sessionStorage.removeItem('fp:ind'); if (!S.profile.indicadoPor && cod !== pfCodigo()) { S.profile.indicadoPor = { codigo: cod, em: new Date().toISOString() }; touch('profile'); } } } catch (e) { /* ignora */ }
-  pfTravaSync(); ajuLigar(); idpLigar();
+  pfTravaSync(); ajuLigar(); idpLigar(); plnLigar();
 }
 
 Object.assign(BAS_TELAS, { 'config-id': basTelaPaisIdioma, 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-planos': basTelaPlanos, 'pf-cancelar': basTelaCancelar, 'pf-seg': basTelaSeg, 'pf-backup': basTelaBackup, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });
