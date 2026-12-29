@@ -280,7 +280,7 @@ function fieldOf(): Field | null {
   return field
 }
 
-type Run = { end: () => void; gather: number }
+type Run = { end: () => void; gather: number; retake: () => void }
 /** The gather that is on the page now. */
 let running: Run | null = null
 
@@ -450,7 +450,7 @@ function play(
   const scrolled = () => {
     if (!fixed?.()) end()
   }
-  const run: Run = { end, gather: from }
+  const run: Run = { end, gather: from, retake: () => { take(); step() } }
   running = run
   /** The canvas is clear: nothing has been drawn into it since it was cleared. */
   let blank = true
@@ -516,6 +516,9 @@ function play(
   release = engine.drive(step)
   return { end, canvas }
 }
+
+/** Cifrão: the page under the field has just changed (a new theme): its picture is taken again, or the ripple would carry the old page over the new one. */
+export const retakePage = () => running?.retake()
 
 /** Whether the page can be gathered here and now: not under reduced motion, not on a hidden page, and with WebGL2. */
 export function canGather() {

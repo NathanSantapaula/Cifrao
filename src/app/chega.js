@@ -15,7 +15,7 @@ function chegaAviso(n) {
   const b = el.firstElementChild; document.body.appendChild(el);
   let t = 0, y0 = 0, x0 = 0, preso = false, moveu = false, fora = false;
   const sai = () => { if (fora) return; fora = true; clearTimeout(t); removeEventListener('keydown', tecla); el.classList.add('sai'); setTimeout(() => el.remove(), 300); };
-  const conta = () => { clearTimeout(t); t = setTimeout(sai, 7000); };
+  const conta = () => { clearTimeout(t); if (!acLigado('tempo')) t = setTimeout(sai, 7000); }; // "Avisos sem pressa": fica até a pessoa tocar ou arrastar
   const tecla = (e) => { if (e.key === 'Escape') sai(); }; addEventListener('keydown', tecla);
   b.addEventListener('click', () => { if (moveu || fora) return; sai(); basSom('toque'); n.ir(); });
   // arrastar para cima (ou para o lado) dispensa; enquanto o dedo está nele, não some
@@ -24,7 +24,7 @@ function chegaAviso(n) {
   const solta = (e) => { if (!preso) return; preso = false; if (moveu && (e.clientY - y0 < -28 || Math.abs(e.clientX - x0) > 90)) return sai(); b.style.translate = ''; conta(); };
   b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('focus', () => clearTimeout(t)); b.addEventListener('blur', conta);
   // efeito do Toast de vidro (liquid-glass.js), com o aviso no desenho dele: a página se inclina até o aviso, ele sobe de dentro dela e a onda corre ao largar; sem WebGL2, só sobe
-  const entra = () => { if (fora) return; el.classList.add('on'); basRetorno('toque'); basSom(n.nivel === 'critico' ? 'serio' : n.grupo === 'conquista' ? 'bom' : 'aviso'); conta(); };
+  const entra = () => { if (fora) return; el.classList.add('on'); basRetorno('toque'); basSom(n.nivel === 'critico' ? 'serio' : n.grupo === 'conquista' ? 'bom' : 'aviso'); acAcende(); if (acLigado('falar')) acDiz(b.innerText); conta(); };
   const espera = window.LiquidGlass ? LiquidGlass.chegar(b) : 0;
   setTimeout(entra, espera);
 }

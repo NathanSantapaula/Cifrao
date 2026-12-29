@@ -181,16 +181,8 @@ function definirVidro(n, salvar) { if (!S.profile) return; S.profile.prefs.vidro
 let apPonto = null;
 document.addEventListener('pointerdown', (e) => { apPonto = [e.clientX, e.clientY]; }, true);
 function aparenciaTroca(fn) {
-  const h = document.documentElement;
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { fn(); return; }
   const [x, y] = apPonto || [innerWidth / 2, innerHeight / 2];
-  // a mesma animação do aviso que chega (liquid-glass.js): a página nova se inclina até o toque e solta a onda; sem WebGL2, o círculo de antes
-  if (window.LiquidGlass && LiquidGlass.onda && LiquidGlass.onda(x, y, fn)) return;
-  if (!document.startViewTransition) { fn(); return; } const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-  h.classList.add('vt-ap');
-  const t = document.startViewTransition(() => { fn(); });
-  t.ready.then(() => { h.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 780, easing: 'cubic-bezier(.4, 0, .2, 1)', pseudoElement: '::view-transition-new(root)' }); }).catch(() => {});
-  t.finished.finally(() => h.classList.remove('vt-ap'));
+  if (!basOndaCor({ left: x, top: y, width: 0, height: 0 }, fn)) fn(); // a mesma troca suave do App (app.js)
 }
 function prefsHtml() {
   const p = S.profile.prefs; const auto = p.tema === 'auto'; const escolhido = auto ? p.manual || null : p.tema; const k = temaCustom();
@@ -211,3 +203,22 @@ function prefsHtml() {
       <label class="ap-auto"><span><b>Automático</b><small>Claro de dia, escuro à noite, como o aparelho.</small></span><span class="wg-sw"><input type="checkbox" data-tema-auto ${auto ? 'checked' : ''} aria-label="Tema automático"><span></span></span></label>
       <div class="ap-ops" role="group" aria-label="Tema">${opcoes}</div>${custom}</section>`;
 }
+
+// Acessibilidade (tela `config-ac`, prefs.cf): cada opção é uma marca data-<nome> no <html>, com os estilos no fim de base.css. Vale no App e no computador; chamada em cada render()
+const AC_OPCOES = ['facil', 'calmo', 'contraste', 'solido', 'daltonico', 'negrito', 'suave', 'espaco', 'grande', 'firme', 'falar', 'luz', 'tempo'];
+const acLigado = (k) => document.documentElement.hasAttribute('data-' + k);
+function acessoAplicar() { const c = (S.profile && S.profile.prefs && S.profile.prefs.cf) || {}; AC_OPCOES.forEach((k) => document.documentElement.toggleAttribute('data-' + k, !!c[k])); }
+const acFala = () => !!window.speechSynthesis && typeof SpeechSynthesisUtterance === 'function'; // o app do Android não tem a voz do navegador: lá a opção não aparece
+function acDiz(t) { if (!t || !acFala()) return; try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/•+/g, '').replace(/\s+/g, ' ').trim().slice(0, 220)); u.lang = { pt: 'pt-BR', en: 'en-US', es: 'es-ES', fr: 'fr-FR', de: 'de-DE', it: 'it-IT' }[idiomaAtual()] || 'pt-BR'; speechSynthesis.speak(u); } catch (e) { /* sem voz agora */ } }
+// a borda da tela acende três vezes, devagar (menos de uma por segundo, seguro para quem tem epilepsia fotossensível)
+function acAcende() { if (!acLigado('luz')) return; document.querySelector('.ac-luz')?.remove(); const l = document.createElement('div'); l.className = 'ac-luz'; l.setAttribute('aria-hidden', 'true'); document.body.appendChild(l); let n = 0; const t = setInterval(() => { l.classList.toggle('on'); if (++n > 5) { clearInterval(t); l.remove(); } }, 650); l.classList.add('on'); }
+let acUlt = { el: null, em: 0 };
+addEventListener('click', (e) => {
+  const el = e.target.closest && e.target.closest('button, a, [role="switch"], [role="radio"], label, input, h1, h2, h3, p, li, .card'); if (!el || !e.isTrusted) return;
+  // toque repetido sem querer no mesmo botão (tremor); os números do teclado do app ficam de fora, porque ali repetir é digitar
+  if (acLigado('firme') && el.matches('button, a') && !/^\d?$/.test(el.textContent.trim())) { const j = performance.now(), igual = acUlt.el === el && j - acUlt.em < 800; acUlt = { el, em: j }; if (igual) { e.preventDefault(); e.stopImmediatePropagation(); return; } }
+  if (acLigado('falar')) acDiz(el.getAttribute('aria-label') || el.placeholder || el.innerText);
+}, true);
+// "Menos movimento" do app vale como o ajuste do celular: quem pergunta pelo "reduzir movimento" recebe sim
+{ const mm = window.matchMedia.bind(window); window.matchMedia = (q) => { const r = mm(q); if (r.matches || !/reduced-motion:\s*reduce/.test(q)) return r;
+  return { get matches() { return r.matches || document.documentElement.hasAttribute('data-calmo'); }, media: r.media, addEventListener: (...a) => r.addEventListener(...a), removeEventListener: (...a) => r.removeEventListener(...a), addListener: (f) => r.addListener(f), removeListener: (f) => r.removeListener(f) }; }; }

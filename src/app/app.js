@@ -286,7 +286,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && modoBasi
 document.addEventListener('submit', (e) => { const f = e.target; if (f.dataset.form !== 'bas') return; e.preventDefault(); basSalvar(f); });
 
 // telas sem valores pessoais: o olho de esconder valores não faz sentido nelas
-const BAS_SEM_OLHO = ['config', 'config-ap', 'config-barra', 'config-cif', 'config-id', 'config-not', 'config-priv', 'config-seg', 'voz', 'perfil', 'privacidade', 'contato', 'duvidas', 'perfil-inv', 'sonho-ed'];
+const BAS_SEM_OLHO = ['config', 'config-ap', 'config-cor', 'config-ac', 'config-barra', 'config-cif', 'config-id', 'config-not', 'config-priv', 'config-seg', 'voz', 'perfil', 'privacidade', 'contato', 'duvidas', 'perfil-inv', 'sonho-ed'];
 function basicoHtml() {
   if (!S.plan) return `<div class="bas">${basCard(`<h2 class="bas-h2">Vamos começar</h2><p class="bas-p">${voz('bas_vazio')}</p><button class="btn primary lg bas-cta" data-act="create-plan">Começar ${S.year || NOW_Y}</button>`)}</div>`;
   if (S.profile) basAplicarAp();
@@ -718,7 +718,7 @@ function basEvLigar() {
   const ev = document.querySelector('.bas-ev[data-pts]'); if (!ev || ev.dataset.on) return; ev.dataset.on = '1';
   const g = ev.querySelector('.bas-ev-g'); const pts = JSON.parse(ev.dataset.pts); const dd = JSON.parse(ev.dataset.d); const W = +ev.dataset.w; const H = +ev.dataset.h;
   const ponto = ev.querySelector('.bas-ev-p'); const guia = ev.querySelector('.bas-ev-guia'); const k = ev.querySelector('[data-ev="k"]'); const v = ev.querySelector('[data-ev="v"]');
-  const k0 = k.textContent; const v0 = v.innerHTML; let ult = -1; const corEm = (i) => { const c0 = basEvCor(pts[i][0] / W); ev.style.setProperty('--ev-cor', /^(azul|tema)?$/.test(document.documentElement.dataset.topo || '') ? c0 : `color-mix(in srgb, ${c0} 20%, var(--bas-ciano-1))`); }; // nas outras cores, o cursor puxa para o brilho da cor
+  const k0 = k.textContent; const v0 = v.innerHTML; let ult = -1; const corEm = (i) => { const c0 = basEvCor(pts[i][0] / W); ev.style.setProperty('--ev-0', c0); };
   const topo = pts.reduce((b, p, n) => (p[1] < pts[b][1] ? n : b), 0);
   const mover = (e) => { const r = g.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * W; let i = 0; pts.forEach((p, n) => { if (Math.abs(p[0] - x) < Math.abs(pts[i][0] - x)) i = n; });
     if (i === ult) return; ult = i; const L = (pts[i][0] / W) * 100; ponto.style.left = L + '%'; ponto.style.top = (pts[i][1] / H) * 100 + '%'; guia.style.left = L + '%'; guia.style.top = (pts[i][1] / H) * 100 + '%'; ev.classList.add('arrasta'); corEm(i);
@@ -863,7 +863,7 @@ const BAS_GUIAS = [
     { ir: basGuiaIr('inicio'), s: '.bas-addw', t: 'Widgets do Início', d: 'Segure um widget até ele balançar: arraste para mudar a ordem, toque no − para tirar e no tamanho para trocar. Adicionar widgets, no fim da tela, mostra todos.' }] },
   { id: 'cor', t: 'Como mudo a cor ou o tema?', k: ['cor', 'tema', 'modo escuro', 'modo claro', 'aparencia', 'chapeu', 'olhos', 'mascote'], passos: [
     { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pp-pz:has([data-t="config-ap"])', t: 'Aparência', d: 'Em Personalização, no Perfil.' },
-    { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-cf-modo', t: 'Tema e cores', d: 'O modo escuro, a cor do topo, o tamanho do texto e o estilo dos cantos.' },
+    { ir: basGuiaIr('perfil', 'config-ap'), s: '.bas-cf-modo', t: 'Tema e cores', d: 'O modo escuro e a cor do app. A letra e o contraste ficam em Acessibilidade, no fim.' },
     { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pz-ir[data-t="config-cif"]', t: 'Seu Cifrão', d: 'Troque os olhos, o chapéu e o que mais ele usa. Algumas peças você ganha usando o app.' }] },
   { id: 'saude', t: 'O que é a saúde financeira?', k: ['saude', 'nota', 'rostinho', 'reserva de emergencia', 'estou bem'], passos: [
     { ir: basGuiaIr('inicio', 'saude'), s: '.bas-sdn-holo', t: 'Saúde financeira', d: 'Uma nota de 0 a 100 pela reserva, pela sobra do ano, pelas contas fixas, pelo limite e pelo seu sonho.' },
@@ -3628,7 +3628,7 @@ const I_CF = { ap: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd">
   sair: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M10.4 2.6l-4.8 0-.5 .2-.5 .2-.5 .3-.4 .4-.4 .4-.3 .5-.2 .5-.2 .5 0 .6 0 11.6 0 .6 .2 .5 .2 .5 .3 .5 .4 .4 .4 .4 .5 .3 .5 .2 .5 .2 .6 0 4.2 0 .6 0 .5-.2 .5-.2 .5-.3 .4-.4 .4-.4 .3-.5 .2-.5 .2-.5 0-.6 0-3.3-4.1 0-.6-.1-.4-.1-.6-.5-.5-.6-.3-.7 0-.8 .2-.6 .3-.6 .5-.5 .6-.3 .9-.2 4 0 0-3.3 0-.6-.2-.5-.2-.5-.3-.5-.4-.4-.4-.4-.5-.3-.5-.2-.5-.2z"/><path fill-opacity=".42" d="M10 10.6l-.4 .1-.4 .2-.3 .3-.2 .4-.1 .4 .1 .4 .2 .4 .3 .3 .4 .2 .4 .1 5.8 0 0 .7 .1 .3 .3 .4 .5 .2 .4 0 .4-.2 2.8-1.9 .3-.4 .1-.3 0-.5-.3-.5-2.9-2-.4-.2-.6 .1-.3 .1-.2 .3-.2 .4 0 .7z"/></g>'), lixo: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M6.9 9.3l-.5 .2-.2 .1-.4 .4-.3 .5-.1 .5 .8 9 .2 .5 .3 .5 .5 .4 .3 .1 .5 .1 8 0 .5-.1 .6-.3 .2-.2 .3-.5 .2-.5 .8-8.7 0-.6-.2-.5-.2-.2-.1-.2-.5-.3-.2-.1-.6-.1zM9.3 18.2l-.1-5.7 .1-.4 .2-.2 .2-.1 .4 0 .3 0 .2 .2 .2 .2 0 .3 .1 5.8 0 .3-.3 .3-.4 .1-.2 0-.4-.1-.2-.2-.1-.2zM13.1 18.2l.1-5.7 .1-.4 .2-.2 .4-.1 .2 0 .3 0 .2 .2 .2 .2 0 .3-.1 5.8-.1 .4-.2 .2-.4 .1-.2 0-.3 0-.3-.3-.1-.3z"/><path fill-opacity=".42" d="M10.6 2.2l-.6 .3-.4 .5-.2 .6 0 .8 .1 .4-4.7 0-.5 .1-.5 .2-.4 .5-.2 .5 0 .5 .3 .7 .5 .4 .8 .2 14.4 0 .5-.1 .5-.2 .4-.5 .2-.8-.1-.4-.2-.5-.5-.4-.8-.2-4.7 0 .1-.4 0-1-.3-.6-.3-.3-.4-.2-.4-.1z"/></g>'), sol: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M16.9 12l-.1-.8-.1-.7-.3-.7-.4-.7-.5-.6-.6-.5-.7-.4-.7-.3-.7-.1-.8-.1-.8 .1-.7 .1-.7 .3-.7 .4-.6 .5-.5 .6-.4 .7-.3 .7-.1 .7-.1 .8 .1 .8 .1 .7 .3 .7 .4 .7 .5 .6 .6 .5 .7 .4 .7 .3 .7 .1 .8 .1 .8-.1 .7-.1 .7-.3 .7-.4 .6-.5 .5-.6 .4-.7 .3-.7 .1-.7z"/><path fill-opacity=".42" d="M13.1 1.8l-.2-.3-.3-.2-.6-.1-.4 0-.3 .2-.3 .3-.2 .3-.1 .4 .1 2.4 .2 .5 .3 .3 .3 .2 .4 0 .6-.1 .3-.2 .3-.5 0-.4 0-2.2zM20 5.6l0-.4 0-.4-.2-.3-.3-.3-.5-.2-.4 0-.4 .1-.3 .2-1.7 1.7-.2 .4 0 .4 .1 .5 .4 .5 .3 .2 .4 0 .6-.1 .3-.2 1.6-1.6zM5.6 4l-.4 0-.4 0-.3 .2-.3 .3-.2 .5 0 .4 .1 .4 .2 .3 1.7 1.7 .6 .2 .4 0 .3-.1 .4-.2 .3-.5 0-.4-.1-.6-.2-.3-1.6-1.6zM22.2 13.1l.3-.2 .2-.3 .1-.4 0-.4-.2-.5-.3-.3-.3-.2-.4 0-2.4 0-.5 .2-.3 .3-.2 .3 0 .6 .1 .4 .4 .4 .3 .2 .4 0 2.2 0zM1.8 10.9l-.3 .2-.2 .3-.1 .6 0 .4 .2 .3 .3 .3 .3 .2 .4 .1 2.4-.1 .5-.2 .3-.3 .2-.3 0-.4-.1-.6-.2-.3-.5-.3-.4 0-2.2 0zM4 18.4l0 .4 0 .4 .2 .3 .3 .3 .5 .2 .4 0 .4-.1 .3-.2 1.7-1.7 .2-.6 0-.4-.1-.3-.4-.5-.3-.2-.4 0-.6 .1-.3 .2-1.6 1.6zM18.4 20l.4 0 .4 0 .3-.2 .3-.3 .2-.5 0-.4-.1-.4-.2-.3-1.7-1.7-.4-.2-.4 0-.5 .1-.5 .4-.2 .3 0 .4 .1 .6 .2 .3 1.6 1.6zM10.9 22.2l.2 .3 .3 .2 .4 .1 .4 0 .5-.2 .3-.3 .2-.3 0-.4 0-2.4-.2-.5-.3-.3-.3-.2-.6 0-.4 .1-.4 .4-.2 .3 0 .4 0 2.2z"/></g>'),
   lua: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M9.5 4.3l-1.4 .3-1.2 .5-1.2 .7-1 .9-.9 1-.7 1.2-.5 1.2-.3 1.4-.1 1.3 .1 1.3 .3 1.4 .5 1.2 .7 1.2 .9 1 1 .9 1.2 .7 1.2 .5 1.4 .3 1.3 .1 1.3-.1 1.4-.3 1.2-.5 1.2-.7 1-.9 .9-1 .7-1.2 .5-1.2 .3-1.3-.7 .3-1 .2-1 .1-1-.1-1-.2-1-.4-.9-.6-.8-.6-.6-.8-.6-.9-.4-1-.2-1-.1-1 .1-1 .2-1 .4-1 .6-1-.5 0z"/><path fill-opacity=".42" d="M15.1 6.4l.1 .2 1.4 .4 .3 .2 .1 .4 .3 1.2 .1 .1 .2 0 .2 0 .1-.1 .3-1.2 .1-.4 .3-.2 1.4-.4 .1-.2-.1-.2-1.4-.4-.3-.2-.1-.4-.3-1.2-.1-.1-.2 0-.2 0-.1 .1-.3 1.2-.1 .4-.3 .2-1.4 .4z"/></g>'), ok: ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M8.5 18.6l.4 .2 .7 .2 .8-.2 .4-.3 9.9-10.6 .2-.5 .1-.4-.2-.8-.3-.4-.7-.3-.4-.1-.5 .1-.5 .2-8.9 9.4-4-3.8-.7-.3-.5 0-.5 .2-.4 .3-.3 .6-.1 .5 .1 .5 .2 .5z"/></g>') };
 function basCf() {
-  const p = S.profile.prefs; p.cf = Object.assign({ texto: 'm', cantos: 'redondo', topo: 'azul', vibrar: true, push: false }, p.cf);
+  const p = S.profile.prefs; p.cf = Object.assign({ texto: 'm', cantos: 'redondo', topo: 'azul', vibrar: true, push: false, facil: false, calmo: false, contraste: false, solido: false, daltonico: false, negrito: false, suave: false, espaco: false, grande: false, firme: false, falar: false, luz: false, tempo: false }, p.cf);
   p.cf.avisos = Object.assign({}, AV_PADRAO, p.cf.avisos);
   // cores que saíram da paleta (lilás, rosa, azul-noite, âmbar, grafite e vinho) passam para a mais próxima; o que não existe mais volta ao padrão
   const nv = (v) => { v = BAS_TOPO_VELHO[v] || v; return BAS_TOPOS.some((x) => x[0] === v) ? v : ''; };
@@ -3643,7 +3643,7 @@ const BAS_TELAS_COR = [['entradas', 'Entradas'], ['carteira', 'Carteira'], ['pro
 const basTelaCor = (t) => (!t ? '' : /^(sonho|objetivo)/.test(t.t) ? 'sonhos' : BAS_TELAS_COR.some((x) => x[0] === t.t) ? t.t : '');
 // cor de uma tela: a própria dela ou a de todas. `t` = tela empilhada, `a` = aba
 const basTopoDe = (t, a) => { const c = basCf(), ta = c.topoAba || {}, k = basTelaCor(t || (BAS_ABAS_X().some((x) => x[0] === a) ? { t: a } : null)); return (k ? ta['t:' + k] : ta[a]) || c.topo; };
-function basTopoAplicar() { if (!S.profile || !S.profile.prefs || S.basTpc) return; /* com a prévia aberta, vale a cor dela */ const t = basTopoPilha(); const globo = typeof AB !== 'undefined' && AB && AB.el && AB.el.isConnected; const v = globo || (t && /^config/.test(t.t)) ? basCf().topo : basTopoDe(t, basAba()); /* nas configurações e no globo vale a padrão */ if (document.documentElement.dataset.topo !== v) document.documentElement.dataset.topo = v; }
+function basTopoAplicar() { if (!S.profile || !S.profile.prefs) return; const t = basTopoPilha(); const globo = typeof AB !== 'undefined' && AB && AB.el && AB.el.isConnected; const v = t && t.t === 'config-cor' ? basCorDe(S.corVer || 'inicio') : globo || (t && /^config/.test(t.t)) ? basCf().topo : basTopoDe(t, basAba()); /* nas configurações e no globo vale a padrão */ if (document.documentElement.dataset.topo !== v) document.documentElement.dataset.topo = v; }
 function basAplicarAp() {
   if (!S.profile || !S.profile.prefs) return; const c = basCf(); const h = document.documentElement;
   if (h.dataset.texto !== c.texto) h.dataset.texto = c.texto; if (h.dataset.cantos !== c.cantos) h.dataset.cantos = c.cantos; basTopoAplicar();
@@ -3700,24 +3700,13 @@ function basTelaConfig() {
     ${basCfH('Sobre o app')}<ul class="card bas-cf-l">${basCfLi(basIr('novidades'), '#5B8CFF', icn('brilho'), 'Novidades', esc(CHEGA_NOVAS[0].titulo))}</ul>`;
   return basCfPg('', 'Configurações', 'Deixe o Cifrão com a sua cara.', hero, folha);
 }
-// cores do topo em Aparência: "Todas as telas" pinta todas (e tira a cor própria de quem tinha); "Uma tela" lista só as telas com topo colorido
-// e abre a folha de prévia (`basTpcAbrir`) com o painel de verdade daquela tela, para escolher vendo o resultado
+// Cor do topo (tela `config-cor`): o app inteiro é a prévia. O celular mostra a tela de verdade, o dedo passa para a próxima e a cor tocada pinta na hora
 const BAS_COR_TELAS = () => [['inicio', 'Início'], ['gastos', 'Gastos'], ['investir', 'Patrimônio']].concat(BAS_TELAS_COR.filter(([t]) => !['carteira', 'proventos'].includes(t) || typeof temRecurso !== 'function' || temRecurso(t)).map(([t, n]) => ['t:' + t, n]));
 const basTopoNome = (v, curto) => (BAS_TOPOS.find((x) => x[0] === v) || BAS_TOPOS[0])[curto ? 2 : 1];
 const basTpcProprias = (c) => BAS_COR_TELAS().filter(([k]) => (c.topoAba || {})[k]);
 const basTpcBola = (v, on, attrs, rot, extra) => `<button class="bas-tpc-b${extra ? ' ' + extra : ''}" ${attrs} role="radio" aria-checked="${!!on}" aria-label="${esc(rot)}"><i class="bas-ap-cor" data-c="${v}"></i><span>${esc(rot)}</span></button>`;
-function basApCores(c) {
-  const ta = c.topoAba || {}; const uma = S.basTpcModo === 'uma'; const prop = basTpcProprias(c);
-  const seg = `<div class="bas-tpc-seg" role="tablist" aria-label="O que pintar">${[['todas', 'Todas as telas'], ['uma', 'Uma tela']].map(([v, n]) => `<button role="tab" data-act="bas-tpc-modo" data-v="${v}" aria-selected="${(v === 'uma') === uma}">${n}</button>`).join('')}</div>`;
-  if (!uma) {
-    const aviso = prop.length ? `<div class="bas-tpc-av"><p>${prop.map((x) => `<b>${x[1]}</b>`).join(', ').replace(/, ([^,]*)$/, ' e $1')} ${prop.length === 1 ? 'tem cor própria' : 'têm cor própria'}. Escolher uma cor aqui pinta todas, inclusive ${prop.length === 1 ? 'ela' : 'elas'}.</p></div>` : '';
-    return `${basCfH('Cor do topo', basTopoNome(c.topo))}${seg}<div class="bas-tpc-cores" role="radiogroup" aria-label="Cor de todas as telas">${BAS_TOPOS.map(([v, , n]) => basTpcBola(v, c.topo === v && !prop.length, `data-act="bas-tpc-todas" data-v="${v}"`, n)).join('')}</div>${aviso}<button class="bas-tpc-ver" data-act="bas-tpc-abrir" data-k="">${I_TEMA}Ver como fica nas telas${I.chev}</button>`;
-  }
-  const lin = BAS_COR_TELAS().map(([k, n]) => { const v = ta[k] || c.topo; return `<li><button class="bas-tpc-li" data-act="bas-tpc-abrir" data-k="${k}"><i class="bas-ap-cor${ta[k] ? '' : ' igual'}" data-c="${v}" aria-hidden="true"></i><span><b>${n}</b><small>${ta[k] ? `Cor própria · ${basTopoNome(v)}` : `Igual às outras · ${basTopoNome(v)}`}</small></span>${I.chev}</button></li>`; }).join('');
-  return `${basCfH('Cor do topo', prop.length ? `${prop.length} com cor própria` : '')}${seg}<ul class="card bas-tpc-l">${lin}</ul><p class="bas-tpc-dica">Toque numa tela para ver e escolher a cor só dela.</p>`;
-}
-// o painel colorido de verdade da tela (o mesmo desenho da aba ou da tela empilhada), para a prévia
-function basTpcPrev(k) {
+// a tela de verdade (a mesma da aba ou da tela empilhada), para dentro do celular
+function basCorTela(k) {
   let h = '', abre = '';
   try {
     if (k.startsWith('t:')) { const t = k.slice(2); h = BAS_TELAS[t]({ t }); abre = `<div class="bas bas-tela" data-t="${t}">`; }
@@ -3725,41 +3714,45 @@ function basTpcPrev(k) {
   } catch (e) { return ''; }
   const d = document.createElement('div'); d.innerHTML = h; const p = d.querySelector('.bas-gt-bg, .bas-noite'); if (!p) return '';
   if (p.matches('.bas-noite') && p.querySelector('.bas-fr') && !p.querySelector('.bas-fr-cif')) p.insertAdjacentHTML('beforeend', '<span class="bas-fr-cif" aria-hidden="true"><span class="cifrao"></span></span>'); // o Cifrão do Início entra depois do desenho (basCifTopo)
-  return `${abre}${p.outerHTML}</div>`;
+  return `${abre}${d.innerHTML}</div>`;
 }
-// folha de prévia: k = '' (todas as telas) ou a chave de uma tela; a cor escolhida pinta o app inteiro na hora (data-topo) e só grava no Aplicar
-function basTpcAbrir(k) {
-  document.querySelector('.bas-gp')?.remove();
-  const c = basCf(); const ta = c.topoAba || {}; const it = BAS_COR_TELAS().find((x) => x[0] === k);
-  S.basTpc = { k, v: k ? ta[k] || '' : c.topo, ver: k || 'inicio' };
-  const w = document.createElement('div'); w.className = 'bas-gp bas-tpc'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', `Cor do topo: ${k ? it[1] : 'todas as telas'}`);
-  const telas = k ? '' : `<div class="bas-tpc-telas" role="tablist" aria-label="Tela da prévia">${BAS_COR_TELAS().map(([t, n]) => `<button role="tab" data-act="bas-tpc-tela" data-k="${t}">${n}</button>`).join('')}</div>`;
-  const bolas = (k ? [basTpcBola(c.topo, false, 'data-act="bas-tpc-cor" data-v=""', 'Igual às outras', 'igual')] : []).concat(BAS_TOPOS.map(([v, , n]) => basTpcBola(v, false, `data-act="bas-tpc-cor" data-v="${v}"`, n))).join('');
-  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Cancelar"></button>
-    <div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i>
-      <div class="bas-gp-h bas-tpc-h"><b>${k ? esc(it[1]) : 'Todas as telas'}</b><small>${k ? 'Cor só desta tela' : 'A cor vale para todas as telas'}</small></div>
-      ${telas}<div class="bas-tpc-pv" inert aria-hidden="true" data-glass-skip><div class="bas-tpc-in"></div></div><p class="bas-tpc-nota" hidden></p>
-      <div class="bas-tpc-cores" role="radiogroup" aria-label="Cor">${bolas}</div>
-      <div class="bas-tpc-as"><button data-act="bas-gp-fechar">Cancelar</button><button class="ok" data-act="bas-tpc-ok">Aplicar</button></div>
-    </div>`;
-  document.body.appendChild(w); basSom('abre'); basGpArrastar(w);
-  w._fecha = () => { S.basTpc = null; basTopoAplicar(); }; // fechar sem aplicar devolve a cor de antes
-  const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
-  basTpcPinta(); requestAnimationFrame(() => w.classList.add('on'));
+const basCorDe = (k) => { const c = basCf(); return (c.topoAba || {})[k] || c.topo; };
+function basTelaCorTopo() {
+  const T = BAS_COR_TELAS(); if (!T.some((x) => x[0] === S.corVer)) S.corVer = 'inicio';
+  return `<div class="bas-pg cor-pg"><div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button type="button" class="bas-circ bas-pf-volta" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><h1>Cor do topo</h1></header>
+      <p class="cor-nm" aria-live="polite"></p></div>
+    <div class="cor-ph" data-glass-skip role="tablist" aria-label="Telas do app">${T.map(([k, n]) => `<button type="button" role="tab" class="cor-cel" data-act="cor-tela" data-k="${k}" aria-label="${n}"><span class="cor-in" aria-hidden="true" inert><i class="bas-ap-cor"></i></span></button>`).join('')}</div>
+    <div class="bas-gt-folha pp"><div class="cor-seg" role="radiogroup" aria-label="Onde pintar"><button type="button" role="radio" data-act="cor-onde" data-v="todas">Todas as telas</button><button type="button" role="radio" data-act="cor-onde" data-v="uma"></button></div>
+      <div class="bas-tpc-cores" role="radiogroup" aria-label="Cor">${BAS_TOPOS.map(([v, , n]) => basTpcBola(v, false, `data-act="cor-pinta" data-v="${v}"`, n)).join('')}</div>
+      <p class="cor-nota"></p></div></div>`;
 }
-function basTpcPinta() {
-  const w = document.querySelector('.bas-tpc'); const s = S.basTpc; if (!w || !s) return; const c = basCf(); const ta = c.topoAba || {};
-  const prop = s.k ? [] : basTpcProprias(c); const v = s.k ? s.v || c.topo : s.v; // em Todas as telas, a cor nova vale até para quem tinha cor própria
-  document.documentElement.dataset.topo = v;
-  w.querySelectorAll('[data-act="bas-tpc-cor"]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === s.v)));
-  w.querySelectorAll('[data-act="bas-tpc-tela"]').forEach((b) => { const on = b.dataset.k === s.ver; b.setAttribute('aria-selected', String(on)); if (on) { const r = b.parentElement; r.scrollLeft = Math.max(0, b.offsetLeft - (r.clientWidth - b.offsetWidth) / 2); } });
-  const nota = w.querySelector('.bas-tpc-nota'); nota.hidden = !prop.length; if (prop.length) nota.textContent = `Aplicar também tira a cor própria de ${prop.map((x) => x[1]).join(', ').replace(/, ([^,]*)$/, ' e $1')}.`;
-  const pv = w.querySelector('.bas-tpc-pv'); const inn = pv.firstElementChild;
-  if (inn.dataset.k !== s.ver) { inn.dataset.k = s.ver; inn.innerHTML = basTpcPrev(s.ver) || '<p class="bas-tpc-sem">Sem prévia desta tela agora.</p>';
-    // a roleta dos proventos e o arco das entradas são desenhados por JS, que acha o primeiro da página: só liga quando o único é o da prévia
-    [['.bas-rl[data-e]', basRlLigar], ['.bas-gg[data-f]', basArLigar]].forEach(([q, f]) => { if (inn.querySelector(q) && document.querySelectorAll(q).length === 1) try { f(); } catch (er) { /* prévia sem o desenho */ } }); }
-  const e = pv.clientWidth / inn.offsetWidth; const h = Math.min(inn.offsetHeight * e, 360); inn.style.transform = `scale(${e})`; pv.style.height = `${h}px`;
-  const m = `linear-gradient(180deg, #000 ${Math.round(h / e - 70)}px, transparent ${Math.round(h / e)}px)`; inn.style.webkitMaskImage = m; inn.style.maskImage = m; // a tela continua embaixo: some aos poucos em vez de cortar
+// acerta tudo o que muda ao passar de tela ou trocar a cor, sem render(): a lista de celulares não perde o lugar
+function basCorSync() {
+  const r = document.querySelector('.cor-pg'); if (!r) return; const c = basCf(), ta = c.topoAba || {}, T = BAS_COR_TELAS(), k = S.corVer, n = (T.find((x) => x[0] === k) || T[0])[1], v = basCorDe(k), uma = S.corOnde === 'uma', prop = basTpcProprias(c);
+  basTopoAplicar();
+  r.querySelectorAll('.cor-cel').forEach((b) => { const on = b.dataset.k === k; b.setAttribute('aria-selected', String(on)); b.querySelector('.bas-ap-cor').dataset.c = basCorDe(b.dataset.k);
+    const i = b.querySelector('.cor-in'), t = i.querySelector('.cor-tl');
+    if (on && !t) { i.insertAdjacentHTML('beforeend', `<span class="cor-tl">${basCorTela(k)}</span>`);
+      // a roleta dos proventos e o arco das entradas são desenhados por JS, que acha o primeiro da página
+      [['.bas-rl[data-e]', basRlLigar], ['.bas-gg[data-f]', basArLigar]].forEach(([q, f]) => { if (i.querySelector(q)) try { f(); } catch (er) { /* sem o desenho */ } }); basVivoLigar(); }
+    else if (!on && t) t.remove(); });
+  r.querySelector('.cor-nm').innerHTML = `<b>${n}</b><span>${basTopoNome(v, true)}${prop.length && !ta[k] ? ', como as outras' : ''}</span>`;
+  r.querySelectorAll('[data-act="cor-onde"]').forEach((b) => { b.setAttribute('aria-checked', String((b.dataset.v === 'uma') === uma)); if (b.dataset.v === 'uma') b.textContent = `Só ${n}`; });
+  r.querySelectorAll('[data-act="cor-pinta"]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.v === v)));
+  const nt = r.querySelector('.cor-nota'), L = prop.map((x) => x[1]).join(', ').replace(/, ([^,]*)$/, ' e $1');
+  nt.innerHTML = uma ? (ta[k] ? `<button type="button" data-act="cor-igual">Voltar à cor das outras telas</button>` : `A cor que você tocar fica só em ${n}.`) : prop.length ? `${L} ${prop.length === 1 ? 'tem' : 'têm'} cor própria. Escolher aqui pinta todas.` : '';
+}
+function basCorLigar() { // fim do render(), por pfSync
+  const l = document.querySelector('.cor-ph'); if (!l || l.dataset.lig) return; l.dataset.lig = '1';
+  const vai = (b, suave) => l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' }); l._vai = vai;
+  basCorSync(); vai(l.querySelector('[aria-selected="true"]'));
+  let q = 0; const perto = () => { q = 0; const m = l.scrollLeft + l.clientWidth / 2; const b = [...l.children].reduce((a, x) => (Math.abs(x.offsetLeft + x.offsetWidth / 2 - m) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) ? x : a)); if (b.dataset.k !== S.corVer) { S.corVer = b.dataset.k; basSom('toque'); basCorSync(); } };
+  l.addEventListener('scroll', () => { clearTimeout(q); q = setTimeout(perto, 90); }, { passive: true });
+}
+function basCorPinta(v, el) { // v = '' devolve a tela à cor das outras
+  const k = S.corVer; if (v && v === basCorDe(k) && (S.corOnde === 'uma' || !basTpcProprias(basCf()).length)) return;
+  const troca = () => { const c = basCf(); /* sempre o de agora: basCf devolve um objeto novo a cada chamada */ if (S.corOnde === 'uma') { const ta = Object.assign({}, c.topoAba); if (v && v !== c.topo) ta[k] = v; else delete ta[k]; c.topoAba = ta; } else { c.topo = v; c.topoAba = {}; } touch('profile'); basCorSync(); };
+  basSom('cor'); if (!basOndaCor(el.getBoundingClientRect(), troca, document.querySelector('.cor-ph'))) troca(); // os celulares ficam vivos; a página ondula em volta
 }
 // chave do Modo escuro também se arrasta: o sol/lua segue o dedo e, ao soltar, fica do lado mais perto (se mudou de lado, é como tocar)
 (function basModoArrasta() {
@@ -3787,12 +3780,17 @@ function basTpcPinta() {
   addEventListener('pointerup', solta, true); addEventListener('pointercancel', solta, true);
   addEventListener('click', (e) => { if (performance.now() < engole && e.target.closest && e.target.closest('.bas-cf-modo')) { e.stopImmediatePropagation(); e.preventDefault(); } }, true);
 })();
-// troca de tema ou de cor: a página de agora se inclina até o toque e a troca entra quando ela solta a onda, a mesma do aviso que chega (liquid-glass.js). false: sem a onda (quem chama troca direto)
-function basOndaCor(r, troca, botao) { return !!(window.LiquidGlass && LiquidGlass.onda) && !matchMedia('(prefers-reduced-motion: reduce)').matches && LiquidGlass.onda(r.left + r.width / 2, r.top + r.height / 2, troca, botao); }
-function basTpcAplicar() {
-  const s = S.basTpc; if (!s) return; const c = basCf();
-  if (!s.k) { c.topo = s.v; c.topoAba = {}; } else { const ta = Object.assign({}, c.topoAba); if (s.v) ta[s.k] = s.v; else delete ta[s.k]; c.topoAba = ta; }
-  touch('profile'); basSom('ok'); basGastoFechar(); render();
+// troca de tema ou de cor: a cor nova se espalha do toque com a borda bem macia (View Transitions) e, junto, passa a mesma onda leve do aviso que chega.
+// Sem a transição de tela, só a onda. false: nenhuma das duas (quem chama troca direto)
+function basOndaCor(r, troca, botao) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-facil')) return false;
+  const x = r.left + r.width / 2, y = r.top + r.height / 2, h = document.documentElement, onda = (f) => !!(window.LiquidGlass && LiquidGlass.onda) && LiquidGlass.onda(x, y, f, botao);
+  if (!document.startViewTransition || BAS_VT.cai) return onda(troca);
+  h.style.setProperty('--vt-x', `${x}px`); h.style.setProperty('--vt-y', `${y}px`); h.dataset.vt = 'tema'; basVtMarca('x');
+  let feito = false; const uma = () => { if (!feito) { feito = true; troca(); } }, fim = () => { if (h.dataset.vt === 'tema') delete h.dataset.vt; basVtMarca(''); };
+  const vt = document.startViewTransition(uma); vt.ready.then(() => onda()).catch(() => {}); vt.updateCallbackDone.catch(() => {}); vt.finished.finally(fim).catch(() => {});
+  setTimeout(() => { if (!feito) { try { vt.skipTransition(); } catch (e) { /* ignora */ } uma(); fim(); } }, 300); // aba parada: troca sem animação
+  return true;
 }
 // Barra de navegação: quais abas (até 5), o estilo, o Cifrão no meio e como a caixa de inserir aparece
 const BAS_NB_ESTILOS = [['atual', 'Atual'], ['rotulo', 'Com nome']];
@@ -3813,20 +3811,47 @@ function basTelaConfigBarra() {
     ${basCfH('Cifrão')}<ul class="card bas-cf-l"><li><div class="bas-cf-li"><span class="bas-cf-ic" style="--c:#FF8A4C" aria-hidden="true">${BAS_IC_CIF}</span><span class="bas-cf-nm"><b>Cifrão no meio</b><small>${b.estilo === 'rotulo' ? 'Só no estilo Atual' : n === 4 ? 'Entre as abas, no centro da barra' : 'Disponível com 4 abas na barra'}</small></span>${basCfSw('bas-barra', basMeio(), 'Cifrão no meio', ` data-k="meio"${n === 4 && b.estilo !== 'rotulo' ? '' : ' disabled'}`)}</div></li></ul>`;
   return basCfPg('bas-pg-nb', 'Barra de navegação', 'Escolha as abas, a ordem e o jeito da barra. Descer a tela a encolhe.', hero, folha);
 }
+// Aparência no desenho das outras telas do Perfil (29/12/2026, escolha do Nathan): o cartão azul com o Cifrão e a chave do tema, com nuvens de dia e estrelas à noite (o sol foi recusado).
+// A cor mora em `config-cor`, e a letra, o contraste e o resto, em `config-ac`. Foto do app e duas janelas lado a lado foram recusadas
 function basTelaConfigAp() {
-  const p = S.profile.prefs; const c = basCf(); const t = p.tema || 'auto'; const k = typeof temaCustom === 'function' ? temaCustom() : { cor: '' }; const custom = t === 'custom' || (t === 'auto' && p.manual === 'custom');
-  const tm = (v) => (t === 'custom' ? (p.custom && p.custom.base === 'oled' ? 'oled' : 'light') : t) === v;
-  const hero = `<div class="bas-ap-prev" aria-hidden="true"><span class="bas-ap-pk">Entrou em novembro</span><b>R$ 13.237<span>,00</span></b><span class="bas-ap-pg"><i style="--h:40%"></i><i style="--h:62%"></i><i style="--h:48%"></i><i class="on" style="--h:88%"></i><i style="--h:30%"></i></span><span class="bas-ap-pb">Nova entrada</span></div>`;
-  // tema: uma pílula com a marca que desliza até a opção; cor do topo: o degradê azul ou a cor do tema (um tom acima do fundo)
-  const noite = basEscuro(); const modo = `<button class="bas-cf-modo" data-act="bas-cf-modo" role="switch" aria-checked="${noite}" aria-label="Modo escuro"><span class="bas-cf-mic" aria-hidden="true">${noite ? I_CF.lua : I_CF.sol}</span><span class="bas-cf-mt"><b>${noite ? 'Modo escuro' : 'Modo claro'}</b><small>${t === 'auto' ? 'Automático, segue o celular' : noite ? 'Toque para o claro' : 'Toque para o escuro'}</small></span>${basCeu(noite)}</button>`;
-  // tema: a chave de sol e lua (o mesmo controle de antes, agora só aqui) e "seguir o celular"
-  const folha = `${basCfH('Tema', t === 'auto' ? 'Automático' : noite ? 'Escuro' : 'Claro')}${modo}<ul class="card bas-cf-l bas-ap-auto">${basCfLi('', '#3E6BFF', icn('contraste'), 'Seguir o celular', 'Claro de dia, escuro à noite, como o sistema', basCfSw('bas-tema', t === 'auto', 'Seguir o celular', ` data-v="${t === 'auto' ? (noite ? 'oled' : 'light') : 'auto'}"`))}</ul>
-    ${basApCores(c)}
-    ${basCfH('Tamanho do texto', BAS_TEXTO.find((x) => x[0] === c.texto)[1])}<div class="bas-ap-tx" role="group" aria-label="Tamanho do texto">${BAS_TEXTO.map(([v, n, px]) => `<button data-act="bas-cf" data-k="texto" data-v="${v}" aria-label="${n}" aria-pressed="${c.texto === v}"><span style="font-size:${px}px">Aa</span></button>`).join('')}</div>
-    <ul class="card bas-cf-l bas-cf-facil">${basCfLi('', '#34C759', icn('letras'), 'Leitura fácil', 'Letra maior, botões com nome e sem animação', basCfSw('bas-cf-sw', c.facil, 'Leitura fácil', ' data-k="facil"'))}</ul>
-    ${basCfH('Estilo', BAS_CANTOS.find((x) => x[0] === c.cantos)[1])}<div class="bas-ap-op" role="group" aria-label="Estilo dos cantos">${BAS_CANTOS.map(([v, n]) => `<button data-act="bas-cf" data-k="cantos" data-v="${v}" aria-pressed="${c.cantos === v}"><span class="bas-ap-mk st ${v}" aria-hidden="true"><i class="ac"></i></span>${n}</button>`).join('')}</div>`;
-  return basCfPg('bas-pg-ap', 'Aparência', 'O app muda na hora, enquanto você escolhe.', hero, folha);
+  const p = S.profile.prefs, c = basCf(), auto = (p.tema || 'auto') === 'auto', noite = basEscuro(), prop = basTpcProprias(c);
+  const hero = `<section class="pp-az apz ${noite ? 'noite' : 'dia'}"><span class="apz-ceu" aria-hidden="true">${noite ? '<i class="est"></i>' : `${['a', 'b', 'c'].map((x) => `<i class="nv ${x}"><svg viewBox="0 0 72 44"><path d="M14 44a13 13 0 0 1-1-26 20 20 0 0 1 38-3 14.500 14.500 0 1 1 6 29z"/></svg></i>`).join('')}`}</span><span class="cf" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span><h2>${noite ? 'Modo escuro' : 'Modo claro'}</h2><p>${auto ? 'Muda sozinho com o seu celular' : noite ? 'Descansa a vista à noite' : 'Mais fácil de ler de dia'}</p>
+    <button type="button" class="bas-cf-modo" data-act="bas-cf-modo" role="switch" aria-checked="${noite}" aria-label="Modo escuro"><span class="bas-cf-mt"><b>${noite ? 'Mudar para o claro' : 'Mudar para o escuro'}</b></span>${basCeu(noite)}</button></section>`;
+  // três telas do app desenhadas, cada uma com a cor que tem agora
+  const tela = (k, dentro) => `<i class="ap-cel ${k}"><i class="bas-ap-cor" data-c="${basCorDe(k)}">${dentro}</i><i class="fo"><s></s><s></s><s></s></i></i>`;
+  const telas = tela('gastos', '<svg viewBox="0 0 60 60"><circle cx="30" cy="30" r="21" pathLength="100"/><circle class="b" cx="30" cy="30" r="21" pathLength="100"/></svg>') + tela('investir', '<svg viewBox="0 0 60 60" preserveAspectRatio="none"><path class="a" d="M0 46C14 42 18 34 30 32S46 20 60 12V60H0z"/><path d="M0 46C14 42 18 34 30 32S46 20 60 12"/></svg>') + tela('inicio', `<b></b><b></b>${bvCif('cifrao', '#FFFFFF')}`);
+  return pfDet('Aparência', `${hero}
+    ${pfG('', [pfLi('', icn('contraste'), 'Seguir o celular', 'Claro de dia, escuro à noite', basCfSw('bas-tema', auto, 'Seguir o celular', ` data-v="${auto ? (noite ? 'oled' : 'light') : 'auto'}"`))])}
+    <section class="pp-g"><button type="button" class="card ap-cor" ${basIr('config-cor')}><span class="ap-cels" aria-hidden="true">${telas}</span><span class="pp-nm"><b>Cor do topo</b><small>${prop.length ? `${basTopoNome(c.topo, true)}, e ${prop.length === 1 ? 'uma tela com cor própria' : `${prop.length} telas com cor própria`}` : `${basTopoNome(c.topo, true)} em todas as telas`}</small></span>${PF_CHEV}</button></section>
+    ${pfG('', [pfLi(basIr('config-ac'), icn('letras'), 'Acessibilidade', 'Tamanho da letra, cores e contraste')])}`);
 }
+// Acessibilidade (29/12/2026): no alto, um quadro de exame de vista: a linha que a pessoa lê bem vira o tamanho da letra. Depois, a necessidade dela num toque
+// (AC_AJUDA liga o conjunto de opções) e, embaixo, cada opção sozinha. Opção nova: AC_OPCOES (temas.js), o estilo no fim de base.css e o padrão em basCf
+const AC_LINHAS = [['xg', 'Cada'], ['g', 'real conta'], ['m', 'quando você'], ['p', 'enxerga bem']];
+const AC_AJUDA = () => [
+  ['olho', 'lupa', 'Enxergo pouco', ['contraste', 'negrito', 'grande']],
+  ['cor', 'paleta', 'Confundo as cores', ['daltonico']],
+  ['brilho', 'brilho', 'A luz me incomoda', ['suave', 'calmo']],
+  ['ler', 'letras', 'Ler me cansa', ['espaco', 'facil']],
+  ['mao', 'alvo', 'Minha mão treme', ['grande', 'firme']],
+  ['ouvir', 'sino', 'Não ouço bem', ['luz', 'tempo']],
+  ['enjoo', 'pausa', 'Movimento me enjoa', ['calmo', 'solido']],
+  ['voz', 'som', 'Prefiro ouvir', ['falar', 'tempo']]
+].filter((x) => x[0] !== 'voz' || acFala());
+const acTudo = (L) => { const c = basCf(); return L.every((k) => c[k]); };
+function basTelaAcesso() {
+  const c = basCf(), sw = (k, ic, n, s) => pfLi('', icn(ic), n, s, basCfSw('bas-cf-sw', c[k], n, ` data-k="${k}"`));
+  return pfDet('Acessibilidade', `<section class="exa" data-glass-skip><h2>Até qual linha<br>você lê bem?</h2><p>Toque nela. A letra do app muda junto.</p><span class="cf" aria-hidden="true">${bvCif('cifrao', '#FFFFFF')}</span>
+      <div class="exa-q" role="radiogroup" aria-label="Tamanho da letra">${AC_LINHAS.map(([v, t]) => { const on = c.texto === v; return `<button type="button" role="radio" class="${v}" data-act="bas-cf" data-k="texto" data-v="${v}" aria-checked="${on}" aria-label="Letra: ${BAS_TEXTO.find((x) => x[0] === v)[1]}"><span>${t}</span><i aria-hidden="true">${I_CF.ok}</i></button>`; }).join('')}</div></section>
+    <section class="pp-g"><h2 class="pp-gh">O que ajuda você?</h2><div class="ac-aj">${AC_AJUDA().map(([id, ic, n, L]) => `<button type="button" data-act="ac-ajuda" data-id="${id}" aria-pressed="${acTudo(L)}"><span aria-hidden="true">${icn(ic)}</span><b>${n}</b></button>`).join('')}</div></section>
+    ${pfG('Enxergar', [sw('contraste', 'contraste', 'Mais contraste', 'Textos e linhas mais fortes'), sw('negrito', 'letras', 'Letra mais grossa', 'Em todos os textos do app'), sw('daltonico', 'paleta', 'Cores para daltônicos', 'Azul no lugar do verde, laranja no do vermelho'), sw('suave', 'brilho', 'Tela mais escura', 'Diminui o brilho do branco'), sw('solido', 'cartao', 'Menos transparência', 'Cartões cheios, sem o efeito de vidro')])}
+    ${pfG('Ler e entender', [sw('espaco', 'doc_linhas', 'Letras mais separadas', 'Ajuda quem tem dislexia'), sw('facil', 'joinha', 'Leitura fácil', 'Letra maior, botões com nome e sem animação'), acFala() ? sw('falar', 'som', 'Falar o que eu toco', 'O app lê em voz alta cada toque') : ''])}
+    ${pfG('Tocar', [sw('grande', 'grade', 'Botões maiores', 'Mais espaço para acertar o toque'), sw('firme', 'alvo', 'Ignorar toque repetido', 'Para quem tem tremor nas mãos')])}
+    ${pfG('Avisos e movimento', [sw('luz', 'raio', 'Avisos com luz', 'A borda da tela acende quando chega um aviso'), sw('tempo', 'historico', 'Avisos sem pressa', 'Ficam na tela até você fechar'), sw('calmo', 'pausa', 'Menos movimento', 'Sem animações nem o topo respirando')])}
+    <section class="pp-g"><h2 class="pp-gh">Cantos dos cartões</h2><div class="card ap-ct" role="radiogroup" aria-label="Cantos dos cartões">${BAS_CANTOS.map(([v, n]) => `<button type="button" role="radio" data-act="bas-cf" data-k="cantos" data-v="${v}" aria-checked="${c.cantos === v}"><i class="${v}" aria-hidden="true"></i>${n}</button>`).join('')}</div></section>`);
+}
+// chaves e necessidades contam a mesma história, sem redesenhar a tela
+function acSync() { const c = basCf(); document.querySelectorAll('[data-act="bas-cf-sw"][data-k]').forEach((b) => { if (AC_OPCOES.includes(b.dataset.k)) b.setAttribute('aria-checked', String(!!c[b.dataset.k])); }); document.querySelectorAll('[data-act="ac-ajuda"]').forEach((b) => { const x = AC_AJUDA().find((y) => y[0] === b.dataset.id); if (x) b.setAttribute('aria-pressed', String(acTudo(x[3]))); }); }
 function basTelaConfigPriv() {
   const hero = `<div class="bas-sg-hero"><span class="bas-sg-ic" aria-hidden="true">${I_CF.priv}</span><span><b>Seus dados são só seus</b><small>Guardados na sua conta, com acesso só seu. Nada é vendido.</small></span></div>`;
   const folha = `<ul class="card bas-cf-l">${basCfLi('', '#34C759', I_CF.priv, 'Esconder valores', 'Os valores aparecem como •••• até você tocar no olho', basCfSw('bas-cf-priv', S.privado, 'Esconder valores'))}${iaTemNuvem() ? basCfLi('', '#4285F4', icn('balao'), 'IA do Google no assistente', 'Desligada, ele responde só com o que está no app', basCfSw('ia-perm', iaPermLigada(), 'IA do Google no assistente')) : ''}${basCfLi('', '#8E8E93', icn('barras'), 'Contagem anônima de telas', 'Só um total por dia, sem dizer quem foi', basCfSw('contagem', contagemOk(), 'Contagem anônima de telas'))}</ul>
@@ -3855,7 +3880,7 @@ function basPlanoCard() {
 }
 
 const BAS_TELAS = { semana: (o) => basTelaSemana(o), importar: basTelaImportar, contas: () => basTelaContas(), gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
-  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, cartao: basTelaCartao, retro: (o) => basTelaRetro(o), conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, familia: () => basTelaFamilia(), 'familia-pessoa': (o) => basTelaFamiliaPessoa(o), 'familia-juntar': (o) => basTelaFamiliaJuntar(o), privacidade: () => basDet('Privacidade e termos', politicaHtml(CFG, 'privacidade', politicaAcoes())), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
+  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-cor': basTelaCorTopo, 'config-ac': basTelaAcesso, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, cartao: basTelaCartao, retro: (o) => basTelaRetro(o), conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, familia: () => basTelaFamilia(), 'familia-pessoa': (o) => basTelaFamiliaPessoa(o), 'familia-juntar': (o) => basTelaFamiliaJuntar(o), privacidade: () => basDet('Privacidade e termos', politicaHtml(CFG, 'privacidade', politicaAcoes())), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
 
 /* ================= gravação (no mesmo formato do Completo) ================= */
 function basErro(f, msg) { const e = f.querySelector('.bas-err'); e.textContent = msg; e.hidden = false; return false; }
@@ -4224,13 +4249,13 @@ function basAcao(act, ds, el) {
     case 'bas-ano': { const y = +ds.y; const filt = !!document.querySelector('.bas-filt'); if (!filt && !basPilha().every((t) => BAS_ANO_FICA.includes(t.t))) basLimpar(); /* telas que valem em qualquer ano ficam abertas (cartão, categoria...); as de um registro voltam ao início */ if (S.plans[y]) { if (y !== S.year) switchYear(y); else render(); } else createPlan(y, S.plan); if (filt) [60, 400].forEach((t) => setTimeout(() => { if (document.querySelector('.bas-filt')) basFiltroRepinta(); }, t)); return true; }
     case 'bas-ap-tema': { const g = el.parentElement; g.style.setProperty('--i', ds.i); g.querySelectorAll('button').forEach((x) => x.setAttribute('aria-checked', String(x === el)));
       setTimeout(() => { if (ds.v !== 'auto') S.profile.prefs.tema = ds.v; definirTema(ds.v === 'auto' ? 'auto-on' : ds.v); render(); }, 140); return true; }
-    case 'bas-tpc-modo': S.basTpcModo = ds.v; render(); return true;
-    case 'bas-tpc-abrir': basTpcAbrir(ds.k || ''); return true;
-    case 'bas-tpc-cor': if (S.basTpc) { S.basTpc.v = ds.v; basSom('toque'); basTpcPinta(); } return true;
-    case 'bas-tpc-tela': if (S.basTpc) { S.basTpc.ver = ds.k; basTpcPinta(); } return true;
-    case 'bas-tpc-ok': { const r = el.getBoundingClientRect(); if (!basOndaCor(r, basTpcAplicar)) basTpcAplicar(); return true; }
-    case 'bas-tpc-todas': { const c = basCf(); c.topo = ds.v; c.topoAba = {}; touch('profile'); basAplicarAp(); basSom('toque'); render(); return true; }
-    case 'bas-tpc-igualar': { const c = basCf(); c.topoAba = {}; touch('profile'); basAplicarAp(); basSom('ok'); render(); return true; }
+    // liga o conjunto; tocar de novo desliga só o que nenhuma outra necessidade ligada usa
+    case 'ac-ajuda': { const A = AC_AJUDA(), x = A.find((y) => y[0] === ds.id); if (!x) return true; const liga = !acTudo(x[3]), fica = A.filter((y) => y !== x && acTudo(y[3])).flatMap((y) => y[3]), c = basCf(); /* por último: basCf troca o objeto a cada chamada */ x[3].forEach((k) => { if (liga) c[k] = true; else if (!fica.includes(k)) c[k] = false; });
+      touch('profile'); acessoAplicar(); acSync(); basSom('toque'); if (liga && ds.id === 'ouvir') acAcende(); if (liga && ds.id === 'voz') acDiz('Pronto. Agora eu falo o que você tocar.'); return true; }
+    case 'cor-tela': { const l = el.parentElement; if (l._vai) l._vai(el, true); return true; }
+    case 'cor-onde': S.corOnde = ds.v; basSom('toque'); basCorSync(); return true;
+    case 'cor-pinta': basCorPinta(ds.v, el); return true;
+    case 'cor-igual': basCorPinta('', el); return true;
     case 'bas-barra': { const b = basBarraCf();
       if (ds.k === 'aba') { const on = b.abas.includes(ds.v); if (on) b.abas = b.abas.filter((x) => x !== ds.v); else if (basAbas().length < 5) b.abas = b.abas.concat(ds.v); }
       else if (ds.k === 'mover') { const i = b.abas.indexOf(ds.v); const j = i + (+ds.d); if (i >= 0 && j >= 0 && j < b.abas.length) { const a = b.abas.slice(); [a[i], a[j]] = [a[j], a[i]]; b.abas = a; } }
@@ -4238,18 +4263,15 @@ function basAcao(act, ds, el) {
       if (S.basAba !== 'perfil' && !basNaBarra(S.basAba)) S.basAba = 'inicio'; touch('profile'); render(); return true; }
     case 'bas-cf': { const c = basCf(); if (['texto', 'cantos', 'topo'].includes(ds.k)) c[ds.k] = ds.v; if (ds.k === 'topoAba') c.topoAba = Object.assign({}, c.topoAba, { [ds.a]: ds.v }); touch('profile'); basAplicarAp(); render(); return true; }
     // chaves: a bolinha corre antes, e a tela se redesenha depois (a animação aparece)
-    case 'bas-cf-sw': { const c = basCf(); const [a, b] = String(ds.k).split('.'); const o = b ? c[a] : c; const kk = b || a; o[kk] = o[kk] === undefined ? false : !o[kk]; touch('profile'); el.setAttribute('aria-checked', String(o[kk])); if (a === 'avisos') avTroca(kk); else if (a === 'valores') avTroca('dia', S.avEx === 'dia'); else setTimeout(render, 260); return true; }
+    case 'bas-cf-sw': { const c = basCf(); const [a, b] = String(ds.k).split('.'); const o = b ? c[a] : c; const kk = b || a; o[kk] = o[kk] === undefined ? false : !o[kk]; touch('profile'); el.setAttribute('aria-checked', String(o[kk])); if (a === 'avisos') avTroca(kk); else if (a === 'valores') avTroca('dia', S.avEx === 'dia'); else if (AC_OPCOES.includes(a)) { acessoAplicar(); acSync(); if (a === 'luz') acAcende(); if (a === 'falar' && o[kk]) acDiz('Pronto. Agora eu falo o que você tocar.'); } /* só estilos: sem redesenhar, a chave não pisca */ else setTimeout(render, 260); return true; }
     case 'bas-cf-push': { const c = basCf(); const liga = () => { c.push = true; delete S.profile.prefs.avisosNao; touch('profile'); render(); };
       if (c.push && !avisosNega()) { c.push = false; S.profile.prefs.avisosNao = true; touch('profile'); nativoLembretes(); el.setAttribute('aria-checked', 'false'); setTimeout(render, 260); return true; }
       el.setAttribute('aria-checked', 'true'); Promise.all([avisosPede(), new Promise((r) => setTimeout(r, 260))]).then(([ok]) => { if (ok) liga(); else { render(); avisosFolha(liga); } }); return true; }
     case 'bas-cf-priv': el.setAttribute('aria-checked', String(!S.privado)); setTimeout(alternarPrivado, 260); return true;
     case 'bas-cf-modo': { const noite = !basEscuro(); el.setAttribute('aria-checked', String(noite)); const ceu = el.querySelector('.bas-cf-ceu'); if (ceu) ceu.classList.toggle('noite', noite); basSom(noite ? 'noite' : 'dia');
       const aplica = () => { const p = S.profile.prefs; if (p.tema === 'custom' || (p.tema === 'auto' && p.manual === 'custom')) { p.tema = 'custom'; definirCor('base', noite ? 'oled' : 'light'); } else definirTema(noite ? 'oled' : 'light'); render(); };
-      // primeiro o céu da chave vira (dia -> noite), depois o app inteiro troca num círculo que abre a partir da chave
-      const r = (ceu || el).getBoundingClientRect(); const h = document.documentElement; h.style.setProperty('--vt-x', `${r.left + r.width / 2}px`); h.style.setProperty('--vt-y', `${r.top + r.height / 2}px`);
-      setTimeout(() => { if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) { aplica(); return; }
-        if (basOndaCor(el.getBoundingClientRect(), aplica, el)) return; /* a mesma onda do aviso que chega, saindo do cartão inteiro */
-        h.dataset.vt = 'tema'; const vt = document.startViewTransition(aplica); vt.ready.catch(() => {}); vt.finished.finally(() => { if (h.dataset.vt === 'tema') delete h.dataset.vt; }); }, 650); return true; }
+      // primeiro a chave vira (dia -> noite), depois o app inteiro troca a partir dela
+      setTimeout(() => { if (!basOndaCor((ceu || el).getBoundingClientRect(), aplica, el)) aplica(); }, 650); return true; }
     case 'bas-sair': basSairConfirma(); return true;
     case 'bas-tema': if (ds.v !== 'auto') S.profile.prefs.tema = ds.v; definirTema(ds.v === 'auto' ? 'auto-on' : ds.v); render(); return true;
     case 'bas-ui': try { localStorage.setItem('fp:interface', ds.v === 'basico' ? 'basico' : 'completo'); } catch (e) { S.profile.interface = ds.v === 'basico' ? 'basico' : 'completo'; touch('profile'); } basLimpar(); if (S.screen === 'app') { closeAdmin(); S.basAba = 'inicio'; window.scrollTo(0, 0); } render(); toast(`${BAS_NOMES[ds.v === 'basico' ? 'basico' : 'completo']} ligado.`); return true;

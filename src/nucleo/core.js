@@ -342,11 +342,11 @@ function toastHost() { let t = $('#toast'); if (!t) { t = document.createElement
 /* Notificação (com cena, no alto) é só o que o app tem para avisar: chegaAviso. Aqui fica a pílula discreta do que a pessoa não veria sozinha (erro, copiado, o que fazer).
    Confirmar o que já está à vista ("Meta salva.") não aparece: pedido do Nathan. */
 const TOAST_OBVIO = /^(?!.*(senha|dados foram|per[íi]odo|hist[óo]rico|\sj[áa]\s|n[ãa]o |nenhum))[^.]{0,60}\b(salv|atualizad|trocad|exclu[íi]d|registrad|aplicad|criad|anotad|removid|marcad)[oa]s?\b[^.]{0,60}\.?$|^(Tema|Personalidade): /i;
-function toast(msg, ic) { if (!ic && TOAST_OBVIO.test(msg)) return; const t = toastHost(); t.classList.remove('acao', 'ic', 'on'); t.textContent = msg; if (ic) { t.innerHTML = `<span class="toast-ic" aria-hidden="true">${ic}</span>`; const s = document.createElement('span'); s.textContent = msg; t.append(s); t.classList.add('ic'); void t.offsetWidth; } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 3200); }
+function toast(msg, ic) { if (!ic && TOAST_OBVIO.test(msg)) return; const t = toastHost(); t.classList.remove('acao', 'ic', 'on'); t.textContent = msg; if (ic) { t.innerHTML = `<span class="toast-ic" aria-hidden="true">${ic}</span>`; const s = document.createElement('span'); s.textContent = msg; t.append(s); t.classList.add('ic'); void t.offsetWidth; } t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), document.documentElement.hasAttribute('data-tempo') ? 10000 : 3200); }
 /* toast com uma ação (ex.: Desfazer). Fica 8 s e aceita clique. */
 function toastAcao(msg, rotulo, fn) {
   const t = toastHost(); t.textContent = ''; const s = document.createElement('span'); s.textContent = msg;
   const b = document.createElement('button'); b.type = 'button'; b.className = 'toast-btn'; b.textContent = rotulo;
   b.addEventListener('click', () => { clearTimeout(toastT); t.classList.remove('on', 'acao'); fn(); }, { once: true });
-  t.append(s, b); t.classList.add('on', 'acao'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on', 'acao'), 8000);
+  t.append(s, b); t.classList.add('on', 'acao'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on', 'acao'), document.documentElement.hasAttribute('data-tempo') ? 25000 : 8000);
 }

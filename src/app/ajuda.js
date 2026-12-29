@@ -60,11 +60,12 @@ function ajuCorpo(t) {
     return `${L.length ? `<ul class="aju-gs">${L.map((r) => ajuLinha(r.x, r.n, ws)).join('')}</ul>` : ''}
       <div class="aju-ls${L.length ? '' : ' nada'}"><p>${L.length ? 'Não é isso? Leve a sua dúvida pronta:' : 'Leve a sua dúvida pronta:'}</p>${semPlano() ? '' : b('cif', bvCif('balao', '#FFFFFF'), 'Perguntar ao Cifrão', 'Responde agora')}${wa ? b('na', ofrRosto(), `Mandar para o ${nome}`, 'No WhatsApp, com a sua dúvida') : ''}</div>`;
   }
-  const T = ajuItens(), i = Math.max(0, T.findIndex((x) => x[0] === t.tm));
-  return `${T.length > 1 ? `<div class="aju-tm" role="tablist" aria-label="Assunto">${T.map(([n], k) => `<button type="button" role="tab" aria-selected="${k === i}" data-aju-tm="${n}">${n}</button>`).join('')}</div>` : ''}
+  // no alto, quem ajuda (pedido do Nathan): perguntar, falar com ele, dar feedback ou contar um problema. O resto fica por assunto, embaixo
+  const T = ajuItens(), i = Math.max(0, T.findIndex((x) => x[0] === t.tm)), at = (a, foto, n) => `<button type="button" ${a}><span aria-hidden="true">${foto}</span>${n}</button>`;
+  return `<div class="aju-at" data-glass-skip>${semPlano() ? '' : at('data-aju="cif"', bvCif('balao', '#FFFFFF'), 'Perguntar ao Cifrão')}${wa ? at(`data-act="pf-url" data-v="${esc(waLink(baseMsg('Preciso de ajuda com o app.')))}"`, ofrRosto(), `Falar com o ${nome}`) : ''}${at(basIr('pf-feedback'), `<i>${PF_IC.feedback}</i>`, 'Enviar feedback')}${at('data-aju="pb"', `<i>${PF_IC.suporte}</i>`, 'Contar um problema')}</div>
+    <h2 class="aju-h">Me mostre como</h2>${T.length > 1 ? `<div class="aju-tm" role="tablist" aria-label="Assunto">${T.map(([n], k) => `<button type="button" role="tab" aria-selected="${k === i}" data-aju-tm="${n}">${n}</button>`).join('')}</div>` : ''}
     <ul class="aju-gs">${T[i][1].map((x) => ajuLinha(x, x.n)).join('')}</ul>
-    ${wa || CFG.email ? `<section class="aju-nt" data-glass-skip><img src="assets/img/nathan-busto.webp" alt="" loading="lazy" decoding="async"><h2>Prefere falar comigo?</h2><p>Respondo no mesmo dia, quase sempre.</p><div>${wa ? `<button type="button" class="w" data-act="pf-url" data-v="${esc(waLink(baseMsg('Preciso de ajuda com o app.')))}">WhatsApp</button>` : ''}${CFG.email ? `<button type="button" class="e" data-act="pf-url" data-v="mailto:${esc(CFG.email)}">E-mail</button>` : ''}</div></section>` : ''}`;
-}
+    ${CFG.email ? `<section class="aju-nt" data-glass-skip><img src="assets/img/nathan-busto.webp" alt="" loading="lazy" decoding="async"><h2>Prefere escrever?</h2><p>Respondo no mesmo dia, quase sempre.</p><div><button type="button" class="w" data-act="pf-url" data-v="mailto:${esc(CFG.email)}">Mandar um e-mail</button></div></section>` : ''}`;}
 function basTelaAjuda() {
   const t = basTopoPilha();
   return `<div class="bas-pg aju${t.q ? ' dig' : ''}"><div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button type="button" class="bas-circ bas-pf-volta" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button></header>
@@ -88,6 +89,7 @@ document.addEventListener('click', (e) => {
   const k = b.dataset.aju, q = (t.q || '').trim(), i = r.querySelector('[data-aju-q]');
   if (k === 'x') { i.value = ''; i.dispatchEvent(new Event('input')); i.focus(); return; }
   if (k === 'na') { pfAbrirUrl(waLink(baseMsg(`Tenho uma dúvida sobre o app: ${q}`))); return; }
-  i.blur(); S.iaComecou = true; S.basIaAba = 'conversa'; basAbrir('ia'); iaModeloTrocar('advisor', q); // a conversa pede a permissão da IA, se faltar
+  if (k === 'pb') { S.pfFb = { tipo: 'problema', nota: 0 }; basAbrir('pf-feedback'); return; }
+  i.blur(); S.iaComecou = true; S.basIaAba = 'conversa'; basAbrir('ia'); if (q) iaModeloTrocar('advisor', q); // a conversa pede a permissão da IA, se faltar
 });
 Object.assign(BAS_TELAS, { duvidas: basTelaAjuda });

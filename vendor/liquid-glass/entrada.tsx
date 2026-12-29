@@ -8,7 +8,7 @@ import { GlassLens } from './glass-lens'
 import { CSS as MENU_CSS, GlassPopupAnchor, GlassPopupSurface, useGlassPopup, type GlassPopup } from './glass-popup'
 import { COHESION, getGlassEngine, glassEngineState } from './engine'
 import { chaves } from './chave'
-import { GATHER, canGather, gatherPage } from './glass-gather'
+import { GATHER, canGather, gatherPage, retakePage } from './glass-gather'
 
 // no app os vidros ficam colados (dias do calendário, botões numa fileira): cada um com a sua forma, sem derreter no vizinho
 COHESION.on = false
@@ -237,13 +237,16 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
 // Os interruptores de vidro ficam fora da foto da página: nela eles sairiam com o desenho antigo do CSS
 const foraDaFoto = (el: Element) => el.hasAttribute('data-glass-sw-pronto')
 
+// bem de leve (pedido do Nathan): a página só respira. A mesma força para o aviso que chega e para a troca de tema ou de cor
+const LEVE = { wake: 0, split: 0, pull: 0.03, crest: 4, trough: 1.5 }
+
 // O aviso fica no desenho dele (sem lente): só a página se mexe.
 function chegar(el: HTMLElement) {
   if (glassEngineState() !== 'ready' || !canGather()) return 0
   const r = el.getBoundingClientRect()
   const caixa = el.parentElement || el
   setTimeout(() => {
-    Object.assign(GATHER, { wake: 0, split: 0, pull: 0.03, crest: 4, trough: 1.5 }) // bem de leve (pedido do Nathan): a página só respira
+    Object.assign(GATHER, LEVE)
     if (el.isConnected) gatherPage({ x: r.left + r.width / 2, y: 10 + r.height / 2 }, { skip: (x) => x === caixa || foraDaFoto(x), haze: 0, z: 905 }) // só ondula, sem desfoque: borrava o Cifrão e os textos por mais de um segundo
   }, 40)
   return 40 + 180
@@ -254,9 +257,10 @@ function chegar(el: HTMLElement) {
 // A mesma inclinação e onda do aviso, saindo do botão inteiro: ele fica como está (keep) e a página se inclina em volta dele,
 // em vez de afunilar num ponto. A troca entra quando a página solta a onda.
 function onda(x: number, y: number, troca?: () => void, botao?: Element | null) {
-  Object.assign(GATHER, { wake: 14, split: 2, pull: 0.16, crest: 22, trough: 8 })
-  if (glassEngineState() !== 'ready' || !canGather() || !gatherPage({ x, y }, { skip: foraDaFoto, haze: 40, ...(botao ? { keep: botao } : {}) })) return false
-  if (troca) setTimeout(troca, GATHER.in)
+  Object.assign(GATHER, LEVE)
+  if (glassEngineState() !== 'ready' || !canGather() || !gatherPage({ x, y }, { skip: foraDaFoto, haze: 0, ...(botao ? { keep: botao } : {}) })) return false
+  // a foto da página é refeita com a cor nova: sem isso a onda levava a tela antiga por cima (anéis pretos ao ir para o claro)
+  if (troca) setTimeout(() => { troca(); retakePage() }, GATHER.in)
   return true
 }
 

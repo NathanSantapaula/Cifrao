@@ -532,7 +532,7 @@ function idpLigar() {
 }
 function pfSync() {
   try { const cod = sessionStorage.getItem('fp:ind'); if (cod && S.profile && S.user) { sessionStorage.removeItem('fp:ind'); if (!S.profile.indicadoPor && cod !== pfCodigo()) { S.profile.indicadoPor = { codigo: cod, em: new Date().toISOString() }; touch('profile'); } } } catch (e) { /* ignora */ }
-  pfTravaSync(); cxDedoLiga(); ajuLigar(); idpLigar(); moBusca(); { const c = document.querySelector('.ac-cena'); if (!c) S.acessos = null; else if (!S.acessos) acLe(); }
+  pfTravaSync(); cxDedoLiga(); ajuLigar(); basCorLigar(); idpLigar(); moBusca(); { const c = document.querySelector('.ac-cena'); if (!c) S.acessos = null; else if (!S.acessos) acLe(); }
 }
 
 /* Moeda do app: a lista com busca e, ao tocar, a folha que pergunta se converte o que já existe ou só muda o símbolo */

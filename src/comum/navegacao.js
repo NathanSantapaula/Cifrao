@@ -83,7 +83,7 @@ function renderTela(opts) {
   drawAll(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
   if (scr === 'app' && typeof chegaSync === 'function') chegaSync(); // aviso no alto do App, pouco depois de entrar
-  if (typeof trilhaSync === 'function') trilhaSync(); premSync(); cotAtualizar(); document.documentElement.toggleAttribute('data-facil', !!(S.profile && S.profile.prefs && S.profile.prefs.cf && S.profile.prefs.cf.facil)); /* leitura fácil: vale no App e no computador */
+  if (typeof trilhaSync === 'function') trilhaSync(); premSync(); cotAtualizar(); acessoAplicar(); /* acessibilidade: vale no App e no computador */
   if (typeof sxConvites === 'function') sxConvites(); // Investidor no computador: os convites da Assessoria
   if (typeof ofrAppSync === 'function') ofrAppSync(); // sem plano: o Início travado
   if (typeof pfSync === 'function') pfSync(); // Perfil: quem indicou e a trava do site

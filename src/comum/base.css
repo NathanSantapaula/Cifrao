@@ -3023,7 +3023,6 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 }
 @media (min-width: 901px) and (prefers-reduced-transparency: reduce), (pointer: fine) and (prefers-reduced-transparency: reduce) { body[data-ui="completo"][data-screen="app"] { --glass: var(--surface); --glass-strong: var(--surface); --palco: transparent; } }
 @keyframes fv-sol { from { transform: scale(.94); opacity: .85; } to { transform: scale(1.06); opacity: 1; } }
-html.vt-ap::view-transition-old(root), html.vt-ap::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
 .ap-vidro-c { display: flex; align-items: center; gap: 10px; flex: 1; min-width: 200px; max-width: 340px; }
 .ap-vidro-c input { flex: 1; accent-color: var(--accent); }
 .ap-vidro-c small { font-size: 12px; color: var(--ink-3); }
@@ -4041,7 +4040,7 @@ body[data-ui][data-screen] .fam-sec.fam-contas .btn.primary.fam-cj-conv { backgr
 .varia-sw input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--accent); flex: none; } .varia-sw span { display: grid; gap: 2px; } .varia-sw small { color: var(--ink-2); font-size: 12.5px; }
 
 /* ---------- Leitura fácil (Aparência › Leitura fácil, prefs.cf.facil → html[data-facil]): letra maior, sem animação, botões com nome ---------- */
-html[data-facil] *, html[data-facil] *::before, html[data-facil] *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+html:is([data-facil], [data-calmo]) *, html:is([data-facil], [data-calmo]) *::before, html:is([data-facil], [data-calmo]) *::after { animation-duration: .001ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
 html[data-facil]:not([data-texto="xg"]) .bas { zoom: 1.12; }
 html[data-facil] body:not([data-ui="basico"]) .app { zoom: 1.08; }
 html[data-facil] .bas-circ { width: auto; min-width: 44px; height: 44px; padding: 0 14px; border-radius: 22px; display: inline-flex; gap: 6px; font-size: 13px; font-weight: 650; }
@@ -4105,3 +4104,27 @@ html:has(.mfa-tela), body:has(.mfa-tela) { background: #02040f; overflow: hidden
 .card:not(.expandido) > .cmp.mini .cmp-vol { stroke-width: 22; } .card:not(.expandido) > .cmp.mini .cmp-vol.on { stroke-width: 30; }
 /* balão dos gráficos: rótulo à esquerda, número à direita */
 .tip .tt, .tip .tl { display: flex; } .tip .tl { justify-content: space-between; gap: 22px; } .tip .tl i { font-style: normal; opacity: .7; } .tip .tl b { font-weight: 650; }
+
+/* ---------- Acessibilidade (Aparência › Acessibilidade, acessoAplicar em temas.js) ---------- */
+/* daltonismo: azul no lugar do verde e laranja no do vermelho, o par que se distingue nos tipos mais comuns. As cores fixas do app passam por --dc-p e --dc-n */
+html[data-daltonico], html[data-daltonico] body { --pos: #0B5FCC; --neg: #B34700; --pos-soft: #E3EFFF; --neg-soft: #FFEBDD; --bas-noite-pos: #7CC0FF; --bas-noite-neg: #FFB07A; --dc-p: #0B5FCC; --dc-n: #B34700; }
+html[data-daltonico]:not([data-theme="light"]), html[data-daltonico]:not([data-theme="light"]) body { --pos: #6DB6FF; --neg: #FFA25C; --pos-soft: #10263E; --neg-soft: #3A2212; --dc-p: #6DB6FF; --dc-n: #FFA25C; }
+/* mais contraste: textos de apoio e linhas mais fortes */
+html[data-contraste], html[data-contraste] body { --ink-2: #23262D; --ink-3: #343942; --line: #9298A4; --line-2: #6F7683; }
+html[data-contraste]:not([data-theme="light"]), html[data-contraste]:not([data-theme="light"]) body { --ink-2: #E2E2E6; --ink-3: #CDCDD3; --line: #66666E; --line-2: #8B8B94; }
+html[data-contraste] .card { box-shadow: inset 0 0 0 1.5px var(--line) !important; }
+html[data-contraste]:not([data-topo="tema"]) :is(.bas-gt-bg, .bas-noite, .pp-az) :is(small, span, p, em) { opacity: 1 !important; color: #fff; }
+/* menos transparência: as superfícies de vidro ficam cheias */
+html[data-solido], html[data-solido] body { --glass: var(--surface); --glass-strong: var(--surface); --reflexo: linear-gradient(transparent, transparent); --vd-desfoque: none; }
+html[data-solido] *, html[data-solido] *::before, html[data-solido] *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html[data-solido] .card { background: var(--surface) !important; }
+/* letra mais grossa: um contorno da própria cor engrossa qualquer peso, sem trocar a fonte */
+html[data-negrito] body { -webkit-text-stroke-width: .45px; } html[data-negrito] :is(h1, h2, b, strong) { -webkit-text-stroke-width: .7px; }
+/* tela mais escura: uma película quente por cima de tudo, que não recebe o toque */
+html[data-suave]::after { content: ''; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: rgba(26, 14, 0, .26); }
+/* letras mais separadas (dislexia): só nos textos; os números grandes seguem como são, para caber */
+html[data-espaco] body :is(p, small, li, label, h2, h3, button, a, .pp-nm b, .cap):not(.exa-q *) { letter-spacing: .03em !important; word-spacing: .14em !important; } html[data-espaco] body :is(p, small) { line-height: 1.55 !important; }
+/* botões maiores */
+html[data-grande] .pp-li, html[data-grande] .bas-cf-li { min-height: 78px; } html[data-grande] .bas-circ:not(.bas-pf-h *) { min-width: 52px; min-height: 52px; } html[data-grande] .bas-cf-sw { zoom: 1.18; } html[data-grande] :is(.pp-ic, .bas-cf-ic) { width: 44px; height: 44px; } html[data-grande] :is(.pp-bt, .btn, .cor-seg button, .aju-tm button, .bas-tpc-b, .ac-aj button) { min-height: 58px; } html[data-grande] body[data-ui="basico"] .tabbar { zoom: 1.1; }
+/* avisos com luz (acAcende) */
+.ac-luz { position: fixed; inset: 0; z-index: 2147483001; pointer-events: none; opacity: 0; transition: opacity .3s; box-shadow: inset 0 0 0 7px var(--bas-tom-1, var(--accent)), inset 0 0 70px 12px var(--bas-tom-1, var(--accent)); } .ac-luz.on { opacity: 1; }
