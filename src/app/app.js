@@ -3685,7 +3685,7 @@ async function basIconeSalvar() {
 function basTelaConfig() {
   const p = S.profile.prefs; const c = basCf(); const t = p.tema || 'auto'; const noite = basEscuro(); const k = typeof temaCustom === 'function' ? temaCustom() : { cor: '' };
   const cor = (t === 'custom' || (t === 'auto' && p.manual === 'custom')) && k.cor ? ((CORES_DESTAQUE.find(([x]) => x.toLowerCase() === k.cor.toLowerCase()) || [])[1] || 'Sua cor') : 'Azul Cifrão';
-  const nAv = avLigados().length;
+  const nAv = avQtd();
   const hero = `<button class="bas-cf-modo" data-act="bas-cf-modo" role="switch" aria-checked="${noite}" aria-label="Modo escuro"><span class="bas-cf-mic" aria-hidden="true">${noite ? I_CF.lua : I_CF.sol}</span>
     <span class="bas-cf-mt"><b>${noite ? 'Modo escuro' : 'Modo claro'}</b><small>${t === 'auto' ? 'Automático, segue o celular' : noite ? 'Toque para o claro' : 'Toque para o escuro'}</small></span>${basCeu(noite)}</button>`;
   const folha = `${basCfH('Personalização')}<ul class="card bas-cf-l">${basCfLi(basIr('config-cif'), '#FF8A4C', BAS_IC_CIF, 'Seu Cifrão', basCifResumo())}${basCfLi(basIr('config-barra'), '#3E6BFF', BAS_IC.inicio, 'Barra de navegação', basBarraResumo())}${basCfLi(basIr('config-ap'), '#8B7CFF', I_CF.ap, 'Aparência', `${c.topo === 'tema' ? 'Topo na cor do tema' : 'Topo azul'} · Texto ${BAS_TEXTO.find((x) => x[0] === c.texto)[1].toLowerCase()} · ${BAS_CANTOS.find((x) => x[0] === c.cantos)[1]}`)}
