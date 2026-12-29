@@ -83,7 +83,7 @@ function basPerfil() {
       L(basIr('planejamento'), PF_IC.plano, 'Planejamento')],
     [L(basIr('pf-perso'), PF_IC.aparencia, 'Personalização'), L(basIr('pf-conexoes'), PF_IC.banco, 'Conexões', of ? pfQtd(of, 'banco', 'bancos') : ''),
       L(basIr('config-not'), PF_IC.notif, 'Avisos e sons', nAv ? pfQtd(nAv, 'ligado', 'ligados') : 'Pausados'),
-      L(basIr('config-id'), PF_IC.idioma, 'Idioma', `<span class="pp-val" translate="no">${esc(((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1]).replace(/\s*\(.*\)/, ''))}</span>`)],
+      L(basIr('config-id'), PF_IC.idioma, 'País e idioma', `<span class="pp-val" translate="no">${esc(((IDIOMAS.find((x) => x[0] === idiomaAtual()) || IDIOMAS[0])[1]).replace(/\s*\(.*\)/, ''))}</span>`)],
     [L(basIr('pf-plano'), PF_IC.coroa, 'Plano', ped ? '<span class="pp-val pp-dest">Falta concluir</span>' : esc(tgAtivo() ? `Teste até ${tgAte()}` : nomePlano(planoAtual()))),
       L(basIr('pf-seg'), PF_IC.escudo, 'Segurança', T.modo === 'off' ? '' : esc(travaNome())), L(basIr('pf-backup'), PF_IC.baixar, 'Backup'), L('data-act="pf-doc" data-v="termos"', PF_IC.termos, 'Termos e privacidade')],
     [S.isAdmin && Store.mode === 'cloud' ? L(basIr('clientes'), PF_IC.familia, 'Clientes', (S.rcd || []).length ? `<span class="pp-val pp-dest">${S.rcd.length} esperando</span>` : '') : '',
@@ -396,23 +396,29 @@ function basTelaPlanejamentoPf() {
   const ent = +((C.rendas || [])[m]) || 0; const sai = +((C.despesas || [])[m]) || 0; const inv = Math.max(0, +((C.aplicado || [])[m]) || 0); // o que foi de fato aplicado no mês (investAlocado é a sobra e pode ser negativa)
   const sobra = ent - (orc || sai) - meta;
   const bar = (f, cls) => `<span class="pp-bar${cls ? ' ' + cls : ''}"><i style="width:${Math.max(0, Math.min(1, f)) * 100}%"></i></span>`;
-  const resumo = `<div class="card pp-pl-hero"><small>Plano de ${MS} · ${S.year}</small>${ent ? `<b class="${sobra < 0 ? 'neg' : ''}">${brl0(sobra)}</b><p>${sobra >= 0 ? 'devem sobrar livres no fim do mês' : 'faltam para fechar o mês'}</p>` : '<b class="vz">Comece pela renda</b><p>Anote quanto entra e o app mostra quanto sobra.</p>'}
-    <div class="pp-pl-tr"><button ${basIr('entradas')}><small>Entra</small><b>${ent ? brl0(ent) : 'Anotar'}</b></button><button ${basIr('limite')}><small>Gastar até</small><b>${orc ? brl0(orc) : 'Definir'}</b></button><button ${basIr('meta')}><small>Investir</small><b>${meta ? brl0(meta) : 'Definir'}</b></button></div></div>`;
+  // o cartão azul (o mesmo de Segurança e Backup): o que entra vira um tubo de vidro com três partes, gastar, investir e livre; tocar numa parte leva a mudá-la
+  const base = orc || sai, tot = Math.max(ent, base + meta), leg = (tela, cls, rot, v, vz) => `<button type="button" class="${cls}" ${basIr(tela)}><small>${rot}</small><b>${v ? brl0(v) : vz}</b></button>`;
+  const tubo = `<div class="pp-tb" aria-hidden="true">${[['g', base], ['i', meta], [sobra < 0 ? 'f' : 'l', sobra < 0 ? 0 : sobra]].map(([k, v]) => (v > 0 ? `<i class="${k}" style="flex-grow:${(v / tot).toFixed(4)}"></i>` : '')).join('')}${sobra < 0 ? `<u style="left:${(ent / tot * 100).toFixed(1)}%"></u>` : ''}</div>
+    <div class="pp-tl">${leg('limite', 'g', orc ? 'Gastar até' : 'Já saiu', base, 'Definir')}${leg('meta', 'i', 'Investir', meta, 'Definir')}${leg('entradas', 'e', 'Entra', ent, 'Anotar')}</div>`;
+  const resumo = ent ? pfAzul('moeda', sobra >= 0 ? `Sobram ${brl0(sobra)}<br>livres em ${MS}` : `Faltam ${brl0(-sobra)}<br>para fechar ${MS}`, '', tubo) : pfAzul('moeda', 'Quanto entra<br>por mês?', 'Com a renda anotada, o app mostra quanto dá para gastar e guardar.', `<button type="button" class="go" ${basIr('entradas')}>Anotar a renda</button>`);
   const fL = orc ? sai / orc : 0; const fM = meta ? inv / meta : 0;
-  const metas = pfG('Metas', [
-    pfLi(basIr('meta'), PF_IC.sobe, 'Investir por mês', meta ? `${brl0(inv)} de ${brl0(meta)} em ${MS}${bar(fM)}` : 'Comece com um valor que caiba no bolso', `<span class="pp-val">${meta ? brl0(meta) : 'Definir'}</span>${PF_CHEV}`),
-    pfLi(basIr('limite'), PF_IC.pizza, 'Gastar no máximo', orc ? `${fL > 1 ? `Passou ${brl0(sai - orc)}` : `Cabem ${brl0(orc - sai)}`} em ${MS}${bar(fL, fL > 1 ? 'neg' : fL >= 0.8 ? 'warn' : '')}` : 'O app avisa perto do limite', `<span class="pp-val">${orc ? brl0(orc) : 'Definir'}</span>${PF_CHEV}`),
-    pfLi(basIr('ponto'), PF_IC.plano, `Meta de ${S.year}`, st.metaInvAno ? 'Definida por você' : 'Soma das metas de cada mês', `<span class="pp-val">${metaAno ? brl0(metaAno) : '–'}</span>${PF_CHEV}`)
+  const metas = pfG(`Como está ${MS}`, [
+    pfLi(basIr('meta'), PF_IC.sobe, 'Investir', meta ? `${fM >= 1 ? 'Meta batida' : `Faltam ${brl0(meta - inv)}`}${bar(fM)}` : 'Comece com um valor que caiba no bolso', `<span class="pp-val">${meta ? brl0(inv) : 'Definir'}</span>${PF_CHEV}`),
+    pfLi(basIr('limite'), PF_IC.pizza, 'Gastar', orc ? `${fL > 1 ? `<em class="pp-ng">Passou ${brl0(sai - orc)}</em>` : `Cabem ${brl0(orc - sai)}`}${bar(fL, fL > 1 ? 'neg' : fL >= 0.8 ? 'warn' : '')}` : 'O app avisa perto do limite', `<span class="pp-val">${orc ? brl0(sai) : 'Definir'}</span>${PF_CHEV}`)
   ]);
   const lim = st.limites || {}; const g = E.gastosAreaMes(S.plan, E.carryItems(S.plans, S.year), m); const L = E.analiseLimites(lim, g);
   const tem = (a) => L.some((x) => E.norm(x.area) === E.norm(a));
   const livres = Object.keys(g).sort((a, b) => g[b] - g[a]).concat(BAS_AREAS).filter((a, i, arr) => !tem(a) && arr.findIndex((b) => E.norm(b) === E.norm(a)) === i);
-  const limites = `<section class="pp-g"><h2 class="pp-gh">Limites por categoria${L.length ? ` <span>${L.length}</span>` : ''}</h2><ul class="card pp-l">${L.map((x) => pfLi(basIr('limite', { area: x.area }), `<span class="pp-cat">${basCatIc(x.area)}</span>`, esc(x.area), `${x.sit === 'passou' ? `Passou ${brl0(-x.falta)}` : `Cabem ${brl0(x.falta)}`}${bar(x.uso, x.sit === 'passou' ? 'neg' : x.sit === 'perto' ? 'warn' : '')}`, `<span class="pp-val">${brl0(x.limite)}</span>${PF_CHEV}`)).join('')}
+  // quem passou vem primeiro e diz isso em palavras; a barra fica só para quem ainda tem espaço. Mais de quatro, o resto abre no toque
+  const LO = L.slice().sort((a, b) => (b.sit === 'passou') - (a.sit === 'passou') || b.uso - a.uso);
+  const lin = (x) => pfLi(basIr('limite', { area: x.area }), `<span class="pp-cat">${basCatIc(x.area)}</span>`, esc(x.area), x.sit === 'passou' ? `Limite de ${brl0(x.limite)}` : `Cabem ${brl0(x.falta)} de ${brl0(x.limite)}${bar(x.uso, x.sit === 'perto' ? 'warn' : '')}`, `${x.sit === 'passou' ? `<span class="pp-val pp-ng">Passou ${brl0(-x.falta)}</span>` : ''}${PF_CHEV}`);
+  const limites = `<section class="pp-g"><h2 class="pp-gh">Limites por categoria</h2><ul class="card pp-l">${LO.slice(0, 4).map(lin).join('')}${LO.length > 4 ? `<li class="pp-mais"><details><summary>Ver os ${LO.length} limites${I.chev}</summary><ul class="pp-l">${LO.slice(4).map(lin).join('')}</ul></details></li>` : ''}
     ${livres.length ? `<li class="pp-add"><small>${L.length ? 'Pôr limite em' : 'Escolha uma categoria para pôr limite'}</small><div class="pp-chips rola">${livres.map((a) => `<button type="button" ${basIr('limite', { area: a })}>${I.plus}${esc(a)}</button>`).join('')}</div></li>` : ''}</ul></section>`;
   const mi = instMinhas();
-  const bancos = pfG('Bancos e cartões', [pfLi(basIr('pf-inst'), PF_IC.banco, 'Minhas instituições', mi.length ? esc(mi.slice(0, 3).map((k) => (instDe(k) || [0, k])[1]).join(', ') + (mi.length > 3 ? ` e mais ${mi.length - 3}` : '')) : 'Marque os bancos que você usa', `<span class="pp-insts">${mi.slice(0, 3).map((k) => instIcone(k)).join('')}</span>${PF_CHEV}`)]);
-  const anos = pfG('Ano e ponto de partida', [pfLi(basIr('ano'), PF_IC.calendario, 'Ano do planejamento', `Aberto: ${S.year}`), pfLi(basIr('ponto'), PF_IC.moedas, `Patrimônio no início de ${S.year}`, +st.patrimonioInicial > 0 ? brl(+st.patrimonioInicial) : 'Calculado pelo app')]);
-  return basDet('Planejamento', `<div class="pp">${resumo}${metas}${limites}${bancos}${anos}</div>`);
+  const val = (v) => `<span class="pp-val">${v}</span>${PF_CHEV}`;
+  const ajustes = pfG('Ajustes do plano', [pfLi(basIr('ponto'), PF_IC.plano, `Meta de ${S.year}`, '', val(metaAno ? brl0(metaAno) : 'Definir')), pfLi(basIr('ponto'), PF_IC.moedas, 'Patrimônio inicial', '', val(+st.patrimonioInicial > 0 ? brl0(+st.patrimonioInicial) : 'Automático')), pfLi(basIr('ano'), PF_IC.calendario, 'Ano', '', val(S.year)),
+    pfLi(basIr('pf-inst'), PF_IC.banco, 'Bancos e cartões', '', mi.length ? `<span class="pp-insts">${mi.slice(0, 3).map((k) => instIcone(k)).join('')}</span>${PF_CHEV}` : val('Escolher'))]);
+  return basDet('Planejamento', `<div class="pp">${resumo}${metas}${limites}${ajustes}</div>`);
 }
 // minhas instituições: busca, as marcadas primeiro e a grade (mesmo input data-bas-inst que o app já grava)
 function basTelaInst() {
@@ -461,10 +467,32 @@ function pfAcao(a, el) {
 }
 
 // grava quem indicou (uma vez, quando já tem perfil) e liga a trava do site; chamada no fim de cada render
+/* ---------- País e idioma (tela config-id) ---------- */
+const idpBandeira = (c) => (c ? `assets/img/bandeiras/${c.toLowerCase()}.svg` : ''); // flag-icons, MIT (LICENCA.txt na pasta)
+function basTelaPaisIdioma() {
+  const pais = S.profile.pais || '', cur = idiomaAtual();
+  return `<div class="bas-pg idp"><button type="button" class="idp-x" data-act="bas-voltar" data-glass-skip aria-label="Voltar">${I.chev}</button>
+    <div class="idp-d">${discoVidro(null, idpBandeira(pais))}</div>
+    <h1 id="idp-t">Onde você mora</h1><button type="button" class="idp-p" data-glass-skip aria-haspopup="listbox" aria-expanded="false" aria-describedby="idp-t"><span${pais ? ' translate="no"' : ''}>${pais ? esc(paisNome(pais)) : 'Escolher o país'}</span>${I.chev}</button>
+    <h2 id="idp-l">O app fala com você em</h2><div class="bvm-id" role="radiogroup" aria-labelledby="idp-l" translate="no" style="--n:${IDIOMAS.length};--i:${IDIOMAS.findIndex(([c]) => c === cur)}"><i aria-hidden="true" data-lente-fora></i>${IDIOMAS.map(([c, n]) => `<button type="button" role="radio" data-id="${c}" aria-checked="${c === cur}" aria-label="${esc(n)}">${esc(OLA[c])}</button>`).join('')}</div>
+    <p class="idp-n" translate="no">${esc(IDIOMAS.find(([c]) => c === cur)[1])}</p><div class="idp-s" role="status" hidden></div></div>`;
+}
+function idpLigar() {
+  const el = document.querySelector('.idp'); if (!el || el._lig) return; el._lig = true; const q = (s) => el.querySelector(s), bp = q('.idp-p'), seg = q('.bvm-id'), sug = q('.idp-s'); let indo = false;
+  const liga = () => bvFaceLigar(q('.dv')); liga(); ofrLente(seg, '#1c2a86');
+  // trocar a língua recarrega o app: grava o que estiver pendente antes
+  const fala = async (c) => { if (indo || c === idiomaAtual()) return; indo = true; seg.style.setProperty('--i', IDIOMAS.findIndex(([x]) => x === c)); seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-checked', b.dataset.id === c)); if (seg._lente) seg._lente.sync(true); q('.idp-n').textContent = IDIOMAS.find(([x]) => x === c)[1]; sug.hidden = true; basSom('cor'); basVibra(6);
+    await Promise.all([Promise.resolve(flush('profile')).catch(() => {}), new Promise((r) => setTimeout(r, 520))]); trocarIdioma(c); };
+  seg.addEventListener('click', (e) => { const b = e.target.closest('[data-id]'); if (b) fala(b.dataset.id); });
+  bp.addEventListener('click', () => vidroLista(bp, { raiz: '.idp', host: el, centro: true, rotulo: 'Onde você mora', itens: paisItens(paisNome), escolhido: S.profile.pais || '', ao: (c) => {
+    if (c === S.profile.pais) return; S.profile.pais = c; touch('profile'); basSom('cor'); basVibra(8); const n = bp.firstElementChild; n.setAttribute('translate', 'no'); n.textContent = paisNome(c);
+    const d = q('.idp-d'); d.innerHTML = discoVidro(null, idpBandeira(c)); liga(); q('.dv')._pulso({ ry: 620, y: -190, q: -1.4 }); // a bandeira nova chega girando
+    const l = paisIdioma(c); sug.hidden = l === idiomaAtual(); if (!sug.hidden) { sug.innerHTML = `<span>Mudar o app para <b translate="no">${esc(IDIOMAS.find(([x]) => x === l)[1])}</b>?</span><button type="button">Mudar</button>`; sug.lastChild.onclick = () => fala(l); } } }));
+}
 function pfSync() {
   try { const cod = sessionStorage.getItem('fp:ind'); if (cod && S.profile && S.user) { sessionStorage.removeItem('fp:ind'); if (!S.profile.indicadoPor && cod !== pfCodigo()) { S.profile.indicadoPor = { codigo: cod, em: new Date().toISOString() }; touch('profile'); } } } catch (e) { /* ignora */ }
-  pfTravaSync(); ajuLigar();
+  pfTravaSync(); ajuLigar(); idpLigar();
 }
 
-Object.assign(BAS_TELAS, { 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-planos': basTelaPlanos, 'pf-cancelar': basTelaCancelar, 'pf-seg': basTelaSeg, 'pf-backup': basTelaBackup, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });
+Object.assign(BAS_TELAS, { 'config-id': basTelaPaisIdioma, 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-planos': basTelaPlanos, 'pf-cancelar': basTelaCancelar, 'pf-seg': basTelaSeg, 'pf-backup': basTelaBackup, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });
 BAS_SEM_OLHO.push('pf-perso', 'pf-conexoes', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-planos', 'pf-cancelar', 'pf-seg', 'pf-backup', 'pf-feedback', 'pf-exportar', 'pf-indicar', 'pf-parceiro');

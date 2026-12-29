@@ -1,7 +1,7 @@
 /* Lista que se abre a partir de um botão: o próprio botão cresce até virar a lista, em vidro (LiquidGlass.menu, liquid-glass.js), e ao fechar volta para ele.
    Usada na pessoa da oferta e nos campos de país e código do telefone. Sem WebGL2, a mesma lista abre com o vidro do CSS (.vl-cx). Estilos em vidro.css.
    vidroListaPrepara(botao, op) põe o vidro no botão parado; vidroLista(botao, op) abre ou fecha.
-   op: raiz (seletor do que fica atrás), host (onde a lista mora, posicionado), itens [{ v, t, ic, perigo, grupo }], escolhido, rotulo, larga (da largura do botão), direita (alinha à direita), ao(v) */
+   op: raiz (seletor do que fica atrás), host (onde a lista mora, posicionado), itens [{ v, t, ic, perigo, grupo }], escolhido, rotulo, larga (da largura do botão), direita (alinha à direita), centro (centraliza no botão), ao(v) */
 'use strict';
 const vlCalmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 // o motor do vidro é montado em segundo plano: até ficar pronto, a lista abre com o vidro do CSS e o botão ganha o dele assim que der
@@ -11,8 +11,9 @@ function vidroLista(botao, op) {
   const v = document.createElement('div'); v.className = 'vl'; v.dataset.glassSkip = '';
   v.innerHTML = `<div class="vl-cx"><div class="vl-l" role="${opcao ? 'listbox' : 'menu'}" aria-label="${esc(op.rotulo)}">${op.itens.map((x, i) => (x.grupo ? `<p data-glass-item style="--glass-i:${i}">${esc(x.grupo)}</p>` : `<button type="button" role="${opcao ? 'option' : 'menuitem'}" tabindex="-1" data-v="${esc(x.v)}" style="--glass-i:${i}"${opcao ? ` aria-selected="${x.v === op.escolhido}"` : ''}${x.perigo ? ' class="perigo"' : ''}>${x.ic ? `<i translate="no">${x.ic}</i>` : ''}<span>${esc(x.t)}</span>${opcao ? icn('check') : ''}</button>`)).join('')}</div></div>`;
   op.host.append(v); const cx = v.firstElementChild, L = cx.firstElementChild, B = [...L.querySelectorAll('button')], r = botao.getBoundingClientRect(), h = op.host.getBoundingClientRect(), livre = h.height - 14;
-  if (op.larga) cx.style.width = `${r.width}px`; else if (!op.direita) cx.style.maxWidth = `${h.width - 2 * (r.left - h.left)}px`; L.style.maxHeight = `${Math.min(430, livre - 14)}px`; const alto = cx.offsetHeight; // por cima do botão, com a borda de cima na dele; sem espaço embaixo, sobe
+  if (op.larga) cx.style.width = `${r.width}px`; else if (!op.direita && !op.centro) cx.style.maxWidth = `${h.width - 2 * (r.left - h.left)}px`; L.style.maxHeight = `${Math.min(430, livre - 14)}px`; const alto = cx.offsetHeight; // por cima do botão, com a borda de cima na dele; sem espaço embaixo, sobe
   cx.style.top = `${Math.max(14, Math.min(r.top - h.top, Math.max(livre - alto, livre - 340)))}px`; if (alto > 340) L.style.maxHeight = `${Math.min(430, livre - parseFloat(cx.style.top))}px`; cx.style[op.direita ? 'right' : 'left'] = `${op.direita ? h.right - r.right : r.left - h.left}px`;
+  if (op.centro) cx.style.left = `${Math.max(14, Math.min(h.width - cx.offsetWidth - 14, r.left - h.left + (r.width - cx.offsetWidth) / 2))}px`;
   const on = L.querySelector('[aria-selected="true"]'); if (on) L.scrollTop = on.offsetTop - L.clientHeight / 2 + 24; const fechaVidro = G ? G.abrir(cx) : null; botao.setAttribute('aria-expanded', 'true'); som('abre'); if (typeof basVibra === 'function') basVibra(6);
   const origem = `${r.left + r.width / 2 - cx.getBoundingClientRect().left}px ${r.top + r.height / 2 - cx.getBoundingClientRect().top}px`; if (!G && !vlCalmo()) { cx.style.transformOrigin = origem; cx.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.3, 1.35, .4, 1)' }); }
   let ate = '', apaga = 0; const vai = (b) => { if (b) { b.focus({ preventScroll: true }); b.scrollIntoView({ block: 'nearest' }); } }; (on || B[0]).focus({ preventScroll: true });

@@ -28,7 +28,7 @@ const ajuItens = () => [
     { g: 'saude', n: 'Entender a saúde financeira' },
     { g: 'assistente', n: 'Saber o que o assistente faz' },
     { a: basIr('config-not'), n: 'Ligar os avisos', l: 1, v: [['som', 'Ligar ou desligar os sons'], ['notific', 'Ligar as notificações']], k: 'lembrete sons vibracao' },
-    { a: basIr('config-id'), n: 'Mudar o idioma', l: 1, k: 'lingua ingles espanhol traduzir' }]],
+    { a: basIr('config-id'), n: 'Mudar o país ou o idioma', l: 1, k: 'pais onde moro lingua ingles espanhol traduzir' }]],
   ['Sua conta', [
     { a: basIr('pf-trava'), n: 'Proteger o app com senha', l: 1, v: [['face', 'Proteger o app com o Face ID'], ['digital', 'Proteger o app com a digital']], k: 'bloqueio bloquear seguranca codigo trava' },
     { a: basIr('pf-plano'), n: 'Ver ou trocar o plano', l: 1, v: [['cancel', 'Cancelar a assinatura'], ['assinatur', 'Ver a minha assinatura']], k: 'preco mensalidade cobranca pagamento teste gratis' },

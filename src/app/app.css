@@ -3411,7 +3411,6 @@ body:is([data-ui="basico"], [data-ui="completo"]) .ab .ab-card .ab-zbtn { border
 .bas-pg-cf .bas-gt-folha > .card.bas-cf-l:first-child { margin-top: 6px; }
 .bas-cf-l > li { position: relative; }
 .bas-cf-l > li + li::before { content: ''; position: absolute; top: 0; left: 54px; right: 0; border-top: .5px solid var(--line); }
-.bas-id-l > li + li::before { left: 0; }
 .bas-cf-li { width: 100%; display: flex; align-items: center; gap: 14px; min-height: 68px; padding: 12px 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; }
 button.bas-cf-li { cursor: pointer; } button.bas-cf-li:active { opacity: .7; }
 .bas-cf-ic { flex: none; width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; color: var(--c);
@@ -3433,7 +3432,7 @@ button.bas-cf-li { cursor: pointer; } button.bas-cf-li:active { opacity: .7; }
 .bas-cf-sw[aria-checked="true"] { background: linear-gradient(180deg, var(--bas-tom-1, #4673FF), var(--bas-tom-1, #1F45FF)); box-shadow: 0 6px 16px -8px color-mix(in srgb, var(--bas-tom-1, rgb(31, 69, 255)) 90%, transparent); }
 .bas-cf-sw[aria-checked="true"] i { transform: translateX(22px); } .bas-cf-sw[aria-checked="true"] i svg { opacity: 1; }
 /* cartão de vidro no azul (modo, prévias) */
-.bas-cf-modo, .bas-ap-prev, .bas-id-hero, .bas-sg-hero { position: relative; margin: 20px 0 44px; border-radius: 26px; color: #fff;
+.bas-cf-modo, .bas-ap-prev, .bas-sg-hero { position: relative; margin: 20px 0 44px; border-radius: 26px; color: #fff;
   background: linear-gradient(160deg, rgba(255, 255, 255, .2), rgba(255, 255, 255, .07)); box-shadow: inset 0 0 0 .5px rgba(255, 255, 255, .32), inset 0 1px 0 rgba(255, 255, 255, .25), 0 22px 44px -26px rgba(0, 0, 50, .9);
   -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
 .bas-cf-modo { width: 100%; display: flex; align-items: center; gap: 14px; padding: 16px; border: 0; font: inherit; text-align: left; cursor: pointer; }
@@ -3478,12 +3477,7 @@ button.bas-cf-li { cursor: pointer; } button.bas-cf-li:active { opacity: .7; }
 .bas-ap-tx button { height: 56px; border: 0; border-radius: 16px; background: none; font: inherit; font-weight: 700; color: var(--ink-3); cursor: pointer; transition: background 200ms, color 200ms, box-shadow 200ms; }
 .bas-ap-tx button[aria-pressed="true"] { color: #3E6BFF; background: color-mix(in srgb, #3E6BFF 12%, transparent); box-shadow: inset 0 0 0 2px #3E6BFF; }
 /* Idioma */
-.bas-id-hero { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 18px; text-align: center; }
-.bas-id-hero b { font-size: 46px; font-weight: 800; letter-spacing: -.03em; background: linear-gradient(100deg, #FFFFFF, var(--bas-ciano-1, #B8FBFF) 55%, #FFFFFF); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.bas-id-hero small { font-size: 14px; color: rgba(255, 255, 255, .75); }
 .bas-cf-li.off .bas-cf-nm { opacity: .5; }
-.bas-id-ok { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(180deg, var(--bas-tom-1, #4673FF), var(--bas-tom-1, #1F45FF)); box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--bas-tom-1, rgb(31, 69, 255)) 90%, transparent); }
-.bas-id-ok svg { width: 15px !important; height: 15px !important; fill: none; stroke: #fff; stroke-width: 2.8; stroke-linecap: round; stroke-linejoin: round; }
 /* Notificações: a prévia de um aviso */
 .bas-nt-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; font-size: 14px; line-height: 1.35; color: rgba(255, 255, 255, .88); }
 .bas-nt-tx b { display: flex; justify-content: space-between; font-size: 15px; color: #fff; } .bas-nt-tx b small { font-size: 12.5px; font-weight: 500; color: rgba(255, 255, 255, .55); }
@@ -3517,10 +3511,10 @@ button.bas-cf-li { cursor: pointer; } button.bas-cf-li:active { opacity: .7; }
 @media (prefers-reduced-motion: reduce) { .bas-pl::before, .bas-pl-luz, .bas-pl-n { animation: none; } .bas-cf-ceu i, .bas-cf-sw i { transition: none; } }
 /* tamanho do texto e cantos escolhidos em Configurações > Aparência */
 html[data-texto="p"] .bas { zoom: .93; } html[data-texto="g"] .bas { zoom: 1.07; } html[data-texto="xg"] .bas { zoom: 1.14; }
-html[data-cantos="suave"] .bas :is(.card, .bas-pl, .bas-ap-op button, .bas-ap-tx, .bas-cf-modo, .bas-ap-prev, .bas-id-hero, .bas-sg-hero) { border-radius: 15px !important; }
+html[data-cantos="suave"] .bas :is(.card, .bas-pl, .bas-ap-op button, .bas-ap-tx, .bas-cf-modo, .bas-ap-prev, .bas-sg-hero) { border-radius: 15px !important; }
 html[data-cantos="suave"] .bas .bas-gt-folha { border-radius: 20px 20px 0 0 !important; }
 html[data-cantos="suave"] .bas :is(.bas-cf-ic, .bas-pv2-g i, .bas-pv2-g i > *) { border-radius: 8px !important; }
-html[data-cantos="reto"] .bas :is(.card, .bas-pl, .bas-ap-op button, .bas-ap-tx, .bas-cf-modo, .bas-ap-prev, .bas-id-hero, .bas-sg-hero, .bas-ap-tx button) { border-radius: 6px !important; }
+html[data-cantos="reto"] .bas :is(.card, .bas-pl, .bas-ap-op button, .bas-ap-tx, .bas-cf-modo, .bas-ap-prev, .bas-sg-hero, .bas-ap-tx button) { border-radius: 6px !important; }
 html[data-cantos="reto"] .bas .bas-gt-folha { border-radius: 10px 10px 0 0 !important; }
 html[data-cantos="reto"] .bas :is(.bas-cf-ic, .bas-pv2-g i, .bas-pv2-g i > *, .bas-circ, .bas-pl-bt, .bas-sg-ic, .bas-cf-mic) { border-radius: 4px !important; }
 html[data-cantos="reto"] .bas .bas-pl-in { border-radius: 5px; }
@@ -3576,7 +3570,7 @@ html[data-theme] body .bas-nt-ls:not(#_) .bas-nt-tx b { font-weight: 600; } .bas
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(b, strong, small, span, p, em, h1, h2, h3, header, label):not(.bas-ev-pct, .bas-ev-pct *, .bas-ap-pb, .bas-pv2-g small, .bas-rl-seg [aria-pressed="true"], .bas-rl-seg [aria-pressed="true"] *, .bas-pf-av, .bas-pf-av *) { color: var(--ink) !important; }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(small, em, .bas-cf-sub, .bas-pv2-var > span:not(.bas-ev-pct), .bas-pv2-k):not(.bas-ev-pct, .bas-pv2-g small) { color: var(--ink-2) !important; }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-pv2-t span, .bas-ap-prev > b span) { color: var(--ink-3) !important; }
-html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-cf-modo, .bas-ap-prev, .bas-id-hero, .bas-sg-hero) { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 .5px rgba(20, 30, 60, .1), 0 18px 36px -26px rgba(20, 30, 60, .5); }
+html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-cf-modo, .bas-ap-prev, .bas-sg-hero) { background: rgba(255, 255, 255, .7); box-shadow: inset 0 0 0 .5px rgba(20, 30, 60, .1), 0 18px 36px -26px rgba(20, 30, 60, .5); }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-cf-mic, .bas-sg-ic) { background: rgba(20, 40, 120, .08); } html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-cf-mic, .bas-sg-ic) svg { stroke: var(--ink) !important; }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) .bas-ap-pg i:not(.on), html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) .bas-pv2-g i { background-color: rgba(20, 40, 120, .14); }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-rl-arco) { filter: brightness(.62) sepia(1) hue-rotate(185deg) saturate(6); }
@@ -6157,11 +6151,12 @@ html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg::before, html body .bas-pg-liso > 
 html body .bas-pg-liso > .bas-gt-bg :is(.olho, .bell, .bas-circ) { color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), inset 0 0 0 .5px var(--line); }
 html body .bas-pg-liso > .bas-gt-bg :is(.bas-cf-sub, .bas-pv2-h b) { color: var(--ink); } html body .bas-pg-liso > .bas-gt-bg .bas-cf-sub { color: var(--ink-2); }
 html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg { padding-bottom: 8px; }
+html body .bas-pg-liso { min-height: 100vh; min-height: 100dvh; background: var(--bg); } /* tela curta: sem isso, o fundo mudava de tom no meio */
 html body .bas-pg-liso > .bas-gt-folha { margin-top: 0; padding-top: 6px; border-radius: 0; box-shadow: none; background: var(--bg); }
 /* nas Configurações sem topo colorido, os cartões de cima (Modo escuro, prévias de Aparência, Idioma, Segurança) viram cartões do app */
-html body .bas-pg-liso :is(.bas-cf-modo, .bas-ap-prev, .bas-id-hero, .bas-sg-hero) { color: var(--ink); margin: 14px 0 22px; background: var(--surface);
+html body .bas-pg-liso :is(.bas-cf-modo, .bas-ap-prev, .bas-sg-hero) { color: var(--ink); margin: 14px 0 22px; background: var(--surface);
   box-shadow: inset 0 0 0 .5px var(--line), 0 10px 26px -18px rgba(0, 0, 0, .35); -webkit-backdrop-filter: none; backdrop-filter: none; }
-html body .bas-pg-liso :is(.bas-cf-modo, .bas-id-hero, .bas-sg-hero) small, html body .bas-pg-liso .bas-cf-mt small { color: var(--ink-3); }
+html body .bas-pg-liso :is(.bas-cf-modo, .bas-sg-hero) small, html body .bas-pg-liso .bas-cf-mt small { color: var(--ink-3); }
 html body .bas-pg-liso :is(.bas-cf-mic, .bas-sg-ic) { background: color-mix(in srgb, var(--bas-tom-1, #3b6cff) 12%, transparent); box-shadow: none; }
 html body .bas-pg-liso :is(.bas-cf-mic, .bas-sg-ic) svg { stroke: var(--bas-tom-1, #3b6cff); }
 html body .bas-pg-liso .bas-pv2-h > .bell, html body .bas-pg-liso .bas-pv2-h > .bell svg { color: var(--ink) !important; stroke: currentColor; } /* Voltar das Configurações: seta escura no claro e clara no escuro (era sempre branca, do topo colorido) */
