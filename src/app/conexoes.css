@@ -114,8 +114,8 @@ body[data-ui="basico"] .cx:has(.cx-grade) { padding-bottom: 0; min-height: calc(
 .cxv-i.sb { transform: translate3d(0, 5px, 1px); opacity: .42; } .cx-tl .cxv-i.sb img, .cx-tl[data-id="chatgpt"] .cxv-i.sb img, .pp-cx-o .cxv-i.sb img { filter: brightness(0) blur(4px) !important; }
 .cxv-i.md { transform: translateZ(calc(5px * var(--e))); filter: brightness(.68); } .cxv-i.tp { transform: translateZ(calc(9px * var(--e))); }
 .cx-tl.cif.cx-tl { overflow: visible; }
-/* o ícone do Cifrão mora dentro da mesma placa: a borda de vidro em volta e a mesma espessura, no azul dele */
-:root :is(.cx-tl.cif.cx-tl, .pp .pp-cx-app.pp-cx-app) { --e: 1.35; --lado: rgba(104, 144, 255, .62); --frente: linear-gradient(150deg, rgba(196, 214, 255, .62), rgba(70, 112, 255, .4) 50%, rgba(150, 182, 255, .55)); --brilho: rgba(255, 255, 255, .92); }
-.pp .pp-cx-app.pp-cx-app { --e: 1; width: 96px; height: 96px; border-radius: 27px; }
-:is(.cx-tl.cif, .pp-cx-app) .cxv-l { border-width: 5px; } :is(.cx-tl.cif, .pp-cx-app) .cxv-l:first-child { border-width: 1.5px; background: rgba(28, 62, 220, .55); }
-.cxv-c { inset: 7px; overflow: hidden; border-radius: 20%; transform: translateZ(calc(3px * var(--e))); box-shadow: 0 0 0 1px rgba(255, 255, 255, .42), 0 4px 10px rgba(3, 8, 70, .5); } .pp-cx-app .cxv-c { inset: 6px; border-radius: 21px; } .cxv-c img { width: 100% !important; height: 100% !important; object-fit: cover; }
+/* o ícone do Cifrão não tem borda de vidro (pedido do Nathan): é só o ícone, com espessura de verdade na cor dele */
+:root :is(.cx-tl.cif.cx-tl, .pp .pp-cx-app.pp-cx-app) { --e: 1.3; }
+.pp .pp-cx-app.pp-cx-app { --e: 1; width: 92px; height: 92px; border-radius: 24%; }
+:is(.cx-tl.cif, .pp .pp-cx-app) img.cxv-e { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; pointer-events: none; filter: brightness(.66) saturate(1.2); transform: translateZ(calc(var(--z) * -2.7px * var(--e))) scale(calc(1 + var(--z) * .0064 * var(--e))); } :is(.cx-tl.cif, .pp .pp-cx-app) img.cxv-e:first-child { box-shadow: 0 24px 30px -8px var(--som); }
+.cxv-c { overflow: hidden; } .cxv-c::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(150deg, rgba(255, 255, 255, .2), transparent 34%, transparent 66%, rgba(2, 8, 70, .3)); } .cxv-c img { width: 100% !important; height: 100% !important; object-fit: cover; }

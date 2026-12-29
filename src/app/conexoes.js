@@ -19,6 +19,7 @@ const cxSvg = (d) => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`; /
 const cxLogo = (k) => `<img src="assets/img/apps/${k}.svg" alt="" draggable="false">`;
 // a placa de vidro com espessura da tela de entrar (.bvm-ic): lados atrás, a frente e o logo em relevo, solto do vidro
 const cxLados = () => [4, 3, 2, 1].map((z) => `<span class="cxv-l" style="--z:${z}"></span>`).join('');
+const cxIcone = (src) => `${[9, 8, 7, 6, 5, 4, 3, 2, 1].map((z) => `<img class="cxv-e" style="--z:${z}" src="${esc(src)}" alt="" draggable="false">`).join('')}<span class="cxv-c"><img src="${esc(src)}" alt="" draggable="false"><span class="cx-bri"></span></span>`; // o ícone do Cifrão não leva vidro: é ele mesmo, grosso, com a lateral na própria cor
 const cxVidro = (k) => `${cxLados()}<span class="cxv-f"></span>${['sb', 'md', 'tp'].map((c) => `<span class="cxv-i ${c}">${cxLogo(k)}</span>`).join('')}`;
 const cxQuero = () => (S.profile.conexoesQuero = S.profile.conexoesQuero || {});
 const cxUsos = () => (S.profile.conexoes = S.profile.conexoes || {});
@@ -47,7 +48,7 @@ function basTelaConexoes() {
   const sel = S.cxSel || '';
   const tiles = CX_POS.map((k, i) => `<i class="cx-tl t${i}${k === sel ? ' on' : ''}" data-id="${k}" style="--d:${i * 70}ms">${cxVidro(k)}</i>`).join('');
   return basDet('', `<div class="cx">
-    <div class="cx-hero${sel ? ' sel' : ''}" aria-hidden="true"><span class="cx-aura"></span>${tiles}<span class="cx-elo"><i></i><i></i><i></i></span><i class="cx-tl cif">${cxLados()}<span class="cxv-f"></span><span class="cxv-c"><img src="assets/img/icon-512.png" alt="" draggable="false"><span class="cx-bri"></span></span></i></div>
+    <div class="cx-hero${sel ? ' sel' : ''}" aria-hidden="true"><span class="cx-aura"></span>${tiles}<span class="cx-elo"><i></i><i></i><i></i></span><i class="cx-tl cif">${cxIcone('assets/img/icon-512.png')}</i></div>
     <div class="cx-pe">${cxPe(sel)}</div></div>`);
 }
 BAS_TELAS.conexoes = basTelaConexoes; BAS_SEM_OLHO.push('conexoes');
@@ -173,7 +174,7 @@ function cxDedo(h) {
       }
       cxMola(p, 'g', Math.max(-16, Math.min(16, (p.vx || 0) * 0.018)), 150, 13, dt); cxMola(p, 's', p === peg ? 1.12 : 1, 260, 15, dt);
       soma += Math.abs(p.x) + Math.abs(p.y) + Math.abs(p.vx || 0) + Math.abs(p.vy || 0) + Math.abs(p.g) + Math.abs(p.s - 1) * 50 + Math.abs(p.vs || 0);
-      const r = p.r || 0; p.el.style.transform = `rotate(${-r}deg) translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${(r + p.g).toFixed(2)}deg) perspective(440px) rotateX(${((calmo ? 8 : Math.cos(t * 0.0008 + i * 1.7) * 11) - p.y * 0.22).toFixed(1)}deg) rotateY(${((calmo ? -10 : Math.sin(t * 0.001 + i * 1.3) * 15) + p.x * 0.22).toFixed(1)}deg) scale(${p.s.toFixed(3)})`; // a inclinação fixa vem antes no CSS: desfaz e refaz, senão o ícone foge do dedo
+      const r = p.r || 0; p.el.style.transform = `rotate(${-r}deg) translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${(r + p.g).toFixed(2)}deg) perspective(440px) rotateX(${((p.cif ? 15 + (calmo ? 0 : Math.cos(t * 0.0008) * 5) : calmo ? 8 : Math.cos(t * 0.0008 + i * 1.7) * 11) - p.y * 0.22).toFixed(1)}deg) rotateY(${((p.cif ? -15 + (calmo ? 0 : Math.sin(t * 0.001) * 6) : calmo ? -10 : Math.sin(t * 0.001 + i * 1.3) * 15) + p.x * 0.22).toFixed(1)}deg) scale(${p.s.toFixed(3)})`; // a inclinação fixa vem antes no CSS: desfaz e refaz, senão o ícone foge do dedo
     });
     if (!calmo || peg || dedo || soma > 1) requestAnimationFrame(quadro); else { viva = false; ta = 0; }
   };
@@ -208,7 +209,7 @@ function cxOrbita(h) {
     if (!g) { o.v += (base - o.v) * Math.min(1, dt * 1.5); o.a += o.v * dt; }
     cxMola(o, 'r', 1, 70, 9, dt); cxMola(o, 'x', dedo ? Math.max(-12, Math.min(12, dedo.x * 0.12)) : 0, 120, 11, dt); cxMola(o, 'y', dedo ? Math.max(-5, Math.min(5, dedo.y * 0.12)) : 0, 120, 11, dt); cxMola(o, 's', g ? 0.94 : 1, 240, 12, dt);
     O.forEach((el, i) => { const k = o.a + i * Math.PI * 2 / n, s = Math.sin(k); el.style.transform = `translate(${(Math.cos(k) * a * o.r).toFixed(1)}px, ${(s * B * o.r).toFixed(1)}px) perspective(300px) rotateY(${(Math.cos(k) * 24).toFixed(1)}deg) rotateX(${(-s * 18).toFixed(1)}deg) scale(${(0.98 + s * 0.1).toFixed(3)})`; });
-    app.style.transform = `perspective(420px) translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px) rotateY(${(o.x * 1.6).toFixed(1)}deg) rotateX(${(-o.y * 1.6).toFixed(1)}deg) scale(${o.s.toFixed(3)})`;
+    app.style.transform = `perspective(420px) translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px) rotateY(${(o.x * 1.6 - 14).toFixed(1)}deg) rotateX(${(14 - o.y * 1.6).toFixed(1)}deg) scale(${o.s.toFixed(3)})`;
     if (!calmo || g || Math.abs(o.x) + Math.abs(o.y) + Math.abs(o.v) + Math.abs(o.s - 1) > 0.02) requestAnimationFrame(quadro); else ta = 0;
   };
   h.addEventListener('pointerdown', (e) => { const q = ponto(e); dedo = q; g = { a: ang(q), t: performance.now(), t0: Date.now(), q, el: e.target, id: e.pointerId, andou: 0 }; o.v = 0; try { h.setPointerCapture(e.pointerId); } catch (x) { /* toque sintético */ } if (calmo && !ta) requestAnimationFrame(quadro); });
