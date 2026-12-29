@@ -256,7 +256,8 @@ function basTela2fa() { return pfDet('Verificação em duas etapas', `${Store.mo
 const PF_MOTIVOS = ['Está caro para mim', 'Não uso o bastante', 'Faltou algo que eu precisava', 'Achei difícil de usar', 'Vou usar outro app', 'Outro motivo'];
 // Siga o Cifrão no Instagram: a última linha do Perfil (CFG.instagram; vazio não aparece). No celular o endereço abre o app do Instagram
 const pfInsta = () => String(CFG.instagram || '').replace(/[^\w.]/g, '');
-const pfSegueLi = () => (pfInsta() ? `<li><button type="button" class="pp-li pp-sg" data-act="pf-insta"><span class="pp-nm"><b>Siga o ${esc(CFG.marca || 'Cifrão')}</b><small translate="no">@${pfInsta()}</small></span><svg viewBox="0 0 44 44" aria-hidden="true"><defs><radialGradient id="pf-ig" cx=".28" cy="1.05" r="1.15"><stop offset="0" stop-color="#FFD776"/><stop offset=".26" stop-color="#FA8E37"/><stop offset=".52" stop-color="#E1306C"/><stop offset=".78" stop-color="#A02EB8"/><stop offset="1" stop-color="#5B51D8"/></radialGradient></defs><rect width="44" height="44" rx="12" fill="url(#pf-ig)"/><rect x="11" y="11" width="22" height="22" rx="7" fill="none" stroke="#fff" stroke-width="2.7"/><circle cx="22" cy="22" r="5.2" fill="none" stroke="#fff" stroke-width="2.7"/><circle cx="28.6" cy="15.4" r="1.7" fill="#fff"/></svg></button></li>` : '');
+const PF_IC_IG = '<svg viewBox="0 0 24 24"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5.2" style="fill:none;stroke:#fff;stroke-width:1.9"/><circle cx="12" cy="12" r="4.1" style="fill:none;stroke:#fff;stroke-width:1.9"/><circle cx="17" cy="7" r="1.2" style="fill:#fff;stroke:none"/></svg>'; // estilo no próprio desenho: o app pinta todo svg com traço
+const pfSegueLi = () => (pfInsta() ? pfLi('data-act="pf-insta"', PF_IC_IG, `Siga o ${esc(CFG.marca || 'Cifrão')}`, '', `<span class="pp-val" translate="no">@${pfInsta()}</span>${PF_CHEV}`, 'pp-sg') : '');
 function pfAbrirUrl(url) { const B = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Browser; if (B && B.open) B.open({ url }).catch(() => window.open(url, '_blank')); else window.open(url, '_blank', 'noopener'); }
 function pfGerenciar(cancelar) {
   if (typeof naLoja === 'function' && naLoja()) return pfAbrirUrl(window.Capacitor.getPlatform() === 'ios' ? 'https://apps.apple.com/account/subscriptions' : 'https://play.google.com/store/account/subscriptions');
@@ -402,14 +403,26 @@ function basTelaDados() {
     <p class="pp-nota">O seu assessor vê esses dados para falar com você.</p></div>`, { ok: 'Salvar alterações' });
 }
 // perfil de investidor sem o teste: o que é, quanto leva e o que muda
+// Perfil de investidor no padrão das outras telas: o cartão azul com uma forma do Cifrão por perfil, os três perfis em blocos e a carteira num traço só
+const PF_INV_CIF = { conservador: 'cadeado', moderado: 'cifrao', agressivo: 'seta' };
 function basTelaPerfilInvPf() {
-  const r = S.profile.perfilInvestidor && S.profile.perfilInvestidor.resultado; if (r && E.PERFIS[r]) return basTelaPerfilInv();
-  const nomes = (typeof BAS_PF_ORDEM !== 'undefined' ? BAS_PF_ORDEM : Object.keys(E.PERFIS)).map((k) => E.PERFIS[k].nome);
-  return pfDet('Perfil de investidor', `<div class="pp-pi-hero"><div class="pp-pi-arco" aria-hidden="true"><svg viewBox="0 0 200 110"><path class="t" d="M20 100a80 80 0 0 1 160 0"/><path class="a" d="M20 100a80 80 0 0 1 160 0" pathLength="100"/><g class="pt"><line x1="100" y1="100" x2="100" y2="38"/><circle cx="100" cy="100" r="7"/></g></svg>
-      <span class="pp-pi-ns">${nomes.map((n) => `<i>${esc(n)}</i>`).join('')}</span></div>
-      <b>Qual investidor é você?</b><p>Perguntas rápidas sobre como você lida com risco e com o tempo. Leva uns 2 minutos.</p></div>
-    ${pfG('O que muda com o resultado', [pfLi('', PF_IC.pizza, 'Uma carteira do seu jeito', 'O assessor monta a carteira pelo seu perfil'), pfLi('', PF_IC.escudo, 'Alerta quando fugir dele', 'O app compara a sua carteira com o perfil'), pfLi('', PF_IC.calendario, 'Refaça quando a vida mudar', 'Casamento, filhos, aposentadoria')])}
-    <div class="pp-pe"><button type="button" class="pp-bt" data-act="refazer-perfil">Começar o teste</button></div>`);
+  const r = (S.profile.perfilInvestidor || {}).resultado; const pf = r && E.PERFIS[r];
+  const cartao = (forma, corpo) => `<section class="pp-az pp-rs pp-inv" data-glass-skip><span class="cf" aria-hidden="true">${bvCif(forma, '#FFFFFF')}</span>${corpo}</section>`;
+  const tres = `<ul class="tr">${BAS_PF_ORDEM.map((k) => `<li${k === r ? ' class="on" aria-current="true"' : ''}>${esc(E.PERFIS[k].nome)}</li>`).join('')}</ul>`;
+  if (!pf) return pfDet('Perfil de investidor', `${cartao('cifrao', `<h2 class="vz">Qual investidor é você?</h2><p>Perguntas rápidas sobre como você lida com risco e com o tempo. Leva uns 2 minutos.</p>${tres}<button type="button" class="go" data-act="refazer-perfil">Começar o teste</button>`)}
+    ${pfG('O que muda com o resultado', [pfLi('', PF_IC.pizza, 'Uma carteira do seu jeito', 'O assessor monta a carteira pelo seu perfil'), pfLi('', PF_IC.escudo, 'Alerta quando fugir dele', 'O app compara a sua carteira com o perfil'), pfLi('', PF_IC.calendario, 'Refaça quando a vida mudar', 'Casamento, filhos, aposentadoria')])}`);
+  let rf = 0; let tot = 0;
+  try { const { K } = cartAnalise(); (K.classes || []).forEach((c) => { tot += c.valor || 0; if (basEhRf(c)) rf += c.valor || 0; }); } catch (e) { tot = 0; }
+  const hoje = tot > 0 ? Math.round((rf / tot) * 100) : null; const alvo = pf.alvo.rendaFixa; const dif = hoje == null ? 0 : hoje - alvo;
+  const frase = hoje == null ? 'Quando você registrar os seus investimentos, mostramos aqui como a sua carteira se compara ao seu perfil.'
+    : Math.abs(dif) < 10 ? 'Sua carteira está alinhada com o seu perfil.' : dif > 0 ? 'Sua carteira está mais conservadora do que o seu perfil.' : 'Sua carteira arrisca mais do que o seu perfil.';
+  const v = hoje == null ? alvo : hoje;
+  const compara = `<section class="pp-g"><h2 class="pp-gh">Sua carteira e o seu perfil</h2><div class="card pp-inv-c"><p>${frase}</p>
+      <div class="bt" role="img" aria-label="Renda fixa: ${v}%. Seu perfil: ${alvo}%."><i style="width:${v}%"></i>${hoje == null ? '' : `<u style="left:${alvo}%"></u>`}</div>
+      <div class="lg"><span><small>Renda fixa</small><b>${v}%</b></span>${hoje == null ? '' : `<span class="al"><small>Seu perfil</small><b>${alvo}%</b></span>`}<span><small>Renda variável</small><b>${100 - v}%</b></span></div></div></section>`;
+  return pfDet('Perfil de investidor', `${cartao(PF_INV_CIF[r] || 'cifrao', `<small class="rt">Seu perfil</small><h2>${esc(pf.nome)}</h2>${tres}<p>${esc(pf.desc)}</p>`)}
+    ${compara}
+    ${pfG('Mudou de momento de vida?', [pfLi('data-act="refazer-perfil"', PF_IC.calendario, 'Refazer o teste', 'Leva uns 2 minutos'), pfLi(basIr('contato'), PF_IC.pessoa, `Falar com o ${esc(primeiroNome())}`, 'Tire a dúvida antes de mudar a carteira')])}`);
 }
 function basTelaPlanejamentoPf() {
   const st = S.plan.settings; const C = S.C; const m = basJan().ate; const MS = esc(MES_LONGO[m].toLowerCase());

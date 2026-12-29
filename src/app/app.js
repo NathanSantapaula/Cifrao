@@ -1711,27 +1711,6 @@ const I_CAM = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path
 // perfil de investidor: a régua dos três perfis com o seu marcado, a sua carteira de hoje contra a referência do perfil e refazer o teste
 const BAS_PF_ORDEM = ['conservador', 'moderado', 'agressivo'];
 const basEhRf = (a) => /fixa|tesouro|cdb|lci|lca|reserva|caixa|poupan|debent|\bcri\b|\bcra\b|pos.?fixad|prefixad|ipca/.test(basSemAcento(`${a.tipo || ''} ${a.classe || ''}`));
-function basTelaPerfilInv() {
-  const r = S.profile.perfilInvestidor && S.profile.perfilInvestidor.resultado; const pf = r && E.PERFIS[r];
-  if (!pf) return basDet('Perfil de investidor', `<div class="card bas-pi-vz"><span class="bas-pi-ic" aria-hidden="true">${I.inv}</span><b>Descubra o seu perfil</b><p>Perguntas rápidas sobre como você lida com risco. O resultado ajuda o assessor a montar uma carteira do seu jeito.</p><button type="button" class="btn primary lg bas-cta" data-act="refazer-perfil">Fazer o teste</button></div>`).replace(olhoHtml(), '');
-  const ix = BAS_PF_ORDEM.indexOf(r);
-  let rf = 0; let tot = 0;
-  try { const { K } = cartAnalise(); (K.classes || []).forEach((c) => { tot += c.valor || 0; if (basEhRf(c)) rf += c.valor || 0; }); } catch (e) { tot = 0; }
-  const hoje = tot > 0 ? Math.round((rf / tot) * 100) : null; const dif = hoje == null ? 0 : hoje - pf.alvo.rendaFixa;
-  const barra = (v) => `<span class="bas-pi-b"><i style="width:${v}%"></i></span>`;
-  const leitura = hoje == null ? 'Quando você registrar os seus investimentos, mostramos aqui como a sua carteira se compara ao seu perfil.'
-    : Math.abs(dif) < 10 ? 'Sua carteira está alinhada com o seu perfil.'
-    : dif > 0 ? `Sua carteira está mais conservadora do que o seu perfil: ${hoje}% em renda fixa. Vale conversar com o assessor.`
-    : `Sua carteira tem mais renda variável do que o seu perfil sugere: ${100 - hoje}%. Vale conversar com o assessor.`;
-  return basDet('Perfil de investidor', `<div class="bas-pi-hero"><small>Seu perfil</small><b>${esc(pf.nome)}</b>
-      <div class="bas-pi-regua" role="img" aria-label="Perfil ${esc(pf.nome)}, ${ix + 1} de 3">${BAS_PF_ORDEM.map((k, n) => `<span class="${n <= ix ? 'on' : ''}${n === ix ? ' eu' : ''}"><i></i><em>${esc(E.PERFIS[k].nome)}</em></span>`).join('')}</div>
-      <p>${esc(pf.desc)}</p></div>
-    <h2 class="bas-dp-g">Sua carteira e o seu perfil</h2>
-    <div class="card bas-dp-c bas-pi-cmp"><div class="bas-pi-l"><span>Referência do perfil</span><b>${pf.alvo.rendaFixa}% renda fixa</b></div>${barra(pf.alvo.rendaFixa)}
-      ${hoje == null ? '' : `<div class="bas-pi-l"><span>Sua carteira hoje</span><b>${hoje}% renda fixa</b></div>${barra(hoje)}`}
-      <p class="bas-pi-txt${hoje != null && Math.abs(dif) < 10 ? ' ok' : ''}">${leitura}</p></div>
-    <button type="button" class="btn lg bas-cta bas-pi-ref" data-act="refazer-perfil">Refazer o teste</button><p class="bas-dp-nota bas-pi-nota">Mudou de momento de vida? Refaça: leva uns 2 minutos.</p>`).replace(olhoHtml(), '');
-}
 // Dados pessoais: foto, dados, contato, perfil de investidor (com refazer o teste) e a conta
 function basTelaPerfil() {
   const p = S.profile; const cloud = Store.mode === 'cloud';
@@ -3894,7 +3873,7 @@ function basPlanoCard() {
 }
 
 const BAS_TELAS = { semana: (o) => basTelaSemana(o), importar: basTelaImportar, contas: () => basTelaContas(), gasto: basTelaGasto, conta: basTelaConta, 'conta-f': basTelaContaF, entrada: basTelaEntrada, aporte: basTelaAporte, meta: basTelaMeta,
-  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, 'perfil-inv': basTelaPerfilInv, cartao: basTelaCartao, retro: (o) => basTelaRetro(o), conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, familia: () => basTelaFamilia(), 'familia-pessoa': (o) => basTelaFamiliaPessoa(o), 'familia-juntar': (o) => basTelaFamiliaJuntar(o), privacidade: () => basDet('Privacidade e termos', politicaHtml(CFG, 'privacidade', politicaAcoes())), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
+  objetivos: basTelaSonhos, /* objetivos e sonhos são a mesma coisa: sempre a tela nova */ objetivo: basTelaObjetivo, 'sonho-novo': basTelaSonhoNovo, voz: basTelaVoz, categoria: basTelaCategoria, perfil: basTelaPerfil, config: basTelaConfig, 'config-ap': basTelaConfigAp, 'config-barra': basTelaConfigBarra, 'config-cif': basTelaSeuCif, 'config-not': basTelaConfigNot, 'config-priv': basTelaConfigPriv, 'config-seg': basTelaConfigSeg, contato: basTelaContato, ano: basTelaAno, 'ano-hist': basTelaAnoHist, ia: basTelaIa, saude: basTelaSaude, periodo: basTelaPeriodo, entradas: basTelaEntradas, sonhos: basTelaSonhos, 'sonho-det': basTelaSonhoDet, 'sonho-ed': basTelaSonhoEd, cartoes: basTelaCartoes, 'avisos-tela': basTelaAvisosNova, 'ia-hist': basTelaIaHist, 'gasto-ver': basTelaGastoVer, 'cartao-novo': basTelaCartaoNovo, cartao: basTelaCartao, retro: (o) => basTelaRetro(o), conquista: basTelaConquista, sequencia: basTelaSequencia, constelacao: basTelaConstelacao, 'cartao-estilo': basTelaCartaoEstilo, historico: basTelaHistorico, raiox: basTelaRaioX, resumo: basTelaResumo, limite: basTelaLimite, avisos: basTelaAvisos, simular: basTelaSimular, alvos: basTelaAlvos, ativo: basTelaAtivo, 'ativo-ed': basTelaAtivoEd, aportar: basTelaOndeInvestir, proventos: basTelaProventos, provento: basTelaProvento, carteira: basTelaCarteira, planejamento: basTelaPlanejamento, familia: () => basTelaFamilia(), 'familia-pessoa': (o) => basTelaFamiliaPessoa(o), 'familia-juntar': (o) => basTelaFamiliaJuntar(o), privacidade: () => basDet('Privacidade e termos', politicaHtml(CFG, 'privacidade', politicaAcoes())), excluir: basTelaExcluir, ponto: basTelaPonto, clientes: basTelaClientes, assessoria: basTelaAssessoria, 'ass-chat': basTelaAssChat };
 
 /* ================= gravação (no mesmo formato do Completo) ================= */
 function basErro(f, msg) { const e = f.querySelector('.bas-err'); e.textContent = msg; e.hidden = false; return false; }
