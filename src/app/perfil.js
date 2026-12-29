@@ -130,8 +130,8 @@ function basTelaConexoesPf() {
   const ativos = (its.length ? 1 : 0) + (usos ? 1 : 0) + (cap ? 1 : 0);
   const ic = (BAS_ICONES.find((x) => x.id === (S.basIcone || '')) || BAS_ICONES[0]);
   const orb = ['agenda', 'drive', 'planilhas', 'chatgpt', 'claude', 'docs'];
-  const hero = `<div class="pp-cx-hero" aria-hidden="true"><span class="pp-cx-aro a1"></span><span class="pp-cx-aro a2"></span>
-    <img class="pp-cx-app" src="${esc(ic.img)}" alt="">${orb.map((k, n) => `<i class="pp-cx-o o${n}">${cxLogo(k)}</i>`).join('')}</div>
+  const hero = `<div class="pp-cx-hero" aria-hidden="true"><span class="pp-cx-pulso"></span><span class="pp-cx-aro a2"></span>
+    <span class="pp-cx-app">${cxLados()}<span class="cxv-f"></span><span class="cxv-c"><img src="${esc(ic.img)}" alt=""></span></span>${orb.map((k) => `<i class="pp-cx-o" data-id="${k}">${cxVidro(k)}</i>`).join('')}</div>
     <div class="pp-cx-tt"><b>${ativos ? `${ativos} de 3 conexões ativas` : 'Nada conectado ainda'}</b><small>O que o ${esc(CFG.marca || 'Cifrão')} busca sozinho para você</small></div>`;
   const pill = (on, t) => `<span class="pp-cx-st${on ? ' on' : ''}">${t}</span>`;
   const card = (attrs, icone, nome, st, desc, pe) => `<button type="button" class="card pp-cx" ${attrs}><span class="pp-cx-h"><span class="pp-ic" aria-hidden="true">${icone}</span><b>${nome}</b>${st}${PF_CHEV}</span><small>${desc}</small>${pe ? `<span class="pp-cx-pe">${pe}</span>` : ''}</button>`;
@@ -528,7 +528,7 @@ function idpLigar() {
 }
 function pfSync() {
   try { const cod = sessionStorage.getItem('fp:ind'); if (cod && S.profile && S.user) { sessionStorage.removeItem('fp:ind'); if (!S.profile.indicadoPor && cod !== pfCodigo()) { S.profile.indicadoPor = { codigo: cod, em: new Date().toISOString() }; touch('profile'); } } } catch (e) { /* ignora */ }
-  pfTravaSync(); ajuLigar(); idpLigar(); moBusca(); { const c = document.querySelector('.ac-cena'); if (!c) S.acessos = null; else if (!S.acessos) acLe(); }
+  pfTravaSync(); cxDedoLiga(); ajuLigar(); idpLigar(); moBusca(); { const c = document.querySelector('.ac-cena'); if (!c) S.acessos = null; else if (!S.acessos) acLe(); }
 }
 
 /* Moeda do app: a lista com busca e, ao tocar, a folha que pergunta se converte o que já existe ou só muda o símbolo */

@@ -169,7 +169,7 @@ function travaPares() { const d = [...'0123456789']; for (let i = d.length - 1; 
 function travaTecladoHtml(tipo) {
   const bts = tipo === 'pares' ? travaPares().map((p) => `<button type="button" class="cif-tc-k par" data-par="${p.join('')}" aria-label="${p[0]} ou ${p[1]}">${p[0]}<i>ou</i>${p[1]}</button>`)
     : [...'123456789'].map((d) => `<button type="button" class="cif-tc-k" data-par="${d}">${d}</button>`).concat('<span></span>', '<button type="button" class="cif-tc-k" data-par="0">0</button>');
-  return `<div class="cif-tc-pts" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cif-tc ${tipo}">${bts.join('')}<button type="button" class="cif-tc-k apaga" data-apaga aria-label="Apagar">${icn('apagar')}</button></div>`;
+  return `<div class="cif-tc-pts" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div class="cif-tc ${tipo}">${bts.join('')}<button type="button" class="cif-tc-k apaga" data-apaga aria-label="Apagar"><svg viewBox="0 0 28 24" aria-hidden="true"><path style="fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round" d="M10 4h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H10a3 3 0 0 1-2.2-1L3 13.300a2 2 0 0 1 0-2.600L7.800 5A3 3 0 0 1 10 4zM13 9l6 6M19 9l-6 6"/></svg></button></div>`;
 }
 // liga o teclado: chama fim(lista de pares) com 4 toques; o Cifrão olha para o botão tocado
 function travaTecladoLigar(w, fim, olhar) {
@@ -222,7 +222,7 @@ function nativoTrava(volta) { // volta(ok): quem saiu com a conta guardada e est
       let e = {}; try { e = JSON.parse(localStorage.getItem('fp:travaErros') || '{}'); } catch (x) { /* ok */ } e.n = (e.n || 0) + 1; if (e.n >= TRAVA_ERROS) { e.n = 0; e.ate = Date.now() + 30000; }
       try { localStorage.setItem('fp:travaErros', JSON.stringify(e)); } catch (x) { /* ok */ }
       nervoso(e.ate > Date.now() ? '' : `Confira os números e tente de novo.${TRAVA_ERROS - e.n <= 2 ? ` Restam ${TRAVA_ERROS - e.n} tentativas.` : ''}`); w._tcLimpa(); espera();
-    }, () => { ex('esconde'); }); // o Cifrão tapa os olhos para não ver a senha
+    }, () => { ex('nao-olha'); }); // o Cifrão tapa os olhos para não ver a senha
     w.querySelector('[data-esqueci]').addEventListener('click', esqueceu); // esqueceu: no celular, a digital ou a senha do celular; no site, sair e entrar de novo
     espera();
   }

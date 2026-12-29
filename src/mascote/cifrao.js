@@ -441,6 +441,7 @@ const HUMOR = {
     fr(1100, { y: .35 }), fr(1350, { y: -.05, scaleY: 1.1, scaleX: .92, marcas: 1, ...SORRI }), fr(1550, { y: .02, scaleX: 1.08, scaleY: .9 }), fr(1800)],
   pirueta: [fr(0), fr(200, { y: .03, scaleX: 1.1, scaleY: .86 }), fr(400, { y: -.14, yaw: Math.PI, scaleY: 1.06 }), fr(700, { y: -.16, yaw: Math.PI * 3 }), fr(950, { y: -.05, yaw: Math.PI * 4, scaleY: 1.04 }),
     fr(1100, { y: .025, yaw: Math.PI * 4, scaleX: 1.1, scaleY: .86 }), fr(1350, { yaw: Math.PI * 4, ...SORRI, brilho: .6 }), fr(1600, { yaw: Math.PI * 4 })],
+  'nao-olha': [fr(0), fr(160, { rotate: -7, x: -.02, ...FECHA }), fr(1150, { rotate: -8, x: -.03, ...FECHA }), fr(1420, { rotate: 1 }), fr(1600)], // senha na tela: vira o rosto de olhos fechados, sem encolher
   esconde: [fr(0), fr(250, { scaleX: .7, scaleY: .6, y: .2, ...FECHA }), fr(800, { scaleX: .7, scaleY: .6, y: .22, ...FECHA }), fr(1000, { scaleX: .8, scaleY: .75, y: .15, gazeX: -.04, eyeScaleX: 1.2 }),
     fr(1300, { scaleX: .8, scaleY: .75, y: .15, gazeX: .04 }), fr(1550, { y: -.05, scaleY: 1.08, scaleX: .94, ...ARREGALA, marcas: 1 }), fr(1800, SORRI), fr(2100)],
   risada: [fr(0), ...rep(10, 120, 110, (i) => ({ ...RISO, y: i % 2 ? -.03 : .01, rotation: (i % 2 ? .1 : -.1) * (1 - i / 14), scaleX: i % 2 ? .95 : 1.07, scaleY: i % 2 ? 1.06 : .93 })),

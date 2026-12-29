@@ -17,6 +17,9 @@ const CX_APPS = [
 const CX_POS = ['claude', 'chatgpt', 'drive', 'planilhas', 'agenda', 'docs']; // lugar de cada logo no topo (t0 maior e nítido)
 const cxSvg = (d) => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`; // ícone da linha Conexões em Configurações (app.js)
 const cxLogo = (k) => `<img src="assets/img/apps/${k}.svg" alt="" draggable="false">`;
+// a placa de vidro com espessura da tela de entrar (.bvm-ic): lados atrás, a frente e o logo em relevo, solto do vidro
+const cxLados = () => [4, 3, 2, 1].map((z) => `<span class="cxv-l" style="--z:${z}"></span>`).join('');
+const cxVidro = (k) => `${cxLados()}<span class="cxv-f"></span>${['sb', 'md', 'tp'].map((c) => `<span class="cxv-i ${c}">${cxLogo(k)}</span>`).join('')}`;
 const cxQuero = () => (S.profile.conexoesQuero = S.profile.conexoesQuero || {});
 const cxUsos = () => (S.profile.conexoes = S.profile.conexoes || {});
 const cxApp = (id) => CX_APPS.find((a) => a[0] === id);
@@ -42,9 +45,9 @@ function cxPe(id) {
 }
 function basTelaConexoes() {
   const sel = S.cxSel || '';
-  const tiles = CX_POS.map((k, i) => `<i class="cx-tl t${i}${k === sel ? ' on' : ''}" data-id="${k}" style="--d:${i * 70}ms">${cxLogo(k)}</i>`).join('');
+  const tiles = CX_POS.map((k, i) => `<i class="cx-tl t${i}${k === sel ? ' on' : ''}" data-id="${k}" style="--d:${i * 70}ms">${cxVidro(k)}</i>`).join('');
   return basDet('', `<div class="cx">
-    <div class="cx-hero${sel ? ' sel' : ''}" aria-hidden="true"><span class="cx-aura"></span>${tiles}<span class="cx-elo"><i></i><i></i><i></i></span><i class="cx-tl cif"><img src="assets/img/icon-512.png" alt="" draggable="false"><span class="cx-bri"></span></i></div>
+    <div class="cx-hero${sel ? ' sel' : ''}" aria-hidden="true"><span class="cx-aura"></span>${tiles}<span class="cx-elo"><i></i><i></i><i></i></span><i class="cx-tl cif">${cxLados()}<span class="cxv-f"></span><span class="cxv-c"><img src="assets/img/icon-512.png" alt="" draggable="false"><span class="cx-bri"></span></span></i></div>
     <div class="cx-pe">${cxPe(sel)}</div></div>`);
 }
 BAS_TELAS.conexoes = basTelaConexoes; BAS_SEM_OLHO.push('conexoes');
@@ -141,3 +144,80 @@ document.addEventListener('click', (e) => {
     toast(on ? `Anotado. Avisamos quando ${cxApp(id)[1]} chegar.` : 'Pedido retirado.');
   }
 }, true);
+
+/* ---------- os ícones do topo respondem ao dedo (pfSync liga depois de cada desenho) ---------- */
+const cxCalmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const cxMola = (o, n, alvo, k, c, dt) => { const v = 'v' + n; o[v] = (o[v] || 0) + ((alvo - o[n]) * k - (o[v] || 0) * c) * dt; o[n] += o[v] * dt; };
+function cxDedoLiga() {
+  const a = document.querySelector('.cx-hero:not([data-dedo])'); if (a) { a.dataset.dedo = '1'; cxDedo(a); }
+  const b = document.querySelector('.pp-cx-hero:not([data-dedo])'); if (b) { b.dataset.dedo = '1'; cxOrbita(b); }
+}
+// Outras contas: cada ícone se pega, se arrasta e volta com mola; os vizinhos abrem espaço, e o dedo no vazio inclina todos conforme a distância
+function cxDedo(h) {
+  const P = [...h.querySelectorAll('.cx-tl')].map((el, i) => ({ el, cif: el.classList.contains('cif'), f: el.classList.contains('cif') ? 1 : 0.95 - i * 0.12, x: 0, y: 0, g: 0, s: 1 }));
+  const tela = h.closest('.bas-tela') || h; let peg = null, ult = null, dedo = null, viva = false, ta = 0;
+  const ponto = (e) => { const r = h.getBoundingClientRect(), k = r.width / h.offsetWidth || 1; return { x: (e.clientX - r.left) / k, y: (e.clientY - r.top) / k }; };
+  const meio = (p) => ({ x: p.el.offsetLeft + p.el.offsetWidth / 2, y: p.el.offsetTop + p.el.offsetHeight / 2 });
+  const raio = (p) => p.el.offsetWidth * 0.57, calmo = cxCalmo();
+  const quadro = (t) => {
+    if (!h.isConnected) return; const dt = Math.min(0.032, (t - (ta || t)) / 1000) || 0.016; ta = t; let soma = 0;
+    const u = peg || ult, uc = u && Math.hypot(u.x, u.y) > 6 ? meio(u) : null;
+    P.forEach((p, i) => {
+      if (p === peg) { if (!p.cif) { const cf = P.find((o) => o.cif), c = meio(cf), m = meio(p), dx = m.x + p.tx - c.x - cf.x, dy = m.y + p.ty - c.y - cf.y, d = Math.hypot(dx, dy) || 1, falta = raio(p) * 1.12 + raio(cf) - d; if (falta > 0) { p.tx += dx / d * falta; p.ty += dy / d * falta; } } // ninguém passa por cima dele: o ícone escorrega em volta
+        const dx = p.tx - p.x, dy = p.ty - p.y, k = Math.min(1, dt * 26); p.vx = dx * k / dt; p.vy = dy * k / dt; p.x += dx * k; p.y += dy * k; }
+      else {
+        let ax = 0, ay = 0;
+        if (dedo && !cxCalmo()) { ax = Math.max(-1, Math.min(1, (dedo.x - h.offsetWidth / 2) / 180)) * 20 * p.f; ay = Math.max(-1, Math.min(1, (dedo.y - h.offsetHeight / 2) / 180)) * 16 * p.f; }
+        if (uc && p !== u) { const m = meio(p), dx = m.x - uc.x - u.x, dy = m.y - uc.y - u.y, d = Math.hypot(dx, dy) || 1, falta = raio(p) + raio(u) + 4 - d; if (falta > 0) { ax += dx / d * falta; ay += dy / d * falta; } }
+        cxMola(p, 'x', ax, 130, 11, dt); cxMola(p, 'y', ay, 130, 11, dt);
+      }
+      cxMola(p, 'g', Math.max(-16, Math.min(16, (p.vx || 0) * 0.018)), 150, 13, dt); cxMola(p, 's', p === peg ? 1.12 : 1, 260, 15, dt);
+      soma += Math.abs(p.x) + Math.abs(p.y) + Math.abs(p.vx || 0) + Math.abs(p.vy || 0) + Math.abs(p.g) + Math.abs(p.s - 1) * 50 + Math.abs(p.vs || 0);
+      const r = p.r || 0; p.el.style.transform = `rotate(${-r}deg) translate(${p.x.toFixed(1)}px, ${p.y.toFixed(1)}px) rotate(${(r + p.g).toFixed(2)}deg) perspective(440px) rotateX(${((calmo ? 8 : Math.cos(t * 0.0008 + i * 1.7) * 11) - p.y * 0.22).toFixed(1)}deg) rotateY(${((calmo ? -10 : Math.sin(t * 0.001 + i * 1.3) * 15) + p.x * 0.22).toFixed(1)}deg) scale(${p.s.toFixed(3)})`; // a inclinação fixa vem antes no CSS: desfaz e refaz, senão o ícone foge do dedo
+    });
+    if (!calmo || peg || dedo || soma > 1) requestAnimationFrame(quadro); else { viva = false; ta = 0; }
+  };
+  const anda = () => { if (viva) return; viva = true; ta = 0; requestAnimationFrame(quadro); }; const gira = () => P.forEach((p) => { p.r = parseFloat(getComputedStyle(p.el).rotate) || 0; }); gira(); anda();
+  let ini = null;
+  tela.addEventListener('pointerdown', (e) => {
+    if (!h.isConnected) return; const t = e.target.closest && e.target.closest('.cx-tl'); const p = t && P.find((x) => x.el === t);
+    if (p) { const q = ponto(e); gira(); peg = ult = p; ini = { q, x: p.x, y: p.y, t: Date.now(), id: e.pointerId }; p.tx = p.x; p.ty = p.y; p.el.classList.add('pega'); try { t.setPointerCapture(e.pointerId); } catch (x) { /* toque sintético */ } basVibraSeguro(6); } else dedo = ponto(e);
+    anda();
+  });
+  tela.addEventListener('pointermove', (e) => {
+    if (peg) { if (e.pointerId !== ini.id) return; const q = ponto(e), dx = q.x - ini.q.x + ini.x, dy = q.y - ini.q.y + ini.y, d = Math.hypot(dx, dy) || 1, k = 190 * Math.tanh(d / 190) / d; peg.tx = dx * k; peg.ty = dy * k; ini.andou = Math.max(ini.andou || 0, Math.hypot(q.x - ini.q.x, q.y - ini.q.y)); return; }
+    if (dedo || e.pointerType === 'mouse') { dedo = ponto(e); anda(); }
+  });
+  const solta = (e) => {
+    if (e.type === 'pointerleave' && peg) return; const p = peg; dedo = null; if (!p) return; if (e.pointerId !== ini.id) return; p.el.classList.remove('pega'); peg = null;
+    if (e.type !== 'pointerup' || (ini.andou || 0) > 8 || Date.now() - ini.t > 450) return;
+    if (!p.cif) { if (!h.classList.contains('sel')) cxIr(p.el.dataset.id); else p.vs = -5; return; } // tocar num ícone escolhe o app, como na grade
+    p.vs = -4; basVibraSeguro(10); const c = meio(p); P.forEach((o) => { if (o === p) return; const m = meio(o), d = Math.hypot(m.x - c.x, m.y - c.y) || 1; o.vx = (o.vx || 0) + (m.x - c.x) / d * 460; o.vy = (o.vy || 0) + (m.y - c.y) / d * 460; }); // tocar no Cifrão empurra todos para fora
+  };
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach((n) => tela.addEventListener(n, solta));
+}
+// Conexões: os apps saem de trás do Cifrão e giram devagar; arrastar gira a roda com o dedo e ela continua no embalo
+function cxOrbita(h) {
+  const O = [...h.querySelectorAll('.pp-cx-o')], app = h.querySelector('.pp-cx-app'), calmo = cxCalmo(), n = O.length;
+  const o = { a: -2.6, v: calmo ? 0 : 1.6, r: calmo ? 1 : 1.24, x: 0, y: 0, s: 1 }; let base = calmo ? 0 : 0.14, g = null, dedo = null, ta = 0, passo = 0;
+  const A = () => Math.min(122, h.offsetWidth / 2 - 26), B = 82;
+  const ponto = (e) => { const r = h.getBoundingClientRect(); return { x: e.clientX - r.left - r.width / 2, y: e.clientY - r.top - r.height / 2 }; };
+  const ang = (q) => Math.atan2(q.y / B, q.x / A());
+  const quadro = (t) => {
+    if (!h.isConnected) return; const dt = Math.min(0.032, (t - (ta || t)) / 1000) || 0.016; ta = t; const a = A();
+    if (!g) { o.v += (base - o.v) * Math.min(1, dt * 1.5); o.a += o.v * dt; }
+    cxMola(o, 'r', 1, 70, 9, dt); cxMola(o, 'x', dedo ? Math.max(-12, Math.min(12, dedo.x * 0.12)) : 0, 120, 11, dt); cxMola(o, 'y', dedo ? Math.max(-5, Math.min(5, dedo.y * 0.12)) : 0, 120, 11, dt); cxMola(o, 's', g ? 0.94 : 1, 240, 12, dt);
+    O.forEach((el, i) => { const k = o.a + i * Math.PI * 2 / n, s = Math.sin(k); el.style.transform = `translate(${(Math.cos(k) * a * o.r).toFixed(1)}px, ${(s * B * o.r).toFixed(1)}px) perspective(300px) rotateY(${(Math.cos(k) * 24).toFixed(1)}deg) rotateX(${(-s * 18).toFixed(1)}deg) scale(${(0.98 + s * 0.1).toFixed(3)})`; });
+    app.style.transform = `perspective(420px) translate(${o.x.toFixed(1)}px, ${o.y.toFixed(1)}px) rotateY(${(o.x * 1.6).toFixed(1)}deg) rotateX(${(-o.y * 1.6).toFixed(1)}deg) scale(${o.s.toFixed(3)})`;
+    if (!calmo || g || Math.abs(o.x) + Math.abs(o.y) + Math.abs(o.v) + Math.abs(o.s - 1) > 0.02) requestAnimationFrame(quadro); else ta = 0;
+  };
+  h.addEventListener('pointerdown', (e) => { const q = ponto(e); dedo = q; g = { a: ang(q), t: performance.now(), t0: Date.now(), q, el: e.target, id: e.pointerId, andou: 0 }; o.v = 0; try { h.setPointerCapture(e.pointerId); } catch (x) { /* toque sintético */ } if (calmo && !ta) requestAnimationFrame(quadro); });
+  h.addEventListener('pointermove', (e) => { if (!g || e.pointerId !== g.id) return; const q = ponto(e); dedo = q; g.andou = Math.max(g.andou, Math.hypot(q.x - g.q.x, q.y - g.q.y)); if (Math.hypot(q.x, q.y) < 26) { g.a = ang(q); return; } // em cima do centro o ângulo pula
+    const b = ang(q), d = Math.atan2(Math.sin(b - g.a), Math.cos(b - g.a)), t = performance.now(), dt = Math.max(0.008, (t - g.t) / 1000); g.a = b; g.t = t; o.a += d; o.v += (Math.max(-9, Math.min(9, d / dt)) - o.v) * 0.4;
+    const k = Math.round(o.a / (Math.PI * 2 / n)); if (k !== passo) { passo = k; basVibraSeguro(4); } });
+  const solta = (e) => { if (!g || e.pointerId !== g.id) return; const G = g; g = null; dedo = null; if (performance.now() - G.t > 90) o.v = 0; if (Math.abs(o.v) > 0.3 && !calmo) base = 0.14 * Math.sign(o.v); // segue para o lado em que foi empurrada
+    if (e.type !== 'pointerup' || G.andou > 8 || Date.now() - G.t0 > 450) return;
+    const el = G.el.closest('.pp-cx-o'); if (el) { S.cxSel = el.dataset.id; basAbrir('conexoes'); return; } // tocar num app abre a conexão dele
+    if (G.el.closest('.pp-cx-app') && !calmo) { o.vr = 2.4; o.v += 3 * Math.sign(base); o.vs = -3; basVibraSeguro(10); const p = h.querySelector('.pp-cx-pulso'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = ''; } };
+  h.addEventListener('pointerup', solta); h.addEventListener('pointercancel', solta); requestAnimationFrame(quadro);
+}
