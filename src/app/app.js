@@ -1208,7 +1208,10 @@ function basIaxLigar() {
   const log = tela.querySelector('.bas-iax-log'); let rol = 0;
   if (log) log.addEventListener('scroll', () => { const agora = Date.now(); acorda(); if (agora - rol < 300) return; rol = agora; const r = log.getBoundingClientRect(); basCifOlha({ left: r.left + r.width / 2, top: r.top + r.height * .6, width: 0, height: 0 }, .4); }, { passive: true });
 }
+// o topo que respira (.bas-vivo em app.css). --vt acerta o relógio: a tela é refeita a cada toque e o fôlego segue de onde estava
+function basVivoLigar() { document.querySelectorAll('.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite').forEach((el) => { if (!el.querySelector(':scope > .bas-vivo')) el.insertAdjacentHTML('beforeend', `<span class="bas-vivo" aria-hidden="true" style="--vt: ${-Math.round(performance.now())}ms"><i></i><i></i><i></i><i></i><i></i></span>`); }); }
 function basDesenhar() {
+  basVivoLigar();
   basSelBarraSync();
   const st = document.getElementById('bas-o3');
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }

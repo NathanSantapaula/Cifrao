@@ -3819,15 +3819,10 @@ body[data-ui="basico"] .neg { color: #FFB3A8 !important; } /* só no App: solta,
 .bas-fr br + .bas-fr-b { animation-delay: -1.6s; } .bas-fr-b:last-child { animation-delay: -3.2s; }
 .bas-fr-b img { width: .74em; height: .74em; filter: drop-shadow(0 4px 6px rgba(0, 0, 40, .35)); }
 @keyframes bas-fr-boia { 50% { transform: translateY(-4px) rotate(-2deg); } }
-/* todo fundo azul respira: uma luz forte acende e apaga devagar (Início e todas as telas de topo azul) */
 .bas-gt-bg { isolation: isolate; }
-:is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-  background: linear-gradient(180deg, var(--bas-luz-1, #9DBEFF) 0%, var(--bas-tom-1, #6585FF) 28%, var(--bas-tom-1, #3550FF) 52%, color-mix(in srgb, var(--bas-tom-2, rgb(30, 55, 230)) 55%, transparent) 76%, transparent 100%); animation: bas-fundo-luz 6s ease-in-out infinite; }
-/* o azul inteiro clareia e volta, mais forte em cima */
-@keyframes bas-fundo-luz { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
 .bas-addw { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 24px auto 8px; padding: 11px 20px; border: 0; border-radius: 999px; background: color-mix(in srgb, var(--ink) 10%, transparent); color: var(--ink); font: inherit; font-size: 15px; font-weight: 600; }
 .bas-addw svg { width: 18px; height: 18px; } .bas-addw:active { transform: scale(.97); }
-@media (prefers-reduced-motion: reduce) { .bas-fr-b, :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-fr-b { animation: none; } }
 /* Início: o topo azul fica parado atrás e a folha dos widgets desliza por cima, escondendo a frase; puxar a folha para baixo mostra de novo */
 .bas[data-aba="inicio"] .bas-noite { position: sticky; top: 0; z-index: 0; }
 /* alça da folha do Início: tocar ou puxar abre e fecha a frase */
@@ -3936,10 +3931,6 @@ body:is([data-ui="basico"], [data-ui="completo"]) { --bas-tom-1: #3b6cff; --bas-
 :root[data-topo="pink"] body:is([data-ui="basico"], [data-ui="completo"]), .bas-tabs button[data-cor="pink"] { --bas-tom-1: #F23D8E; --bas-tom-2: #B80F5C; --accent: #FF6FAE; --accent-2: #E0157A; --c2: #E0157A; --bas-azul: #F23D8E; --bas-ciano: #FFC0DD; --bas-marca: #D81B72; --bas-azul-1: #E0187A; --bas-azul-2: #A00C52; --bas-azul-3: #22020F; --bas-luz-1: #F0559B; --bas-luz-2: #E0187A; --bas-luz-3: #4A0626; }
 :root[data-topo="oceano"] body:is([data-ui="basico"], [data-ui="completo"]), .bas-tabs button[data-cor="oceano"] { --bas-tom-1: #22B0F0; --bas-tom-2: #0A6A96; --accent: #38BDF8; --accent-2: #0284C7; --c2: #0284C7; --bas-azul: #1AA3D9; --bas-ciano: #9BE3FF; --bas-marca: #0B83B8; --bas-azul-1: #0B9BE0; --bas-azul-2: #0565A8; --bas-azul-3: #021821; --bas-luz-1: #0B9BE0; --bas-luz-2: #0E7FB0; --bas-luz-3: #06364B; }
 html[data-topo="tema"] body:is([data-ui="basico"], [data-ui="completo"]) { --bas-luz-1: var(--bas-azul-1); --bas-luz-2: var(--bas-azul-2); --bas-luz-3: var(--bas-azul-3); }
-/* respiração: a cor inteira (de cima a baixo) clareia e muda de tom junto, e volta; só opacity, leve no iPhone */
-:is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { background: linear-gradient(180deg, var(--bas-luz-1) 0%, var(--bas-luz-2) 42%, var(--bas-luz-3) 100%); animation: bas-cor-respira 7s ease-in-out infinite; }
-@keyframes bas-cor-respira { 0%, 100% { opacity: 0; } 50% { opacity: .72; } }
-html[data-topo="tema"] :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { animation: none; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { animation: none; opacity: 0; } }
 /* Aparência: bolinhas das cores (a padrão e a de cada aba) */
 .bas-ap-cores { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -4016,15 +4007,31 @@ html[data-vt="tema"]::view-transition-new(root) { animation: bas-tema-abre 700ms
 @keyframes bas-tema-abre { from { clip-path: circle(0 at var(--vt-x, 80%) var(--vt-y, 20%)); } to { clip-path: circle(150vmax at var(--vt-x, 80%) var(--vt-y, 20%)); } }
 @media (prefers-reduced-motion: reduce) { .bas-cf-ceu::before, .bas-cf-ceu i { transition: none; } .bas-cf-ceu.noite :is(.e1, .e3) { animation: none; } }
 
-/* ===== Respiração 2.0: em todas as cores, duas camadas só de opacity em ritmos diferentes: a cor inteira clareia (luz) e o tom desliza (brilho nos cantos) ===== */
-:is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::after { background: radial-gradient(110% 70% at 85% 0%, color-mix(in srgb, var(--bas-luz-1) 80%, #fff) 0%, transparent 62%), linear-gradient(180deg, var(--bas-luz-1) 0%, var(--bas-luz-2) 45%, var(--bas-luz-3) 100%); animation: bas-cor-respira 8s ease-in-out infinite; }
-@keyframes bas-cor-respira { 0%, 100% { opacity: 0; } 50% { opacity: .78; } }
-:is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::before { content: ""; display: block; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
-  background: radial-gradient(120% 80% at 0% 100%, color-mix(in srgb, var(--bas-luz-2) 75%, var(--bas-tom-2, #1428f5)) 0%, transparent 65%), radial-gradient(80% 60% at 100% 35%, color-mix(in srgb, var(--bas-luz-1) 60%, transparent) 0%, transparent 70%);
-  animation: bas-cor-tom 13s ease-in-out 2s infinite; }
-@keyframes bas-cor-tom { 0%, 100% { opacity: 0; } 45% { opacity: .6; } }
-html[data-topo="tema"] :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::before { animation: none; opacity: 0; }
-@media (prefers-reduced-motion: reduce) { :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite)::before { animation: none; opacity: 0; } }
+/* ===== O topo respira (29/12/2026): cinco massas de cor do próprio tema, nunca branco. O ar entra por trás do Cifrão, enche o
+   corpo, sobe até a frase e solta devagar, enquanto o escuro desce e volta. Três fôlegos diferentes por ciclo e uma deriva
+   lenta em outro ritmo: nunca repete igual. Só scale, translate e opacity. Posto por basVivoLigar (app.js) ===== */
+.bas-vivo { --vv-a: var(--bas-tom-1); --vv-b: var(--bas-azul-1); --vv-c: var(--bas-tom-2); --vv-f: var(--bas-azul-3); position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; contain: strict; }
+:root:is(:not([data-topo]), [data-topo=""], [data-topo="azul"]) .bas-vivo { --vv-a: #1F7BFF; --vv-b: #4A3DFF; --vv-c: #1530FF; }
+html[data-topo="tema"] .bas-vivo { --vv-a: var(--bas-azul-1); --vv-b: var(--bas-azul-1); --vv-c: var(--bas-azul-2); }
+.bas-vivo i { position: absolute; left: var(--x); top: var(--y); width: 40%; height: 40%; margin: -20% 0 0 -20%; border-radius: 50%; will-change: scale, translate, opacity;
+  background: radial-gradient(closest-side, var(--c) 0%, color-mix(in srgb, var(--c) 78%, transparent) 26%, color-mix(in srgb, var(--c) 40%, transparent) 54%, color-mix(in srgb, var(--c) 12%, transparent) 79%, transparent 100%);
+  scale: var(--s1); opacity: var(--o1); animation: vv-sopro 25s infinite, vv-deriva var(--d) ease-in-out infinite alternate; animation-delay: calc(var(--vt, 0ms) + var(--w)), var(--vt, 0ms); }
+.bas-vivo i:nth-child(1) { --c: var(--vv-f); --x: 22%; --y: 96%; --s0: 5.2; --s1: 3.4; --o0: .95; --o1: .3; --w: 0ms; --d: 19s; --dx: 22%; --dy: -14%; }
+.bas-vivo i:nth-child(2) { --c: var(--vv-c); --x: 84%; --y: 84%; --s0: 2.2; --s1: 4.3; --o0: .25; --o1: 1; --w: 0ms; --d: 23s; --dx: -26%; --dy: 12%; }
+.bas-vivo i:nth-child(3) { --c: var(--vv-a); --x: 88%; --y: 62%; --s0: 1.3; --s1: 3.1; --o0: .12; --o1: .95; --w: 420ms; --d: 17s; --dx: -34%; --dy: -22%; }
+.bas-vivo i:nth-child(4) { --c: var(--vv-b); --x: 26%; --y: 44%; --s0: 1.9; --s1: 3.7; --o0: .1; --o1: .85; --w: 1100ms; --d: 29s; --dx: 38%; --dy: 20%; }
+.bas-vivo i:nth-child(5) { --c: var(--vv-a); --x: 52%; --y: 2%; --s0: 2.6; --s1: 3.6; --o0: .1; --o1: .7; --w: 1900ms; --d: 21s; --dx: 30%; --dy: 10%; }
+/* puxa o ar, segura um instante e solta mais devagar do que puxou; o segundo fôlego é o mais fundo, o terceiro é curto */
+@keyframes vv-sopro {
+  0%, 100% { scale: var(--s0); opacity: var(--o0); animation-timing-function: cubic-bezier(.42, 0, .22, 1); }
+  12% { scale: calc(var(--s0) * .18 + var(--s1) * .82); opacity: calc(var(--o0) * .18 + var(--o1) * .82); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  31% { scale: calc(var(--s0) * .94 + var(--s1) * .06); opacity: calc(var(--o0) * .94 + var(--o1) * .06); animation-timing-function: cubic-bezier(.42, 0, .22, 1); }
+  46% { scale: var(--s1); opacity: var(--o1); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+  69% { scale: calc(var(--s0) * .9 + var(--s1) * .1); opacity: calc(var(--o0) * .9 + var(--o1) * .1); animation-timing-function: cubic-bezier(.42, 0, .22, 1); }
+  80% { scale: calc(var(--s0) * .4 + var(--s1) * .6); opacity: calc(var(--o0) * .4 + var(--o1) * .6); animation-timing-function: cubic-bezier(.5, 0, .3, 1); }
+}
+@keyframes vv-deriva { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
+@media (prefers-reduced-motion: reduce) { .bas-vivo i { animation: none; } }
 /* sol e lua em camadas separadas (degradê não transiciona): o sol apaga e a lua crescente acende no meio do caminho, nos dois sentidos */
 .bas-cf-ceu .astro, .bas-cf-ceu.noite .astro { background: none; box-shadow: none; }
 .bas-cf-ceu .astro::before, .bas-cf-ceu .astro::after { content: ""; position: absolute; inset: 0; border-radius: 50%; transition: opacity 320ms ease 180ms; }
@@ -6120,7 +6127,7 @@ html[data-theme] body.bas-nav-liq #tabbar .bas-ins-b.bas-ins-b:is(*, #tabbar *):
 /* Configurações (a primeira e as de dentro): sem o topo colorido e sem a folha separada, tudo num fundo só (pedido do Nathan) */
 html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg { background: var(--bg) !important; color: var(--ink);
   --lg-bg: initial; --lg-bg-on: initial; --lg-aro: initial; --lg-aro-b: initial; --lg-txt: var(--ink); }
-html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg::before, html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg::after { display: none !important; }
+html body .bas-pg-liso > .bas-gt-bg > .bas-vivo { display: none !important; }
 html body .bas-pg-liso > .bas-gt-bg :is(.olho, .bell, .bas-circ) { color: var(--ink); background: var(--surface); box-shadow: 0 1px 2px rgba(0, 0, 0, .08), inset 0 0 0 .5px var(--line); }
 html body .bas-pg-liso > .bas-gt-bg :is(.bas-cf-sub, .bas-pv2-h b) { color: var(--ink); } html body .bas-pg-liso > .bas-gt-bg .bas-cf-sub { color: var(--ink-2); }
 html body .bas-pg-liso > .bas-gt-bg.bas-gt-bg { padding-bottom: 8px; }
