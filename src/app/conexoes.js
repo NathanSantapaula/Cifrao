@@ -19,7 +19,8 @@ const cxSvg = (d) => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`; /
 const cxLogo = (k) => `<img src="assets/img/apps/${k}.svg" alt="" draggable="false">`;
 // a placa de vidro com espessura da tela de entrar (.bvm-ic): lados atrás, a frente e o logo em relevo, solto do vidro
 const cxLados = () => [4, 3, 2, 1].map((z) => `<span class="cxv-l" style="--z:${z}"></span>`).join('');
-const cxIcone = (src) => `${[9, 8, 7, 6, 5, 4, 3, 2, 1].map((z) => `<img class="cxv-e" style="--z:${z}" src="${esc(src)}" alt="" draggable="false">`).join('')}<span class="cxv-c"><img src="${esc(src)}" alt="" draggable="false"><span class="cx-bri"></span></span>`; // o ícone do Cifrão não leva vidro: é ele mesmo, grosso, com a lateral na própria cor
+const cxIcone = (src) => { const [a, b] = /preto/.test(src) ? ['#3A404E', '#0B0D13'] : /branco/.test(src) ? ['#EEF1FA', '#A9B3CF'] : ['#2F7BFF', '#0A25A8'];
+  return `${[7, 6, 5, 4, 3, 2, 1].map((z) => `<span class="cxv-e" style="--z:${z};--la:${a};--lb:${b}"></span>`).join('')}<span class="cxv-c"><img src="${esc(src)}" alt="" draggable="false"><span class="cx-bri"></span></span>`; }; // o ícone do Cifrão não leva vidro: é ele mesmo, com a lateral lisa numa cor só (a imagem esticada na lateral foi recusada)
 const cxVidro = (k) => `${cxLados()}<span class="cxv-f"></span>${['sb', 'md', 'tp'].map((c) => `<span class="cxv-i ${c}">${cxLogo(k)}</span>`).join('')}`;
 const cxQuero = () => (S.profile.conexoesQuero = S.profile.conexoesQuero || {});
 const cxUsos = () => (S.profile.conexoes = S.profile.conexoes || {});
