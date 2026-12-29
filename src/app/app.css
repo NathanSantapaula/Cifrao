@@ -5675,9 +5675,9 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
   --tv: 91 128 255; background: linear-gradient(180deg, #02040f, #050a36 24%, #0b1a8f 56%, #1c3cf0 88%, #2f50ff); transition: opacity 520ms ease, transform 620ms cubic-bezier(.4, 0, .2, 1); }
 .cif-trava.sai { opacity: 0; transform: scale(1.06); pointer-events: none; }
 @keyframes cif-tv-resp { 50% { transform: scale(1.18); opacity: .7; } }
-.cif-tv-luz { position: absolute; left: 0; right: 0; top: 0; height: 74svh; z-index: -1; pointer-events: none; background: radial-gradient(min(86vw, 420px) 32svh at 50% 48%, rgb(var(--tv) / .6), rgb(var(--tv) / .2) 55%, transparent); animation: cif-tv-resp 5s ease-in-out infinite; } .cif-tv-luz i { display: none; }
+.cif-tv-luz { position: absolute; left: 0; right: 0; top: 0; height: 74svh; z-index: -1; pointer-events: none; background: radial-gradient(min(86vw, 420px) 30svh at 50% 50%, rgb(var(--tv) / .6), rgb(var(--tv) / .2) 55%, transparent); animation: cif-tv-resp 5s ease-in-out infinite; } .cif-tv-luz i { display: none; }
 /* a mesma posição e a mesma névoa da folha de sair (pedido do Nathan): ele grande, com o corpo sumindo antes do texto, numa curva macia em vez de reta (tufos e ruído viram sombra no corpo: recusados); nunca encolhe ao digitar */
-.cif-tv-cif { position: relative; flex: none; align-self: stretch; height: clamp(130px, 100svh - 452px, 330px); margin: auto -20px 0; overflow: hidden; -webkit-mask: radial-gradient(130% 100% at 46% 0, #000 74%, rgba(0, 0, 0, .94) 78%, rgba(0, 0, 0, .74) 83%, rgba(0, 0, 0, .42) 88%, rgba(0, 0, 0, .15) 93%, rgba(0, 0, 0, .03) 97%, transparent 99.5%); mask: radial-gradient(130% 100% at 46% 0, #000 74%, rgba(0, 0, 0, .94) 78%, rgba(0, 0, 0, .74) 83%, rgba(0, 0, 0, .42) 88%, rgba(0, 0, 0, .15) 93%, rgba(0, 0, 0, .03) 97%, transparent 99.5%); opacity: 0; transition: opacity 300ms; }
+.cif-tv-cif { position: relative; flex: none; align-self: stretch; height: clamp(130px, 100svh - 420px, 268px); margin: auto -20px 0; overflow: hidden; -webkit-mask: radial-gradient(130% 100% at 46% 0, #000 74%, rgba(0, 0, 0, .94) 78%, rgba(0, 0, 0, .74) 83%, rgba(0, 0, 0, .42) 88%, rgba(0, 0, 0, .15) 93%, rgba(0, 0, 0, .03) 97%, transparent 99.5%); mask: radial-gradient(130% 100% at 46% 0, #000 74%, rgba(0, 0, 0, .94) 78%, rgba(0, 0, 0, .74) 83%, rgba(0, 0, 0, .42) 88%, rgba(0, 0, 0, .15) 93%, rgba(0, 0, 0, .03) 97%, transparent 99.5%); opacity: 0; transition: opacity 300ms; }
 .cif-trava.on .cif-tv-cif { opacity: 1; }
 .cif-tv-cif .cifrao { position: absolute; left: 50%; top: 0; display: block; width: auto; height: 138%; aspect-ratio: 1; margin: 0; transform: translate(-50%, 70%); transition: transform .72s cubic-bezier(.3, 1.25, .4, 1) .12s; }
 .cif-trava.on .cif-tv-cif .cifrao { transform: translate(-50%, 1%); animation: cif-tv-pe 4.4s ease-in-out 900ms infinite; }
@@ -5685,8 +5685,8 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
 @keyframes cif-tv-pe { 50% { translate: 0 -5px; } }
 .cif-tv-chao { display: none; }
 @keyframes cif-tv-som { 50% { transform: scaleX(.85); opacity: .7; } }
-.cif-trava b { margin-top: 14px; font-size: clamp(25px, 7.6vw, 31px); font-weight: 740; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
-.cif-trava p { max-width: 310px; min-height: 22px; margin: 7px 0 0; font-size: 16px; line-height: 1.4; color: rgba(255, 255, 255, .8); text-wrap: balance; }
+.cif-trava b { margin-top: 10px; font-size: clamp(22px, 6.4vw, 26px); font-weight: 740; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
+.cif-trava p { max-width: 310px; min-height: 22px; margin: 5px 0 0; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .8); text-wrap: balance; }
 .cif-trava :is(b, p, .cif-tv-bt) { opacity: 0; transform: translateY(10px); transition: opacity 360ms 160ms, transform 480ms 160ms cubic-bezier(.2, 1.2, .3, 1); }
 .cif-trava.on :is(b, p, .cif-tv-bt) { opacity: 1; transform: none; }
 .cif-tv-bt { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: min(280px, 100%); height: 56px; margin-top: 30px; border: 0; border-radius: 999px; cursor: pointer;
@@ -5707,23 +5707,23 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
 .cif-trava.ok .cif-tv-bt { opacity: 0; transform: translateY(10px) scale(.96); transition-delay: 0s; pointer-events: none; }
 
 /* Senha de 4 números (nativo.js): pontos e teclado; "pares" = 5 botões com 2 números cada, que trocam de lugar a cada vez (como no banco) */
-.cif-tc-pts { display: flex; gap: 18px; justify-content: center; margin: 24px 0 26px; }
-.cif-tc-pts i { width: 15px; height: 15px; border-radius: 50%; background: rgba(255, 255, 255, .24); box-shadow: inset 0 1px 2px rgba(2, 4, 40, .35); transition: background 160ms, transform 260ms cubic-bezier(.2, 1.9, .4, 1); }
+.cif-tc-pts { display: flex; gap: 16px; justify-content: center; margin: 20px 0 22px; }
+.cif-tc-pts i { width: 12px; height: 12px; border-radius: 50%; background: rgba(255, 255, 255, .24); box-shadow: inset 0 1px 2px rgba(2, 4, 40, .35); transition: background 160ms, transform 260ms cubic-bezier(.2, 1.9, .4, 1); }
 .cif-tc-pts i.on { background: #fff; transform: scale(1.22); box-shadow: 0 0 18px rgba(143, 180, 255, .95); }
 .cif-trava.erro .cif-tc-pts i { background: #FF6B60; }
-.cif-tc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; width: min(372px, 100%); }
-.cif-tc-k { height: clamp(54px, 8.4svh, 72px); border: 0; border-radius: 26px; font: inherit; font-size: 26px; font-weight: 640; letter-spacing: -.02em; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+.cif-tc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; width: min(300px, 100%); }
+.cif-tc-k { height: clamp(50px, 6.8svh, 58px); border: 0; border-radius: 21px; font: inherit; font-size: 22px; font-weight: 640; letter-spacing: -.02em; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
   background: linear-gradient(180deg, rgba(255, 255, 255, .24), rgba(255, 255, 255, .11)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5), inset 0 0 0 .5px rgba(255, 255, 255, .22), 0 14px 24px -16px rgba(2, 4, 40, .8); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
   transition: transform 180ms cubic-bezier(.2, 1.6, .4, 1), background 160ms; font-variant-numeric: tabular-nums; }
-.cif-tc-k i { font-style: normal; font-size: 13px; font-weight: 520; letter-spacing: 0; color: rgba(255, 255, 255, .7); }
+.cif-tc-k i { font-style: normal; font-size: 12px; font-weight: 520; letter-spacing: 0; color: rgba(255, 255, 255, .7); }
 .cif-tc-k:active { transform: scale(.93); background: rgba(255, 255, 255, .38); }
 .cif-tc-k.apaga { background: none; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; } .cif-tc-k.apaga:active { background: rgba(255, 255, 255, .16); }
-.cif-tc-k.apaga svg { width: 31px; height: 27px; }
+.cif-tc-k.apaga svg { width: 27px; height: 23px; }
 .cif-tc-k:focus-visible, .cif-tv-lnk:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .cif-tc.pares { grid-template-columns: repeat(3, 1fr); }
 .cif-tc > span { display: block; }
 .cif-trava.espera .cif-tc { opacity: .35; pointer-events: none; }
-.cif-tv-lnk { margin-top: 14px; min-height: 44px; padding: 8px 16px; border: 0; background: none; font: inherit; font-size: 16px; font-weight: 600; color: rgba(255, 255, 255, .86); cursor: pointer; } .cif-tv-lnk + .cif-tv-lnk { margin-top: 0; } .cif-trava:not(.pin) > :last-child { margin-bottom: auto; }
+.cif-tv-lnk { margin-top: 8px; min-height: 44px; padding: 8px 16px; border: 0; background: none; font: inherit; font-size: 15px; font-weight: 600; color: rgba(255, 255, 255, .86); cursor: pointer; } .cif-tv-lnk + .cif-tv-lnk { margin-top: -6px; } .cif-trava > :last-child { margin-bottom: auto; }
 .cif-trava.ok :is(.cif-tc, .cif-tc-pts, .cif-tv-lnk) { opacity: 0; transition: opacity 200ms; }
 /* escolha da proteção e folha da senha: mesmo azul da marca, opções em vidro */
 .cif-pr { position: fixed; inset: 0; z-index: 10001; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, 0); transition: background 300ms; }
