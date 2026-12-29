@@ -399,10 +399,11 @@ function basTelaPlanejamentoPf() {
   // o cartão azul (o mesmo de Segurança e Backup): o que entra vira um tubo de vidro com três partes, gastar, investir e livre; tocar numa parte leva a mudá-la
   const base = orc || sai, tot = Math.max(ent, base + meta), leg = (tela, cls, rot, v, vz) => `<button type="button" class="${cls}" ${basIr(tela)}><small>${rot}</small><b>${v ? brl0(v) : vz}</b></button>`;
   const tubo = `<div class="pp-tb" aria-hidden="true">${[['g', base], ['i', meta], [sobra < 0 ? 'f' : 'l', sobra < 0 ? 0 : sobra]].map(([k, v]) => (v > 0 ? `<i class="${k}" style="flex-grow:${(v / tot).toFixed(4)}"></i>` : '')).join('')}${sobra < 0 ? `<u style="left:${(ent / tot * 100).toFixed(1)}%"></u>` : ''}</div>
-    <div class="pp-tl">${leg('limite', 'g', orc ? 'Gastar até' : 'Já saiu', base, 'Definir')}${leg('meta', 'i', 'Investir', meta, 'Definir')}${leg('entradas', 'e', 'Entra', ent, 'Anotar')}</div>`;
+    <div class="pp-tl">${leg('limite', 'g', orc ? 'Gastar até' : 'Já saiu', base, 'Definir')}${leg('meta', 'i', 'Investir', meta, 'Definir')}${leg('entradas', sobra < 0 ? 'f' : 'l', sobra < 0 ? 'Falta' : 'Livre', Math.abs(sobra), brl0(0))}</div>`;
   const resumo = ent ? pfAzul('moeda', sobra >= 0 ? `Sobram ${brl0(sobra)}<br>livres em ${MS}` : `Faltam ${brl0(-sobra)}<br>para fechar ${MS}`, '', tubo) : pfAzul('moeda', 'Quanto entra<br>por mês?', 'Com a renda anotada, o app mostra quanto dá para gastar e guardar.', `<button type="button" class="go" ${basIr('entradas')}>Anotar a renda</button>`);
   const fL = orc ? sai / orc : 0; const fM = meta ? inv / meta : 0;
   const metas = pfG(`Como está ${MS}`, [
+    ent ? pfLi(basIr('entradas'), PF_IC.moedas, 'Entra', '', `<span class="pp-val">${brl0(ent)}</span>${PF_CHEV}`) : '',
     pfLi(basIr('meta'), PF_IC.sobe, 'Investir', meta ? `${fM >= 1 ? 'Meta batida' : `Faltam ${brl0(meta - inv)}`}${bar(fM)}` : 'Comece com um valor que caiba no bolso', `<span class="pp-val">${meta ? brl0(inv) : 'Definir'}</span>${PF_CHEV}`),
     pfLi(basIr('limite'), PF_IC.pizza, 'Gastar', orc ? `${fL > 1 ? `<em class="pp-ng">Passou ${brl0(sai - orc)}</em>` : `Cabem ${brl0(orc - sai)}`}${bar(fL, fL > 1 ? 'neg' : fL >= 0.8 ? 'warn' : '')}` : 'O app avisa perto do limite', `<span class="pp-val">${orc ? brl0(sai) : 'Definir'}</span>${PF_CHEV}`)
   ]);
