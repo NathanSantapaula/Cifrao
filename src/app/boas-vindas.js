@@ -110,6 +110,12 @@ async function bvFace() {
 }
 // flutua sozinho (inclina e sobe devagar); puxado, segue o dedo como preso por um elástico (nunca passa de uns 40% do próprio tamanho), estica na direção
 // do puxão e, solto, volta com mola. Expressões: quem usa muda ic._pose (para onde olha: x, y, rx, ry, rz; `pensa` olha em volta) e dá empurrões com ic._pulso
+/* O disco de vidro com a foto da pessoa (pedido do Nathan, 28/12/2026): grosso como a placa do Face ID, com a mesma física (bvFaceLigar), só que redondo.
+   A foto fica no meio do vidro, e a borda puxa as cores dela, como vidro de verdade. Sem foto, a inicial. Nada de brilho por cima do rosto nem o Cifrão ali dentro (recusados). */
+function discoVidro(p) {
+  const a = p && p.avatar, foto = a && a.tipo === 'foto', tem = a && a.tipo, dentro = tem ? avatarHtml(p) : `<b>${esc(String((p && p.nome) || 'C').trim().charAt(0).toUpperCase())}</b>`;
+  return `<div class="bv-fid-ic dv" aria-hidden="true">${[7, 6, 5, 4, 3, 2, 1].map((z) => `<i class="dv-l" style="--z:${z}"></i>`).join('')}<i class="dv-r">${foto ? avatarHtml(p) : ''}</i><i class="dv-f">${dentro}</i><i class="dv-v"></i></div>`;
+}
 function bvFaceLigar(ic) {
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches; let x = 0; let y = 0; let vx = 0; let vy = 0; let g = null; let ta = 0; const t0 = performance.now(); const lim = (ic.offsetWidth || 110) * 0.4;
   const EIXOS = ['x', 'y', 'rx', 'ry', 'rz', 'q']; const at = {}; const ve = {}; EIXOS.forEach((n) => { at[n] = ve[n] = 0; }); let pensa = 0; // q: achata (+) ou estica (-)
