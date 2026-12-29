@@ -89,7 +89,7 @@ function trilhaFechar() { const el = document.querySelector('.trj'); if (!el) re
 function trilhaIr(id) {
   trilhaFechar();
   if (modoBasico()) return setTimeout(guiAbrir, 200, id); // no App, o Cifrão pergunta e já grava (guiado.js)
-  const saas = { gasto: () => (typeof openLanc === 'function' ? openLanc() : null), renda: () => { S.view = 'rendas'; render(); }, sonho: () => { S.view = 'futuro'; render(); },
+  const saas = { gasto: () => (typeof openLanc === 'function' ? openLanc() : null), renda: () => { S.view = 'rendas'; render(); }, sonho: () => basAbrir('sonho-novo'),
     importar: () => (typeof abrirIngestao === 'function' ? abrirIngestao() : null), captura: () => (typeof ofAbrir === 'function' ? ofAbrir() : null), fixos: () => openLanc(), limite: () => { S.view = 'despesas'; render(); }, banco: () => ofAbrir(), invest: () => { S.view = 'inv'; render(); }, meta: () => { S.view = 'inv'; render(); }, perfil: () => refazerPerfil(), nathan: () => { S.profile.guiaNathan = 'sim'; touch('profile'); pfAbrirUrl(waLink(baseMsg('Acabei de entrar na Assessoria.'))); } };
   setTimeout(saas[id] || (() => {}), 200);
 }

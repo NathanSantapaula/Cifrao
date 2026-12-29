@@ -2,7 +2,7 @@
    Three.js r128 vem do cdnjs só quando essa voz está escolhida, com verificação de integridade (SRI).
    Um único renderizador é reaproveitado: a cada desenho da tela o canvas muda para o card novo (o3Ligar).
    Estúdio: reflexos de softbox gerados na hora (PMREM), luz principal, contraluz azul, tom ACES e sombra de contato suave.
-   Os objetos são modelados aqui com geometria ou vêm prontos do Blender (O3_MALHAS); cada um tem a sua animação de entrada (userData.entra).
+   Os objetos são modelados aqui com geometria (sem arquivos); cada um tem a sua animação de entrada (userData.entra).
    Arrastar gira o objeto, pinça/roda amplia até 1,5x; ao soltar volta devagar ao repouso.
    Sem WebGL, ou se a biblioteca não carregar, o card volta a mostrar a foto do objetivo. Com "reduzir movimento", o objeto fica parado. */
 'use strict';
@@ -26,7 +26,8 @@ function o3Biblioteca() {
 function o3Mat() {
   const T = THREE; const fis = (o) => new T.MeshPhysicalMaterial(o);
   return {
-    ouro: fis({ color: 0xFFB728, metalness: 0.6, roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.06 }),
+    ouro: fis({ color: 0xF4C55A, metalness: 1, roughness: 0.17, clearcoat: 0.5, clearcoatRoughness: 0.08 }),
+    ouroF: fis({ color: 0xF4C55A, metalness: 0.72, roughness: 0.27, clearcoat: 0.5, clearcoatRoughness: 0.1 }), // faces grandes e planas: menos espelho, para não refletirem o fundo escuro
     rose: fis({ color: 0xF0B49A, metalness: 1, roughness: 0.2, clearcoat: 0.5, clearcoatRoughness: 0.08 }),
     platina: fis({ color: 0xE8EDF4, metalness: 1, roughness: 0.14, clearcoat: 0.6 }),
     diamante: fis({ color: 0xF2FAFF, metalness: 0.15, roughness: 0, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 3.2, flatShading: true }),
@@ -35,17 +36,20 @@ function o3Mat() {
     borracha: new T.MeshStandardMaterial({ color: 0x15171C, roughness: 0.78, metalness: 0 }),
     cromo: new T.MeshStandardMaterial({ color: 0xDDE3EA, metalness: 1, roughness: 0.12 }),
     grafite: fis({ color: 0x2A2F38, metalness: 0.6, roughness: 0.35, clearcoat: 0.5 }),
+    fundo: fis({ color: 0x0D0F14, roughness: 0.6, clearcoat: 0.15, side: T.DoubleSide }), liga: new T.MeshStandardMaterial({ color: 0xA7AFBC, metalness: 0.6, roughness: 0.32 }),
     farol: new T.MeshStandardMaterial({ color: 0xFFF4D2, emissive: 0xFFE7A8, emissiveIntensity: 1.6 }),
     lanterna: new T.MeshStandardMaterial({ color: 0xFF3B3B, emissive: 0xE0102C, emissiveIntensity: 1.2 }),
     branco: fis({ color: 0xF6F8FB, metalness: 0.05, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.06 }),
     azul: fis({ color: 0x1F6FE5, metalness: 0.3, roughness: 0.3, clearcoat: 1 }),
     cinza: new T.MeshStandardMaterial({ color: 0xA9B4C4, metalness: 0.7, roughness: 0.3 }),
-    nuvem: new T.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 1, metalness: 0 }),
+    nuvem: Object.assign(new T.MeshStandardMaterial({ color: 0xFFFFFF, roughness: 1, metalness: 0 }), { userData: { semSombra: true } }),
     parede: fis({ color: 0xF1E6D6, roughness: 0.6, clearcoat: 0.2, envMapIntensity: 0.6 }),
     lojaParede: fis({ color: 0xFFF1DC, roughness: 0.55, clearcoat: 0.3 }),
     telhado: fis({ color: 0xC2553A, roughness: 0.45, clearcoat: 0.35 }),
     madeira: fis({ color: 0x6E4223, roughness: 0.5, clearcoat: 0.3 }),
     janela: new T.MeshStandardMaterial({ color: 0xFFC86B, emissive: 0xFFB13D, emissiveIntensity: 1.5 }),
+    janelaV: fis({ color: 0xFFD694, emissive: 0xFFB04A, emissiveIntensity: 0.42, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0 }),
+    folha2: fis({ color: 0x4FB155, roughness: 0.55, clearcoat: 0.25, envMapIntensity: 0.55 }),
     grama: fis({ color: 0x3F9A4E, roughness: 0.75, envMapIntensity: 0.45 }),
     couro: fis({ color: 0x6B3B1C, roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.2 }),
     couroEsc: fis({ color: 0x4A2610, roughness: 0.5, clearcoat: 0.4 }),
@@ -89,16 +93,25 @@ const o3Quique = (x) => { const n = 7.5625, d = 2.75; if (x < 1 / d) return n * 
 // guarda a pose de repouso da peça; a entrada parte dela a cada quadro e termina exatamente nela
 function o3Pose(m) { m.userData.p0 = m.position.clone(); m.userData.r0 = m.rotation.clone(); m.userData.s0 = m.scale.clone(); return m; }
 function o3Repouso(m) { m.position.copy(m.userData.p0); m.rotation.copy(m.userData.r0); m.scale.copy(m.userData.s0); return m; }
-function o3RR(w, h, r) {
-  const s = new THREE.Shape(); const x = w / 2, y = h / 2; r = Math.max(0.0005, Math.min(r, x * 0.999, y * 0.999));
-  s.moveTo(-x + r, -y); s.lineTo(x - r, -y); s.absarc(x - r, -y + r, r, -Math.PI / 2, 0); s.lineTo(x, y - r); s.absarc(x - r, y - r, r, 0, Math.PI / 2);
-  s.lineTo(-x + r, y); s.absarc(-x + r, y - r, r, Math.PI / 2, Math.PI); s.lineTo(-x, -y + r); s.absarc(-x + r, -y + r, r, Math.PI, Math.PI * 1.5); return s;
+function o3RR(w, h, r, n) { // pontos exatos nas quinas: arco emendado em linha deixava uma aresta de comprimento zero, e o chanfro saía com um caroço
+  const x = w / 2, y = h / 2, p = []; n = n || 11; r = Math.max(0.0005, Math.min(r, x * 0.999, y * 0.999));
+  [[x - r, -y + r, -0.5], [x - r, y - r, 0], [-x + r, y - r, 0.5], [-x + r, -y + r, 1]].forEach(([a, b, k]) => { for (let i = 0; i <= n; i++) { const g = (k + i / n / 2) * Math.PI; p.push(new THREE.Vector2(a + Math.cos(g) * r, b + Math.sin(g) * r)); } });
+  return new THREE.Shape(p);
 }
-// caixa com todas as arestas arredondadas (sem RoundedBoxGeometry, que é addon): retângulo arredondado extrudado com bisel
 function o3Bloco(w, h, d, r, mat, seg) {
   const b = Math.max(0.001, Math.min(r, d / 2 - 0.002, w / 2 - 0.002, h / 2 - 0.002));
-  const geo = new THREE.ExtrudeGeometry(o3RR(w - 2 * b, h - 2 * b, r - b), { depth: Math.max(d - 2 * b, 0.001), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: seg || 4, curveSegments: 6 });
-  geo.center(); return new THREE.Mesh(geo, mat);
+  if (r - b > 0.0005) { const g = new THREE.ExtrudeGeometry(o3RR(w - 2 * b, h - 2 * b, r - b), { depth: Math.max(d - 2 * b, 0.001), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: seg || 4, curveSegments: 10 }); g.center(); return new THREE.Mesh(g, mat); } // chapa fina: o canto da frente é maior que a espessura
+  const n = (seg || 4) + 1, L = 2 * n + 2, m = [w / 2 - b, h / 2 - b, d / 2 - b], p = [], nn = [], uv = [], ix = [];
+  for (let e = 0; e < 3; e++) [1, -1].forEach((sd) => { const u = (e + 1) % 3, v = (e + 2) % 3, z = p.length / 3;
+    for (let i = 0; i < L; i++) for (let j = 0; j < L; j++) { const lado = (k) => (k <= n ? [Math.tan((k / n - 1) * Math.PI / 4), -1] : [Math.tan((k - n - 1) / n * Math.PI / 4), 1]), [a, sa] = lado(i), [c, sc] = lado(j), q = Math.hypot(a, c, 1), N = [0, 0, 0], P = [0, 0, 0]; N[e] = sd / q; N[u] = a / q; N[v] = c / q; P[e] = sd * m[e] + N[e] * b; P[u] = sa * m[u] + N[u] * b; P[v] = sc * m[v] + N[v] * b;
+      p.push(...P); nn.push(...N); uv.push(e === 0 ? P[2] : P[0], e === 1 ? P[2] : P[1]); if (i < L - 1 && j < L - 1) { const k = z + i * L + j; if (sd > 0) ix.push(k, k + L, k + 1, k + 1, k + L, k + L + 1); else ix.push(k, k + 1, k + L, k + 1, k + L + 1, k + L); } } });
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(ix); return new THREE.Mesh(g, mat);
+}
+// as formas extrudadas nascem com uma normal por triângulo: soma as dos vizinhos quase no mesmo plano (até uns 40°) e a curva fica lisa, sem apagar as quinas de verdade
+function o3Alisa(g) {
+  const P = g.attributes.position.array, N = g.attributes.normal.array, V = new Map(), F = new Float32Array(P.length);
+  for (let i = 0; i < P.length; i += 9) { const ax = P[i + 3] - P[i], ay = P[i + 4] - P[i + 1], az = P[i + 5] - P[i + 2], bx = P[i + 6] - P[i], by = P[i + 7] - P[i + 1], bz = P[i + 8] - P[i + 2], x = ay * bz - az * by, y = az * bx - ax * bz, z = ax * by - ay * bx; for (let k = 0; k < 9; k += 3) { F[i + k] = x; F[i + k + 1] = y; F[i + k + 2] = z; const c = `${Math.round(P[i + k] * 1e4)},${Math.round(P[i + k + 1] * 1e4)},${Math.round(P[i + k + 2] * 1e4)}`, a = V.get(c); if (a) a.push(i + k); else V.set(c, [i + k]); } }
+  V.forEach((L) => { if (L.length > 1) L.forEach((a) => { let x = 0, y = 0, z = 0; const la = Math.hypot(F[a], F[a + 1], F[a + 2]); if (!la) return; L.forEach((b) => { const lb = Math.hypot(F[b], F[b + 1], F[b + 2]); if (lb && F[a] * F[b] + F[a + 1] * F[b + 1] + F[a + 2] * F[b + 2] > 0.76 * la * lb) { x += F[b]; y += F[b + 1]; z += F[b + 2]; } }); const l = Math.hypot(x, y, z) || 1; N[a] = x / l; N[a + 1] = y / l; N[a + 2] = z / l; }); });
 }
 // brilho de quatro pontas (sprite aditivo) para anel, estrela e moedas
 function o3BrilhoMat() {
@@ -123,20 +136,18 @@ function o3Vara(pai, a, b, r, mat) {
   [A, B].forEach((p) => { const j = new T.Mesh(new T.SphereGeometry(r, 14, 10), mat); j.position.copy(p); pai.add(j); }); return m;
 }
 /* ---------- objetos ---------- */
-// moeda: corpo com aro em relevo, borda serrilhada e cifrão em relevo; o kit é compartilhado por todas as moedas da cena
+// moeda: corpo com aro em relevo, borda serrilhada e o Cifrão em relevo; o kit é compartilhado por todas as moedas da cena
 function o3MoedaKit(M) {
   const T = THREE;
-  const relevo = o3Textura((x, w) => { x.fillStyle = '#808080'; x.fillRect(0, 0, w, w); x.fillStyle = '#fff'; x.font = `800 ${w * 0.58}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('$', w / 2, w * 0.53);
-    x.strokeStyle = '#fff'; x.lineWidth = w * 0.03; x.beginPath(); x.arc(w / 2, w / 2, w * 0.42, 0, Math.PI * 2); x.stroke(); }, 256, 256);
   const serra = o3Textura((x, w, h) => { for (let i = 0; i < w; i += 4) { x.fillStyle = '#fff'; x.fillRect(i, 0, 2, h); x.fillStyle = '#000'; x.fillRect(i + 2, 0, 2, h); } }, 512, 4);
-  const face = M.ouro.clone(); face.bumpMap = relevo; face.bumpScale = 0.025; const borda = M.ouro.clone(); borda.bumpMap = serra; borda.bumpScale = 0.012;
+  const borda = M.ouro.clone(); borda.bumpMap = serra; borda.bumpScale = 0.012;
   const perfil = [V2(0, -0.05), V2(0.41, -0.05), V2(0.43, -0.075), V2(0.475, -0.075), V2(0.5, -0.05), V2(0.5, 0.05), V2(0.475, 0.075), V2(0.43, 0.075), V2(0.41, 0.05), V2(0, 0.05)];
-  return { corpo: new T.LatheGeometry(perfil, 64), disco: new T.CircleGeometry(0.41, 48), aro: new T.CylinderGeometry(0.503, 0.503, 0.075, 96, 1, true), face, borda };
+  return { corpo: new T.LatheGeometry(perfil, 96), marca: o3Marca(0.52, M.ouro), fio: new T.TorusGeometry(0.365, 0.009, 10, 72), aro: new T.CylinderGeometry(0.503, 0.503, 0.075, 96, 1, true), borda };
 }
 function o3Moeda(M, kit, ambas) {
   const T = THREE; const g = new T.Group(); kit = kit || o3MoedaKit(M); ambas = ambas !== false && (ambas || !kit.pilha);
-  g.add(new T.Mesh(kit.corpo, M.ouro), new T.Mesh(kit.aro, kit.borda));
-  (ambas ? [1, -1] : [1]).forEach((ld) => { const d = new T.Mesh(kit.disco, kit.face); d.rotation.x = (-ld * Math.PI) / 2; d.position.y = ld * 0.0505; g.add(d); });
+  g.add(new T.Mesh(kit.corpo, M.ouroF), new T.Mesh(kit.aro, kit.borda));
+  (ambas ? [1, -1] : [1]).forEach((ld) => { const d = new T.Group(); d.add(kit.marca.clone()); d.add(new T.Mesh(kit.fio, M.ouro)); d.rotation.x = (-ld * Math.PI) / 2; d.position.y = ld * 0.048; g.add(d); });
   return g;
 }
 // cor de massinha envernizada (as cores são sRGB; o3Montar converte para linear)
@@ -148,107 +159,243 @@ function o3Tambor(r, h, b, mat, seg) {
   for (let i = 0; i <= 6; i++) { const a = (i / 6) * Math.PI / 2; p.push(V2(r - b + Math.cos(a) * b, h / 2 - b + Math.sin(a) * b)); }
   p.push(V2(0, h / 2)); return new THREE.Mesh(new THREE.LatheGeometry(p, seg || 64), mat);
 }
-// roda: pneu, aro, raios e cubo; eixo em y local (para fora em +y)
-function o3Roda(M, s, aro) {
-  const T = THREE; const r = new T.Group();
-  r.add(new T.Mesh(new T.LatheGeometry([V2(0.12, -0.1), V2(0.19, -0.1), V2(0.215, -0.085), V2(0.228, -0.04), V2(0.23, 0), V2(0.228, 0.04), V2(0.215, 0.085), V2(0.19, 0.1), V2(0.12, 0.1), V2(0.12, -0.1)], 48), M.borracha), new T.Mesh(new T.CylinderGeometry(0.14, 0.14, 0.17, 32), aro || M.grafite));
-  const raioG = new T.BoxGeometry(0.035, 0.02, 0.25); for (let i = 0; i < 5; i++) { const k = new T.Mesh(raioG, M.cromo); k.position.y = 0.088; k.rotation.y = (i / 5) * Math.PI; r.add(k); }
-  const c = new T.Mesh(new T.CylinderGeometry(0.045, 0.045, 0.03, 20), M.cromo); c.position.y = 0.095; r.add(c); r.scale.setScalar(s || 1); return r;
+// roda: pneu com ombro e sulcos, aro com borda, raios que afinam para fora e calota; eixo em y local (para fora em +y). larg = meia largura do raio (5 raios); disco = cor do fundo
+function o3Roda(M, s, aro, larg, disco) {
+  const T = THREE, r = new T.Group(), liga = aro || M.liga, sh = new T.Shape(), w = larg || 0.017;
+  r.add(o3Torno([[0.165, -0.085], [0.185, -0.1], [0.203, -0.1], [0.219, -0.09], [0.228, -0.07], [0.23, -0.034], [0.224, -0.031], [0.224, -0.025], [0.23, -0.022], [0.23, 0.022], [0.224, 0.025], [0.224, 0.031], [0.23, 0.034], [0.228, 0.07], [0.219, 0.09], [0.203, 0.1], [0.185, 0.1], [0.165, 0.085]], 72, M.borracha, null, true));
+  [1, -1].forEach((d) => { const b = o3Torno([[0.172, 0.02], [0.166, 0.075], [0.168, 0.086], [0.175, 0.091], [0.182, 0.088], [0.184, 0.078]], 72, disco || liga); if (d < 0) b.rotation.x = Math.PI; r.add(b); });
+  r.add(o3Tambor(0.172, 0.12, 0.004, disco || M.fundo, 48));
+  sh.moveTo(-w * 0.7, 0.02); sh.lineTo(w * 0.7, 0.02); sh.lineTo(w, 0.168); sh.lineTo(-w, 0.168); sh.closePath(); const g = new T.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.005, bevelSegments: 3 }); g.rotateX(-Math.PI / 2); g.translate(0, 0.063, 0);
+  const n = larg ? 5 : 10; o3Varios(r, g, liga, Array.from({ length: n }, (_, i) => [0, 0, 0, 0, i / n * Math.PI * 2, 0])); const c = o3Tambor(larg ? 0.044 : 0.034, 0.03, 0.009, liga, 36); c.position.y = 0.08; r.add(c); r.scale.setScalar(s || 1); return r;
 }
-// coqueiro de tronco curvo com anéis (instanciados), folhas caídas e cocos; base na origem; devolve o grupo e as folhas (para abrir na entrada)
+// folha de coqueiro: lâmina que sobe, dobra no meio e cai, com a borda recortada em franjas
+function o3Folha(L) {
+  const T = THREE, n = 132, D = 22, p = [], ix = []; for (let i = 0; i <= n; i++) { const u = i / n, d = (u * D) % 1, corte = 0.7 + 0.3 * Math.sqrt(Math.max(0, Math.sin(Math.PI * d))), w = 0.135 * L / 0.66 * Math.pow(Math.sin(Math.PI * Math.min(1, 0.05 + u * 0.95)), 0.62), y = 0.14 * Math.sin(u * 2.1) - 0.42 * u * u * L; [-1, -0.5, 0, 0.5, 1].forEach((v) => { const a = Math.abs(v), q = w * (a === 1 ? corte : 1); p.push(u * L + a * w * 0.45, y - a * q * 0.55 + (a ? 0 : 0.006), v * q); }); if (i < n) for (let j = 0; j < 4; j++) { const a = i * 5 + j; ix.push(a, a + 1, a + 5, a + 1, a + 6, a + 5); } }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return g;
+}
+// coqueiro: tronco inteiriço que afina e curva, com os degraus das folhas antigas no próprio volume (nada de argolas soltas), base alargada, duas camadas de folhas e cocos; devolve o grupo e as folhas (para abrir na entrada)
 function o3Coqueiro(M, alt, dx) {
-  const T = THREE; const g = new T.Group(); const V = (x, y, z) => new T.Vector3(x, y, z);
-  const curva = new T.CatmullRomCurve3([V(0, 0, 0), V(dx * 0.15, alt * 0.35, 0.02), V(dx * 0.5, alt * 0.7, 0.03), V(dx, alt, 0.03)]);
-  g.add(o3Tubo(curva, 32, 0.05, M.tronco, 12));
-  const aneis = new T.InstancedMesh(new T.TorusGeometry(0.053, 0.011, 8, 20), M.troncoEsc, 9); const q = new T.Quaternion(); const mx = new T.Matrix4();
-  for (let i = 1; i < 10; i++) { const t = i / 10; q.setFromUnitVectors(V(0, 0, 1), curva.getTangentAt(t)); mx.compose(curva.getPointAt(t), q, V(1, 1, 1)); aneis.setMatrixAt(i - 1, mx); } g.add(aneis);
-  const topo = curva.getPointAt(1); const fs = new T.Shape(); fs.moveTo(0, 0); fs.quadraticCurveTo(0.2, 0.17, 0.62, -0.02); fs.quadraticCurveTo(0.2, -0.12, 0, 0);
-  const fg = new T.ExtrudeGeometry(fs, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2 }); const folhas = [];
-  for (let i = 0; i < 7; i++) { const f = new T.Mesh(fg, M.folha); f.rotation.x = Math.PI / 2; const caida = new T.Group(); caida.rotation.z = -(0.3 + (i % 2) * 0.3); caida.add(f); const piv = new T.Group(); piv.position.copy(topo); piv.rotation.y = (i / 7) * Math.PI * 2 + 0.3; piv.add(caida); g.add(piv); folhas.push(o3Pose(caida)); }
-  [[0.04, -0.06, 0.04], [-0.05, -0.07, -0.02], [0.02, -0.08, -0.06]].forEach(([x, y, z]) => { const c = new T.Mesh(new T.SphereGeometry(0.045, 16, 12), M.coco); c.position.set(topo.x + x, topo.y + y, topo.z + z); g.add(c); });
+  const T = THREE, g = new T.Group(), V = (x, y, z) => new T.Vector3(x, y, z), curva = new T.CatmullRomCurve3([V(0, -0.03, 0), V(dx * 0.12, alt * 0.33, 0.02), V(dx * 0.48, alt * 0.7, 0.03), V(dx, alt, 0.03)]);
+  const H = 156, R = 28, D = 13, p = [], ix = [], b = V(0, 0, 1); for (let i = 0; i <= H; i++) { const u = i / H, c = curva.getPoint(u), t = curva.getTangent(u), n = V(0, 0, 0).crossVectors(t, b).normalize(), b2 = V(0, 0, 0).crossVectors(n, t), f = (u * D) % 1, r = (0.05 - 0.014 * u + 0.034 * Math.pow(1 - u, 7)) * (1 + 0.085 * Math.pow(f, 2.2) * (1 - Math.pow(f, 16))); for (let j = 0; j < R; j++) { const a = j / R * Math.PI * 2; p.push(...c.clone().addScaledVector(b2, Math.cos(a) * r).addScaledVector(n, Math.sin(a) * r).toArray()); if (i < H) { const q = i * R + j, w = i * R + (j + 1) % R; ix.push(q, w, q + R, w, w + R, q + R); } } }
+  const tg = new T.BufferGeometry(); tg.setAttribute('position', new T.Float32BufferAttribute(p, 3)); tg.setIndex(ix); tg.computeVertexNormals(); const tm = new T.Mesh(tg, M.tronco); g.add(tm);
+  const topo = curva.getPoint(1), fg = o3Folha(0.66), folhas = [], claro = o3Cor(0x56B84E, { roughness: 0.5, clearcoat: 0.3, envMapIntensity: 0.6, side: T.DoubleSide });
+  for (let i = 0; i < 14; i++) { const cima = i > 7, f = new T.Mesh(fg, cima ? claro : M.folha); if (cima) f.scale.setScalar(0.8); const caida = new T.Group(); caida.rotation.z = cima ? 0.46 : 0.02 - (i % 2) * 0.24; caida.add(f); const piv = new T.Group(); piv.position.copy(topo); piv.position.y += cima ? 0.025 : 0; piv.rotation.y = cima ? (i / 6) * Math.PI * 2 + 0.2 : (i / 8) * Math.PI * 2; piv.add(caida); g.add(piv); folhas.push(o3Pose(caida)); }
+  const br = new T.Mesh(new T.SphereGeometry(0.052, 28, 20), M.folha); br.scale.y = 1.25; br.position.copy(topo); g.add(br);
+  [[0.062, -0.06, 0.052], [-0.062, -0.066, 0.034], [0.01, -0.076, -0.066], [0.0, -0.09, 0.07]].forEach(([x, y, z]) => { const c = new T.Mesh(new T.SphereGeometry(0.05, 28, 20), M.coco); c.scale.y = 1.12; c.position.set(topo.x + x, topo.y + y, topo.z + z); g.add(c); });
   return { g, folhas };
 }
-// ilhota: disco de água turquesa com uma duna de areia baixa; topo da areia em y = 0,07
+// coco verde aberto, com canudo dobrado e o Cifrão; sol de raios soltos (userData.raio gira)
+function o3Coco(M) {
+  const T = THREE, g = new T.Group(), vd = o3Cor(0x4FAE3E, { roughness: 0.34, clearcoat: 0.7 }); g.add(o3Torno([[0, -0.115], [0.05, -0.108], [0.1, -0.05], [0.112, 0.01], [0.098, 0.062], [0.066, 0.094], [0.062, 0.096]], 64, vd, (a, u) => 1 + 0.018 * Math.cos(a * 3) * Math.sin(u * Math.PI)), o3Torno([[0.066, 0.094], [0.06, 0.1], [0.05, 0.097], [0.046, 0.08], [0, 0.076]], 48, M.branco)); g.add(o3Tubo(new T.CatmullRomCurve3([[0.0, 0.07, 0], [0.022, 0.18, 0], [0.032, 0.215, 0], [0.085, 0.232, 0]].map((v) => new T.Vector3(...v)), false, 'centripetal'), 40, 0.0085, M.coral, 12)); o3Selo(g, 0.1, M.branco, [0, 0.0, 0.107]); return g;
+}
+function o3SolG(M, r) {
+  const T = THREE, g = new T.Group(), h = new T.Group(); g.add(new T.Mesh(new T.SphereGeometry(r, 56, 36), M.sol), h); o3Varios(h, o3Bloco(r * 0.28, r * 0.62, r * 0.28, r * 0.135, M.sol, 6).geometry, M.sol, Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2; return [Math.sin(a) * r * 1.6, Math.cos(a) * r * 1.6, 0, 0, 0, -a]; })); g.userData.raio = h; return g;
+}
+// ilhota: disco de água de borda redonda, espuma na beira e uma duna de areia baixa; topo da areia em y = 0,07
 function o3Ilha(M, g, r) {
-  const T = THREE; const mar = new T.Mesh(new T.CylinderGeometry(r * 1.35, r * 1.38, 0.08, 72), M.agua); mar.position.y = -0.04; g.add(mar);
-  const areia = new T.Mesh(new T.SphereGeometry(r * 1.24, 64, 20, 0, Math.PI * 2, 0, 1.1), M.areia); areia.scale.y = 0.18 / 1.24; areia.position.y = 0.07 - 0.18 * r; g.add(o3Pose(areia));
-  return { mar, areia };
+  const T = THREE; const mar = o3Tambor(r * 1.36, 0.11, 0.05, M.agua, 128); mar.position.y = -0.055; g.add(mar);
+  const areia = new T.Mesh(new T.SphereGeometry(r * 1.24, 96, 28, 0, Math.PI * 2, 0, 1.1), M.areia); areia.scale.y = 0.18 / 1.24; areia.position.y = 0.07 - 0.18 * r; g.add(o3Pose(areia));
+  const c = Math.min(0.99, (0.18 * r - 0.07) / (0.18 * r)), b = r * 1.24 * Math.sqrt(1 - c * c), pt = []; for (let i = 0; i < 40; i++) { const a = i / 40 * Math.PI * 2, k = b * (1.012 + 0.012 * Math.sin(a * 5) + 0.008 * Math.sin(a * 9 + 1)); pt.push(new T.Vector3(Math.cos(a) * k, 0, Math.sin(a) * k)); }
+  const esp = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pt, true), 220, 0.024, 12, true), M.branco); esp.scale.y = 0.35; esp.position.y = 0.001; g.add(esp); return { mar, areia };
 }
 // pseudoaleatório fixo (a mesma cena em todo aparelho)
 const o3Sorte = (s) => () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
-// ---- o solitário: brilhante lapidado de verdade e o engaste que nasce do aro ----
-// lapidação brilhante de 57 facetas: mesa, 8 estrelas, 8 bezéis e 16 de cintura na coroa; 16 de cintura e 8 principais no pavilhão. Raio 1, cintura em y = 0
-function o3Lapida() {
-  const P = (r, y, a) => new THREE.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), q = Math.PI / 8, H = .33, C = .016, F = -.86, tri = [], planos = [];
-  const face = (...v) => { const n = new THREE.Vector3().crossVectors(v[1].clone().sub(v[0]), v[2].clone().sub(v[0])).normalize(), m = v.reduce((x, y) => x.add(y), new THREE.Vector3()).divideScalar(v.length); if (n.dot(m) < 0) { n.negate(); v.reverse(); }
-    planos.push(new THREE.Vector4(n.x, n.y, n.z, n.dot(v[0]))); for (let k = 1; k < v.length - 1; k++) tri.push([v[0], v[k], v[k + 1], n]); };
-  const mesa = []; for (let k = 0; k < 8; k++) mesa.push(P(.57, H, 2 * k * q)); face(...mesa);
-  // o bezel é um plano que passa pelo canto da mesa e pela cintura; estrela e cintura fecham os vãos
-  const y1 = H - (.775 - .57) * (H - C) / (1 - .57);
-  for (let k = 0; k < 8; k++) { const a = 2 * k * q, t0 = P(.57, H, a), t1 = P(.57, H, a + 2 * q), m = P(.775 / Math.cos(q) * .985, y1 - .006, a + q), mA = P(.775 / Math.cos(q) * .985, y1 - .006, a - q), g0 = P(1, C, a), g1 = P(1, C, a + q), g2 = P(1, C, a + 2 * q);
-    face(t0, t1, m); face(t0, m, g0); face(t0, g0, mA); face(m, g1, g0); face(m, g2, g1); // estrela, bezel (duas metades), cintura
-    const b0 = P(1, -C, a), b1 = P(1, -C, a + q), b2 = P(1, -C, a + 2 * q), f = new THREE.Vector3(0, F, 0), l0 = P(.24, -C + (F + C) * .775, a + q); face(b0, b1, l0); face(b1, b2, l0); const lA = P(.24, -C + (F + C) * .775, a - q); face(b0, l0, f, lA); }
-  const g = new THREE.BufferGeometry(), p = [], nm = []; tri.forEach(([a, b, c, n]) => [a, b, c].forEach((v) => { p.push(v.x, v.y, v.z); nm.push(n.x, n.y, n.z); }));
-  for (let k = 0; k < 64; k++) { const a = k / 64 * Math.PI * 2, b = (k + 1) / 64 * Math.PI * 2; [[a, -C], [a, C], [b, C], [a, -C], [b, C], [b, -C]].forEach(([z, y]) => { const v = P(1, y, z); p.push(v.x, v.y, v.z); nm.push(Math.cos(z), 0, Math.sin(z)); }); } // o fio da cintura
-  g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nm, 3)); return { g, planos };
+/* ---------- peças de qualidade: torno, molde, fita e couro ---------- */
+// superfície torneada com pontos soldados (normais lisas); perfil = [[raio, altura]...] vira curva; onda(ângulo, u) muda o raio (caneluras, franjas)
+function o3Torno(perfil, seg, mat, onda, reto) {
+  const desce = perfil[0][1] > perfil[perfil.length - 1][1] && perfil[0][0] < 0.03; if (desce) { perfil = perfil.slice().reverse(); if (onda) { const f = onda; onda = (a, u) => f(a, 1 - u); } } // perfil desenhado de cima para baixo sairia do avesso
+  const T = THREE, pt = reto ? perfil.map(([r, y]) => V2(r, y)) : new T.CatmullRomCurve3(perfil.map(([r, y]) => new T.Vector3(r, y, 0)), false, 'centripetal').getPoints(perfil.length * 9), n = pt.length, p = [], uv = [], ix = [];
+  pt.forEach((q, i) => { for (let j = 0; j < seg; j++) { const a = j / seg * Math.PI * 2, r = Math.max(0.0004, q.x) * (onda ? onda(a, i / (n - 1)) : 1); p.push(Math.sin(a) * r, q.y, Math.cos(a) * r); uv.push(j / seg, i / (n - 1)); } });
+  for (let i = 0; i < n - 1; i++) for (let j = 0; j < seg; j++) { const a = i * seg + j, b = i * seg + (j + 1) % seg; ix.push(a, b, a + seg, b, b + seg, a + seg); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); g.setIndex(ix); g.computeVertexNormals(); return new T.Mesh(g, mat);
 }
-// a luz entra, bate nas facetas por dentro (reflexão total) e sai em outra cor: é o que faz o diamante faiscar quando gira
-function o3Brilhante(planos) {
-  return new THREE.ShaderMaterial({ uniforms: { pl: { value: planos } },
-    vertexShader: `varying vec3 vP, vN, vD; varying mat3 vM; void main() { vP = position; vN = normal; mat3 m = mat3(modelMatrix); vM = m; vec4 w = modelMatrix * vec4(position, 1.); vD = (w.xyz - cameraPosition) * m; gl_Position = projectionMatrix * viewMatrix * w; }`,
-    fragmentShader: `#define N ${planos.length}
-      uniform vec4 pl[N]; varying vec3 vP, vN, vD; varying mat3 vM;
-      float luz(vec3 d, vec3 l, float k) { return smoothstep(k, k + (1. - k) * .55, dot(d, normalize(l))); }
-      vec3 estudio(vec3 q) { vec3 d = normalize(vM * q); vec3 c = mix(vec3(.02, .035, .08), vec3(.5, .63, .88), smoothstep(-.55, .95, d.y)); // o mesmo estúdio de reflexos dos outros objetos, com janelas menores
-        c += vec3(1.75) * luz(d, vec3(.1, 1., .35), .84) + vec3(1.6) * luz(d, vec3(-1., .35, .5), .88) + vec3(.55, .85, 1.35) * luz(d, vec3(1., .2, -.2), .86) + vec3(1.35, 1.15, .85) * luz(d, vec3(.25, .15, 1.), .93);
-        c += vec3(.9, 1., 1.2) * luz(d, vec3(-.5, .1, -1.), .86) + vec3(1.7) * luz(d, vec3(.7, .75, .6), .95) + vec3(.8, .75, 1.1) * luz(d, vec3(-.4, -.7, .5), .9) + vec3(1.1, .9, .6) * luz(d, vec3(.6, -.8, .2), .93); return c; }
-      void main() { vec3 n = normalize(vN), v = normalize(vD); float f0 = .17 + .83 * pow(1. - max(dot(-v, n), 0.), 5.);
-        vec3 cor = estudio(reflect(v, n)) * f0, d = refract(v, n, 1. / 2.42), p = vP; float t = 1. - f0;
-        for (int i = 0; i < 6; i++) { float m = 1e3; vec3 k = n; for (int j = 0; j < N; j++) { float e = dot(pl[j].xyz, d); if (e > 1e-4) { float h = (pl[j].w - dot(pl[j].xyz, p)) / e; if (h < m) { m = h; k = pl[j].xyz; } } }
-          p += d * max(m, 0.); vec3 s = refract(d, -k, 2.42);
-          if (dot(s, s) > 0.) { float r = .17 + .83 * pow(1. - max(dot(s, k), 0.), 5.); vec3 a = refract(d, -k, 2.33), b = refract(d, -k, 2.53); if (dot(a, a) == 0.) a = s; if (dot(b, b) == 0.) b = s; // o fogo: vermelho e azul saem em ângulos diferentes
-            cor += t * (1. - r) * vec3(estudio(a).r, estudio(s).g, estudio(b).b); t *= r; }
-          d = reflect(d, k); }
-        cor += t * estudio(d) * .6; float y = dot(cor, vec3(.3, .55, .15)); cor = max(mix(vec3(y), cor, 1.35), 0.); gl_FragColor = vec4(cor * 1.15, 1.);
-        #include <tonemapping_fragment>
-        #include <encodings_fragment>
-      }` });
+// peça moldada numa casca só: f(x, y, z) é a distância até a superfície (negativa dentro). De cada direção acha-se a superfície a partir do centro, e a normal sai da própria função (nada de emendas entre as partes)
+function o3Acha(f, R, x, y, z) {
+  const h = 0.002; let a = 0, b = R, r = R; for (let k = 0; k < 90 && r > 0; k++) { const d = f(x * r, y * r, z * r); if (d < 0) { a = r; break; } b = r; r -= Math.max(R / 60, d * 0.7); }
+  for (let k = 0; k < 11; k++) { const m = (a + b) / 2; if (f(x * m, y * m, z * m) < 0) a = m; else b = m; } const X = x * a, Y = y * a, Z = z * a, o = f(X, Y, Z), n = new THREE.Vector3(f(X + h, Y, Z) - o, f(X, Y + h, Z) - o, f(X, Y, Z + h) - o).normalize(); return { p: new THREE.Vector3(X, Y, Z), n };
 }
+function o3Molda(f, R, nu, nv, mat) {
+  const p = [], nn = [], ix = []; for (let i = 0; i <= nv; i++) for (let j = 0; j < nu; j++) { const v = i / nv * Math.PI, u = j / nu * Math.PI * 2, q = o3Acha(f, R, Math.sin(v) * Math.cos(u), Math.cos(v), Math.sin(v) * Math.sin(u)); p.push(q.p.x, q.p.y, q.p.z); nn.push(q.n.x, q.n.y, q.n.z);
+    if (i < nv) { const k = i * nu + j, w = i * nu + (j + 1) % nu; ix.push(k, w, k + nu, w, w + nu, k + nu); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nn, 3)); g.setIndex(ix); return new THREE.Mesh(g, mat);
+}
+const o3Une = (a, b, k) => { const h = Math.max(k - Math.abs(a - b), 0) / k; return Math.min(a, b) - h * h * k * 0.25; }; // junta duas formas com uma passagem macia
+const o3Ovo = (x, y, z, a, b, c) => { const k = Math.hypot(x / a, y / b, z / c), q = Math.hypot(x / (a * a), y / (b * b), z / (c * c)); return q < 1e-6 ? -Math.min(a, b, c) : k * (k - 1) / q; };
+const o3Pino = (x, y, z, A, B, r) => { const bx = B[0] - A[0], by = B[1] - A[1], bz = B[2] - A[2], t = Math.max(0, Math.min(1, ((x - A[0]) * bx + (y - A[1]) * by + (z - A[2]) * bz) / (bx * bx + by * by + bz * bz))); return Math.hypot(x - A[0] - bx * t, y - A[1] - by * t, z - A[2] - bz * t) - r; };
+// fita de tecido por uma curva: larga na direção de "lado", fina na outra, com a borda macia; larg = larguras ao longo do caminho
+function o3Fita(pts, larg, esp, lado, mat, seg) {
+  const T = THREE, cv = new T.CatmullRomCurve3(pts.map((q) => new T.Vector3(...q)), false, 'centripetal'), S = seg || 60, R = 20, b = new T.Vector3(...lado).normalize(), p = [], ix = [], e = (v, k) => Math.sign(v) * Math.pow(Math.abs(v), k);
+  for (let i = 0; i <= S; i++) { const u = i / S, c = cv.getPoint(u), n = new T.Vector3().crossVectors(cv.getTangent(u), b).normalize(), x = u * (larg.length - 1), k = Math.min(larg.length - 2, Math.floor(x)), w = (larg[k] + (larg[k + 1] - larg[k]) * (x - k)) / 2;
+    for (let j = 0; j < R; j++) { const a = j / R * Math.PI * 2; p.push(...c.clone().addScaledVector(b, e(Math.cos(a), 0.45) * w).addScaledVector(n, e(Math.sin(a), 0.6) * esp / 2).toArray()); if (i < S) { const q = i * R + j, z = i * R + (j + 1) % R; ix.push(q, z, q + R, z, z + R, q + R); } } }
+  for (let j = 1; j < R - 1; j++) { ix.push(0, j + 1, j); const z = S * R; ix.push(z, z + j, z + j + 1); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return new T.Mesh(g, mat);
+}
+// muitas cópias de uma peça num desenho só: [x, y, z, girox, giroy, giroz, escala ou [sx, sy, sz]]
+function o3Varios(pai, geo, mat, lista) {
+  const T = THREE, m = new T.InstancedMesh(geo, mat, lista.length), o = new T.Object3D();
+  lista.forEach(([x, y, z, rx, ry, rz, s], i) => { o.position.set(x, y, z); o.rotation.set(rx || 0, ry || 0, rz || 0); if (Array.isArray(s)) o.scale.set(...s); else o.scale.setScalar(s || 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); }); pai.add(m); return m;
+}
+// estrela de cinco pontas com os cantos arredondados
+function o3Estrela(R, r, c) {
+  const s = new THREE.Shape(), P = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, k = i % 2 ? r : R; P.push(V2(Math.cos(a) * k, Math.sin(a) * k)); }
+  P.forEach((q, i) => { const a = P[(i + 9) % 10], b = P[(i + 1) % 10], k = i % 2 ? c * 0.6 : c, d = q.clone().lerp(a, k), f = q.clone().lerp(b, k); if (i) s.lineTo(d.x, d.y); else s.moveTo(d.x, d.y); s.quadraticCurveTo(q.x, q.y, f.x, f.y); }); s.closePath(); return s;
+}
+// couro: poros miúdos no relevo; as faces extrudadas têm a coordenada em medida real, então a textura se repete
+function o3Couro(mat, k) {
+  const m = mat.clone(), sorte = o3Sorte(77), t = o3Textura((x, w) => { x.fillStyle = '#999'; x.fillRect(0, 0, w, w); for (let i = 0; i < 2600; i++) { const a = sorte() * w, b = sorte() * w, r = 2 + sorte() * 4, v = Math.round(110 + sorte() * 120); x.fillStyle = `rgba(${v},${v},${v},.55)`; x.beginPath(); x.ellipse(a, b, r, r * (0.6 + sorte() * 0.4), sorte() * 3, 0, 7); x.fill(); } }, 512, 512);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(k || 2.2, k || 2.2); m.bumpMap = t; m.bumpScale = 0.0035; return m;
+}
+// o Cifrão em relevo (o contorno oficial do mascote, cifrao.js), centrado e com altura h
+let O3_MC = null;
+function o3Marca(h, mat) {
+  if (!O3_MC) { const s = new THREE.Shape(), n = ((window.Cifrao && Cifrao.contorno.d) || '').match(/-?\d+\.?\d*/g) || [], X = (v) => (v - 500) / 860, Y = (v) => (500 - v) / 860; if (n.length < 8) return new THREE.Group();
+    s.moveTo(X(+n[0]), Y(+n[1])); for (let i = 2; i + 5 < n.length; i += 6) s.bezierCurveTo(X(+n[i]), Y(+n[i + 1]), X(+n[i + 2]), Y(+n[i + 3]), X(+n[i + 4]), Y(+n[i + 5]));
+    O3_MC = new THREE.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.03, bevelOffset: -0.03, bevelSegments: 4, curveSegments: 3 }); }
+  const m = new THREE.Mesh(O3_MC, mat); m.scale.setScalar(h); return m;
+}
+// diamante de facetas grandes e limpas: mesa, coroa, cintura e pavilhão, cada face num tom de azul
+function o3Joia() {
+  const T = THREE, q = Math.PI / 8, H = 0.34, D = 0.94, C = 0.045, P = (r, y, a) => new T.Vector3(Math.cos(a) * r, y, Math.sin(a) * r), p = [], c = [], cor = new T.Color();
+  const face = (tom, ...v) => { const n = new T.Vector3().crossVectors(v[1].clone().sub(v[0]), v[2].clone().sub(v[0])), m = v.reduce((x, y) => x.add(y), new T.Vector3()); m.y -= 0.0001; if (n.dot(m) < 0) v.reverse(); cor.set(tom).convertSRGBToLinear(); for (let k = 1; k < v.length - 1; k++) [v[0], v[k], v[k + 1]].forEach((w) => { p.push(w.x, w.y, w.z); c.push(cor.r, cor.g, cor.b); }); };
+  const m = (a) => P(0.8, C + H * (1 - (0.8 * Math.cos(q) - 0.56) / 0.44), a), l = (a) => P(0.42, -C - D * (1 - 0.42 * Math.cos(q)), a), fim = new T.Vector3(0, -C - D, 0); face('#CFE6FC', ...Array.from({ length: 8 }, (_, k) => P(0.56, C + H, 2 * k * q)));
+  for (let k = 0; k < 8; k++) { const a = 2 * k * q, b = a + 2 * q, e = k % 2;
+    face(e ? '#9CCBF6' : '#6DB0F0', P(0.56, C + H, a), P(0.56, C + H, b), m(a + q)); face(e ? '#E2F1FE' : '#BFDFFB', P(0.56, C + H, a), m(a + q), P(1, C, a), m(a - q)); face(e ? '#3C8BE6' : '#7DB9F4', m(a + q), P(1, C, a), P(1, C, b));
+    face(e ? '#7FBAF5' : '#BBDCFB', P(1, C, a), P(1, C, b), P(1, -C, b), P(1, -C, a)); face(e ? '#2C6FD8' : '#5B9CEC', P(1, -C, a), P(1, -C, b), l(a + q)); face(e ? '#8FBCF0' : '#B9D6F7', P(1, -C, a), l(a + q), fim, l(a - q)); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setAttribute('color', new T.Float32BufferAttribute(c, 3)); g.computeVertexNormals();
+  return new T.Mesh(g, new T.MeshPhysicalMaterial({ color: 0xFFFFFF, vertexColors: true, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 0.8 }));
+}
+// carroceria de planos e vincos: cada estação traz os pontos do corte (de baixo para o meio do teto), os cantos ganham um raio pequeno e o comprimento é interpolado sem barriga.
+// a chapa tem as caixas de roda recortadas; vidro, preto e luzes assentam por cima como remendos da própria superfície
+function o3Casco(est, op) {
+  const T = THREE, X = est.map((e) => e[0]), nk = est[0][1].length, n = X.length, r = op.canto || 0.02, W = op.W, suave = (a, b, x) => { const u = Math.min(1, Math.max(0, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
+  const pchip = (Y) => { const h = [], d = [], m = []; for (let i = 0; i < n - 1; i++) { h.push(X[i + 1] - X[i]); d.push((Y[i + 1] - Y[i]) / h[i]); } for (let i = 0; i < n; i++) m.push(i === 0 ? d[0] : i === n - 1 ? d[n - 2] : d[i - 1] * d[i] <= 0 ? 0 : 2 * d[i - 1] * d[i] / (d[i - 1] + d[i]));
+    return (x) => { let i = 0; while (i < n - 2 && x > X[i + 1]) i++; const u = Math.min(1, Math.max(0, (x - X[i]) / h[i])), a = u * u, b = a * u; return (2 * b - 3 * a + 1) * Y[i] + (b - 2 * a + u) * h[i] * m[i] + (3 * a - 2 * b) * Y[i + 1] + (b - a) * h[i] * m[i + 1]; }; };
+  const K = Array.from({ length: nk }, (_, k) => [pchip(est.map((e) => e[1][k][0])), pchip(est.map((e) => e[1][k][1]))]);
+  const memo = new Map(), corte = (x) => { let c = memo.get(x); if (!c) memo.set(x, c = fatia(x)); return c; }, fatia = (x) => { const q = K.map(([a, b]) => [a(x), b(x)]), o = [[...q[0], 0]]; for (let i = 1; i < nk - 1; i++) { const A = q[i - 1], B = q[i], C = q[i + 1], la = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1e-6, lc = Math.hypot(C[0] - B[0], C[1] - B[1]) || 1e-6, ra = Math.min(r, la * 0.45), rc = Math.min(r, lc * 0.45); for (let s = 0; s <= 5; s++) { const t = s / 5, P0 = [B[0] + (A[0] - B[0]) * ra / la, B[1] + (A[1] - B[1]) * ra / la], P2 = [B[0] + (C[0] - B[0]) * rc / lc, B[1] + (C[1] - B[1]) * rc / lc], a = (1 - t) * (1 - t), b = 2 * t * (1 - t), c = t * t; o.push([a * P0[0] + b * B[0] + c * P2[0], a * P0[1] + b * B[1] + c * P2[1], i - (1 - t) * ra / la + t * rc / lc]); } } o.push([...q[nk - 1], nk - 1]);
+    const v = [o[0]]; for (let i = 1; i < o.length; i++) { const k = i % 6 === 1 ? 5 : 1; for (let s = 1; s <= k; s++) v.push(o[i - 1].map((w, j) => w + (o[i][j] - w) * s / k)); } return v; };
+  const [xa, xb] = [X[0], X[n - 1]], F = op.curva || [0, 0, 0, 0], dobra = (x, y, z) => new T.Vector3(x - F[0] * Math.pow(Math.abs(z) / W, 2.4) * suave(F[1], xb, x) + F[2] * Math.pow(Math.abs(z) / W, 2.4) * suave(-F[3], -xa, -x), y, z); // plano curvo na frente e atrás
+  const rodas = op.rodas || [], R = op.R || 0, base = (x) => { let b = -9; rodas.forEach((c) => { const d = Math.abs(x - c); if (d < R) b = Math.max(b, op.yR + Math.sqrt(R * R - d * d)); }); return b; };
+  const xs = []; for (let i = 0; i <= 120; i++) xs.push(xa + (xb - xa) * i / 120); X.forEach((x) => { if (x > xa && x < xb) xs.push(x); }); rodas.forEach((c) => { for (let k = 0; k <= 26; k++) xs.push(c + R * Math.cos(k / 26 * Math.PI) * 0.9999); xs.push(c + R * 1.0008, c - R * 1.0008); }); xs.sort((a, b) => a - b);
+  const g = new T.Group(), junta = (p, nu, nv, inv) => { const ix = []; for (let i = 0; i < nu - 1; i++) for (let j = 0; j < nv - 1; j++) { const a = i * nv + j; if (inv) ix.push(a, a + 1, a + nv, a + 1, a + nv + 1, a + nv); else ix.push(a, a + nv, a + 1, a + 1, a + nv, a + nv + 1); } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); return q; };
+  [1, -1].forEach((d) => { const cheio = [], cs = xs.map(corte), nv = cs[0].length; cs.forEach((c, i) => c.forEach(([z, y]) => cheio.push(...dobra(xs[i], y, z * d).toArray()))); const q = junta(cheio, xs.length, nv, d < 0), P = q.attributes.position, N = q.attributes.normal;
+    for (let i = 0; i < xs.length; i++) N.setZ(i * nv + nv - 1, 0); // o meio não tem quina
+    xs.forEach((x, i) => { const b = base(x); if (b < 0) return; let j = nv - 1; while (j > 0 && P.getY(i * nv + j - 1) > b) j--; if (!j) return; const A = i * nv + j - 1, B = A + 1, u = (b - P.getY(A)) / Math.max(1e-6, P.getY(B) - P.getY(A)), l = (T, k) => T.getComponent ? 0 : T.array[A * 3 + k] + (T.array[B * 3 + k] - T.array[A * 3 + k]) * u, p = [0, 1, 2].map((k) => l(P, k)), m = [0, 1, 2].map((k) => l(N, k)); for (let k = 0; k < j; k++) { P.setXYZ(i * nv + k, ...p); N.setXYZ(i * nv + k, ...m); } }); g.add(new T.Mesh(q, op.mat)); });
+  const pos = (x, k) => { const c = corte(x); let i = 1; while (i < c.length - 1 && c[i][2] < k) i++; const a = c[i - 1], b = c[i], u = Math.min(1, Math.max(0, (k - a[2]) / Math.max(1e-6, b[2] - a[2]))); return dobra(x, a[1] + (b[1] - a[1]) * u, a[0] + (b[0] - a[0]) * u); };
+  // tampa da frente e de trás: u = 0 no meio, 1 na quina; y é a altura
+  const tampa = (dir) => { const x = dir > 0 ? xb : xa, c = corte(x), larg = (y) => { let i = 1; while (i < c.length - 1 && c[i][1] < y) i++; const a = c[i - 1], b = c[i], u = Math.min(1, Math.max(0, (y - a[1]) / Math.max(1e-6, b[1] - a[1]))); return a[0] + (b[0] - a[0]) * u; }; return (u, y) => dobra(x, y, larg(y) * u); };
+  const frente = tampa(1), tras = tampa(-1);
+  const remendo = (f, mat, nu = 24, nv = 8, sobe = 0.004) => [1, -1].forEach((d) => { const p = [], N = []; for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const a = i / (nu - 1), b = j / (nv - 1), o = f(a, b), e = 0.004, m = f(Math.min(1, a + e), b).sub(f(Math.max(0, a - e), b)).cross(f(a, Math.min(1, b + e)).sub(f(a, Math.max(0, b - e)))).normalize(); if (m.dot(new T.Vector3(o.x * 0.25, (o.y - 0.45) * 0.9, o.z)) < 0) m.negate(); o.addScaledVector(m, sobe); p.push(o.x, o.y, o.z * d); N.push([m.x, m.y, m.z * d]); }
+    const q = junta(p, nu, nv, false), A = q.attributes.normal; let v = 0; N.forEach((m, i) => { v += A.getX(i) * m[0] + A.getY(i) * m[1] + A.getZ(i) * m[2]; }); g.add(new T.Mesh(v < 0 ? junta(p, nu, nv, true) : q, mat)); });
+  const risco = (f, r2, mat, k = 24) => [1, -1].forEach((d) => { const v = []; for (let i = 0; i <= k; i++) { const o = f(i / k); o.z *= d; v.push(o); } g.add(o3Tubo(new T.CatmullRomCurve3(v), k * 2, r2, mat, 8)); });
+  const [y0f, y1f] = [K[0][1](xb), K[nk - 1][1](xb)], [y0t, y1t] = [K[0][1](xa), K[nk - 1][1](xa)]; if (op.tampas) { remendo((a, b) => frente(a, y0f + (y1f - y0f) * b), op.mat, 16, 24, 0); remendo((a, b) => tras(a, y0t + (y1t - y0t) * b), op.mat, 16, 24, 0); }
+  const arcoK = (x) => { const b = base(x), c = corte(x); let i = 1; while (i < c.length - 1 && c[i][1] < b) i++; const a = c[i - 1], e = c[i]; return a[2] + (e[2] - a[2]) * Math.min(1, Math.max(0, (b - a[1]) / Math.max(1e-6, e[1] - a[1]))); };
+  return { g, pos, frente, tras, remendo, risco, arcoK, base };
+}
+// rodas no lugar, a entrada andando e a freada, iguais em todos os carros
+function o3Anda(M, g, chassi, lata, op, roda, bs) {
+  const k = (op.R - 0.025) / 0.23, rodas = []; op.rodas.forEach((x) => [1, -1].forEach((d) => { const r = o3Roda(M, k, ...roda); r.position.set(x, op.yR, d * (op.W - 0.1 * k - 0.012)); r.rotation.x = d * Math.PI / 2; chassi.add(r); rodas.push([r, d]); }));
+  g.rotation.set(0.2, -0.66, 0); g.userData.dur = 1.8;
+  g.userData.entra = (e, t) => { const f = o3Saida(o3Faixa(e, 0, 0.62)), dx = -(1 - f) * 4.2, b = o3Faixa(e, 0.5, 1); chassi.position.x = dx; rodas.forEach(([r, d]) => { r.rotation.y = (-d * dx) / (0.23 * k); }); lata.rotation.z = -Math.sin(b * Math.PI * 2) * (1 - b) * 0.05; o3Cintila(bs, e, t, 0.8); };
+}
+// asa de verdade: perfil aerodinâmico que segue as seções [borda de ataque x, y, z, corda, espessura, giro]; serve para asas com ponta curva, leme e estabilizador
+function o3Asa(sec, mat, n = 40) {
+  const T = THREE, P = 22, cv = (k) => { const c = new T.CatmullRomCurve3(sec.map((q) => new T.Vector3(q[k], q[k + 1], q[k + 2])), false, 'centripetal'); return (u) => c.getPoint(u); }, a = cv(0), b = cv(3), p = [], ix = [], R = P * 2;
+  const pf = (x) => 5 * (0.2969 * Math.sqrt(x) - 0.126 * x - 0.3516 * x * x + 0.2843 * x ** 3 - 0.1036 * x ** 4);
+  for (let i = 0; i <= n; i++) { const u = i / n, o = a(u), q = b(u), f = u > 0.985 ? 0.25 : 1; for (let j = 0; j < R; j++) { const s = j < P ? 1 : -1, x = (1 - Math.cos((j < P ? j : R - j) / P * Math.PI)) / 2, h = s * pf(x) * q.y * q.x * f, c = q.x * x; p.push(o.x - c, o.y + h * Math.cos(q.z), o.z + h * -Math.sin(q.z)); if (i < n) { const k = i * R + j, w = i * R + (j + 1) % R; ix.push(k, k + R, w, w, k + R, w + R); } } }
+  for (let j = 1; j < R - 1; j++) { const z = n * R; ix.push(z, z + j + 1, z + j); }
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return new T.Mesh(g, mat);
+}
+// assinatura: o Cifrão em relevo numa peça; p = posição, r = giro
+function o3Selo(pai, h, mat, p, r) { const m = o3Marca(h, mat); m.position.set(...p); if (r) m.rotation.set(...r); pai.add(m); return m; }
+// janela com moldura fina, vidro que reflete e luz quente por dentro; n = folhas; olha para +z
+function o3Janela(M, w, h, n, mold) {
+  const T = THREE, g = new T.Group(), mt = mold || M.marinho, v = o3Bloco(w, h, 0.02, 0.008, M.janelaV, 2); g.add(v);
+  const s = o3RR(w + 0.036, h + 0.036, 0.014); s.holes.push(new T.Path(o3RR(w - 0.004, h - 0.004, 0.008).getPoints(4))); const q = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.003, bevelSegments: 2, curveSegments: 4 }), mt); q.position.z = 0; g.add(q);
+  for (let i = 1; i < n; i++) { const b = o3Bloco(0.012, h, 0.022, 0.003, mt, 1); b.position.set(-w / 2 + w * i / n, 0, 0.008); g.add(b); } return g;
+}
+// árvore redonda: tronco que afina e copa em três volumes
+function o3Arvore(M, s, claro) { const T = THREE, a = new T.Group(); a.add(o3Haste([[0, -0.02, 0], [0.008, 0.12, 0.004], [-0.004, 0.24, 0], [0, 0.34, 0]].map((v) => new T.Vector3(...v)), [0.036, 0.024, 0.02, 0.014], M.tronco));
+  [[0, 0.44, 0, 0.175], [0.105, 0.35, 0.05, 0.118], [-0.1, 0.36, 0.03, 0.125], [0.02, 0.35, -0.1, 0.11]].forEach(([x, y, z, r], i) => { const f = new T.Mesh(new T.SphereGeometry(r, 40, 28), i ? claro || M.folha2 : M.folha); f.position.set(x, y, z); a.add(f); }); a.scale.setScalar(s); return a; }
+// crava o Cifrão na superfície de um grupo: solta um raio de "de" para "para" e assenta o relevo no ponto, virado para fora
+function o3Crava(pai, h, mat, de, para) {
+  const T = THREE, ms = []; pai.updateWorldMatrix(true, true); pai.traverse((n) => { if (n.isMesh) ms.push(n); }); const V = (v) => new T.Vector3(...v).applyMatrix4(pai.matrixWorld), a = V(de), d = V(para).sub(a).normalize(), q = new T.Raycaster(a, d).intersectObjects(ms)[0]; if (!q) return null;
+  const inv = pai.matrixWorld.clone().invert(), n = q.face.normal.clone().transformDirection(q.object.matrixWorld); if (n.dot(d) > 0) n.negate(); n.transformDirection(inv); const x = new T.Vector3(0, 1, 0); if (Math.abs(n.y) > 0.9) x.set(0, 0, -1); x.cross(n).normalize(); const m = o3Marca(h, mat); m.position.copy(q.point.applyMatrix4(inv)); m.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(x, new T.Vector3().crossVectors(n, x), n)); pai.add(m); return m;
+}
+// forma alongada por seções ovais ao longo de x: [x, altura do centro, meia largura, para cima, para baixo, quadrado]
+function o3Loft(sec, mat, S, R) {
+  const T = THREE, a = new T.CatmullRomCurve3(sec.map((s) => new T.Vector3(s[0], s[1], s[2])), false, 'centripetal'), b = sec.map((s) => [s[3], s[4], s[5] || 2.3]), p = [], ix = []; S = S || 90; R = R || 56; const n = sec.length - 1;
+  for (let i = 0; i <= S; i++) { const c = a.getPoint(i / S), x = i / S * n, k = Math.min(n - 1, Math.floor(x)), f = x - k, q = f * f * (3 - 2 * f), h = [0, 1, 2].map((j) => b[k][j] + (b[k + 1][j] - b[k][j]) * q); for (let j = 0; j < R; j++) { const g = j / R * Math.PI * 2, C = Math.cos(g), s = Math.sin(g), e = 2 / h[2]; p.push(c.x, c.y + Math.sign(s) * Math.pow(Math.abs(s), e) * (s > 0 ? h[0] : h[1]), Math.sign(C) * Math.pow(Math.abs(C), e) * Math.max(0, c.z)); if (i < S) { const u = i * R + j, w = i * R + (j + 1) % R; ix.push(u, u + R, w, w, u + R, w + R); } } }
+  [0, S].forEach((i) => { const c = a.getPoint(i / S), z = p.length / 3; p.push(c.x, c.y, 0); for (let j = 0; j < R; j++) { const u = i * R + j, w = i * R + (j + 1) % R; if (i) ix.push(z, u, w); else ix.push(z, w, u); } });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); return new T.Mesh(g, mat);
+}
+// placa deitada de cantos redondos; h = espessura
+function o3Chapa(w, d, h, raio, mat, b, leve) { b = b || Math.min(h * 0.45, 0.012); const g = new THREE.ExtrudeGeometry(o3RR(w - 2 * b, d - 2 * b, raio - b, leve ? 5 : 16), { depth: Math.max(0.0005, h - 2 * b), bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: leve ? 2 : 5 }); g.center(); g.rotateX(-Math.PI / 2); return new THREE.Mesh(g, mat); }
+// capelo: tampo de tecido, copa, botão, cordão e borla; base da copa em y = 0
+function o3Capelo(M, cor) {
+  const T = THREE, g = new T.Group(), m = cor || o3Cor(0x16226B, { roughness: 0.55, clearcoat: 0.3 }), t = o3Chapa(0.86, 0.86, 0.034, 0.03, m, 0.014); t.position.y = 0.215; g.add(t); g.add(o3Torno([[0.262, 0], [0.285, 0.006], [0.288, 0.03], [0.284, 0.2], [0.1, 0.21], [0, 0.21]], 80, m)); const v = new T.Mesh(new T.TorusGeometry(0.287, 0.012, 14, 90), M.ouroF); v.rotation.x = Math.PI / 2; v.position.y = 0.024; g.add(v);
+  g.add(Object.assign(o3Tambor(0.034, 0.026, 0.011, M.ouroF, 36), {})); g.children[g.children.length - 1].position.y = 0.24; const pd = new T.Group(); pd.position.set(0.4, 0.236, 0.12); g.add(o3Tubo(new T.CatmullRomCurve3([[0, 0.246, 0], [0.13, 0.245, 0.06], [0.28, 0.241, 0.1], [0.4, 0.237, 0.12]].map((q) => new T.Vector3(...q))), 40, 0.0085, M.ouroF, 12)); pd.add(o3Tubo(new T.CatmullRomCurve3([[0, 0, 0], [0.036, -0.008, 0.002], [0.045, -0.05, 0.002], [0.045, -0.2, 0.002]].map((q) => new T.Vector3(...q)), false, 'centripetal'), 40, 0.0085, M.ouroF, 12));
+  const b = o3Torno([[0, 0.03], [0.02, 0.026], [0.026, 0.004], [0.017, -0.012], [0.026, -0.024], [0.034, -0.09], [0.04, -0.17], [0.036, -0.184], [0, -0.182]], 96, M.ouroF, (a, u) => 1 + 0.09 * Math.cos(a * 14) * Math.min(1, Math.max(0, u * 3 - 1))); b.position.set(0.045, -0.21, 0.002); pd.add(b); g.add(o3Pose(pd)); g.userData.pd = pd; return g;
+}
+// laço de fita: duas alças, duas pontas e o nó; largura total perto de 1
+function o3Laco(mat) {
+  const g = new THREE.Group(); [1, -1].forEach((d) => { g.add(o3Fita([[0, 0, 0], [d * 0.2, 0.17, 0.05], [d * 0.42, 0.2, 0.04], [d * 0.5, 0.02, 0.01], [d * 0.4, -0.13, -0.02], [d * 0.18, -0.09, 0], [0, 0, 0.01]], [0.12, 0.24, 0.32, 0.34, 0.32, 0.24, 0.12], 0.035, [0, 0.25, 1], mat, 70)); g.add(o3Fita([[0, -0.02, 0.02], [d * 0.12, -0.2, 0.06], [d * 0.22, -0.42, 0.03]], [0.1, 0.18, 0.22], 0.03, [1, d * 0.45, 0], mat, 36)); }); const n = new THREE.Mesh(new THREE.SphereGeometry(1, 36, 24), mat); n.scale.set(0.09, 0.1, 0.1); n.position.z = 0.035; g.add(n); return g;
+}
+// cabeça do caramelo (o vira-lata do pet e da casinha): orelhas em userData.or, olhos em ol, língua em li, materiais em mt
+function o3Caramelo(M) {
+  const T = THREE, pele = o3Cor(0xFFFFFF, { vertexColors: true, roughness: 0.62, clearcoat: 0.18, sheen: new T.Color(0xFFE2BC) }), car = new T.Color(0xCB7F3C).convertSRGBToLinear(), cre = new T.Color(0xFBE6C8).convertSRGBToLinear(), esc = o3Cor(0xA35F28, { roughness: 0.65, clearcoat: 0.15, sheen: new T.Color(0xFFD9AE) }), S = new T.SphereGeometry(1, 48, 32), cab = new T.Group();
+  const pinta = (m, f) => { const p = m.geometry.attributes.position, c = [], w = new T.Color(); for (let i = 0; i < p.count; i++) { const k = Math.min(1, Math.max(0, f(p.getX(i), p.getY(i), p.getZ(i)))); w.copy(car).lerp(cre, k * k * (3 - 2 * k)); c.push(w.r, w.g, w.b); } m.geometry.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return m; }, b = (mat, x, y, z, a, c, d, pai) => { const m = new T.Mesh(S, mat); m.position.set(x, y, z); m.scale.set(a, c, d); pai.add(m); return m; };
+  const cr = (x, y, z) => o3Une(o3Ovo(x, y, z, 0.35, 0.325, 0.325), o3Ovo(x, y + 0.105, z - 0.27, 0.165, 0.125, 0.19), 0.11); cab.add(pinta(o3Molda(cr, 0.75, 120, 88, pele), (x, y, z) => Math.max((z - 0.27 - Math.max(0, y) * 1.1) * 8, (0.052 - Math.abs(x) - Math.max(0, 0.16 - z)) * 16 * (z > 0.05 ? 1 : 0))));
+  // orelha caída: uma gota achatada que dobra no alto e abre na ponta
+  const og = new T.SphereGeometry(1, 48, 40), op = og.attributes.position; for (let i = 0; i < op.count; i++) { const x = op.getX(i), y = op.getY(i), z = op.getZ(i), v = (1 - y) / 2, l = 0.075 + 0.06 * Math.sin(Math.min(1, v * 1.15) * Math.PI * 0.62); op.setXYZ(i, x * 0.04 + 0.1 * Math.sin(Math.min(1, v * 1.4) * Math.PI / 2) - 0.03 * v * v, 0.05 - v * 0.42, z * l * 1.35 + 0.05 * v); } og.computeVertexNormals();
+  const or = [], ol = []; [1, -1].forEach((d) => { const o = new T.Group(), m = new T.Mesh(og, esc); o.add(m); o.position.set(d * 0.285, 0.23, -0.015); if (d < 0) o.rotation.y = Math.PI, m.scale.z = -1; if (d < 0) { m.scale.z = 1; } o.rotation.x = d < 0 ? 0.12 : -0.12; cab.add(o3Pose(o)); o.userData.d = 1; or.push(o); const v = new T.Vector3(d * 0.135, 0.055, 0.32).normalize(), q = o3Acha(cr, 0.75, v.x, v.y, v.z), e = new T.Group(); e.position.copy(q.p).addScaledVector(q.n, -0.022); e.lookAt(e.position.clone().add(q.n)); b(M.olho, 0, 0, 0, 0.05, 0.062, 0.036, e); b(M.brilho, 0.016, 0.024, 0.031, 0.014, 0.014, 0.007, e); b(M.brilho, -0.014, -0.02, 0.033, 0.007, 0.007, 0.005, e); b(esc, 0, 0.098, 0.012, 0.036, 0.011, 0.012, e).rotation.z = -d * 0.2; cab.add(o3Pose(e)); ol.push(e); });
+  b(M.nariz, 0, -0.04, 0.452, 0.062, 0.044, 0.04, cab); const zq = (x, y) => { let z = 0.6; for (let i = 0; i < 160; i++) { const f = cr(x, y, z); if (f < 0.0005) break; z -= Math.max(0.0004, f * 0.7); } return z; }; [1, -1].forEach((d) => cab.add(o3Tubo(new T.CatmullRomCurve3([[0, -0.085], [0, -0.125], [d * 0.035, -0.148], [d * 0.075, -0.142], [d * 0.105, -0.115]].map(([x, y]) => new T.Vector3(x, y, zq(x, y) + 0.002)), false, 'centripetal'), 40, 0.0068, M.nariz, 10))); const li = b(M.coral, 0, -0.178, zq(0, -0.16) + 0.004, 0.04, 0.052, 0.018, cab); li.rotation.x = -0.35; o3Pose(li);
+  pele.userData.semSombra = esc.userData.semSombra = true; Object.assign(cab.userData, { or, ol, li, pinta, b, mt: { pele, esc, pc: o3Cor(0xCB7F3C, { roughness: 0.62, clearcoat: 0.18, sheen: new T.Color(0xFFE2BC) }), pq: o3Cor(0xFBE6C8, { roughness: 0.62, clearcoat: 0.18 }) } }); [cab.userData.mt.pc, cab.userData.mt.pq].forEach((m) => { m.userData.semSombra = true; }); return cab;
+}
+// hambúrguer em camadas (cada filho é uma camada, de baixo para cima); base em y = 0
+function o3Lanche(M) {
+  const T = THREE, g = new T.Group(), pao = o3Cor(0xE09A48, { roughness: 0.36, clearcoat: 0.6, clearcoatRoughness: 0.2 }), car = o3Cor(0x5E2F1A, { roughness: 0.7, clearcoat: 0.25 }), que = o3Cor(0xFFC22E, { roughness: 0.35, clearcoat: 0.7 }), alf = o3Cor(0x57B947, { roughness: 0.45, clearcoat: 0.4, side: T.DoubleSide }), tom = o3Cor(0xE8402F, { roughness: 0.28, clearcoat: 0.9 });
+  g.add(o3Torno([[0, 0], [0.2, 0], [0.255, 0.018], [0.268, 0.05], [0.25, 0.075], [0, 0.078]], 72, pao)); { const p = [], ix = [], n = 180, K = 6; for (let i = 0; i <= n; i++) for (let j = 0; j <= K; j++) { const a = i / n * Math.PI * 2, u = j / K, r = 0.14 + u * 0.165 + 0.012 * Math.sin(a * 11) * u; p.push(Math.cos(a) * r, 0.092 + 0.02 * Math.sin(a * 17) * u * u - 0.02 * u * u, Math.sin(a) * r); if (i < n && j < K) { const q = i * (K + 1) + j; ix.push(q, q + 1, q + K + 1, q + 1, q + K + 2, q + K + 1); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); g.add(new T.Mesh(q, alf)); }
+  g.add(o3Torno([[0, 0.098], [0.24, 0.098], [0.272, 0.112], [0.276, 0.138], [0.25, 0.158], [0, 0.16]], 88, car, (a, u) => 1 + 0.012 * Math.sin(a * 13 + u * 9) + 0.008 * Math.sin(a * 23))); const qj = new T.Group(), w = new T.PlaneGeometry(0.47, 0.47, 30, 30); { const p = w.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), r = Math.hypot(x, y); p.setZ(i, r > 0.245 ? -Math.min(0.075, (r - 0.245) * 0.95) : 0); } w.computeVertexNormals(); } que.side = T.DoubleSide; const qm = new T.Mesh(w, que); qm.rotation.set(-Math.PI / 2, 0, 0.4); qm.position.y = 0.166; qj.add(qm); const q2 = qm.clone(); q2.position.y = 0.172; qj.add(q2); g.add(qj);
+  const tg = new T.Group(); [[0.09, 0.05], [-0.1, 0.06], [0.0, -0.1]].forEach(([x, z]) => { const t = o3Tambor(0.115, 0.026, 0.01, tom, 48); t.position.set(x, 0.187, z); tg.add(t); }); g.add(tg); const tp = new T.Group(); tp.add(o3Torno([[0, 0.2], [0.25, 0.2], [0.27, 0.215], [0.268, 0.26], [0.225, 0.33], [0.13, 0.378], [0, 0.392]], 80, pao)); const rn = o3Sorte(9), L = []; for (let i = 0; i < 38; i++) { const a = i * 2.399, r = 0.02 + 0.2 * Math.sqrt(i / 38), y = 0.392 - 0.075 * Math.pow(r / 0.2, 2.1) * (0.75 + 0.25 * r / 0.2), n = Math.atan(r * 3.2); L.push([Math.cos(a) * r, y + 0.001, Math.sin(a) * r, Math.sin(a) * n, rn() * 6, -Math.cos(a) * n, [0.0085, 0.0042, 0.0135]]); } o3Varios(tp, new T.SphereGeometry(1, 14, 10), M.lona, L); g.add(tp); return g;
+}
+// o Cifrão inflado como balão metálico: cada ponto do contorno anda para dentro até o meio da forma, subindo em arco; h = altura
+function o3Inflado(h, mat) {
+  const T = THREE, n = ((window.Cifrao && Cifrao.contorno.d) || '').match(/-?\d+\.?\d*/g) || [], X = (v) => (v - 500) / 860, Y = (v) => (500 - v) / 860, s = new T.Shape(); if (n.length < 8) return new T.Group(); s.moveTo(X(+n[0]), Y(+n[1])); for (let i = 2; i + 5 < n.length; i += 6) s.bezierCurveTo(X(+n[i]), Y(+n[i + 1]), X(+n[i + 2]), Y(+n[i + 3]), X(+n[i + 4]), Y(+n[i + 5]));
+  let c = s.getSpacedPoints(360); if (c[0].distanceTo(c[c.length - 1]) < 1e-4) c.pop(); if (T.ShapeUtils.isClockWise(c)) c.reverse(); const N = c.length, K = 16, nr = c.map((p, i) => { const a = c[(i + N - 2) % N], b = c[(i + 2) % N], x = b.x - a.x, y = b.y - a.y, l = Math.hypot(x, y); return [-y / l, x / l]; });
+  let d = c.map((p, i) => { let m = 0.3; const [u, v] = nr[i]; for (let j = 0; j < N; j++) { const x = c[j].x - p.x, y = c[j].y - p.y, q = u * x + v * y; if (q > 1e-4) m = Math.min(m, (x * x + y * y) / (2 * q)); } return m; }); for (let k = 0; k < 3; k++) d = d.map((v, i) => (d[(i + N - 1) % N] + 2 * v + d[(i + 1) % N]) / 4);
+  const p = [], ix = []; [1, -1].forEach((l) => { const z0 = p.length / 3; for (let k = 0; k <= K; k++) for (let i = 0; i < N; i++) { const a = k / K * Math.PI / 2, r = 1 - Math.cos(a); p.push(c[i].x + nr[i][0] * d[i] * r, c[i].y + nr[i][1] * d[i] * r, l * Math.sin(a) * d[i] * 0.95); if (k < K) { const q = z0 + k * N + i, w = z0 + k * N + (i + 1) % N; if (l > 0) ix.push(q, w, q + N, w, w + N, q + N); else ix.push(q, q + N, w, w, q + N, w + N); } } });
+  const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals(); const A = g.attributes.normal, V = N * (K + 1); for (let i = 0; i < N; i++) { A.setXYZ(K * N + i, 0, 0, 1); A.setXYZ(V + K * N + i, 0, 0, -1); const x = A.getX(i) + A.getX(V + i), y = A.getY(i) + A.getY(V + i), q = Math.hypot(x, y) || 1; A.setXYZ(i, x / q, y / q, 0); A.setXYZ(V + i, x / q, y / q, 0); } const m = new T.Mesh(g, mat); m.scale.setScalar(h); return m;
+}
+/* ---------- o solitário ---------- */
 // haste que muda de grossura ao longo da curva, com a ponta redonda
 function o3Haste(pts, raios, mat) {
-  const cv = new THREE.CatmullRomCurve3(pts), S = 44, R = 14, p = [], ix = [], b = new THREE.Vector3(-pts[0].z, 0, pts[0].x).normalize();
-  for (let i = 0; i <= S; i++) { const u = i / S, c = cv.getPoint(u), t = cv.getTangent(u), n = new THREE.Vector3().crossVectors(t, b), x = u * (raios.length - 1), k = Math.min(raios.length - 2, Math.floor(x)), z = x - k, r = raios[k] + (raios[k + 1] - raios[k]) * (z * z * (3 - 2 * z));
-    for (let j = 0; j < R; j++) { const a = j / R * Math.PI * 2; p.push(...c.clone().addScaledVector(b, Math.cos(a) * r).addScaledVector(n, Math.sin(a) * r).toArray()); if (i < S) { const q = i * R + j, w = i * R + (j + 1) % R; ix.push(q, q + R, w, w, q + R, w + R); } } }
+  const cv = new THREE.CatmullRomCurve3(pts), S = 44, R = 14, p = [], ix = [], b = new THREE.Vector3(-pts[0].z, 0, pts[0].x); if (b.length() < 0.001) b.set(0, 0, 1); b.normalize(); { const t = cv.getTangent(0); if (Math.abs(b.dot(t)) > 0.9) b.set(0, 1, 0); }
+  for (let i = 0; i <= S; i++) { const u = i / S, c = cv.getPoint(u), t = cv.getTangent(u), n = new THREE.Vector3().crossVectors(t, b.addScaledVector(t, -b.dot(t)).normalize()), x = u * (raios.length - 1), k = Math.min(raios.length - 2, Math.floor(x)), z = x - k, r = raios[k] + (raios[k + 1] - raios[k]) * (z * z * (3 - 2 * z));
+    for (let j = 0; j < R; j++) { const a = j / R * Math.PI * 2; p.push(...c.clone().addScaledVector(b, Math.cos(a) * r).addScaledVector(n, Math.sin(a) * r).toArray()); if (i < S) { const q = i * R + j, w = i * R + (j + 1) % R; ix.push(q, w, q + R, w, w + R, q + R); } } }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setIndex(ix); g.computeVertexNormals();
-  const o = new THREE.Group(), pt = new THREE.Mesh(new THREE.SphereGeometry(raios[raios.length - 1] * 1.04, 20, 14), mat); pt.position.copy(pts[pts.length - 1]); o.add(new THREE.Mesh(g, mat), pt); return o;
+  const o = new THREE.Group(), q = raios.length - 1; o.add(new THREE.Mesh(g, mat)); [[raios[q] * 1.02, pts[pts.length - 1]], [raios[0], pts[0]]].forEach(([r, c]) => { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 24, 16), mat); e.position.copy(c); o.add(e); }); return o;
 }
+// solitário: o diamante limpo assentado numa tulipa que nasce do aro, com quatro garras
 function o3Solitario(M) {
-  const T = THREE, g = new T.Group(), R = .238, Y = .872; const { g: geo, planos } = o3Lapida(); M.brilhante = M.brilhante || o3Brilhante(planos);
-  const gema = new T.Mesh(geo, M.brilhante); gema.scale.setScalar(R); gema.position.y = Y; gema.rotation.y = Math.PI / 8; g.add(gema);
-  // a base cresce do aro, afina e abre na galeria que une as garras
-  const cv = new T.CatmullRomCurve3([[.1, .636], [.086, .66], [.062, .682], [.051, .7], [.059, .718], [.078, .73]].map(([r, y]) => new T.Vector3(r, y, 0))).getPoints(28).map((v) => V2(v.x, v.y));
-  g.add(new T.Mesh(new T.LatheGeometry(cv.concat([V2(.07, .736), V2(0, .73)]), 56), M.ouro));
-  const gal = new T.Mesh(new T.TorusGeometry(.152, .011, 14, 72), M.ouro); gal.rotation.x = Math.PI / 2; gal.position.y = .758; g.add(gal);
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); // seis garras: sobem em tulipa, encostam na cintura e dobram sobre a coroa
-    g.add(o3Haste([[.05, .715], [.1, .727], [.157, .765], [.21, .815], [.247, .862], [.25, .888], [.232, .909], [.207, .923]].map(([r, y]) => new T.Vector3(c * r, y, s * r)), [.016, .0175, .0165, .0165, .017, .018, .0185], M.ouro)); }
+  const T = THREE, g = new T.Group(), Y = 0.945, gema = o3Joia(); gema.scale.setScalar(0.26); gema.position.y = Y; gema.rotation.y = Math.PI / 8; g.add(gema);
+  g.add(o3Torno([[0.1, 0.635], [0.088, 0.672], [0.066, 0.698], [0.07, 0.722], [0.1, 0.758], [0.142, 0.8], [0.152, 0.816], [0.14, 0.826], [0.11, 0.8], [0, 0.76]], 72, M.ouro));
+  for (let i = 0; i < 4; i++) { const a = (i + 0.5) / 4 * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); g.add(o3Haste([[0.09, 0.745], [0.15, 0.8], [0.215, 0.87], [0.262, 0.93], [0.273, 0.958], [0.262, 0.985], [0.236, 1.0]].map(([r, y]) => new T.Vector3(c * r, y, s * r)), [0.02, 0.022, 0.022, 0.023, 0.026], M.ouro)); }
   return g;
 }
 const O3_OBJ = {
-  // par de alianças de ouro entrelaçadas de verdade (uma passa por dentro da outra), solitário lapidado com seis garras (o3Solitario); entra girando e o diamante brilha
+  // par de alianças de ouro entrelaçadas de verdade (uma passa por dentro da outra), solitário de quatro garras (o3Solitario); entra girando e o diamante brilha
   casamento(M) {
     const T = THREE; const g = new T.Group(); const par = new T.Group(); g.add(par);
-    const perfil = []; for (let i = 0; i <= 40; i++) { const a = (i / 40) * Math.PI * 2; const c = Math.cos(a), s = Math.sin(a); perfil.push(V2(0.6 + 0.07 * Math.sign(c) * Math.pow(Math.abs(c), 0.55), 0.12 * Math.sign(s) * Math.pow(Math.abs(s), 0.55))); }
-    const aroG = new T.LatheGeometry(perfil, 128); aroG.rotateX(Math.PI / 2); // aro de seção arredondada, eixo em z
-    const a1 = new T.Group(); a1.add(new T.Mesh(aroG, M.ouro));
-    a1.add(o3Solitario(M));
+    const aro = (R, e, l) => { const p = []; for (let i = 0; i <= 72; i++) { const a = (i / 72) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); p.push(V2(R + (c > 0 ? e * Math.pow(c, 0.95) : -e * 0.5 * Math.pow(-c, 0.6)), l * Math.sign(s) * Math.pow(Math.abs(s), 0.82))); } const q = new T.LatheGeometry(p, 160); q.rotateX(Math.PI / 2); return q; }; // aro em meia-cana: abaulado por fora e quase plano por dentro, eixo em z
+    const a1 = new T.Group(); a1.add(new T.Mesh(aro(0.585, 0.095, 0.115), M.ouro)); a1.add(o3Solitario(M));
     // elo de corrente: a 2ª aliança fica no plano que contém a reta entre os centros (a), girado alfa em torno dela; cada uma atravessa o disco da outra
-    const a = new T.Vector3(Math.cos(-0.6), Math.sin(-0.6), 0); const fora = new T.Vector3().crossVectors(a, new T.Vector3(0, 0, 1)); const al = 0.95;
-    const w = new T.Vector3(0, 0, Math.cos(al)).addScaledVector(fora, Math.sin(al)); const a2 = new T.Mesh(aroG, M.ouro);
-    a2.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a, w, new T.Vector3().crossVectors(a, w))); a2.position.copy(a).multiplyScalar(0.6); a2.scale.setScalar(0.9);
-    par.add(a1, a2); o3Pose(par);
+    const a = new T.Vector3(Math.cos(-0.6), Math.sin(-0.6), 0); const fora = new T.Vector3().crossVectors(a, new T.Vector3(0, 0, 1)); const al = 0.8;
+    const w = new T.Vector3(0, 0, Math.cos(al)).addScaledVector(fora, Math.sin(al)); const a2 = new T.Group(); a2.add(new T.Mesh(aro(0.585, 0.095, 0.115), M.ouro));
+    a2.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(a, w, new T.Vector3().crossVectors(a, w))); a2.position.copy(a).multiplyScalar(0.6); a2.scale.setScalar(0.95);
+    par.add(o3Pose(a1), o3Pose(a2)); o3Pose(par);
     const bs = o3Brilhos(g, o3BrilhoMat(), [[0.12, 1.0, 0.3, 0.42], [-0.32, 0.9, 0.2, 0.22], [0.75, 0.1, 0.4, 0.2]]);
     g.rotation.set(0.15, -0.35, 0); g.userData.dur = 1.9;
-    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.75); o3Repouso(par); par.rotation.y += (1 - o3Saida(f)) * Math.PI * 2; par.scale.setScalar(Math.max(0.001, o3Mola(f))); par.rotation.z += Math.sin(t * 0.7) * 0.04 * e; o3Cintila(bs, e, t, 0.62); };
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.55), z = 1 - o3Saida(f), j = o3Faixa(e, 0.45, 0.9); [a1, a2].forEach((a, i) => { const d = i ? 1 : -1; o3Repouso(a); a.position.x += d * z * 2.4; a.position.y += Math.abs(Math.sin(f * Math.PI * 2)) * z * 0.5; a.rotateZ(-d * z * 4); a.visible = f > 0; }); o3Repouso(par); par.rotation.y += (1 - o3Saida(j)) * -Math.PI * 2 * (j > 0 ? 1 : 0); par.position.y += Math.sin(o3Faixa(e, 0.45, 0.75) * Math.PI) * 0.18; par.rotation.z += Math.sin(t * 0.7) * 0.04 * e; o3Cintila(bs, e, t, 0.62); };
     return g;
   },
   // pilha de moedas, uma segunda pilha atrás, uma moeda encostada de frente e outra no ar; as moedas caem e empilham
@@ -268,433 +415,349 @@ const O3_OBJ = {
     };
     return g;
   },
-  // blocos de dinheiro: maços de notas verdes cintados, empilhados em pirâmide, e um maço solto no ar; os maços chegam deslizando dos lados
+  // dinheiro: maços de notas de verdade (lâminas soltas, cinta azul com o Cifrão) e três notas que caem planando; os maços deslizam e se empilham
   independencia(M) {
-    const T = THREE; const g = new T.Group();
-    const nota = o3Textura((x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#2BCB63'); gr.addColorStop(0.5, '#0E8A3C'); gr.addColorStop(1, '#055C26'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
-      x.strokeStyle = 'rgba(220,255,232,.7)'; x.lineWidth = 5; x.strokeRect(12, 12, w - 24, h - 24); x.fillStyle = 'rgba(220,255,232,.85)'; x.beginPath(); x.ellipse(w * 0.72, h / 2, h * 0.3, h * 0.3, 0, 0, Math.PI * 2); x.fill();
-      x.fillStyle = '#E6FFEE'; x.font = `800 ${h * 0.26}px Arial, sans-serif`; x.textBaseline = 'middle'; x.fillText('100', w * 0.08, h * 0.3); x.font = `700 ${h * 0.16}px Arial, sans-serif`; x.fillText('REAIS', w * 0.08, h * 0.72);
-      x.fillStyle = '#0B6B2F'; x.font = `800 ${h * 0.24}px Arial, sans-serif`; x.textAlign = 'center'; x.fillText('R$', w * 0.72, h * 0.53); }, 512, 240);
-    // lateral do maço: as bordas das notas empilhadas
-    const borda = o3Textura((x, w, h) => { for (let i = 0; i < h; i += 2) { x.fillStyle = i % 4 ? '#3FB868' : '#0A6E30'; x.fillRect(0, i, w, 2); } }, 64, 128);
-    const topo = new T.MeshPhysicalMaterial({ map: nota, roughness: 0.7, envMapIntensity: 0.35 }); const lado = new T.MeshPhysicalMaterial({ map: borda, roughness: 0.9, envMapIntensity: 0.3 }); // pouco reflexo: o verde fica forte
-    const cinta = new T.MeshPhysicalMaterial({ color: 0xE9C877, roughness: 0.4, clearcoat: 0.5 }); const L = 1.0, A = 0.2, P = 0.46; const macoG = new T.BoxGeometry(L, A, P);
-    const maco = () => { const m = new T.Group(); m.add(new T.Mesh(macoG, [lado, lado, topo, topo, lado, lado])); m.add(o3Bloco(0.17, A + 0.016, P + 0.016, 0.008, cinta)); return m; };
-    const pos = [[0, -0.42, -0.5, 0.04], [0, -0.42, 0, -0.03], [0, -0.42, 0.5, 0.05], [0.02, -0.21, -0.25, -0.06], [-0.02, -0.21, 0.25, 0.04], [0, 0, 0, 0.08]];
-    const macos = pos.map(([x, y, z, r]) => { const m = maco(); m.position.set(x, y, z); m.rotation.y = r; g.add(o3Pose(m)); return m; });
-    const solto = maco(); solto.position.set(0.55, 0.42, 0.15); solto.rotation.set(0.5, 0.6, 0.35); g.add(o3Pose(solto));
-    g.rotation.set(0.32, -0.6, 0); g.userData.dur = 1.9;
-    g.userData.entra = (e, t) => {
-      macos.forEach((m, i) => { const f = o3Saida(o3Faixa(e, i * 0.09, i * 0.09 + 0.3)); o3Repouso(m); m.position.x += (i % 2 ? 1 : -1) * (1 - f) * 2.6; m.position.y += (1 - f) * 0.35; m.rotation.y += (1 - f) * (i % 2 ? 1.4 : -1.4); m.visible = f > 0; });
-      const s = o3Faixa(e, 0.58, 1); o3Repouso(solto); solto.position.y += (1 - o3Saida(s)) * 1.8 + Math.sin(t * 1.4) * 0.04 * e; solto.rotation.x += (1 - o3Saida(s)) * Math.PI; solto.rotation.z += Math.sin(t * 0.9) * 0.06 * e; solto.visible = s > 0;
-    };
+    const T = THREE, g = new T.Group(), H = Math.PI / 2, L = 1.0, P = 0.47, A = 0.2, rn = o3Sorte(11), verde = o3Cor(0x2FA862, { roughness: 0.6, clearcoat: 0.2 }), vf = o3Cor(0x1B8248, { roughness: 0.65, clearcoat: 0.15 }), azul = o3Cor(0x1C3CF0, { roughness: 0.32, clearcoat: 0.9 });
+    const cif = (x, cx, cy, h, cor) => { const d = window.Cifrao && Cifrao.contorno.d; if (!d) return; x.save(); x.translate(cx - h / 2, cy - h / 2); x.scale(h / 860, h / 860); x.translate(-70, -70); x.fillStyle = cor; x.fill(new Path2D(d)); x.restore(); };
+    const tx = o3Textura((x, w, h) => { const q = x.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#46C77E'); q.addColorStop(0.5, '#2BA75F'); q.addColorStop(1, '#1C8A4B'); x.fillStyle = q; x.fillRect(0, 0, w, h); x.strokeStyle = 'rgba(232,255,241,.75)'; x.lineWidth = 7; x.strokeRect(26, 26, w - 52, h - 52); x.lineWidth = 2; x.strokeStyle = 'rgba(232,255,241,.22)'; for (let i = 0; i < 26; i++) { x.beginPath(); for (let X = 40; X <= w - 40; X += 8) x.lineTo(X, h * (0.12 + i * 0.03) + 16 * Math.sin(X / 70 + i * 0.35)); x.stroke(); } x.fillStyle = '#E9FFF2'; x.beginPath(); x.arc(w * 0.5, h * 0.5, h * 0.27, 0, 7); x.fill(); cif(x, w * 0.5, h * 0.5, h * 0.42, '#14753D'); x.fillStyle = '#F2FFF7'; x.font = `800 ${h * 0.2}px Arial, sans-serif`; x.textBaseline = 'middle'; x.fillText('100', w * 0.07, h * 0.24); x.textAlign = 'right'; x.fillText('100', w * 0.93, h * 0.78); }, 1024, 480); tx.anisotropy = 4;
+    const face = o3Cor(0xFFFFFF, { map: tx, roughness: 0.55, clearcoat: 0.25, side: T.DoubleSide }), fg = new T.PlaneGeometry(L - 0.012, P - 0.012); fg.rotateX(-H); const lam = o3Bloco(L, 0.0255, P, 0.006, verde, 2).geometry;
+    const maco = () => { const m = new T.Group(), a = [], b = []; for (let i = 0; i < 7; i++) (i % 2 ? b : a).push([(rn() - 0.5) * 0.016, -A / 2 + 0.0143 + i * 0.0286, (rn() - 0.5) * 0.014, 0, (rn() - 0.5) * 0.012, 0]); o3Varios(m, lam, verde, a); o3Varios(m, lam, vf, b); const c = new T.Mesh(fg, face); c.position.set(a[3][0], A / 2 + 0.0008, a[3][2]); m.add(c); const ci = o3Bloco(0.2, A + 0.018, P + 0.024, 0.009, azul, 4); m.add(ci); o3Selo(m, 0.15, M.branco, [0, A / 2 + 0.0085, 0], [-H, 0, 0]); [1, -1].forEach((d) => o3Selo(m, 0.13, M.branco, [0, 0, d * (P / 2 + 0.0115)], d < 0 ? [0, Math.PI, 0] : null)); return m; };
+    const macos = [[0, -0.42, -0.51, 0.04], [0, -0.42, 0, -0.03], [0, -0.42, 0.51, 0.05], [0.02, -0.21, -0.25, -0.06], [-0.02, -0.21, 0.26, 0.04], [0, 0, 0.01, 0.1]].map(([x, y, z, r]) => { const m = maco(); m.position.set(x, y, z); m.rotation.y = r; g.add(o3Pose(m)); return m; });
+    const nota = (s) => { const q = new T.PlaneGeometry(0.72, 0.335, 36, 14), p = q.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, 0.055 * Math.sin(x * 6 + s) + 0.03 * Math.sin(y * 7 + x * 3 + s)); } q.computeVertexNormals(); return new T.Mesh(q, face); }, notas = [[0.62, 0.62, 0.1, -0.95, 0.35, 0.5], [-0.62, 0.42, 0.3, -1.05, -0.3, -0.55], [0.02, 0.98, -0.2, -0.8, 0.1, 0.12]].map(([x, y, z, a, b, c], i) => { const n = nota(i * 2.1); n.position.set(x, y, z); n.rotation.set(a, b, c); g.add(o3Pose(n)); return n; });
+    g.rotation.set(0.34, -0.6, 0); g.userData.dur = 2.4;
+    g.userData.entra = (e, t) => { macos.forEach((m, i) => { const f = o3Faixa(e, i * 0.075, i * 0.075 + 0.3), s = 1 - o3Saida(f), d = i % 2 ? 1 : -1; o3Repouso(m); m.position.x += d * s * 2.6; m.position.y += (1 - o3Quique(f)) * 0.55; m.rotation.y += s * d * 1.6; m.visible = f > 0; });
+      notas.forEach((n, i) => { const f = o3Faixa(e, 0.42 + i * 0.09, 0.82 + i * 0.09), s = 1 - o3Saida(f); o3Repouso(n); n.visible = f > 0; n.position.y += s * 1.7 + Math.sin(t * 1.1 + i * 2) * 0.05 * e; n.position.x += Math.sin(f * 9 + i) * s * 0.5; n.rotation.z += Math.sin(f * 11 + i) * s * 1.2 + Math.sin(t * 0.8 + i) * 0.1 * e; n.rotation.x += s * 2.4 + Math.sin(t * 1.3 + i * 1.7) * 0.12 * e; }); };
     return g;
   },
-  // carro compacto de pintura vermelha envernizada, cabine de vidro, teto e colunas na cor, rodas com raios; entra andando e freia
-  carro(M, tinta) {
-    const T = THREE; tinta = tinta || M.pintura; const g = new T.Group(); const chassi = new T.Group(); const lata = new T.Group(); g.add(chassi); chassi.add(lata);
-    // perfil lateral (o bisel de 0,09 engorda tudo: as caixas de roda aqui são maiores do que ficam)
-    const s = new T.Shape(); s.moveTo(-1.0, -0.02); s.lineTo(-0.92, -0.02); s.absarc(-0.58, -0.02, 0.34, Math.PI, 0, true); s.lineTo(0.24, -0.02); s.absarc(0.58, -0.02, 0.34, Math.PI, 0, true);
-    s.lineTo(1.0, -0.02); s.quadraticCurveTo(1.06, 0.12, 0.98, 0.26); s.quadraticCurveTo(0.9, 0.34, 0.6, 0.36); s.lineTo(-0.7, 0.38); s.quadraticCurveTo(-0.98, 0.37, -1.0, 0.2); s.lineTo(-1.0, -0.02);
-    const corpo = new T.ExtrudeGeometry(s, { depth: 0.8, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.09, bevelSegments: 6, curveSegments: 24 }); corpo.translate(0, 0, -0.4); lata.add(new T.Mesh(corpo, tinta));
-    const c = new T.Shape(); c.moveTo(-0.78, 0.4); c.lineTo(0.28, 0.4); c.quadraticCurveTo(0.1, 0.72, -0.1, 0.76); c.lineTo(-0.5, 0.76); c.quadraticCurveTo(-0.74, 0.74, -0.78, 0.4);
-    const cab = new T.ExtrudeGeometry(c, { depth: 0.66, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 5, curveSegments: 16 }); cab.translate(0, 0, -0.33); lata.add(new T.Mesh(cab, M.vidro));
-    const peca = (m, x, y, z) => { m.position.set(x, y, z); lata.add(m); return m; };
-    peca(o3Bloco(0.58, 0.07, 0.84, 0.035, tinta), -0.3, 0.81, 0); // teto
-    peca(o3Bloco(0.08, 0.4, 0.8, 0.03, tinta), -0.27, 0.58, 0); // coluna do meio
-    peca(o3Bloco(0.16, 0.11, 1.0, 0.05, M.grafite), 1.1, -0.05, 0); peca(o3Bloco(0.16, 0.11, 1.0, 0.05, M.grafite), -1.1, -0.05, 0); // para-choques
-    peca(o3Bloco(0.05, 0.08, 0.44, 0.03, M.grafite), 1.11, 0.1, 0); // grade
-    [1, -1].forEach((d) => { const f = new T.Mesh(new T.CylinderGeometry(0.075, 0.075, 0.05, 24), M.farol); f.rotation.z = Math.PI / 2; peca(f, 1.1, 0.24, d * 0.3);
-      peca(o3Bloco(0.05, 0.09, 0.2, 0.03, M.lanterna), -1.1, 0.27, d * 0.3); peca(o3Bloco(0.1, 0.07, 0.08, 0.03, tinta), 0.22, 0.5, d * 0.47); });
-    const pneuG = new T.LatheGeometry([V2(0.12, -0.1), V2(0.19, -0.1), V2(0.215, -0.085), V2(0.228, -0.04), V2(0.23, 0), V2(0.228, 0.04), V2(0.215, 0.085), V2(0.19, 0.1), V2(0.12, 0.1), V2(0.12, -0.1)], 48);
-    const aroG = new T.CylinderGeometry(0.14, 0.14, 0.17, 32); const raioG = new T.BoxGeometry(0.035, 0.02, 0.25); const cuboG = new T.CylinderGeometry(0.045, 0.045, 0.03, 20); const rodas = [];
-    [[-0.58, 1], [0.58, 1], [-0.58, -1], [0.58, -1]].forEach(([x, d]) => { const r = new T.Group(); r.position.set(x, -0.06, d * 0.44); r.rotation.x = (d * Math.PI) / 2; // y local = eixo, para fora
-      r.add(new T.Mesh(pneuG, M.borracha), new T.Mesh(aroG, M.grafite)); for (let i = 0; i < 5; i++) { const k = new T.Mesh(raioG, M.cromo); k.position.y = 0.088; k.rotation.y = (i / 5) * Math.PI; r.add(k); }
-      const cubo = new T.Mesh(cuboG, M.cromo); cubo.position.y = 0.095; r.add(cubo); chassi.add(r); rodas.push([r, d]); });
-    g.rotation.set(0.2, -0.62, 0); g.userData.dur = 1.7;
-    g.userData.entra = (e) => { const f = o3Saida(o3Faixa(e, 0, 0.62)); const dx = -(1 - f) * 4.2; chassi.position.x = dx; rodas.forEach(([r, d]) => { r.rotation.y = (-d * dx) / 0.23; });
-      const b = o3Faixa(e, 0.5, 1); lata.rotation.z = -Math.sin(b * Math.PI * 2) * (1 - b) * 0.07; lata.position.y = (1 - f) * Math.abs(Math.sin(dx * 3)) * 0.03; };
-    return g;
+  // compacto quadradinho vermelho: capô curto, vincos ao longo da lateral, teto e colunas pretos, faróis que dobram a quina, grade em trapézio com a placa e rodas de disco; entra andando e freia
+  carro(M) {
+    const T = THREE, H2 = Math.PI / 2, g = new T.Group(), chassi = new T.Group(), lata = new T.Group(); g.add(chassi); chassi.add(lata); const tinta = o3Cor(0xD81E2C, { metalness: 0.35, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.04 }), preto = o3Cor(0x12151B, { roughness: 0.22, clearcoat: 1 }), prata = o3Cor(0xC9D0DA, { metalness: 0.45, roughness: 0.28, clearcoat: 0.6 }), verde = o3Cor(0x17808F, { metalness: 0.3, roughness: 0.35 });
+    const op = { W: 0.54, R: 0.262, yR: 0.235, rodas: [-0.66, 0.68], canto: 0.028, curva: [0.1, 0.9, 0.05, -0.9], tampas: true, mat: tinta };
+    const C = o3Casco([[-1.08, [[0.47, 0.2], [0.505, 0.33], [0.505, 0.62], [0.478, 0.725], [0, 0.745]]], [-0.95, [[0.49, 0.17], [0.528, 0.31], [0.53, 0.628], [0.495, 0.728], [0, 0.75]]], [-0.4, [[0.5, 0.155], [0.538, 0.3], [0.54, 0.625], [0.503, 0.722], [0, 0.745]]], [0.4, [[0.5, 0.155], [0.538, 0.3], [0.54, 0.612], [0.503, 0.705], [0, 0.73]]], [0.72, [[0.5, 0.16], [0.538, 0.3], [0.536, 0.59], [0.492, 0.665], [0, 0.695]]], [0.98, [[0.49, 0.175], [0.525, 0.3], [0.522, 0.555], [0.475, 0.605], [0, 0.63]]], [1.06, [[0.475, 0.19], [0.508, 0.3], [0.505, 0.53], [0.46, 0.57], [0, 0.592]]]], op);
+    const V = o3Casco([[-1.05, [[0.468, 0.68], [0.45, 0.7], [0, 0.72]]], [-0.95, [[0.482, 0.725], [0.425, 0.985], [0, 1.01]]], [-0.8, [[0.49, 0.725], [0.415, 1.12], [0, 1.15]]], [-0.35, [[0.496, 0.72], [0.418, 1.15], [0, 1.18]]], [0.08, [[0.496, 0.712], [0.42, 1.125], [0, 1.15]]], [0.24, [[0.494, 0.705], [0.43, 1.05], [0, 1.075]]], [0.5, [[0.482, 0.695], [0.452, 0.82], [0, 0.845]]], [0.66, [[0.465, 0.675], [0.455, 0.69], [0, 0.705]]]], { W: 0.54, canto: 0.045, curva: [0.1, 0.1, 0.03, -0.9], mat: M.vidro });
+    lata.add(C.g, V.g); const piso = o3Bloco(1.9, 0.24, 0.74, 0.04, M.fundo); piso.position.y = 0.3; lata.add(piso); const { remendo: rm, risco, pos, frente, tras } = C, vr = V.remendo, vp = V.pos;
+    vr((a, b) => vp(-0.62 + 0.74 * a, 1 + b), preto, 30, 16); vr((a, b) => vp(-0.6 + 1.24 * a, 0.86 + 0.24 * b), preto, 50, 8, 0.006); // teto e moldura
+    vr((a, b) => vp(-1.045 + (0.43 - 0.06 * b) * a, b), tinta, 18, 14, 0.006); vr((a, b) => vp(-0.82 + 0.2 * a, 0.98 + 1.02 * b), tinta, 10, 18, 0.006); vr((a, b) => vp(-1.045 + 0.235 * a, 0.98 + 0.27 * b), tinta, 12, 6, 0.007); vr((a, b) => vp(-1.045 + 0.05 * a, 1 + b), tinta, 5, 18, 0.006); // coluna de trás e moldura da tampa
+    vr((a, b) => vp(-0.42 + 0.075 * a - 0.03 * b, 0.02 + 0.94 * b), preto, 5, 12, 0.006); vr((a, b) => vp(0.2 + 0.035 * a + 0.05 * (1 - b), 0.02 + 0.94 * b), preto, 4, 12, 0.006); risco((u) => vp(-0.62 + 1.24 * u, 0.03), 0.008, preto, 40);
+    risco((u) => pos(0.35, 0.35 + 2.5 * u), 0.0032, M.fundo); risco((u) => pos(-0.39, 0.35 + 2.5 * u), 0.0032, M.fundo); rm((a, b) => pos(-1.0 + 1.94 * a, 2.42 + 0.1 * b), o3Cor(0xA8121F, { metalness: 0.35, roughness: 0.35, clearcoat: 1 }), 60, 3, 0.002); // portas e o vinco da lateral
+    rm((a, b) => pos(-0.4 + 0.82 * a, 0.75 * b), preto, 24, 5); op.rodas.forEach((c) => risco((u) => { const x = c + op.R * Math.cos(u * Math.PI) * 0.998; return pos(x, C.arcoK(x)); }, 0.018, tinta, 30));
+    // frente: faróis, friso, grade com aletas, placa e o para-choque preto
+    rm((a, b) => frente(0.62 + 0.38 * a, 0.475 + 0.085 * b), preto, 12, 8, 0.006); rm((a, b) => pos(1.06 - 0.19 * a, 1.8 + (0.42 + 0.1 * a) * b), preto, 12, 8, 0.006); rm((a, b) => frente(0.655 + 0.33 * a, 0.49 + 0.055 * b), M.farol, 12, 6, 0.012); rm((a, b) => pos(1.055 - 0.11 * a, 1.87 + 0.27 * b), M.farol, 10, 6, 0.012); rm((a, b) => pos(0.93 - 0.045 * a, 1.87 + 0.3 * b), M.sol, 5, 6, 0.012);
+    rm((a, b) => frente(0.6 * a, 0.478 + 0.004 * b), M.fundo, 16, 3, 0.003); rm((a, b) => frente((0.62 + 0.18 * (1 - b)) * a, 0.265 + 0.125 * b), preto, 20, 8, 0.006); [0.29, 0.315, 0.34, 0.365].forEach((y) => risco((u) => frente(0.38 + (0.74 - (y - 0.265) * 1.3 - 0.38) * u, y).add(new T.Vector3(0.01, 0, 0)), 0.006, M.grafite, 8)); rm((a, b) => frente(0.32 * a, 0.29 + 0.072 * b), M.branco, 10, 4, 0.014);
+    rm((a, b) => frente(a, 0.19 + 0.055 * b), preto, 20, 5, 0.008); rm((a, b) => pos(1.06 - 0.115 * a, 0.02 + 0.5 * b), preto, 8, 5, 0.008); rm((a, b) => frente(0.62 + 0.2 * a, 0.205 + 0.022 * b), M.farol, 6, 3, 0.013);
+    // traseira: lanternas em pé, placa e para-choque
+    rm((a, b) => tras(0.8 + 0.2 * a, 0.46 + 0.2 * b), M.lanterna, 6, 10, 0.008); rm((a, b) => pos(-1.08 + 0.1 * a, 1.45 + 0.9 * b), M.lanterna, 6, 10, 0.008); rm((a, b) => tras(0.3 * a, 0.47 + 0.075 * b), M.branco, 8, 4, 0.01); rm((a, b) => tras(a, 0.2 + 0.11 * b), preto, 16, 6, 0.007); rm((a, b) => pos(-1.08 + 0.13 * a, 0.02 + 0.8 * b), preto, 8, 6, 0.007); rm((a, b) => tras(0.62 * a, 0.7 + 0.006 * b), M.fundo, 10, 3, 0.004);
+    [1, -1].forEach((d) => { const r = o3Bloco(0.09, 0.085, 0.13, 0.03, tinta, 6); r.position.set(0.4, 0.78, d * 0.59); r.rotation.y = d * 0.12; lata.add(r); const b = o3Bloco(0.095, 0.03, 0.14, 0.012, preto, 4); b.position.set(0.4, 0.735, d * 0.585); b.rotation.y = d * 0.12; lata.add(b); const h = o3Bloco(0.12, 0.028, 0.016, 0.007, tinta, 4), p = pos(-0.3, 2.68); h.position.set(p.x, p.y, d * (p.z + 0.006)); lata.add(h); });
+    o3Selo(lata, 0.062, M.marinho, [1.075, 0.327, 0], [0, H2, 0]); o3Selo(lata, 0.062, M.marinho, [-1.092, 0.508, 0], [0, -H2, 0]); o3Selo(lata, 0.09, M.cromo, [1.064, 0.525, 0], [0, H2, 0]);
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.2, 1.3, 0.3, 0.24], [-0.95, 1.1, 0.4, 0.15]]); o3Anda(M, g, chassi, lata, op, [verde, 0.02, prata], bs); return g;
   },
-  // casa moderna em dois volumes, janelas acesas por dentro, piscina, árvores, caminho de pedras e a chave dourada no ar; a casa sobe do chão
+  // casa moderna: térreo claro, andar de madeira, lajes escuras em balanço, janelas com moldura, varanda de vidro, piscina e o Cifrão na fachada; a casa sobe, a piscina enche e as árvores brotam
   imovel(M) {
-    const T = THREE; const g = new T.Group(); const casa = new T.Group(); casa.position.y = -0.61; g.add(o3Pose(casa));
-    const caixa = (w, h, d, mat, x, y, z, pai = casa, r = 0.025) => { const m = o3Bloco(w, h, d, r, mat); m.position.set(x, pai === casa ? y + 0.61 : y, z); pai.add(m); return m; };
-    const base = new T.Mesh(new T.CylinderGeometry(1.18, 1.24, 0.1, 72), M.grama); base.position.y = -0.66; g.add(base);
-    const borda = new T.Mesh(new T.CylinderGeometry(1.25, 1.28, 0.08, 72), M.pedra); borda.position.y = -0.74; g.add(borda);
-    caixa(1.1, 0.46, 0.78, M.parede, -0.12, -0.38, -0.05); // térreo
-    caixa(1.22, 0.05, 0.9, M.concreto, -0.12, -0.13, -0.05); // laje do térreo
-    caixa(0.78, 0.4, 0.62, M.madeiraClara, 0.12, 0.09, -0.1); // andar de cima, revestido de madeira
-    caixa(0.94, 0.06, 0.76, M.concreto, 0.12, 0.315, -0.1); // telhado
-    caixa(0.52, 0.3, 0.02, M.janela, -0.3, -0.38, 0.345); caixa(0.02, 0.3, 0.46, M.janela, 0.435, -0.38, -0.02); // vidros do térreo
-    caixa(0.5, 0.2, 0.02, M.janela, 0.12, 0.1, 0.21); caixa(0.02, 0.2, 0.36, M.janela, 0.51, 0.1, -0.1); // faixa de vidro de cima
-    caixa(0.18, 0.34, 0.03, M.madeira, 0.18, -0.44, 0.35); // porta
-    caixa(0.6, 0.03, 0.3, M.madeiraClara, -0.3, -0.595, 0.5, g); // deck de madeira, acima da grama (na mesma altura, as duas superfícies brigavam e piscavam)
-    caixa(0.62, 0.05, 0.38, M.pedra, 0.52, -0.6, 0.55, g); const agua = caixa(0.54, 0.04, 0.3, M.agua, 0.52, -0.57, 0.55, g); o3Pose(agua); // piscina
-    [[-0.08, -0.6, 0.72], [0.02, -0.6, 0.88], [-0.12, -0.6, 1.0]].forEach(([x, y, z]) => { const p = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.02, 20), M.pedra); p.position.set(x, y, z); g.add(p); });
-    const arvores = []; const arvore = (x, z, s) => { const a = new T.Group(); const tr = new T.Mesh(new T.CylinderGeometry(0.03, 0.04, 0.3, 10), M.tronco); tr.position.y = 0.15; a.add(tr);
-      [[0, 0.42, 0, 0.2], [0.09, 0.34, 0.04, 0.14], [-0.08, 0.36, -0.03, 0.15]].forEach(([fx, fy, fz, r]) => { const f = new T.Mesh(new T.SphereGeometry(r, 24, 16), M.folha); f.position.set(fx, fy, fz); a.add(f); });
-      a.position.set(x, -0.61, z); a.scale.setScalar(s); g.add(o3Pose(a)); arvores.push(a); };
-    arvore(-0.85, 0.35, 1); arvore(-0.75, -0.55, 0.8); arvore(0.85, -0.45, 0.9);
-    const chave = new T.Group(); const arg = new T.Mesh(new T.TorusGeometry(0.11, 0.035, 24, 64), M.ouro); const haste = new T.Mesh(new T.CylinderGeometry(0.03, 0.03, 0.42, 16), M.ouro);
-    haste.rotation.z = Math.PI / 2; haste.position.x = 0.32; const d1 = o3Bloco(0.05, 0.1, 0.04, 0.012, M.ouro); d1.position.set(0.45, -0.06, 0); const d2 = o3Bloco(0.05, 0.08, 0.04, 0.012, M.ouro); d2.position.set(0.36, -0.05, 0);
-    chave.add(arg, haste, d1, d2); chave.position.set(0.5, 0.72, 0.25); chave.rotation.set(0.4, -0.5, 0.5); g.add(o3Pose(chave));
-    g.rotation.set(0.32, -0.62, 0); g.userData.zoom = 1.08; g.userData.dur = 1.9;
-    g.userData.entra = (e, t) => {
-      const f = o3Faixa(e, 0.05, 0.55); o3Repouso(casa); casa.scale.set(1 + (1 - f) * 0.15, Math.max(0.001, o3Mola(f)), 1 + (1 - f) * 0.15); casa.visible = f > 0;
-      o3Repouso(agua); agua.scale.set(Math.max(0.001, o3Saida(o3Faixa(e, 0.2, 0.5))), 1, 1);
-      arvores.forEach((a, i) => { const k = o3Faixa(e, 0.35 + i * 0.1, 0.6 + i * 0.1); o3Repouso(a); a.scale.multiplyScalar(Math.max(0.001, o3Mola(k))); });
-      const c = o3Faixa(e, 0.6, 1); o3Repouso(chave); chave.position.y += (1 - o3Quique(c)) * 1.6 + Math.sin(t * 1.5) * 0.04 * e; chave.rotation.y += (1 - o3Saida(c)) * Math.PI * 2 + Math.sin(t * 0.8) * 0.3 * e; chave.visible = c > 0;
-    };
+    const T = THREE, g = new T.Group(), casa = new T.Group(); g.add(o3Pose(casa)); const cx = (w, h, d, mat, x, y, z, r = 0.02, pai = casa) => { const m = o3Bloco(w, h, d, r, mat, 4); m.position.set(x, y, z); pai.add(m); return m; };
+    const reb = o3Cor(0xF8F3EA, { roughness: 0.55, clearcoat: 0.25 }), mad = o3Cor(0xBE7F46, { roughness: 0.45, clearcoat: 0.45 }), madE = o3Cor(0x8F5828, { roughness: 0.5, clearcoat: 0.3 }), laje = o3Cor(0x2B3550, { roughness: 0.4, clearcoat: 0.6 });
+    const base = o3Tambor(1.16, 0.14, 0.055, M.grama, 128); base.position.y = -0.07; g.add(base); const bd = o3Tambor(1.22, 0.1, 0.04, M.pedra, 128); bd.position.y = -0.14; g.add(bd);
+    cx(1.28, 0.05, 0.9, M.pedra, -0.1, 0.025, -0.2); cx(1.2, 0.5, 0.8, reb, -0.1, 0.3, -0.2); cx(1.36, 0.06, 0.98, laje, -0.08, 0.575, -0.18, 0.024);
+    cx(0.8, 0.44, 0.7, mad, 0.14, 0.82, -0.2); cx(1.0, 0.065, 0.94, laje, 0.16, 1.07, -0.17, 0.026); // andar de cima e telhado
+    const rs = []; for (let i = 0; i < 6; i++) [0.152, -0.552].forEach((z) => rs.push([0.14, 0.655 + i * 0.066, z, 0, 0, 0, [0.77, 0.004, 0.006]])); for (let i = 0; i < 6; i++) [0.542, -0.262].forEach((x) => rs.push([x, 0.655 + i * 0.066, -0.2, 0, 0, 0, [0.006, 0.004, 0.67]])); o3Varios(casa, new T.BoxGeometry(1, 1, 1), madE, rs); // juntas das tábuas
+    const jan = (w, h, n, x, y, z, ry) => { const j = o3Janela(M, w, h, n, laje); j.position.set(x, y, z); j.rotation.y = ry || 0; casa.add(j); }, H = Math.PI / 2;
+    jan(0.46, 0.33, 2, -0.42, 0.31, 0.203); jan(0.44, 0.33, 2, 0.503, 0.31, -0.22, H); jan(0.5, 0.26, 2, 0.14, 0.84, 0.156); jan(0.4, 0.26, 2, 0.546, 0.84, -0.2, H); jan(0.5, 0.3, 2, -0.35, 0.31, -0.603, Math.PI); jan(0.44, 0.24, 2, 0.14, 0.84, -0.556, Math.PI); jan(0.4, 0.3, 2, -0.703, 0.31, -0.2, -H); jan(0.3, 0.24, 1, -0.266, 0.84, -0.2, -H);
+    cx(0.2, 0.39, 0.03, laje, 0.2, 0.25, 0.2, 0.01); cx(0.165, 0.365, 0.034, mad, 0.2, 0.243, 0.206, 0.01); o3Vara(casa, [0.255, 0.18, 0.236], [0.255, 0.31, 0.236], 0.008, M.ouro); cx(0.34, 0.03, 0.22, laje, 0.2, 0.485, 0.29, 0.012); cx(0.34, 0.03, 0.2, M.pedra, 0.2, 0.016, 0.33, 0.012); // porta, marquise e degrau
+    o3Selo(casa, 0.17, M.ouroF, [-0.025, 0.33, 0.203]); // o Cifrão entre a janela e a porta
+    const vd = new T.MeshPhysicalMaterial({ color: 0xBFE4F5, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.4, depthWrite: false }); cx(0.42, 0.13, 0.012, vd, -0.51, 0.675, 0.27, 0.005); cx(0.012, 0.13, 0.86, vd, -0.72, 0.675, -0.16, 0.005); o3Vara(casa, [-0.72, 0.745, 0.27], [-0.3, 0.745, 0.27], 0.01, M.liga); o3Vara(casa, [-0.72, 0.745, 0.27], [-0.72, 0.745, -0.59], 0.01, M.liga);
+    const pis = new T.Group(); pis.position.set(0.46, 0, 0.62); pis.rotation.y = 0.12; g.add(pis); const bo = o3RR(0.68, 0.42, 0.1); bo.holes.push(new T.Path(o3RR(0.57, 0.31, 0.06).getPoints(12))); const cp = new T.Mesh(new T.ExtrudeGeometry(bo, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 4, curveSegments: 14 }), M.branco); cp.rotation.x = -H; pis.add(cp); const agua = new T.Mesh(new T.PlaneGeometry(0.59, 0.33), M.agua); agua.rotation.x = -H; agua.position.y = 0.018; pis.add(o3Pose(agua));
+    [[0.17, 0.52], [0.09, 0.67], [0.0, 0.82]].forEach(([x, z]) => { const p = o3Tambor(0.075, 0.024, 0.01, M.pedra, 40); p.scale.z = 0.85; p.position.set(x - 0.08, 0.008, z); g.add(p); });
+    const arvores = [[-0.86, 0.3, 1.05], [-0.7, -0.72, 1.2], [0.84, -0.42, 1.15]].map(([x, z, s]) => { const a = o3Arvore(M, s); a.position.set(x, 0, z); g.add(o3Pose(a)); return a; });
+    g.rotation.set(0.3, -0.62, 0); g.userData.dur = 1.9;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0.05, 0.55); o3Repouso(casa); casa.scale.set(1 + (1 - f) * 0.15, Math.max(0.001, o3Mola(f)), 1 + (1 - f) * 0.15); casa.visible = f > 0; o3Repouso(agua); agua.scale.set(Math.max(0.001, o3Saida(o3Faixa(e, 0.3, 0.65))), 1, 1);
+      arvores.forEach((a, i) => { const k = o3Faixa(e, 0.4 + i * 0.1, 0.7 + i * 0.1); o3Repouso(a); a.scale.multiplyScalar(Math.max(0.001, o3Mola(k))); a.rotation.z += Math.sin(t * 1.3 + i) * 0.02 * e; }); };
     return g;
   },
-  // avião de linha gordinho: fuselagem lisa, janelas em fila (instanciadas), asas com winglets, motores e nuvens fofas; entra voando em curva e inclinando
+  // avião de linha: fuselagem com o nariz caído e a cauda erguida, asas de perfil real com a ponta curva, motores com as pás girando e a pintura azul da cauda; chega de longe numa curva, dá um giro completo soltando rastro e assenta de frente
   viagem(M) {
-    const T = THREE; const g = new T.Group(); const av = new T.Group(); av.rotation.order = 'YZX'; const S = new T.SphereGeometry(1, 32, 20);
-    const perfil = new T.SplineCurve([V2(0, -1.12), V2(0.1, -1.04), V2(0.2, -0.75), V2(0.27, -0.3), V2(0.285, 0.25), V2(0.27, 0.62), V2(0.21, 0.92), V2(0.1, 1.08), V2(0, 1.13)]).getPoints(48);
-    const raio = (x) => perfil.reduce((a, p) => (Math.abs(p.y - x) < Math.abs(a.y - x) ? p : a)).x;
-    const fus = new T.Mesh(new T.LatheGeometry(perfil, 56), M.branco); fus.rotation.z = -Math.PI / 2; av.add(fus); // eixo da fuselagem em x, nariz para +x
-    const cab = new T.Mesh(S, M.vidro); cab.scale.set(0.2, 0.1, 0.19); cab.position.set(0.84, 0.12, 0); cab.rotation.z = -0.55; av.add(cab);
-    const jg = new T.CylinderGeometry(0.042, 0.042, 0.03, 20); jg.rotateX(Math.PI / 2); const xs = [-0.55, -0.4, -0.25, -0.1, 0.05, 0.2, 0.35, 0.5];
-    const jan = new T.InstancedMesh(jg, M.vidro, xs.length * 2); const mx = new T.Matrix4(); let n = 0;
-    xs.forEach((x) => [1, -1].forEach((d) => { const r = raio(x); mx.makeTranslation(x, 0.09, d * Math.sqrt(r * r - 0.0081)); jan.setMatrixAt(n++, mx); })); av.add(jan);
-    const asa = new T.Shape(); asa.moveTo(-0.28, 0); asa.lineTo(0.32, 0); asa.quadraticCurveTo(0.1, 0.55, -0.12, 0.98); asa.quadraticCurveTo(-0.2, 1.06, -0.3, 1.0); asa.lineTo(-0.28, 0);
-    const asaG = new T.ExtrudeGeometry(asa, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 4, curveSegments: 12 }); asaG.rotateX(-Math.PI / 2); asaG.translate(0, -0.02, 0);
-    const est = new T.Shape(); est.moveTo(-1.02, 0); est.lineTo(-0.76, 0); est.quadraticCurveTo(-0.86, 0.2, -0.95, 0.36); est.quadraticCurveTo(-1.0, 0.41, -1.06, 0.36); est.lineTo(-1.02, 0);
-    const estG = new T.ExtrudeGeometry(est, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3, curveSegments: 10 }); estG.rotateX(-Math.PI / 2);
-    const nac = new T.LatheGeometry([V2(0, -0.17), V2(0.07, -0.18), V2(0.09, -0.15), V2(0.105, -0.05), V2(0.105, 0.1), V2(0.097, 0.17), V2(0.08, 0.19), V2(0.068, 0.17)], 32);
-    [1, -1].forEach((d) => { const a = new T.Mesh(asaG, M.branco); a.position.y = -0.12; a.scale.z = d; av.add(a);
-      const e2 = new T.Mesh(estG, M.branco); e2.position.y = 0.04; e2.scale.z = d; av.add(e2);
-      const wl = o3Bloco(0.2, 0.22, 0.04, 0.02, M.azul); wl.position.set(-0.24, -0.02, -d * 1.0); wl.rotation.z = 0.35; av.add(wl);
-      const mot = new T.Group(); const casco = new T.Mesh(nac, M.cinza); casco.rotation.z = -Math.PI / 2; mot.add(casco);
-      const boca = new T.Mesh(new T.CircleGeometry(0.07, 24), M.borracha); boca.rotation.y = Math.PI / 2; boca.position.x = 0.16; mot.add(boca);
-      const cone = new T.Mesh(new T.ConeGeometry(0.035, 0.07, 16), M.cromo); cone.rotation.z = -Math.PI / 2; cone.position.x = 0.18; mot.add(cone);
-      const lab = new T.Mesh(new T.TorusGeometry(0.086, 0.016, 12, 32), M.azul); lab.rotation.y = Math.PI / 2; lab.position.x = 0.18; mot.add(lab);
-      const pil = o3Bloco(0.16, 0.08, 0.03, 0.012, M.branco); pil.position.set(0.0, 0.1, 0); mot.add(pil); mot.position.set(0.12, -0.25, -d * 0.48); av.add(mot); });
-    const ld = new T.Shape(); ld.moveTo(-1.0, 0.12); ld.lineTo(-0.62, 0.12); ld.quadraticCurveTo(-0.85, 0.35, -0.95, 0.62); ld.quadraticCurveTo(-1.0, 0.68, -1.06, 0.62); ld.lineTo(-1.0, 0.12);
-    const ldG = new T.ExtrudeGeometry(ld, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.025, bevelSize: 0.025, bevelSegments: 4, curveSegments: 12 }); ldG.translate(0, 0, -0.015); av.add(new T.Mesh(ldG, M.azul));
-    av.rotation.set(-0.12, -0.55, 0.1); g.add(o3Pose(av));
-    const nuvem = (x, y, z, s) => { const nv = new T.Group(); [[0, 0, 0, 0.3], [0.3, -0.06, 0.02, 0.22], [-0.3, -0.07, 0.03, 0.2], [0.1, 0.15, -0.03, 0.22], [-0.12, 0.1, 0.06, 0.18], [0, -0.12, 0, 0.12]].forEach(([a, b, c, r], i) => {
-      const m = new T.Mesh(S, M.nuvem); m.position.set(a, b, c); if (i === 5) m.scale.set(0.5, r, 0.22); else m.scale.setScalar(r); nv.add(m); }); nv.position.set(x, y, z); nv.scale.setScalar(s); g.add(o3Pose(nv)); return nv; };
-    const nuvens = [nuvem(-0.95, -0.72, -0.3, 0.9), nuvem(1.0, 0.62, -0.5, 0.65)];
-    g.rotation.set(0.12, 0, 0); g.userData.dur = 2.0;
-    g.userData.entra = (e, t) => { const u = 1 - o3Saida(o3Faixa(e, 0, 0.8)); o3Repouso(av); const arco = Math.sin(Math.PI * u);
-      av.position.x -= 3.0 * u; av.position.y += -1.4 * u * u + 0.7 * arco; av.position.z += 0.8 * arco;
-      av.rotation.y += u * 0.9; av.rotation.x += arco * 0.9 + Math.sin(t * 0.9) * 0.06 * e; av.rotation.z += u * 0.35;
-      nuvens.forEach((nv, i) => { const f = o3Faixa(e, 0.3 + i * 0.15, 0.75 + i * 0.15); o3Repouso(nv); nv.scale.multiplyScalar(Math.max(0.001, o3Mola(f))); nv.position.x += Math.sin(t * 0.4 + i * 2) * 0.06 * e; }); };
+    const T = THREE, g = new T.Group(), av = new T.Group(); g.add(av); const az = o3Cor(0x1C3CF0, { metalness: 0.15, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.05, side: T.DoubleSide }), asaM = M.branco.clone(); asaM.side = T.DoubleSide;
+    const spl = (L) => { const c = new T.SplineCurve(L.map(([x, y]) => V2(x, y))).getPoints(200); return (x) => { for (let i = 1; i < c.length; i++) if (c[i].x >= x) { const a = c[i - 1], b = c[i]; return a.y + (b.y - a.y) * (x - a.x) / Math.max(1e-6, b.x - a.x); } return c[c.length - 1].y; }; };
+    const X0 = -1.22, X1 = 1.14, raio = (x) => { const f = Math.max(0, (X1 - x) / 0.52), r = Math.max(0, (x - X0) / 0.98), a = f < 1 ? Math.pow(Math.max(0, 1 - Math.pow(1 - f, 2.1)), 0.52) : 1, b = r < 1 ? 0.13 + 0.87 * Math.pow(Math.sin(r * Math.PI / 2), 0.92) : 1; return 0.25 * a * b; }, eixo = spl([[X0, 0.135], [-0.95, 0.1], [-0.6, 0.035], [-0.25, 0], [0.6, 0], [0.9, -0.022], [X1, -0.07]]);
+    const pele = (x, a, s = 0) => { const r = raio(x) + s; return new T.Vector3(x, eixo(x) + Math.cos(a) * r, Math.sin(a) * r); }; // a = 0 em cima, 90° no lado direito
+    const chapa = (f, nu, nv, mat) => { const p = [], ix = []; for (let i = 0; i <= nu; i++) for (let j = 0; j <= nv; j++) { p.push(...f(i / nu, j / nv).toArray()); if (i < nu && j < nv) { const k = i * (nv + 1) + j, w = nv + 1; ix.push(k, k + 1, k + w, k + 1, k + w + 1, k + w); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); const m = new T.Mesh(q, mat); av.add(m); return m; };
+    { const p = [], ix = [], n = 130, R = 72; for (let i = 0; i <= n; i++) { const x = X0 + (X1 - X0) * (1 - Math.cos(i / n * Math.PI)) / 2; for (let j = 0; j < R; j++) { p.push(...pele(x, j / R * Math.PI * 2).toArray()); if (i < n) { const k = i * R + j, w = i * R + (j + 1) % R; ix.push(k, w, k + R, w, w + R, k + R); } } } for (let j = 1; j < R - 1; j++) ix.push(0, j + 1, j); const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); av.add(new T.Mesh(q, M.branco)); }
+    [1, -1].forEach((d) => {
+      chapa((u, v) => { const a = v * Math.PI, fim = -0.66 - 0.34 * Math.pow(v, 0.8); return pele(X0 + (fim - X0) * u, d * a, 0.0035); }, 26, 26, az); // a cauda pintada desce em curva
+      chapa((u, v) => { const a = 1.86 + 0.07 * v; return pele(-0.99 + 1.9 * u, d * (a + 0.05 * Math.sin(u * 3)), 0.003); }, 60, 3, az); // fio azul na barriga
+      const jm = M.vidro.clone(); jm.side = T.DoubleSide; [[0.07, 0.5, 0.885, 0.985], [0.56, 0.98, 0.862, 0.955], [1.04, 1.36, 0.84, 0.92]].forEach(([a0, a1, x0, x1]) => chapa((u, v) => pele(x0 - 0.012 * v + (x1 - x0) * u * (1 - 0.25 * v), d * (a0 + (a1 - a0) * v), 0.004), 10, 10, jm)); // para-brisa em três vidros de cada lado
+      const N = 13, nz = new T.Vector3(); for (let i = 0; i < N; i++) { const x = -0.6 + i * 0.105, p = pele(x, d * 1.3), w = new T.Mesh(o3Bloco(0.045, 0.066, 0.012, 0.022, M.vidro, 3).geometry, M.vidro); w.position.copy(p); nz.set(0, Math.cos(1.3), d * Math.sin(1.3)); w.lookAt(p.clone().add(nz)); av.add(w); }
+      [[0.72, 0.05], [-0.72, 0.045]].forEach(([x, w]) => { const pt = [[-w, 1.05], [w, 1.05], [w, 1.82], [-w, 1.82]], c = []; pt.forEach((a, i) => { const b = pt[(i + 1) % 4]; for (let k = 0; k < 6; k++) c.push(pele(x + a[0] + (b[0] - a[0]) * k / 6, d * (a[1] + (b[1] - a[1]) * k / 6), 0.001)); }); av.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(c, true), 90, 0.0035, 6, true), M.cinza)); }); // portas
+      const vira = (m) => { if (d < 0) { m.scale.z = -1; } av.add(m); return m; };
+      vira(o3Asa([[0.34, -0.13, 0.1, 0.72, 0.13, 0], [0.12, -0.1, 0.42, 0.47, 0.12, 0], [-0.17, -0.055, 0.84, 0.29, 0.11, 0], [-0.33, -0.015, 1.1, 0.2, 0.1, -0.15], [-0.39, 0.05, 1.19, 0.165, 0.1, -0.9], [-0.45, 0.17, 1.225, 0.125, 0.09, -1.35], [-0.5, 0.27, 1.24, 0.08, 0.08, -1.42]], asaM, 60));
+      vira(o3Asa([[-0.4, 0.075, 1.1985, 0.158, 0.13, -1.05], [-0.45, 0.17, 1.2255, 0.127, 0.12, -1.35], [-0.501, 0.272, 1.2405, 0.082, 0.11, -1.42]], az, 20)); // ponta azul
+      vira(o3Asa([[-0.86, 0.13, 0.04, 0.32, 0.11, 0], [-1.0, 0.145, 0.24, 0.23, 0.1, 0], [-1.13, 0.165, 0.45, 0.14, 0.09, 0]], asaM, 24));
+      // motor: carenagem azul, boca cromada, pás e cone
+      const mo = new T.Group(); mo.position.set(0.3, -0.25, d * 0.46); av.add(mo); const cr = o3Torno([[0.075, -0.24], [0.092, -0.2], [0.112, -0.08], [0.12, 0.04], [0.118, 0.12], [0.112, 0.15]], 64, az); cr.rotation.z = -Math.PI / 2; mo.add(cr); const bc = o3Torno([[0.112, 0.145], [0.112, 0.168], [0.104, 0.18], [0.095, 0.17], [0.092, 0.13], [0.09, 0.06]], 64, M.cromo); bc.rotation.z = -Math.PI / 2; mo.add(bc);
+      const esc = new T.Mesh(new T.CylinderGeometry(0.09, 0.09, 0.02, 48), M.fundo); esc.rotation.z = Math.PI / 2; esc.position.x = 0.07; mo.add(esc); const he = new T.Group(); he.position.x = 0.1; mo.add(he); const pg = new T.BoxGeometry(0.004, 0.078, 0.026); pg.translate(0, 0.046, 0); o3Varios(he, pg, M.liga, Array.from({ length: 14 }, (_, i) => [0, 0, 0, i / 14 * Math.PI * 2, 0, 0])); const cn = o3Torno([[0.026, 0], [0.022, 0.03], [0.01, 0.052], [0, 0.056]], 32, M.liga); cn.rotation.z = -Math.PI / 2; he.add(cn); he.userData.pa = 1;
+      const es = o3Torno([[0.07, -0.235], [0.05, -0.27], [0.03, -0.31], [0, -0.33]], 40, M.liga); es.rotation.z = -Math.PI / 2; mo.add(es); const pi = o3Asa([[0.1, 0.1, 0, 0.36, 0.13, -Math.PI / 2], [-0.02, 0.2, 0, 0.3, 0.12, -Math.PI / 2]], asaM, 6); mo.add(pi);
+      const lz = new T.Mesh(new T.SphereGeometry(0.014, 16, 12), d > 0 ? M.lanterna : M.farol); lz.position.set(-0.36, 0.0, d * 1.14); av.add(lz); });
+    av.add(o3Asa([[-0.62, 0.17, 0, 0.6, 0.08, -Math.PI / 2], [-0.8, 0.3, 0, 0.43, 0.09, -Math.PI / 2], [-1.0, 0.52, 0, 0.3, 0.09, -Math.PI / 2], [-1.13, 0.68, 0, 0.21, 0.08, -Math.PI / 2]], az, 30)); [1, -1].forEach((d) => { const c = o3Marca(0.2, M.branco); c.position.set(-1.09, 0.47, d * 0.0125); if (d < 0) c.rotation.y = Math.PI; av.add(c); });
+    const pas = []; av.traverse((n) => { if (n.userData.pa) pas.push(n); });
+    av.rotation.set(-0.12, -0.62, 0.1, 'YZX'); o3Pose(av);
+    const S = new T.SphereGeometry(1, 40, 28), nuvem = (x, y, z, s) => { const nv = new T.Group(); [[0, 0.02, 0, 0.28], [0.29, -0.06, 0.02, 0.2], [-0.29, -0.07, 0.03, 0.19], [0.12, 0.12, -0.05, 0.22], [-0.14, 0.09, 0.05, 0.2], [0.5, -0.11, 0, 0.13], [-0.48, -0.12, 0, 0.12]].forEach(([a, b, c, r]) => { const m = new T.Mesh(S, M.nuvem); m.position.set(a, b, c); m.scale.setScalar(r); nv.add(m); }); nv.position.set(x, y, z); nv.scale.setScalar(s); g.add(o3Pose(nv)); return nv; };
+    const nuvens = [nuvem(-0.6, -0.56, 0.35, 0.62), nuvem(0.78, 0.56, -0.7, 0.54)];
+    // o caminho da chegada, em volta do ponto de repouso; o rastro nasce atrás dele e some
+    const rumo = new T.Vector3(Math.cos(0.62), 0.1, Math.sin(0.62)).normalize(), cv = new T.CatmullRomCurve3([[-3.4, 2.3, -9], [2.6, 1.5, -6.4], [2.9, 0.2, -3.6], [-0.2, -0.9, -2.6], [-2.1, -0.55, -1.7]].map((v) => new T.Vector3(...v)).concat([rumo.clone().multiplyScalar(-0.95).add(new T.Vector3(0, -0.12, 0)), new T.Vector3()]), false, 'centripetal');
+    const fu = new T.InstancedMesh(new T.SphereGeometry(0.05, 14, 10), M.nuvem, 70), mx = new T.Matrix4(), q0 = av.quaternion.clone(), qa = new T.Quaternion(), bx = new T.Vector3(), by = new T.Vector3(), bz = new T.Vector3(); fu.frustumCulled = false; fu.userData.fora = true; g.add(fu); nuvens.forEach((n) => { n.userData.fora = true; });
+    g.rotation.set(0.12, 0, 0); g.userData.dur = 3.0;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.86), u = 1 - Math.pow(1 - f, 2.1); o3Repouso(av); pas.forEach((p) => { p.rotation.x = t * 16 + e * 40; });
+      if (f < 1) { const p = cv.getPointAt(u), tg = cv.getTangentAt(Math.min(0.999, u)), dp = cv.getTangentAt(Math.min(0.999, u + 0.03)); av.position.add(p); const vira = tg.x * dp.z - tg.z * dp.x; bx.copy(tg); bz.crossVectors(bx, by.set(0, 1, 0)).normalize(); by.crossVectors(bz, bx); mx.makeBasis(bx, by, bz); qa.setFromRotationMatrix(mx);
+        const giro = o3Faixa(f, 0.42, 0.72), rol = (giro * giro * (3 - 2 * giro)) * Math.PI * 2 + vira * 6 * (1 - o3Faixa(f, 0.7, 0.95)); qa.multiply(new T.Quaternion().setFromAxisAngle(new T.Vector3(1, 0, 0), rol)); const k = o3Faixa(f, 0.72, 1); av.quaternion.copy(qa).slerp(q0, k * k * (3 - 2 * k)); }
+      av.rotation.x += Math.sin(t * 0.8) * 0.07 * e; av.rotation.z += Math.sin(t * 0.6 + 1) * 0.02 * e;
+      for (let i = 0; i < 70; i++) { const s = 0.2 + i / 70 * 0.74, id = u - s - 0.075, r = id > 0.03 && f < 1 ? Math.min(1, id * 12) * Math.max(0, 1 - id * 2.4) * (0.8 + 0.5 * Math.abs(Math.sin(i * 7.3))) * (1 - o3Faixa(e, 0.72, 0.86)) : 0, p = cv.getPointAt(s); mx.makeScale(...[1, 1, 1].map(() => Math.max(1e-4, r * 1.25))); mx.setPosition(p.x, p.y + 0.02, p.z); fu.setMatrixAt(i, mx); } fu.instanceMatrix.needsUpdate = true; fu.visible = e < 0.9;
+      nuvens.forEach((nv, i) => { const k = o3Faixa(e, 0.35 + i * 0.15, 0.7 + i * 0.15); o3Repouso(nv); nv.scale.multiplyScalar(Math.max(0.001, o3Mola(k))); nv.position.x -= (1 - o3Saida(k)) * -0.8 - Math.sin(t * 0.35 + i * 2) * 0.1 * e; }); };
     return g;
   },
   // pilha de livros com capa arredondada, lombada com filetes dourados e capelo de formatura; os livros caem e o capelo vem girando
   educacao(M) {
     const T = THREE; const g = new T.Group(); const livros = [];
-    let y = -0.75; [[0x2E5AAC, 1.12, 0.17, 0.82], [0xD2453A, 1.04, 0.15, 0.76], [0x2FA36B, 1.08, 0.16, 0.8]].forEach(([cor, w, h, d], i) => {
-      const capa = new T.MeshPhysicalMaterial({ color: cor, roughness: 0.4, clearcoat: 0.6, clearcoatRoughness: 0.15 }); const l = new T.Group();
-      [1, -1].forEach((sd) => { const c = o3Bloco(w, 0.03, d, 0.015, capa); c.position.y = sd * (h / 2 - 0.015); l.add(c); const fi = new T.Mesh(new T.BoxGeometry(0.056, 0.016, d - 0.01), M.ouro); fi.position.set(-w / 2 + 0.025, sd * h * 0.26, 0); l.add(fi); });
-      const lomb = o3Bloco(0.05, h, d, 0.024, capa); lomb.position.x = -w / 2 + 0.025; l.add(lomb);
-      l.add(new T.Mesh(new T.BoxGeometry(w - 0.06, h - 0.05, d - 0.04), M.papel));
-      l.position.set(i % 2 ? 0.05 : -0.04, y + h / 2, 0); l.rotation.y = (i - 1) * 0.2; g.add(o3Pose(l)); livros.push(l); y += h; });
-    const chapeu = new T.Group(); const tampa = o3Bloco(1.2, 0.05, 1.2, 0.03, M.marinho); tampa.rotation.y = Math.PI / 4; tampa.position.y = 0.3;
-    const copa = new T.Mesh(new T.CylinderGeometry(0.4, 0.44, 0.3, 64), M.marinho); copa.position.y = 0.13;
-    const botao = new T.Mesh(new T.SphereGeometry(0.05, 24, 16), M.ouro); botao.position.y = 0.34;
-    const cordao = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.84, 8), M.ouro); cordao.rotation.z = Math.PI / 2; cordao.position.set(0.42, 0.34, 0);
-    const pend = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.3, 8), M.ouro); pend.position.set(0.84, 0.2, 0); const borla = new T.Mesh(new T.ConeGeometry(0.06, 0.18, 24), M.ouro); borla.position.set(0.84, 0.02, 0);
-    chapeu.add(tampa, copa, botao, cordao, pend, borla); chapeu.position.y = y + 0.05; chapeu.rotation.set(0.12, 0.3, -0.08); g.add(o3Pose(chapeu));
-    g.rotation.set(0.25, -0.5, 0); g.userData.dur = 1.9;
+    const folhas = o3Textura((x, w, h) => { x.fillStyle = '#F6EFDF'; x.fillRect(0, 0, w, h); for (let i = 0; i < h; i += 4) { x.fillStyle = i % 12 ? 'rgba(150,125,85,.28)' : 'rgba(120,95,60,.45)'; x.fillRect(0, i, w, 1.4); } }, 64, 128); const papel = new T.MeshStandardMaterial({ map: folhas, roughness: 0.85 });
+    // capa dura numa peça só: duas pranchas e a lombada curva, voltada para a frente, com nervuras e título em ouro
+    const livro = (L, h, D, cor) => { const l = new T.Group(), c = 0.022, y = h / 2, s = new T.Shape(), z = D / 2 - 0.05; s.moveTo(-D / 2, y); s.lineTo(z, y); s.bezierCurveTo(z + 0.09, y, z + 0.09, -y, z, -y); s.lineTo(-D / 2, -y); s.lineTo(-D / 2, -y + c); s.lineTo(z, -y + c); s.bezierCurveTo(z + 0.058, -y + c, z + 0.058, y - c, z, y - c); s.lineTo(-D / 2, y - c); s.closePath();
+      const q = new T.ExtrudeGeometry(s, { depth: L - 0.014, bevelEnabled: true, bevelThickness: 0.007, bevelSize: 0.006, bevelSegments: 3, curveSegments: 18 }); q.translate(0, 0, -(L - 0.014) / 2); q.rotateY(-Math.PI / 2); l.add(new T.Mesh(q, cor));
+      const m = new T.Mesh(new T.BoxGeometry(L - 0.06, h - 0.045, D - 0.06), papel); m.position.z = -0.005; l.add(m);
+      const faixa = (x, w, mt, k) => { const f = new T.Shape(), a = y + k; f.moveTo(z - 0.02, a); f.lineTo(z, a); f.bezierCurveTo(z + 0.09 + k * 1.3, a, z + 0.09 + k * 1.3, -a, z, -a); f.lineTo(z - 0.02, -a); f.closePath(); const u = new T.ExtrudeGeometry(f, { depth: w, bevelEnabled: true, bevelThickness: 0.003, bevelSize: 0.003, bevelSegments: 2, curveSegments: 18 }); u.translate(0, 0, -w / 2); u.rotateY(-Math.PI / 2); const o = new T.Mesh(u, mt); o.position.x = x; l.add(o); };
+      [-0.4, -0.34, 0.34, 0.4].forEach((x) => faixa(x * L, 0.014, M.ouro, 0.006)); const tt = o3Bloco(L * 0.34, h * 0.24, 0.012, 0.004, M.ouro, 2); tt.position.set(0, 0, z + 0.071); l.add(tt); return l; };
+    let y = -0.75; [[0x2456B8, 1.22, 0.21, 0.88, 0.06], [0xD8412F, 1.1, 0.18, 0.8, -0.16], [0x1F9A62, 1.16, 0.19, 0.84, 0.14]].forEach(([cor, w, h, d, r], i) => { const l = livro(w, h, d, o3Cor(cor, { roughness: 0.42, clearcoat: 0.6, clearcoatRoughness: 0.18 })); l.position.set([0, 0.03, -0.03][i], y + h / 2, 0); l.rotation.y = r; g.add(o3Pose(l)); livros.push(l); y += h + 0.012; o3Crava(l, h * 0.72, M.branco, [0, 0, 2], [0, 0, 0]); });
+    const mp = o3Fita([[0.2, -0.33, 0.2], [0.21, -0.33, 0.42], [0.22, -0.36, 0.5], [0.22, -0.5, 0.5], [0.23, -0.6, 0.53]], [0.055, 0.055], 0.008, [1, 0, 0.05], M.coral, 30); mp.visible = false; g.add(mp);
+    // capelo: prancha de feltro com vivo, touca que veste a cabeça, botão e o cordão que cai até a borla de franjas
+    const feltro = o3Couro(o3Cor(0x1C2C66, { roughness: 0.62, clearcoat: 0.25, clearcoatRoughness: 0.4 }), 5); feltro.bumpScale = 0.003;
+    const chapeu = new T.Group(); const tampa = o3Bloco(1.24, 1.24, 0.045, 0.018, feltro, 4); tampa.rotation.set(-Math.PI / 2, 0, Math.PI / 4); tampa.position.y = 0.3; const vivo = o3Bloco(1.26, 1.26, 0.016, 0.008, M.marinho, 3); vivo.rotation.copy(tampa.rotation); vivo.position.y = 0.29;
+    const copa = o3Torno([[0.36, -0.04], [0.43, -0.045], [0.445, -0.02], [0.44, 0.04], [0.425, 0.16], [0.42, 0.29], [0.3, 0.292]], 72, feltro); const cinta = o3Torno([[0.444, -0.035], [0.456, -0.03], [0.456, 0.035], [0.442, 0.045]], 72, M.marinho);
+    const botao = o3Torno([[0.075, 0], [0.078, 0.012], [0.055, 0.035], [0.02, 0.046], [0, 0.047]], 36, M.ouro); botao.position.y = 0.322;
+    const q = 0.62, cord = new T.CatmullRomCurve3([[0, 0.345, 0], [0.2, 0.336, 0.05], [0.42, 0.333, 0.2], [q, 0.33, 0.36 * 0.72], [q + 0.035, 0.29, 0.275], [q + 0.03, 0.15, 0.28], [q + 0.035, 0.0, 0.28]].map((v) => new T.Vector3(...v)), false, 'centripetal');
+    const fio = new T.Mesh(new T.TubeGeometry(cord, 90, 0.0125, 10), M.ouro); const pend = new T.Group(); pend.position.copy(cord.getPoint(1)); const no = new T.Mesh(new T.SphereGeometry(0.036, 28, 20), M.ouro); no.position.y = -0.01; const gola = o3Torno([[0.02, 0], [0.03, -0.008], [0.03, -0.034], [0.022, -0.042]], 28, M.ouro); gola.position.y = -0.035;
+    const borla = o3Torno([[0.02, -0.06], [0.036, -0.085], [0.044, -0.15], [0.052, -0.26], [0.05, -0.285], [0, -0.28]], 96, M.ouro, (a, u) => 1 + 0.07 * Math.cos(a * 16) * Math.min(1, u * 4)); pend.add(no, gola, borla); o3Pose(pend);
+    chapeu.add(tampa, vivo, copa, cinta, botao, fio, pend); chapeu.position.y = y + 0.012; chapeu.rotation.set(0.05, 0.12, -0.03); g.add(o3Pose(chapeu));
+    g.rotation.set(0.25, -0.42, 0); g.userData.dur = 1.9;
     g.userData.entra = (e, t) => {
       livros.forEach((l, i) => { const f = o3Faixa(e, i * 0.12, i * 0.12 + 0.3); o3Repouso(l); l.position.y += (1 - o3Quique(f)) * 2.6; l.rotation.z += (1 - f) * 0.4 * (i % 2 ? 1 : -1); l.visible = f > 0; });
-      const c = o3Faixa(e, 0.45, 1); o3Repouso(chapeu); chapeu.position.y += (1 - o3Quique(c)) * 2.2; chapeu.rotation.y += (1 - o3Saida(c)) * Math.PI * 2 + Math.sin(t * 0.9) * 0.12 * e; chapeu.rotation.x += Math.sin(c * Math.PI) * 0.6; chapeu.visible = c > 0;
+      const c = o3Faixa(e, 0.45, 1); o3Repouso(chapeu); chapeu.position.y += (1 - o3Quique(c)) * 2.2; chapeu.rotation.y += (1 - o3Saida(c)) * Math.PI * 2 + Math.sin(t * 0.9) * 0.05 * e; chapeu.rotation.x += Math.sin(c * Math.PI) * 0.6; chapeu.visible = c > 0; o3Repouso(pend); pend.rotation.z += Math.sin(t * 1.7) * 0.12 * e;
     };
     return g;
   },
-  // dois ursinhos de pelúcia sentados (um grande e um pequeno), focinho, nariz brilhante, olhos com reflexo, bochechas e gravata-borboleta; chegam pulando
+  // pai e filho: o urso grande sentado com o ursinho no colo, focinho e barriga na própria forma, costura, laços e o Cifrão bordado nas solas; o grande cai sentado, o pequeno pula para o abraço
   filhos(M) {
-    const T = THREE; const g = new T.Group(); const S = new T.SphereGeometry(1, 40, 28); const C = new T.ConeGeometry(1, 1, 28);
-    const urso = (pel, clara, laco) => {
-      const u = new T.Group(); const b = (mat, x, y, z, sx, sy = sx, sz = sx, geo = S) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); u.add(m); return m; };
-      b(pel, 0, 0.5, 0, 0.5, 0.52, 0.45); b(clara, 0, 0.46, 0.26, 0.3, 0.32, 0.22); // corpo e barriga
-      b(pel, 0, 1.18, 0.04, 0.44, 0.4, 0.4); b(clara, 0, 1.06, 0.36, 0.19, 0.14, 0.12); b(M.nariz, 0, 1.13, 0.47, 0.07, 0.05, 0.045); // cabeça, focinho, nariz
-      b(M.brilho, 0.02, 1.15, 0.51, 0.015); b(laco, 0, 0.86, 0.39, 0.05);
-      [-1, 1].forEach((d) => {
-        b(pel, d * 0.3, 0.17, 0.24, 0.2, 0.17, 0.27); b(clara, d * 0.3, 0.17, 0.5, 0.12, 0.11, 0.04); // pernas e solas
-        b(pel, d * 0.47, 0.58, 0.14, 0.14, 0.25, 0.14).rotation.z = d * 0.45; // braços
-        b(pel, d * 0.33, 1.5, 0, 0.15, 0.15, 0.09); b(clara, d * 0.33, 1.5, 0.07, 0.09, 0.09, 0.04); // orelhas
-        b(M.olho, d * 0.16, 1.27, 0.385, 0.055, 0.065, 0.04); b(M.brilho, d * 0.16 + 0.02, 1.295, 0.42, 0.016); b(M.bochecha, d * 0.27, 1.1, 0.33, 0.07, 0.05, 0.03);
-        b(laco, d * 0.1, 0.86, 0.37, 0.1, 0.18, 0.06, C).rotation.z = (d * Math.PI) / 2; // gravata-borboleta
-      });
-      return u;
-    };
-    const ua = urso(M.pelucia, M.peluciaClara, M.fita); ua.position.set(-0.42, 0, 0); ua.rotation.y = 0.28;
-    const ub = urso(M.mel, M.melClaro, M.rosa); ub.position.set(0.62, 0, 0.32); ub.rotation.y = -0.4; ub.scale.setScalar(0.68);
-    g.add(o3Pose(ua), o3Pose(ub)); g.rotation.set(0.12, 0, 0); g.userData.dur = 1.8;
-    const pula = (u, a0, dx, e, t) => { const f = o3Faixa(e, a0, a0 + 0.6); const s = o3Faixa(e, a0 + 0.6, a0 + 0.85); o3Repouso(u); const k = u.userData.s0.x;
-      const h = Math.abs(Math.sin(f * Math.PI * 2)) * 0.6 * (1 - f * 0.4); u.position.x += (1 - f) * dx; u.position.y += h;
-      const sq = f < 1 ? 1 + 0.1 * Math.min(1, h / 0.2) : 1 - 0.16 * Math.sin(s * Math.PI) * (1 - s * 0.3); // estica no ar, amassa ao pousar
-      u.scale.set(k / Math.sqrt(sq), k * sq, k / Math.sqrt(sq)); u.rotation.z += Math.sin(f * Math.PI * 4) * (1 - f) * 0.15 * Math.sign(dx) + Math.sin(t * 1.6 + a0 * 10) * 0.05 * e; };
-    g.userData.entra = (e, t) => { pula(ua, 0, -2.3, e, t); pula(ub, 0.15, 2.0, e, t); };
+    const T = THREE, g = new T.Group(), H = Math.PI / 2, S = new T.SphereGeometry(1, 44, 30), V = (...a) => a.map((v) => new T.Vector3(...v)), azul = o3Cor(0x1C3CF0, { roughness: 0.42, clearcoat: 0.5 }), rosa = o3Cor(0xFF6FA5, { roughness: 0.42, clearcoat: 0.5 });
+    const urso = (cp, cc, laco, abraco) => { const u = new T.Group(), A = new T.Color(cp).convertSRGBToLinear(), B = new T.Color(cc).convertSRGBToLinear(), sh = new T.Color(cc), pl = o3Cor(0xFFFFFF, { vertexColors: true, roughness: 0.85, clearcoat: 0, sheen: sh }), pe = o3Cor(cp, { roughness: 0.85, clearcoat: 0, sheen: sh }), cl = o3Cor(cc, { roughness: 0.85, clearcoat: 0 }), fio = o3Cor(new T.Color(cp).multiplyScalar(0.62).getHex(), { roughness: 0.8, clearcoat: 0 }), b = (m, x, y, z, a, c, d, pai) => { const o = new T.Mesh(S, m); o.position.set(x, y, z); o.scale.set(a, c, d); pai.add(o); return o; };
+      const pinta = (m, f) => { const p = m.geometry.attributes.position, c = [], w = new T.Color(); for (let i = 0; i < p.count; i++) { const k = Math.min(1, Math.max(0, f(p.getX(i), p.getY(i), p.getZ(i)))); w.copy(A).lerp(B, k * k * (3 - 2 * k)); c.push(w.r, w.g, w.b); } m.geometry.setAttribute('color', new T.Float32BufferAttribute(c, 3)); return m; };
+      const cpo = pinta(o3Molda((x, y, z) => o3Une(o3Ovo(x, y + 0.1, z, 0.43, 0.4, 0.38), o3Ovo(x, y - 0.24, z + 0.02, 0.3, 0.32, 0.27), 0.16), 0.9, 96, 72, pl), (x, y, z) => (0.3 - Math.hypot(x, (y + 0.06) * 0.85)) * 14 * (z > 0 ? 1 : 0)); cpo.position.y = 0.46; u.add(cpo);
+      const cab = new T.Group(); cab.position.set(0, 1.16, 0.05); u.add(o3Pose(cab)); const fc = (x, y, z) => o3Une(o3Ovo(x, y, z, 0.415, 0.365, 0.355), o3Ovo(x, y + 0.095, z - 0.27, 0.165, 0.13, 0.155), 0.08), cm = pinta(o3Molda(fc, 0.8, 120, 88, pl), (x, y, z) => (0.17 - Math.hypot(x * 0.92, (y + 0.1) * 1.18)) * 22 * (z > 0.1 ? 1 : 0)); cab.add(cm); const zq = (x, y) => { let z = 0.7; for (let i = 0; i < 160; i++) { const f = fc(x, y, z); if (f < 0.0005) break; z -= Math.max(0.0004, f * 0.7); } return z; };
+      [1, -1].forEach((d) => { const o = new T.Group(); o.position.set(d * 0.31, 0.3, -0.03); o.rotation.set(0, d * 0.28, -d * 0.5); b(pe, 0, 0, 0, 0.145, 0.145, 0.075, o); b(cl, 0, -0.005, 0.045, 0.092, 0.092, 0.044, o); cab.add(o); const v = new T.Vector3(d * 0.15, 0.045, 0.32).normalize(), q = o3Acha(fc, 0.8, v.x, v.y, v.z), e = new T.Group(); e.position.copy(q.p).addScaledVector(q.n, -0.018); e.lookAt(e.position.clone().add(q.n)); b(M.olho, 0, 0, 0, 0.044, 0.052, 0.034, e); b(M.brilho, 0.013, 0.019, 0.03, 0.013, 0.013, 0.006, e); b(M.brilho, -0.012, -0.017, 0.031, 0.006, 0.006, 0.004, e); b(fio, 0, 0.088, 0.008, 0.03, 0.009, 0.01, e).rotation.z = -d * 0.22; cab.add(o3Pose(e)); (cab.userData.ol = cab.userData.ol || []).push(e); const w = new T.Vector3(d * 0.255, -0.075, 0.27).normalize(), r = o3Acha(fc, 0.8, w.x, w.y, w.z), bo = b(M.bochecha, r.p.x, r.p.y, r.p.z, 0.05, 0.038, 0.016, cab); bo.lookAt(bo.position.clone().add(r.n)); });
+      b(M.nariz, 0, -0.045, zq(0, -0.045) + 0.008, 0.055, 0.04, 0.034, cab); [1, -1].forEach((d) => cab.add(o3Tubo(new T.CatmullRomCurve3([[0, -0.085], [0, -0.13], [d * 0.03, -0.152], [d * 0.068, -0.143], [d * 0.09, -0.12]].map(([x, y]) => new T.Vector3(x, y, zq(x, y) + 0.002)), false, 'centripetal'), 40, 0.0066, M.nariz, 10))); { const L = []; for (let i = 0; i < 7; i++) { const y = 0.13 + i * 0.031, z = zq(0, y); L.push([0, y, z, -(y / 0.365) * 1.15, 0, 0]); } o3Varios(cab, o3Bloco(0.0055, 0.018, 0.006, 0.0024, fio, 2).geometry, fio, L); }
+      [1, -1].forEach((d) => { u.add(o3Haste(V([d * 0.24, 0.17, 0.1], [d * 0.31, 0.15, 0.3], [d * 0.35, 0.16, 0.48]), [0.165, 0.155, 0.15], pe)); const so = new T.Group(); so.position.set(d * 0.36, 0.165, 0.535); so.rotation.set(-0.06, d * 0.22, 0); u.add(so); b(cl, 0, 0, 0.045, 0.122, 0.135, 0.052, so); o3Selo(so, 0.15, laco, [0, 0, 0.093]); u.add(o3Haste(abraco ? V([d * 0.2, 0.76, 0.0], [d * 0.36, 0.64, 0.1], [d * 0.41, 0.47, 0.29], [d * 0.27, 0.4, 0.49]) : V([d * 0.2, 0.75, 0.0], [d * 0.36, 0.68, 0.12], [d * 0.47, 0.7, 0.27], [d * 0.51, 0.79, 0.36]), [0.125, 0.128, 0.122, 0.118], pe)); });
+      b(pe, 0, 0.3, -0.4, 0.11, 0.11, 0.1, u); const lc = o3Laco(laco); lc.scale.setScalar(0.36); lc.position.set(0, 0.845, 0.305); lc.rotation.x = -0.12; u.add(lc); u.userData.cab = cab; [pl, pe, cl].forEach((m) => { m.userData.semSombra = true; }); return u; };
+    const ua = urso(0xB8763E, 0xF3D6AC, azul, true), ub = urso(0xE2A866, 0xFFEBCB, rosa, false); ub.scale.setScalar(0.5); ub.position.set(0, 0.02, 0.62); g.add(ua, o3Pose(ub)); o3Pose(ua); const co = [[-0.5, 1.45, 0.5, 0.085], [0.58, 1.6, 0.35, 0.06], [0.66, 1.28, 0.55, 0.045]].map(([x, y, z, s]) => { const f = new T.Shape(); f.moveTo(0, -0.9); f.bezierCurveTo(-1.5, 0.1, -0.9, 1.15, 0, 0.45); f.bezierCurveTo(0.9, 1.15, 1.5, 0.1, 0, -0.9); const m = new T.Mesh(new T.ExtrudeGeometry(f, { depth: 0.2, bevelEnabled: true, bevelThickness: 0.25, bevelSize: 0.2, bevelSegments: 8, curveSegments: 20 }).translate(0, 0, -0.1), M.coral); m.scale.setScalar(s); m.position.set(x, y, z); m.rotation.z = -x * 0.4; g.add(o3Pose(m)); return m; });
+    g.rotation.set(0.1, -0.3, 0); g.userData.dur = 2.6;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.38), q = 1 - 0.15 * Math.sin(o3Faixa(e, 0.3, 0.52) * Math.PI) + 0.012 * Math.sin(t * 1.7) * e; o3Repouso(ua); ua.visible = f > 0; ua.position.y += (1 - f * f) * 2.2; ua.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); const k = o3Faixa(e, 0.4, 0.78), z = 1 - k, r = 1 - 0.14 * Math.sin(o3Faixa(e, 0.74, 0.92) * Math.PI); o3Repouso(ub); ub.visible = k > 0; ub.position.x += z * 1.7; ub.position.z += z * 0.5; ub.position.y += Math.abs(Math.sin(k * Math.PI * 2)) * (0.75 - 0.25 * k) * (k < 1 ? 1 : 0); ub.rotation.z += Math.sin(k * Math.PI * 2) * z * -0.4; ub.scale.set(0.5 / Math.sqrt(r), 0.5 * r, 0.5 / Math.sqrt(r)); [ua, ub].forEach((u, i) => { const c = u.userData.cab; o3Repouso(c); c.rotation.z += (i ? -1 : 1) * (0.1 * o3Saida(o3Faixa(e, 0.7, 1)) + Math.sin(t * 0.9 + i) * 0.04 * e); c.rotation.x += (i ? -0.12 : 0.1) * o3Saida(o3Faixa(e, 0.7, 1)); const p = e >= 1 && ((t + i * 1.3) % 3.7) > 3.55 ? 0.12 : 1; c.userData.ol.forEach((o) => { o3Repouso(o); o.scale.y = p; }); }); co.forEach((c, i) => { const w = o3Faixa(e, 0.74 + i * 0.05, 0.92 + i * 0.04); o3Repouso(c); c.scale.multiplyScalar(Math.max(0.001, o3Mola(w))); c.position.y += Math.sin(t * 1.3 + i * 2) * 0.035 * e - (1 - w) * 0.3; c.rotation.y += Math.sin(t * 1.1 + i) * 0.4 * e; }); };
     return g;
   },
-  // ilha tropical: água turquesa, areia, coqueiro de tronco curvo com cocos, espreguiçadeira, guarda-sol e um sol que brilha; a ilha sobe do mar e o coqueiro cresce
+  // ilha de férias: duas espreguiçadeiras com toalha do Cifrão, guarda-sol grande, água de coco na mesinha, coqueiro e um veleiro; a ilha sobe do mar, o guarda-sol abre e o veleiro chega
   aposentadoria(M) {
-    const T = THREE; const g = new T.Group();
-    const mar = new T.Mesh(new T.CylinderGeometry(1.0, 1.04, 0.08, 72), M.agua); mar.position.y = -0.72; g.add(mar);
-    const areia = new T.Mesh(new T.SphereGeometry(0.95, 64, 24, 0, Math.PI * 2, 0, 0.62), M.areia); areia.scale.y = 0.32; areia.position.y = -0.85; g.add(o3Pose(areia));
-    // coqueiro: tronco curvo com anéis, folhas caídas em leque e três cocos (num grupo com a base na areia, para crescer dali)
-    const pe = new T.Vector3(-0.25, -0.62, 0); const palma = new T.Group(); palma.position.copy(pe); g.add(o3Pose(palma)); const P = (x, y, z) => new T.Vector3(x, y, z).sub(pe);
-    const curva = new T.CatmullRomCurve3([P(-0.25, -0.62, 0), P(-0.2, -0.2, 0.02), P(-0.05, 0.22, 0.04), P(0.12, 0.58, 0.05)]);
-    palma.add(o3Tubo(curva, 40, 0.055, M.tronco, 14));
-    for (let i = 1; i < 10; i++) { const t = i / 10; const p = curva.getPointAt(t); const tg = curva.getTangentAt(t); const anel = new T.Mesh(new T.TorusGeometry(0.058, 0.012, 8, 20), M.troncoEsc);
-      anel.position.copy(p); anel.quaternion.setFromUnitVectors(new T.Vector3(0, 0, 1), tg); palma.add(anel); }
-    const topo = curva.getPointAt(1); const folhaS = new T.Shape(); folhaS.moveTo(0, 0); folhaS.quadraticCurveTo(0.2, 0.17, 0.72, -0.02); folhaS.quadraticCurveTo(0.2, -0.13, 0, 0);
-    const folhaG = new T.ExtrudeGeometry(folhaS, { depth: 0.008, bevelEnabled: true, bevelThickness: 0.006, bevelSize: 0.008, bevelSegments: 2 }); const folhas = [];
-    for (let i = 0; i < 8; i++) { const f = new T.Mesh(folhaG, M.folha); f.rotation.x = Math.PI / 2; const caida = new T.Group(); caida.rotation.z = -(0.3 + (i % 2) * 0.3); caida.add(f); const piv = new T.Group(); piv.position.copy(topo); piv.rotation.y = (i / 8) * Math.PI * 2; piv.add(caida); palma.add(piv); folhas.push(o3Pose(caida)); }
-    [[0.04, -0.07, 0.04], [-0.05, -0.08, -0.02], [0.02, -0.09, -0.06]].forEach(([x, y, z]) => { const c = new T.Mesh(new T.SphereGeometry(0.05, 20, 14), M.coco); c.position.set(topo.x + x, topo.y + y, topo.z + z); palma.add(c); });
-    // espreguiçadeira listrada
-    const esp = new T.Group(); esp.add(o3Bloco(0.42, 0.03, 0.2, 0.012, M.coral));
-    const encosto = o3Bloco(0.2, 0.03, 0.2, 0.012, M.lona); encosto.position.set(-0.27, 0.07, 0); encosto.rotation.z = 0.7; esp.add(encosto);
-    [[-0.17, 0.09], [-0.17, -0.09], [0.17, 0.09], [0.17, -0.09]].forEach(([x, z]) => { const p = new T.Mesh(new T.CylinderGeometry(0.01, 0.01, 0.08, 8), M.madeira); p.position.set(x, -0.05, z); esp.add(p); });
-    esp.position.set(0.35, -0.5, 0.35); esp.rotation.y = -0.5; g.add(o3Pose(esp));
-    // guarda-sol com gomos alternados
-    const gs = new T.Group(); for (let i = 0; i < 8; i++) gs.add(new T.Mesh(new T.CylinderGeometry(0.02, 0.36, 0.14, 6, 1, true, (i / 8) * Math.PI * 2, Math.PI / 4), i % 2 ? M.lona : M.coral));
-    const mastro = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.55, 10), M.madeira); mastro.position.y = -0.3; gs.add(mastro); gs.position.set(0.62, -0.08, 0.05); gs.rotation.z = 0.18; g.add(o3Pose(gs));
-    // sol com halo
-    const sol = new T.Group(); sol.add(new T.Mesh(new T.SphereGeometry(0.17, 40, 28), M.sol)); const halo = new T.Mesh(new T.SphereGeometry(0.3, 32, 20), M.halo); sol.add(o3Pose(halo)); sol.position.set(0.82, 0.68, -0.55); g.add(o3Pose(sol));
-    g.rotation.set(0.26, -0.45, 0); g.userData.zoom = 1.08; g.userData.dur = 2.0;
+    const T = THREE, g = new T.Group(), azul = o3Cor(0x1C3CF0, { roughness: 0.42, clearcoat: 0.5, side: T.DoubleSide }), { mar, areia } = o3Ilha(M, g, 0.8), cq = o3Coqueiro(M, 1.36, 0.34), palma = cq.g, folhas = cq.folhas; palma.position.set(-0.56, 0.04, -0.3); g.add(o3Pose(palma));
+    const cama = (x, z, ry, mt, mc) => { const c = new T.Group(), L = [[0.36, 0], [-0.12, 0], [-0.33, 0.2]]; [-1, 1].forEach((d) => { o3Vara(c, [0.36, 0, d * 0.115], [-0.12, 0, d * 0.115], 0.014, M.madeiraClara); o3Vara(c, [-0.12, 0, d * 0.115], [-0.35, 0.215, d * 0.115], 0.014, M.madeiraClara); [0.3, -0.1].forEach((q) => o3Vara(c, [q, 0, d * 0.115], [q, -0.105, d * 0.115], 0.013, M.madeiraClara)); o3Vara(c, [-0.24, 0.1, d * 0.115], [-0.28, -0.105, d * 0.115], 0.011, M.madeiraClara); });
+      const st = o3Fita([[0.37, 0.03, 0], [0.12, 0.034, 0], [-0.08, 0.036, 0], [-0.15, 0.062, 0], [-0.25, 0.152, 0], [-0.345, 0.243, 0]], [0.215, 0.215, 0.215, 0.215, 0.215, 0.215], 0.042, [0, 0, 1], mt, 80); c.add(st); const tr = o3Bloco(0.085, 0.055, 0.17, 0.026, M.lona, 7); tr.position.set(-0.305, 0.243, 0); tr.rotation.z = -0.76; c.add(tr); const tl = o3Bloco(0.2, 0.012, 0.219, 0.005, M.lona, 3); tl.position.set(0.17, 0.056, 0); c.add(tl); o3Selo(c, 0.14, mc, [0.17, 0.062, 0], [-Math.PI / 2, 0, -Math.PI / 2]); c.position.set(x, 0.205, z); c.rotation.y = ry; c.scale.setScalar(1.18); g.add(o3Pose(c)); return c; };
+    const c1 = cama(0.02, 0.36, -0.62, M.coral, M.coral), c2 = cama(0.5, 0.02, -0.62, azul, azul);
+    // mesinha entre as duas, com a água de coco
+    const ms = new T.Group(); ms.add(o3Torno([[0.05, 0], [0.045, 0.012], [0.014, 0.022], [0.013, 0.12], [0.03, 0.134], [0.098, 0.138], [0.1, 0.15], [0, 0.152]], 48, M.branco)); const co = o3Coco(M); co.position.set(0, 0.215, 0); co.scale.setScalar(0.66); ms.add(co); ms.position.set(0.12, 0.09, 0.02); g.add(o3Pose(ms));
+    // guarda-sol de oito gomos com a barra em onda
+    const gs = new T.Group(), cp = new T.Group(); gs.add(cp); const gomo = (i) => { const p = [], ix = [], N = 16, K = 12; for (let a = 0; a <= N; a++) for (let b = 0; b <= K; b++) { const u = a / N, v = b / K, an = (i + v) * Math.PI / 4, r = 0.5 * u * (1 - 0.045 * Math.sin(v * Math.PI) * u), y = 0.2 * (1 - Math.pow(u, 1.9)) - 0.022 * Math.sin(v * Math.PI) * u - 0.035 * Math.pow(u, 14); p.push(Math.cos(an) * r, y, Math.sin(an) * r); if (a < N && b < K) { const q = a * (K + 1) + b; ix.push(q, q + 1, q + K + 1, q + 1, q + K + 2, q + K + 1); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); return q; };
+    for (let i = 0; i < 8; i++) { cp.add(new T.Mesh(gomo(i), i % 2 ? M.lona : azul)); const an = i * Math.PI / 4; o3Vara(cp, [0.04, 0.185, 0].map((v, k) => (k === 0 ? Math.cos(an) * 0.04 : k === 2 ? Math.sin(an) * 0.04 : v)), [Math.cos(an) * 0.47, 0.012, Math.sin(an) * 0.47], 0.005, M.madeiraClara); if (i % 2) { const m = an + Math.PI / 8, s = new T.Group(); s.rotation.y = -m; const f = o3Marca(0.13, azul); f.position.set(0.31, 0.128, 0); f.rotation.set(0, Math.PI / 2, 0); const w = new T.Group(); w.position.set(0.3, 0.112, 0); w.rotation.z = 0.98; f.position.set(0.0, 0, 0); w.add(f); s.add(w); cp.add(s); } }
+    cp.children.forEach((c) => c); const pt = o3Torno([[0.022, 0], [0.026, 0.016], [0.012, 0.04], [0, 0.062]], 24, M.madeiraClara); pt.position.y = 0.195; cp.add(pt); o3Vara(gs, [0, 0.2, 0], [0, -0.68, 0], 0.017, M.madeiraClara); gs.position.set(0.32, 0.78, -0.16); gs.rotation.z = -0.12; gs.rotation.x = 0.1; g.add(o3Pose(gs));
+    // veleiro ao fundo
+    const ve = new T.Group(), ca = o3Torno([[0, -0.03], [0.05, -0.026], [0.078, 0], [0.084, 0.026], [0.07, 0.028], [0, 0.026]], 40, M.branco); ca.scale.set(1.9, 1, 0.8); ve.add(ca); o3Vara(ve, [0, 0.02, 0], [0, 0.36, 0], 0.006, M.madeiraClara); [[0.012, 0.13, 0.33, azul], [-0.012, -0.1, 0.27, M.lona]].forEach(([x, L, h, mt]) => { const s = new T.Shape(); s.moveTo(0, 0); s.quadraticCurveTo(L * 0.6, 0.0, L, 0.012); s.quadraticCurveTo(L * 0.75, h * 0.6, 0, h); s.closePath(); const q = new T.ExtrudeGeometry(s, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.002, bevelSize: 0.002, bevelSegments: 2, curveSegments: 14 }); const o = new T.Mesh(q, mt); o.position.set(x, 0.045, 0); ve.add(o); }); ve.position.set(-0.93, 0.02, 0.32); ve.rotation.y = -0.6; ve.scale.setScalar(1.05); g.add(o3Pose(ve));
+    const sol = o3SolG(M, 0.17); sol.position.set(0.86, 1.36, -0.55); g.add(o3Pose(sol));
+    g.rotation.set(0.26, -0.42, 0); g.userData.dur = 2.5;
     g.userData.entra = (e, t) => {
-      const a = o3Saida(o3Faixa(e, 0, 0.35)); o3Repouso(areia); areia.scale.y *= Math.max(0.001, a);
-      const p = o3Faixa(e, 0.2, 0.65); o3Repouso(palma); palma.scale.setScalar(Math.max(0.001, o3Mola(p))); palma.rotation.z += Math.sin(t * 1.2) * 0.03 * e;
-      folhas.forEach((f, i) => { o3Repouso(f); f.rotation.z += (1 - o3Saida(o3Faixa(e, 0.45, 0.85))) * 1.1 + Math.sin(t * 1.8 + i) * 0.04 * e; });
-      [esp, gs].forEach((m, i) => { const k = o3Faixa(e, 0.5 + i * 0.1, 0.75 + i * 0.1); o3Repouso(m); m.scale.multiplyScalar(Math.max(0.001, o3Mola(k))); });
-      const s = o3Faixa(e, 0.55, 1); o3Repouso(sol); sol.position.y -= (1 - o3Saida(s)) * 0.9; sol.visible = s > 0; o3Repouso(halo); halo.scale.multiplyScalar(1 + Math.sin(t * 2) * 0.08 * e);
+      const w = o3Mola(o3Faixa(e, 0, 0.28)); mar.scale.set(Math.max(0.001, w), 1, Math.max(0.001, w)); o3Repouso(areia); areia.scale.multiplyScalar(Math.max(0.001, o3Mola(o3Faixa(e, 0.08, 0.36))));
+      const p = o3Faixa(e, 0.22, 0.62); o3Repouso(palma); palma.scale.set(Math.max(0.001, o3Saida(p)), Math.max(0.001, o3Mola(p)), Math.max(0.001, o3Saida(p))); palma.rotation.z += Math.sin(p * Math.PI * 2) * (1 - p) * 0.35 + Math.sin(t * 1.1) * 0.018 * e;
+      folhas.forEach((f, i) => { o3Repouso(f); f.rotation.z += (1 - o3Mola(o3Faixa(e, 0.42 + (i % 8) * 0.012, 0.78 + (i % 8) * 0.012))) * 1.25 + Math.sin(t * 1.7 + i) * 0.035 * e; });
+      [c1, ms, c2].forEach((m, i) => { const k = o3Faixa(e, 0.38 + i * 0.08, 0.64 + i * 0.08); o3Repouso(m); m.position.y += (1 - o3Quique(k)) * 0.9; m.visible = k > 0; m.scale.multiplyScalar(Math.max(0.001, Math.min(1, k * 3))); });
+      const u = o3Faixa(e, 0.55, 0.92), ab = Math.max(0.001, o3Mola(o3Faixa(u, 0.3, 1))); o3Repouso(gs); gs.position.y += (1 - o3Saida(o3Faixa(u, 0, 0.35))) * 1.4; gs.visible = u > 0; gs.rotation.y = (1 - o3Saida(u)) * Math.PI * 1.4; cp.scale.set(0.16 + 0.84 * ab, 1 + (1 - ab) * 1.6, 0.16 + 0.84 * ab); cp.position.y = (1 - ab) * -0.3;
+      const v = o3Faixa(e, 0.3, 1); o3Repouso(ve); ve.position.x -= (1 - o3Saida(v)) * 1.5; ve.position.z += (1 - o3Saida(v)) * 0.5; ve.visible = v > 0; ve.position.y += Math.sin(t * 1.3) * 0.008 * e; ve.rotation.z += Math.sin(t * 1.1) * 0.06 * e; ve.scale.multiplyScalar(Math.max(0.001, Math.min(1, v * 2.5)));
+      const s = o3Faixa(e, 0.5, 1); o3Repouso(sol); sol.position.y -= (1 - o3Saida(s)) * 1.1; sol.visible = s > 0; sol.userData.raio.rotation.z = t * 0.25;
     };
     return g;
   },
-  // negócio próprio: lojinha com toldo listrado arredondado, placa dourada, vitrine acesa, porta, vasos e uma moeda no ar; a loja brota do chão, o toldo abre e a placa salta
+  // loja de esquina: vitrine com produtos, porta azul, toldo em gomos, letreiro redondo do Cifrão, luminárias e vasos; a loja se ergue, o toldo desenrola, as luzes acendem e a placa vira para "aberto"
   negocio(M) {
-    const T = THREE; const g = new T.Group(); const predio = new T.Group(); g.add(o3Pose(predio));
-    const bl = (w, h, d, r, mat, x, y, z, pai = predio) => { const m = o3Bloco(w, h, d, r, mat); m.position.set(x, y, z); pai.add(m); return m; };
-    bl(1.9, 0.08, 1.3, 0.04, M.pedra, 0, -0.04, 0.1, g); // calçada
-    bl(1.5, 1.1, 0.9, 0.06, M.lojaParede, 0, 0.55, 0); bl(1.56, 0.1, 0.96, 0.04, M.marinho, 0, 0.05, 0); bl(1.64, 0.14, 1.0, 0.06, M.marinho, 0, 1.13, 0); // paredes, rodapé, marquise
-    bl(0.72, 0.52, 0.05, 0.05, M.marinho, -0.36, 0.4, 0.45); bl(0.62, 0.42, 0.05, 0.04, M.janela, -0.36, 0.4, 0.47); // vitrine
-    bl(0.4, 0.68, 0.05, 0.05, M.marinho, 0.4, 0.38, 0.45); bl(0.32, 0.6, 0.05, 0.04, M.fita, 0.4, 0.36, 0.47); bl(0.2, 0.22, 0.03, 0.03, M.janela, 0.4, 0.5, 0.5); // porta
-    const mac = new T.Mesh(new T.SphereGeometry(0.028, 16, 12), M.ouro); mac.position.set(0.51, 0.32, 0.51); predio.add(mac);
-    // toldo: gomos em quarto de cilindro (listras coral e creme) com abas redondas; gira a partir da parede
-    const toldo = new T.Group(); toldo.position.set(0, 1.03, 0.45); predio.add(o3Pose(toldo));
-    const gomo = new T.CylinderGeometry(0.3, 0.3, 0.25, 16, 1, true, 0, Math.PI / 2); gomo.rotateZ(Math.PI / 2); const aba = new T.CircleGeometry(0.125, 20, Math.PI, Math.PI);
-    for (let i = 0; i < 6; i++) { const mat = i % 2 ? M.lona : M.coral; const x = -0.625 + i * 0.25; const f = new T.Mesh(gomo, mat); f.position.set(x, -0.3, 0); const a = new T.Mesh(aba, mat); a.position.set(x, -0.3, 0.3); toldo.add(f, a); }
-    // placa dourada em cima da marquise
-    const placa = new T.Group(); placa.position.set(0, 1.2, 0.3); predio.add(o3Pose(placa));
-    const tx = o3Textura((x, w, h) => { x.fillStyle = '#18244A'; x.fillRect(0, 0, w, h); x.fillStyle = '#FFD36B'; x.font = `800 ${h * 0.62}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('LOJA', w / 2, h * 0.56); }, 256, 80);
-    const moldura = o3Bloco(0.9, 0.3, 0.07, 0.05, M.ouro); moldura.position.y = 0.15; placa.add(moldura);
-    const letreiro = new T.Mesh(new T.PlaneGeometry(0.8, 0.22), new T.MeshStandardMaterial({ map: tx, roughness: 0.4, metalness: 0.1 })); letreiro.position.set(0, 0.15, 0.037); placa.add(letreiro);
-    const vasos = [-0.84, 0.84].map((x) => { const v = new T.Group(); v.add(new T.Mesh(new T.LatheGeometry([V2(0, 0), V2(0.09, 0), V2(0.11, 0.15), V2(0.125, 0.17), V2(0.12, 0.19), V2(0, 0.19)], 24), M.vaso));
-      [[0, 0.3, 0, 0.13], [0.06, 0.24, 0.05, 0.1], [-0.07, 0.25, -0.02, 0.1]].forEach(([a, b, c, r]) => { const f = new T.Mesh(new T.SphereGeometry(r, 20, 14), M.folha); f.position.set(a, b, c); v.add(f); });
-      v.position.set(x, 0, 0.6); g.add(o3Pose(v)); return v; });
-    const moeda = o3Moeda(M); moeda.scale.setScalar(0.5); moeda.position.set(0.95, 1.62, 0.2); moeda.rotation.set(1.2, 0.2, 0.4); g.add(o3Pose(moeda));
-    g.rotation.set(0.2, -0.45, 0); g.userData.dur = 1.9;
-    g.userData.entra = (e, t) => {
-      const f = o3Faixa(e, 0, 0.42); o3Repouso(predio); predio.scale.set(1 + (1 - f) * 0.12, Math.max(0.001, o3Mola(f)), 1 + (1 - f) * 0.12); predio.visible = f > 0;
-      o3Repouso(toldo); toldo.rotation.x -= (1 - o3Mola(o3Faixa(e, 0.32, 0.7))) * 1.4;
-      const p = o3Faixa(e, 0.5, 0.8); o3Repouso(placa); placa.scale.setScalar(Math.max(0.001, o3Mola(p))); placa.rotation.z += Math.sin(t * 1.3) * 0.02 * e;
-      vasos.forEach((v, i) => { const k = o3Faixa(e, 0.58 + i * 0.08, 0.82 + i * 0.08); o3Repouso(v); v.scale.multiplyScalar(Math.max(0.001, o3Mola(k))); });
-      const m = o3Faixa(e, 0.65, 1); o3Repouso(moeda); moeda.position.y += (1 - o3Saida(m)) * 1.5 + Math.sin(t * 1.6) * 0.04 * e; moeda.rotation.z += (1 - o3Saida(m)) * Math.PI * 2 + Math.sin(t * 1.1) * 0.3 * e; moeda.visible = m > 0;
-    };
+    const T = THREE, H = Math.PI / 2, g = new T.Group(), pr = new T.Group(); const azul = o3Cor(0x1C3CF0, { roughness: 0.3, clearcoat: 0.9 }), creme = o3Cor(0xFFF6E8, { roughness: 0.55, clearcoat: 0.25 }), tij = o3Cor(0xD9714A, { roughness: 0.6, clearcoat: 0.2 }), marca = o3Cor(0x14236E, { roughness: 0.4, clearcoat: 0.6 }), bl = (w, h, d, r, m, x, y, z, pai = pr, s = 5) => { const b = o3Bloco(w, h, d, r, m, s); b.position.set(x, y, z); pai.add(b); return b; };
+    bl(1.96, 0.1, 1.56, 0.045, M.pedra, 0, -0.05, 0.06, g, 6); const ps = []; for (let i = 0; i < 8; i++) for (let j = 0; j < 2; j++) ps.push([-0.84 + i * 0.24, 0.002, 0.56 + j * 0.2]); o3Varios(g, o3Bloco(0.225, 0.014, 0.185, 0.006, creme, 2).geometry, o3Cor(0xD7DCE6, { roughness: 0.65, clearcoat: 0.15 }), ps); g.add(o3Pose(pr));
+    bl(1.6, 1.12, 1.06, 0.05, creme, 0, 0.58, -0.12); bl(1.64, 0.1, 1.1, 0.03, marca, 0, 0.05, -0.12); { const L = []; for (let l = 0; l < 3; l++) for (let i = 0; i < 9; i++) { const x = -0.72 + i * 0.18 + (l % 2) * 0.09; if (x < 0.76) { L.push([0.803, 0.15 + l * 0.075, -0.6 + i * 0.12, 0, H, 0]); L.push([-0.803, 0.15 + l * 0.075, -0.6 + i * 0.12, 0, H, 0]); } } o3Varios(pr, o3Bloco(0.108, 0.062, 0.018, 0.007, tij, 2).geometry, tij, L); }
+    // cornija e platibanda
+    bl(1.74, 0.09, 1.2, 0.035, marca, 0, 1.17, -0.12, pr, 6); bl(1.62, 0.16, 1.08, 0.05, creme, 0, 1.27, -0.12, pr, 6); bl(1.68, 0.05, 1.14, 0.022, marca, 0, 1.36, -0.12); { const L = []; for (let i = 0; i < 13; i++) L.push([-0.72 + i * 0.12, 1.108, 0.437]); o3Varios(pr, o3Bloco(0.05, 0.05, 0.05, 0.012, marca, 3).geometry, marca, L); }
+    // vitrine funda, com prateleira e produtos
+    const vi = new T.Group(); vi.position.set(-0.27, 0.5, 0.41); pr.add(vi); bl(0.94, 0.62, 0.04, 0.02, marca, 0, 0, 0, vi); const luz = M.janelaV.clone(); bl(0.86, 0.54, 0.02, 0.012, luz, 0, 0, 0.014, vi, 3); bl(1.0, 0.05, 0.17, 0.02, marca, 0, -0.315, 0.06, vi); { const cx = o3Cor(0xFF5A5F, { roughness: 0.35, clearcoat: 0.8 }), vd = o3Cor(0x2DB86A, { roughness: 0.35, clearcoat: 0.8 }), am = o3Cor(0xF7B52B, { roughness: 0.35, clearcoat: 0.8 }), sa = (x, m, h) => { const b = bl(0.14, h, 0.08, 0.016, m, x, -0.29 + h / 2, 0.075, vi, 4), a = o3Arco(0.034, 0.0065, Math.PI, M.branco, 24); a.position.set(x, -0.29 + h, 0.075); vi.add(a); o3Selo(vi, 0.085, M.branco, [x, -0.29 + h * 0.48, 0.116]); return b; }; sa(-0.31, azul, 0.2); sa(-0.13, cx, 0.16); const vs = o3Torno([[0.03, 0], [0.055, 0.02], [0.062, 0.07], [0.035, 0.13], [0.03, 0.16], [0.04, 0.172]], 40, vd); vs.position.set(0.05, -0.29, 0.075); vi.add(vs); const bo = o3Tambor(0.075, 0.09, 0.02, am, 48); bo.position.set(0.24, -0.245, 0.075); vi.add(bo); const tb = o3Tambor(0.08, 0.02, 0.008, M.branco, 48); tb.position.set(0.24, -0.195, 0.075); vi.add(tb); bl(0.8, 0.018, 0.09, 0.007, M.madeiraClara, 0, 0.055, 0.065, vi, 3); [[-0.3, 0.06, cx], [-0.19, 0.08, am], [-0.08, 0.05, azul], [0.1, 0.075, vd], [0.22, 0.055, cx], [0.32, 0.075, azul]].forEach(([x, h, m]) => bl(0.075, h * 1.3, 0.06, 0.012, m, x, 0.064 + h * 0.65, 0.065, vi, 4)); }
+    bl(0.94, 0.62, 0.006, 0.02, Object.assign(new T.MeshPhysicalMaterial({ color: 0xDCEBFF, transparent: true, opacity: 0.16, roughness: 0.02, clearcoat: 1, depthWrite: false })), 0, 0, 0.128, vi, 2); [[-0.465, 0, 0.03, 0.64], [0.465, 0, 0.03, 0.64]].forEach(([x, y, w, h]) => bl(w, h, 0.13, 0.011, marca, x, y, 0.065, vi, 3)); bl(0.96, 0.03, 0.13, 0.011, marca, 0, 0.31, 0.065, vi, 3);
+    // porta com vidro, degrau e a plaquinha
+    const po = new T.Group(); po.position.set(0.5, 0.42, 0.415); pr.add(po); bl(0.42, 0.8, 0.05, 0.02, marca, 0, 0, 0, po); bl(0.34, 0.73, 0.05, 0.018, azul, 0, -0.01, 0.018, po); bl(0.24, 0.4, 0.02, 0.02, luz, 0, 0.12, 0.038, po, 4); bl(0.24, 0.15, 0.014, 0.014, marca, 0, -0.235, 0.041, po, 4); o3Vara(po, [-0.13, -0.09, 0.075], [-0.13, 0.07, 0.075], 0.011, M.ouroF); bl(0.5, 0.05, 0.18, 0.02, M.pedra, 0, -0.395, 0.09, po); const ab = new T.Group(); ab.position.set(0.0, 0.21, 0.056); po.add(ab); const tx = o3Textura((x, w, h) => { x.fillStyle = '#0B1A8F'; x.fillRect(0, 0, w, h); x.fillStyle = '#fff'; x.font = `800 ${h * 0.44}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('ABERTO', w / 2, h * 0.54); }, 256, 96); bl(0.2, 0.082, 0.012, 0.012, marca, 0, -0.05, 0, ab, 3); const pa = new T.Mesh(new T.PlaneGeometry(0.182, 0.066), o3Cor(0xFFFFFF, { map: tx, roughness: 0.5 })); pa.position.set(0, -0.05, 0.0068); ab.add(pa); [-1, 1].forEach((d) => o3Vara(ab, [d * 0.07, -0.012, 0], [0, 0.03, 0], 0.0025, M.ouroF)); o3Pose(ab);
+    [1, -1].forEach((d) => { const j = o3Janela(M, 0.44, 0.4, 2, marca); j.position.set(d * 0.803, 0.66, -0.12); j.rotation.y = d * H; pr.add(j); const s = bl(0.09, 0.05, 0.54, 0.018, marca, d * 0.83, 0.42, -0.12); s.name = 's'; }); { const j = o3Janela(M, 0.5, 0.36, 2, marca); j.position.set(-0.35, 0.72, -0.655); j.rotation.y = Math.PI; pr.add(j); bl(0.36, 0.74, 0.04, 0.018, azul, 0.4, 0.42, -0.65); o3Selo(pr, 0.2, azul, [0.4, 0.95, -0.652], [0, Math.PI, 0]); }
+    // toldo de gomos: lona curva com a barra em meia-lua
+    const to = new T.Group(); to.position.set(0, 1.06, 0.43); pr.add(to); const N = 9, L = 1.6 / N, gm = (i) => { const p = [], ix = [], A = 18, B = 10; for (let a = 0; a <= A; a++) for (let b = 0; b <= B; b++) { const u = a / A, v = b / B, bx = u > 0.8 ? (u - 0.8) / 0.2 : 0, q = Math.min(1, u / 0.8), s = Math.sin(v * Math.PI); p.push(-0.8 + (i + v) * L, 0.0 - 0.2 * q * q - 0.12 * q - bx * (0.03 + 0.055 * Math.sqrt(Math.max(0, s))), 0.4 * Math.sin(q * H * 0.96) + 0.006 * s * q); if (a < A && b < B) { const k = a * (B + 1) + b; ix.push(k, k + B + 1, k + 1, k + 1, k + B + 1, k + B + 2); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); return q; }, az2 = azul.clone(); az2.side = T.DoubleSide; for (let i = 0; i < N; i++) to.add(new T.Mesh(gm(i), i % 2 ? M.lona : az2)); [-0.8, 0.8].forEach((x) => { o3Vara(to, [x * 0.985, -0.32, 0.39], [x * 0.985, -0.34, 0.0], 0.01, M.ouroF); }); o3Vara(to, [-0.81, 0.008, 0.005], [0.81, 0.008, 0.005], 0.022, marca); o3Pose(to);
+    // letreiro redondo e luminárias
+    const le = new T.Group(); le.position.set(0, 1.62, 0.3); pr.add(o3Pose(le)); const d1 = o3Tambor(0.27, 0.09, 0.03, azul, 96); d1.rotation.x = H; le.add(d1); [1, -1].forEach((d) => { const a = new T.Mesh(new T.TorusGeometry(0.232, 0.014, 16, 96), M.ouroF); a.position.z = d * 0.044; le.add(a); o3Selo(le, 0.32, M.branco, [0, 0, d * 0.044], d < 0 ? [0, Math.PI, 0] : null); }); [-0.12, 0.12].forEach((x) => o3Vara(le, [x, -0.2, 0], [x, -0.27, -0.02], 0.018, marca));
+    [-0.72, 0.18].forEach((x) => { o3Vara(pr, [x, 0.93, 0.4], [x, 0.95, 0.47], 0.009, M.ouroF); }); const vs = [-0.86, 0.86].map((x, i) => { const v = new T.Group(); v.add(o3Torno([[0, 0], [0.085, 0], [0.095, 0.02], [0.115, 0.15], [0.128, 0.155], [0.128, 0.185], [0.108, 0.187], [0.1, 0.165], [0, 0.163]], 56, M.vaso)); v.add(o3Haste([[0, 0.15, 0], [0.005, 0.25, 0], [0, 0.34, 0]].map((q) => new T.Vector3(...q)), [0.016, 0.013], M.tronco)); [[0, 0.44, 0, 0.13], [0.07, 0.36, 0.05, 0.085], [-0.07, 0.365, 0.04, 0.088], [0, 0.36, -0.07, 0.085]].forEach(([a, b, c, r], k) => { const f = new T.Mesh(new T.SphereGeometry(r, 36, 26), k ? M.folha2 : M.folha); f.position.set(a, b, c); v.add(f); }); v.position.set(x, 0, 0.58 - i * 0.02); g.add(o3Pose(v)); return v; });
+    g.rotation.set(0.2, -0.46, 0); g.userData.dur = 2.4;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.36), k = Math.max(0.001, o3Mola(f)); o3Repouso(pr); pr.scale.set(1 / Math.sqrt(Math.max(0.3, k)), k, 1 / Math.sqrt(Math.max(0.3, k))); pr.visible = f > 0; const a = o3Mola(o3Faixa(e, 0.3, 0.6)); o3Repouso(to); to.scale.set(1, Math.max(0.02, a), Math.max(0.02, a)); luz.emissiveIntensity = 0.02 + 0.4 * o3Faixa(e, 0.55, 0.7) * (e < 0.68 && e > 0.58 ? 0.5 + 0.5 * Math.sin(e * 200) : 1); const p = o3Faixa(e, 0.45, 0.85); o3Repouso(le); le.visible = p > 0; le.position.y += (1 - o3Quique(p)) * 0.9; le.rotation.y += (1 - o3Saida(p)) * Math.PI * 4 + Math.sin(t * 0.9) * 0.28 * e; o3Repouso(ab); const q = o3Faixa(e, 0.62, 1); ab.rotation.y += (1 - o3Saida(q)) * Math.PI * 3; ab.rotation.z = Math.sin(q * 16) * (1 - q) * 0.4 + Math.sin(t * 1.5) * 0.03 * e; vs.forEach((v, i) => { const w = o3Mola(o3Faixa(e, 0.5 + i * 0.1, 0.8 + i * 0.1)); o3Repouso(v); v.scale.set(Math.max(0.001, w), Math.max(0.001, w * (1 + Math.sin(o3Faixa(e, 0.6, 1) * Math.PI * 2) * 0.08)), Math.max(0.001, w)); }); };
     return g;
   },
   // coletânea para o objetivo "Outro" (o cliente escolhe o objeto em Meus objetivos)
-  cartao(M) { // cartão Legacy da XP: metal preto, chip dourado e gravação clara
-    const T = THREE; const w = 1.7, h = 1.07, r = 0.09; const s = new T.Shape();
-    s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2);
-    s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2);
-    const geo = new T.ExtrudeGeometry(s, { depth: 0.03, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 4, curveSegments: 10 }); geo.center();
-    const metal = new T.MeshPhysicalMaterial({ color: 0x15171B, metalness: 0.85, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.08 });
-    const g = new T.Group(); g.add(new T.Mesh(geo, metal));
-    const face = o3Textura((x, W, H) => { x.clearRect(0, 0, W, H);
-      const lu = x.createLinearGradient(0, 0, W, H); lu.addColorStop(0, 'rgba(255,255,255,0)'); lu.addColorStop(0.45, 'rgba(255,255,255,.07)'); lu.addColorStop(0.55, 'rgba(255,255,255,0)'); x.fillStyle = lu; x.fillRect(0, 0, W, H);
-      x.fillStyle = '#ECEFF3'; x.font = `800 ${H * 0.2}px Arial, sans-serif`; x.textBaseline = 'top'; x.fillText('XP', W * 0.07, H * 0.09);
-      x.font = `600 ${H * 0.075}px Arial, sans-serif`; x.fillStyle = '#C9CED6'; const t = 'L E G A C Y'; x.fillText(t, W * 0.07, H * 0.8);
-      x.strokeStyle = '#C9CED6'; x.lineWidth = H * 0.018; for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(W * 0.86, H * 0.47, H * (0.05 + i * 0.045), -0.7, 0.7); x.stroke(); } }, 512, 322);
-    const pl = new T.Mesh(new T.PlaneGeometry(w * 0.98, h * 0.98), new T.MeshBasicMaterial({ map: face, transparent: true })); pl.position.z = 0.0285; g.add(pl);
-    const chip = o3Bloco(0.22, 0.17, 0.012, 0.03, M.ouro); chip.position.set(-0.52, 0.02, 0.028); g.add(chip);
-    g.rotation.set(-0.3, 0.45, 0.08); g.userData.zoom = 0.78; return g; // largo: um pouco menor para não cobrir o título do card
+  // cartão de banco comum: azul, chip, aproximação e o Cifrão em relevo na frente; tarja e assinatura atrás
+  cartao(M) {
+    const T = THREE, g = new T.Group(), w = 1.7, h = 1.07; const cp = new T.ExtrudeGeometry(o3RR(w, h, 0.1), { depth: 0.022, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 5, curveSegments: 16 }); cp.center(); g.add(new T.Mesh(cp, o3Cor(0x0B1A8F, { metalness: 0.3, roughness: 0.25, clearcoat: 1 })));
+    const lado = (f, z) => { const tx = o3Textura((x, W, H) => { const r = H * 0.09; x.beginPath(); x.moveTo(r, 0); x.arcTo(W, 0, W, H, r); x.arcTo(W, H, 0, H, r); x.arcTo(0, H, 0, 0, r); x.arcTo(0, 0, W, 0, r); x.closePath(); x.clip(); const q = x.createLinearGradient(0, H, W, 0); [[0, '#050A36'], [0.45, '#0B1A8F'], [1, '#2B52FF']].forEach(([k, c]) => q.addColorStop(k, c)); x.fillStyle = q; x.fillRect(0, 0, W, H); f(x, W, H); }, 1024, 644);
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), o3Cor(0xFFFFFF, { map: tx, alphaTest: 0.5, roughness: 0.3, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.04 })); m.position.z = z; if (z < 0) m.rotation.y = Math.PI; g.add(m); };
+    lado((x, W, H) => { x.fillStyle = 'rgba(255,255,255,.07)'; x.beginPath(); x.arc(W * 0.92, H * 1.05, H * 0.85, 0, 7); x.fill(); x.beginPath(); x.arc(W * 1.02, H * 0.95, H * 0.55, 0, 7); x.fill(); x.fillStyle = '#EAF0FF'; for (let i = 0; i < 12; i++) { x.beginPath(); x.arc(W * (0.085 + i * 0.03 + Math.floor(i / 4) * 0.03), H * 0.72, H * 0.014, 0, 7); x.fill(); } x.font = `600 ${H * 0.085}px Arial, sans-serif`; x.textBaseline = 'middle'; x.fillText('2468', W * 0.535, H * 0.725); x.font = `600 ${H * 0.052}px Arial, sans-serif`; x.fillStyle = 'rgba(234,240,255,.8)'; x.fillText('SEU NOME', W * 0.075, H * 0.87);
+      x.strokeStyle = '#EAF0FF'; x.lineWidth = H * 0.016; x.lineCap = 'round'; for (let i = 0; i < 3; i++) { x.beginPath(); x.arc(W * 0.225, H * 0.46, H * (0.045 + i * 0.04), -0.7, 0.7); x.stroke(); } }, 0.0245);
+    lado((x, W, H) => { x.fillStyle = '#05070F'; x.fillRect(0, H * 0.12, W, H * 0.2); x.fillStyle = '#F4F1E8'; x.fillRect(W * 0.07, H * 0.45, W * 0.55, H * 0.13); x.fillStyle = '#1B2340'; x.font = `italic 600 ${H * 0.07}px Arial, sans-serif`; x.textBaseline = 'middle'; x.fillText('123', W * 0.65, H * 0.515); }, -0.0245);
+    const chip = o3Bloco(0.24, 0.185, 0.014, 0.035, M.ouro); chip.position.set(-0.6, 0.05, 0.028); g.add(chip); o3Varios(g, new T.BoxGeometry(1, 1, 0.002), M.troncoEsc, [[-0.6, 0.085, 0.0355, 0, 0, 0, [0.24, 0.004, 1]], [-0.6, 0.015, 0.0355, 0, 0, 0, [0.24, 0.004, 1]], [-0.645, 0.05, 0.0355, 0, 0, 0, [0.004, 0.185, 1]], [-0.555, 0.05, 0.0355, 0, 0, 0, [0.004, 0.185, 1]]]);
+    const mc = o3Marca(0.24, M.branco); mc.position.set(0.66, 0.34, 0.024); mc.scale.z = 0.5; g.add(mc);
+    g.rotation.set(-0.12, 0.42, 0.08); return g; // largo: um pouco menor para não cobrir o título do card
   },
   // taça de troféu: bojo arredondado com borda, haste com anel, alças fechadas e base em dois degraus
   trofeu(M) {
-    const T = THREE; const g = new T.Group();
-    g.add(new T.Mesh(new T.LatheGeometry([V2(0, -0.1), V2(0.12, -0.08), V2(0.3, 0.04), V2(0.42, 0.22), V2(0.48, 0.44), V2(0.5, 0.6), V2(0.52, 0.64), V2(0.49, 0.66), V2(0.45, 0.6), V2(0.43, 0.46), V2(0.37, 0.27), V2(0.24, 0.12), V2(0, 0.07)], 72), M.ouro));
-    g.add(new T.Mesh(new T.LatheGeometry([V2(0, -0.56), V2(0.17, -0.56), V2(0.17, -0.52), V2(0.07, -0.48), V2(0.045, -0.36), V2(0.09, -0.31), V2(0.045, -0.26), V2(0.06, -0.12), V2(0.1, -0.08), V2(0, -0.06)], 48), M.ouro));
-    [-1, 1].forEach((d) => { const a = o3Arco(0.16, 0.035, Math.PI * 1.3, M.ouro); a.position.set(d * 0.5, 0.33, 0); a.rotation.z = d > 0 ? -Math.PI * 0.65 : Math.PI * 0.35; g.add(a); }); // alças: as duas pontas encostam no bojo
-    const b1 = o3Bloco(0.62, 0.12, 0.62, 0.04, M.marinho); b1.position.y = -0.68; g.add(b1); const b2 = o3Bloco(0.46, 0.08, 0.46, 0.03, M.marinho); b2.position.y = -0.58; g.add(b2);
-    const pl = o3Bloco(0.3, 0.06, 0.012, 0.008, M.ouro); pl.position.set(0, -0.68, 0.312); g.add(pl);
-    g.rotation.set(0.15, -0.3, 0); return g;
+    const T = THREE; const g = new T.Group(); const taca = new T.Group(); g.add(o3Pose(taca));
+    // a taça: bojo com caneluras na base, dois frisos, borda grossa virada para fora e o lado de dentro polido
+    taca.add(o3Torno([[0.05, -0.13], [0.13, -0.12], [0.27, -0.055], [0.385, 0.06], [0.445, 0.2], [0.47, 0.34], [0.485, 0.5], [0.505, 0.6], [0.535, 0.645], [0.55, 0.675], [0.54, 0.7], [0.515, 0.705], [0.492, 0.68], [0.47, 0.6], [0.45, 0.45], [0.425, 0.28], [0.34, 0.1], [0.2, 0.0], [0, -0.03]], 192, M.ouro, (a, u) => 1 + 0.035 * Math.abs(Math.cos(a * 12)) * o3Faixa(u, 0.01, 0.05) * (1 - o3Faixa(u, 0.13, 0.17))));
+    [[0.478, 0.55, 0.013], [0.436, 0.185, 0.013]].forEach(([r, y, e]) => { const f = new T.Mesh(new T.TorusGeometry(r, e, 14, 120), M.ouro); f.rotation.x = Math.PI / 2; f.position.y = y; taca.add(f); });
+    taca.add(o3Torno([[0.26, -0.62], [0.265, -0.6], [0.24, -0.575], [0.17, -0.545], [0.1, -0.5], [0.06, -0.44], [0.05, -0.39], [0.062, -0.365], [0.1, -0.345], [0.112, -0.32], [0.1, -0.295], [0.062, -0.275], [0.052, -0.24], [0.07, -0.19], [0.11, -0.14], [0.12, -0.115]], 96, M.ouro));
+    [-1, 1].forEach((d) => { taca.add(o3Haste([[0.47, 0.52], [0.57, 0.585], [0.7, 0.57], [0.765, 0.45], [0.73, 0.29], [0.62, 0.17], [0.5, 0.1], [0.4, 0.09]].map(([x, y]) => new T.Vector3(d * x, y, 0)), [0.03, 0.04, 0.046, 0.045, 0.04, 0.034, 0.03], M.ouro)); const v = new T.Mesh(new T.SphereGeometry(0.05, 28, 20), M.ouro); v.position.set(d * 0.735, 0.555, 0); taca.add(v); });
+    // a estrela da frente, de esmalte branco, assentada no bojo
+    const es = new T.Mesh(new T.ExtrudeGeometry(o3Estrela(0.15, 0.068, 0.14), { depth: 0.02, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.014, bevelSegments: 5, curveSegments: 6 }), M.branco); es.position.set(0, 0.36, 0.462); es.rotation.x = -0.1; taca.add(o3Pose(es));
+    // base de laca azul em dois degraus, com fio de ouro e a placa parafusada
+    const laca = o3Cor(0x1B3FBF, { metalness: 0.25, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.04 });
+    const deg = (w, h, y, mt, r) => { const b = o3Bloco(w, h, w, r, mt, 6); b.position.y = y; g.add(b); }; deg(0.62, 0.17, -0.71, laca, 0.03); deg(0.655, 0.022, -0.8, M.ouro, 0.01); deg(0.8, 0.13, -0.875, laca, 0.035);
+    const pl = o3Bloco(0.34, 0.095, 0.016, 0.007, M.ouro, 3); pl.position.set(0, -0.71, 0.314); g.add(pl); o3Varios(g, new T.SphereGeometry(0.009, 14, 10), M.platina, [-1, 1].map((d) => [d * 0.148, -0.71, 0.324])); o3Selo(g, 0.085, laca, [0, -0.71, 0.322]);
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[-0.36, 0.66, 0.42, 0.3], [0.7, 0.62, 0.2, 0.18]]);
+    g.rotation.set(0.16, -0.36, 0); g.userData.dur = 1.9;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.6); o3Repouso(taca); taca.position.y += (1 - o3Quique(f)) * 1.4; taca.rotation.y += (1 - o3Saida(f)) * Math.PI * 2; const k = o3Faixa(e, 0.5, 0.85); o3Repouso(es); es.scale.setScalar(Math.max(0.001, o3Mola(k))); es.rotation.z += (1 - o3Saida(k)) * Math.PI; o3Cintila(bs, e, t, 0.7); };
+    return g;
   },
   presente(M) {
-    const T = THREE; const g = new T.Group();
-    g.add(o3Bloco(1, 0.8, 1, 0.06, M.azul));
-    const tampa = o3Bloco(1.08, 0.2, 1.08, 0.05, M.azul); tampa.position.y = 0.48; g.add(tampa);
-    [[0.14, 1.02, 1.1], [1.1, 1.02, 0.14]].forEach(([x, y, z]) => { const f = o3Bloco(x, y, z, 0.03, M.ouro); f.position.y = 0.1; g.add(f); });
-    [-1, 1].forEach((d) => { const l = new T.Mesh(new T.TorusGeometry(0.17, 0.05, 16, 40), M.ouro); l.position.set(d * 0.16, 0.7, 0); l.rotation.set(0, d * 0.5, d * 0.5); g.add(l); });
-    g.rotation.set(0.35, -0.6, 0); return g;
+    const T = THREE; const raiz = new T.Group(), g = new T.Group(); raiz.add(o3Pose(g)); const papel = o3Cor(0x1F6FE5, { metalness: 0.25, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.05 }), cetim = M.ouro.clone(); cetim.roughness = 0.3;
+    g.add(o3Bloco(1, 0.8, 1, 0.045, papel, 6)); const tp = new T.Group(); g.add(tp); const tampa = o3Bloco(1.09, 0.2, 1.09, 0.045, papel, 6); tampa.position.y = 0.45; tp.add(tampa);
+    const sulco = o3Bloco(1.03, 0.03, 1.03, 0.01, M.marinho, 2); sulco.position.y = 0.345; g.add(sulco); // a sombra do vão sob a tampa
+    [[0.17, 1.018], [1.018, 0.17]].forEach(([x, z]) => { const f = o3Bloco(x, 0.815, z, 0.012, cetim, 3); g.add(f); const c = o3Bloco(x === 0.17 ? 0.17 : 1.108, 0.216, z === 0.17 ? 0.17 : 1.108, 0.016, cetim, 4); c.position.y = 0.45; tp.add(c); });
+    // o laço: quatro alças de fita que saem do nó, duas pontas caídas sobre a tampa e o nó por cima
+    const laco = new T.Group(); laco.position.y = 0.565; tp.add(o3Pose(laco));
+    const alca = (gy, k, sobe) => { const c = Math.cos(gy), s = Math.sin(gy), p = [[0.02, 0.03], [0.13, 0.045], [0.31, 0.1], [0.43, 0.22], [0.41, 0.345], [0.29, 0.375], [0.16, 0.27], [0.06, 0.13], [0.01, 0.06]]; laco.add(o3Fita(p.map(([x, y]) => [x * k * c, y * k * sobe, -x * k * s]), [0.09, 0.14, 0.2, 0.225, 0.225, 0.21, 0.17, 0.11, 0.08], 0.014, [s, 0, c], cetim, 80)); };
+    [[0.32, 1, 1], [Math.PI + 0.32, 1, 1], [Math.PI / 2 + 0.3, 0.78, 1.18], [Math.PI * 1.5 + 0.3, 0.78, 1.18]].forEach((a) => alca(...a));
+    [[-0.72, 0.62], [2.25, 0.6]].forEach(([a, k]) => { const c = Math.cos(a), s = Math.sin(a); laco.add(o3Fita([[0, 0.05], [0.16, 0.055], [0.33, 0.02], [0.48, 0.045], [0.6, 0.015]].map(([x, y]) => [x * k * 1.35 * c, y, -x * k * 1.35 * s]), [0.09, 0.15, 0.17, 0.18, 0.19], 0.014, [s, 0, c], cetim, 50)); });
+    const no = new T.Mesh(new T.SphereGeometry(1, 40, 28), cetim); no.scale.set(0.095, 0.08, 0.095); no.position.y = 0.065; laco.add(no);
+    [0, 1, 2, 3].forEach((i) => { const s = new T.Group(); s.rotation.y = i * Math.PI / 2; const d = o3Tambor(0.15, 0.04, 0.016, M.ouroF, 72); d.rotation.x = Math.PI / 2; d.position.set(0, -0.04, 0.52); s.add(d); o3Selo(s, 0.18, papel, [0, -0.04, 0.539]); g.add(s); });
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.3, 0.98, 0.3, 0.26], [-0.45, 0.55, 0.55, 0.18]]);
+    raiz.rotation.set(0.35, -0.6, 0); raiz.userData.dur = 1.8; o3Pose(tp);
+    raiz.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.5); g.scale.setScalar(Math.max(0.001, o3Mola(f))); o3Repouso(tp); const k = o3Faixa(e, 0.4, 0.8); tp.position.y += (1 - o3Quique(k)) * 0.7; tp.rotation.y += (1 - o3Saida(k)) * 0.8; o3Repouso(laco); const l = o3Faixa(e, 0.55, 1); laco.scale.set(Math.max(0.001, o3Mola(l)), Math.max(0.001, o3Mola(l)) * (1 + Math.sin(t * 1.5) * 0.015 * e), Math.max(0.001, o3Mola(l))); o3Cintila(bs, e, t, 0.72); };
+    return raiz;
   },
+  // diamante de facetas grandes em tons de azul (o3Joia); entra girando e cintila
   diamante(M) {
-    const T = THREE; const g = new T.Group();
-    g.add(new T.Mesh(new T.LatheGeometry([V2(0, -0.85), V2(0.78, 0.12), V2(0.8, 0.2), V2(0.5, 0.48), V2(0, 0.5)], 12), M.diamante));
-    [[0.95, 0.6, 0.2, 0.12], [-0.95, -0.3, -0.2, 0.09]].forEach(([x, y, z, r]) => { const b = new T.Mesh(new T.OctahedronGeometry(r, 0), M.diamante); b.position.set(x, y, z); g.add(b); });
-    g.rotation.set(0.3, 0.2, 0); return g;
+    const T = THREE; const g = new T.Group(); const d = o3Joia(); d.rotation.y = 0.16; g.add(o3Pose(d));
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.5, 0.4, 0.7, 0.36], [-0.8, 0.1, 0.6, 0.22]]);
+    g.rotation.set(0.2, 0.1, 0.04); g.userData.dur = 1.8;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.7); o3Repouso(d); d.rotation.y += (1 - o3Saida(f)) * Math.PI * 2; d.scale.setScalar(Math.max(0.001, o3Mola(f))); o3Cintila(bs, e, t, 0.6); };
+    return g;
   },
-  // estrela dourada fofinha com pedrinhas e brilhos; entra girando duas voltas e cintila
+  // estrela de ouro: moldura polida em volta e dez facetas acetinadas que sobem até o centro; entra girando e cintila
   outro(M) {
-    const T = THREE; const s = new T.Shape(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 0.42 : 0.95; const a = (i / 10) * Math.PI * 2 + Math.PI / 2; const x = Math.cos(a) * r; const y = Math.sin(a) * r; if (i) s.lineTo(x, y); else s.moveTo(x, y); } s.closePath();
-    const geo = new T.ExtrudeGeometry(s, { depth: 0.14, bevelEnabled: true, bevelThickness: 0.16, bevelSize: 0.13, bevelSegments: 12, curveSegments: 4 }); geo.center();
-    const g = new T.Group(); const ouro = M.ouro.clone(); ouro.metalness = 0.75; ouro.roughness = 0.24; const estrela = new T.Mesh(geo, ouro); g.add(o3Pose(estrela)); // menos espelho: a face grande não reflete o fundo escuro
-    const pedras = [[0.95, 0.7, 0.2, 0.12], [-0.9, 0.55, -0.2, 0.09], [0.75, -0.75, 0.3, 0.07]].map(([x, y, z, r]) => { const b = new T.Mesh(new T.OctahedronGeometry(r, 0), M.diamante); b.position.set(x, y, z); g.add(b); return o3Pose(b); });
+    const T = THREE; const g = new T.Group(); const estrela = new T.Group(); g.add(o3Pose(estrela)); const R = 0.98, r = 0.46;
+    const fora = o3Estrela(R, r, 0.16), dentro = o3Estrela(R * 0.79, r * 0.79, 0.12); fora.holes.push(new T.Path(dentro.getPoints(8)));
+    estrela.add(new T.Mesh(new T.ExtrudeGeometry(fora, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.05, bevelSegments: 10, curveSegments: 10 }).translate(0, 0, -0.05), M.ouro));
+    const P = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2 + Math.PI / 2, k = i % 2 ? r * 0.84 : R * 0.83; P.push([Math.cos(a) * k, Math.sin(a) * k]); } const p = []; [1, -1].forEach((d) => P.forEach((A, i) => { const B = P[(i + 1) % 10], t = [[A[0], A[1], d * 0.035], [B[0], B[1], d * 0.035], [0, 0, d * 0.27]]; if (d < 0) t.reverse(); t.forEach((v) => p.push(...v)); }));
+    const fg = new T.BufferGeometry(); fg.setAttribute('position', new T.Float32BufferAttribute(p, 3)); fg.computeVertexNormals(); const acet = M.ouro.clone(); acet.roughness = 0.3; estrela.add(new T.Mesh(fg, acet));
     const bs = o3Brilhos(g, o3BrilhoMat(), [[0.32, 0.58, 0.35, 0.36], [-0.7, -0.5, 0.3, 0.24]]);
-    g.rotation.set(-0.42, -0.35, 0); g.userData.dur = 1.7; // inclinada para trás: a face reflete o softbox de cima e o ouro acende
+    g.rotation.set(-0.2, -0.38, 0); g.userData.dur = 1.7;
     g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.7); o3Repouso(estrela); estrela.rotation.y += (1 - o3Saida(f)) * Math.PI * 2; estrela.scale.setScalar(Math.max(0.001, o3Mola(f)));
-      pedras.forEach((b, i) => { const k = o3Faixa(e, 0.45 + i * 0.1, 0.7 + i * 0.1); o3Repouso(b); b.scale.setScalar(Math.max(0.001, o3Mola(k))); b.rotation.y += t * 0.8 + i; b.position.y += Math.sin(t * 1.4 + i * 2) * 0.04 * e; });
       o3Cintila(bs, e, t, 0.6); };
     return g;
   },
-  // bolo de casamento de três andares: glacê creme, faixas douradas, pérolas (instanciadas), rosinhas e as alianças entrelaçadas no topo; os andares caem e empilham
-  'casamento-bolo'(M) {
-    const T = THREE; const g = new T.Group(); const creme = o3Cor(0xFBF3E6, { roughness: 0.5, clearcoat: 0.4 }); const rosa = o3Cor(0xF4A3B6, { roughness: 0.45 }); const perola = o3Cor(0xFFFBF2, { roughness: 0.15, clearcoat: 1 });
-    const prato = o3Tambor(0.98, 0.06, 0.025, M.platina); prato.position.y = -0.03; g.add(prato);
-    const perG = new T.SphereGeometry(0.03, 12, 8); const florG = new T.SphereGeometry(1, 20, 14); const mx = new T.Matrix4(); const andares = []; let y = 0;
-    [[0.8, 0.46], [0.6, 0.42], [0.41, 0.38]].forEach(([r, h], i) => {
-      const a = new T.Group(); const corpo = o3Tambor(r, h, 0.07, creme); corpo.position.y = h / 2; a.add(corpo);
-      const fita = o3Tambor(r + 0.006, 0.06, 0.02, M.ouro); fita.position.y = 0.13; a.add(fita);
-      const n = Math.round(r * 34); const per = new T.InstancedMesh(perG, perola, n);
-      for (let j = 0; j < n; j++) { const ang = (j / n) * Math.PI * 2; mx.makeTranslation(Math.cos(ang) * (r - 0.005), 0.03, Math.sin(ang) * (r - 0.005)); per.setMatrixAt(j, mx); } a.add(per);
-      [[0.35, 0.09], [0.7, 0.06], [0.05, 0.06]].forEach(([ang, s], k) => { const f = new T.Mesh(florG, rosa); const aa = ang + i * 0.5; f.position.set(Math.sin(aa) * (r - 0.02), h - 0.02, Math.cos(aa) * (r - 0.02)); f.scale.set(s, s * 0.8, s); a.add(f);
-        if (!k) { const fo = new T.Mesh(florG, M.folha); fo.position.copy(f.position).add(new T.Vector3(0.07, -0.03, 0.03)); fo.scale.set(0.06, 0.025, 0.035); fo.rotation.z = -0.4; a.add(fo); } });
-      a.position.y = y; g.add(o3Pose(a)); andares.push(a); y += h; });
-    // alianças do topo: as duas no plano que contém a reta entre os centros, uma girada: cada uma passa pelo centro da outra
-    const topo = new T.Group(); const aro = new T.TorusGeometry(0.15, 0.028, 16, 64); const r1 = new T.Mesh(aro, M.ouro); r1.position.x = -0.075; const r2 = new T.Mesh(aro, M.ouro); r2.position.x = 0.075; r2.rotation.x = 1.15;
-    topo.add(r1, r2); topo.position.set(0, y + 0.17, 0); topo.rotation.y = -0.15; g.add(o3Pose(topo));
-    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.3, y + 0.42, 0.2, 0.26], [-0.6, 0.9, 0.5, 0.18]]);
-    g.rotation.set(0.22, -0.3, 0); g.userData.dur = 2.0;
-    g.userData.entra = (e, t) => {
-      andares.forEach((a, i) => { const f = o3Faixa(e, i * 0.14, i * 0.14 + 0.32); o3Repouso(a); a.position.y += (1 - o3Quique(f)) * 2.4; const s = 1 - 0.08 * Math.sin(o3Faixa(f, 0.75, 1) * Math.PI); a.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); a.visible = f > 0; });
-      const c = o3Faixa(e, 0.5, 0.95); o3Repouso(topo); topo.scale.setScalar(Math.max(0.001, o3Mola(c))); topo.rotation.y += (1 - o3Saida(c)) * Math.PI * 2 + Math.sin(t * 0.9) * 0.25 * e; topo.visible = c > 0;
-      o3Cintila(bs, e, t, 0.75);
-    };
-    return g;
-  },
-  // prédio de apartamentos moderno: fachada clara, faixa de madeira, janelas (instanciadas, algumas acesas), varandas com guarda-corpo de vidro; o prédio sobe e as varandas saem da fachada
+  // prédio de apartamentos: saguão de vidro, torre de cantos macios com pilar de madeira, varandas em todos os andares, janelas nos quatro lados, cobertura com jardim e o Cifrão no topo; o prédio sobe e as varandas saem da fachada
   'imovel-ap'(M) {
-    const T = THREE; const g = new T.Group(); const pr = new T.Group(); g.add(o3Pose(pr)); const fach = o3Cor(0xF2EEE8, { roughness: 0.5, clearcoat: 0.3 }); const gc = o3Cor(0x9CCBEA, { roughness: 0.08, clearcoat: 1, metalness: 0.2 });
-    const bl = (w, h, d, r, mat, x, y, z, pai = pr) => { const m = o3Bloco(w, h, d, r, mat); m.position.set(x, y, z); pai.add(m); return m; };
-    bl(1.7, 0.08, 1.35, 0.04, M.pedra, 0, -0.04, 0.15, g); bl(1.6, 0.03, 0.42, 0.015, M.grama, 0, 0.012, 0.5, g); // praça e gramado
-    bl(0.92, 1.72, 0.72, 0.05, fach, 0, 0.86, 0); bl(0.2, 1.62, 0.76, 0.03, M.madeiraClara, 0.4, 0.86, 0); // corpo e faixa de madeira
-    bl(0.98, 0.07, 0.78, 0.03, M.concreto, 0, 1.75, 0); bl(0.36, 0.16, 0.3, 0.03, fach, -0.15, 1.86, -0.12); // platibanda e casa de máquinas
-    bl(0.5, 0.26, 0.02, 0.012, M.janela, -0.12, 0.17, 0.365); bl(0.07, 0.3, 0.06, 0.02, M.concreto, -0.12, 0.17, 0.39); // portaria
-    const jg = new T.BoxGeometry(0.26, 0.17, 0.02); const pos = []; for (let f = 0; f < 5; f++) [-0.3, 0.02].forEach((x) => pos.push([x, 0.46 + f * 0.27]));
-    const acesas = new T.InstancedMesh(jg, M.janela, 5); const escuras = new T.InstancedMesh(jg, M.vidro, 5); const mx = new T.Matrix4(); let na = 0, ne = 0;
-    pos.forEach(([x, y], i) => { mx.makeTranslation(x, y, 0.362); if ((i * 7) % 3 === 0 && na < 5) acesas.setMatrixAt(na++, mx); else if (ne < 5) escuras.setMatrixAt(ne++, mx); else acesas.setMatrixAt(na++, mx); }); acesas.count = na; escuras.count = ne; pr.add(acesas, escuras);
-    const varandas = []; for (let f = 0; f < 5; f++) { const v = new T.Group(); v.position.set(-0.14, 0.34 + f * 0.27, 0.36); bl(0.7, 0.035, 0.2, 0.015, M.branco, 0, 0, 0.1, v); bl(0.7, 0.09, 0.016, 0.006, gc, 0, 0.06, 0.195, v); bl(0.7, 0.014, 0.02, 0.006, M.cinza, 0, 0.11, 0.196, v); pr.add(o3Pose(v)); varandas.push(v); }
-    const arvores = [-0.68, 0.68].map((x) => { const a = new T.Group(); const tr = new T.Mesh(new T.CylinderGeometry(0.025, 0.035, 0.26, 10), M.tronco); tr.position.y = 0.13; a.add(tr);
-      [[0, 0.36, 0, 0.17], [0.07, 0.3, 0.04, 0.12], [-0.07, 0.31, -0.03, 0.12]].forEach(([fx, fy, fz, r]) => { const f = new T.Mesh(new T.SphereGeometry(r, 20, 14), M.folha); f.position.set(fx, fy, fz); a.add(f); }); a.position.set(x, 0, 0.45); g.add(o3Pose(a)); return a; });
-    g.rotation.set(0.22, -0.55, 0); g.userData.dur = 1.9;
-    g.userData.entra = (e, t) => {
-      const f = o3Faixa(e, 0, 0.5); o3Repouso(pr); pr.scale.set(1 + (1 - f) * 0.12, Math.max(0.001, o3Mola(f)), 1 + (1 - f) * 0.12); pr.visible = f > 0;
-      varandas.forEach((v, i) => { const k = o3Mola(o3Faixa(e, 0.35 + i * 0.07, 0.6 + i * 0.07)); o3Repouso(v); v.position.z -= (1 - k) * 0.22; v.scale.x = Math.max(0.001, k); });
-      arvores.forEach((a, i) => { const k = o3Faixa(e, 0.6 + i * 0.1, 0.85 + i * 0.1); o3Repouso(a); a.scale.setScalar(Math.max(0.001, o3Mola(k))); a.rotation.z += Math.sin(t * 1.3 + i) * 0.03 * e; });
-    };
+    const T = THREE, g = new T.Group(), pr = new T.Group(); g.add(o3Pose(pr)); const H = Math.PI / 2, N = 6, A = 0.27, Y = 0.36, fach = o3Cor(0xF7F3EC, { roughness: 0.45, clearcoat: 0.4 }), mad = o3Cor(0xBE7F46, { roughness: 0.45, clearcoat: 0.45 }), esc = o3Cor(0x2B3550, { roughness: 0.4, clearcoat: 0.6 }), vd = new T.MeshPhysicalMaterial({ color: 0xA9D8F2, roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.5, depthWrite: false });
+    const bl = (w, h, d, r, mat, x, y, z, pai = pr) => { const m = o3Bloco(w, h, d, r, mat, 5); m.position.set(x, y, z); pai.add(m); return m; };
+    bl(1.62, 0.09, 1.34, 0.045, M.pedra, 0, -0.045, 0.12, g); [-1, 1].forEach((d) => bl(0.46, 0.04, 0.4, 0.02, M.grama, d * 0.52, 0.012, 0.52, g));
+    bl(0.94, 0.3, 0.72, 0.03, M.janelaV, 0, 0.16, 0); bl(1.02, 0.05, 0.8, 0.022, esc, 0, 0.33, 0); [-0.44, -0.16, 0.16, 0.44].forEach((x) => [0.35, -0.35].forEach((z) => bl(0.035, 0.3, 0.035, 0.01, fach, x, 0.16, z))); bl(0.4, 0.035, 0.3, 0.015, esc, 0, 0.28, 0.49); o3Vara(pr, [-0.16, 0, 0.6], [-0.16, 0.28, 0.6], 0.011, M.liga); o3Vara(pr, [0.16, 0, 0.6], [0.16, 0.28, 0.6], 0.011, M.liga); // saguão e marquise
+    bl(0.92, N * A + 0.02, 0.7, 0.07, fach, 0, Y + N * A / 2, 0); bl(0.15, N * A + 0.1, 0.09, 0.02, mad, 0.35, Y + N * A / 2 + 0.04, 0.345); bl(0.15, N * A + 0.1, 0.09, 0.02, mad, -0.35, Y + N * A / 2 + 0.04, -0.345);
+    const jan = (w, h, n, x, y, z, ry) => { const j = o3Janela(M, w, h, n, esc); j.position.set(x, y, z); j.rotation.y = ry || 0; pr.add(j); }, varandas = [];
+    for (let i = 0; i < N; i++) { const y = Y + A * (i + 0.5); jan(0.56, 0.165, 3, -0.09, y, 0.353); [-0.16, 0.14].forEach((z) => { jan(0.18, 0.15, 1, 0.463, y, z, H); jan(0.18, 0.15, 1, -0.463, y, z, -H); }); jan(0.5, 0.15, 3, 0.1, y, -0.353, Math.PI);
+      const v = new T.Group(); v.position.set(-0.09, y - 0.105, 0.35); bl(0.66, 0.03, 0.2, 0.013, fach, 0, 0, 0.1, v); bl(0.64, 0.085, 0.01, 0.004, vd, 0, 0.056, 0.19, v); [-1, 1].forEach((d) => bl(0.01, 0.085, 0.18, 0.004, vd, d * 0.32, 0.056, 0.1, v)); o3Vara(v, [-0.32, 0.1, 0.19], [0.32, 0.1, 0.19], 0.007, M.liga); [-1, 1].forEach((d) => o3Vara(v, [d * 0.32, 0.1, 0.19], [d * 0.32, 0.1, 0.01], 0.007, M.liga)); pr.add(o3Pose(v)); varandas.push(v); }
+    const yt = Y + N * A; bl(0.98, 0.06, 0.78, 0.026, esc, 0, yt + 0.03, 0); bl(0.5, 0.2, 0.4, 0.03, fach, -0.12, yt + 0.16, -0.1); bl(0.56, 0.035, 0.46, 0.015, esc, -0.12, yt + 0.275, -0.1); jan(0.34, 0.12, 2, -0.12, yt + 0.155, 0.103); const at = o3Arvore(M, 0.42); at.position.set(0.36, yt + 0.05, -0.24); pr.add(at);
+    { const l = o3Tambor(0.17, 0.045, 0.016, o3Cor(0x1C3CF0, { roughness: 0.25, clearcoat: 1 }), 64); l.rotation.x = H; l.position.set(0.33, yt + 0.24, 0.1); pr.add(l); o3Vara(pr, [0.33, yt + 0.05, 0.1], [0.33, yt + 0.12, 0.1], 0.014, M.liga); [1, -1].forEach((d) => o3Selo(pr, 0.21, M.branco, [0.33, yt + 0.24, 0.1 + d * 0.022], d < 0 ? [0, Math.PI, 0] : null)); } // o letreiro na cobertura
+    const arvores = [-0.6, 0.6].map((x) => { const a = o3Arvore(M, 0.95); a.position.set(x, 0.02, 0.52); g.add(o3Pose(a)); return a; });
+    g.rotation.set(0.2, -0.55, 0); g.userData.dur = 1.9;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.5); o3Repouso(pr); pr.scale.set(1 + (1 - f) * 0.12, Math.max(0.001, o3Mola(f)), 1 + (1 - f) * 0.12); pr.visible = f > 0;
+      varandas.forEach((v, i) => { const k = o3Mola(o3Faixa(e, 0.35 + i * 0.06, 0.6 + i * 0.06)); o3Repouso(v); v.position.z -= (1 - k) * 0.22; v.scale.x = Math.max(0.001, k); });
+      arvores.forEach((a, i) => { const k = o3Faixa(e, 0.6 + i * 0.1, 0.85 + i * 0.1); o3Repouso(a); a.scale.multiplyScalar(Math.max(0.001, o3Mola(k))); a.rotation.z += Math.sin(t * 1.3 + i) * 0.03 * e; }); };
     return g;
   },
-  // casa de praia: paredes brancas, telhado turquesa de duas águas, deck com guarda-corpo, prancha encostada e um coqueiro na ilhota; a casa cai na areia e o coqueiro cresce
+  // casa de praia: paredes brancas, telhado turquesa de telhas em faixas, varanda com guarda-corpo, prancha com o Cifrão e um coqueiro na ilhota; a casa cai na areia e o coqueiro cresce
   'imovel-praia'(M) {
-    const T = THREE; const g = new T.Group(); o3Ilha(M, g, 1.0); const turq = o3Cor(0x2AA6B0, { roughness: 0.4 }); const casa = new T.Group(); casa.position.set(0.15, 0.06, -0.1); g.add(o3Pose(casa));
-    const bl = (w, h, d, r, mat, x, y, z) => { const m = o3Bloco(w, h, d, r, mat); m.position.set(x, y, z); casa.add(m); return m; };
-    bl(0.98, 0.05, 0.8, 0.02, M.madeiraClara, 0, 0.025, 0.05); bl(0.74, 0.48, 0.52, 0.035, M.branco, 0, 0.29, -0.06); // deck e paredes
-    const tri = new T.Shape(); tri.moveTo(-0.47, 0); tri.lineTo(0.47, 0); tri.lineTo(0, 0.34); tri.lineTo(-0.47, 0);
-    const telG = new T.ExtrudeGeometry(tri, { depth: 0.56, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.035, bevelSegments: 4 }); telG.translate(0, 0, -0.28); const tel = new T.Mesh(telG, turq); tel.position.set(0, 0.55, -0.06); casa.add(tel);
-    const oit = new T.Shape(); oit.moveTo(-0.33, 0); oit.lineTo(0.33, 0); oit.lineTo(0, 0.24); oit.lineTo(-0.33, 0); const oitG = new T.ExtrudeGeometry(oit, { depth: 0.01, bevelEnabled: false }); const oitM = new T.Mesh(oitG, M.branco); oitM.position.set(0, 0.56, 0.235); casa.add(oitM); // empena
-    const ro = new T.Mesh(new T.CircleGeometry(0.06, 24), M.janela); ro.position.set(0, 0.65, 0.247); casa.add(ro);
-    bl(0.16, 0.3, 0.03, 0.02, turq, -0.12, 0.2, 0.205); bl(0.2, 0.16, 0.02, 0.02, M.janela, 0.18, 0.3, 0.205); bl(0.24, 0.025, 0.04, 0.01, turq, 0.18, 0.21, 0.215); // porta, janela, peitoril
-    const post = new T.InstancedMesh(new T.CylinderGeometry(0.012, 0.012, 0.12, 8), M.branco, 9); const mx = new T.Matrix4(); for (let i = 0; i < 9; i++) { mx.makeTranslation(-0.46 + i * 0.115, 0.11, 0.43); post.setMatrixAt(i, mx); } casa.add(post);
-    bl(0.96, 0.025, 0.03, 0.012, M.branco, 0, 0.17, 0.43);
-    const prancha = new T.Mesh(new T.SphereGeometry(1, 32, 16), M.coral); prancha.scale.set(0.09, 0.34, 0.025); prancha.position.set(0.52, 0.34, 0.05); prancha.rotation.set(0, -0.3, -0.2); casa.add(prancha);
-    const cq = o3Coqueiro(M, 1.1, -0.28); cq.g.position.set(-0.6, 0.04, 0.32); g.add(o3Pose(cq.g));
-    g.rotation.set(0.28, -0.4, 0); g.userData.zoom = 1.05; g.userData.dur = 2.0;
-    g.userData.entra = (e, t) => {
-      const c = o3Faixa(e, 0.08, 0.5); o3Repouso(casa); casa.position.y += (1 - o3Quique(c)) * 2.2; const s = 1 - 0.1 * Math.sin(o3Faixa(c, 0.7, 1) * Math.PI); casa.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); casa.visible = c > 0;
-      const p = o3Faixa(e, 0.35, 0.8); o3Repouso(cq.g); cq.g.scale.setScalar(Math.max(0.001, o3Mola(p))); cq.g.rotation.z += Math.sin(t * 1.2) * 0.03 * e;
-      cq.folhas.forEach((f, i) => { o3Repouso(f); f.rotation.z += (1 - o3Saida(o3Faixa(e, 0.55, 0.95))) * 1.1 + Math.sin(t * 1.8 + i) * 0.04 * e; });
-    };
+    const T = THREE, g = new T.Group(); o3Ilha(M, g, 0.86); const H = Math.PI / 2, turq = o3Cor(0x22A5B4, { roughness: 0.35, clearcoat: 0.7 }), turqE = o3Cor(0x178292, { roughness: 0.4, clearcoat: 0.6 }), casa = new T.Group(); casa.position.set(0.14, 0.07, -0.12); g.add(o3Pose(casa));
+    const bl = (w, h, d, r, mat, x, y, z, pai = casa) => { const m = o3Bloco(w, h, d, r, mat, 4); m.position.set(x, y, z); pai.add(m); return m; };
+    bl(1.04, 0.06, 0.92, 0.024, M.madeiraClara, 0, 0.03, 0.06); o3Varios(casa, new T.BoxGeometry(0.004, 0.002, 0.9), M.tronco, Array.from({ length: 9 }, (_, i) => [-0.4 + i * 0.1, 0.0605, 0.06])); bl(0.8, 0.5, 0.56, 0.03, M.branco, 0, 0.31, -0.08);
+    const em = new T.Shape(); em.moveTo(-0.4, 0); em.lineTo(0.4, 0); em.lineTo(0, 0.33); em.closePath(); const eg = new T.Mesh(new T.ExtrudeGeometry(em, { depth: 0.55, bevelEnabled: false }), M.branco); eg.position.set(0, 0.555, -0.355); casa.add(eg); // empenas
+    const an = Math.atan2(0.33, 0.4), L = 0.64; [1, -1].forEach((d) => { const a = new T.Group(); a.rotation.z = -d * an; a.position.set(0, 0.895, -0.06); casa.add(a); bl(L, 0.045, 0.8, 0.018, turq, d * (L / 2 - 0.02), 0, 0, a); o3Varios(a, o3Bloco(L - 0.02, 0.018, 0.018, 0.007, turqE, 2).geometry, turqE, Array.from({ length: 7 }, (_, i) => [d * (L / 2 - 0.02), 0.026, -0.33 + i * 0.11])); }); const cu = o3Bloco(0.07, 0.05, 0.82, 0.022, turqE, 4); cu.position.set(0, 0.915, -0.06); casa.add(cu);
+    const jan = (w, h, n, x, y, z, ry) => { const j = o3Janela(M, w, h, n, turqE); j.position.set(x, y, z); j.rotation.y = ry || 0; casa.add(j); }; jan(0.24, 0.2, 2, 0.2, 0.34, 0.203); jan(0.24, 0.2, 2, 0.403, 0.34, -0.08, H); jan(0.24, 0.2, 2, -0.403, 0.34, -0.08, -H); jan(0.24, 0.2, 2, -0.16, 0.34, -0.363, Math.PI); const ol = o3Tambor(0.062, 0.02, 0.008, turqE, 40); ol.rotation.x = H; ol.position.set(0, 0.67, 0.2); casa.add(ol); const ov = o3Tambor(0.046, 0.024, 0.006, M.janelaV, 40); ov.rotation.x = H; ov.position.set(0, 0.67, 0.203); casa.add(ov);
+    bl(0.19, 0.36, 0.03, 0.012, turqE, -0.17, 0.24, 0.205); bl(0.155, 0.33, 0.034, 0.01, turq, -0.17, 0.235, 0.21); const mc = new T.Mesh(new T.SphereGeometry(0.014, 20, 14), M.ouro); mc.position.set(-0.115, 0.23, 0.234); casa.add(mc); bl(0.28, 0.026, 0.05, 0.01, turq, 0.2, 0.215, 0.215); // porta, maçaneta, peitoril
+    const ps = []; for (let i = 0; i < 10; i++) if (i < 2 || i > 4) ps.push([-0.48 + i * 0.1067, 0.13, 0.48]); [0, 1, 2].forEach((i) => ps.push([-0.48, 0.13, 0.48 - (i + 1) * 0.1], [0.48, 0.13, 0.48 - (i + 1) * 0.1])); o3Varios(casa, new T.CylinderGeometry(0.011, 0.011, 0.14, 16), M.branco, ps); [[[-0.48, 0.48], [-0.375, 0.48]], [[0.053, 0.48], [0.48, 0.48]], [[-0.48, 0.48], [-0.48, 0.17]], [[0.48, 0.48], [0.48, 0.17]]].forEach(([a, b]) => o3Vara(casa, [a[0], 0.205, a[1]], [b[0], 0.205, b[1]], 0.014, M.branco));
+    const pc = new T.Group(); const pt = new T.Mesh(new T.SphereGeometry(1, 56, 36), M.coral); pt.scale.set(0.105, 0.4, 0.024); pc.add(pt); o3Selo(pc, 0.17, M.branco, [0, 0.08, 0.018]); o3Selo(pc, 0.17, M.branco, [0, 0.08, -0.018], [0, Math.PI, 0]); pc.position.set(0.6, 0.42, 0.25); pc.rotation.set(-0.12, 0.35, -0.14); casa.add(pc);
+    const cq = o3Coqueiro(M, 1.18, -0.26); cq.g.position.set(-0.6, 0.04, 0.3); g.add(o3Pose(cq.g)); g.rotation.set(0.27, -0.42, 0); g.userData.dur = 2.0;
+    g.userData.entra = (e, t) => { const c = o3Faixa(e, 0.08, 0.5); o3Repouso(casa); casa.position.y += (1 - o3Quique(c)) * 2.2; const s = 1 - 0.1 * Math.sin(o3Faixa(c, 0.7, 1) * Math.PI); casa.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); casa.visible = c > 0;
+      const p = o3Faixa(e, 0.35, 0.8); o3Repouso(cq.g); cq.g.scale.setScalar(Math.max(0.001, o3Mola(p))); cq.g.rotation.z += Math.sin(t * 1.2) * 0.02 * e; cq.folhas.forEach((f, i) => { o3Repouso(f); f.rotation.z += (1 - o3Saida(o3Faixa(e, 0.55, 0.95))) * 1.1 + Math.sin(t * 1.8 + i) * 0.04 * e; }); };
     return g;
   },
-  // moto naked neo-retrô: tanque vermelho envernizado, banco de couro, motor com aletas, quadro e balança grafite, garfo cromado, farol redondo aceso, escape cromado e rodas raiadas; chega andando, empina e assenta
+  // moto clássica: tanque azul com o Cifrão, banco de couro caramelo, motor de aletas, escape cromado, garfo dourado, molas e discos; entra empinando, freia e solta fumaça
   'carro-moto'(M) {
-    const T = THREE; const g = new T.Group(); const moto = new T.Group(); g.add(moto); const corpo = new T.Group(); moto.add(corpo);
-    const tinta = o3Cor(0xC9302C, { metalness: 0.3, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.04 }); const fosco = o3Cor(0x23272F, { metalness: 0.5, roughness: 0.45, clearcoat: 0.3 });
-    const peca = (m, x, y, z, pai = corpo) => { m.position.set(x, y, z); pai.add(m); return m; }; const S = new T.SphereGeometry(1, 40, 24);
-    // rodas: pneu (toro fechado), aro cromado, 12 raios instanciados, cubo e disco de freio; eixo em z
-    const raioG = new T.CylinderGeometry(0.005, 0.005, 0.2, 6); raioG.translate(0, 0.1, 0); const mx = new T.Matrix4();
-    const roda = (x, freio) => { const r = new T.Group(); r.position.set(x, 0.3, 0);
-      r.add(new T.Mesh(new T.TorusGeometry(0.245, 0.058, 20, 56), M.borracha), new T.Mesh(new T.TorusGeometry(0.205, 0.016, 10, 56), M.cromo));
-      const rs = new T.InstancedMesh(raioG, M.cromo, 12); for (let i = 0; i < 12; i++) { mx.makeRotationZ((i / 12) * Math.PI * 2).multiply(new T.Matrix4().makeRotationX((i % 2 ? 1 : -1) * 0.12)); rs.setMatrixAt(i, mx); } r.add(rs);
-      const cubo = o3Tambor(0.035, 0.12, 0.012, M.cromo, 20); cubo.rotation.x = Math.PI / 2; r.add(cubo);
-      if (freio) { const d = o3Tambor(0.1, 0.012, 0.004, M.cinza, 32); d.rotation.x = Math.PI / 2; d.position.z = 0.05; r.add(d); }
-      moto.add(r); return r; };
-    const rodas = [roda(-0.64, false), roda(0.66, true)];
+    const T = THREE, H = Math.PI / 2, g = new T.Group(), moto = new T.Group(), corpo = new T.Group(); g.add(moto); moto.add(corpo); const V = (...a) => a.map((v) => new T.Vector3(...v)), azul = o3Cor(0x1C3CF0, { metalness: 0.3, roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, side: T.DoubleSide }), preto = o3Cor(0x1A1E27, { metalness: 0.4, roughness: 0.4, clearcoat: 0.6 }), couro = o3Couro(o3Cor(0xA5602E, { roughness: 0.5, clearcoat: 0.35 }), 3), gf = o3Cor(0xD9A84A, { metalness: 0.7, roughness: 0.28, clearcoat: 0.6 }), aco = o3Cor(0xD5DBE4, { metalness: 0.75, roughness: 0.2, clearcoat: 0.6 }), Y = 0.35, X = [-0.74, 0.76];
+    // rodas: pneu largo com sulcos, aro escuro de palitos duplos e disco furado
+    const rodas = X.map((x, i) => { const r = new T.Group(), q = new T.Group(), L = i ? 1 : 1.22; q.rotation.x = H; r.add(q); const pn = o3Torno([[0.232, -0.05], [0.25, -0.064], [0.29, -0.071], [0.322, -0.056], [0.346, -0.022], [0.35, 0], [0.346, 0.022], [0.322, 0.056], [0.29, 0.071], [0.25, 0.064], [0.232, 0.05]], 120, M.borracha, (a, u) => 1 - 0.012 * Math.pow(Math.max(0, Math.cos(a * 26 + (u - 0.5) * 6)), 10) * Math.sin(u * Math.PI)); pn.scale.y = L; q.add(pn); const ar = o3Torno([[0.243, -0.05], [0.236, -0.058], [0.222, -0.05], [0.213, -0.02], [0.213, 0.02], [0.222, 0.05], [0.236, 0.058], [0.243, 0.05]], 96, preto); ar.scale.y = L; q.add(ar); [1, -1].forEach((d) => { const f = new T.Mesh(new T.TorusGeometry(0.234, 0.0055, 10, 96), azul); f.rotation.x = H; f.position.y = d * 0.056 * L; q.add(f); }); const cu = o3Tambor(0.05, 0.15 * L, 0.012, aco, 40); q.add(cu); const pl = []; for (let k = 0; k < 14; k++) { const a = Math.floor(k / 2) / 7 * Math.PI * 2 + (k % 2 ? 0.11 : -0.11), b = Math.floor(k / 2) / 7 * Math.PI * 2 + (k % 2 ? 0.055 : -0.055), p0 = [Math.sin(a) * 0.045, Math.cos(a) * 0.045], p1 = [Math.sin(b) * 0.218, Math.cos(b) * 0.218]; pl.push([(p0[0] + p1[0]) / 2, 0, (p0[1] + p1[1]) / 2, 0, Math.atan2(p1[0] - p0[0], p1[1] - p0[1]), 0]); } o3Varios(q, o3Bloco(0.016, 0.03, 0.185, 0.007, preto, 3).geometry, preto, pl);
+      (i ? [1, -1] : [-1]).forEach((d) => { const z = d * 0.078, dc = new T.Shape(); dc.absarc(0, 0, 0.142, 0, Math.PI * 2); const h0 = new T.Path(); h0.absarc(0, 0, 0.092, 0, Math.PI * 2, true); dc.holes.push(h0); for (let k = 0; k < 18; k++) { const a = k / 18 * Math.PI * 2, h = new T.Path(), R = 0.117 + (k % 2 ? 0.011 : -0.009); h.absarc(Math.cos(a) * R, Math.sin(a) * R, 0.0062, 0, Math.PI * 2, true); dc.holes.push(h); } const m = new T.Mesh(new T.ExtrudeGeometry(dc, { depth: 0.007, bevelEnabled: false, curveSegments: 40 }), M.liga); m.position.z = z - 0.0035; r.add(m); for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; o3Vara(r, [Math.cos(a) * 0.04, Math.sin(a) * 0.04, z], [Math.cos(a) * 0.098, Math.sin(a) * 0.098, z], 0.008, preto); } }); r.position.set(x, Y, 0); moto.add(o3Pose(r)); return r; });
     // tanque, banco e rabeta
-    const tq = peca(new T.Mesh(S, tinta), 0.1, 0.8, 0); tq.scale.set(0.3, 0.14, 0.17); tq.rotation.z = -0.12;
-    const tqb = peca(new T.Mesh(S, tinta), 0.08, 0.74, 0); tqb.scale.set(0.26, 0.1, 0.15);
-    const tampa = peca(o3Tambor(0.035, 0.02, 0.008, M.cromo, 20), 0.16, 0.94, 0); tampa.rotation.z = -0.12;
-    peca(o3Bloco(0.46, 0.07, 0.24, 0.034, M.couroEsc), -0.33, 0.75, 0).rotation.z = 0.06;
-    peca(o3Bloco(0.42, 0.1, 0.17, 0.045, fosco), -0.36, 0.67, 0).rotation.z = 0.1;
-    const rab = peca(new T.Mesh(S, tinta), -0.6, 0.79, 0); rab.scale.set(0.12, 0.06, 0.1);
-    peca(o3Bloco(0.03, 0.035, 0.1, 0.012, M.lanterna), -0.71, 0.79, 0);
-    // motor: bloco, cilindro inclinado com aletas e tampas cromadas
-    peca(o3Bloco(0.34, 0.26, 0.24, 0.05, fosco), 0.02, 0.45, 0);
-    const cil = new T.Group(); peca(cil, 0.17, 0.62, 0); cil.rotation.z = -0.35; cil.add(o3Bloco(0.15, 0.2, 0.2, 0.03, M.cinza));
-    for (let i = 0; i < 4; i++) { const a = o3Bloco(0.2, 0.014, 0.25, 0.006, M.cromo); a.position.y = -0.07 + i * 0.045; cil.add(a); }
-    [1, -1].forEach((d) => { const c = peca(o3Tambor(0.085, 0.03, 0.01, M.cromo, 32), -0.02, 0.44, d * 0.13); c.rotation.x = Math.PI / 2; });
-    // quadro, balança, amortecedor e garfo
-    [1, -1].forEach((d) => { const z = d * 0.07;
-      o3Vara(corpo, [0.44, 0.88, z], [0.2, 0.7, z], 0.022, fosco); o3Vara(corpo, [0.2, 0.7, z], [-0.16, 0.6, z], 0.022, fosco); o3Vara(corpo, [0.44, 0.86, z], [0.22, 0.4, z], 0.022, fosco);
-      o3Vara(corpo, [-0.14, 0.42, d * 0.1], [-0.64, 0.3, d * 0.1], 0.024, fosco); o3Vara(corpo, [-0.36, 0.38, d * 0.11], [-0.44, 0.66, d * 0.11], 0.026, M.lanterna);
-      o3Vara(corpo, [0.46, 0.94, d * 0.09], [0.55, 0.62, d * 0.09], 0.032, fosco); o3Vara(corpo, [0.55, 0.62, d * 0.09], [0.66, 0.3, d * 0.09], 0.024, M.cromo); });
-    // farol redondo, guidão e manoplas
-    const far = peca(o3Tambor(0.1, 0.09, 0.03, fosco, 40), 0.58, 0.9, 0); far.rotation.z = -Math.PI / 2;
-    const lente = peca(o3Tambor(0.082, 0.02, 0.008, M.farol, 40), 0.63, 0.9, 0); lente.rotation.z = -Math.PI / 2;
-    o3Vara(corpo, [0.44, 1.03, -0.28], [0.44, 1.03, 0.28], 0.016, M.cromo); [1, -1].forEach((d) => { o3Vara(corpo, [0.47, 0.94, d * 0.06], [0.44, 1.03, d * 0.06], 0.016, M.cromo); o3Vara(corpo, [0.44, 1.03, d * 0.22], [0.44, 1.03, d * 0.31], 0.024, M.borracha); });
-    // para-lama dianteiro e escape
-    const pl = o3Arco(0.31, 0.03, Math.PI * 0.42, tinta); pl.position.set(0.66, 0.3, 0); pl.rotation.z = 0.5; pl.scale.z = 2.6; corpo.add(pl);
-    o3Vara(corpo, [0.18, 0.4, 0.12], [-0.12, 0.3, 0.17], 0.03, M.cromo); o3Vara(corpo, [-0.12, 0.31, 0.17], [-0.6, 0.45, 0.17], 0.048, M.cromo);
-    g.rotation.set(0.12, -0.5, 0); g.userData.dur = 1.8;
-    g.userData.entra = (e, t) => { const f = o3Saida(o3Faixa(e, 0, 0.55)); const dx = -(1 - f) * 4; moto.position.x = dx; rodas.forEach((r) => { r.rotation.z = -dx / 0.3; });
-      const w = o3Faixa(e, 0.45, 0.95); moto.rotation.z = Math.sin(w * Math.PI) * 0.24 * (1 - w * 0.3); // empina na roda de trás e assenta
-      corpo.position.y = -Math.sin(o3Faixa(e, 0.85, 1) * Math.PI) * 0.02 + Math.sin(t * 2.2) * 0.003 * e; };
+    const tq = o3Loft([[-0.15, 0.835, 0.0, 0.02, 0.03], [-0.13, 0.838, 0.062, 0.045, 0.06], [-0.03, 0.85, 0.115, 0.078, 0.1], [0.12, 0.872, 0.152, 0.11, 0.115], [0.28, 0.885, 0.162, 0.112, 0.12], [0.4, 0.875, 0.128, 0.082, 0.1], [0.455, 0.862, 0.06, 0.04, 0.05], [0.465, 0.86, 0.0, 0.02, 0.02]], azul); corpo.add(tq); const tp = o3Tambor(0.042, 0.026, 0.009, aco, 48); tp.position.set(0.2, 0.988, 0); tp.rotation.z = 0.03; corpo.add(tp);
+    const bn = o3Loft([[-0.66, 0.888, 0.0, 0.02, 0.02, 2.6], [-0.64, 0.888, 0.075, 0.034, 0.03, 2.6], [-0.5, 0.868, 0.118, 0.045, 0.04, 2.6], [-0.3, 0.84, 0.128, 0.05, 0.04, 2.6], [-0.15, 0.838, 0.1, 0.05, 0.04, 2.6], [-0.08, 0.85, 0.05, 0.04, 0.03, 2.6], [-0.07, 0.85, 0.0, 0.02, 0.02, 2.6]], couro); corpo.add(bn); [-0.54, -0.46, -0.38, -0.3, -0.22].forEach((x) => { const y = 0.838 + 0.05 + Math.max(0, -0.3 - x) * 0.14 - 0.002, w = 0.108 - Math.max(0, x + 0.3) * 0.18; corpo.add(o3Tubo(new T.CatmullRomCurve3(V([x, y - 0.026, -w], [x, y, -w * 0.72], [x, y + 0.004, 0], [x, y, w * 0.72], [x, y - 0.026, w])), 30, 0.0035, M.couroEsc, 8)); });
+    corpo.add(o3Loft([[-0.93, 0.885, 0.0, 0.01, 0.01], [-0.915, 0.885, 0.05, 0.026, 0.026], [-0.82, 0.882, 0.092, 0.05, 0.046], [-0.68, 0.866, 0.108, 0.055, 0.05], [-0.5, 0.82, 0.098, 0.02, 0.05], [-0.4, 0.8, 0.05, 0.01, 0.03], [-0.38, 0.8, 0.0, 0.01, 0.01]], azul)); const la = o3Bloco(0.02, 0.028, 0.09, 0.009, M.lanterna, 4); la.position.set(-0.918, 0.886, 0); corpo.add(la);
+    // quadro, balança e molas
+    [1, -1].forEach((d) => { corpo.add(o3Haste(V([0.52, 0.86, d * 0.03], [0.44, 0.66, d * 0.1], [0.34, 0.36, d * 0.125], [0.22, 0.235, d * 0.125], [-0.18, 0.235, d * 0.125], [-0.3, 0.38, d * 0.12], [-0.34, 0.62, d * 0.11], [-0.3, 0.8, d * 0.09]), [0.022, 0.022], preto)); corpo.add(o3Haste(V([0.5, 0.88, d * 0.03], [0.2, 0.78, d * 0.1], [-0.34, 0.68, d * 0.105], [-0.72, 0.82, d * 0.075]), [0.022, 0.018], preto)); corpo.add(o3Haste(V([-0.24, 0.36, d * 0.115], [-0.5, 0.365, d * 0.122], [-0.74, 0.35, d * 0.122]), [0.034, 0.026, 0.026], aco)); const a = new T.Vector3(-0.58, 0.39, d * 0.142), b = new T.Vector3(-0.46, 0.76, d * 0.122), e = b.clone().sub(a), u = new T.Vector3(1, 0, 0).cross(e).normalize(), w = e.clone().normalize().cross(u), mo = []; o3Vara(corpo, a.toArray(), b.toArray(), 0.014, aco); for (let i = 0; i <= 150; i++) { const q = i / 150, k = q * Math.PI * 2 * 8; mo.push(a.clone().addScaledVector(e, 0.14 + q * 0.62).addScaledVector(u, Math.cos(k) * 0.034).addScaledVector(w, Math.sin(k) * 0.034)); } corpo.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(mo), 340, 0.0085, 10), azul)); });
+    // motor: cárter, tampas e cilindro com aletas
+    const ct = o3Bloco(0.46, 0.27, 0.24, 0.075, preto, 8); ct.position.set(0.04, 0.4, 0); corpo.add(ct); [[-0.08, 0.41, 0.1], [0.16, 0.38, 0.078]].forEach(([x, y, r]) => { const t = o3Tambor(r, 0.3, 0.018, M.liga, 64); t.rotation.x = H; t.position.set(x, y, 0); corpo.add(t); const c = o3Tambor(r * 0.62, 0.315, 0.01, aco, 56); c.rotation.x = H; c.position.set(x, y, 0); corpo.add(c); o3Varios(corpo, new T.SphereGeometry(0.0075, 12, 8), preto, Array.from({ length: 12 }, (_, i) => { const a = (i % 6) / 6 * Math.PI * 2; return [x + Math.cos(a) * r * 0.81, y + Math.sin(a) * r * 0.81, i < 6 ? 0.15 : -0.15]; })); });
+    const ci = new T.Group(); ci.position.set(0.12, 0.52, 0); ci.rotation.z = -0.28; corpo.add(ci); const nu = o3Bloco(0.14, 0.24, 0.16, 0.03, preto, 5); nu.position.y = 0.09; ci.add(nu); o3Varios(ci, o3Bloco(0.215, 0.011, 0.23, 0.005, M.liga, 2).geometry, M.liga, Array.from({ length: 8 }, (_, i) => [0, 0.005 + i * 0.0235, 0])); const cc = o3Bloco(0.2, 0.06, 0.2, 0.025, aco, 7); cc.position.y = 0.21; ci.add(cc); const cb = new T.Mesh(new T.CylinderGeometry(0.05, 0.05, 0.12, 36), preto); cb.rotation.z = H; cb.position.set(-0.13, 0.6, 0); corpo.add(cb); const fl = o3Torno([[0.05, 0], [0.058, 0.02], [0.05, 0.075], [0.03, 0.085], [0, 0.086]], 48, aco, (a) => 1 + 0.03 * Math.cos(a * 18)); fl.rotation.z = H; fl.position.set(-0.18, 0.6, 0); corpo.add(fl);
+    corpo.add(o3Haste(V([0.2, 0.66, 0.06], [0.34, 0.63, 0.1], [0.4, 0.5, 0.135], [0.37, 0.34, 0.16], [0.24, 0.23, 0.175], [0.0, 0.215, 0.18], [-0.24, 0.23, 0.185]), [0.026, 0.026, 0.026, 0.028], aco)); { const es = new T.Group(), m = o3Torno([[0.026, 0], [0.034, 0.03], [0.058, 0.09], [0.063, 0.16], [0.063, 0.46], [0.055, 0.54], [0.04, 0.552], [0.034, 0.548], [0.03, 0.52], [0, 0.51]], 64, aco); es.add(m); const p = o3Torno([[0.0655, 0.2], [0.068, 0.21], [0.068, 0.4], [0.0655, 0.41]], 64, preto); es.add(p); es.position.set(-0.22, 0.23, 0.185); es.rotation.z = H - 0.2; corpo.add(es); }
+    // frente: garfo dourado, mesas, farol, guidão, painel e espelhos
+    const ga = new T.Group(); corpo.add(ga); [1, -1].forEach((d) => { o3Vara(ga, [0.525, 0.98, d * 0.105], [0.65, 0.64, d * 0.105], 0.026, gf); o3Vara(ga, [0.64, 0.67, d * 0.105], [0.755, 0.36, d * 0.105], 0.034, preto); const p = o3Tambor(0.036, 0.05, 0.01, aco, 32); p.rotation.x = H; p.position.set(0.76, 0.35, d * 0.105); ga.add(p); const pc = o3Bloco(0.05, 0.09, 0.04, 0.014, gf, 5); pc.position.set(0.64, 0.38, d * 0.088); pc.rotation.z = 0.35; ga.add(pc);
+      ga.add(o3Haste(V([0.52, 1.0, d * 0.02], [0.52, 1.035, d * 0.12], [0.47, 1.06, d * 0.24], [0.42, 1.055, d * 0.36]), [0.014, 0.014], aco)); o3Vara(ga, [0.438, 1.058, d * 0.29], [0.405, 1.053, d * 0.4], 0.024, M.borracha); o3Vara(ga, [0.47, 1.064, d * 0.25], [0.46, 1.17, d * 0.3], 0.007, preto); const es = o3Tambor(0.056, 0.022, 0.009, preto, 48); es.rotation.set(0, 0, H - 0.12); es.position.set(0.455, 1.2, d * 0.31); ga.add(es); const vi = o3Tambor(0.049, 0.004, 0.001, M.cromo, 48); vi.rotation.set(0, 0, H - 0.12); vi.position.set(0.4425, 1.2015, d * 0.31); ga.add(vi); }); [[0.545, 0.93], [0.61, 0.76]].forEach(([x, y]) => { const m = o3Bloco(0.1, 0.034, 0.28, 0.014, preto, 5); m.position.set(x, y, 0); m.rotation.z = -0.35; ga.add(m); });
+    const fr = new T.Group(); fr.position.set(0.69, 0.865, 0); fr.rotation.z = -H - 0.02; ga.add(fr); fr.add(o3Torno([[0, -0.1], [0.05, -0.095], [0.1, -0.05], [0.115, 0.0], [0.118, 0.03]], 72, preto)); const ar2 = new T.Mesh(new T.TorusGeometry(0.114, 0.013, 16, 80), aco); ar2.rotation.x = H; ar2.position.y = 0.03; fr.add(ar2); fr.add(o3Torno([[0.106, 0.03], [0.08, 0.044], [0.04, 0.052], [0, 0.054]], 64, M.farol)); const pn2 = o3Tambor(0.05, 0.035, 0.012, preto, 48); pn2.position.set(0.555, 1.04, 0); pn2.rotation.z = 0.5; ga.add(pn2); const mo2 = o3Tambor(0.041, 0.004, 0.001, M.branco, 48); mo2.position.set(0.5465, 1.056, 0); mo2.rotation.z = 0.5; ga.add(mo2);
+    // para-lama dianteiro: casca que acompanha o pneu
+    { const N = 60, K = 16, p = [], ix = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= K; j++) { const u = i / N, v = j / K * 2 - 1, a = 0.35 + u * 2.0, w = 0.088 * Math.pow(Math.sin(Math.min(1, 0.12 + u * 0.88) * Math.PI * 0.94 + 0.1), 0.3), r = 0.392 - 0.038 * v * v; p.push(0.76 + Math.cos(a) * r, Y + Math.sin(a) * r, v * w); if (i < N && j < K) { const q = i * (K + 1) + j; ix.push(q, q + K + 1, q + 1, q + 1, q + K + 1, q + K + 2); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); ga.add(new T.Mesh(q, azul)); [1, -1].forEach((d) => o3Vara(ga, [0.74, 0.7, d * 0.08], [0.71, 0.5, d * 0.1], 0.008, preto)); }
+    o3Vara(corpo, [-0.12, 0.25, -0.12], [-0.2, 0.03, -0.24], 0.012, preto); [1, -1].forEach((d) => { o3Vara(corpo, [-0.12, 0.3, d * 0.12], [-0.12, 0.3, d * 0.23], 0.013, aco); o3Crava(tq, 0.135, M.branco, [0.17, 0.885, d * 2], [0.17, 0.885, 0]); });
+    const fu = [0, 1, 2, 3].map((i) => { const n = new T.Mesh(new T.SphereGeometry(0.1 + i * 0.02, 28, 20), M.nuvem); n.position.set(-0.95 - i * 0.17, 0.08 + (i % 2) * 0.05, (i % 2 ? 1 : -1) * 0.06); g.add(o3Pose(n)); return n; });
+    g.rotation.set(0.14, -0.56, 0); g.userData.dur = 2.3;
+    g.userData.entra = (e, t) => { const f = o3Saida(o3Faixa(e, 0, 0.55)), dx = -(1 - f) * 4.4, w = o3Faixa(e, 0.05, 0.62), a = Math.sin(w * Math.PI) * 0.55 * (1 - w * 0.2); moto.position.set(dx, 0, 0); moto.rotation.z = a; const c = new T.Vector3(X[0], Y, 0), r = c.clone().applyAxisAngle(new T.Vector3(0, 0, 1), a); moto.position.x += c.x - r.x; moto.position.y += c.y - r.y; rodas.forEach((q, i) => { o3Repouso(q); q.rotation.z = -dx / 0.35 + (i ? -(1 - f) * 3 : 0); }); const m = o3Faixa(e, 0.55, 0.95); corpo.position.y = -Math.sin(m * Math.PI * 2) * (1 - m) * 0.05 + Math.sin(t * 13) * 0.0012 * e; corpo.rotation.z = -Math.sin(m * Math.PI) * (1 - m) * 0.06; ga.rotation.y = 0;
+      fu.forEach((n, i) => { const k = o3Faixa(e, 0.42 + i * 0.05, 0.9 + i * 0.025); o3Repouso(n); n.visible = k > 0 && k < 1; n.scale.setScalar(Math.max(0.001, Math.sin(k * Math.PI) * 1.3)); n.position.y += k * 0.28; n.position.x -= k * 0.25; }); };
     return g;
   },
-  // sedã elétrico moderno: carroceria lisa sem grade, teto inteiro de vidro escuro, faróis finos, lanterna em faixa contínua e rodas aerodinâmicas; entra andando em silêncio e freia
+  // elétrico em cunha: planos e vincos de aço claro, para-brisa que sobe até o teto num vidro só, filete de luz de ponta a ponta, saias pretas e rodas de estrela; entra andando em silêncio e freia
   'carro-suv'(M) {
-    const T = THREE; const g = new T.Group(); const chassi = new T.Group(); const lata = new T.Group(); g.add(chassi); chassi.add(lata);
-    const tinta = o3Cor(0x26487F, { metalness: 0.55, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 }); const preto = o3Cor(0x14171C, { roughness: 0.35, clearcoat: 0.6 });
-    const s = new T.Shape(); s.moveTo(-1.16, -0.02); s.lineTo(-1.12, -0.02); s.absarc(-0.74, -0.02, 0.38, Math.PI, 0, true); s.lineTo(0.36, -0.02); s.absarc(0.74, -0.02, 0.38, Math.PI, 0, true);
-    s.lineTo(1.14, -0.02); s.quadraticCurveTo(1.25, 0.0, 1.25, 0.1); s.quadraticCurveTo(1.18, 0.22, 0.5, 0.29); s.lineTo(-0.8, 0.33); s.quadraticCurveTo(-1.12, 0.34, -1.19, 0.26); s.lineTo(-1.2, 0.08); s.quadraticCurveTo(-1.2, -0.02, -1.16, -0.02);
-    const corpo = new T.ExtrudeGeometry(s, { depth: 0.82, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.08, bevelSegments: 8, curveSegments: 28 }); corpo.translate(0, 0, -0.41); lata.add(new T.Mesh(corpo, tinta));
-    // estufa: para-brisa, teto e vigia num vidro escuro só (fastback)
-    const c = new T.Shape(); c.moveTo(0.52, 0.3); c.quadraticCurveTo(0.16, 0.6, -0.12, 0.64); c.quadraticCurveTo(-0.5, 0.66, -0.76, 0.5); c.quadraticCurveTo(-0.92, 0.41, -1.0, 0.34); c.lineTo(0.52, 0.3);
-    const cab = new T.ExtrudeGeometry(c, { depth: 0.66, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.07, bevelSegments: 8, curveSegments: 24 }); cab.translate(0, 0, -0.33);
-    { const p = cab.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) * (1 - Math.max(0, p.getY(i) - 0.3) * 0.75)); cab.computeVertexNormals(); } lata.add(new T.Mesh(cab, M.vidro)); // laterais do vidro caem para dentro (tumblehome)
-    const peca = (m, x, y, z, pai = lata) => { m.position.set(x, y, z); pai.add(m); return m; };
-    [1, -1].forEach((d) => {
-      const fa = peca(o3Bloco(0.04, 0.03, 0.26, 0.012, M.farol), 1.27, 0.17, d * 0.31); fa.rotation.set(0, d * 0.42, -0.75); // farol fino, dobrando a quina
-      const la = peca(o3Bloco(0.04, 0.035, 0.2, 0.014, M.lanterna), -1.24, 0.27, d * 0.4); la.rotation.y = -d * 0.5;
-      peca(o3Bloco(0.1, 0.05, 0.05, 0.02, preto), 0.42, 0.38, d * 0.52); // retrovisor
-      peca(o3Bloco(0.16, 0.012, 0.012, 0.005, preto), 0.02, 0.26, d * 0.515); peca(o3Bloco(0.16, 0.012, 0.012, 0.005, preto), -0.52, 0.27, d * 0.515); }); // maçanetas embutidas
-    peca(o3Bloco(0.03, 0.03, 0.62, 0.012, M.lanterna), -1.28, 0.27, 0); // faixa traseira contínua
-    peca(o3Bloco(0.05, 0.05, 0.6, 0.02, preto), 1.28, 0.02, 0); peca(o3Bloco(0.1, 0.07, 0.8, 0.03, preto), -1.24, -0.04, 0); // entrada de ar baixa e difusor
-    const aro = o3Cor(0x7C8592, { metalness: 0.75, roughness: 0.3, clearcoat: 0.5 }); const rodas = [];
-    [[-0.74, 1], [0.74, 1], [-0.74, -1], [0.74, -1]].forEach(([x, d]) => { const r = o3Roda(M, 1.2, aro); r.position.set(x, -0.03, d * 0.43); r.rotation.x = (d * Math.PI) / 2; // y local = eixo, para fora
-      const capa = o3Tambor(0.13, 0.02, 0.008, aro, 32); capa.position.y = 0.09; r.add(capa); chassi.add(r); rodas.push([r, d]); }); // calota aerodinâmica
-    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.3, 0.95, 0.3, 0.26], [-0.9, 0.7, 0.3, 0.16]]);
-    g.rotation.set(0.2, -0.62, 0); g.userData.dur = 1.8;
-    g.userData.entra = (e, t) => { const f = o3Saida(o3Faixa(e, 0, 0.62)); const dx = -(1 - f) * 4.2; chassi.position.x = dx; rodas.forEach(([r, d]) => { r.rotation.y = (-d * dx) / 0.26; });
-      const b = o3Faixa(e, 0.5, 1); lata.rotation.z = -Math.sin(b * Math.PI * 2) * (1 - b) * 0.05; o3Cintila(bs, e, t, 0.8); };
-    return g;
+    const T = THREE, H2 = Math.PI / 2, g = new T.Group(), chassi = new T.Group(), lata = new T.Group(); g.add(chassi); chassi.add(lata); const tinta = o3Cor(0xC3CAD6, { metalness: 0.5, roughness: 0.3, clearcoat: 0.8, clearcoatRoughness: 0.1 }), preto = o3Cor(0x14171D, { roughness: 0.4, clearcoat: 0.5 });
+    const op = { W: 0.57, R: 0.262, yR: 0.235, rodas: [-0.86, 0.86], canto: 0.014, curva: [0.13, 1.14, 0.05, -1.14], tampas: true, mat: tinta };
+    const C = o3Casco([[-1.36, [[0.45, 0.32], [0.505, 0.42], [0.512, 0.635], [0.45, 0.66], [0, 0.668]]], [-1.15, [[0.5, 0.2], [0.562, 0.37], [0.565, 0.62], [0.47, 0.655], [0, 0.668]]], [-0.6, [[0.51, 0.145], [0.565, 0.32], [0.568, 0.592], [0.48, 0.628], [0, 0.64]]], [0.2, [[0.51, 0.145], [0.56, 0.29], [0.562, 0.548], [0.48, 0.592], [0, 0.606]]], [0.86, [[0.51, 0.15], [0.562, 0.29], [0.556, 0.52], [0.43, 0.56], [0, 0.553]]], [1.14, [[0.5, 0.165], [0.552, 0.29], [0.542, 0.455], [0.4, 0.475], [0, 0.472]]], [1.36, [[0.48, 0.18], [0.525, 0.28], [0.52, 0.385], [0.38, 0.393], [0, 0.393]]]], op);
+    const V = o3Casco([[-1.24, [[0.452, 0.645], [0.435, 0.662], [0, 0.672]]], [-0.95, [[0.476, 0.645], [0.4, 0.76], [0, 0.785]]], [-0.58, [[0.484, 0.63], [0.37, 0.875], [0, 0.905]]], [-0.2, [[0.486, 0.61], [0.36, 0.915], [0, 0.945]]], [0.1, [[0.486, 0.597], [0.365, 0.87], [0, 0.9]]], [0.92, [[0.42, 0.535], [0.405, 0.55], [0, 0.558]]]], { W: 0.57, canto: 0.02, curva: [0.12, 0.3, 0.03, -1.1], mat: M.vidro });
+    lata.add(C.g, V.g); const piso = o3Bloco(2.35, 0.24, 0.78, 0.04, M.fundo); piso.position.y = 0.3; lata.add(piso); const { remendo: rm, risco, pos, frente, tras } = C, vr = V.remendo, vp = V.pos;
+    vr((a, b) => vp(-1.235 + 2.13 * a, 0.86 + 0.24 * b), tinta, 70, 8, 0.006); vr((a, b) => vp(-1.235 + (0.52 + 0.12 * b) * a, b), tinta, 24, 14, 0.006); vr((a, b) => vp(-1.235 + (0.42 - 0.05 * b) * a, 0.98 + 1.02 * b), tinta, 20, 18, 0.006); // arco, coluna e a traseira inteiriça
+    vr((a, b) => vp(-0.42 + 0.05 * a - 0.05 * b, 0.02 + 0.92 * b), preto, 5, 12, 0.006); vr((a, b) => vp(0.2 + 0.03 * a - 0.12 * b, 0.02 + 0.92 * b), tinta, 5, 12, 0.006); risco((u) => vp(-0.7 + 1.5 * u, 0.03), 0.006, preto, 40); risco((u) => vp(-0.12, 1.12 + 0.88 * u), 0.004, M.fundo, 16); // divisões do vidro
+    risco((u) => pos(0.36 - 0.05 * u, 0.6 + 2.2 * u), 0.003, M.fundo); risco((u) => pos(-0.44, 0.8 + 2.0 * u), 0.003, M.fundo); risco((u) => pos(0.93 + 0.37 * u, 3.02), 0.0028, M.grafite); // portas e o recorte do capô
+    rm((a, b) => pos(-0.56 + 1.12 * a, (1.02 + 0.42 * Math.pow(1 - a, 1.5)) * b), preto, 40, 8, 0.005); rm((a, b) => pos(-1.36 + 0.2 * a, 1.0 * b), preto, 12, 6, 0.006); [1, -1].forEach((d) => { const s = o3Bloco(1.14, 0.035, 0.07, 0.014, preto, 4); s.position.set(0, 0.145, d * 0.525); lata.add(s); }); // saias
+    op.rodas.forEach((c) => risco((u) => { const x = c + op.R * Math.cos(u * Math.PI) * 0.998; return pos(x, C.arcoK(x)); }, 0.013, preto, 30));
+    rm((a, b) => pos(0.46 + 0.1 * a, 1.72 + 0.1 * b), preto, 6, 4, 0.006); rm((a, b) => pos(0.5 + 0.05 * a, 1.74 + 0.06 * b), M.sol, 5, 3, 0.011); // a seta no para-lama
+    // frente: filete de luz, máscara preta, entrada de ar e a lâmina
+    rm((a, b) => frente(a, 0.375 + 0.012 * b), M.farol, 30, 3, 0.012); rm((a, b) => pos(1.36 - 0.05 * a, 1.92 + 0.13 * b), M.farol, 5, 3, 0.011); rm((a, b) => frente(0.94 * a, 0.2 + 0.165 * b), preto, 24, 10, 0.007); rm((a, b) => frente(0.68 * a, 0.225 + 0.06 * b), M.fundo, 20, 5, 0.011); [0.3, 0.62].forEach((u) => risco((k) => frente(u, 0.226 + 0.058 * k).add(new T.Vector3(0.012, 0, 0)), 0.006, M.grafite, 4)); rm((a, b) => pos(1.36 - 0.2 * a, 1.0 * b), preto, 12, 6, 0.007);
+    { const v = [], N = 24; for (let i = 0; i <= N; i++) { const u = i / N * 2 - 1, p = frente(Math.abs(u), 0.2); v.push([p.x + 0.015, 0.165, Math.sign(u) * p.z * 1.02]); } const l = o3Fita(v, [0.1, 0.1], 0.022, [1, 0, 0.0001], preto, 60); lata.add(l); }
+    rm((a, b) => tras(0.98 * a, 0.585 + 0.022 * b), M.lanterna, 30, 3, 0.01); rm((a, b) => pos(-1.36 + 0.07 * a, 1.7 + 0.14 * b), M.lanterna, 5, 3, 0.01); rm((a, b) => tras(0.96 * a, 0.33 + 0.15 * b), preto, 20, 8, 0.007); rm((a, b) => tras(0.3 * a, 0.5 + 0.06 * b), M.branco, 8, 4, 0.01);
+    o3Selo(lata, 0.12, M.grafite, [1.13, 0.476, 0], [-H2, 0, H2]); o3Selo(lata, 0.05, M.marinho, [-1.372, 0.53, 0], [0, -H2, 0]);
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.2, 1.08, 0.3, 0.24], [-1.0, 0.92, 0.4, 0.15]]); o3Anda(M, g, chassi, lata, op, [M.grafite, 0.028, tinta], bs); return g;
   },
   // bicicleta urbana: quadro clássico verde-água, garfo e guidão cromados, selim de couro, coroa e pedais, rodas finas com raios; chega pedalando e dá um pulinho
   'carro-bike'(M) {
@@ -722,93 +785,46 @@ const O3_OBJ = {
       const h = o3Faixa(e, 0.58, 0.85); bk.position.y = Math.sin(h * Math.PI) * 0.12; bk.rotation.z = Math.sin(h * Math.PI) * 0.08 + Math.sin(t * 1.3) * 0.01 * e; };
     return g;
   },
-  // lancha esportiva no mar: casco branco com faixa marinho, deque de madeira, para-brisa de vidro curvo, bancos de couro claro, volante e motor de popa; o mar abre e a lancha chega deslizando
-  'carro-lancha'(M) {
-    const T = THREE; const g = new T.Group(); const mar = new T.Mesh(new T.CylinderGeometry(1.12, 1.15, 0.08, 72), M.agua); mar.position.y = -0.04; g.add(o3Pose(mar));
-    const bt = new T.Group(); g.add(bt); const casco = new T.Group(); bt.add(casco);
-    const sh = new T.Shape(); sh.moveTo(-0.95, -0.3); sh.lineTo(0.15, -0.31); sh.quadraticCurveTo(0.82, -0.28, 1.08, 0); sh.quadraticCurveTo(0.82, 0.28, 0.15, 0.31); sh.lineTo(-0.95, 0.3); sh.quadraticCurveTo(-0.99, 0, -0.95, -0.3);
-    // casco: planta extrudada para cima e afinada embaixo (V); a cor vem por vértice: marinho embaixo, branco em cima
-    const cg = new T.ExtrudeGeometry(sh, { depth: 0.24, bevelEnabled: true, bevelThickness: 0.05, bevelSize: 0.05, bevelSegments: 5, curveSegments: 24 }); cg.rotateX(-Math.PI / 2);
-    const pa = cg.attributes.position; const cs = []; const cA = new T.Color(0x18244A).convertSRGBToLinear(), cB = new T.Color(0xF6F8FB).convertSRGBToLinear();
-    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), y = pa.getY(i); const k = Math.min(1, Math.max(0, (y + 0.05) / 0.34)); pa.setZ(i, pa.getZ(i) * (0.35 + 0.65 * Math.sqrt(k)));
-      pa.setY(i, y + (1 - k) * Math.max(0, x - 0.3) * 0.22); const c = y < 0.1 ? cA : cB; cs.push(c.r, c.g, c.b); }
-    cg.setAttribute('color', new T.Float32BufferAttribute(cs, 3)); cg.computeVertexNormals();
-    const cascoM = new T.MeshPhysicalMaterial({ vertexColors: true, roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.05 }); cascoM.userData.lin = true; // cores já em linear
-    casco.add(new T.Mesh(cg, cascoM)); casco.position.y = -0.02;
-    const peca = (m, x, y, z) => { m.position.set(x, y, z); bt.add(m); return m; };
-    const dq = new T.ExtrudeGeometry(sh, { depth: 0.012, bevelEnabled: false, curveSegments: 24 }); dq.rotateX(-Math.PI / 2); dq.scale(0.9, 1, 0.86); peca(new T.Mesh(dq, M.madeiraClara), 0.02, 0.272, 0);
-    const creme = o3Cor(0xF3E9D8, { roughness: 0.5, clearcoat: 0.3 });
-    peca(o3Bloco(0.26, 0.12, 0.42, 0.05, creme), -0.62, 0.34, 0); peca(o3Bloco(0.06, 0.18, 0.42, 0.03, creme), -0.76, 0.41, 0); // banco de trás
-    [1, -1].forEach((d) => { peca(o3Bloco(0.18, 0.1, 0.17, 0.045, creme), -0.12, 0.33, d * 0.12); peca(o3Bloco(0.05, 0.18, 0.17, 0.025, creme), -0.22, 0.4, d * 0.12); });
-    peca(o3Bloco(0.2, 0.16, 0.5, 0.05, M.branco), 0.14, 0.35, 0); // console
-    const vol = peca(new T.Mesh(new T.TorusGeometry(0.06, 0.012, 10, 32), M.grafite), 0.06, 0.47, 0.1); vol.rotation.y = Math.PI / 2; vol.rotation.x = 0.5;
-    const vid = new T.Mesh(new T.CylinderGeometry(0.34, 0.36, 0.16, 32, 1, true, Math.PI * 0.2, Math.PI * 0.6), o3Cor(0x9CCBEA, { roughness: 0.05, clearcoat: 1, transparent: true, opacity: 0.55, side: T.DoubleSide }));
-    vid.scale.set(0.7, 1, 1.05); peca(vid, 0.0, 0.5, 0); vid.rotation.x = 0; // para-brisa curvo
-    [1, -1].forEach((d) => { o3Vara(bt, [0.85, 0.32, d * 0.11], [0.35, 0.32, d * 0.27], 0.01, M.cromo); o3Vara(bt, [0.6, 0.28, d * 0.2], [0.6, 0.32, d * 0.2], 0.008, M.cromo); });
-    const mot = new T.Group(); peca(mot, -1.04, 0.3, 0); mot.add(o3Bloco(0.18, 0.22, 0.16, 0.06, M.grafite)); const pe = o3Bloco(0.06, 0.3, 0.05, 0.02, M.cinza); pe.position.set(-0.02, -0.24, 0); mot.add(pe);
-    const espuma = new T.InstancedMesh(new T.SphereGeometry(1, 16, 10), M.nuvem, 9); const mx = new T.Matrix4(); const rnd = o3Sorte(11);
-    for (let i = 0; i < 9; i++) { const a = -0.6 + i * 0.15; mx.compose(new T.Vector3(-1.08 - rnd() * 0.12, 0.0, a * 0.5), new T.Quaternion(), new T.Vector3(0.07 + rnd() * 0.04, 0.025, 0.06)); espuma.setMatrixAt(i, mx); } peca(espuma, 0, 0.01, 0);
-    bt.position.set(0.05, 0.04, 0); bt.rotation.y = 0.05; o3Pose(bt);
-    g.rotation.set(0.3, -0.5, 0); g.userData.zoom = 1.2; g.userData.dur = 1.9;
-    g.userData.entra = (e, t) => { o3Repouso(mar); mar.scale.multiplyScalar(Math.max(0.001, o3Saida(o3Faixa(e, 0, 0.3))));
-      const f = o3Saida(o3Faixa(e, 0.1, 0.7)); o3Repouso(bt); bt.position.x -= (1 - f) * 3.6; bt.rotation.z += Math.sin(f * Math.PI) * 0.12 * (1 - f * 0.5) + Math.sin(t * 1.5) * 0.015 * e;
-      bt.position.y += Math.sin(t * 1.5 + 1) * 0.012 * e; bt.visible = f > 0; espuma.visible = f > 0.9; };
-    return g;
-  },
-  // casinha de cachorro: paredes de madeira vermelha com acabamento branco, porta em arco escura, telhado de duas águas, plaquinha com osso, pote de ração e bolinha na grama; a casinha brota, o telhado assenta e a bolinha quica
+  // casinha do caramelo: ripas, telhado de telhinhas, arco branco, placa com o Cifrão e o filhote espiando da porta; a casinha se monta, o telhado encaixa e o cachorro põe a cabeça para fora
   'pet-casinha'(M) {
-    const T = THREE; const g = new T.Group(); const base = o3Tambor(1.05, 0.08, 0.035, M.grama, 72); base.position.y = -0.04; g.add(base);
-    const cs = new T.Group(); g.add(o3Pose(cs)); const verm = o3Cor(0xC9423A, { roughness: 0.42, clearcoat: 0.7 }); const branco = M.branco; const azul = o3Cor(0x2F5DA8, { roughness: 0.35, clearcoat: 0.8 });
-    // frente/fundo em pentágono com a porta em arco vazada; extrudado: paredes fechadas (com a espessura da porta)
-    const W = 0.46, H = 0.5, P = 0.78; const fr = new T.Shape(); fr.moveTo(-W, 0); fr.lineTo(W, 0); fr.lineTo(W, H); fr.lineTo(0, H + 0.36); fr.lineTo(-W, H); fr.lineTo(-W, 0);
-    const porta = new T.Path(); porta.moveTo(-0.17, 0.0); porta.lineTo(0.17, 0.0); porta.lineTo(0.17, 0.3); porta.absarc(0, 0.3, 0.17, 0, Math.PI, false); porta.lineTo(-0.17, 0.0); fr.holes.push(porta);
-    const frG = new T.ExtrudeGeometry(fr, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3, curveSegments: 20 });
-    const frente = new T.Mesh(frG, verm); frente.position.z = P / 2 - 0.05; cs.add(frente); const fundoS = new T.Shape(fr.getPoints()); const fundo = new T.Mesh(new T.ExtrudeGeometry(fundoS, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 3 }), verm); fundo.position.z = -P / 2; cs.add(fundo);
-    [1, -1].forEach((d) => { const l = o3Bloco(0.05, H, P - 0.04, 0.015, verm); l.position.set(d * (W - 0.01), H / 2, 0); cs.add(l); });
-    const chao = o3Bloco(2 * W, 0.04, P, 0.015, verm); chao.position.y = 0.02; cs.add(chao);
-    const dentro = new T.Mesh(new T.ShapeGeometry(new T.Shape(porta.getPoints()), 12), o3Cor(0x2A1A14, { roughness: 0.9 })); dentro.position.z = P / 2 - 0.08; cs.add(dentro); // fundo escuro atrás da porta
-    const moldura = o3Arco(0.19, 0.025, Math.PI, branco, 32); moldura.position.set(0, 0.3, P / 2 + 0.02); cs.add(moldura);
-    [1, -1].forEach((d) => { const b = o3Bloco(0.05, 0.3, 0.05, 0.02, branco); b.position.set(d * 0.19, 0.15, P / 2 + 0.02); cs.add(b); });
-    // telhado de duas águas
-    const tel = new T.Group(); tel.position.y = H + 0.36; cs.add(o3Pose(tel)); const ang = Math.atan2(0.36, W); const L = Math.hypot(W, 0.36) + 0.12;
-    [1, -1].forEach((d) => { const a = o3Bloco(L, 0.06, P + 0.18, 0.025, azul); a.rotation.z = -d * ang; a.position.set(d * (L / 2 - 0.06) * Math.cos(ang), -(L / 2 - 0.06) * Math.sin(ang) + 0.03, 0); tel.add(a); });
-    const cume = new T.Mesh(new T.CylinderGeometry(0.035, 0.035, P + 0.2, 16), branco); cume.rotation.x = Math.PI / 2; cume.position.y = 0.05; tel.add(cume);
-    // plaquinha com osso
-    const pl = o3Bloco(0.26, 0.11, 0.025, 0.02, branco); pl.position.set(0, 0.68, P / 2 + 0.03); cs.add(pl);
-    const marfim = o3Cor(0xF6EEDF, { roughness: 0.35 }); const osso = new T.Group(); const oc = new T.Mesh(new T.CylinderGeometry(0.014, 0.014, 0.12, 12), o3Cor(0xD9A441, { roughness: 0.4 })); oc.rotation.z = Math.PI / 2; osso.add(oc);
-    [[-0.06, 0.012], [-0.06, -0.012], [0.06, 0.012], [0.06, -0.012]].forEach(([x, y]) => { const b = new T.Mesh(new T.SphereGeometry(0.02, 12, 8), oc.material); b.position.set(x, y, 0); osso.add(b); }); osso.position.set(0, 0.68, P / 2 + 0.05); cs.add(osso);
-    // pote de ração e bolinha
-    const pote = new T.Group(); pote.add(new T.Mesh(new T.LatheGeometry([V2(0, 0), V2(0.13, 0), V2(0.16, 0.08), V2(0.15, 0.09), V2(0.12, 0.03), V2(0, 0.03)], 40), azul));
-    const racao = new T.InstancedMesh(new T.SphereGeometry(0.022, 8, 6), o3Cor(0x9A5F33, { roughness: 0.7 }), 14); const mx = new T.Matrix4(); const rnd = o3Sorte(5);
-    for (let i = 0; i < 14; i++) { const a = rnd() * Math.PI * 2, r = rnd() * 0.1; mx.makeTranslation(Math.cos(a) * r, 0.05 + rnd() * 0.02, Math.sin(a) * r); racao.setMatrixAt(i, mx); } pote.add(racao);
-    pote.position.set(0.62, 0, 0.42); g.add(o3Pose(pote));
-    const bola = new T.Mesh(new T.SphereGeometry(0.1, 32, 20), o3Cor(0xD8E84A, { roughness: 0.8, sheen: new T.Color(0xFFFFFF) })); bola.position.set(-0.6, 0.1, 0.5); g.add(o3Pose(bola));
-    g.rotation.set(0.22, -0.5, 0); g.userData.dur = 1.9;
-    g.userData.entra = (e, t) => {
-      const f = o3Faixa(e, 0, 0.45); o3Repouso(cs); cs.scale.set(1 + (1 - f) * 0.12, Math.max(0.001, o3Mola(f)), 1 + (1 - f) * 0.12); cs.visible = f > 0;
-      const r = o3Faixa(e, 0.3, 0.65); o3Repouso(tel); tel.position.y += (1 - o3Quique(r)) * 0.8; tel.visible = r > 0;
-      const p = o3Faixa(e, 0.5, 0.8); o3Repouso(pote); pote.scale.setScalar(Math.max(0.001, o3Mola(p)));
-      const b = o3Faixa(e, 0.6, 1); o3Repouso(bola); bola.position.y += (1 - o3Quique(b)) * 1.2; bola.position.x -= (1 - b) * 0.5; bola.rotation.z += (1 - b) * 4; bola.visible = b > 0; };
+    const T = THREE, H = Math.PI / 2, g = new T.Group(), azul = o3Cor(0x1C3CF0, { roughness: 0.34, clearcoat: 0.8 }), azc = o3Cor(0x3B5BFF, { roughness: 0.36, clearcoat: 0.8 }), cor = o3Cor(0xFFF3E2, { roughness: 0.55, clearcoat: 0.25 }), cor2 = o3Cor(0xF6E3C9, { roughness: 0.6, clearcoat: 0.2 }), base = o3Tambor(1.06, 0.12, 0.05, M.grama, 128); base.position.y = -0.06; g.add(o3Pose(base)); const bd = o3Tambor(1.11, 0.09, 0.035, M.pedra, 128); bd.position.y = -0.12; g.add(o3Pose(bd));
+    const cs = new T.Group(); cs.position.set(-0.04, 0, -0.14); g.add(o3Pose(cs)); const W = 0.5, A = 0.62, P = 0.44, C = 0.36; const pi = o3Bloco(W * 2 + 0.16, 0.07, P * 2 + 0.16, 0.025, M.madeiraClara, 5); pi.position.y = 0.035; cs.add(pi);
+    // fachada com o arco vazado, laterais de ripas e fundo
+    const fr = (furo) => { const s = new T.Shape(); s.moveTo(-W, 0); s.lineTo(W, 0); s.lineTo(W, A); s.lineTo(0, A + C); s.lineTo(-W, A); s.closePath(); if (furo) { const h = new T.Path(); h.moveTo(-0.25, 0.04); h.lineTo(-0.25, 0.36); h.absarc(0, 0.36, 0.25, Math.PI, 0, true); h.lineTo(0.25, 0.04); h.closePath(); s.holes.push(h); } return new T.ExtrudeGeometry(s, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.01, bevelSegments: 4, curveSegments: 40 }); }; const f1 = new T.Mesh(fr(true), cor); f1.position.set(0, 0.07, P - 0.05); cs.add(f1); const f2 = new T.Mesh(fr(false), cor); f2.position.set(0, 0.07, -P); cs.add(f2); const rp = []; for (let i = 0; i < 6; i++) [1, -1].forEach((d) => rp.push([d * (W - 0.012), 0.125 + i * 0.1035, 0])); o3Varios(cs, o3Bloco(0.05, 0.1, P * 2 - 0.02, 0.012, cor, 4).geometry, cor, rp); const fu = o3Bloco(W * 2 - 0.08, A, 0.02, 0.008, M.fundo, 2); fu.position.set(0, A / 2 + 0.07, -0.1); cs.add(fu); const ch = o3Bloco(W * 2 - 0.1, 0.02, P * 2 - 0.1, 0.008, M.madeira, 2); ch.position.y = 0.08; cs.add(ch);
+    { const L = []; for (let i = 1; i < 6; i++) L.push([0, 0.07 + i * 0.1035, P + 0.0125]); const cv = [new T.Vector3(-0.27, 0.07, P + 0.012), new T.Vector3(-0.27, 0.43, P + 0.012)]; for (let i = 1; i < 16; i++) { const a = Math.PI - i / 16 * Math.PI; cv.push(new T.Vector3(Math.cos(a) * 0.27, 0.43 + Math.sin(a) * 0.27, P + 0.012)); } cv.push(new T.Vector3(0.27, 0.43, P + 0.012), new T.Vector3(0.27, 0.07, P + 0.012)); cs.add(o3Tubo(new T.CatmullRomCurve3(cv, false, 'centripetal'), 120, 0.028, azul, 18)); }
+    // telhado de telhinhas arredondadas, cumeeira e beirais
+    const te = new T.Group(); te.position.y = 0.07; cs.add(o3Pose(te)); const an = Math.atan2(C, W), LL = Math.hypot(W, C) + 0.14; [1, -1].forEach((d) => { const a = new T.Group(); a.position.set(0, A + C + 0.03, 0); a.rotation.z = -d * an; te.add(a); const b = o3Bloco(LL, 0.035, P * 2 + 0.2, 0.012, azc, 4); b.position.set(d * LL / 2, 0, 0); a.add(b); const T1 = [], T2 = []; for (let l = 0; l < 5; l++) for (let i = 0; i < 9; i++) { const z = -P - 0.02 + (i + (l % 2) * 0.5) * 0.114; if (z < P + 0.07) ((i + l) % 3 ? T1 : T2).push([d * (LL - 0.05 - l * 0.142), 0.026 + 0.004, z, 0, 0, d * 0.09]); } const tg = o3Chapa(0.19, 0.108, 0.026, 0.05, azul, 0.01, true).geometry; o3Varios(a, tg, azul, T1); o3Varios(a, tg, azc, T2); }); const cu = o3Bloco(0.11, 0.06, P * 2 + 0.24, 0.028, M.branco, 7); cu.position.set(0, A + C + 0.07, 0); te.add(cu);
+    // plaquinha em forma de osso, com o Cifrão no meio
+    { const o = new T.Group(); o.position.set(0, 0.82, P + 0.035); cs.add(o); const s = new T.Shape(); s.moveTo(-0.1, -0.05); s.lineTo(0.1, -0.05); s.bezierCurveTo(0.09, -0.12, 0.2, -0.12, 0.185, -0.03); s.bezierCurveTo(0.2, -0.01, 0.2, 0.01, 0.185, 0.03); s.bezierCurveTo(0.2, 0.12, 0.09, 0.12, 0.1, 0.05); s.lineTo(-0.1, 0.05); s.bezierCurveTo(-0.09, 0.12, -0.2, 0.12, -0.185, 0.03); s.bezierCurveTo(-0.2, 0.01, -0.2, -0.01, -0.185, -0.03); s.bezierCurveTo(-0.2, -0.12, -0.09, -0.12, -0.1, -0.05); o.add(new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: true, bevelThickness: 0.014, bevelSize: 0.012, bevelSegments: 6, curveSegments: 20 }).translate(0, 0, -0.01), M.branco)); o3Selo(o, 0.105, azul, [0, 0, 0.023]); }
+    // o caramelo
+    const dog = new T.Group(); dog.position.set(0, 0.4, P + 0.02); cs.add(o3Pose(dog)); const cab = o3Caramelo(M); cab.scale.setScalar(0.62); dog.add(o3Pose(cab)); const { pc, pq } = cab.userData.mt; const pe = o3Molda((x, y, z) => o3Ovo(x, y, z, 0.2, 0.24, 0.24), 0.6, 60, 40, pc); pe.position.set(0, -0.2, -0.16); dog.add(pe); const cl = new T.Mesh(new T.TorusGeometry(0.155, 0.024, 18, 72), azul); cl.rotation.x = H + 0.35; cl.position.set(0, -0.155, -0.03); dog.add(cl); const md = o3Tambor(0.05, 0.016, 0.006, M.ouroF, 48); md.rotation.x = H; md.position.set(0, -0.225, 0.13); dog.add(md); o3Selo(dog, 0.064, azul, [0, -0.225, 0.137]); [1, -1].forEach((d) => { const p = new T.Mesh(new T.SphereGeometry(1, 32, 22), pq); p.scale.set(0.058, 0.04, 0.08); p.position.set(d * 0.12, -0.27, 0.1); dog.add(p); });
+    // pote com o Cifrão, ração, osso e bolinha
+    const po = new T.Group(); po.add(o3Torno([[0, 0], [0.17, 0], [0.18, 0.012], [0.15, 0.085], [0.14, 0.092], [0.13, 0.085], [0.12, 0.045], [0, 0.04]], 72, azul)); const rn = o3Sorte(5), ra = []; for (let i = 0; i < 40; i++) { const a = rn() * 6.283, r = Math.sqrt(rn()) * 0.105; ra.push([Math.cos(a) * r, 0.062 + (0.11 - r) * 0.22 + rn() * 0.01, Math.sin(a) * r, rn() * 3, rn() * 3, 0]); } o3Varios(po, o3Bloco(0.034, 0.02, 0.028, 0.009, M.couro, 3).geometry, M.couro, ra); o3Crava(po, 0.07, M.branco, [0, 0.045, 1], [0, 0.045, 0]); po.position.set(0.62, 0.0, 0.52); po.rotation.y = -0.2; g.add(o3Pose(po)); const bo = new T.Mesh(new T.SphereGeometry(0.1, 44, 30), o3Cor(0xD8E84A, { roughness: 0.75, clearcoat: 0.1, sheen: new T.Color(0xFFFFFF) })); bo.position.set(-0.62, 0.1, 0.55); g.add(o3Pose(bo)); const av = o3Arvore(M, 0.95); av.position.set(0.74, 0, -0.36); g.add(o3Pose(av));
+    g.rotation.set(0.2, -0.42, 0); g.userData.dur = 2.6;
+    g.userData.entra = (e, t) => { const w = Math.max(0.001, o3Mola(o3Faixa(e, 0, 0.22))); [base, bd].forEach((m) => { o3Repouso(m); m.scale.set(w, 1, w); }); const f = o3Faixa(e, 0.1, 0.4), k = Math.max(0.001, o3Mola(f)); o3Repouso(cs); cs.scale.set(1, k, 1); cs.visible = f > 0; const r = o3Faixa(e, 0.28, 0.58); o3Repouso(te); te.visible = r > 0; te.position.y += (1 - o3Quique(r)) * 1.1; te.rotation.z = Math.sin(r * 12) * (1 - r) * 0.25; const d = o3Faixa(e, 0.55, 0.85), s = 1 - o3Mola(d); o3Repouso(dog); dog.visible = d > 0; dog.position.z -= s * 0.4; dog.position.y -= s * 0.08; o3Repouso(cab); const v = Math.sin(o3Faixa(e, 0.76, 1) * Math.PI); cab.rotation.z += v * 0.32 + Math.sin(t * 0.8) * 0.09 * e; cab.rotation.y += Math.sin(t * 0.55) * 0.22 * e; cab.userData.or.forEach((o) => { o3Repouso(o); o.rotation.z += v * 0.3; }); const pq2 = e >= 1 && (t % 3.6) > 3.45 ? 0.12 : 1; cab.userData.ol.forEach((o) => { o3Repouso(o); o.scale.y = pq2; }); [po, av].forEach((m, i) => { const q = o3Mola(o3Faixa(e, 0.42 + i * 0.08, 0.7 + i * 0.08)); o3Repouso(m); m.scale.multiplyScalar(Math.max(0.001, q)); }); const b = o3Faixa(e, 0.6, 1), z = 1 - o3Saida(b); o3Repouso(bo); bo.visible = b > 0; bo.position.x += z * 1.3; bo.position.y += (1 - o3Quique(b)) * 0.7; };
     return g;
   },
   // mala de viagem de casco rígido: frisos, rodinhas, alça telescópica cromada e adesivos de viagem; chega rolando inclinada, fica de pé, a alça sobe e os adesivos colam
   'viagem-mala'(M) {
-    const T = THREE; const g = new T.Group(); const mala = new T.Group(); g.add(o3Pose(mala)); const casco = o3Cor(0xF2685A, { metalness: 0.15, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.05 });
+    const T = THREE; const g = new T.Group(); const mala = new T.Group(); g.add(o3Pose(mala)); const casco = o3Cor(0xF4694F, { metalness: 0.12, roughness: 0.27, clearcoat: 1, clearcoatRoughness: 0.05 }), cascoEsc = o3Cor(0xD94F3B, { roughness: 0.35, clearcoat: 0.8 });
     const peca = (m, x, y, z, pai = mala) => { m.position.set(x, y, z); pai.add(m); return m; };
-    peca(o3Bloco(0.86, 1.12, 0.42, 0.1, casco), 0, 0.7, 0); [-0.24, 0.24].forEach((x) => peca(o3Bloco(0.07, 1.02, 0.45, 0.035, casco), x, 0.7, 0)); // casco e frisos
-    peca(o3Bloco(0.9, 0.05, 0.44, 0.022, M.grafite), 0, 0.7, 0); // zíper
-    const alca = new T.Group(); peca(alca, 0, 1.2, -0.12); [-0.17, 0.17].forEach((x) => peca(new T.Mesh(new T.CylinderGeometry(0.022, 0.022, 0.5, 12), M.cromo), x, 0.16, 0, alca)); peca(o3Bloco(0.44, 0.07, 0.08, 0.035, M.grafite), 0, 0.42, 0, alca); o3Pose(alca);
-    const al2 = peca(o3Arco(0.1, 0.025, Math.PI, M.grafite, 32), 0, 1.27, 0.08); al2.scale.y = 0.6;
-    [[-0.33, -0.12], [0.33, -0.12], [-0.33, 0.12], [0.33, 0.12]].forEach(([x, z]) => { const r = peca(o3Tambor(0.055, 0.04, 0.015, M.borracha, 24), x, 0.07, z); r.rotation.x = Math.PI / 2; peca(o3Bloco(0.05, 0.06, 0.06, 0.015, M.grafite), x, 0.13, z); });
-    const adesivo = (desenha, w, h, x, y, rz) => { const tx = o3Textura(desenha, 256, Math.round((256 * h) / w)); const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshStandardMaterial({ map: tx, transparent: true, roughness: 0.45, polygonOffset: true, polygonOffsetFactor: -2 })); m.position.set(x, y, 0.212); m.rotation.z = rz; mala.add(m); return o3Pose(m); };
-    const texto = (x, s, cor, w, h, f) => { x.fillStyle = cor; x.font = `800 ${f}px Arial, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(s, w / 2, h / 2 + f * 0.05); };
-    const ads = [adesivo((x, w, h) => { x.fillStyle = '#FFD23F'; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 4, 0, Math.PI * 2); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 10; x.stroke(); texto(x, 'RIO', '#E2453C', w, h, 78); }, 0.3, 0.3, 0, 1.0, 0.12),
-      adesivo((x, w, h) => { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); x.fillStyle = '#2E5AAC'; x.fillRect(8, 8, w - 16, h - 16); texto(x, 'PARIS', '#fff', w, h, 58); }, 0.34, 0.2, 0.01, 0.66, -0.1),
-      adesivo((x, w, h) => { x.fillStyle = '#fff'; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 4, 0, Math.PI * 2); x.fill(); x.fillStyle = '#2FA36B'; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 16, 0, Math.PI * 2); x.fill(); x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 10; i++) { const a = (i / 10) * Math.PI * 2 - Math.PI / 2; const r = i % 2 ? w * 0.13 : w * 0.3; x.lineTo(w / 2 + Math.cos(a) * r, h / 2 + Math.sin(a) * r); } x.fill(); }, 0.2, 0.2, 0.06, 0.36, 0.2)];
+    peca(o3Bloco(0.88, 1.16, 0.44, 0.1, casco, 10), 0, 0.7, 0); // casco
+    const fr = o3Bloco(0.05, 0.98, 0.05, 0.022, casco, 6).geometry, F = []; [-0.33, -0.22, -0.11, 0, 0.11, 0.22, 0.33].forEach((x) => [1, -1].forEach((d) => F.push([x, 0.7, d * 0.212]))); o3Varios(mala, fr, casco, F); const fl = []; [-0.13, 0.13].forEach((z) => [1, -1].forEach((d) => fl.push([d * 0.432, 0.7, z]))); o3Varios(mala, fr, casco, fl); // frisos
+    peca(o3Bloco(0.9, 1.18, 0.035, 0.014, M.grafite, 3), 0, 0.7, 0); [-1, 1].forEach((d) => peca(o3Bloco(0.894, 1.174, 0.018, 0.008, M.cinza, 2), 0, 0.7, d * 0.027)); // zíper em volta, entre os dois cascos
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sy]) => [1, -1].forEach((sz) => peca(o3Bloco(0.17, 0.17, 0.17, 0.075, cascoEsc, 8), sx * 0.366, 0.7 + sy * 0.506, sz * 0.146))); // cantos reforçados
+    peca(o3Bloco(0.03, 0.17, 0.11, 0.012, M.grafite, 3), 0.44, 0.82, 0); peca(o3Bloco(0.012, 0.05, 0.05, 0.005, M.cromo, 2), 0.457, 0.85, 0); o3Varios(mala, new T.CylinderGeometry(0.014, 0.014, 0.012, 16), M.cromo, [0.79, 0.76].map((y) => [0.457, y, 0, 0, 0, Math.PI / 2])); // fecho com segredo
+    const alca = new T.Group(); peca(alca, 0, 1.24, -0.12); [-0.17, 0.17].forEach((x) => { peca(new T.Mesh(new T.CylinderGeometry(0.024, 0.024, 0.3, 20), M.cromo), x, 0.12, 0, alca); peca(new T.Mesh(new T.CylinderGeometry(0.017, 0.017, 0.24, 20), M.cromo), x, 0.36, 0, alca); peca(o3Tambor(0.03, 0.03, 0.008, M.grafite, 24), x, 0.265, 0, alca); });
+    peca(o3Bloco(0.46, 0.085, 0.085, 0.04, M.grafite, 8), 0, 0.5, 0, alca); peca(o3Bloco(0.09, 0.02, 0.045, 0.008, M.cinza, 3), 0, 0.543, 0, alca); o3Pose(alca); peca(o3Bloco(0.46, 0.03, 0.09, 0.012, M.grafite, 4), 0, 1.285, -0.12);
+    const al2 = peca(o3Arco(0.12, 0.026, Math.PI, M.grafite, 48), 0, 1.285, 0.09); al2.scale.y = 0.62; [-0.12, 0.12].forEach((x) => peca(o3Bloco(0.07, 0.03, 0.075, 0.012, M.cinza, 4), x, 1.29, 0.09));
+    [[-0.34, -0.14], [0.34, -0.14], [-0.34, 0.14], [0.34, 0.14]].forEach(([x, z]) => { const r = new T.Group(); peca(r, x, 0, z); r.rotation.y = x * z > 0 ? 0.35 : -0.25; peca(o3Bloco(0.075, 0.05, 0.1, 0.02, M.grafite, 4), 0, 0.1, 0, r); peca(o3Bloco(0.026, 0.09, 0.05, 0.01, M.grafite, 3), 0, 0.06, 0, r);
+      [-0.032, 0.032].forEach((d) => { const w = peca(o3Tambor(0.062, 0.034, 0.012, M.borracha, 40), d, 0.03, 0, r); w.rotation.z = Math.PI / 2; const c = peca(o3Tambor(0.028, 0.038, 0.006, M.cromo, 24), d, 0.03, 0, r); c.rotation.z = Math.PI / 2; }); }); // rodas duplas
+    // adesivo redondo com o Cifrão em relevo e a etiqueta amarela
+    const ad = new T.Group(); const disco = (r, e, mt, z) => { const d = o3Tambor(r, e, 0.008, mt, 72); d.rotation.x = Math.PI / 2; d.position.z = z; ad.add(d); }; disco(0.185, 0.03, M.branco, 0); disco(0.152, 0.03, o3Cor(0x1C3CF0, { roughness: 0.25, clearcoat: 1 }), 0.008); const mc = o3Marca(0.2, M.branco); mc.position.z = 0.026; ad.add(mc); ad.position.set(-0.17, 0.98, 0.244); ad.rotation.z = 0.1; mala.add(o3Pose(ad));
+    const et = new T.Group(); et.add(o3Bloco(0.27, 0.15, 0.03, 0.013, o3Cor(0xF7C531, { roughness: 0.3, clearcoat: 1 }), 5)); const li = o3Bloco(0.16, 0.034, 0.012, 0.005, M.branco, 3); li.position.z = 0.015; et.add(li); et.position.set(0.17, 0.42, 0.246); et.rotation.z = 0.06; mala.add(o3Pose(et)); const ads = [ad, et];
     g.rotation.set(0.15, -0.45, 0); g.userData.dur = 1.9;
     g.userData.entra = (e, t) => {
       const f = o3Saida(o3Faixa(e, 0, 0.5)); const u = 1 - f; o3Repouso(mala); mala.position.x += u * 3.2; mala.rotation.z += u * 0.35 + Math.sin(o3Faixa(e, 0.45, 0.75) * Math.PI) * -0.08 + Math.sin(t * 1.1) * 0.015 * e;
-      o3Repouso(alca); alca.position.y -= (1 - o3Mola(o3Faixa(e, 0.5, 0.8))) * 0.3;
+      o3Repouso(alca); alca.position.y -= (1 - o3Mola(o3Faixa(e, 0.5, 0.8))) * 0.4;
       ads.forEach((a, i) => { const k = o3Faixa(e, 0.62 + i * 0.1, 0.82 + i * 0.1); o3Repouso(a); a.scale.setScalar(Math.max(0.001, o3Mola(k))); a.visible = k > 0; });
     };
     return g;
@@ -817,21 +833,21 @@ const O3_OBJ = {
   'viagem-globo'(M) {
     const T = THREE; const g = new T.Group();
     const terras = [[[-165, 65], [-140, 70], [-100, 72], [-80, 65], [-62, 56], [-55, 48], [-70, 42], [-80, 31], [-81, 25], [-97, 22], [-91, 16], [-83, 9], [-78, 8], [-95, 15], [-106, 22], [-117, 32], [-125, 42], [-126, 50], [-140, 59], [-160, 58]],
-      [[-80, 10], [-62, 11], [-50, 1], [-35, -6], [-40, -22], [-55, -35], [-68, -55], [-75, -48], [-72, -30], [-81, -5]],
+      [[-80, 9], [-72, 12], [-60, 10], [-51, 4], [-48, -1], [-38, -3], [-34, -7], [-38, -14], [-40, -22], [-48, -26], [-52, -33], [-58, -38], [-64, -42], [-67, -50], [-69, -56], [-75, -50], [-73, -38], [-71, -20], [-77, -13], [-82, -5]],
       [[-10, 36], [-9, 43], [-2, 48], [-6, 58], [10, 63], [20, 70], [40, 68], [60, 70], [80, 73], [110, 76], [140, 72], [170, 68], [178, 64], [160, 60], [140, 54], [134, 42], [122, 31], [120, 22], [108, 18], [105, 9], [99, 15], [92, 21], [80, 9], [73, 20], [64, 25], [57, 25], [50, 30], [35, 36], [28, 40], [22, 37], [14, 41], [9, 44], [3, 43]],
-      [[-17, 15], [-15, 28], [-5, 35], [10, 37], [32, 31], [43, 12], [51, 11], [40, -15], [32, -28], [20, -35], [12, -17], [9, 0], [-5, 5], [-15, 10]],
+      [[-17, 15], [-16, 24], [-9, 32], [0, 36], [11, 37], [20, 32], [32, 31], [37, 20], [43, 12], [51, 12], [45, 2], [40, -8], [38, -17], [35, -24], [31, -30], [20, -35], [15, -27], [12, -16], [13, -7], [9, 1], [8, 5], [-3, 5], [-9, 5], [-14, 9]],
       [[114, -22], [122, -17], [132, -12], [142, -11], [151, -25], [149, -37], [140, -38], [130, -32], [115, -34]], [[-50, 60], [-40, 62], [-22, 70], [-20, 80], [-50, 82], [-70, 78], [-55, 70]]];
     const mapa = o3Textura((x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3BA7E8'); gr.addColorStop(0.5, '#1F7FD1'); gr.addColorStop(1, '#3BA7E8'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
-      x.fillStyle = '#4CC06A'; x.strokeStyle = '#4CC06A'; x.lineWidth = 10; x.lineJoin = 'round';
-      terras.forEach((p) => { x.beginPath(); p.forEach(([lo, la], i) => x[i ? 'lineTo' : 'moveTo'](((lo + 180) / 360) * w, ((90 - la) / 180) * h)); x.closePath(); x.fill(); x.stroke(); });
-      x.fillStyle = '#F4F8FC'; x.fillRect(0, h * 0.93, w, h * 0.07); }, 1024, 512);
+      x.lineJoin = 'round'; x.strokeStyle = 'rgba(255,255,255,.12)'; x.lineWidth = 2; for (let i = 1; i < 12; i++) { x.beginPath(); x.moveTo(i / 12 * w, 0); x.lineTo(i / 12 * w, h); x.stroke(); if (i < 6) { x.beginPath(); x.moveTo(0, i / 6 * h); x.lineTo(w, i / 6 * h); x.stroke(); } }
+      terras.forEach((p) => { const q = p.map(([lo, la]) => [((lo + 180) / 360) * w, ((90 - la) / 180) * h]), m = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; x.beginPath(); q.forEach((a, i) => { const b = q[(i + 1) % q.length], c = m(a, b); if (!i) x.moveTo(...m(q[q.length - 1], a)); x.quadraticCurveTo(a[0], a[1], c[0], c[1]); }); x.closePath(); x.lineWidth = 26; x.strokeStyle = 'rgba(170,228,250,.55)'; x.stroke(); x.lineWidth = 13; x.strokeStyle = '#3FB45F'; x.stroke(); x.fillStyle = '#57C873'; x.fill(); });
+      x.fillStyle = '#F4F8FC'; x.fillRect(0, h * 0.93, w, h * 0.07); }, 2048, 1024);
     const globo = new T.Group(); globo.position.y = 0.2; globo.rotation.z = -0.41; g.add(globo); // eixo inclinado como o da Terra
     const terra = new T.Mesh(new T.SphereGeometry(0.62, 64, 40), new T.MeshPhysicalMaterial({ map: mapa, roughness: 0.35, clearcoat: 0.8, clearcoatRoughness: 0.1 })); terra.rotation.y = -0.6; globo.add(o3Pose(terra));
     // meridiano: anel concêntrico ao globo, no plano do eixo; sai do polo norte, passa pelo polo sul e termina no ponto mais baixo, onde a haste reta encaixa
     const inc = 0.41, Rm = 0.69, aN = Math.PI / 2 - inc; const arco = o3Arco(Rm, 0.022, Math.PI * 1.5 - aN, M.ouro, 80); arco.rotation.z = aN; arco.position.y = 0.2; g.add(arco);
     [1, -1].forEach((k) => { const eixo = new T.Mesh(new T.CylinderGeometry(0.016, 0.016, 0.12, 12), M.ouro); eixo.position.y = k * 0.65; globo.add(eixo); const p = new T.Mesh(new T.SphereGeometry(0.035, 16, 12), M.ouro); p.position.y = k * Rm; globo.add(p); }); // pinos nos polos
     const haste = new T.Mesh(new T.CylinderGeometry(0.035, 0.05, 0.26, 16), M.ouro); haste.position.y = 0.2 - Rm - 0.13; g.add(haste);
-    const base = o3Tambor(0.36, 0.1, 0.04, M.madeira); base.position.y = -0.8; g.add(base);
+    const base = o3Tambor(0.4, 0.17, 0.05, M.madeira, 96); base.position.y = -0.83; g.add(base); [1, -1].forEach((d) => o3Selo(g, 0.12, M.ouroF, [0, -0.83, d * 0.398], d < 0 ? [0, Math.PI, 0] : null));
     // órbita: grupo inclinado; o avião e o rastro giram juntos em torno do globo (rastro curto: some junto com o avião atrás do globo)
     const orb = new T.Group(); orb.position.y = 0.2; orb.rotation.set(0.35, 0, 0.22); g.add(orb); const voo = new T.Group(); orb.add(o3Pose(voo)); const R = 0.92;
     const av = new T.Group(); const S = new T.SphereGeometry(1, 24, 16); const fu = new T.Mesh(S, M.branco); fu.scale.set(0.045, 0.045, 0.17); av.add(fu);
@@ -846,33 +862,17 @@ const O3_OBJ = {
     };
     return g;
   },
-  // notebook de alumínio com teclado (teclas instanciadas), tela acesa com o diploma, capelo pendurado no canto e diploma enrolado com fita; a tampa abre, a tela acende e o capelo cai girando
+  // notebook de formatura: tampa fina, teclado de verdade, a aula concluída na tela, capelo na quina e o diploma com o selo; abre, a tela acende, o capelo é jogado para o alto e cai no lugar
   'educacao-notebook'(M) {
-    const T = THREE; const g = new T.Group(); const alu = o3Cor(0xCDD3DC, { metalness: 0.65, roughness: 0.28, clearcoat: 0.5 });
-    g.add(o3Bloco(1.36, 0.06, 0.9, 0.03, alu)); const tec = o3Bloco(1.14, 0.012, 0.42, 0.006, M.grafite); tec.position.set(0, 0.03, -0.12); g.add(tec);
-    const tp = o3Bloco(0.42, 0.008, 0.24, 0.006, o3Cor(0xBFC6D0, { metalness: 0.5, roughness: 0.4 })); tp.position.set(0, 0.031, 0.27); g.add(tp);
-    const tecla = new T.InstancedMesh(new T.BoxGeometry(0.072, 0.014, 0.068), o3Cor(0x1C2028, { roughness: 0.6, clearcoat: 0.2 }), 52); const mx = new T.Matrix4(); let n = 0;
-    for (let l = 0; l < 4; l++) for (let c = 0; c < 13; c++) { mx.makeTranslation(-0.51 + c * 0.085, 0.04, -0.29 + l * 0.085); tecla.setMatrixAt(n++, mx); } g.add(tecla);
-    const tampa = new T.Group(); tampa.position.set(0, 0.03, -0.44); g.add(tampa); const lid = o3Bloco(1.36, 0.88, 0.04, 0.03, alu); lid.position.set(0, 0.44, 0); tampa.add(lid);
-    const tela = o3Textura((x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#1B3B8C'); gr.addColorStop(1, '#5B2D9E'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
-      x.fillStyle = '#FFF8E8'; x.fillRect(w * 0.22, h * 0.18, w * 0.56, h * 0.6); x.strokeStyle = '#D9A93A'; x.lineWidth = 8; x.strokeRect(w * 0.25, h * 0.23, w * 0.5, h * 0.5);
-      x.fillStyle = '#18244A'; x.font = `800 ${h * 0.1}px Georgia, serif`; x.textAlign = 'center'; x.fillText('DIPLOMA', w / 2, h * 0.38); x.fillStyle = '#9AA3B5'; [0.48, 0.55].forEach((y) => x.fillRect(w * 0.33, h * y, w * 0.34, h * 0.025));
-      x.fillStyle = '#E2453C'; x.beginPath(); x.arc(w * 0.66, h * 0.66, h * 0.06, 0, Math.PI * 2); x.fill(); }, 512, 320);
-    const telaM = new T.MeshPhysicalMaterial({ color: 0x05070C, emissive: 0xFFFFFF, emissiveMap: tela, emissiveIntensity: 1, roughness: 0.15, clearcoat: 1 });
-    const vid = new T.Mesh(new T.PlaneGeometry(1.24, 0.775), telaM); vid.position.set(0, 0.45, 0.021); tampa.add(vid); tampa.rotation.x = -0.24; o3Pose(tampa);
-    // capelo (como o dos livros, menor) apoiado no canto da tela
-    const cap = new T.Group(); const tb = o3Bloco(0.56, 0.03, 0.56, 0.015, M.marinho); tb.rotation.y = Math.PI / 4; tb.position.y = 0.15; const copa = new T.Mesh(new T.CylinderGeometry(0.19, 0.21, 0.15, 48), M.marinho); copa.position.y = 0.065;
-    const bt = new T.Mesh(new T.SphereGeometry(0.025, 16, 12), M.ouro); bt.position.y = 0.17; const pend = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.2, 8), M.ouro); pend.position.set(0.38, 0.07, 0); const cord = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.38, 8), M.ouro); cord.rotation.z = Math.PI / 2; cord.position.set(0.19, 0.17, 0);
-    const borla = new T.Mesh(new T.ConeGeometry(0.035, 0.1, 16), M.ouro); borla.position.set(0.38, -0.05, 0); cap.add(tb, copa, bt, pend, cord, borla); cap.position.set(0.5, 0.92, -0.62); cap.rotation.set(0.25, -0.4, -0.18); g.add(o3Pose(cap));
-    const dip = new T.Group(); const rolo = new T.Mesh(new T.CylinderGeometry(0.065, 0.065, 0.62, 24), M.papel); rolo.rotation.z = Math.PI / 2; dip.add(rolo);
-    const fita = new T.Mesh(new T.TorusGeometry(0.068, 0.014, 10, 24), M.coral); fita.rotation.y = Math.PI / 2; dip.add(fita); [-1, 1].forEach((d) => { const l = new T.Mesh(new T.SphereGeometry(1, 16, 10), M.coral); l.scale.set(0.05, 0.03, 0.015); l.position.set(d * 0.04, 0.07, 0.03); l.rotation.z = d * 0.6; dip.add(l); });
-    dip.position.set(0.48, 0.1, 0.62); dip.rotation.y = -0.5; g.add(o3Pose(dip));
-    g.rotation.set(0.32, -0.42, 0); g.userData.dur = 2.0;
-    g.userData.entra = (e, t) => {
-      const a = o3Faixa(e, 0.05, 0.55); o3Repouso(tampa); tampa.rotation.x += (1 - o3Mola(a)) * 1.33; telaM.emissiveIntensity = o3Faixa(e, 0.35, 0.65);
-      const c = o3Faixa(e, 0.55, 1); o3Repouso(cap); cap.position.y += (1 - o3Quique(c)) * 1.8; cap.rotation.y += (1 - o3Saida(c)) * 6 + Math.sin(t * 0.9) * 0.1 * e; cap.visible = c > 0;
-      const d = o3Saida(o3Faixa(e, 0.4, 0.8)); o3Repouso(dip); dip.position.x += (1 - d) * 1.6; dip.rotation.x = (1 - d) * -Math.PI * 2; dip.visible = d > 0;
-    };
+    const T = THREE, H = Math.PI / 2, g = new T.Group(), alu = o3Cor(0xD3D9E2, { metalness: 0.45, roughness: 0.3, clearcoat: 0.5 }), alu2 = o3Cor(0xBCC4D0, { metalness: 0.4, roughness: 0.38 }), preto = o3Cor(0x12151D, { roughness: 0.3, clearcoat: 0.8 }), tc = o3Cor(0x222734, { roughness: 0.55, clearcoat: 0.25 });
+    const base = o3Chapa(1.56, 1.04, 0.056, 0.085, alu, 0.02); g.add(base); const po = o3Chapa(1.3, 0.47, 0.006, 0.03, preto, 0.002); po.position.set(0, 0.0275, -0.17); g.add(po); const tp = o3Chapa(0.52, 0.3, 0.005, 0.03, alu2, 0.002); tp.position.set(0, 0.0275, 0.285); g.add(tp); const kg = o3Bloco(0.079, 0.02, 0.076, 0.0085, tc, 4).geometry, ks = []; for (let l = 0; l < 4; l++) { const n = 14, d = l * 0.0; for (let c = 0; c < n; c++) ks.push([-0.588 + d + c * 0.0905, 0.036, -0.345 + l * 0.088, 0, 0, 0]); } [-0.588, -0.4975, -0.407, 0.407, 0.4975, 0.588].forEach((x) => ks.push([x, 0.036, 0.007, 0, 0, 0])); o3Varios(g, kg, tc, ks); const es = o3Bloco(0.71, 0.02, 0.076, 0.0085, tc, 4); es.position.set(0, 0.036, 0.007); g.add(es); const fu = []; [-1, 1].forEach((d) => { for (let i = 0; i < 9; i++) for (let j = 0; j < 2; j++) fu.push([d * (0.688 + j * 0.022), 0.0285, -0.36 + i * 0.048]); }); o3Varios(g, new T.CylinderGeometry(0.0055, 0.0055, 0.002, 12), preto, fu); const dob = new T.Mesh(new T.CylinderGeometry(0.02, 0.02, 1.2, 28), preto); dob.rotation.z = H; dob.position.set(0, 0.03, -0.5); g.add(dob);
+    const tampa = new T.Group(); tampa.position.set(0, 0.03, -0.5); g.add(tampa); const cp = o3Bloco(1.56, 1.02, 0.034, 0.085, alu, 7); cp.position.set(0, 0.52, -0.004); tampa.add(cp); const bz = o3Bloco(1.52, 0.98, 0.006, 0.07, preto, 3); bz.position.set(0, 0.52, 0.0145); tampa.add(bz);
+    const tx = o3Textura((x, w, h) => { const q = x.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#0A1580'); q.addColorStop(1, '#2F55FF'); x.fillStyle = q; x.fillRect(0, 0, w, h); const rr = (X, Y, L, A, r, c) => { x.fillStyle = c; x.beginPath(); x.roundRect ? x.roundRect(X, Y, L, A, r) : x.rect(X, Y, L, A); x.fill(); }, d = window.Cifrao && Cifrao.contorno.d; if (d) { x.save(); x.translate(50, 40); x.scale(0.085, 0.085); x.translate(-70, -70); x.fillStyle = '#fff'; x.fill(new Path2D(d)); x.restore(); } x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = '700 44px Arial, sans-serif'; x.fillText('Seu curso', 140, 78); rr(50, 145, 760, 440, 34, 'rgba(255,255,255,.14)'); x.fillStyle = '#fff'; x.beginPath(); x.arc(430, 350, 98, 0, 7); x.fill(); x.fillStyle = '#1C3CF0'; x.beginPath(); x.moveTo(402, 298); x.lineTo(402, 402); x.lineTo(490, 350); x.closePath(); x.lineJoin = 'round'; x.lineWidth = 16; x.strokeStyle = '#1C3CF0'; x.stroke(); x.fill(); rr(100, 530, 660, 16, 8, 'rgba(255,255,255,.3)'); rr(100, 530, 560, 16, 8, '#fff'); [0, 1, 2, 3].forEach((i) => { const Y = 145 + i * 114; rr(850, Y, 380, 98, 26, 'rgba(255,255,255,.14)'); x.fillStyle = '#22C872'; x.beginPath(); x.arc(902, Y + 49, 27, 0, 7); x.fill(); x.strokeStyle = '#fff'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(889, Y + 50); x.lineTo(899, Y + 60); x.lineTo(917, Y + 38); x.stroke(); rr(952, Y + 28, 200 - i * 22, 15, 7, 'rgba(255,255,255,.95)'); rr(952, Y + 56, 240 - i * 14, 12, 6, 'rgba(255,255,255,.45)'); }); rr(50, 640, 1180, 122, 34, '#fff'); x.fillStyle = '#0B1A8F'; x.font = '800 50px Arial, sans-serif'; x.fillText('Curso concluído', 98, 702); x.textAlign = 'right'; x.fillStyle = '#12A35C'; x.fillText('100%', 1180, 702); }, 1280, 806); tx.anisotropy = 8;
+    const sg = new T.ShapeGeometry(o3RR(1.46, 0.92, 0.045), 12), uv = sg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 1.46 + 0.5, uv.getY(i) / 0.92 + 0.5); const tm = new T.MeshPhysicalMaterial({ color: 0x05070C, emissive: 0xFFFFFF, emissiveMap: tx, emissiveIntensity: 1, roughness: 0.18, clearcoat: 0.6, envMapIntensity: 0.5 }), tl = new T.Mesh(sg, tm); tl.position.set(0, 0.52, 0.0185); tampa.add(tl); o3Selo(tampa, 0.3, M.branco, [0, 0.53, -0.0215], [0, Math.PI, 0]).scale.z = 0.1; tampa.rotation.x = -0.24; o3Pose(tampa);
+    const cap = o3Capelo(M); cap.scale.setScalar(0.72); cap.position.set(0.66, 1.01, -0.735); cap.rotation.set(0.16, -0.35, -0.24); g.add(o3Pose(cap));
+    const di = new T.Group(); [0.086, 0.066].forEach((r, i) => di.add(new T.Mesh(o3Torno([[r - 0.012, -0.36 + i * 0.004], [r, -0.363 + i * 0.004], [r, 0.363 - i * 0.004], [r - 0.012, 0.36 - i * 0.004]], 64, M.papel, null, true).geometry, Object.assign(M.papel.clone(), { side: T.DoubleSide })))); const ft = o3Torno([[0.087, -0.036], [0.093, -0.034], [0.094, 0.034], [0.087, 0.036]], 64, M.coral); di.add(ft); const lc = o3Laco(M.coral); lc.scale.setScalar(0.25); lc.position.set(0, 0.0, 0.105); lc.rotation.z = H; di.add(lc); const se = o3Tambor(0.052, 0.024, 0.008, M.ouroF, 48); se.rotation.x = H; se.position.set(0, 0, 0.13); di.add(se); o3Selo(di, 0.066, M.marinho, [0, 0, 0.1405], [0, 0, H]); const dg = new T.Group(); dg.add(di); di.rotation.set(0, 0, H); dg.position.set(0.5, 0.125, 0.66); dg.rotation.set(-0.45, -0.42, 0); g.add(o3Pose(dg)); o3Pose(di);
+    g.rotation.set(0.3, -0.42, 0); g.userData.dur = 2.5;
+    g.userData.entra = (e, t) => { const q = o3Mola(o3Faixa(e, 0, 0.25)); g.scale.setScalar(Math.max(0.001, q)); const a = o3Faixa(e, 0.12, 0.5); o3Repouso(tampa); tampa.rotation.x += (1 - o3Mola(a)) * (H + 0.23); tm.emissiveIntensity = o3Faixa(e, 0.36, 0.6); const c = o3Faixa(e, 0.42, 1), s = 1 - o3Saida(c); o3Repouso(cap); cap.visible = c > 0; cap.position.y += Math.sin(c * Math.PI) * 1.15 - (1 - Math.min(1, c * 2.4)) * 0.9; cap.position.x -= (1 - c) * 0.6; cap.position.z += (1 - c) * 0.5; cap.rotation.y += s * 9; cap.rotation.x += Math.sin(c * Math.PI) * 0.9; cap.scale.multiplyScalar(Math.max(0.001, Math.min(1, c * 4))); if (cap.userData.pd) { o3Repouso(cap.userData.pd); cap.userData.pd.rotation.z += Math.sin(c * 14) * (1 - c) * 0.8 + Math.sin(t * 1.6) * 0.07 * e; } const d = o3Faixa(e, 0.4, 0.8), z = 1 - o3Saida(d); o3Repouso(dg); dg.visible = d > 0; dg.position.x += z * 1.6; o3Repouso(di); di.rotation.x -= z * 9; };
     return g;
   },
   // carrinho de bebê: cesto e capota azul-bebê com frisos, armação cromada inteira (eixos, arcos sob o cesto, montantes até a borda e alça), rodas de trás maiores; chega rodando, balança e a capota abre
@@ -884,10 +884,10 @@ const O3_OBJ = {
     // capota do lado da alça (+x), sobre a cabeça do bebê
     const capota = new T.Group(); cesto.add(capota); const cp = new T.Mesh(new T.SphereGeometry(0.52, 40, 16, Math.PI / 2, Math.PI, 0, Math.PI / 2), capM); cp.scale.set(1.08, 0.95, 0.8); capota.add(cp);
     const fr = o3Arco(0.52, 0.03, Math.PI, creme, 48); fr.rotation.y = Math.PI / 2; cp.add(fr); // friso na beira da capota
-    o3Pose(capota); cesto.position.y = 0.78;
+    [1, -1].forEach((d) => o3Crava(capota, 0.24, creme, [0.3, 0.22, d * 2], [0.24, 0.16, 0])); o3Pose(capota); cesto.position.y = 0.78;
     // rodas (as de trás, do lado da alça, maiores) e eixos de lado a lado
     const W = [[0.44, 1.0], [-0.42, 0.8]]; const rodas = [];
-    W.forEach(([x, s]) => { [1, -1].forEach((d) => { const r = o3Roda(M, s, M.azul); r.position.set(x, 0.23 * s, d * 0.47); r.rotation.x = (d * Math.PI) / 2; car.add(r); rodas.push([r, d, 0.23 * s]); });
+    W.forEach(([x, s]) => { [1, -1].forEach((d) => { const r = o3Roda(M, s, M.azul); r.scale.y *= 0.55; r.position.set(x, 0.23 * s, d * 0.47); r.rotation.x = (d * Math.PI) / 2; car.add(r); rodas.push([r, d, 0.23 * s]); });
       o3Vara(car, [x, 0.23 * s, -0.47], [x, 0.23 * s, 0.47], 0.016, M.cromo); });
     // armação de cada lado: arco sob o cesto (encosta no fundo), escoras, montantes dos eixos até a borda e a alça
     [1, -1].forEach((d) => { const z = d * 0.35;
@@ -902,90 +902,94 @@ const O3_OBJ = {
       o3Repouso(capota); capota.rotation.z -= (1 - o3Mola(o3Faixa(e, 0.5, 0.85))) * 1.2; };
     return g;
   },
-  // cofre de aço azul-marinho com porta redonda, parafusos dourados (instanciados), volante de três raios, segredo e moedas ao lado; cai pesado, o volante gira e as moedas pulam
+  // cofre entreaberto: caixa de aço azul, porta com volante, disco de segredo e o Cifrão, barras de ouro e moedas na prateleira; o volante gira, a porta se escancara, o ouro brilha e ela volta a encostar
   'reserva-cofre'(M) {
-    const T = THREE; const g = new T.Group(); const cf = new T.Group(); g.add(o3Pose(cf)); const aco = o3Cor(0x2C3E66, { metalness: 0.45, roughness: 0.32, clearcoat: 0.9 }); const porta = o3Cor(0xD6DCE4, { metalness: 0.8, roughness: 0.22, clearcoat: 0.6 });
-    const peca = (m, x, y, z, pai = cf) => { m.position.set(x, y, z); pai.add(m); return m; };
-    peca(o3Bloco(1.1, 1.08, 0.9, 0.11, aco), 0, 0.62, 0); [[-0.42, -0.32], [0.42, -0.32], [-0.42, 0.32], [0.42, 0.32]].forEach(([x, z]) => peca(o3Tambor(0.07, 0.08, 0.02, M.grafite, 20), x, 0.04, z));
-    const pt = peca(o3Tambor(0.38, 0.08, 0.03, porta), -0.05, 0.62, 0.46); pt.rotation.x = Math.PI / 2; const aro = peca(new T.Mesh(new T.TorusGeometry(0.4, 0.025, 12, 64), M.grafite), -0.05, 0.62, 0.46);
-    const pf = new T.InstancedMesh(new T.SphereGeometry(0.022, 12, 8), M.ouro, 12); const mx = new T.Matrix4(); for (let i = 0; i < 12; i++) { const a = (i / 12) * Math.PI * 2; mx.makeTranslation(-0.05 + Math.cos(a) * 0.32, 0.62 + Math.sin(a) * 0.32, 0.5); pf.setMatrixAt(i, mx); } cf.add(pf);
-    [0.8, 0.44].forEach((y) => { const d = peca(new T.Mesh(new T.CylinderGeometry(0.035, 0.035, 0.12, 16), M.cromo), -0.45, y, 0.47); d.rotation.x = 0; }); // dobradiças
-    const vol = new T.Group(); peca(vol, -0.05, 0.62, 0.53); vol.add(new T.Mesh(new T.CylinderGeometry(0.06, 0.06, 0.06, 24), M.ouro)); vol.children[0].rotation.x = Math.PI / 2;
-    for (let i = 0; i < 3; i++) { const a = (i / 3) * Math.PI * 2 + Math.PI / 2; const r = new T.Mesh(new T.CylinderGeometry(0.018, 0.018, 0.24, 10), M.ouro); r.position.set(Math.cos(a) * 0.12, Math.sin(a) * 0.12, 0.02); r.rotation.z = a - Math.PI / 2; vol.add(r);
-      const p = new T.Mesh(new T.SphereGeometry(0.04, 16, 12), M.ouro); p.position.set(Math.cos(a) * 0.25, Math.sin(a) * 0.25, 0.02); vol.add(p); } o3Pose(vol);
-    const seg = new T.Group(); peca(seg, 0.4, 0.86, 0.46); const sd = o3Tambor(0.07, 0.04, 0.015, M.cromo, 32); sd.rotation.x = Math.PI / 2; seg.add(sd); const mk = o3Bloco(0.012, 0.04, 0.012, 0.004, M.grafite); mk.position.set(0, 0.045, 0.02); seg.add(mk); o3Pose(seg);
-    const kit = o3MoedaKit(M); kit.pilha = true; const moedas = [0, 1, 2].map((i) => { const m = o3Moeda(M, kit); m.scale.setScalar(0.5); m.position.set(0.78, 0.04 + i * 0.076, 0.35); m.rotation.y = i; g.add(o3Pose(m)); return m; });
-    const solta = o3Moeda(M, kit, true); solta.scale.setScalar(0.5); solta.position.set(0.68, 0.22, 0.62); solta.rotation.set(1.2, 0, 0.3); g.add(o3Pose(solta)); kit.pilha = false; moedas.push(solta);
-    g.rotation.set(0.2, -0.5, 0); g.userData.dur = 2.0;
-    g.userData.entra = (e, t) => {
-      const f = o3Faixa(e, 0, 0.4); o3Repouso(cf); cf.position.y += (1 - o3Quique(f)) * 2.6; const s = 1 - 0.12 * Math.sin(o3Faixa(f, 0.7, 1) * Math.PI); cf.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); cf.visible = f > 0;
-      o3Repouso(vol); vol.rotation.z += (1 - o3Saida(o3Faixa(e, 0.4, 0.85))) * Math.PI * 2; o3Repouso(seg); seg.rotation.z -= (1 - o3Saida(o3Faixa(e, 0.45, 0.9))) * Math.PI * 2 + Math.sin(t * 0.7) * 0.2 * e;
-      moedas.forEach((m, i) => { const k = o3Faixa(e, 0.55 + i * 0.08, 0.8 + i * 0.08); o3Repouso(m); m.position.y += (1 - o3Quique(k)) * 1.2; m.visible = k > 0; });
-    };
+    const T = THREE, H = Math.PI / 2, g = new T.Group(), cf = new T.Group(); g.add(o3Pose(cf)); const azul = o3Cor(0x152690, { metalness: 0.3, roughness: 0.36, clearcoat: 0.8, clearcoatRoughness: 0.1 }), claro = o3Cor(0x2540CE, { metalness: 0.3, roughness: 0.3, clearcoat: 0.8 }), dentro = o3Cor(0x0E164E, { roughness: 0.6, clearcoat: 0.2 }), aco = o3Cor(0xCFD6E0, { metalness: 0.65, roughness: 0.24, clearcoat: 0.6 });
+    { const b = 0.04, s = o3RR(1.24 - 2 * b, 1.24 - 2 * b, 0.1), h = o3RR(0.98 + 2 * b, 0.98 + 2 * b, 0.09).getPoints(10); s.holes.push(new T.Path(h.reverse())); const q = new T.ExtrudeGeometry(s, { depth: 0.98 - 2 * b, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 7, curveSegments: 12 }); q.center(); cf.add(new T.Mesh(q, azul)); const f = o3Bloco(1.1, 1.1, 0.05, 0.06, dentro, 4); f.position.z = -0.4; cf.add(f); const ft = o3Bloco(1.16, 1.16, 0.06, 0.08, azul, 5); ft.position.z = -0.455; cf.add(ft); [[0, -0.468, 0.96, 0.02], [0, 0.468, 0.96, 0.02]].forEach(([x, y, w, h2]) => { const p = o3Bloco(w, h2, 0.8, 0.006, dentro, 2); p.position.set(x, y, 0); cf.add(p); }); [-0.468, 0.468].forEach((x) => { const p = o3Bloco(0.02, 0.96, 0.8, 0.006, dentro, 2); p.position.set(x, 0, 0); cf.add(p); }); const pr = o3Bloco(0.94, 0.03, 0.72, 0.012, aco, 4); pr.position.set(0, 0.06, 0); cf.add(pr); }
+    [[-0.46, 0.32], [0.46, 0.32], [-0.46, -0.32], [0.46, -0.32]].forEach(([x, z]) => { const p = o3Torno([[0.07, -0.1], [0.085, -0.09], [0.08, -0.03], [0.055, 0.0], [0, 0]], 48, M.grafite); p.position.set(x, -0.6, z); cf.add(p); }); { const b = new T.Shape(); b.moveTo(-0.1, 0); b.lineTo(0.1, 0); b.lineTo(0.072, 0.085); b.lineTo(-0.072, 0.085); b.closePath(); const q = new T.ExtrudeGeometry(b, { depth: 0.36, bevelEnabled: true, bevelThickness: 0.016, bevelSize: 0.014, bevelSegments: 6 }).translate(0, 0.014, -0.18), L = []; [[3, 0], [2, 1], [1, 2]].forEach(([n, l]) => { for (let i = 0; i < n; i++) L.push([-0.02 + (i - (n - 1) / 2) * 0.238 - 0.03, -0.455 + l * 0.114, 0.13, 0, 0, 0]); }); o3Varios(cf, q, M.ouroF, L); o3Selo(cf, 0.075, M.branco, [-0.05, -0.17, 0.328]); }
+    const kit = o3MoedaKit(M); kit.pilha = true; [[-0.3, 4], [-0.05, 6], [0.2, 3]].forEach(([x, n], k) => { for (let i = 0; i < n; i++) { const m = o3Moeda(M, kit); m.scale.setScalar(0.24); m.position.set(x + Math.sin(i * 2.3 + k) * 0.006, 0.094 + i * 0.0365, 0.12 + (k % 2) * 0.06); m.rotation.y = i * 1.3; cf.add(m); } }); kit.pilha = false;
+    // porta: dobradiça na direita, moldura, volante de cinco raios, disco do segredo e os pinos da tranca
+    const pt = new T.Group(); pt.position.set(0.5, 0, 0.5); cf.add(pt); const po = new T.Group(); po.position.set(-0.485, 0, 0.055); pt.add(po); po.add(o3Bloco(0.97, 0.97, 0.13, 0.07, claro, 8)); const mold = o3RR(0.8, 0.8, 0.07); mold.holes.push(new T.Path(o3RR(0.735, 0.735, 0.05).getPoints(8).reverse())); const mm = new T.Mesh(new T.ExtrudeGeometry(mold, { depth: 0.012, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.006, bevelSegments: 4, curveSegments: 10 }), aco); mm.position.z = 0.064; po.add(mm); const tras = o3Bloco(0.84, 0.84, 0.04, 0.05, dentro, 5); tras.position.z = -0.075; po.add(tras); o3Selo(po, 0.42, claro, [0, 0, -0.096], [0, Math.PI, 0]);
+    const vol = new T.Group(); vol.position.set(0.02, -0.1, 0.075); po.add(vol); const bc = o3Torno([[0.105, 0], [0.1, 0.02], [0.05, 0.034], [0.042, 0.08], [0.05, 0.1], [0.05, 0.13], [0.03, 0.142], [0, 0.143]], 64, aco); bc.rotation.x = H; vol.add(bc); const rg = new T.Group(); rg.position.z = 0.115; vol.add(rg); rg.add(new T.Mesh(new T.TorusGeometry(0.195, 0.022, 18, 80), aco)); for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + H; rg.add(o3Haste([[0.03, 0], [0.12, 0], [0.235, 0]].map(([r]) => new T.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0)), [0.02, 0.015, 0.018], aco)); const e = new T.Mesh(new T.SphereGeometry(0.031, 28, 20), M.ouroF); e.position.set(Math.cos(a) * 0.255, Math.sin(a) * 0.255, 0); rg.add(e); }
+    const dk = new T.Group(); dk.position.set(0.24, 0.275, 0.07); po.add(dk); const d1 = o3Tambor(0.082, 0.03, 0.01, M.grafite, 64); d1.rotation.x = H; dk.add(d1); const d2 = o3Torno([[0.052, 0], [0.05, 0.05], [0.04, 0.056], [0, 0.056]], 72, aco, (a, u) => 1 + 0.03 * Math.cos(a * 24) * (u < 0.7 ? 1 : 0)); d2.rotation.x = H; dk.add(d2); o3Varios(dk, o3Bloco(0.004, 0.014, 0.003, 0.001, M.branco, 1).geometry, M.branco, Array.from({ length: 24 }, (_, i) => { const a = i / 24 * Math.PI * 2; return [Math.sin(a) * 0.068, Math.cos(a) * 0.068, 0.016, 0, 0, -a, i % 6 ? 1 : 1.6]; })); const sl = o3Tambor(0.1, 0.03, 0.01, M.ouroF, 64); sl.rotation.x = H; sl.position.set(-0.22, 0.27, 0.072); po.add(sl); o3Selo(po, 0.135, M.marinho, [-0.22, 0.27, 0.086]);
+    [-0.28, 0, 0.28].forEach((y) => { const p = o3Tambor(0.034, 0.12, 0.01, aco, 36); p.rotation.z = H; p.position.set(-0.51, y, -0.01); po.add(p); }); [-0.3, 0.3].forEach((y) => { const d = o3Tambor(0.042, 0.2, 0.014, aco, 40); d.position.set(0.03, y, 0.035); pt.add(d); }); pt.rotation.y = 0.88; o3Pose(pt); o3Selo(cf, 0.5, claro, [0, 0, -0.482], [0, Math.PI, 0]);
+    const mds = [[-0.62, -0.66, 0.62, 0, 0], [-0.605, -0.605, 0.63, 0, 0], [-0.62, -0.55, 0.615, 0, 0]].map(([x, y, z]) => { const m = o3Moeda(M, kit); m.scale.setScalar(0.38); m.position.set(x, y, z); g.add(o3Pose(m)); return m; }); { const m = o3Moeda(M, kit, true); m.scale.setScalar(0.38); m.position.set(-0.36, -0.515, 0.74); m.rotation.set(1.25, 0, 0.35); g.add(o3Pose(m)); mds.push(m); } const bs = o3Brilhos(g, o3BrilhoMat(), [[-0.32, 0.22, 0.62, 0.3], [-0.12, -0.14, 0.62, 0.36], [-0.36, -0.3, 0.95, 0.2]]);
+    g.rotation.set(0.16, 0.2, 0); g.userData.dur = 2.7;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.3), s = 1 - 0.12 * Math.sin(o3Faixa(f, 0.7, 1) * Math.PI); o3Repouso(cf); cf.position.y += (1 - o3Quique(f)) * 2.4; cf.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s)); cf.visible = f > 0; const v = o3Faixa(e, 0.24, 0.52); rg.rotation.z = (1 - o3Saida(v)) * Math.PI * 3 + Math.sin(t * 0.6) * 0.12 * e; dk.children[1].rotation.y = (1 - o3Saida(o3Faixa(e, 0.2, 0.45))) * -8; const a = o3Faixa(e, 0.46, 0.74), b = o3Faixa(e, 0.74, 1); o3Repouso(pt); pt.rotation.y = a < 1 ? o3Saida(a) * 1.8 : 1.8 - (1.8 - 0.88) * o3Saida(b); mds.forEach((m, i) => { const k = o3Faixa(e, 0.55 + i * 0.07, 0.8 + i * 0.065); o3Repouso(m); m.visible = k > 0; m.position.y += (1 - o3Quique(k)) * 0.9; m.position.x += (1 - o3Saida(k)) * 0.35; m.position.z -= (1 - o3Saida(k)) * 0.1; }); o3Cintila(bs, e, t, 0.62); };
     return g;
   },
-  // cofrinho porquinho rosa brilhante: focinho, narinas, olhos com reflexo, orelhas, perninhas, rabinho em espiral e a moeda entrando na fenda; o porquinho salta e a moeda cai
+  // cofrinho de plástico macio: cabeça grande, focinho redondo e chato, pele pêssego com as bochechas coradas, orelhas de miolo rosado, cascos de duas pontas e o Cifrão em relevo no flanco; a moeda cai pela fenda e ele balança
   'reserva-porquinho'(M) {
-    const T = THREE; const g = new T.Group(); const pq = new T.Group(); g.add(o3Pose(pq)); const rosa = o3Cor(0xF7A2BA, { roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.06 }); const rosaEsc = o3Cor(0xE57C9A, { roughness: 0.35 });
-    const S = new T.SphereGeometry(1, 48, 32); const b = (mat, x, y, z, sx, sy = sx, sz = sx, geo = S) => { const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); pq.add(m); return m; };
-    b(rosa, 0, 0.58, 0, 0.62, 0.52, 0.5); // corpo
-    const foc = b(rosa, 0.6, 0.6, 0, 1, 1, 1, new T.CylinderGeometry(0.16, 0.17, 0.12, 40)); foc.rotation.z = Math.PI / 2;
-    [-1, 1].forEach((d) => { b(rosaEsc, 0.665, 0.6, d * 0.06, 0.02, 0.05, 0.03); b(M.olho, 0.46, 0.8, d * 0.2, 0.05, 0.06, 0.05); b(M.brilho, 0.5, 0.82, d * 0.2 + 0.015, 0.014); b(M.bochecha, 0.47, 0.62, d * 0.3, 0.07, 0.045, 0.05);
-      const or = b(rosa, 0.25, 1.02, d * 0.24, 1, 1, 1, new T.ConeGeometry(0.11, 0.2, 24)); or.rotation.set(d * -0.4, 0, -0.35); or.scale.set(1, 1, 0.55);
-      [0.3, -0.3].forEach((x) => b(rosa, x, 0.12, d * 0.24, 1, 1, 1, new T.CylinderGeometry(0.085, 0.075, 0.2, 24))); });
-    const tampa = (y) => { const m = new T.Mesh(new T.CircleGeometry(0.16, 40), rosa); m.rotation.y = Math.PI / 2; m.position.set(y, 0.6, 0); pq.add(m); }; tampa(0.661);
-    const hel = []; for (let i = 0; i <= 30; i++) { const a = (i / 30) * Math.PI * 3.2; const r = 0.05 + i * 0.0006; hel.push(new T.Vector3(-0.6 - i * 0.004, 0.66 + Math.sin(a) * r, Math.cos(a) * r)); }
-    pq.add(o3Tubo(new T.CatmullRomCurve3(hel), 48, 0.014, rosaEsc, 8));
-    const fenda = o3Bloco(0.05, 0.04, 0.24, 0.018, M.nariz); fenda.position.set(-0.02, 1.085, 0); pq.add(fenda);
-    const moeda = o3Moeda(M, null, true); moeda.scale.setScalar(0.4); moeda.rotation.set(0, 0, Math.PI / 2); moeda.position.set(-0.02, 1.2, 0); g.add(o3Pose(moeda));
-    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.25, 1.45, 0.2, 0.24], [-0.4, 1.3, 0.2, 0.16]]);
-    g.rotation.set(0.15, -0.75, 0); g.userData.dur = 2.0;
+    const T = THREE; const g = new T.Group(); const pq = new T.Group(); g.add(o3Pose(pq)); const S = new T.SphereGeometry(1, 44, 30);
+    const plast = { roughness: 0.42, clearcoat: 0.45, clearcoatRoughness: 0.28 }, pele = o3Cor(0xF09A7E, plast), miolo = o3Cor(0xDD6F78, { roughness: 0.5, clearcoat: 0.3 }), casco = o3Cor(0x4B2B30, { roughness: 0.3, clearcoat: 0.8 });
+    const rolo = (x, y, z, c, h, R, r) => { const a = Math.abs(x - c) - h, b = Math.hypot(y, z) - R; return Math.hypot(Math.max(a, 0), Math.max(b, 0)) + Math.min(Math.max(a, b), 0) - r; };
+    const forma = (x, y, z) => { const w = Math.abs(z); let d = o3Ovo(x + 0.26, y - 0.02, z, 0.62, 0.52, 0.53);
+      d = o3Une(d, o3Pino(x, y, w, [0.08, -0.3, 0.25], [0.15, -0.58, 0.29], 0.115), 0.12); d = o3Une(d, o3Pino(x, y, w, [-0.55, -0.3, 0.25], [-0.62, -0.58, 0.29], 0.12), 0.12);
+      let k = o3Ovo(x - 0.36, y - 0.1, z, 0.4, 0.42, 0.45); k = o3Une(k, o3Ovo(x - 0.44, y + 0.06, w - 0.17, 0.26, 0.24, 0.24), 0.14); k = o3Une(k, rolo(x, y - 0.0, z, 0.74, 0.1, 0.215, 0.045), 0.1); return o3Une(d, k, 0.045); };
+    const corpo = o3Molda(forma, 1.2, 160, 116, pele); corpo.position.y = 0.7;
+    // o corado nasce na própria pele: bochechas, base das orelhas e barriga, misturados ponto a ponto
+    { const P = corpo.geometry.attributes.position, c = [], a = new T.Color(0xF09A7E).convertSRGBToLinear(), b = new T.Color(0xE0606E).convertSRGBToLinear(), m = new T.Color(); const bola = (x, y, z, X, Y, Z, r) => Math.exp(-((x - X) ** 2 + (y - Y) ** 2 + (z - Z) ** 2) / (r * r));
+      for (let i = 0; i < P.count; i++) { const x = P.getX(i), y = P.getY(i), z = Math.abs(P.getZ(i)); m.copy(a).lerp(b, Math.min(0.85, 0.95 * bola(x, y, z, 0.46, 0.06, 0.44, 0.17) + 0.35 * bola(x, y, z, 0.2, 0.46, 0.27, 0.13) + 0.25 * Math.max(0, -y - 0.42))); c.push(m.r, m.g, m.b); }
+      corpo.geometry.setAttribute('color', new T.Float32BufferAttribute(c, 3)); corpo.material = o3Cor(0xFFFFFF, { ...plast, vertexColors: true }); } pq.add(corpo);
+    const acha = (x, y, z) => { const l = Math.hypot(x, y, z), q = o3Acha(forma, 1.2, x / l, y / l, z / l); q.p.y += 0.7; return q; }, cola = (m, q, af = 0) => { m.position.copy(q.p).addScaledVector(q.n, af); m.lookAt(m.position.clone().add(q.n)); pq.add(m); return m; };
+    [-1, 1].forEach((d) => {
+      // narina: borda macia e o fundo rosado
+      const nr = new T.Group(); const el = []; for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2; el.push(new T.Vector3(Math.cos(a) * 0.036, Math.sin(a) * 0.058, 0)); } nr.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(el, true), 60, 0.014, 12, true), pele)); const fn = new T.Mesh(S, miolo); fn.scale.set(0.033, 0.055, 0.006); nr.add(fn); nr.position.set(0.886, 0.722, d * 0.083); nr.rotation.set(0, Math.PI / 2, 0); nr.children.forEach((k) => { k.rotation.z = d * 0.22; }); pq.add(nr);
+      const ol = new T.Mesh(S, M.olho); ol.scale.set(0.048, 0.064, 0.022); cola(ol, acha(0.62, 0.36, d * 0.165), 0.002); const lu = new T.Mesh(S, M.brilho); lu.scale.set(0.013, 0.015, 0.006); cola(lu, acha(0.62, 0.392, d * 0.15), 0.02);
+      pq.add(o3Tubo(new T.CatmullRomCurve3([[0.6, 0.5, 0.215], [0.6, 0.535, 0.16], [0.62, 0.515, 0.1]].map(([x, y, z]) => { const q = acha(x, y, d * z); return q.p.addScaledVector(q.n, 0.006); })), 24, 0.012, casco, 12));
+      // orelha grossa em concha
+      const pet = (k, mt, e) => { const o = o3Torno([[0, -0.12], [0.105, -0.08], [0.128, 0], [0.112, 0.09], [0.07, 0.165], [0.03, 0.2], [0, 0.208]].map(([r, y]) => [r * k, y * k]), 56, mt); o.scale.x = e; return o; };
+      const or = new T.Group(); or.add(pet(1, pele, 0.46)); const dn = pet(0.6, miolo, 0.32); dn.position.set(0.041, 0.012, 0); or.add(dn); or.position.set(0.27, 1.16, d * 0.27); or.rotation.set(d * 0.55, -d * 0.35, -0.16); pq.add(o3Pose(or));
+      // cascos de duas pontas
+      [[0.15, 0.29], [-0.62, 0.29]].forEach(([x, z]) => [-1, 1].forEach((s) => { const c = new T.Mesh(S, casco); c.scale.set(0.082, 0.062, 0.05); c.position.set(x + 0.055, 0.045, d * z + s * 0.05); c.rotation.set(0, -s * 0.16, -0.16); pq.add(c); }));
+      const mc = o3Marca(0.3, pele); cola(mc, acha(-0.34, 0.04, d * 0.5), -0.012); }); // o Cifrão em relevo no flanco
+    const bc = [-0.17, -0.1, 0, 0.1, 0.17].map((z) => { const q = acha(0.62, -0.31 - 0.05 * (1 - (z / 0.17) ** 2), z); return q.p.addScaledVector(q.n, 0.001); }); pq.add(o3Tubo(new T.CatmullRomCurve3(bc), 30, 0.011, miolo, 12)); // sorriso
+    const hel = []; for (let i = 0; i <= 44; i++) { const u = i / 44, a = u * Math.PI * 3.4, r = 0.06 * Math.min(1, u * 4) * (1 - u * 0.25); hel.push(new T.Vector3(-0.86 - u * 0.16, 0.82 + Math.sin(a) * r + u * 0.05, (Math.cos(a) - 1) * r)); } pq.add(o3Tubo(new T.CatmullRomCurve3(hel), 90, 0.024, pele, 14));
+    // a fenda acompanha a curva das costas, no sentido do corpo; a moeda entra de pé, de face para quem olha
+    const X = -0.3, topo = (x, z) => acha(x, 0.54, z).p, L = 0.205, W = 0.044, bd = [], fd = [];
+    for (let i = 0; i < 10; i++) bd.push(topo(X - L + i / 9 * 2 * L, W)); for (let i = 1; i < 6; i++) { const a = Math.PI / 2 - i / 6 * Math.PI; bd.push(topo(X + L + Math.cos(a) * W, Math.sin(a) * W)); } for (let i = 0; i < 10; i++) bd.push(topo(X + L - i / 9 * 2 * L, -W)); for (let i = 1; i < 6; i++) { const a = -Math.PI / 2 - i / 6 * Math.PI; bd.push(topo(X - L + Math.cos(a) * W, Math.sin(a) * W)); }
+    pq.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(bd, true), 120, 0.014, 12, true), pele)); for (let i = 0; i < 12; i++) fd.push(topo(X - L - W * 0.8 + i / 11 * 2 * (L + W * 0.8), 0).toArray()); pq.add(o3Fita(fd, [W * 2, W * 2], 0.008, [0, 0, 1], casco, 40));
+    const moeda = o3Moeda(M, null, true); moeda.scale.set(0.5, 0.42, 0.5); moeda.rotation.set(Math.PI / 2, 0, 0); moeda.position.set(X, 1.325, 0); g.add(o3Pose(moeda));
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[-0.08, 1.52, 0.2, 0.24], [-0.64, 1.42, 0.2, 0.15]]);
+    g.rotation.set(0.16, -0.82, 0); g.userData.dur = 2.0;
     g.userData.entra = (e, t) => {
       const f = o3Faixa(e, 0, 0.45); o3Repouso(pq); pq.scale.setScalar(Math.max(0.001, o3Mola(f))); pq.rotation.y += (1 - o3Saida(f)) * 1.5;
-      const c = o3Faixa(e, 0.45, 0.8); o3Repouso(moeda); moeda.position.y += (1 - c * c) * 1.6; moeda.rotation.x += (1 - c) * Math.PI * 2; moeda.visible = c > 0;
-      const q = o3Faixa(e, 0.8, 1); const s = 1 - 0.07 * Math.sin(q * Math.PI); pq.scale.y *= s; pq.scale.x /= Math.sqrt(s); pq.scale.z /= Math.sqrt(s); pq.rotation.z += Math.sin(t * 1.2) * 0.03 * e;
+      const c = o3Faixa(e, 0.45, 0.8); o3Repouso(moeda); moeda.position.y += (1 - c * c) * 1.5; moeda.rotation.z += (1 - o3Saida(c)) * Math.PI; moeda.visible = c > 0;
+      const q = o3Faixa(e, 0.8, 1); const s = 1 - 0.07 * Math.sin(q * Math.PI); pq.scale.y *= s; pq.scale.x /= Math.sqrt(s); pq.scale.z /= Math.sqrt(s); pq.rotation.z += Math.sin(t * 1.2) * 0.008 * e;
       o3Cintila(bs, e, t, 0.78);
     };
     return g;
   },
-  // gráfico de barras subindo: base clara, quatro barras verdes em degradê e uma seta dourada em zigue-zague para cima; as barras crescem uma a uma e a seta se desenha
+  // gráfico: colunas de topo redondo que sobem do azul ao verde, seta de ouro numa linha só e a moeda do Cifrão na ponta; as colunas crescem em onda e a seta percorre o caminho
   'independencia-grafico'(M) {
-    const T = THREE; const g = new T.Group(); const base = o3Bloco(1.7, 0.08, 0.8, 0.04, M.branco); base.position.y = -0.04; g.add(base);
-    const barras = [[0.34, 0xA6E8BE], [0.6, 0x62D18F], [0.9, 0x2DB86A], [1.24, 0x139251]].map(([h, cor], i) => { const p = new T.Group(); p.position.set(-0.6 + i * 0.4, 0, -0.08); const b = o3Bloco(0.28, h, 0.36, 0.05, o3Cor(cor, { roughness: 0.32, clearcoat: 1 })); b.position.y = h / 2; p.add(b); g.add(o3Pose(p)); return p; });
-    const ouro = M.ouro; const ptos = [[-0.82, 0.42], [-0.36, 0.78], [-0.06, 0.6], [0.6, 1.4]].map(([x, y]) => new T.Vector3(x, y, 0.28)); const segs = [];
-    for (let i = 0; i < 3; i++) { const a = ptos[i], b = ptos[i + 1]; const d = b.clone().sub(a); const L = d.length() - (i === 2 ? 0.12 : 0); const p = new T.Group(); p.position.copy(a); p.rotation.z = Math.atan2(d.y, d.x);
-      const s = new T.Mesh(new T.CylinderGeometry(0.055, 0.055, L, 20), ouro); s.rotation.z = -Math.PI / 2; s.position.x = L / 2; p.add(s); const j = new T.Mesh(new T.SphereGeometry(0.055, 20, 14), ouro); p.add(j); g.add(o3Pose(p)); segs.push(p); }
-    const pon = new T.Mesh(new T.ConeGeometry(0.14, 0.26, 32), ouro); const d = ptos[3].clone().sub(ptos[2]); pon.position.copy(ptos[3]).addScaledVector(d.normalize(), -0.02); pon.rotation.z = Math.atan2(d.y, d.x) - Math.PI / 2; g.add(o3Pose(pon));
-    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.78, 1.6, 0.35, 0.3], [-0.9, 0.62, 0.35, 0.16]]);
-    g.rotation.set(0.25, -0.38, 0); g.userData.dur = 2.0;
-    g.userData.entra = (e, t) => {
-      barras.forEach((p, i) => { const f = o3Faixa(e, i * 0.1, i * 0.1 + 0.35); o3Repouso(p); p.scale.y = Math.max(0.001, o3Mola(f)); p.visible = f > 0; });
-      segs.forEach((p, i) => { const f = o3Saida(o3Faixa(e, 0.45 + i * 0.12, 0.6 + i * 0.12)); o3Repouso(p); p.scale.x = Math.max(0.001, f); p.visible = f > 0; });
-      const k = o3Faixa(e, 0.8, 1); o3Repouso(pon); pon.scale.setScalar(Math.max(0.001, o3Mola(k))); pon.visible = k > 0; pon.position.y += Math.sin(t * 1.6) * 0.02 * e; o3Cintila(bs, e, t, 0.85);
-    };
+    const T = THREE, g = new T.Group(), base = o3Bloco(1.86, 0.1, 0.78, 0.045, M.branco, 7); base.position.y = -0.05; g.add(base); const cs = [[0.3, 0x8FB0FF], [0.52, 0x5C86FF], [0.76, 0x1C3CF0], [1.02, 0x12A06A], [1.3, 0x17B868]];
+    const barras = cs.map(([h, c], i) => { const p = new T.Group(), b = o3Bloco(0.27, h, 0.34, 0.075, o3Cor(c, { roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.04 }), 10); b.position.y = h / 2 - 0.02; p.position.set(-0.7 + i * 0.35, 0, -0.1); p.add(b); if (i === 4) [1, -1].forEach((d) => o3Selo(p, 0.2, M.branco, [0, h - 0.24, d * 0.169], d < 0 ? [0, Math.PI, 0] : null)); g.add(o3Pose(p)); return p; });
+    const V = (x, y) => new T.Vector3(x, y, 0.27), cv = new T.CatmullRomCurve3([V(-0.86, 0.36), V(-0.62, 0.52), V(-0.38, 0.72), V(-0.24, 0.72), V(-0.1, 0.64), V(0.02, 0.64), V(0.24, 0.9), V(0.5, 1.22), V(0.66, 1.42)], false, 'centripetal'), S = 150, R = 22, pl = new T.TubeGeometry(cv, S, 0.047, R, false), seta = new T.Mesh(pl, M.ouroF); g.add(seta); const p0 = new T.Mesh(new T.SphereGeometry(0.047, 28, 18), M.ouroF); p0.position.copy(cv.getPoint(0)); g.add(p0);
+    const pon = new T.Group(); pon.add(o3Torno([[0.04, -0.02], [0.11, -0.03], [0.142, -0.012], [0.135, 0.02], [0.03, 0.225], [0.012, 0.245], [0, 0.247]], 56, M.ouroF)); g.add(pon); const y = new T.Vector3(0, 1, 0);
+    const kit = o3MoedaKit(M), mo = o3Moeda(M, kit, true); mo.scale.setScalar(0.52); mo.position.set(-0.42, 1.24, 0.12); mo.rotation.set(1.35, 0.1, 0.25); g.add(o3Pose(mo)); const bs = o3Brilhos(g, o3BrilhoMat(), [[0.9, 1.62, 0.35, 0.32], [-0.9, 0.75, 0.35, 0.16], [-0.2, 1.5, 0.3, 0.18]]);
+    g.rotation.set(0.22, -0.4, 0); g.userData.dur = 2.4;
+    g.userData.entra = (e, t) => { const w = Math.max(0.001, o3Mola(o3Faixa(e, 0, 0.25))); base.scale.set(w, 1, w); barras.forEach((p, i) => { const f = o3Faixa(e, 0.12 + i * 0.08, 0.46 + i * 0.08), k = Math.max(0.001, o3Mola(f)); o3Repouso(p); p.scale.set(1 / Math.sqrt(Math.max(0.4, k)), k, 1 / Math.sqrt(Math.max(0.4, k))); p.visible = f > 0; }); const u = o3Saida(o3Faixa(e, 0.45, 0.88)); pl.setDrawRange(0, Math.round(S * u) * R * 6); seta.visible = p0.visible = pon.visible = u > 0; pon.position.copy(cv.getPointAt(Math.max(0.0001, Math.min(1, Math.round(S * u) / S)))); pon.quaternion.setFromUnitVectors(y, cv.getTangentAt(Math.max(0.001, u))); pon.scale.setScalar(Math.max(0.001, 0.5 + 0.5 * o3Mola(o3Faixa(e, 0.6, 0.95))));
+      const m = o3Faixa(e, 0.6, 1); o3Repouso(mo); mo.visible = m > 0; mo.position.y += (1 - o3Quique(m)) * 1.1 + Math.sin(t * 1.4) * 0.03 * e; mo.rotation.z += (1 - o3Saida(m)) * Math.PI * 3 + Math.sin(t * 1.1) * 0.35 * e; o3Cintila(bs, e, t, 0.8); };
     return g;
   },
-  // rede listrada entre dois coqueiros numa ilhota; a ilha sobe, os coqueiros crescem e a rede chega balançando
+  // rede entre dois coqueiros: pano listrado com franja, cordas que abrem em leque, almofada com o Cifrão, coco e bola de praia; a rede desce balançando e a bola vem quicando
   'aposentadoria-rede'(M) {
-    const T = THREE; const g = new T.Group(); const { areia } = o3Ilha(M, g, 0.8);
-    const cqs = [[-0.55, 0.2], [0.55, -0.2]].map(([x, dx]) => { const c = o3Coqueiro(M, 1.15, dx); c.g.position.set(x, 0.04, -0.05); g.add(o3Pose(c.g)); return c; });
-    const lista = o3Textura((x, w, h) => { const cs = ['#F03E45', '#FFF3E0', '#1593A0', '#FFF3E0', '#F5A400', '#FFF3E0']; for (let i = 0; i < 12; i++) { x.fillStyle = cs[i % 6]; x.fillRect((i * w) / 12, 0, w / 12 + 1, h); } }, 256, 16);
-    const pano = new T.PlaneGeometry(0.84, 0.5, 24, 6); pano.rotateX(-Math.PI / 2); const pa = pano.attributes.position;
-    for (let i = 0; i < pa.count; i++) { const x = pa.getX(i), z = pa.getZ(i); const u = x / 0.42; pa.setY(i, -0.17 * (1 - u * u) + 0.7 * z * z * (1 - 0.5 * u * u)); pa.setZ(i, z * (0.55 + 0.45 * u * u)); } pano.computeVertexNormals();
-    const rede = new T.Group(); rede.position.set(0, 0.6, -0.05); g.add(rede); const balanco = new T.Group(); rede.add(balanco);
-    balanco.add(new T.Mesh(pano, new T.MeshPhysicalMaterial({ map: lista, roughness: 0.6, side: T.DoubleSide, envMapIntensity: 0.5 })));
-    [1, -1].forEach((d) => { const c = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.2, 6), M.madeira); c.rotation.z = (d * Math.PI) / 2 + d * 0.15; c.position.set(d * 0.47, 0.015, 0); balanco.add(c);
-      const nd = new T.Mesh(new T.SphereGeometry(0.025, 12, 8), M.madeira); nd.position.set(d * 0.42, 0, 0); balanco.add(nd); });
-    o3Pose(balanco);
-    const coco = new T.Group(); const cc = new T.Mesh(new T.SphereGeometry(0.1, 24, 16), M.coco); coco.add(cc); const can = new T.Mesh(new T.CylinderGeometry(0.008, 0.008, 0.2, 8), M.rosa); can.position.set(0.03, 0.11, 0); can.rotation.z = -0.3; coco.add(can);
-    const fl = new T.Mesh(new T.SphereGeometry(0.035, 12, 8), M.sol); fl.position.set(-0.06, 0.08, 0.04); coco.add(fl); coco.position.set(0.32, 0.12, 0.42); g.add(o3Pose(coco));
-    g.rotation.set(0.25, -0.2, 0); g.userData.zoom = 1.1; g.userData.dur = 2.1;
+    const T = THREE, g = new T.Group(), { mar, areia } = o3Ilha(M, g, 0.8), azul = o3Cor(0x1C3CF0, { roughness: 0.4, clearcoat: 0.5 }), corda = o3Cor(0xF3E6CE, { roughness: 0.7, clearcoat: 0.1 });
+    const cqs = [[-0.72, -0.18, 1.34], [0.72, 0.2, 1.22]].map(([x, dx, h]) => { const c = o3Coqueiro(M, h, dx); c.g.position.set(x, 0.04, -0.12); g.add(o3Pose(c.g)); return c; });
+    const L = 0.46, tx = o3Textura((x, w, h) => { const cs = ['#1C3CF0', '#FFFDF8', '#1C3CF0', '#FFFDF8', '#7FA0FF', '#FFFDF8']; for (let i = 0; i < 18; i++) { x.fillStyle = cs[i % 6]; x.fillRect((i * w) / 18, 0, w / 18 + 1, h); } x.globalAlpha = 0.05; x.fillStyle = '#0B1A8F'; for (let i = 0; i < h; i += 4) x.fillRect(0, i, w, 2); }, 512, 128);
+    const Y = (u) => -0.27 * (1 - u * u), W = (u) => 0.33 * (1 - 0.3 * u * u), N = 60, K = 22, px = [], uv = [], ix = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= K; j++) { const u = i / N * 2 - 1, v = j / K * 2 - 1, w = W(u); px.push(u * L, Y(u) + 0.13 * Math.pow(Math.abs(v), 2.2) * (1 - 0.35 * u * u), v * w * 0.8); uv.push(i / N, j / K); if (i < N && j < K) { const q = i * (K + 1) + j; ix.push(q, q + 1, q + K + 1, q + 1, q + K + 2, q + K + 1); } }
+    const pg = new T.BufferGeometry(); pg.setAttribute('position', new T.Float32BufferAttribute(px, 3)); pg.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); pg.setIndex(ix); pg.computeVertexNormals(); const bal = new T.Group(); bal.position.set(0, 0.72, -0.12); g.add(o3Pose(bal)); bal.add(new T.Mesh(pg, new T.MeshPhysicalMaterial({ map: tx, roughness: 0.72, side: T.DoubleSide, envMapIntensity: 0.5 })));
+    [-1, 1].forEach((v) => { const p = [], fr = []; for (let i = 0; i <= 30; i++) { const u = i / 30 * 2 - 1; p.push(new T.Vector3(u * L, Y(u) + 0.13 * (1 - 0.35 * u * u), v * W(u) * 0.8)); } bal.add(o3Tubo(new T.CatmullRomCurve3(p), 80, 0.009, corda, 10)); for (let i = 1; i < 44; i++) { const u = i / 44 * 2 - 1; fr.push([u * L, Y(u) + 0.13 * (1 - 0.35 * u * u) - 0.034, v * (W(u) * 0.8 + 0.006), v * 0.12, 0, 0]); } o3Varios(bal, o3Torno([[0.002, 0.03], [0.0035, 0.02], [0.005, -0.03], [0.007, -0.04], [0, -0.042]], 8, corda).geometry, corda, fr); });
+    [-1, 1].forEach((d) => { const an = new T.Vector3(d * 0.68, 0.1, 0); for (let j = 0; j <= 8; j++) { const v = j / 8 * 2 - 1; o3Vara(bal, [d * L, 0.13 * Math.pow(Math.abs(v), 2.2) * 0.65, v * W(1) * 0.8], [an.x - d * 0.09, an.y - 0.022, v * 0.012], 0.0042, corda); } o3Vara(bal, [an.x - d * 0.1, an.y - 0.025, 0], [an.x + d * 0.03, an.y, 0], 0.012, corda); }); // a amarra abraça o tronco
+    cqs.forEach((c, i) => { [0, 1, 2].forEach((k) => { const a = new T.Mesh(new T.TorusGeometry(0.066, 0.011, 12, 40), corda); a.rotation.set(Math.PI / 2, 0, 0); a.position.set((i ? 0.045 : -0.04), 0.755 + k * 0.02, 0.018); c.g.add(a); }); });
+    const al = o3Bloco(0.2, 0.11, 0.25, 0.05, M.lona, 9); al.position.set(-0.24, -0.09, 0); al.rotation.z = -0.62; bal.add(al); o3Selo(bal, 0.15, azul, [-0.21, -0.046, 0.0], [-Math.PI / 2, 0.62, 0]);
+    const co = o3Coco(M); co.position.set(0.34, 0.2, 0.44); co.scale.setScalar(1.15); g.add(o3Pose(co)); const bo = new T.Group(), R = 0.135; for (let i = 0; i < 6; i++) bo.add(new T.Mesh(new T.SphereGeometry(R, 14, 32, i * Math.PI / 3, Math.PI / 3), i % 2 ? M.branco : i === 2 ? M.sol : i ? M.coral : azul)); [1, -1].forEach((d) => { const b = o3Tambor(0.028, 0.012, 0.004, M.branco, 32); b.position.y = d * R; bo.add(b); }); bo.rotation.set(0.6, 0.4, 0.5); bo.position.set(-0.3, 0.22, 0.44); g.add(o3Pose(bo));
+    g.rotation.set(0.24, -0.3, 0); g.userData.dur = 2.6;
     g.userData.entra = (e, t) => {
-      o3Repouso(areia); areia.scale.y *= Math.max(0.001, o3Saida(o3Faixa(e, 0, 0.3)));
-      cqs.forEach((c, i) => { const p = o3Faixa(e, 0.12 + i * 0.1, 0.5 + i * 0.1); o3Repouso(c.g); c.g.scale.setScalar(Math.max(0.001, o3Mola(p))); c.g.rotation.z += Math.sin(t * 1.2 + i) * 0.025 * e;
-        c.folhas.forEach((f, j) => { o3Repouso(f); f.rotation.z += (1 - o3Saida(o3Faixa(e, 0.4, 0.8))) * 1.1 + Math.sin(t * 1.8 + j + i) * 0.04 * e; }); });
-      const r = o3Faixa(e, 0.5, 1); o3Repouso(balanco); balanco.scale.setScalar(Math.max(0.001, o3Saida(o3Faixa(e, 0.5, 0.65)))); balanco.rotation.x += Math.sin(r * Math.PI * 3) * (1 - r) * 0.6 + Math.sin(t * 1.1) * 0.08 * e;
-      const k = o3Faixa(e, 0.75, 1); o3Repouso(coco); coco.scale.setScalar(Math.max(0.001, o3Mola(k)));
+      const w = Math.max(0.001, o3Mola(o3Faixa(e, 0, 0.28))); mar.scale.set(w, 1, w); o3Repouso(areia); areia.scale.multiplyScalar(Math.max(0.001, o3Mola(o3Faixa(e, 0.08, 0.36))));
+      cqs.forEach((c, i) => { const p = o3Faixa(e, 0.18 + i * 0.08, 0.55 + i * 0.08); o3Repouso(c.g); c.g.scale.set(Math.max(0.001, o3Saida(p)), Math.max(0.001, o3Mola(p)), Math.max(0.001, o3Saida(p))); c.g.rotation.z += Math.sin(p * Math.PI * 2) * (1 - p) * (i ? -0.3 : 0.3); c.folhas.forEach((f, j) => { o3Repouso(f); f.rotation.z += (1 - o3Mola(o3Faixa(e, 0.4 + i * 0.06, 0.78 + i * 0.06))) * 1.2 + Math.sin(t * 1.7 + j + i) * 0.035 * e; }); });
+      const r = o3Faixa(e, 0.55, 1), q = o3Faixa(e, 0.55, 0.7); o3Repouso(bal); bal.visible = q > 0; bal.scale.set(1, Math.max(0.001, o3Mola(q)), Math.max(0.001, o3Mola(q))); bal.rotation.x += Math.sin(r * Math.PI * 3.5) * (1 - r) * 0.7 + Math.sin(t * 1.1) * 0.07 * e;
+      const k = o3Faixa(e, 0.6, 0.85); o3Repouso(co); co.position.y += (1 - o3Quique(k)) * 0.8; co.visible = k > 0; const b = o3Faixa(e, 0.5, 1), z = 1 - o3Saida(b); o3Repouso(bo); bo.visible = b > 0; bo.position.x -= z * 1.1; bo.position.y += (1 - o3Quique(b)) * 0.9; bo.rotation.z += z * 7;
     };
     return g;
   },
@@ -993,161 +997,296 @@ const O3_OBJ = {
   'negocio-maleta'(M) {
     const T = THREE; const g = new T.Group(); const ml = new T.Group(); g.add(o3Pose(ml));
     const peca = (m, x, y, z, pai = ml) => { m.position.set(x, y, z); pai.add(m); return m; };
-    peca(o3Bloco(1.34, 0.9, 0.42, 0.08, M.couro), 0, 0.45, 0); peca(o3Bloco(1.36, 0.035, 0.44, 0.016, M.couroEsc), 0, 0.66, 0); // corpo e vinco da tampa
-    [[-1, 1], [1, 1], [-1, -1], [1, -1]].forEach(([sx, sy]) => [1, -1].forEach((sz) => { const c = peca(new T.Mesh(new T.SphereGeometry(0.06, 16, 12), M.ouro), sx * 0.64, 0.45 + sy * 0.42, sz * 0.18); c.scale.set(1, 1, 0.8); }));
-    const fechos = [-0.4, 0.4].map((x) => { const f = new T.Group(); peca(f, x, 0.66, 0.215); f.add(o3Bloco(0.15, 0.12, 0.04, 0.015, M.ouro)); const fu = new T.Mesh(new T.CylinderGeometry(0.012, 0.012, 0.02, 12), M.couroEsc); fu.rotation.x = Math.PI / 2; fu.position.z = 0.022; f.add(fu); return o3Pose(f); });
-    peca(o3Bloco(0.26, 0.08, 0.02, 0.01, M.ouro), 0, 0.36, 0.215);
-    const al = peca(o3Arco(0.17, 0.042, Math.PI, M.couroEsc), 0, 0.92, 0); al.scale.y = 0.75;
-    [-0.17, 0.17].forEach((x) => peca(o3Bloco(0.08, 0.06, 0.1, 0.02, M.ouro), x, 0.92, 0));
+    const couro = o3Couro(o3Cor(0xB5622C, { roughness: 0.42, clearcoat: 0.55, clearcoatRoughness: 0.22 })), esc = o3Couro(o3Cor(0x6E3316, { roughness: 0.45, clearcoat: 0.5, clearcoatRoughness: 0.2 }), 3), linha = o3Cor(0xF1D3A0, { roughness: 0.8, clearcoat: 0 });
+    peca(o3Bloco(1.36, 0.6, 0.48, 0.09, couro, 8), 0, 0.31, 0); peca(o3Bloco(1.38, 0.34, 0.5, 0.09, couro, 8), 0, 0.75, 0); peca(o3Bloco(1.33, 0.1, 0.46, 0.02, esc, 3), 0, 0.6, 0); // corpo, tampa e o vão entre eles
+    [0.592, 0.618].forEach((y, i) => peca(o3Bloco(i ? 1.352 : 1.34, 0.018, i ? 0.474 : 0.462, 0.008, i ? M.ouro : esc, 3), 0, y, 0));
+    // costuras: pontos de linha clara em volta das duas peças, na frente e atrás
+    const pt = []; const costura = (x0, x1, y0, y1, z) => { const nx = Math.round((x1 - x0) / 0.042), ny = Math.round((y1 - y0) / 0.042); for (let i = 0; i <= nx; i++) [y0, y1].forEach((y) => pt.push([x0 + (x1 - x0) * i / nx, y, z, 0, 0, Math.PI / 2])); for (let i = 1; i < ny; i++) [x0, x1].forEach((x) => pt.push([x, y0 + (y1 - y0) * i / ny, z])); };
+    [1, -1].forEach((d) => { costura(-0.585, 0.585, 0.105, 0.5, d * 0.241); costura(-0.595, 0.595, 0.675, 0.83, d * 0.251); }); o3Varios(ml, new T.BoxGeometry(0.008, 0.026, 0.008), linha, pt);
+    // correias com rebites e fivela de ouro
+    const fechos = [-0.4, 0.4].map((x) => { peca(o3Bloco(0.15, 0.62, 0.5, 0.05, esc, 6), x, 0.31, 0); peca(o3Bloco(0.15, 0.36, 0.52, 0.07, esc, 6), x, 0.755, 0); o3Varios(ml, new T.SphereGeometry(0.017, 20, 14), M.ouro, [0.1, 0.2].map((y) => [x, y, 0.25, 0, 0, 0, [1, 1, 0.6]]));
+      const f = new T.Group(); peca(f, x, 0.6, 0.262); const pl = o3RR(0.19, 0.21, 0.035); pl.holes.push(new T.Path(o3RR(0.1, 0.05, 0.015).getPoints(8).map((p) => V2(p.x, p.y + 0.045)))); const q = new T.Mesh(new T.ExtrudeGeometry(pl, { depth: 0.014, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.008, bevelSegments: 5, curveSegments: 10 }), M.ouro); f.add(q); const li = o3Bloco(0.12, 0.04, 0.03, 0.012, M.ouro, 5); li.position.set(0, 0.045, 0.024); f.add(li); const bt = o3Tambor(0.026, 0.02, 0.007, M.ouro, 32); bt.rotation.x = Math.PI / 2; bt.position.set(0, -0.045, 0.03); f.add(bt); const fu = o3Bloco(0.007, 0.024, 0.006, 0.002, M.nariz, 1); fu.position.set(0, -0.045, 0.04); f.add(fu); return o3Pose(f); });
+    // cantoneiras de ouro embaixo e placa com o cifrão
+    [-1, 1].forEach((sx) => [-1, 1].forEach((sz) => peca(o3Bloco(0.16, 0.16, 0.16, 0.07, M.ouro, 8), sx * 0.608, 0.082, sz * 0.168)));
+    peca(o3Bloco(0.34, 0.22, 0.02, 0.009, M.ouro, 4), 0, 0.3, 0.244); peca(o3Bloco(0.305, 0.185, 0.026, 0.01, o3Cor(0xF7DDB4, { roughness: 0.4 }), 4), 0, 0.3, 0.247); peca(o3Marca(0.158, o3Cor(0x6E3316, { roughness: 0.35 })), 0, 0.3, 0.262);
+    // alça acolchoada presa em argolas
+    const al = new T.Group(); peca(al, 0, 0.93, 0); al.add(o3Haste([[-0.2, 0.03], [-0.205, 0.12], [-0.16, 0.225], [-0.06, 0.262], [0.06, 0.262], [0.16, 0.225], [0.205, 0.12], [0.2, 0.03]].map(([x, y]) => new T.Vector3(x, y, 0)), [0.03, 0.034, 0.044, 0.05, 0.044, 0.034, 0.03], esc)); [-0.2, 0.2].forEach((x) => { peca(o3Bloco(0.13, 0.03, 0.12, 0.012, M.ouro, 4), x, 0.0, 0, al); const a = new T.Mesh(new T.TorusGeometry(0.042, 0.013, 14, 36), M.ouro); a.position.set(x, 0.035, 0); al.add(a); }); o3Pose(al);
     g.rotation.set(0.22, -0.45, 0); g.userData.dur = 1.8;
     g.userData.entra = (e, t) => {
       const f = o3Faixa(e, 0, 0.55); o3Repouso(ml); ml.position.y += (1 - o3Quique(f)) * 2.2; ml.rotation.y += (1 - o3Saida(f)) * Math.PI * 2; ml.rotation.x += (1 - o3Saida(f)) * 0.6; ml.visible = f > 0;
-      fechos.forEach((c, i) => { o3Repouso(c); const k = o3Faixa(e, 0.6 + i * 0.12, 0.8 + i * 0.12); c.rotation.x -= (1 - o3Mola(k)) * 0.9; });
+      fechos.forEach((c, i) => { o3Repouso(c); const k = o3Faixa(e, 0.6 + i * 0.12, 0.8 + i * 0.12); c.rotation.x -= (1 - o3Mola(k)) * 0.9; }); o3Repouso(al); al.rotation.x += Math.sin(t * 1.3) * 0.02 * e;
     };
     return g;
   },
-  // food truck amarelo: cabine com vidros, janela de atendimento com balcão, toldo listrado, faróis, rodas e um hambúrguer gigante no teto; chega andando, o toldo abre e o lanche pula
+  // food truck de linhas arredondadas em dois tons: janela aberta com toldo, balcão com lanches, cordão de luzes, o Cifrão na frente e no lado, e o lanche gigante no teto; chega balançando, a janela sobe e o lanche se monta em camadas
   'negocio-foodtruck'(M) {
-    const T = THREE; const g = new T.Group(); const chassi = new T.Group(); g.add(chassi); const lata = new T.Group(); chassi.add(lata);
-    const tinta = o3Cor(0xF6B520, { metalness: 0.2, roughness: 0.28, clearcoat: 1, clearcoatRoughness: 0.05 }); const peca = (m, x, y, z, pai = lata) => { m.position.set(x, y, z); pai.add(m); return m; };
-    peca(o3Bloco(1.5, 0.86, 0.84, 0.09, tinta), -0.2, 0.68, 0); peca(o3Bloco(0.5, 0.64, 0.82, 0.12, tinta), 0.7, 0.57, 0); // baú e cabine
-    peca(o3Bloco(0.06, 0.26, 0.64, 0.03, M.vidro), 0.93, 0.7, 0); peca(o3Bloco(0.3, 0.24, 0.84, 0.04, M.vidro), 0.68, 0.72, 0); // vidros da cabine
-    peca(o3Bloco(2.04, 0.12, 0.86, 0.05, M.branco), 0.02, 0.3, 0); // saia
-    peca(o3Bloco(0.82, 0.38, 0.02, 0.02, o3Cor(0x2B2F3A, { roughness: 0.6 })), -0.22, 0.74, 0.42); peca(o3Bloco(0.9, 0.035, 0.12, 0.012, M.branco), -0.22, 0.54, 0.47); // janela e balcão
-    peca(o3Bloco(0.3, 0.2, 0.02, 0.012, M.janela), -0.3, 0.76, 0.432); // luz da cozinha
-    const toldo = new T.Group(); peca(toldo, -0.22, 0.95, 0.43); const lis = o3Textura((x, w, h) => { for (let i = 0; i < 8; i++) { x.fillStyle = i % 2 ? '#FFF8EE' : '#FF5A5F'; x.fillRect((i * w) / 8, 0, w / 8 + 1, h); } }, 256, 32);
-    const tl = o3Bloco(0.96, 0.03, 0.28, 0.012, new T.MeshPhysicalMaterial({ map: lis, roughness: 0.45, clearcoat: 0.4 })); tl.position.z = 0.14; toldo.add(tl); toldo.rotation.x = 0.42; o3Pose(toldo);
-    [1, -1].forEach((d) => { const f = peca(new T.Mesh(new T.CircleGeometry(0.06, 20), M.farol), 0.955, 0.42, d * 0.28); f.rotation.y = Math.PI / 2; peca(o3Bloco(0.04, 0.08, 0.12, 0.02, M.lanterna), -0.96, 0.5, d * 0.3); });
-    peca(o3Bloco(0.12, 0.1, 0.86, 0.04, M.grafite), 1.0, 0.3, 0); peca(o3Bloco(0.1, 0.1, 0.86, 0.04, M.grafite), -1.0, 0.3, 0); // para-choques
-    // hambúrguer: pão de cima (meia esfera), queijo, carne, alface e pão de baixo
-    const lanche = new T.Group(); const pao = o3Cor(0xE3A04F, { roughness: 0.45 });
-    const topo = new T.Mesh(new T.SphereGeometry(0.24, 32, 16, 0, Math.PI * 2, 0, Math.PI / 2), pao); topo.scale.y = 0.7; topo.position.y = 0.14; lanche.add(topo);
-    lanche.add(o3Tambor(0.24, 0.07, 0.03, pao)); const carne = o3Tambor(0.25, 0.06, 0.025, o3Cor(0x5A3220, { roughness: 0.7 })); carne.position.y = 0.065; lanche.add(carne);
-    const alf = o3Tambor(0.27, 0.02, 0.01, M.folha); alf.position.y = 0.035; lanche.add(alf); const qj = o3Bloco(0.4, 0.02, 0.4, 0.008, o3Cor(0xFFC93C, { roughness: 0.4 })); qj.position.y = 0.105; qj.rotation.y = 0.4; lanche.add(qj);
-    const ger = new T.InstancedMesh(new T.SphereGeometry(0.012, 6, 4), M.papel, 10); const mx = new T.Matrix4(); for (let i = 0; i < 10; i++) { const a = i * 2.4, r = 0.06 + (i % 3) * 0.05; mx.makeTranslation(Math.cos(a) * r, 0.14 + 0.16 * Math.sqrt(1 - (r / 0.24) ** 2) * 0.98, Math.sin(a) * r); ger.setMatrixAt(i, mx); } lanche.add(ger);
-    lanche.position.set(-0.25, 1.14, 0); g.add(o3Pose(lanche));
-    const rodas = [[-0.55, 1], [0.62, 1], [-0.55, -1], [0.62, -1]].map(([x, d]) => { const r = o3Roda(M, 1.05); r.position.set(x, 0.2, d * 0.42); r.rotation.x = (d * Math.PI) / 2; chassi.add(r); return [r, d]; });
-    g.rotation.set(0.18, -0.6, 0); g.userData.dur = 2.0;
-    g.userData.entra = (e, t) => { const f = o3Saida(o3Faixa(e, 0, 0.55)); const dx = -(1 - f) * 4.2; chassi.position.x = dx; rodas.forEach(([r, d]) => { r.rotation.y = (-d * dx) / 0.24; });
-      const b = o3Faixa(e, 0.45, 0.9); lata.rotation.z = -Math.sin(b * Math.PI * 2) * (1 - b) * 0.06;
-      o3Repouso(toldo); toldo.rotation.x -= (1 - o3Mola(o3Faixa(e, 0.5, 0.85))) * 1.6;
-      const k = o3Faixa(e, 0.65, 1); o3Repouso(lanche); lanche.position.y += (1 - o3Quique(k)) * 1.3; lanche.rotation.y += (1 - o3Saida(k)) * 4 + Math.sin(t * 0.8) * 0.2 * e; lanche.visible = k > 0; };
+    const T = THREE, H = Math.PI / 2, g = new T.Group(), ch = new T.Group(), la = new T.Group(); g.add(ch); ch.add(la); const am = o3Cor(0xFFC02E, { metalness: 0.1, roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.04 }), cr = o3Cor(0xFFF7E8, { roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.05 }), azul = o3Cor(0x1C3CF0, { roughness: 0.28, clearcoat: 1, side: T.DoubleSide }), aco = o3Cor(0xD3DAE4, { metalness: 0.6, roughness: 0.25, clearcoat: 0.6 }), pt = o3Cor(0x14181F, { roughness: 0.4, clearcoat: 0.5 });
+    const op = { W: 0.48, R: 0.225, yR: 0.2, rodas: [-0.66, 0.68], canto: 0.06, curva: [0.1, 0.7, 0.05, -0.9], tampas: true, mat: cr }, st = (x, w, y0, ym, yt, wt) => [x, [[w - 0.03, y0], [w, y0 + 0.08], [w, ym], [wt, yt - 0.02], [0, yt]]];
+    const C = o3Casco([st(-1.04, 0.44, 0.22, 1.02, 1.12, 0.37), st(-0.96, 0.475, 0.16, 1.08, 1.19, 0.4), st(-0.5, 0.48, 0.15, 1.1, 1.21, 0.4), st(0.5, 0.48, 0.15, 1.1, 1.21, 0.4), st(0.74, 0.478, 0.15, 1.06, 1.17, 0.4), st(0.94, 0.465, 0.17, 0.74, 0.86, 0.4), st(1.07, 0.44, 0.2, 0.62, 0.7, 0.37)], op); la.add(C.g); const { remendo: rm, risco, pos, frente, tras } = C, piso = o3Bloco(1.9, 0.2, 0.72, 0.04, M.fundo); piso.position.y = 0.24; la.add(piso);
+    const kk = (x, y) => { const a = pos(x, 1).y, b = pos(x, 2).y; return y < a ? y / a : 1 + (y - a) / (b - a); }, fa = (x, y) => pos(x, Math.max(0.02, kk(x, y))); // ponto da lateral pela altura
+    rm((a, b) => { const x = -1.035 + 2.1 * a, y = Math.max(0.26, C.base(x)); return fa(x, y + (0.56 - y) * b); }, am, 130, 8, 0.004); rm((a, b) => frente(a, 0.24 + 0.32 * b), am, 24, 8, 0.004); rm((a, b) => tras(a, 0.26 + 0.3 * b), am, 24, 8, 0.004); risco((u) => fa(-1.035 + 2.1 * u, 0.562).add(new T.Vector3(0, 0, 0.004)), 0.011, aco, 60); risco((u) => frente(u, 0.562).add(new T.Vector3(0.006, 0, 0)), 0.011, aco, 20); rm((a, b) => fa(-0.43 + 0.88 * a, 0.17 + 0.07 * b), pt, 40, 4, 0.006); rm((a, b) => fa(-1.03 + 0.14 * a, 0.18 + 0.06 * b), pt, 8, 4, 0.006); rm((a, b) => fa(0.915 + 0.13 * a, 0.19 + 0.06 * b), pt, 8, 4, 0.006); rm((a, b) => frente(a, 0.2 + 0.07 * b), aco, 24, 6, 0.024); rm((a, b) => tras(a, 0.23 + 0.06 * b), aco, 24, 6, 0.016); op.rodas.forEach((c) => risco((u) => { const x = c + op.R * Math.cos(u * Math.PI) * 0.998; return pos(x, C.arcoK(x)); }, 0.02, am, 34));
+    // cabine: para-brisa, porta, faróis e grade
+    rm((a, b) => pos(0.775 + 0.15 * b, 4 - 0.9 * a), M.vidro, 30, 14, 0.006); rm((a, b) => fa(0.53 + 0.29 * a - 0.02 * b, 0.66 + (0.32 - 0.12 * a) * b), M.vidro, 14, 12, 0.006); [0.47, 0.87].forEach((x) => risco((u) => fa(x, 0.28 + (x > 0.8 ? 0.42 : 0.74) * u).add(new T.Vector3(0, 0, 0.004)), 0.0035, M.fundo)); [1, -1].forEach((d) => { const h = o3Bloco(0.09, 0.022, 0.018, 0.008, aco, 4), p = fa(0.58, 0.6); h.position.set(p.x, p.y, d * (p.z + 0.012)); la.add(h); const f = new T.Group(); f.position.set(1.062, 0.44, d * 0.3); f.rotation.y = H - d * 0.18; f.rotation.y = H + (d > 0 ? -0.22 : 0.22); la.add(f); const c = o3Tambor(0.074, 0.05, 0.016, aco, 48); c.rotation.x = H; f.add(c); const l = o3Torno([[0.06, 0], [0.045, 0.014], [0, 0.02]], 40, M.farol); l.rotation.x = H; l.position.z = 0.024; f.add(l); const e = o3Bloco(0.05, 0.14, 0.09, 0.022, pt, 6); e.position.set(0.82, 0.86, d * 0.58); e.rotation.y = d * 0.15; la.add(e); o3Vara(la, [0.8, 0.8, d * 0.47], [0.82, 0.84, d * 0.56], 0.01, pt); }); rm((a, b) => frente(0.36 * a, 0.33 + 0.045 * b), pt, 12, 4, 0.008); o3Crava(la, 0.17, azul, [3, 0.47, 0], [0, 0.47, 0]);
+    // janela de atendimento, balcão, toldo que levanta e o cardápio
+    const jx = -0.3, jw = 0.8, jy = 0.62, jh = 0.36; [1].forEach(() => { const z = 0.482, v = o3Bloco(jw + 0.05, jh + 0.05, 0.03, 0.03, aco, 5); v.position.set(jx, jy + jh / 2, z - 0.006); la.add(v); const i = o3Bloco(jw, jh, 0.02, 0.02, M.janelaV, 4); i.position.set(jx, jy + jh / 2, z + 0.004); la.add(i); const bc = o3Bloco(jw + 0.12, 0.035, 0.2, 0.014, M.madeiraClara, 5); bc.position.set(jx, jy - 0.02, z + 0.09); la.add(bc); [-0.3, 0.3].forEach((d) => o3Vara(la, [jx + d, jy - 0.03, z + 0.15], [jx + d, jy - 0.12, z + 0.0], 0.009, aco)); });
+    const itens = [[-0.27, 'c'], [-0.1, 'b'], [0.28, 'k']].map(([x, k]) => { const q = new T.Group(); q.position.set(jx + x, jy, 0.59); la.add(o3Pose(q)); if (k === 'c') { q.add(o3Torno([[0, 0], [0.036, 0], [0.05, 0.12], [0.052, 0.128]], 40, M.coral)); q.add(o3Torno([[0.054, 0.126], [0.052, 0.138], [0.03, 0.15], [0, 0.152]], 40, M.branco)); o3Vara(q, [0.01, 0.14, 0], [0.03, 0.22, 0], 0.006, azul); } else if (k === 'b') { const b = o3Lanche(M); b.scale.setScalar(0.3); q.add(b); } else { [[0, M.coral], [0.06, M.sol]].forEach(([d, m]) => { const f = o3Torno([[0, 0], [0.024, 0], [0.026, 0.08], [0.012, 0.11], [0.006, 0.135], [0, 0.136]], 30, m); f.position.x = d; q.add(f); }); } return q; });
+    const td = new T.Group(); td.position.set(jx, jy + jh + 0.035, 0.49); la.add(td); const N = 7, LL = (jw + 0.12) / N; for (let i = 0; i < N; i++) { const p = [], ix = [], A = 14, B = 8; for (let a = 0; a <= A; a++) for (let b = 0; b <= B; b++) { const u = a / A, v = b / B, bx = u > 0.82 ? (u - 0.82) / 0.18 : 0, q = Math.min(1, u / 0.82), s = Math.sin(v * Math.PI); p.push(-(jw + 0.12) / 2 + (i + v) * LL, -0.1 * q - 0.035 * q * q - bx * (0.018 + 0.036 * Math.sqrt(Math.max(0, s))), 0.27 * q + 0.004 * s); if (a < A && b < B) { const k = a * (B + 1) + b; ix.push(k, k + B + 1, k + 1, k + 1, k + B + 1, k + B + 2); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setIndex(ix); q.computeVertexNormals(); td.add(new T.Mesh(q, i % 2 ? M.lona : azul)); } o3Vara(td, [-0.46, 0.004, 0.004], [0.46, 0.004, 0.004], 0.014, aco); [-0.44, 0.44].forEach((x) => o3Vara(td, [x, -0.13, 0.26], [x, -0.2, 0.0], 0.006, aco)); o3Pose(td);
+    { const q = o3Tambor(0.125, 0.03, 0.012, azul, 72); q.rotation.x = H; q.position.set(0.325, 0.82, 0.485); la.add(q); o3Selo(la, 0.16, M.branco, [0.325, 0.82, 0.5]); const r = o3Tambor(0.24, 0.03, 0.012, azul, 88); r.rotation.x = H; r.position.set(-0.3, 0.84, -0.485); la.add(r); o3Selo(la, 0.3, M.branco, [-0.3, 0.84, -0.5], [0, Math.PI, 0]); } const lz = []; [1, -1].forEach((d) => { const cv = []; for (let i = 0; i <= 60; i++) { const u = i / 60, x = -0.95 + 1.55 * u; const p = fa(x, 1.09 - 0.04 * Math.abs(Math.sin(u * Math.PI * 5))); cv.push(new T.Vector3(p.x, p.y, d * (p.z + 0.008))); if (i % 12 === 6 || i % 12 === 0) lz.push([p.x, p.y - 0.012, d * (p.z + 0.016)]); } la.add(o3Tubo(new T.CatmullRomCurve3(cv), 160, 0.004, pt, 8)); }); const lm = M.farol.clone(); o3Varios(la, new T.SphereGeometry(0.019, 20, 14), lm, lz); [1, -1].forEach((d) => { const l = o3Bloco(0.03, 0.12, 0.07, 0.013, M.lanterna, 5); l.position.set(-1.035, 0.62, d * 0.37); la.add(l); });
+    const lx = o3Lanche(M); lx.position.set(-0.3, 1.205, 0); lx.scale.setScalar(0.92); g.add(lx); ch.add(lx); const rodas = op.rodas.flatMap((x) => [1, -1].map((d) => { const r = o3Roda(M, 0.87, aco, 0.024); r.position.set(x, 0.2, d * 0.4); r.rotation.x = d * H; ch.add(r); return [r, d]; }));
+    g.rotation.set(0.18, -0.58, 0); g.userData.dur = 2.6;
+    g.userData.entra = (e, t) => { const f = o3Saida(o3Faixa(e, 0, 0.5)), dx = -(1 - f) * 4.4, b = o3Faixa(e, 0.36, 0.8); ch.position.x = dx; rodas.forEach(([r, d]) => { r.rotation.y = (-d * dx) / 0.2; }); la.rotation.z = -Math.sin(b * Math.PI * 3) * (1 - b) * 0.05; la.rotation.x = Math.sin(e * 26) * (1 - o3Faixa(e, 0, 0.5)) * 0.025; const a = o3Faixa(e, 0.48, 0.76); o3Repouso(td); td.rotation.x = (1 - o3Mola(a)) * 1.15; itens.forEach((q, i) => { const k = o3Mola(o3Faixa(e, 0.62 + i * 0.06, 0.8 + i * 0.06)); o3Repouso(q); q.scale.setScalar(Math.max(0.001, k)); }); lm.emissiveIntensity = 0.2 + (1.2 + 0.4 * Math.sin(t * 3)) * o3Faixa(e, 0.6, 0.9); lx.children.forEach((c, i) => { const k = o3Faixa(e, 0.55 + i * 0.055, 0.73 + i * 0.05); if (!c.userData.p0) o3Pose(c); o3Repouso(c); c.visible = k > 0; c.position.y += (1 - o3Quique(k)) * 1.2; }); lx.rotation.y = (1 - o3Saida(o3Faixa(e, 0.55, 1))) * 3 + Math.sin(t * 0.7) * 0.2 * e; };
     return g;
   },
-  // patinha de pelúcia caramelo com almofadinhas rosa e um ossinho; a pata carimba de cima e o osso vem girando
+  // o caramelo: vira-lata filhote sentado, orelha caída, coleira azul com a medalha do Cifrão; chega aos pulinhos, senta e abana o rabo
   pet(M) {
-    const T = THREE; const g = new T.Group(); const pata = new T.Group(); g.add(o3Pose(pata)); const pelo = o3Cor(0xC47A3A, { roughness: 0.6, clearcoat: 0.25, sheen: new T.Color(0xFFD9AE) }); const almo = o3Cor(0xF59AAE, { roughness: 0.3, clearcoat: 1 });
-    const S = new T.SphereGeometry(1, 48, 32); const b = (mat, x, y, z, sx, sy, sz, pai = pata) => { const m = new T.Mesh(S, mat); m.position.set(x, y, z); m.scale.set(sx, sy, sz); pai.add(m); return m; };
-    b(pelo, 0, -0.14, 0, 0.5, 0.44, 0.26); b(almo, 0, -0.2, 0.2, 0.27, 0.21, 0.08);
-    [[-0.44, 0.27, 0.3], [-0.16, 0.45, 0.1], [0.16, 0.45, -0.1], [0.44, 0.27, -0.3]].forEach(([x, y, r]) => { b(pelo, x, y, 0, 0.17, 0.2, 0.17).rotation.z = r; b(almo, x * 1.02, y + 0.02, 0.14, 0.09, 0.11, 0.05).rotation.z = r; });
-    const osso = new T.Group(); const marfim = o3Cor(0xF6EEDF, { roughness: 0.35 }); const corpo = new T.Mesh(new T.CylinderGeometry(0.07, 0.07, 0.56, 24), marfim); corpo.rotation.z = Math.PI / 2; osso.add(corpo);
-    [[-0.3, 0.06], [-0.3, -0.06], [0.3, 0.06], [0.3, -0.06]].forEach(([x, y]) => b(marfim, x, y, 0, 0.1, 0.1, 0.1, osso)); osso.position.set(0.55, -0.6, 0.42); osso.rotation.set(0.3, -0.5, 0.35); g.add(o3Pose(osso));
-    const bs = o3Brilhos(g, o3BrilhoMat(), [[-0.62, 0.62, 0.3, 0.22], [0.66, 0.5, 0.3, 0.16]]);
-    g.rotation.set(0.12, -0.3, 0); g.userData.dur = 1.8;
-    g.userData.entra = (e, t) => {
-      const f = o3Faixa(e, 0, 0.45); o3Repouso(pata); pata.position.z += (1 - o3Saida(f)) * 2.5; pata.rotation.x += (1 - o3Saida(f)) * -0.8; const s = 1 - 0.1 * Math.sin(o3Faixa(e, 0.4, 0.6) * Math.PI); pata.scale.set(1 / s, 1 / s, s); pata.visible = f > 0; pata.rotation.z += Math.sin(t * 1.1) * 0.04 * e;
-      const k = o3Faixa(e, 0.45, 0.9); o3Repouso(osso); osso.scale.setScalar(Math.max(0.001, o3Mola(k))); osso.rotation.z += (1 - o3Saida(k)) * Math.PI * 2; osso.visible = k > 0; o3Cintila(bs, e, t, 0.7);
-    };
-    return g;
+    const T = THREE, g = new T.Group(), dog = new T.Group(); g.add(o3Pose(dog)); const cab = o3Caramelo(M), { pinta, b, mt } = cab.userData, { pele, esc, pc, pq } = mt;
+    // corpo: peito e quadril numa forma só, com o peito claro
+    const corpo = pinta(o3Molda((x, y, z) => o3Une(o3Ovo(x, y - 0.12, z - 0.05, 0.27, 0.4, 0.255), o3Ovo(x, y + 0.17, z + 0.1, 0.36, 0.27, 0.36), 0.18), 0.85, 96, 72, pele), (x, y, z) => (z - 0.14 - Math.abs(x) * 0.75 + (y > 0.1 ? 0.03 : -0.02)) * 9); corpo.position.y = -0.22; dog.add(corpo);
+    [1, -1].forEach((d) => { dog.add(o3Haste([[d * 0.13, -0.1, 0.09], [d * 0.155, -0.29, 0.21], [d * 0.155, -0.52, 0.25], [d * 0.155, -0.6, 0.26]].map((v) => new T.Vector3(...v)), [0.105, 0.088, 0.074, 0.076], pc)); b(pq, d * 0.155, -0.61, 0.3, 0.094, 0.062, 0.125, dog); b(pc, d * 0.29, -0.42, -0.04, 0.155, 0.23, 0.25, dog).rotation.x = -0.35; b(pq, d * 0.33, -0.61, 0.17, 0.088, 0.062, 0.15, dog); [-0.04, 0, 0.04].forEach((q) => { b(esc, d * 0.155 + q, -0.6, 0.415 - Math.abs(q) * 0.5, 0.007, 0.026, 0.014, dog); }); });
+    const rabo = new T.Group(); rabo.position.set(0, -0.42, -0.42); rabo.add(o3Haste([[0, 0, 0.06], [0, 0.03, -0.1], [0, 0.17, -0.2], [0, 0.34, -0.17], [0, 0.42, -0.08]].map((v) => new T.Vector3(...v)), [0.066, 0.06, 0.05, 0.04, 0.026], pc)); dog.add(o3Pose(rabo));
+    cab.position.set(0, 0.42, 0.1); dog.add(o3Pose(cab)); const li = cab.userData.li;
+    // coleira e medalha
+    const az = o3Cor(0x1C3CF0, { roughness: 0.35, clearcoat: 0.9 }), col = new T.Mesh(new T.TorusGeometry(0.232, 0.036, 20, 80), az); col.scale.set(1, 0.98, 1.05); col.rotation.x = H2() + 0.2; col.position.set(0, 0.145, 0.055); dog.add(col); const med = new T.Group(); med.position.set(0, 0.085, 0.312); dog.add(med); const ar = new T.Mesh(new T.TorusGeometry(0.02, 0.006, 12, 32), M.ouroF); med.add(ar); const ds = o3Tambor(0.078, 0.022, 0.008, M.ouroF, 56); ds.rotation.x = Math.PI / 2; ds.position.y = -0.092; med.add(ds); o3Selo(med, 0.1, az, [0, -0.092, 0.01]); med.rotation.x = 0.06; o3Pose(med);
+    // a bolinha
+    const bl = new T.Mesh(new T.SphereGeometry(0.13, 48, 32), o3Cor(0xD8E84A, { roughness: 0.75, clearcoat: 0.1, sheen: new T.Color(0xFFFFFF) })), bg = new T.Group(); bg.add(bl); { const v = []; for (let i = 0; i < 90; i++) { const a = i / 90 * Math.PI * 2, k = 0.44 * Math.sin(2 * a), q = new T.Vector3(Math.cos(a) * Math.cos(k), Math.sin(k), Math.sin(a) * Math.cos(k)); v.push(q.normalize().multiplyScalar(0.13)); } bg.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(v, true), 200, 0.006, 8, true), M.branco)); } bg.position.set(0.62, -0.54, 0.34); bg.rotation.set(0.5, 0.3, 0); g.add(o3Pose(bg));
+    g.rotation.set(0.12, -0.38, 0); g.userData.dur = 2.5;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.6), n = 3, s = 1 - f, pul = Math.abs(Math.sin(f * Math.PI * n)) * (f < 1 ? 1 : 0); o3Repouso(dog); dog.position.x -= s * 2.6; dog.position.y += pul * 0.42 * (1 - f * 0.45); dog.rotation.y += s * 1.1; dog.rotation.z += Math.cos(f * Math.PI * n) * s * 0.12; const q = o3Faixa(e, 0.58, 0.8), am = 1 - 0.12 * Math.sin(q * Math.PI) + pul * 0.06; dog.scale.set(1 / Math.sqrt(am), am, 1 / Math.sqrt(am)); dog.position.y -= 0.67 * (1 - am); dog.visible = e > 0.01;
+      o3Repouso(cab); const v = Math.sin(o3Faixa(e, 0.68, 1) * Math.PI); cab.rotation.z += v * 0.3 + Math.sin(t * 0.7) * 0.07 * e; cab.rotation.x += pul * -0.12 + Math.sin(t * 1.1) * 0.03 * e; cab.userData.or.forEach((o) => { o3Repouso(o); o.rotation.z += o.userData.d * (pul * 0.5 + 0.03 * Math.sin(t * 1.4) * e); }); o3Repouso(rabo); rabo.rotation.y += Math.sin(t * 9 + e * 30) * 0.42 * (0.35 + 0.65 * o3Faixa(e, 0.6, 0.8)) * (e < 1 || t > 0 ? 1 : 0); o3Repouso(med); med.rotation.x += pul * 0.4; med.rotation.z += v * -0.3 + Math.sin(t * 1.3) * 0.05 * e; o3Repouso(li); li.scale.y *= 1 + 0.1 * Math.sin(t * 5) * e; const pi = e >= 1 && (t % 3.4) > 3.24 ? 0.12 : 1; cab.userData.ol.forEach((o) => { o3Repouso(o); o.scale.y = pi; });
+      const k = o3Faixa(e, 0.45, 0.95), z = 1 - o3Saida(k); o3Repouso(bg); bg.visible = k > 0; bg.position.x += z * 1.6; bg.position.y += (1 - o3Quique(k)) * 0.8; bg.rotation.z += z * 9; };
+    return g; function H2() { return Math.PI / 2; }
   },
-  // celular moderno: moldura de titânio, tela de vidro acesa com ícones, ilha de câmera na frente e módulo de câmeras atrás; entra girando e a tela acende
+  // celular e fone: aparelho de moldura polida, o app do Cifrão saindo da tela com o gráfico e o aviso, e um fone de ouvido ao lado; o celular entra girando, a tela acende e as peças saltam do vidro
   tecnologia(M) {
-    const T = THREE; const g = new T.Group(); const cel = new T.Group(); g.add(o3Pose(cel)); const tit = o3Cor(0x8E98A8, { metalness: 0.9, roughness: 0.28, clearcoat: 0.6 });
-    cel.add(o3Bloco(0.8, 1.62, 0.09, 0.14, tit)); const costas = o3Bloco(0.77, 1.59, 0.02, 0.13, o3Cor(0x24324F, { roughness: 0.3, clearcoat: 1 })); costas.position.z = -0.04; cel.add(costas);
-    const tx = o3Textura((x, w, h) => { const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#6A5CFF'); gr.addColorStop(0.55, '#2F8BFF'); gr.addColorStop(1, '#18D1C0'); x.fillStyle = gr; x.fillRect(0, 0, w, h);
-      x.fillStyle = '#fff'; x.font = `600 ${w * 0.2}px Arial, sans-serif`; x.textAlign = 'center'; x.fillText('9:41', w / 2, h * 0.2);
-      const cs = ['#FF5A5F', '#FFC94A', '#2FD27A', '#FFFFFF', '#FF8A3D', '#B36BFF', '#3DD5FF', '#FF6FA5', '#4D8CFF', '#FFE066', '#2FA36B', '#F2F4F8']; const q = w * 0.16, gap = (w - 4 * q) / 5;
-      cs.forEach((c, i) => { const cx = gap + (i % 4) * (q + gap), cy = h * 0.3 + Math.floor(i / 4) * (q + gap * 1.3); x.fillStyle = c; x.beginPath(); x.roundRect ? x.roundRect(cx, cy, q, q, q * 0.26) : x.rect(cx, cy, q, q); x.fill(); });
-      x.fillStyle = 'rgba(255,255,255,.28)'; x.beginPath(); x.roundRect ? x.roundRect(w * 0.06, h * 0.86, w * 0.88, h * 0.1, w * 0.08) : x.rect(w * 0.06, h * 0.86, w * 0.88, h * 0.1); x.fill(); }, 256, 512);
-    const sg = new T.ShapeGeometry(o3RR(0.72, 1.54, 0.1), 8); const uv = sg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.72 + 0.5, uv.getY(i) / 1.54 + 0.5);
-    const telaM = new T.MeshPhysicalMaterial({ color: 0x020306, emissive: 0xFFFFFF, emissiveMap: tx, emissiveIntensity: 1, roughness: 0.08, clearcoat: 1, clearcoatRoughness: 0 }); const tela = new T.Mesh(sg, telaM); tela.position.z = 0.046; cel.add(tela);
-    const ilha = o3Bloco(0.2, 0.055, 0.01, 0.027, M.olho); ilha.position.set(0, 0.7, 0.05); cel.add(ilha);
-    const mod = o3Bloco(0.32, 0.32, 0.04, 0.08, o3Cor(0x2C3B5C, { roughness: 0.25, clearcoat: 1 })); mod.position.set(-0.18, 0.55, -0.06); cel.add(mod);
-    [[-0.25, 0.62], [-0.11, 0.48], [-0.25, 0.48]].forEach(([x, y]) => { const l = o3Tambor(0.055, 0.03, 0.012, M.vidro, 24); l.rotation.x = Math.PI / 2; l.position.set(x, y, -0.09); cel.add(l); });
-    [[0.41, 0.38, 0.16], [-0.41, 0.42, 0.1], [-0.41, 0.25, 0.14]].forEach(([x, y, h]) => { const bt = o3Bloco(0.02, h, 0.035, 0.009, tit); bt.position.set(x, y, 0); cel.add(bt); });
-    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.48, 0.85, 0.2, 0.26], [-0.55, -0.55, 0.2, 0.18]]);
-    g.rotation.set(0.05, -0.35, 0.08); g.userData.dur = 1.8;
-    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.65); o3Repouso(cel); cel.rotation.y += (1 - o3Saida(f)) * Math.PI * 2; cel.scale.setScalar(Math.max(0.001, o3Mola(f))); telaM.emissiveIntensity = 0.15 + 0.85 * o3Faixa(e, 0.55, 0.85); o3Cintila(bs, e, t, 0.7); };
+    const T = THREE, H = Math.PI / 2, g = new T.Group(), cel = new T.Group(); const azul = o3Cor(0x1C3CF0, { roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.03 }), tit = o3Cor(0xB9C2D0, { metalness: 0.7, roughness: 0.22, clearcoat: 0.7 }), pr = o3Cor(0x0C0F17, { roughness: 0.14, clearcoat: 1 }), ct = o3Cor(0x2338C8, { metalness: 0.15, roughness: 0.32, clearcoat: 1 }); cel.position.set(-0.14, 0, 0); g.add(o3Pose(cel)); const rot = new T.Group(); cel.add(o3Pose(rot));
+    rot.add(o3Bloco(0.92, 1.88, 0.1, 0.16, tit, 9)); const vf = o3Bloco(0.885, 1.845, 0.02, 0.145, pr, 5); vf.position.z = 0.044; rot.add(vf); const vt = o3Bloco(0.885, 1.845, 0.02, 0.145, ct, 5); vt.position.z = -0.044; rot.add(vt);
+    const tx = o3Textura((x, w, h) => { const q = x.createLinearGradient(0, 0, w * 0.4, h); q.addColorStop(0, '#0B1A8F'); q.addColorStop(0.5, '#1C3CF0'); q.addColorStop(1, '#5C7CFF'); x.fillStyle = q; x.fillRect(0, 0, w, h); const rr = (X, Y, L, A, r, c) => { x.fillStyle = c; x.beginPath(); x.roundRect ? x.roundRect(X, Y, L, A, r) : x.rect(X, Y, L, A); x.fill(); }; x.fillStyle = '#fff'; x.textBaseline = 'middle'; x.font = '700 30px Arial, sans-serif'; x.fillText('9:41', 60, 62); rr(410, 50, 46, 22, 7, '#fff'); x.font = '600 28px Arial, sans-serif'; x.fillStyle = 'rgba(255,255,255,.78)'; x.fillText('Seu patrimônio', 48, 170); x.fillStyle = '#fff'; x.font = '800 60px Arial, sans-serif'; x.fillText('R$ 250.000', 46, 232); rr(48, 282, 150, 44, 22, 'rgba(255,255,255,.2)'); x.fillStyle = '#fff'; x.font = '700 24px Arial, sans-serif'; x.fillText('+ 12,4%', 74, 305); rr(28, 700, 456, 330, 46, 'rgba(255,255,255,.96)'); [['#1C3CF0', 210], ['#22B86A', 170], ['#F7A92B', 190]].forEach(([c, l], i) => { const Y = 742 + i * 92; x.fillStyle = c; x.beginPath(); x.arc(84, Y + 26, 26, 0, 7); x.fill(); rr(130, Y + 8, l, 15, 7, '#25304F'); rr(130, Y + 34, l * 0.65, 11, 5, '#B9C2D6'); rr(384, Y + 18, 68, 15, 7, '#25304F'); }); }, 512, 1066); tx.anisotropy = 8; const sg = new T.ShapeGeometry(o3RR(0.845, 1.805, 0.125), 16), uv = sg.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) / 0.845 + 0.5, uv.getY(i) / 1.805 + 0.5); const tm = new T.MeshPhysicalMaterial({ color: 0x020306, emissive: 0xFFFFFF, emissiveMap: tx, emissiveIntensity: 1, roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0, envMapIntensity: 0.6 }), tl = new T.Mesh(sg, tm); tl.position.z = 0.0548; rot.add(tl); const il = o3Bloco(0.24, 0.062, 0.006, 0.03, pr, 3); il.position.set(0, 0.812, 0.057); rot.add(il);
+    // atrás: módulo das câmeras e o Cifrão
+    const mo = o3Bloco(0.4, 0.4, 0.05, 0.1, ct, 8); mo.position.set(0.2, 0.68, -0.072); rot.add(mo); [[0.105, 0.775], [0.105, 0.585], [0.3, 0.68]].forEach(([x, y]) => { const l = new T.Group(); l.position.set(x, y, -0.094); l.rotation.y = Math.PI; rot.add(l); const a = o3Torno([[0.088, 0], [0.088, 0.028], [0.082, 0.036], [0.071, 0.036], [0.067, 0.03], [0.067, 0.018]], 72, tit); a.rotation.x = H; l.add(a); const v = o3Torno([[0.068, 0.02], [0.05, 0.023], [0, 0.025]], 64, pr); v.rotation.x = H; l.add(v); [[0.05, 0x232B45], [0.034, 0x2F3C78]].forEach(([r, c]) => { const q = new T.Mesh(new T.TorusGeometry(r, 0.0035, 10, 56), o3Cor(c, { metalness: 0.4, roughness: 0.2, clearcoat: 1 })); q.position.z = 0.0245; l.add(q); }); const n = new T.Mesh(new T.SphereGeometry(0.022, 28, 18), o3Cor(0x16245E, { roughness: 0.02, clearcoat: 1 })); n.scale.z = 0.3; n.position.z = 0.024; l.add(n); const b = new T.Mesh(new T.CircleGeometry(0.0075, 20), M.brilho); b.position.set(-0.02, 0.022, 0.0325); l.add(b); }); { const f = o3Tambor(0.03, 0.014, 0.005, M.farol, 36); f.rotation.x = H; f.position.set(0.3, 0.815, -0.098); rot.add(f); const m = o3Tambor(0.0085, 0.01, 0.003, pr, 20); m.rotation.x = H; m.position.set(0.3, 0.555, -0.097); rot.add(m); } o3Selo(rot, 0.34, tit, [0, -0.08, -0.0545], [0, Math.PI, 0]); [[0.462, 0.4, 0.2], [-0.462, 0.5, 0.09], [-0.462, 0.34, 0.15], [-0.462, 0.16, 0.15]].forEach(([x, y, h]) => { const b = o3Bloco(0.018, h, 0.042, 0.008, tit, 4); b.position.set(x, y, 0); rot.add(b); }); const usb = o3Bloco(0.12, 0.01, 0.03, 0.004, pr, 3); usb.position.set(0, -0.9405, 0); rot.add(usb); const fu = []; for (let i = 0; i < 6; i++) fu.push([0.13 + i * 0.035, -0.9405, 0], [-0.13 - i * 0.035, -0.9405, 0]); o3Varios(rot, new T.CylinderGeometry(0.009, 0.009, 0.004, 14), pr, fu);
+    // peças que saltam da tela
+    const pop = []; const app = new T.Group(); app.add(o3Bloco(0.46, 0.46, 0.085, 0.115, o3Cor(0xFFFFFF, { roughness: 0.2, clearcoat: 1 }), 10)); o3Selo(app, 0.33, azul, [0, 0, 0.042]); app.position.set(-0.07, -0.02, 0.2); app.rotation.set(0, 0.12, 0); rot.add(o3Pose(app)); pop.push(app); const gr = new T.Group(); gr.add(o3Bloco(0.42, 0.3, 0.05, 0.06, M.branco, 7)); [[0.07, 0x9DB4FF], [0.11, 0x5C7CFF], [0.09, 0x5C7CFF], [0.17, 0x1C3CF0]].forEach(([h, c], i) => { const b = o3Bloco(0.05, h, 0.036, 0.014, o3Cor(c, { roughness: 0.3, clearcoat: 1 }), 5); b.position.set(-0.115 + i * 0.077, -0.09 + h / 2, 0.034); gr.add(b); }); gr.position.set(-0.5, -0.3, 0.24); gr.rotation.set(0, 0.2, 0.06); rot.add(o3Pose(gr)); pop.push(gr); const av = new T.Group(); av.add(o3Bloco(0.5, 0.155, 0.05, 0.07, M.branco, 7)); const ok = o3Tambor(0.052, 0.025, 0.009, o3Cor(0x18B26B, { roughness: 0.25, clearcoat: 1 }), 48); ok.rotation.x = H; ok.position.set(-0.165, 0, 0.032); av.add(ok); av.add(o3Tubo(new T.CatmullRomCurve3([[-0.188, 0.001, 0.047], [-0.171, -0.017, 0.047], [-0.14, 0.02, 0.047]].map((v) => new T.Vector3(...v)), false, 'centripetal'), 24, 0.0065, M.branco, 10)); [[0.24, 0.022, 0x25304F], [0.16, -0.026, 0xB9C2D6]].forEach(([w, y, c]) => { const l = o3Bloco(w, 0.024, 0.008, 0.003, o3Cor(c, { roughness: 0.5 }), 2); l.position.set(-0.085 + w / 2, y, 0.027); av.add(l); }); av.position.set(0.4, 0.3, 0.3); av.rotation.set(0, -0.1, -0.05); rot.add(o3Pose(av)); pop.push(av);
+    // fone de ouvido
+    const fo = new T.Group(), br = o3Cor(0xF7F9FD, { roughness: 0.3, clearcoat: 0.8 }), alm = o3Cor(0x1B2A8C, { roughness: 0.6, clearcoat: 0.2 }); { const V = (...a) => a.map((v) => new T.Vector3(...v)), ar = []; for (let i = 0; i <= 24; i++) { const a = Math.PI * (1 - i / 24); ar.push([Math.cos(a) * 0.36, Math.sin(a) * 0.38 + 0.02, 0]); } fo.add(o3Fita(ar, [0.05, 0.085, 0.1, 0.085, 0.05], 0.034, [0, 0, 1], br, 90)); fo.add(o3Fita(ar.slice(5, 20).map(([x, y, z]) => [x * 0.93, (y - 0.02) * 0.93 + 0.02, z]), [0.05, 0.08, 0.05], 0.032, [0, 0, 1], alm, 60)); [1, -1].forEach((d) => { o3Vara(fo, [d * 0.36, 0.06, 0], [d * 0.365, -0.08, 0], 0.014, tit); const c = new T.Group(); c.position.set(d * 0.355, -0.14, 0); c.rotation.z = d * 0.08; fo.add(c); const e = o3Torno([[0.155, 0], [0.158, 0.03], [0.14, 0.06], [0.08, 0.072], [0, 0.074]], 72, br); e.rotation.z = -d * H; e.scale.z = 0.86; c.add(e); const a = new T.Mesh(new T.TorusGeometry(0.108, 0.048, 22, 72), alm); a.rotation.y = H; a.scale.set(0.86, 1, 1); a.position.x = -d * 0.03; c.add(a); const fd = o3Tambor(0.085, 0.03, 0.006, M.fundo, 40); fd.rotation.z = H; fd.position.x = -d * 0.035; c.add(fd); const an = new T.Mesh(new T.TorusGeometry(0.093, 0.006, 12, 64), azul); an.rotation.y = H; an.scale.x = 0.86; an.position.x = d * 0.071; c.add(an); o3Selo(c, 0.105, azul, [d * 0.0715, 0, 0], [0, d * H, 0]); }); } fo.position.set(0.62, -0.62, 0.38); fo.rotation.set(-0.2, -0.75, 0.12); fo.scale.setScalar(0.98); g.add(o3Pose(fo));
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.5, 0.98, 0.3, 0.28], [-0.78, -0.72, 0.3, 0.18]]); g.rotation.set(0.04, -0.3, 0.06); g.userData.dur = 2.5;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.5); o3Repouso(rot); rot.rotation.y += (1 - o3Saida(f)) * -Math.PI * 2.5 + Math.sin(t * 0.7) * 0.06 * e; rot.position.y += (1 - o3Saida(f)) * -1.4 + Math.sin(t * 1.1) * 0.02 * e; cel.scale.setScalar(Math.max(0.001, 0.4 + 0.6 * o3Mola(f))); tm.emissiveIntensity = 0.04 + 0.96 * o3Faixa(e, 0.42, 0.58); pop.forEach((p, i) => { const k = o3Faixa(e, 0.54 + i * 0.09, 0.8 + i * 0.09), m = o3Mola(k); o3Repouso(p); p.visible = k > 0; p.scale.setScalar(Math.max(0.001, m)); p.position.z = 0.03 + (p.userData.p0.z - 0.03) * m + Math.sin(k * Math.PI) * 0.25 + Math.sin(t * 1.3 + i * 1.8) * 0.02 * e; p.rotation.y += Math.sin(k * Math.PI) * (i % 2 ? 0.6 : -0.6) + Math.sin(t * 0.9 + i) * 0.08 * e; }); const h = o3Faixa(e, 0.45, 0.88), z = 1 - o3Saida(h); o3Repouso(fo); fo.visible = h > 0; fo.position.x += z * 1.5; fo.position.y += (1 - o3Quique(h)) * 0.7; fo.rotation.y += z * -3; o3Cintila(bs, e, t, 0.78); };
     return g;
   },
   // coração vermelho fofinho com a cruz branca de saúde; entra saltando e bate duas vezes (e segue batendo de leve)
   saude(M) {
-    const T = THREE; const g = new T.Group(); const cor = new T.Group(); g.add(o3Pose(cor)); const s = new T.Shape();
-    s.moveTo(5, 5); s.bezierCurveTo(5, 5, 4, 0, 0, 0); s.bezierCurveTo(-6, 0, -6, 7, -6, 7); s.bezierCurveTo(-6, 11, -3, 15.4, 5, 19); s.bezierCurveTo(12, 15.4, 16, 11, 16, 7); s.bezierCurveTo(16, 7, 16, 0, 10, 0); s.bezierCurveTo(7, 0, 5, 5, 5, 5);
-    const hg = new T.ExtrudeGeometry(s, { depth: 3, bevelEnabled: true, bevelThickness: 3.2, bevelSize: 2.4, bevelSegments: 14, curveSegments: 32 }); hg.center(); hg.rotateZ(Math.PI); hg.scale(0.06, 0.06, 0.06);
-    cor.add(new T.Mesh(hg, o3Cor(0xE5203F, { roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.05, sheen: new T.Color(0xFF9AA8) })));
-    const a = 0.085, L = 0.24; const cz = new T.Shape(); [[-a, L], [a, L], [a, a], [L, a], [L, -a], [a, -a], [a, -L], [-a, -L], [-a, -a], [-L, -a], [-L, a], [-a, a]].forEach(([x, y], i) => (i ? cz.lineTo(x, y) : cz.moveTo(x, y))); cz.closePath();
-    const cg = new T.ExtrudeGeometry(cz, { depth: 0.04, bevelEnabled: true, bevelThickness: 0.035, bevelSize: 0.03, bevelSegments: 6 }); cg.center();
-    const cruz = new T.Mesh(cg, M.branco); cruz.position.set(0, 0.08, 0.36); g.add(o3Pose(cruz));
-    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.55, 0.62, 0.4, 0.26], [-0.62, -0.1, 0.3, 0.16]]);
+    const T = THREE; const g = new T.Group(); const cor = new T.Group(); g.add(o3Pose(cor));
+    // coração cheio dos dois lados (superfície de Taubin), com o vinco de cima de verdade
+    const verm = o3Cor(0xE5203F, { roughness: 0.2, clearcoat: 1, clearcoatRoughness: 0.03, sheen: new T.Color(0xFF9AA8) }); const h = o3Molda((x, y, z) => { y = y * 1.02 + 0.04; const q = 0.1125 * z * z * 1.7; return x * x + 2.6 * z * z + y * y - 1 - y * Math.cbrt(x * x + q); }, 1.7, 160, 120, verm); h.scale.set(0.86, 0.84, 0.86); cor.add(h);
+    const a = 0.098, L = 0.29, c = 0.035, cz = new T.Shape(), P = [[-a, L], [a, L], [a, a], [L, a], [L, -a], [a, -a], [a, -L], [-a, -L], [-a, -a], [-L, -a], [-L, a], [-a, a]]; P.forEach((p, i) => { const q = P[(i + 11) % 12], n = P[(i + 1) % 12], k = (u) => { const d = Math.hypot(u[0] - p[0], u[1] - p[1]), r = (i % 3 === 2 ? c * 0.4 : c) / d; return [p[0] + (u[0] - p[0]) * r, p[1] + (u[1] - p[1]) * r]; }, A = k(q), B = k(n); if (i) cz.lineTo(...A); else cz.moveTo(...A); cz.quadraticCurveTo(p[0], p[1], ...B); }); cz.closePath();
+    const cg = new T.ExtrudeGeometry(cz, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.034, bevelSegments: 10, curveSegments: 8 }); cg.center(); const cruz = new T.Group(); cruz.add(new T.Mesh(cg, M.branco)); cruz.position.set(0, 0.06, 0.555); g.add(o3Pose(cruz));
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.5, 0.66, 0.75, 0.26], [-0.72, -0.1, 0.6, 0.16]]);
     g.rotation.set(0.05, -0.32, 0); g.userData.dur = 1.9;
     g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.45); o3Repouso(cor); const bate = (x) => Math.max(0, Math.sin(x * Math.PI)); const p = o3Faixa(e, 0.5, 0.95);
       const k = Math.max(0.001, o3Mola(f)) * (1 + 0.1 * bate(o3Faixa(p, 0, 0.35)) + 0.07 * bate(o3Faixa(p, 0.4, 0.75)) + 0.025 * Math.pow(Math.max(0, Math.sin(t * 2.4)), 6) * e); cor.scale.setScalar(k); cor.rotation.y += (1 - o3Saida(f)) * 1.4;
-      const c = o3Faixa(e, 0.35, 0.8); o3Repouso(cruz); cruz.scale.setScalar(Math.max(0.001, o3Mola(c)) * k); cruz.rotation.z += (1 - o3Saida(c)) * Math.PI; cruz.visible = c > 0; o3Cintila(bs, e, t, 0.75); };
+      const c = o3Faixa(e, 0.35, 0.8); o3Repouso(cruz); cruz.position.z *= k; cruz.scale.setScalar(Math.max(0.001, o3Mola(c)) * k); cruz.rotation.z += (1 - o3Saida(c)) * Math.PI; cruz.visible = c > 0; o3Cintila(bs, e, t, 0.75); };
     return g;
   },
-  // festa: três balões brilhantes amarrados juntos e confete colorido (instanciado) em volta; os balões sobem balançando e o confete estoura
+  // festa: cacho de balões com brilho, o balão metálico em forma de Cifrão, fitas em caracol e uma caixa de presente que segura tudo; a caixa cai, abre num estouro de confete e os balões sobem puxando as fitas
   festa(M) {
-    const T = THREE; const g = new T.Group(); const perfil = new T.SplineCurve([V2(0, -0.45), V2(0.08, -0.41), V2(0.22, -0.28), V2(0.32, -0.05), V2(0.33, 0.13), V2(0.27, 0.32), V2(0.15, 0.42), V2(0, 0.45)]).getPoints(28);
-    const balG = new T.LatheGeometry(perfil, 48); const noG = new T.ConeGeometry(0.045, 0.07, 16); const no = V2(0, -0.82); const V = (x, y, z) => new T.Vector3(x, y, z);
-    const bals = [[-0.36, 0.42, -0.05, 0xFF4D6A, 0.3], [0.08, 0.66, -0.2, 0xFFC93C, -0.05], [0.44, 0.36, 0.1, 0x3D8BFF, -0.3]].map(([x, y, z, c, rz], i) => {
-      const b = new T.Group(); const mat = o3Cor(c, { roughness: 0.12, clearcoat: 1, clearcoatRoughness: 0.03, metalness: 0.05 }); const m = new T.Mesh(balG, mat); m.scale.set(1, 1.02, 0.95); b.add(m);
-      const n = new T.Mesh(noG, mat); n.position.y = -0.48; n.rotation.x = Math.PI; b.add(n); b.position.set(x, y, z); b.rotation.z = rz;
-      const fio = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([V(x + Math.sin(rz) * 0.5, y - Math.cos(rz) * 0.5, z), V(x * 0.6 + 0.03, (y - 0.5) * 0.5 - 0.4, z * 0.5), V(0, no.y, 0)]), 24, 0.006, 6), M.papel); g.add(fio);
-      g.add(o3Pose(b)); return [b, fio]; });
-    const laco = new T.Mesh(new T.SphereGeometry(0.035, 12, 8), M.ouro); laco.position.set(0, no.y, 0); g.add(laco); const pend = new T.Mesh(new T.CylinderGeometry(0.006, 0.006, 0.22, 6), M.papel); pend.position.set(0, no.y - 0.11, 0); g.add(pend);
-    const N = 46; const conf = new T.InstancedMesh(new T.BoxGeometry(0.07, 0.04, 0.008), o3Cor(0xFFFFFF, { roughness: 0.4, clearcoat: 0.5, side: T.DoubleSide }), N); const rnd = o3Sorte(7); const cores = [0xFF4D6A, 0xFFC93C, 0x3D8BFF, 0x2FD27A, 0xB36BFF, 0xFF8A3D]; const dados = []; const cc = new T.Color();
-    for (let i = 0; i < N; i++) { const a = rnd() * Math.PI * 2, r = 0.55 + rnd() * 0.6; dados.push([Math.cos(a) * r * 1.1, Math.sin(a) * r * 0.85 + 0.15, (rnd() - 0.5) * 0.8, rnd() * 6, rnd() * 6, rnd() * 6]); cc.setHex(cores[i % 6]).convertSRGBToLinear(); conf.setColorAt(i, cc); } g.add(conf);
-    const mx = new T.Matrix4(); const q = new T.Quaternion(); const eu = new T.Euler(); const p = new T.Vector3(); const um = new T.Vector3(1, 1, 1);
-    const espalha = (k, t) => { dados.forEach(([x, y, z, a, b, c], i) => { p.set(x * k, y * k + 0.15 * (1 - k) - 0.06 * Math.sin(t * 0.8 + i), z * k); eu.set(a + t * 0.6, b + t * 0.4, c); q.setFromEuler(eu); mx.compose(p, q, um.setScalar(Math.max(0.001, Math.min(1, k * 2)))); conf.setMatrixAt(i, mx); }); conf.instanceMatrix.needsUpdate = true; };
-    espalha(1, 0);
-    g.rotation.set(0.1, -0.2, 0); g.userData.dur = 2.0;
-    g.userData.entra = (e, t) => {
-      bals.forEach(([b, fio], i) => { const f = o3Faixa(e, i * 0.1, i * 0.1 + 0.55); o3Repouso(b); b.position.y -= (1 - o3Saida(f)) * 2.2; b.rotation.z += Math.sin(f * Math.PI * 2) * (1 - f) * 0.3 + Math.sin(t * 1.2 + i * 2) * 0.04 * e; b.visible = f > 0; fio.visible = f > 0.95; });
-      const k = o3Faixa(e, 0.5, 0.9); espalha(o3Saida(k), t); conf.visible = k > 0;
-    };
+    const T = THREE, g = new T.Group(), V = (x, y, z) => new T.Vector3(x, y, z), azul = 0x1C3CF0, bg = o3Torno([[0, -0.5], [0.03, -0.49], [0.075, -0.45], [0.2, -0.29], [0.3, -0.06], [0.33, 0.12], [0.3, 0.29], [0.2, 0.42], [0.09, 0.468], [0, 0.476]], 72, M.branco).geometry, ng = o3Torno([[0.012, 0.03], [0.022, 0], [0.05, -0.035], [0.055, -0.05], [0.03, -0.048], [0, -0.03]], 40, M.branco, (a) => 1 + 0.07 * Math.cos(a * 9)).geometry, NO = V(0, -0.56, 0);
+    const bals = [[-0.46, 0.7, 0.02, 0xFF4D6A, 0.22, 1], [0.5, 0.74, -0.04, azul, -0.24, 1.02], [-0.2, 1.12, -0.26, 0xFFC02E, 0.08, 0.94], [0.28, 1.2, -0.24, 0xFFFFFF, -0.1, 0.92], [-0.62, 0.22, -0.22, 0x6F8BFF, 0.42, 0.78], [0.66, 0.24, -0.2, 0xFF8FA3, -0.45, 0.78]].map(([x, y, z, c, rz, s], i) => { const b = new T.Group(), m = o3Cor(c, { roughness: 0.1, clearcoat: 1, clearcoatRoughness: 0.02, metalness: 0.05 }); b.add(new T.Mesh(bg, m)); const n = new T.Mesh(ng, m); n.position.y = -0.5; b.add(n); b.position.set(x, y, z); b.rotation.z = rz; b.scale.setScalar(s); if (i < 2) o3Crava(b, 0.27, M.branco, [0, 0.08, 2], [0, 0.08, 0]); g.add(o3Pose(b)); return b; });
+    // balão metálico: o Cifrão inflado
+    const cf = new T.Group(); { cf.add(o3Inflado(0.92, o3Cor(0xF4C55A, { metalness: 0.85, roughness: 0.2, clearcoat: 0.8, clearcoatRoughness: 0.05 }))); } cf.position.set(0.02, 0.62, 0.34); cf.rotation.z = 0.04; g.add(o3Pose(cf));
+    // fitas do nó até a caixa e caracóis
+    const fios = [...bals.map((b) => V(0, -0.54, 0).multiplyScalar(b.scale.x).applyEuler(b.rotation).add(b.position)), V(0.0, 0.2, 0.32)].map((p, i) => { const m = V(p.x * 0.45 + Math.sin(i * 2) * 0.05, (p.y + NO.y) / 2 - 0.04, p.z * 0.5), f = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3([p, m, V(p.x * 0.08, NO.y + 0.1, p.z * 0.08), NO]), 50, 0.0058, 8), M.branco); g.add(f); return f; }), cr = [[0.13, 0.14, 0x1C3CF0], [-0.14, 0.12, 0xFFC02E], [0.03, 0.19, 0xFF4D6A]].map(([x, z, c], i) => { const p = []; for (let k = 0; k <= 90; k++) { const u = k / 90, a = u * Math.PI * 7; p.push(V(x * (0.4 + u * 2.4) + Math.cos(a) * 0.03, NO.y + 0.1 * Math.sin(u * 2.4) - u * u * 0.32, z * (0.4 + u * 2.2) + Math.sin(a) * 0.03)); } const f = new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(p), 220, 0.0095, 8), o3Cor(c, { roughness: 0.3, clearcoat: 0.8 })); g.add(f); return f; });
+    const cx = new T.Group(); cx.position.set(0, -0.82, 0); g.add(o3Pose(cx)); const pap = o3Cor(azul, { roughness: 0.3, clearcoat: 0.8 }); cx.add(o3Bloco(0.46, 0.36, 0.46, 0.025, pap, 5)); const tp = new T.Group(); tp.position.y = 0.2; cx.add(o3Pose(tp)); tp.add(o3Bloco(0.51, 0.09, 0.51, 0.025, pap, 5)); [[0.09, 0.47, 0.525], [0.47, 0.09, 0.0]].forEach(([w, d]) => { const f = o3Bloco(w, 0.365, d, 0.008, M.ouroF, 3); cx.add(f); const q = o3Bloco(w === 0.09 ? 0.09 : 0.52, 0.1, d === 0.09 ? 0.09 : 0.52, 0.009, M.ouroF, 3); tp.add(q); }); const lc = o3Laco(M.ouroF); lc.scale.setScalar(0.4); lc.position.set(0, 0.1, 0.02); lc.rotation.x = -0.5; tp.add(lc);
+    const N = 70, rnd = o3Sorte(7), cores = [0xFF4D6A, 0xFFC02E, azul, 0x2FD27A, 0x8FA6FF, 0xFFFFFF], conf = new T.InstancedMesh(o3Bloco(0.062, 0.034, 0.007, 0.003, M.branco, 1).geometry, o3Cor(0xFFFFFF, { roughness: 0.35, clearcoat: 0.6 }), N), cc = new T.Color(), dd = []; for (let i = 0; i < N; i++) { const a = rnd() * Math.PI * 2, r = 0.5 + rnd() * 0.62; dd.push([Math.cos(a) * r * 1.15, 0.25 + Math.sin(a) * r * 1.05, (rnd() - 0.4) * 0.9, rnd() * 6, rnd() * 6, rnd() * 6]); conf.setColorAt(i, cc.setHex(cores[i % 6]).convertSRGBToLinear()); } conf.userData.fora = true; g.add(conf); const ob = new T.Object3D(), espalha = (k, t) => { dd.forEach(([x, y, z, a, b, c], i) => { ob.position.set(x * k, -0.5 + (y + 0.5) * k + 0.35 * Math.sin(k * Math.PI) - 0.05 * Math.sin(t * 0.8 + i), z * k); ob.rotation.set(a + t * 0.6 + k * 6, b + t * 0.4, c + k * 4); ob.scale.setScalar(Math.max(0.001, Math.min(1, k * 3))); ob.updateMatrix(); conf.setMatrixAt(i, ob.matrix); }); conf.instanceMatrix.needsUpdate = true; }; espalha(1, 0);
+    g.rotation.set(0.1, -0.24, 0); g.userData.dur = 2.6;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.26), q = 1 - 0.18 * Math.sin(o3Faixa(e, 0.2, 0.36) * Math.PI); o3Repouso(cx); cx.visible = f > 0; cx.position.y += (1 - o3Quique(f)) * 1.7; cx.scale.set(1 / Math.sqrt(q), q, 1 / Math.sqrt(q)); const a = Math.sin(o3Faixa(e, 0.3, 0.62) * Math.PI); o3Repouso(tp); tp.position.y += a * 0.28; tp.rotation.z = a * 0.35; [...bals, cf].forEach((b, i) => { const k = o3Faixa(e, 0.32 + i * 0.03, 0.74 + i * 0.035), s = 1 - o3Mola(k); o3Repouso(b); b.visible = k > 0; b.position.x -= b.userData.p0.x * s; b.position.z -= b.userData.p0.z * s; b.position.y -= (b.userData.p0.y + 0.6) * s; b.scale.multiplyScalar(Math.max(0.001, Math.min(1, 0.15 + k * 1.1))); b.rotation.z += Math.sin(k * Math.PI * 2) * (1 - k) * 0.4 + Math.sin(t * 1.1 + i * 1.7) * 0.035 * e; if (b === cf) b.rotation.y += (1 - o3Saida(k)) * Math.PI * 2 + Math.sin(t * 0.8) * 0.25 * e; }); const h = o3Faixa(e, 0.78, 0.96); fios.forEach((w) => { w.visible = h > 0; }); cr.forEach((w, i) => { const k = o3Mola(o3Faixa(e, 0.5 + i * 0.06, 0.8 + i * 0.06)); w.visible = k > 0.01; w.position.y = NO.y * (1 - k); w.scale.setScalar(Math.max(0.001, k)); }); const c = o3Faixa(e, 0.34, 0.86); conf.visible = c > 0; espalha(o3Saida(c), t); };
     return g;
+  },
+  // sítio: casa de telha de barro com varanda de esteios, porteira com a placa, cerca branca, laranjeira e um laguinho; a casa sobe, a cerca se monta e a árvore brota
+  'imovel-sitio'(M) {
+    const T = THREE, g = new T.Group(), H = Math.PI / 2, casa = new T.Group(), telha = o3Cor(0xC9603C, { roughness: 0.5, clearcoat: 0.35 }), telhaE = o3Cor(0xA84A2A, { roughness: 0.55, clearcoat: 0.3 }), azul = o3Cor(0x2456B8, { roughness: 0.35, clearcoat: 0.7 }), cal = o3Cor(0xFBF6EC, { roughness: 0.55, clearcoat: 0.2 });
+    const base = o3Tambor(1.2, 0.14, 0.055, M.grama, 128); base.position.y = -0.07; g.add(base); const bd = o3Tambor(1.26, 0.1, 0.04, M.troncoEsc, 128); bd.position.y = -0.13; g.add(bd); casa.position.set(-0.12, 0, -0.3); g.add(o3Pose(casa));
+    const bl = (w, h, d, r, mat, x, y, z, pai = casa) => { const m = o3Bloco(w, h, d, r, mat, 4); m.position.set(x, y, z); pai.add(m); return m; };
+    bl(1.22, 0.07, 0.98, 0.025, M.pedra, 0, 0.035, 0.09); bl(1.06, 0.58, 0.6, 0.02, cal, 0, 0.36, -0.06); bl(1.07, 0.08, 0.61, 0.012, azul, 0, 0.11, -0.06);
+    // telhado de duas águas comprido, com caneluras de telha e a varanda na mesma queda
+    const agua = (larg, comp, x, y, z, rx, nr) => { const a = new T.Group(); a.position.set(x, y, z); a.rotation.x = rx; casa.add(a); bl(larg, 0.035, comp, 0.014, telhaE, 0, 0, comp / 2, a); const cg = new T.CylinderGeometry(0.031, 0.031, comp, 16, 1, false, 0, Math.PI); cg.rotateZ(H); cg.rotateY(H); cg.rotateZ(0); const c2 = new T.CylinderGeometry(0.031, 0.031, comp - 0.01, 18); c2.rotateX(H); o3Varios(a, c2, telha, Array.from({ length: nr }, (_, i) => [-larg / 2 + (i + 0.5) * larg / nr, 0.016, comp / 2])); };
+    const an = 0.62; agua(1.24, 0.42, 0, 0.92, -0.06, an, 19); { const a = new T.Group(); casa.add(a); a.position.set(0, 0.92, -0.06); a.rotation.y = Math.PI; const n0 = casa.children.length; agua(1.24, 0.5, 0, 0, 0, an, 19); const w = casa.children[n0]; casa.remove(w); a.add(w); } agua(1.24, 0.34, 0, 0.668, 0.26, 0.2, 19);
+    const cm = new T.Mesh(new T.CylinderGeometry(0.04, 0.04, 1.26, 24), telhaE); cm.rotation.z = H; cm.position.set(0, 0.935, -0.06); casa.add(cm); [-1, 1].forEach((d) => { const s = new T.Shape(); s.moveTo(-0.31, 0); s.lineTo(0.31, 0); s.lineTo(0, 0.27); s.closePath(); const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.02, bevelEnabled: false }), cal); m.rotation.y = H; m.position.set(d * 0.52 - 0.01, 0.645, -0.06); casa.add(m); });
+    o3Varios(casa, o3Bloco(0.042, 0.52, 0.042, 0.012, M.madeira, 3).geometry, M.madeira, [-0.54, -0.18, 0.18, 0.54].map((x) => [x, 0.32, 0.53])); bl(1.16, 0.04, 0.05, 0.012, M.madeira, 0, 0.575, 0.53);
+    const jan = (x, y, z, ry) => { const j = o3Janela(M, 0.18, 0.2, 2, azul); j.position.set(x, y + 0.05, z); j.rotation.y = ry || 0; casa.add(j); [-1, 1].forEach((d) => { const f = o3Bloco(0.085, 0.22, 0.014, 0.005, azul, 2); f.position.set(d * 0.155, 0, 0.012); j.add(f); }); }; jan(-0.32, 0.31, 0.243); jan(0.32, 0.31, 0.243); jan(0, 0.31, -0.363, Math.PI); jan(0.533, 0.31, -0.06, H); jan(-0.533, 0.31, -0.06, -H);
+    bl(0.2, 0.4, 0.025, 0.01, azul, 0, 0.27, 0.245); [0.37, 0.21].forEach((y) => bl(0.13, 0.12, 0.012, 0.005, o3Cor(0x1B4594, { roughness: 0.35, clearcoat: 0.7 }), 0, y, 0.258)); const mc = new T.Mesh(new T.SphereGeometry(0.014, 18, 12), M.ouro); mc.position.set(0.075, 0.24, 0.268); casa.add(mc);
+    const cer = new T.Group(); g.add(cer); const pc = [], R = 1.08; for (let i = 0; i < 26; i++) { const a = i / 26 * Math.PI * 2; if (Math.abs(a - H * 0.8) < 0.2) continue; pc.push([Math.cos(a) * R, 0.08, Math.sin(a) * R, 0, -a, 0]); } o3Varios(cer, o3Bloco(0.03, 0.2, 0.03, 0.01, M.branco, 3).geometry, M.branco, pc); [0.07, 0.14].forEach((y) => { const v = []; for (let i = 0; i <= 90; i++) { const a = H * 0.8 + 0.2 + i / 90 * (Math.PI * 2 - 0.4); v.push(new T.Vector3(Math.cos(a) * R, y, Math.sin(a) * R)); } cer.add(o3Tubo(new T.CatmullRomCurve3(v), 180, 0.01, M.branco, 10)); });
+    const po = new T.Group(), ap = H * 0.8; po.position.set(Math.cos(ap) * R, 0, Math.sin(ap) * R); po.rotation.y = H - ap; g.add(o3Pose(po)); [-1, 1].forEach((d) => bl(0.05, 0.42, 0.05, 0.014, M.madeira, d * 0.2, 0.2, 0, po)); bl(0.54, 0.045, 0.055, 0.014, M.madeira, 0, 0.42, 0, po); bl(0.24, 0.13, 0.024, 0.01, M.madeiraClara, 0, 0.32, 0, po); [1, -1].forEach((d) => o3Selo(po, 0.095, M.ouroF, [0, 0.32, d * 0.012], d < 0 ? [0, Math.PI, 0] : null));
+    const lar = o3Arvore(M, 1.35); const la = o3Cor(0xF58A1F, { roughness: 0.4, clearcoat: 0.6 }), rnd = o3Sorte(9); o3Varios(lar, new T.SphereGeometry(0.02, 18, 12), la, Array.from({ length: 16 }, () => { const a = rnd() * 6.28, b = rnd() * 1.9 + 0.3; return [Math.cos(a) * Math.sin(b) * 0.178, 0.44 + Math.cos(b) * 0.178, Math.sin(a) * Math.sin(b) * 0.178]; })); lar.position.set(0.78, 0, -0.2); g.add(o3Pose(lar)); const a2 = o3Arvore(M, 1.1); a2.position.set(-0.86, 0, 0.12); g.add(o3Pose(a2));
+    const lg = o3Tambor(0.27, 0.03, 0.012, M.pedra, 64); lg.scale.z = 0.7; lg.position.set(-0.42, 0.004, 0.68); g.add(lg); const lw = o3Tambor(0.235, 0.03, 0.01, M.agua, 64); lw.scale.z = 0.68; lw.position.set(-0.42, 0.009, 0.68); g.add(lw);
+    g.rotation.set(0.21, -0.5, 0); g.userData.dur = 2.0;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0.05, 0.5); o3Repouso(casa); casa.scale.set(1 + (1 - f) * 0.15, Math.max(0.001, o3Mola(f)), 1 + (1 - f) * 0.15); casa.visible = f > 0; const c = o3Mola(o3Faixa(e, 0.35, 0.7)); cer.scale.set(1, Math.max(0.001, c), 1); o3Repouso(po); po.scale.setScalar(Math.max(0.001, o3Mola(o3Faixa(e, 0.55, 0.85)))); [lar, a2].forEach((a, i) => { o3Repouso(a); a.scale.multiplyScalar(Math.max(0.001, o3Mola(o3Faixa(e, 0.5 + i * 0.12, 0.8 + i * 0.12)))); a.rotation.z += Math.sin(t * 1.2 + i) * 0.02 * e; }); };
+    return g;
+  },
+  // chave na mão: chave de ouro com o segredo recortado, argola e um chaveiro de casinha com o Cifrão; cai, tilinta e fica balançando
+  'imovel-chave'(M) {
+    const T = THREE, g = new T.Group(), ou = M.ouroF, arg = new T.Mesh(new T.TorusGeometry(0.24, 0.026, 20, 80), M.cromo); arg.position.y = 0.78; g.add(arg);
+    const ch = new T.Group(); ch.position.set(-0.13, 0.6, 0.03); g.add(ch); const s = new T.Shape(), cb = 0.3; s.moveTo(-0.075, -0.52); s.lineTo(-0.075, -1.42); s.lineTo(-0.03, -1.5); s.lineTo(0.03, -1.5);
+    [[0.075, -1.45], [0.075, -1.38], [0.125, -1.33], [0.125, -1.25], [0.085, -1.21], [0.085, -1.15], [0.15, -1.09], [0.15, -1.0], [0.1, -0.95], [0.1, -0.89], [0.135, -0.85], [0.135, -0.76], [0.08, -0.71]].forEach(([x, y]) => s.lineTo(x, y)); s.lineTo(0.08, -0.52); s.bezierCurveTo(0.34, -0.5, cb + 0.05, -0.3, cb, -0.18); s.bezierCurveTo(cb - 0.04, 0.02, 0.16, 0.1, 0, 0.1); s.bezierCurveTo(-0.16, 0.1, -cb + 0.04, 0.02, -cb, -0.18); s.bezierCurveTo(-cb - 0.05, -0.3, -0.34, -0.5, -0.075, -0.52); const fu = new T.Path(); fu.absarc(0, -0.04, 0.062, 0, Math.PI * 2, true); s.holes.push(fu);
+    const kg = new T.ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.016, bevelSegments: 6, curveSegments: 28 }); kg.translate(0, 0, -0.0225); ch.add(new T.Mesh(kg, ou)); [1, -1].forEach((d) => { const r = o3Bloco(0.03, 0.78, 0.012, 0.005, M.ouro, 3); r.position.set(-0.025, -1.0, d * 0.041); ch.add(r); const a = new T.Mesh(new T.TorusGeometry(0.17, 0.011, 12, 72), M.ouro); a.scale.set(1.12, 0.92, 1); a.position.set(0, -0.28, d * 0.04); ch.add(a); o3Selo(ch, 0.2, M.ouroF, [0, -0.28, d * 0.04], d < 0 ? [0, Math.PI, 0] : null); });
+    const cs = new T.Group(); cs.position.set(0.17, 0.6, -0.03); g.add(cs); for (let i = 0; i < 4; i++) { const e = new T.Mesh(new T.TorusGeometry(0.04, 0.011, 12, 36), M.cromo); e.scale.y = 1.3; e.position.y = -0.02 - i * 0.075; e.rotation.y = i % 2 ? Math.PI / 2 : 0.2; cs.add(e); }
+    const az = o3Cor(0x1C3CF0, { roughness: 0.25, clearcoat: 1, clearcoatRoughness: 0.04 }), hs = new T.Shape(); hs.moveTo(-0.27, -0.42); hs.lineTo(0.27, -0.42); hs.quadraticCurveTo(0.31, -0.42, 0.31, -0.38); hs.lineTo(0.31, 0.02); hs.lineTo(0, 0.26); hs.lineTo(-0.31, 0.02); hs.lineTo(-0.31, -0.38); hs.quadraticCurveTo(-0.31, -0.42, -0.27, -0.42); const hg = new T.ExtrudeGeometry(hs, { depth: 0.07, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.03, bevelSegments: 8, curveSegments: 10 }); hg.translate(0, 0, -0.035); const hc = new T.Group(); hc.position.y = -0.6; cs.add(hc); hc.add(new T.Mesh(hg, az));
+    [1, -1].forEach((d) => { const t = o3Bloco(0.47, 0.075, 0.2, 0.03, M.branco, 5); t.position.set(d * 0.185, 0.165, 0); t.rotation.z = -d * 0.66; hc.add(t); o3Selo(hc, 0.3, M.branco, [0, -0.17, d * 0.063], d < 0 ? [0, Math.PI, 0] : null); }); const cp = o3Torno([[0.028, 0], [0.032, 0.02], [0.022, 0.05], [0, 0.052]], 28, M.cromo); cp.position.y = 0.32; hc.add(cp);
+    o3Pose(ch); o3Pose(cs); const raiz = new T.Group(); raiz.add(g); o3Pose(g); const bs = o3Brilhos(raiz, o3BrilhoMat(), [[-0.36, 0.52, 0.3, 0.3], [0.62, 0.2, 0.3, 0.2]]); raiz.rotation.set(0.05, -0.34, 0.03); raiz.userData.dur = 2.1; ch.rotation.z = -0.24; cs.rotation.z = 0.2; o3Pose(ch); o3Pose(cs);
+    raiz.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.5); o3Repouso(g); g.position.y += (1 - o3Quique(f)) * 2.6; g.visible = f > 0; const b = o3Faixa(e, 0.3, 1), a = (1 - b) * 0.7; o3Repouso(ch); ch.rotation.z += Math.sin(b * 15) * a + Math.sin(t * 1.4) * 0.035 * e; ch.rotation.y += Math.sin(b * 11) * a * 0.5; o3Repouso(cs); cs.rotation.z += Math.sin(b * 13 + 1) * a + Math.sin(t * 1.4 + 0.8) * 0.045 * e; cs.rotation.y += Math.sin(b * 9) * a * 0.7 + Math.sin(t * 0.9) * 0.1 * e; o3Cintila(bs, e, t, 0.7); };
+    return raiz;
+  },
+  // reforma: lata de tinta com o Cifrão e a tinta escorrendo, rolo que acabou de pintar a parede e um pincel; o rolo passa, a faixa de cor aparece e a lata pula
+  'imovel-reforma'(M) {
+    const T = THREE, g = new T.Group(), H = Math.PI / 2, tinta = o3Cor(0x1C3CF0, { roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.02 }), lt = new T.Group(); lt.position.set(0.42, 0, 0.32); g.add(o3Pose(lt)); const pi = o3Bloco(1.9, 0.08, 1.15, 0.035, M.madeiraClara, 5); pi.position.y = -0.04; g.add(pi); o3Varios(g, new T.BoxGeometry(1.88, 0.003, 0.006), M.tronco, [-0.32, -0.08, 0.16, 0.4].map((z) => [0, 0.0005, z]));
+    const pa = o3Bloco(1.9, 1.25, 0.09, 0.03, M.branco, 5); pa.position.set(0, 0.61, -0.5); g.add(pa); const rd = o3Bloco(1.88, 0.11, 0.03, 0.012, M.lona, 4); rd.position.set(0, 0.06, -0.445); g.add(rd); o3Selo(g, 0.6, M.branco, [0, 0.64, -0.546], [0, Math.PI, 0]);
+    const fx = new T.Group(); fx.position.set(-0.42, 1.12, -0.452); g.add(fx); const fs = new T.Shape(); fs.moveTo(-0.24, 0); fs.lineTo(0.24, 0); fs.lineTo(0.24, -0.7); [[0.2, 0.86], [0.12, 0.76], [0.04, 0.93], [-0.04, 0.78], [-0.12, 0.88], [-0.2, 0.74]].forEach(([x, y]) => { fs.lineTo(x + 0.04, -0.7); fs.lineTo(x + 0.028, -y + 0.028); fs.absarc(x, -y + 0.028, 0.028, 0, Math.PI, true); fs.lineTo(x - 0.04, -0.7); }); fs.lineTo(-0.24, -0.7); fs.closePath(); const fm = new T.Mesh(new T.ExtrudeGeometry(fs, { depth: 0.006, bevelEnabled: true, bevelThickness: 0.004, bevelSize: 0.004, bevelSegments: 3, curveSegments: 10 }), tinta); fx.add(fm); o3Pose(fx);
+    const ro = new T.Group(); ro.position.set(-0.42, 1.0, -0.33); g.add(o3Pose(ro)); const cl = o3Tambor(0.105, 0.5, 0.03, tinta, 56); cl.rotation.z = H; ro.add(cl); [-1, 1].forEach((d) => { const t = o3Tambor(0.075, 0.02, 0.006, M.grafite, 40); t.rotation.z = H; t.position.x = d * 0.255; ro.add(t); });
+    ro.add(o3Tubo(new T.CatmullRomCurve3([[0.26, 0, 0], [0.32, 0, 0], [0.335, -0.02, 0.03], [0.335, -0.12, 0.1], [0.3, -0.17, 0.13], [0.06, -0.19, 0.15], [0.0, -0.21, 0.165], [0, -0.3, 0.215]].map((v) => new T.Vector3(...v)), false, 'centripetal'), 90, 0.013, M.cromo, 14)); const cb = o3Torno([[0.03, 0], [0.036, 0.02], [0.034, 0.12], [0.044, 0.24], [0.046, 0.34], [0.036, 0.4], [0, 0.415]], 40, o3Cor(0xF7C531, { roughness: 0.3, clearcoat: 1 })); cb.position.set(0, -0.28, 0.205); cb.rotation.x = Math.PI - 0.5; ro.add(cb);
+    lt.add(o3Torno([[0, 0], [0.27, 0], [0.285, 0.012], [0.28, 0.03], [0.275, 0.05], [0.275, 0.45], [0.285, 0.465], [0.292, 0.49], [0.282, 0.505], [0.262, 0.5], [0.255, 0.47], [0.252, 0.44]], 88, M.liga)); const rt = o3Tambor(0.279, 0.3, 0.004, M.branco, 88); rt.position.y = 0.245; lt.add(rt); [0.115, 0.375].forEach((y) => { const f = o3Tambor(0.281, 0.03, 0.004, tinta, 88); f.position.y = y; lt.add(f); }); const ti = o3Tambor(0.257, 0.03, 0.008, tinta, 72); ti.position.y = 0.455; lt.add(ti); o3Selo(lt, 0.2, tinta, [0, 0.245, 0.277]); o3Selo(lt, 0.2, tinta, [0, 0.245, -0.277], [0, Math.PI, 0]);
+    [[0.5, 0.2], [0.78, 0.31], [1.06, 0.15]].forEach(([a, l]) => { const c = Math.sin(a), s = Math.cos(a); lt.add(o3Haste([[0.262, 0.488], [0.285, 0.51], [0.302, 0.49], [0.294, 0.49 - l * 0.6], [0.29, 0.49 - l]].map(([r, y]) => new T.Vector3(c * r, y, s * r)), [0.026, 0.028, 0.024, 0.018, 0.024], tinta)); });
+    const al = o3Tubo(new T.CatmullRomCurve3(Array.from({ length: 13 }, (_, i) => { const a = i / 12 * Math.PI; return new T.Vector3(Math.cos(a) * 0.3, 0.43 + Math.sin(a) * 0.1, -Math.sin(a) * 0.29); })), 60, 0.01, M.cromo, 12); lt.add(al); [-1, 1].forEach((d) => { const o = new T.Mesh(new T.SphereGeometry(0.026, 24, 16), M.cromo); o.position.set(d * 0.288, 0.43, 0); lt.add(o); });
+    const pn = new T.Group(); pn.position.set(-0.36, 0.035, 0.36); pn.rotation.y = 0.5; g.add(o3Pose(pn)); const mb = o3Torno([[0.012, 0], [0.026, 0.02], [0.03, 0.12], [0.02, 0.24], [0.034, 0.36], [0.05, 0.4]], 40, M.madeira); mb.scale.z = 0.55; mb.rotation.z = -H; pn.add(mb); const vi = o3Bloco(0.1, 0.17, 0.05, 0.012, M.ouro, 4); vi.rotation.set(0, 0, 0); vi.position.x = 0.44; pn.add(vi); const ce = o3Bloco(0.17, 0.165, 0.04, 0.018, M.nariz, 5); ce.position.x = 0.56; pn.add(ce); const pt = o3Bloco(0.08, 0.17, 0.045, 0.02, tinta, 5); pt.position.x = 0.635; pn.add(pt); pn.children.forEach((c) => { if (c !== mb) { c.rotation.x = H; } }); mb.scale.set(1, 1, 1); mb.scale.y = 1;
+    g.rotation.set(0.3, -0.5, 0); g.userData.dur = 2.2;
+    g.userData.entra = (e, t) => { const r = o3Faixa(e, 0.1, 0.65), y = 0.5 - 0.5 * Math.cos(r * Math.PI * 2); o3Repouso(ro); ro.position.y -= y * 0.72; cl.rotation.x = -r * 14; o3Repouso(fx); const q = r < 0.5 ? y : 1; fx.scale.y = Math.max(0.001, q); const l = o3Faixa(e, 0.3, 0.8); o3Repouso(lt); lt.position.y += (1 - o3Quique(l)) * 1.6; lt.rotation.y += (1 - o3Saida(l)) * 2.4; lt.visible = l > 0; const p = o3Faixa(e, 0.6, 0.95); o3Repouso(pn); pn.scale.setScalar(Math.max(0.001, o3Mola(p))); ro.rotation.z += Math.sin(t * 0.9) * 0.015 * e; };
+    return g;
+  },
+  // picape: cabine dupla, caçamba com capota marítima, santantônio, estribos e o Cifrão na grade; chega levantando poeira e freia
+  'carro-picape'(M) {
+    const T = THREE, H2 = Math.PI / 2, g = new T.Group(), chassi = new T.Group(), lata = new T.Group(); g.add(chassi); chassi.add(lata); const tinta = o3Cor(0x1B4FBF, { metalness: 0.4, roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.04 }), preto = o3Cor(0x14171D, { roughness: 0.35, clearcoat: 0.6 });
+    const op = { W: 0.56, R: 0.29, yR: 0.27, rodas: [-0.84, 0.86], canto: 0.026, curva: [0.08, 1.16, 0.03, -1.16], tampas: true, mat: tinta };
+    const C = o3Casco([[-1.36, [[0.5, 0.36], [0.53, 0.44], [0.53, 0.79], [0.5, 0.815], [0, 0.815]]], [-1.2, [[0.52, 0.27], [0.555, 0.42], [0.555, 0.79], [0.515, 0.82], [0, 0.82]]], [-0.4, [[0.52, 0.25], [0.56, 0.4], [0.56, 0.785], [0.515, 0.815], [0, 0.815]]], [0.5, [[0.52, 0.25], [0.56, 0.4], [0.56, 0.77], [0.515, 0.81], [0, 0.825]]], [0.95, [[0.52, 0.26], [0.56, 0.4], [0.558, 0.735], [0.5, 0.78], [0, 0.8]]], [1.24, [[0.51, 0.28], [0.545, 0.4], [0.54, 0.69], [0.475, 0.735], [0, 0.755]]], [1.31, [[0.495, 0.3], [0.53, 0.4], [0.525, 0.66], [0.465, 0.695], [0, 0.712]]]], op);
+    const V = o3Casco([[-0.42, [[0.488, 0.78], [0.47, 0.8], [0, 0.81]]], [-0.36, [[0.494, 0.79], [0.425, 1.12], [0, 1.145]]], [-0.2, [[0.496, 0.79], [0.415, 1.22], [0, 1.245]]], [0.24, [[0.498, 0.79], [0.42, 1.225], [0, 1.25]]], [0.42, [[0.494, 0.79], [0.432, 1.13], [0, 1.155]]], [0.72, [[0.474, 0.78], [0.455, 0.8], [0, 0.815]]]], { W: 0.56, canto: 0.04, curva: [0.09, 0.3, 0, -9], mat: M.vidro });
+    lata.add(C.g, V.g); const piso = o3Bloco(2.3, 0.26, 0.76, 0.04, M.fundo); piso.position.y = 0.4; lata.add(piso); const { remendo: rm, risco, pos, frente, tras } = C, vr = V.remendo, vp = V.pos;
+    vr((a, b) => vp(-0.27 + 0.6 * a, 0.99 + 1.01 * b), tinta, 30, 16, 0.006); vr((a, b) => vp(-0.41 + 1.1 * a, 0.84 + 0.26 * b), tinta, 50, 8, 0.007); vr((a, b) => vp(-0.415 + 0.09 * a, 0.95 * b), tinta, 6, 12, 0.006); vr((a, b) => vp(0.05 + 0.07 * a, 0.02 + 0.92 * b), preto, 5, 12, 0.006); risco((u) => vp(-0.33 + 1.0 * u, 0.04), 0.007, preto, 30);
+    const cap = o3Bloco(0.8, 0.035, 0.86, 0.016, preto, 4); cap.position.set(-0.9, 0.828, 0); lata.add(cap); [-1.14, -0.92, -0.7].forEach((x) => { const t = o3Bloco(0.022, 0.012, 0.84, 0.005, M.grafite, 2); t.position.set(x, 0.848, 0); lata.add(t); }); [1, -1].forEach((d) => { const b = o3Bloco(0.86, 0.04, 0.05, 0.016, preto, 4); b.position.set(-0.9, 0.832, d * 0.465); lata.add(b); lata.add(o3Tubo(new T.CatmullRomCurve3([[-0.98, 0.84, d * 0.42], [-0.72, 0.99, d * 0.41], [-0.54, 1.11, d * 0.38], [-0.49, 1.13, d * 0.3], [-0.49, 1.135, 0]].map((v) => new T.Vector3(...v))), 60, 0.022, preto, 14)); }); // capota e santantônio
+    [0.58, 0.07, -0.42].forEach((x) => risco((u) => pos(x, 0.4 + 2.4 * u), 0.0032, M.fundo)); rm((a, b) => pos(-0.52 + 1.06 * a, 0.62 * b), preto, 24, 5); op.rodas.forEach((c) => risco((u) => { const x = c + op.R * Math.cos(u * Math.PI) * 0.998; return pos(x, C.arcoK(x)); }, 0.026, preto, 34)); [1, -1].forEach((d) => { const e = o3Bloco(1.02, 0.04, 0.12, 0.018, preto, 4); e.position.set(0.02, 0.23, d * 0.57); lata.add(e);
+      const r = o3Bloco(0.09, 0.12, 0.13, 0.03, preto, 6); r.position.set(0.55, 0.9, d * 0.6); r.rotation.y = d * 0.12; lata.add(r); lata.add(o3Vara(lata, [0.55, 0.86, d * 0.48], [0.55, 0.87, d * 0.55], 0.014, preto)); [0.15, -0.34].forEach((x) => { const h = o3Bloco(0.12, 0.028, 0.02, 0.008, M.cromo, 4), p = pos(x, 1.8); h.position.set(p.x, p.y, d * (p.z + 0.008)); lata.add(h); }); });
+    rm((a, b) => frente(0.62 * a, 0.44 + 0.2 * b), preto, 20, 8, 0.007); [0.475, 0.605].forEach((y) => risco((u) => frente(0.6 * u, y).add(new T.Vector3(0.012, 0, 0)), 0.011, M.cromo, 14)); rm((a, b) => frente(0.66 + 0.33 * a, 0.5 + 0.13 * b), preto, 10, 8, 0.007); rm((a, b) => frente(0.69 + 0.27 * a, 0.525 + 0.08 * b), M.farol, 10, 6, 0.014); rm((a, b) => pos(1.3 - 0.13 * a, 1.42 + 0.42 * b), M.farol, 8, 6, 0.01); rm((a, b) => frente(a, 0.3 + 0.11 * b), preto, 20, 6, 0.016); rm((a, b) => frente(0.26 * a, 0.315 + 0.07 * b), M.branco, 8, 4, 0.024); o3Selo(lata, 0.12, M.cromo, [1.322, 0.54, 0], [0, H2, 0]); o3Selo(lata, 0.055, M.marinho, [1.336, 0.35, 0], [0, H2, 0]);
+    rm((a, b) => tras(0.82 + 0.18 * a, 0.52 + 0.22 * b), M.lanterna, 6, 10, 0.009); rm((a, b) => pos(-1.36 + 0.07 * a, 1.35 + 0.6 * b), M.lanterna, 5, 10, 0.009); rm((a, b) => tras(a, 0.36 + 0.09 * b), M.cromo, 16, 6, 0.016); risco((u) => tras(0.78, 0.47 + 0.3 * u), 0.0035, M.fundo, 8); risco((u) => tras(0.78 * u, 0.47), 0.0035, M.fundo, 16); o3Selo(lata, 0.2, M.branco, [-1.368, 0.64, 0], [0, -H2, 0]);
+    const bs = o3Brilhos(g, o3BrilhoMat(), [[0.2, 1.4, 0.3, 0.24], [-1.0, 1.1, 0.4, 0.15]]); o3Anda(M, g, chassi, lata, op, [M.liga, 0.026, preto], bs); return g;
+  },
+  // cruzeiro: casco azul de proa afiada, conveses brancos com as varandas acesas, botes, piscina, chaminés com o Cifrão; chega cortando a água, com a onda na proa
+  'viagem-cruzeiro'(M) {
+    const T = THREE, g = new T.Group(), H2 = Math.PI / 2, nv = new T.Group(), br = o3Cor(0xFBFCFF, { roughness: 0.3, clearcoat: 0.9, clearcoatRoughness: 0.08 }), az = o3Cor(0x14269E, { roughness: 0.24, clearcoat: 1, metalness: 0.15 }), lar = o3Cor(0xF5822A, { roughness: 0.35, clearcoat: 0.8 });
+    const mar = o3Tambor(1.5, 0.14, 0.065, M.agua, 144); mar.position.y = -0.07; g.add(mar); nv.position.z = -0.08; g.add(o3Pose(nv));
+    const C = o3Casco([[-1.24, [[0.22, -0.02], [0.27, 0.12], [0.285, 0.345], [0.27, 0.36], [0, 0.36]]], [-1.0, [[0.25, -0.03], [0.32, 0.12], [0.325, 0.34], [0.31, 0.355], [0, 0.355]]], [0.2, [[0.26, -0.03], [0.33, 0.12], [0.335, 0.345], [0.32, 0.36], [0, 0.36]]], [0.75, [[0.17, -0.03], [0.255, 0.13], [0.3, 0.375], [0.285, 0.39], [0, 0.39]]], [1.08, [[0.05, -0.02], [0.11, 0.15], [0.19, 0.42], [0.178, 0.434], [0, 0.434]]], [1.33, [[0.004, 0.0], [0.008, 0.2], [0.014, 0.465], [0.01, 0.475], [0, 0.475]]]], { W: 0.34, canto: 0.014, tampas: true, mat: az }); nv.add(C.g); C.remendo((a, b) => C.pos(-1.235 + 2.55 * a, 1.62 + 0.34 * b), br, 70, 5, 0.004); C.remendo((a, b) => C.pos(-1.235 + 2.55 * a, 2.05 + 0.95 * b), M.madeiraClara, 60, 6, 0.004); C.remendo((a, b) => C.pos(-1.23 + 2.5 * a, 0.3 + 0.1 * b), lar, 60, 4, 0.004);
+    const vg = []; for (let i = 0; i < 24; i++) { const x = -1.12 + i * 0.085, p = C.pos(x, 1.35); [1, -1].forEach((d) => vg.push([p.x, p.y, d * p.z, 0, 0, 0])); } o3Varios(nv, new T.SphereGeometry(0.018, 16, 12), M.janelaV, vg);
+    // conveses: cada andar recua um pouco, com a faixa de varandas e o corrimão
+    const an = [[-1.04, 0.78, 0.29, 0.43], [-1.0, 0.68, 0.28, 0.545], [-0.94, 0.58, 0.27, 0.66], [-0.86, 0.46, 0.255, 0.775]], jan = [], div = []; an.forEach(([a, b, z, y], k) => { const s = new T.Shape(), L = b - a; s.moveTo(a, -z); s.lineTo(b - 0.24, -z); s.quadraticCurveTo(b, -z * 0.8, b, 0); s.quadraticCurveTo(b, z * 0.8, b - 0.24, z); s.lineTo(a, z); s.quadraticCurveTo(a - 0.05, 0, a, -z); const q = new T.ExtrudeGeometry(s, { depth: 0.09, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.014, bevelSegments: 4, curveSegments: 20 }); q.rotateX(-H2); const m = new T.Mesh(q, br); m.position.y = y - 0.05; nv.add(m);
+      for (let i = 0; i < Math.floor((L - 0.3) / 0.082); i++) [1, -1].forEach((d) => jan.push([a + 0.06 + i * 0.082, y - 0.003, d * (z + 0.0135)])); const fj = new T.Mesh(q, M.vidro); if (k > 1) { fj.scale.set(0.2, 0.42, 0.82); fj.position.set(b * 0.8 + 0.012, y - 0.026, 0); nv.add(fj); } }); o3Varios(nv, o3Bloco(0.06, 0.055, 0.008, 0.003, M.janelaV, 2).geometry, M.janelaV, jan);
+    [1, -1].forEach((d) => { for (let i = 0; i < 6; i++) { const b = new T.Mesh(new T.SphereGeometry(1, 32, 20), i % 1 ? br : lar); b.scale.set(0.075, 0.034, 0.034); b.position.set(-0.86 + i * 0.22, 0.392, d * 0.325); nv.add(b); } });
+    const top = 0.83; const pi = o3Bloco(0.34, 0.03, 0.24, 0.013, M.madeiraClara, 4); pi.position.set(0.06, top + 0.012, 0); nv.add(pi); const ag = o3Bloco(0.24, 0.03, 0.14, 0.012, M.agua, 4); ag.position.set(0.06, top + 0.017, 0); nv.add(ag); const pt = o3Bloco(0.16, 0.085, 0.4, 0.025, br, 5); pt.position.set(0.35, top + 0.035, 0); nv.add(pt); const pv = o3Bloco(0.02, 0.035, 0.38, 0.008, M.vidro, 3); pv.position.set(0.425, top + 0.045, 0); nv.add(pv);
+    [[-0.3, 0.3], [-0.6, 0.26]].forEach(([x, h]) => { const s = new T.Shape(); s.moveTo(-0.11, 0); s.lineTo(0.1, 0); s.quadraticCurveTo(0.05, h * 0.6, 0.02, h); s.lineTo(-0.17, h * 0.93); s.quadraticCurveTo(-0.13, h * 0.5, -0.11, 0); const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.12, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.02, bevelSegments: 6, curveSegments: 14 }).translate(0, 0, -0.06), az); m.position.set(x, top, 0); nv.add(m); [1, -1].forEach((d) => o3Selo(nv, 0.155, br, [x - 0.03, top + h * 0.5, d * 0.09], d < 0 ? [0, Math.PI, 0] : null)); const t = o3Bloco(0.18, 0.02, 0.14, 0.008, M.fundo, 3); t.position.set(x - 0.075, top + h * 0.985 + 0.004, 0); t.rotation.z = -0.1 + 0.17; nv.add(t); });
+    o3Vara(nv, [0.35, top + 0.07, 0], [0.33, top + 0.24, 0], 0.009, M.liga); const rd = o3Bloco(0.014, 0.022, 0.12, 0.006, br, 3); rd.position.set(0.334, top + 0.2, 0); nv.add(rd); [1, -1].forEach((d) => { const v = []; for (let i = 0; i <= 20; i++) { const x = 0.72 + i / 20 * 0.58, p = C.pos(x, 2.9); v.push(new T.Vector3(p.x, p.y + 0.055, d * p.z)); } nv.add(o3Tubo(new T.CatmullRomCurve3(v), 50, 0.006, br, 8)); });
+    // espuma: a onda que a proa abre e a esteira
+    const esp = new T.Group(); [1, -1].forEach((d) => { esp.add(o3Haste([[1.36, 0.012, 0], [1.05, 0.02, d * 0.2], [0.6, 0.016, d * 0.4], [0.0, 0.01, d * 0.56]].map((v) => new T.Vector3(...v)), [0.012, 0.034, 0.026, 0.006], M.branco)); esp.add(o3Haste([[-1.22, 0.01, d * 0.14], [-1.3, 0.012, d * 0.2], [-1.38, 0.006, d * 0.27]].map((v) => new T.Vector3(...v)), [0.02, 0.026, 0.006], M.branco)); }); g.add(o3Pose(esp));
+    g.rotation.set(0.22, -0.55, 0); g.userData.dur = 2.6;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0.05, 0.85), u = 1 - Math.pow(1 - f, 2.4), r = 1 - u; { const k = Math.max(0.001, o3Mola(o3Faixa(e, 0, 0.3))); mar.scale.set(k, 1, k * 0.56); } o3Repouso(nv); nv.position.x -= r * 3.4; nv.position.z -= r * r * 1.6; nv.rotation.y += r * -0.7; nv.rotation.x += Math.sin(r * Math.PI) * 0.1 + Math.sin(t * 0.9) * 0.02 * e; nv.rotation.z += Math.sin(t * 1.1 + 1) * 0.014 * e + Math.sin(f * 9) * 0.03 * r; nv.position.y += Math.sin(t * 1.1) * 0.012 * e; const k = o3Mola(o3Faixa(e, 0.55, 0.95)); o3Repouso(esp); esp.scale.set(Math.max(0.001, k), Math.max(0.001, k), Math.max(0.001, k * (1 + Math.sin(t * 1.6) * 0.03))); };
+    return g;
+  },
+  // Rio: o calçadão de ondas, a praia com coqueiro e guarda-sol, o Pão de Açúcar e o bondinho no cabo; os morros sobem do mar, o calçadão se abre e o bondinho atravessa
+  'viagem-rio'(M) {
+    const T = THREE, g = new T.Group(), H = Math.PI / 2, azul = o3Cor(0x1C3CF0, { roughness: 0.35, clearcoat: 0.7, side: T.DoubleSide }), mar = o3Tambor(1.3, 0.13, 0.06, M.agua, 144); mar.position.y = -0.065; g.add(mar);
+    // morro de pedra lisa: paredão íngreme, topo redondo e um pouco inclinado, mata no pé e no alto
+    const pedra = o3Cor(0xFFFFFF, { vertexColors: true, roughness: 0.7, clearcoat: 0.15, envMapIntensity: 0.6 }), morros = new T.Group(); g.add(morros);
+    const morro = (x, z, r, h, inc, s) => { const n = 132, m = 72, p = [], c = [], ix = [], vd = new T.Color(0x3C9A4C).convertSRGBToLinear(), pd = new T.Color(0x8D8078).convertSRGBToLinear(), pe = new T.Color(0x75695F).convertSRGBToLinear(), w = new T.Color(); for (let i = 0; i <= m; i++) for (let j = 0; j < n; j++) { const u = i / m, a = j / n * Math.PI * 2, y = Math.sin(u * H), q = r * (Math.pow(Math.cos(u * H), 0.72) * 0.86 + 0.2 * Math.pow(1 - y, 5)) * (1 + 0.05 * Math.sin(a * 2 + s) + 0.022 * Math.sin(a * 5 + s * 2)); p.push(Math.cos(a) * q * 1.08 + inc * y * y, h * y - 0.02, Math.sin(a) * q * 0.9); const on = 0.045 * Math.sin(a * 3 + s) + 0.02 * Math.sin(a * 7 + s * 3), k = Math.max(1 - Math.min(1, Math.max(0, (y - 0.25 - on) * 9)), Math.min(1, Math.max(0, (y - 0.93 - on * 0.3) * 26))); w.copy(pd).lerp(pe, 0.5 + 0.5 * Math.sin(a * 9 + 2.2 * Math.sin(y * 3 + s))).lerp(vd, k); c.push(w.r, w.g, w.b); if (i < m) { const e = i * n + j, f = i * n + (j + 1) % n; ix.push(e, e + n, f, f, e + n, f + n); } }
+      const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('color', new T.Float32BufferAttribute(c, 3)); q.setIndex(ix); q.computeVertexNormals(); const o = new T.Mesh(q, pedra); o.position.set(x, 0, z); morros.add(o3Pose(o)); return o; };
+    morro(-0.36, -0.46, 0.45, 1.28, -0.1, 1); morro(0.52, -0.42, 0.4, 0.6, 0.02, 4); morro(0.05, -0.62, 0.3, 0.3, 0, 7); const rn = o3Sorte(33), mt = []; [[-0.36, -0.46, 0.5, 0.42], [0.52, -0.42, 0.45, 0.38]].forEach(([x, z, a, b]) => { for (let i = 0; i < 26; i++) { const q = i / 26 * 6.283 + rn() * 0.1, k = 0.96 + rn() * 0.1; mt.push([x + Math.cos(q) * a * k, 0.02 + rn() * 0.03, z + Math.sin(q) * b * k, 0, 0, 0, 0.05 + rn() * 0.035]); } }); const mata = o3Varios(morros, new T.SphereGeometry(1, 22, 16), M.folha2, mt);
+    // faixas curvas na frente: areia e calçadão (as ondas de pedra portuguesa)
+    const faixa = (r0, r1, a0, a1, h, mat) => { const N = 96, K = 14, p = [], uv = [], ix = []; for (let i = 0; i <= N; i++) for (let j = 0; j <= K; j++) { const u = i / N, v = j / K, a = a0 + (a1 - a0) * u, e = Math.min(v, 1 - v) * (r1 - r0), f = Math.min(u, 1 - u) * (a1 - a0) * r1, y = h * Math.pow(Math.min(1, e / 0.03), 0.5) * Math.pow(Math.min(1, f / 0.03), 0.5), r = r0 + (r1 - r0) * v; p.push(Math.cos(a) * r, y, Math.sin(a) * r); uv.push(1 - u, 1 - v); if (i < N && j < K) { const q = i * (K + 1) + j; ix.push(q, q + K + 1, q + 1, q + 1, q + K + 1, q + K + 2); } } const q = new T.BufferGeometry(); q.setAttribute('position', new T.Float32BufferAttribute(p, 3)); q.setAttribute('uv', new T.Float32BufferAttribute(uv, 2)); q.setIndex(ix); q.computeVertexNormals(); return new T.Mesh(q, mat); };
+    const areia = faixa(0.36, 0.98, 0.2, Math.PI - 0.2, 0.05, M.areia); areia.material = Object.assign(M.areia.clone(), { side: T.DoubleSide }); g.add(o3Pose(areia)); const onda = o3Textura((x, w, h) => { x.fillStyle = '#F7F5EF'; x.fillRect(0, 0, w, h); x.fillStyle = '#1B1D24'; const P = w / 9, A = h * 0.13; for (let k = -1; k < 4; k++) { const y0 = h * (0.0 + k * 0.36), e = h * 0.18, f = (X, d) => y0 + d + A * Math.sin(X / P * Math.PI * 2); x.beginPath(); for (let X = 0; X <= w; X += 4) x.lineTo(X, f(X, 0)); for (let X = w; X >= 0; X -= 4) x.lineTo(X, f(X, e)); x.fill(); } x.fillStyle = '#D9D5CB'; x.fillRect(0, 0, w, h * 0.1); x.fillRect(0, h * 0.9, w, h * 0.1); }, 2048, 256); onda.anisotropy = 8;
+    const cal = faixa(0.92, 1.24, 0.12, Math.PI - 0.12, 0.085, o3Cor(0xFFFFFF, { map: onda, roughness: 0.45, clearcoat: 0.35, side: T.DoubleSide })); g.add(o3Pose(cal));
+    const cqs = [[-0.62, 0.62, 0.86, 0.12], [-0.8, 0.42, 0.66, -0.12]].map(([x, z, h, d]) => { const c = o3Coqueiro(M, h, d); c.g.position.set(x, 0.05, z); c.g.scale.setScalar(0.82); g.add(o3Pose(c.g)); return c; });
+    const gs = new T.Group(); for (let i = 0; i < 8; i++) { const m = new T.Mesh(new T.SphereGeometry(0.19, 12, 12, i * Math.PI / 4, Math.PI / 4, 0, 1.15), i % 2 ? M.lona : azul); m.scale.y = 0.62; m.position.y = -0.1; gs.add(m); } o3Vara(gs, [0, 0.02, 0], [0, -0.3, 0], 0.009, M.madeiraClara); gs.position.set(0.38, 0.34, 0.6); gs.rotation.set(0.12, 0, -0.16); g.add(o3Pose(gs)); const ca = o3Bloco(0.26, 0.014, 0.12, 0.006, M.coral, 3); ca.position.set(0.6, 0.062, 0.62); ca.rotation.y = 0.4; g.add(ca);
+    // cabo entre os dois topos e o bondinho
+    const A = new T.Vector3(0.54, 0.7, -0.42), B = new T.Vector3(-0.44, 1.36, -0.44), cabo = new T.CatmullRomCurve3([A, A.clone().lerp(B, 0.5).add(new T.Vector3(0.05, -0.09, 0.02)), B]), cb = new T.Group(); g.add(cb); [-0.018, 0.018].forEach((z) => { const o = o3Tubo(cabo, 48, 0.0055, M.grafite, 8); o.position.z = z; cb.add(o); }); [A, B].forEach((p) => { const e = o3Bloco(0.16, 0.11, 0.15, 0.022, M.branco, 5), t = o3Bloco(0.19, 0.026, 0.18, 0.011, M.coral, 4), v = o3Bloco(0.164, 0.045, 0.154, 0.01, M.janelaV, 3); e.position.copy(p); e.position.y -= 0.06; v.position.copy(e.position); v.position.y += 0.01; t.position.copy(p); t.position.y += 0.006; cb.add(e, t, v); });
+    const bo = new T.Group(), ga = new T.Group(); g.add(bo); bo.add(ga); o3Vara(ga, [0, 0, 0], [0, -0.075, 0], 0.009, M.grafite); const ro = o3Bloco(0.11, 0.026, 0.055, 0.011, M.grafite, 4); ga.add(ro); const cx = o3Bloco(0.32, 0.2, 0.2, 0.08, M.coral, 12); cx.position.y = -0.17; ga.add(cx); const vb = o3Bloco(0.325, 0.075, 0.206, 0.037, M.vidro, 8); vb.position.y = -0.145; ga.add(vb); const mo = []; [-0.1, 0, 0.1].forEach((x) => [1, -1].forEach((d) => mo.push([x, -0.145, d * 0.102]))); o3Varios(ga, o3Bloco(0.011, 0.076, 0.008, 0.003, M.coral, 2).geometry, M.coral, mo); [1, -1].forEach((d) => o3Selo(ga, 0.075, M.branco, [0, -0.222, d * 0.099], d < 0 ? [0, Math.PI, 0] : null));
+    const sol = o3SolG(M, 0.17); sol.position.set(0.62, 1.42, -0.75); g.add(o3Pose(sol)); g.rotation.set(0.24, -0.3, 0); g.userData.dur = 2.7;
+    g.userData.entra = (e, t) => { const w = Math.max(0.001, o3Mola(o3Faixa(e, 0, 0.28))); mar.scale.set(w, 1, w); morros.children.forEach((m, i) => { const k = o3Mola(o3Faixa(e, 0.1 + (i % 4) * 0.07, 0.42 + (i % 4) * 0.07)); if (m.userData.s0) { o3Repouso(m); m.scale.y = Math.max(0.001, k); m.scale.x = m.scale.z = 0.6 + 0.4 * Math.min(1, k); } }); if (mata) mata.visible = e > 0.3;
+      [areia, cal].forEach((m, i) => { const k = o3Faixa(e, 0.24 + i * 0.12, 0.52 + i * 0.12); o3Repouso(m); m.scale.set(Math.max(0.001, o3Saida(k)), Math.max(0.001, o3Mola(k)), Math.max(0.001, o3Saida(k))); m.rotation.y = (1 - o3Saida(k)) * (i ? -1 : 1) * 0.8; }); cqs.forEach((c, i) => { const p = o3Faixa(e, 0.42 + i * 0.06, 0.76 + i * 0.06); o3Repouso(c.g); c.g.scale.multiplyScalar(Math.max(0.001, o3Mola(p))); c.folhas.forEach((f, j) => { o3Repouso(f); f.rotation.z += (1 - o3Saida(p)) * 1.1 + Math.sin(t * 1.7 + j + i) * 0.035 * e; }); });
+      const u = o3Faixa(e, 0.55, 0.82); o3Repouso(gs); gs.scale.set(Math.max(0.001, o3Mola(u)), Math.max(0.001, Math.min(1, u * 2)), Math.max(0.001, o3Mola(u))); gs.rotation.y = (1 - o3Saida(u)) * 5; ca.visible = u > 0.5; cb.visible = e > 0.42; const v = o3Faixa(e, 0.48, 1); bo.visible = v > 0; bo.position.copy(cabo.getPoint(v < 1 ? 0.06 + 0.42 * o3Saida(v) : 0.48 + 0.34 * Math.sin(t * 0.32))); ga.rotation.z = Math.sin(v * Math.PI * 3) * (1 - v) * 0.4 + Math.sin(t * 1.6) * 0.04 * e;
+      const s = o3Faixa(e, 0.5, 1); o3Repouso(sol); sol.position.y -= (1 - o3Saida(s)) * 1.1; sol.visible = s > 0; sol.userData.raio.rotation.z = t * 0.25; };
+    return g;
+  },
+  // Paris: a torre de ferro com os quatro pés em curva, treliças, dois mirantes e os arcos; a torre se monta de baixo para cima e acende
+  'viagem-paris'(M) {
+    const T = THREE, g = new T.Group(), fe = o3Cor(0xA9763F, { metalness: 0.55, roughness: 0.34, clearcoat: 0.5 }), fe2 = o3Cor(0x8A5E30, { metalness: 0.5, roughness: 0.4, clearcoat: 0.4 }), to = new T.Group(); const base = o3Tambor(0.86, 0.12, 0.05, M.grama, 128); base.position.y = -0.06; g.add(base); const bd = o3Tambor(0.91, 0.09, 0.035, M.pedra, 128); bd.position.y = -0.12; g.add(bd); const pr = o3Bloco(1.02, 0.03, 1.02, 0.012, M.pedra, 4); pr.position.y = 0.005; g.add(pr); [[1.62, 0.2], [0.2, 1.62]].forEach(([a, b]) => { const c = o3Bloco(a, 0.022, b, 0.01, M.pedra, 3); c.position.y = 0.002; g.add(c); });
+    g.add(to); const lar = (y) => 0.034 + 0.4 * Math.pow(Math.max(0, 1 - y / 1.72), 2.35), ps = [], bar = (a, b, r, L) => { const d = b.clone().sub(a), q = new T.Euler().setFromQuaternion(new T.Quaternion().setFromUnitVectors(new T.Vector3(0, 1, 0), d.clone().normalize())), m = a.clone().add(b).multiplyScalar(0.5); L.push([m.x, m.y, m.z, q.x, q.y, q.z, [r, d.length(), r]]); };
+    [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([sx, sz]) => { [[0, 0], [1, 0], [0, 1], [1, 1]].forEach(([ix, iz]) => { const v = []; for (let i = 0; i <= 22; i++) { const y = i / 22 * 1.62, w = lar(y), e = Math.min(w * 0.96, 0.028 + 0.1 * Math.pow(1 - y / 1.62, 1.4)); v.push(new T.Vector3(sx * (w - ix * e), y, sz * (w - iz * e))); } to.add(o3Haste(v, ix || iz ? [0.013, 0.01, 0.007, 0.005] : [0.02, 0.015, 0.01, 0.007], fe)); }); });
+    for (let i = 0; i < 26; i++) { const y0 = 0.02 + i * 0.062, y1 = y0 + 0.062, w0 = lar(y0), w1 = lar(y1), e = (y, w) => Math.min(w * 0.96, 0.028 + 0.1 * Math.pow(1 - y / 1.62, 1.4)); [0, 1, 2, 3].forEach((f) => { const V = (u, y, w) => { const p = [[u, w], [w, u], [u, -w], [-w, u]][f]; return new T.Vector3(p[0], y, p[1]); }; [1, -1].forEach((s) => { const a0 = s * w0, b0 = s * (w0 - e(y0, w0)), a1 = s * w1, b1 = s * (w1 - e(y1, w1)); bar(V(a0, y0, w0), V(b1, y1, w1), 0.006, ps); bar(V(b0, y0, w0), V(a1, y1, w1), 0.006, ps); if (i % 2) bar(V(a0, y0, w0), V(b0, y0, w0), 0.007, ps); }); }); }
+    o3Varios(to, new T.CylinderGeometry(1, 1, 1, 8), fe2, ps); const pl = (y, k, h) => { const w = lar(y) * 2 + k; const a = o3Bloco(w, h, w, 0.014, fe, 4); a.position.y = y; to.add(a); const b = o3Bloco(w * 0.9, h * 0.8, w * 0.9, 0.01, M.janelaV, 3); b.position.y = y + h * 0.7; to.add(b); const c = o3Bloco(w * 0.97, 0.014, w * 0.97, 0.006, fe, 3); c.position.y = y + h * 1.25; to.add(c); }; pl(0.4, 0.1, 0.05); pl(0.8, 0.06, 0.036); pl(1.6, 0.075, 0.03);
+    [0, 1, 2, 3].forEach((f) => { const a = o3Arco(0.262, 0.014, Math.PI, fe, 56), gr = new T.Group(); a.position.set(0, 0.1, lar(0.24) + 0.05); a.scale.y = 0.98; a.rotation.x = -0.3; gr.add(a); gr.rotation.y = f * Math.PI / 2; to.add(gr); }); const cu = o3Torno([[0.045, 1.63], [0.046, 1.67], [0.034, 1.7], [0.016, 1.72], [0.01, 1.76], [0.006, 1.9], [0, 1.905]], 32, fe); to.add(cu); const lz = new T.Mesh(new T.SphereGeometry(0.02, 24, 16), M.farol); lz.position.y = 1.91; to.add(lz);
+    const pc = o3Bloco(0.32, 0.17, 0.05, 0.016, M.marinho, 4); pc.position.set(0, 0.1, 0.66); pc.rotation.x = -0.3; g.add(pc); const sl = new T.Group(); sl.position.copy(pc.position); sl.rotation.copy(pc.rotation); g.add(sl); o3Selo(sl, 0.12, M.ouroF, [0, 0, 0.026]);
+    const ar = [[-0.62, 0.42], [0.62, 0.42], [-0.62, -0.42], [0.62, -0.42]].map(([x, z], i) => { const a = o3Arvore(M, 0.62 + (i % 2) * 0.08); a.position.set(x, 0, z); g.add(o3Pose(a)); return a; }); const bs = o3Brilhos(g, o3BrilhoMat(), [[0, 1.92, 0.1, 0.4], [0.16, 0.86, 0.2, 0.2], [-0.25, 0.46, 0.3, 0.2], [0.07, 1.3, 0.15, 0.16]]); const corta = new T.Plane();
+    g.rotation.set(0.16, -0.5, 0); g.userData.dur = 2.6;
+    g.userData.entra = (e, t) => { const f = o3Faixa(e, 0.05, 0.7), n = to.children.length; to.children.forEach((c, i) => { const k = o3Faixa(f, i / n * 0.55, i / n * 0.55 + 0.45); c.scale.y = c.userData.sy = c.userData.sy || 1; c.visible = k > 0; }); to.scale.set(0.7 + 0.3 * o3Mola(f), Math.max(0.001, o3Mola(f)), 0.7 + 0.3 * o3Mola(f)); to.rotation.y = (1 - o3Saida(f)) * Math.PI * 1.5; ar.forEach((a, i) => { o3Repouso(a); a.scale.multiplyScalar(Math.max(0.001, o3Mola(o3Faixa(e, 0.45 + i * 0.07, 0.75 + i * 0.07)))); }); o3Cintila(bs, e, t, 0.66); };
+    return g;
+  },
+  // churrasco: churrasqueira de tambor aberta, brasa acesa, espetos de picanha e linguiça na grelha; a tampa abre, a brasa acende e os espetos caem no lugar
+  churrasco(M) {
+    const T = THREE, g = new T.Group(), H = Math.PI / 2, verm = o3Cor(0xC92A2A, { roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.04, side: T.DoubleSide }), aco = M.liga, carne = o3Cor(0x8A3B22, { roughness: 0.42, clearcoat: 0.7, clearcoatRoughness: 0.2 }), gord = o3Cor(0xF2D7A4, { roughness: 0.35, clearcoat: 0.8 }), lin = o3Cor(0xB5482A, { roughness: 0.3, clearcoat: 0.9 }), brasa = new T.MeshStandardMaterial({ color: 0xFF5A1F, emissive: 0xFF3A0A, emissiveIntensity: 1.5, roughness: 0.8 });
+    const L = 1.36, R = 0.36, Y = 0.78; const meia = (mat, esp) => { const p = new T.Group(), c = new T.Mesh(new T.CylinderGeometry(R, R, L, 72, 1, true, Math.PI, Math.PI), mat); c.rotation.z = H; p.add(c); [1, -1].forEach((d) => { const t = new T.Mesh(new T.CircleGeometry(R, 56, Math.PI, Math.PI), mat); t.rotation.y = d * H; t.position.x = d * L / 2; p.add(t); const a = o3Arco(R, 0.016, Math.PI, aco, 56); a.rotation.set(0, d * H, 0); a.rotation.z = Math.PI; a.position.x = d * L / 2; p.add(a); }); [1, -1].forEach((d) => p.add(o3Vara(p, [-L / 2, 0, d * R], [L / 2, 0, d * R], 0.016, aco))); return p; };
+    const cuba = meia(verm); cuba.position.y = Y; g.add(cuba); o3Selo(g, 0.2, M.branco, [0, Y - 0.145, 0.327], [0.41, 0, 0]); const tp = new T.Group(); tp.position.set(0, Y, -R); g.add(tp); const tm = meia(verm); tm.rotation.x = Math.PI; tm.position.set(0, 0, R); tp.add(tm); const pu = o3Tubo(new T.CatmullRomCurve3([[-0.2, 0.2, 0.67], [-0.2, 0.25, 0.73], [0.2, 0.25, 0.73], [0.2, 0.2, 0.67]].map((v) => new T.Vector3(...v)), false, 'centripetal'), 50, 0.018, M.madeira, 14); tp.add(pu); const ch = o3Torno([[0.055, 0], [0.055, 0.2], [0.075, 0.205], [0.08, 0.22], [0.02, 0.27], [0, 0.272]], 40, M.grafite); ch.position.set(0.42, 0.33, 0.3); tp.add(ch);
+    [[-0.52, 0.24], [0.52, 0.24], [-0.52, -0.24], [0.52, -0.24]].forEach(([x, z]) => o3Vara(g, [x * 1.12, 0.03, z * 1.25], [x * 0.92, Y - 0.24, z * 0.9], 0.026, M.grafite)); const pt = o3Bloco(1.1, 0.03, 0.5, 0.012, M.madeiraClara, 4); pt.position.y = 0.22; g.add(pt); const le = []; for (let i = 0; i < 7; i++) le.push([-0.26 + (i % 4) * 0.13 + (i > 3 ? 0.065 : 0), 0.275 + (i > 3 ? 0.075 : 0), 0, H, 0, 0]); o3Varios(g, new T.CylinderGeometry(0.044, 0.044, 0.4, 24), M.tronco, le); [-1, 1].forEach((d) => { const m = o3Bloco(0.34, 0.035, 0.44, 0.014, M.madeiraClara, 4); m.position.set(d * (L / 2 + 0.2), Y - 0.02, 0); g.add(m); });
+    const rn = o3Sorte(7), br = [], cz = []; for (let i = 0; i < 90; i++) { const x = (rn() - 0.5) * 1.24, z = (rn() - 0.5) * 0.56; (rn() > 0.35 ? br : cz).push([x, Y - 0.15 + rn() * 0.05, z, rn() * 3, rn() * 3, 0, 0.035 + rn() * 0.025]); } const cg = new T.IcosahedronGeometry(1, 1); o3Varios(g, cg, brasa, br); o3Varios(g, cg, o3Cor(0x2B2622, { roughness: 0.95, clearcoat: 0 }), cz); const gl = []; for (let i = 0; i < 24; i++) gl.push([-0.62 + i * 0.054, Y + 0.012, 0, H, 0, 0]); o3Varios(g, new T.CylinderGeometry(0.0075, 0.0075, 0.7, 10), M.cromo, gl);
+    const es = []; const espeto = (x, tipo) => { const e = new T.Group(); e.position.set(x, Y + 0.075, 0.02); o3Vara(e, [0, 0, -0.42], [0, 0, 0.56], 0.009, M.cromo); const cb = o3Torno([[0.02, 0], [0.027, 0.02], [0.024, 0.1], [0.03, 0.18], [0.022, 0.2], [0, 0.202]], 28, M.madeira); cb.rotation.x = H; cb.position.z = 0.55; e.add(cb);
+      if (tipo === 'p') [-0.22, 0.02, 0.26].forEach((z, i) => { const s = new T.Shape(); s.absarc(0, 0, 0.115, 0.5, Math.PI * 2 - 0.5); s.quadraticCurveTo(0.055, 0, 0.1, 0.055); const m = new T.Mesh(new T.ExtrudeGeometry(s, { depth: 0.045, bevelEnabled: true, bevelThickness: 0.032, bevelSize: 0.024, bevelSegments: 7, curveSegments: 26 }).translate(0, 0, -0.022), carne); m.position.z = z; m.rotation.z = H + (i - 1) * 0.25; e.add(m); const f = o3Arco(0.128, 0.022, Math.PI * 1.25, gord, 44); f.position.z = z; f.rotation.z = m.rotation.z + 0.95; f.scale.z = 1.7; e.add(f); }); else for (let i = 0; i < 4; i++) { const m = new T.Mesh(new T.SphereGeometry(1, 36, 24), lin); m.scale.set(0.05, 0.048, 0.092); m.position.z = -0.25 + i * 0.17; e.add(m); } g.add(o3Pose(e)); es.push(e); };
+    espeto(-0.42, 'p'); espeto(-0.12, 'l'); espeto(0.16, 'p'); espeto(0.44, 'l'); const fog = new T.Group(); g.add(fog); [[-0.28, 0.1], [0.02, -0.08], [0.3, 0.08]].forEach(([x, z], i) => { const f = o3Torno([[0, 0], [0.045, 0.03], [0.05, 0.07], [0.03, 0.14], [0.01, 0.2], [0, 0.215]], 28, i % 2 ? M.sol : brasa); f.position.set(x, Y - 0.12, z); fog.add(o3Pose(f)); });
+    g.rotation.set(0.34, -0.5, 0); g.userData.dur = 2.4; const AB = -1.75;
+    g.userData.entra = (e, t) => { const a = o3Faixa(e, 0.18, 0.55); tp.rotation.x = AB * o3Mola(a); g.children.forEach(() => {}); brasa.emissiveIntensity = 0.3 + 1.2 * o3Faixa(e, 0.35, 0.7) + Math.sin(t * 3.1) * 0.22 * e; es.forEach((s, i) => { const k = o3Faixa(e, 0.45 + i * 0.09, 0.72 + i * 0.09); o3Repouso(s); s.position.y += (1 - o3Quique(k)) * 1.3; s.rotation.z += (1 - o3Saida(k)) * Math.PI * 2 + Math.sin(t * 0.7 + i) * 0.1 * e; s.visible = k > 0; }); fog.children.forEach((f, i) => { o3Repouso(f); const k = o3Faixa(e, 0.4, 0.75); f.scale.set(Math.max(0.001, k), Math.max(0.001, k * (1 + 0.25 * Math.sin(t * 6 + i * 2))), Math.max(0.001, k)); }); };
+    return g;
+  },
+  // violão: caixa de cintura fina com filete, boca com roseta, rastilho, trastes, seis cordas e tarraxas; entra girando, e as cordas vibram
+  violao(M) {
+    const T = THREE, g = new T.Group(), H = Math.PI / 2, tampo = o3Cor(0xE9A95B, { roughness: 0.24, clearcoat: 1, clearcoatRoughness: 0.03 }), fx = o3Cor(0x7A3B1C, { roughness: 0.26, clearcoat: 1, clearcoatRoughness: 0.04 }), esc = o3Cor(0x2A1710, { roughness: 0.35, clearcoat: 0.8 }), vi = new T.Group(); g.add(o3Pose(vi));
+    const forma = (k) => { const s = new T.Shape(); s.moveTo(0, -0.62 * k - 0.0); s.bezierCurveTo(0.3 * k, -0.62 * k, 0.46 * k, -0.46 * k, 0.45 * k, -0.24 * k); s.bezierCurveTo(0.44 * k, -0.06 * k, 0.28 * k, -0.03 * k, 0.285 * k, 0.1 * k); s.bezierCurveTo(0.29 * k, 0.2 * k, 0.35 * k, 0.22 * k, 0.34 * k, 0.34 * k); s.bezierCurveTo(0.33 * k, 0.47 * k, 0.18 * k, 0.5 * k, 0, 0.5 * k); s.bezierCurveTo(-0.18 * k, 0.5 * k, -0.33 * k, 0.47 * k, -0.34 * k, 0.34 * k); s.bezierCurveTo(-0.35 * k, 0.22 * k, -0.29 * k, 0.2 * k, -0.285 * k, 0.1 * k); s.bezierCurveTo(-0.28 * k, -0.03 * k, -0.44 * k, -0.06 * k, -0.45 * k, -0.24 * k); s.bezierCurveTo(-0.46 * k, -0.46 * k, -0.3 * k, -0.62 * k, 0, -0.62 * k); return s; };
+    const ex = (s, d, b, m, z) => { const o = new T.Mesh(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: b, bevelSize: b, bevelSegments: 5, curveSegments: 40 }), m); o.position.z = z; vi.add(o); return o; }; ex(forma(1), 0.16, 0.014, fx, -0.1); ex(forma(1.018), 0.012, 0.007, M.lona, 0.066); const tf = forma(0.985), hb = new T.Path(); hb.absarc(0, 0.08, 0.108, 0, Math.PI * 2, true); tf.holes.push(hb); ex(tf, 0.012, 0.005, tampo, 0.078); const bc = o3Tambor(0.115, 0.01, 0.002, M.fundo, 56); bc.rotation.x = H; bc.position.set(0, 0.08, 0.0835); vi.add(bc); [[0.12, 0.007, M.lona], [0.135, 0.008, esc], [0.15, 0.006, M.ouro]].forEach(([r, e, m]) => { const a = new T.Mesh(new T.TorusGeometry(r, e, 10, 80), m); a.scale.z = 0.5; a.position.set(0, 0.08, 0.096); vi.add(a); });
+    const cv = o3Bloco(0.32, 0.055, 0.026, 0.012, esc, 5); cv.position.set(0, -0.29, 0.105); vi.add(cv); const rs = o3Bloco(0.2, 0.01, 0.02, 0.004, M.branco, 3); rs.position.set(0, -0.278, 0.124); vi.add(rs); const br = o3Bloco(0.125, 1.02, 0.075, 0.03, fx, 6); br.position.set(0, 0.88, 0.055); vi.add(br); const ec = o3Bloco(0.12, 1.2, 0.02, 0.006, esc, 4); ec.position.set(0, 0.79, 0.1); vi.add(ec);
+    const tr = [], pt = []; for (let i = 0; i < 19; i++) { const y = 1.385 - 1.66 * (1 - Math.pow(2, -(i + 1) / 12)); if (y > 0.2) tr.push([0, y, 0.111]); if ([2, 4, 6, 8, 11].includes(i)) pt.push([0, y + 0.03, 0.1105]); } o3Varios(vi, o3Bloco(0.119, 0.0075, 0.008, 0.003, M.liga, 2).geometry, M.liga, tr); const pg = new T.CylinderGeometry(0.011, 0.011, 0.003, 24); pg.rotateX(H); o3Varios(vi, pg, M.branco, pt);
+    const ms = new T.Shape(); ms.moveTo(-0.07, 0); ms.lineTo(0.07, 0); ms.quadraticCurveTo(0.1, 0.05, 0.105, 0.12); ms.lineTo(0.1, 0.36); ms.quadraticCurveTo(0.05, 0.39, 0, 0.365); ms.quadraticCurveTo(-0.05, 0.39, -0.1, 0.36); ms.lineTo(-0.105, 0.12); ms.quadraticCurveTo(-0.1, 0.05, -0.07, 0); const mg = new T.Group(); mg.position.set(0, 1.385, 0.062); mg.rotation.x = -0.2; vi.add(mg); const mm = new T.Mesh(new T.ExtrudeGeometry(ms, { depth: 0.035, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 4, curveSegments: 16 }), fx); mg.add(mm); o3Selo(mg, 0.13, M.branco, [0, 0.19, 0.045]); const pe = o3Bloco(0.125, 0.018, 0.028, 0.006, M.branco, 3); pe.position.set(0, 1.388, 0.107); vi.add(pe);
+    [-1, 1].forEach((d) => [0.1, 0.19, 0.28].forEach((y) => { const e = o3Tambor(0.013, 0.05, 0.004, M.ouro, 24); e.rotation.x = H; e.position.set(d * 0.074, y, 0.06); mg.add(e); o3Vara(mg, [d * 0.1, y, 0.018], [d * 0.135, y, 0.018], 0.007, M.ouro); const b = o3Bloco(0.042, 0.05, 0.02, 0.009, M.branco, 5); b.position.set(d * 0.155, y, 0.018); mg.add(b); })); const cd = []; for (let i = 0; i < 6; i++) { const x = (i - 2.5) * 0.0175, c = new T.Mesh(new T.CylinderGeometry(0.0022 + (5 - i) * 0.0005, 0.0022 + (5 - i) * 0.0005, 1.672, 8), M.cromo); c.position.set(x * 1.12, 0.552, 0.1275); vi.add(o3Pose(c)); cd.push(c); }
+    vi.position.y = -0.4; o3Pose(vi); const raiz = new T.Group(); raiz.add(g); const bs = o3Brilhos(raiz, o3BrilhoMat(), [[-0.3, 0.1, 0.3, 0.26], [0.5, 0.7, 0.3, 0.2]]); g.rotation.z = -0.46; raiz.rotation.set(0.05, -0.42, 0); raiz.userData.dur = 2.1;
+    raiz.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.62); o3Repouso(vi); vi.rotation.y += (1 - o3Saida(f)) * Math.PI * 2; vi.position.y += (1 - o3Quique(f)) * 1.6; vi.scale.setScalar(Math.max(0.001, 0.5 + 0.5 * o3Mola(f))); vi.visible = f > 0; const a = Math.max(0, 1 - o3Faixa(e, 0.6, 1)) * o3Faixa(e, 0.55, 0.62) + Math.max(0, Math.sin(t * 0.8)) ** 8 * 0.35 * o3Faixa(e, 0.98, 1); cd.forEach((c, i) => { o3Repouso(c); c.position.x += Math.sin(t * (46 + i * 7)) * 0.0035 * a; c.position.z += Math.cos(t * (39 + i * 5)) * 0.0025 * a; }); vi.rotation.z += Math.sin(t * 0.8) * 0.02 * e; o3Cintila(bs, e, t, 0.68); };
+    return raiz;
+  },
+  // videogame: controle moldado numa casca só, alavancas, direcional, botões coloridos, gatilhos e o Cifrão aceso no meio; entra dando uma cambalhota e os botões saltam
+  game(M) {
+    const T = THREE, g = new T.Group(), H = Math.PI / 2, casca = o3Cor(0xF7F9FD, { roughness: 0.34, clearcoat: 0.7, clearcoatRoughness: 0.12 }), preto = o3Cor(0x14171F, { roughness: 0.4, clearcoat: 0.5 }), az = o3Cor(0x1C3CF0, { roughness: 0.2, clearcoat: 1, emissive: 0x1C3CF0, emissiveIntensity: 0.35 });
+    const forma = (x, y, z) => { const a = Math.abs(x), cx = (q, b) => Math.max(q - b, 0); let d = Math.hypot(cx(a, 0.46), cx(Math.abs(y - 0.06), 0.17), cx(Math.abs(z), 0.07)) - 0.115; d = o3Une(d, Math.hypot(a - 0.5, (y - 0.02) * 0.95, z * 1.72) - 0.31, 0.06); d = o3Une(d, o3Pino(a, y, z, [0.56, -0.05, -0.015], [0.725, -0.41, -0.05], 0.17), 0.16); return d; };
+    const nu = 120, corpo = (() => { const p = [], N = [], ix = [], sp = new T.QuadraticBezierCurve3(new T.Vector3(-0.72, -0.4, -0.05), new T.Vector3(-0.55, 0.06, 0), new T.Vector3(0, 0.06, 0)), Z = new T.Vector3(0, 0, 1), an = []; // casca puxada ao longo da linha dos punhos: a malha acompanha a pegada e não estica
+      const F0 = 20, F1 = 84; for (let i = 0; i <= F0; i++) an.push([0, Math.PI / 2 * (1 - i / F0), 1]); for (let i = 1; i <= F1; i++) an.push([i / F1, 0, 1]); for (let i = F1 - 1; i >= 0; i--) an.push([i / F1, 0, -1]); for (let i = 1; i <= F0; i++) an.push([0, Math.PI / 2 * (i / F0), -1]);
+      an.forEach(([u, f, m], i) => { const c = sp.getPoint(u), t = sp.getTangent(u), n = new T.Vector3().crossVectors(Z, t).normalize(), z = new T.Vector3().crossVectors(t, n); c.x *= m; for (let j = 0; j < nu; j++) { const a = j / nu * Math.PI * 2, d = n.clone().multiplyScalar(Math.cos(a)).addScaledVector(z, Math.sin(a)).multiplyScalar(Math.cos(f)).addScaledVector(t, -Math.sin(f)); d.x *= m; let r = 0, b = 0; for (let k = 0; k < 60; k++) { const q = forma(c.x + d.x * r, c.y + d.y * r, c.z + d.z * r); if (q > 0) break; b = r; r += Math.max(0.004, -q * 0.7); } for (let k = 0; k < 11; k++) { const q = (b + r) / 2; if (forma(c.x + d.x * q, c.y + d.y * q, c.z + d.z * q) < 0) b = q; else r = q; } const X = c.x + d.x * b, Y = c.y + d.y * b, W = c.z + d.z * b, h = 0.004, o = forma(X, Y, W), v = new T.Vector3(forma(X + h, Y, W) - o, forma(X, Y + h, W) - o, forma(X, Y, W + h) - o).normalize(); p.push(X, Y, W); N.push(v.x, v.y, v.z); if (i < an.length - 1) { const k = i * nu + j, w = i * nu + (j + 1) % nu; ix.push(k, w, k + nu, w, w + nu, k + nu); } } });
+      const b = new T.BufferGeometry(); b.setAttribute('position', new T.Float32BufferAttribute(p, 3)); b.setAttribute('normal', new T.Float32BufferAttribute(N, 3)); b.setIndex(ix); casca.side = T.DoubleSide; return new T.Mesh(b, casca); })(); g.add(corpo);
+    const na = (x, y) => { let z = 0.6; for (let i = 0; i < 200; i++) { const f = forma(x, y, z); if (f < 0.0004) break; z -= Math.max(0.0003, f * 0.7); } return z; }, nor = (x, y) => { const h = 0.004, z = na(x, y); return new T.Vector3(forma(x + h, y, z) - forma(x - h, y, z), forma(x, y + h, z) - forma(x, y - h, z), forma(x, y, z + h) - forma(x, y, z - h)).normalize(); }, cola = (x, y, sobe = 0) => { const q = new T.Group(), n = nor(x, y); q.position.set(x, y, na(x, y)).addScaledVector(n, sobe); q.lookAt(q.position.clone().add(n)); g.add(q); return q; }, deita = (m, z) => { m.rotation.x = H; m.position.z = z; return m; };
+    const pul = []; [[-0.235, -0.03], [0.235, -0.03]].forEach(([x, y]) => { const q = cola(x, y); q.add(deita(o3Tambor(0.125, 0.03, 0.012, preto, 64), 0.0)); const an = new T.Mesh(new T.TorusGeometry(0.12, 0.009, 12, 72), az); an.position.z = 0.013; q.add(an); const s = new T.Group(); s.add(deita(o3Tambor(0.052, 0.09, 0.01, preto, 40), 0.05)); const ca = o3Torno([[0.05, 0.085], [0.088, 0.095], [0.098, 0.112], [0.094, 0.128], [0.075, 0.13], [0.05, 0.12], [0, 0.114]], 64, preto); ca.rotation.x = H; s.add(ca); q.add(s); s.userData.al = x; pul.push(s); });
+    const dp = cola(-0.55, 0.13); dp.add(deita(o3Tambor(0.15, 0.02, 0.008, o3Cor(0xE4E8F0, { roughness: 0.4, clearcoat: 0.5 }), 64), 0.0)); [0, H].forEach((r) => { const b = o3Bloco(0.215, 0.074, 0.055, 0.016, preto, 5); b.rotation.z = r; b.position.z = 0.02; dp.add(b); }); const bt = cola(0.55, 0.13); bt.add(deita(o3Tambor(0.155, 0.02, 0.008, o3Cor(0xE4E8F0, { roughness: 0.4, clearcoat: 0.5 }), 64), 0.0)); const bo = [[0, 0.085, 0x18B26B], [0.085, 0, 0xE5383B], [0, -0.085, 0x1C6CF0], [-0.085, 0, 0xF7B52B]].map(([x, y, c]) => { const b = new T.Group(); b.add(deita(o3Tambor(0.04, 0.05, 0.014, o3Cor(c, { roughness: 0.2, clearcoat: 1 }), 48), 0.022)); b.position.set(x, y, 0); bt.add(o3Pose(b)); return b; });
+    const pn = cola(0, 0.17, 0.002); const pd = o3Bloco(0.36, 0.17, 0.03, 0.013, preto, 5); pn.add(pd); const mc = o3Marca(0.13, az); mc.position.z = 0.015; pn.add(mc); [-0.26, 0.26].forEach((x) => { const b = cola(x, 0.2); const k = o3Bloco(0.026, 0.07, 0.024, 0.01, M.grafite, 4); b.add(k); }); [-1, 1].forEach((d) => { const b = o3Bloco(0.32, 0.09, 0.16, 0.042, preto, 7); b.position.set(d * 0.5, 0.335, -0.02); b.rotation.z = -d * 0.13; g.add(b); const c = o3Bloco(0.24, 0.13, 0.13, 0.05, M.grafite, 7); c.position.set(d * 0.52, 0.28, -0.18); c.rotation.set(0.4, 0, -d * 0.13); g.add(c); });
+    const pg = []; for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) pg.push([-0.05 + i * 0.025, -0.1 + j * 0.025]); pg.forEach(([x, y]) => { const f = new T.Mesh(new T.SphereGeometry(0.0065, 12, 8), preto); f.position.set(x, y, na(x, y)); g.add(f); }); const raiz = new T.Group(); raiz.add(o3Pose(g)); const bs = o3Brilhos(raiz, o3BrilhoMat(), [[-0.55, 0.42, 0.4, 0.26], [0.72, 0.1, 0.4, 0.18]]); raiz.rotation.set(-0.42, -0.42, 0.1); raiz.userData.dur = 2.2;
+    raiz.userData.entra = (e, t) => { const f = o3Faixa(e, 0, 0.62); o3Repouso(g); g.rotation.x += (1 - o3Saida(f)) * Math.PI * 2; g.position.y += (1 - o3Quique(f)) * 1.5; g.scale.setScalar(Math.max(0.001, o3Mola(o3Faixa(e, 0, 0.35)))); bo.forEach((b, i) => { const k = o3Faixa(e, 0.55 + i * 0.07, 0.78 + i * 0.07); o3Repouso(b); b.position.z -= 0.05 * (1 - o3Mola(k)) + 0.012 * Math.pow(Math.max(0, Math.sin(t * 1.6 + i * 1.57)), 14) * e; }); pul.forEach((s) => { s.rotation.set(Math.sin(t * 1.1 + s.userData.al * 9) * 0.16 * e, Math.cos(t * 0.9 + s.userData.al * 9) * 0.16 * e, 0); }); az.emissiveIntensity = 0.35 + 0.25 * Math.sin(t * 2) * e; o3Cintila(bs, e, t, 0.68); };
+    return raiz;
   },
 };
 // variações de modelo por tipo de objetivo (o primeiro de cada lista é o padrão do tipo); o app monta a escolha a partir daqui
 const O3_VARIA = {
-  casamento: [['casamento', 'Alianças'], ['casamento-bolo', 'Bolo']],
-  imovel: [['imovel', 'Casa'], ['imovel-ap', 'Apartamento'], ['imovel-praia', 'Casa de praia']],
-  carro: [['carro', 'Carro'], ['carro-suv', 'Elétrico'], ['carro-moto', 'Moto'], ['carro-bike', 'Bicicleta'], ['carro-lancha', 'Lancha']],
-  viagem: [['viagem', 'Avião'], ['viagem-mala', 'Mala'], ['viagem-globo', 'Globo']],
+  casamento: [['casamento', 'Alianças']],
+  imovel: [['imovel', 'Casa'], ['imovel-ap', 'Apartamento'], ['imovel-chave', 'Chave da casa'], ['imovel-praia', 'Casa de praia'], ['imovel-sitio', 'Sítio'], ['imovel-reforma', 'Reforma']],
+  carro: [['carro', 'Carro'], ['carro-suv', 'Elétrico'], ['carro-picape', 'Picape'], ['carro-moto', 'Moto'], ['carro-bike', 'Bicicleta']],
+  viagem: [['viagem', 'Avião'], ['viagem-mala', 'Mala'], ['viagem-rio', 'Rio de Janeiro'], ['viagem-paris', 'Paris'], ['viagem-cruzeiro', 'Cruzeiro'], ['viagem-globo', 'Globo']],
   educacao: [['educacao', 'Livros'], ['educacao-notebook', 'Notebook']],
   filhos: [['filhos', 'Ursinhos'], ['filhos-carrinho', 'Carrinho']],
   reserva: [['reserva', 'Moedas'], ['reserva-cofre', 'Cofre'], ['reserva-porquinho', 'Porquinho']],
   independencia: [['independencia', 'Dinheiro'], ['independencia-grafico', 'Gráfico']],
   aposentadoria: [['aposentadoria', 'Ilha'], ['aposentadoria-rede', 'Rede']],
   negocio: [['negocio', 'Loja'], ['negocio-maleta', 'Maleta'], ['negocio-foodtruck', 'Food truck']],
-  outro: [['outro', 'Estrela'], ['pet', 'Pet'], ['pet-casinha', 'Casinha pet'], ['tecnologia', 'Tecnologia'], ['saude', 'Saúde'], ['festa', 'Festa'], ['cartao', 'Cartão Legacy XP'], ['trofeu', 'Troféu'], ['presente', 'Presente'], ['diamante', 'Diamante']],
+  outro: [['outro', 'Estrela'], ['pet', 'Caramelo'], ['pet-casinha', 'Casinha pet'], ['tecnologia', 'Tecnologia'], ['game', 'Videogame'], ['violao', 'Violão'], ['churrasco', 'Churrasqueira'], ['festa', 'Festa'], ['saude', 'Saúde'], ['presente', 'Presente'], ['trofeu', 'Troféu'], ['cartao', 'Cartão'], ['diamante', 'Diamante']],
 };
 
-/* ---------- peças modeladas no Blender ---------- */
-// malhas de assets/3d/o3 (MALHA=1 em scripts/objetos3d.py): cores já em linear e a sombra dos vãos pronta em cada ponto. Sem o arquivo, vale o modelo desenhado aqui
-const O3_MALHAS = { 'reserva-porquinho': 0, presente: 0, diamante: 0, outro: 0, trofeu: 0, imovel: 0, 'negocio-maleta': 0, saude: 0, 'viagem-mala': 0, educacao: 0 };
-function o3Malha(tipo) {
-  if (!(tipo in O3_MALHAS) || O3_MALHAS[tipo]) return Promise.resolve(O3_MALHAS[tipo] && O3_MALHAS[tipo].then ? O3_MALHAS[tipo] : null);
-  return (O3_MALHAS[tipo] = fetch(`assets/3d/o3/${tipo}.bin`).then((r) => { if (!r.ok) throw new Error(tipo); return r.arrayBuffer(); }).then((b) => {
-    const n = new Uint32Array(b, 0, 1)[0], cab = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, n))), V = cab.g.reduce((a, g) => a + g.n, 0); let v = 0, i = 0;
-    const pos = new Int16Array(b, 4 + n, V * 4), nor = new Int8Array(b, 4 + n + V * 8, V * 4), idx = new Uint16Array(b, 4 + n + V * 12);
-    O3_MALHAS[tipo] = { g: cab.g.map((g) => { const p = new Float32Array(g.n * 3), q = new Float32Array(g.n * 3), c = new Float32Array(g.n * 3);
-      for (let k = 0; k < g.n; k++) for (let j = 0; j < 3; j++) { p[k * 3 + j] = pos[(v + k) * 4 + j] / 32767 * cab.e; q[k * 3 + j] = nor[(v + k) * 4 + j] / 127; c[k * 3 + j] = nor[(v + k) * 4 + 3] / 127; }
-      const d = { ...g, p, q, s: c, f: idx.slice(i, i + g.i) }; v += g.n; i += g.i; return d; }) };
-  }).catch(() => { O3_MALHAS[tipo] = 0; }));
-}
-function o3DaMalha(L) {
-  const T = THREE, o = new T.Group();
-  L.g.forEach((g) => { const geo = new T.BufferGeometry(); [['position', g.p], ['normal', g.q], ['color', g.s]].forEach(([k, a]) => geo.setAttribute(k, new T.BufferAttribute(a, 3))); geo.setIndex(new T.BufferAttribute(g.f, 1));
-    const m = new T.MeshPhysicalMaterial({ color: new T.Color(...g.c), roughness: g.r, metalness: g.m, clearcoat: g.k, clearcoatRoughness: g.kr, vertexColors: true }); if (g.x) { m.emissive = m.color.clone(); m.emissiveIntensity = g.x; } m.userData.lin = true; o.add(new T.Mesh(geo, m)); });
-  return o;
-}
-
 /* ---------- estúdio ---------- */
+// luz principal com sombra: as peças fazem sombra umas nas outras (o chão continua sem sombra, pedido do dono)
+function o3Luz(renderer, scene) {
+  const T = THREE, k = new T.DirectionalLight(0xFFFFFF, 1.6); k.position.set(3, 4, 5); renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFSoftShadowMap; k.castShadow = true; k.shadow.mapSize.set(2048, 2048); k.shadow.radius = 2.5; k.shadow.normalBias = 0.012; k.shadow.bias = -0.0006;
+  Object.assign(k.shadow.camera, { left: -1.9, right: 1.9, top: 1.9, bottom: -1.9, near: 3, far: 12 }); scene.add(k, new T.HemisphereLight(0xD6E8FF, 0x0B1630, 0.5));
+}
 function o3Estudio(renderer) {
   const T = THREE; const pm = new T.PMREMGenerator(renderer); const s = new T.Scene();
-  s.add(new T.Mesh(new T.BoxGeometry(12, 12, 12), new T.MeshBasicMaterial({ color: 0x1C2850, side: T.BackSide })));
+  s.add(new T.Mesh(new T.BoxGeometry(12, 12, 12), new T.MeshBasicMaterial({ color: 0x0A1530, side: T.BackSide })));
   const caixa = (cor, f, w, h, x, y, z) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(cor).multiplyScalar(f), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); s.add(m); };
   caixa(0xFFFFFF, 7, 5, 2.2, 0, 5.5, 1.5); caixa(0xFFFFFF, 3.2, 2, 5, -5.5, 1, 2); caixa(0x8EC5FF, 4.5, 2, 5, 5.5, 0.5, -1.5); caixa(0xFFE0B0, 2.4, 4, 1.2, 0, -3, 5.5); caixa(0xB5A8FF, 2, 3, 3, -2, 2, -5.5); caixa(0xFFF3DC, 1.6, 3, 1.6, 1.2, 1.6, 5.5); // softbox frontal: faces planas de metal não ficam escuras
   const t = pm.fromScene(s, 0.03).texture; pm.dispose(); return t;
@@ -1165,8 +1304,7 @@ function o3Criar() {
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2)); renderer.outputEncoding = T.sRGBEncoding; renderer.toneMapping = T.ACESFilmicToneMapping; renderer.toneMappingExposure = 0.98; renderer.setClearColor(0x000000, 0);
   const scene = new T.Scene(); scene.environment = o3Estudio(renderer);
   const camera = o3Camera();
-  const key = new T.DirectionalLight(0xFFFFFF, 1.6); key.position.set(3, 4, 5); const rim = new T.DirectionalLight(0x6CB4FF, 2.2); rim.position.set(-4, 2, -4);
-  scene.add(key, rim, new T.HemisphereLight(0xD6E8FF, 0x0B1630, 0.5));
+  o3Luz(renderer, scene); const rim = new T.DirectionalLight(0x6CB4FF, 2.2); rim.position.set(-4, 2, -4); scene.add(rim);
   const pivo = new T.Group(); scene.add(pivo); const sombra = o3Sombra(); sombra.visible = false; scene.add(sombra); // sem sombra projetada embaixo (pedido do dono)
   renderer.domElement.className = 'ob3d-canvas';
   // sem recorte: o canvas é O3_FOLGA vezes o palco, centrado nele e sem toque (os gestos ficam no card); a câmera afasta na mesma proporção, então o objeto
@@ -1182,15 +1320,21 @@ function o3Criar() {
 function o3Descartar(o) { o.traverse((n) => { if (n.geometry) n.geometry.dispose(); const ms = Array.isArray(n.material) ? n.material : n.material ? [n.material] : []; ms.forEach((m) => { if (m.bumpMap) m.bumpMap.dispose(); if (m.map) m.map.dispose(); if (!Object.values(O3.M).includes(m)) m.dispose(); }); }); }
 // monta um objeto pronto para a cena: cores convertidas e enquadrado (sempre o mesmo espaço, centralizado)
 function o3Montar(tipo, M) {
-  const T = THREE; const o = O3_MALHAS[tipo] && O3_MALHAS[tipo].g ? o3DaMalha(O3_MALHAS[tipo]) : (O3_OBJ[tipo] || O3_OBJ.outro)(M);
+  const T = THREE; const o = (O3_OBJ[tipo] || O3_OBJ.outro)(M);
   // as cores foram escritas em sRGB (como no CSS); o renderizador trabalha em linear: converte uma vez por material
-  o.traverse((n) => { (Array.isArray(n.material) ? n.material : n.material ? [n.material] : []).forEach((m) => {
-    if (m.userData.lin) return; m.userData.lin = true; ['color', 'emissive', 'sheen'].forEach((k) => { if (m[k] && m[k].isColor) m[k].convertSRGBToLinear(); }); }); });
-  const cx = new T.Box3().setFromObject(o); const tam = cx.getSize(new T.Vector3()); const centro = cx.getCenter(new T.Vector3());
-  // largura vista de frente já com o giro ocioso (±0,3 rad em Y) e a profundidade que vira altura com a câmera um pouco acima: nada sai do quadro
-  const k = (2.3 / Math.max(tam.x * 0.95 + tam.z * 0.32, tam.y + tam.z * 0.14)) * (o.userData.zoom || 1);
+  o.traverse((n) => { if (n.geometry && n.geometry.type === 'ExtrudeGeometry' && !n.geometry.index && !n.geometry.userData.liso) { n.geometry.userData.liso = true; o3Alisa(n.geometry); }
+    (Array.isArray(n.material) ? n.material : n.material ? [n.material] : []).forEach((m) => {
+    if (m.userData.lin) return; m.userData.lin = true; ['color', 'emissive', 'sheen'].forEach((k) => { if (m[k] && m[k].isColor) m[k].convertSRGBToLinear(); }); });
+    if (n.isMesh && !(n.material.isMeshBasicMaterial || n.material.transparent || n.material.isShaderMaterial)) { n.castShadow = true; n.receiveShadow = n.material.metalness < 1 && !n.material.userData.semSombra; } }); // o metal só reflete: sombra nele vira mancha
+  // enquadramento pela silhueta de verdade, na pose de repouso: o que se vê fica no centro e do mesmo tamanho em todo objeto (peças escondidas, brilhos e o que tem userData.fora não contam)
+  if (o.userData.entra) o.userData.entra(1, 0);
+  const pts = [], v = new T.Vector3(), mi = new T.Matrix4(); o.updateMatrixWorld(true);
+  (function anda(n) { if (!n.visible || n.userData.fora) return; if (n.isMesh) { const P = n.geometry.attributes.position, inst = n.isInstancedMesh ? n.count : 1, passo = Math.max(1, Math.ceil(P.count / (inst > 1 ? 24 : 260))); for (let c = 0; c < inst; c++) { if (n.isInstancedMesh) n.getMatrixAt(c, mi); for (let i = 0; i < P.count; i += passo) { v.fromBufferAttribute(P, i); if (n.isInstancedMesh) v.applyMatrix4(mi); v.applyMatrix4(n.matrixWorld); pts.push([v.x, v.y, v.z]); } } } n.children.forEach(anda); })(o);
+  const faixa = (f) => { let a = 1e9, b = -1e9; pts.forEach((p) => { const q = f(p); if (q < a) a = q; if (q > b) b = q; }); return [a, b]; }, meio = ([a, b]) => (a + b) / 2, INC = 0.12; // a câmera olha um pouco de cima
+  const centro = new T.Vector3(meio(faixa((p) => p[0])), 0, meio(faixa((p) => p[2]))); centro.y = meio(faixa((p) => p[1] - (p[2] - centro.z) * INC)); const [y0, y1] = faixa((p) => p[1] - centro.y);
+  const largo = Math.max(...[-0.3, 0, 0.3].map((g) => { const c = Math.cos(g), s = Math.sin(g), [a, b] = faixa((p) => (p[0] - centro.x) * c + (p[2] - centro.z) * s); return Math.max(-a, b) * 2; })), alto = faixa((p) => p[1] - centro.y - (p[2] - centro.z) * INC), k = 1.86 / Math.max(largo * 0.96, alto[1] - alto[0]);
   const mola = new T.Group(); o.position.sub(centro); mola.add(o); const roda = new T.Group(); roda.add(mola); roda.scale.setScalar(k);
-  roda.userData = { entra: o.userData.entra, dur: o.userData.dur || 1.2, mola, base: (-tam.y * k) / 2, larg: Math.max(tam.x, tam.z) * k };
+  roda.userData = { entra: o.userData.entra, dur: o.userData.dur || 1.2, mola, base: y0 * k, larg: largo * k };
   return roda;
 }
 function o3Objeto(tipo) {
@@ -1199,18 +1343,6 @@ function o3Objeto(tipo) {
   const roda = o3Montar(tipo, O3.M); O3.pivo.add(roda); O3.obj = roda; O3.tipo = tipo; O3.entrada = performance.now();
 }
 // miniaturas para escolher o objeto do "Outro": cada um desenhado uma vez num renderizador pequeno à parte e guardado como imagem
-const O3_MINI = new Map();
-function o3Miniaturas(tipos, px) {
-  if (!o3Suporta()) return Promise.resolve(O3_MINI);
-  return Promise.all([o3Biblioteca(), ...tipos.map(o3Malha)]).then(() => {
-    const falta = tipos.filter((t) => !O3_MINI.has(t)); if (!falta.length) return O3_MINI; const T = THREE;
-    const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); r.setSize(px || 256, px || 256, false); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.setClearColor(0x000000, 0);
-    const sc = new T.Scene(); sc.environment = o3Estudio(r); const cam = o3Camera(); const sombra = o3Sombra(); sombra.visible = false; sc.add(sombra);
-    const luz = new T.DirectionalLight(0xFFFFFF, 1.6); luz.position.set(3, 4, 5); sc.add(luz, new T.HemisphereLight(0xD6E8FF, 0x0B1630, 0.5)); const M = o3Mat();
-    falta.forEach((t) => { const o = o3Montar(t, M); o3Assenta(sombra, o.userData, 1, 0); sc.add(o); r.render(sc, cam); O3_MINI.set(t, r.domElement.toDataURL('image/png')); sc.remove(o); });
-    r.dispose(); r.forceContextLoss(); return O3_MINI;
-  }).catch(() => O3_MINI);
-}
 const O3_FOLGA = 2.4;
 function o3Tamanho() { if (!O3 || !O3.host) return; const w = O3.host.clientWidth; const h = O3.host.clientHeight; if (!w || !h) return; O3.renderer.setSize(Math.round(w * O3_FOLGA), Math.round(h * O3_FOLGA), false); O3.camera.aspect = w / h; O3.camera.zoom = 1 / O3_FOLGA; O3.camera.updateProjectionMatrix(); o3Quadro(performance.now()); }
 function o3Quadro(agora) {
@@ -1239,9 +1371,10 @@ function o3Gesto(card) {
   const pts = new Map(); let d0 = 1, z0 = 1, ult = 0, andou = 0;
   const dist = () => { const [a, b] = [...pts.values()]; return Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; };
   const desenha = () => { if (o3Calmo()) o3Quadro(performance.now()); }; // sem o laço de animação, desenha a cada toque
-  card.addEventListener('pointerdown', (ev) => { if (!O3 || (ev.pointerType === 'mouse' && ev.button !== 0)) return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]); try { card.setPointerCapture(ev.pointerId); } catch (e) { /* sem captura: segue sem ela */ }
+  card.addEventListener('pointerdown', (ev) => { if (!O3 || (ev.pointerType === 'mouse' && ev.button !== 0)) return; pts.set(ev.pointerId, [ev.clientX, ev.clientY]);
     const G = O3.gesto; G.ativo = true; G.vx = G.vy = 0; if (pts.size === 1) andou = 0; if (pts.size === 2) { d0 = dist(); z0 = G.z; } });
-  card.addEventListener('pointermove', (ev) => { const p = pts.get(ev.pointerId); if (!p || !O3) return; const G = O3.gesto; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; p[0] = ev.clientX; p[1] = ev.clientY; andou += Math.abs(dx) + Math.abs(dy);
+  card.addEventListener('pointermove', (ev) => { const p = pts.get(ev.pointerId); if (!p || !O3) return; if (ev.pointerType === 'mouse' && !ev.buttons) return fim(ev); const G = O3.gesto; const dx = ev.clientX - p[0], dy = ev.clientY - p[1]; p[0] = ev.clientX; p[1] = ev.clientY; andou += Math.abs(dx) + Math.abs(dy);
+    if (andou > 8 && !card.hasPointerCapture(ev.pointerId)) try { card.setPointerCapture(ev.pointerId); } catch (e) { /* sem captura: segue sem ela */ } // só prende depois que virou arraste: prender no toque engolia o clique dos botões do cartão
     if (pts.size > 1) { G.z = Math.min(1.5, Math.max(1, (z0 * dist()) / d0)); G.tz = performance.now(); }
     else { const w = card.clientWidth || 230; const ay = (dx / w) * 4.5, ax = (dy / w) * 2.2; G.y += ay; G.x = Math.max(-0.6, Math.min(0.6, G.x + ax)); G.vy = G.vy * 0.4 + ay * 0.6; G.vx = G.vx * 0.4 + ax * 0.6; ult = performance.now(); }
     desenha(); });
@@ -1256,7 +1389,7 @@ function o3Gesto(card) {
 function o3Ligar(card, tipo, falhou) {
   const host = card.querySelector('.ob3d-gl'); if (!host) return;
   if (!o3Suporta()) { falhou(); return; }
-  Promise.all([o3Biblioteca(), o3Malha(tipo)]).then(() => {
+  o3Biblioteca().then(() => {
     if (!host.isConnected) return;
     try { if (!O3) { o3Criar(); O3.t0 = performance.now(); } } catch (e) { falhou(); return; }
     if (O3.host && O3.host !== host) { O3.io.unobserve(O3.host); O3.ro.unobserve(O3.host); }

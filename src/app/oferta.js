@@ -135,18 +135,16 @@ function ofrPlano(raiz, id) {
   let k = 0; raiz.querySelectorAll('[data-min]').forEach((x) => { const fora = ofrRank(x.dataset.min) > ofrRank(id), antes = x.classList.contains('fora'); x.classList.toggle('fora', fora); x.classList.toggle('sel', x.dataset.min === id); x.style.setProperty('--d', `${antes && !fora ? k++ * 140 : 0}ms`); }); return k;
 }
 function ofrConta(el) { const fim = +el.dataset.ct, t0 = performance.now(), v = (el._v = (el._v || 0) + 1); const q = (t) => { if (el._v !== v || !el.isConnected) return; const p = Math.min(1, Math.max(0, (t - t0) / 1100)); el.textContent = nf0(fim * (1 - Math.pow(1 - p, 4))); if (p < 1) requestAnimationFrame(q); }; requestAnimationFrame(q); }
-/* O computador (o SaaS): um notebook que passeia pelas páginas de verdade, cada uma com os seus quadros no lugar em que ficam no painel: Início, Gastos, Carteira e Sonhos, que fica mais tempo.
-   O cartão azul protagonista é um só (`.ct`): muda de lugar e de forma de uma página para a outra e vira o patrimônio, a maior bolha, a carteira e o caminho dos sonhos. Mudou o painel? Confira com assets/img/pc. */
-const OFR_PC_MENU = [['casa', 'Início'], ['carteira', 'Dinheiro'], ['barras', 'Investir'], ['bandeira', 'Sonhos'], ['relatorio', 'Relatório']], OFR_PC_TEMPO = [3800, 3800, 3800, 6400];
+/* O computador (o SaaS): um notebook que passeia pelas páginas de verdade, cada uma com os seus quadros no lugar em que ficam no painel: Início, Gastos e Carteira.
+   O cartão azul protagonista é um só (`.ct`): muda de lugar e de forma de uma página para a outra e vira o patrimônio, a maior bolha e a carteira. Mudou o painel? Confira com assets/img/pc. */
+const OFR_PC_MENU = [['casa', 'Início'], ['carteira', 'Dinheiro'], ['barras', 'Investir'], ['relatorio', 'Relatório']], OFR_PC_TEMPO = [3800, 3800, 3800];
 const OFR_PC_BOLHAS = [['Alimentação', 16.8, 6.6, 5.3, 1], ['Transporte', 3.4, 4.4, 4.4], ['Lazer', 1.9, 9.4, 4.8], ['Saúde', 5, 14, 3.4], ['Compras', 15.8, 12.8, 4]];
 const ofrMes = (n) => { const d = new Date(NOW_Y, NOW_M + n, 1); return `${MES[d.getMonth()].toLowerCase()} de ${d.getFullYear()}`; };
 const ofrOutro = () => (ofrNums().q[1] === 'viagem' ? ['imovel', 'Sua casa'] : ['viagem', 'Viagem']); // o sonho que acompanha o dela nos desenhos
 function ofrPc() {
-  const N = ofrNums(), R = (v) => `R$ ${nf0(v)}`, [oi, on] = ofrOutro(), eu = esc(N.q[2]), I = ofrInveste(), y = (x) => 130 - 72 * Math.pow(x / 463, 1.25), C = 264;
+  const N = ofrNums(), R = (v) => `R$ ${nf0(v)}`, eu = esc(N.q[2]), I = ofrInveste(), C = 264;
   const cd = (x, t, w, h, c, html) => `<div class="cd ${c}" style="left:${x}em;top:${t}em;width:${w}em;height:${h}em">${html}</div>`, pg = (k, t, bt, html) => `<div class="pg k${k}"><strong>${t}</strong>${bt}${html}</div>`, ba = (f) => `<i class="ba"><u style="width:${f}%"></u></i>`;
-  const cam = Array.from({ length: 24 }, (_, i) => `${i * 20.2} ${y(i * 20.2).toFixed(1)}`).join('L'), so = (x, img, n, q, g) => `<i class="so2${g ? ' g' : ''}" style="left:${x / 10}em;top:${(y(x) / 10).toFixed(2)}em"><img src="${onbImg(img)}" alt=""><b>${n}</b><small>${ofrMes(q)}</small></i>`;
-  const sonho = (x, img, n, v, f) => cd(x, 22.4, 22.5, 6.8, 'sn', `<img src="${onbImg(img)}" alt=""><span><b>${n}</b><em>${v}</em>${ba(f)}</span>`);
-  return `<div class="ofr-pc" aria-hidden="true" data-k="0"><p class="lg">${['O mês inteiro numa tela só', 'Para onde foi cada real', 'Onde pôr o próximo aporte', 'Cada sonho no mês em que chega'].map((t, k) => `<span class="k${k}">${t}</span>`).join('')}</p><i class="ha"></i><div class="nb"><div class="tp"><div class="te"><header><b>cifrão</b><i class="bu">${icn('lupa')}</i><span><i></i><i></i><em></em></span></header>
+  return `<div class="ofr-pc" aria-hidden="true" data-k="0"><p class="lg">${['O mês inteiro numa tela só', 'Para onde foi cada real', 'Onde pôr o próximo aporte'].map((t, k) => `<span class="k${k}">${t}</span>`).join('')}</p><i class="ha"></i><div class="nb"><div class="tp"><div class="te"><header><b>cifrão</b><i class="bu">${icn('lupa')}</i><span><i></i><i></i><em></em></span></header>
     <nav><u></u>${OFR_PC_MENU.map(([ic, n]) => `<span>${icn(ic)}<small>${n}</small></span>`).join('')}</nav>
     <div class="fo">
       ${pg(0, `${R(N.ap)} livres para investir`, '<i class="bt"></i>', cd(30.9, 5.2, 15.4, 16, 'ob', `<svg viewBox="0 0 120 104"><path d="M26 92a48 48 0 1 1 68 0"/><path class="p" d="M26 92a48 48 0 1 1 68 0"/></svg><img src="${onbImg(N.q[1])}" alt=""><b>46%</b><small>${eu}</small>`)
@@ -155,12 +153,10 @@ function ofrPc() {
         + cd(23.8, 5.2, 22.5, 18, 'co', `<small>Contas do mês</small>${[['Aluguel', 1.4, 4, 8, 12.6, 1], ['Luz', 10, 4, 5.3, 6, 1], ['Água', 15.9, 4, 5.2, 6, 1], ['Academia', 10, 10.6, 11.1, 6]].map(([n, x, t, w, h, ok], i) => `<i class="${ok ? 'ok' : ''}" style="--i:${i};left:${x}em;top:${t}em;width:${w}em;height:${h}em"><u></u><b>${n}</b></i>`).join('')}`)
         + cd(0, 24.4, 22.5, 9, 'an', [72, 40, 88].map((f) => `<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="16"/><circle class="p" cx="20" cy="20" r="16" stroke-dasharray="${f} 101"/></svg>`).join('')) + cd(23.8, 24.4, 22.5, 9, 'ca', Array.from({ length: 14 }, (_, i) => `<i style="--o:${[.2, .5, 0, .8, .3, 0, .6, .15, .9, .4, 0, .55, .25, .7][i]}"></i>`).join('')))}
       ${pg(2, 'Carteira', '<i class="bt"></i>', cd(17.7, 5.2, 28.6, 13.6, 'iv', `<small>Onde investir <b>${R(N.ap)}</b></small><span>${I.map(([n, f, v], k) => `<i style="--i:${k};flex:${Math.max(.36, f)}"><em>${k === 2 ? 'Fundos' : n}</em><b>R$ ${v}</b></i>`).join('')}</span>`) + cd(17.7, 20, 28.6, 13, 'pv', `<small>Proventos</small><span>${[30, 44, 38, 58, 50, 72, 64, 100].map((h, i) => `<i style="--i:${i};height:${h}%"></i>`).join('')}</span>`))}
-      ${pg(3, 'Sonhos', '<i class="bt az">+ Novo sonho</i>', sonho(0, oi, on, 'No ritmo', 72) + sonho(23.8, N.q[1], eu, 'No ritmo', 46))}
       <div class="ct"><svg width="0" height="0"><defs><pattern id="ofr-pc-p" width="9" height="9" patternUnits="userSpaceOnUse"><circle cx="4.500" cy="4.500" r="1.200" fill="#fff"/></pattern></defs></svg>
         <div class="h k0"><small>Patrimônio</small><strong>${R(N.patr)}</strong><svg viewBox="0 0 296 160"><path class="ar" d="M0 134C70 126 96 98 146 90S226 62 268 40V160H0Z"/><path class="li" d="M0 134C70 126 96 98 146 90S226 62 268 40"/></svg><i class="fi"></i></div>
         <div class="h k1">${icn('casa')}<b>Casa</b><small>45%</small></div>
-        <div class="h k2"><svg viewBox="0 0 120 120">${I.map(([, f], k) => { const d = I.slice(0, k).reduce((a, q) => a + q[1], 0); return `<circle class="a${k}" cx="60" cy="60" r="42" stroke-dasharray="${(f * C - 5).toFixed(1)} ${C}" stroke-dashoffset="${(-d * C).toFixed(1)}"/>`; }).join('')}</svg><small>Total hoje</small><strong>${R(N.patr)}</strong>${I.map(([n, f], k) => `<p class="a${k}"><i></i>${k === 2 ? 'Fundos' : n}<b>${Math.round(f * 100)}%</b></p>`).join('')}</div>
-        <div class="h k3"><small>O seu caminho</small><strong>${eu} chega em ${ofrMes(24)}</strong><svg viewBox="0 0 463 160"><path class="ar" d="M${cam}V160H0Z"/><path class="li" d="M${cam}"/></svg>${so(150, oi, on, 8)}${so(384, N.q[1], eu, 24, 1)}</div></div></div>
+        <div class="h k2"><svg viewBox="0 0 120 120">${I.map(([, f], k) => { const d = I.slice(0, k).reduce((a, q) => a + q[1], 0); return `<circle class="a${k}" cx="60" cy="60" r="42" stroke-dasharray="${(f * C - 5).toFixed(1)} ${C}" stroke-dashoffset="${(-d * C).toFixed(1)}"/>`; }).join('')}</svg><small>Total hoje</small><strong>${R(N.patr)}</strong>${I.map(([n, f], k) => `<p class="a${k}"><i></i>${k === 2 ? 'Fundos' : n}<b>${Math.round(f * 100)}%</b></p>`).join('')}</div></div></div></div>
     <svg class="cu" viewBox="0 0 24 24"><path d="M5 3l14 8.500-6.200 1.300-3.300 5.700Z"/></svg><i class="rf"></i></div></div><div class="bs"><i class="te2"></i><i class="tr"></i></div></div></div>`;
 }
 // o passeio: a seta escolhe a aba e o data-k leva o resto (menu, câmera, quadros) pelo CSS. Só anda à vista
@@ -169,7 +165,7 @@ function ofrPcLiga(pc) {
   const vai = (n) => { k = n; pc.dataset.k = n; nav.style.setProperty('--m', n); nav.querySelectorAll('span').forEach((s, i) => s.classList.toggle('on', i === n)); };
   vai(0); if (onbCalmo()) return void pc.classList.add('foi', 'calmo'); cu.addEventListener('animationend', () => cu.classList.remove('to'));
   const olho = new IntersectionObserver((L) => { visto = L[L.length - 1].isIntersecting; if (visto) pc.classList.add('foi'); }, { threshold: .25 }); olho.observe(pc);
-  const rel = setInterval(() => { if (!pc.isConnected) { clearInterval(rel); return olho.disconnect(); } if (!visto || document.hidden) return; t += PASSO; const fim = OFR_PC_TEMPO[k]; if (t === fim - VAI) { cu.style.setProperty('--m', (k + 1) % 4); cu.classList.add('to'); } if (t >= fim) { t = 0; vai((k + 1) % 4); } }, PASSO);
+  const rel = setInterval(() => { if (!pc.isConnected) { clearInterval(rel); return olho.disconnect(); } if (!visto || document.hidden) return; t += PASSO; const fim = OFR_PC_TEMPO[k]; if (t === fim - VAI) { cu.style.setProperty('--m', (k + 1) % 3); cu.classList.add('to'); } if (t >= fim) { t = 0; vai((k + 1) % 3); } }, PASSO);
 }
 
 /* ---------- a tela ---------- */

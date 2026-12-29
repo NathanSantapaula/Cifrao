@@ -5,8 +5,7 @@ const navItems = () => {
   if (S.isAdmin && Store.mode === 'cloud') base.push(['clientes', 'Clientes']);
   return base;
 };
-const AREAS_EXTRA = ['futuro', 'perfil']; // áreas que não são abas do perfil (sempre visíveis)
-const NAV_EXTRA = { Futuro: ['futuro', 'Sonhos', '<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M7.9 3.2l-.5 .1-.3 .2-.2 .3-.1 .3 0 8 .1 .5 .2 .3 .3 .2 .5 .1 9.8 0 .5-.1 .3-.2 .2-.3 .1-.4 0-.5-2-3.5 2-3.5 0-.5-.1-.4-.2-.3-.4-.2-.4-.1z"/><path fill-opacity=".42" d="M3.5 21.4l.2 .6 .3 .3 .4 .2 .4 .1 .6-.2 .4-.2 .2-.4 .2-.6 0-7.8-.4-.5-.1-.8 0-7.9 .1-.7 .3-.5-.1-.6-.2-.4-.4-.2-.6-.2-.6 .2-.4 .2-.2 .4-.2 .6z"/></g>'] };
+const AREAS_EXTRA = ['perfil']; // áreas que não são abas do perfil (sempre visíveis)
 // no Organizador o rodapé do menu convida a conhecer o Investidor (como o Upgrade Pro); nos pagos fica o cartão do assessor
 const NAV_CURTO = { geral: 'Início', inv: 'Investir' }; // nomes que cabem embaixo do ícone
 const cartaoPlanoHtml = () => `<div class="advisor plano"><span class="adv-ic" aria-hidden="true">${I.inv || '★'}</span><div class="adv-t"><b>Conheça o plano ${esc(nomePlano('investidor'))}</b><small>Investimentos, proventos e a carteira no mesmo painel, com o disponível para aportar todo mês.</small></div><button class="hp-btn sm" data-act="upgrade" data-plano="investidor">Conhecer</button><button class="lnk adv-lnk" data-act="contact">Falar com o ${esc(primeiroNome())}</button></div>`;
@@ -52,7 +51,6 @@ function viewHtmlAba() {
     case 'cart': return viewCart();
     case 'relatorio': return viewRelatorio();
     case 'clientes': return viewClientes();
-    case 'futuro': return viewFuturo();
     case 'perfil': return saPerfil();
     default: return viewGeral();
   }
@@ -121,7 +119,6 @@ function onClick(e) {
     switch (act) {
       case 'recarregar': location.reload(); break;
       case 'nav': { if (ds.view === 'geral' && S.view !== 'geral') S.titTrocar = true; /* voltou à Visão geral: frase nova no título */ const outra = S.view !== ds.view; S.view = ds.view; S.stale = false; S.maisOpen = false; S.notifOpen = false; closeAdmin(); if (outra) telaTroca(() => render(), 'aba'); else render(); break; }
-      case 'fut-reserva': futReserva(); break;
       case 'mais-toggle': S.maisOpen = !S.maisOpen; render(); break;
       case 'obj-sw-mover': objSwMover(+ds.d); break;
       case 'prov-cel': provCalSel(el); break;

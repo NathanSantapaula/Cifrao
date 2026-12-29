@@ -68,7 +68,7 @@ function planoVale(id) {
       ['O patrimônio inteiro num número.', 'O que está em cada banco e corretora, somado e comparado mês a mês. Você vê se está crescendo de verdade.', 'inicio'],
       ['Cada aporte com destino.', 'Diga quanto sobrou. O Cifrão compara a carteira com os alvos que você definiu e mostra quanto pôr em cada parte.', 'carteira'],
       ['Os proventos pagando as contas.', 'O calendário de tudo o que caiu e quais contas do mês esse dinheiro já cobre. Primeiro a internet, depois a luz.', 'proventos'],
-      ['O futuro com data marcada.', 'Uma bandeira no mês em que cada sonho deve chegar. Mude quanto guarda por mês e veja a data andar.', 'futuro'],
+      ['Cada sonho com data marcada.', 'Quanto já tem, quanto falta e o mês em que ele deve chegar. Mude quanto guarda por mês e veja a data andar.', 'sonho'],
       ['Tela grande para decidir.', 'Planilhas que você edita, o ano inteiro à vista e a mesma conta do celular. O Cifrão no computador começa neste plano.', 'aportes']] },
     completo: { h: 'O dinheiro é seu.<br>A decisão pode ser a dois.', p: `${CFG.consultor}, ${(CFG.consultorCargo || 'consultor de investimentos').toLowerCase()}, acompanha os seus números e diz o próximo passo.`, itens: [
       ['Alguém que conhece os seus números.', `Com a Assessoria ativa, o ${c} vê quanto entra, quanto sobra e o que você quer conquistar. O conselho parte daí.`, 'nathan'],

@@ -80,19 +80,18 @@ function objTitulo(g) {
 /* ---------- Experiência Imersiva: objeto 3D do objetivo dentro do card ----------
    O 3D de verdade (WebGL) fica em obj3d.js. Aqui fica só o lugar dele no card. Se o aparelho não tiver WebGL
    ou a biblioteca não carregar, o card recebe .sem-3d e mostra a foto do objetivo, como no visual normal. */
-const OBJ_3D_TIPOS = ['casamento', 'carro', 'imovel', 'viagem', 'filhos', 'educacao', 'reserva', 'independencia', 'aposentadoria', 'negocio', 'outro', 'cartao', 'trofeu', 'presente', 'diamante'];
+const OBJ_3D_TIPOS = ['casamento', 'carro', 'imovel', 'viagem', 'filhos', 'educacao', 'reserva', 'independencia', 'aposentadoria', 'negocio', 'outro', 'cartao', 'trofeu', 'presente', 'diamante', 'pet', 'tecnologia', 'game', 'violao', 'churrasco', 'festa', 'saude'];
 // coletânea do objetivo "Outro": o cliente escolhe o objeto 3D (os novos e os dos outros tipos)
-const OBJ_3D_ESCOLHA = [['outro', 'Estrela'], ['cartao', 'Cartão Legacy XP'], ['trofeu', 'Troféu'], ['presente', 'Presente'], ['diamante', 'Diamante'], ['reserva', 'Moedas'], ['casamento', 'Alianças'],
-  ['imovel', 'Casa'], ['carro', 'Veículo'], ['viagem', 'Viagem'], ['educacao', 'Educação'], ['filhos', 'Filhos'], ['negocio', 'Negócio'], ['independencia', 'Liberdade'], ['aposentadoria', 'Aposentadoria']];
-// escolha do objeto 3D com a miniatura de cada um (desenhadas uma vez pelo obj3d.js; sem WebGL, só o nome)
+const OBJ_3D_ESCOLHA = [['outro', 'Estrela'], ['cartao', 'Cartão'], ['trofeu', 'Troféu'], ['presente', 'Presente'], ['diamante', 'Diamante'], ['reserva', 'Moedas'], ['casamento', 'Alianças'],
+  ['imovel', 'Casa'], ['carro', 'Veículo'], ['viagem', 'Viagem'], ['educacao', 'Educação'], ['filhos', 'Filhos'], ['negocio', 'Negócio'], ['independencia', 'Liberdade'], ['aposentadoria', 'Aposentadoria'],
+  ['pet', 'Caramelo'], ['tecnologia', 'Tecnologia'], ['game', 'Videogame'], ['violao', 'Violão'], ['churrasco', 'Churrasqueira'], ['festa', 'Festa'], ['saude', 'Saúde']];
+// escolha do objeto 3D com a imagem de cada um (assets/img/o3, tirada do próprio 3D)
+const objMini = (t) => `<img alt="" src="assets/img/o3/${t}.webp?v=7" loading="lazy" decoding="async">`;
 function objEscolha3d(g) {
-  const at = g.icone || 'outro'; if (typeof o3Miniaturas === 'function') setTimeout(objMiniLigar, 0);
-  const atual = OBJ_3D_ESCOLHA.find(([v]) => v === at) || OBJ_3D_ESCOLHA[0]; const srcA = typeof O3_MINI !== 'undefined' && O3_MINI.get(atual[0]);
+  const at = g.icone || 'outro', atual = OBJ_3D_ESCOLHA.find(([v]) => v === at) || OBJ_3D_ESCOLHA[0];
   // fechado mostra só o escolhido; aberto, uma faixa de uma linha que desliza para o lado
-  return `<details class="o3-esc"><summary><img alt="" data-o3="${atual[0]}" ${srcA ? `src="${srcA}"` : 'hidden'}><span><small>Objeto 3D</small><b>${esc(atual[1])}</b></span><em>Trocar</em></summary><fieldset><legend class="sr">Objeto 3D</legend>${OBJ_3D_ESCOLHA.map(([v, n]) => { const src = typeof O3_MINI !== 'undefined' && O3_MINI.get(v);
-    return `<label class="o3-op" title="${esc(n)}"><input type="radio" name="i-${esc(g.id)}" data-objf="icone" data-id="${esc(g.id)}" value="${v}" ${v === at ? 'checked' : ''}><span><img alt="" data-o3="${v}" ${src ? `src="${src}"` : 'hidden'}><small>${esc(n)}</small></span></label>`; }).join('')}</fieldset></details>`;
+  return `<details class="o3-esc"><summary>${objMini(atual[0])}<span><small>Objeto 3D</small><b>${esc(atual[1])}</b></span><em>Trocar</em></summary><fieldset><legend class="sr">Objeto 3D</legend>${OBJ_3D_ESCOLHA.map(([v, n]) => `<label class="o3-op" title="${esc(n)}"><input type="radio" name="i-${esc(g.id)}" data-objf="icone" data-id="${esc(g.id)}" value="${v}" ${v === at ? 'checked' : ''}><span>${objMini(v)}<small>${esc(n)}</small></span></label>`).join('')}</fieldset></details>`;
 }
-function objMiniLigar() { o3Miniaturas(OBJ_3D_ESCOLHA.map(([v]) => v)).then((M) => document.querySelectorAll('img[data-o3]').forEach((im) => { const s = M.get(im.dataset.o3); if (s) { im.src = s; im.hidden = false; } })); }
 const obj3dDe = (g) => (g.modelo && typeof O3_VARIA !== 'undefined' && (O3_VARIA[g.tipo] || []).some((x) => x[0] === g.modelo) ? g.modelo : g.tipo === 'outro' && g.icone ? g.icone : g.tipo);
 const obj3dHtml = (tipo) => `<div class="ob3d" aria-hidden="true" data-tipo="${OBJ_3D_TIPOS.includes(tipo) || (typeof O3_OBJ !== 'undefined' && O3_OBJ[tipo]) ? tipo : 'outro'}"><div class="ob3d-gl"></div></div>`;
 function obj3dLigar() {
@@ -134,7 +133,7 @@ function objCardHtml() {
   // o objeto do sonho ocupa o cartão, dentro do arco que se enche; embaixo, só o que falta e quando chega
   return `<section class="card goal-card sonho grande v-${vis}" id="obj-card"><span class="sonho-foto" aria-hidden="true" style="background-image:url('${objFoto(g.tipo)}')"></span>
     <div class="sonho-c"><div class="sonho-top">${sw}<span class="sonho-acts">${sim}<button class="sonho-ger" data-act="objetivos-abrir" aria-label="Meus objetivos" title="Meus objetivos">${OBJ_I_SETA}</button></span></div>
-      <div class="so-palco">${objArco(g.progresso, objNomeDe(g))}${o3(obj3dDe(g))}<b class="so-pct">${pct(g.progresso)}</b></div>
+      <button type="button" class="so-palco" data-glass-skip ${basIr('sonho-det', { id: g.id })} aria-label="Abrir ${esc(objNomeDe(g))}">${objArco(g.progresso, objNomeDe(g))}${o3(obj3dDe(g))}<b class="so-pct">${pct(g.progresso)}</b></button>
       <h3 class="sonho-t">${esc(objTitulo(g))}</h3>
       <dl class="so-fatos"><div><dt>${g.valor > g.saldo ? 'Faltam' : 'Guardado'}</dt><dd>${brl0(g.valor > g.saldo ? g.valor - g.saldo : g.saldo)}</dd></div><div class="${chega[2]}" title="${esc(stTxt)}"><dt>${chega[0]}</dt><dd>${esc(chega[1])}</dd></div></dl>
       <p class="cap">${esc(objFrase(g))} Meta de ${brl0(g.valor)}. Patrimônio a custo dividido pelas fatias de cada objetivo; retorno hipotético de ${fmtTaxa(+S.profile.retornoAnual || 10)} ao ano, sem promessa de resultado.</p>
@@ -258,12 +257,4 @@ function objCampo(t) {
 function objResumoCliente(d) {
   const L = E.normObjetivos(d || {}); if (!L.length) return '–';
   return L.length === 1 ? objNomeDe(L[0]) : `${objNomeDe(L[0])} +${L.length - 1}`;
-}
-
-/* ---------- Futuro (área do menu): a página fica em saas.js; aqui só o que ela grava. Só lê o engine
-   (E.analiseObjetivos, E.etapasObjetivo, E.metaReserva, E.previsaoAno); gravar sonho continua por objSalvar. ---------- */
-function futHoje() { return { ano: NOW_Y, mes: NOW_M, dia: new Date().getDate() }; }
-function futReserva() {
-  const R = E.metaReserva({ C: S.C, varia: !!S.profile.rendaVaria, patrimonio: S.C.patrimonio[S.year === NOW_Y ? NOW_M : 11], hoje: { ano: NOW_Y, mes: NOW_M } }); if (!R || !R.objetivo) return;
-  S.profile.objetivos = (S.profile.objetivos || []).concat([R.objetivo]); objSalvar(); touch('profile'); render(); toast('Reserva criada como sonho.');
 }

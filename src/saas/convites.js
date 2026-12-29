@@ -10,7 +10,6 @@ const SX_CVT = { // página: [cena, título, frase]; v = disponível do mês, j�
   pro: ['papel', () => `O seu ${S.year}, no papel.`, () => 'Proventos, gastos e carteira num relatório pronto para a reunião.'],
   rendas: ['papel', () => `O seu ${S.year}, no papel.`, () => 'Um relatório pronto em segundos, com o que mudar no próximo mês.'],
   despesas: ['familia', () => 'Dinheiro é em família.', () => 'Juntem as contas num plano só. Quem você convida paga um terço do preço.'],
-  futuro: ['familia', () => 'Sonho grande se faz junto.', () => 'Cada um no seu login, todos no mesmo sonho. Quem você convida paga um terço.'],
 };
 const sxPode = () => S.screen === 'app' && !modoBasico() && !S.isAdmin && !S.wgEdit && !!S.C && !temRecurso('carteira_recomendada');
 const sxLivre = () => { const v = E.disponivelAporte({ C: S.C, mes: mesRef(), ate: mesRef(), metaMes: S.C.metaAporteMes }).disponivel || 0; return v > 100 ? brl0(v) : ''; };

@@ -2728,9 +2728,9 @@ function basWidgetsInicio(secs) {
 const r2Bas = (v) => Math.round((+v || 0) * 100) / 100;
 // Meus sonhos: escolher o principal tocando no carrossel; o palco mostra o principal; os detalhes ficam num toque
 // ===== Sonhos, refeitos (pedido do Nathan, referências de apps de bolsos e do fluxo de criação do Believe) =====
-// arte do sonho: a miniatura do objeto 3D (desenhada uma vez, objMiniLigar) sobre um degradê; sem WebGL fica o ícone
+// arte do sonho: a imagem do objeto 3D (assets/img/o3) sobre um degradê; se ela faltar, fica o ícone
 const basSnPct = (g) => (Math.max(0, Math.min(1, +g.progresso || 0)) * 100).toFixed(1);
-const basSnArte = (g, i, cls) => `<span class="bas-sn2-arte${cls ? ' ' + cls : ''}" aria-hidden="true"><span class="bas-sn2-ic">${objIcone(g, i || 0)}</span><img class="o3p" alt="" src="assets/img/o3/${esc(obj3dDe(g))}.webp?v=5" decoding="async"></span>`;
+const basSnArte = (g, i, cls) => `<span class="bas-sn2-arte${cls ? ' ' + cls : ''}" aria-hidden="true"><span class="bas-sn2-ic">${objIcone(g, i || 0)}</span><img class="o3p" alt="" src="assets/img/o3/${esc(obj3dDe(g))}.webp?v=7" decoding="async"></span>`;
 function basTelaSonhos() {
   const A = objAnalise(); const g = objFoco(A); const L = A.itens;
   const topo = g ? `<button class="bas-sn2-hero" ${basIr('sonho-det', { id: g.id })} aria-label="Abrir ${esc(objNomeDe(g))}"><span class="bas-sn2-flut">${basSnArte(g, 0, 'hero')}</span>
@@ -2775,7 +2775,7 @@ function basTelaSonhoEd(o) {
   const topo = `<div class="bas-sn2-hero bas-sne-hero"><span class="bas-sn2-flut">${basSnArte({ tipo: st.tipo, modelo: st.modelo }, 0, 'hero')}</span><small class="bas-pv2-k">Editando</small><b class="bas-sn2-hn">${esc(st.nome || nomeT(st.tipo))}</b></div>`;
   const folha = `<section class="bas-sne-sec"><small class="bas-sne-k">Tipo</small>
       <div class="bas-sne-tipos" role="radiogroup" aria-label="Tipo de sonho">${OBJETIVOS.map(([k, nm]) => `<button type="button" class="bas-sne-tp${k === st.tipo ? ' on' : ''}" data-act="bas-sne-tipo" data-v="${k}" role="radio" aria-checked="${k === st.tipo}">${basSnArte({ tipo: k }, 0, 'ri')}<span>${esc(nm)}</span></button>`).join('')}</div></section>
-    ${(typeof O3_VARIA !== 'undefined' && (O3_VARIA[st.tipo] || []).length > 1) ? `<section class="bas-sne-sec"><small class="bas-sne-k">Modelo</small><div class="bas-sne-mods" role="radiogroup" aria-label="Modelo do sonho">${O3_VARIA[st.tipo].map(([k, nm], i) => { const on = (st.modelo || O3_VARIA[st.tipo][0][0]) === k; return `<button type="button" class="bas-sne-tp${on ? ' on' : ''}" data-act="bas-sne-mod" data-v="${k}" role="radio" aria-checked="${on}"><span class="bas-sn2-arte ri" aria-hidden="true"><img class="o3p" alt="" src="assets/img/o3/${k}.webp?v=5" decoding="async"></span><span>${esc(nm)}</span></button>`; }).join('')}</div></section>` : ''}
+    ${(typeof O3_VARIA !== 'undefined' && (O3_VARIA[st.tipo] || []).length > 1) ? `<section class="bas-sne-sec"><small class="bas-sne-k">Modelo</small><div class="bas-sne-mods" role="radiogroup" aria-label="Modelo do sonho">${O3_VARIA[st.tipo].map(([k, nm], i) => { const on = (st.modelo || O3_VARIA[st.tipo][0][0]) === k; return `<button type="button" class="bas-sne-tp${on ? ' on' : ''}" data-act="bas-sne-mod" data-v="${k}" role="radio" aria-checked="${on}"><span class="bas-sn2-arte ri" aria-hidden="true"><img class="o3p" alt="" src="assets/img/o3/${k}.webp?v=7" decoding="async"></span><span>${esc(nm)}</span></button>`; }).join('')}</div></section>` : ''}
     <section class="card bas-sne-cx">
       <label class="bas-sne-l"><small>Nome</small><input data-sn2="nome" value="${esc(st.nome)}" placeholder="${esc(nomeT(st.tipo))}" maxlength="40" aria-label="Nome do sonho"></label>
       <label class="bas-sne-l"><small>Quanto custa</small><span class="bas-sne-rs"><em>${esc(mSim)}</em><input data-sn2="valor" value="${esc(st.valor)}" inputmode="decimal" placeholder="0" aria-label="Quanto custa, em reais"></span></label>
@@ -2926,7 +2926,6 @@ function basSn2Criar() {
 }
 // ligações: miniaturas 3D, a roda curva (cada item sobe numa curva e cresce no meio), campos sem redesenhar e o tempo da animação de criação
 function basSn2Ligar() {
-  if (document.querySelector('img[data-o3][hidden]') && typeof objMiniLigar === 'function') objMiniLigar();
   document.querySelectorAll('img.o3p:not([data-ok])').forEach((im) => { im.dataset.ok = '1'; const tira = () => { im.hidden = true; }; if (im.complete && !im.naturalWidth) tira(); else im.addEventListener('error', tira, { once: true }); });
   document.querySelectorAll('[data-sn2]').forEach((e) => { if (e.dataset.lig) return; e.dataset.lig = '1'; e.addEventListener('input', () => { if (S.basSn2) S.basSn2[e.dataset.sn2] = e.value; }); });
   { const tp = document.querySelector('.bas-sne-tp.on'); const fi = tp && tp.parentElement; if (fi && !fi.dataset.vis) { fi.dataset.vis = '1'; fi.scrollLeft = tp.offsetLeft - fi.clientWidth / 2 + tp.offsetWidth / 2; } } // o tipo escolhido aparece no meio da fileira
@@ -2939,7 +2938,7 @@ function basSn2Ligar() {
     const escolhe = (i) => { const k = its[i].dataset.sn2Tipo; if (!S.basSn2 || S.basSn2.tipo === k) return; S.basSn2.tipo = k;
       its.forEach((x, j) => { x.classList.toggle('on', j === i); x.setAttribute('aria-selected', String(j === i)); });
       const nm = document.querySelector('[data-sn2-nome]'); if (nm) nm.textContent = (OBJETIVOS.find((x) => x[0] === k) || [, ''])[1];
-      const cx = document.querySelector('.bas-sn2-cx img'); const M = typeof O3_MINI !== 'undefined' && O3_MINI.get(k); if (cx && M) cx.src = M;
+      const cx = document.querySelector('.bas-sn2-cx img'); if (cx) { cx.hidden = false; cx.src = `assets/img/o3/${k}.webp?v=7`; }
       const ic0 = document.querySelector('.bas-sn2-cx .bas-sn2-ic'); if (ic0) ic0.innerHTML = objIcone({ tipo: k }, 0); basVibra(6); };
     const mola = () => { const f = (alvo - pos) * 0.16; vel = vel * 0.72 + f; pos += vel; if (Math.abs(alvo - pos) < 0.002 && Math.abs(vel) < 0.002) { pos = alvo; desenha(); raf = 0; return; } desenha(); raf = requestAnimationFrame(mola); };
     const vai = (i) => { alvo = Math.max(0, Math.min(n - 1, i)); escolhe(alvo); if (!raf) raf = requestAnimationFrame(mola); };

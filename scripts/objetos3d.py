@@ -1,6 +1,6 @@
 # Objetos 3D do app, modelados e renderizados no Blender (Cycles), com a mesma luz de estúdio e fundo transparente.
 # Uso: "E:/tools/blender/blender.exe" -b --factory-startup --python scripts/objetos3d.py -- <pasta de saída> <objeto,objeto...> [amostras] [px]
-# Com MALHA=1 sai a malha para o 3D vivo dos sonhos (assets/3d/o3). Sai PNG; scripts/objetos3d-webp.py corta e grava em assets/img. Objeto novo: uma função com @peca.
+# Os sonhos em 3D não vêm daqui: são modelados em src/comum/sonhos-3d.js. Sai PNG; scripts/objetos3d-webp.py corta e grava em assets/img. Objeto novo: uma função com @peca.
 import bpy, sys, math, os
 from math import sin, cos, pi, radians as rd
 from mathutils import Vector, Matrix
@@ -468,45 +468,7 @@ def maleta():
     cena(-26, 16, 2.75, -.05)
 
 VARIAS = {'gui_pote', 'gui_cama', 'gui_redoma'}  # estas renderizam os próprios quadros
-def malha(nome):  # a mesma peça para o 3D vivo (src/comum/sonhos-3d.js): malha por material, com a sombra dos vãos já pronta em cada ponto
-    import struct, json, array; dg = C.evaluated_depsgraph_get(); G = {}; T = Matrix.Rotation(rd(-float(os.environ.get('TILT', '8'))), 4, 'X').inverted(); tris = 0; alvo = int(os.environ.get('TRI', '16000'))
-    bruto = []
-    for o in [x for x in bpy.data.objects if x.type in ('MESH', 'CURVE') and not x.hide_render]:
-        e = o.evaluated_get(dg); me = bpy.data.meshes.new_from_object(e, preserve_all_data_layers=True, depsgraph=dg); me.transform(T @ o.matrix_world); me.calc_loop_triangles(); bruto.append((o, me)); tris += len(me.loop_triangles)
-    for o in list(bpy.data.objects):
-        if o.type in ('MESH', 'CURVE'): bpy.data.objects.remove(o)
-    L = []; raiz = sum(math.sqrt(len(me.loop_triangles)) for o, me in bruto)
-    for o, me in bruto:
-        n = bpy.data.objects.new('x', me); C.scene.collection.objects.link(n); k = len(me.loop_triangles)
-        if tris > alvo and k > 300: d = n.modifiers.new('d', 'DECIMATE'); d.ratio = min(1, max(300, alvo*math.sqrt(k)/raiz)/k)  # peça pequena guarda mais detalhe
-        L.append(n)
-    dg = C.evaluated_depsgraph_get(); bv = []; from mathutils.bvhtree import BVHTree; VV = []; FF = []; pronto = []
-    for n in L:
-        me = bpy.data.meshes.new_from_object(n.evaluated_get(dg), preserve_all_data_layers=True, depsgraph=dg); me.calc_loop_triangles(); b = len(VV); VV += [v.co.copy() for v in me.vertices]; FF += [tuple(b + i for i in t.vertices) for t in me.loop_triangles]; pronto.append(me)
-    bvh = BVHTree.FromPolygons(VV, FF); import random; random.seed(3); D = []
-    for k in range(48): z = 1 - (k + .5)/48; r = math.sqrt(1 - z*z); a = k*2.39996; D.append(Vector((r*cos(a), r*sin(a), z)))
-    tam = max(max(v[i] for v in VV) - min(v[i] for v in VV) for i in range(3)); alc = tam*.42; cache = {}
-    def ao(p, n):
-        q = n.to_track_quat('Z', 'Y'); s = 0
-        for d in D: h = bvh.ray_cast(p + n*tam*.002, q @ d, alc); s += 1 if h[0] is None else min(1, h[3]/alc)*.75
-        return s/48
-    for me in pronto:
-        ns = me.corner_normals
-        for t in me.loop_triangles:
-            m = me.materials[t.material_index] if me.materials else None; g = G.setdefault(m.name if m else '-', {'m': m, 'v': {}, 'P': [], 'I': []})
-            for li in t.loops:
-                v = me.vertices[me.loops[li].vertex_index].co; nn = ns[li].vector; ch = (round(v.x, 4), round(v.y, 4), round(v.z, 4), round(nn.x, 1), round(nn.y, 1), round(nn.z, 1)); i = g['v'].get(ch)
-                if i is None: i = g['v'][ch] = len(g['P']); g['P'].append((v.copy(), nn.copy()))
-                g['I'].append(i)
-    esc = max(max(abs(c) for c in v) for v in VV); cab = {'e': round(esc, 5), 'g': []}; pos = array.array('h'); nor = array.array('b'); idx = array.array('H'); nt = 0
-    for g in G.values():
-        assert len(g['P']) < 65536; b = next(x for x in g['m'].node_tree.nodes if x.type == 'BSDF_PRINCIPLED').inputs; lin1 = lambda c: [round(x, 4) for x in list(c)[:3]]
-        cab['g'].append({'n': len(g['P']), 'i': len(g['I']), 'c': lin1(b['Base Color'].default_value), 'r': round(b['Roughness'].default_value, 3), 'm': round(b['Metallic'].default_value, 3), 'k': round(b['Coat Weight'].default_value, 3), 'kr': round(b['Coat Roughness'].default_value, 3), 'x': round(b['Emission Strength'].default_value, 3)})
-        for p, n in g['P']: pos.extend((round(p.x/esc*32767), round(p.z/esc*32767), round(-p.y/esc*32767), 0)); nor.extend((round(n.x*127), round(n.z*127), round(-n.y*127), round((.38 + .62*ao(p, n))*127)))
-        idx.extend(g['I']); nt += len(g['I'])//3
-    h = json.dumps(cab, separators=(',', ':')).encode(); h += b' '*(-len(h) % 4); f = os.path.join(SAI, nome + '.bin'); open(f, 'wb').write(struct.pack('<I', len(h)) + h + pos.tobytes() + nor.tobytes() + idx.tobytes()); print('malha', nome, nt, 'tri', os.path.getsize(f)//1024, 'KB', flush=True)
-MALHA = os.environ.get('MALHA')  # MALHA=1: em vez da foto, grava <objeto>.bin
 
 for q in QUAIS:
-    try: limpa(); PECAS[q](); malha(q) if MALHA else q in VARIAS or render(q)
+    try: limpa(); PECAS[q](); q in VARIAS or render(q)
     except Exception as e: import traceback; traceback.print_exc()

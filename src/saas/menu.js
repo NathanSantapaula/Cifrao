@@ -2,16 +2,16 @@
    (parar o mouse, tocar ou, no teclado, Enter e a seta para a direita). Clicar na área com o mouse volta à última página usada nela.
    A escolha viaja de uma aba para a outra como lente de Liquid Glass (menuLente): o vidro e o motor são os de onda-lib.js, já usados na barra do App. */
 'use strict';
-const MENU_AREAS = [['inicio', 'Início', ['geral']], ['dinheiro', 'Dinheiro', ['rendas', 'despesas']], ['investir', 'Investir', ['inv', 'pro', 'cart']], ['sonhos', 'Sonhos', ['futuro']], ['acompanhar', 'Acompanhar', ['relatorio', 'clientes']]];
+const MENU_AREAS = [['inicio', 'Início', ['geral']], ['dinheiro', 'Dinheiro', ['rendas', 'despesas']], ['investir', 'Investir', ['inv', 'pro', 'cart']], ['acompanhar', 'Acompanhar', ['relatorio', 'clientes']]];
 const MENU_IC = { dinheiro: 'despesas', investir: 'inv', acompanhar: 'relatorio' };
 const MN = { ult: {}, area: null, abre: 0, fecha: 0 };
-const menuIcone = (k) => (k === 'futuro' ? ic(NAV_EXTRA.Futuro[2]) : I[k] || I.geral);
-const menuNome = (k) => (k === 'futuro' ? 'Sonhos' : k === 'geral' ? 'Início' : (navItems().find((i) => i[0] === k) || [])[1] || '');
+const menuIcone = (k) => I[k] || I.geral;
+const menuNome = (k) => (k === 'geral' ? 'Início' : (navItems().find((i) => i[0] === k) || [])[1] || '');
 // as áreas com as páginas que esta pessoa tem
-const menuAreas = () => { const tem = navItems().map((i) => i[0]).concat('futuro'); return MENU_AREAS.map(([id, nome, v]) => ({ id, nome, v: v.filter((k) => tem.includes(k)) })).filter((a) => a.v.length); };
+const menuAreas = () => { const tem = navItems().map((i) => i[0]); return MENU_AREAS.map(([id, nome, v]) => ({ id, nome, v: v.filter((k) => tem.includes(k)) })).filter((a) => a.v.length); };
 function menuHtml() {
   return menuAreas().map((a) => {
-    const aqui = a.v.includes(S.view); if (aqui) MN.ult[a.id] = S.view; const so = a.v.length === 1; const vai = aqui ? S.view : a.v.includes(MN.ult[a.id]) ? MN.ult[a.id] : a.v[0]; const preso = a.v.every((k) => k !== 'clientes' && k !== 'futuro' && k !== 'geral' && !abaLiberada(k));
+    const aqui = a.v.includes(S.view); if (aqui) MN.ult[a.id] = S.view; const so = a.v.length === 1; const vai = aqui ? S.view : a.v.includes(MN.ult[a.id]) ? MN.ult[a.id] : a.v[0]; const preso = a.v.every((k) => k !== 'clientes' && k !== 'geral' && !abaLiberada(k));
     return `<button data-act="nav" data-view="${vai}" data-area="${a.id}"${aqui ? ' aria-current="page"' : ''}${so ? '' : ` aria-haspopup="menu" aria-expanded="${MN.area === a.id}"`}>${aqui ? '<i class="nav-ind" aria-hidden="true"></i>' : ''}${menuIcone(so ? a.v[0] : MENU_IC[a.id])}<span>${so ? menuNome(a.v[0]) || a.nome : a.nome}</span>${so ? '' : `<i class="nv-p" aria-hidden="true">${a.v.map((k) => `<b${k === S.view ? ' class="on"' : ''}></b>`).join('')}</i>`}${preso ? `<em class="lk">${I.lock}</em>` : ''}</button>`;
   }).join('');
 }

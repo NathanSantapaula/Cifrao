@@ -4,9 +4,9 @@
 const fs = require('fs'), path = require('path'), [, , PW, SITE = 'http://localhost:5173'] = process.argv, { chromium } = require(PW), SAI = path.join(__dirname, '../assets/img/o3');
 (async () => {
   const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--enable-gpu', '--ignore-gpu-blocklist'] }), p = await b.newPage({ bypassCSP: true }); await p.goto(SITE + '/privacidade.html');
-  await p.addScriptTag({ url: SITE + '/src/comum/sonhos-3d.js' });
+  for (const s of ['comum/sonhos-3d', 'mascote/gestos', 'mascote/cifrao']) await p.addScriptTag({ url: `${SITE}/src/${s}.js` }); // o mascote traz o contorno do Cifrão (o3Marca)
   const R = await p.evaluate(async () => {
-    const tipos = Object.keys(O3_OBJ), LADO = 720; await o3Biblioteca(); await Promise.all(tipos.map(o3Malha)); o3Criar(); const { renderer: r, scene, camera } = O3, M = O3.M, sai = {};
+    const tipos = Object.keys(O3_OBJ), LADO = 720; await o3Biblioteca(); o3Criar(); const { renderer: r, scene, camera } = O3, M = O3.M, sai = {};
     r.setPixelRatio(1); r.setSize(LADO * 2, LADO * 2, false); camera.aspect = 1; camera.zoom = 1; camera.updateProjectionMatrix();
     for (const t of tipos) {
       const o = o3Montar(t, M); if (o.userData.entra) o.userData.entra(1, 0); scene.add(o); r.render(scene, camera);
