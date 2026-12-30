@@ -131,6 +131,21 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
         return cameras.first { $0.0.split(separator: " ").contains { nome == "iPhone\($0)" } }
     }()
     private let marca = UIImageView()
+    private var marcaCores: [CGColor]? // cor do tema de quem usa (nativo.js); nil = o azul oficial, que já vem pronto na imagem
+
+    func corDaMarca(_ cores: [String]) {
+        let c = cores.compactMap { UInt32($0.dropFirst(), radix: 16) }.map { UIColor(red: CGFloat($0 >> 16 & 255) / 255, green: CGFloat($0 >> 8 & 255) / 255, blue: CGFloat($0 & 255) / 255, alpha: 1).cgColor }
+        marcaCores = c.count == 2 ? c : nil; marcaPinta()
+    }
+
+    private func marcaPinta() {
+        guard let nome = NativoViewController.camera?.5, let oficial = UIImage(named: "Marca" + nome) else { return }
+        guard let cores = marcaCores as CFArray?, let desenho = UIImage(named: "Marca" + nome + "Cor"), let g = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: cores, locations: [0, 1]) else { marca.image = oficial; return }
+        marca.image = UIGraphicsImageRenderer(size: desenho.size).image { c in
+            c.cgContext.drawLinearGradient(g, start: .zero, end: CGPoint(x: 0, y: desenho.size.height), options: [])
+            desenho.draw(at: .zero)
+        }
+    }
 
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
@@ -138,9 +153,9 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
     }
 
     private func marcaNoPrint() {
-        guard let (_, tela, y, l, a, desenho) = NativoViewController.camera, view.bounds.width == tela, view.bounds.height > tela else { marca.removeFromSuperview(); return }
+        guard let (_, tela, y, l, a, _) = NativoViewController.camera, view.bounds.width == tela, view.bounds.height > tela else { marca.removeFromSuperview(); return }
         if marca.superview == nil {
-            marca.image = UIImage(named: "Marca" + desenho); marca.contentMode = .scaleAspectFill; marca.clipsToBounds = true; marca.isUserInteractionEnabled = false; marca.isAccessibilityElement = false
+            marcaPinta(); marca.contentMode = .scaleAspectFill; marca.clipsToBounds = true; marca.isUserInteractionEnabled = false; marca.isAccessibilityElement = false
             marca.layer.zPosition = 1000; view.addSubview(marca)
         }
         if y > 0 { // ilha: a mesma cápsula, 2 pixels para dentro em toda a volta
@@ -242,6 +257,7 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "lembretes", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaEstado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaPronta", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "marca", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaLiberada", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaConfig", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "desbloquear", returnType: CAPPluginReturnPromise),
@@ -337,6 +353,12 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
     // trava com o Cifrão: o app pergunta se está travado ao carregar; a capa cobre até o Cifrão desenhar a tela dele
     @objc func travaEstado(_ call: CAPPluginCall) {
         call.resolve(["travado": Nativo.travado])
+    }
+
+    // a marca dos prints na cor do tema: duas cores (de cima e de baixo) ou nenhuma, para o azul oficial
+    @objc func marca(_ call: CAPPluginCall) {
+        let cores = [call.getString("a"), call.getString("b")].compactMap { $0 }
+        DispatchQueue.main.async { self.tela?.corDaMarca(cores); call.resolve() }
     }
 
     @objc func travaPronta(_ call: CAPPluginCall) {

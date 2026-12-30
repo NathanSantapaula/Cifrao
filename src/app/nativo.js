@@ -18,7 +18,7 @@ function nativoSync() {
   const P = nativoPl(); if (!P) return;
   setTimeout(() => {
     if (!nativoUlt && nativoIos()) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {}); }
-    nativoLembretes(); nativoWidget(); nativoBarras();
+    nativoLembretes(); nativoWidget(); nativoBarras(); nativoMarca();
     if (nativoPl() && S.profile && S.screen === 'app' && !S.nativoDigital) { S.nativoDigital = true; if (!travaCfg().perguntou) setTimeout(() => nativoProtecao(true), 4000); } // convite uma vez, depois de entrar, sem atropelar a abertura
   }, 0);
 }
@@ -58,6 +58,20 @@ function nativoBarras() {
   const P = nativoAndroid(); if (!P) return;
   const topo = nativoCorEm(innerWidth / 2, 1); const baixo = nativoCorEm(6, innerHeight - 2, true); const j = topo + baixo;
   if (j !== nativoBarrasUlt) { nativoBarrasUlt = j; P.barras({ topo, baixo }).catch(() => {}); }
+}
+
+// a marca que só aparece nos prints (atrás da câmera) acompanha a cor do alto da tela; no azul oficial, nada muda
+let nativoMarcaUlt = '';
+function nativoMarcaCores(el) {
+  const s = getComputedStyle(el || document.body), tema = document.documentElement.dataset.topo === 'tema', [a, b] = (tema ? ['--bas-azul-1', '--bas-azul-3'] : ['--bas-tom-1', '--bas-tom-2']).map((k) => Cif3D.lida(s.getPropertyValue(k).trim()));
+  if (!a || !b || a.toLowerCase() === '#3b6cff') return {};
+  const N = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), L = (c) => c.reduce((t, x, i) => t + [0.2126, 0.7152, 0.0722][i] * (x / 255) ** 2.2, 0), H = (c) => '#' + c.map((x) => Math.round(x).toString(16).padStart(2, '0')).join('');
+  const escurece = (h, max) => { let c = N(h); while (L(c) > max) c = c.map((x) => x * 0.94); return H(c); }; // o nome é branco: cor clara desce até dar para ler
+  return { a: escurece(a, 0.42), b: escurece(b, 0.2) };
+}
+function nativoMarca() {
+  const P = nativoPl(); if (!P) return; const c = nativoMarcaCores(document.elementFromPoint(innerWidth / 2, 1)), j = JSON.stringify(c);
+  if (j !== nativoMarcaUlt) { nativoMarcaUlt = j; P.marca(c).catch(() => {}); }
 }
 
 // nota fiscal (QR da NFC-e): o leitor do Google abre por cima; com o valor, o gasto entra já categorizado; sem ele, abre o formulário

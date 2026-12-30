@@ -45,7 +45,7 @@ VV.limite = {
 function eslPinta(sec, m) {
   const s = m.viva, K = VV.limite, c = K.conta(s), L = K.ops(s, c), o = L.find((x) => x.k === s.o), top = c.gasto / +sec.style.getPropertyValue('--g'); const g = sec.querySelector('.esl-o'); g.style.setProperty('--k', L.indexOf(o)); eslMarca(g, o.k);
   sec.style.setProperty('--l', (o.l / top).toFixed(4)); numRola(sec.querySelector('[data-esl-l]'), brl0(o.l)); sec.querySelector('.vv-b span').textContent = new DOMParser().parseFromString(o.b, 'text/html').body.textContent; g.querySelector('[data-v="sobe"] small').textContent = L.find((x) => x.k === 'sobe').d;
-  const v = sec.querySelector('[data-esl-v]'); if (v) { const abre = v.hidden && o.k === 'sobe'; v.hidden = o.k !== 'sobe'; eslMarca(v, s.v || c.novos[0].v); if (abre) { if (!vvCalmo()) v.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3, 1.3, .5, 1)' }); if (m === iaEstado().msgs[iaEstado().msgs.length - 1]) iaRolar(); } }
+  const v = sec.querySelector('[data-esl-v]'); if (v) { const abre = v.hidden && o.k === 'sobe'; v.hidden = o.k !== 'sobe'; eslMarca(v, s.v || c.novos[0].v); if (abre) { if (!vvCalmo()) v.animate([{ opacity: 0, transform: 'translateY(-8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.3, 1.3, .5, 1)' }); if (m === iaEstado().msgs[iaEstado().msgs.length - 1]) v.closest('.vv').querySelector('.vv-b').scrollIntoView({ block: 'nearest' }); } }
 }
 // grava os limites { categoria: valor } e devolve como estavam, para o Desfazer
 function eslGrava(novos) {

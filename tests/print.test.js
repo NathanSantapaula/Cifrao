@@ -16,5 +16,7 @@ T.forEach((c) => {
   const png = fs.readFileSync(fs.readdirSync(`${raiz}/ios/App/App/Assets.xcassets/Marca${c.d}.imageset`).filter((f) => f.endsWith('.png')).map((f) => `${raiz}/ios/App/App/Assets.xcassets/Marca${c.d}.imageset/${f}`)[0]);
   const desenho = png.readUInt32BE(16) / png.readUInt32BE(20), lugar = c.y ? (c.l - 4 / 3) / (c.a - 4 / 3) : (c.l - 10) / (c.a - 3);
   assert(Math.abs(desenho / lugar - 1) < .1, c.m + ': o desenho não tem a forma da câmera');
+  const cor = `${raiz}/ios/App/App/Assets.xcassets/Marca${c.d}Cor.imageset`, pc = fs.readFileSync(`${cor}/${fs.readdirSync(cor).find((f) => f.endsWith('.png'))}`);
+  assert(pc.readUInt32BE(16) === png.readUInt32BE(16) && pc.readUInt32BE(20) === png.readUInt32BE(20) && pc[25] === 6, c.d + ': falta o desenho transparente para a cor do tema');
 });
 console.log('✓ a marca dos prints tem a forma da câmera e cabe atrás dela em cada iPhone');

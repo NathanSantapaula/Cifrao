@@ -147,6 +147,15 @@ public class NativoPlugin extends Plugin {
         getActivity().runOnUiThread(() -> { if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).desbloquear(call); else call.resolve(); });
     }
 
+    // a marca dos prints na cor do tema: duas cores (de cima e de baixo) ou nenhuma, para o azul oficial
+    @PluginMethod
+    public void marca(PluginCall call) {
+        int[] c = null;
+        try { if (call.getString("b") != null) c = new int[] { android.graphics.Color.parseColor(call.getString("a")), android.graphics.Color.parseColor(call.getString("b")) }; } catch (Exception e) { /* cor ilegível: fica o azul */ }
+        final int[] cores = c;
+        getActivity().runOnUiThread(() -> { if (getActivity() instanceof MainActivity) ((MainActivity) getActivity()).corDaMarca(cores); call.resolve(); });
+    }
+
     @PluginMethod
     public void barras(PluginCall call) {
         try {

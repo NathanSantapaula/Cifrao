@@ -466,15 +466,16 @@ const iaRealca = (h) => h.replace(/R\$\s?(?:-?\d+(?:\.\d{3})*(?:,\d+)?(?:\s?(?:m
 /* ---------- conversa ---------- */
 const iaRapido = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 function iaEnviar(q) {
-  const st = iaEstado(); q = String(q || '').trim().slice(0, 600); if (!q || st.pend) return;
-  st.msgs.push({ de: 'eu', txt: q }); st.pend = true; const t0 = Date.now(); try { st.pendTxt = IA_PENSA_T[E.iaIntencao(q)] || 'Pensando…'; } catch (e) { st.pendTxt = 'Pensando…'; } iaRefresh();
+  const st = iaEstado(); q = String(q || '').trim().slice(0, 600); if (!q || st.pend) return; const antes = (st.msgs.filter((m) => m.de === 'eu').pop() || {}).txt || '', cru = q, fio = st.fio && st.fio.cru === antes ? st.fio.q : antes;
+  st.msgs.push({ de: 'eu', txt: q }); if (typeof Analista !== 'undefined') { q = Analista.arruma(q); q = Analista.refaz(q, fio) || q; } st.fio = { cru, q }; /* "qnt gastei hj" vira português: só para entender, a tela mostra como foi escrito */ st.pend = true; const t0 = Date.now(); try { st.pendTxt = IA_PENSA_T[E.iaIntencao(q)] || 'Pensando…'; } catch (e) { st.pendTxt = 'Pensando…'; } iaRefresh();
   setTimeout(() => {
     if (modoBasico() && cbrPergunta(q)) return;
     const g = modoBasico() && typeof basGuiaAchar === 'function' && basGuiaAchar(q);
     if (g) { st.pend = false; st.msgs.push({ de: 'ia', guia: g.id, t: g.t }); iaRefresh(); return; }
-    const dd = iaDados(); const sug = !!(S.iaSugK && S.iaSugK[q]), vv = typeof vvEntende === 'function' ? vvEntende(q, dd, sug) : null; /* dividir, cortar, quanto foi para... (viva.js) */ const id = vv ? vv.id : (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = vv || E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
+    const dd = iaDados(); const sug = !!(S.iaSugK && S.iaSugK[q]), an = sug || typeof anResp !== 'function' ? null : anResp(q, dd, fio), vv = an ? null : typeof vvEntende === 'function' ? vvEntende(q, dd, sug) : null; /* dividir, cortar, quanto foi para... (viva.js) */ const id = vv ? vv.id : (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = vv || E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
     if (id === 'avisos') r.avisos = (S.notifs || []).filter((n) => !n.lida).slice(0, 3).map((n) => n.id);
-    const sup = vv || E.iaSimula(q); const fim = (m) => { if (typeof vvPoe === 'function') vvPoe(m, q, dd); const falta = 4000 - (Date.now() - t0); if (falta > 0 && !iaRapido()) { setTimeout(() => fim(m), falta); return; } st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
+    const sup = an || vv || E.iaSimula(q); const fim = (m) => { if (typeof vvPoe === 'function') vvPoe(m, q, dd); const falta = 4000 - (Date.now() - t0); if (falta > 0 && !iaRapido()) { setTimeout(() => fim(m), falta); return; } st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
+    if (an) { Object.assign(r, { id: 'analise', cta: null, sug: [], vars: {} }); fim(Object.assign({ de: 'ia', r }, an)); return; } // conta exata com os números da pessoa (analista.js)
     // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (src/assistente/acoes.js)
     const inv = iaModo() === 'invest'; const acL = !inv && !vv && !sug /* pergunta que o próprio app sugeriu nunca é um pedido de mudar */ && typeof iaxLocal === 'function' ? iaxLocal(q) : null;
     const local = () => { if (acL) { fim({ de: 'ia', r, ai: acL.texto, acoes: [acL.acao] }); return; }
@@ -692,8 +693,14 @@ function iaRefresh() {
   iaRolar(); if (depois) depois();
   if (typeof basCifConversa === 'function') basCifConversa();
 }
-// a conversa sempre mostra a última mensagem (também depois de um render())
-const iaRolar = () => document.querySelectorAll('[data-ia-log]').forEach((el) => { el.scrollTop = el.scrollHeight; });
+// Mensagem nova: a resposta aparece a partir do Cifrão (ele, o balão e o que couber embaixo), para ser lida do começo; se cabe inteira, a conversa fica no fim.
+// Só rola quando a última mensagem muda (ou com `ja`): mexer num cartão não tira a pessoa do lugar
+const iaRolar = (ja) => document.querySelectorAll('[data-ia-log]').forEach((el) => {
+  const st = iaEstado(), k = `${st.msgs.length}:${st.pend ? 1 : 0}`; if (ja !== true && el._k === k) return; el._k = k; let y = el.scrollHeight;
+  const m = st.msgs[st.msgs.length - 1], b = !st.pend && m && m.de !== 'eu' && [...el.querySelectorAll('.ia-m.ia:not(.dig)')].pop();
+  if (b) y = Math.min(y, Math.max(0, el.scrollTop + b.getBoundingClientRect().top - el.getBoundingClientRect().top - (el.closest('.bas-iax') ? 104 : 10))); // um destino só: a rolagem é suave, medir no meio dela dava errado
+  el.scrollTop = y;
+});
 function iaAcao(act, ds) {
   switch (act) {
     case 'ia-perm-sim': case 'ia-perm-nao': { iaPermGrava(act === 'ia-perm-sim'); const st = iaEstado(); const m = st.msgs[st.msgs.length - 1]; if (!m || !m.perm) { iaRefresh(); return true; } const q = m.perm; st.msgs.splice(-2); iaEnviar(q); return true; } // refaz a pergunta que ficou esperando a resposta

@@ -856,7 +856,7 @@
     const curto = s.replace(/\b(comprovante|pix|ted|doc|transf\S*|enviad[oa]|realizad[oa]|efetuad[oa]|programad[oa]|pagamento|para|pelo|pela|de|a|o|via|qr|code|conta)(?![\p{L}\d])\.?/giu, ' ').replace(/[\d.*/-]{4,}|[-–—:|·]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
     const N = norm(nome).split(/\s+/).filter((x) => x.length > 2), W = new Set(t.split(/[^a-z]+/));
     const eu = /entre contas|mesma titularidade|conta propria|ted propria|conta (investimento|poupanca)/.test(t) || (N.length > 1 && W.has(N[0]) && N.slice(1).some((x) => W.has(x)));
-    return { n: curto ? curto[0].toUpperCase() + curto.slice(1) : 'Outra conta', eu };
+    const nome1 = curto && curto === curto.toUpperCase() ? curto.toLowerCase().replace(/(^|\s)\p{L}/gu, (x) => x.toUpperCase()) : curto; /* o banco manda em CAIXA ALTA */ return { n: nome1 ? nome1[0].toUpperCase() + nome1.slice(1) : 'Outra conta', eu };
   }
   function notificacoes(o) {
     const C = o && o.C; const plan = (o && o.plan) || {}; if (!C || !plan.year) return [];
@@ -1247,7 +1247,7 @@
     [/\b(farmacia|remedio|medico|academia|dentista)\b/, /saude/], [/\b(cinema|bar|festa|show|passeio|streaming)\b/, /lazer/], [/\b(luz|agua|internet|celular|energia)\b/, /conta/], [/\b(curso|escola|faculdade|livro)\b/, /educa/], [/\b(roupa|loja|shopping)\b/, /compra/]];
   function iaViva(texto, areas, lojas, comLimite) {
     const t = iaLimpo(texto), n = norm(texto); const v = iaValor(n.replace(/\d+(?:,\d+)?\s*(%|por cento)/g, ' ').replace(/\b(mais\s+)?\d{1,2}\s*(pessoas?|amigos?|gente)\b/g, ' ').replace(/\b(entre|em|por|com|para)\s+(mais\s+)?\d{1,2}\b(?!\s*(mil|k|reais|[.,]\d))/g, ' '));
-    if (/\b(divid|rach|repart|rate)[a-z]*/.test(t) && v && !/\d+\s*(x|vezes|parcelas)\b/.test(n)) {
+    if (/\b(divid|rach|repart|rate)[a-z]*/.test(t) && !/\bdividas?\b(?!.*\b(por|entre)\s+\d)/.test(n) && v && !/\d+\s*(x|vezes|parcelas)\b/.test(n)) {
       const D = '(\\d{1,2}|' + Object.keys(IA_NUMS).join('|') + ')', num = (x) => IA_NUMS[x] || +x; const a = new RegExp('\\b(?:entre|por|para|em)\\s+' + D + '\\b(?!\\s*(?:mil|k|reais|%|por cento))').exec(n), b = new RegExp('\\bcom\\s+(?:mais\\s+)?' + D + '\\b(?!\\s*(?:%|por cento))').exec(n), c = new RegExp('\\b' + D + '\\s*(?:pessoas|amigos)\\b').exec(n);
       const q = a ? num(a[1]) : b ? num(b[1]) + 1 : c ? num(c[1]) + (/amigos/.test(c[0]) ? 1 : 0) : 2; return { tipo: 'dividir', valor: v, n: Math.max(2, Math.min(12, q)), taxa: /\b(10 ?%|dez por cento|10 por cento|gorjeta|servico)/.test(n) };
     }
@@ -1257,10 +1257,10 @@
     // situações com desenho próprio (jeitos.js): o que mudou de um mês para o outro, quanto tempo o dinheiro dura, quantos dias de trabalho custa, saiu mais do que entrou
     const outroMes = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|20\d\d|ultimos)\b/.test(n);
     if (!outroMes && !/\b(carteira|patrimonio|provento|dividendo|investi)/.test(n) && (/\bmes (passado|anterior)\b/.test(n) && /\b(compar\w*|mais|menos|mudou|diferenca|melhor|pior|contra)\b/.test(n) || /\bo que mudou\b.*\bmes\b/.test(n))) return { tipo: 'comparar' };
-    if (/\b(quanto tempo|quantos meses|ate quando)\b.*\b(aguent|viv[oe]|dur|sobreviv|me mant)|\b(perder|perco|perdesse|ficar sem|ficasse sem|fico sem|parar de)\s+(o |a |meu |minha )?(emprego|renda|salario|trabalho|trabalhar)\b/.test(n)) return { tipo: 'folego' };
+    if (/\b(quanto tempo|quantos meses|ate quando)\b.*\b(aguent|viv[oe]|dur|sobreviv|me mant)|\b(perder|perco|perdi|perdemos|perdesse|ficar sem|ficasse sem|fico sem|parar de|largar|sair d[oe]|deixar)\s+(o |a |meu |minha )?(emprego|renda|salario|trabalho|trabalhar)\b|\b(demitid[oa]|demissao|desempregad[oa]|mandad[oa] embora)\b/.test(n)) return { tipo: 'folego' };
     if (v && /\b(dias?|horas?|quanto)\b.*\btrabalh/.test(n)) return { tipo: 'trabalho', valor: v };
     if (/\b(gastei|gasto|gastando|saiu|saindo|gastamos)\b.*\bmais (do )?que (o que )?(entr|ganh|receb)/.test(n)) return { tipo: 'deficit' };
-    if (v >= 1000 && /\bquanto\b.*\b(guard|junt|invest|poup|aport|separ)[a-z]*\b.*\b(para|pra)\s+(eu )?(ter|juntar|chegar|comprar|alcancar|fazer)\b/.test(n)) { const a = /(\d+)\s*anos?\b/.exec(n), b = /(\d+)\s*mes(?:es)?\b/.exec(n); return { tipo: 'prazo', valor: v, meses: Math.min(360, (a ? +a[1] * 12 : 0) + (b ? +b[1] : 0)) || null }; }
+    if (v >= 1000 && !/\b(quanto tempo|quantos (anos|meses))\b/.test(n) && /\bquanto\b.*\b(guard|junt|invest|poup|aport|separ)[a-z]*\b.*\b(para|pra)\s+(eu )?(ter|juntar|chegar|comprar|alcancar|fazer)\b/.test(n)) { const a = /(\d+)\s*anos?\b/.exec(n), b = /(\d+)\s*mes(?:es)?\b/.exec(n); return { tipo: 'prazo', valor: v, meses: Math.min(360, (a ? +a[1] * 12 : 0) + (b ? +b[1] : 0)) || null }; }
     const loja = acha(lojas), sin = IA_AREA_SIN.find(([re]) => re.test(t)); const area = acha(areas) || (sin && (areas || []).find((x) => sin[1].test(norm(x)))) || null;
     if (/\b(cort|reduz|diminu)[a-z]*\b|\b(gastar|gasto|gastando|gastasse) (menos|\d+ ?(%|por cento) menos)|\beconomiz[a-z]+\b.*\b(cort|menos)/.test(n)) { const p = /(\d{1,3})\s*(%|por cento)/.exec(n); return { tipo: 'cortar', area, pct: p ? Math.max(5, Math.min(50, Math.round(+p[1] / 5) * 5)) : 10 }; }
     if (/\bquant[oa]s?\b|\b(gastos?|despesas?) (com|em|de|do|da|no|na)\b|\bpor que\b.*\bgasto/.test(n) && /\b(gast|despesa|pag(o|uei|amos)|foi|vai|custa)/.test(n) && !/\b(posso|devo|limite|orcamento|sobr|investi|guard)/.test(n)) { if (loja && !(areas || []).includes(loja)) return { tipo: 'gasto_em', loja }; if (area) return { tipo: 'gasto_em', area }; }

@@ -53,6 +53,26 @@ function iaBaseResp(q, id) {
   if (inv && IA_FORA.has(id)) return { ai: `Aqui eu cuido só de investimentos. Para gastos, orçamento e dívidas, quem responde é o ${iaModeloNome('advisor')}.`, base: { p: [], f: [], rel: ['comecar', 'reserva'].filter((x) => Base.TEMAS[x].m === 'inv'), trocar: q } };
   return null;
 }
+/* ---------- o analista (analista.js): perguntas sobre os números da pessoa, em qualquer combinação de o que, com o quê e quando ---------- */
+function anCtx() {
+  const L = Object.values(S.plans || {}).flatMap((p) => p.lancamentos || []), r = S.anCtx; if (r && r.n === L.length && r.p === S.plan) return r.c; const c = new Map(); L.forEach((l) => { if (l.desc && l.valor > 0) c.set(l.desc, 1); });
+  S.anCtx = { n: L.length, p: S.plan, c: { hoje: { ano: NOW_Y, mes: NOW_M, dia: HOJE_DIA() }, areas: [...new Set(iaxAreas().concat(L.map((l) => l.area).filter(Boolean)))], lojas: [...c.keys()].slice(-600) } }; return S.anCtx.c;
+}
+function anDados(d) {
+  IAQ_C = {}; const h = iaqHoje(), prim = Math.min(h, (iaqAnos()[0] || NOW_Y) * 12), v = (m, i) => iaqVal(m, i) || 0, fech = [1, 2, 3, 4, 5, 6].map((k) => h - k).filter((i) => i >= prim && (v('entradas', i) > 0 || v('gastos', i) > 0)), md = (m) => (fech.length ? E.r2(fech.reduce((t, i) => t + v(m, i), 0) / fech.length) : v(m, h)), cats = {};
+  const L = d.C ? E.livreHoje({ C: d.C, hoje: { ano: d.ano, mes: d.mes, dia: d.dia } }) : {}, g = ((d.obj && d.obj.itens) || []).filter((x) => x.falta > 0), foco = g.find((x) => x.id === S.profile.objetivoFoco) || g[0], sob = E.r2(md('entradas') - md('gastos'));
+  return { hoje: { ano: d.ano, mes: d.mes, dia: d.dia }, primeiro: prim, mes: iaqVal, cats: (a, b) => cats[`${a}-${b}`] || (cats[`${a}-${b}`] = iaqCats({ a, b })), lanc: iaqAnos().flatMap((y) => (S.plans[y].lancamentos || []).filter((l) => String(l.data || '').slice(0, 4) === String(y) && +l.valor > 0).map((l) => ({ data: String(l.data).slice(0, 10), valor: +l.valor, area: l.area || 'Outros', desc: l.desc || '' }))),
+    limites: (S.plan.settings && S.plan.settings.limites) || {}, itens: d.cart ? d.cart.itens.filter((i) => i.valor > 0) : [], saldo: v('patrimonio', h), aporte: md('investido'), sobraMedia: sob, rendaMedia: md('entradas'), gastoMedio: md('gastos'), metaMes: d.C ? +(d.C.metaAporteMes || [])[d.mes] || 0 : 0, metaAno: +(S.plan.settings && S.plan.settings.metaInvAno) || 0, porDia: L.porDia || 0, diasRestantes: L.diasRestantes || 1, cdi: iaCdi().v, contas: typeof basContas === 'function' ? basContas(d.mes).itens : [], ativos: typeof ativoMercado === 'function' ? (S.plan.ativos || []).map((a) => { const m = ativoMercado(a); return { nome: a.nome, custo: +m.custo || 0, valor: +m.mercado || 0, fonte: m.fonte }; }) : [], saude: d.C && typeof basSaude === 'function' && S.C ? basSaude(d.mes) : null, sonho: foco ? { nome: objNomeDe(foco), falta: foco.falta, valor: +foco.valor || 0 } : null };
+}
+// devolve os campos da mensagem ({ ai, base, vis }) ou null: quem segue é o caminho de sempre
+function anResp(q, d, antes) {
+  if (typeof Analista === 'undefined' || !S.plan) return null; const c = anCtx(), u = S.anUlt, o = Analista.entende(q, Object.assign({}, c, { antes: !antes ? null : u && u.q === antes ? u.o : Analista.antes(antes, c) })); if (!o || (iaModo() === 'invest' && !Analista.INV.has(o.op))) return null;
+  S.anUlt = { q, o: o.op === 'mudou' && u && u.q === antes ? u.o : o.met ? o : null }; // "e em outubro?", "por quê?": a conversa continua do que foi respondido
+  if (o.op === 'explica' && iaNuvemOk()) return null; // com a nuvem permitida, ela tem a conversa inteira e explica melhor
+  if (o.op === 'tema') return iaTemaMsg(o.tema, q);
+  if (o.op === 'rende' && !o.poup) { const K = Base.contas(`${o.prod || 'cdb'} 100% do CDI ${/\d\s*(anos?|mes|meses|dias)\b/.test(E.norm(q)) ? q : o.mensal ? 'em 1 mes' : 'em 12 meses'}`, { cdi: iaCdi().v, ano: NOW_Y, valor: o.valor }); if (!K) return null; const m = iaContasMsg(K); m.base.p.unshift('Taxa: usei 100% do CDI. Diga a sua, como "CDB a 110% do CDI", e eu refaço.'); return m; }
+  const r = Analista.responde(o, anDados(d)); if (!r) return null; const b = { p: r.p || [], passo: r.passo || '', c: r.c || '', f: r.f || [], rel: r.rel || [], assessor: r.assessor }; return Object.assign({ ai: r.ai }, b.p.length || b.passo || b.c || b.assessor ? { base: b } : {}, r.vis ? { vis: r.vis } : {});
+}
 // sem resposta certa no modelo de investimentos (e sem nuvem): os assuntos mais próximos
 function iaBasePerto(q) {
   const L = Base.buscar(q, 'inv').slice(0, 3).map((x) => x.id); const rel = L.concat(['comecar', 'selic', 'alocacao', 'ir_rf']).filter((x, i, a) => a.indexOf(x) === i).slice(0, 4);

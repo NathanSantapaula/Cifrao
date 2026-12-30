@@ -118,6 +118,10 @@
 .iav-prog.perto .iav-prog-b i { background: linear-gradient(90deg, #F5A623, #FFD27A); } .iav-prog.passou .iav-prog-b i { background: linear-gradient(90deg, #FF5A6E, #FF9AA6); }
 .iav .iav-prog p { margin: 6px 0 0; font-size: 12.5px; opacity: .85; }
 .iav .iar-g { margin-top: 0; }
+html body .iav svg.iar-g :is(text, rect) { stroke: none; } html body .iav svg.iar-g { width: 100% !important; height: auto !important; } /* a regra dos ícones do balão encolhia o gráfico */
+/* o cartão dos números segue a cor da tela; no azul da marca fica como é */
+:root:is([data-topo]:not([data-topo="azul"]), [data-custom]) .bas-iax .iav { background: linear-gradient(150deg, color-mix(in srgb, var(--bas-tom-1) 72%, #000) 0%, color-mix(in srgb, var(--bas-tom-2) 82%, #000) 55%, color-mix(in srgb, var(--bas-tom-2) 45%, #000) 110%); box-shadow: 0 12px 30px -18px rgba(0, 0, 0, .6), inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 0 0 .5px rgba(255, 255, 255, .18); }
+:root:is([data-topo]:not([data-topo="azul"]), [data-custom]) .bas-iax .iav :is(.iav-bar i, .iav-prog:not(.perto, .passou) .iav-prog-b i) { background: linear-gradient(90deg, #fff, color-mix(in srgb, var(--bas-tom-1) 55%, #fff)); }
 .iav-tl { list-style: none; margin: 0; padding: 0 0 0 14px; display: grid; gap: 8px; border-left: 2px solid rgba(255, 255, 255, .3); }
 .iav-tl li { position: relative; display: grid; grid-template-columns: 1fr auto; column-gap: 8px; font-size: 13.5px; animation: iax-entra .45s calc(var(--k) * 80ms + .1s) both; }
 .iav-tl li::before { content: ''; position: absolute; left: -20px; top: 5px; width: 10px; height: 10px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #8FB0FF; }
@@ -141,6 +145,7 @@ button.iav-ref { cursor: pointer; } button.iav-ref:active { transform: scale(.96
 .bas-iax-log .ia-m.ia .ia-val { color: var(--bas-luz-1, #A9C4FF); }
 :root[data-topo="tema"]:not([data-theme="light"]) .bas-iax-log .ia-m.ia .ia-val { color: color-mix(in srgb, var(--accent) 60%, #fff); } /* no topo "tema" a --bas-luz-1 é um cinza escuro */
 :root[data-theme="light"] .bas-iax-log .ia-m.ia .ia-val { color: var(--accent); }
+:root[data-theme="light"]:is([data-topo]:not([data-topo="azul"]), [data-custom]) .bas-iax-log .ia-m.ia .ia-val { color: color-mix(in srgb, var(--accent) 62%, #000); } /* rosa, água e verde claros não se leem no branco */
 .iar .ia-val, .iav .ia-val { color: #fff; }
 /* relatório pronto: capa com a marca, seções com título, leitura em tópicos */
 .iar-logo { flex: none; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; font-weight: 800; color: #1428F5; background: #fff; box-shadow: 0 6px 18px -6px rgba(255, 255, 255, .6); }

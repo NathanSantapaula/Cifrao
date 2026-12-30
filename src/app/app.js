@@ -896,6 +896,7 @@ const basGfImg = (nome) => { const f = basGfFoto(nome); return f ? `<img class="
 // pergunta de ajuda sobre o app ("como", "onde", "o que é"...) vira o guia de mais palavras em comum
 function basGuiaAchar(q) {
   const t = basSemAcento(q); if (!/\b(como|onde|cade|o que e|pra que|para que|nao (sei|acho|consigo)|ajuda|consigo|da pra|tem como|mostra)\b/.test(t)) return null;
+  if (/\b(organiz|control|cuid|planej|mont|mex)\w*\b.*\b(financas|dinheiro|renda|salario|vida|contas)\b|\bfaco (um|o|meu) orcamento\b/.test(t)) return null; // dúvida sobre dinheiro, não sobre a tela
   // só é dúvida de uso do app com um verbo de ação ("onde mais gastei?" é pergunta sobre o dinheiro, não guia)
   if (!/\b(registr|lanc|anot|adicion|coloc|cri|defin|import|escond|mud|troc|vej|ver\b|abr|edit|exclu|apag|organiz|mex|us[ao]r?\b|faz|fac)/.test(t)) return null;
   let melhor = null; let max = 0; basGuias().forEach((g) => { const n = g.k.filter((k) => new RegExp(`\\b${k}`).test(t)).length; if (n > max) { max = n; melhor = g; } });
@@ -1189,7 +1190,7 @@ function basCifSob(w, cx, cy) {
   if (r) setTimeout(() => h.cifrao && !h.cifrao.mao && h.cifrao.tocar(r), 200);
 }
 function basIaxLigar() {
-  const tela = document.querySelector('.bas-iax'); if (!tela || tela.dataset.cif) return; tela.dataset.cif = '1'; iaRolar(); // a tela refeita (olho, histórico) também abre na última mensagem
+  const tela = document.querySelector('.bas-iax'); if (!tela || tela.dataset.cif) return; tela.dataset.cif = '1'; iaRolar(true); // a tela refeita (olho, histórico) também abre na última mensagem
   basCifN = iaEstado().msgs.length; basCifPend = false;
   let parado = 0; const acorda = () => { clearTimeout(parado); parado = setTimeout(() => { basCifFaz('dormindo'); basCifFala('Zzz… me chame quando quiser'); }, 25000); }; acorda();
   basCifStI = 0; basCifStT = setTimeout(() => basCifFala(basCifDicas()[basCifStI++], true), 3500);
@@ -3644,7 +3645,7 @@ const basTelaCor = (t) => (!t ? '' : /^(sonho|objetivo)/.test(t.t) ? 'sonhos' : 
 // cor de uma tela: a própria dela ou a de todas. `t` = tela empilhada, `a` = aba
 const basTopoDe = (t, a) => { const c = basCf(), ta = c.topoAba || {}, k = basTelaCor(t || (BAS_ABAS_X().some((x) => x[0] === a) ? { t: a } : null)); return (k ? ta['t:' + k] : ta[a]) || c.topo; };
 // tela sem cor própria (a IA, anotar um gasto) fica com a cor da tela de onde a pessoa veio
-const basTopoHerda = () => { const P = basPilha(); let i = P.length - 1; while (i > 0 && !basTelaCor(P[i])) i--; return P[i] || null; };
+const basTopoHerda = () => basPilha().slice().reverse().find(basTelaCor) || null; // nenhuma com cor própria: vale a da aba (a Carteira e os Proventos podem ser abas da barra)
 function basTopoAplicar() { if (!S.profile || !S.profile.prefs) return; const t = basTopoPilha(); const globo = typeof AB !== 'undefined' && AB && AB.el && AB.el.isConnected; const v = t && t.t === 'config-cor' ? basCorDe(S.corVer || 'inicio') : globo || (t && /^config/.test(t.t)) ? basCf().topo : basTopoDe(basTopoHerda(), basAba()); /* nas configurações e no globo vale a padrão */ if (document.documentElement.dataset.topo !== v) document.documentElement.dataset.topo = v; }
 function basAplicarAp() {
   if (!S.profile || !S.profile.prefs) return; const c = basCf(); const h = document.documentElement;
