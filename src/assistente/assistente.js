@@ -472,11 +472,11 @@ function iaEnviar(q) {
     if (modoBasico() && cbrPergunta(q)) return;
     const g = modoBasico() && typeof basGuiaAchar === 'function' && basGuiaAchar(q);
     if (g) { st.pend = false; st.msgs.push({ de: 'ia', guia: g.id, t: g.t }); iaRefresh(); return; }
-    const dd = iaDados(); const vv = !(S.iaSugK && S.iaSugK[q]) && typeof vvEntende === 'function' ? vvEntende(q, dd) : null; /* dividir, cortar, quanto foi para... (viva.js) */ const id = vv ? vv.id : (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = vv || E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
+    const dd = iaDados(); const sug = !!(S.iaSugK && S.iaSugK[q]), vv = typeof vvEntende === 'function' ? vvEntende(q, dd, sug) : null; /* dividir, cortar, quanto foi para... (viva.js) */ const id = vv ? vv.id : (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = vv || E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
     if (id === 'avisos') r.avisos = (S.notifs || []).filter((n) => !n.lida).slice(0, 3).map((n) => n.id);
     const sup = vv || E.iaSimula(q); const fim = (m) => { if (typeof vvPoe === 'function') vvPoe(m, q, dd); const falta = 4000 - (Date.now() - t0); if (falta > 0 && !iaRapido()) { setTimeout(() => fim(m), falta); return; } st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
     // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (src/assistente/acoes.js)
-    const inv = iaModo() === 'invest'; const acL = !inv && !vv && typeof iaxLocal === 'function' ? iaxLocal(q) : null;
+    const inv = iaModo() === 'invest'; const acL = !inv && !vv && !sug /* pergunta que o próprio app sugeriu nunca é um pedido de mudar */ && typeof iaxLocal === 'function' ? iaxLocal(q) : null;
     const local = () => { if (acL) { fim({ de: 'ia', r, ai: acL.texto, acoes: [acL.acao] }); return; }
       if (inv && !IA_NUM.has(id) && !['oi', 'obrigado', 'tchau', 'ajuda', 'assessor', 'avisos'].includes(id)) { fim(Object.assign({ de: 'ia', r }, iaBasePerto(q))); return; }
       const le = iaLeitura(r, dd); fim(Object.assign({ de: 'ia', r }, le ? { base: le } : {})); };
@@ -517,7 +517,7 @@ function iaMsgHtml(m, i) {
   const r = m.r; const avs = (r.avisos || []).map((id) => (S.notifs || []).find((n) => n.id === id)).filter(Boolean);
   const vs = [r.chave, r.chave + '_2', r.chave + '_3'].filter((k) => VOZ[tomAtual()][k] != null); const ch = vs.length ? vs[Math.floor((r.v || 0) * vs.length)] : r.chave;
   if (m.viva && typeof vvMsgHtml === 'function') return vvMsgHtml(m, i, iaRealca(esc(m.ai ? iaTxtIa(iaSemMarca(m.ai)) : iaNoIdioma(voz(ch, iaVars(r.vars)))))); // resposta com um cartão vivo (viva.js)
-  return `<div class="ia-m ia${m.ai ? ' nuvem' : ''}"><p>${iaRealca(esc(m.ai ? iaTxtIa(iaSemMarca(m.ai)) : iaNoIdioma(voz(ch, iaVars(r.vars)))))}</p>${iaBcHtml(m)}${(m.vis || !m.base) && typeof iaVisHtml === 'function' ? iaVisHtml(m, i) : ''}${m.rel ? iaRelHtml(m, i) : ''}${avs.length ? `<ul class="ia-av">${avs.map((n) => `<li class="${n.nivel}"><b>${esc(n.titulo)}</b><span>${esc(n.texto)}</span></li>`).join('')}</ul>` : ''}${m.acoes && typeof iaxCartoesHtml === 'function' ? iaxCartoesHtml(m, i) : iaCta(r.cta, i)}</div>${typeof iaAcsHtml === 'function' ? iaAcsHtml(i, m.nota) : ''}`; // ícones fora do balão, logo embaixo dele
+  return `<div class="ia-m ia${m.ai ? ' nuvem' : ''}"><p>${iaRealca(esc(m.ai ? iaTxtIa(iaSemMarca(m.ai)) : iaNoIdioma(voz(ch, iaVars(r.vars)))))}</p>${iaBcHtml(m)}${(m.vis || !m.base) && typeof iaVisHtml === 'function' ? iaVisHtml(m, i) : ''}${m.rel ? iaRelHtml(m, i) : ''}${avs.length ? `<ul class="ia-av">${avs.map((n) => `<li class="${n.nivel}"><b>${esc(n.titulo)}</b><span>${esc(n.texto)}</span></li>`).join('')}</ul>` : ''}${m.acoes ? '' : iaCta(r.cta, i)}</div>${m.acoes && typeof iaxCartoesHtml === 'function' ? iaxCartoesHtml(m, i) : ''}${typeof iaAcsHtml === 'function' ? iaAcsHtml(i, m.nota) : ''}`; // ícones fora do balão, logo embaixo dele
 }
 // boas-vindas: só a saudação curta (pedido do Nathan)
 const iaBoasHtml = () => `<div class="ia-m ia"><p>${esc(typeof iaModo === 'function' && iaModo() === 'invest' ? 'Aqui o assunto é investimento. Pergunte sem medo.' : voz('ia_oi', iaVars({})))}</p></div>`;

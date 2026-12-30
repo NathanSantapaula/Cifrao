@@ -13,7 +13,7 @@ const vvCalmo = () => iaRapido();
 const vvRola = (el, h) => { if (typeof numRola === 'function') numRola(el, h); else el.innerHTML = h; };
 const vvTrilho = () => '<span class="vv-tr"><i class="vv-f vv-enche"></i></span><span class="vv-x vv-vai"><span class="vv-x0"><span class="vv-x1"></span></span></span>';
 function vvHtml(m, i) {
-  const s = m.viva, K = VV[s.k]; if (!K) return ''; const c = K.conta(s); s.m = Math.max(c.z, Math.min(c.n, s.m == null ? c.n : s.m)); const t = K.textos(s, c), b = K.bt(s, c), topo = K.topo(s, c, t);
+  const s = m.viva, K = VV[s.k]; if (!K) return ''; if (K.html) return K.html(m, i); /* decisão, sem controle que desliza (escolha.js) */ const c = K.conta(s); s.m = Math.max(c.z, Math.min(c.n, s.m == null ? c.n : s.m)); const t = K.textos(s, c), b = K.bt(s, c), topo = K.topo(s, c, t);
   const slider = (cls, h) => `<div class="${cls}" role="slider" tabindex="0" aria-label="${esc(K.rot)}" aria-valuemin="${c.z}" aria-valuemax="${c.n}" aria-valuenow="${s.m}" aria-valuetext="${esc(t.a)}">${h}</div>`;
   return `<section class="vv vv-${s.k}" data-vv="${i}" aria-label="${esc(K.nome)}" style="--p:${vvPos(c, s.m).toFixed(4)}"><div class="vv-vt"><b class="vv-v" data-vv-v>${t.v}</b>${topo || ''}</div>
     <p class="vv-t keep" data-vv-t>${t.t}</p>${t.l != null ? `<p class="vv-l keep" data-vv-l>${t.l}</p>` : ''}
@@ -30,14 +30,14 @@ function vvMsgHtml(m, i, frase) {
 /* ---------- na tela: uma mola leva a alça até onde o dedo está ---------- */
 function vvDe(sec) {
   if (sec._o) return sec._o; const m = iaEstado().msgs[+sec.dataset.vv]; if (!m || !m.viva) return null;
-  const s = m.viva, K = VV[s.k], c = K.conta(s), q = (k) => sec.querySelector(k);
+  const s = m.viva, K = VV[s.k]; if (K.html) return null; const c = K.conta(s), q = (k) => sec.querySelector(k);
   const p = vvPos(c, s.m), o = { sec, msg: m, s, c, K, x: p, v: 0, alvo: p, m: s.m, raf: 0, t: 0, el: { v: q('[data-vv-v]'), t: q('[data-vv-t]'), l: q('[data-vv-l]'), s: q('[data-vv-s]'), r: q('.vv-r'), g: q('.vv-g') } };
   sec._o = o; vvTrilhos(o); vvPinta(o); return o;
 }
 // tudo o que anda com o dedo é uma animação parada: `.vv-vai` cruza a largura, `.vv-enche` descobre da esquerda, `.vv-segura` fica no lugar dentro dela e `.vv-sobe` segue as alturas do gráfico (c.altos)
 function vvTrilhos(o) {
   if (typeof o.sec.animate !== 'function') return; (o.tr || []).forEach((a) => a.cancel()); const P = (el, kf) => { const a = el.animate(kf, { duration: 1000, fill: 'both' }); a.pause(); return a; }, X = (a, b) => [{ transform: `translateX(${a})` }, { transform: `translateX(${b})` }];
-  const L = (k, kf) => [...o.sec.querySelectorAll(k)].map((el) => P(el, kf)); o.tr = [...L('.vv-vai', X('0', '100%')), ...L('.vv-enche', X('-100%', '0')), ...L('.vv-segura', X('100%', '0')), ...(o.c.altos ? L('.vv-sobe', o.c.altos.map((h) => ({ transform: `translateY(${(-h * 100).toFixed(2)}%)` }))) : [])];
+  const L = (k, kf) => [...o.sec.querySelectorAll(k)].map((el) => P(el, kf)); o.tr = [...L('.vv-vai', X('0', '100%')), ...L('.vv-enche', X('-100%', '0')), ...L('.vv-segura', X('100%', '0')), ...[...o.sec.querySelectorAll('[data-vv-kf]')].map((el) => P(el, JSON.parse(el.dataset.vvKf).map((t) => ({ transform: t })))), /* o caminho de uma peça da forma, do primeiro ao último passo */ ...(o.c.altos ? L('.vv-sobe', o.c.altos.map((h) => ({ transform: `translateY(${(-h * 100).toFixed(2)}%)` }))) : [])];
   if (!o.an) o.an = P(o.sec.querySelector('.vv-x1'), [{ transform: 'scale(1.3, .82)' }, { transform: 'none' }, { transform: 'scale(1.3, .82)' }]);
 }
 function vvPinta(o) { if (!o.an) return; const y = Math.max(0, Math.min(1, o.x)) * 1000; for (const a of o.tr) a.currentTime = y; o.an.currentTime = Math.max(0, Math.min(1000, 500 + o.v * 150)); }
@@ -78,7 +78,7 @@ function vvToca(sec) {
 function vvRefaz(o, conserva) { const c0 = o.c; o.roteiro = null; o.c = o.K.conta(o.s); if (!conserva) o.s.m = Math.max(o.c.z, Math.min(o.c.n, o.s.m)); o.m = o.s.m; if (c0.n !== o.c.n) o.x = Math.min(1, vvPos(o.c, vvMes(c0, o.x)));
   o.alvo = vvPos(o.c, o.s.m); vvTrilhos(o); vvPinta(o); o.el.r.setAttribute('aria-valuemax', o.c.n); vvEscreve(o); vvMede(o); vvAnda(o); vvGuarda(); }
 document.addEventListener('pointerdown', (e) => {
-  const d = e.target.closest && e.target.closest('.vv-d'); if (!d || e.button > 0) return; const o = vvDe(d.closest('.vv')); if (!o) return;
+  const d = e.target.closest && e.target.closest('.vv-d'); if (!d || e.button > 0) return; const o = vvDe(d.closest('.vv')); if (!o || o.s.feito) return;
   vvMede(o); o.roteiro = null; const trilho = o.K.trilho !== false && !!e.target.closest('.vv-r'), x0 = e.clientX, y0 = e.clientY, dx = e.target.closest('.vv-x0') ? o.x * o.r.w - (x0 - o.r.x) : 0; let vai = false;
   const p = (ev) => vvIma(o, Math.max(0, Math.min(1, (ev.clientX - o.r.x + dx) / o.r.w)));
   const pega = (ev) => { vai = true; o.dedo = true; o.sec.classList.add('pega'); try { d.setPointerCapture(e.pointerId); } catch (x) { /* o dedo já saiu */ } o.alvo = p(ev); vvAnda(o); };
@@ -88,26 +88,30 @@ document.addEventListener('pointerdown', (e) => {
   d.addEventListener('pointermove', move); d.addEventListener('pointerup', solta); d.addEventListener('pointercancel', solta); if (trilho) pega(e);
 });
 document.addEventListener('keydown', (e) => {
-  const r = e.target.closest && e.target.closest('.vv-r'); if (!r) return; const o = vvDe(r.closest('.vv')); if (!o) return; const c = o.c, q = c.q || 1, m = vvMes(c, o.alvo), g = c.g || q * 4;
+  const r = e.target.closest && e.target.closest('.vv-r'); if (!r) return; const o = vvDe(r.closest('.vv')); if (!o || o.s.feito) return; const c = o.c, q = c.q || 1, m = vvMes(c, o.alvo), g = c.g || q * 4;
   const v = { ArrowRight: m + q, ArrowUp: m + q, ArrowLeft: m - q, ArrowDown: m - q, PageUp: m + g, PageDown: m - g, Home: c.z, End: c.n }[e.key]; if (v == null) return; e.preventDefault(); e.stopPropagation(); o.roteiro = null; vvMede(o); o.alvo = vvPos(c, Math.max(c.z, Math.min(c.n, v))); vvAnda(o);
 });
 document.addEventListener('click', (e) => {
   const t = e.target.closest && e.target.closest('[data-vv-bt], [data-vv-ir]'); if (!t) return; const o = vvDe(t.closest('.vv')); if (!o) return;
-  if (t.dataset.vvBt) { o.K.botao(o, t.dataset.vvBt, t.dataset.v, t); return; } vvGuarda(); o.K.bt(o.s, o.c).ir();
+  if (t.dataset.vvBt) { o.K.botao(o, t.dataset.vvBt, t.dataset.v, t); return; } vvGuarda(); o.K.bt(o.s, o.c).ir(o);
 });
 // abrir o próximo passo de verdade; sem o recurso no plano, o convite de sempre
 function vvAbre(tela, op, recurso) { if (recurso && !temRecurso(recurso)) { const p = planoMinimoDe(recurso); if (modoBasico()) ofrAbrir(p); else iniciarCheckout(p); return; } basAbrir(tela, op); }
 
 /* ---------- que resposta a pergunta ganha ---------- */
+// a mesma pergunta não traz duas vezes o mesmo desenho: entre os que servem, vem o que a pessoa viu há mais tempo (o empate fica com o mais novo no código)
+const vvUsos = () => { try { return JSON.parse(localStorage.getItem('fp:iaUso')) || {}; } catch (e) { return {}; } };
+const vvVez = (L) => { const u = vvUsos(), ks = Object.keys(VV); return L.slice().sort((a, b) => (u[a] || 0) - (u[b] || 0) || ks.indexOf(b) - ks.indexOf(a)); };
+const vvUsou = (k) => { const u = vvUsos(); u[k] = Math.max(0, ...Object.values(u)) + 1; try { localStorage.setItem('fp:iaUso', JSON.stringify(u)); } catch (e) { /* sem espaço: só não lembra a vez */ } };
 // perguntas que só as respostas vivas entendem (dividir, cortar, quanto foi para..., em quanto tempo junto...): devolve a resposta pronta ou null
-function vvEntende(q, d) {
-  if (!S.plan) return null; const lojas = [...new Set((S.plan.lancamentos || []).map((l) => l.desc).filter(Boolean))].slice(-300), x = E.iaViva(q, iaxAreas(), lojas), K = x && Object.keys(VV).find((k) => VV[k].de === x.tipo || k === x.tipo); if (!K || (iaModo() === 'invest' && x.tipo !== 'juntar')) return null;
-  let r = null; try { r = VV[K].entende(x, d, q); } catch (e) { r = null; } return r ? Object.assign({ cta: null, sug: [], vars: {} }, r.r, { viva: Object.assign({ k: K }, r.viva), v: Math.random(), dito: true }) : null;
+function vvEntende(q, d, sug) {
+  if (!S.plan) return null; const lojas = [...new Set((S.plan.lancamentos || []).map((l) => l.desc).filter(Boolean))].slice(-300), x = E.iaViva(q, iaxAreas(), lojas, Object.keys((S.plan.settings && S.plan.settings.limites) || {})), L = x ? vvVez(Object.keys(VV).filter((k) => [].concat(VV[k].de || k).includes(x.tipo))) : []; if (!L.length || (sug && !['limite', 'deficit'].includes(x.tipo)) /* as sugestões prontas têm a sua resposta; a destas é aqui */ || (iaModo() === 'invest' && !['juntar', 'prazo'].includes(x.tipo))) return null;
+  let r = null, K = ''; for (const k of L) { let y = null; try { y = VV[k].entende(x, d, q); } catch (e) { y = null; } if (y && (y.viva || !r)) { r = y; K = k; } if (y && y.viva) break; } return r ? Object.assign({ cta: null, sug: [], vars: {} }, r.r, { viva: r.viva ? Object.assign({ k: K }, r.viva) : null, v: Math.random(), dito: true }) : null;
 }
 // chamada em `iaEnviar`, antes de a resposta entrar na conversa: ganha o cartão que combina com ela
 function vvPoe(m, q, d) {
-  if (m.de !== 'ia' || !m.r || m.acoes || m.rel) return m; if (m.r.viva) { m.viva = m.r.viva; delete m.r.viva; return m; } if (m.ai && m.r.id !== 'simular') return m;
-  for (const k of Object.keys(VV)) { let s = null; try { s = VV[k].leva && VV[k].leva(m.r, q, d); } catch (e) { s = null; } if (s) { m.viva = Object.assign({ k }, s); return m; } }
+  if (m.de !== 'ia' || !m.r || m.acoes || m.rel || m.viva) return m; /* `iaEnviar` passa por aqui de novo depois da pausa: o desenho já foi escolhido */ if (m.r.viva) { m.viva = m.r.viva; delete m.r.viva; vvUsou(m.viva.k); return m; } if (m.ai && m.r.id !== 'simular') return m;
+  for (const k of vvVez(Object.keys(VV))) { let s = null; try { s = VV[k].leva && VV[k].leva(m.r, q, d); } catch (e) { s = null; } if (s) { m.viva = Object.assign({ k }, s); vvUsou(k); return m; } }
   return m;
 }
 // as próximas perguntas que nascem da resposta (com os números dela), na frente das sugestões de sempre

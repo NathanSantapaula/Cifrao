@@ -840,6 +840,16 @@
     return Object.keys(limites || {}).filter((a) => +limites[a] > 0).map((area) => { const limite = +limites[area]; const gasto = r2(g[norm(area)] || 0); const uso = gasto / limite;
       return { area, limite, gasto, uso, falta: r2(limite - gasto), sit: uso > 1 ? 'passou' : uso >= 0.8 ? 'perto' : 'ok' }; }).sort((a, b) => b.uso - a.uso);
   }
+  /* o que fazer com um limite apertado ou estourado, com os números da pessoa: { area, limite, gasto, falta, sit, novos: [{ v, k }] (para onde subir: 'mes' cobre o que já saiu, 'media' o costume),
+     doa: { area, valor, limite } | null (outra categoria com folga que valha a pena) }. null = a categoria não tem limite */
+  function saidasLimite(limites, gastos, area, media) {
+    const L = analiseLimites(limites, gastos), x = L.find((l) => norm(l.area) === norm(area)); if (!x) return null;
+    const cima = (v) => { const p = v < 500 ? 10 : v < 2000 ? 50 : v < 20000 ? 100 : 1000; return Math.ceil(v / p - 1e-9) * p; };
+    const quer = x.falta < 0 ? -x.falta : x.limite * 0.2; const novos = [{ v: cima(x.falta < 0 ? x.gasto : x.limite * 1.2), k: x.falta < 0 ? 'mes' : 'folga' }];
+    const m = cima(+media || 0); if (m > x.limite * 1.05 && Math.abs(m / novos[0].v - 1) > 0.05) novos.push({ v: m, k: 'media' });
+    const d = L.filter((l) => l !== x && l.falta > 0).sort((a, b) => b.falta - a.falta)[0], v = d ? Math.floor(Math.min(quer, d.falta)) : 0;
+    return { area: x.area, limite: x.limite, gasto: x.gasto, falta: x.falta, sit: x.sit, novos, doa: v >= 10 && v >= quer * 0.25 ? { area: d.area, valor: v, limite: d.limite } : null };
+  }
   function notificacoes(o) {
     const C = o && o.C; const plan = (o && o.plan) || {}; if (!C || !plan.year) return [];
     const h = o.hoje instanceof Date ? { ano: o.hoje.getFullYear(), mes: o.hoje.getMonth(), dia: o.hoje.getDate() } : o.hoje;
@@ -1227,18 +1237,32 @@
      quanto foi para uma categoria ou uma loja, em quanto tempo se junta um valor. areas e lojas: os nomes que a pessoa usa. Devolve { tipo, ... } ou null */
   const IA_AREA_SIN = [[/\b(comida|restaurante|ifood|delivery|lanche|mercado|supermercado|padaria)\b/, /aliment|comida|mercado/], [/\b(uber|99|gasolina|combustivel|onibus|metro|estacionamento)\b/, /transp|carro/], [/\b(aluguel|condominio|casa)\b/, /morad|casa|aluguel/],
     [/\b(farmacia|remedio|medico|academia|dentista)\b/, /saude/], [/\b(cinema|bar|festa|show|passeio|streaming)\b/, /lazer/], [/\b(luz|agua|internet|celular|energia)\b/, /conta/], [/\b(curso|escola|faculdade|livro)\b/, /educa/], [/\b(roupa|loja|shopping)\b/, /compra/]];
-  function iaViva(texto, areas, lojas) {
+  function iaViva(texto, areas, lojas, comLimite) {
     const t = iaLimpo(texto), n = norm(texto); const v = iaValor(n.replace(/\d+(?:,\d+)?\s*(%|por cento)/g, ' ').replace(/\b(mais\s+)?\d{1,2}\s*(pessoas?|amigos?|gente)\b/g, ' ').replace(/\b(entre|em|por|com|para)\s+(mais\s+)?\d{1,2}\b(?!\s*(mil|k|reais|[.,]\d))/g, ' '));
     if (/\b(divid|rach|repart|rate)[a-z]*/.test(t) && v && !/\d+\s*(x|vezes|parcelas)\b/.test(n)) {
       const D = '(\\d{1,2}|' + Object.keys(IA_NUMS).join('|') + ')', num = (x) => IA_NUMS[x] || +x; const a = new RegExp('\\b(?:entre|por|para|em)\\s+' + D + '\\b(?!\\s*(?:mil|k|reais|%|por cento))').exec(n), b = new RegExp('\\bcom\\s+(?:mais\\s+)?' + D + '\\b(?!\\s*(?:%|por cento))').exec(n), c = new RegExp('\\b' + D + '\\s*(?:pessoas|amigos)\\b').exec(n);
       const q = a ? num(a[1]) : b ? num(b[1]) + 1 : c ? num(c[1]) + (/amigos/.test(c[0]) ? 1 : 0) : 2; return { tipo: 'dividir', valor: v, n: Math.max(2, Math.min(12, q)), taxa: /\b(10 ?%|dez por cento|10 por cento|gorjeta|servico)/.test(n) };
     }
     const acha = (l) => (l || []).filter((x) => x && norm(x).length > 2 && t.includes(' ' + iaLimpo(x).trim() + ' ')).sort((x, y) => y.length - x.length)[0];
+    // "passei do limite de Lazer, e agora?": conta o que houve, e não manda mudar
+    if (/\blimites?\b|\bso cabem?\b/.test(n) && /\b(pass(ei|ou|amos)|estour[a-z]*|ultrapass[a-z]*|acima|cabem?|ja usou|compenso|segur[oa]r?|aumentar o limite|e agora)\b/.test(n)) { const a = acha(comLimite); if (a) return { tipo: 'limite', area: a }; }
+    // situações com desenho próprio (jeitos.js): o que mudou de um mês para o outro, quanto tempo o dinheiro dura, quantos dias de trabalho custa, saiu mais do que entrou
+    const outroMes = /\b(janeiro|fevereiro|marco|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|20\d\d|ultimos)\b/.test(n);
+    if (!outroMes && !/\b(carteira|patrimonio|provento|dividendo|investi)/.test(n) && (/\bmes (passado|anterior)\b/.test(n) && /\b(compar\w*|mais|menos|mudou|diferenca|melhor|pior|contra)\b/.test(n) || /\bo que mudou\b.*\bmes\b/.test(n))) return { tipo: 'comparar' };
+    if (/\b(quanto tempo|quantos meses|ate quando)\b.*\b(aguent|viv[oe]|dur|sobreviv|me mant)|\b(perder|perco|perdesse|ficar sem|ficasse sem|fico sem|parar de)\s+(o |a |meu |minha )?(emprego|renda|salario|trabalho|trabalhar)\b/.test(n)) return { tipo: 'folego' };
+    if (v && /\b(dias?|horas?|quanto)\b.*\btrabalh/.test(n)) return { tipo: 'trabalho', valor: v };
+    if (/\b(gastei|gasto|gastando|saiu|saindo|gastamos)\b.*\bmais (do )?que (o que )?(entr|ganh|receb)/.test(n)) return { tipo: 'deficit' };
+    if (v >= 1000 && /\bquanto\b.*\b(guard|junt|invest|poup|aport|separ)[a-z]*\b.*\b(para|pra)\s+(eu )?(ter|juntar|chegar|comprar|alcancar|fazer)\b/.test(n)) { const a = /(\d+)\s*anos?\b/.exec(n), b = /(\d+)\s*mes(?:es)?\b/.exec(n); return { tipo: 'prazo', valor: v, meses: Math.min(360, (a ? +a[1] * 12 : 0) + (b ? +b[1] : 0)) || null }; }
     const loja = acha(lojas), sin = IA_AREA_SIN.find(([re]) => re.test(t)); const area = acha(areas) || (sin && (areas || []).find((x) => sin[1].test(norm(x)))) || null;
     if (/\b(cort|reduz|diminu)[a-z]*\b|\b(gastar|gasto|gastando|gastasse) (menos|\d+ ?(%|por cento) menos)|\beconomiz[a-z]+\b.*\b(cort|menos)/.test(n)) { const p = /(\d{1,3})\s*(%|por cento)/.exec(n); return { tipo: 'cortar', area, pct: p ? Math.max(5, Math.min(50, Math.round(+p[1] / 5) * 5)) : 10 }; }
     if (/\bquant[oa]s?\b|\b(gastos?|despesas?) (com|em|de|do|da|no|na)\b|\bpor que\b.*\bgasto/.test(n) && /\b(gast|despesa|pag(o|uei|amos)|foi|vai|custa)/.test(n) && !/\b(posso|devo|limite|orcamento|sobr|investi|guard)/.test(n)) { if (loja && !(areas || []).includes(loja)) return { tipo: 'gasto_em', loja }; if (area) return { tipo: 'gasto_em', area }; }
     if (/\b(quando|quanto tempo|em quantos?)\b/.test(n) && /\b(junt|cheg|alcanc|acumul|guard|ter)[a-z]*\b/.test(n) && v >= 1000) return { tipo: 'juntar', valor: v };
     return null;
+  }
+  // quanto guardar por mês para o saldo de hoje virar `alvo` em tantos meses, com rendimento de `taxa` % ao ano (o inverso de jurosCompostos)
+  function aportePara(saldo, alvo, meses, taxa) {
+    const n = Math.max(1, Math.round(meses)), i = Math.pow(1 + (+taxa || 0) / 100, 1 / 12) - 1, falta = alvo - saldo * Math.pow(1 + i, n);
+    return falta <= 0 ? 0 : r2(i ? (falta * i) / (Math.pow(1 + i, n) - 1) : falta / n);
   }
   // de onde o simulador da conversa parte, por pergunta: { ap (por mês), ini, meses (pedidos ou null), alvo ({ id, nome, valor, saldo }: o sonho ou a reserva) }; null = a resposta não leva simulador
   const iaSonhoDaVez = (it) => it.find((x) => x.status === 'atrasado' || x.status === 'fora') || it.find((x) => x.status !== 'concluido') || it[0];
@@ -1824,7 +1848,7 @@
   const api = { sugestoesPedido, PEDIDO, lerPedido, pedidos, comissaoParceiro, aparelhoDe, converteMoeda, pluggyNaMoeda, alinhaMoeda, trocaMoeda, metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
-    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, simulaDe, simulaAnos, iaParcelas, iaResponder,
+    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
     previsaoMes, livreHoje, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

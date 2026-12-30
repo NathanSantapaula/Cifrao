@@ -20,7 +20,7 @@ const ligados = new Map<HTMLElement, HTMLElement>()
 const opcoesDe = new WeakMap<HTMLElement, Opcoes>()
 const religado = new WeakMap<HTMLElement, number>() // quando foi religado pela última vez
 
-type Opcoes = { material?: 'clear' | 'tinted'; tint?: number; blur?: number; swell?: boolean; pull?: boolean; live?: boolean; backdrop?: string; except?: string; optics?: { mirror?: number } }
+type Opcoes = { material?: 'clear' | 'tinted'; tint?: number; blur?: number; swell?: boolean; pull?: boolean; live?: boolean; backdrop?: string; except?: string; optics?: { mirror?: number }; restHeight?: number; parado?: boolean /* o fundo dele quase não muda: refaz a cópia só quando a tela assenta */ }
 
 // O Preact desenha num "pai" de mentira que insere tudo no começo do botão: o <canvas> já nasce
 // dentro dele, antes de os efeitos da camada rodarem (ela acha o botão por canvas.parentElement).
@@ -229,7 +229,7 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
     if (document.hidden) return
     for (const host of ligados.keys()) {
       const fundo = opcoesDe.get(host)?.backdrop
-      if (!fundo || !('glassReady' in host.dataset) || !host.closest(fundo) || host.closest('#topo')) continue // o topo do computador é parado
+      if (!fundo || opcoesDe.get(host)?.parado || !('glassReady' in host.dataset) || !host.closest(fundo) || host.closest('#topo')) continue // o topo do computador é parado
       const r = host.getBoundingClientRect()
       if (r.width && r.bottom > 0 && r.top < innerHeight) { host.dataset.glassRapido = ''; host.dispatchEvent(new Event('glass-measure')) }
     }

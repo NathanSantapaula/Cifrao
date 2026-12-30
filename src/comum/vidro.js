@@ -8,7 +8,9 @@
   // sem WebGL2, ou até o primeiro quadro, o botão também fica no vidro do CSS.
   // pílulas do topo colorido (variação, limite do mês); a da tela do ativo é refeita a cada movimento do dedo no gráfico: fica no CSS
   const TOPO = ':is(.bas-gt-bg, .bas-noite) :is(.bas-ev-pct, .bas-gt-chip, .bas-var-p):not([data-at] *)';
-  const BOTAO = 'button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  // os balões e os cartões do Cifrão na conversa: o mesmo vidro dos botões, com a luz colorida nos lados (escolha.css)
+  const FALA = '.bas-iax-log > .ia-m.ia:not(.ia-pensa), .bas-iax-log > .vv';
+  const BOTAO = FALA + ', button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // no computador: os botões do cartão do patrimônio e do assistente, e o principal do título; na página clara, os outros ficam no vidro do CSS (a lente saía cinza)
   const SAAS = '.hero-card .hc-acts button, .sx-ia-s button, #view .page-h .btn.primary';
   const PILULA = SAAS + ', .bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
@@ -33,6 +35,8 @@
     return a >= 0.5 && Math.max(r, g, b) - Math.min(r, g, b) > 60 ? c : '';
   }
   function opcoes(el) {
+    // restHeight: a borda entorta como a de um botão, em qualquer altura de balão; o fundo é só a luz da tela, então a cópia sai barata
+    if (el.matches(FALA)) { if (!el.offsetWidth) return null; const cl = getComputedStyle(document.body).colorScheme === 'light' || document.documentElement.dataset.theme === 'light'; el.style.setProperty('--glass-tint', cl ? '#fff' : getComputedStyle(el).outlineColor); /* atrás do olhinho há o azul do topo; aqui há preto ou branco: a borda leva a cor do tema (outline-color em escolha.css) */ return { tint: cl ? 0.75 : 0.45, backdrop: '.bas-iax', except: '.bas-iax > :not(.bas-iax-brilho):not(.bas-iax-log), .bas-iax-log > *', /* só a luz: o Cifrão aparece de verdade, pelo canto aberto (escolha.css) */ optics: { mirror: 0 } /* o mesmo vidro do olhinho do Início (pedido do Nathan) */, restHeight: 44, swell: false, pull: false, parado: true }; }
     if (!redondo(el)) return null;
     // botão cheio (o de voz do assistente): a cor de destaque também pode vir no fim de um degradê
     const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor) || corViva((c.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) || []).pop() || '');
@@ -50,6 +54,14 @@
   // com WebGL2 os interruptores são de vidro (chave.ts): o desenho do CSS some já, e não só quando o vidro fica pronto; senão ele piscava a cada tela refeita (a troca de tema)
   try { if (window.LiquidGlass && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lg-chave'); } catch (e) { /* sem WebGL2: fica o CSS */ }
   if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS, '.bas-cf-sw, .wg-sw, .bas-cf-modo .bas-cf-ceu'));
+
+  // O Cifrão espia por trás do canto do balão: naquele balão a lente se abre no canto e ele aparece como é, sem distorção (pedido do Nathan)
+  let atras = null;
+  setInterval(() => {
+    const av = document.querySelector('.bas-iax-av'); if (!av || document.hidden || (window.calmaVidro || 0) > performance.now()) return;
+    const a = av.getBoundingClientRect(), b = [...document.querySelectorAll('.bas-iax-log > .ia-m.ia[data-glass-ready]')].find((x) => { const r = x.getBoundingClientRect(); return a.width && r.top < a.bottom && r.bottom > a.top && r.top > a.top; }) || null;
+      if (b !== atras) { if (atras) atras.removeAttribute('data-cif'); atras = b; if (b) b.setAttribute('data-cif', ''); }
+  }, 264);
 
   // onde o navegador liga a animação à rolagem (vidro.css, animation-timeline: view()), ele mesmo faz, sem atraso
   if (window.CSS && CSS.supports('animation-timeline: view()')) return;

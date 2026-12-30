@@ -1,23 +1,8 @@
-/* Cartões de ação do assistente (Confirmar / Editar / Cancelar) e cartões visuais da conversa por voz. Azul do app e vidro. */
-.iax-l { display: grid; gap: 10px; margin-top: 10px; }
-.iax { position: relative; padding: 14px; border-radius: 18px; color: #fff; overflow: hidden;
-  background: linear-gradient(145deg, #3B6CFF 0%, #1428F5 55%, #03061F 130%); box-shadow: 0 10px 30px -12px rgba(20, 40, 245, .55), inset 0 1px 0 rgba(255, 255, 255, .22); animation: iax-entra .45s cubic-bezier(.2, .9, .3, 1.2) both; }
-.iax::before { content: ''; position: absolute; inset: -40% -20% auto auto; width: 160px; height: 160px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .28), transparent 65%); pointer-events: none; }
-.iax-top { display: flex; align-items: center; gap: 8px; }
-.iax-ic { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; background: rgba(255, 255, 255, .16); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
-.iax-ic svg { width: 17px; height: 17px; }
-.iax-top small { font-size: 12px; letter-spacing: .02em; opacity: .85; flex: 1; }
-.iax-v { font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.iax-q { margin: 10px 0 12px; font-size: 15px; line-height: 1.35; font-weight: 500; }
-.iax-bts { display: flex; gap: 8px; flex-wrap: wrap; }
+/* Botões do relatório e cartões visuais da conversa por voz. O cartão de confirmar uma ação está em escolha.css */
 .iax-b { border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: #fff; background: rgba(255, 255, 255, .16); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
 .iax-b.pri { background: #fff; color: #1428F5; }
 .iax-b.sec { background: transparent; opacity: .8; }
 .iax-b:active { transform: scale(.96); }
-.iax-fim { margin: 0; display: flex; align-items: center; gap: 6px; font-weight: 600; opacity: .85; }
-.iax-fim svg { width: 16px; height: 16px; }
-.iax[data-estado="cancelado"], .iax[data-estado="editando"] { opacity: .55; }
-.iax-err { margin: -4px 0 10px; font-size: 13px; color: #FFD5DC; }
 @keyframes iax-entra { from { opacity: 0; transform: translateY(10px) scale(.97); } }
 
 /* conversa por voz: selo "preparando a voz", cartões visuais e o Cifrão reagindo ao volume da fala (--vn, 0 a 1) */

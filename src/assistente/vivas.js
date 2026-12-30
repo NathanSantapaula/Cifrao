@@ -67,11 +67,13 @@ VV.cortar = {
   move(o, m, _, seco) { if (!seco) vvToque(o, m % 5 === 0, m / 20); if (!seco && m >= 10 && _ < 10) vvReage(o, ['uau', 'determinado']); },
 };
 
+// o que costuma sobrar no mês: a média dos três últimos com entrada (sem eles, este mês)
+const vvSobra = (d) => { const C = d.C, S3 = [1, 2, 3].map((k) => d.mes - k).filter((i) => i >= 0 && +C.receita[i] > 0).map((i) => C.receita[i] - C.despesas[i]); return E.r2(Math.max(0, S3.length ? S3.reduce((t, x) => t + x, 0) / S3.length : C.receita[d.mes] - C.despesas[d.mes])); };
 VV.compra = {
   nome: 'Em quantas vezes?', rot: 'Número de parcelas', trilho: false,
   leva(r, q, d) {
-    if (r.id !== 'compra' || !(r.vars.valor > 0) || !d.C) return null; const C = d.C, S3 = [1, 2, 3].map((k) => d.mes - k).filter((i) => i >= 0 && +C.receita[i] > 0).map((i) => C.receita[i] - C.despesas[i]), hoje = C.receita[d.mes] - C.despesas[d.mes], livre = Math.max(0, S3.length ? S3.reduce((t, x) => t + x, 0) / S3.length : hoje);
-    return { val: r.vars.valor, livre: E.r2(livre), m: Math.max(1, Math.min(12, r.vars.n || (livre > 0 ? Math.ceil((r.vars.valor / livre) * 2) : 1))) };
+    if (r.id !== 'compra' || !(r.vars.valor > 0) || !d.C) return null; const livre = vvSobra(d);
+    return { val: r.vars.valor, livre, m: Math.max(1, Math.min(12, r.vars.n || (livre > 0 ? Math.ceil((r.vars.valor / livre) * 2) : 1))) };
   },
   conta: (s) => ({ z: 1, n: 12, meia: true, g: 3, bom: s.livre > 0 && s.val / s.livre <= 6 ? Math.max(1, Math.ceil((s.val / s.livre) * 2)) : null }),
   textos(s) {
