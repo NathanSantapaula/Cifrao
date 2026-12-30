@@ -714,19 +714,26 @@ function basInvestir() {
 const BAS_EV_COR = [[0, [61, 139, 255]], [0.55, [56, 214, 255]], [1, [150, 248, 255]]];
 function basEvCor(t) { t = Math.max(0, Math.min(1, t)); let a = BAS_EV_COR[0]; let b = BAS_EV_COR[BAS_EV_COR.length - 1]; for (let n = 1; n < BAS_EV_COR.length; n++) if (BAS_EV_COR[n][0] >= t) { a = BAS_EV_COR[n - 1]; b = BAS_EV_COR[n]; break; }
   const k = b[0] > a[0] ? (t - a[0]) / (b[0] - a[0]) : 0; return `rgb(${a[1].map((c, i) => Math.round(c + (b[1][i] - c) * k)).join(',')})`; }
+const basCentDe = (txt) => esc(txt).replace(/(,\d\d)$/, '<span class="bas-cent">$1</span>');
+// o dedo no gráfico: a bolinha se abre na gota de vidro (lenteSobre, lente.js) e o número do alto rola (numRola, rola.js)
 function basEvLigar() {
   const ev = document.querySelector('.bas-ev[data-pts]'); if (!ev || ev.dataset.on) return; ev.dataset.on = '1';
-  const g = ev.querySelector('.bas-ev-g'); const pts = JSON.parse(ev.dataset.pts); const dd = JSON.parse(ev.dataset.d); const W = +ev.dataset.w; const H = +ev.dataset.h;
-  const ponto = ev.querySelector('.bas-ev-p'); const guia = ev.querySelector('.bas-ev-guia'); const k = ev.querySelector('[data-ev="k"]'); const v = ev.querySelector('[data-ev="v"]');
-  const k0 = k.textContent; const v0 = v.innerHTML; let ult = -1; const corEm = (i) => { const c0 = basEvCor(pts[i][0] / W); ev.style.setProperty('--ev-0', c0); };
-  const topo = pts.reduce((b, p, n) => (p[1] < pts[b][1] ? n : b), 0);
-  const mover = (e) => { const r = g.getBoundingClientRect(); const x = ((e.clientX - r.left) / r.width) * W; let i = 0; pts.forEach((p, n) => { if (Math.abs(p[0] - x) < Math.abs(pts[i][0] - x)) i = n; });
-    if (i === ult) return; ult = i; const L = (pts[i][0] / W) * 100; ponto.style.left = L + '%'; ponto.style.top = (pts[i][1] / H) * 100 + '%'; guia.style.left = L + '%'; guia.style.top = (pts[i][1] / H) * 100 + '%'; ev.classList.add('arrasta'); corEm(i);
-    k.textContent = `Patrimônio em ${dd[i][0]}`; v.textContent = dd[i][1]; if (e.buttons) basSom('vidrinho', 0, { pts, i }); ponto.classList.toggle('topo', i === topo); if (i === topo) basVibra(14); };
-  const l0 = ponto.style.left; const t0 = ponto.style.top; const soltar = () => { ev.classList.remove('arrasta'); ult = -1; k.textContent = k0; v.innerHTML = v0; ponto.style.left = guia.style.left = l0; ponto.style.top = guia.style.top = t0; corEm(pts.length - 1); };
-  corEm(pts.length - 1);
-  g.addEventListener('pointerdown', (e) => { g.setPointerCapture(e.pointerId); mover(e); }); g.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') mover(e); });
-  g.addEventListener('pointerup', soltar); g.addEventListener('pointercancel', soltar); g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') soltar(); });
+  const g = ev.querySelector('.bas-ev-g'); const pts = JSON.parse(ev.dataset.pts); const dd = JSON.parse(ev.dataset.d); const W = +ev.dataset.w; const H = +ev.dataset.h; const n = pts.length;
+  const k = ev.querySelector('[data-ev="k"]'); const v = ev.querySelector('[data-ev="v"]'); const k0 = k.textContent; const v0 = v.innerHTML; ev.style.setProperty('--ev-0', basEvCor(pts[n - 1][0] / W));
+  const path = g.querySelector('.bas-ev-l'); const meses = [...ev.querySelectorAll('.bas-ev-meses span')]; const gw = g.clientWidth || 361; const gh = g.clientHeight || 180; const ex = gw / W; const ey = gh / H; const raiz = document.documentElement; let C = {}; let linha = null;
+  const marca = (i) => meses.forEach((m, q) => m.classList.toggle('on', q === i));
+  lenteSobre(g, { pontos: pts.map((p) => [p[0] * ex, p[1] * ey]), casa: n - 1, raio: 15, topo: 12, base: (h) => h + 2, topoI: pts.reduce((b, p, q) => (p[1] < pts[b][1] ? q : b), 0), linhaY: (x) => { linha = linha || lenteLinhaY(path, ex, ey); return linha(x); }, claro: () => C.claro, cor: () => C.c1,
+    prepara: () => { const claro = raiz.dataset.topo === 'tema' && raiz.dataset.theme === 'light'; const [t1, c2, c1, a3, t2] = lenteCores(g, ['--bas-tom-1', '--bas-ciano-2', '--bas-ciano-1', '--bas-azul-3', '--bas-tom-2']);
+      C = { claro, c1: claro ? t2 : c1, st: claro ? [t2, t2, t2] : [t1, c2, c1], miolo: raiz.dataset.theme === 'light' ? '#fff' : a3, ponto: claro ? '30,50,140' : '255,255,255', azul: !claro && ['', 'azul', 'tema'].includes(raiz.dataset.topo || '') };
+      C.p = lentePath(path.getAttribute('d'), ex, ey); C.a = lentePath(ev.querySelector('.bas-ev-a').getAttribute('d'), ex, ey); 
+      C.linha = (c) => { const s = path.ownerSVGElement; const fase = ((s.getCurrentTime ? s.getCurrentTime() : 0) % 4) / 4; const g1 = c.createLinearGradient((fase - 1) * 2 * gw, 0, (fase + 1) * 2 * gw, 0); [0, 0.5].forEach((q) => [[0, 0], [0.15, 1], [0.25, 2], [0.35, 1], [0.5, 0]].forEach(([s, i]) => g1.addColorStop(q + s, C.st[i]))); c.strokeStyle = g1; c.lineWidth = 6; c.lineCap = c.lineJoin = 'round'; c.stroke(C.p); }; },
+    cena: (c, viva) => { const a = c.createLinearGradient(0, 0, 0, gh); a.addColorStop(0, `rgba(${C.ponto},${viva ? 0.34 : 0.25})`); a.addColorStop(1, `rgba(${C.ponto},0)`); c.fillStyle = a; c.fill(C.a); lentePontos(c, C.a, gw, gh, C.ponto, viva); if (viva) C.linha(c); },
+    linha: (c) => C.linha(c),
+    bola: (c, x, y, k1) => { const cor = C.azul ? basEvCor(x / gw) : C.c1; if (k1 < 1) { c.globalAlpha = 1 - k1; c.fillStyle = cor; c.fillRect(x - 1.5, y + 12, 3, Math.max(0, gh - y - 12)); c.globalAlpha = 1; }
+      const h = c.createRadialGradient(x, y, 8, x, y, 25); h.addColorStop(0, cor); h.addColorStop(1, 'rgba(255,255,255,0)'); c.globalAlpha = 0.4; c.fillStyle = h; c.beginPath(); c.arc(x, y, 25, 0, 6.3); c.fill(); c.globalAlpha = 1;
+      const ra = 15 - 2.5 * k1; c.fillStyle = cor; c.beginPath(); c.arc(x, y, ra, 0, 6.3); c.fill(); c.fillStyle = C.miolo; c.beginPath(); c.arc(x, y, ra - 6 + k1 * 0.5, 0, 6.3); c.fill(); },
+    foca: (i, e) => { numPoe(k, `Patrimônio em ${dd[i][0]}`); numRola(v, basCentDe(dd[i][1])); marca(i); if (e.buttons) { basSom('vidrinho', 0, { pts, i }); basVibra(6); } },
+    solta: () => { numPoe(k, esc(k0)); numRola(v, v0); marca(n - 1); } });
 }
 
 /* ---- saúde financeira (E.saudeFinanceira): nota de 0 a 100 e até cinco indicadores, cada um com o que significa e onde agir ---- */
@@ -1042,13 +1049,6 @@ function basContar() {
   const passo = (t) => { const k = Math.min(1, (t - t0) / dur); const e = 1 - Math.pow(1 - k, 3); el.innerHTML = basCent(de + (alvo - de) * e); if (k < 1 && el.isConnected) requestAnimationFrame(passo); else if (el.classList.contains('recorde')) { el.classList.add('celebra'); basVibra([10, 40, 10]); } };
   requestAnimationFrame(passo);
 }
-// número do topo crescendo até o valor: rápido no começo e assentando devagar, com algarismos de largura fixa (não treme)
-function basNumSobe(el) {
-  const alvo = +el.dataset.conta || 0; if (!(alvo > 0) || oculto() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  el.classList.add('bas-num-in'); const t0 = performance.now(); const dur = 1300;
-  const passo = (t) => { if (!el.isConnected) return; const k = Math.min(1, (t - t0) / dur); el.innerHTML = basCent(alvo * (1 - Math.pow(2, -10 * k)) / (1 - Math.pow(2, -10))); if (k < 1) requestAnimationFrame(passo); else el.innerHTML = basCent(alvo); };
-  requestAnimationFrame(passo);
-}
 // entrada do gráfico do Patrimônio: a bolinha grande vai na ponta da linha, desenhando a trilha até o mês atual; a luz e os pontinhos de baixo vêm grudados nela
 function basEvEntra(ev) {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -1215,7 +1215,7 @@ function basDesenhar() {
   basSelBarraSync();
   const st = document.getElementById('bas-o3');
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }
-  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) basNumSobe(n); const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basHsLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar();
+  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) n.dataset.sobe = '1'; /* entra girando (numSync, rola.js) */ const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); basHsLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar();
   rvLigar(); rvPostal(); // retrospectivas (retro.js)
   basSeqLigar(); wdSonhoLigar();
   basSurpresas();
@@ -2101,7 +2101,7 @@ function basTelaJc(o) {
 // digitar ou trocar o prazo refaz só o resultado (um quadro por vez)
 let basJcQ = 0;
 document.addEventListener('input', (e) => { const f = e.target.closest && e.target.closest('form.bas-jc'); if (!f || basJcQ) return;
-  basJcQ = requestAnimationFrame(() => { basJcQ = 0; const out = f.querySelector('.bas-jc-out'); if (out) out.innerHTML = basJcOut(basJcVals(f)); }); });
+  basJcQ = requestAnimationFrame(() => { basJcQ = 0; const out = f.querySelector('.bas-jc-out'); if (out) numTroca(out, basJcOut(basJcVals(f))); }); });
 // alvos da carteira: quanto de cada investimento (em %), gravado em S.profile.carteira como no SaaS
 
 /* ---- App pago: vitrine "Para você", Seu ano, Histórico, Raio-X dos gastos, Resumo do mês, calendário de proventos e recomendação ---- */
@@ -2141,12 +2141,12 @@ function basHsLigar() {
   const marcos = porAno ? anos.map((l) => L.map((q) => q.ano).lastIndexOf(l.ano) + 1) : null; const mx = Math.max(1, ...pontos.map((p) => p.base));
   const labels = ['', ...L.map((q) => (porAno ? String(q.ano) : MES[q.mes]))];
   const pg = el.parentElement; const [k, t, v] = ['.bas-pv2-k', '.bas-pv2-t', '.bas-pv2-var'].map((q) => pg.querySelector(q)); const casa = [k.textContent, t.innerHTML, v.innerHTML];
-  const volta = () => { k.textContent = casa[0]; t.innerHTML = casa[1]; v.innerHTML = casa[2]; };
+  const volta = () => { numPoe(k, esc(casa[0])); numRola(t, casa[1]); numPoe(v, casa[2]); };
   const chip = (dif, base) => `${base > 0 ? `<span class="bas-ev-pct${dif < 0 ? ' neg' : ''}">${dif >= 0 ? '↑' : '↓'} ${pct(Math.abs(dif / base))}</span>` : ''}<span>${dif >= 0 ? '+' : '−'}${brl0(Math.abs(dif))} no ${porAno ? 'ano' : 'mês'}</span>`;
   chartLuz(el, { height: 236, g: 7, tinge: true, beira: 34, pontos, labels, marcos, cur: n - 1, aria: `Patrimônio de ${anos[0].ano} até hoje. Arraste o dedo ou use as setas para ver cada ${porAno ? 'ano' : 'mês'}.`,
-    onAnda: (i) => { if (i == null) return volta(); if (oculto()) return; const a = Math.min(n - 2, Math.floor(i)); t.textContent = brl0(pontos[a].base + (pontos[a + 1].base - pontos[a].base) * (i - a)); k.textContent = `Patrimônio em ${L[Math.max(0, a)].ano}`; },
+    onAnda: (i) => { if (i == null) return volta(); if (oculto()) return; const a = Math.min(n - 2, Math.floor(i)); numPoe(t, brl0(pontos[a].base + (pontos[a + 1].base - pontos[a].base) * (i - a))); numPoe(k, `Patrimônio em ${L[Math.max(0, a)].ano}`); },
     onScrub: (i) => { if (i == null) return volta(); const q = L[i - 1]; const de = pontos[marcos ? (marcos[marcos.indexOf(i) - 1] || 0) : i - 1].base; const ate = pontos[i].base; const m = oculto() ? null : HS_MARCOS.filter((x) => de < x && ate >= x).pop();
-      k.textContent = `${i === n - 1 ? 'Hoje' : porAno ? `Fim de ${q.ano}` : cap(MES_LONGO[q.mes])}${m ? ` · passou de ${tickFmt(m)}` : ''}`; t.innerHTML = basCent(ate); v.innerHTML = chip(ate - de, de); basSom('vidrinho', 0, { h: ate / mx }); if (m) basVibra(14); } });
+      numPoe(k, `${i === n - 1 ? 'Hoje' : porAno ? `Fim de ${q.ano}` : cap(MES_LONGO[q.mes])}${m ? ` · passou de ${tickFmt(m)}` : ''}`); numRola(t, basCent(ate)); numPoe(v, chip(ate - de, de)); basSom('vidrinho', 0, { h: ate / mx }); if (m) basVibra(14); } });
 }
 let basAhD = null; // o ano aberto, para o gráfico
 const basAhVar = (dif, base, q) => (base > 0 && Math.abs(dif) >= 1 ? `<span class="bas-ah8-p ${dif >= 0 ? 'pos' : 'neg'}"><i aria-hidden="true">${dif >= 0 ? '↑' : '↓'}</i>${brl0(Math.abs(dif))} ${dif >= 0 ? 'a mais' : 'a menos'} no ${q} <em>${pct(Math.abs(dif / base))}</em></span>` : '');
@@ -2610,13 +2610,13 @@ function basAhLigar() {
   const el = document.getElementById('bas-ah-luz'); if (!el || el.dataset.on || !basAhD) return; el.dataset.on = '1';
   const { D, ser, base } = basAhD; const pg = el.closest('.bas-pg-ah'); if (!ser.length) { el.remove(); return; }
   const [k, t, v] = ['.bas-pv2-k', '.bas-pv2-t', '.bas-ah3-var'].map((q) => pg.querySelector(q)); const casa = [k.textContent, t.innerHTML, v.innerHTML]; const P = ser.map((q) => q.patrimonio);
-  const alto = (i) => { if (i == null) { k.textContent = casa[0]; t.innerHTML = casa[1]; v.innerHTML = casa[2]; return; } const de = i ? P[i - 1] : base; k.textContent = `Patrimônio em ${MES_LONGO[ser[i].mes].toLowerCase()}`; t.innerHTML = basCent(P[i]); v.innerHTML = basAhVar(P[i] - de, de, 'mês'); };
+  const alto = (i) => { if (i == null) { numPoe(k, esc(casa[0])); numRola(t, casa[1]); numPoe(v, casa[2]); return; } const de = i ? P[i - 1] : base; numPoe(k, `Patrimônio em ${MES_LONGO[ser[i].mes].toLowerCase()}`); numRola(t, basCent(P[i])); numPoe(v, basAhVar(P[i] - de, de, 'mês')); };
   const mostra = (i) => { const m = i == null ? null : ser[i].mes; S.basAhMes = m; const x = m == null ? D.ano : D.m[m]; alto(i);
-    pg.querySelectorAll('[data-ahk]').forEach((e) => { e.innerHTML = x[e.dataset.ahk]; }); const vt = pg.querySelector('[data-act="bas-ah-ano-todo"]'); if (vt) vt.hidden = m == null; };
+    pg.querySelectorAll('[data-ahk]').forEach((e) => numRola(e, x[e.dataset.ahk])); const vt = pg.querySelector('[data-act="bas-ah-ano-todo"]'); if (vt) vt.hidden = m == null; };
   const f0 = S.basAhMes == null ? -1 : ser.findIndex((q) => q.mes === S.basAhMes); if (f0 >= 0) alto(f0);
   chartLuz(el, { height: 270, g: 7, tinge: true, esq: 26, beira: 26, vagas: 12, fica: true, foco: f0 >= 0 ? f0 : null, pontos: P.map((p) => ({ base: p, ap: 0, dv: 0 })), marcos: P.map((_, i) => i), gotas: ser.map((q) => +q.proventos || 0), cur: ser.length - 1, labels: MES.map((n) => n[0]),
     aria: `Patrimônio e dividendos de ${basAhD.ano}, mês a mês. Arraste o dedo ou use as setas para escolher um mês.`,
-    onAnda: (i) => { if (i == null) return alto(null); if (oculto()) return; const a = Math.min(P.length - 1, Math.floor(i)); const b = Math.min(P.length - 1, a + 1); t.textContent = brl0(P[a] + (P[b] - P[a]) * (i - a)); k.textContent = `Patrimônio em ${MES_LONGO[ser[a].mes].toLowerCase()}`; },
+    onAnda: (i) => { if (i == null) return alto(null); if (oculto()) return; const a = Math.min(P.length - 1, Math.floor(i)); const b = Math.min(P.length - 1, a + 1); numPoe(t, brl0(P[a] + (P[b] - P[a]) * (i - a))); numPoe(k, `Patrimônio em ${MES_LONGO[ser[a].mes].toLowerCase()}`); },
     onScrub: (i) => { mostra(i); if (i != null) { basSom('vidrinho', 0, { h: i / 11 }); basVibra(8); } } });
   pg.querySelector('[data-act="bas-ah-ano-todo"]')?.addEventListener('click', (e) => { e.stopPropagation(); el._foco(null); });
 }
@@ -3216,15 +3216,20 @@ function basTelaAtivo(o) {
 }
 function basAtLigar() {
   const g = document.querySelector('.bas-at-g[data-d]'); if (!g || g.dataset.on) return; g.dataset.on = '1';
-  const dd = JSON.parse(g.dataset.d); const mira = g.querySelector('.bas-at-mira'); const k = document.querySelector('[data-at="k"]'); const v = document.querySelector('[data-at="v"]'); const s = document.querySelector('[data-at="s"]');
-  const k0 = k.textContent; const v0 = v.innerHTML; const s0 = s.innerHTML; let ult = -1;
-  const mover = (e) => { const r = g.getBoundingClientRect(); const lin = g.dataset.m === 'l' && dd.length > 1; const fx = (e.clientX - r.left) / (r.width * 0.84);
-    const i = Math.max(0, Math.min(dd.length - 1, lin ? Math.round(fx * (dd.length - 1)) : Math.floor(fx * dd.length))); if (i === ult) return; ult = i;
-    mira.style.left = (lin ? (i / (dd.length - 1)) * 84 : ((i + 0.5) / dd.length) * 84) + '%'; g.classList.add('arrasta'); g.querySelectorAll('.bas-at-v').forEach((x, n) => x.classList.toggle('sel', n === i));
-    k.textContent = `Posição em ${dd[i][0]}`; v.innerHTML = dd[i][1]; s.innerHTML = `<span class="bas-at-mvs ${dd[i][3]}">${esc(dd[i][2])}</span>`; if (e.buttons) basSom('vidrinho', 0, { h: i / dd.length }); };
-  const soltar = () => { g.classList.remove('arrasta'); ult = -1; k.textContent = k0; v.innerHTML = v0; s.innerHTML = s0; g.querySelectorAll('.bas-at-v.sel').forEach((x) => x.classList.remove('sel')); };
-  g.addEventListener('pointerdown', (e) => { g.setPointerCapture(e.pointerId); mover(e); }); g.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'mouse') mover(e); });
-  g.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') soltar(); }); g.addEventListener('pointercancel', soltar); g.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') soltar(); });
+  const dd = JSON.parse(g.dataset.d); const n = dd.length; const [k, v, s] = ['k', 'v', 's'].map((q) => document.querySelector(`[data-at="${q}"]`)); const k0 = k.innerHTML; const v0 = v.innerHTML; const s0 = s.innerHTML; const lin = g.dataset.m === 'l';
+  const gw = g.clientWidth || 361; const gh = g.clientHeight || 190; const path = g.querySelector('.bas-at-ln .l'); const xs = dd.map((_, i) => (lin ? (n > 1 ? i / (n - 1) : 1) : (i + 0.5) / n) * 0.84 * gw); const claroT = document.documentElement.dataset.theme === 'light' && document.documentElement.dataset.topo === 'tema'; let C = {}; let linha = null;
+  const caixa = (e) => { const cs = getComputedStyle(e); const w = parseFloat(cs.width); const h = parseFloat(cs.height); return [e.offsetLeft - w / 2, e.offsetTop, w, h]; }; // sem a animação de entrada
+  const vl = [...g.querySelectorAll('.bas-at-vl')].map((e) => ({ c: caixa(e), e, igual: e.classList.contains('igual') })); const meio = vl.map((q) => q.c[1] + q.c[3] / 2);
+  lenteSobre(g, { pontos: xs.map((x, i) => [x, lin ? 0 : meio[i] || 0]), casa: n - 1, raio: lin ? 10 : 7, meia: lin ? 23 : Math.max(14, Math.min(23, (0.84 * gw / n) * 0.66)), livre: lin ? 0.45 : 0.12, /* nas velas ela pega um mês só */ topo: -8, base: (h) => h + 6, topoI: -1, claro: () => false, cor: () => C.cor,
+    linhaY: (x) => { if (lin) { linha = linha || lenteLinhaY(path, gw / 100, gh / 100); return linha(x); } let i = xs.findIndex((q) => q >= x); if (i < 0) i = n - 1; const a = Math.max(0, i - 1); const d = xs[i] - xs[a]; return meio[a] + (meio[i] - meio[a]) * (d > 0 ? Math.max(0, Math.min(1, (x - xs[a]) / d)) : 0); },
+    prepara: () => { const [cor] = lenteCores(g, [claroT ? '--accent' : '--bas-at-cor']); C = { cor }; if (path) { C.p = lentePath(path.getAttribute('d'), gw / 100, gh / 100); C.a = lentePath(`${path.getAttribute('d')} L84 100 L0 100 Z`, gw / 100, gh / 100); }
+      C.ouro = [...g.querySelectorAll('.bas-at-pr')].map((e) => { const cs = getComputedStyle(e); const h = parseFloat(cs.height); return [e.offsetLeft - parseFloat(cs.marginLeft || 0), e.offsetTop - h / 2]; }); vl.forEach((q) => { q.cor = getComputedStyle(q.e).color; }); },
+    cena: (c, viva) => { if (lin && path) { lentePontos(c, C.a, gw * 0.84, gh, '255,255,255', viva); const q = c.createLinearGradient(0, 0, gw * 0.84, 0); q.addColorStop(0, C.cor); q.addColorStop(1, claroT ? C.cor : '#fff'); c.lineCap = c.lineJoin = 'round'; c.strokeStyle = q; c.globalAlpha = 0.16; c.lineWidth = 11; c.stroke(C.p); c.globalAlpha = viva ? 1 : 0.85; c.lineWidth = 3.5; c.stroke(C.p); c.globalAlpha = 1; }
+      vl.forEach((q) => { const [x, y, w, h] = q.c; c.fillStyle = q.cor; if (!q.igual) { c.globalAlpha = 0.55; c.fillRect(x + w / 2 - 0.75, y - 10, 1.5, h + 20); c.globalAlpha = 1; } c.beginPath(); lenteForma(c, x, y, w, h, 6); c.fill(); });
+      C.ouro.forEach(([x, y]) => { const q = c.createRadialGradient(x - 1.4, y - 1.6, 0.4, x, y, 5); q.addColorStop(0, '#FFFBE6'); q.addColorStop(0.4, '#FFE07A'); q.addColorStop(1, '#F5B700'); c.fillStyle = 'rgba(255,224,122,.26)'; c.beginPath(); c.arc(x, y, 6.4, 0, 6.3); c.fill(); c.fillStyle = q; c.beginPath(); c.arc(x, y, 4.6, 0, 6.3); c.fill(); }); },
+    bola: (c, x, y, k1) => { if (!lin) return; c.globalAlpha = 0.28 * (1 - k1 * 0.6); c.fillStyle = C.cor; c.beginPath(); c.arc(x, y, 11, 0, 6.3); c.fill(); c.globalAlpha = 1; c.beginPath(); c.arc(x, y, 5 + 2.5 * k1, 0, 6.3); c.fill(); if (k1 > 0.05) { c.globalAlpha = k1; c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y, 3 * k1, 0, 6.3); c.fill(); c.globalAlpha = 1; } },
+    foca: (i, e) => { numPoe(k, `Posição em ${dd[i][0]}`); numRola(v, dd[i][1]); numPoe(s, `<span class="bas-at-mvs ${dd[i][3]}">${esc(dd[i][2])}</span>`); if (e.buttons) { basSom('vidrinho', 0, { h: i / n }); basVibra(6); } },
+    solta: () => { numPoe(k, k0); numRola(v, v0); numPoe(s, s0); } });
 }
 // meta (Quanto aportei) e disponível (Disponível para aportar), como no SaaS, redesenhados para o celular
 function basMetaDispHtml() {

@@ -214,14 +214,7 @@ function hojeHtml() {
 }
 
 /* Patrimônio estimado: linha do patrimônio (bolinha em cada mês, mês atual em destaque, ritmo da meta opcional).
-   O botão do ritmo da meta troca só o gráfico, sem render(). Quando o valor muda (período, ano), ele conta até o novo. */
-function patrAnimaValor() {
-  const el = document.querySelector('.hero-card .c-big[data-v]'); if (!el) return; const novo = +el.dataset.v; const antigo = S.patrUltV; S.patrUltV = novo;
-  if (antigo == null || Math.abs(antigo - novo) < 1 || oculto() || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const t0 = performance.now(); const dur = 700; el.classList.add('trocando');
-  const passo = (agora) => { const k = Math.min(1, (agora - t0) / dur); const e = 1 - Math.pow(1 - k, 3); el.textContent = brl0(antigo + (novo - antigo) * e); if (k < 1) requestAnimationFrame(passo); else { el.textContent = brl0(novo); el.classList.remove('trocando'); } };
-  requestAnimationFrame(passo);
-}
+   O botão do ritmo da meta troca só o gráfico, sem render(). Quando o valor muda (período, ano), ele rola até o novo (numSync, rola.js). */
 // do que o patrimônio é feito em cada ponto do período: o que já tinha, o que saiu do bolso e os dividendos (o primeiro ponto é o começo do período)
 function patrPontos() {
   const C = S.C; const [de, ate] = perIntervalo(); const ini = de ? C.patrimonio[de - 1] : C.patrimonioBase; const L = [{ base: ini, ap: 0, dv: 0, mes: -1 }]; let dv = 0;
@@ -233,10 +226,10 @@ const patrFeito = (p) => [['j', 'Já tinha', p.base], ['a', 'Saiu do bolso', p.a
 // apontar um mês no gráfico: o número, a variação e a composição passam a ser os daquele mês; ao sair, voltam
 const patrScrub = (L, ritmo) => (j) => {
   const card = document.querySelector('.hero-card'); const v = card && card.querySelector('.c-big[data-v]'); const d = card && card.querySelector('.c-d'); const f = card && card.querySelector('.pt-feito'); if (!v || !d || !f) return;
-  if (j == null) { if (v._v != null) { v.textContent = v._v; d.innerHTML = d._v; f.innerHTML = f._v; v._v = null; } return; }
-  if (v._v == null) { v._v = v.textContent; d._v = d.innerHTML; f._v = f.innerHTML; }
+  if (j == null) { if (v._v != null) { numRola(v, v._v); numPoe(d, d._v); numTroca(f, f._v); v._v = null; } return; }
+  if (v._v == null) { v._v = v.textContent; d._v = d.innerHTML; f._v = nrLimpo(f); }
   const p = L[j]; const C = S.C; const i = p.mes; const ant = i ? C.patrimonio[i - 1] : C.patrimonioBase; const r = ritmo ? C.patrimonio[i] - ritmo[j] : 0;
-  v.textContent = brl0(C.patrimonio[i]); f.innerHTML = patrFeito(p); d.innerHTML = patrVar(C.patrimonio[i] - ant, ant, `em ${MES_LONGO[i]}`) + (ritmo ? ` · ${Math.abs(r) < 0.5 ? 'no ritmo da meta' : `${brl0(Math.abs(r))} ${r > 0 ? 'à frente' : 'atrás'} da meta`}` : '');
+  numRola(v, brl0(C.patrimonio[i])); numTroca(f, patrFeito(p)); numPoe(d, patrVar(C.patrimonio[i] - ant, ant, `em ${MES_LONGO[i]}`) + (ritmo ? ` · ${Math.abs(r) < 0.5 ? 'no ritmo da meta' : `${brl0(Math.abs(r))} ${r > 0 ? 'à frente' : 'atrás'} da meta`}` : ''));
 };
 function drawPatr() {
   const el = $('#d-patr'); if (!el) return; const C = S.C; const L = patrPontos(); if (!L.some((p) => p.base + p.ap + p.dv)) { el.innerHTML = sxMolde('curva'); return; } /* sem nada ainda: o molde da curva, não uma linha no zero */ const mes = S.year === NOW_Y ? NOW_M : -1; const cur = L.findIndex((p) => p.mes === mes && mes >= 0);
@@ -246,7 +239,7 @@ function drawPatr() {
 function drawDashboard() {
   if (S.screen !== 'app' || S.view !== 'geral' || !S.plan) return;
   const C = S.C; const cur = S.year === NOW_Y ? NOW_M : -1; const sobra = C.investAlocado.map((v) => Math.max(0, v));
-  if (temRecurso('patrimonio')) { drawPatr(); patrAnimaValor(); }
+  if (temRecurso('patrimonio')) drawPatr();
   else { const [de, ate] = perIntervalo(); const ids = []; for (let i = de; i <= ate; i++) ids.push(i); chartBars($('#d-patr'), { labels: ids.map((i) => MES[i]), cur: cur >= de && cur <= ate ? cur - de : -1, height: 200, aria: 'Sobra para investir por mês', bars: [{ color: 'var(--c1)', values: ids.map((i) => C.investAlocado[i]) }], tip: (j) => { const i = ids[j]; return `<b>${MES[i]}</b><br>Entradas: ${brl0(C.receita[i])}<br>Gastos: ${brl0(C.despesas[i])}<br>Sobra: ${brl0(C.investAlocado[i])}`; } }); }
   drawFluxo();
   drawPainel2(); drawWidgetsExtras(); tituloLigar();

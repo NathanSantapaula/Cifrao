@@ -105,6 +105,34 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
     private var meio = false
     private let capa = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
 
+    // a marca atrás da câmera: o print não mostra a ilha nem o recorte, então o que está desenhado bem atrás deles só aparece no print.
+    // As medidas são as de marcaPrintLugar (src/comum/marca-print.js, testadas em tests/print.test.js); sem câmera na tela ou com zoom, não aparece
+    private let marca = UIImageView(image: UIImage(named: "MarcaPrint"))
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        marcaNoPrint()
+    }
+
+    private func marcaNoPrint() {
+        let alto = view.safeAreaInsets.top, larg = view.bounds.width
+        var q: CGRect?
+        if UIDevice.current.userInterfaceIdiom == .phone && view.bounds.height > larg {
+            if alto >= 55 && alto <= 72 && larg >= 390 && larg <= 460 { q = CGRect(x: larg / 2 - 55, y: alto - 44.5, width: 110, height: 30) } // ilha
+            else if alto >= 44 && alto <= 50 && [360, 375, 390, 414, 428].contains(larg) { q = CGRect(x: larg / 2 - 49, y: 4, width: 98, height: 20) } // recorte
+        }
+        guard let q = q else { marca.removeFromSuperview(); return }
+        if marca.superview == nil {
+            marca.backgroundColor = .white; marca.contentMode = .center; marca.isUserInteractionEnabled = false; marca.isAccessibilityElement = false
+            marca.layer.zPosition = 1000; view.addSubview(marca)
+        }
+        marca.frame = q; marca.layer.cornerRadius = q.height / 2
+        let h = q.height * 0.78; marca.image = UIImage(named: "MarcaPrint").map { im in
+            let t = CGSize(width: h * im.size.width / im.size.height, height: h)
+            return UIGraphicsImageRenderer(size: t).image { _ in im.draw(in: CGRect(origin: .zero, size: t)) }
+        }
+    }
+
     override open func capacitorDidLoad() {
         bridge?.registerPluginInstance(plugin)
         plugin.tela = self

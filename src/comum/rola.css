@@ -1,0 +1,13 @@
+/* Números que rolam (rola.js). O algarismo de verdade fica no lugar, invisível, e segura a largura; as faces do tambor giram por cima */
+.bas-noite-v, .bas-gt-v, .bas-ev-v, .bas-pv2-t, .bas-jc-v, .hero-card .c-big { font-variant-numeric: tabular-nums; }
+nr-c { position: relative; display: inline-block; }
+nr-c[data-gira] { -webkit-text-fill-color: transparent; }
+nr-f { position: absolute; inset: 0; display: block; opacity: 0; text-align: center; pointer-events: none; -webkit-text-fill-color: currentcolor; will-change: transform, opacity; }
+nr-d { display: block; } nr-d::before, nr-b::before { content: attr(data-d); }
+/* o borrão da velocidade: o algarismo repetido para cima e para baixo, só na vertical (uma sombra parada, sem filtro) */
+nr-b { position: absolute; inset: 0; display: block; opacity: 0; -webkit-text-fill-color: transparent;
+  text-shadow: 0 -.17em .05em color-mix(in srgb, currentcolor 26%, transparent), 0 -.09em .04em color-mix(in srgb, currentcolor 38%, transparent), 0 0 .04em color-mix(in srgb, currentcolor 42%, transparent),
+    0 .09em .04em color-mix(in srgb, currentcolor 38%, transparent), 0 .17em .05em color-mix(in srgb, currentcolor 26%, transparent); }
+/* a lente nos gráficos (lente.js): enquanto o dedo está no gráfico, quem desenha é o canvas por cima */
+.lente-cv, .lente-vd { position: absolute; pointer-events: none; z-index: 6; max-width: none; } .lente-vd { z-index: 7; }
+:root:root:root [data-lente][data-lente] > :not(.lente-cv, .lente-vd, .bas-at-gl) { opacity: 0 !important; visibility: hidden !important; transition: none !important; }

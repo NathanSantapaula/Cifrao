@@ -90,6 +90,7 @@ function renderTela(opts) {
   if (typeof testeBtn === 'function') testeBtn(); // painel de teste (demonstração e consultor)
   if (scr === 'app' && typeof tourTalvez === 'function') tourTalvez(); // não abre com o globo aberto; o abFechar chama de novo
   if (scr === 'app' && S.lastCount !== key + ':' + S.year) { S.lastCount = key + ':' + S.year; contarNumeros($('#view')); }
+  if (typeof numSync === 'function') numSync(); // o que mudou desde a última vez que a pessoa viu esta tela rola até o valor novo (rola.js)
   if (scr === 'landing' && !bvMostra()) initReveal();
   if (typeof notifTitulo === 'function') notifTitulo();
   if (S.yearOpen || S.perOpen) yearPopAjusta();

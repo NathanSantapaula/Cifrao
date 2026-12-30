@@ -2097,7 +2097,6 @@ button.wg-ic:active { transform: scale(.92); }
 @container sonho (min-width: 440px) { .ob3d-gl { right: -2%; top: 26px; width: 50%; } } /* card largo: o objeto fica mais à direita, longe dos valores */
 
 /* ---------- patrimônio: na voz Acolhedor (3D), número grande em degradê (só neste card) ---------- */
-.hero-card .c-big.trocando { font-variant-numeric: tabular-nums; }
 .hero-card.hero-3d .c-big { font-size: clamp(40px, 4.4vw, 56px); letter-spacing: -0.035em; line-height: 1.02; padding-bottom: 2px;
   background: linear-gradient(100deg, var(--ink) 0%, var(--accent) 45%, var(--accent-2) 70%, var(--ink) 100%); background-size: 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent; animation: patr-brilho 7s ease-in-out infinite; }
@@ -4137,3 +4136,7 @@ html[data-grande] .pp-li, html[data-grande] .bas-cf-li { min-height: 78px; } htm
 }
 @keyframes so-pe { 0%, 18% { transform: rotate(-90deg); } 55%, 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .so-pe i { animation: none; } }
+/* a marca escondida atrás da câmera do iPhone, que só aparece nos prints (marca-print.js) */
+#marca-print { position: fixed; z-index: 2147483647; left: 50%; translate: -50% 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #fff; color: #0a0d1c; pointer-events: none; contain: strict; }
+#marca-print > svg { height: 78%; width: auto; }
+@media print { #marca-print { display: none; } }
