@@ -5244,23 +5244,24 @@ body[data-ui="basico"]:has(#tabbar .bas-ins) .main { padding-bottom: calc(190px 
 body[data-ui="basico"]:has(#tabbar .bas-ins) .bas-pg-ctw > .bas-gt-folha { padding-bottom: calc(190px + env(safe-area-inset-bottom, 0px)); }
 /* ---- Seus cartões: roleta vertical. Cartões deitados em fila; o de trás aparece acima, menor; o da frente desce, vira e sai ---- */
 .bas-rol { position: relative; height: var(--rolh); margin: 4px -16px 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab;
-  background: radial-gradient(70% 46% at 50% 44%, color-mix(in srgb, var(--g, var(--accent)) 30%, transparent), transparent 72%); }
+  background: radial-gradient(70% 46% at 50% 44%, color-mix(in srgb, var(--g, var(--accent)) 30%, transparent), transparent 72%); transition: background 500ms ease;
+  -webkit-mask: linear-gradient(transparent, #000 9%, #000 86%, transparent); mask: linear-gradient(transparent, #000 9%, #000 86%, transparent); }
 .bas-rol::-webkit-scrollbar { display: none; }
 .bas-rol.arrasta { cursor: grabbing; } .bas-rol.arrasta * { pointer-events: none; }
 .bas-rol-palco { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .bas-rol-i { position: absolute; left: 50%; top: 50%; width: min(318px, calc(100vw - 72px)); padding: 0; border: 0; background: none; font: inherit; color: inherit; cursor: pointer; pointer-events: auto;
-  transform-origin: 0 0; will-change: transform, opacity; -webkit-tap-highlight-color: transparent; }
+  transform-origin: 0 0; will-change: transform; -webkit-tap-highlight-color: transparent; }
 .bas-rol-f { position: relative; display: block; width: 100%; aspect-ratio: 1.586; container-type: inline-size; border-radius: 18px; transition: transform 240ms var(--ease-out);
   /* espessura do cartão (a borda de baixo e da lateral) e a sombra, mais forte no da frente */
   box-shadow: 0 1.5px 0 color-mix(in srgb, var(--cb, #333) 45%, #000), 0 3px 0 color-mix(in srgb, var(--cb, #333) 30%, #000), 0 3.5px 0 rgba(255, 255, 255, .08),
-    0 24px 38px -22px rgba(0, 0, 0, .6), 0 10px 20px -10px rgba(0, 0, 0, .5); }
+    0 calc(36px - var(--a, 0) * 24px) calc(54px - var(--a, 0) * 30px) calc(-22px) rgba(0, 0, 0, calc(.8 - var(--a, 0) * .45)), 0 10px 20px -10px rgba(0, 0, 0, .5); }
 .bas-rol-i:active .bas-rol-f { transform: scale(.975); }
 /* o cartão em pé de sempre (o mesmo da tela de cada cartão), girado de volta para deitar */
 .bas-rol-f > .bas-cc-c.bas-cc-mini.bas-cr { position: absolute; left: 50%; top: 50%; width: 63.05cqw; margin: 0; border-radius: 18px; transform: translate(-50%, -50%) rotate(-90deg); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16), inset 0 1px 0 rgba(255, 255, 255, .3); }
 /* luz que corre pelo cartão enquanto ele gira, e a sombra dos que ficam atrás */
 .bas-rol-f::before, .bas-rol-f::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; }
-.bas-rol-f::before { background: linear-gradient(112deg, transparent 32%, rgba(255, 255, 255, .2) 47%, rgba(255, 255, 255, .05) 53%, transparent 66%); background-size: 260% 100%; background-position: 50% 0; opacity: .8; }
-.bas-rol-f::after { background: #000; opacity: .34; transition: opacity 260ms ease; } .bas-rol-i.frente .bas-rol-f::after { opacity: 0; }
+.bas-rol-f::before { background: linear-gradient(112deg, transparent 32%, rgba(255, 255, 255, .2) 47%, rgba(255, 255, 255, .05) 53%, transparent 66%); background-size: 260% 100%; background-position: calc(50% + var(--d, 0) * 70%) 0; mix-blend-mode: plus-lighter; }
+.bas-rol-f::after { background: #000; opacity: clamp(0, calc(var(--a, 0) * .32), .5); }
 .bas-rol-novo { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; color: var(--ink);
   /* vidro: translúcido, desfoca o que está atrás, borda pontilhada e um brilho no alto */
   background: radial-gradient(120% 70% at 15% 0%, rgba(255, 255, 255, .26), transparent 55%), linear-gradient(150deg, rgba(255, 255, 255, .18), rgba(255, 255, 255, .05) 55%, rgba(255, 255, 255, .1)), rgba(28, 28, 36, .55);
@@ -5268,11 +5269,11 @@ body[data-ui="basico"]:has(#tabbar .bas-ins) .bas-pg-ctw > .bas-gt-folha { paddi
   border: 1.5px dashed rgba(255, 255, 255, .42);
   /* espessura de vidro, como a dos cartões: camadas claras embaixo, e a sombra */
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .35), inset 0 -1px 0 rgba(255, 255, 255, .12), 0 1.5px 0 rgba(200, 210, 230, .32), 0 3px 0 rgba(140, 150, 170, .26), 0 4px 0 rgba(255, 255, 255, .1),
-    0 24px 38px -22px rgba(0, 0, 0, .6), 0 10px 20px -10px rgba(0, 0, 0, .5); }
+    0 calc(36px - var(--a, 0) * 24px) calc(54px - var(--a, 0) * 30px) -22px rgba(0, 0, 0, calc(.8 - var(--a, 0) * .45)), 0 10px 20px -10px rgba(0, 0, 0, .5); }
 .bas-rol-novo i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 8px 18px -8px rgba(0, 0, 0, .5); }
 .bas-rol-novo i svg { width: 22px; height: 22px; } .bas-rol-novo b { font-size: 17px; color: rgba(255, 255, 255, .92); } .bas-rol-novo::before { inset: -1.5px; background-size: 220% 100%; background-image: linear-gradient(112deg, transparent 28%, rgba(255, 255, 255, .32) 46%, rgba(255, 255, 255, .08) 54%, transparent 68%); }
 .bas-rol-info { display: grid; text-align: center; margin: 0 0 24px; } .bas-rol-n { gap: 6px; }
-.bas-rol-n { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 0; transform: translateY(var(--y, 14px)); filter: blur(4px); transition: opacity 260ms ease, transform 380ms cubic-bezier(.2, .85, .2, 1), filter 260ms ease; pointer-events: none; }
+.bas-rol-n { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 0; transform: translateY(10px); filter: blur(4px); transition: opacity 260ms ease, transform 380ms cubic-bezier(.2, .85, .2, 1), filter 260ms ease; pointer-events: none; }
 .bas-rol-n.on { opacity: 1; transform: none; filter: none; }
 .bas-rol-n small { font-size: 16px; color: var(--ink-3); } .bas-rol-n b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; } .bas-rol-n em { font-style: normal; font-size: 16px; color: var(--ink-2); }
 /* saída: a carteira recua, encolhe e desfoca; Gastos aparece por baixo */
@@ -5295,12 +5296,12 @@ html[data-vt="ccv-volta"]::view-transition-new(root) { animation: 420ms 80ms cub
 /* a tela cabe inteira: o palco cresce com a altura do aparelho e a página não rola (sem o vão vazio embaixo) */
 .bas-rol-w { --rolh: clamp(400px, calc(100dvh - 330px), 560px); }
 /* no Safari, o vidro (backdrop-filter) fora da frente é desenhado sem a perspectiva 3D até recompor: atrás ele fica sem desfoque */
-.bas-rol.anda .bas-rol-novo, .bas-rol-i:not(.frente) .bas-rol-novo { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.bas-rol-i:not(.frente) .bas-rol-novo { -webkit-backdrop-filter: none; backdrop-filter: none; }
 /* tema claro: o Adicionar é vidro branco fosco, no mesmo desenho */
 :root:not([data-theme="dark"], [data-theme="oled"]) .bas-rol-novo { background: radial-gradient(120% 70% at 15% 0%, rgba(255, 255, 255, .9), transparent 60%), linear-gradient(150deg, rgba(255, 255, 255, .75), rgba(255, 255, 255, .45) 55%, rgba(255, 255, 255, .6)), rgba(240, 243, 250, .55);
   border-color: rgba(20, 30, 60, .22);
   box-shadow: inset 0 1px 0 #fff, inset 0 -1px 0 rgba(255, 255, 255, .7), 0 1.5px 0 rgba(210, 216, 230, .9), 0 3px 0 rgba(180, 188, 206, .7), 0 4px 0 rgba(255, 255, 255, .5),
-    0 24px 38px -22px rgba(20, 30, 60, .28), 0 10px 20px -10px rgba(20, 30, 60, .2); }
+    0 calc(36px - var(--a, 0) * 24px) calc(54px - var(--a, 0) * 30px) -22px rgba(20, 30, 60, calc(.35 - var(--a, 0) * .2)), 0 10px 20px -10px rgba(20, 30, 60, .2); }
 :root:not([data-theme="dark"], [data-theme="oled"]) .bas-rol-novo i { color: var(--ink); background: rgba(20, 30, 60, .06); box-shadow: inset 0 0 0 1px rgba(20, 30, 60, .14), 0 8px 18px -10px rgba(20, 30, 60, .3); }
 :root:not([data-theme="dark"], [data-theme="oled"]) .bas-rol-novo b { color: var(--ink); }
 :root:not([data-theme="dark"], [data-theme="oled"]) .bas-rol-i:has(.bas-rol-novo) .bas-rol-f::after { background: #fff; }
