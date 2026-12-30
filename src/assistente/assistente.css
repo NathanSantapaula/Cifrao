@@ -153,7 +153,7 @@ button.iav-ref { cursor: pointer; } button.iav-ref:active { transform: scale(.96
 
 /* texto da resposta limpo: valores só em negrito na cor da marca, sem pílula (o fundo atrapalhava a leitura) */
 .ia-m.ia .ia-val, .bas-iax-log .ia-m.ia .ia-val, :root[data-theme="light"] .bas-iax-log .ia-m.ia .ia-val { display: inline; padding: 0; border-radius: 0; background: none; box-shadow: none; font-weight: 700; color: var(--accent); }
-.bas-iax-log .ia-m.ia .ia-val { color: #A9C4FF; }
+.bas-iax-log .ia-m.ia .ia-val { color: var(--bas-luz-1, #A9C4FF); }
 :root[data-theme="light"] .bas-iax-log .ia-m.ia .ia-val { color: var(--accent); }
 .iar .ia-val, .iav .ia-val { color: #fff; }
 /* relatório pronto: capa com a marca, seções com título, leitura em tópicos */

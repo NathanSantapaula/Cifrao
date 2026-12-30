@@ -756,7 +756,7 @@ const I_IA_SOM = icn('som');
 const I_IA_PART = icn('partilha');
 const iaAcsHtml = (i, nota) => `<div class="ia-acs" role="group" aria-label="Ações da resposta">${[['ia-copiar', 'Copiar a resposta', I_IA_COP], ['ia-nota', 'Avaliar a resposta', nota < 0 ? I_IA_DOWN : nota > 0 ? I_IA_UP : I_IA_NOTA], ['ia-ouvir', 'Ouvir a resposta', I_IA_SOM], ['ia-partilhar', 'Compartilhar a resposta', I_IA_PART]]
   .map(([a, l, c]) => `<button type="button" class="ia-ac${a === 'ia-nota' && nota ? ' on' : ''}" data-act="${a}" data-i="${i}" aria-label="${l}">${c}</button>`).join('')}</div>`;
-const iaMsgDe = (el) => { const g = el.closest('.ia-acs'); return g && g.previousElementSibling; }; // os ícones ficam logo depois do balão
+const iaMsgDe = (el) => { const g = el.closest('.ia-acs'); const p = g && g.previousElementSibling; return p && p.matches('.vv') ? p.previousElementSibling : p; }; // os ícones ficam logo depois do balão
 const iaTxtDe = (el) => { const p = iaMsgDe(el) && iaMsgDe(el).querySelector(':scope > p'); return p ? p.innerText.replace(/\s+\n/g, '\n').trim() : ''; };
 function iaNotaMenu(el) {
   document.querySelectorAll('.ia-nota-m').forEach((m) => m.remove()); const i = el.dataset.i;
@@ -1009,10 +1009,10 @@ function basIaTela() {
   const st = iaEstado(); const ult = st.msgs.slice().reverse().find((m) => m.de === 'eu');
   const card = (q, rot, val, ic0) => `<button class="bas-iax-c" data-act="ia-perg" data-q="${esc(q)}"><small>${esc(rot)}</small><b>${val}</b><span class="bas-iax-cr"><span class="bas-iax-ci" aria-hidden="true">${ic0}</span><span class="bas-iax-ca" aria-hidden="true">${I.chev}</span></span></button>`;
   // sem conversa: saudação e três faixas de perguntas que deslizam (alternando o sentido); com conversa, as respostas trazem o ícone do app
-  const MQ = [[['resumo', I.geral, '#3E6BFF'], ['gastos', I.despesas, '#FF7A59'], ['compra', I.cart, '#B06BFF'], ['previsao', I.up, '#2FB57A'], ['fixos', I.rendas, '#F5A623']],
-    [['aporte', I.inv, '#2FB57A'], ['carteira', I.cart, '#3E6BFF'], ['proventos', I.pro, '#F5A623'], ['patrimonio', I.up, '#B06BFF'], ['objetivos', I.check, '#FF5A8A']],
-    [['dicas', I.chat, '#B06BFF'], ['reserva', I.lock, '#3E6BFF'], ['produto', I.geral, '#2FB57A'], ['divida', I.despesas, '#FF7A59'], ['renda_extra', I.rendas, '#F5A623']]];
-  const iaInv = iaModo() === 'invest'; const chip = ([k, ic1, cor]) => { const q = E.IA_FICHAS[k] || ''; const ic0 = ic1; const w = trd(q).split(' '); return `<button class="bas-iax-ch" data-act="ia-perg" data-q="${esc(q)}" style="--c:${cor}"><span class="bas-iax-chi" aria-hidden="true">${ic0}</span><b>${esc(w.slice(0, 2).join(' '))}</b> <em>${esc(w.slice(2).join(' '))}</em></button>`; };
+  const MQ = [[['resumo', I.geral, '#3E6BFF'], ['gastos', I.despesas, '#FF7A59'], ['compra', I.cart, '#B06BFF'], ['previsao', I.up, '#2FB57A'], ['fixos', I.rendas, '#F5A623'], ['cortar', I.x, '#FF5A8A']],
+    [['simular', I.up, '#3E6BFF'], ['aporte', I.inv, '#2FB57A'], ['carteira', I.cart, '#3E6BFF'], ['proventos', I.pro, '#F5A623'], ['patrimonio', I.up, '#B06BFF'], ['objetivos', I.check, '#FF5A8A']],
+    [['dicas', I.chat, '#B06BFF'], ['dividir', I.cart, '#FF7A59'], ['juntar', I.check, '#2FB57A'], ['reserva', I.lock, '#3E6BFF'], ['produto', I.geral, '#2FB57A'], ['divida', I.despesas, '#FF7A59'], ['renda_extra', I.rendas, '#F5A623']]];
+  const iaInv = iaModo() === 'invest'; const chip = ([k, ic1, cor]) => { const q = E.IA_FICHAS[k] || VV_FICHAS[k] || ''; const ic0 = ic1; const w = trd(q).split(' '); return `<button class="bas-iax-ch" data-act="ia-perg" data-q="${esc(q)}" style="--c:${cor}"><span class="bas-iax-chi" aria-hidden="true">${ic0}</span><b>${esc(w.slice(0, 2).join(' '))}</b> <em>${esc(w.slice(2).join(' '))}</em></button>`; };
   const nome = String((S.profile && (S.profile.apelido || S.profile.nome)) || '').trim().split(/\s+/)[0];
   const ola = `<div class="bas-iax-ola"><h2>Oi${nome ? `, <span>${esc(nome)}</span>` : ''}</h2><p>Pergunte o que quiser sobre o seu dinheiro.</p></div>
     <div class="bas-iax-mq" role="group" aria-label="Sugestões de perguntas">${MQ.map((r, i) => `<div class="bas-iax-mr${i % 2 ? ' volta' : ''}"><div>${r.map(chip).join('')}${r.map(chip).join('').replace(/<button /g, '<button tabindex="-1" aria-hidden="true" ')}</div></div>`).join('')}</div>`;
@@ -1190,7 +1190,8 @@ function basCifSob(w, cx, cy) {
   if (r) setTimeout(() => h.cifrao && !h.cifrao.mao && h.cifrao.tocar(r), 200);
 }
 function basIaxLigar() {
-  const tela = document.querySelector('.bas-iax'); if (!tela || tela.dataset.cif) return; tela.dataset.cif = '1'; basCifN = iaEstado().msgs.length; basCifPend = false;
+  const tela = document.querySelector('.bas-iax'); if (!tela || tela.dataset.cif) return; tela.dataset.cif = '1'; iaRolar(); // a tela refeita (olho, histórico) também abre na última mensagem
+  basCifN = iaEstado().msgs.length; basCifPend = false;
   let parado = 0; const acorda = () => { clearTimeout(parado); parado = setTimeout(() => { basCifFaz('dormindo'); basCifFala('Zzz… me chame quando quiser'); }, 25000); }; acorda();
   basCifStI = 0; basCifStT = setTimeout(() => basCifFala(basCifDicas()[basCifStI++], true), 3500);
   // ditando pelo microfone: ele vira o balão que escuta (com a mão na orelha) e segue escutando até o ditado acabar
@@ -3059,7 +3060,7 @@ function basTelaInvest(o) {
   const quemI = famQuemTopo(null, false, 'De quem é este investimento?');
   return basForm('aporte', 'Investimento', `<div class="bas-lan-topo">
     ${quemI ? `<div class="bas-lan-quem">${quemI}</div>` : ''}
-    ${basValorG('Quanto?', 0)}
+    ${basValorG('Quanto?', +o.valor || 0)}
     <div class="bas-inv-op bas-gf-seg" role="radiogroup" aria-label="O que você quer fazer">${[['1', 'Aplicar'], ['-1', 'Resgatar']].map(([v, l]) => `<label><input type="radio" name="op" value="${v}" ${v === op ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     <input type="hidden" name="modo" value="${tem ? 'ex' : 'novo'}">
     <div class="bas-lan-c">

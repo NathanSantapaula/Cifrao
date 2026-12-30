@@ -1118,6 +1118,7 @@
      Compras e investimentos citados na pergunta (com valor, parcelas ou produto) são comparados com o orçamento, a sobra e o disponível do mês.
      Nunca recomenda ativo nem promete rentabilidade: produto citado recebe só a explicação e o encaminhamento ao assessor. */
   const IA_INTENCOES = {
+    simular: ['simular', 'simulador', 'simulacao', 'juros compostos', 'quanto junto', 'quanto vou juntar', 'quanto consigo juntar', 'quanto da para juntar', 'quanto da pra juntar', 'quanto eu junto'],
     recomendar: ['vale a pena', 'vale mais a pena', 'compensa', 'devo vender', 'qual acao', 'quais acoes', 'que acao', 'qual fundo', 'qual fii', 'melhor investimento', 'melhor acao', 'qual o melhor', 'qual a melhor',
       'vai subir', 'vai cair', 'vai valorizar', 'rentabilidade', 'quanto rende', 'qual rende mais', 'rende mais', 'me recomenda', 'me indica', 'indica um', 'dica de acao', 'onde investir meu dinheiro', 'onde aplicar', 'o que comprar na bolsa', 'e seguro', 'garantido', 'devo investir em'],
     investir: ['vou investir', 'quero investir', 'pensando em investir', 'comecar a investir', 'comecar investir', 'investir em', 'aplicar em', 'colocar dinheiro em', 'por dinheiro em', 'investimento em',
@@ -1161,7 +1162,7 @@
     acoes: ['acao', 'acoes', 'bolsa'], previdencia: ['previdencia', 'pgbl', 'vgbl'], cripto: ['bitcoin', 'cripto', 'ethereum'], fundos: ['fundo de investimento', 'fundos de investimento', 'multimercado'],
     exterior: ['dolar', 'exterior', 'etf', 'etfs', 'bdr', 'bdrs', 'stocks'] };
   // perguntas prontas das fichas (cada uma é reconhecida como a sua intenção, testado)
-  const IA_FICHAS = { resumo: 'Como estou neste mês?', orcamento: 'Quanto ainda posso gastar?', posso_gastar: 'Quanto posso gastar hoje?', compra: 'Posso comprar algo de R$ 2.000?', investir: 'Quero começar a investir', aporte: 'Quanto posso investir?',
+  const IA_FICHAS = { resumo: 'Como estou neste mês?', orcamento: 'Quanto ainda posso gastar?', posso_gastar: 'Quanto posso gastar hoje?', compra: 'Posso comprar algo de R$ 2.000?', investir: 'Quero começar a investir', aporte: 'Quanto posso investir?', simular: 'E se eu guardar R$ 500 por mês?',
     previsao: 'Vou fechar o mês no azul?', gastos: 'Onde mais gastei?', fixos: 'Quanto são meus gastos fixos?', renda: 'Quanto entrou?', sobra: 'Quanto sobrou?', mes_passado: 'Como foi o mês passado?', ano: 'E no ano todo?',
     meta: 'Bati a meta de aporte?', carteira: 'Onde aportar na carteira?', proventos: 'Quanto recebi de proventos?', patrimonio: 'Qual o meu patrimônio?', objetivos: 'E os meus objetivos?',
     reserva: 'Qual a reserva de emergência ideal?', guardar: 'Quanto devo guardar por mês?', produto: 'O que é CDB?', perfil: 'Qual é o meu perfil?', divida: 'Como sair das dívidas?', renda_extra: 'Como ter uma renda extra?',
@@ -1177,7 +1178,57 @@
   }
   // "posso gastar 300 hoje?", "dá pra pagar 150 no jantar?": gasto com valor é compra (responde se cabe), não o orçamento do mês
   const IA_GASTO = /^(?!.*\bquanto\b).*(\b(posso|podemos|da (pra|para)|consigo|vale a pena|compensa|devo)\b.*\b(gastar|pagar|sair|jantar|pedir|dar|torrar)\b|\b(cabe|cabem)\b)/;
+  /* "se eu guardar 500 por mês por 5 anos": o que a pergunta já diz para o simulador da conversa, { mensal, inicial, meses } (null no que ela não disse),
+     ou null se não é uma suposição de guardar ou investir. Prazo e percentual saem do texto antes de ler o valor ("5 anos" não é R$ 5). */
+  const IA_NUMS = { um: 1, uma: 1, dois: 2, duas: 2, tres: 3, quatro: 4, cinco: 5, seis: 6, sete: 7, oito: 8, nove: 9, dez: 10, quinze: 15, vinte: 20, trinta: 30 };
+  function iaSimula(texto) {
+    const t = norm(texto); const D = '(\\d+(?:,\\d+)?|' + Object.keys(IA_NUMS).join('|') + ')'; const num = (x) => IA_NUMS[x] || +String(x).replace(',', '.');
+    if (!/\b(guard|invest|poup|junt|aport|aplic|coloc|separ|deposit|acumul)[a-z]*/.test(t) || iaProduto(t) || /\b(guardei|investi|poupei|juntei|aportei|apliquei|receber|proventos?|dividendos?)\b/.test(t)) return null;
+    const a = new RegExp('\\b' + D + '\\s*anos?\\b').exec(t), b = new RegExp('\\b' + D + '\\s*meses\\b').exec(t);
+    const meses = Math.min(360, Math.round((a ? num(a[1]) * 12 : 0) + (b ? num(b[1]) : 0))) || null;
+    const s = t.replace(new RegExp('\\b' + D + '\\s*(anos?|meses|dias?)\\b', 'g'), ' ').replace(/\d+(?:,\d+)?\s*%/g, ' ');
+    const pm = /(?:r\$\s*)?\d[\d.]*(?:,\d{1,2})?\s*(?:mil\b|k\b)?\s*(?:reais)?\s*(?:por|ao|a cada|cada|todo|todos os)\s+mes(?:es)?\b/.exec(s);
+    const cada = /\b(por|ao|cada|todo|todos os)\s+mes(es)?\b|\bmensa/.test(s); let mensal = pm ? iaValor(pm[0]) : null; let inicial = iaValor(pm ? s.replace(pm[0], ' ') : s);
+    const supoe = /\b(se eu|se a gente|e se|quanto (eu )?(vou|teria|terei|vai|fica|da|consigo|junto|acumulo))\b|\b(guard|invest|poup|junt|aport|aplic)ando\b/.test(t);
+    if (!mensal && inicial && (cada || /\b(guard|poup|junt|separ)/.test(t))) { mensal = inicial; inicial = null; } // "se eu guardar 500": é por mês; "se eu investir 10 mil" é de uma vez
+    return (supoe && (mensal || inicial || meses)) || pm ? { mensal, inicial, meses } : null;
+  }
+  /* perguntas que ganham uma resposta viva na conversa e que as palavras-chave não pegam (viva.js): dividir uma conta, cortar uma parte de uma categoria,
+     quanto foi para uma categoria ou uma loja, em quanto tempo se junta um valor. areas e lojas: os nomes que a pessoa usa. Devolve { tipo, ... } ou null */
+  const IA_AREA_SIN = [[/\b(comida|restaurante|ifood|delivery|lanche|mercado|supermercado|padaria)\b/, /aliment|comida|mercado/], [/\b(uber|99|gasolina|combustivel|onibus|metro|estacionamento)\b/, /transp|carro/], [/\b(aluguel|condominio|casa)\b/, /morad|casa|aluguel/],
+    [/\b(farmacia|remedio|medico|academia|dentista)\b/, /saude/], [/\b(cinema|bar|festa|show|passeio|streaming)\b/, /lazer/], [/\b(luz|agua|internet|celular|energia)\b/, /conta/], [/\b(curso|escola|faculdade|livro)\b/, /educa/], [/\b(roupa|loja|shopping)\b/, /compra/]];
+  function iaViva(texto, areas, lojas) {
+    const t = iaLimpo(texto), n = norm(texto); const v = iaValor(n.replace(/\d+(?:,\d+)?\s*(%|por cento)/g, ' ').replace(/\b(mais\s+)?\d{1,2}\s*(pessoas?|amigos?|gente)\b/g, ' ').replace(/\b(entre|em|por|com|para)\s+(mais\s+)?\d{1,2}\b(?!\s*(mil|k|reais|[.,]\d))/g, ' '));
+    if (/\b(divid|rach|repart|rate)[a-z]*/.test(t) && v && !/\d+\s*(x|vezes|parcelas)\b/.test(n)) {
+      const D = '(\\d{1,2}|' + Object.keys(IA_NUMS).join('|') + ')', num = (x) => IA_NUMS[x] || +x; const a = new RegExp('\\b(?:entre|por|para|em)\\s+' + D + '\\b(?!\\s*(?:mil|k|reais|%|por cento))').exec(n), b = new RegExp('\\bcom\\s+(?:mais\\s+)?' + D + '\\b(?!\\s*(?:%|por cento))').exec(n), c = new RegExp('\\b' + D + '\\s*(?:pessoas|amigos)\\b').exec(n);
+      const q = a ? num(a[1]) : b ? num(b[1]) + 1 : c ? num(c[1]) + (/amigos/.test(c[0]) ? 1 : 0) : 2; return { tipo: 'dividir', valor: v, n: Math.max(2, Math.min(12, q)), taxa: /\b(10 ?%|dez por cento|10 por cento|gorjeta|servico)/.test(n) };
+    }
+    const acha = (l) => (l || []).filter((x) => x && norm(x).length > 2 && t.includes(' ' + iaLimpo(x).trim() + ' ')).sort((x, y) => y.length - x.length)[0];
+    const loja = acha(lojas), sin = IA_AREA_SIN.find(([re]) => re.test(t)); const area = acha(areas) || (sin && (areas || []).find((x) => sin[1].test(norm(x)))) || null;
+    if (/\b(cort|reduz|diminu)[a-z]*\b|\b(gastar|gasto|gastando|gastasse) (menos|\d+ ?(%|por cento) menos)|\beconomiz[a-z]+\b.*\b(cort|menos)/.test(n)) { const p = /(\d{1,3})\s*(%|por cento)/.exec(n); return { tipo: 'cortar', area, pct: p ? Math.max(5, Math.min(50, Math.round(+p[1] / 5) * 5)) : 10 }; }
+    if (/\bquant[oa]s?\b|\b(gastos?|despesas?) (com|em|de|do|da|no|na)\b|\bpor que\b.*\bgasto/.test(n) && /\b(gast|despesa|pag(o|uei|amos)|foi|vai|custa)/.test(n) && !/\b(posso|devo|limite|orcamento|sobr|investi|guard)/.test(n)) { if (loja && !(areas || []).includes(loja)) return { tipo: 'gasto_em', loja }; if (area) return { tipo: 'gasto_em', area }; }
+    if (/\b(quando|quanto tempo|em quantos?)\b/.test(n) && /\b(junt|cheg|alcanc|acumul|guard|ter)[a-z]*\b/.test(n) && v >= 1000) return { tipo: 'juntar', valor: v };
+    return null;
+  }
+  // de onde o simulador da conversa parte, por pergunta: { ap (por mês), ini, meses (pedidos ou null), alvo ({ id, nome, valor, saldo }: o sonho ou a reserva) }; null = a resposta não leva simulador
+  const iaSonhoDaVez = (it) => it.find((x) => x.status === 'atrasado' || x.status === 'fora') || it.find((x) => x.status !== 'concluido') || it[0];
+  function simulaDe(id, d) {
+    if (!['simular', 'aporte', 'investir', 'guardar', 'reserva', 'objetivos'].includes(id)) return null;
+    const C = d.C, m = d.mes, D = d.disp || {}, t = iaSimula(d.texto || '') || {}, chao = (v) => Math.floor(v / 50) * 50;
+    const it = ((d.obj && d.obj.itens) || []).filter((g) => +g.valor > 0 && g.status !== 'concluido'); const alvoDe = (g) => ({ id: g.id, nome: g.nome || '', valor: +g.valor, saldo: +g.saldo || 0 });
+    const livre = chao(+D.disponivel || 0) || chao((C && C.metaAporteMes && +C.metaAporteMes[m]) || 0) || 500; const x = norm(d.texto || '');
+    if (id === 'objetivos') { const g = it.length ? iaSonhoDaVez(it) : null; if (!g) return null; return { ap: Math.ceil(Math.max(+g.aporte || 0, +g.necessario || 0) / 50) * 50 || 500, ini: +g.saldo || 0, meses: null, alvo: alvoDe(g) }; }
+    const ap = t.mensal != null ? t.mensal : t.inicial ? 0 : livre;
+    if (id === 'reserva') { const n = Math.max(1, Math.min(12, d.meses || m + 1)), media = C ? sum(C.despesas.slice(0, n)) / n : 0; return media > 0 ? { ap, ini: 0, meses: null, alvo: { id: null, nome: 'Reserva', valor: r2(media * 6), saldo: 0 } } : null; }
+    // o sonho citado na pergunta ou o que chega primeiro com esse valor
+    const quando = (g) => { const k = mesesAteMeta(+g.saldo || 0, ap, 10, +g.valor, 1200); return k == null ? 1e9 : k; };
+    const g = it.find((y) => y.nome && x.includes(norm(y.nome))) || it.slice().sort((p, q) => quando(p) - quando(q))[0];
+    return { ap, ini: t.inicial || 0, meses: t.meses || null, alvo: g ? alvoDe(g) : null };
+  }
+  // quantos anos o gráfico mostra: o menor que cabe o prazo pedido e o sonho
+  const simulaAnos = (...meses) => [5, 10, 20].find((a) => meses.every((m) => m == null || m <= a * 12)) || 30;
   const iaIntencao = (texto) => {
+    if (iaSimula(texto)) return 'simular';
     const id = iaMelhor(IA_INTENCOES, texto) || 'nao_entendi';
     return ['orcamento', 'posso_gastar', 'gastos', 'sobra', 'previsao', 'recomendar', 'nao_entendi'].includes(id) && !iaProduto(texto) && IA_GASTO.test(iaLimpo(texto)) && iaValor(texto) ? 'compra' : id;
   };
@@ -1227,6 +1278,7 @@
       case 'perfil': return r(d.perfil ? 'ia_perfil' : 'ia_perfil_sem', { perfil: d.perfil || '' }, d.perfil ? assessor : null, ['investir', 'reserva']);
       case 'importar': return r('ia_importar', {}, { rotulo: 'Importar extrato', acao: 'ingest' }, ['gastos', 'orcamento']);
       case 'avisos': return r(d.avisos > 0 ? 'ia_avisos' : 'ia_avisos_zero', { n: d.avisos }, d.avisos > 0 ? { rotulo: 'Ver todos os avisos', acao: 'avisos' } : null, ['resumo', 'orcamento']);
+      case 'simular': { const s = simulaDe(id, d); return r(s.ap ? 'ia_simula' : 'ia_simula_ini', { valor: s.ap || s.ini }, null, ['aporte', 'objetivos', 'reserva']); }
       case 'nao_entendi': return r('ia_nao_entendi', {}, null, ['resumo', 'compra', 'investir', 'objetivos']);
     }
     if (vazio && id !== 'objetivos' && id !== 'reserva') return r('ia_sem_dados', {}, { rotulo: 'Importar extrato', acao: 'ingest' }, ['importar', 'ajuda', 'objetivos']);
@@ -1323,7 +1375,7 @@
       case 'objetivos': {
         const it = (d.obj && d.obj.itens) || []; const cta = { rotulo: 'Meus objetivos', acao: 'objetivos' };
         if (!it.length) return r('ia_obj_vazio', {}, cta, ['aporte', 'reserva']);
-        const g = it.find((x) => x.status === 'atrasado' || x.status === 'fora') || it.find((x) => x.status !== 'concluido') || it[0];
+        const g = iaSonhoDaVez(it);
         const v = { nome: g.nome || 'Seu objetivo', pct: g.progresso || 0, falta: g.falta || 0, extra: g.extra || 0, n: it.length, quando: g.previsto ? MES_LONGO[g.previsto.mes] + ' de ' + g.previsto.ano : '' };
         const ch = g.status === 'concluido' ? 'ia_obj_ok' : g.status === 'no-prazo' ? 'ia_obj_prazo' : g.status === 'atrasado' && g.extra > 0 ? 'ia_obj_atraso' : v.quando ? 'ia_obj_quando' : 'ia_obj_geral';
         return r(ch, v, cta, ['aporte', 'reserva']);
@@ -1742,7 +1794,7 @@
   const api = { sugestoesPedido, PEDIDO, lerPedido, pedidos, comissaoParceiro, aparelhoDe, converteMoeda, pluggyNaMoeda, alinhaMoeda, trocaMoeda, metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
-    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
+    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, simulaDe, simulaAnos, iaParcelas, iaResponder,
     previsaoMes, livreHoje, detectarRecorrentes, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
