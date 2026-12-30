@@ -2404,6 +2404,7 @@ function basTransicao(dir, fn) {
   // e o redesenho da tela de baixo espera a tela final assentar (ela cobre tudo; redesenhar no meio do voo trava o celular)
   if (window.basEnvio) { requestAnimationFrame(() => { if (!document.querySelector('.bas-fe.voando')) { fn(); return; }
     let feito = false; const vai = () => { if (feito) return; feito = true; window.basRenderPend = null; fn(); }; window.basRenderPend = vai; setTimeout(vai, document.querySelector('.bas-fe.com-onda') ? 9000 : 1300); }); return; }
+  if (VGM.troca(dir, fn)) return; // abrir e fechar o assistente: o Cifrão atravessa a tela (viagem.js)
   const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
   // abrir Seus cartões ou um cartão por View Transitions derruba a página no Safari: a entrada delas é desenhada aqui (ccrEntra, em cartoes.js)
   const topo = basPilha()[basPilha().length - 1];
@@ -4181,7 +4182,7 @@ function basAcao(act, ds, el) {
     case 'bas-arco': basArco(el); return true;
     case 'bas-ccv': basCcVer(); return true;
     case 'bas-ult-todos': basUltPop(); return true;
-    case 'bas-ia-fab': { if (Date.now() - (S.basCifEm || 0) < 800) return true; const fora = document.querySelector('.bas-cif-solto') && S.basCifVolta; S.basCifPasseio = false; basAbrir('ia');
+    case 'bas-ia-fab': { if (Date.now() - (S.basCifEm || 0) < 800) return true; S.basCifPasseio = false; basAbrir('ia'); const fora = document.querySelector('.bas-cif-solto') && S.basCifVolta; /* só sem a viagem (reduzir movimento) */
       // o Cifrão que estava passeando voa até o selo do assistente e só então aparece lá dentro
       if (fora) { const pousa = (n) => { const o = document.querySelector('.bas-iax-orb'); if (!o && n < 20) { setTimeout(() => pousa(n + 1), 40); return; } if (o) o.classList.add('espera'); S.basCifVolta(o && o.querySelector('.cifrao')); }; setTimeout(() => pousa(0), 80); }
       return true; }

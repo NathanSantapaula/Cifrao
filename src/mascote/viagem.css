@@ -1,0 +1,12 @@
+/* a viagem do Cifrão entre as telas (viagem.js) */
+.vgm { position: fixed; inset: 0; z-index: 140; pointer-events: none; }
+.vgm-c { position: absolute; left: 0; top: 0; will-change: transform; } .vgm .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+/* a tela que sai: os elementos de verdade, parados, por meio segundo. O topo que respira segue de onde estava (--vt) */
+.vgm-f { position: fixed; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; background: var(--bg); } .vgm-f:has(.bas-iax) { background: none; }
+.vgm-f :not(.bas-vivo, .bas-vivo *) { animation: none !important; transition: none !important; }
+/* a barra cai junto quando o assistente abre, em vez de sumir */
+body.vgm-barra.vgm-barra.vgm-barra[data-ui="basico"][data-screen="app"] .tabbar { display: block !important; pointer-events: none; } body.vgm-barra.vgm-barra.bas-nav-mini[data-ui="basico"][data-screen="app"] .tabbar { display: flex !important; } body.vgm-barra.vgm-barra.vgm-barra .tabbar .bas-ia-fab { display: grid !important; }
+/* a bolinha fica vazia e a gota do assistente espera por ele: enche quando ele pousa */
+.bas-ia-fab:is(.vgm-espera, .vgm-foi) .bas-fab-vg::before { opacity: 0; } .bas-ia-fab:is(.vgm-espera, .vgm-foi) .bas-fab-vg::after { opacity: 1; } .bas-ia-fab.vgm-foi .cifrao { opacity: 0; transition: none; }
+.bas-iax-orb::after { transition: scale .5s cubic-bezier(.3, 1.7, .45, 1); } .bas-iax-orb.vgm-espera::after { scale: 0; }
+.bas-iax.vgm-in :is(.bas-iax-h, .bas-iax-topo, .bas-iax-log, .bas-iax-cs, .bas-iax-fi, .bas-iax-f) { animation: none; }
