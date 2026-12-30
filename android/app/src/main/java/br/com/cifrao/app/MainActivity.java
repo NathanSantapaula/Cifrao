@@ -82,7 +82,7 @@ public class MainActivity extends BridgeActivity {
 
     // a marca atrás da câmera: o print não mostra o furo, então o que está desenhado bem atrás dele só aparece no print.
     // Cada celular diz a forma exata do seu (Android 12+): furo redondo leva o Cifrão, no tamanho e no lugar dele; recorte largo leva também o nome. Sem furo, nada
-    private android.widget.LinearLayout marca;
+    private android.widget.ImageView marca;
     private void marcaNoPrint() {
         if (Build.VERSION.SDK_INT < 31) return;
         ViewGroup d = (ViewGroup) getWindow().getDecorView(); android.view.WindowInsets in = d.getRootWindowInsets(); android.view.DisplayCutout c = in == null ? null : in.getDisplayCutout();
@@ -90,15 +90,15 @@ public class MainActivity extends BridgeActivity {
         android.graphics.Path furo = c == null ? null : c.getCutoutPath(); if (furo == null) return;
         android.graphics.RectF r = new android.graphics.RectF(); furo.computeBounds(r, true); float dp = getResources().getDisplayMetrics().density;
         if (r.top > 60 * dp || r.height() < 14 * dp || r.width() > 0.7f * d.getWidth()) return; // recorte em outro canto da tela, ou uma forma que não é a da câmera
-        boolean larga = r.width() > 2.6f * r.height(); float a = r.height() * (larga ? 0.62f : 0.72f), l = larga ? Math.min(r.width() * 0.62f, a * 3.7f) : Math.min(r.width() * 0.72f, a); if (!larga) a = l; float cy = r.centerY();
-        if (!larga && r.top < 2 * dp) { a = l = r.width() * 0.5f; cy = r.bottom - r.width() / 2; } // gota, ou aparelho que conta a faixa inteira até a borda: a câmera é a parte de baixo
-        marca = new android.widget.LinearLayout(this); marca.setGravity(android.view.Gravity.CENTER); marca.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
-        android.graphics.drawable.GradientDrawable f = new android.graphics.drawable.GradientDrawable(); f.setColor(0xFFFFFFFF); f.setCornerRadius(a); marca.setBackground(f);
-        float h = a * (larga ? 0.78f : 0.7f); marca.addView(peca(larga ? R.drawable.marca_print_nome : R.drawable.marca_print), new android.widget.LinearLayout.LayoutParams(Math.round(h * 3.048f * (larga ? 1 : 0.2481f)), Math.round(h)));
-        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Math.round(l), Math.round(a), android.view.Gravity.TOP | android.view.Gravity.LEFT); p.leftMargin = Math.round(r.centerX() - l / 2); p.topMargin = Math.round(larga ? r.top + (r.height() - a) * 0.4f : cy - a / 2);
+        boolean larga = r.width() > 2.6f * r.height(), borda = r.top < 2 * dp, recorte = larga && borda; float l, a, y; int desenho;
+        if (recorte) { l = r.width() * 0.62f; a = Math.min(r.height() * 0.8f, l / 3.6f); y = 0; desenho = R.drawable.marca_print_recorte; } // colado na borda; muitos afinam para baixo, daí a folga dos lados
+        else if (larga) { l = r.width() - 0.1f * r.height(); a = r.height() * 0.9f; y = r.centerY() - a / 2; desenho = l > 3 * a ? R.drawable.marca_print_ilha : R.drawable.marca_print_ilhacurta; } // duas câmeras: a pílula inteira
+        else { a = l = borda ? r.width() * 0.5f : Math.min(r.width(), r.height()) * 0.72f; y = (borda ? r.bottom - r.width() / 2 : r.centerY()) - a / 2; desenho = R.drawable.marca_print_rosto; } // furo; na borda é gota, ou aparelho que conta a faixa inteira: a câmera é a parte de baixo
+        marca = new android.widget.ImageView(this); marca.setImageResource(desenho); marca.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP); marca.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        final int raio = Math.round(a * (recorte ? 0.62f : 0.5f)), sobe = recorte ? 2 * raio : 0; marca.setClipToOutline(true); marca.setOutlineProvider(new android.view.ViewOutlineProvider() { @Override public void getOutline(View v, android.graphics.Outline o) { o.setRoundRect(0, -sobe, v.getWidth(), v.getHeight(), raio); } });
+        FrameLayout.LayoutParams p = new FrameLayout.LayoutParams(Math.round(l), Math.round(a), android.view.Gravity.TOP | android.view.Gravity.LEFT); p.leftMargin = Math.round(r.centerX() - l / 2); p.topMargin = Math.round(y);
         d.addView(marca, p);
     }
-    private View peca(int desenho) { android.widget.ImageView v = new android.widget.ImageView(this); v.setImageResource(desenho); return v; }
 
     // barras do sistema na cor do topo e do fim da tela do app (o Android 15+ desenha a faixa com o fundo da janela)
     void barras(int topo, int baixo) {

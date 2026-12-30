@@ -4136,7 +4136,3 @@ html[data-grande] .pp-li, html[data-grande] .bas-cf-li { min-height: 78px; } htm
 }
 @keyframes so-pe { 0%, 18% { transform: rotate(-90deg); } 55%, 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .so-pe i { animation: none; } }
-/* a marca escondida atrás da câmera do iPhone, que só aparece nos prints (marca-print.js) */
-#marca-print { position: fixed; z-index: 2147483647; left: 50%; translate: -50% 0; display: flex; align-items: center; justify-content: center; border-radius: 999px; background: #fff; color: #0a0d1c; pointer-events: none; contain: strict; }
-#marca-print > svg { height: 78%; width: auto; }
-@media print { #marca-print { display: none; } }

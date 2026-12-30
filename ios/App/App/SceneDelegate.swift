@@ -106,8 +106,31 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
     private let capa = UIVisualEffectView(effect: UIBlurEffect(style: .systemMaterial))
 
     // a marca atrás da câmera: o print não mostra a ilha nem o recorte, então o que está desenhado bem atrás deles só aparece no print.
-    // As medidas são as de marcaPrintLugar (src/comum/marca-print.js, testadas em tests/print.test.js); sem câmera na tela ou com zoom, não aparece
-    private let marca = UIImageView(image: UIImage(named: "MarcaPrint"))
+    // Um desenho por forma (scripts/marca-print.js), no lugar exato da câmera de cada modelo. Ilhas: medidas pela Apple, lidas nos simuladores (UIScreen._exclusionArea);
+    // recortes: a menor largura e altura conhecidas do vidro. Modelo fora da lista (ou zoom da tela ligado) fica sem marca, para ela nunca vazar.
+    // Conferido em tests/print.test.js. Colunas: modelos, largura da tela, câmera (de cima, largura, altura) e o desenho
+    private static let cameras: [(String, CGFloat, CGFloat, CGFloat, CGFloat, String)] = [
+        ("15,2 15,4 16,1 17,3", 393, 11.333, 125, 36.667, "Ilha"),
+        ("15,3 15,5 16,2 17,4", 430, 11.333, 125, 36.667, "Ilha"),
+        ("17,1 18,1 18,3", 402, 14, 125, 36.667, "Ilha"),
+        ("17,2 18,2", 440, 14, 125, 36.667, "Ilha"),
+        ("18,4", 420, 20, 125, 36.667, "Ilha"),
+        ("19,2", 402, 14, 94.667, 36.667, "IlhaCurta"),
+        ("19,3", 440, 14, 94.667, 36.667, "IlhaCurta"),
+        ("14,2 14,5 14,7 17,5 18,5", 390, 0, 160, 32, "Recorte"),
+        ("14,3 14,8", 428, 0, 160, 32, "Recorte"),
+        ("14,4", 375, 0, 160, 32, "Recorte"),
+        ("10,3 10,6 11,2 12,3 13,1", 375, 0, 209, 30, "RecorteLargo"),
+        ("11,4 11,6 11,8 12,1 12,5", 414, 0, 209, 30, "RecorteLargo"),
+        ("13,2 13,3", 390, 0, 210, 32, "RecorteLargo"),
+        ("13,4", 428, 0, 210, 32, "RecorteLargo"),
+    ]
+    private static let camera: (String, CGFloat, CGFloat, CGFloat, CGFloat, String)? = {
+        var s = utsname(); uname(&s)
+        let nome = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? withUnsafeBytes(of: &s.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
+        return cameras.first { $0.0.split(separator: " ").contains { nome == "iPhone\($0)" } }
+    }()
+    private let marca = UIImageView()
 
     override func viewSafeAreaInsetsDidChange() {
         super.viewSafeAreaInsetsDidChange()
@@ -115,21 +138,15 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
     }
 
     private func marcaNoPrint() {
-        let alto = view.safeAreaInsets.top, larg = view.bounds.width
-        var q: CGRect?
-        if UIDevice.current.userInterfaceIdiom == .phone && view.bounds.height > larg {
-            if alto >= 55 && alto <= 72 && larg >= 390 && larg <= 460 { q = CGRect(x: larg / 2 - 55, y: alto - 44.5, width: 110, height: 30) } // ilha
-            else if alto >= 44 && alto <= 50 && [360, 375, 390, 414, 428].contains(larg) { q = CGRect(x: larg / 2 - 49, y: 4, width: 98, height: 20) } // recorte
-        }
-        guard let q = q else { marca.removeFromSuperview(); return }
+        guard let (_, tela, y, l, a, desenho) = NativoViewController.camera, view.bounds.width == tela, view.bounds.height > tela else { marca.removeFromSuperview(); return }
         if marca.superview == nil {
-            marca.backgroundColor = .white; marca.contentMode = .center; marca.isUserInteractionEnabled = false; marca.isAccessibilityElement = false
+            marca.image = UIImage(named: "Marca" + desenho); marca.contentMode = .scaleAspectFill; marca.clipsToBounds = true; marca.isUserInteractionEnabled = false; marca.isAccessibilityElement = false
             marca.layer.zPosition = 1000; view.addSubview(marca)
         }
-        marca.frame = q; marca.layer.cornerRadius = q.height / 2
-        let h = q.height * 0.78; marca.image = UIImage(named: "MarcaPrint").map { im in
-            let t = CGSize(width: h * im.size.width / im.size.height, height: h)
-            return UIGraphicsImageRenderer(size: t).image { _ in im.draw(in: CGRect(origin: .zero, size: t)) }
+        if y > 0 { // ilha: a mesma cápsula, 2 pixels para dentro em toda a volta
+            marca.frame = CGRect(x: (tela - l) / 2, y: y, width: l, height: a).insetBy(dx: 2 / 3, dy: 2 / 3); marca.layer.cornerRadius = marca.frame.height / 2
+        } else { // recorte: colado na borda, só com os cantos de baixo redondos
+            marca.frame = CGRect(x: (tela - l) / 2 + 5, y: 0, width: l - 10, height: a - 3); marca.layer.cornerRadius = 18; marca.layer.maskedCorners = [.layerMinXMaxYCorner, .layerMaxXMaxYCorner]
         }
     }
 
