@@ -91,11 +91,8 @@ html[data-vt="cc"]::view-transition-new(root) { animation: 360ms 120ms cubic-bez
 .bas-ct2-bar.arrasta { cursor: grabbing; }
 .bas-ct2-c { position: absolute; inset: 0; border-radius: var(--rv); will-change: transform; transform: translate(calc(min(var(--j), 2) * 11px), calc(min(var(--j), 2) * -13px)) rotate(-3deg) scale(calc(1 - min(var(--j), 2) * .04)); }
 .bas-ct2-c > .bas-cr { width: 100%; height: 100%; }
-/* a sombra de quem está atrás e a luz que corre no da frente enquanto ele anda */
-.bas-ct2-c::before, .bas-ct2-c::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; }
-.bas-ct2-c::before { background: #000; opacity: calc(var(--o, 0) * .14); }
-.bas-ct2-c::after { background: linear-gradient(100deg, transparent 34%, rgba(255, 255, 255, .3) 49%, rgba(255, 255, 255, .06) 55%, transparent 66%) calc(50% - var(--l, 0) * 60%) 0 / 280% 100% no-repeat; opacity: min(1, max(var(--l, 0), calc(var(--l, 0) * -1)) * 2.4); mix-blend-mode: plus-lighter; }
+/* a sombra de quem está atrás */
+.bas-ct2-c::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; background: #000; opacity: calc(var(--o, 0) * .14); transition: opacity 300ms ease; }
 .bas-ct2-prox { position: absolute; inset: 0; z-index: 30; padding: 0; border: 0; border-radius: var(--rv); background: none; opacity: 0; pointer-events: none; } .bas-ct2-prox:focus-visible { opacity: 1; outline: 3px solid var(--accent); outline-offset: 6px; }
-.bas-ct2-lado, .bas-ct2-folha { transition: opacity 160ms ease; } .bas-ct2.troca .bas-ct2-lado { pointer-events: none; } .bas-ct2.troca + .bas-ct2-folha { opacity: 0; pointer-events: none; }
-/* o topo de Gastos que fica para trás enquanto os cartões sobem do bolso */
+/* o topo e a folha de Gastos, que saem enquanto os cartões se abrem */
 .ccr-fica { position: fixed; z-index: 0; margin: 0 !important; pointer-events: none; }

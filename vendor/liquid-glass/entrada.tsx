@@ -193,13 +193,16 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   }
   // A tela mudou ou parou de rolar: cada vidro tira UMA cópia nova do que tem atrás, só depois de tudo parar.
   // Durante a animação ele fica com a cópia que tem: refazer a cada mudança travava o celular.
+  // calmaVidro (core da tela): até quando há um gesto ou uma entrada em curso. Copiar a página nessa hora fazia o cartão engasgar
+  const falta = () => Math.max(0, ((window as any).calmaVidro || 0) - performance.now())
   let quieto = 0
   const assentar = () => {
     clearTimeout(quieto)
     quieto = window.setTimeout(() => {
+      if (falta()) return assentar()
       for (const host of ligados.keys()) host.dispatchEvent(new Event('glass-measure'))
       reavivar()
-    }, 350)
+    }, 350 + falta())
   }
   let pendente = false, volta = 0
   // só o que o app muda: o <canvas> que o próprio vidro põe ou tira não conta (senão um religa o outro sem fim)
@@ -207,7 +210,8 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   const pedir = () => {
     if (pendente) return
     pendente = true
-    requestAnimationFrame(() => { pendente = false; passar() })
+    const vai = () => requestAnimationFrame(() => { if (falta()) return void setTimeout(vai, falta()); pendente = false; passar() })
+    vai()
   }
   new MutationObserver((ms) => {
     if (ms.every((m) => [...m.addedNodes, ...m.removedNodes].every(nosso))) return

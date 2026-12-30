@@ -44,6 +44,7 @@ function ccrPede(q, st, tipo) {
   if (CCR.fila.some((x) => x.q === q)) return; CCR.fila[tipo === 'm' ? 'push' : 'splice'](...(tipo === 'm' ? [{ q, st, tipo }] : [Math.min(1, CCR.fila.length), 0, { q, st, tipo }])); // o cartão grande passa na frente das miniaturas
   if (CCR.roda) return; CCR.roda = true;
   const passo = async () => {
+    if (performance.now() < (window.calmaVidro || 0)) { setTimeout(passo, 120); return; } // há um gesto ou uma entrada em curso: a pintura espera
     const it = CCR.fila[0]; if (!it) { CCR.roda = false; return; }
     try { const g = window.caches ? await caches.open(CCR_GUARDA).catch(() => null) : null, end = `/ccr/${encodeURIComponent(it.q)}`, ja = g && await g.match(end); let b = ja && await ja.blob();
       if (!b) { const cv = await ccrPinta(it.st, it.tipo === 'm' ? 300 : 880, await ccrLogo(it.st.k)); b = await new Promise((r) => cv.toBlob(r, it.st.mt === 'cristal' ? 'image/png' : 'image/jpeg', .93)); if (g && b && it.tipo !== 'm') g.put(end, new Response(b)).catch(() => {}); }
@@ -195,70 +196,79 @@ function ccrBaralho(id) {
   const f = L.slice().reverse().map(basCartaoFace).reverse(); // o último pedido é pintado primeiro: o da frente fica por último
   return `<div class="bas-ct2-bar" data-id="${esc(id)}">${L.map((k, j) => `<span class="bas-ct2-c${j ? '' : ' on'}" data-k="${esc(k)}" style="--j:${j};--o:${Math.min(j, 2)};z-index:${20 - j}">${f[j]}</span>`).join('')}${L.length > 1 ? `<button type="button" class="bas-ct2-prox" aria-label="Próximo cartão: ${esc(instDe(L[1])[1])}"></button>` : ''}</div>`;
 }
-/* O gesto: cada cartão tem mola própria. O da frente segue o dedo, inclina conforme onde foi pego e, jogado para um lado ou para o outro,
-   sai, passa para trás e entra no fim da pilha, enquanto os de trás avançam. Parado, ele dá um puxãozinho para mostrar que se move. */
+/* O gesto. Nada aqui escreve estilo a cada quadro: cada escrita refaz o estilo da página inteira e o arraste ficava pesado no iPhone. O dedo só anda o relógio
+   de animações paradas (currentTime), e o que acontece ao soltar são animações do próprio navegador, que seguem lisas mesmo com a tela ocupada. */
+const ccrCalma = (ms) => { window.calmaVidro = Math.max(window.calmaVidro || 0, performance.now() + ms); }; // o vidro dos botões e a pintura dos cartões esperam o movimento acabar
+const CCR_SOLTA = 'cubic-bezier(.22, 1.12, .36, 1)', CCR_CALMA = 'cubic-bezier(.32, .72, 0, 1)', CCR_ENTRA = 'cubic-bezier(.42, 0, .14, 1)'; // assentar com um nada de mola; a curva das folhas do iPhone; e a das entradas, que começa devagar
 function basCtLigar() {
   const b = document.querySelector('.bas-ct2-bar'); if (!b || b.dataset.lig) return; b.dataset.lig = '1';
-  const W = b.offsetWidth || 258, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, C = [...b.querySelectorAll('.bas-ct2-c')].map((e, i) => ({ e, k: e.dataset.k, s: Math.min(i, 2), x: 0, v: 0, g: 1, ida: 0 })), n = C.length;
-  if (n < 2 && !C[0]) return; let raf = 0, tAnt = 0, dedo = null, troca = false, pr = 0; // pr: quanto os de trás já avançaram (0 a 1)
-  const poe = () => C.forEach((c, i) => { const s = Math.max(0, c.s - (i && !c.ida ? pr : 0)), r = c.x / W;
-    const tr = `perspective(1100px) translate(${(c.x + s * 11).toFixed(2)}px, ${(-s * 13 - Math.abs(r) * 12).toFixed(2)}px) rotateY(${(Math.max(-1, Math.min(1, r)) * 16).toFixed(2)}deg) rotate(${(-3 + r * 13 * c.g).toFixed(2)}deg) scale(${(1 - s * .04).toFixed(4)})`, z = c.ida ? 25 : 20 - i;
-    if (tr !== c.tr) { c.tr = tr; c.e.style.transform = tr; c.e.style.setProperty('--o', s.toFixed(3)); c.e.style.setProperty('--l', r.toFixed(3)); } if (z !== c.z) { c.z = z; c.e.style.zIndex = z; } });
-  const passo = (ts) => { raf = 0; if (!b.isConnected) return; const dt = Math.min(.032, (ts - (tAnt || ts)) / 1000 || .016); tAnt = ts; let mexe = !!dedo;
-    C.forEach((c, i) => { const mao = dedo && dedo.ok && !i;
-      if (!mao) { const alvo = c.ida * W * 1.12, k = c.ida ? 110 : i ? 150 : 210, a = c.ida ? 14 : i ? 23 : 19; c.v += (k * (alvo - c.x) - a * c.v) * dt; c.x += c.v * dt;
-        if (c.ida && Math.abs(c.x) > W * .97) { c.ida = 0; c.v *= .2; } // já saiu de cima da pilha: volta por trás dela
-        if (Math.abs(c.x) > .3 || Math.abs(c.v) > 4 || c.ida) mexe = true; else c.x = c.v = 0; }
-      const as = c.ida ? 0 : Math.min(i, 2); c.s += (as - c.s) * (1 - Math.exp(-dt * 11)); if (Math.abs(as - c.s) < .004) c.s = as; else mexe = true; });
-    const ap = n > 1 && !C[0].ida ? Math.min(1, Math.abs(C[0].x) / (W * .75)) : 0; pr += (ap - pr) * (1 - Math.exp(-dt * 26)); if (Math.abs(ap - pr) > .004) mexe = true; else pr = ap;
-    poe(); if (mexe) raf = requestAnimationFrame(passo); else tAnt = 0;
-    if (!mexe || C.every((c) => !c.ida && Math.abs(c.x) < 4) && C[0].s < .03) assenta(); };
-  const roda = () => { if (!raf) { tAnt = 0; raf = requestAnimationFrame(passo); } };
-  // parou: a página é redesenhada com os números do cartão novo, e o baralho continua sendo o mesmo (nada pisca)
-  const assenta = () => { if (!troca || dedo) return; troca = false; render(); const nv = document.querySelector('.bas-ct2-bar'); if (!nv || nv === b) return; nv.replaceWith(b);
-    const fo = document.querySelector('.bas-ct2-folha'); if (fo && !calmo) fo.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 260, easing: 'cubic-bezier(.2, .8, .2, 1)' }); };
-  const joga = (d, v) => { const t = basPilha()[basPilha().length - 1]; if (n < 2 || !t || t.t !== 'cartao') return; const c = C.shift(); C.forEach((o) => { o.s = Math.max(0, o.s - pr); }); pr = 0;
-    c.ida = d; c.v = d * Math.max(850, Math.min(2200, Math.abs(v || 0))); C.push(c); troca = true;
-    const k = C[0].k, nome = (q) => instDe(q)[1]; t.id = k; b.dataset.id = k; C.forEach((o, i) => o.e.classList.toggle('on', !i)); const ks = basGastoInsts().map((x) => x.k); if (ks.includes(k)) S.basRolAt = ks.indexOf(k); // ao voltar, Seus cartões abre neste
-    const px = b.querySelector('.bas-ct2-prox'); if (px) px.setAttribute('aria-label', `Próximo cartão: ${nome(C[1].k)}`);
-    const pg = b.closest('.bas-ct2'); pg.classList.add('troca'); const h = pg.parentElement.querySelector('.bas-tit'); if (h) h.textContent = nome(k); basSom('carta'); basHaptico();
-    if (calmo) { C.forEach((o, i) => { o.ida = o.x = o.v = 0; o.s = Math.min(i, 2); }); poe(); assenta(); } else roda(); };
-  let am = [];
-  b.addEventListener('pointerdown', (e) => { if (e.button > 0 || dedo) return; const c = C[0], q = b.getBoundingClientRect(); c.ida = 0; if (Math.abs(c.x) < 2) c.g = e.clientY < q.top + q.height * .58 ? 1 : -1; dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, p: c.x, ok: false }; am = [[e.clientX, e.timeStamp]]; });
+  const W = b.offsetWidth || 258, X = W * 1.2, FORA = W * 1.05, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches, C = [...b.querySelectorAll('.bas-ct2-c')].map((e) => ({ e, k: e.dataset.k, voa: false })), n = C.length;
+  const lugar = (i) => Math.min(i, 2), pele = (x, y, ry, r, s) => `perspective(1100px) translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotateY(${ry.toFixed(2)}deg) rotate(${r.toFixed(2)}deg) scale(${s.toFixed(4)})`;
+  const naMao = (x) => { const r = x / W; return pele(x, -Math.abs(r) * 10, r * 14, -3 + r * 12 * lado, 1); }, naPilha = (q) => pele(q * 11, q * -13, 0, -3, 1 - q * .04); let lado = 1; // lado: pego por baixo, ele inclina ao contrário
+  const casa = () => C.forEach((c, i) => { c.e.style.transform = naPilha(lugar(i)); if (!c.voa) c.e.style.zIndex = 20 - i; c.e.style.setProperty('--o', lugar(i)); c.e.classList.toggle('on', !i); });
+  const anda = (c, q, op) => c.e.animate(q.map((t) => (typeof t === 'string' ? { transform: t } : t)), { duration: calmo ? 1 : 420, easing: CCR_SOLTA, ...op });
+  let dedo = null, am = [], maos = null, x = 0, mexeu = 0;
+  // o relógio do arraste: o da frente vai de -X a X, e os de trás avançam um lugar
+  const pega = () => { const c = C[0]; b.querySelectorAll('.bas-ct2-c').forEach((e) => { if (e === c.e || !C.find((o) => o.e === e).voa) e.getAnimations().forEach((a) => a.cancel()); }); c.voa = false; c.e.style.zIndex = 25;
+    maos = [anda(c, [naMao(-X), naMao(0), naMao(X)], { duration: 2000, easing: 'linear', fill: 'both' }), ...C.slice(1, 3).filter((o) => !o.voa).map((o) => { const i = C.indexOf(o); return anda(o, [naPilha(i), naPilha(i - 1)], { duration: 1000, easing: 'linear', fill: 'both' }); })]; maos.forEach((a) => a.pause()); };
+  const avanco = () => (n > 1 ? Math.min(1, Math.abs(x) / (W * .75)) : 0), leva = () => { const q = Math.max(-X, Math.min(X, x)); maos[0].currentTime = 1000 + (q / X) * 1000; const v = avanco() * 1000; for (let i = 1; i < maos.length; i++) maos[i].currentTime = v; };
+  const larga = () => { if (maos) maos.forEach((a) => a.cancel()); maos = null; };
+  const volta = () => { const q = avanco(); C.slice(1, 3).forEach((o) => { const i = C.indexOf(o); if (!o.voa) anda(o, [naPilha(i - q), naPilha(i)]); }); anda(C[0], [naMao(x), naMao(0)]); larga(); casa(); x = 0; };
+  // as informações de cada cartão ficam prontas antes: na troca, só esse bloco muda, nunca a página
+  const guarda = new Map(), faz = (k) => { if (guarda.has(k)) return guarda.get(k); const t = document.createElement('template'); t.innerHTML = basTelaCartao({ id: k }); const o = { fo: t.content.querySelector('.bas-ct2-folha'), bt: [...t.content.querySelectorAll('.bas-ct2-lado button')] }; guarda.set(k, o); return o; };
+  let espera = 0; const prepara = () => { clearTimeout(espera); if (n > 1) espera = setTimeout(() => { if (b.isConnected && !dedo) faz(C[1].k); }, 650); };
+  const conta = (k) => { const pg = b.closest('.bas-ct2'), ja = pg && pg.parentElement.querySelector('.bas-ct2-folha'), o = faz(k); if (!ja || !o.fo || !b.isConnected) return;
+    pg.querySelectorAll('.bas-ct2-lado button').forEach((e, i) => { const q = o.bt[i]; if (q) [...q.attributes].forEach((a) => { if (a.name.startsWith('data-') && !a.name.startsWith('data-glass')) e.setAttribute(a.name, a.value); }); });
+    ja.replaceWith(o.fo); guarda.delete(k); if (!calmo) o.fo.animate([{ opacity: .2, transform: 'translateY(6px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: 'ease-out' }); prepara(); };
+  const joga = (d, v) => { const t = basPilha()[basPilha().length - 1]; if (n < 2 || !t || t.t !== 'cartao') return; ccrCalma(900); const c = C.shift(), q = avanco(), x0 = x; C.push(c); c.voa = true;
+    C.slice(0, 2).forEach((o, i) => { if (!o.voa) anda(o, [naPilha(i + 1 - q), naPilha(i)]); }); const fora = naMao(d * FORA), sai = Math.max(130, Math.min(230, (FORA - Math.abs(x0)) / Math.max(1.2, Math.abs(v || 0))));
+    const a1 = anda(c, [naMao(x0), fora], { duration: calmo ? 1 : sai, easing: 'cubic-bezier(.3, .4, .6, 1)', fill: 'forwards' }); larga(); c.e.style.zIndex = 25; x = 0; casa();
+    a1.onfinish = () => { if (!c.voa) return; c.voa = false; c.e.style.zIndex = 20 - C.indexOf(c); anda(c, [fora, naPilha(lugar(C.indexOf(c)))], { duration: calmo ? 1 : 400, easing: CCR_CALMA }); a1.cancel(); }; // já saiu de cima da pilha: volta por trás dela
+    const k = C[0].k; t.id = k; b.dataset.id = k; const ks = basGastoInsts().map((o) => o.k); if (ks.includes(k)) S.basRolAt = ks.indexOf(k); // ao voltar, Seus cartões abre neste
+    const h = b.closest('.bas-ct2').parentElement.querySelector('.bas-tit'); if (h) h.textContent = instDe(k)[1]; const px = b.querySelector('.bas-ct2-prox'); if (px) px.setAttribute('aria-label', `Próximo cartão: ${instDe(C[1].k)[1]}`);
+    basSom('carta'); basHaptico(); requestAnimationFrame(() => setTimeout(() => { if (C[0].k === k) conta(k); }, 0)); }; // o cartão já está no ar quando os números trocam
+  b.addEventListener('pointerdown', (e) => { if (e.button > 0 || dedo) return; const q = b.getBoundingClientRect(); lado = e.clientY < q.top + q.height * .58 ? 1 : -1; dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, ok: false }; am = [[e.clientX, e.timeStamp]]; });
   b.addEventListener('pointermove', (e) => { if (!dedo || e.pointerId !== dedo.id) return; const dx = e.clientX - dedo.x;
-    if (!dedo.ok) { if (Math.abs(dx) < 6 || Math.abs(dx) < Math.abs(e.clientY - dedo.y)) return; dedo.ok = true; dedo.x += Math.sign(dx) * 6; dedo.p = C[0].x; C[0].v = 0; S.basCtJa = true; b.classList.add('arrasta'); try { b.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } }
-    C[0].x = dedo.p + (e.clientX - dedo.x) * (n > 1 ? 1 : .25); am.push([e.clientX, e.timeStamp]); if (am.length > 6) am.shift(); roda(); });
-  const solta = (e) => { if (!dedo || e.pointerId !== dedo.id) return; const d = dedo; dedo = null; b.classList.remove('arrasta'); const c = C[0];
-    if (!d.ok) { if (e.type === 'pointerup' && !troca) { const em = document.elementFromPoint(e.clientX, e.clientY), k = em && em.closest('.bas-ct2-c'); if (k && k !== c.e) joga(-1); else puxa(); } roda(); return; } // tocar na ponta de um de trás passa; no da frente, ele mostra que se move
-    const a0 = am[0], a1 = am[am.length - 1], v = a1[1] > a0[1] && e.timeStamp - a1[1] < 90 ? (a1[0] - a0[0]) / (a1[1] - a0[1]) : 0, vai = c.x + v * 170; c.v = v * 1000;
-    if (e.type === 'pointerup' && Math.abs(vai) > W * .36 && Math.sign(vai) === Math.sign(c.x)) joga(Math.sign(vai), c.v); roda(); }; // rolagem que rouba o gesto (pointercancel) nunca troca o cartão
+    if (!dedo.ok) { if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(e.clientY - dedo.y)) return; dedo.ok = true; dedo.x += Math.sign(dx) * 5; x = 0; pega(); b.classList.add('arrasta'); try { b.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } }
+    x = (e.clientX - dedo.x) * (n > 1 ? 1 : .25); mexeu = Date.now(); ccrCalma(700); leva(); am.push([e.clientX, e.timeStamp]); if (am.length > 6) am.shift(); });
+  const solta = (e) => { if (!dedo || e.pointerId !== dedo.id) return; const d = dedo; dedo = null; b.classList.remove('arrasta'); mexeu = Date.now();
+    if (!d.ok) { if (e.type === 'pointerup') { const em = document.elementFromPoint(e.clientX, e.clientY), k = em && em.closest('.bas-ct2-c'); if (k && k !== C[0].e) joga(-1); else puxa(); } return; } // tocar na ponta de um de trás passa; no da frente, ele mostra que se move
+    const a0 = am[0], a1 = am[am.length - 1], v = a1[1] > a0[1] && e.timeStamp - a1[1] < 90 ? (a1[0] - a0[0]) / (a1[1] - a0[1]) : 0, vai = x + v * 170;
+    if (e.type === 'pointerup' && n > 1 && Math.abs(vai) > W * .34 && Math.sign(vai) === Math.sign(x)) joga(Math.sign(vai), v); else volta(); }; // rolagem que rouba o gesto (pointercancel) nunca troca o cartão
   b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta);
   b.addEventListener('click', (e) => { if (e.target.closest('.bas-ct2-prox')) joga(-1); });
-  let lado = 1; const puxa = () => { if (n < 2 || calmo || dedo || troca || raf) return; lado = -lado; C[0].g = 1; C[0].v = lado * 1200; roda(); };
-  if (n > 1 && !calmo) { const tic = () => { if (!b.isConnected || S.basCtJa) return; if (!document.hidden) puxa(); setTimeout(tic, 4200); }; setTimeout(tic, 1300); } // até a pessoa arrastar pela primeira vez
+  // o convite: o da frente desliza para o lado, mostra o de trás e volta; repete sempre que a tela fica parada
+  const puxa = () => { if (n < 2 || calmo || dedo || C.some((c) => c.voa)) return; lado = 1; const t = { duration: 1250, easing: 'linear' }, s = 'cubic-bezier(.45, 0, .3, 1)';
+    anda(C[0], [{ transform: naMao(0), easing: s }, { transform: naMao(-46), offset: .34, easing: s }, { transform: naMao(0), offset: .66, easing: s }, { transform: naMao(-12), offset: .82, easing: s }, { transform: naMao(0) }], t);
+    anda(C[1], [{ transform: naPilha(1), easing: s }, { transform: naPilha(.6), offset: .34, easing: s }, { transform: naPilha(1), offset: .66 }, { transform: naPilha(1) }], t); };
+  casa(); prepara(); if (n > 1 && !calmo) { const tic = () => { if (!b.isConnected) return; if (!document.hidden && Date.now() - mexeu > 2500) puxa(); setTimeout(tic, 4200); }; setTimeout(tic, 1500); }
 }
 /* ---- entrada das telas de cartão, sem View Transitions ---- */
-// onde os cartões estão antes de a tela trocar: a pilha de Gastos (e o topo colorido, que sai aos poucos) ou o da frente em Seus cartões
+// o que fica da tela anterior: em Gastos, o topo e a folha (só o que está à vista) e o lugar de cada cartão da pilha; em Seus cartões, o da frente e o seguinte; num cartão, ele mesmo
 function ccrDe(t) {
-  if (t.t === 'cartoes') { const bg = document.querySelector('.bas-gt-bg'), L = [...document.querySelectorAll('.bas-gt-pilha:not(.bas-gt-vazia) .bas-gt-c')].map((e) => e.getBoundingClientRect()); if (!bg || !L.length) return {};
-    const r = bg.getBoundingClientRect(), c = bg.cloneNode(true); c.querySelectorAll('[id]').forEach((e) => e.removeAttribute('id')); c.classList.add('ccr-fica'); c.setAttribute('aria-hidden', 'true'); c.inert = true; c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; return { L, c, fim: r.bottom }; }
-  const f = document.querySelector('.bas-rol-i.frente .bas-rol-f'); return f ? { r: f.getBoundingClientRect() } : {};
+  const copia = (e, corta) => { const r = e.getBoundingClientRect(), c = e.cloneNode(!corta); if (corta) for (const q of e.children) { if (q.getBoundingClientRect().top > innerHeight) break; c.appendChild(q.cloneNode(true)); } c.querySelectorAll('[id]').forEach((q) => q.removeAttribute('id')); c.removeAttribute('id'); c.classList.add('ccr-fica'); c.setAttribute('aria-hidden', 'true'); c.inert = true;
+    c.style.cssText = `left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${corta ? innerHeight - Math.min(r.top, innerHeight) + 60 : r.height}px;overflow:hidden`; return { c, r }; };
+  if (t.t === 'cartoes') { const bg = document.querySelector('.bas-pg-g > .bas-gt-bg'), fo = document.querySelector('.bas-pg-g > .bas-gt-folha'), L = [...document.querySelectorAll('.bas-gt-pilha:not(.bas-gt-vazia) .bas-gt-c')].map((e) => e.getBoundingClientRect());
+    if (bg && fo && L.length) return { L, topo: copia(bg), folha: copia(fo, true) }; const c = document.querySelector('.bas-ct2-bar'); return c ? { em: c.getBoundingClientRect() } : {}; }
+  const fr = document.querySelector('.bas-rol-i.frente'); if (!fr) return {}; const pr = document.querySelector(`.bas-rol-i[data-i="${(+fr.dataset.i + 1) % document.querySelectorAll('.bas-rol-i').length}"]`);
+  return { r: fr.getBoundingClientRect(), r1: pr && pr.style.visibility !== 'hidden' && !pr.querySelector('.bas-rol-novo') ? pr.getBoundingClientRect() : null };
 }
 function ccrEntra(t, de) {
-  const v = document.querySelector('#view'), some = (q, atraso) => v.querySelectorAll(q).forEach((e) => e.animate([{ opacity: 0, translate: '0 14px' }, { opacity: 1, translate: '0 0' }], { duration: 360, delay: atraso, easing: 'cubic-bezier(.2, .8, .2, 1)', fill: 'backwards' }));
-  some('.bas-nav, .bas-tit', 60); const mola = 'cubic-bezier(.22, 1.18, .36, 1)';
-  if (t.t === 'cartoes') { some('.bas-rol-tr', 420); some('.bas-rol-info', 320); if (!de.L) return;
-    const casa = document.querySelector('.bas-tela') || v; casa.appendChild(de.c); de.c.animate([{ opacity: 1 }, { opacity: 0, translate: '0 -46px' }], { duration: 420, easing: 'cubic-bezier(.4, 0, .3, 1)', fill: 'forwards' }).finished.finally(() => de.c.remove());
-    const pa = v.querySelector('.bas-rol-palco'); if (pa) pa.animate([{ opacity: 0 }, {}], { duration: 420, delay: 300, fill: 'backwards', pseudoElement: '::after' });
-    // da frente para trás, cada cartão sai do bolso, sobe girando e assenta no lugar dele no tambor
-    [...v.querySelectorAll('.bas-rol-i')].filter((e) => e.style.visibility !== 'hidden').sort((a, b) => b.style.zIndex - a.style.zIndex).slice(0, 3).forEach((e, i) => {
-      const f = e.querySelector('.bas-rol-f'), a = de.L[Math.min(i, de.L.length - 1)], r = f.getBoundingClientRect(), k = a.width / r.width, x = a.left + a.width / 2 - r.left - r.width / 2, y = a.top + (r.height * k) / 2 - r.top - r.height / 2, bolso = Math.max(0, 100 - (de.fim - a.top) / (r.height * k) * 100).toFixed(1); // o que a folha ainda esconde
-      f.animate([{ transform: `translate(${x}px, ${y}px) scale(${k})`, clipPath: `inset(-40px -40px ${bolso}% -40px)`, opacity: 0 }, { opacity: 1, offset: .14 },
-        { transform: `translate(${x}px, ${y - r.height * k * bolso / 100 * .9}px) rotate(${[-3, 2, -2][i]}deg) scale(${k})`, clipPath: 'inset(-40px -40px 0% -40px)', offset: .4, easing: mola }, { transform: 'none', clipPath: 'inset(-40px -40px -90px -40px)' }], { duration: 820, delay: i * 70, easing: 'cubic-bezier(.3, .6, .3, 1)', fill: 'backwards' }); });
+  ccrCalma(900);
+  const v = document.querySelector('#view'), some = (q, atraso, dur = 320) => v.querySelectorAll(q).forEach((e) => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: dur, delay: atraso, easing: 'ease-out', fill: 'backwards' }));
+  const meio = (r) => [r.left + r.width / 2, r.top + r.height / 2], calma = { duration: 720, easing: CCR_ENTRA, fill: 'backwards' };
+  if (t.t === 'cartoes') { const L = [...v.querySelectorAll('.bas-rol-i')].filter((e) => e.style.visibility !== 'hidden').sort((a, b) => b.style.zIndex - a.style.zIndex).slice(0, 3).map((e) => e.querySelector('.bas-rol-f'));
+    some('.bas-nav, .bas-tit', de.L ? 240 : 120); some('.bas-rol-tr, .bas-rol-info', de.L ? 440 : 260, 380);
+    if (de.em && L[0]) { const r = L[0].getBoundingClientRect(), a = meio(de.em), b = meio(r); L[0].animate([{ transform: `translate(${a[0] - b[0]}px, ${a[1] - b[1]}px) rotate(90deg) scale(${de.em.height / r.width})` }, { transform: 'none' }], calma); L.slice(1).forEach((f) => f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 320, delay: 260, fill: 'backwards' })); return; }
+    if (!de.L) return; const casa = document.querySelector('.bas-tela') || v;
+    // a folha de Gastos desce como uma folha do iPhone e descobre os cartões, que já estavam ali: eles só se abrem até o lugar de cada um
+    [[de.topo.c, [{ opacity: 1 }, { opacity: 0 }], 460], [de.folha.c, [{ transform: 'none' }, { transform: `translateY(${innerHeight - de.folha.r.top + 60}px)` }], 720]].forEach(([c, q, d], i) => { c.style.zIndex = i ? 40 : 0; casa.appendChild(c); c.animate(q, { duration: d, easing: i ? CCR_ENTRA : 'ease-in-out', fill: 'forwards' }).finished.finally(() => c.remove()); });
+    L.forEach((f, i) => { const a = de.L[Math.min(i, de.L.length - 1)], r = f.getBoundingClientRect(), k = a.width / r.width; f.animate([{ transform: `translate(${a.left + a.width / 2 - r.left - r.width / 2}px, ${a.top + (r.height * k) / 2 - r.top - r.height / 2}px) scale(${k})` }, { transform: 'none' }], { ...calma, duration: 780, delay: i * 30 }); f.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); });
     return; }
-  some('.bas-ct2-lado, .bas-ct2-folha', 160); const b = v.querySelector('.bas-ct2-bar'); if (!b) return;
-  // o cartão deitado de Seus cartões fica em pé; sem ele, o baralho sobe
-  [...b.querySelectorAll('.bas-ct2-c')].slice(0, 3).forEach((e, i) => { const q = b.getBoundingClientRect(), fim = getComputedStyle(e).transform, r = de.r;
-    const ini = r && !i ? `translate(${r.left + r.width / 2 - q.left - q.width / 2}px, ${r.top + r.height / 2 - q.top - q.height / 2}px) rotate(-90deg) scale(${r.height / q.width})` : `translate(${i * 8}px, 90px) rotate(${-10 + i * 9}deg) scale(.9)`;
-    e.animate([{ transform: ini, opacity: r && !i ? 1 : 0 }, { opacity: 1, offset: .4 }, { transform: fim }], { duration: 620, delay: i * 80, easing: mola, fill: 'backwards' }); });
+  some('.bas-nav, .bas-tit', 60); some('.bas-ct2-lado', 220); const fo = v.querySelector('.bas-ct2-folha'); if (fo) fo.animate([{ opacity: 0, transform: 'translateY(40px)' }, { opacity: 1, transform: 'none' }], { ...calma, duration: 620, delay: 160 });
+  const b = v.querySelector('.bas-ct2-bar'); if (!b) return; const q = b.getBoundingClientRect(), m = meio(q);
+  // o cartão deitado gira até ficar em pé, com o seguinte vindo do lugar dele logo atrás; sem Seus cartões por trás, o baralho só sobe
+  [...b.querySelectorAll('.bas-ct2-c')].forEach((e, i) => { const r = i === 1 && de.r1 ? de.r1 : de.r, a = r && meio(r), k = de.r && de.r.width / q.height * (i ? .94 : 1);
+    const ini = r ? `perspective(1100px) translate(${(a[0] - m[0]).toFixed(1)}px, ${(a[1] - m[1]).toFixed(1)}px) rotateY(0deg) rotate(-90deg) scale(${k.toFixed(4)})` : 'perspective(1100px) translate(0px, 60px) rotateY(0deg) rotate(-3deg) scale(.96)';
+    e.animate([{ transform: ini }, { transform: e.style.transform }], calma); if (!r || i > 1) e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, delay: i > 1 && r ? 420 : 0, fill: 'backwards' }); });
 }

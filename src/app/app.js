@@ -348,7 +348,7 @@ function basPeriodoPop() {
   document.body.appendChild(w); basSom('abre'); w._esc = (e) => { if (e.key === 'Escape') basPeriodoFechar(); }; addEventListener('keydown', w._esc); requestAnimationFrame(() => w.classList.add('on'));
 }
 function basPeriodoFechar() { const w = document.querySelector('.bas-pp'); if (!w) return; S.basPerIni = null; removeEventListener('keydown', w._esc); w.classList.remove('on'); setTimeout(() => w.remove(), 300); }
-const basPeriodoRepinta = () => { const c = document.querySelector('.bas-pp .bas-pp-c'); if (c) c.innerHTML = basPeriodoCorpo(); if (document.querySelector('.bas-filt .bas-filt-c')) basFiltroRepinta(); };
+const basPeriodoRepinta = () => { const c = document.querySelector('.bas-pp .bas-pp-c'); if (c) c.innerHTML = basPeriodoCorpo(); if (document.querySelector('.bas-filt:not(.sai) .bas-filt-c')) basFiltroRepinta(); }; /* a folha que está saindo fica de fora: o repintar chamaria render(), que volta para cá, sem fim */
 const basTelaPeriodo = () => basDet('Período', basPeriodoCorpo());
 function basPeriodoCorpo(semFam) {
   const anos = Object.keys(S.plans).map(Number).sort(); const j = basJan(); const ini = S.basPerIni; const ref = S.year === NOW_Y ? NOW_M : 11;
@@ -2444,11 +2444,7 @@ const CC_BAND = {
   elo: '<svg class="bas-band" viewBox="0 0 2000 620" role="img" aria-label="Elo"><g fill="currentColor"><rect x="0" y="253" width="752" height="114"/><rect x="842" y="4" width="128" height="610"/><rect x="842" y="492" width="360" height="122"/><rect x="1780" y="253" width="220" height="114"/></g><path fill="currentColor" d="M690 510A311 311 0 1 1 763 310H651A199 199 0 1 0 604 438Z"/><path fill="currentColor" fill-rule="evenodd" d="M1541 -1a311 311 0 1 0 0.01 0ZM1541 121a189 189 0 1 1 -0.01 0Z"/></svg>',
   master: '<svg class="bas-band" viewBox="0 0 256 158" role="img" aria-label="Mastercard"><circle cx="79" cy="79" r="79" fill="currentColor" opacity=".55"/><circle cx="177" cy="79" r="79" fill="currentColor" opacity=".55"/></svg>' };
 const basBand = (k) => { const b = ((S.profile.cartaoEstilo || {})[k] || {}).b; if (CC_BAND[b]) return b; let h = 0; for (const c of k) h += c.charCodeAt(0); return h % 2 ? 'master' : 'visa'; };
-function basCcVer() {
-  const p = document.querySelector('.bas-gt-pilha'); basSom('toque');
-  if (!p || matchMedia('(prefers-reduced-motion: reduce)').matches) { basAbrir('cartoes'); return; }
-  p.classList.add('abre'); S.basRolAt = 0; setTimeout(() => basAbrir('cartoes'), 170);
-}
+function basCcVer() { if (document.querySelector('.bas-gt-pilha')) S.basRolAt = 0; basAbrir('cartoes'); }
 function basTelaCartoes() {
   const insts = basGastoInsts(); const tot = insts.reduce((s, x) => s + x.v, 0);
   if (!insts.length) return basDet('Seus cartões', basCard(basVazio('Nenhum cartão com gasto no período.', ['Anotar um gasto', basIr('gasto')])), `<button class="olho bas-olho-cal" ${basIr('periodo')} aria-label="Período: ${esc(basJanRot())}">${I_FILTRO}</button>`);
@@ -2559,36 +2555,37 @@ function basRolMatriz(d, ad) {
 }
 function basRcLigar() {
   const f = document.querySelector('.bas-rol'); if (!f || f.dataset.lig) return; f.dataset.lig = '1';
-  basLogoPlana(f); const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1; const PASSO = 104; // px de arrasto por cartão
+  basLogoPlana(f); const it = [...f.querySelectorAll('.bas-rol-i')]; const N = it.length; const loop = +f.dataset.k > 1; const PASSO = 96; // px de arrasto por cartão
   const inf = document.querySelectorAll('.bas-rol-n'); const pts = document.querySelectorAll('.bas-rol-tr i'); const num = document.querySelector('.bas-rol-num');
   let p = Math.min(S.basRolAt || 0, N - 1); let atual = -1;
-  // a roleta é desenhada pela posição p (em cartões), como nos Reels: o próximo espera embaixo; o dedo subindo aumenta p e o da frente sobe
-  const passo = () => { const k = ((Math.round(p) % N) + N) % N;
-    it.forEach((e, i) => { let d = i - p; if (loop) { d = ((d % N) + N) % N; if (d > N - 1.5) d -= N; } // em loop, d fica em [-1.5, N-1.5)
-      // tambor: a frente no centro, o próximo atrás embaixo, o anterior atrás em cima; os demais somem atrás do tambor
-      const ad = Math.abs(d), t = basRolMatriz(-d, ad);
-      const o = Math.min(1, (1.55 - ad) * 2.2); e.style.transform = t; e.style.zIndex = 50 - Math.round(ad * 10); e.style.opacity = Math.max(0, o).toFixed(3); e.style.setProperty('--d', d.toFixed(3)); e.style.setProperty('--a', ad.toFixed(3)); e.style.visibility = o <= 0 ? 'hidden' : ''; e.classList.toggle('frente', ad < 0.5);
-    });
-    if (k !== atual) { if (atual >= 0) basSom('carta'); atual = k; S.basRolAt = k; inf.forEach((n, i) => { n.classList.toggle('on', i === k); n.style.setProperty('--y', i < k ? '-14px' : '14px'); }); pts.forEach((x, i) => x.classList.toggle('on', i === k)); if (num) num.textContent = String(k + 1).padStart(2, '0'); f.style.setProperty('--g', it[k].style.getPropertyValue('--cb') || 'var(--accent)'); }
-  };
-  // mola até o alvo (amortecida, sem quicar demais)
-  let alvo = p, vel = 0, raf = 0, tAnt = 0;
-  const mola = (ts) => { const dt = Math.min(0.032, (ts - (tAnt || ts)) / 1000 || 0.016); tAnt = ts;
-    vel += (170 * (alvo - p) - 24 * vel) * dt; p += vel * dt; passo();
-    if (Math.abs(alvo - p) < 0.0015 && Math.abs(vel) < 0.01) { p = alvo; passo(); raf = 0; tAnt = 0; return; } raf = requestAnimationFrame(mola); };
-  const ir = (x) => { alvo = loop ? x : Math.max(0, Math.min(N - 1, x)); if (!raf) { tAnt = 0; raf = requestAnimationFrame(mola); } };
+  // a posição p é contada em cartões, como nos Reels: o próximo espera embaixo e o dedo subindo aumenta p. O dedo só anda o relógio de animações paradas e, ao soltar,
+  // a mola inteira é calculada de uma vez e entregue ao navegador: escrever estilo a cada quadro refaz o da página toda e pesava no iPhone
+  const onde = (i, q) => { let d = i - q; if (loop) { d = ((d % N) + N) % N; if (d > N - 1.5) d -= N; } return d; }; // em loop, d fica em [-1.5, N-1.5)
+  const pose = (i, q) => { const d = onde(i, q), ad = Math.abs(d); return { transform: basRolMatriz(-d, ad), opacity: +Math.max(0, Math.min(1, (1.5 - ad) * 2.4)).toFixed(3) }; }; // tambor: a frente no centro, os vizinhos atrás, os demais somem
+  const altura = (q) => it.forEach((e, i) => { const z = 50 - Math.round(Math.abs(onde(i, q)) * 10); if (e._z !== z) { e._z = z; e.style.zIndex = z; } });
+  const marca = (q) => { const k = ((Math.round(q) % N) + N) % N; if (k === atual) return; if (atual >= 0) basSom('carta'); atual = k; S.basRolAt = k; it.forEach((e, i) => e.classList.toggle('frente', i === k)); inf.forEach((x, i) => { x.classList.toggle('on', i === k); x.style.setProperty('--y', i < k ? '-14px' : '14px'); }); pts.forEach((x, i) => x.classList.toggle('on', i === k)); if (num) num.textContent = String(k + 1).padStart(2, '0'); f.style.setProperty('--g', it[k].style.getPropertyValue('--cb') || 'var(--accent)'); };
+  const fixa = (q) => { it.forEach((e, i) => { const o = pose(i, q); e.style.transform = o.transform; e.style.opacity = o.opacity; e.style.visibility = o.opacity ? '' : 'hidden'; }); altura(q); };
+  let anims = [], alvo = p, voo = null, z = 0; const vis = (qs) => it.map((e, i) => i).filter((i) => qs.some((q) => Math.abs(onde(i, q)) < 1.5));
+  const limpa = () => { anims.forEach((a) => a.cancel()); anims = []; clearInterval(z); voo = null; };
+  const toca = (qs, op) => { const L = vis(qs).map((i) => { it[i].style.visibility = ''; return it[i].animate(qs.map((q) => pose(i, q)), { fill: 'both', ...op }); }); return L; };
+  const agora = () => { if (!voo) return p; const k = (performance.now() - voo.t) / voo.passo, i = Math.floor(k); return i >= voo.L.length - 1 ? voo.L[voo.L.length - 1] : voo.L[i] + (voo.L[i + 1] - voo.L[i]) * (k - i); };
+  const ir = (x, v0 = 0) => { const de = agora(); alvo = loop ? x : Math.max(0, Math.min(N - 1, x)); let q = de, vel = v0; const L = [de]; const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    for (let n = 0; n < 60 && !calmo; n++) { for (let j = 0; j < 4; j++) { vel += (230 * (alvo - q) - 27 * vel) * .005; q += vel * .005; } L.push(q); if (Math.abs(alvo - q) < .003 && Math.abs(vel) < .05) break; } L.push(alvo); // mola de uma vez, um ponto a cada 20 ms
+    const novas = toca(L, { duration: (L.length - 1) * 20, easing: 'linear' }); limpa(); anims = novas; voo = { t: performance.now(), passo: 20, L }; p = alvo; marca(alvo); const meu = voo;
+    z = setInterval(() => altura(agora()), 60); if (anims[0]) anims[0].onfinish = () => { if (voo !== meu) return; fixa(alvo); limpa(); f.classList.remove('anda'); }; f.classList.add('anda'); };
   const irPara = (i) => { let tp = i; if (loop) { const b = Math.round(alvo); let dd = (((i - b) % N) + N) % N; if (dd > N / 2) dd -= N; tp = b + dd; } ir(tp); };
-  passo();
+  fixa(p); marca(p);
   // arrasto: o cartão segue o dedo; cada gesto passa um cartão só, e um empurrão curto e rápido já basta
   let y0 = null, p0 = 0, base = 0, mov = false, amostras = [];
-  f.addEventListener('pointerdown', (e) => { if (e.button > 0) return; y0 = e.clientY; p0 = p; base = Math.round(alvo); mov = false; amostras = [[e.clientY, e.timeStamp]]; if (raf) { cancelAnimationFrame(raf); raf = 0; vel = 0; } });
+  f.addEventListener('pointerdown', (e) => { if (e.button > 0) return; y0 = e.clientY; base = Math.round(alvo); mov = false; amostras = [[e.clientY, e.timeStamp]]; });
   f.addEventListener('pointermove', (e) => { if (y0 == null) return; const dy = e.clientY - y0;
-    if (!mov && Math.abs(dy) > 6) { mov = true; f.classList.add('arrasta'); try { f.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } }
-    if (!mov) return; const x = p0 - dy / PASSO, lo = loop ? base - 1 : Math.max(0, base - 1), hi = loop ? base + 1 : Math.min(N - 1, base + 1);
-    p = x < lo ? lo - (lo - x) * .16 : x > hi ? hi + (x - hi) * .16 : x; passo(); amostras.push([e.clientY, e.timeStamp]); if (amostras.length > 6) amostras.shift(); }); // passou do vizinho, o dedo sente a resistência
-  const solta = (e) => { if (y0 == null) return; const dy = amostras[amostras.length - 1][0] - y0; y0 = null; f.classList.remove('arrasta'); if (!mov) { ir(base); return; }
+    if (!mov) { if (Math.abs(dy) <= 5) return; mov = true; p0 = agora(); y0 += Math.sign(dy) * 5; const qs = Array.from({ length: 29 }, (_, i) => base - 1.4 + i * .1), novas = toca(qs, { duration: 2800, easing: 'linear' }); novas.forEach((a) => a.pause()); limpa(); anims = novas; f.classList.add('arrasta', 'anda'); try { f.setPointerCapture(e.pointerId); } catch (x) { /* ignora */ } }
+    const x = p0 - (e.clientY - y0) / PASSO, lo = loop ? base - 1 : Math.max(0, base - 1), hi = loop ? base + 1 : Math.min(N - 1, base + 1);
+    ccrCalma(700); p = Math.max(base - 1.35, Math.min(base + 1.35, x < lo ? lo - (lo - x) * .16 : x > hi ? hi + (x - hi) * .16 : x)); const t = (p - base + 1.4) * 1000; anims.forEach((a) => { a.currentTime = t; }); altura(p); marca(p); // passou do vizinho, o dedo sente a resistência
+    amostras.push([e.clientY, e.timeStamp]); if (amostras.length > 6) amostras.shift(); });
+  const solta = (e) => { if (y0 == null) return; const dy = amostras[amostras.length - 1][0] - y0; y0 = null; f.classList.remove('arrasta'); if (!mov) return;
     const a0 = amostras[0], a1 = amostras[amostras.length - 1]; const v = a1[1] > a0[1] && e.timeStamp - a1[1] < 90 ? (a1[0] - a0[0]) / (a1[1] - a0[1]) : 0; // px/ms
-    const n = Math.abs(v) > .35 ? -Math.sign(v) : Math.abs(dy) > PASSO * .38 ? -Math.sign(dy) : 0; vel = (-v * 1000) / PASSO; ir(base + n); };
+    const n = Math.abs(v) > .3 ? -Math.sign(v) : Math.abs(dy) > PASSO * .36 ? -Math.sign(dy) : 0; ir(base + n, Math.max(-14, Math.min(14, (-v * 1000) / PASSO))); };
   f.addEventListener('pointerup', solta); f.addEventListener('pointercancel', solta);
   // rodinha do mouse e trackpad
   let acc = 0, tw = 0; f.addEventListener('wheel', (e) => { e.preventDefault(); acc += e.deltaY; clearTimeout(tw); tw = setTimeout(() => { acc = 0; }, 160); if (Math.abs(acc) > 40) { ir(Math.round(alvo) + Math.sign(acc)); acc = 0; } }, { passive: false });
