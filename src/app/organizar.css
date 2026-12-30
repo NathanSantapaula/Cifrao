@@ -78,7 +78,7 @@ html.bas-edita #tabbar { opacity: 0; pointer-events: none; transition: opacity 2
 /* Saúde financeira: o Cifrão no lugar do rosto, lendo uma ficha */
 .bas-sdx-le { position: relative; display: grid; place-items: center; width: 200px; height: 190px; margin: 0 auto; }
 .bas-sdx-le .bas-rosto { display: none; }
-.bas-sdx-cif { position: absolute; left: 50%; top: 0; width: 124px; height: 124px; margin-left: -62px; --cif-body: #fff; --cif-eyes: #06122A; transition: transform 600ms cubic-bezier(.3, 1.4, .5, 1); filter: drop-shadow(0 14px 22px rgba(20, 40, 200, .35)); }
+.bas-sdx-cif { position: absolute; left: 50%; top: 0; width: 124px; height: 124px; margin-left: -62px; --cif-body: #fff; --cif-eyes: #06122A; transition: transform 600ms cubic-bezier(.3, 1.4, .5, 1); filter: drop-shadow(0 14px 22px color-mix(in srgb, color-mix(in srgb, var(--bas-azul-3, #0b1a8f) 45%, #000) 34%, transparent)); }
 .bas-sdx-cif .cifrao { display: block; width: 100%; height: 100%; } .bas-sdx-cif .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .bas-sdx-pap { position: absolute; left: 50%; bottom: 4px; width: 128px; height: 84px; margin-left: -64px; padding: 14px 14px 0; border-radius: 14px; display: grid; gap: 9px; align-content: start;
   background: linear-gradient(180deg, #fff, #EEF2FF); box-shadow: 0 14px 30px -12px rgba(10, 20, 80, .45), inset 0 0 0 1px rgba(20, 40, 245, .08); transform: rotate(-4deg); transform-origin: 50% 100%;

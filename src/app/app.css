@@ -3772,11 +3772,11 @@ body[data-ui="basico"] .bas-gt-folha .bas-gt-acoes > .bas-en-bt:only-child { gri
 html, body { overscroll-behavior-y: contain; }
 .bas-ptr { position: fixed; left: 50%; top: env(safe-area-inset-top, 0px); z-index: 200; width: 46px; height: 46px; opacity: 0; pointer-events: none; transform: translate(-50%, 0); }
 .bas-ptr .cifrao { display: block; width: 46px; height: 46px; --cif-size: 46px; --cif-body: #fff; --cif-eyes: #06122A; transition: scale 200ms cubic-bezier(.3, 1.6, .4, 1); }
-.bas-ptr.pronto .cifrao { scale: 1.14; } .bas-ptr .cifrao > svg { filter: drop-shadow(0 3px 6px rgba(20, 40, 160, .34)); }
+.bas-ptr.pronto .cifrao { scale: 1.14; } .bas-ptr .cifrao > svg { filter: drop-shadow(0 3px 6px color-mix(in srgb, color-mix(in srgb, var(--bas-azul-3, #0b1a8f) 45%, #000) 32%, transparent)); }
 .bas-fr-b { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* Cifrão grande, na diagonal, no espaço à direita da frase do Início */
 .bas-fr-cif { position: absolute; right: -14px; top: auto; bottom: 0; z-index: 1; width: 160px; height: 160px; cursor: pointer; -webkit-tap-highlight-color: transparent; transform: rotate(-8deg); }
-.bas-fr-cif .cifrao { display: block; width: 160px; height: 160px; --cif-size: 160px; --cif-body: #fff; --cif-eyes: #06122A; filter: drop-shadow(-4px 10px 16px rgba(0, 10, 80, .45)); }
+.bas-fr-cif .cifrao { display: block; width: 160px; height: 160px; --cif-size: 160px; --cif-body: #fff; --cif-eyes: #06122A; filter: drop-shadow(-4px 10px 16px color-mix(in srgb, color-mix(in srgb, var(--bas-azul-3, #0b1a8f) 45%, #000) 45%, transparent)); }
 .bas-fr-cif .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; fill: initial; stroke: initial; stroke-width: initial; } /* fora do .bas svg dos ícones */
 .bas-fr { position: relative; z-index: 2; padding-right: 128px; pointer-events: none; } .bas-fr .bas-fr-b { pointer-events: auto; } /* espaço do Cifrão: a frase nunca encosta nele */
 
@@ -4068,12 +4068,14 @@ html:root[data-theme="light"] body .ab.ab .ab-capa-c .ab-capa-ver :is(.ab-bi, .a
 @keyframes tb-barras { 0% { transform: scaleY(.35); } 60% { transform: scaleY(1.12); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) { .bas-tabs button[aria-current="page"] svg { animation: none; } }
 /* IA com topo de outra cor (verde, rosa...): o halo do Cifrão e as luzes dos cartões seguem a cor escolhida, não o azul */
-:root[data-topo]:not([data-topo="azul"]) .bas-iax-av { background: radial-gradient(closest-side, color-mix(in srgb, var(--bas-tom-1) 24%, transparent), color-mix(in srgb, var(--bas-ciano-2) 8%, transparent) 60%, transparent) !important; }
-:root[data-topo]:not([data-topo="azul"]) .bas-iax-av .cifrao > svg { filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--bas-tom-1) 45%, transparent)) !important; }
-:root[data-topo]:not([data-topo="azul"]):not([data-theme="light"]) .bas-iax-log .ia-m.ia {
+:root:is([data-topo]:not([data-topo="azul"]), [data-mono]) .bas-iax-av { background: radial-gradient(closest-side, color-mix(in srgb, var(--bas-tom-1) 24%, transparent), color-mix(in srgb, var(--bas-ciano-2) 8%, transparent) 60%, transparent) !important; }
+:root:is([data-topo]:not([data-topo="azul"]), [data-mono]) .bas-iax-av .cifrao > svg { filter: drop-shadow(0 6px 12px color-mix(in srgb, var(--bas-tom-1) 45%, transparent)) !important; }
+/* o Cifrão não emite luz (Nathan, 30/12/2026): a cor do lugar é só reflexo no corpo dele (`luzDe`, cifrao-3d.js). Sem halo em volta; fica uma sombra escura e curta, de apoio */
+:root:root:root body .bas-iax-av { background: none !important; filter: none; } :root:root:root body .bas-iax-av .cifrao > svg { filter: drop-shadow(0 5px 7px color-mix(in srgb, color-mix(in srgb, var(--bas-azul-3, #0b1a8f) 45%, #000) var(--som-av, 40%), transparent)) !important; } :root[data-theme="light"] .bas-iax-av { --som-av: 18%; }
+:root:is([data-topo]:not([data-topo="azul"]), [data-mono]):not([data-theme="light"]) .bas-iax-log .ia-m.ia {
   background: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .14), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .12) 0%, rgba(255, 255, 255, .02) 40%, transparent 60%), radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--bas-tom-1) 30%, transparent), transparent 70%), radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--bas-ciano-2) 18%, transparent), transparent 70%), radial-gradient(50% 50% at 85% 10%, color-mix(in srgb, var(--bas-luz-1) 14%, transparent), transparent 70%), rgba(22, 26, 30, .4) !important;
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, .28), inset 0 0 0 1px rgba(255, 255, 255, .05), inset 0 -16px 30px -16px color-mix(in srgb, var(--bas-tom-1) 28%, transparent), 0 24px 44px -24px color-mix(in srgb, var(--bas-tom-1) 60%, transparent) !important; }
-:root[data-topo]:not([data-topo="azul"])[data-theme="light"] .bas-iax-log .ia-m.ia {
+:root:is([data-topo]:not([data-topo="azul"]), [data-mono])[data-theme="light"] .bas-iax-log .ia-m.ia {
   background-image: radial-gradient(38% 26% at 55% 0%, rgba(255, 255, 255, .6), transparent 72%), linear-gradient(160deg, rgba(255, 255, 255, .4) 0%, rgba(255, 255, 255, .06) 38%, rgba(255, 255, 255, 0) 60%), radial-gradient(70% 60% at 0% 0%, color-mix(in srgb, var(--bas-tom-1) 22%, transparent), transparent 70%), radial-gradient(60% 70% at 100% 100%, color-mix(in srgb, var(--bas-ciano-2) 22%, transparent), transparent 70%) !important;
   box-shadow: inset 0 1.5px 1px #fff, inset 0 -1px 1px rgba(255, 255, 255, .6), inset 0 -16px 30px -16px color-mix(in srgb, var(--bas-tom-1) 28%, transparent), 0 24px 44px -24px color-mix(in srgb, var(--bas-tom-1) 55%, transparent) !important; }
 .bas-rl-pill[hidden] { display: none; }
@@ -6122,3 +6124,13 @@ html body .bas-iax.inv .bas-iax-orb { --cif-size: 96px; } html body .bas-iax.inv
 html body .bas-iax.inv .bas-iax-ola h2 span { background: linear-gradient(90deg, var(--accent), var(--lz)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 html body .bas-iax.inv:has(.ia-m.dig) .bas-iax-orb::after { animation: bas-gota-gira 1.6s linear infinite; } @media (prefers-reduced-motion: reduce) { html body .bas-iax.inv .bas-iax-orb::after { animation: none; } }
 .bas-iax.inv .bas-iax-orb .cifrao { margin: -26px 0 0; }
+/* ===== A IA e as telas de anotar seguem a cor da pessoa em todo tema (30/12/2026) =====
+   O fundo da página (--ambient, base.css) é calculado no <html> e lá a cor do topo ainda não chegou: sobrava uma mancha azul. Aqui ele é refeito no <body> */
+:root[data-topo]:is([data-topo="oceano"], [data-topo="agua"], [data-topo="verde"], [data-topo="coral"], [data-topo="vermelho"], [data-topo="pink"]) body[data-ui] { --amb: linear-gradient(180deg, #F8F9FC, #F1F3F7);
+  --ambient: radial-gradient(58vw 48vh at 4% -12%, color-mix(in srgb, var(--bas-tom-1) 17%, transparent), transparent 66%), radial-gradient(48vw 44vh at 102% -4%, color-mix(in srgb, var(--bas-tom-2) 11%, transparent), transparent 66%), radial-gradient(42vw 40vh at 30% 58%, color-mix(in srgb, var(--bas-tom-1) 6%, transparent), transparent 70%), radial-gradient(70vw 50vh at 60% 112%, color-mix(in srgb, var(--bas-tom-1) 11%, transparent), transparent 70%), var(--amb); }
+:root[data-topo][data-theme="oled"] body[data-ui] { --amb: linear-gradient(transparent, transparent); }
+/* com cor própria e o topo no azul ou neutro, as duas telas ficam nos tons dela (a mesma conta do Perfil) */
+:root[data-mono]:is(:not([data-topo]), [data-topo=""], [data-topo="azul"], [data-topo="tema"]) :is(.bas-iax, .bas-lan, .bas-fe) { --bas-tom-1: color-mix(in oklab, color-mix(in oklab, var(--u-cor) 55%, var(--u-fill)) 90%, #fff); --bas-tom-2: color-mix(in oklab, color-mix(in oklab, var(--u-cor) 24%, var(--u-fill)) 93%, #000); --bas-azul: var(--u-acc); --bas-marca: var(--u-fill); --bas-ciano-2: color-mix(in srgb, var(--u-acc) 52%, #fff); --bas-ciano: color-mix(in srgb, var(--u-acc) 45%, #fff);
+  --bas-azul-1: var(--bas-tom-1); --bas-azul-2: var(--bas-tom-2); --bas-azul-3: color-mix(in srgb, var(--bas-tom-2) 62%, #000); --bas-luz-1: color-mix(in srgb, var(--u-acc) 60%, #fff); }
+/* a névoa da IA no claro levava lilás fixo; nas outras cores ela é da cor */
+:root[data-theme="light"]:is([data-custom], [data-topo="oceano"], [data-topo="agua"], [data-topo="verde"], [data-topo="coral"], [data-topo="vermelho"], [data-topo="pink"]) .bas-iax-brilho { background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 42%, #fff) 0%, color-mix(in srgb, var(--bas-tom-1, var(--accent)) 16%, transparent) 55%, transparent 100%); }

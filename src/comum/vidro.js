@@ -13,7 +13,7 @@
   const BOTAO = FALA + ', button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // no computador: os botões do cartão do patrimônio e do assistente, e o principal do título; na página clara, os outros ficam no vidro do CSS (a lente saía cinza)
   const SAAS = '.hero-card .hc-acts button, .sx-ia-s button, #view .page-h .btn.primary';
-  const PILULA = SAAS + ', .bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  const PILULA = SAAS + ', .bas-iax-mod, .bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
   const ABAS = '.seg:not(.bas-filt .seg), .per-seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
@@ -36,7 +36,7 @@
   }
   function opcoes(el) {
     // restHeight: a borda entorta como a de um botão, em qualquer altura de balão; o fundo é só a luz da tela, então a cópia sai barata
-    if (el.matches(FALA)) { if (!el.offsetWidth) return null; const cl = getComputedStyle(document.body).colorScheme === 'light' || document.documentElement.dataset.theme === 'light'; el.style.setProperty('--glass-tint', cl ? '#fff' : getComputedStyle(el).outlineColor); /* atrás do olhinho há o azul do topo; aqui há preto ou branco: a borda leva a cor do tema (outline-color em escolha.css) */ return { tint: cl ? 0.75 : 0.45, backdrop: '.bas-iax', except: '.bas-iax > :not(.bas-iax-brilho):not(.bas-iax-log), .bas-iax-log > *', /* só a luz: o Cifrão aparece de verdade, pelo canto aberto (escolha.css) */ optics: { mirror: 0 } /* o mesmo vidro do olhinho do Início (pedido do Nathan) */, restHeight: 44, swell: false, pull: false, parado: true }; }
+    if (el.matches(FALA)) { if (!el.offsetWidth) return null; const cl = getComputedStyle(document.body).colorScheme === 'light' || document.documentElement.dataset.theme === 'light'; el.style.setProperty('--glass-tint', cl ? '#fff' : getComputedStyle(el).outlineColor); /* atrás do olhinho há o azul do topo; aqui há preto ou branco: a borda leva a cor do tema (outline-color em escolha.css) */ return { tint: cl ? 0.75 : 0.22, backdrop: '.bas-iax', except: '.bas-iax > :not(.bas-iax-brilho):not(.bas-iax-log), .bas-iax-log > *', /* só a luz: o Cifrão aparece de verdade, pelo canto aberto (escolha.css) */ optics: { mirror: 0 } /* o mesmo vidro do olhinho do Início (pedido do Nathan) */, restHeight: 44, swell: false, pull: false, parado: true }; }
     if (!redondo(el)) return null;
     // botão cheio (o de voz do assistente): a cor de destaque também pode vir no fim de um degradê
     const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor) || corViva((c.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) || []).pop() || '');

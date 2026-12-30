@@ -370,7 +370,7 @@ linear-gradient(180deg, var(--sx-2) 76px, color-mix(in oklab, var(--sx-2) 88%, #
   /* o mapa de pagamentos enche o cartão */
   html body[data-ui="completo"][data-screen="app"] .wg > .card > .pcal { flex: 1; display: flex; } html body[data-ui="completo"][data-screen="app"] #main#main .pcal .heat { flex: 1; grid-template-rows: auto; grid-auto-rows: minmax(32px, 58px); align-content: start; } html body[data-ui="completo"][data-screen="app"] #main#main .heat-r { align-items: stretch; } html body[data-ui="completo"][data-screen="app"] #main#main .heat-n { align-self: center; } html body[data-ui="completo"][data-screen="app"] #main#main .heat-c { height: auto; min-height: 30px; }
   /* bandeiras dos sonhos: o objeto em cima do caminho */
-  .cart-ini { position: relative; } .cart-ini > .cifrao { position: absolute; right: 26px; top: 50%; translate: 0 -50%; width: 170px; height: 190px; --cif-body: #fff; --cif-eyes: #0B0B0C; filter: drop-shadow(0 16px 22px rgba(20, 40, 245, .22)); }
+  .cart-ini { position: relative; } .cart-ini > .cifrao { position: absolute; right: 26px; top: 50%; translate: 0 -50%; width: 170px; height: 190px; --cif-body: #fff; --cif-eyes: #0B0B0C; filter: drop-shadow(0 16px 22px color-mix(in srgb, color-mix(in srgb, var(--bas-azul-3, #0b1a8f) 45%, #000) 22%, transparent)); }
 }
 @media screen and (min-width: 901px), screen and (pointer: fine) {
   html body[data-ui="completo"][data-screen="app"] #main#main .cmp-c { inset: 24% 20%; gap: 3px; } html body[data-ui="completo"][data-screen="app"] #main#main .cmp-c small { overflow: visible; line-height: 1.25; } html body[data-ui="completo"][data-screen="app"] #main#main .cmp:not(.mini) .cmp-c b { font-size: 21px; }

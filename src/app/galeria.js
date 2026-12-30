@@ -4,7 +4,7 @@
 'use strict';
 
 const GAL_TXT = {
-  plano: 'O plano que você confirmou, passo a passo.', gastomes: 'Quanto já saiu, dia a dia.', entrou: 'Tudo o que entrou, mês contra mês.', proximas: 'O que ainda falta pagar.', resumo: 'O mês inteiro num story.', calendario: 'Cada dia do tamanho do gasto.', limite: 'Quanto cabe por dia até o mês acabar.', contas: 'Cada conta paga encaixa a sua peça.', maior: 'O gasto que mais pesou.',
+  gastomes: 'Quanto já saiu, dia a dia.', entrou: 'Tudo o que entrou, mês contra mês.', proximas: 'O que ainda falta pagar.', resumo: 'O mês inteiro num story.', calendario: 'Cada dia do tamanho do gasto.', limite: 'Quanto cabe por dia até o mês acabar.', contas: 'Cada conta paga encaixa a sua peça.', maior: 'O gasto que mais pesou.',
   sonho: 'O seu sonho e quanto já andou.', disp: 'Quanto dá para investir agora.', meta: 'A meta do mês e quanto falta.', historico: 'O seu patrimônio, ano a ano.', proventos: 'O que os investimentos pagaram.', cartao: 'O cartão que você mais usa.', cartoes: 'Quanto mais saiu, mais o cartão sobe.', indique: 'Mande o seu convite para um amigo.',
   saude: 'A sua nota de 0 a 100.', familia: 'Quem gastou o quê.', aviso: 'O que o Cifrão percebeu hoje.', globo: 'A porta para o seu universo.', seqinv: 'Quantos meses seguidos investindo.', poupanca: 'De cada R$ 100, quanto ficou.', limiteuso: 'A bateria do seu mês.', fluxo: 'O que entrou contra o que saiu.', categorias: 'Para onde o dinheiro foi.', ceu: 'Cada mês investindo acende uma estrela.', medalhas: 'As conquistas da sua sequência.', marco: 'O próximo número redondo do patrimônio.',
 };

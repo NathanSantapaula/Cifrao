@@ -850,6 +850,14 @@
     const d = L.filter((l) => l !== x && l.falta > 0).sort((a, b) => b.falta - a.falta)[0], v = d ? Math.floor(Math.min(quer, d.falta)) : 0;
     return { area: x.area, limite: x.limite, gasto: x.gasto, falta: x.falta, sit: x.sit, novos, doa: v >= 10 && v >= quer * 0.25 ? { area: d.area, valor: v, limite: d.limite } : null };
   }
+  // Pix, TED e transferência: o nome curto de quem recebeu e se foi para a própria pessoa (então não é gasto, só trocou de conta). `null` = não é transferência
+  function transferencia(desc, nome) {
+    const s = String(desc || '').trim(), t = norm(s); if (!/\b(pix|ted|doc|transf\w*)\b/.test(t)) return null;
+    const curto = s.replace(/\b(comprovante|pix|ted|doc|transf\S*|enviad[oa]|realizad[oa]|efetuad[oa]|programad[oa]|pagamento|para|pelo|pela|de|a|o|via|qr|code|conta)(?![\p{L}\d])\.?/giu, ' ').replace(/[\d.*/-]{4,}|[-–—:|·]/g, ' ').replace(/\s+/g, ' ').trim().split(' ').slice(0, 2).join(' ');
+    const N = norm(nome).split(/\s+/).filter((x) => x.length > 2), W = new Set(t.split(/[^a-z]+/));
+    const eu = /entre contas|mesma titularidade|conta propria|ted propria|conta (investimento|poupanca)/.test(t) || (N.length > 1 && W.has(N[0]) && N.slice(1).some((x) => W.has(x)));
+    return { n: curto ? curto[0].toUpperCase() + curto.slice(1) : 'Outra conta', eu };
+  }
   function notificacoes(o) {
     const C = o && o.C; const plan = (o && o.plan) || {}; if (!C || !plan.year) return [];
     const h = o.hoje instanceof Date ? { ano: o.hoje.getFullYear(), mes: o.hoje.getMonth(), dia: o.hoje.getDate() } : o.hoje;
@@ -1848,7 +1856,7 @@
   const api = { sugestoesPedido, PEDIDO, lerPedido, pedidos, comissaoParceiro, aparelhoDe, converteMoeda, pluggyNaMoeda, alinhaMoeda, trocaMoeda, metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
-    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
+    templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, transferencia, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
     previsaoMes, livreHoje, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
