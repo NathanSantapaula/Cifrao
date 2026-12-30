@@ -91,6 +91,7 @@ function hydrateProfile(p) {
   p.objetivoFoco = typeof p.objetivoFoco === 'string' && p.objetivos.some((g) => g.id === p.objetivoFoco) ? p.objetivoFoco : (p.objetivos[0] ? p.objetivos[0].id : null);
   const nt = p.notif && typeof p.notif === 'object' ? p.notif : {}; const mapa = (o) => { const r = {}; if (o && typeof o === 'object') Object.keys(o).slice(0, 400).forEach((k) => { if (k.length <= 120 && typeof o[k] === 'string') r[k] = o[k].slice(0, 10); }); return r; };
   p.notif = { lidas: mapa(nt.lidas), ocultas: mapa(nt.ocultas) }; // central de notificações: o que foi lido ou dispensado
+  p.cortes = mapa(p.cortes); // cobranças marcadas para cancelar: chave do estabelecimento e o mês da marca (E.cobrancas)
   return p;
 }
 function blankPlan(year, base) {

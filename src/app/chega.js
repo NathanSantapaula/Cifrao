@@ -116,7 +116,7 @@ function chegaSync() { if (!chegaT && S.screen === 'app' && modoBasico()) { if (
 function chegaVez() {
   chegaT = 0; if (S.screen !== 'app' || !modoBasico()) return;
   if (!chegaLivre()) { chegaT = setTimeout(chegaVez, 1500); return; }
-  const tg = tgAviso(); if (tg) { chegaAviso(tg); chegaSync(); return; } if (semPlano()) return;
+  const tg = tgAviso(); if (tg) { chegaAviso(tg); chegaSync(); return; } if (semPlano()) return; if (cbrChama()) { chegaSync(); return; }
   const nova = CHEGA_NOVAS[0]; const p = S.profile;
   if (nova && p.novaVista !== nova.id) { p.novaVista = nova.id; touch('profile'); if (String(p.criadoEm || '').slice(0, 10) < nova.em) { chegaNova(nova); chegaSync(); return; } }
   const dd = avDoDia(); if (dd) { chegaAviso(dd); chegaSync(); return; }

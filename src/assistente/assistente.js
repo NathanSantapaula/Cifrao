@@ -469,6 +469,7 @@ function iaEnviar(q) {
   const st = iaEstado(); q = String(q || '').trim().slice(0, 600); if (!q || st.pend) return;
   st.msgs.push({ de: 'eu', txt: q }); st.pend = true; const t0 = Date.now(); try { st.pendTxt = IA_PENSA_T[E.iaIntencao(q)] || 'Pensando…'; } catch (e) { st.pendTxt = 'Pensando…'; } iaRefresh();
   setTimeout(() => {
+    if (modoBasico() && cbrPergunta(q)) return;
     const g = modoBasico() && typeof basGuiaAchar === 'function' && basGuiaAchar(q);
     if (g) { st.pend = false; st.msgs.push({ de: 'ia', guia: g.id, t: g.t }); iaRefresh(); return; }
     const dd = iaDados(); const id = (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
@@ -510,6 +511,7 @@ function iaCta(c, i) {
 const iaNoIdioma = (t) => (window.trd ? window.trd(t) : t);
 function iaMsgHtml(m, i) {
   if (m.de === 'eu') return `<div class="ia-m eu"><p>${esc(m.txt)}</p></div>`;
+  if (m.cbr) return cbrMsgHtml(m); // o que se repete todo mês (assinaturas.js)
   if (m.guia) return `<div class="ia-m ia"><p><b>${esc(m.t)}</b><br>Eu mostro o caminho na tela, passo a passo.</p><button class="btn sm" data-act="bas-guia" data-id="${esc(m.guia)}">Me mostre</button></div>`;
   if (m.perm) return iaPermHtml(m, i === iaEstado().msgs.length - 1);
   const r = m.r; const avs = (r.avisos || []).map((id) => (S.notifs || []).find((n) => n.id === id)).filter(Boolean);
