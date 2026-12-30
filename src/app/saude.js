@@ -9,21 +9,18 @@ const BAS_SDN = {
     sonho: { ok: 'No ritmo certo.', atencao: 'O simulador mostra quanto a mais.', baixo: 'Reveja valor, prazo ou aporte.' },
   },
   nome: { reserva: 'Reserva', poupanca: 'Sobra do ano', fixos: 'Contas fixas', limite: 'Limite do mês', sonho: 'Sonho principal' },
-  meta: { reserva: 'Meta: 6 meses de gastos', poupanca: 'Meta: 20% do que entra', fixos: 'Ideal: até 50% da renda', limite: 'Meta: gastar até o limite', sonho: 'Meta: chegar no prazo' },
+  meta: { reserva: 'Meta: 6 meses de gastos', poupanca: 'Meta: 30% do que entra', fixos: 'Ideal: até 40% da renda', limite: 'Meta: gastar até o limite', sonho: 'Meta: chegar no prazo' },
   forma: { reserva: 'cadeado', poupanca: 'moeda', fixos: 'seta', limite: 'estrela', sonho: 'mais' },
-  nota: { ok: 1, atencao: 0.6, baixo: 0.25 },
   selo: (n) => (n == null ? 'Sem dados' : n >= 80 ? 'Saudável' : n >= 60 ? 'No caminho' : 'Pede cuidado'),
 };
 // arco do indicador i de n (começa no topo, sentido horário, 6° de vão), preenchido até a fração f
 const basSdnArco = (i, f, n = 4) => { const a0 = (-90 + i * 360 / n + 3) * Math.PI / 180; const a1 = a0 + ((360 / n - 6) * Math.max(0.02, f)) * Math.PI / 180; const p = (a) => `${(100 + 88 * Math.cos(a)).toFixed(2)} ${(100 + 88 * Math.sin(a)).toFixed(2)}`;
   return `M${p(a0)}A88 88 0 0 1 ${p(a1)}`; };
-// a nota e o que cada indicador tira dela (a nota é a média dos indicadores medidos); usado pela tela e pelo widget do Início
+// a nota e o que cada indicador tira dela (pesos e teto em E.saudeFinanceira); usado pela tela e pelo widget do Início
 function basSdnDados() {
-  const ult = S.year === NOW_Y ? NOW_M : 11; const H = basSaude(ult); const N = BAS_SDN;
-  const metaF = { reserva: (x) => Math.min(1, (x.valor || 0) / 6), poupanca: (x) => Math.min(1, Math.max(0, (x.valor || 0) / 0.3)), fixos: (x) => Math.min(1, Math.max(0, 1 - (x.valor || 0))), limite: (x) => Math.min(1, 1 / (x.valor || 1)) * .7, sonho: (x) => Math.min(1, x.valor || 0) };
-  const itens = H.itens.map((x) => { const n = x.nota != null ? x.nota : N.nota[x.sit]; return { ...x, n: n == null ? null : n, f: x.valor == null ? 0 : x.sit === 'ok' ? 1 : metaF[x.id](x) }; });
-  const med = itens.filter((x) => x.n != null).length; itens.forEach((x) => { x.perde = x.n == null || !med ? 0 : Math.round(((1 - x.n) * 100) / med); });
-  const foco = itens.filter((x) => x.perde > 0).sort((a, b) => b.perde - a.perde)[0];
+  const ult = S.year === NOW_Y ? NOW_M : 11; const H = basSaude(ult);
+  const itens = H.itens.map((x) => ({ ...x, n: x.nota, perde: x.tira, f: x.nota || 0 }));
+  const foco = itens.filter((x) => x.perde > 0).sort((a, b) => b.ganha - a.ganha || b.perde - a.perde)[0];
   const nivel = H.nota == null ? 'sem' : H.nota >= 80 ? 'ok' : H.nota >= 60 ? 'atencao' : 'baixo';
   // veredito curto (cabe numa linha): o nível e quantos pontos pedem atenção
   const nAt = itens.filter((x) => x.sit === 'atencao' || x.sit === 'baixo').length; const pts = `${nAt} ${nAt === 1 ? 'ponto' : 'pontos'}`;
@@ -50,13 +47,13 @@ function basTelaSaudeNova() {
   </div>`;
   const dica = (x) => (x.sit === 'sem' ? 'Anote entradas e gastos para medir.' : (BAS_SD_DICA[x.id] || {})[x.sit] || '');
   const focoHtml = H.nota == null ? `<button class="card bas-sdn-foco" data-act="bas-aba" data-v="gastos"><small class="bas-sdn-k">Comece por aqui</small><b>Anote o mês</b><span>${esc(voz('bas_vazio'))}</span><span class="bas-sd-ver">Anotar agora ${I.chev}</span></button>`
-    : foco ? `<button class="card bas-sdn-foco ${foco.sit}" ${ir[foco.id]}><small class="bas-sdn-k">Comece por aqui</small><b>${N.nome[foco.id]}</b><em>+${foco.perde} ${foco.perde === 1 ? 'ponto' : 'pontos'} na nota se ficar em dia</em><span>${esc(dica(foco))}</span><span class="bas-sd-ver">Agir agora ${I.chev}</span></button>`
+    : foco ? `<button class="card bas-sdn-foco ${foco.sit}" ${ir[foco.id]}><small class="bas-sdn-k">Comece por aqui</small><b>${N.nome[foco.id]}</b>${foco.ganha > 0 ? `<em>+${foco.ganha} ${foco.ganha === 1 ? 'ponto' : 'pontos'} na nota se ficar em dia</em>` : ''}<span>${esc(dica(foco))}</span><span class="bas-sd-ver">Agir agora ${I.chev}</span></button>`
     : `<div class="card bas-sdn-foco ok"><small class="bas-sdn-k">Tudo em dia</small><b>Nota cheia</b><span>Todos os indicadores estão na meta. O que sobrar pode ir para objetivos de prazo maior.</span></div>`;
   const linha = (x, i) => `<button class="card bas-sdn-i ${x.sit}" ${ir[x.id]} style="--i:${i}"><span class="bas-sdn-ih"><b>${N.nome[x.id]}</b><em>${BAS_SIT[x.sit]}</em></span>
     <span class="bas-sdn-iv"><b>${x.valor == null ? '–' : val[x.id](x)}</b><span class="bas-sdn-p">${x.n == null ? '' : x.perde ? `−${x.perde} ${x.perde === 1 ? 'ponto' : 'pontos'}` : 'Na meta'}</span>${I.chev}</span>
     <span class="bas-sdn-d">${x.sit === 'sem' ? 'Anote o mês para medir.' : N.curta[x.id][x.sit]}</span></button>`;
   const folha = `${focoHtml}<h2 class="bas-h2 bas-sdn-h">Ponto a ponto</h2><div class="bas-sdn-l">${itens.map(linha).join('')}</div>
-    <p class="bas-sdn-disc">Média dos indicadores com dados · não é recomendação.</p>`;
+    <p class="bas-sdn-disc">Reserva e sobra pesam mais, e um ponto grave segura a nota. Não é recomendação.</p>`;
   return basPgAzul('bas-pg-sdn', 'Saúde financeira', topo, folha);
 }
 BAS_TELAS.saude = basTelaSaudeNova;

@@ -804,28 +804,35 @@
     const out = {}; for (let m = Math.max(0, de); m <= Math.min(11, ate); m++) { const g = gastosAreaMes(plan, carry, m); Object.keys(g).forEach((k) => { out[k] = r2((out[k] || 0) + g[k]); }); }
     return out;
   }
-  /* saúde financeira do App: até cinco indicadores com situação (ok, atencao, baixo) e uma nota de 0 a 100, até o mês ult.
+  /* saúde financeira do App: até cinco indicadores com situação (ok, atencao, baixo) e uma nota de 0 a 100, até o mês ult. Rígida de propósito (pedido do Nathan, 29/12/2026):
+     a nota de cada um é proporcional, reserva e sobra pesam mais, e um ponto grave segura a nota inteira (SAUDE_TETO), por melhor que esteja o resto.
      o: { C (compute), ult, fixosMes (contas fixas e parcelas do mês ult), objetivo (o principal, de analiseObjetivos), limite (o do mês ult; só entra na conta se existir) } */
+  const SAUDE_PESO = { reserva: 30, poupanca: 30, fixos: 15, limite: 15, sonho: 10 }, SAUDE_TETO = { um: 69, base: 59, dois: 49 };
   function saudeFinanceira(o) {
     const C = o.C || {}; const ult = Math.max(0, Math.min(11, o.ult == null ? 11 : o.ult)); const ate = (a) => (a || []).slice(0, ult + 1);
     const rec = ate(C.receita); const gas = ate(C.despesas); const recT = sum(rec); const gasT = sum(gas);
     const mesesGasto = gas.filter((v) => v > 0.005); const mediaGasto = mesesGasto.length ? sum(mesesGasto) / mesesGasto.length : 0;
     const mesesRenda = rec.filter((v) => v > 0.005); const mediaRenda = mesesRenda.length ? sum(mesesRenda) / mesesRenda.length : 0;
-    const patr = (C.patrimonio || [])[ult] || 0; const nota = (v, bom, med) => (v == null ? null : v >= bom ? 1 : v >= med ? 0.6 : 0.25);
-    const sit = (n) => (n == null ? 'sem' : n >= 1 ? 'ok' : n >= 0.6 ? 'atencao' : 'baixo');
+    const patr = (C.patrimonio || [])[ult] || 0; const faixa = (v) => (v == null ? null : r2(Math.max(0, Math.min(1, v))));
+    const sit = (n) => (n == null ? 'sem' : n >= 0.9 ? 'ok' : n >= 0.5 ? 'atencao' : 'baixo');
     const reserva = mediaGasto > 0 ? patr / mediaGasto : null; const poupanca = recT > 0 ? (recT - gasT) / recT : null;
-    const fixos = mediaRenda > 0 && o.fixosMes != null ? o.fixosMes / mediaRenda : null; const g = o.objetivo || null;
-    const nR = nota(reserva, 6, 3); const nP = nota(poupanca, 0.2, 0.1); const nF = fixos == null ? null : fixos <= 0.5 ? 1 : fixos <= 0.7 ? 0.6 : 0.25;
-    const nS = !g ? null : g.status === 'concluido' || g.status === 'no-prazo' ? 1 : g.status === 'sem-prazo' ? 0.8 : g.status === 'atrasado' ? 0.6 : 0.25;
+    const fixos = mediaRenda > 0 && o.fixosMes > 0 ? /* sem conta fixa anotada não há o que medir (dava ponto de graça) */ o.fixosMes / mediaRenda : null; const g = o.objetivo || null;
+    const nR = faixa(reserva == null ? null : reserva / 6); const nP = faixa(poupanca == null ? null : poupanca / 0.3); const nF = faixa(fixos == null ? null : (0.8 - fixos) / 0.4);
+    const nS = !g ? null : g.status === 'concluido' || g.status === 'no-prazo' ? 1 : g.status === 'sem-prazo' ? 0.6 : g.status === 'atrasado' ? 0.5 : 0;
     const itens = [
       { id: 'reserva', valor: reserva == null ? null : r2(reserva), meta: 6, nota: nR, sit: sit(nR) },
-      { id: 'poupanca', valor: poupanca, meta: 0.2, nota: nP, sit: sit(nP) },
-      { id: 'fixos', valor: fixos, meta: 0.5, nota: nF, sit: sit(nF) },
+      { id: 'poupanca', valor: poupanca, meta: 0.3, nota: nP, sit: sit(nP) },
+      { id: 'fixos', valor: fixos, meta: 0.4, nota: nF, sit: sit(nF) },
       { id: 'sonho', valor: g ? g.progresso : null, status: g ? g.status : null, nota: nS, sit: sit(nS) },
     ];
-    if (+o.limite > 0) { const uso = (gas[ult] || 0) / o.limite, nL = uso <= 1 ? 1 : uso <= 1.1 ? 0.6 : 0.25; itens.splice(3, 0, { id: 'limite', valor: r2(uso), meta: 1, nota: nL, sit: sit(nL) }); }
+    if (+o.limite > 0) { const uso = (gas[ult] || 0) / o.limite, nL = faixa(1 - (uso - 1) * 4); itens.splice(3, 0, { id: 'limite', valor: r2(uso), meta: 1, nota: nL, sit: sit(nL) }); }
     const com = itens.filter((x) => x.nota != null);
-    return { itens, nota: mediaGasto > 0 && com.length ? Math.round((sum(com.map((x) => x.nota)) / com.length) * 100) : null, mediaGasto: r2(mediaGasto), mediaRenda: r2(mediaRenda) };
+    // tira = quanto ele tira da nota; ganha = quanto a nota sobe de verdade se só ele ficar em dia (já com o teto)
+    const total = sum(com.map((x) => SAUDE_PESO[x.id])); const conta = (L) => { const graves = L.filter((x) => x.sit === 'baixo');
+      const teto = !graves.length ? 100 : graves.length > 1 ? SAUDE_TETO.dois : graves[0].id === 'reserva' || graves[0].id === 'poupanca' ? SAUDE_TETO.base : SAUDE_TETO.um;
+      return Math.min(teto, Math.round((sum(L.map((x) => x.nota * SAUDE_PESO[x.id])) / total) * 100)); };
+    const n0 = com.length ? conta(com) : null; itens.forEach((x) => { const v = x.nota != null; x.tira = v ? Math.round(((1 - x.nota) * SAUDE_PESO[x.id] * 100) / total) : 0; x.ganha = v ? conta(com.map((y) => (y === x ? { id: x.id, nota: 1, sit: 'ok' } : y))) - n0 : 0; });
+    return { itens, nota: mediaGasto > 0 ? n0 : null, mediaGasto: r2(mediaGasto), mediaRenda: r2(mediaRenda) };
   }
   // cada limite com o gasto da área (nome comparado sem acento nem maiúscula); 80% ou mais = perto, acima de 100% = passou
   function analiseLimites(limites, gastos) {

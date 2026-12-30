@@ -4128,3 +4128,12 @@ html[data-espaco] body :is(p, small, li, label, h2, h3, button, a, .pp-nm b, .ca
 html[data-grande] .pp-li, html[data-grande] .bas-cf-li { min-height: 78px; } html[data-grande] .bas-circ:not(.bas-pf-h *) { min-width: 52px; min-height: 52px; } html[data-grande] .bas-cf-sw { zoom: 1.18; } html[data-grande] :is(.pp-ic, .bas-cf-ic) { width: 44px; height: 44px; } html[data-grande] :is(.pp-bt, .btn, .cor-seg button, .aju-tm button, .bas-tpc-b, .ac-aj button) { min-height: 58px; } html[data-grande] body[data-ui="basico"] .tabbar { zoom: 1.1; }
 /* avisos com luz (acAcende) */
 .ac-luz { position: fixed; inset: 0; z-index: 2147483001; pointer-events: none; opacity: 0; transition: opacity .3s; box-shadow: inset 0 0 0 7px var(--bas-tom-1, var(--accent)), inset 0 0 70px 12px var(--bas-tom-1, var(--accent)); } .ac-luz.on { opacity: 1; }
+/* o app é só em pé: no app das lojas quem trava é o sistema; no site, que não consegue travar, o celular deitado mostra este aviso (min-width: o teclado aberto também deixa a tela "deitada") */
+.so-pe { display: none; }
+@media (orientation: landscape) and (pointer: coarse) and (max-height: 500px) and (min-width: 560px) {
+  .so-pe { position: fixed; inset: 0; z-index: 2147483002; display: flex; align-items: center; justify-content: center; gap: 26px; padding: 24px; color: #fff; font-size: 22px; font-weight: 700; letter-spacing: -.02em; background: linear-gradient(200deg, #02040f, #050a36 34%, #0b1a8f 70%, #1c3cf0); }
+  .so-pe i { flex: none; width: 46px; height: 84px; border-radius: 13px; border: 3px solid #fff; background: linear-gradient(#fff, #fff) 50% 7px / 14px 3px no-repeat; animation: so-pe 2.6s cubic-bezier(.5, 0, .2, 1) infinite; }
+  html, body { overflow: hidden !important; } dialog[open] { visibility: hidden; }
+}
+@keyframes so-pe { 0%, 18% { transform: rotate(-90deg); } 55%, 100% { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .so-pe i { animation: none; } }

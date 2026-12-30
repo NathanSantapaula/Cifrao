@@ -56,7 +56,7 @@ html body .bas-rol-f { border-radius: var(--rd); }
 .ccr-pg .bas-ccn-bancos { margin-bottom: 0; }
 .ccr-pg > .bas-cta { width: 100%; justify-content: center; margin-top: 8px; }
 /* o cartão voa da tela do cartão até aqui */
-.bas-ct2-card .bas-cr { view-transition-name: bas-cc-oficial; }
+.bas-ct2-c.on .bas-cr { view-transition-name: bas-cc-oficial; }
 html[data-vt="cc"]::view-transition-old(root) { animation: 220ms ease both bas-vt-some; }
 html[data-vt="cc"]::view-transition-new(root) { animation: 360ms 120ms cubic-bezier(.2, .85, .2, 1) both bas-vt-surge; }
 /* no computador: os cartões inteiros em leque e, ao lado, quanto saiu de cada um */
@@ -85,3 +85,17 @@ html[data-vt="cc"]::view-transition-new(root) { animation: 360ms 120ms cubic-bez
 .mbody:focus-visible { outline: none; }
 /* topo de Gastos: vidro translúcido tingido pela cor de cada cartão */
 .bas-cc-c.bas-gt-tx { position: absolute; inset: 0; width: auto; aspect-ratio: auto; padding: 0; border-radius: inherit; opacity: .38; box-shadow: none; transform: none; pointer-events: none; }
+
+/* tela de um cartão: o baralho. O da frente segue o dedo para os lados e vai para o fim da pilha (basCtLigar, em cartoes.js) */
+.bas-ct2-bar { position: relative; z-index: 1; justify-self: center; width: 258px; aspect-ratio: .63; margin-bottom: -30px; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.bas-ct2-bar.arrasta { cursor: grabbing; }
+.bas-ct2-c { position: absolute; inset: 0; border-radius: var(--rv); will-change: transform; transform: translate(calc(min(var(--j), 2) * 11px), calc(min(var(--j), 2) * -13px)) rotate(-3deg) scale(calc(1 - min(var(--j), 2) * .04)); }
+.bas-ct2-c > .bas-cr { width: 100%; height: 100%; }
+/* a sombra de quem está atrás e a luz que corre no da frente enquanto ele anda */
+.bas-ct2-c::before, .bas-ct2-c::after { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: inherit; pointer-events: none; }
+.bas-ct2-c::before { background: #000; opacity: calc(var(--o, 0) * .14); }
+.bas-ct2-c::after { background: linear-gradient(100deg, transparent 34%, rgba(255, 255, 255, .3) 49%, rgba(255, 255, 255, .06) 55%, transparent 66%) calc(50% - var(--l, 0) * 60%) 0 / 280% 100% no-repeat; opacity: min(1, max(var(--l, 0), calc(var(--l, 0) * -1)) * 2.4); mix-blend-mode: plus-lighter; }
+.bas-ct2-prox { position: absolute; inset: 0; z-index: 30; padding: 0; border: 0; border-radius: var(--rv); background: none; opacity: 0; pointer-events: none; } .bas-ct2-prox:focus-visible { opacity: 1; outline: 3px solid var(--accent); outline-offset: 6px; }
+.bas-ct2-lado, .bas-ct2-folha { transition: opacity 160ms ease; } .bas-ct2.troca .bas-ct2-lado { pointer-events: none; } .bas-ct2.troca + .bas-ct2-folha { opacity: 0; pointer-events: none; }
+/* o topo de Gastos que fica para trás enquanto os cartões sobem do bolso */
+.ccr-fica { position: fixed; z-index: 0; margin: 0 !important; pointer-events: none; }

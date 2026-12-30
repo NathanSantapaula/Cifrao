@@ -488,7 +488,7 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
   const g = E.gastosAreaPeriodo(pl, [], 0, 2); ok(g.Moradia === 3000 && g.Lazer === 50, 'gastos por área num período somam os meses'); }
 { const z = () => new Array(12).fill(0); const Cq = { receita: [5000, 5000, 5000, 5000].concat(new Array(8).fill(0)), despesas: [3000, 3000, 3000, 3000].concat(new Array(8).fill(0)), patrimonio: [10000, 11000, 12000, 20000].concat(new Array(8).fill(20000)) };
   const h = E.saudeFinanceira({ C: Cq, ult: 3, fixosMes: 2000, objetivo: { progresso: 0.4, status: 'atrasado' } }); const it = (id) => h.itens.find((x) => x.id === id);
-  ok(Math.abs(it('reserva').valor - 6.67) < 0.01 && it('reserva').sit === 'ok' && Math.abs(it('poupanca').valor - 0.4) < 1e-9 && it('poupanca').sit === 'ok' && Math.abs(it('fixos').valor - 0.4) < 1e-9 && it('fixos').sit === 'ok' && it('sonho').sit === 'atencao' && h.nota === 90, 'saúde financeira: reserva, poupança, contas fixas, sonho e a nota');
+  ok(Math.abs(it('reserva').valor - 6.67) < 0.01 && it('reserva').sit === 'ok' && Math.abs(it('poupanca').valor - 0.4) < 1e-9 && it('poupanca').sit === 'ok' && Math.abs(it('fixos').valor - 0.4) < 1e-9 && it('fixos').sit === 'ok' && it('sonho').sit === 'atencao' && h.nota === 94 && it('sonho').tira === 6 && it('sonho').ganha === 6, 'saúde financeira: reserva, poupança, contas fixas, sonho e a nota');
   const h2 = E.saudeFinanceira({ C: { receita: z(), despesas: z(), patrimonio: z() }, ult: 3, fixosMes: 0 });
   ok(h2.nota === null && h2.itens.every((x) => x.sit === 'sem'), 'saúde financeira: sem dados, sem nota');
   const h3 = E.saudeFinanceira({ C: { receita: [5000, 5000, 5000, 5000].concat(z().slice(4)), despesas: z(), patrimonio: z() }, ult: 3, fixosMes: 0 });
@@ -498,7 +498,10 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
   const bom = { C: Cq, ult: 3, fixosMes: 2000, objetivo: { progresso: 0.4, status: 'no-prazo' } }, com = (l) => E.saudeFinanceira({ ...bom, limite: l }), lim = (r) => r.itens.find((x) => x.id === 'limite');
   ok(E.saudeFinanceira(bom).nota === 100 && !lim(E.saudeFinanceira(bom)) && !lim(com(0)), 'saúde financeira: sem limite definido, ele não entra na conta');
   ok(com(3500).nota === 100 && lim(com(3500)).sit === 'ok', 'saúde financeira: dentro do limite, a nota segue cheia');
-  ok(com(2800).nota === 92 && lim(com(2800)).sit === 'atencao' && com(2000).nota === 85 && lim(com(2000)).sit === 'baixo' && lim(com(2000)).valor === 1.5, 'saúde financeira: limite do mês estourado tira nota (era 100, Base sólida)'); }
+  ok(com(2800).nota === 96 && lim(com(2800)).sit === 'atencao' && com(2000).nota === 69 && lim(com(2000)).sit === 'baixo' && lim(com(2000)).valor === 1.5 && lim(com(2000)).ganha === 31, 'saúde financeira: um ponto grave segura a nota em 69 (era 85, Base sólida)');
+  ok(h4.nota <= 59 && !h4.itens.find((x) => x.id === 'fixos').tira && h4.itens.find((x) => x.id === 'fixos').sit === 'sem', 'saúde financeira: reserva grave segura em 59, e sem conta fixa anotada ela não dá ponto');
+  const m = E.saudeFinanceira({ ...bom, C: { ...Cq, despesas: [4500, 4500, 4500, 4500].concat(new Array(8).fill(0)) }, limite: 2000 });
+  ok(m.nota <= 49 && m.itens.find((x) => x.id === 'poupanca').sit === 'baixo' && m.itens.every((x) => x.ganha >= 0), 'saúde financeira: dois pontos graves seguram em 49'); }
 
 // os scripts da interface dividem o escopo global: um nome de topo repetido entre arquivos derruba o arquivo inteiro no navegador
 { const fs = require('fs'); const path = require('path'); const dir = path.join(__dirname, '..', 'src'); const dono = {}; const rep = [];

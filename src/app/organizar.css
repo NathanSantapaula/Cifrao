@@ -98,15 +98,6 @@ html.bas-edita #tabbar { opacity: 0; pointer-events: none; transition: opacity 2
   animation: bas-ok-mais 900ms cubic-bezier(.2, .8, .3, 1) var(--k) forwards; }
 @keyframes bas-ok-mais { 0% { opacity: 0; transform: rotate(var(--a)) translateY(0) scale(.4); } 25% { opacity: 1; } 100% { opacity: 0; transform: rotate(var(--a)) translateY(calc(var(--d) * -1)) scale(1.1); } }
 
-/* Cartão: setinhas de vidro nas bordas do cartão, com um empurrãozinho para o lado */
-.bas-ct2-card { position: relative; }
-.bas-ct2-seta { position: absolute; z-index: 4; top: 34%; width: 38px; height: 38px; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer; color: #fff;
-  background: rgba(255, 255, 255, .22); -webkit-backdrop-filter: blur(14px) saturate(180%); backdrop-filter: blur(14px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .6), inset 0 0 0 .5px rgba(255, 255, 255, .35), 0 8px 18px -8px rgba(0, 0, 40, .45); }
-.bas-ct2-seta svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .3)); }
-.bas-ct2-seta.d { right: 6px; animation: bas-ct2-cutuca 2.4s ease-in-out infinite; } .bas-ct2-seta.e { left: calc(50% - 150px); opacity: .7; }
-@keyframes bas-ct2-cutuca { 0%, 60%, 100% { transform: translateX(0); } 70% { transform: translateX(5px); } 80% { transform: translateX(0); } 88% { transform: translateX(3px); } }
-@media (prefers-reduced-motion: reduce) { .bas-ct2-seta.d { animation: none; } }
-
 /* Liquid Glass em todos os botões de configuração do cartão e no olho do topo das páginas */
 body[data-ui="basico"] :is(.bas-ct2-lado .bas-circ, .bas-ct2-b, .bas-nav .olho, .bas-pg .olho) {
   color: var(--ink) !important; border: 0 !important; background: rgba(255, 255, 255, .5) !important; -webkit-backdrop-filter: blur(16px) saturate(190%); backdrop-filter: blur(16px) saturate(190%);
@@ -115,10 +106,6 @@ body[data-ui="basico"] :is(.bas-ct2-lado .bas-circ, .bas-ct2-b, .bas-nav .olho, 
 body[data-ui="basico"] :is(.bas-ct2-lado .bas-circ, .bas-ct2-b, .bas-nav .olho, .bas-pg .olho):active { transform: scale(1.06); background: rgba(255, 255, 255, .7) !important; }
 body[data-ui="basico"] .bas-ct2-lado :is(.bas-circ, .bas-ct2-b):first-child { color: #fff !important; background: color-mix(in srgb, var(--accent) 88%, transparent) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(0, 0, 0, .12), 0 10px 24px -10px color-mix(in srgb, var(--accent) 70%, transparent) !important; }
 :root[data-theme="dark"] body[data-ui="basico"] :is(.bas-ct2-lado .bas-circ, .bas-ct2-b, .bas-nav .olho), :root[data-theme="oled"] body[data-ui="basico"] :is(.bas-ct2-lado .bas-circ, .bas-ct2-b, .bas-nav .olho) { background: rgba(255, 255, 255, .1) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 .5px rgba(255, 255, 255, .1), 0 10px 24px -12px rgba(0, 0, 0, .6) !important; }
-.bas-ct2-seta.e { display: none; }
-/* setinha: pequena e discreta, no canto de baixo à direita do cartão */
-.bas-ct2-seta.d { top: auto; bottom: 12px; right: 12px; width: 24px; height: 24px; animation: bas-ct2-cutuca 3s ease-in-out infinite; background: rgba(255, 255, 255, .16); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4), inset 0 0 0 .5px rgba(255, 255, 255, .25); }
-.bas-ct2-seta.d svg { width: 13px; height: 13px; stroke-width: 2.6; opacity: .9; }
 /* todos os botões do lado do cartão no mesmo vidro neutro, o "+" também */
 body[data-ui="basico"] .bas-ct2-lado :is(.bas-circ, .bas-ct2-b, button, a):first-child, body[data-ui="basico"] .bas-ct2-lado :is(button, a) {
   color: var(--ink) !important; border: 0 !important; background: rgba(255, 255, 255, .5) !important; -webkit-backdrop-filter: blur(16px) saturate(190%); backdrop-filter: blur(16px) saturate(190%);
@@ -219,14 +206,3 @@ html.bas-sem-arte .bas-wg-sai { display: none; }
 :root:not([data-theme="dark"], [data-theme="oled"]) body[data-ui="basico"] .bas-tela:is(:has(.bas-ct2), :has(.bas-rol)) :is(.bas-ct2-b, .bas-nav .olho, .bas-nav .bas-voltar) { color: var(--ink) !important;
   background: linear-gradient(155deg, rgba(255, 255, 255, .96), rgba(255, 255, 255, .72)) !important; box-shadow: inset 0 0 0 .5px rgba(20, 30, 60, .12), inset 0 1px 0 #fff, 0 6px 16px -10px rgba(20, 30, 60, .45) !important; }
 @media (prefers-reduced-motion: reduce) { :root body[data-ui="basico"] .bas-tela:is(:has(.bas-ct2), :has(.bas-rol)) :is(.bas-ct2-b, .bas-nav .olho, .bas-nav .bas-voltar):active { transform: none; } }
-
-/* próximo cartão: no lugar da setinha, a borda dos próximos cartões aparece atrás do atual (como uma pilha na carteira); tocar nela passa o cartão */
-.bas-ct2-pilha { position: absolute; z-index: 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; transform: rotate(-3deg); }
-.bas-ct2-pilha > span { position: absolute; inset: 0; transform: translate(calc(var(--j) * 11px), calc(var(--j) * -13px)) scale(calc(1 - var(--j) * .04)); filter: brightness(calc(1 - var(--j) * .1));
-  animation: bas-ct2-espia 4s cubic-bezier(.3, 1.4, .5, 1) calc(1.4s + var(--j) * 90ms) infinite; }
-.bas-ct2-pilha > span > * { width: 100%; height: 100%; }
-/* o mesmo "cutucão" da pilha de Gastos, só que para o lado: mostra que dá para arrastar */
-@keyframes bas-ct2-espia { 0% { translate: 0 0; } 6% { translate: 18px -5px; } 13% { translate: 0 0; } 18% { translate: 7px -2px; } 24%, 100% { translate: 0 0; } }
-.bas-ct2-pilha:active > span { translate: 8px -8px; transition: translate 120ms; }
-.bas-ct2-card { z-index: 1; }
-@media (prefers-reduced-motion: reduce) { .bas-ct2-pilha > span { animation: none; } }

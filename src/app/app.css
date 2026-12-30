@@ -1094,9 +1094,6 @@ body[data-ui="basico"] :is(.bas-inv-pl, .btn.primary):active { transform: scale(
 .bas-ct2-lado { display: flex; flex-direction: column; gap: 14px; }
 .bas-ct2-b { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; }
 .bas-ct2-b svg { width: 22px; height: 22px; }
-.bas-ct2-card { width: 190px; justify-self: center; transform: perspective(900px) rotateY(-10deg) rotate(-4deg); animation: bas-ct2-in 520ms cubic-bezier(.2, .8, .2, 1); }
-.bas-ct2-card .bas-rc { box-shadow: 0 34px 60px -26px rgba(0, 0, 0, .6); }
-@keyframes bas-ct2-in { from { transform: perspective(900px) translateY(40px) rotateY(-30deg) rotate(-10deg); opacity: 0; } }
 .bas-ct2-folha { margin: 0 -16px; padding: 22px 16px 16px; border-radius: 28px 28px 0 0; background: var(--surface); box-shadow: 0 -10px 30px -16px rgba(0, 0, 0, .3); min-height: 40vh; }
 .bas-ct2-folha > .bas-pg-per { margin: 0 0 14px; }
 .bas-ct2-res { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
@@ -1112,7 +1109,7 @@ body[data-ui="basico"] :is(.bas-inv-pl, .btn.primary):active { transform: scale(
 .bas-tx-ic { flex: none; width: 44px; height: 44px; border-radius: 13px; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: linear-gradient(145deg, color-mix(in srgb, var(--bc) 80%, #fff), var(--bc)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .4); }
 .bas-tx-n { flex: 1; min-width: 0; display: flex; flex-direction: column; } .bas-tx-n b { font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .bas-tx-n small { font-size: 14px; color: var(--ink-3); }
 .bas-tx-v { font-size: 16px; white-space: nowrap; }
-@media (prefers-reduced-motion: reduce) { .bas-gt-c, .bas-rc-i .bas-rc { transition: none; } .bas-ct2-card { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-gt-c, .bas-rc-i .bas-rc { transition: none; } }
 
 /* na pilha do início de Gastos a bandeira fica quase transparente, sem a logo do banco */
 .bas-gt-d .bas-band { margin-left: auto; height: 18px; color: rgba(255, 255, 255, .32); }
@@ -1148,10 +1145,8 @@ body[data-ui="basico"] :is(.bas-inv-pl, .btn.primary):active { transform: scale(
 .bas-rc-i .bas-rc-n { margin-top: 6px; }
 /* tela do cartão: maior, inclinado, passando um pouco por cima da folha de baixo */
 .bas-ct2 { position: relative; z-index: 2; grid-template-columns: 52px 1fr; padding: 4px 0 0; }
-.bas-ct2-card { width: 232px; margin-bottom: -96px; transform: rotate(-7deg); animation: bas-ct2-in2 560ms cubic-bezier(.2, .8, .2, 1); }
-@keyframes bas-ct2-in2 { from { transform: translateY(70px) rotate(-16deg); opacity: 0; } }
 .bas-ct2-folha { position: relative; z-index: 1; padding-top: 110px; }
-@media (prefers-reduced-motion: reduce) { .bas-ct2-card { animation: none; } .bas-rc-i .bas-cr { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .bas-rc-i .bas-cr { transition: none; } }
 /* as margens negativas encolhem a fila: a sobra lateral compensa, para o primeiro e o último cartão chegarem ao meio */
 .bas-rc-fila { padding-left: calc(50% - 57px); padding-right: calc(50% - 57px); }
 .bas-rc-i { transform: rotateY(calc(var(--d, 0) * -44deg)) scale(calc(1 - var(--a, 0) * .3)); }
@@ -1159,7 +1154,7 @@ body[data-ui="basico"] :is(.bas-inv-pl, .btn.primary):active { transform: scale(
 /* os ícones do app usam traço; nas bandeiras o desenho é só preenchimento (o traço engrossava as letras da Visa) */
 .bas-band, .bas-band * { stroke: none !important; }
 /* o cartão passa só uma pontinha por cima da folha */
-.bas-ct2-card { margin-bottom: -26px; } .bas-ct2-folha { padding-top: 40px; }
+.bas-ct2-folha { padding-top: 40px; }
 
 /* ===== Tela do cartão, rodada 3 ===== */
 /* o cartão usa o modelo escolhido; só o "Do banco" ganha o degradê limpo na cor do banco */
@@ -1170,18 +1165,9 @@ svg.bas-cr-chip { position: absolute; left: 8%; top: 37%; width: 15%; height: au
   background: linear-gradient(140deg, #f1e3bb 0%, #d4b56f 35%, #ecd9a5 55%, #b99550 100%); box-shadow: inset 0 0 0 .5px rgba(80, 58, 18, .45), 0 .5px 1px rgba(0, 0, 0, .3); }
 svg.bas-cr-chip path { fill: none; stroke: rgba(92, 66, 22, .55) !important; stroke-width: .8; }
 .bas-cr .bas-cr-chip::before, .bas-cr .bas-cr-chip::after { display: none; }
-/* maior, mais reto e um pouco por cima do primeiro bloco; arrasta para o lado */
-.bas-ct2-card { width: 258px; margin-bottom: -78px; transform: translateX(var(--dx, 0px)) rotate(calc(-3deg + var(--dx, 0px) / 40)); transition: transform 380ms cubic-bezier(.3, 1.3, .5, 1); touch-action: pan-y; cursor: grab; user-select: none; animation: bas-ct2-in3 520ms cubic-bezier(.2, .8, .2, 1); }
-.bas-ct2-card.arrasta { transition: none; cursor: grabbing; }
-.bas-ct2-card.vem-d { animation: bas-ct2-vd 420ms cubic-bezier(.2, .8, .2, 1); } .bas-ct2-card.vem-e { animation: bas-ct2-ve 420ms cubic-bezier(.2, .8, .2, 1); }
-@keyframes bas-ct2-in3 { from { transform: translateY(60px) rotate(-10deg); opacity: 0; } }
-@keyframes bas-ct2-vd { from { transform: translateX(120%) rotate(8deg); } } @keyframes bas-ct2-ve { from { transform: translateX(-120%) rotate(-12deg); } }
 .bas-ct2-folha { padding-top: 26px; }
 .bas-ct2-res { position: relative; z-index: 0; }
-@media (prefers-reduced-motion: reduce) { .bas-ct2-card, .bas-ct2-card.vem-d, .bas-ct2-card.vem-e { animation: none; transition: none; } }
-.bas-ct2-card { margin-bottom: -44px; }
-/* o cartão entra só na borda da folha e para antes do primeiro bloco */
-.bas-ct2-card { margin-bottom: -30px; } .bas-ct2-folha { padding-top: 48px; }
+.bas-ct2-folha { padding-top: 48px; }
 
 /* ===== "Para onde foi o dinheiro": barra única e lista curta ===== */
 .bas-cal-b svg { width: 20px; height: 20px; }
@@ -2685,19 +2671,11 @@ li.on > .bas-ig-ck { background: var(--accent); box-shadow: 0 4px 10px -4px var(
 /* páginas */
 .bas-pg-az .bas-pt-bg { padding-bottom: 54px; }
 .bas-pg-az .bas-pv2-v { color: var(--ink); }
-.bas-hs-g { margin: 26px 0 0; }
-.bas-hs-c { position: relative; height: 130px; }
-.bas .bas-hs-c svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.bas-hs-a { opacity: 0; animation: bas-fade 900ms 300ms var(--ease-out) forwards; }
-.bas-hs-l { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; stroke-dasharray: 3000; stroke-dashoffset: 3000; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .6)); animation: bas-hs-tr 1.3s var(--ease-out) forwards; }
-@keyframes bas-hs-tr { to { stroke-dashoffset: 0; } }
-.bas-hs-d { position: absolute; font-style: normal; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, .22); }
-.bas-hs-d.fim { width: 12px; height: 12px; margin: -6px 0 0 -6px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25), 0 0 18px #fff; animation: bas-hs-pulso 2.4s ease-in-out infinite; }
-@keyframes bas-hs-pulso { 50% { box-shadow: 0 0 0 9px rgba(255, 255, 255, 0), 0 0 22px #fff; } }
-.bas-hs-d b { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); font-size: 12px; font-weight: 700; white-space: nowrap; color: #fff; }
-.bas-hs-d.ini b { left: -4px; transform: none; } .bas-hs-d.fim b { left: auto; right: -4px; transform: none; font-size: 13px; }
-.bas-hs-x { position: relative; height: 18px; margin-top: 10px; }
-.bas-hs-x span { position: absolute; transform: translateX(-50%); font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, .62); } .bas-hs-x span.on { color: #fff; }
+/* Histórico: a corda de luz (basHsLigar) vai de borda a borda; o topo continua por baixo dela */
+.bas-hs-luz { height: 236px; margin: 4px -16px 0; color: #fff; --luz-cor: var(--bas-ciano-1, #B8FBFF); --luz-miolo: var(--bas-azul-3, #050a36); } .bas-hs-luz.ano { height: 270px; margin-top: -2px; }
+html[data-topo="tema"][data-theme="light"] .bas-hs-luz { color: var(--bas-tom-2, #1428f5); --luz-cor: var(--bas-tom-2, #1428f5); --luz-miolo: #fff; --luz-gota: #E38B00; --luz-gota-viva: #C96F00; } html[data-topo="tema"][data-theme="light"] .bas-ah7-leg i.d { background: #E38B00; box-shadow: 7px 0 0 #E38B00; } html[data-topo="tema"][data-theme="light"] .bas-ah7-leg i.l { background: var(--bas-tom-2, #1428f5); } html[data-topo="tema"][data-theme="light"] body[data-ui="basico"] .bas-gt-bg .bas-ah2-anos button.on { color: #fff !important; background: var(--bas-tom-2, #1428f5) !important; }
+.bas-hs-luz canvas { display: block; touch-action: pan-y; outline: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent; } .bas-hs-luz canvas:focus-visible { outline: 2px solid rgba(255, 255, 255, .6); outline-offset: -4px; border-radius: 20px; }
+.bas-pg-hs .bas-pv2-var { min-height: 32px; } /* a pílula do ano e a frase do total ocupam a mesma altura: o gráfico não pula */
 .bas-sa-dupla { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 18px; }
 .card.bas-sa-t { display: grid; gap: 2px; padding: 16px; border-radius: 22px; min-width: 0; }
 .bas-sa-ic { width: 36px; height: 36px; margin-bottom: 8px; border-radius: 50%; display: grid; place-items: center; color: var(--bc); background: color-mix(in srgb, var(--bc) 15%, transparent); }
@@ -2710,7 +2688,6 @@ li.on > .bas-ig-ck { background: var(--accent); box-shadow: 0 4px 10px -4px var(
 .bas-pg-hs .bas-pv2-l > svg:last-child { flex: none; width: 16px; height: 16px; color: var(--ink-3); }
 /* widgets do Início: o desenho novo na cor normal dos cartões (só as telas têm o topo azul) */
 /* cápsulas no cartão: na cor de destaque; no topo azul da tela ficam brancas (regras de .bas-cap acima) */
-@media (prefers-reduced-motion: reduce) {  .bas-hs-a, .bas-hs-l, .bas-hs-d.fim { animation: none; opacity: 1; stroke-dashoffset: 0; } }
 
 /* ===== Patrimônio ano a ano, refeito: linha que sobe, um ponto por ano com o valor curto ===== */
 
@@ -2744,7 +2721,6 @@ li.on > .bas-ig-ck { background: var(--accent); box-shadow: 0 4px 10px -4px var(
 /* o preenchimento do gráfico não leva contorno (os ícones do App dão contorno a todo svg) */
 
 /* Histórico: o preenchimento sem contorno; Seu ano (widget): sem balão e mais perto do texto */
-.bas .bas-hs-c svg, .bas-hs-a { stroke: none; }
 
 /* ===== Análise do ano (Seu 2026 com as fichas de ano), refeita no padrão azul ===== */
 .bas-ah2-anos { display: flex; gap: 8px; margin: 16px -16px 0; padding: 0 16px; overflow-x: auto; scrollbar-width: none; }
@@ -2752,8 +2728,6 @@ li.on > .bas-ig-ck { background: var(--accent); box-shadow: 0 4px 10px -4px var(
 .bas-ah2-anos button { flex: none; height: 36px; padding: 0 16px; border: 0; border-radius: 999px; font: inherit; font-size: 14.5px; font-weight: 700; color: #fff; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .18); }
 .bas-ah2-anos button.on { color: var(--bas-azul-2); background: #fff; box-shadow: 0 6px 16px -8px rgba(0, 0, 0, .5); }
 .bas-pg-ah .bas-pv2-k { margin-top: 18px; }
-.bas-ah2-x { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); margin-top: 10px; text-align: center; font-size: 11.5px; font-weight: 600; color: rgba(255, 255, 255, .6); }
-.bas-ah2-x .fut { color: rgba(255, 255, 255, .3); } .bas-ah2-x .on { color: #fff; }
 
 /* ===== Liquid Glass de verdade sobre os fundos azuis (pedido do Nathan): o botão deixa o azul passar, com reflexo em degradê, borda de luz e brilho interno, sem aro sólido ===== */
 body[data-ui="basico"] :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite) :is(.olho, .bell, .bas-circ, .bas-per, .bas-gt-chip, .bas-ct2-b, .bas-var-p, .bas-cat-ed, .bas-ev-pct:not(.neg), .bas-ah2-anos button:not(.on)),
@@ -2788,13 +2762,6 @@ body[data-ui="basico"] :is(.bas-gt-bg, .bas-noite) .vv-on {
 .bas-pt-bg .bas-ah3-var.pos, .bas-pt-bg .bas-ah3-var.neg { color: rgba(255, 255, 255, .92) !important; }
 
 /* ===== Análise do ano, v4: linha que sobe com pontos tocáveis; entrou, saiu e sobrou num cartão da parte branca ===== */
-.bas-ah4-g { position: relative; height: 130px; margin: 26px 0 0; }
-.bas .bas-ah4-g svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; stroke: none; }
-.bas-ah4-p { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; padding: 0; border: 0; background: none; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
-.bas-ah4-p i { width: 6px; height: 6px; border-radius: 50%; background: rgba(255, 255, 255, .55); transition: transform 200ms var(--ease-out), background 200ms; }
-.bas-ah4-p.on i { width: 12px; height: 12px; background: #fff; box-shadow: 0 0 0 4px rgba(255, 255, 255, .25), 0 0 18px #fff; }
-.bas-ah4-p b { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); padding: 3px 9px; border-radius: 99px; font-size: 12.5px; font-weight: 700; white-space: nowrap; color: var(--bas-azul-2); background: #fff; box-shadow: 0 6px 14px -8px rgba(0, 0, 0, .5); }
-.bas-ah4-p:first-of-type b { left: 0; transform: none; }
 
 /* análise do ano: quanto guardou e os destaques */
 
@@ -2813,41 +2780,17 @@ body[data-ui="basico"] :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite) .bas-
   box-shadow: inset 0 1px 0 rgba(255, 220, 226, .8), inset 0 -1px 0 rgba(255, 180, 190, .25), inset 0 0 0 .5px rgba(255, 190, 200, .3), inset 0 0 14px rgba(255, 120, 140, .25), 0 8px 20px -10px rgba(120, 0, 30, .55) !important; }
 
 /* análise do ano: dividendos de cada mês em dourado embaixo da linha; aportes e dividendos em bloquinhos */
-.bas-ah7-dv { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; height: 34px; margin-top: 8px; }
-.bas-ah7-dv span { height: 100%; display: flex; align-items: flex-end; justify-content: center; }
-.bas-ah7-dv i { width: 46%; max-width: 12px; height: var(--h); border-radius: 4px 4px 2px 2px; background: linear-gradient(180deg, #FFF1C4, #FFC94D); opacity: .92; box-shadow: 0 0 10px rgba(255, 201, 77, .35); }
-.bas-ah7-dv span.on i { opacity: 1; box-shadow: 0 0 12px rgba(255, 210, 110, .8); }
 .bas-ah7-leg { display: flex; gap: 16px; margin: 12px 0 0; font-size: 12.5px; color: rgba(255, 255, 255, .75); }
 .bas-ah7-leg span { display: inline-flex; align-items: center; gap: 6px; }
-.bas-ah7-leg i { display: inline-block; } .bas-ah7-leg i.l { width: 14px; height: 3px; border-radius: 2px; background: #fff; } .bas-ah7-leg i.d { width: 8px; height: 10px; border-radius: 2px; background: #F5B83D; }
+.bas-ah7-leg i { display: inline-block; } .bas-ah7-leg i.l { width: 16px; height: 5px; border-radius: 3px; background: var(--bas-ciano-1, #fff); } .bas-ah7-leg i.d { width: 6px; height: 6px; margin-right: 8px; border-radius: 50%; background: #FFC94D; box-shadow: 7px 0 0 #FFC94D; }
 .bas-ah6-c.dois { grid-template-columns: 1fr 1fr; margin-top: -8px; }
 .bas-ah6-c b.inv { color: var(--accent); } .bas-ah6-c b.div { color: #C98A00; }
 :root[data-theme="oled"] .bas-ah6-c b.div, :root:not([data-theme="light"]) .bas-ah6-c b.div { color: #F5B83D; }
 /* dividendos maiores, subindo por trás da linha do patrimônio */
-.bas-ah4-g { z-index: 1; }
-.bas-ah7-dv { position: relative; z-index: 0; height: 104px; margin-top: -112px; pointer-events: none; }
-.bas-ah7-dv i { width: 52%; max-width: 16px; border-radius: 6px 6px 2px 2px; opacity: .85; }
-.bas-ah2-x { position: relative; z-index: 1; }
 
 /* ===== Gráfico do ano, acabamento (dataviz): barras de dividendo com quina de 4px só em cima, apoiadas numa base reta;
    a linha do patrimônio ganha um anel na cor do fundo (separa das barras sem apagá-las) e brilho suave; só o mês escolhido acende ===== */
-.bas-ah7-dv { border-bottom: 1px solid rgba(255, 255, 255, .16); }
-.bas-ah7-dv i { width: 58%; max-width: 18px; border-radius: 4px 4px 0 0; opacity: .55;
-  background: linear-gradient(180deg, #FFE7A8 0%, #F7C14E 55%, #E9A82C 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .55); transition: opacity 200ms ease; }
-.bas-ah7-dv span.on i { opacity: 1; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7), 0 0 16px rgba(255, 200, 80, .55); }
-.bas-ah4-h { fill: none; stroke: rgba(14, 24, 150, .92); stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.bas-ah4-l { stroke-width: 3 !important; filter: drop-shadow(0 0 6px rgba(255, 255, 255, .45)) !important; }
-.bas-ah4-p i { box-shadow: 0 0 0 3px rgba(14, 24, 150, .92); }
-.bas-ah4-p.on i { box-shadow: 0 0 0 3px rgba(14, 24, 150, .92), 0 0 0 6px rgba(255, 255, 255, .22), 0 0 18px #fff; }
-.bas-ah4-g .bas-hs-a { opacity: .7; }
 /* gráfico do ano, refinado: barras em vidro dourado com topo iluminado; só o ponto do mês escolhido aparece; anel da linha mais fino */
-.bas-ah7-dv i { opacity: 1; background: linear-gradient(180deg, rgba(255, 224, 150, .78) 0%, rgba(255, 200, 90, .42) 55%, rgba(255, 190, 70, .18) 100%); box-shadow: inset 0 2px 0 rgba(255, 240, 200, .95); }
-.bas-ah7-dv span.on i { background: linear-gradient(180deg, #FFF0C2 0%, #FFCF5C 50%, #F2A93B 100%); box-shadow: inset 0 2px 0 #fff, 0 0 18px rgba(255, 200, 80, .6); }
-.bas-ah4-h { stroke: rgba(16, 28, 170, .7); stroke-width: 7; }
-.bas-ah4-p i { box-shadow: none; }
-.bas-ah4-p:not(.on) i { opacity: 0; }
-.bas-ah4-p.on i { box-shadow: 0 0 0 3px rgba(16, 28, 170, .8), 0 0 0 6px rgba(255, 255, 255, .22), 0 0 18px #fff; }
-.bas-ah4-g .bas-hs-a { opacity: .9; }
 /* variação do ano numa pílula de vidro, com a setinha verde (vermelha quando cai) */
 .bas-ah8-p { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px 6px 8px; border-radius: 999px; font-size: 14.5px; font-weight: 650; color: #fff;
   background: linear-gradient(155deg, rgba(255, 255, 255, .30) 0%, rgba(255, 255, 255, .08) 42%, rgba(255, 255, 255, .03) 62%, rgba(255, 255, 255, .14) 100%);
@@ -2861,17 +2804,8 @@ body[data-ui="basico"] :is(.bas-gt-bg, .bas[data-aba="inicio"] .bas-noite) .bas-
 .bas-ah8-p { gap: 6px; padding: 4px 11px 4px 5px; font-size: 13px; font-weight: 600; }
 .bas-ah8-p i { width: 18px; height: 18px; font-size: 11px; }
 .bas-ah8-p em { font-size: 12px; }
-.bas-ah4-g { height: 200px; margin: 30px -6px 0; }
-.bas-ah7-dv { height: 160px; margin: -168px -6px 0; }
-.bas-ah7-dv i { max-width: 20px; }
-.bas-ah2-x { margin-left: -6px; margin-right: -6px; }
-.bas-ah4-g { margin-top: 6px; }
-.bas-ah7-dv { height: 192px; margin-top: -200px; }
 
 /* gráfico do ano: tocar ou arrastar escolhe o mês (arraste de lado; a rolagem da página continua para cima e para baixo) */
-.bas-ah4-g { cursor: pointer; touch-action: pan-y; -webkit-user-select: none; user-select: none; }
-.bas-ah4-g:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 4px; border-radius: 12px; }
-.bas-ah4-p { pointer-events: none; }
 .bas-ah6-h [hidden] { display: none; }
 
 /* ===== Início: o cartão do sonho no mesmo vidro dos outros cartões; Dá para investir sem o ícone ===== */
@@ -3369,17 +3303,18 @@ body:is([data-ui="basico"], [data-ui="completo"]) .ab .ab-card .ab-zbtn { border
 /* a pílula da variação nunca quebra em duas linhas */
 .bas-pv2-var .bas-ev-pct { flex: none; white-space: nowrap; }
 /* com renda extra: dois blocos separados, extra (listrado) em cima e fixa embaixo */
-.bas-en3-g i.dv { display: flex; flex-direction: column; gap: 4px; overflow: visible; background: none !important; box-shadow: none !important; }
-.bas-en3-g i.dv > * { display: block; border-radius: 8px 8px 3px 3px; } .bas-en3-g i.dv > .bas-en3-fx { border-radius: 3px 3px 8px 8px; }
+/* a pilha é presa pela base: ao tocar, o vão empurra só a parte de cima, e a de baixo fica na linha dos outros meses */
+.bas-en3-g i.dv { display: flex; flex-direction: column; justify-content: flex-end; gap: 4px; overflow: visible; background: none !important; box-shadow: none !important; }
+.bas-en3-g i.dv > * { display: block; border-radius: 8px 8px 3px 3px; } .bas-en3-g i.dv > .bas-en3-fx { flex: none; height: calc(100% - var(--p) - 4px); min-height: 4px; border-radius: 3px 3px 8px 8px; }
 .bas-en3-g i.dv .bas-en3-ex { position: static; flex: none; min-height: 6px; }
 /* coluna escolhida: o anel branco de cada parte fecharia o vão; fixa e extra se afastam um pouco */
-.bas-en3-g i.dv { transition: gap 260ms cubic-bezier(.2, .9, .3, 1.2); } .bas-en3-g button.on i.dv { gap: 11px; }
+.bas-en3-g i.dv { transition: gap 260ms cubic-bezier(.2, .9, .3, 1.2); } .bas-en3-g button.on i.dv { gap: 11px; } .bas-en3-g button.on small { bottom: calc(var(--h) + 42px); }
 .bas-en3-fx { flex: 1; background: linear-gradient(180deg, var(--bas-ciano-1, #B8FBFF), var(--bas-ciano-2, #38D6FF) 55%, var(--bas-tom-1, #3D8BFF)); }
 .bas-en3-g button.on i.dv .bas-en3-fx { background: linear-gradient(180deg, #FFFFFF, var(--bas-ciano-1, #B8FBFF) 30%, var(--bas-ciano-2, #38D6FF) 70%, var(--bas-tom-1, #3D8BFF)); }
 .bas-en3-g button.on i.dv > * { box-shadow: 0 0 0 2px #fff, 0 0 26px color-mix(in srgb, var(--bas-ciano-1, rgb(184, 251, 255)) 90%, transparent), 0 0 50px color-mix(in srgb, var(--bas-ciano-2, rgb(56, 214, 255)) 40%, transparent); }
 /* letras dos meses sempre legíveis: a barra é posicionada (pinta por cima das letras vizinhas), então as letras vão numa camada acima, mais longe da barra, e o brilho da escolhida sobe em vez de se espalhar embaixo */
 .bas-pv2-g { gap: 6px; } .bas-pv2-g button { gap: 12px; } .bas-pv2-g b { position: relative; z-index: 2; line-height: 1; }
-.bas-pv2-g button.on i, .bas-pv2-g button.fora.on i, .bas-en3-g button.on i.dv > * { box-shadow: 0 0 0 2px #fff, 0 -8px 22px color-mix(in srgb, var(--bas-ciano-1, rgb(184, 251, 255)) 70%, transparent); }
+.bas-pv2-g button.on i, .bas-pv2-g button.fora.on i, .bas-en3-g button.on i.dv > * { box-shadow: inset 0 0 0 2px #fff, 0 -8px 22px color-mix(in srgb, var(--bas-ciano-1, rgb(184, 251, 255)) 70%, transparent); }
 
 /* ===== Configurações (engrenagem do Perfil) ===== */
 .bas-pf-hr { display: flex; gap: 10px; margin-left: auto; }
@@ -3535,19 +3470,19 @@ html[data-topo="tema"][data-theme="light"] body[data-ui="basico"] :is(.bas-gt-bg
 html[data-topo="tema"][data-theme="light"] body[data-ui="basico"] :is(.bas-gt-bg, .bas-noite) :is(.olho, .bell, .bas-circ, .bas-per, .bas-gt-chip, .bas-var-p, .bas-ev-pct, .bas-pf-globo, .bas-noite-par > *) :is(b, span, small, svg, svg :not(g[stroke="none"], g[stroke="none"] *)) { color: var(--ink) !important; stroke: currentColor; }
 html[data-topo="tema"][data-theme="light"] body[data-ui="basico"] :is(.bas-gt-bg, .bas-noite) .bas-var-p.pos :is(b, span) { color: var(--dc-p, #15803D) !important; }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-pv2-g i { background: linear-gradient(180deg, var(--bas-luz-1, #A9C0FF), var(--bas-tom-1, #6C8CFF)) !important; box-shadow: none !important; }
-html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-pv2-g button.on i { background: linear-gradient(180deg, #7FD8FF, var(--bas-tom-2, #1428f5)) !important; box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--bas-tom-2, #1428f5), 0 10px 22px -8px rgba(45, 85, 255, .7) !important; }
+html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-pv2-g button.on i { background: linear-gradient(180deg, #7FD8FF, var(--bas-tom-2, #1428f5)) !important; box-shadow: inset 0 0 0 2px var(--bas-tom-2, #1428f5), 0 -6px 22px -8px rgba(45, 85, 255, .7) !important; }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-en3-g i.dv { background: none !important; box-shadow: none !important; }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-en3-fx { background: linear-gradient(180deg, var(--bas-luz-1, #A9C0FF), var(--bas-tom-1, #6C8CFF)) !important; }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-en3-g button.on i.dv .bas-en3-fx { background: linear-gradient(180deg, #7FD8FF, var(--bas-tom-2, #1428f5)) !important; }
-html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-en3-g button.on i.dv > * { box-shadow: 0 0 0 2px #fff, 0 0 0 3.5px var(--bas-tom-2, #1428f5) !important; }
+html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-en3-g button.on i.dv > * { box-shadow: inset 0 0 0 2px var(--bas-tom-2, #1428f5) !important; }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-en3-ex { background: repeating-linear-gradient(135deg, var(--bas-tom-1, #3b6cff) 0 3px, rgba(91, 127, 255, .3) 3px 6px) !important; }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-en2-leg .ex { background: repeating-linear-gradient(135deg, var(--bas-tom-1, #3b6cff) 0 2px, rgba(91, 127, 255, .3) 2px 4px); } html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-en2-leg .fx { background: linear-gradient(180deg, #A9C0FF, #6C8CFF); }
 html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-pv2-g b { color: var(--ink-3) !important; } html[data-topo="tema"][data-theme="light"] .bas-gt-bg .bas-pv2-g button.on b { color: var(--ink) !important; }
-html[data-topo="tema"][data-theme="light"] .bas-gt-bg :is(.bas-hs-c, .bas-ctw-r) > svg { filter: brightness(.62) sepia(1) hue-rotate(185deg) saturate(6); }
+html[data-topo="tema"][data-theme="light"] .bas-gt-bg  .bas-ctw-r > svg { filter: brightness(.62) sepia(1) hue-rotate(185deg) saturate(6); }
 /* claro + topo na cor do tema: sem luzes de fundo; o que era branco nos gráficos passa a azul-escuro */
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(*, *::before, *::after) { text-shadow: none !important; }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-rl-luz, .bas-noite-luz) { display: none !important; }
-html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-hs-c > svg, .bas-ctw-r > svg, .bas-ev svg) { filter: url(#bas-tinta) !important; }
+html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) :is(.bas-ctw-r > svg, .bas-ev svg) { filter: url(#bas-tinta) !important; }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) .bas-rl-arco { filter: none !important; }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) .bas-rl-arco i { background: color-mix(in srgb, var(--bas-marca) 32%, transparent); }
 html[data-topo="tema"][data-theme="light"] :is(.bas-gt-bg, .bas-noite) .bas-rl-arco i.on { background: var(--bas-marca); }
@@ -5338,25 +5273,14 @@ body[data-ui="basico"]:has(#tabbar .bas-ins) .bas-pg-ctw > .bas-gt-folha { paddi
 .bas-rol-novo i { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: rgba(255, 255, 255, .14); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .3), 0 8px 18px -8px rgba(0, 0, 0, .5); }
 .bas-rol-novo i svg { width: 22px; height: 22px; } .bas-rol-novo b { font-size: 17px; color: rgba(255, 255, 255, .92); } .bas-rol-novo::before { inset: -1.5px; background-size: 220% 100%; background-image: linear-gradient(112deg, transparent 28%, rgba(255, 255, 255, .32) 46%, rgba(255, 255, 255, .08) 54%, transparent 68%); }
 .bas-rol-info { display: grid; text-align: center; margin: 0 0 24px; } .bas-rol-n { gap: 6px; }
-.bas-rol-n { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 0; transform: translateY(10px); filter: blur(4px); transition: opacity 260ms ease, transform 380ms cubic-bezier(.2, .85, .2, 1), filter 260ms ease; pointer-events: none; }
+.bas-rol-n { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: center; gap: 3px; opacity: 0; transform: translateY(var(--y, 14px)); filter: blur(4px); transition: opacity 260ms ease, transform 380ms cubic-bezier(.2, .85, .2, 1), filter 260ms ease; pointer-events: none; }
 .bas-rol-n.on { opacity: 1; transform: none; filter: none; }
 .bas-rol-n small { font-size: 16px; color: var(--ink-3); } .bas-rol-n b { font-size: 26px; font-weight: 700; letter-spacing: -.02em; } .bas-rol-n em { font-style: normal; font-size: 16px; color: var(--ink-2); }
-/* Gastos -> Seus cartões: os três cartões da pilha voam até a roleta (e voltam), um atrás do outro */
-html[data-vt="ccv"] :is(.bas-gt-c, .bas-rol-i)[style*="--vtn"], html[data-vt="volta"] .bas-rol-i[style*="--vtn"] { view-transition-name: var(--vtn); }
-/* o da frente sempre por cima; ao voltar de um cartão, ele chega logo depois da página que sai e os de trás em seguida (juntos, um apareceria através do outro) */
-::view-transition-group(bas-ccv0) { z-index: 3; } ::view-transition-group(bas-ccv1), ::view-transition-group(bas-ccv2) { z-index: 1; }
-html[data-vt="volta"]::view-transition-new(bas-ccv0) { animation: 170ms 70ms ease-out both bas-vt-surge; }
-html[data-vt="volta"]::view-transition-new(bas-ccv1), html[data-vt="volta"]::view-transition-new(bas-ccv2) { animation: 180ms 230ms ease-out both bas-vt-some reverse; }
-html[data-vt="ccv"]::view-transition-old(root) { animation: 200ms ease both bas-vt-some; }
-html[data-vt="ccv"]::view-transition-new(root) { animation: 380ms 140ms cubic-bezier(.2, .85, .2, 1) both bas-vt-surge; }
 /* saída: a carteira recua, encolhe e desfoca; Gastos aparece por baixo */
 html[data-vt="ccv-volta"]::view-transition-old(root) { animation: 320ms cubic-bezier(.4, 0, .2, 1) both bas-rol-sai; z-index: 2; }
 html[data-vt="ccv-volta"]::view-transition-new(root) { animation: 420ms 80ms cubic-bezier(.2, .85, .2, 1) both bas-rol-volta; }
 @keyframes bas-rol-sai { to { opacity: 0; transform: scale(.9) translateY(30px); filter: blur(8px); } }
 @keyframes bas-rol-volta { from { opacity: 0; transform: scale(1.03); } }
-html[data-vt^="ccv"]::view-transition-group(*) { animation-duration: 640ms; animation-timing-function: cubic-bezier(.3, 1.1, .3, 1); }
-html[data-vt^="ccv"]::view-transition-group(bas-ccv1) { animation-delay: 45ms; } html[data-vt^="ccv"]::view-transition-group(bas-ccv2) { animation-delay: 90ms; }
-html[data-vt^="ccv"]::view-transition-group(root) { animation-delay: 0ms; }
 @media (prefers-reduced-motion: reduce) { .bas-rol, .bas-rol-n, .bas-rol-f { transition: none; } .bas-rol-n { filter: none; } }
 /* o palco: luz de cima e sombra no chão; o trilho do lado esquerdo diz qual cartão está na frente */
 .bas-rol-w { position: relative; margin-top: 8px; }
@@ -6108,7 +6032,6 @@ html body .ia-erro { margin: 8px 0 0; font-size: 12.5px; line-height: 1.3; text-
 .bas-sn2-arte { min-width: 0; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .bas-sn2-g .bas-sn2-t { grid-template-columns: minmax(0, 1fr); align-content: start; }
 /* histórico do ano: a etiqueta do último mês não sai da tela */
-.bas-ah4-p:is([data-m="10"], [data-m="11"]) b { left: auto; right: 2px; transform: none; }
 .bas-rs-t b { white-space: nowrap; }
 /* conversa com o consultor: o campo não vira um retângulo azul dentro da pílula */
 :root:root:root:root body .bas-ass-f textarea { background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
