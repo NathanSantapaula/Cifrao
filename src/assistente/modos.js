@@ -10,8 +10,8 @@ const iaCdi = () => { const c = typeof cotDados === 'function' ? +cotDados().cdi
 const iaDin = (x) => `⟦${Math.round((+x || 0) * 100) / 100}⟧`;
 const iaPc = (x, n) => (x * 100).toLocaleString('pt-BR', { maximumFractionDigits: n == null ? 0 : n }) + '%';
 // texto da resposta na tela: escapa, troca ⟦ ⟧ por dinheiro e destaca o rótulo antes dos dois pontos
-const iaBcTxt = (t) => iaRealca(esc(t).replace(/⟦(-?[\d.]+)⟧/g, (_, n) => brl0(+n)));
-const iaBcPonto = (t) => { const m = /^([^:]{2,42}):\s(.+)$/.exec(t); return m ? `<b>${iaBcTxt(m[1])}:</b> ${iaBcTxt(m[2])}` : iaBcTxt(t); };
+const iaBcTxt = (t) => iaRealca(esc(iaNoIdioma(String(t).replace(/⟦(-?[\d.]+)⟧/g, (_, n) => brl0(+n))))); // a frase inteira vai ao tradutor antes de ser partida nos destaques
+const iaBcPonto = (t0) => { const t = iaNoIdioma(String(t0).replace(/⟦(-?[\d.]+)⟧/g, (_, n) => brl0(+n))); const m = /^([^:]{2,42}):\s(.+)$/.exec(t); return m ? `<b>${iaBcTxt(m[1])}:</b> ${iaBcTxt(m[2])}` : iaBcTxt(t); };
 
 /* ---------- respostas da base ---------- */
 const IA_PESSOAL = /\b(meu|minha|meus|minhas|eu|tenho|recebi|posso|aportei|investi|gastei|bati|sobrou)\b/;
@@ -61,17 +61,24 @@ function anCtx() {
 function anDados(d) {
   IAQ_C = {}; const h = iaqHoje(), prim = Math.min(h, (iaqAnos()[0] || NOW_Y) * 12), v = (m, i) => iaqVal(m, i) || 0, fech = [1, 2, 3, 4, 5, 6].map((k) => h - k).filter((i) => i >= prim && (v('entradas', i) > 0 || v('gastos', i) > 0)), md = (m) => (fech.length ? E.r2(fech.reduce((t, i) => t + v(m, i), 0) / fech.length) : v(m, h)), cats = {};
   const L = d.C ? E.livreHoje({ C: d.C, hoje: { ano: d.ano, mes: d.mes, dia: d.dia } }) : {}, g = ((d.obj && d.obj.itens) || []).filter((x) => x.falta > 0), foco = g.find((x) => x.id === S.profile.objetivoFoco) || g[0], sob = E.r2(md('entradas') - md('gastos'));
-  return { hoje: { ano: d.ano, mes: d.mes, dia: d.dia }, primeiro: prim, mes: iaqVal, cats: (a, b) => cats[`${a}-${b}`] || (cats[`${a}-${b}`] = iaqCats({ a, b })), lanc: iaqAnos().flatMap((y) => (S.plans[y].lancamentos || []).filter((l) => String(l.data || '').slice(0, 4) === String(y) && +l.valor > 0).map((l) => ({ data: String(l.data).slice(0, 10), valor: +l.valor, area: l.area || 'Outros', desc: l.desc || '' }))),
-    limites: (S.plan.settings && S.plan.settings.limites) || {}, itens: d.cart ? d.cart.itens.filter((i) => i.valor > 0) : [], saldo: v('patrimonio', h), aporte: md('investido'), sobraMedia: sob, rendaMedia: md('entradas'), gastoMedio: md('gastos'), metaMes: d.C ? +(d.C.metaAporteMes || [])[d.mes] || 0 : 0, metaAno: +(S.plan.settings && S.plan.settings.metaInvAno) || 0, porDia: L.porDia || 0, diasRestantes: L.diasRestantes || 1, cdi: iaCdi().v, contas: typeof basContas === 'function' ? basContas(d.mes).itens : [], ativos: typeof ativoMercado === 'function' ? (S.plan.ativos || []).map((a) => { const m = ativoMercado(a); return { nome: a.nome, custo: +m.custo || 0, valor: +m.mercado || 0, fonte: m.fonte }; }) : [], saude: d.C && typeof basSaude === 'function' && S.C ? basSaude(d.mes) : null, sonho: foco ? { nome: objNomeDe(foco), falta: foco.falta, valor: +foco.valor || 0 } : null };
+  return { hoje: { ano: d.ano, mes: d.mes, dia: d.dia }, primeiro: prim, mes: iaqVal, cats: (a, b) => cats[`${a}-${b}`] || (cats[`${a}-${b}`] = iaqCats({ a, b })), lanc: iaqAnos().flatMap((y) => (S.plans[y].lancamentos || []).filter((l) => String(l.data || '').slice(0, 4) === String(y) && +l.valor > 0).map((l) => ({ data: String(l.data).slice(0, 10), valor: +l.valor, area: l.area || 'Outros', desc: l.desc || '', forma: l.forma || '' }))),
+    limites: (S.plan.settings && S.plan.settings.limites) || {}, itens: d.cart ? d.cart.itens.filter((i) => i.valor > 0) : [], saldo: v('patrimonio', h), aporte: md('investido'), sobraMedia: sob, rendaMedia: md('entradas'), gastoMedio: md('gastos'), metaMes: d.C ? +(d.C.metaAporteMes || [])[d.mes] || 0 : 0, metaAno: +(S.plan.settings && S.plan.settings.metaInvAno) || 0, porDia: L.porDia || 0, diasRestantes: L.diasRestantes || 1, cdi: iaCdi().v, idade: basIdade(), contas: typeof basContas === 'function' ? basContas(d.mes).itens : [], ativos: typeof ativoMercado === 'function' ? (S.plan.ativos || []).map((a) => { const m = ativoMercado(a); return { nome: a.nome, custo: +m.custo || 0, valor: +m.mercado || 0, fonte: m.fonte }; }) : [], saude: d.C && typeof basSaude === 'function' && S.C ? basSaude(d.mes) : null, lembretes: lbLista().map((l) => ({ t: l.t, q: lbQuando(l), p: E.proximoLembrete(l, new Date()) })).filter((l) => l.p).sort((a, b) => a.p - b.p), sonho: foco ? { nome: objNomeDe(foco), falta: foco.falta, valor: +foco.valor || 0 } : null };
 }
 // devolve os campos da mensagem ({ ai, base, vis }) ou null: quem segue é o caminho de sempre
+// a idade guardada (AAAA): do que a pessoa disse na conversa
+function anGuardaIdade(n) { S.profile.nascimento = String(NOW_Y - n); S.profile.dadosEm = new Date().toISOString(); touch('profile'); }
 function anResp(q, d, antes) {
-  if (typeof Analista === 'undefined' || !S.plan) return null; const c = anCtx(), u = S.anUlt, o = Analista.entende(q, Object.assign({}, c, { antes: !antes ? null : u && u.q === antes ? u.o : Analista.antes(antes, c) })); if (!o || (iaModo() === 'invest' && !Analista.INV.has(o.op))) return null;
+  if (typeof Analista === 'undefined' || !S.plan) return null; const c = anCtx(), u = S.anUlt, o = Analista.entende(q, Object.assign({}, c, { espera: !!S.iaIdadeQ, antes: !antes ? null : u && u.q === antes ? u.o : Analista.antes(antes, c) })); if (!o || (iaModo() === 'invest' && !Analista.INV.has(o.op))) return null;
   S.anUlt = { q, o: o.op === 'mudou' && u && u.q === antes ? u.o : o.met ? o : null }; // "e em outubro?", "por quê?": a conversa continua do que foi respondido
+  // a conta depende da idade: antes de responder, o Cifrão pergunta (uma vez; "Agora não" vale por sete dias) e depois volta à pergunta
+  if (o.op === 'idade') { const qa = S.iaIdadeQ; S.iaIdadeQ = null; iaEstado().msgs.forEach((m) => { if (m.viva && m.viva.k === 'idade') m.viva.feito = true; }); if (o.n) anGuardaIdade(o.n); else S.profile.idadeDepois = hojeISO(); touch('profile'); const v = qa && anResp(qa, d, antes); if (v) { S.anUlt = null; return v; } }
+  else S.iaIdadeQ = null;
+  if (o.op === 'renda' && o.atual && basIdade() == null && o.atual >= 18) anGuardaIdade(o.atual);
+  if (Analista.pedeIdade(o) && basIdade() == null && (Date.now() - Date.parse(S.profile.idadeDepois || 0)) / 864e5 > 7) { S.iaIdadeQ = q; return { ai: 'Boa pergunta, e a resposta muda com a sua idade. Quantos anos você tem?', viva: { k: 'idade', m: 35 } }; }
   if (o.op === 'explica' && iaNuvemOk()) return null; // com a nuvem permitida, ela tem a conversa inteira e explica melhor
   if (o.op === 'tema') return iaTemaMsg(o.tema, q);
   if (o.op === 'rende' && !o.poup) { const K = Base.contas(`${o.prod || 'cdb'} 100% do CDI ${/\d\s*(anos?|mes|meses|dias)\b/.test(E.norm(q)) ? q : o.mensal ? 'em 1 mes' : 'em 12 meses'}`, { cdi: iaCdi().v, ano: NOW_Y, valor: o.valor }); if (!K) return null; const m = iaContasMsg(K); m.base.p.unshift('Taxa: usei 100% do CDI. Diga a sua, como "CDB a 110% do CDI", e eu refaço.'); return m; }
-  const r = Analista.responde(o, anDados(d)); if (!r) return null; const b = { p: r.p || [], passo: r.passo || '', c: r.c || '', f: r.f || [], rel: r.rel || [], assessor: r.assessor }; return Object.assign({ ai: r.ai }, b.p.length || b.passo || b.c || b.assessor ? { base: b } : {}, r.vis ? { vis: r.vis } : {});
+  const r = Analista.responde(o, anDados(d), idiomaAtual() !== 'pt'); if (!r) return null; const b = { p: r.p || [], passo: r.passo || '', c: r.c || '', f: r.f || [], rel: r.rel || [], assessor: r.assessor }; return Object.assign({ ai: r.ai }, b.p.length || b.passo || b.c || b.assessor ? { base: b } : {}, r.vis ? { vis: r.vis } : {});
 }
 // sem resposta certa no modelo de investimentos (e sem nuvem): os assuntos mais próximos
 function iaBasePerto(q) {

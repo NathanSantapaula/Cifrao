@@ -6,7 +6,7 @@
 
 /* ---------- textos ---------- */
 const NOTIF_TIT = {
-  n_comecar: 'Vamos começar o seu planejamento',
+  n_comecar: 'Vamos começar o seu planejamento', n_idade: '{oi}quantos anos você tem?', n_cadastro: '{oi}confira os seus dados',
   n_lim_passou: '{area} passou do limite', n_lim_perto: '{area} perto do limite', n_prev_negativo: 'O mês pode fechar no vermelho', n_lim_ritmo: '{area} pode passar do limite',
   n_orc_estouro: 'Orçamento de {mes} estourado', n_orc_90: 'Orçamento de {mes} quase no limite', n_orc_ritmo: 'Gastos acima do ritmo do mês',
   n_orc_75: '{pct} do orçamento de {mes} usado', n_orc_definir: 'Defina o orçamento de {mes}', n_area_alta: 'Gasto fora do padrão em {area}',
@@ -26,6 +26,7 @@ const NOTIF_VOZ = {
     n_sem_anotar: 'O último gasto anotado foi há {parado} dias. Leva um minuto para deixar {mes} em dia.',
     n_assinatura: 'A cobrança passou de {antes} para {valor}. No ano, são {porAno} a mais. Ainda vale a pena?',
     n_repetida: 'Há duas compras iguais de {valor}, com até um dia de diferença. Vale conferir no extrato se uma delas foi engano.',
+    n_idade: 'Falta a sua idade no cadastro. Leva um minuto para completar.', n_cadastro: 'Faz mais de um ano que o seu cadastro não é conferido, ou falta um dado. Leva um minuto.',
     n_sincero: '{area} ficou com {pct} do que você gastou até aqui: {valor}. Se fosse funcionário, já merecia um crachá.',
     n_patr_marco: 'O seu patrimônio passou dessa marca em {mes}. É o resultado da sua constância.',
     n_sonho_marco: 'Faltam {falta} para chegar lá. Cada aporte encurta o caminho.', n_sonho_ok: 'O valor que você definiu já foi alcançado. Hora de planejar o próximo passo.',
@@ -60,7 +61,7 @@ const NOTIF_VOZ = {
     n_cart_acima: '{ativo} está {pp} acima do alvo. Sem vender nada: direcione os próximos aportes para os demais ativos.',
   },
   direto: {
-    n_economia: '{valor} a menos que no mesmo dia de {mesAnt}.', n_contas: '{valor} em aberto. A maior é {conta}.', n_sem_anotar: 'Último gasto anotado há {parado} dias.', n_repetida: 'Duas de {valor} em até um dia. Confira.', n_sincero: '{area} levou {pct} do mês. Quase virou sócio.',
+    n_economia: '{valor} a menos que no mesmo dia de {mesAnt}.', n_contas: '{valor} em aberto. A maior é {conta}.', n_sem_anotar: 'Último gasto anotado há {parado} dias.', n_repetida: 'Duas de {valor} em até um dia. Confira.', n_sincero: '{area} levou {pct} do mês. Quase virou sócio.', n_idade: 'Falta a sua idade no cadastro. Leva um minuto.', n_cadastro: 'Faz tempo que você não confere os seus dados. Leva um minuto.',
     n_assinatura: 'De {antes} para {valor}. No ano, {porAno} a mais.', n_patr_marco: 'Marca alcançada em {mes}.', n_sonho_marco: 'Faltam {falta}.', n_sonho_ok: 'Valor alcançado.',
     n_comecar: 'Importe o extrato ou cadastre rendas. O resto eu acompanho.',
     n_lim_passou: '{area}: {valor} acima do limite de {limite}.',
@@ -98,6 +99,7 @@ const NOTIF_VOZ = {
     n_sem_anotar: 'Faz {parado} dias que você não anota nenhum gasto. Vamos colocar {mes} em dia juntos?',
     n_assinatura: 'A cobrança subiu de {antes} para {valor}. No ano, são {porAno} a mais. Você ainda usa bastante?',
     n_repetida: 'Encontrei duas compras iguais de {valor}, quase juntas. Pode ser só coincidência, mas dá uma olhada?',
+    n_idade: 'Falta só a sua idade no cadastro. Vamos completar juntos?', n_cadastro: 'Já faz tempo que a gente não confere os seus dados. Vamos dar uma olhada juntos?',
     n_sincero: 'Com carinho: {area} levou {pct} do que você gastou, {valor}. Se fez você feliz, tudo bem. Só não deixa virar aluguel.',
     n_patr_marco: 'Seu patrimônio passou dessa marca em {mes}. Que orgulho de ver você chegar até aqui!',
     n_sonho_marco: 'Faltam só {falta}. Olha o quanto você já caminhou!', n_sonho_ok: 'Você juntou o valor que queria. Que conquista! Bora realizar?',
@@ -136,6 +138,7 @@ Object.keys(NOTIF_VOZ).forEach((t) => { if (VOZ[t]) Object.assign(VOZ[t], NOTIF_
 
 // no bloco do aviso cabem duas linhas curtas: sem repetir o título (o que falta aqui usa a voz direta)
 const NOTIF_CURTO = {
+  n_idade: 'Falta esse dado no seu cadastro.', n_cadastro: 'Leva um minuto e deixa tudo certo.',
   n_orc_estouro: 'Passou {valor}. Dá para segurar até o fim do mês.', n_orc_90: 'Restam {restante}, e {prazo}.', n_orc_ritmo: 'Nesse ritmo, passa {excesso}. O ideal é {porDia} por dia.', n_orc_75: 'Restam {restante}, e {prazo}.', n_orc_definir: 'Com um limite, eu aviso antes de estourar.',
   n_area_alta: 'Foram {valor}, {pct} acima da média.', n_lim_passou: 'Foram {valor} além dos {limite}.', n_lim_perto: '{pct} usado. Restam {restante}.', n_lim_ritmo: 'Nesse ritmo, os {limite} acabam no dia {dia}.', n_prev_negativo: 'Nesse ritmo, faltariam {valor}.', n_assinatura: 'No ano, são {porAno} a mais.', n_repetida: 'Duas de {valor} em até um dia. Vale conferir.', n_sincero: '{area} levou {pct}. Quase virou sócio.',
   n_entradas_falta: 'Nada entrou em {mes} ainda. Já recebeu?', n_entradas_conferir: 'São {valor}. Bate com o banco?', n_extrato: 'Eu separo tudo por categoria.', n_fechamento: 'Restam {restante}, cerca de {porDia} por dia.', n_fechamento_livre: '{Prazo}. Os gastos somam {valor}.',
@@ -181,7 +184,7 @@ function notifContexto() {
       carteira = { somaAlvo: M.sumAlvo, aporte: M.aporte, itens: M.items.map((i) => ({ nome: i.a.nome, pctAtual: i.pctAtual, pctAlvo: i.pctAlvo, sug: i.sug })) };
     } catch (e) { carteira = null; }
   }
-  return { C, plan, carry: ctx.carry, hoje, carteira, objetivos: objAnalise().itens.map((g) => Object.assign({}, g, { nome: objNomeDe(g) })), recursos: { investimentos: temRecurso('investimentos'), carteira: temRecurso('carteira') } };
+  return { C, plan, cadastro: basCadastro(), carry: ctx.carry, hoje, carteira, objetivos: objAnalise().itens.map((g) => Object.assign({}, g, { nome: objNomeDe(g) })), recursos: { investimentos: temRecurso('investimentos'), carteira: temRecurso('carteira') } };
 }
 function notifVars(v) {
   const o = {};
@@ -261,6 +264,7 @@ async function notifIr(id) {
   const n = notifPorId(id); if (!n) return;
   notifMarcar('lidas', [id]); S.notifOpen = false;
   const c = n.cta; if (!c) { render(); return; }
+  if (c.acao === 'dados') { render(); basAbrir('perfil', { op: 'nascimento' }); return; }
   if (c.acao === 'ingest') { render(); abrirIngestao(); return; }
   if (c.acao === 'objetivos') { render(); objAcao('objetivos-abrir', {}); return; }
   if (c.acao !== 'nav') { render(); return; }

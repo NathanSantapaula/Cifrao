@@ -142,6 +142,7 @@ function perfilHtml() {
       <label class="fld"><span>Como prefere ser chamado</span><input data-pf="apelido" value="${esc(p.apelido)}" placeholder="${esc((p.nome || '').split(' ')[0] || 'Ex.: Ana')}" maxlength="40" autocomplete="nickname"></label>
       <label class="fld"><span>E-mail</span><input data-pf="email" type="email" value="${esc(p.email)}" ${cloud ? 'readonly' : ''} autocomplete="email">${cloud ? '<small class="pf-note">O e-mail é o seu login e não pode ser trocado aqui.</small>' : ''}</label>
       <label class="fld"><span>WhatsApp</span><input data-pf="whatsapp" value="${esc(p.whatsapp)}" inputmode="tel" autocomplete="tel"></label>
+      <label class="fld"><span>Data de nascimento</span><input data-pf="nascimento" value="${esc(E.nascTxt(p.nascimento))}" inputmode="numeric" autocomplete="bday" maxlength="10" placeholder="dd/mm/aaaa"></label>
       <div class="fld-2"><label class="fld"><span>Profissão</span><input data-pf="profissao" value="${esc(p.profissao)}" maxlength="60" autocomplete="organization-title"></label><label class="fld"><span>Cidade</span><input data-pf="cidade" value="${esc(p.cidade)}" maxlength="60" autocomplete="address-level2"></label></div></section>
     <section class="dr-sec"><h3>Perfil de investidor</h3>${PF ? `<div class="pf-inv"><span class="pill">${esc(PF.nome)}</span><p class="mmsg">${esc(PF.desc)}</p><small class="pf-note">Referência: ${PF.alvo.rendaFixa}% em renda fixa e ${PF.alvo.bolsa}% em renda variável.</small></div>` : '<p class="mmsg">Você ainda não respondeu o questionário.</p>'}<div class="btn-row"><button class="btn" data-act="refazer-perfil">${PF ? 'Refazer questionário' : 'Responder questionário'}</button></div></section>
     <p class="pf-note">Seu nome, contato, foto ou avatar e o perfil de investidor ficam visíveis para o ${esc(primeiroNome())}, para ele poder atender você.</p>`;
@@ -243,6 +244,7 @@ function onAdminChange(t) {
   if (t.matches('[data-pf]')) {
     const k = t.dataset.pf; const v = t.value.trim();
     if (k === 'nome' && v.length < 2) { toast('Informe seu nome.'); t.value = p.nome; return true; }
+    if (k === 'nascimento') { const n = v ? E.lerNascimento(v, basHojeH()) : ''; if (n == null) { toast('Confira a data. Use dia, mês e ano, como 05/03/1992.'); t.value = E.nascTxt(p.nascimento); return true; } p.nascimento = n; p.dadosEm = new Date().toISOString(); touch('profile'); renderLater(); return true; }
     p[k] = v; touch('profile'); renderLater(); const hp = $('.dr-head p', $('#admin')); if (hp) hp.textContent = `${p.nome || 'Minha conta'}, ${planLabel().toLowerCase()}`; const ht = $('.pf-hero-t b', $('#admin')); if (ht && (k === 'nome' || k === 'apelido')) ht.textContent = p.apelido || p.nome || 'Seu nome'; return true;
   }
   if (t.matches('[data-prof]')) {

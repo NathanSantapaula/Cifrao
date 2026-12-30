@@ -15,3 +15,23 @@ const casos = {
 };
 let ruim = 0; Object.keys(casos).forEach((q) => { const r = x(q); if (r !== casos[q]) { ruim++; console.log('✗', q, '→', r, '(esperado', casos[q] + ')'); } });
 assert.strictEqual(ruim, 0); console.log(`✓ o assistente separa pedido de conversa (${Object.keys(casos).length} frases)`);
+// lembretes pela conversa (lembrar.js); 30/12/2026 é uma quarta-feira
+{
+  const c2 = vm.createContext({}); vm.runInContext(fs.readFileSync(path.join(__dirname, '../src/assistente/lembrar.js'), 'utf8') + ';this.f = lbrEntender;', c2);
+  const L = (q) => { const r = c2.f(q, '2026-12-30'); return r && [r.texto, r.semDia ? 'sem dia' : r.dia, r.hora, r.rep].join('|'); };
+  const C = {
+    'me lembra de pagar a luz dia 10': 'Pagar a luz|2027-01-10||', 'Me lembra de pagar a luz dia 10 às 9h.': 'Pagar a luz|2027-01-10|09:00|', 'me lembre amanhã às 14h30 de ligar pro banco': 'Ligar pro banco|2026-12-31|14:30|', 'todo mês dia 5 me avisa do aluguel': 'Aluguel|2027-01-05||mes',
+    'todo dia 5 me lembra de pagar o aluguel': 'Pagar o aluguel|2027-01-05||mes', 'cria um lembrete para renovar o seguro em 15/03': 'Renovar o seguro|2027-03-15||', 'me avisa na sexta de transferir pra poupança': 'Transferir pra poupança|2027-01-01||', 'me lembra de pagar a internet': 'Pagar a internet|sem dia||',
+    'pode me lembrar de pagar a fatura amanhã?': 'Pagar a fatura|2026-12-31||', 'me lembra de investir toda segunda às 8 da noite': 'Investir|2027-01-04|20:00|sem', 'lembrete: IPVA 20 de janeiro ao meio-dia': 'IPVA|2027-01-20|12:00|', 'me lembra daqui a 3 dias de ver a carteira': 'Ver a carteira|2027-01-02||',
+    'me lembra de anotar os gastos todo dia às 21:00': 'Anotar os gastos|2026-12-30|21:00|dia', 'me lembra hoje à noite de conferir o cartão': 'Conferir o cartão|2026-12-30|20:00|', 'não me deixa esquecer de pagar a escola dia 31 de março': 'Pagar a escola|2027-03-31||', 'me lembra de pagar as 10 contas amanhã': 'Pagar as 10 contas|2026-12-31||',
+    'me lembra de pegar a segunda via do boleto': 'Pegar a segunda via do boleto|sem dia||', 'me lembra amanhã': 'Lembrete|2026-12-31||', 'me lembra de pagar R$ 120 da luz dia 8 do mês que vem': 'Pagar R$ 120 da luz|2027-01-08||', 'lembra de pagar o condomínio dia 7': 'Pagar o condomínio|2027-01-07||', 'me lembra amanhã de manhã de pagar o boleto': 'Pagar o boleto|2026-12-31|09:00|',
+    // não é pedido de lembrete
+    'me lembra quanto gastei ontem': null, 'me avisa quando passar do limite': null, 'como crio um lembrete?': null, 'quais são os meus lembretes?': null, 'você lembra de mim?': null, 'lembra que eu gastei 50 no mercado': null, 'quanto gastei em dezembro?': null, 'apaga o lembrete da luz': null, 'anotar 45 no mercado': null,
+  };
+  let n = 0; Object.keys(C).forEach((q) => { const r = L(q); if (r !== C[q]) { n++; console.log('✗', q, '→', r, '(esperado', C[q] + ')'); } }); assert.strictEqual(n, 0);
+  const D = (s) => new Date(s), p = (l, a) => { const d = E.proximoLembrete(l, D(a)); return d && `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}h`; };
+  assert.strictEqual(p({ d: '2026-12-31', h: '09:00', rep: '' }, '2026-12-30T10:00'), '12/31 9h'); assert.strictEqual(p({ d: '2026-12-30', h: '09:00', rep: '' }, '2026-12-30T10:00'), null);
+  assert.strictEqual(p({ d: '2026-12-31', h: '09:00', rep: 'mes' }, '2027-02-01T10:00'), '2/28 9h'); assert.strictEqual(p({ d: '2026-12-31', h: '09:00', rep: 'mes' }, '2027-02-28T10:00'), '3/31 9h');
+  assert.strictEqual(p({ d: '2026-12-30', h: '20:00', rep: 'sem' }, '2026-12-30T21:00'), '1/6 20h'); assert.strictEqual(p({ d: '2026-12-01', h: '08:00', rep: 'dia' }, '2026-12-30T07:00'), '12/30 8h');
+  console.log(`✓ lembretes pela conversa (${Object.keys(C).length} frases)`);
+}

@@ -111,6 +111,15 @@ VV.dividir = {
   botao(o, _, __, b) { o.s.taxa = !o.s.taxa; b.setAttribute('aria-pressed', String(o.s.taxa)); basSom('dente'); basVibra(6); vvRefaz(o); },
 };
 
+// quantos anos a pessoa tem: perguntado antes da conta que depende disso (anResp, em modos.js). Cada traço do arco é um ano, dos 18 aos 90; os acesos já foram e a marca é a aposentadoria
+VV.idade = {
+  nome: 'A sua idade', rot: 'Quantos anos você tem', conta: () => ({ z: 18, n: 90, A: 73, g: 5 }), topo: () => '<button type="button" class="vd-t" data-vv-bt="depois">Agora não</button>',
+  textos(s) { const f = 65 - s.m; return { v: `${s.m} anos`, t: f > 0 ? `${f === 1 ? 'Falta 1 ano' : `Faltam ${f} anos`} até os 65` : 'Hora de aproveitar o que construiu', a: `${s.m} anos` }; },
+  graf(s) { let h = ''; for (let i = 18; i <= 90; i++) { const g = -90 + ((i - 18) / 72) * 180, m = i === 65; h += `<i class="${i <= s.m ? 'on' : ''}${i === s.m ? ' eu' : ''}${m ? ' ap' : ''}" style="transform:rotate(${g.toFixed(1)}deg) translateY(-112px)"></i>`; } return `<div class="vi">${h}<span class="vi-c"><b></b>65, a aposentadoria</span></div>`; },
+  move(o, m, antes, seco) { const L = o.el.g.querySelectorAll('.vi > i'); L.forEach((e, k) => { const i = k + 18; e.classList.toggle('on', i <= m); e.classList.toggle('eu', i === m); }); if (!seco) vvToque(o, m % 10 === 0, (m - 18) / 72); },
+  bt: (s) => (s.feito ? null : { t: `Tenho ${s.m} anos`, ir: () => iaEnviar(`Tenho ${s.m} anos`) }), botao: () => iaEnviar('Agora não'), nota: () => 'Fica na sua conta e não vai para a IA do Google. Você muda quando quiser em Dados pessoais.',
+};
+
 VV.ritmo = {
   nome: 'Como o mês termina', rot: 'Gasto por dia',
   leva(r, q, d) { if (!['ia_livre_hoje', 'ia_orc_ok', 'ia_prev_azul'].includes(r.chave) || !d.C) return null; const L = E.livreHoje({ C: d.C, hoje: { ano: d.ano, mes: d.mes, dia: d.dia } }); if (!(L.restante > 0)) return null;

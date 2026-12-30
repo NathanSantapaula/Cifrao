@@ -398,10 +398,10 @@ const capHoje = () => { const h = new Date(); return `${h.getFullYear()}-${Strin
 // porta de entrada (link do Atalhos, plugin do Android ou window.cifraoCapturar): { valor, loja, cartao, data, texto, origem }
 function capRegistrar(o) {
   o = o || {}; if (!S.profile) return null; let valor = FPIngest.numeroBR(String(o.valor == null ? '' : o.valor).replace(/[^\d,.-]/g, '')); let loja = String(o.loja || '').replace(/\s+/g, ' ').trim();
-  if (o.texto) { const a = FPIngest.lerAvisoGasto(o.texto); if (!a) return null; valor = a.valor; loja = loja || a.loja; }
+  if (o.texto) { const a = FPIngest.lerAvisoGasto(o.texto); if (!a) return null; valor = a.valor; loja = loja || a.loja; o.forma = a.forma; }
   if (!(valor > 0) || valor > 1e6) return null; if (o.texto || ['', 'BR'].includes(S.profile.pais || '')) valor *= moK(); /* aviso de banco vem em reais */ valor = Math.round(valor * 100) / 100;
   const cart = String(o.cartao || '').slice(0, 60); const inst = instDe(cart) ? cart : ofInstPorNome(cart, '');
-  const c = { id: uid(), data: /^\d{4}-\d{2}-\d{2}$/.test(o.data || '') ? o.data : capHoje(), valor, loja: loja.slice(0, 60) || 'Compra no cartão', inst, origem: String(o.origem || 'celular').slice(0, 20), em: Date.now() };
+  const c = { id: uid(), data: /^\d{4}-\d{2}-\d{2}$/.test(o.data || '') ? o.data : capHoje(), valor, loja: loja.slice(0, 60) || 'Compra no cartão', inst, origem: String(o.origem || 'celular').slice(0, 20), em: Date.now(), forma: o.forma || '' };
   if (capLista().some((x) => x.valor === c.valor && x.loja === c.loja && x.data === c.data)) return null; // o mesmo aviso repetido
   const plan = S.plans[+c.data.slice(0, 4)]; // já veio pelo Open Finance: não precisa confirmar
   if (plan && (plan.lancamentos || []).some((l) => (l.origem === 'pluggy' || l.origem === 'captura') && capCasa(c, l.data, l.valor, l.inst))) return null;
@@ -415,7 +415,7 @@ function capSalvarAnos(anos) { anos.forEach((y) => { if (y === S.year) touch('pl
 function capConfirmar(id) {
   const c = capLista().find((x) => x.id === id); if (!c || !S.plan) return;
   const r = FPIngest.processar({ transacoes: [{ data: c.data, descricao: c.loja, valor: -c.valor, fitid: 'captura:' + c.id, origem: 'captura' }], avisos: [] }, ingCtx());
-  const t = r.transacoes[0]; if (t.destino !== 'despesa') ingDefinir(t, 'destino', 'despesa'); t.inst = c.inst; t.incluir = !t.duplicado;
+  const t = r.transacoes[0]; if (t.destino !== 'despesa') ingDefinir(t, 'destino', 'despesa'); t.inst = c.inst; t.forma = c.forma || ''; t.incluir = !t.duplicado;
   const res = FPIngest.aplicar(r.transacoes, { ensurePlan, newId: uid, nomeArquivo: 'Celular' }); capSalvarAnos(res.anos);
   S.profile.capturados = capLista().filter((x) => x.id !== id); touch('profile'); ofRepinta(); render();
   toast(`Confirmado em ${t.area || 'Outros'}.`);
@@ -428,7 +428,7 @@ function capCasar(rows) {
   rows.forEach((t) => { if (t.duplicado || !t.incluir || t.destino !== 'despesa') return; const v = -t.valor;
     const i = caps.findIndex((c) => capCasa(c, t.data, v, t.inst)); if (i >= 0) { caps = caps.filter((_, k) => k !== i); return; }
     const plan = S.plans[t.ano]; const l = plan && (plan.lancamentos || []).find((x) => x.origem !== 'pluggy' && !x.ofOk && +x.valor > 0 && capCasa(x, t.data, v, t.inst));
-    if (l) { l.ofOk = true; if (!l.inst && t.inst) l.inst = t.inst; t.incluir = false; plan.ingestao = plan.ingestao || { chaves: {}, arquivos: [] }; plan.ingestao.chaves[t.chave] = t.data; anos.add(t.ano); } });
+    if (l) { l.ofOk = true; if (!l.inst && t.inst) l.inst = t.inst; if (!l.forma && t.forma) l.forma = t.forma; t.incluir = false; plan.ingestao = plan.ingestao || { chaves: {}, arquivos: [] }; plan.ingestao.chaves[t.chave] = t.data; anos.add(t.ano); } });
   if (caps.length !== antes) { S.profile.capturados = caps; touch('profile'); }
   capSalvarAnos([...anos]);
 }

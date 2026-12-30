@@ -920,6 +920,7 @@
       if (!(entradas > 0)) push(`lem:entr:${per}`, 'lembrete', 'alerta', 'n_entradas_falta', {}, nav('Registrar entradas', 'rendas'));
       else if (dia <= 9) push(`lem:entrok:${per}`, 'lembrete', 'info', 'n_entradas_conferir', { valor: entradas }, nav('Conferir rendas', 'rendas'));
     }
+    if (o.cadastro && o.cadastro.pede) push(`cadastro:${per}`, 'lembrete', 'info', o.cadastro.falta.includes('idade') ? 'n_idade' : 'n_cadastro', {}, { rotulo: 'Completar', acao: 'dados' });
     if (dia >= 8 && !(+(C.lancQtd || [])[m] > 0)) push(`lem:extr:${per}`, 'lembrete', 'info', 'n_extrato', {}, { rotulo: 'Importar extrato', acao: 'ingest' });
     if (dia >= 20 && !alertaOrc) {
       if (orc > 0) push(`lem:fech:${per}`, 'lembrete', 'info', 'n_fechamento', { dias: faltam, restante: orc - gasto, porDia: (orc - gasto) / Math.max(1, faltam + 1) }, nav('Ver fechamento', 'despesas', m));
@@ -1471,6 +1472,13 @@
     const r = C.receita || []; const ant = []; for (let i = m - 1; i >= 0 && ant.length < n; i--) if (+r[i] > 0) ant.push(+r[i]);
     if (!ant.length && +r[m] > 0) ant.push(+r[m]); return ant.length ? r2(sum(ant) / ant.length) : 0;
   }
+  // lembrete da pessoa: { d: 'AAAA-MM-DD', h: 'HH:MM', rep: '' | 'dia' | 'sem' | 'mes' }. A primeira vez depois de `apos` (Date), ou null. Dia 31 vira o último dia do mês curto
+  function proximoLembrete(l, apos) {
+    const x = /^(\d{4})-(\d{2})-(\d{2})$/.exec((l && l.d) || ''), [h, mi] = String((l && l.h) || '09:00').split(':').map(Number); if (!x) return null; const a = +x[1], m = +x[2] - 1, dia = +x[3], em = (y, k, d) => new Date(y, k, d, h, mi);
+    const d0 = em(a, m, dia); if (d0 > apos || !l.rep) return d0 > apos ? d0 : null;
+    if (l.rep === 'mes') { for (let k = Math.max(0, (apos.getFullYear() - a) * 12 + apos.getMonth() - m); ; k++) { const d = em(a, m + k, Math.min(dia, new Date(a, m + k + 1, 0).getDate())); if (d > apos) return d; } }
+    const p = l.rep === 'sem' ? 7 : 1; for (let k = Math.max(0, Math.floor((apos - d0) / 864e5 / p) - 1); ; k++) { const d = em(a, m, dia + k * p); if (d > apos) return d; }
+  }
   function livreHoje(o) {
     const C = o.C; const m = o.hoje.mes; const dm = diasNoMes(o.hoje.ano, m); const dias = Math.max(1, dm - (+o.hoje.dia || 1) + 1);
     const orc = +(C.orcamento || [])[m] || 0; const base = orc > 0 ? 'orcamento' : 'sobra';
@@ -1853,10 +1861,24 @@
   }
   const comissaoParceiro = (preco, pct) => r2((+preco || 0) * (+pct || 0) / 100);
 
-  const api = { sugestoesPedido, PEDIDO, lerPedido, pedidos, comissaoParceiro, aparelhoDe, converteMoeda, pluggyNaMoeda, alinhaMoeda, trocaMoeda, metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
+  /* idade: profile.nascimento é 'AAAA-MM-DD' ou só 'AAAA' (quem disse a idade na conversa). h = { ano, mes, dia } */
+  const idadeDe = (nasc, h) => { const m = /^(\d{4})(?:-(\d\d)-(\d\d))?$/.exec(nasc || ''); if (!m) return null; const i = h.ano - m[1] - (m[2] && (h.mes + 1 < +m[2] || (h.mes + 1 === +m[2] && h.dia < +m[3])) ? 1 : 0); return i >= 18 && i <= 110 ? i : null; };
+  // o que a pessoa digitou (05/03/1992, 05031992 ou 1992) vira a data guardada; fora dos 18 a 110 anos, ou data que não existe, devolve null
+  function lerNascimento(txt, h) {
+    const n = String(txt || '').replace(/\D/g, ''); let v = null; if (n.length === 4) v = n; else if (n.length === 8) { const d = +n.slice(0, 2), m = +n.slice(2, 4), a = +n.slice(4), x = new Date(a, m - 1, d); if (x.getFullYear() === a && x.getMonth() === m - 1 && x.getDate() === d) v = `${n.slice(4)}-${n.slice(2, 4)}-${n.slice(0, 2)}`; }
+    return v && idadeDe(v, h) != null ? v : null;
+  }
+  const nascTxt = (v) => (/^\d{4}-/.test(v || '') ? v.split('-').reverse().join('/') : v || '');
+  // o que falta no cadastro (só o que muda as contas ou o contato) e se já faz um ano que ninguém confere
+  function cadastroFalta(p, h) {
+    const falta = []; if (!String(p.nome || '').trim()) falta.push('nome'); if (idadeDe(p.nascimento, h) == null) falta.push('idade'); if (!String(p.whatsapp || '').trim()) falta.push('whatsapp');
+    const t = Date.parse(p.dadosEm || p.criadoEm || ''), rever = Number.isFinite(t) && (Date.UTC(h.ano, h.mes, h.dia) - t) / 864e5 > 365;
+    return { falta, rever, pede: falta.includes('nome') || falta.includes('idade') || rever }; // só o WhatsApp faltando não cobra: ele é opcional
+  }
+  const api = { idadeDe, lerNascimento, nascTxt, cadastroFalta, sugestoesPedido, PEDIDO, lerPedido, pedidos, comissaoParceiro, aparelhoDe, converteMoeda, pluggyNaMoeda, alinhaMoeda, trocaMoeda, metaCoberta, mesesOrdenados, rioDinheiro, empacotar, seContinuar, proventosPagam, degraus, mapaFinanceiro, planoInicial, telefone, foneBR, foneLink, LEADS, leadVenda, FUNIL, lerFunil, planoDaPessoa, divisaoFamilia, rendaMedia, juntarPlano, taxaDoAtivo, valorMercado, trilhaComeco, diasDeConta, horaDeAvaliar, semResposta, balanco, PLANOS, RECURSOS, ABA_RECURSO, planoPermite, planoMinimo, planoNorm, interfaceDe, parseDataISO, MES, MES_LONGO, TAXONOMIA, ASSET_LEVELS, QUIZ, PERFIS, RETORNO_PADRAO, CATS_DESP, CATS_RENDA, FORMATO_BACKUP,
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, transferencia, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
-    previsaoMes, livreHoje, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
+    previsaoMes, livreHoje, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

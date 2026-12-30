@@ -347,3 +347,7 @@ body[data-ui="basico"][data-screen="app"]:has(.bas-lan) .toast { bottom: auto; t
 .bas-lan-quem:not(.aberto) .fam-pq > span, .bas-lan-quem:not(.aberto) .fam-pq input:checked + span { padding-left: 8px; }
 .bas-lan-quem .fam-pq .fam-av, .bas-lan-quem .fam-pq .fam-av.g { width: 24px !important; height: 24px !important; }
 .bas-lan-quem.aberto .fam-pq > span { padding-left: 6px; }
+/* débito ou crédito, na linha "Forma" do gasto: duas fichas pequenas; tocar na marcada tira a marca */
+.bas-gf-fms { display: flex; gap: 6px; margin-left: auto; } .bas-gf-fms label { position: relative; cursor: pointer; } .bas-gf-fms input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
+.bas-gf-fms span { display: grid; place-items: center; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: .9rem; font-weight: 600; color: var(--ink-3); background: color-mix(in srgb, var(--ink) 7%, transparent); transition: background 200ms ease, color 200ms ease; }
+.bas-gf-fms input:checked + span { color: #fff; background: color-mix(in srgb, var(--ti) 82%, #000); } .bas-gf-fms input:focus-visible + span { outline: 2px solid var(--ti); outline-offset: 2px; }

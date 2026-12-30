@@ -79,7 +79,7 @@ function basPerfil() {
   const L = (attrs, icone, nome, val) => pfLi(attrs, icone, nome, '', val ? `${/^</.test(val) ? val : `<span class="pp-val">${val}</span>`}${PF_CHEV}` : null);
   const T = travaCfg(), ped = pendente(), nAv = c.push && !avisosNega() ? avQtd() : 0;
   const listas = [
-    [L(basIr('perfil'), PF_IC.user, 'Dados pessoais'), L(basIr('perfil-inv'), PF_IC.perfil, 'Perfil de investidor', pi ? esc(pi.nome) : '<span class="pp-val pp-dest">Descobrir</span>'),
+    [L(basIr('perfil'), PF_IC.user, 'Dados pessoais', basCadastro().pede ? '<i class="pp-ex" aria-label="Incompleto">!</i>' : ''), L(basIr('perfil-inv'), PF_IC.perfil, 'Perfil de investidor', pi ? esc(pi.nome) : '<span class="pp-val pp-dest">Descobrir</span>'),
       temRecurso('familia') || planoAtual() !== 'completo' ? L(basIr('familia'), PF_IC.familia, 'Família', fam ? `<span class="fam-pf-avs">${fam.slice(0, 3).map((m) => famAv(m, 'mini')).join('')}</span>` : '') : '',
       L(basIr('planejamento'), PF_IC.plano, 'Planejamento')],
     [L(basIr('pf-perso'), PF_IC.aparencia, 'Personalização'), L(basIr('pf-conexoes'), PF_IC.banco, 'Conexões', of ? pfQtd(of, 'banco', 'bancos') : ''),
@@ -92,7 +92,7 @@ function basPerfil() {
   ].map((x, i) => pfG(['Conta', 'Preferências', 'Assinatura e segurança', 'Sobre o app'][i], x)).join('');
   const pe = `<div class="pp-sai"><button type="button" data-act="bas-sair">Sair</button><button type="button" class="x" data-act="bas-excluir-conta">Excluir conta</button></div>
     <div class="pp-beta"><small>Versão ${esc(pfVersao())}</small><span>Recursos beta</span>${basCfSw('pf-beta', !!p.prefs.beta, 'Recursos beta')}</div>`;
-  return `<div class="bas-pg bas-pg-p">${topo}<div class="bas-gt-folha bas-pf-folha pp">${ppgPerfilHtml()}${listas}${pe}</div></div>`;
+  return `<div class="bas-pg bas-pg-p">${topo}<div class="bas-gt-folha bas-pf-folha pp">${pfFaltaHtml()}${ppgPerfilHtml()}${listas}${pe}</div></div>`;
 }
 
 // número da versão: o mesmo ?v= dos arquivos (20261229z vira 2026.12.29 z)
@@ -391,16 +391,26 @@ function pfRecomecar() {
 /* ---------- 1. telas de dentro: dados pessoais, perfil de investidor, planejamento e instituições ---------- */
 // campo em linha: ícone, rótulo pequeno e o valor editável no lugar
 const pfCampo = (nome, rot, v, ic, extra) => `<li><label class="pp-li pp-fr"><span class="pp-ic" aria-hidden="true">${ic}</span><span class="pp-nm"><small>${rot}</small><input name="${nome}" value="${esc(v == null ? '' : v)}" ${extra || ''}></span></label></li>`;
-function basTelaDados() {
-  const p = S.profile; const cloud = Store.mode === 'cloud';
+// falta algo no cadastro? (E.cadastroFalta): um "!" na foto do topo e no Perfil, um aviso por mês e a pergunta na conversa quando a conta depende da idade
+const basHojeH = () => { const d = new Date(); return { ano: d.getFullYear(), mes: d.getMonth(), dia: d.getDate() }; };
+const basCadastro = () => (S.profile && S.screen === 'app' ? E.cadastroFalta(S.profile, basHojeH()) : { falta: [], pede: false });
+const basIdade = () => E.idadeDe(S.profile.nascimento, basHojeH());
+function pfFaltaHtml() {
+  const c = basCadastro(); if (!c.pede) return ''; const N = { nome: 'o seu nome', idade: 'a sua idade', whatsapp: 'o seu WhatsApp' }, L = c.falta.map((k) => N[k]);
+  return `<button type="button" class="pp-falta" ${basIr('perfil', { op: c.falta.includes('nome') ? 'nome' : 'nascimento' })}><i aria-hidden="true">!</i><span><b>${L.length ? 'Complete o seu cadastro' : 'Confira os seus dados'}</b><small>${!L.length ? 'Faz mais de um ano. Veja se continua tudo certo.' : `${L.length > 1 ? 'Faltam' : 'Falta'} ${L.join(' e ')}. Leva um minuto.`}</small></span>${PF_CHEV}</button>`;
+}
+// a data ganha as barras enquanto a pessoa digita
+document.addEventListener('input', (e) => { const i = e.target; if (!i.matches || !i.matches('[name="nascimento"], [data-pf="nascimento"]') || /delete/.test(e.inputType || '')) return; const n = i.value.replace(/\D/g, '').slice(0, 8); i.value = n.length === 4 && +n >= 1910 ? n /* só o ano também vale */ : n.length > 4 ? `${n.slice(0, 2)}/${n.slice(2, 4)}/${n.slice(4)}` : n.length > 2 ? `${n.slice(0, 2)}/${n.slice(2)}` : n; });
+function basTelaDados(o) {
+  const p = S.profile, cd = basCadastro(), sem = cd.falta.includes('idade'); const cloud = Store.mode === 'cloud';
   const desde = /^\d{4}-\d{2}/.test(String(p.criadoEm || '')) ? `${MES_LONGO[+p.criadoEm.slice(5, 7) - 1].toLowerCase()} de ${p.criadoEm.slice(0, 4)}` : '';
   return basForm('perfil', 'Dados pessoais', `<div class="pp pp-dp">
     <div class="pp-dp-eu"><label class="pp-dp-av" for="av-file" aria-label="Trocar a foto de perfil">${avatarHtml(p, 'lg')}<span class="pp-dp-cam" aria-hidden="true">${I_CAM}</span></label><input id="av-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <b>${esc(p.apelido || p.nome || 'Seu nome')}</b><small>${desde ? `No ${esc(CFG.marca || 'Cifrão')} desde ${desde}` : 'Toque na foto para trocar'}</small></div>
-    <section class="pp-g"><h2 class="pp-gh">Como você aparece</h2><ul class="card pp-l">${pfCampo('nome', 'Nome completo', p.nome, PF_IC.user, 'autocomplete="name" maxlength="80" required')}${pfCampo('apelido', 'Como prefere ser chamado', p.apelido, PF_IC.tag, 'maxlength="80" placeholder="Opcional"')}</ul></section>
+    <section class="pp-g"><h2 class="pp-gh">Você</h2><ul class="card pp-l">${pfCampo('nome', 'Nome completo', p.nome, PF_IC.user, 'autocomplete="name" maxlength="80" required')}${pfCampo('apelido', 'Como prefere ser chamado', p.apelido, PF_IC.tag, 'maxlength="80" placeholder="Opcional"')}${pfCampo('nascimento', `Data de nascimento${sem ? '<em>Falta preencher</em>' : ` · ${basIdade()} anos`}`, E.nascTxt(p.nascimento), PF_IC.calendario, `inputmode="numeric" maxlength="10" autocomplete="bday" placeholder="dd/mm/aaaa"${o && o.op === 'nascimento' ? ' data-foco' : ''}`)}</ul></section>
     <section class="pp-g"><h2 class="pp-gh">Contato</h2><ul class="card pp-l"><li><div class="pp-li pp-fr pp-fixo"><span class="pp-ic" aria-hidden="true">${PF_IC.email}</span><span class="pp-nm"><small>E-mail${cloud ? ' · é o seu login' : ''}</small><b>${esc(p.email || 'Sem e-mail')}</b></span><span class="pp-cad" aria-label="Não muda aqui">${PF_IC.cadeado}</span></div></li>${pfCampo('whatsapp', 'WhatsApp', p.whatsapp, PF_IC.tel, 'type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="(11) 90000-0000"')}</ul></section>
     <section class="pp-g"><h2 class="pp-gh">Sobre você</h2><ul class="card pp-l">${pfCampo('profissao', 'Profissão', p.profissao, PF_IC.pasta, 'maxlength="60" autocomplete="organization-title" placeholder="Opcional"')}${pfCampo('cidade', 'Cidade', p.cidade, PF_IC.pino, 'maxlength="60" autocomplete="address-level2" placeholder="Opcional"')}</ul></section>
-    <p class="pp-nota">O seu assessor vê esses dados para falar com você.</p></div>`, { ok: 'Salvar alterações' });
+    <p class="pp-nota">A idade não vai para a IA do Google. O seu assessor vê os seus dados para falar com você.</p></div>`, { ok: 'Salvar alterações' });
 }
 // perfil de investidor sem o teste: o que é, quanto leva e o que muda
 // Perfil de investidor no padrão das outras telas: o cartão azul com uma forma do Cifrão por perfil, os três perfis em blocos e a carteira num traço só

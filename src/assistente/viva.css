@@ -14,6 +14,7 @@
 .vv-ap button { position: relative; width: 34px; height: 38px; border: 0; padding: 0; background: none; color: inherit; font: inherit; font-size: 20px; font-weight: 500; line-height: 1; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: scale 160ms cubic-bezier(.3, 1.6, .5, 1); } .vv-ap button::after { content: ""; position: absolute; inset: -6px -2px; } .vv-ap button:active { scale: 1.3; }
 .vv-vt { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 42px; }
 .vv-v { min-width: 0; font-size: min(35px, 9vw); font-weight: 750; line-height: 1.1; letter-spacing: -.035em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.vv-v.txt { font-size: min(24px, 6.4vw); letter-spacing: -.02em; white-space: normal; overflow-wrap: anywhere; } .vv-v.txt + .vm-n { flex: none; max-width: none; }
 .vv-t { margin: 0; font-size: 15px; line-height: 1.25; font-weight: 650; color: color-mix(in srgb, var(--s2) 78%, #fff); font-variant-numeric: tabular-nums; } :root[data-theme="light"] .vv-t { color: var(--s1); }
 .vv-l { display: flex; flex-wrap: wrap; gap: 2px 14px; margin: 3px 0 0; font-size: 13px; color: var(--tx2); font-variant-numeric: tabular-nums; } .vv-l span { white-space: nowrap; }
 .vv-l i { display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--s1); } .vv-l i.j { background: color-mix(in srgb, var(--s2) 80%, #fff); }
@@ -92,3 +93,10 @@
 /* com cor própria, os desenhos saem dela, como no Invest */
 :root[data-custom] .vv { --s1: var(--u-fill, var(--accent)); --s2: color-mix(in srgb, var(--accent) 52%, #fff); --bas-tom-2: color-mix(in srgb, var(--u-fill, var(--accent)) 78%, #000); }
 :root[data-custom] .bas-iax .ia-val { color: color-mix(in srgb, var(--accent) 72%, var(--ink)); }
+
+/* a idade: um arco de traços, um por ano */
+.vv-idade .vv-g { height: auto; } .vv-idade .vv-d { padding-top: 4px; }
+.vi { position: relative; width: 268px; max-width: 100%; height: 136px; margin: 0 auto 8px; }
+.vi > i { position: absolute; left: calc(50% - 1.75px); top: 116px; width: 3.5px; height: 18px; border-radius: 3px; background: var(--mol); transition: background .2s, height .2s; transform-origin: 50% 50%; }
+.vi > i.on { background: var(--s1); } .vi > i.eu { height: 30px; background: var(--tx); } .vi > i.ap { background: #FFC24D; }
+.vi-c { position: absolute; left: 0; right: 0; bottom: 22px; display: flex; align-items: center; justify-content: center; gap: 7px; font-size: 13px; opacity: .8; } .vi-c b { width: 9px; height: 9px; border-radius: 50%; background: #FFC24D; }

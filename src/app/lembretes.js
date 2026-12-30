@@ -63,7 +63,8 @@ function avAgenda(agora) {
   if (a.fatura) avFaturas().forEach(({ c, inst, v }, i) => { const [y, m, d] = v.slice(0, 10).split('-').map(Number), f = ofFatura(c); poe(`fatura-${i}-${v.slice(0, 10)}`, new Date(y, m - 1, d - 3, 10, 0), `A fatura do ${inst} vence em 3 dias`, vale && f > 0 ? `Está em ${brl0(moK() * f)}.` : 'Veja o valor e o dia de pagar.', 'contas'); });
   if (a.semana) for (let k = 0; k < 14; k++) { const d = em(k, 19); if (d.getDay() === 0) poe(`semana-${d.getMonth()}-${d.getDate()}`, d, 'A sua semana fechou', 'Veja quanto saiu e o que mais pesou.', 'inicio'); }
   if (a.resumo) { const d = new Date(agora.getFullYear(), agora.getMonth() + 1, 1, 9, 0), ant = MES_LONGO[(d.getMonth() + 11) % 12]; poe(`resumo-${d.getMonth()}`, d, `${cap(ant)} fechou`, 'Veja quanto entrou, saiu e sobrou.', 'inicio'); }
-  return out.sort((x, y) => x.quando - y.quando);
+  lbLista().forEach((l) => { for (let k = 0, d = agora; k < (l.rep === 'dia' ? 7 : l.rep ? 3 : 1) && (d = E.proximoLembrete(l, d)); k++) poe(`lembrete-${l.id}-${k}`, d, l.t, 'Você pediu para eu lembrar.', 'inicio'); });
+  return out.sort((x, y) => x.quando - y.quando).slice(0, 50); // o iPhone guarda no máximo 64
 }
 // quanto cabe num dia, pelo limite do mês e pelo que já está anotado; sem limite definido, null
 function avPorDia(d, cache) {
@@ -76,6 +77,48 @@ function avDoDia() {
   const g = new Date(), [, h, m] = avHora(), k = hojeISO(); if (!avCf().avisos.dia || g.getHours() * 60 + g.getMinutes() < h * 60 + m) return null;
   try { if (localStorage.getItem('fp:avDia') === k) return null; } catch (e) { return null; } const v = avPorDia(g); if (v == null) return null; try { localStorage.setItem('fp:avDia', k); } catch (e) { /* cheio */ }
   return { titulo: v > 0 ? `Hoje dá para gastar ${brl0(v)}` : 'O limite do mês acabou', texto: v > 0 ? 'Pelo que está anotado até agora.' : 'Veja o que dá para segurar até virar o mês.', grupo: 'orcamento', cena: v > 0 ? 'n_orc_75' : 'n_orc_estouro', ir: () => basLimpar() };
+}
+
+/* ---------- os lembretes da própria pessoa: criados na conversa (lembrar.js, acoes.js) ou aqui ----------
+   S.profile.lembretes = [{ id, t, d, h, rep, em, visto }]; a próxima vez sai de E.proximoLembrete (testado) */
+const LB_REP = [['', 'Só uma vez'], ['dia', 'Todo dia'], ['sem', 'Toda semana'], ['mes', 'Todo mês']];
+const lbLista = () => (S.profile.lembretes = Array.isArray(S.profile.lembretes) ? S.profile.lembretes : []);
+const lbNoApp = () => !!nativoPl();
+const lbIso = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+// sem hora dita: 9h; se hoje isso já passou, a próxima hora cheia
+function lbHora(dia, h) { const g = new Date(); if (dia !== lbIso(g) || new Date(`${dia}T${h || '09:00'}`) > g) return h || '09:00'; return `${pad2(Math.min(23, g.getHours() + 1))}:00`; }
+const lbDias = () => { const g = new Date(), em = (n) => lbIso(new Date(g.getFullYear(), g.getMonth(), g.getDate() + n)); return [[em(1), 'Amanhã']].concat(g.getHours() < 22 ? [[em(0), 'Hoje']] : [], [[em(3), 'Em 3 dias'], [em(7), 'Em uma semana'], [lbIso(new Date(g.getFullYear(), g.getMonth() + 1, 1)), 'Dia 1º']]); };
+const lbHoraTxt = (h) => { const [a, b] = String(h || '09:00').split(':'); return `${+a}h${+b ? b : ''}`; };
+function lbQuando(l) {
+  const [y, m, d] = l.d.split('-').map(Number), D = new Date(y, m - 1, d), h = `às ${lbHoraTxt(l.h)}`, g = new Date(), n = Math.round((D - new Date(g.getFullYear(), g.getMonth(), g.getDate())) / 864e5);
+  if (l.rep === 'dia') return `todo dia, ${h}`; if (l.rep === 'sem') return `${D.getDay() % 6 ? 'toda' : 'todo'} ${['domingo', 'segunda', 'terça', 'quarta', 'quinta', 'sexta', 'sábado'][D.getDay()]}, ${h}`; if (l.rep === 'mes') return `todo mês no dia ${d}, ${h}`;
+  return `${n === 0 ? 'hoje' : n === 1 ? 'amanhã' : `${d} de ${MES_LONGO[m - 1].toLowerCase()}`}, ${h}`;
+}
+// grava e agenda. No app da loja sem permissão, pede; recusada, o lembrete continua valendo com o app aberto
+function lbGrava(l, id) {
+  const L = lbLista(), x = id && L.find((y) => y.id === id), n = { t: l.t, d: l.d, h: l.h || '09:00', rep: l.rep || '', visto: new Date().toISOString() };
+  if (x) Object.assign(x, n); else { L.push(Object.assign({ id: uid() }, n)); if (L.length > 60) L.sort((a, b) => (E.proximoLembrete(b, new Date()) || 0) - (E.proximoLembrete(a, new Date()) || 0)).splice(60); }
+  touch('profile'); lbArma(); const liga = () => { basCf().push = true; delete S.profile.prefs.avisosNao; touch('profile'); nativoLembUlt = ''; nativoLembretes(); };
+  if (!lbNoApp() || avLigadoCel()) nativoLembretes(); else avisosPede().then((ok) => { if (ok) liga(); }).catch(() => {});
+}
+// o que já devia ter tocado e a pessoa ainda não viu. O celular toca sozinho com o app fechado; aqui é para quem está com ele aberto ou só usa o site
+function lbDoDia() {
+  const g = new Date(), l = lbLista().find((x) => { const p = E.proximoLembrete(x, new Date(x.visto || 0)); return p && p <= g; }); if (!l) return null; l.visto = g.toISOString(); touch('profile'); lbArma();
+  return { titulo: l.t, texto: l.rep ? `Lembrete: ${lbQuando(l)}.` : 'Você pediu para eu lembrar.', grupo: 'lembrete', cena: 'agenda', ir: () => basAbrir('config-not') };
+}
+let lbT = 0;
+function lbArma() { clearTimeout(lbT); const g = new Date(), p = lbLista().map((x) => E.proximoLembrete(x, g)).filter(Boolean).sort((a, b) => a - b)[0]; if (p && p - g < 864e5) lbT = setTimeout(() => { if (!document.hidden && S.screen === 'app') chegaSync(); }, p - g + 800); }
+const lbLinhas = () => { const g = new Date(), px = (l) => E.proximoLembrete(l, g); return lbLista().slice().sort((a, b) => (px(a) || 9e15) - (px(b) || 9e15)).map((l) => pfLi(basIr('lembrete', { id: l.id }), PF_IC.notif, esc(l.t), px(l) ? cap(lbQuando(l)) : 'Já passou')).concat(pfLi(basIr('lembrete'), PF_IC.calendario, 'Novo lembrete', 'Ou peça na conversa: "me lembra da luz dia 10"')); };
+function basTelaLembrete(o) {
+  const l = o.id ? lbLista().find((x) => x.id === o.id) : null; if (o.id && !l) return basSumiu(); const dia = l ? l.d : lbDias()[0][0];
+  return basForm('lembrete', l ? 'Editar lembrete' : 'Novo lembrete', `${basCampo('texto', 'O que eu lembro?', l ? l.t : '', 'maxlength="60" placeholder="Ex.: Pagar a luz"')}<div class="lb-2">${basCampo('data', 'Dia', dia, 'type="date"')}${basCampo('hora', 'Hora', l ? l.h : '09:00', 'type="time"')}</div>${basChips('rep', LB_REP, l ? l.rep : '', 'Repetir')}
+    <p class="bas-p">${lbNoApp() ? 'Chega mesmo com o app fechado.' : 'No site, ele aparece com o Cifrão aberto. No aplicativo da loja, chega com ele fechado.'}</p>`, { excluir: l ? 'Excluir lembrete' : '' });
+}
+BAS_TELAS.lembrete = basTelaLembrete;
+function lbSalvar(f, d, t, ok) {
+  const txt = String(d.texto || '').replace(/[<>]/g, '').trim(); if (!txt) return basErro(f, 'Diga o que eu devo lembrar.'); if (!E.parseDataISO(d.data) || !/^\d{2}:\d{2}/.test(d.hora || '')) return basErro(f, 'Escolha o dia e a hora.');
+  const l = { t: txt, d: d.data, h: d.hora.slice(0, 5), rep: d.rep || '' }; if (!E.proximoLembrete(l, new Date())) return basErro(f, 'Esse horário já passou. Escolha outro.');
+  lbGrava(l, t.id); ok('');
 }
 
 /* ---------- a tela ---------- */
@@ -100,6 +143,7 @@ function basTelaAvisosSons() {
   return pfDet('Avisos e sons', `${topo}
     ${pfG('', [pfLi('', PF_IC.notif, 'Notificações no celular', cel ? (avNoApp() ? 'Chegam mesmo com o app fechado' : 'No site, chegam com o Cifrão aberto') : nega ? 'Bloqueadas nos ajustes do celular' : 'Pausadas. Os avisos ficam só dentro do app', basCfSw('bas-cf-push', cel, 'Notificações no celular')),
       pfLi('', PF_IC.cadeado, 'Mostrar valores', 'Na tela bloqueada, quem estiver perto pode ler', basCfSw('bas-cf-sw', avCf().valores !== false, 'Mostrar valores', ' data-k="valores"'))])}
+    ${pfG('Seus lembretes', lbLinhas())}
     ${pfG('O que eu aviso', Object.keys(AV_GRUPOS_L).map(avLinha))}
     <p class="pp-nota">Você liga e desliga quando quiser. Nenhum destes avisos é propaganda.</p>
     ${pfG('Toque e som', [pfLi('', PF_IC.sons, 'Sons', 'Ao salvar, investir e conquistar', basCfSw('bas-sons', S.profile.prefs.sons !== false, 'Sons')), pfLi('', PF_IC.celular, 'Vibração', 'Um toque leve a cada ação', basCfSw('bas-cf-sw', avCf().vibrar, 'Vibração', ' data-k="vibrar"'))])}`);

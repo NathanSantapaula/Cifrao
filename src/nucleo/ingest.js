@@ -320,7 +320,7 @@
       const cm = (cartao && t.creditCardMetadata) || {}; const pn = +cm.installmentNumber || 0; const pt = +cm.totalInstallments || 0; let dataP = data;
       if (pt > 1 && pn > 1 && String(cm.purchaseDate || '').slice(0, 7) === data.slice(0, 7)) { const d0 = new Date(data + 'T12:00:00'); d0.setMonth(d0.getMonth() + pn - 1); dataP = d0.toISOString().slice(0, 10); }
       const desc = String(t.description || t.descriptionRaw || '(sem descrição)').trim();
-      out.push({ data: dataP, descricao: pt > 1 && !/parc|\d+\s*\/\s*\d+/i.test(desc) ? `${desc} · parcela ${pn} de ${pt}` : desc, valor: r2(valor), fitid: 'pluggy:' + t.id, origem: 'pluggy', conta: t.contaId || '', cartao, ...(pt > 1 ? { parcela: pn, parcelas: pt } : {}) });
+      out.push({ data: dataP, descricao: pt > 1 && !/parc|\d+\s*\/\s*\d+/i.test(desc) ? `${desc} · parcela ${pn} de ${pt}` : desc, valor: r2(valor), fitid: 'pluggy:' + t.id, origem: 'pluggy', conta: t.contaId || '', cartao, forma: cartao ? 'c' : /d[eé]bito/i.test(desc) ? 'd' : '', ...(pt > 1 ? { parcela: pn, parcelas: pt } : {}) });
     });
     (d.investimentos || []).forEach((inv) => {
       const ativo = ativoPluggy(inv);
@@ -349,6 +349,8 @@
   }
   /* Aviso de compra do celular (notificação do banco ou da Wallet, ou o Atalhos do iPhone): tira valor e loja.
      "Compra aprovada de R$ 58,90 em IFOOD *RESTAURANTE" / "Apple Pay: R$ 23,50 em Uber". Devolve null se não for compra. */
+  // como foi pago, quando o texto diz: 'c' crédito, 'd' débito, '' não se sabe (Pix e boleto não são nenhum dos dois)
+  const formaDe = (t) => (/cr[eé]dito/i.test(t || '') ? 'c' : /d[eé]bito/i.test(t || '') ? 'd' : '');
   function lerAvisoGasto(texto) {
     const t = String(texto || '').replace(/\s+/g, ' ').trim(); if (!t || t.length > 400) return null;
     if (/estorn|reembols|pix recebid|transfer[eê]ncia recebid|dep[oó]sito|cr[eé]dito em conta|fatura (fechou|dispon)|pagamento (da fatura|recebido)|recusad|negad|n[aã]o aprovad/i.test(t)) return null;
@@ -362,7 +364,7 @@
     // carteira digital: a loja vem no título, antes do valor ("IFOOD R$ 58,90 com Nubank")
     const tit = antes.replace(/[:\-–·|]\s*$/, '').trim(); if (!loja && tit && tit.length <= 40 && !/compra|aprovad|cart[aã]o|pagamento|pagou|apple pay|google|wallet|carteira|transa[cç]/i.test(tit)) loja = tit;
     loja = loja.replace(/\s+(?:foi aprovad[ao]|aprovad[ao]).*$/i, '').trim().slice(0, 60);
-    return { valor: r2(valor), loja: loja || 'Compra no cartão' };
+    const f = formaDe(t); return Object.assign({ valor: r2(valor), loja: loja || 'Compra no cartão' }, f ? { forma: f } : {});
   }
   /* Planilha (.xlsx) já convertida em linhas: B3 primeiro; senão, o mesmo caminho do CSV. */
   function parseTabela(linhas, opt) {
@@ -547,7 +549,7 @@
   function aplicar(rows, ctx) {
     const res = { despesas: 0, rendas: 0, investimentos: 0, proventos: 0, conciliados: 0, ignorados: 0, duplicados: 0, anos: [], valores: { despesas: 0, rendas: 0, investimentos: 0, proventos: 0 } }; const anos = new Set();
     rows.slice().sort((a, b) => (String(a.data) < String(b.data) ? -1 : String(a.data) > String(b.data) ? 1 : 0)).forEach((t) => { /* em ordem de data: o gasto entra antes do estorno dele */
-      if (t.duplicado) { res.duplicados++; return; } if (!t.incluir || t.destino === 'ignorar' || t.bloqueado) { res.ignorados++; return; }
+      if (t.duplicado) { res.duplicados++; if (t.forma && t.origem === 'pluggy') { const pl = ctx.ensurePlan(t.ano), l = (pl.lancamentos || []).find((x) => x.chave === t.chave && !x.forma); if (l) { l.forma = t.forma; anos.add(t.ano); } } return; } /* o que entrou antes de existir débito ou crédito é completado aqui */ if (!t.incluir || t.destino === 'ignorar' || t.bloqueado) { res.ignorados++; return; }
       const plan = ctx.ensurePlan(t.ano); plan.ingestao = plan.ingestao || { chaves: {}, arquivos: [] };
       if (plan.ingestao.chaves[t.chave]) { res.duplicados++; return; }
       anos.add(t.ano);
@@ -555,7 +557,7 @@
       if (t.destino === 'despesa') {
         let cat = catDespId(plan, t.catTipo); let area = t.area || 'Outros'; let sub = t.sub || ''; let itemId;
         if (t.conciliar && t.conciliarAceito) { const it = (plan.despesas || []).find((x) => x.id === t.conciliar.itemId); if (it) { it.baixas = it.baixas || {}; it.baixas[t.ano + '-' + t.mes] = true; cat = it.cat; area = it.area; sub = it.sub || ''; itemId = it.id; res.conciliados++; } }
-        plan.lancamentos = plan.lancamentos || []; plan.lancamentos.push({ id: ctx.newId(), data: t.data, desc: t.descricao, valor: r2(-t.valor), cat, area, sub, origem: t.origem || 'import', chave: t.chave, itemId, inst: t.inst || '' });
+        plan.lancamentos = plan.lancamentos || []; plan.lancamentos.push({ id: ctx.newId(), data: t.data, desc: t.descricao, valor: r2(-t.valor), cat, area, sub, origem: t.origem || 'import', chave: t.chave, itemId, inst: t.inst || '', ...(t.forma ? { forma: t.forma } : {}) });
         res.despesas++; res.valores.despesas = r2(res.valores.despesas - t.valor);
       } else if (t.destino === 'renda') {
         const cat = catRendaId(plan, t.catTipo === 'fixa' ? 'fixa' : 'extra'); const nome = t.itemRenda || nomeRenda(t.descricao, t.area); plan.rendas = plan.rendas || [];

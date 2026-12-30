@@ -119,7 +119,7 @@ function chegaVez() {
   const tg = tgAviso(); if (tg) { chegaAviso(tg); chegaSync(); return; } if (semPlano()) return; if (cbrChama()) { chegaSync(); return; }
   const nova = CHEGA_NOVAS[0]; const p = S.profile;
   if (nova && p.novaVista !== nova.id) { p.novaVista = nova.id; touch('profile'); if (String(p.criadoEm || '').slice(0, 10) < nova.em) { chegaNova(nova); chegaSync(); return; } }
-  const dd = avDoDia(); if (dd) { chegaAviso(dd); chegaSync(); return; }
+  const dd = lbDoDia() || avDoDia(); if (dd) { chegaAviso(dd); chegaSync(); return; }
   const vistos = chegaVistos(); const L = notifLista().filter((n) => !n.lida && !vistos.includes(n.id));
   const n = chegaEntrou ? L.find((x) => !chegaEntrou.has(x.id)) : L[0]; if (!chegaEntrou) chegaEntrou = new Set(L.map((x) => x.id)); if (!n) return void avalTalvez();
   chegaEntrou.add(n.id); try { localStorage.setItem('fp:chega', JSON.stringify({ dia: hojeISO(), ids: vistos.concat(n.id) })); } catch (e) { /* sem armazenamento: pode repetir */ }

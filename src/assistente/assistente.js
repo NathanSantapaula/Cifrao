@@ -458,23 +458,28 @@ function iaResumoNuvem(d) {
     patrimonio: v(C.patrimonio, m), gastosDoMesPorArea: areas, categorias: typeof iaxAreas === 'function' ? iaxAreas() : [], objetivos, perfilInvestidor: d.perfil || null, avisosNaoLidos: d.avisos };
 }
 // texto da IA: valores em reais somem com o olho fechado
-const iaSemMarca = (t) => String(t).replace(/⟦(-?[\d.]+)⟧/g, (_, n) => brl0(+n)); // valor guardado sem formato (modos.js)
+const iaValores = (t) => String(t).replace(/⟦(-?[\d.]+)⟧/g, (_, n) => brl0(+n)), iaSemMarca = (t) => iaValores(t).replace(/\u2063/g, ''); // valor guardado sem formato (modos.js)
 const iaTxtIa = (t) => (oculto() ? String(t).replace(/R\$\s?-?[\d.,]+(\s?(milhões|milhão|mil|k))?/gi, brl(0)) : String(t));
 
 // valores em reais e percentuais da resposta ganham destaque próprio (o texto já vem escapado)
 const iaRealca = (h) => h.replace(/R\$\s?(?:-?\d+(?:\.\d{3})*(?:,\d+)?(?:\s?(?:milhões|milhão|mil))?|[•*]+)/g, '<b class="ia-val">$&</b>').replace(/(^|[\s(])(-?\d+(?:[.,]\d+)?%)/g, '$1<b class="ia-pct">$2</b>');
 /* ---------- conversa ---------- */
 const iaRapido = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+// o nome de cada categoria no idioma do app ("Groceries") → o nome guardado ("Mercado")
+let iaNomesL = null; const iaNomesDe = (c) => { const A = iaxAreas(), k = c + A.join(); if (!iaNomesL || iaNomesL.k !== k) iaNomesL = Object.assign(A.map((a) => [trd(a), a]).filter(([x, a]) => x && x !== a), { k }); return iaNomesL; };
 function iaEnviar(q) {
   const st = iaEstado(); q = String(q || '').trim().slice(0, 600); if (!q || st.pend) return; const antes = (st.msgs.filter((m) => m.de === 'eu').pop() || {}).txt || '', cru = q, fio = st.fio && st.fio.cru === antes ? st.fio.q : antes;
-  st.msgs.push({ de: 'eu', txt: q }); if (typeof Analista !== 'undefined') { q = Analista.arruma(q); q = Analista.refaz(q, fio) || q; } st.fio = { cru, q }; /* "qnt gastei hj" vira português: só para entender, a tela mostra como foi escrito */ st.pend = true; const t0 = Date.now(); try { st.pendTxt = IA_PENSA_T[E.iaIntencao(q)] || 'Pensando…'; } catch (e) { st.pendTxt = 'Pensando…'; } iaRefresh();
+  const lg = idiomaAtual(), nuv = lg === 'pt' ? null : q; if (nuv) q = Linguas.pt(q, lg, iaNomesDe(lg)); /* inglês, espanhol e francês viram a mesma pergunta em português (linguas.js); a nuvem recebe como foi escrita */
+  st.msgs.push({ de: 'eu', txt: cru }); if (typeof Analista !== 'undefined') { q = Analista.arruma(q); q = Analista.refaz(q, fio) || q; } st.fio = { cru, q }; /* "qnt gastei hj" vira português: só para entender, a tela mostra como foi escrito */ st.pend = true; const t0 = Date.now(); try { st.pendTxt = IA_PENSA_T[E.iaIntencao(q)] || 'Pensando…'; } catch (e) { st.pendTxt = 'Pensando…'; } iaRefresh();
   setTimeout(() => {
-    if (modoBasico() && cbrPergunta(q)) return;
-    const g = modoBasico() && typeof basGuiaAchar === 'function' && basGuiaAchar(q);
+    const lb = iaxLembrete(q, cru); /* "me lembra da luz dia 10" (lembrar.js) vem antes de tudo: "luz" e "pagar" casariam com outras perguntas */
+    if (!lb && modoBasico() && cbrPergunta(q)) return;
+    const g = !lb && modoBasico() && typeof basGuiaAchar === 'function' && basGuiaAchar(q);
     if (g) { st.pend = false; st.msgs.push({ de: 'ia', guia: g.id, t: g.t }); iaRefresh(); return; }
-    const dd = iaDados(); const sug = !!(S.iaSugK && S.iaSugK[q]), an = sug || typeof anResp !== 'function' ? null : anResp(q, dd, fio), vv = an ? null : typeof vvEntende === 'function' ? vvEntende(q, dd, sug) : null; /* dividir, cortar, quanto foi para... (viva.js) */ const id = vv ? vv.id : (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = vv || E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
+    const dd = iaDados(); const sug = !!(S.iaSugK && S.iaSugK[q]), an = lb || sug || typeof anResp !== 'function' ? null : anResp(q, dd, fio), vv = an || lb ? null : typeof vvEntende === 'function' ? vvEntende(q, dd, sug) : null; /* dividir, cortar, quanto foi para... (viva.js) */ const id = vv ? vv.id : (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = vv || E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
     if (id === 'avisos') r.avisos = (S.notifs || []).filter((n) => !n.lida).slice(0, 3).map((n) => n.id);
     const sup = an || vv || E.iaSimula(q); const fim = (m) => { if (typeof vvPoe === 'function') vvPoe(m, q, dd); const falta = 4000 - (Date.now() - t0); if (falta > 0 && !iaRapido()) { setTimeout(() => fim(m), falta); return; } st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
+    if (lb) { Object.assign(r, { id: 'lembrete', cta: null, sug: [], vars: {} }); fim({ de: 'ia', r, ai: lb.texto, acoes: [lb.acao] }); return; }
     if (an) { Object.assign(r, { id: 'analise', cta: null, sug: [], vars: {} }); fim(Object.assign({ de: 'ia', r }, an)); return; } // conta exata com os números da pessoa (analista.js)
     // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (src/assistente/acoes.js)
     const inv = iaModo() === 'invest'; const acL = !inv && !vv && !sug /* pergunta que o próprio app sugeriu nunca é um pedido de mudar */ && typeof iaxLocal === 'function' ? iaxLocal(q) : null;
@@ -490,7 +495,7 @@ function iaEnviar(q) {
     if (rel) { fim({ de: 'ia', r, ai: rel.fala, rel }); iaRelAnalise(rel); return; }
     // conceito, comparação de produtos e conta de rendimento: a base própria responde na hora, com fontes (base.js e modos.js)
     const bc = acL || sup ? null : iaBaseResp(q, id); if (bc) { r.sug = []; r.cta = null; fim(Object.assign({ de: 'ia', r }, bc)); return; }
-    if (iaTemNuvem() && !simples && !S.profile.iaPerm) { st.pend = false; st.pendTxt = ''; st.msgs.push({ de: 'ia', perm: q }); iaRefresh(); return; }
+    if (iaTemNuvem() && !simples && !S.profile.iaPerm) { st.pend = false; st.pendTxt = ''; st.msgs.push({ de: 'ia', perm: nuv || q }); iaRefresh(); return; }
     if (!iaNuvemOk() || simples) { local(); return; }
     st.pendTxt = 'Só um segundo, estou pensando…'; iaRefresh();
     { const dc = document.querySelector('.bas-voz[data-est="pensando"] [data-voz-dica]'); if (dc) dc.textContent = st.pendTxt; }
@@ -498,7 +503,7 @@ function iaEnviar(q) {
     // a IA escreve o texto e pode pedir consultas exatas ao app (ia-consultas.js); o botão de atalho (cta) e os avisos continuam vindo da resposta local
     const aviso = () => { st.pendTxt = 'Consultando seus dados…'; iaRefresh(); const dc = document.querySelector('.bas-voz[data-est="pensando"] [data-voz-dica]'); if (dc) dc.textContent = st.pendTxt; };
     const limite = new Promise((_, falha) => setTimeout(() => falha(new Error('demorou')), 55000));
-    Promise.race([iaNuvemPerguntar({ pergunta: q, resumo: inv ? iaResumoNuvem(dd) : iaBase(dd), historico: hist, modo: iaModo(), conhecimento: Base.buscar(q, inv ? 'inv' : null).slice(0, 5).map((x) => { const t = Base.TEMAS[x.id]; return { tema: t.t, texto: [t.r].concat(t.p, t.c).join(' ') }; }) }, aviso), limite]).then((o) => { const ac = typeof iaxValidar === 'function' ? iaxValidar(o.acoes) : []; fim(Object.assign({ de: 'ia', r, ai: o.texto }, iaFontesDe(q, id), ac.length ? { acoes: ac } : {}, o.relatorio ? { rel: o.relatorio } : {}, o.visual ? { vis: o.visual } : {})); }).catch(local);
+    Promise.race([iaNuvemPerguntar({ pergunta: nuv || q, resumo: inv ? iaResumoNuvem(dd) : iaBase(dd), historico: hist, modo: iaModo(), conhecimento: Base.buscar(q, inv ? 'inv' : null).slice(0, 5).map((x) => { const t = Base.TEMAS[x.id]; return { tema: t.t, texto: [t.r].concat(t.p, t.c).join(' ') }; }) }, aviso), limite]).then((o) => { const ac = typeof iaxValidar === 'function' ? iaxValidar(o.acoes) : []; fim(Object.assign({ de: 'ia', r, ai: o.texto }, iaFontesDe(q, id), ac.length ? { acoes: ac } : {}, o.relatorio ? { rel: o.relatorio } : {}, o.visual ? { vis: o.visual } : {})); }).catch(local);
   }, iaRapido() ? 0 : 300);
 }
 function iaCta(c, i) {
@@ -509,7 +514,7 @@ function iaCta(c, i) {
   return `<button class="btn sm" data-act="ia-ir" data-i="${i}">${esc(c.rotulo)}</button>`;
 }
 // os valores em negrito cortam a frase em pedaços: ela é traduzida inteira, antes de ganhar o destaque
-const iaNoIdioma = (t) => (window.trd ? window.trd(t) : t);
+const iaNoIdioma = (t) => (window.trd ? window.trd(t) : t).replace(/\u2063/g, '');
 function iaMsgHtml(m, i) {
   if (m.de === 'eu') return `<div class="ia-m eu"><p>${esc(m.txt)}</p></div>`;
   if (m.cbr) return cbrMsgHtml(m); // o que se repete todo mês (assinaturas.js)
@@ -517,8 +522,8 @@ function iaMsgHtml(m, i) {
   if (m.perm) return iaPermHtml(m, i === iaEstado().msgs.length - 1);
   const r = m.r; const avs = (r.avisos || []).map((id) => (S.notifs || []).find((n) => n.id === id)).filter(Boolean);
   const vs = [r.chave, r.chave + '_2', r.chave + '_3'].filter((k) => VOZ[tomAtual()][k] != null); const ch = vs.length ? vs[Math.floor((r.v || 0) * vs.length)] : r.chave;
-  if (m.viva && typeof vvMsgHtml === 'function') return vvMsgHtml(m, i, iaRealca(esc(m.ai ? iaTxtIa(iaSemMarca(m.ai)) : iaNoIdioma(voz(ch, iaVars(r.vars)))))); // resposta com um cartão vivo (viva.js)
-  return `<div class="ia-m ia${m.ai ? ' nuvem' : ''}"><p>${iaRealca(esc(m.ai ? iaTxtIa(iaSemMarca(m.ai)) : iaNoIdioma(voz(ch, iaVars(r.vars)))))}</p>${iaBcHtml(m)}${(m.vis || !m.base) && typeof iaVisHtml === 'function' ? iaVisHtml(m, i) : ''}${m.rel ? iaRelHtml(m, i) : ''}${avs.length ? `<ul class="ia-av">${avs.map((n) => `<li class="${n.nivel}"><b>${esc(n.titulo)}</b><span>${esc(n.texto)}</span></li>`).join('')}</ul>` : ''}${m.acoes ? '' : iaCta(r.cta, i)}</div>${m.acoes && typeof iaxCartoesHtml === 'function' ? iaxCartoesHtml(m, i) : ''}${typeof iaAcsHtml === 'function' ? iaAcsHtml(i, m.nota) : ''}`; // ícones fora do balão, logo embaixo dele
+  if (m.viva && typeof vvMsgHtml === 'function') return vvMsgHtml(m, i, iaRealca(esc(m.ai ? iaNoIdioma(iaTxtIa(iaValores(m.ai))) : iaNoIdioma(voz(ch, iaVars(r.vars)))))); // resposta com um cartão vivo (viva.js)
+  return `<div class="ia-m ia${m.ai ? ' nuvem' : ''}"><p>${iaRealca(esc(m.ai ? iaNoIdioma(iaTxtIa(iaValores(m.ai))) : iaNoIdioma(voz(ch, iaVars(r.vars)))))}</p>${iaBcHtml(m)}${(m.vis || !m.base) && typeof iaVisHtml === 'function' ? iaVisHtml(m, i) : ''}${m.rel ? iaRelHtml(m, i) : ''}${avs.length ? `<ul class="ia-av">${avs.map((n) => `<li class="${n.nivel}"><b>${esc(n.titulo)}</b><span>${esc(n.texto)}</span></li>`).join('')}</ul>` : ''}${m.acoes ? '' : iaCta(r.cta, i)}</div>${m.acoes && typeof iaxCartoesHtml === 'function' ? iaxCartoesHtml(m, i) : ''}${typeof iaAcsHtml === 'function' ? iaAcsHtml(i, m.nota) : ''}`; // ícones fora do balão, logo embaixo dele
 }
 // boas-vindas: só a saudação curta (pedido do Nathan)
 const iaBoasHtml = () => `<div class="ia-m ia"><p>${esc(typeof iaModo === 'function' && iaModo() === 'invest' ? 'Aqui o assunto é investimento. Pergunte sem medo.' : voz('ia_oi', iaVars({})))}</p></div>`;

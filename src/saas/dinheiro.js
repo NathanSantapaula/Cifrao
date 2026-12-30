@@ -565,6 +565,8 @@ function instAdmHtml() {
 }
 // Novo gasto: um formulário só para o gasto do dia (lançamento com data), o previsto de todo mês e o parcelado.
 // Editar um lançamento abre aqui; editar um previsto ou parcelado também (preset.item), então todos têm instituição e categoria nova.
+// como o gasto foi pago: grava em `forma` do lançamento ou da conta; sem marca, não se sabe (Pix e boleto não são nenhum dos dois)
+const FORMA_PG = [['d', 'Débito'], ['c', 'Crédito']], formaNome = (v) => (FORMA_PG.find((x) => x[0] === v) || ['', ''])[1];
 function openLanc(id, preset) {
   const p = S.plan; preset = preset || {};
   const l = id ? p.lancamentos.find((x) => x.id === id) : null; const it = preset.item ? p.despesas.find((x) => x.id === preset.item) : null; const parc = it && it.parcel;
@@ -590,6 +592,7 @@ function openLanc(id, preset) {
       <fieldset class="fld inst-esc"><legend>Pago com</legend><div class="inst-pills" id="inst-minhas" role="radiogroup" aria-label="Instituição de pagamento">${instOps(instPad)}</div>
         <button type="button" class="lnk" id="inst-editar" aria-expanded="${instMinhas().length ? 'false' : 'true'}" aria-controls="inst-todas">${instMinhas().length ? 'Editar minhas instituições' : 'Escolher as instituições que você usa'}</button>
         <div class="inst-pills inst-todas" id="inst-todas" ${instMinhas().length ? 'hidden' : ''}>${instTodasHtml('data-inst-form')}</div></fieldset>
+      <fieldset class="fld inst-esc"><legend>Forma <small>(opcional)</small></legend><div class="seg ap-modo" role="radiogroup" aria-label="Débito ou crédito">${[['', 'Não informar']].concat(FORMA_PG).map(([v, n]) => `<label><input type="radio" name="forma" value="${v}" ${v === (((l || it) || {}).forma || '') ? 'checked' : ''}><span>${n}</span></label>`).join('')}</div></fieldset>
       <div data-blk="real">${l && l.itemId ? '' : '<label class="chk"><input type="checkbox" name="repetir"><span><b>Repetir todo mês</b><small>Vira um gasto fixo com este valor nos meses seguintes, até dezembro. Ao lançar o de cada mês, ele já é conferido com o fixo e não conta duas vezes.</small></span></label>'}
         <label class="chk"><input type="checkbox" name="estorno" ${l && l.valor < 0 ? 'checked' : ''}><span><b>É estorno ou reembolso</b><small>Reduz o gasto do mês em vez de somar.</small></span></label></div>
       <label class="fld"><span>Categoria</span>${sel('cat', p.catsDesp.map((c) => [c.id, c.nome]).concat([[CAT_NOVA, '+ Nova categoria']]), catPad)}</label>
@@ -624,20 +627,20 @@ function openLanc(id, preset) {
       }
       const area = (d.area || '').trim() || 'Outros'; const sub = (d.sub || '').trim(); const inst = instDe(d.inst) ? d.inst : '';
       if (modo !== 'real') { // previsto de todo mês ou parcelado: um item do planejamento
-        const base = { cat: d.cat, nome: desc, area, sub, inst }; let alvoIt = it;
+        const base = { cat: d.cat, nome: desc, area, sub, inst, forma: d.forma || '' }; let alvoIt = it;
         if (!alvoIt) { alvoIt = Object.assign({ id: uid(), valores: z12() }, base); p.despesas.push(alvoIt); } else Object.assign(alvoIt, base); famAplicar(alvoIt, d);
         if (parcel) { alvoIt.parcel = parcel; alvoIt.valores = z12(); } else { delete alvoIt.parcel; if (hasFixo) fillFrom(alvoIt.valores, fixo, +d.de); }
         if (parcel && parcel.ano === S.year) S.mes = parcel.mes; S.fechadas['desp:' + alvoIt.cat] = false;
         commit(); return;
       }
-      const dados = { data, desc, valor: E.r2(d.estorno ? -Math.abs(v) : Math.abs(v)), cat: d.cat, area, sub, inst };
+      const dados = { data, desc, valor: E.r2(d.estorno ? -Math.abs(v) : Math.abs(v)), cat: d.cat, area, sub, inst, forma: d.forma || '' };
       const alvo = dt.ano === S.year ? p : ensurePlan(dt.ano);
       if (l) { if (alvo !== p) { desfazerBaixa(l); p.lancamentos = p.lancamentos.filter((x) => x.id !== l.id); Object.assign(l, dados); alvo.lancamentos.push(l); savePlanNow(dt.ano); } else Object.assign(l, dados); }
       else { alvo.lancamentos.push(Object.assign({ id: uid(), origem: 'manual' }, dados)); if (alvo !== p) savePlanNow(dt.ano); }
       // gastos que se repetem: o lançamento novo cumpre o gasto fixo do mês (não conta duas vezes), ou vira um gasto fixo até dezembro
       const lanc = l || alvo.lancamentos[alvo.lancamentos.length - 1]; famAplicar(lanc, d); let aviso = '';
       if (!l && dados.valor > 0) { const fx = E.acharFixo(alvo.despesas, desc, dt.ano, dt.mes); if (fx) { lanc.itemId = fx.id; fx.baixas = Object.assign({}, fx.baixas, { [dt.ano + '-' + dt.mes]: lanc.id }); aviso = `Conciliado com o gasto fixo “${fx.nome}”.`; } }
-      if (d.repetir && dados.valor > 0 && !lanc.itemId && dt.mes < 11) { alvo.despesas.push({ id: uid(), cat: dados.cat, area: dados.area, sub: dados.sub, nome: desc, inst: dados.inst, valores: E.repetirValores(dados.valor, dt.mes) }); aviso = `“${desc}” vai se repetir todo mês até dezembro, como gasto fixo.`; }
+      if (d.repetir && dados.valor > 0 && !lanc.itemId && dt.mes < 11) { alvo.despesas.push({ id: uid(), cat: dados.cat, area: dados.area, sub: dados.sub, nome: desc, inst: dados.inst, forma: dados.forma, valores: E.repetirValores(dados.valor, dt.mes) }); aviso = `“${desc}” vai se repetir todo mês até dezembro, como gasto fixo.`; }
       if (aviso) setTimeout(() => toast(aviso), 0);
       if (d.lembrar) { S.profile.regras = FPIngest.aprenderRegra(S.profile.regras, { descricao: desc, destino: 'despesa', catTipo: tipoDaCategoria(dados.cat), area: dados.area, sub: dados.sub, ativo: null }); touch('profile'); }
       if (dt.ano === S.year) { S.mesesAbertos.add(dt.mes); S.mes = dt.mes; } else toast(`Lançamento salvo no planejamento de ${dt.ano}.`);

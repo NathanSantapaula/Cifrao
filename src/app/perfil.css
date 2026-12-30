@@ -343,3 +343,16 @@ html body .pp .apz .bas-cf-modo { width: 100%; height: 64px; margin: 20px 0 0; p
 .cor-pg .bas-tpc-b[aria-checked="true"] .bas-ap-cor { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5.5px var(--ink), inset 0 1.5px 0 rgba(255, 255, 255, .5); }
 .cor-nota { min-height: 44px; margin: 14px 4px 0; display: grid; place-items: center; text-align: center; font-size: 14px; line-height: 1.35; color: var(--ink-3); } .cor-nota button { height: 44px; padding: 0 18px; border: 0; border-radius: 99px; font: inherit; font-size: 15px; font-weight: 600; color: var(--ink); background: color-mix(in srgb, var(--ink) 8%, transparent); cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .cor-cel, .ap-cor, .ac-aj button, .exa-q button::before { transition: none; } .apz i { animation: none !important; } }
+
+/* cadastro incompleto: o "!" na foto do topo, na linha Dados pessoais e a faixa do Perfil */
+.eu-ex { display: none; }
+.falta .eu-ex, .pp-ex, .pp-falta > i { place-items: center; border-radius: 50%; font-style: normal; font-weight: 800; line-height: 1; color: #3A2200; background: linear-gradient(180deg, #FFD479, #FFB020); }
+.falta .eu-ex { display: grid; position: absolute; z-index: 3; right: -5px; bottom: -4px; width: 18px; height: 18px; font-size: 12px; box-shadow: 0 2px 6px -1px rgba(0, 0, 0, .45); }
+.pp-ex { display: grid; flex: none; width: 22px; height: 22px; margin-right: 8px; font-size: 14px; }
+.pp-falta { display: flex; align-items: center; gap: 14px; width: 100%; margin: 0 0 18px; padding: 14px 16px; border: 0; border-radius: var(--pp-r); font: inherit; text-align: left; color: var(--ink); background: color-mix(in srgb, #FFB020 15%, var(--surface)); cursor: pointer; }
+.pp-falta > i { display: grid; flex: none; width: 34px; height: 34px; font-size: 19px; }
+.pp-falta > span { flex: 1; min-width: 0; } .pp-falta b { display: block; font-size: 16px; font-weight: 650; } .pp-falta small { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; color: var(--ink-2); }
+.pp-fr em { margin-left: 8px; padding: 2px 8px; border-radius: 999px; font-style: normal; font-size: 11.5px; font-weight: 650; color: #3A2200; background: #FFC24D; }
+/* lembrete (lembretes.js): dia e hora lado a lado; na conversa, o texto do lembrete no lugar do valor (.vv-v.txt, viva.css) */
+.lb-2 { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 12px; }
+.lb-2 input { min-width: 0; width: 100%; }
