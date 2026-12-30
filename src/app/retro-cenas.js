@@ -241,7 +241,7 @@
   // R = basRsDados: a pessoa escolhe o que aparece e se vão valores ou porcentagens; com o olho fechado, só porcentagens
   async function postal(m, larg = 1080) {
     const R = basRsDados(m), W = 1080, H = 1350, c = tela(larg, larg * 1.25), x = c.getContext('2d'); x.scale(larg / W, larg / W); const e = getComputedStyle(document.body), t1 = e.getPropertyValue('--bas-tom-1') || '#3b6cff', t2 = e.getPropertyValue('--bas-tom-2') || '#1428f5', F = window.RV.FONTE(), G = { W, H }; const y = 1010;
-    const [cif, marca] = await Promise.all([foto('assets/img/formas/corpo-cifrao-FFFFFF.webp'), foto('assets/img/icon-preto-192.png')]);
+    const [cif, marca] = await Promise.all([foto('assets/img/formas/corpo-cifrao-FFFFFF.webp'), foto('assets/img/icon-192.png')]);
     x.drawImage(ceu([[0, cor(t2, '#000000', .22)], [.3, t1], [.58, '#9fb4ff'], [.748, '#ffd2b0'], [.749, cor(t2, '#ffb48c', .24)], [1, cor(t2, NAVY, .74)]]), 0, 0, W, H); x.save(); x.beginPath(); x.rect(0, 0, W, y); x.clip(); sol(x, 760, 660, 170); x.restore(); brilha(x, '#ffd9ae', 760, y, 800, 60, .8);
     const k = Math.min(1, larg / W * 1.4); const L = letra(mesCurto(m), 620, { largura: 960, tom: ['#4a3fae', '#f3b7a6', '#fff4df'], de: [-.3, -.86, .4], k }); deita(x, L, W / 2, y, { a: .6, lado: -.22, alto: -.42 }); poe(x, L, W / 2, y);
     if (cif) { const s = 380, X = W / 2 - s / 2, Y = y - L.base - s * .9; x.drawImage(cif, X, Y, s, s); [[.38, .455], [.545, .395]].forEach(([a, b]) => { x.save(); x.translate(X + a * s, Y + b * s); x.rotate(-.14); x.fillStyle = '#05060f'; x.beginPath(); x.ellipse(0, 0, s * .046, s * .068, 0, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.ellipse(-s * .014, -s * .026, s * .015, s * .019, 0, 0, 7); x.fill(); x.restore(); }); }
