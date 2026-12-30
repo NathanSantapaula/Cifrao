@@ -335,6 +335,29 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
   ok(E.aporteNecessario(0, 1200, 0, 12) === 100 && E.aporteNecessario(500, 400, 10, 12) === 0 && E.aporteNecessario(100, 400, 10, 0) === 300, 'objetivos: aporte necessário sem juros, já atingido e prazo vencido');
 }
 
+// --- cobranças que se repetem e as marcadas para cancelar (o app não cancela nada: só mostra o que deixa de sair)
+{
+  const L = []; const poe = (de, ate, dia, valor, desc, area) => { for (let k = de; k <= ate; k++) L.push({ data: `${Math.floor(k / 12)}-${String((k % 12) + 1).padStart(2, '0')}-${dia}`, valor: typeof valor === 'function' ? valor(k) : valor, desc, area }); };
+  const jan27 = 2027 * 12; const hoje = { ano: 2027, mes: 0 };
+  poe(jan27 - 14, jan27, '05', (k) => (k === jan27 ? 59.9 : 44.9), 'PAG*NETFLIX.COM', 'Assinaturas'); poe(jan27 - 5, jan27 - 1, '10', 120, 'Smart Fit', 'Academia');
+  poe(jan27 - 11, jan27, '01', 1500, 'Aluguel Imobiliária', 'Moradia'); poe(jan27 - 11, jan27 - 6, '08', 30, 'Revista Velha', 'Assinaturas');
+  poe(jan27 - 11, jan27, '12', 300, 'Mercado Bom', 'Mercado'); poe(jan27 - 11, jan27, '20', 300, 'Mercado Bom', 'Mercado');
+  const copia = JSON.stringify(L); const A = E.cobrancas({ lancamentos: L, hoje });
+  ok(A.itens.map((x) => x.nome).join() === 'Smart Fit,PAG*NETFLIX.COM,Aluguel Imobiliária', 'cobranças: atravessam a virada do ano; ficam fora a que já parou e o mercado (várias por mês); moradia vai para o fim');
+  ok(A.itens[1].valor === 59.9 && A.itens[1].meses === 12 && Math.abs(A.itens[1].pago - (44.9 * 11 + 59.9)) < 0.01 && A.total === 1679.9 && A.sai === 0 && A.fica === A.total, 'cobranças: valem o último preço, com o que já foi pago em 12 meses');
+  ok(A.meses.length === 15 && A.meses[0].ano === 2026 && A.meses[0].mes === 1 && A.meses[11].mes === 0 && A.meses[12].frente && A.meses[14].mes === 3 && A.meses[14].fica === 1679.9 && Math.abs(A.meses[11].fica - 1559.9) < 0.01, 'cobranças: 12 meses de verdade e 3 à frente');
+  const k = E.nomeEstab('Netflix com'); const B = E.cobrancas({ lancamentos: L, hoje, marcas: { [k]: '2027-01', [E.nomeEstab('Smart Fit')]: '2026-12' } });
+  ok(B.marcadas === 2 && B.sai === 179.9 && B.fica === 1500 && B.ano === 2158.8 && B.total === A.total && B.voltaram.length === 0 && B.meses[12].fica === 1500 && B.meses[12].sai === 179.9 && B.meses[11].sai === 59.9, 'cobranças: marcadas saem do que fica, mês a mês e no ano; a do próprio mês da marca não é volta');
+  ok(JSON.stringify(L) === copia, 'cobranças: marcar não mexe nos lançamentos');
+  poe(jan27 + 1, jan27 + 1, '05', 59.9, 'NETFLIX.COM 2/12', 'Assinaturas'); const C = E.cobrancas({ lancamentos: L, hoje: { ano: 2027, mes: 1 }, marcas: { [k]: '2027-01', [E.nomeEstab('Smart Fit')]: '2026-12' } });
+  ok(C.voltaram.length === 1 && C.voltaram[0].chave === k && C.voltaram[0].volta.mes === 1 && C.voltaram[0].volta.valor === 59.9 && C.meses[11].volta === 59.9 && C.meses[11].sai === 0, 'cobranças: a marcada que cobrou de novo num mês seguinte aparece');
+  ok(C.itens.find((x) => x.nome === 'Smart Fit').parou === true && !C.itens.find((x) => x.chave === k).parou, 'cobranças: um mês inteiro sem cobrar depois da marca quer dizer que parou');
+  const M = E.cobrancas({ lancamentos: L.filter((l) => l.desc !== 'Smart Fit').concat([1, 2, 3, 4, 5].map((i) => ({ data: `2026-${String(i + 7).padStart(2, '0')}-03`, valor: 20, desc: 'Spotify', area: 'Assinaturas' })), [{ data: '2027-01-03', valor: 20, desc: 'Spotify', area: 'Assinaturas' }]), hoje });
+  ok(E.horaDeRever(M, null, '2027-01-10') === 'rever' && E.horaDeRever(M, { em: '2026-12' }, '2027-01-10') === null && E.horaDeRever(M, { em: '2026-10' }, '2027-01-10') === 'rever' && E.horaDeRever(M, { dia: '2027-01-10', n: 1 }, '2027-01-10') === null && E.horaDeRever(M, { dia: '2027-01-09', n: 3 }, '2027-01-10') === null, 'cobranças: o Cifrão puxa o assunto a cada 3 meses, uma vez por dia e no máximo 3 tentativas');
+  ok(E.horaDeRever(C, { em: '2027-01' }, '2027-02-10') === 'volta' && E.horaDeRever(C, { em: '2027-01', volta: '2027-02' }, '2027-02-11') === null && E.horaDeRever(E.cobrancas({ lancamentos: [], hoje }), null, '2027-01-10') === null, 'cobranças: marcada que cobrou de novo chama uma vez por mês; sem recorrência ele não chama');
+  ok(E.cobrancas({ lancamentos: [], hoje }).itens.length === 0 && E.cobrancas({ lancamentos: L, hoje, marcas: { 'sumiu daqui': '2026-01' } }).marcadas === 0, 'cobranças: sem recorrência não há nada, e marca sem cobrança não inventa item');
+}
+
 // --- análise dos gastos (aba Gastos)
 {
   const cats = E.CATS_DESP(); const fixa = cats.find((c) => c.id === 'fixa').id; const varia = cats.find((c) => c.id !== 'fixa').id;

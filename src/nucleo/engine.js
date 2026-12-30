@@ -1110,6 +1110,36 @@
     };
   }
 
+  /* ---------- Cobranças que se repetem e as que a pessoa marcou para cancelar ----------
+     O app não cancela nada: a marca só mostra quanto deixa de sair quando ela cancelar. Nenhum lançamento nem conta do mês muda.
+     lancamentos: de todos os anos; hoje: { ano, mes }; marcas: { chave (nomeEstab): 'AAAA-MM' em que foi marcada }; frente: meses à frente no gráfico.
+     Olha 12 meses até hoje (atravessa a virada do ano) e reaproveita os recorrentes de analiseGastos, só com uma cobrança por mês e ainda viva (este mês ou o passado). */
+  const NAO_SE_CORTA = /aluguel|condomin|energia|\bluz\b|\bagua\b|\bgas\b|financiam|consorcio|imposto|iptu|ipva|moradia|educa|escola|faculdade|saude|seguro/;
+  function cobrancas(o) {
+    const h = +o.hoje.ano * 12 + +o.hoje.mes; const marcas = o.marcas || {}; const ents = []; const g = {};
+    (o.lancamentos || []).forEach((l) => { const d = parseDataISO(l.data); const v = +l.valor || 0; if (!d || !(v > 0)) return; const m = d.ano * 12 + d.mes - h + 11; if (m < 0 || m > 11) return;
+      const nome = l.desc || l.nome || ''; const k = nomeEstab(nome); if (!k) return; ents.push({ m, dia: d.dia, valor: v, nome, tipo: 'real' });
+      const x = g[k] || (g[k] = { qtd: 0, porMes: new Array(12).fill(0), ultima: '' }); x.qtd++; x.porMes[m] = r2(x.porMes[m] + v); if (l.data >= x.ultima) { x.ultima = l.data; x.nome = nome; x.area = l.area || ''; x.inst = l.inst || ''; } });
+    const vivas = analiseGastos({ ano: o.hoje.ano, mes: -1, meses: 12, entradas: ents }).recorrentes.filter((r) => r.ultimoMes >= 10).map((r) => nomeEstab(r.nome)).filter((k) => g[k].qtd <= g[k].porMes.filter((v) => v > 0).length + 1);
+    const itens = [...new Set(vivas.concat(Object.keys(marcas).filter((k) => g[k])))].map((k) => { const x = g[k]; const ms = x.porMes.map((v, i) => (v > 0 ? i : -1)).filter((i) => i >= 0); const ult = ms[ms.length - 1];
+      const em = /^\d{4}-\d{2}$/.test(marcas[k] || '') ? +marcas[k].slice(0, 4) * 12 + +marcas[k].slice(5) - 1 - h + 11 : null;
+      const volta = em != null && ult > em ? { mes: (h - 11 + ult) % 12, valor: x.porMes[ult] } : null; // cobrou num mês depois da marca: não foi cancelada
+      return { chave: k, nome: x.nome, area: x.area, inst: x.inst, valor: x.porMes[ult], meses: ms.length, pago: r2(sum(x.porMes)), ultimoMes: (h - 11 + ult) % 12, marcada: em != null, em, volta,
+        parou: em != null && !volta && 11 - em >= 2, porMes: x.porMes, essencial: NAO_SE_CORTA.test(norm(x.area + ' ' + x.nome)) }; }) // parou: passou um mês inteiro sem cobrar
+      .sort((a, b) => a.essencial - b.essencial || b.valor - a.valor || (a.chave < b.chave ? -1 : 1));
+    const soma = (f) => r2(itens.filter(f).reduce((s, x) => s + x.valor, 0)); const fica = soma((x) => !x.marcada); const sai = soma((x) => x.marcada);
+    const meses = Array.from({ length: 12 + (o.frente == null ? 3 : +o.frente) }, (_, i) => { const a = h - 11 + i; const c = { ano: Math.floor(a / 12), mes: a % 12, frente: i > 11, fica, sai, volta: 0 }; if (c.frente) return c;
+      c.fica = c.sai = 0; itens.forEach((x) => { const k = !x.marcada ? 'fica' : i > x.em ? 'volta' : 'sai'; c[k] = r2(c[k] + x.porMes[i]); }); return c; });
+    return { itens, fica, sai, total: r2(fica + sai), ano: r2(sai * 12), marcadas: itens.filter((x) => x.marcada).length, voltaram: itens.filter((x) => x.volta), meses };
+  }
+
+  // quando o Cifrão puxa esse assunto sozinho: 'volta' se uma marcada cobrou de novo (uma vez por mês), 'rever' a cada 3 meses; ignorado, tenta em até 3 dias diferentes
+  function horaDeRever(d, visto, hoje) { // visto: { em, volta: 'AAAA-MM', dia, n }; hoje: 'AAAA-MM-DD'
+    const v = visto || {}; const mes = hoje.slice(0, 7); if (v.dia === hoje) return null; if (d.voltaram.length && v.volta !== mes) return 'volta';
+    const n = (s) => +s.slice(0, 4) * 12 + +s.slice(5, 7); if (d.itens.filter((x) => !x.marcada && !x.essencial).length < 2 || (v.n || 0) >= 3 && v.dia && n(mes) - n(v.dia) < 3) return null;
+    return !v.em || n(mes) - n(v.em) >= 3 ? 'rever' : null;
+  }
+
   /* ---------- Assistente (local, sem modelo de linguagem) ----------
      iaIntencao(texto): reconhece a pergunta por palavras-chave (sem acento nem maiúscula; a frase mais longa que casar vence).
      iaResponder(id, d): monta a resposta com as análises que já existem. d = { C, mes, dia, disp (disponivelAporte), areas ({ área: gasto do mês }),
@@ -1743,6 +1773,6 @@
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaParcelas, iaResponder,
-    previsaoMes, livreHoje, detectarRecorrentes, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
+    previsaoMes, livreHoje, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

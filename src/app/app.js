@@ -3252,7 +3252,7 @@ function basIaxPulo() {
   const av = document.createElement('span'); av.className = 'bas-iax-av'; av.setAttribute('aria-hidden', 'true'); let y = null; let casa = null;
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const ajeita = () => {
-    const ult = [...log.querySelectorAll('.ia-m.ia:not(.dig)')].pop(); if (!ult) return;
+    const ult = [...log.querySelectorAll('.ia-m.ia:not(.dig):not(.cbr-b2)')].pop(); if (!ult) return; // .cbr-b2: a pergunta depois do gráfico (assinaturas.js); ele fica na primeira mensagem, com espaço em cima
     if (!av.isConnected) { log.prepend(av); casa = cif.parentElement; av.appendChild(cif); }
     const ny = ult.offsetTop; if (ny === y) return; const de = y; y = ny;
     if (de == null || quieto) { av.style.transform = `translateY(${ny}px)`; return; }
@@ -4199,7 +4199,7 @@ function basAcao(act, ds, el) {
     case 'bas-importar': basIngAbrir(); return true;
     case 'bas-ig-t': case 'bas-ig-todos': case 'bas-ig-ok': case 'bas-ig-avancado': basIgAcao(act, ds); return true;
     case 'bas-avisos-lidos': notifMarcar('lidas', notifLista().filter((n) => !n.lida).map((n) => n.id)); render(); return true;
-    case 'bas-aviso': { const n = notifLista().find((x) => x.id === ds.id); if (!n) return true; notifMarcar('lidas', [n.id]); const c = n.cta;
+    case 'bas-aviso': { const n = notifLista().find((x) => x.id === ds.id); if (!n) return true; notifMarcar('lidas', [n.id]); if (/^assin:/.test(n.id) && cbrConta()) return true; const c = n.cta;
       if (!c) { render(); return true; }
       if (c.acao === 'objetivos') { basFechar(); basAbrir('objetivos', {}); return true; }
       if (c.acao === 'ingest') { basFechar(); if (typeof abrirIngestao === 'function') abrirIngestao(); return true; }
