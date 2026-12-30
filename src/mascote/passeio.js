@@ -80,6 +80,6 @@ function basCifSolta(fab, px, py, alvo) {
   addEventListener('pointermove', function arrasta(e) { if (!vivo) { removeEventListener('pointermove', arrasta); return; } if (e.pointerId !== baixo) return; const a = ator(), d = hypot(e.clientX - ax, e.clientY - ay);
     if (modo !== 'dedo') { if (d < (a && a.mao ? 58 : 9)) return; if (a && a.mao) window.Cifrao.soltaMimo(cif()); modo = 'dedo'; mov = null; saiu = true; vx = 0; pend = dpend = 0; rol = 0; forma('cifrao'); try { w.setPointerCapture(baixo); } catch (er) { /* já soltou */ } } if (a) a.aperto = false; segue(e); });
   const tira = (e) => { if (e.pointerId !== baixo) return; baixo = null; if (!vivo) { removeEventListener('pointerup', tira); removeEventListener('pointercancel', tira); return; } solta(); }; addEventListener('pointerup', tira); addEventListener('pointercancel', tira);
-  S.basCifEm = Date.now(); S.basCifVolta = volta; // o toque que solta o toque longo não abre o assistente (S.basCifEm)
+  S.basCifEm = Date.now(); S.basCifVolta = volta; volta.ja = fim; // o toque que solta o toque longo não abre o assistente (S.basCifEm)
   requestAnimationFrame(passo);
 }
