@@ -3671,7 +3671,7 @@ const basCifResumo = () => { const o = cifOpcoes(); return PC_LUGARES.map(([k]) 
 // Ícone do app na tela inicial do celular. Ícone novo: python docs/icones/icone_app.py <id> <png> <cor>, um activity-alias
 // .Icone<Id> no AndroidManifest.xml e uma linha aqui (id vazio = o ícone principal; o iPhone acha o conjunto Icone<Id> sozinho)
 const BAS_ICONES = [{ id: '', nome: 'Azul Cifrão', img: 'assets/img/icon-512.png' }, { id: 'preto', nome: 'Preto', img: 'assets/img/icon-preto-512.png' },
-  { id: 'vidro', nome: 'Vidro', img: 'assets/img/icon-vidro-512.png' }, { id: 'branco', nome: 'Branco', img: 'assets/img/icon-branco-512.png' }];
+  { id: 'branco', nome: 'Branco', img: 'assets/img/icon-branco-512.png' }];
 const I_ICONE = icn('grade');
 const basIconeNome = () => (S.basIcone == null ? 'Azul Cifrão' : (BAS_ICONES.find((x) => x.id === S.basIcone) || BAS_ICONES[0]).nome);
 const basIconeNativo = () => (typeof nativoPl === 'function' && nativoPl() && nativoPl().icone ? nativoPl() : null);

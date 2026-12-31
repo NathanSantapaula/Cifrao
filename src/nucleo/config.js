@@ -12,7 +12,7 @@ window.FP_CONFIG = {
 
   // Canais de contato do consultor (preencha ao menos um)
   whatsapp: '+55 11 93487-5598',
-  instagram: '', // o @ do Cifrão, sem o @ (ex.: 'nomedoperfil'); vazio esconde a linha "Siga o Cifrão" no fim do Perfil
+  instagram: 'cifraoapp', // o @ do Cifrão, sem o @; vazio esconde a linha "Siga o Cifrão" no fim do Perfil
   email: 'nathansantapaula@gmail.com',
   linkedinUrl: 'https://www.linkedin.com/in/nathansantapaula/',
   agendaUrl: 'https://zcal.co/i/ioYEzB16',

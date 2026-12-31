@@ -1,7 +1,7 @@
 """O ícone oficial do Cifrão (imagem do Nathan, 30/12/2026: docs/icones/icone-oficial.webp) em todos os lugares: site, iPhone, Android e a tela de abertura dos dois apps.
 A imagem não é redesenhada: só os cantos pretos são preenchidos, porque cada sistema arredonda o seu.
 Uso: python scripts/icone-cifrao.py [pasta onde gravar também as versões de divulgação] (precisa de Pillow, numpy e scipy)"""
-import glob, os, sys
+import glob, json, os, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from scipy import ndimage
@@ -48,6 +48,13 @@ for nome, lado in (('icon-512', 512), ('icon-192', 192), ('apple-touch-icon', 18
     icone.resize((lado, lado), Image.LANCZOS).save(f'assets/img/{nome}.png', optimize=True)
 ios = 'ios/App/App/Assets.xcassets'
 icone.resize((1024, 1024), Image.LANCZOS).save(f'{ios}/AppIcon.appiconset/AppIcon-512@2x.png', optimize=True)
+# modos do iPhone: Escuro é a imagem preta; Colorido e Transparente partem do Cifrão recortado em tons de cinza (o fundo e a cor quem põe é o sistema)
+for conjunto, modo, fonte in (('AppIcon', 'dark', 'preto'), ('AppIcon', 'tinted', 'cinza'), ('IconePreto', 'tinted', 'cinza'), ('IconeBranco', 'tinted', 'cinza')):
+    d = f'{ios}/{conjunto}.appiconset'; nome = f'{conjunto}-{fonte}.png'
+    Image.open(f'docs/icones/icone-{fonte}.webp').resize((1024, 1024), Image.LANCZOS).save(f'{d}/{nome}', optimize=True)
+    c = json.load(open(f'{d}/Contents.json')); c['images'] = [i for i in c['images'] if i['filename'] != nome] + [
+        {'appearances': [{'appearance': 'luminosity', 'value': modo}], 'filename': nome, 'idiom': 'universal', 'platform': 'ios', 'size': '1024x1024'}]
+    json.dump(c, open(f'{d}/Contents.json', 'w'), indent=2)
 s = abertura(2732, 2732, 360)
 for f in glob.glob(f'{ios}/Splash.imageset/*.png'): s.save(f, optimize=True)
 res = 'android/app/src/main/res'

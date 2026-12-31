@@ -59,8 +59,9 @@
             </intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity-alias>
+        <!-- a opção Vidro saiu; o alias fica com o ícone oficial, para não sumir da tela de quem já a tinha escolhido -->
         <activity-alias android:name=".IconeVidro" android:targetActivity=".MainActivity" android:enabled="false" android:exported="true"
-            android:icon="@mipmap/ic_launcher_vidro" android:roundIcon="@mipmap/ic_launcher_vidro_round" android:label="@string/title_activity_main">
+            android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher_round" android:label="@string/title_activity_main">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

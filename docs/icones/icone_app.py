@@ -1,5 +1,5 @@
 """Gera um ícone alternativo do app (Android e iPhone) a partir de um PNG quadrado (ideal 1024 px, opaco).
-Uso: python docs/icones/icone_app.py preto assets/img/icon-preto-512.png "#010101"
+Uso: python docs/icones/icone_app.py preto docs/icones/icone-preto.webp "#000000"
   - Android: mipmap-*/ic_launcher_<id>[_round|_foreground].png e mipmap-anydpi-v26/ic_launcher_<id>[_round].xml,
     no mesmo encaixe dos ícones de hoje (medido no ic_launcher do azul); a cor de fundo vai em values/ic_launcher_background.xml.
   - iPhone: Assets.xcassets/Icone<Id>.appiconset (1024 px).
