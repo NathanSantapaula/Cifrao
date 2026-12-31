@@ -2,10 +2,10 @@
 .tnt { --t1: #3b6cff; --t2: #1428f5; }
 html:root:root body .tnt > .bas-gp-f { height: auto; max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px)); overflow: hidden auto; scrollbar-width: none; border-radius: 38px 38px 0 0; background: #1B1B20 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:root:root[data-theme="light"] body .tnt > .bas-gp-f { background: #fff !important; }
-.tnt .bas-gp-alca { position: absolute; left: 50%; top: 9px; z-index: 4; margin: 0 0 0 -20px; background: rgba(255, 255, 255, .5) !important; pointer-events: none; }
-.tnt-c { position: relative; aspect-ratio: 390 / 292; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.tnt-c canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.tnt-x { position: absolute; right: 14px; top: 14px; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(10, 6, 60, .26); cursor: pointer; }
+.tnt .bas-gp-alca { position: absolute; left: 50%; top: 9px; z-index: 4; margin: 0 0 0 -20px; pointer-events: none; }
+.tnt-c { position: relative; aspect-ratio: 390 / 304; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.tnt-c canvas { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 390 / 330; pointer-events: none; } /* passa um pouco da cena, para o cabo do rolo não ser cortado */
+.tnt-x { position: absolute; right: 14px; top: 14px; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); cursor: pointer; }
 .tnt-x svg { width: 18px; height: 18px; }
 .tnt-m { padding: 2px 24px 0; text-align: center; }
 .tnt-m small { display: block; font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: color-mix(in srgb, var(--t1) 62%, #fff); transition: color .7s .5s; }
