@@ -670,7 +670,7 @@ function ccAbrir(k) {
     <div class="cc-jan-l">${ccrPalcoHtml(k)}<p class="cc-jan-v"><small>Gasto ${esc(perFrase())}</small><b>${brl(tot)}</b></p>
       ${la.length ? `<h4 class="cc-jan-t">Por categoria</h4><ul class="cc-jan-a">${la.map(([n, v], x) => `<li>${areaIc(n)}<span><b>${esc(n)}</b><i><u style="width:${((v / mx) * 100).toFixed(1)}%;background:${PAL[x % 6]}"></u></i></span><span class="v"><b>${brl0(v)}</b><small>${pct(v / (tot || 1))}</small></span></li>`).join('')}</ul>` : ''}
       ${lista ? `<h4 class="cc-jan-t">Últimos gastos</h4><ul class="cc-jan-l2">${lista}</ul>` : '<p class="cap keep">Nenhum gasto neste cartão no período.</p>'}</div>
-    <div class="cc-jan-r">${ccrEditorHtml(k)}</div></div>` });
+    <div class="cc-jan-r">${ccrEditorHtml(k)}</div></div>` }); ccrViva();
   // ao fechar (Pronto ou Esc), o widget mostra o modelo novo; o close que chega da janela anterior (ainda aberta ao trocar) é ignorado
   const d = $('#modal'); const fim = () => { if (d.open) return; d.removeEventListener('close', fim); render(); }; d.addEventListener('close', fim);
 }

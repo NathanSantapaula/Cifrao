@@ -5,15 +5,15 @@
    O m antigo (black, holo, carbono...) é lido como o visual novo mais parecido (CCR_ANTIGO). */
 'use strict';
 
-const CCR_MAT = [['mate', 'Fosco'], ['aco', 'Metal'], ['perola', 'Perolado'], ['cristal', 'Transparente']]; // só acabamentos que existem num cartão de verdade
+const CCR_MAT = [['mate', 'Fosco'], ['aco', 'Metal'], ['perola', 'Perolado'], ['cristal', 'Transparente'], ['luz', 'Luz viva']]; // só acabamentos que existem num cartão de verdade
 const CCR_CORES = [['#101114', 'Preto'], ['#3B3F47', 'Grafite'], ['#0F1F4D', 'Azul-noite'], ['#0E3B2E', 'Verde-garrafa'], ['#5A1226', 'Vinho'], ['#C9A255', 'Ouro'], ['#D3A08F', 'Rosé'], ['#CBBB9F', 'Areia'], ['#BFC4CB', 'Prata'], ['#ECEEF2', 'Branco']];
-const CCR_ARTE = [['simbolo', 'Símbolo do banco'], ['liso', 'Liso'], ['curvas', 'Curvas'], ['cedula', 'Cédula'], ['cifrao', 'Cifrão'], ['ceu', 'Órion', 'c-ceu'], ['facetas', 'Lapidado', 'c-facetas']];
+const CCR_ARTE = [['simbolo', 'Símbolo do banco'], ['liso', 'Liso'], ['curvas', 'Curvas'], ['facetas', 'Lapidado', 'c-facetas']];
 const CCR_CHIP = [['prata', 'Prata'], ['ouro', 'Dourado'], ['preto', 'Preto']];
 const CCR_ANTIGO = { black: ['mate', '#101114', 'simbolo'], metal: ['aco', '#BFC4CB', 'liso'], carbono: ['mate', '#101114', 'curvas'], vidro: ['cristal'], holo: ['perola', '#ECEEF2', 'curvas'],
   fosco: ['mate', '#101114', 'liso'], ouro: ['aco', '#C9A255', 'liso'], platina: ['aco', '#ECEEF2', 'liso'], aurora: ['perola', '#3B3F47', 'simbolo'] };
 // usado também na tela do Open Finance (importar.js)
 const CC_CHIP = '<svg class="bas-cr-chip" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 9.5h12M0 20.5h12M28 9.5h12M28 20.5h12M20 0v6M20 24v6M12 6h16v18H12z"/></svg>';
-const CCR_GUARDA = 'cifrao-cartoes-9'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
+const CCR_GUARDA = 'cifrao-cartoes-10'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
 const CCR = { img: new Map(), logo: new Map(), fila: [], roda: false, aba: 'prontos' };
 
 const ccrRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -47,10 +47,10 @@ function ccrPede(q, st, tipo) {
     if (performance.now() < (window.calmaVidro || 0)) { setTimeout(passo, 120); return; } // há um gesto ou uma entrada em curso: a pintura espera
     const it = CCR.fila[0]; if (!it) { CCR.roda = false; return; }
     try { const g = window.caches ? await caches.open(CCR_GUARDA).catch(() => null) : null, end = `/ccr/${encodeURIComponent(it.q)}`, ja = g && await g.match(end); let b = ja && await ja.blob();
-      if (!b) { const cv = await ccrPinta(it.st, it.tipo === 'm' ? 300 : 880, await ccrLogo(it.st.k)); b = await new Promise((r) => cv.toBlob(r, it.st.mt === 'cristal' ? 'image/png' : 'image/jpeg', .93)); if (g && b && it.tipo !== 'm') g.put(end, new Response(b)).catch(() => {}); }
+      if (!b) { const cv = await ccrPinta(it.st, it.tipo === 'm' ? 300 : 880, await ccrLogo(it.st.k), it.tipo === 'i', it.tipo === 'b'); b = await new Promise((r) => cv.toBlob(r, it.st.mt === 'cristal' || it.tipo === 'i' ? 'image/png' : 'image/jpeg', .93)); if (g && b && it.tipo !== 'm') g.put(end, new Response(b)).catch(() => {}); }
       if (b) CCR.img.set(it.q, URL.createObjectURL(b)); } catch (e) { /* sem canvas: fica a cor do banco, do CSS */ }
     CCR.fila.shift(); const u = CCR.img.get(it.q);
-    if (u) document.querySelectorAll('[data-ccr]').forEach((x) => { if (x.dataset.ccr === it.q) x.style.backgroundImage = `url(${u})`; });
+    if (u) document.querySelectorAll('[data-ccr]').forEach((x) => { if (x.dataset.ccr === it.q) x.style.backgroundImage = `url(${u})`; }); if (it.tipo === 'i' || it.tipo === 'b') ccrViva();
     if (CCR.img.size > 90) { const usados = new Set([...document.querySelectorAll('[data-ccr]')].map((x) => x.dataset.ccr)); for (const [kk, uu] of CCR.img) if (!usados.has(kk) && CCR.img.size > 60) { URL.revokeObjectURL(uu); CCR.img.delete(kk); } }
     setTimeout(passo, 0);
   };
@@ -82,15 +82,6 @@ function ccrArte(st, W, H, logo, sigla) {
   else if (st.a === 'curvas') { // curvas de nível, como num mapa
     x.lineWidth = 1.7 * u; x.strokeStyle = '#4a4a4a'; x.lineJoin = 'round';
     for (let i = 0; i < 26; i++) { x.beginPath(); for (let k = 0; k <= 120; k++) { const t = k / 120 * Math.PI * 2, r = (24 + i * 27) * u, g = 12 * (1 - Math.exp(-i / 12)) /* o giro diminui para fora: com ele constante, as linhas de fora se cruzavam */; const f = r * (1 + .17 * Math.sin(t * 2 + g * .13 + .6) + .1 * Math.sin(t * 3 - g * .17) + .05 * Math.sin(t * 5 + g * .3)); x[k ? 'lineTo' : 'moveTo'](W * .78 + Math.cos(t) * f * 1.25, H * .36 + Math.sin(t) * f); } x.closePath(); x.stroke(); } }
-  else if (st.a === 'cedula') { // rosácea de papel-moeda
-    x.lineWidth = 1.15 * u; x.strokeStyle = '#505050';
-    [[.8, .5, 250, 34, 9, .2], [.8, .5, 128, 22, 12, .24]].forEach(([cx, cy, R, n, p, amp]) => { for (let j = 0; j < n; j++) { x.beginPath(); for (let k = 0; k <= 240; k++) { const t = k / 240 * Math.PI * 2, r = R * u * (.74 + amp * Math.cos(p * t + j / n * Math.PI * 2)); x[k ? 'lineTo' : 'moveTo'](W * cx + Math.cos(t) * r, H * cy + Math.sin(t) * r); } x.stroke(); } });
-    x.strokeStyle = '#606060'; for (let j = 0; j < 9; j++) { x.beginPath(); for (let k = 0; k <= 200; k++) { const z = W * (.3 + k / 200 * .7); x[k ? 'lineTo' : 'moveTo'](z, H * .5 + Math.sin(z / W * Math.PI * 7 + j * .35) * (34 + j * 5) * u); } x.stroke(); } }
-  else if (st.a === 'cifrao') { x.save(); const e = H * 1.02 / 1000; x.translate(W * .735 - 500 * e, H * .53 - 510 * e); x.scale(e, e); const F = window.Cifrao && Cifrao.contorno; if (F) { x.fillStyle = '#c8c8c8'; x.fill(new Path2D(F.d)); const o = F.olho; x.fillStyle = '#585858'; [[o[0], o[1]], [o[2], o[3]]].forEach(([a, b]) => { x.beginPath(); x.ellipse(a, b, 27, 47, (o[4] || 0) * Math.PI / 180, 0, 7); x.fill(); }); } x.restore(); }
-  else if (st.a === 'ceu') { const C = BAS_CEU[2], px = (p) => [W * .5 + p[0] / 100 * W * .44, H * .06 + p[1] / 100 * H * .88], R = ccrSorte(71);
-    for (let i = 0; i < 150; i++) { x.fillStyle = `rgba(230,230,230,${.25 + R() * .5})`; x.beginPath(); x.arc(R() * W, R() * H, (.7 + R() * 1.5) * u, 0, 7); x.fill(); }
-    x.strokeStyle = '#a8a8a8'; x.lineWidth = 1.8 * u; C.l.forEach(([a, b]) => { x.beginPath(); x.moveTo(...px(C.e[a])); x.lineTo(...px(C.e[b])); x.stroke(); });
-    C.e.forEach((p) => { const [a, b] = px(p), r = p[2] * 5.2 * u; x.fillStyle = '#ffffff'; x.beginPath(); for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4 - Math.PI / 2, q = i % 2 ? r * .36 : r; x[i ? 'lineTo' : 'moveTo'](a + Math.cos(t) * q, b + Math.sin(t) * q); } x.fill(); }); }
   const d = x.getImageData(0, 0, W, H).data, a = new Float32Array(W * H); for (let i = 0; i < a.length; i++) a[i] = (d[i * 4] - 128) / 127; return a;
 }
 // lapidado: triângulos planos, cada um com a sua inclinação
@@ -101,15 +92,38 @@ function ccrFacetas(W, H) {
   for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) { const a = P[j * (nx + 1) + i], b = P[j * (nx + 1) + i + 1], d = P[(j + 1) * (nx + 1) + i], e = P[(j + 1) * (nx + 1) + i + 1]; if ((i + j) % 2) { tri(a, b, d); tri(b, e, d); } else { tri(a, b, e); tri(a, e, d); } }
   return x.getImageData(0, 0, W, H).data;
 }
-async function ccrPinta(st, W, logo) {
+// as quatro cores do material Luz, da cor cheia à luz: o rosa passa pelo laranja e pelo lilás; as outras clareiam andando um pouco no tom
+function ccrPal(h) {
+  const [r, g, b] = ccrRgb(h), mx = Math.max(r, g, b), mn = Math.min(r, g, b), d = mx - mn, sat = mx ? d / mx : 0; let H = !d ? 0 : mx === r ? ((g - b) / d + 6) % 6 : mx === g ? (b - r) / d + 2 : (r - g) / d + 4; H *= 60;
+  const hsl = (H, s, l) => { const a = s * Math.min(l, 1 - l), f = (n) => { const k = (n + ((H + 360) % 360) / 30) % 12; return l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); }; return [f(0), f(8), f(4)]; };
+  if (sat < .22) { const l = (mx + mn) / 2, s = sat * .5; return [[r, g, b], hsl(H, s, l + (1 - l) * .28), hsl(H, s, l + (1 - l) * .64), hsl(H, s, .985)]; }
+  const l0 = (mx + mn) / 2, k = Math.min(1, l0 / .4), sa = (.45 + .5 * k) * Math.min(1, sat * 1.25), lt = .3 + .26 * k, lc = .54 + .1 * k; // cor escura clareia menos, para não virar neon
+  const v = H > 300 || H < 14 ? [[H + 24, sa * .9, lt + .06], [H - 42, sa * .7, lc + .12]] : H > 255 ? [[H + 14, sa, lt + .04], [H + 34, sa * .85, lc + .1]] : [[H + (H > 170 ? -10 : 8), sa, lt], [H + (H > 170 ? -23 : 16), sa, lc + .03]];
+  return [[r, g, b], hsl(...v[0]), hsl(...v[1]), hsl(v[1][0], .9, .965)];
+}
+// o reflexo do cartão liso (30/12/2026, vídeo do Nathan): um risco de luz em curva, largo e macio no alto, fino e aceso embaixo, com o rastro para a esquerda.
+// Fica separado porque anda: nos cartões grandes ele corre quando o cartão inclina; nos outros vai junto na imagem
+function ccrRisco(st, W, H) {
+  const k = `${st.c}|${W}`; CCR.risco = CCR.risco || new Map(); if (CCR.risco.has(k)) return CCR.risco.get(k);
+  const c = ccrTela(W, H), x = c.getContext('2d'), im = x.createImageData(W, H), D = im.data, R = ccrSorte(977), [r, g, b] = ccrRgb(st.c), P = ccrPal(st.c)[3], frio = Math.max(r, g, b) - Math.min(r, g, b) < .14, cor = (frio ? [.82, .87, 1] : P).map((v) => v * 255), forca = ccrLum(st.c) > .62 ? 1 : .92;
+  for (let y = 0; y < H; y++) { const V = y / H, xf = .42 + .1 * V + .22 * V * V, s = .034 * (1 - V) * (1 - V) + .0062, pele = 1 + (R() - .5) * .16 * (1 - V * .6);
+    for (let z = 0; z < W; z++) { const d = z / W - xf, n = d / (d < 0 ? s * 1.35 : s), nucleo = Math.exp(-n * n) * (.7 + .3 * V), rastro = d < 0 ? Math.exp(d / .055) * .34 + Math.exp(d / .19) * .15 : Math.exp(-d / .024) * .34 * (1 - V * .5) + Math.exp(-d / .11) * .06;
+      const q = (y * W + z) * 4; D[q] = cor[0]; D[q + 1] = cor[1]; D[q + 2] = cor[2]; D[q + 3] = Math.min(1, (nucleo + rastro * (1 - nucleo)) * pele) * forca * 255; } }
+  x.putImageData(im, 0, 0); if (CCR.risco.size > 12) CCR.risco.clear(); CCR.risco.set(k, c); return c;
+}
+const ccrTemRisco = (st) => st.a === 'liso' && st.mt !== 'luz';
+// impr = só o que é impresso e o relevo, em transparente (vai por cima da luz viva); base = só o material, sem o risco nem o que é impresso
+async function ccrPinta(st, W, logo, impr, base) {
   const H = Math.round(W / 1.586), u = W / 880, i0 = instDe(st.k) || [], sigla = i0[4] || '', c = ccrTela(W, H), x = c.getContext('2d');
-  const D = await ccrNoOutro({ W, H, mt: st.mt, cor: ccrRgb(st.c), lum: ccrLum(st.c), a: st.a, folha: { prata: [.9, .92, .95], ouro: [.95, .78, .44], preto: [.03, .03, .04] }[st.h], cru: ccrArte(st, W, H, logo, sigla), F: st.a === 'facetas' ? ccrFacetas(W, H) : null });
+  const D = await ccrNoOutro({ W, H, mt: st.mt, cor: ccrRgb(st.c), lum: ccrLum(st.c), a: st.a, pal: ccrPal(st.c), impr, cru: ccrArte(st, W, H, logo, sigla), F: st.a === 'facetas' ? ccrFacetas(W, H) : null });
   const im = x.createImageData(W, H); im.data.set(D);
-  x.putImageData(im, 0, 0);
+  if (!(impr && st.mt !== 'luz')) x.putImageData(im, 0, 0);
+  if (base) return c; if (!impr && ccrTemRisco(st)) x.drawImage(ccrRisco(st, W, H), 0, 0);
 
   const ink = st.ink, esInk = ink === '#FFFFFF' || ccrLum(ink) > .6;
   // o que é impresso ganha 1 px de sombra ou de luz embaixo, como tinta com relevo
-  const dupla = (f) => { x.save(); x.globalAlpha = esInk ? .28 : .35; x.translate(0, 1.4 * u); f(esInk ? '#000000' : '#ffffff'); x.restore(); x.save(); x.globalAlpha = .96; f(ink); x.restore(); };
+  const dupla = (f) => { if (st.mt === 'luz') { x.save(); x.shadowColor = `rgba(${ccrRgb(st.c).map((v) => Math.round(v * (esInk ? 150 : 255))).join()},${esInk ? .75 : .5})`; x.shadowBlur = 15 * u; x.shadowOffsetY = 1.5 * u; f(ink); f(ink); x.restore(); } // sombra macia: a faixa clara passa por baixo das letras
+    x.save(); x.globalAlpha = esInk ? .28 : .35; x.translate(0, 1.4 * u); f(esInk ? '#000000' : '#ffffff'); x.restore(); x.save(); x.globalAlpha = .96; f(ink); x.restore(); };
   if (i0[0] && st.k !== 'outra') { const pr = logo ? logo.naturalWidth / logo.naturalHeight : 2, lh = (st.k === 'xp' ? 92 : pr < 1.25 ? 76 : 62) * u, lw = logo ? Math.min(210 * u, lh * pr) : 150 * u; dupla((cor) => ccrMarca(x, logo, sigla, 58 * u + lw / 2, 52 * u + lh / 2, lw, lh, cor)); } // a marca da XP é o quadrado inteiro, com as letras vazadas
   ccrChip(x, 58 * u, 208 * u, 104 * u, 78 * u, st.h, u);
   dupla((cor) => { x.strokeStyle = cor; x.lineCap = 'round'; x.lineWidth = 4.4 * u; [13, 23, 33, 43].forEach((r) => { x.beginPath(); x.arc(178 * u, 247 * u, r * u, -.62, .62); x.stroke(); }); });
@@ -135,10 +149,75 @@ function ccrBandeira(x, b, dir, base, u, ink, dupla) {
     ps.forEach((d) => x.fill(new Path2D(d), 'evenodd')); [...CC_BAND[b].matchAll(/<rect x="(\d+)" y="(\d+)" width="(\d+)" height="(\d+)"/g)].forEach((k) => x.fillRect(+k[1], +k[2], +k[3], +k[4])); });
 }
 
+/* ---- a luz viva: no material Luz, o cartão grande à vista (personalizar e tela do cartão) é desenhado em WebGL com a mesma conta de ccrOnda.
+   Um contexto só, que muda de cartão; parado, nada roda. O dedo leva a luz; ao soltar, ela segue até sair do cartão, e de tempos em tempos passa sozinha. ---- */
+const CCR_GLSL = `precision highp float; uniform vec2 R; uniform float p; uniform vec3 P0, P1, P2, P3;
+float ss(float a, float b, float x) { x = clamp((x - a) / (b - a), 0., 1.); return x * x * (3. - 2. * x); }
+float h21(vec2 q) { vec3 a = fract(vec3(q.xyx) * .1031); a += dot(a, a.yzx + 33.33); return fract((a.x + a.y) * a.z); }
+void main() {
+  float U = gl_FragCoord.x / R.x, V = 1. - gl_FragCoord.y / R.y, X = U * 1.586, sd = X - 1.586 * (.5 + .05 * V + .2 * V * V), w = (X - .915) * .7 - (V - .5) * .71;
+  float vivo = ss(0., .14, p), volta = ss(.5, 1.1, p), k = ss(0., .5, p);
+  float e = .95 * (1. - ss(-.06, .92, -sd * (.7 + .6 * V))) * (1. - ss(.08, .42, p) * .55 * (1. - volta)), d = ss(.62, 1.44, (X - .8) * .62 + V * .86) * (1. - ss(.2, .55, p) * .7 * (1. - volta));
+  float qe = mix(sd * .75, w + .05, k), be = (qe + p * 1.05) / (.19 - .02 * k), bd = (w + .24 - p * 1.12 - .06 * sd) / (.125 + .09 * sd);
+  e += (1. - e) * exp(-be * be) * vivo; d += (1. - d) * exp(-bd * bd) * vivo;
+  float calma = (1. - V) * (1. - vivo * (1. - ss(.95, 1.3, p))), l = mix(e, d, ss(-.005 - .02 * calma, .005 + .03 * calma, sd));
+  float q = 1. - l; vec3 c = clamp(q * q * q * P0 + .5 * q * q * l * (-5. * P0 + 18. * P1 - 9. * P2 + 2. * P3) + .5 * q * l * l * (2. * P0 - 9. * P1 + 18. * P2 - 5. * P3) + l * l * l * P3, 0., 1.);
+  gl_FragColor = vec4(c + (h21(gl_FragCoord.xy) - .5) / 255., 1.); }`;
+function ccrGl() {
+  if (CCR.gl !== undefined) return CCR.gl; CCR.gl = null; // montando: até ficar pronto, vale a imagem parada
+  const cv = document.createElement('canvas'); cv.className = 'ccr-viva'; cv.setAttribute('aria-hidden', 'true'); cv.width = 880; cv.height = 555;
+  const g = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'low-power' }); if (!g) return null;
+  const f = (t, s) => { const o = g.createShader(t); g.shaderSource(o, s); g.compileShader(o); return o; }, pr = g.createProgram();
+  g.attachShader(pr, f(g.VERTEX_SHADER, 'attribute vec2 a; void main() { gl_Position = vec4(a, 0., 1.); }')); g.attachShader(pr, f(g.FRAGMENT_SHADER, CCR_GLSL)); g.linkProgram(pr);
+  // perguntar se compilou segura a página por segundos no Windows: espera em segundo plano, quando o navegador deixa
+  const ex = g.getExtension('KHR_parallel_shader_compile'), pronto = () => { if (ex && !g.getProgramParameter(pr, ex.COMPLETION_STATUS_KHR)) { setTimeout(pronto, 80); return; } if (!g.getProgramParameter(pr, g.LINK_STATUS)) return;
+  g.useProgram(pr); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); g.enableVertexAttribArray(0); g.vertexAttribPointer(g.getAttribLocation(pr, 'a'), 2, g.FLOAT, false, 0, 0);
+  const U = {}; ['R', 'p', 'P0', 'P1', 'P2', 'P3'].forEach((n) => { U[n] = g.getUniformLocation(pr, n); });
+  cv.addEventListener('webglcontextlost', () => { cancelAnimationFrame(CCR.gl && CCR.gl.raf); cv.remove(); document.querySelectorAll('.ccr-impr').forEach((x) => x.remove()); CCR.gl = undefined; }); // fica a imagem parada, que é igual
+  CCR.gl = { cv, g, U, p: CCR_ONDA_P, raf: 0 }; ccrViva(); };
+  setTimeout(pronto, 0); return null;
+}
+const ccrCena = (L) => { const { g, U, cv } = L; g.viewport(0, 0, cv.width, cv.height); g.uniform2f(U.R, cv.width, cv.height); g.uniform1f(U.p, L.p); L.pal.forEach((c, i) => g.uniform3fv(U[`P${i}`], c)); g.drawArrays(g.TRIANGLES, 0, 3); };
+// leva a luz até p; com null, ela segue sozinha até sair do cartão
+function ccrLeva(alvo) {
+  const L = CCR.gl; if (!L || !L.em) return; L.alvo = alvo; L.t = 0; if (L.raf) return;
+  const quadro = (ts) => { L.raf = 0; if (!L.em || !L.em.isConnected || document.hidden) { L.p = CCR_ONDA_P; return; } const dt = Math.min(.04, L.t ? (ts - L.t) / 1000 : .016); L.t = ts;
+    if (L.alvo !== null) L.p += (L.alvo - L.p) * (1 - Math.exp(-dt * 11)); // no dedo: segue com um nada de atraso
+    else { L.p += dt * (.55 + .85 * ccrSs(0, .4, L.p)); if (L.p >= CCR_ONDA_P) { L.p = CCR_ONDA_P; ccrCena(L); return; } } // cresce na dobra e atravessa em pouco mais de 1 segundo, como no vídeo
+    ccrCena(L); if (L.alvo === null || Math.abs(L.alvo - L.p) > .002) L.raf = requestAnimationFrame(quadro); };
+  L.raf = requestAnimationFrame(quadro);
+}
+const ccrVolta = () => { const L = CCR.gl; if (!L || !L.em || matchMedia('(prefers-reduced-motion: reduce)').matches) return; if (L.p >= CCR_ONDA_P) L.p = 0; ccrLeva(null); };
+// põe a luz no cartão grande da tela, se ele for do material Luz; chamada quando a tela é montada, quando o cartão da frente muda e quando uma pintura fica pronta
+function ccrViva() {
+  const em = document.querySelector('#modal[open] [data-ccr-palco] .ccr-frente, [data-ccr-palco] .ccr-frente, .bas-ct2-c.on .bas-cr-in'), st = em && basCcEstilo(em.dataset.ccrK), velho = CCR.gl && CCR.gl.em;
+  const tira = (x) => { if (x) x.querySelectorAll('.ccr-impr, .ccr-viva, .ccr-base, .ccr-risco').forEach((e) => e.remove()); };
+  if (CCR.liso && CCR.liso !== em) { tira(CCR.liso); CCR.liso = null; }
+  if (!em || st.mt !== 'luz') { if (velho) { tira(velho); CCR.gl.em = null; } if (em) ccrLiso(em, st, tira); return; } if (CCR.liso) { tira(em); CCR.liso = null; }
+  const falta = (window.calmaVidro || 0) - performance.now(); if (falta > 0) { clearTimeout(CCR.vt); CCR.vt = setTimeout(ccrViva, falta + 60); return; } // pôr um elemento refaz o estilo da página: espera o gesto acabar
+  const q = ccrChave(st, 'i'), u = CCR.img.get(q); if (!u) { ccrPede(q, st, 'i'); return; } // o que vai por cima ainda está sendo pintado; a pintura chama de volta
+  const L = ccrGl(); if (!L) return; const novo = L.em !== em; if (novo) tira(velho);
+  L.em = em; L.pal = ccrPal(st.c); const w = Math.min(1320, Math.round(em.offsetWidth * Math.min(3, devicePixelRatio || 1))); if (Math.abs(L.cv.width - w) > 8) { L.cv.width = w; L.cv.height = Math.round(w / 1.586); }
+  let i = em.querySelector('.ccr-impr'); if (!i) { i = document.createElement('i'); i.className = 'ccr-impr'; } i.style.backgroundImage = `url(${u})`; if (novo) L.p = CCR_ONDA_P; ccrCena(L); if (novo || !i.isConnected || !L.cv.isConnected) em.append(L.cv, i);
+  if (novo) { clearTimeout(CCR.va); CCR.va = setTimeout(ccrVolta, 500); }
+}
+// o cartão liso à vista: base, risco e o que é impresso em três camadas; o risco anda por transform (animação e inclinação ficam no CSS)
+function ccrLiso(em, st, tira) {
+  if (!ccrTemRisco(st)) { tira(em); CCR.liso = null; return; }
+  const falta = (window.calmaVidro || 0) - performance.now(); if (falta > 0) { clearTimeout(CCR.vt); CCR.vt = setTimeout(ccrViva, falta + 60); return; }
+  const qs = ['b', 'i'].map((t) => ccrChave(st, t)), us = qs.map((q) => CCR.img.get(q)); if (us.includes(undefined)) { us.forEach((u, i) => { if (!u) ccrPede(qs[i], st, 'bi'[i]); }); return; }
+  const q = qs.join(); if (CCR.liso === em && em.dataset.ccrL === q && em.querySelector('.ccr-risco')) return; tira(em); CCR.liso = em; em.dataset.ccrL = q;
+  const f = (cl, u) => { const i = document.createElement('i'); i.className = cl; if (u) i.style.backgroundImage = `url(${u})`; return i; }, r = f('ccr-risco'), W = 880, c = ccrTela(W, 555); c.getContext('2d').drawImage(ccrRisco(st, W, 555), 0, 0); r.append(c); em.append(f('ccr-base', us[0]), r, f('ccr-impr', us[1]));
+}
+setInterval(() => { const L = CCR.gl; if (L && L.em && L.em.isConnected && !L.raf && !document.hidden && performance.now() > (window.calmaVidro || 0) && Date.now() - (L.mexeu || 0) > 3500) ccrVolta(); }, 7000);
+// o dedo no cartão de personalizar: as faixas passam por baixo dele
+document.addEventListener('pointermove', (e) => { const L = CCR.gl; if (!L || !L.em || !e.target.closest || !e.target.closest('[data-ccr-palco]') || !L.em.closest('[data-ccr-palco]')) return; const r = L.em.getBoundingClientRect(), X = (e.clientX - r.left) / r.width * 1.586, V = (e.clientY - r.top) / r.height, w = (X - .915) * .7 - (V - .5) * .71;
+  L.mexeu = Date.now(); if (L.p >= CCR_ONDA_P) L.p = 0; ccrLeva(Math.max(.06, Math.min(1.1, X < 1.586 * (.5 + .05 * V + .2 * V * V) ? -w / 1.05 : (w + .24) / 1.12))); clearTimeout(L.solta); L.solta = setTimeout(ccrVolta, 700); }, { passive: true });
+
 /* ---- personalizar: o cartão inteiro à vista, que inclina com o dedo, e quatro abas embaixo ---- */
 const CCR_ABAS = [['prontos', 'Prontos'], ['material', 'Material'], ['arte', 'Relevo'], ['detalhes', 'Detalhes']];
-const ccrProntos = (k) => { const c = (instDe(k) || [])[2], esc1 = ccrLum(c) < .12; return [['Original', { mt: 'mate', c, a: 'simbolo' }], ['Noite', { mt: 'mate', c: esc1 ? '#0F1F4D' : '#101114', a: 'simbolo' }], ['Aço', { mt: 'aco', c: '#BFC4CB', a: 'simbolo' }], ['Cristal', { mt: 'cristal', c, a: 'simbolo' }],
-  ['Pérola', { mt: 'perola', c: '#ECEEF2', a: 'curvas' }], ['Cédula', { mt: 'mate', c: '#0E3B2E', a: 'cedula', h: 'ouro' }], ['Cifrão', { mt: 'mate', c: '#1428F5', a: 'cifrao' }], ['Ouro', { mt: 'aco', c: '#C9A255', a: 'cedula', h: 'ouro' }]]; };
+const ccrProntos = (k) => { const c = (instDe(k) || [])[2], esc1 = ccrLum(c) < .12; return [['Original', { mt: 'mate', c, a: 'simbolo' }], ['Luz azul', { mt: 'luz', c: '#0A46F5', a: 'liso' }], ['Luz rosa', { mt: 'luz', c: '#BF3A5E', a: 'liso' }], ['Luz prata', { mt: 'luz', c: '#666877', a: 'liso' }], ['Noite', { mt: 'mate', c: esc1 ? '#0F1F4D' : '#101114', a: 'simbolo' }], ['Aço', { mt: 'aco', c: '#BFC4CB', a: 'simbolo' }], ['Cristal', { mt: 'cristal', c, a: 'simbolo' }],
+  ['Pérola', { mt: 'perola', c: '#ECEEF2', a: 'curvas' }], ['Ouro', { mt: 'aco', c: '#C9A255', a: 'simbolo', h: 'ouro' }]]; };
 const ccrCom = (st, o) => { const c = o.c || st.c, n = Object.assign({}, st, o); n.ink = c.toLowerCase() === st.banco.toLowerCase() && instDe(st.k) && Math.abs(ccrLum(instDe(st.k)[3].length === 7 ? instDe(st.k)[3] : '#FFFFFF') - ccrLum(c)) > .3 && instDe(st.k)[3].length === 7 ? instDe(st.k)[3] : ccrTinta(c); if (!o.h) n.h = ccrQuente(c) ? 'ouro' : o.c ? 'prata' : st.h; return n; };
 const ccrIgual = (st, o) => Object.keys(o).every((x) => String(st[x]).toLowerCase() === String(o[x]).toLowerCase());
 const ccrBt = (st, o, nome, on, prem) => `<button type="button" class="ccr-bt${on ? ' on' : ''}${prem && !prem.ok ? ' trava' : ''}" data-act="ccr-usa" data-id="${esc(st.k)}" data-o="${esc(JSON.stringify(o))}"${prem ? ` data-prem="${prem.id}"` : ''} aria-pressed="${on}" aria-label="${esc(nome)}${prem && !prem.ok ? `. ${esc(prem.como)}, ${esc(premFalta(prem))}` : ''}"><i ${ccrAttr(ccrCom(st, o), 'm', 0)}></i><small>${esc(nome)}</small>${prem && !prem.ok ? `<em>${I_CADEADO_CCR}${esc(prem.como)}</em>` : ''}</button>`;
@@ -155,7 +234,7 @@ function ccrAbaHtml(k) {
   return `<div class="ccr-gr">${ccrProntos(k).map(([n, o]) => ccrBt(st, o, n, ccrIgual(st, o))).join('')}</div>`;
 }
 const ccrEditorHtml = (k) => `<div class="ccr-ed" data-ccr-ed="${esc(k)}"><div class="ccr-abas" role="tablist" aria-label="Personalizar o cartão">${CCR_ABAS.map(([t, n]) => `<button type="button" role="tab" data-act="ccr-aba" data-v="${t}" aria-selected="${CCR.aba === t}">${n}</button>`).join('')}</div><div class="ccr-pn">${ccrAbaHtml(k)}</div></div>`;
-const ccrPalcoHtml = (k) => `<div class="ccr-palco" style="--cb:${basCcEstilo(k).c}" data-ccr-palco><div class="ccr-3d"><span class="ccr-frente" role="img" aria-label="Seu cartão ${esc(instDe(k)[1])}" ${ccrAttr(basCcEstilo(k), 'c')}></span></div></div>`;
+const ccrPalcoHtml = (k) => `<div class="ccr-palco" style="--cb:${basCcEstilo(k).c}" data-ccr-palco><div class="ccr-3d"><span class="ccr-frente" role="img" aria-label="Seu cartão ${esc(instDe(k)[1])}" ${ccrAttr(basCcEstilo(k), 'c')}><i class="ccr-brilho"></i></span></div></div>`;
 function basTelaCartaoEstilo(o) {
   if (!instDe(o.id)) return basSumiu();
   return basDet(o.novo ? 'Novo cartão' : 'Personalizar cartão', `<div class="ccr-pg">${o.novo || ''}${ccrPalcoHtml(o.id)}${ccrEditorHtml(o.id)}
@@ -167,6 +246,7 @@ function ccrUsa(k, o, calado) {
   if (o.c && !o.h) delete v.h; est[k] = v; S.profile.cartaoEstilo = est; touch('profile'); const st = basCcEstilo(k);
   document.querySelectorAll('[data-ccr-k]').forEach((x) => { if (x.dataset.ccrK !== k) return; const t = x.dataset.ccrT, q = ccrChave(st, t), u = CCR.img.get(q); x.dataset.ccr = q; x.toggleAttribute('data-cristal', st.mt === 'cristal'); x.style.setProperty('--cb', st.c); x.style.setProperty('--ci', st.ink); if (u) x.style.backgroundImage = `url(${u})`; else ccrPede(q, st, t); });
   const pl = document.querySelector('[data-ccr-palco]'); if (pl) { pl.style.setProperty('--cb', st.c); const c = pl.querySelector('.ccr-3d'); if (!calado) { c.classList.remove('troca'); void c.offsetWidth; c.classList.add('troca'); } }
+  ccrViva();
   if (!calado) { const pn = document.querySelector('.ccr-pn'); if (pn) pn.innerHTML = ccrAbaHtml(k); basSom('cor'); }
 }
 function ccrAcao(a, ds) {
@@ -180,9 +260,16 @@ document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset) 
   else if (t.dataset.ccrN) { clearTimeout(CCR.t); CCR.t = setTimeout(() => ccrUsa(t.dataset.ccrN, { n: t.value.trim() }, true), 160); } });
 // colado no alto ao rolar: só então o véu esconde o que passa por baixo
 addEventListener('scroll', () => { const p = document.querySelector('[data-ccr-palco]'); if (p) p.classList.toggle('cola', p.getBoundingClientRect().top < 2); }, { passive: true });
-// inclina com o dedo ou o mouse, e o brilho corre junto
-document.addEventListener('pointermove', (e) => { const p = e.target.closest && e.target.closest('[data-ccr-palco]'); if (!p) return; const r = p.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
-  p.classList.add('mexe'); p.style.setProperty('--ry', `${(x * 34).toFixed(1)}deg`); p.style.setProperty('--rx', `${(-y * 26).toFixed(1)}deg`); p.style.setProperty('--gx', `${(50 + x * 90).toFixed(0)}%`); p.style.setProperty('--gy', `${(50 + y * 90).toFixed(0)}%`); clearTimeout(p._t); p._t = setTimeout(() => { p.classList.remove('mexe'); ['--rx', '--ry', '--gx', '--gy'].forEach((k) => p.style.removeProperty(k)); }, 1100); }, { passive: true });
+// inclina com o dedo ou o mouse, e o brilho corre junto. Só as peças que se mexem recebem estilo, uma vez por quadro: variáveis no palco refaziam o estilo de tudo e pesavam no iPhone
+const ccrTilt = { p: null, x: 0, y: 0, a: 0, b: 0, raf: 0, t: 0 };
+function ccrTiltAnda() {
+  const T = ccrTilt, p = T.p; T.raf = 0; if (!p || !p.isConnected) { T.p = null; return; } T.a += (T.x - T.a) * .28; T.b += (T.y - T.b) * .28;
+  const c = p.querySelector('.ccr-3d'), l = p.querySelector('.ccr-brilho'), r = p.querySelector('.ccr-risco canvas'); c.style.transform = `rotateX(${(-T.b * 26).toFixed(2)}deg) rotateY(${(T.a * 34).toFixed(2)}deg)`;
+  if (l) l.style.transform = `translate(${(T.a * 60).toFixed(1)}%, ${(T.b * 60).toFixed(1)}%)`; if (r) r.style.transform = `translateX(${(T.a * 48).toFixed(1)}%)`;
+  if (Math.abs(T.x - T.a) + Math.abs(T.y - T.b) > .004) T.raf = requestAnimationFrame(ccrTiltAnda);
+}
+document.addEventListener('pointermove', (e) => { const p = e.target.closest && e.target.closest('[data-ccr-palco]'); if (!p) return; const T = ccrTilt, r = p.getBoundingClientRect(); if (T.p !== p) { T.p = p; T.a = T.b = 0; } T.x = (e.clientX - r.left) / r.width - .5; T.y = (e.clientY - r.top) / r.height - .5;
+  p.classList.add('mexe'); if (!T.raf) T.raf = requestAnimationFrame(ccrTiltAnda); clearTimeout(T.t); T.t = setTimeout(() => { p.classList.remove('mexe'); p.querySelectorAll('.ccr-3d, .ccr-brilho, .ccr-risco canvas').forEach((x) => { x.style.transform = ''; }); T.p = null; }, 1100); }, { passive: true });
 // Meus cartões no computador: passar ou focar um banco da lista traz o cartão dele para a frente; os outros descem um lugar
 function cwFrente(b) {
   const w = b.closest('.cw'), n = +b.dataset.cwI; if (!w || b.classList.contains('on')) return; w.querySelectorAll('[data-cw-i]').forEach((x) => x.classList.toggle('on', x === b));
@@ -226,7 +313,7 @@ function basCtLigar() {
     a1.onfinish = () => { if (!c.voa) return; c.voa = false; c.e.style.zIndex = 20 - C.indexOf(c); anda(c, [fora, naPilha(lugar(C.indexOf(c)))], { duration: calmo ? 1 : 400, easing: CCR_CALMA }); a1.cancel(); }; // já saiu de cima da pilha: volta por trás dela
     const k = C[0].k; t.id = k; b.dataset.id = k; const ks = basGastoInsts().map((o) => o.k); if (ks.includes(k)) S.basRolAt = ks.indexOf(k); // ao voltar, Seus cartões abre neste
     const h = b.closest('.bas-ct2').parentElement.querySelector('.bas-tit'); if (h) h.textContent = instDe(k)[1]; const px = b.querySelector('.bas-ct2-prox'); if (px) px.setAttribute('aria-label', `Próximo cartão: ${instDe(C[1].k)[1]}`);
-    basSom('carta'); basHaptico(); requestAnimationFrame(() => setTimeout(() => { if (C[0].k === k) conta(k); }, 0)); }; // o cartão já está no ar quando os números trocam
+    basSom('carta'); basHaptico(); requestAnimationFrame(() => setTimeout(() => { if (C[0].k === k) { conta(k); ccrViva(); } }, 0)); }; // o cartão já está no ar quando os números trocam
   b.addEventListener('pointerdown', (e) => { if (e.button > 0 || dedo) return; const q = b.getBoundingClientRect(); lado = e.clientY < q.top + q.height * .58 ? 1 : -1; dedo = { id: e.pointerId, x: e.clientX, y: e.clientY, ok: false }; am = [[e.clientX, e.timeStamp]]; });
   b.addEventListener('pointermove', (e) => { if (!dedo || e.pointerId !== dedo.id) return; const dx = e.clientX - dedo.x;
     if (!dedo.ok) { if (Math.abs(dx) < 5 || Math.abs(dx) < Math.abs(e.clientY - dedo.y)) return; dedo.ok = true; dedo.x += Math.sign(dx) * 5; x = 0; pega(); b.classList.add('arrasta'); try { b.setPointerCapture(e.pointerId); } catch (er) { /* ignora */ } }

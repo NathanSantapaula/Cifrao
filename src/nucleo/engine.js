@@ -199,7 +199,7 @@
     'seta-fogo': ['seq', 2, 'Invista 2 meses seguidos', 'meses'], 'seta-bandeira': ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'],
     'cadeado-pingente': ['sonhoPct', 100, 'Realize um sonho', '%'], 'cadeado-corrente': ['limite', 3, 'Feche 3 meses dentro do limite', 'meses'],
     'mais-meia': ['gastos', 100, 'Anote 100 gastos', 'anotados'], 'mais-helice': ['passos', 100, 'Complete os primeiros passos', '%'],
-    'c-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'c-facetas': ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'], // relevos do cartão (cartoes.js)
+    'c-facetas': ['patrimonio', 10000, 'Chegue a R$ 10 mil investidos', 'reais'], // relevo do cartão (cartoes.js)
     'w-ceu': ['seq', 3, 'Invista 3 meses seguidos', 'meses'], 'w-medalhas': ['seq', 6, 'Invista 6 meses seguidos', 'meses'], 'w-marco': ['patrimonio', 1000, 'Registre R$ 1.000 investidos', 'reais'],
   };
   // situação de cada prêmio: d = { gastos, limite, passos, sonhos, sonhoPct, seq, proventos, mesesProv, patrimonio }; ganhos = os que já foram dados (não voltam atrás se o número cair)

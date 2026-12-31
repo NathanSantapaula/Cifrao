@@ -14,18 +14,25 @@ html body .bas-rol-f { border-radius: var(--rd); }
 .bas-cc-c[data-ccr] .bas-cc-nfc svg { stroke: currentColor; }
 .bas-cc-c[data-ccr]::after { opacity: .5; }
 
+/* material Luz: o cartão grande tem a luz viva (WebGL) por baixo do que é impresso; os outros usam a imagem parada, igual */
+.ccr-viva, .ccr-impr, .ccr-base, .ccr-risco { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; } .ccr-impr, .ccr-base { background: center / cover no-repeat; }
+/* cartão liso: o risco de luz anda no sentido contrário ao da inclinação, no mesmo relógio de ccr-respira */
+.ccr-frente, .bas-cr.ccr .bas-cr-in { overflow: hidden; } .ccr-risco { overflow: hidden; } .ccr-risco canvas { display: block; width: 100%; height: 100%; animation: ccr-risco 9s ease-in-out infinite; }
+@keyframes ccr-risco { 0%, 100% { transform: translateX(-9%); } 50% { transform: translateX(7%); } }
+.ccr-palco.mexe .ccr-risco canvas { animation: none; }
+
 /* personalizar */
 .ccr-pg { display: flex; flex-direction: column; gap: 14px; }
 .ccr-palco { position: sticky; top: 0; z-index: 4; margin: 0 -16px; padding: 10px 26px 26px; perspective: 1100px; touch-action: pan-y; }
 /* véu: o que rola por baixo some antes de encostar no cartão */
 .ccr-palco::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, var(--bg) 88%, transparent); opacity: 0; transition: opacity 180ms; } .ccr-palco.cola::before { opacity: 1; }
 .ccr-palco::after { content: ""; position: absolute; left: 14%; right: 14%; bottom: 12px; height: 30px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--cb) 55%, #000), transparent); opacity: .55; }
-.ccr-3d { position: relative; width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 1.586; border-radius: var(--rd); transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform 700ms cubic-bezier(.2, .9, .25, 1); }
-.ccr-palco:not(.mexe) .ccr-3d { animation: ccr-respira 9s ease-in-out infinite; } .ccr-palco.mexe .ccr-3d { transition-duration: 90ms; }
+.ccr-3d { position: relative; width: 100%; max-width: 400px; margin: 0 auto; aspect-ratio: 1.586; border-radius: var(--rd); transform-style: preserve-3d; transition: transform 700ms cubic-bezier(.2, .9, .25, 1); }
+.ccr-palco:not(.mexe) .ccr-3d { animation: ccr-respira 9s ease-in-out infinite; } .ccr-palco.mexe .ccr-3d { transition: none; }
 @keyframes ccr-respira { 0%, 100% { transform: rotateX(3deg) rotateY(-7deg); } 50% { transform: rotateX(-2deg) rotateY(7deg); } }
 .ccr-frente { position: absolute; inset: 0; border-radius: inherit; overflow: hidden; box-shadow: 0 30px 46px -26px rgba(0, 0, 0, .7), 0 8px 18px -10px rgba(0, 0, 0, .45); }
 /* o reflexo que corre quando ele inclina */
-.ccr-frente::before { content: ""; position: absolute; inset: 0; background: radial-gradient(46% 70% at var(--gx, 30%) var(--gy, 0%), rgba(255, 255, 255, .26), transparent 70%); mix-blend-mode: soft-light; }
+.ccr-brilho { position: absolute; inset: -50%; background: radial-gradient(24% 34% at 42% 32%, rgba(255, 255, 255, .13), transparent 72%); pointer-events: none; }
 .ccr-frente::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .5) 50%, transparent 62%) 160% 0 / 260% 100% no-repeat; opacity: 0; mix-blend-mode: soft-light; }
 .ccr-3d.troca .ccr-frente::after { animation: ccr-luz 900ms cubic-bezier(.3, .7, .2, 1); }
 @keyframes ccr-luz { 0% { background-position: 160% 0; opacity: 1; } 100% { background-position: -60% 0; opacity: 1; } }
@@ -80,7 +87,7 @@ html[data-vt="cc"]::view-transition-new(root) { animation: 360ms 120ms cubic-bez
 .cc-jan-a li > span { display: grid; gap: 6px; } .cc-jan-a i { display: block; height: 5px; border-radius: 9px; background: color-mix(in srgb, var(--ink) 9%, transparent); overflow: hidden; } .cc-jan-a u { display: block; height: 100%; border-radius: inherit; }
 .cc-jan-a .v { gap: 0; text-align: right; font-variant-numeric: tabular-nums; } .cc-jan-a small { font-size: 12px; color: var(--ink-2); }
 @media (max-width: 760px) { .cw { grid-template-columns: 1fr; gap: 20px; } }
-@media (prefers-reduced-motion: reduce) { .cw-c, .ccr-3d, .ccr-palco:not(.mexe) .ccr-3d, .ccr-3d.troca .ccr-frente::after, .ccr-pn { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .ccr-risco canvas, .cw-c, .ccr-3d, .ccr-palco:not(.mexe) .ccr-3d, .ccr-3d.troca .ccr-frente::after, .ccr-pn { animation: none; transition: none; } }
 /* a área que rola numa janela recebe o foco ao abrir; ela não é um controle */
 .mbody:focus-visible { outline: none; }
 /* topo de Gastos: vidro translúcido tingido pela cor de cada cartão */
