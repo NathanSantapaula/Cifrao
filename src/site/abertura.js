@@ -155,7 +155,7 @@ const AB_IC_IR = icn('seta_d');
 function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaixo, título e dois botões); sem capa, direto nos detalhes
   const D = abDados(); const el = document.createElement('div'); el.className = 'ab' + (capa ? ' ab-capa' : ''); el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Boas-vindas ao seu universo financeiro');
   const intro = capa && !semIntro && !abCalmo(); if (intro) el.classList.add('ab-intro-on');
-  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>${intro ? `<div class="ab-intro" aria-hidden="true"><div class="ab-i-cif"><span class="cifrao" data-sem-giro data-sem-aviso></span></div></div>` : ''}
+  el.innerHTML = `<canvas class="ab-cv" aria-hidden="true"></canvas>
     <div class="ab-marca">${logoMarca()}</div>
     <div class="ab-esq"><p class="ab-saud">${esc(saudacaoHora())}${D.nome ? ', ' + esc(D.nome) : ''}.</p>
       <h1 class="ab-tit" aria-live="polite"><span class="ab-tt"></span><span class="ab-cur" aria-hidden="true"></span></h1>
@@ -170,13 +170,13 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
   document.body.appendChild(el); document.documentElement.classList.add('sem-rolagem');
   const cv = el.querySelector('.ab-cv'); const ctx = cv.getContext('2d');
   AB = { el, cv, ctx, D, t0: performance.now(), rotY: 0.7, rotX: -0.28, vY: 0, vX: 0, arr: null, mouse: null, alvos: [], sel: null, raf: 0, calmo: abCalmo(),
-    fix: null, solta: null, voo: new Map(), arrasto: null, z: 1, ox: 0, oy: 0, zA: 1, oxA: 0, oyA: 0, oc: D.op.valores === 'ocultar' || (D.op.valores !== 'mostrar' && !!S.privado), kc: capa ? 1 : 0, kcA: capa ? 1 : 0, ent: intro ? 0 : 1, km: D.op.estilo === 'classico' ? 0 : 1 }; // km: 1 = globo de mapa (aro de luz e continentes), 0 = clássico (malha e pontos das classes) // kc: 1 = capa, 0 = detalhes (desliza entre os dois) // fix: item preso no lugar; z/ox/oy: zoom e deslocamento da vista (e os alvos)
+    fix: null, solta: null, voo: new Map(), arrasto: null, z: 1, ox: 0, oy: 0, zA: 1, oxA: 0, oyA: 0, oc: D.op.valores === 'ocultar' || (D.op.valores !== 'mostrar' && !!S.privado), kc: capa ? 1 : 0, kcA: capa ? 1 : 0, km: D.op.estilo === 'classico' ? 0 : 1 }; // km: 1 = globo de mapa (aro de luz e continentes), 0 = clássico (malha e pontos das classes) // kc: 1 = capa, 0 = detalhes (desliza entre os dois) // fix: item preso no lugar; z/ox/oy: zoom e deslocamento da vista (e os alvos)
   AB.estilos = new Map(); AB.baldes = new Map(); AB.ver = 0; AB.fonte = getComputedStyle(document.body).fontFamily; AB.ult = performance.now(); AB.tc = 0;
   // se o globo completo não puder rodar aqui (sem canvas, erro ao montar ou escolha do cliente), entra a versão simples
   try {
     if (D.op.globo === 'simples' || !ctx) throw new Error('globo simples');
     if (typeof basTopoAplicar === 'function') basTopoAplicar(); // o globo usa a cor padrão do tema, não a cor própria da aba de onde abriu
-    abTema(); abPreparar(); abTamanho(); AB.fx = abFxSorteio();
+    abTema(); abPreparar(); if (capa) abCifMonta(intro); abTamanho(); AB.fx = abFxSorteio();
     // o tema pode mudar com a tela aberta (aparelho trocando de claro para escuro)
     AB.mo = new MutationObserver(() => { if (AB && !AB.leve) { abTema(); AB.estilos.clear(); AB.ver++; } }); AB.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-custom', 'data-topo', 'style'] });
     AB.ro = new ResizeObserver(abTamanho); AB.ro.observe(el);
@@ -184,15 +184,15 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
   if (!D.op.titulo) el.querySelector('.ab-tit').hidden = true; if (!D.vivo) el.querySelector('.ab-vivo').hidden = true;
   abEventos(); abAnoUi(); abOlhoUi(); if (D.op.titulo) abTitulo(); if (D.vivo) abVivo();
   const b = el.querySelector('.ab-entrar'); b.addEventListener('click', abFechar);
-  el.querySelector('.ab-capa-entrar').addEventListener('click', abFechar); el.querySelector('.ab-capa-ver').addEventListener('click', abDetalhes); if (el.querySelector('.ab-intro')) abIntro(); else abCapaTxt();
+  el.querySelector('.ab-capa-entrar').addEventListener('click', abFechar); el.querySelector('.ab-capa-ver').addEventListener('click', abDetalhes); if (!el.classList.contains('ab-intro-on')) abCapaTxt(); else abCifQuadro(performance.now());
   setTimeout(() => (capa ? el.querySelector('.ab-capa-entrar') : b).focus({ preventScroll: true }), 50);
   // um erro em qualquer quadro (ou um aparelho lento demais) troca para a versão simples, em vez de deixar a tela vazia
-  const quadro = (agora) => { if (!AB || AB.leve) return; try { abQuadro(agora); abVigia(agora); } catch (er) { abSimples(); return; } if (!AB.leve) AB.raf = requestAnimationFrame(quadro); };
+  const quadro = (agora) => { if (!AB || AB.leve) return; try { if (!abCifQuadro(agora)) { const s = AB.quadroSig; abQuadro(agora); if (AB.quadroSig !== s) abCifPisa(); } abVigia(agora); } catch (er) { abSimples(); return; } if (!AB.leve) AB.raf = requestAnimationFrame(quadro); };
   if (!AB.leve) AB.raf = requestAnimationFrame(quadro);
 }
 // mede o ritmo dos quadros por 2,5 s logo depois da entrada (só com a aba visível): abaixo de 12 por segundo, vai para a versão simples
 function abVigia(agora) {
-  const A = AB; if (A.calmo || A.vigiado) return; if (document.hidden || A.ent < 1 || A.el.querySelector('.ab-intro')) { A.vg = null; return; } // só mede o globo, sem a abertura do Cifrão por cima
+  const A = AB; if (A.calmo || A.vigiado) return; if (document.hidden || (A.cena && A.cena.t0)) { A.vg = null; return; } // só mede o globo, sem a abertura do Cifrão por cima
   if (!A.vg) { if (agora - A.t0 > 600) A.vg = { t: agora, n: 0 }; return; } A.vg.n++;
   if (agora - A.vg.t >= 2500) { const lento = A.vg.n / ((agora - A.vg.t) / 1000) < 12;
     if (lento && !A.dprMax) { A.dprMax = 1; A.t0 = agora; A.vg = null; abTamanho(); return; } // primeiro tenta em resolução menor (4× menos pixels), sem perder nada
@@ -200,14 +200,14 @@ function abVigia(agora) {
 }
 /* ---------- versão simples: só o globo, o valor no meio e anéis girando (CSS, sem canvas) ---------- */
 function abSimples() {
-  const A = AB; if (!A || A.leve) return; A.leve = true; cancelAnimationFrame(A.raf); abFxFim();
+  const A = AB; if (!A || A.leve) return; A.leve = true; cancelAnimationFrame(A.raf); abFxFim(); abCifTira();
   if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect(); A.ro = A.mo = null;
   A.el.querySelector('.ab-card').hidden = true; A.sel = A.segura = A.sobre = null; A.z = A.zA = 1; A.ox = A.oxA = A.oy = A.oyA = 0; A.el.classList.remove('ab-ampliado', 'ab-capa'); A.kc = A.kcA = 0; A.el.classList.add('ab-leve');
   const s = document.createElement('div'); s.className = 'abs';
   s.innerHTML = `<div class="abs-halo"></div><div class="abs-orb"><div class="abs-anel a1"><i></i></div><div class="abs-anel a2"><i></i></div><div class="abs-esfera"></div></div><div class="abs-txt" aria-live="polite"></div>`;
   A.el.insertBefore(s, A.el.querySelector('.ab-cv').nextSibling);
   // com o canvas de pé, a versão leve é o globo oficial parado (um quadro só, já na cor do tema); a bola em CSS fica só para quando ele não desenha
-  try { if (A.ctx && A.T && A.mapa) { A.ent = 1; A.tEnt = A.tEnt || 1; A.t0 = performance.now() - 1e4; A.calmo = true; abGeo(); A.fixo = true; abQuadro(performance.now()); A.el.classList.add('ab-fixo');
+  try { if (A.ctx && A.T && A.mapa) { A.t0 = performance.now() - 1e4; A.calmo = true; abGeo(); A.fixo = true; abQuadro(performance.now()); A.el.classList.add('ab-fixo');
     // parado, mas responde ao dedo: enquanto toca (e um pouco depois, pela inércia) os quadros voltam a ser desenhados
     const anda = (t) => { if (AB !== A || !A.fixo) return; try { abQuadro(t); } catch (er) { return; } if (A.dedo || t < A.dedoAte) requestAnimationFrame(anda); else A.andando = false; };
     A.cv.addEventListener('pointerdown', () => { A.dedo = true; if (!A.andando) { A.andando = true; requestAnimationFrame(anda); } });
@@ -221,7 +221,7 @@ function abSimplesTxt() {
   A.el.querySelector('.abs-txt').innerHTML = `<small>${esc(D.rotulo)}</small><b>${abR(D.patr)}</b>${Math.abs(c) >= 1 ? `<em class="${c > 0 ? 'sobe' : 'desce'}">${c > 0 ? '+' : '−'} ${abR(Math.abs(c))} em ${D.ano}</em>` : ''}`;
 }
 function abFechar() {
-  if (!AB) return; const A = AB; AB = null; if (typeof basTopoAplicar === 'function') basTopoAplicar(); /* volta a cor da aba */ cancelAnimationFrame(A.raf); clearTimeout(A.tT); clearInterval(A.tV); if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect();
+  if (!AB) return; const A = AB; abCifVai(A); AB = null; if (typeof basTopoAplicar === 'function') basTopoAplicar(); /* volta a cor da aba */ cancelAnimationFrame(A.raf); clearTimeout(A.tT); clearInterval(A.tV); if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect();
   document.removeEventListener('keydown', A.tecla, true);
   A.el.classList.add('saindo'); document.documentElement.classList.remove('sem-rolagem');
   setTimeout(() => { A.el.remove(); if (typeof tourTalvez === 'function') tourTalvez(); if (modoBasico() && typeof basSurpresas === 'function') basSurpresas(); }, abCalmo() ? 0 : 520);
@@ -249,16 +249,9 @@ function abOlho() {
   if (A.D.op.valores === 'olho' && S.privado !== A.oc) { S.privado = A.oc; try { localStorage.setItem('fp:privado', S.privado ? '1' : '0'); } catch (e) { /* ignora */ } document.documentElement.dataset.privado = S.privado ? '1' : '0'; render(); }
 }
 // posição do globo entre a capa (kc = 1) e os detalhes (kc = 0), com suavização nas pontas
-function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 - 2 * A.kc); ['cx', 'cy', 'R'].forEach((p) => { A[p] = A.gd[p] + (A.gc[p] - A.gd[p]) * k; }); if (A.ent < 1) A.cy += Math.pow(1 - A.ent, 3) * A.H; } // ent: o globo subindo na abertura
-// abertura do app: o mascote pula e dá uma piscadinha, a escrita se traça e o globo sobe; um toque pula
-function abIntro() { const A = AB; const ov = A.el.querySelector('.ab-intro');
-  const cif = ov.querySelector('.cifrao'); const gesto = (n) => { try { if (window.Cifrao && AB === A) window.Cifrao.expressao(cif, n); } catch (e) { /* ignora */ } };
-  A.tI0 = [setTimeout(() => gesto('wink'), 1200)]; // subida e voo são o CSS (abIcifSobe/abIcifVoa); ao parar, a piscadinha
-  const globo = () => { if (AB === A && !A.tEnt) A.tEnt = performance.now(); };
-  const fim = () => { if (AB !== A || !ov.isConnected) return; globo(); clearTimeout(A.tI1); clearTimeout(A.tI2); A.tI0.forEach(clearTimeout); ov.remove(); A.el.classList.remove('ab-intro-on'); abCapaTxt(); const b = A.el.querySelector('.ab-capa-entrar'); if (b) b.focus({ preventScroll: true }); };
-  A.tI1 = setTimeout(globo, 2150); A.tI2 = setTimeout(fim, 3200); ov.addEventListener('click', fim); }
+function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 - 2 * A.kc); ['cx', 'cy', 'R'].forEach((p) => { A[p] = A.gd[p] + (A.gc[p] - A.gd[p]) * k; }); }
 // da capa para os detalhes: o globo sobe para o lugar dele e a tela de detalhes aparece
-function abDetalhes() { const A = AB; if (!A) return; A.kcA = 0; if (A.calmo || A.leve) { A.kc = 0; abGeo(); } A.el.classList.remove('ab-capa'); setTimeout(() => { const b = A.el.querySelector('.ab-entrar'); if (b) b.focus({ preventScroll: true }); }, 60); }
+function abDetalhes() { const A = AB; if (!A) return; A.kcA = 0; abCifCai(); if (A.calmo || A.leve) { A.kc = 0; abGeo(); } A.el.classList.remove('ab-capa'); setTimeout(() => { const b = A.el.querySelector('.ab-entrar'); if (b) b.focus({ preventScroll: true }); }, 60); }
 // frase da capa: o patrimônio e quanto cresceu, respeitando o olho do globo
 // capa: uma frase só, com o número que importa em destaque (o percentual do ano, que aparece mesmo com o olho fechado) e contando até ele
 function abCapaTxt() { const A = AB; const s = A && A.el.querySelector('.ab-capa-s'); if (!s) return; const D = A.D; const c = D.cresc; const base = D.patr - c;
@@ -269,11 +262,11 @@ function abCapaTxt() { const A = AB; const s = A && A.el.querySelector('.ab-capa
   if (A.capaContou || matchMedia('(prefers-reduced-motion: reduce)').matches) return; A.capaContou = true;
   const t0 = performance.now(); const passo = (t) => { const k = Math.min(1, (t - t0) / 1100); b.textContent = fmt(p * 100 * (1 - Math.pow(1 - k, 3))); if (k < 1 && b.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }
 function abTamanho() {
-  if (!AB || AB.leve) return; const r = AB.el.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, AB.dprMax || 2);
+  if (!AB || AB.leve) return; AB.quadroSig = null; /* mudar o tamanho apaga o canvas: com "reduzir movimento" o planeta sumia */ const r = AB.el.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, AB.dprMax || 2);
   AB.W = r.width; AB.H = r.height; AB.cv.width = AB.W * dpr; AB.cv.height = AB.H * dpr; AB.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const estreito = AB.W < 760; AB.estreito = estreito;
   const gd = { cx: estreito ? AB.W * 0.5 : AB.W * 0.665, cy: AB.H * 0.47, R: Math.min(AB.W, AB.H) * (estreito ? 0.31 : 0.3) };
-  const Rc = estreito ? AB.W * 0.78 : Math.min(AB.W * 0.47, AB.H * 0.95); AB.gd = gd; AB.gc = { cx: AB.W / 2, cy: AB.H * (estreito ? 0.42 : 0.2) + Rc, R: Rc }; abGeo(); // capa: globo grande, centrado e cortado embaixo
+  const Rc = estreito ? AB.W * 0.78 : Math.min(AB.W * 0.47, AB.H * 0.95); AB.gd = gd; AB.gc = { cx: AB.W / 2, cy: AB.H * (estreito ? 0.42 : 0.2) + Rc, R: Rc }; abCifLugar(); abGeo(); // capa: globo grande, centrado e cortado embaixo
 }
 // pontos do globo, malha, anel, estrelas e as órbitas: calculados uma vez (vetores unitários)
 function abPreparar() {
@@ -302,7 +295,7 @@ function abPreparar() {
 }
 
 /* ---------- efeitos de vez em quando: um sorteado por abertura (às vezes nenhum), sutis e passageiros ---------- */
-const AB_FX_DUR = { estrela: 1500, cometa: 3600, aurora: 3200, moedas: 4200, constelacao: 4200, pulso: 2600, cifrao: 6500, fogos: 4200, niver: 4200 };
+const AB_FX_DUR = { estrela: 1500, cometa: 3600, aurora: 3200, moedas: 4200, constelacao: 4200, pulso: 2600, fogos: 4200, niver: 4200 };
 function abFxSorteio() {
   const A = AB; if (A.calmo) return null; const hoje = new Date(); const md = hoje.getMonth() * 100 + hoje.getDate();
   let nome = null; let ult = null; try { nome = localStorage.getItem('fp:abFx'); ult = localStorage.getItem('fp:abFxUlt'); } catch (e) { /* ignora */ } // fp:abFx força um efeito (para conferir)
@@ -311,12 +304,12 @@ function abFxSorteio() {
   // fim de ano (24/12 a 6/1) e aniversário de uso têm o seu, alternando com os outros para não repetir
   if (!nome) { const esp = md >= 1124 || md <= 6 ? 'fogos' : niver ? 'niver' : null; if (esp && esp !== ult) nome = esp; }
   // sempre um efeito, nunca o mesmo da abertura anterior
-  if (!nome) { const pool = ['estrela', 'cometa', 'aurora', 'moedas', 'constelacao', 'cifrao'].concat(m > 0 && P[m] > P[m - 1] ? ['pulso'] : []).filter((x) => x !== ult); // patrimônio subiu no mês: o anel bate
+  if (!nome) { const pool = ['estrela', 'cometa', 'aurora', 'moedas', 'constelacao'].concat(m > 0 && P[m] > P[m - 1] ? ['pulso'] : []).filter((x) => x !== ult); // patrimônio subiu no mês: o anel bate
     nome = pool[Math.floor(Math.random() * pool.length)]; }
   if (!AB_FX_DUR[nome]) return null; try { localStorage.setItem('fp:abFxUlt', nome); } catch (e) { /* ignora */ }
   const r = Math.random; return { nome, ini: 7000, dur: AB_FX_DUR[nome], a: r(), b: r(), c: r(), p: Array.from({ length: 26 }, () => [r(), r(), r(), r()]) };
 }
-function abFxFim() { const A = AB; if (A && A.fx) { if (A.fx.h) A.fx.h.remove(); A.fx = null; } }
+function abFxFim() { if (AB) AB.fx = null; }
 // "$" em estrelas (caixa de -0,5 a 0,5): o S e as duas pontas da barra
 const AB_FX_S = [[0.32, -0.38], [0.05, -0.46], [-0.25, -0.38], [-0.32, -0.18], [-0.12, -0.02], [0.14, 0.06], [0.32, 0.2], [0.25, 0.4], [-0.05, 0.47], [-0.33, 0.38]];
 function abFx(ctx, camada) {
@@ -365,17 +358,6 @@ function abFx(ctx, camada) {
       ctx.strokeStyle = abRgba(az2, 0.75 * al); ctx.lineWidth = 0.8 + 2.4 * (1 - u); ctx.beginPath(); ctx.arc(cx, cy, R * (1.01 + 0.42 * u), 0, 7); ctx.stroke();
       ctx.strokeStyle = abRgba(az, 0.22 * al); ctx.lineWidth = 10 * (1 - u) + 2; ctx.stroke(); });
   ctx.restore();
-  if (!fundo && n === 'cifrao') { // o Cifrão dá uma volta em órbita do globo e acena quando passa na frente (some atrás do globo)
-    if (!F.h) { const h = document.createElement('div'); h.className = 'ab-fx-cif'; h.setAttribute('aria-hidden', 'true'); const c = document.createElement('span'); c.className = 'cifrao'; c.setAttribute('data-sem-giro', '');
-      Object.assign(h.style, { position: 'absolute', left: '0', top: '0', width: '44px', height: '44px', pointerEvents: 'none', willChange: 'transform, opacity', filter: `drop-shadow(0 0 10px ${abRgba(A.T.acc, 0.6)})` });
-      if (A.T.escuro || A.T.noite) { h.style.setProperty('--cif-body', '#FFFFFF'); h.style.setProperty('--cif-eyes', '#06122A'); } // fundo escuro: o Cifrão branco de sempre (hex de 6 dígitos: o mascote só lê assim)
-      Object.assign(c.style, { display: 'block', width: '100%', height: '100%' });
-      h.appendChild(c); A.el.insertBefore(h, A.cv.nextSibling); F.h = h; }
-    const k = A.kc * A.kc * (3 - 2 * A.kc); const oy = cy + R * (0.25 - 0.87 * k), rx = R * (1.15 - 0.05 * k), ry = R * (0.42 - 0.2 * k); const a = Math.PI - q * Math.PI * 2; const sn = Math.sin(a);
-    const x = A.ox + (cx + rx * Math.cos(a)) * A.z, y = A.oy + (oy + ry * sn) * A.z; F.h.style.transform = `translate(${x - 22}px, ${y - 22}px) scale(${0.8 + 0.25 * sn})`;
-    F.h.style.opacity = Math.max(0, Math.min(1, (sn + 0.2) / 0.4)) * Math.min(1, q * 8, (1 - q) * 8);
-    const cif = F.h.firstChild.cifrao; if (cif && window.Cifrao) { if (q > 0.2 && !F.oi) { F.oi = 1; Cifrao.expressao(F.h.firstChild, 'animado'); } if (q > 0.3 && !F.pi) { F.pi = 1; Cifrao.expressao(F.h.firstChild, 'piscadela'); } }
-  }
 }
 
 /* ---------- geometria ---------- */
@@ -388,8 +370,7 @@ const abRot = (v, ax, ay) => { let [x, y, z] = v; const c1 = Math.cos(ax), s1 = 
 function abBalde(estilo) { let b = AB.baldes.get(estilo); if (!b) { b = []; AB.baldes.set(estilo, b); } return b; }
 function abDespejar(ctx) { AB.baldes.forEach((b, estilo) => { if (!b.length) return; ctx.fillStyle = estilo; for (let j = 0; j < b.length; j += 3) ctx.fillRect(b[j], b[j + 1], b[j + 2], b[j + 2]); b.length = 0; }); }
 function abQuadro(agora) {
-  if (AB.kc !== AB.kcA) { AB.kc += (AB.kcA - AB.kc) * 0.07; if (Math.abs(AB.kcA - AB.kc) < 0.002) AB.kc = AB.kcA; abGeo(); }
-  if (AB.ent < 1 && AB.tEnt) { AB.ent = Math.min(1, (agora - AB.tEnt) / 1500); abGeo(); }
+  if (AB.kc !== AB.kcA) { AB.kc += (AB.kcA - AB.kc) * (1 - Math.pow(0.93, Math.max(0, Math.min(6, (agora - AB.ult) / 16.7)))); /* pelo tempo, não por quadro: ele cai no globo na mesma hora em qualquer aparelho */ if (Math.abs(AB.kcA - AB.kc) < 0.002) AB.kc = AB.kcA; abGeo(); }
   const A = AB; const ctx = A.ctx; const T = A.T; const W = A.W, H = A.H, cx = A.cx, cy = A.cy, R = A.R;
   if (!(W > 0 && H > 0 && A.cv.width > 0)) return; // tela ainda sem tamanho (aba oculta): nada a desenhar
   A.agora = agora;
@@ -575,7 +556,7 @@ function abLosango(a, frente) { const A = AB; const ctx = A.ctx; const T = A.T; 
   ctx.restore();
   if (frente) A.alvos.push({ id: 'a' + a.a.mes, x: a.p[0], y: a.p[1], r: Math.max(13, h * 1.7), tipo: 'aporte', d: a.a }); }
 // "i" sobrevoando o globo
-function abInfo(t, lente) { const A = AB; const ctx = A.ctx; const T = A.T; const ang = -2.25 + t * 0.18; const raio = A.R * 1.22;
+function abInfo(t, lente) { const A = AB; const ctx = A.ctx; const T = A.T; const ang = A.cena ? -2.45 + 0.3 * Math.sin(t * 0.25) : -2.25 + t * 0.18; /* com o Cifrão em pé no alto, o "i" fica ao lado dele */ const raio = A.R * 1.22;
   const x0 = A.cx + Math.cos(ang) * raio, y0 = A.cy + Math.sin(ang) * raio; const [x, y] = abFixo('i', x0, y0, 0); const dx = x - x0, dy = y - y0; // a cauda acompanha o "i" quando ele está preso
   ctx.globalAlpha = lente ? lente(x, y) : 1;
   for (let k = 1; k <= 14; k++) { const a = ang - k * 0.035; ctx.fillStyle = abRgba(T.acc, 0.5 - k * 0.033); ctx.beginPath(); ctx.arc(A.cx + Math.cos(a) * raio + dx, A.cy + Math.sin(a) * raio + dy, 2.4 - k * 0.12, 0, 7); ctx.fill(); }
