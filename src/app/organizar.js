@@ -86,7 +86,7 @@
     if (e.button > 0 || arr) return; engoleClique = false; const s = e.target.closest('.bas-sec[data-sec]'); if (!s || !ABAS()[aba()] || e.target.closest('.bas-ed-x, .bas-ed-t')) return;
     if (!lista() || !lista().contains(s) || basPilha().length) return;
     const dentro = editando(); const x0 = e.clientX; const y0 = e.clientY;
-    toque = { s, x0, y0, t: setTimeout(() => { if (!toque) return; if (!dentro) entra(); comeca(toque.s, toque.x0, toque.y0); }, dentro ? ESPERA_DENTRO : ESPERA_FORA) };
+    toque = { s, x0, y0, t: setTimeout(() => { if (!toque) return; if (!dentro && tntTrava('tela')) { toque = null; engoleClique = true; setTimeout(() => { engoleClique = false; }, 700); return; } if (!dentro) entra(); comeca(toque.s, toque.x0, toque.y0); }, dentro ? ESPERA_DENTRO : ESPERA_FORA) };
   }, true);
   document.addEventListener('pointermove', (e) => {
     if (arr) { arr.px = e.clientX; arr.py = e.clientY; move(); return; }

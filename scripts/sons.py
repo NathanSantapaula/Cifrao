@@ -128,3 +128,8 @@ for i, (a, b, n) in enumerate([(150, 330, 63), (170, 300, 67), (140, 360, 70)], 
     m = Mesa(1.); m.poe(bolha(a, b, .16), 0, .8, .12).poe(bolha(b, a * 1.15, .2), .13, .5, .15).poe(vidro(n, .8, .25), .015, .6, .45).poe(vidro(n + 12, .5, .3), .05, .22, .5); grava(f'mi-bolha_{i}', m, -23.5, .3)
 m = Mesa(1.6); [m.poe(vidro(87 + (k % 2) * 2, .28, 1.), .02 + .62 * (k / 7) ** .8, .22 + .06 * (k % 2), .3, .35 * (-1) ** k) for k in range(8)]; m.poe(ar(.7, 500, 3000, .3), 0, .4, .15).poe(vidro(MI, .7, .7), .84, .6, .4).poe(massa(190, 130, .12), .84, .4, .05); grava('mi-moeda', m, -25, .5)
 m = Mesa(.6); m.poe(massa(165, 118, .13), 0, .9, .06).poe(massa(150, 104, .16), .12, .9, .06).poe(vidro(63, .25, .2, .4), 0, .25, .2).poe(vidro(62, .3, .2, .4), .12, .25, .2); grava('mi-erro', m, -23.5, .2)
+# nível Completo dos sons (Perfil › Avisos e sons): a aba tocada, a volta e o algarismo que gira. Muito baixos, porque tocam o tempo todo
+m = Mesa(.36); m.poe(massa(hz(MI - 24), hz(MI - 25), .08), 0, .55, .04).poe(feltro(MI - 12, .24), .004, .7, .14).poe(vidro(MI, .18, .25), .012, .14, .25); grava('mi-aba', m, -28.5, .12)
+m = Mesa(.36); m.poe(feltro(MI - 12, .13), 0, .45, .1, .1).poe(feltro(SI - 12, .24), .055, .65, .14, -.1).poe(massa(hz(SI - 24), hz(SI - 26), .08), .055, .4, .04); grava('mi-volta', m, -29.5, .12)
+for i, (g, n) in enumerate([(420, 82), (380, 84), (460, 87)], 1):  # o tambor do contador: um dente por algarismo
+    m = Mesa(.11); m.poe(clique(.0016, 2200, 6500), 0, .5, .03).poe(massa(g, g * .72, .028), 0, .6, .02).poe(vidro(n - 12, .07, .3), 0, .2, .05); grava(f'mi-num_{i}', m, -32, .04)

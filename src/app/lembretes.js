@@ -146,7 +146,7 @@ function basTelaAvisosSons() {
     ${pfG('Seus lembretes', lbLinhas())}
     ${pfG('O que eu aviso', Object.keys(AV_GRUPOS_L).map(avLinha))}
     <p class="pp-nota">Você liga e desliga quando quiser. Nenhum destes avisos é propaganda.</p>
-    ${pfG('Toque e som', [pfLi('', PF_IC.sons, 'Sons', 'Ao salvar, investir e conquistar', basCfSw('bas-sons', S.profile.prefs.sons !== false, 'Sons')), pfLi('', PF_IC.celular, 'Vibração', 'Um toque leve a cada ação', basCfSw('bas-cf-sw', avCf().vibrar, 'Vibração', ' data-k="vibrar"'))])}`);
+    ${pfG('Toque e som', [pfLi('data-act="bas-sons"', PF_IC.sons, 'Sons', SNS_NIVEIS[snsAgora()][0]), pfLi('', PF_IC.celular, 'Vibração', 'Um toque leve a cada ação', basCfSw('bas-cf-sw', avCf().vibrar, 'Vibração', ' data-k="vibrar"'))])}`);
 }
 BAS_TELAS['config-not'] = basTelaAvisosSons;
 // ligou, desligou ou trocou a hora: muda só o exemplo e a linha, sem redesenhar a tela (a lista fica onde o dedo está)

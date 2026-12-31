@@ -545,6 +545,7 @@
     investimentos: 'investidor', proventos: 'investidor', patrimonio: 'investidor', carteira: 'investidor', ingestao_invest: 'investidor', importar: 'investidor', open_finance: 'investidor',
     carteira_recomendada: 'completo', relatorios: 'completo', ia_pdf: 'completo', visao_consultor: 'completo', familia: 'completo',
     aporte_simples: 'organizacao', // registrar aporte no App
+    personalizar: 'investidor', // mudar o Cifrão, as cores, a barra, o ícone, os cartões e a ordem das telas (tinta.js)
   };
   const ABA_RECURSO = { geral: 'fluxo', rendas: 'fluxo', despesas: 'fluxo', inv: 'investimentos', pro: 'proventos', cart: 'carteira', relatorio: 'relatorios' };
   const planoNorm = (p) => (PLANOS[p] ? p : 'gratis');

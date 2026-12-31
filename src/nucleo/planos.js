@@ -123,7 +123,7 @@ function testeEstado() { if (!testeEstado.v) { try { testeEstado.v = JSON.parse(
 function testeGravar() { try { sessionStorage.setItem(TESTE_K, JSON.stringify(testeEstado())); } catch (e) { /* ignora */ } }
 const TESTE_NOMES = { fluxo: 'Entradas, gastos e Hoje', orcamento: 'Orçamento e limites', ingestao: 'Importar extrato (CSV/OFX)', backup: 'Baixar meus dados', investimentos: 'Aportes e investimentos', proventos: 'Proventos',
   patrimonio: 'Patrimônio e globo', carteira: 'Carteira (onde investir)', ingestao_invest: 'Importar aportes e proventos', importar: 'Importar planilha .xlsx', open_finance: 'Contas conectadas (Open Finance)',
-  carteira_recomendada: 'Carteira recomendada do assessor', relatorios: 'Relatório', ia_pdf: 'Ler PDF com IA', visao_consultor: 'Assessor vê o planejamento', aporte_simples: 'Registrar aporte no App' };
+  carteira_recomendada: 'Carteira recomendada do assessor', relatorios: 'Relatório', ia_pdf: 'Ler PDF com IA', visao_consultor: 'Assessor vê o planejamento', aporte_simples: 'Registrar aporte no App', personalizar: 'Personalizar o app e o Cifrão' };
 function testeBtn() {
   let b = document.getElementById('teste-btn');
   if (!testePermitido() || S.screen !== 'app') { if (b) b.remove(); document.getElementById('teste-pn')?.remove(); return; }

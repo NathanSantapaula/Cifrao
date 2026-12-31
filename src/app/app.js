@@ -262,6 +262,7 @@ const basSumiu = () => basDet('Não encontrado', basCard(basVazio('Este item nã
 document.body.insertAdjacentHTML('beforeend', '<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="bas-tinta" color-interpolation-filters="sRGB"><feFlood/><feComposite in2="SourceAlpha" operator="in"/></filter></svg>');
 /* ---------- navegação: pilha de telas ligada ao histórico do navegador ---------- */
 function basAbrir(t, o) {
+  if (tntTrava(TNT_TELAS[t])) return; // personalizar é do Investidor para cima (tinta.js)
   if (semPlano() && !ofrLivre(t) && t !== 'ia') return tstBloqueio(); // sem plano: o convite no lugar da tela (teste.js)
   if (t === 'periodo') { basPeriodoPop(); return; }
   if (t === 'gasto-ver' && o && o.id) { basGastoPop(o.id, o.op === 'conta', o.modo); return; }
@@ -865,7 +866,7 @@ const BAS_GUIAS = [
     { ir: basGuiaIr('inicio', 'sequencia'), s: '.sqc-cam', t: 'O caminho', d: 'Meses seguidos em que você investiu qualquer valor. Cada bolinha é um mês, até a próxima medalha.' },
     { s: '.sqc-mds', t: 'Medalhas', d: 'Uma a cada marco. Toque numa conquistada para ver de perto, girar e virar.' },
     { s: '.sqc-ceu', t: 'Seu céu', d: 'Cada mês com aporte acende uma estrela de uma constelação real. Toque numa para ver o mês.' }] },
-  { id: 'organizar', t: 'Como organizo a tela inicial?', k: ['organizar', 'widget', 'ordem', 'tirar bloco', 'personalizar', 'mudar o inicio', 'adicionar bloco'], passos: [
+  { id: 'organizar', pers: 'tela', t: 'Como organizo a tela inicial?', k: ['organizar', 'widget', 'ordem', 'tirar bloco', 'personalizar', 'mudar o inicio', 'adicionar bloco'], passos: [
     { ir: basGuiaIr('inicio'), s: '.bas-addw', t: 'Widgets do Início', d: 'Segure um widget até ele balançar: arraste para mudar a ordem, toque no − para tirar e no tamanho para trocar. Adicionar widgets, no fim da tela, mostra todos.' }] },
   { id: 'cor', t: 'Como mudo a cor ou o tema?', k: ['cor', 'tema', 'modo escuro', 'modo claro', 'aparencia', 'chapeu', 'olhos', 'mascote'], passos: [
     { ir: basGuiaIr('perfil', 'pf-perso'), s: '.pp-pz:has([data-t="config-ap"])', t: 'Aparência', d: 'Em Personalização, no Perfil.' },
@@ -881,7 +882,7 @@ const BAS_GUIAS = [
   { id: 'carteira', t: 'Como vejo a carteira e os proventos?', k: ['carteira', 'provento', 'dividendo', 'alvo', 'divisao', 'rebalance'], pago: true, passos: [
     { ir: basGuiaIr('investir'), s: '.bas-circ[data-t="proventos"]', t: 'Proventos', d: 'Os dividendos e juros recebidos, mês a mês.' },
     { s: '.bas-circ[data-t="carteira"]', t: 'Minha carteira', d: 'Como os investimentos estão divididos e onde aportar para chegar nos seus alvos.' }] },
-  { id: 'cartao', t: 'Como personalizo o cartão do banco?', k: ['cartao', 'modelo do cartao', 'personalizar cartao', 'cor do cartao'], passos: [
+  { id: 'cartao', pers: 'cartao', t: 'Como personalizo o cartão do banco?', k: ['cartao', 'modelo do cartao', 'personalizar cartao', 'cor do cartao'], passos: [
     { ir: basGuiaIr('gastos'), s: '.bas-cc-c', t: 'Seus cartões', d: 'Toque num cartão para ver os gastos dele. Lá, a engrenagem ao lado do olho escolhe o modelo e a cor.' }] },
   { id: 'dados', t: 'Como baixo ou apago os meus dados?', k: ['baixar', 'backup', 'excluir', 'apagar', 'meus dados', 'lgpd', 'privacidade', 'cancelar conta'], passos: [
     { ir: basGuiaIr('perfil', 'pf-backup'), s: '.pp [data-act="backup"]', t: 'Baixar meus dados', d: 'Uma cópia de tudo, num arquivo. Fica em Perfil › Backup.' },
@@ -903,7 +904,7 @@ function basGuiaAchar(q) {
   return melhor;
 }
 function basGuiaIniciar(id) {
-  const g = basGuias().find((x) => x.id === id); if (!g || typeof tourIniciar !== 'function') return; basSom('toque');
+  const g = basGuias().find((x) => x.id === id); if (!g || typeof tourIniciar !== 'function' || tntTrava(g.pers)) return; basSom('toque');
   tourIniciar(g.passos.map((p) => Object.assign({}, p)), 'Entendi');
 }
 // tela do assistente no jeito dos apps de IA: escura, com o brilho azul no alto, o selo do assistente no centro,
@@ -4140,7 +4141,7 @@ function basAcao(act, ds, el) {
     case 'bas-ccn-ok': if (instDe(ds.id)) { instMinhaAlternar(ds.id, true); S.basCcNovo = null; basFechar(); basCartaoPronto(ds.id); } return true;
     case 'bas-gp-fechar': basGastoFechar(); return true;
     case 'bas-cc-excluir': basCartaoExcluir(ds.id); return true;
-    case 'bas-icone': basIconePop(); return true;
+    case 'bas-icone': if (!tntTrava('icone')) basIconePop(); return true;
     case 'bas-icone-sel': S.basIconeSel = el.dataset.v || ''; basSom('toque'); document.querySelectorAll('.bas-ico-c').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.basIconeSel))); return true;
     case 'bas-icone-ok': basIconeSalvar(); return true;
     case 'bas-gfoto-tira': { const g = { ...(S.profile.gastoFotos || {}) }; delete g[ds.k]; S.profile.gastoFotos = g; touch('profile'); basSom('toque'); basGfTroca(el.closest('.bas-gp-ic'), '', ds.k); render(); return true; }
@@ -4209,7 +4210,7 @@ function basAcao(act, ds, el) {
     case 'bas-excluir-ok': { const al = basExcluirAlvo; basExcluirAlvo = null; basPeriodoFechar(); if (al && al.isConnected) { al.dataset.ok = '1'; basExcluir(al); } return true; }
     case 'nativo-protecao': nativoProtecao(); return true;
     case 'nativo-nota': basLimpar(); setTimeout(nativoNota, 350); return true;
-    case 'bas-sons': S.profile.prefs.sons = S.profile.prefs.sons === false; touch('profile'); if (S.profile.prefs.sons) basSom('ok'); render(); return true;
+    case 'bas-sons': sonsFolha(); return true;
     case 'bas-importar': basIngAbrir(); return true;
     case 'bas-ig-t': case 'bas-ig-todos': case 'bas-ig-ok': case 'bas-ig-avancado': basIgAcao(act, ds); return true;
     case 'bas-avisos-lidos': notifMarcar('lidas', notifLista().filter((n) => !n.lida).map((n) => n.id)); render(); return true;

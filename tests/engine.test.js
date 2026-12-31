@@ -98,6 +98,7 @@ ok(Math.abs(CL.despesas[2] - 530.5) < 1e-9 && CL.lancQtd[2] === 2 && Math.abs(E.
 planoL.despesas[0].baixas = { '2027-2': true }; CL = E.compute(planoL, {});
 ok(Math.abs(CL.despesas[2] - 130.5) < 1e-9 && CL.despesas[3] === 400, 'baixa tira o previsto só do mês realizado');
 ok(Math.abs(CL.despCat.variavel[2] - 130.5) < 1e-9, 'gasto por categoria soma os lançamentos');
+ok(!E.planoPermite('gratis', 'personalizar') && !E.planoPermite('organizacao', 'personalizar') && E.planoPermite('investidor', 'personalizar') && E.planoPermite('completo', 'personalizar'), 'personalizar o app e o Cifrão começa no Investidor');
 ok(E.planoPermite('organizacao', 'orcamento') && !E.planoPermite('organizacao', 'carteira') && !E.planoPermite('gratis', 'orcamento') && E.planoPermite('gratis', 'backup') && E.planoPermite('investidor', 'carteira') && !E.planoPermite('investidor', 'relatorios') && E.planoPermite('completo', 'ia_pdf') && !E.planoPermite('qualquer', 'fluxo') && !E.planoPermite('qualquer', 'investimentos'), 'matriz de planos: sem plano só o backup; organização, investidor e assessoria');
 { const gi = E.gastosPorInst([{ valor: 100, inst: 'nubank' }, { valor: 50.5, inst: 'itau' }, { valor: 20, inst: 'nubank' }, { valor: -30, inst: 'nubank' }, { valor: 10 }]);
   ok(gi.length === 3 && gi[0].k === 'nubank' && gi[0].v === 120 && gi[1].k === 'itau' && gi[2].k === '' && gi[2].v === 10, 'gastos por instituição: soma só valores positivos, maior primeiro'); }

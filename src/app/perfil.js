@@ -503,7 +503,7 @@ function pfAcao(a, el) {
     case 'pf-fb-enviar': pfFbEnviar(); return true;
     case 'pf-ex': { const o = S.pfEx; if (ds.k === 'tipos') { o.tipos = o.tipos.includes(ds.v) ? o.tipos.filter((x) => x !== ds.v) : o.tipos.concat(ds.v); } else o[ds.k] = ds.v; basSom('toque'); render(); return true; }
     case 'pf-ex-baixar': pfExBaixar(); return true;
-    case 'pf-pz-veste': { const o = S.profile.prefs.cif = cifOpcoes(), tira = o[ds.k] === ds.v; o[ds.k] = tira ? '' : ds.v; premVisto(ds.v); touch('profile'); cifAplicar(); basSom('cor'); el.setAttribute('aria-pressed', String(!tira));
+    case 'pf-pz-veste': { if (tntTrava('cif')) return true; const o = S.profile.prefs.cif = cifOpcoes(), tira = o[ds.k] === ds.v; o[ds.k] = tira ? '' : ds.v; premVisto(ds.v); touch('profile'); cifAplicar(); basSom('cor'); el.setAttribute('aria-pressed', String(!tira));
       const h = document.querySelector('.pz-cif > .cifrao'); if (h && h.cifrao) h.cifrao.tocar(tira ? 'sim' : ds.g); return true; }
     case 'pf-ex-abrir': S.pfEx = Object.assign({ per: 'ano', tipos: ['gasto', 'entrada'], cat: '' }, S.pfEx, { fmt: ds.v }); basAbrir('pf-exportar'); return true;
     case 'pf-bk-ler': pfBkLer(); return true;

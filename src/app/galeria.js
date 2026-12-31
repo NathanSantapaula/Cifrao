@@ -32,6 +32,7 @@ function galEncaixa(w, max) {
   L.forEach(([e, lq, aq, l, a]) => { const larga = e.closest('.larga'), k = Math.min(max || .86, (lq - (larga ? 28 : 16)) / l, larga ? 9 : (aq - 16) / a); e.style.transform = `translate(-50%, -50%) scale(${k.toFixed(3)})`; if (larga) e.parentElement.style.height = `${Math.round(a * k + 28)}px`; }); wdSonhoLigar(); // o largo ocupa a linha inteira e o quadro acompanha a altura dele
 }
 function basGaleria(abre) {
+  if (tntTrava('tela')) return;
   const prem = abre && galPrem(abre), aba = S.galAba = prem ? 'ganhos' : (abre ? (BAS_WG[abre] || ['voce'])[0] : 'voce');
   basFolha('Widgets', `<div class="gal-lista"><div class="gal-abas" role="tablist" aria-label="Assunto">${GAL_ABAS().map(([k, n]) => `<button type="button" role="tab" data-gal-aba="${k}" aria-selected="${k === aba}">${n}</button>`).join('')}</div><div class="gal-g">${galGrade(aba)}</div></div><div class="gal-d" hidden></div>`, 'gal');
   const w = document.querySelector('.bas-pp.gal'), g = w.querySelector('.gal-g'), d = w.querySelector('.gal-d'), l = w.querySelector('.gal-lista'), tit = w.querySelector('.bas-pp-h b'); galEncaixa(g);

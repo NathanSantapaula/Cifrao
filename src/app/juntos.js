@@ -78,7 +78,7 @@ function plnComo(s) {
 function basTelaPlanoPf() { const s = plnSit(); return pfDet('Plano', `${jntPend()}${plnAndares(s)}${plnComo(s)}`); }
 
 // [linha, recurso do engine]: quem tem o quê sai de E.RECURSOS, nunca escrito à mão. No computador = a mesma regra de basSaasLiberado
-const PLN_LINHAS = () => [['Gastos, limite e sonhos', 'orcamento'], ['Bancos entram sozinhos', 'open_finance'], ['Carteira e proventos', 'carteira'], ['No computador', null], [`O ${primeiroNome()} com você`, 'carteira_recomendada'], ['A família junta', 'familia']];
+const PLN_LINHAS = () => [['Gastos, limite e sonhos', 'orcamento'], ['Bancos entram sozinhos', 'open_finance'], ['Carteira e proventos', 'carteira'], ['O app do seu jeito', 'personalizar'], ['No computador', null], [`O ${primeiroNome()} com você`, 'carteira_recomendada'], ['A família junta', 'familia']];
 const plnTem = (id, r) => (r ? E.planoPermite(id, r) : PLANOS[id].rank >= PLANOS.investidor.rank);
 function basTelaPlanos() {
   const s = plnSit(), m = PLN_IDS.indexOf(s.id), b = jntDados(), nome = esc(nomePlano(s.id)), F = [bvCif('moeda', '#FFFFFF'), bvCif('cifrao', '#FFFFFF'), ofrRosto()], num = (id) => (naLoja() && lojaPacotes[id] ? esc(precoTxt(id).replace(/^R\$\s*/, '')) : precoPlano(id) > 0 ? precoPlano(id).toLocaleString('pt-BR', { minimumFractionDigits: 2 }) : 'a combinar');
