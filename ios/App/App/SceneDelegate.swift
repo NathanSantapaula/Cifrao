@@ -200,6 +200,15 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
             Task {
                 try? await Task.sleep(for: .seconds(4))
                 await CompraNaIlha.nova(valor: 18.9, loja: "Padaria Real", cartao: "Nubank")
+                if #available(iOS 18.0, *) { // e, depois, a conversa por voz com uma fala de mentira
+                    try? await Task.sleep(for: .seconds(6))
+                    await CompraNaIlha.encerrar()
+                    VozPonte.ouvir = { sai in
+                        for (i, t) in ["Posso", "Posso gastar R$ 200", "Posso gastar R$ 200 no jantar?"].enumerated() { DispatchQueue.main.asyncAfter(deadline: .now() + Double(i + 1)) { sai(["tipo": "texto", "texto": t]); if i == 2 { sai(["tipo": "fim"]) } } }
+                        return nil
+                    }
+                    await VozNaIlha.comeca()
+                }
             }
         }
         if ProcessInfo.processInfo.arguments.contains("-vitrineWidget") {
@@ -388,7 +397,9 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func compras(_ call: CAPPluginCall) {
         let itens = Compras.tirar()
         if #available(iOS 17.0, *), !itens.isEmpty { Task { await CompraNaIlha.encerrar() } }
-        call.resolve(["itens": itens])
+        var r: [String: Any] = ["itens": itens]
+        if call.getBool("pergunta") == true { r["pergunta"] = Compras.pergunta() ?? "" } // a pergunta falada fora do app, quando a pessoa toca na resposta
+        call.resolve(r)
     }
 
     @objc func travaPronta(_ call: CAPPluginCall) {
@@ -480,6 +491,20 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
 
 // MARK: - Fala para texto com o reconhecimento da Apple (o WebView do iPhone recusa o SpeechRecognition). Uma instância por fala, sempre na thread principal.
 // Conta ao app pelo evento "voz": inicio, som, texto (final ou não) e, por último, fim ou erro, com os nomes de erro do navegador. O som não é gravado.
+extension Fala {
+    private static var fora: Fala?
+    // ligada pelo AppDelegate: a fala que começa fora do app (VozNaIlha, em CifraoIlha.swift)
+    @MainActor static func ligaFora() {
+        VozPonte.ouvir = { sai in
+            guard estado()["estado"] as? String == "granted" else { return "not-allowed" }
+            let f = Fala(id: -1, sai: sai)
+            fora = f
+            return f.comeca("pt-BR")
+        }
+        VozPonte.parar = { fora?.para() }
+    }
+}
+
 final class Fala {
     let id: Int
     private let sai: ([String: Any]) -> Void

@@ -134,6 +134,7 @@ struct ConfirmarCompraIntent: LiveActivityIntent {
 
     func perform() async throws -> some IntentResult {
         Compras.confirmar(compra)
+        if #available(iOS 18.0, *) { await VozNaIlha.confirmada(compra) }
         await CompraNaIlha.confirmada(compra)
         return .result()
     }
@@ -435,5 +436,202 @@ struct CifraoHoje: Widget {
             .configurationDisplayName("Tanque do dia")
             .description("O limite do mês, um dia de cada vez: a água baixa a cada gasto e enche de novo à meia-noite.")
             .supportedFamilies([.systemSmall, .systemMedium])
+    }
+}
+
+// MARK: - Falar com o Cifrão sem abrir o app (iOS 18): pelo Botão de Ação, pela Central de Controle ou pelo Atalhos. Dentro do app vale o ditado de sempre
+// A Apple só deixa gravar fora do app com uma atividade ao vivo ligada o tempo todo: por isso a ilha abre antes do microfone.
+// Quem ouve é a classe Fala (SceneDelegate.swift), ligada aqui pelo AppDelegate; a extensão só desenha.
+
+enum VozPonte {
+    @MainActor static var ouvir: ((@escaping ([String: Any]) -> Void) -> String?)? // começa; devolve o erro, ou nil se já está ouvindo
+    @MainActor static var parar: (() -> Void)?
+}
+
+struct VozResposta: Codable, Hashable { var titulo: String; var sub: String; var nivel: Double?; var compra: String?; var confirmada = false; var abre = false }
+
+extension Compras {
+    // o que dá para responder aqui, sem internet: posso gastar?, quanto cabe hoje? e "gastei 30 no mercado". O resto segue para a conversa, no app
+    static func responde(_ fala: String) -> VozResposta {
+        let n = fala.folding(options: [.diacriticInsensitive, .caseInsensitive], locale: Locale(identifier: "pt_BR")).lowercased(), oc = ocultoAgora()
+        func tem(_ r: String) -> Bool { n.range(of: "\\b(\(r))\\b", options: .regularExpression) != nil }
+        var v: Double?
+        if let r = n.range(of: "\\d[\\d.]*(,\\d{1,2})?( mil\\b)?", options: .regularExpression) {
+            let t = String(n[r]); v = valor(t).map { t.hasSuffix("mil") ? $0 * 1000 : $0 }
+        }
+        if let v = v, v > 0, v < 1_000_000 {
+            if tem("gastei|paguei|comprei") {
+                let id = UUID().uuidString
+                var loja = "Gasto por voz"
+                if let r = fala.range(of: "\\s(no|na|em|com|de)\\s+(?!\\d)", options: [.regularExpression, .caseInsensitive]) { loja = String(fala[r.upperBound...]).trimmingCharacters(in: .whitespacesAndNewlines.union(.punctuationCharacters)) }
+                loja = loja.isEmpty ? "Gasto por voz" : loja.prefix(1).uppercased() + loja.dropFirst().prefix(59)
+                juntar(["id": id, "valor": v, "loja": loja, "cartao": "", "em": Date().timeIntervalSince1970 * 1000])
+                WidgetCenter.shared.reloadTimelines(ofKind: "CifraoHoje")
+                let h = hoje()
+                return VozResposta(titulo: "\(reaisCentavos(v)), \(loja)", sub: h == nil || oc ? "Confirme para anotar" : h!.cabe < 0 ? "Passou \(reais(-h!.cabe)) do dia" : "Ainda cabem \(reais(h!.cabe.rounded(.down))) hoje", nivel: h?.nivel, compra: id)
+            }
+            if tem("posso|podemos|consigo|cabe|da pra|da para"), let p = posso(v) { return VozResposta(titulo: p.titulo, sub: oc ? "Valores escondidos" : p.sub, nivel: hoje()?.nivel) }
+        }
+        if v == nil, tem("quanto"), tem("gastar|cabe|sobra|resta"), !tem("semana|ano|investir"), let h = hoje() {
+            return VozResposta(titulo: oc ? "R$ •••• para hoje" : h.cabe < 0 ? "Passou \(reais(-h.cabe)) do dia" : "\(reais(h.cabe.rounded(.down))) para hoje",
+                               sub: oc || h.amanha == nil ? "Dentro do limite do mês" : "Parando aqui, amanhã são \(reais(h.amanha!.rounded(.down)))", nivel: h.nivel)
+        }
+        UserDefaults(suiteName: cifraoGrupo)?.set(String(fala.prefix(300)), forKey: "pergunta")
+        return VozResposta(titulo: "Toque e eu respondo", sub: fala, nivel: nil, abre: true)
+    }
+    static func pergunta() -> String? { // a que ficou para a conversa (cifrao://abrir/perguntar)
+        let g = UserDefaults(suiteName: cifraoGrupo), p = g?.string(forKey: "pergunta")
+        g?.removeObject(forKey: "pergunta")
+        return p
+    }
+}
+
+@available(iOS 18.0, *)
+struct VozAtividade: ActivityAttributes {
+    struct ContentState: Codable, Hashable { var texto = ""; var onda = 0.0; var fala = false; var r: VozResposta? }
+}
+
+@available(iOS 18.0, *)
+struct OuvirIntent: AudioRecordingIntent, LiveActivityIntent {
+    static var title: LocalizedStringResource = "Falar com o Cifrão"
+    static var description = IntentDescription("Pergunte se pode gastar ou conte um gasto, sem abrir o app.")
+
+    @MainActor func perform() async throws -> some IntentResult {
+        if VozNaIlha.ouvindo { VozPonte.parar?(); return .result() } // o segundo toque encerra a fala
+        await VozNaIlha.comeca()
+        return .result()
+    }
+}
+
+@available(iOS 18.0, *)
+@MainActor
+enum VozNaIlha {
+    static var ouvindo = false
+
+    static func comeca() async {
+        for a in Activity<VozAtividade>.activities { await a.end(nil, dismissalPolicy: .immediate) }
+        guard let viva = try? Activity.request(attributes: VozAtividade(), content: .init(state: .init(), staleDate: nil), pushType: nil) else { return }
+        ouvindo = true
+        defer { ouvindo = false }
+        let (fila, sai) = AsyncStream<[String: String]>.makeStream()
+        var erro: String? = "sem-app"
+        if let ouvir = VozPonte.ouvir {
+            erro = ouvir { e in
+                let tipo = e["tipo"] as? String ?? ""
+                sai.yield(["tipo": tipo, "texto": e["texto"] as? String ?? ""])
+                if tipo == "fim" || tipo == "erro" { sai.finish() }
+            }
+        }
+        guard erro == nil else { // sem permissão ou com o microfone ocupado: o app resolve
+            await mostra(viva, VozResposta(titulo: "Não estou te ouvindo", sub: "Toque para abrir e liberar o microfone", nivel: nil, abre: true))
+            return
+        }
+        await viva.update(.init(state: .init(), staleDate: nil), alertConfiguration: .init(title: "Fala que eu escuto", body: "O Cifrão está ouvindo.", sound: .default)) // abre a ilha
+        var s = VozAtividade.ContentState(), ultima = Date.distantPast
+        for await e in fila {
+            if e["tipo"] == "texto" { s.texto = e["texto"] ?? "" } else if e["tipo"] != "som" { continue }
+            s.onda += 1.7; s.fala = true
+            if Date().timeIntervalSince(ultima) > 0.3 { ultima = Date(); await viva.update(.init(state: s, staleDate: nil)) }
+        }
+        await mostra(viva, s.texto.isEmpty ? VozResposta(titulo: "Não ouvi nada", sub: "Toque no botão e fale de novo", nivel: nil) : Compras.responde(s.texto), s.texto)
+    }
+
+    static func mostra(_ viva: Activity<VozAtividade>, _ r: VozResposta, _ texto: String = "") async {
+        await viva.update(.init(state: .init(texto: texto, r: r), staleDate: nil), alertConfiguration: .init(title: "\(r.titulo)", body: "\(r.sub)", sound: .default))
+        try? await Task.sleep(for: .seconds(r.compra == nil ? 7 : 12))
+        if viva.content.state.r?.confirmada != true { await viva.end(viva.content, dismissalPolicy: .immediate) }
+    }
+
+    static func confirmada(_ id: String) async {
+        for viva in Activity<VozAtividade>.activities where viva.content.state.r?.compra == id {
+            var s = viva.content.state
+            s.r?.confirmada = true
+            await viva.update(.init(state: s, staleDate: nil))
+            try? await Task.sleep(for: .seconds(2))
+            await viva.end(viva.content, dismissalPolicy: .immediate)
+        }
+    }
+}
+
+// a corda de luz dos gráficos do Cifrão, tocada pela voz
+private struct Corda: Shape {
+    var fase: Double
+    var forca: Double
+    var animatableData: AnimatablePair<Double, Double> {
+        get { .init(fase, forca) }
+        set { fase = newValue.first; forca = newValue.second }
+    }
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        for i in 0...60 {
+            let k = Double(i) / 60, y = r.midY + r.height * 0.42 * forca * sin(.pi * min(1, k * 1.15)) * (sin(k * 15 - fase * 2) * 0.62 + sin(k * 29 + fase * 3) * 0.38)
+            if i == 0 { p.move(to: CGPoint(x: r.minX, y: y)) } else { p.addLine(to: CGPoint(x: r.minX + r.width * k, y: y)) }
+        }
+        return p
+    }
+}
+
+// a composição do Início: o azul, a frase à esquerda e o Cifrão grande saindo de baixo. A corda fica abaixo do texto e nunca passa por ele
+@available(iOS 18.0, *)
+private struct VozVista: View {
+    let e: VozAtividade.ContentState
+    var body: some View {
+        ZStack(alignment: .bottomTrailing) {
+            LinearGradient(stops: [.init(color: .black, location: 0), .init(color: Marca.c3, location: 0.62), .init(color: Color(red: 0.16, green: 0.34, blue: 1), location: 1)], startPoint: .top, endPoint: .bottom)
+            if e.r == nil {
+                ZStack {
+                    Corda(fase: e.onda, forca: e.fala ? 1 : 0.12).stroke(Marca.c4, lineWidth: 8).blur(radius: 5)
+                    Corda(fase: e.onda, forca: e.fala ? 1 : 0.12).stroke(.white, style: .init(lineWidth: 2.6, lineCap: .round, lineJoin: .round))
+                }
+                .frame(height: 34).padding(.bottom, 12).accessibilityHidden(true)
+            } else if let n = e.r?.nivel { Mar(nivel: n, ceu: false, teto: 0.42) }
+            Image(e.r == nil ? "CifIlha" : "CifIlhaFeliz").resizable().scaledToFit().frame(width: 104, height: 104).offset(x: -10, y: 16).accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 3) {
+                if let r = e.r {
+                    Text(r.titulo).font(.system(size: 20, weight: .bold)).lineLimit(2).minimumScaleFactor(0.8)
+                    Text(r.sub).font(.system(size: 15, weight: .medium)).opacity(0.92).lineLimit(2)
+                    if let id = r.compra { Confirmar(id: id, pronta: r.confirmada).padding(.top, 4) }
+                } else {
+                    Text(e.texto.isEmpty ? "Fala que eu escuto" : e.texto).font(.system(size: 20, weight: .bold)).lineLimit(3).truncationMode(.head).minimumScaleFactor(0.85)
+                }
+                Spacer(minLength: 0)
+            }
+            .foregroundStyle(.white).shadow(color: .black.opacity(0.35), radius: 4)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+            .padding(.leading, 22).padding(.trailing, 118).padding(.top, 8)
+        }
+        .frame(height: 142).clipped()
+        .widgetURL(URL(string: e.r?.abre == true ? "cifrao://abrir/perguntar" : e.r?.compra != nil ? "cifrao://abrir/confirmar" : "cifrao://abrir/inicio"))
+    }
+}
+
+@available(iOS 18.0, *)
+struct VozNaIlhaWidget: Widget {
+    var body: some WidgetConfiguration {
+        ActivityConfiguration(for: VozAtividade.self) { c in
+            VozVista(e: c.state).activityBackgroundTint(.black).activitySystemActionForegroundColor(.white)
+        } dynamicIsland: { c in
+            DynamicIsland {
+                DynamicIslandExpandedRegion(.bottom) { VozVista(e: c.state) }
+            } compactLeading: {
+                Rosto(feliz: c.state.r != nil, lado: 25)
+            } compactTrailing: {
+                if c.state.r == nil { Corda(fase: c.state.onda, forca: c.state.fala ? 1 : 0.15).stroke(.white, style: .init(lineWidth: 2, lineCap: .round)).frame(width: 42, height: 18).accessibilityLabel("Ouvindo") }
+                else { Image(systemName: "checkmark").font(.system(size: 14, weight: .black)).foregroundStyle(.white) }
+            } minimal: { Rosto(feliz: c.state.r != nil, lado: 24) }
+            .contentMargins([.leading, .trailing, .bottom], 0, for: .expanded)
+            .keylineTint(Marca.c4)
+        }
+    }
+}
+
+@available(iOS 18.0, *)
+struct FalarControle: ControlWidget {
+    var body: some ControlWidgetConfiguration {
+        StaticControlConfiguration(kind: "br.com.cifrao.app.falar") {
+            ControlWidgetButton(action: OuvirIntent()) { Label("Falar com o Cifrão", systemImage: "waveform") }
+        }
+        .displayName("Falar com o Cifrão")
+        .description("Pergunte se pode gastar ou conte um gasto, sem abrir o app.")
     }
 }

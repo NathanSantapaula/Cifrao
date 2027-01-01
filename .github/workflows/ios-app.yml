@@ -50,6 +50,7 @@ jobs:
           xcrun simctl launch "$SIM" br.com.cifrao.app -compraTeste; sleep 3
           xcrun simctl launch "$SIM" com.apple.Preferences; sleep 2
           for i in 1 2 3 4; do xcrun simctl io "$SIM" screenshot prints/5-compra-$i.png; done
+          sleep 5; for i in 1 2 3 4 5 6; do xcrun simctl io "$SIM" screenshot prints/6-voz-$i.png; sleep 1; done
       - uses: actions/upload-artifact@v4
         with:
           name: prints

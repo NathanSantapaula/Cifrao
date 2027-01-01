@@ -48,9 +48,10 @@ function nativoWidget() {
 }
 
 // compras que a automação Transação registrou com o app fechado (ação "Registrar compra", CifraoIlha.swift): vão para A confirmar; as confirmadas na Ilha Dinâmica entram direto
-async function nativoCompras() {
+async function nativoCompras(perg) { // perg: a pessoa tocou na resposta da ilha, e a pergunta falada fora do app segue para a conversa
   const P = nativoIos(); if (!P || !S.ilhaCompra || !S.profile || !S.plan) return;
-  try { ((await P.compras()).itens || []).forEach((it) => { const c = capRegistrar({ valor: (+it.valor || 0).toFixed(2).replace('.', ','), loja: it.loja, cartao: it.cartao, data: it.em ? capData(it.em) : '', origem: 'atalho', confirmar: it.confirmar }); if (c && it.confirmar) capConfirmar(c.id); });
+  try { const fila = await P.compras({ pergunta: !!perg }); (fila.itens || []).forEach((it) => { const c = capRegistrar({ valor: (+it.valor || 0).toFixed(2).replace('.', ','), loja: it.loja, cartao: it.cartao, data: it.em ? capData(it.em) : '', origem: 'atalho', confirmar: it.confirmar }); if (c && it.confirmar) capConfirmar(c.id); });
+    if (fila.pergunta) { S.basIaAba = 'conversa'; S.iaComecou = true; if (!document.querySelector('.bas-iax-log')) basAbrir('ia'); setTimeout(iaEnviar, 500, fila.pergunta); }
   } catch (e) { /* plugin ausente numa versão antiga do app */ }
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) nativoCompras(); });
@@ -128,6 +129,7 @@ function nativoAbrir(acao, valor) {
       if (acao === 'gasto' || acao === 'entrada') basAbrir(acao, valor > 0 ? { valor } : undefined);
       else if (acao === 'nota') nativoNota();
       else if (acao === 'confirmar') basAbrir('anotar'); // toque no aviso "Gasto para anotar"
+      else if (acao === 'perguntar') nativoCompras(true);
       else if (acao === 'sonho') basAbrir('sonhos');
       else if (acao === 'sequencia') basAbrir('sequencia');
       else if (acao === 'contas') { const b = document.querySelector('#tabbar [data-act="bas-aba"][data-v="gastos"]'); if (b) b.click(); }

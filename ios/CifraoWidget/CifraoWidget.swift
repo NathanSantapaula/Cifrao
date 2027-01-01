@@ -88,6 +88,8 @@ struct CifraoWidgetBundle: WidgetBundle {
         }
         if #available(iOSApplicationExtension 18.0, *) {
             NovoGastoControle()
+            FalarControle()
+            VozNaIlhaWidget()
         }
     }
 }

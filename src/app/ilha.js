@@ -65,19 +65,3 @@ function ilhaPosso(valor) {
     entrou: (el) => { const c = el.querySelector('.cifrao'); setTimeout(() => { if (window.Cifrao && c.isConnected) Cifrao.expressao(c, nao ? 'nao' : 'sim'); }, 700); } });
   return P;
 }
-
-/* Ele ouvindo: a composição do Início dentro da ilha. O que a pessoa fala aparece à esquerda, palavra por palavra, e a voz toca a corda de luz atrás dele.
-   para() é o toque na cena. Devolve { voz(0 a 1), diz(texto), fecha() }, ou null sem ilha (aí a onda fica só no campo). Usada no ditado (digitacao.js). */
-function ilhaOuve(para) {
-  if (!ilhaTem()) return null; let alvo = .1, v = .1, sai = null, tx = null, c = null, foi = false;
-  const corda = (cv) => { const g = cv.getContext('2d'), D = Math.min(2, devicePixelRatio || 1), w = cv.clientWidth, h = cv.clientHeight, cor = `rgb(${noiCorDe(cv.parentNode, '--bas-tom-1').map((x) => Math.round(x * 255)).join()})`, calmo = chegaCalmo(); cv.width = w * D; cv.height = h * D; let T = 0, t0 = performance.now();
-    const Y = (x) => h * .5 + Math.sin(Math.PI * Math.min(1, x / w * 1.1)) ** .7 * v * h * .34 * (Math.sin(x * .045 - T * 7) * .6 + Math.sin(x * .093 + T * 9.5) * .28 + Math.sin(x * .021 - T * 4) * .3);
-    const q = (t) => { if (!cv.isConnected) return; const dt = Math.min(.04, (t - t0) / 1000); t0 = t; T += dt; v += (alvo - v) * Math.min(1, dt * 9); if (calmo) v = .06; g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, h);
-      g.fillStyle = '#fff'; for (let x = 6; x < w; x += 9) { const y = Y(x); for (let j = Math.ceil((y + 5) / 8) * 8; j < h; j += 8) { g.globalAlpha = .34 * Math.exp(-(j - y) / 17); g.fillRect(x, j, 1.6, 1.6); } } // a malha acesa por ela, como no gráfico do patrimônio
-      g.beginPath(); for (let x = -4; x <= w + 4; x += 3) g.lineTo(x, Y(x)); g.lineCap = g.lineJoin = 'round'; [[15, cor, .22], [7, cor, .5], [2.8, '#fff', 1]].forEach(([l, s, a]) => { g.lineWidth = l; g.strokeStyle = s; g.globalAlpha = a; g.stroke(); }); requestAnimationFrame(q); }; requestAnimationFrame(q); };
-  const ouve = () => { if (foi || !c || !c.isConnected) return; if (c.cifrao) c.cifrao.tocar('escuta'); setTimeout(ouve, 2500); };
-  const diz = (t) => { if (!tx || !t) return; const P = t.trim().split(/\s+/), S0 = tx.querySelectorAll('span'); if (!S0.length) tx.textContent = ''; P.forEach((p, i) => { if (S0[i]) { if (S0[i].textContent !== p) S0[i].textContent = p; } else { const s = document.createElement('span'); s.textContent = p; tx.append(s, ' '); } }); for (let i = P.length; i < S0.length; i++) S0[i].remove(); };
-  ilhaPalco({ classe: 'ilp-ou', alt: 138, dur: 9e4, som: 'ia-ouve', ir: para, html: `<i class="ilp-ceu"></i><canvas aria-hidden="true"></canvas><span class="ilp-cif"><span class="cifrao" data-sem-mimo data-sem-aviso></span></span><span class="ilp-tx"><b>Fala que eu escuto</b></span>`,
-    entrou: (el, s) => { sai = s; if (foi) return s(); tx = el.querySelector('b'); c = el.querySelector('.cifrao'); corda(el.querySelector('canvas')); setTimeout(ouve, 650); } });
-  return { voz(n) { alvo = Math.max(.08, Math.min(1, n)); }, diz, fecha() { if (foi) return; foi = true; alvo = .05; if (c && c.cifrao && tx && tx.querySelector('span')) c.cifrao.tocar('sim'); setTimeout(() => sai && sai(), tx && tx.querySelector('span') ? 700 : 60); } };
-}
