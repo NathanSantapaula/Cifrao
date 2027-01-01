@@ -1,20 +1,21 @@
-/* A tela de tinta (tinta.js, .tnt) e os sons do app (ajuste-sons.js, .sns) */
+/* O convite de personalizar (tinta.js, .tnt) e os sons do app (ajuste-sons.js, .sns) */
 .tnt { --t1: #3b6cff; --t2: #1428f5; }
 html:root:root body .tnt > .bas-gp-f { height: auto; max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px)); padding: 0 0 calc(18px + env(safe-area-inset-bottom, 0px)); overflow: hidden auto; scrollbar-width: none; border-radius: 38px 38px 0 0; background: #1B1B20 !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 html:root:root[data-theme="light"] body .tnt > .bas-gp-f { background: #fff !important; }
 .tnt .bas-gp-alca { position: absolute; left: 50%; top: 9px; z-index: 4; margin: 0 0 0 -20px; pointer-events: none; }
-.tnt-c { position: relative; aspect-ratio: 390 / 304; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.tnt-c canvas { position: absolute; left: 0; top: 0; width: 100%; aspect-ratio: 390 / 330; pointer-events: none; } /* passa um pouco da cena, para o cabo do rolo não ser cortado */
+.tnt-c { position: relative; height: 262px; touch-action: pan-y; cursor: grab; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; } .tnt-c:active { cursor: grabbing; }
+.tnt-c > .cifrao { --cif-size: 224px; position: absolute; left: 50%; top: 24px; width: 224px; height: 224px; margin-left: -112px; pointer-events: none; } .tnt-c > .cifrao.fora { opacity: 0; }
+.tnt-s { position: absolute; left: 50%; bottom: 6px; width: 132px; height: 18px; margin-left: -66px; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in srgb, var(--t1) 34%, rgba(10, 8, 50, .5)), transparent); opacity: .5; transform: scaleX(var(--sb, 1)); }
 .tnt-x { position: absolute; right: 14px; top: 14px; z-index: 5; width: 40px; height: 40px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); cursor: pointer; }
 .tnt-x svg { width: 18px; height: 18px; }
 .tnt-m { padding: 2px 24px 0; text-align: center; }
-.tnt-m small { display: block; font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: color-mix(in srgb, var(--t1) 62%, #fff); transition: color .7s .5s; }
-:root[data-theme="light"] .tnt-m small { color: var(--t2); }
+.tnt-m small { display: block; font-size: 13.5px; font-weight: 650; letter-spacing: -.01em; color: color-mix(in srgb, var(--t1) 62%, #fff); transition: color .3s; }
+:root[data-theme="light"] .tnt-m small { color: color-mix(in srgb, var(--t2) var(--tk, 100%), #000); }
 .tnt-m h3 { margin: 5px 0 0; font-size: 28px; font-weight: 720; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
 .tnt-m p { max-width: 300px; margin: 9px auto 0; font-size: 16px; line-height: 1.36; letter-spacing: -.012em; color: var(--ink-2); text-wrap: balance; }
-.tnt-ok { width: 100%; min-height: 54px; margin-top: 22px; border: 0; border-radius: 99px; font: inherit; font-size: 17px; font-weight: 660; letter-spacing: -.02em; cursor: pointer; transition: transform .3s cubic-bezier(.25, 1.6, .45, 1), background-color .7s .5s; }
+.tnt-ok { width: 100%; min-height: 54px; margin-top: 22px; border: 0; border-radius: 99px; font: inherit; font-size: 17px; font-weight: 660; letter-spacing: -.02em; cursor: pointer; transition: transform .3s cubic-bezier(.25, 1.6, .45, 1), background-color .3s, color .3s; }
 .tnt-ok:active { transform: scale(.97); }
-.tnt-ok { color: #fff; background-color: var(--t2); }
+.tnt-ok { color: var(--tx, #fff); background-color: var(--t2); }
 .tnt-m em { display: block; margin-top: 11px; font-size: 13px; font-style: normal; color: var(--ink-3); }
 :is(.tnt-ok, .tnt-x):focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
 
