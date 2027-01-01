@@ -45,6 +45,11 @@ jobs:
           defaults write "$DATA/Library/Preferences/br.com.cifrao.app.plist" travaLigada -bool false
           xcrun simctl launch "$SIM" br.com.cifrao.app -vitrineWidget; sleep 8
           xcrun simctl io "$SIM" screenshot prints/4-widget.png
+          # compra na Ilha Dinâmica: outro app vem para a frente, porque ela só aparece com o Cifrão fora da tela
+          xcrun simctl terminate "$SIM" br.com.cifrao.app || true
+          xcrun simctl launch "$SIM" br.com.cifrao.app -compraTeste; sleep 3
+          xcrun simctl launch "$SIM" com.apple.Preferences; sleep 2
+          for i in 1 2 3 4; do xcrun simctl io "$SIM" screenshot prints/5-compra-$i.png; done
       - uses: actions/upload-artifact@v4
         with:
           name: prints

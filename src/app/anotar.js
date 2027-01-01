@@ -34,17 +34,20 @@ function anAndroidHtml() {
 }
 
 function anIphoneHtml() {
-  const url = CFG.capAtalhoUrl; // link do iCloud do atalho pronto "Anotar no Cifrão" (opcional; criado pelo dono, veja docs/captura.md)
+  const ilha = S.ilhaCompra; // app da loja no iOS 17 ou depois: a ação "Registrar compra" mostra a compra na Ilha Dinâmica ou na tela bloqueada, sem abrir o app
+  const url = ilha ? '' : CFG.capAtalhoUrl; // link do iCloud do atalho pronto "Anotar no Cifrão" (opcional; criado pelo dono, veja docs/captura.md)
   const varsUrl = `cifrao://capturar?valor=<i class="an-v">Quantia</i>&amp;loja=<i class="an-v">Comerciante</i>&amp;cartao=<i class="an-v">Cartão</i>`;
   return `<section class="an-sec"><h3 class="an-h">Como ligar no iPhone</h3><p class="an-txt">A Apple não deixa nenhum app ler os avisos do banco. O jeito é o app <b>Atalhos</b>, que já vem no iPhone: a cada compra com Apple Pay, ele manda o gasto para o Cifrão. Leva uns 2 minutos e é feito uma vez só.</p>
     <ol class="an-ps">
     ${anPasso(1, 'Abra o Atalhos e toque em Automação', 'Na barra de baixo, toque em <b>Automação</b> e depois no <b>+</b> (Nova automação).', anCel('Automação', [['Nova automação  +', 'on']]))}
     ${anPasso(2, 'Escolha Transação', 'Role a lista e toque em <b>Transação</b>. Em <b>Cartão</b>, marque os seus cartões da Carteira. Deixe <b>Executar imediatamente</b> ligado e toque em <b>Seguinte</b>.', anCel('Quando eu tocar em', [['Transação', 'on'], ['Cartão: os seus cartões', ''], ['Executar imediatamente', 'tg']]))}
-    ${anPasso(3, url ? 'Use o atalho pronto' : 'Adicione a ação Abrir URLs', url ? 'Toque em <b>Nova automação em branco</b>, adicione a ação <b>Executar atalho</b> e escolha <b>Anotar no Cifrão</b> (baixe abaixo, se ainda não tiver).'
+    ${ilha ? anPasso(3, 'Adicione a ação Registrar compra', 'Toque em <b>Nova automação em branco</b>, depois em <b>Adicionar ação</b>, busque <b>Cifrão</b> e escolha <b translate="no">Registrar compra</b>.', anCel('Cifrão', [['<span translate="no">Registrar compra</span>', 'on'], ['<span translate="no">Anotar gasto</span>', '']]))
+      + anPasso(4, 'Preencha os três campos', 'Em <b translate="no">Valor</b>, escolha a variável <b>Quantia</b>; em <b translate="no">Loja</b>, <b>Comerciante</b>; em <b translate="no">Cartão</b>, <b>Cartão</b>. Toque em <b>OK</b>. (O nome das variáveis pode mudar um pouco com a versão do iPhone.)', anCel('<span translate="no">Registrar compra</span>', [['<em translate="no" style="font-style:normal">Valor:</em> <i class="an-v">Quantia</i>', 'var'], ['<em translate="no" style="font-style:normal">Loja:</em> <i class="an-v">Comerciante</i>', 'var'], ['<em translate="no" style="font-style:normal">Cartão:</em> <i class="an-v">Cartão</i>', 'var']]))
+      + anPasso(5, 'Pague e confirme ali mesmo', `${S.ilha ? 'Na próxima compra, o valor e quanto ainda cabe hoje aparecem no alto da tela, na Ilha Dinâmica. Toque em' : 'Na próxima compra, o valor e quanto ainda cabe hoje aparecem com o celular bloqueado. Toque em'} <b>Confirmar</b>, sem abrir o app.`) : anPasso(3, url ? 'Use o atalho pronto' : 'Adicione a ação Abrir URLs', url ? 'Toque em <b>Nova automação em branco</b>, adicione a ação <b>Executar atalho</b> e escolha <b>Anotar no Cifrão</b> (baixe abaixo, se ainda não tiver).'
       : 'Toque em <b>Nova automação em branco</b>, depois em <b>Adicionar ação</b>, busque <b>Abrir URLs</b> e cole o endereço abaixo.', anCel(url ? 'Executar atalho' : 'Abrir URLs', [[url ? 'Anotar no Cifrão' : varsUrl, 'var']]))}
-    ${url ? '' : anPasso(4, 'Troque as palavras pelas variáveis', 'No endereço colado, toque em <b>VALOR</b> e escolha a variável <b>Quantia</b>; em <b>LOJA</b>, <b>Comerciante</b>; em <b>CARTAO</b>, <b>Cartão</b>. Toque em <b>OK</b>. (O nome das variáveis pode mudar um pouco com a versão do iPhone.)')}
+    ${url || ilha ? '' : anPasso(4, 'Troque as palavras pelas variáveis', 'No endereço colado, toque em <b>VALOR</b> e escolha a variável <b>Quantia</b>; em <b>LOJA</b>, <b>Comerciante</b>; em <b>CARTAO</b>, <b>Cartão</b>. Toque em <b>OK</b>. (O nome das variáveis pode mudar um pouco com a versão do iPhone.)')}
     </ol>
-    ${url ? '' : `<div class="an-url"><code>${esc(anLink())}</code><button type="button" class="btn sm" data-an="copiar">${AN_IC.copiar}Copiar endereço</button></div>`}
+    ${url || ilha ? '' : `<div class="an-url"><code>${esc(anLink())}</code><button type="button" class="btn sm" data-an="copiar">${AN_IC.copiar}Copiar endereço</button></div>`}
     <div class="an-bts">${url ? `<a class="btn primary lg an-cta" href="${esc(url)}" target="_blank" rel="noopener">Baixar o atalho pronto</a>` : ''}<a class="btn ${url ? '' : 'primary '}lg an-cta" href="shortcuts://">Abrir o Atalhos</a></div>
     ${anLigado() ? '' : '<button type="button" class="an-lnk" data-an="ios-ok">Já criei a automação</button>'}</section>`;
 }

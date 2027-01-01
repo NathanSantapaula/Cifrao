@@ -17,7 +17,8 @@ let nativoSob = null;
 function nativoSync() {
   const P = nativoPl(); if (!P) return;
   setTimeout(() => {
-    if (!nativoUlt && nativoIos()) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {}); }
+    if (!nativoUlt && nativoIos()) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {});
+      P.ilha().then((r) => { S.ilha = r.a ? { y: r.y, l: r.l, a: r.a } : null; S.ilhaCompra = !!r.compra; capQuando(nativoCompras); }).catch(() => {}); /* versão antiga do app: sem ilha */ }
     nativoLembretes(); nativoWidget(); nativoBarras(); nativoMarca();
     if (nativoPl() && S.profile && S.screen === 'app' && !S.nativoDigital) { S.nativoDigital = true; if (!travaCfg().perguntou) setTimeout(() => nativoProtecao(true), 4000); } // convite uma vez, depois de entrar, sem atropelar a abertura
   }, 0);
@@ -33,7 +34,8 @@ function nativoWidget() {
     const ab = K.itens.filter((i) => !i.pago).sort((a, b) => (+b.valor || 0) - (+a.valor || 0));
     d = { ok: true, ano: NOW_Y, mes: m, restante: LV.restante, limite: LV.limite, gasto: +S.C.despesas[m] || 0, contas: ab.length };
     d.contas = { abertas: ab.length, pagas: K.itens.length - ab.length, falta: ab.reduce((t, i) => t + (+i.valor || 0), 0), itens: ab.slice(0, 4).map((i) => ({ nome: String(i.nome || 'Conta').slice(0, 40), valor: +i.valor || 0 })) };
-    d.contasN = ab.length;
+    d.contasN = ab.length; const hj = capHoje(); d.dia = +hj.slice(8); // o que já saiu hoje (sem as contas do mês, que já estão reservadas): a compra na Ilha Dinâmica desconta daqui (CifraoIlha.swift)
+    d.hoje = (S.plan.lancamentos || []).reduce((t, l) => (l.data === hj && !l.itemId ? t + (+l.valor || 0) : t), 0);
     try { const g = typeof objFoco === 'function' ? objFoco() : null; // sonho em foco
       if (g) d.sonho = Object.assign({ nome: String(g.nome || (typeof objTitulo === 'function' ? objTitulo(g) : 'Meu sonho')).slice(0, 40), tipo: g.tipo || 'outro', pct: g.progresso || 0, falta: g.falta || 0 }, g.previsto ? { prevMes: g.previsto.mes, prevAno: g.previsto.ano } : {});
     } catch (e) { /* sem sonho */ }
@@ -44,6 +46,14 @@ function nativoWidget() {
   const j = d && JSON.stringify(d); if (!j || j === nativoWidUlt) return; nativoWidUlt = j;
   P.widget(d).catch(() => {});
 }
+
+// compras que a automação Transação registrou com o app fechado (ação "Registrar compra", CifraoIlha.swift): vão para A confirmar; as confirmadas na Ilha Dinâmica entram direto
+async function nativoCompras() {
+  const P = nativoIos(); if (!P || !S.ilhaCompra || !S.profile || !S.plan) return;
+  try { ((await P.compras()).itens || []).forEach((it) => { const c = capRegistrar({ valor: (+it.valor || 0).toFixed(2).replace('.', ','), loja: it.loja, cartao: it.cartao, data: it.em ? capData(it.em) : '', origem: 'atalho', confirmar: it.confirmar }); if (c && it.confirmar) capConfirmar(c.id); });
+  } catch (e) { /* plugin ausente numa versão antiga do app */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) nativoCompras(); });
 
 // cor de fundo que está no ponto (x, y) da tela: sobe pelos elementos até achar fundo sólido (ou a primeira cor de um degradê)
 function nativoCorEm(x, y, fim) { // fim: a cor do fim do degradê (a barra de baixo)

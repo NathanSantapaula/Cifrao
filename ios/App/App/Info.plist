@@ -4,6 +4,8 @@
 <dict>
   <key>CAPACITOR_DEBUG</key>
 	<string>$(CAPACITOR_DEBUG)</string>
+	<key>NSSupportsLiveActivities</key>
+	<true/>
 	<key>NSMicrophoneUsageDescription</key>
 	<string>O Cifrão usa o microfone quando você toca para falar com ele ou ditar uma pergunta.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>

@@ -130,6 +130,11 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
         let nome = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? withUnsafeBytes(of: &s.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         return cameras.first { $0.0.split(separator: " ").contains { nome == "iPhone\($0)" } }
     }()
+    // onde a Ilha Dinâmica está (de cima, largura, altura), para o aviso do app nascer dela (src/app/ilha.js); sem ilha, ou com o zoom da tela ligado, nada
+    func ilha() -> [String: Any] {
+        guard let (_, tela, y, l, a, _) = NativoViewController.camera, y > 0, view.bounds.width == tela, view.bounds.height > tela else { return [:] }
+        return ["y": y, "l": l, "a": a]
+    }
     private let marca = UIImageView()
     private var marcaCores: [CGColor]? // cor do tema de quem usa (nativo.js); nil = o azul oficial, que já vem pronto na imagem
 
@@ -190,6 +195,13 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
         if Nativo.travaLigada { Nativo.travado = true; mostraCapa() } // abriu com a trava: a capa cobre até o Cifrão desenhar a senha ou a digital
         #if DEBUG
         // só no build de teste: "-vitrineWidget" mostra os tamanhos do widget com dados de exemplo (prints do CI)
+        // "-compraTeste" põe uma compra na Ilha Dinâmica, como faz a automação Transação
+        if #available(iOS 17.0, *), ProcessInfo.processInfo.arguments.contains("-compraTeste") {
+            Task {
+                try? await Task.sleep(for: .seconds(4))
+                await CompraNaIlha.nova(valor: 18.9, loja: "Padaria Real", cartao: "Nubank")
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-vitrineWidget") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 let h = UIHostingController(rootView: VitrineWidget())
@@ -258,6 +270,8 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "travaEstado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaPronta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "marca", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ilha", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "compras", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaLiberada", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaConfig", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "desbloquear", returnType: CAPPluginReturnPromise),
@@ -359,6 +373,22 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
     @objc func marca(_ call: CAPPluginCall) {
         let cores = [call.getString("a"), call.getString("b")].compactMap { $0 }
         DispatchQueue.main.async { self.tela?.corDaMarca(cores); call.resolve() }
+    }
+
+    // Ilha Dinâmica: o lugar dela na tela e se este iPhone mostra a compra nela (iOS 17)
+    @objc func ilha(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            var r = self.tela?.ilha() ?? [:]
+            if #available(iOS 17.0, *) { r["compra"] = true }
+            call.resolve(r)
+        }
+    }
+
+    // compras vistas pela automação Transação com o app fechado (CifraoIlha.swift): entrega a fila e tira a compra da ilha, porque agora ela está no app
+    @objc func compras(_ call: CAPPluginCall) {
+        let itens = Compras.tirar()
+        if #available(iOS 17.0, *), !itens.isEmpty { Task { await CompraNaIlha.encerrar() } }
+        call.resolve(["itens": itens])
     }
 
     @objc func travaPronta(_ call: CAPPluginCall) {

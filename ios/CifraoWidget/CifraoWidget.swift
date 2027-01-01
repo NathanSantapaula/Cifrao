@@ -82,6 +82,9 @@ struct NovoGastoControle: ControlWidget {
 struct CifraoWidgetBundle: WidgetBundle {
     var body: some Widget {
         CifraoPainel()
+        if #available(iOSApplicationExtension 17.0, *) {
+            CompraNaIlhaWidget()
+        }
         if #available(iOSApplicationExtension 18.0, *) {
             NovoGastoControle()
         }

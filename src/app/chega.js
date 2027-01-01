@@ -11,10 +11,10 @@ function chegaAviso(n) {
   if (document.querySelector('.gui, .ppf, .tour, .avl')) return void setTimeout(chegaAviso, 1500, n); // nada interrompe o primeiro uso nem o guia: espera acabar
   document.querySelectorAll('.chega').forEach((x) => x.remove());
   const el = document.createElement('div'); el.className = 'chega'; el.setAttribute('role', 'status');
-  el.innerHTML = `<button type="button" class="chega-c">${avCartao(n)}</button>`; // a cena do aviso (aviso-cenas.js)
-  const b = el.firstElementChild; document.body.appendChild(el);
+  const naIlha = ilhaTem(); el.innerHTML = `<button type="button" class="chega-c">${naIlha ? `<span class="chega-i">${avCartao(n)}</span>` : avCartao(n)}</button>`; // a cena do aviso (aviso-cenas.js)
+  const b = el.firstElementChild; document.body.appendChild(el); const ilha = naIlha && ilhaAviso(el, b); // com Ilha Dinâmica, ele nasce dela (ilha.js)
   let t = 0, y0 = 0, x0 = 0, preso = false, moveu = false, fora = false;
-  const sai = () => { if (fora) return; fora = true; clearTimeout(t); removeEventListener('keydown', tecla); el.classList.add('sai'); setTimeout(() => el.remove(), 300); };
+  const sai = () => { if (fora) return; fora = true; clearTimeout(t); removeEventListener('keydown', tecla); el.classList.add('sai'); if (ilha) ilha.fecha(() => el.remove()); else setTimeout(() => el.remove(), 300); };
   const conta = () => { clearTimeout(t); if (!acLigado('tempo')) t = setTimeout(sai, 7000); }; // "Avisos sem pressa": fica até a pessoa tocar ou arrastar
   const tecla = (e) => { if (e.key === 'Escape') sai(); }; addEventListener('keydown', tecla);
   b.addEventListener('click', () => { if (moveu || fora) return; sai(); basSom('toque'); n.ir(); });
@@ -24,8 +24,8 @@ function chegaAviso(n) {
   const solta = (e) => { if (!preso) return; preso = false; if (moveu && (e.clientY - y0 < -28 || Math.abs(e.clientX - x0) > 90)) return sai(); b.style.translate = ''; conta(); };
   b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('focus', () => clearTimeout(t)); b.addEventListener('blur', conta);
   // efeito do Toast de vidro (liquid-glass.js), com o aviso no desenho dele: a página se inclina até o aviso, ele sobe de dentro dela e a onda corre ao largar; sem WebGL2, só sobe
-  const entra = () => { if (fora) return; el.classList.add('on'); basRetorno('toque'); basSom(n.nivel === 'critico' ? 'serio' : n.grupo === 'conquista' ? 'bom' : 'aviso'); acAcende(); if (acLigado('falar')) acDiz(b.innerText); conta(); };
-  const espera = window.LiquidGlass ? LiquidGlass.chegar(b) : 0;
+  const entra = () => { if (fora) return; el.classList.add('on'); if (ilha) ilha.abre(); basRetorno('toque'); basSom(n.nivel === 'critico' ? 'serio' : n.grupo === 'conquista' ? 'bom' : 'aviso'); acAcende(); if (acLigado('falar')) acDiz(b.innerText); conta(); };
+  const espera = window.LiquidGlass && !ilha ? LiquidGlass.chegar(b) : 0;
   setTimeout(entra, espera);
 }
 
