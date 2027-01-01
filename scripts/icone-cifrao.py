@@ -35,12 +35,11 @@ def redondo(im, lado, raio=.225):
 
 
 def abertura(l, a, lado):
-    """O degradê da marca, com o ícone aceso no meio."""
+    """O primeiro quadro da abertura do app (src/site/abertura-cifrao.js): o degradê da marca com o nosso Cifrão no quadrado, fotografado por scripts/abertura.js. Assim uma continua da outra sem corte."""
     pontos = [(0, (2, 4, 15)), (.3, (5, 10, 54)), (.72, (14, 28, 150)), (1, (28, 60, 240))]; y = np.linspace(0, 1, a)
     f = np.stack([np.interp(y, [p for p, _ in pontos], [c[i] for _, c in pontos]) for i in range(3)], -1)[:, None].repeat(l, 1)
     im = Image.fromarray(f.round().astype('uint8')).convert('RGBA'); x0, y0 = (l - lado) // 2, (a - lado) // 2
-    luz = Image.new('L', (l, a)); ImageDraw.Draw(luz).rounded_rectangle((x0, y0, x0 + lado, y0 + lado), lado * .225, fill=120)
-    im.paste((60, 110, 255, 255), (0, 0), luz.filter(ImageFilter.GaussianBlur(lado * .28))); ic = redondo(icone, lado); im.paste(ic, (x0, y0), ic); return im.convert('RGB')
+    q = Image.open('assets/img/abertura.png').convert('RGBA').resize((lado, lado), Image.LANCZOS); im.paste(q, (x0, y0), q); return im.convert('RGB')
 
 
 icone = cheia()
@@ -60,6 +59,8 @@ for f in glob.glob(f'{ios}/Splash.imageset/*.png'): s.save(f, optimize=True)
 res = 'android/app/src/main/res'
 for f in glob.glob(f'{res}/drawable*/splash.png'):
     l, a = Image.open(f).size; abertura(l, a, round(min(l, a) * .28)).save(f, optimize=True)
+# Android 12+: o sistema desenha a tela de carregamento com um ícone de 288 dp; o nosso quadrado ocupa 111 dp no meio, como na abertura
+ic12 = Image.new('RGBA', (1152, 1152)); q12 = Image.open('assets/img/abertura.png').convert('RGBA').resize((444, 444), Image.LANCZOS); ic12.paste(q12, (354, 354), q12); ic12.save(f'{res}/drawable-xxxhdpi/abertura_icone.png', optimize=True)
 # no mesmo encaixe e recorte dos que já estão lá
 for f in [f for t in ('', '_round', '_foreground') for f in glob.glob(f'{res}/mipmap-*/ic_launcher{t}.png')]:
     al = Image.open(f).convert('RGBA').getchannel('A'); c = al.point(lambda v: 255 if v > 8 else 0).getbbox()

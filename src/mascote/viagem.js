@@ -135,5 +135,7 @@ const VGM = (() => {
     const casa = alvo.closest('.bas-iax'); if (casa) casa.classList.add('vgm-in'); const v = parte(alvo, A); barra(vaiIa); /* depois de medir: a barra chega de baixo */ G.poe(); chega(casa || q('#view'), geo(v.vaga), meio); desfaz(G.f, A.g);
     G.f.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: meio ? 200 : 420, fill: 'both', easing: 'ease-in-out' }); some(); return true;
   }
-  return { troca, get viva() { return !!V; } };
+  // vindo de uma cena por cima do app (a abertura): o Cifrão da tela (`alvo`) nasce como o de lá (`h0`) e pula até o lugar dele
+  function de(h0, alvo) { if (V || menos() || !visto(alvo) || !alvo.cifrao || !h0.cifrao) return false; parte(alvo, { g: geo(h0), a: h0.cifrao, corte: null }).w.style.zIndex = 401; return true; }
+  return { troca, de, get viva() { return !!V; } };
 })();
