@@ -176,7 +176,7 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
   try {
     if (D.op.globo === 'simples' || !ctx) throw new Error('globo simples');
     if (typeof basTopoAplicar === 'function') basTopoAplicar(); // o globo usa a cor padrão do tema, não a cor própria da aba de onde abriu
-    abTema(); abPreparar(); if (capa) abCifMonta(intro); abTamanho(); AB.fx = abFxSorteio();
+    abTema(); abPreparar(); if (AB.km) { AB.g = gboMonta(); if (AB.g) { AB.rotX = -GBO_PE; AB.rotY = -.34; gboDados(AB); } } if (capa) abCifMonta(intro); abTamanho(); AB.fx = abFxSorteio();
     // o tema pode mudar com a tela aberta (aparelho trocando de claro para escuro)
     AB.mo = new MutationObserver(() => { if (AB && !AB.leve) { abTema(); AB.estilos.clear(); AB.ver++; } }); AB.mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'data-custom', 'data-topo', 'style'] });
     AB.ro = new ResizeObserver(abTamanho); AB.ro.observe(el);
@@ -193,6 +193,7 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
 // mede o ritmo dos quadros por 2,5 s logo depois da entrada (só com a aba visível): abaixo de 12 por segundo, vai para a versão simples
 function abVigia(agora) {
   const A = AB; if (A.calmo || A.vigiado) return; if (document.hidden || (A.cena && A.cena.t0)) { A.vg = null; return; } // só mede o globo, sem a abertura do Cifrão por cima
+  if (A.g) { const G = A.g; if (!G.pronto) return; const v = G.vg || (G.vg = { t: agora, n: 0 }); v.n++; if (agora - v.t > 1100) { const q = v.n * 1000 / (agora - v.t); G.vg = null; if (q < 46 && G.d > 1) { G.dpr = Math.max(1, G.d * .78); gboTamanho(A); A.quadroSig = null; } /* nunca volta ao globo antigo por lentidão: ele pesa mais */ } return; }
   if (!A.vg) { if (agora - A.t0 > 600) A.vg = { t: agora, n: 0 }; return; } A.vg.n++;
   if (agora - A.vg.t >= 2500) { const lento = A.vg.n / ((agora - A.vg.t) / 1000) < 12;
     if (lento && !A.dprMax) { A.dprMax = 1; A.t0 = agora; A.vg = null; abTamanho(); return; } // primeiro tenta em resolução menor (4× menos pixels), sem perder nada
@@ -200,7 +201,7 @@ function abVigia(agora) {
 }
 /* ---------- versão simples: só o globo, o valor no meio e anéis girando (CSS, sem canvas) ---------- */
 function abSimples() {
-  const A = AB; if (!A || A.leve) return; A.leve = true; cancelAnimationFrame(A.raf); abFxFim(); abCifTira();
+  const A = AB; if (!A || A.leve) return; A.leve = true; gboSai(A); cancelAnimationFrame(A.raf); abFxFim(); abCifTira();
   if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect(); A.ro = A.mo = null;
   A.el.querySelector('.ab-card').hidden = true; A.sel = A.segura = A.sobre = null; A.z = A.zA = 1; A.ox = A.oxA = A.oy = A.oyA = 0; A.el.classList.remove('ab-ampliado', 'ab-capa'); A.kc = A.kcA = 0; A.el.classList.add('ab-leve');
   const s = document.createElement('div'); s.className = 'abs';
@@ -224,7 +225,7 @@ function abFechar() {
   if (!AB) return; const A = AB; abCifVai(A); AB = null; S.abSaiu = performance.now(); if (typeof basTopoAplicar === 'function') basTopoAplicar(); /* volta a cor da aba */ cancelAnimationFrame(A.raf); clearTimeout(A.tT); clearInterval(A.tV); if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect();
   document.removeEventListener('keydown', A.tecla, true);
   A.el.classList.add('saindo'); document.documentElement.classList.remove('sem-rolagem');
-  setTimeout(() => { A.el.remove(); if (typeof tourTalvez === 'function') tourTalvez(); if (modoBasico() && typeof basSurpresas === 'function') basSurpresas(); }, abCalmo() ? 0 : 520);
+  setTimeout(() => { A.el.remove(); if (A.g) { const x = A.g.gl.getExtension('WEBGL_lose_context'); A.g = null; if (x) x.loseContext(); } if (typeof tourTalvez === 'function') tourTalvez(); if (modoBasico() && typeof basSurpresas === 'function') basSurpresas(); }, abCalmo() ? 0 : 520);
 }
 /* ---------- outros anos e o olhinho do globo ---------- */
 const AB_SETA_E = icn('voltar'); const AB_SETA_D = icn('chev');
@@ -237,7 +238,7 @@ async function abAno(dir) {
   const A = AB; if (!A || A.trocando) return; const L = abAnos(); const y = L[L.indexOf(S.year) + dir]; if (y == null) return;
   A.trocando = true; try { await switchYear(y); } finally { A.trocando = false; } if (AB !== A) return;
   A.D = abDados();
-  if (!A.leve) { abTema(); abCard(null); A.segura = A.sobre = null; A.fix = A.solta = A.arrasto = null; A.voo.clear(); abPreparar(); A.ver++; A.zona = null; A.quadroSig = null; if (!A.calmo) A.t0 = performance.now(); abZoomEm(1, 0, 0, 0, 0); }
+  if (!A.leve) { abTema(); abCard(null); A.segura = A.sobre = null; A.fix = A.solta = A.arrasto = null; A.voo.clear(); abPreparar(); if (A.g) gboDados(A); A.ver++; A.zona = null; A.quadroSig = null; if (!A.calmo) A.t0 = performance.now(); abZoomEm(1, 0, 0, 0, 0); }
   clearTimeout(A.tT); clearInterval(A.tV); const tit = A.el.querySelector('.ab-tit'); const viv = A.el.querySelector('.ab-vivo');
   tit.hidden = !A.D.op.titulo; viv.hidden = !A.D.vivo; A.el.querySelector('.ab-tt').textContent = ''; abTamanho();
   if (A.D.op.titulo) abTitulo(); if (A.D.vivo) abVivo(); abAnoUi(); abSimplesTxt(); abCapaTxt();
@@ -245,7 +246,7 @@ async function abAno(dir) {
 function abOlhoUi() { const b = AB.el.querySelector('.ab-olho'); const r = AB.oc ? 'Mostrar valores' : 'Ocultar valores'; b.innerHTML = AB.oc ? I_OLHO_OFF : I_OLHO; b.setAttribute('aria-pressed', AB.oc); b.setAttribute('aria-label', r); b.title = r; }
 // o olho do globo: com "como o olhinho" ele também vale para o painel; com "visíveis" ou "ocultos" fixos, vale só aqui
 function abOlho() {
-  const A = AB; A.oc = !A.oc; abOlhoUi(); if (A.sel) abCard(A.sel); abSimplesTxt(); abCapaTxt();
+  const A = AB; A.oc = !A.oc; abOlhoUi(); gboPat(A); if (A.sel) abCard(A.sel); abSimplesTxt(); abCapaTxt();
   if (A.D.op.valores === 'olho' && S.privado !== A.oc) { S.privado = A.oc; try { localStorage.setItem('fp:privado', S.privado ? '1' : '0'); } catch (e) { /* ignora */ } document.documentElement.dataset.privado = S.privado ? '1' : '0'; render(); }
 }
 // posição do globo entre a capa (kc = 1) e os detalhes (kc = 0), com suavização nas pontas
@@ -266,7 +267,9 @@ function abTamanho() {
   AB.W = r.width; AB.H = r.height; AB.cv.width = AB.W * dpr; AB.cv.height = AB.H * dpr; AB.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const estreito = AB.W < 760; AB.estreito = estreito;
   const gd = { cx: estreito ? AB.W * 0.5 : AB.W * 0.665, cy: AB.H * 0.47, R: Math.min(AB.W, AB.H) * (estreito ? 0.31 : 0.3) };
-  const Rc = estreito ? AB.W * 0.78 : Math.min(AB.W * 0.47, AB.H * 0.95); AB.gd = gd; AB.gc = { cx: AB.W / 2, cy: AB.H * (estreito ? 0.42 : 0.2) + Rc, R: Rc }; abCifLugar(); abGeo(); // capa: globo grande, centrado e cortado embaixo
+  const Rc = estreito ? AB.W * 0.78 : Math.min(AB.W * 0.47, AB.H * 0.95); if (AB.g) { gboTamanho(AB); // o número fica em cima e o cartão embaixo; o planeta ocupa o meio
+    const alto = estreito ? Math.max(176, AB.H * .245) : AB.H * .25, baixo = AB.H - (estreito ? 208 : AB.H * .07); gd.R = estreito ? Math.min(AB.W * .395, (baixo - alto) / 2 - 16) : Math.min(AB.W * .27, AB.H * .272); gd.cy = estreito ? (alto + baixo) / 2 + 8 : alto + AB.H * .02 + gd.R; }
+  AB.gd = gd; AB.gc = { cx: AB.W / 2, cy: AB.H * (estreito ? 0.42 : 0.2) + Rc, R: Rc }; abCifLugar(); abGeo(); // capa: globo grande, centrado e cortado embaixo
 }
 // pontos do globo, malha, anel, estrelas e as órbitas: calculados uma vez (vetores unitários)
 function abPreparar() {
@@ -378,22 +381,23 @@ function abQuadro(agora) {
   const dt = Math.min(50, agora - A.ult) / 1000; if (!A.calmo) A.tc += dt * 1000; A.ult = agora; const t = A.tc / 1000; abVoo(dt);
   const entra = A.calmo ? 1 : Math.max(0, Math.min(1, (agora - A.t0) / 1800)); const e = 1 - Math.pow(1 - entra, 3);
   // giro: sozinho devagar, arraste com inércia (a inércia some de vez quando fica imperceptível)
-  const parado = A.sel && A.sel.tipo === 'gasto'; // luz de gasto escolhida: o globo para
-  if (!A.arr && !parado) { A.rotY += (A.calmo ? 0 : 0.0018) + A.vY; A.rotX = Math.max(-1.1, Math.min(1.1, A.rotX + A.vX)); A.vY *= 0.95; A.vX *= 0.95; if (Math.abs(A.vY) < 1e-6) A.vY = 0; if (Math.abs(A.vX) < 1e-6) A.vX = 0; }
+  const parado = (A.sel && A.sel.tipo === 'gasto') || (A.g && gboGira(A, dt)); // luz de gasto escolhida: o globo para
+  if (!A.arr && !parado) { A.rotY += (A.calmo ? 0 : 0.0018) + A.vY; A.rotX = Math.max(-1.1, Math.min(1.1, A.rotX + A.vX)); if (A.g && A.kc > .5) A.rotX += (-GBO_PE - A.rotX) * .12; /* na capa ele está em pé no polo */ A.vY *= 0.95; A.vX *= 0.95; if (Math.abs(A.vY) < 1e-6) A.vY = 0; if (Math.abs(A.vX) < 1e-6) A.vX = 0; }
   // item preso: o escolhido, o que está sob o dedo ou sob o mouse; ao trocar, o anterior volta deslizando
   // o item arrastado ou em voo não fica preso pelo mouse em cima (só um toque o prende)
   const sobre = A.sobre && !A.voo.has(A.sobre.id) && !(A.arrasto && A.arrasto.id === A.sobre.id) ? A.sobre : null;
-  const alvo = A.sel || A.segura || sobre; const id = alvo ? alvo.id : null;
+  const alvo = A.sel || A.segura || sobre; const id = alvo && !(A.g && A.sel && alvo.tipo === 'classe') ? alvo.id : null;
   if ((A.fix ? A.fix.id : null) !== id) { if (A.fix && A.fix.p) A.solta = { id: A.fix.id, p: A.fix.p, t: agora }; A.fix = id ? { id } : null; }
   // zoom: aproxima dos alvos com suavidade (sem suavidade com "reduzir movimento")
   const kz = A.calmo ? 1 : 0.22; A.z += (A.zA - A.z) * kz; A.ox += (A.oxA - A.ox) * kz; A.oy += (A.oyA - A.oy) * kz;
   if (Math.abs(A.zA - A.z) < 1e-4 && Math.abs(A.oxA - A.ox) < 0.05 && Math.abs(A.oyA - A.oy) < 0.05) { A.z = A.zA; A.ox = A.oxA; A.oy = A.oyA; }
   // nada mudou desde o último quadro (cena parada pelo "reduzir movimento"): não redesenha
-  const sig = [A.kc, A.tc, A.rotY, A.rotX, e, A.sel && A.sel.id, id, A.solta && A.solta.id, W, H, A.ver, A.mouse && A.mouse.join(), abOc(), A.z, A.ox, A.oy].join('|');
+  const sig = [A.kc, A.tc, A.rotY, A.rotX, e, A.sel && A.sel.id, id, A.solta && A.solta.id, W, H, A.ver, A.mouse && A.mouse.join(), abOc(), A.z, A.ox, A.oy, A.g && (A.g.pronto ? A.g.w + ',' + A.g.d + ',' + (A.cena && A.cena.ps ? Math.round(A.cena.ps.y) : 0) : agora)].join('|'); // enquanto o globo novo não está pronto, todo quadro conta
   if (sig === A.quadroSig) return; A.quadroSig = sig;
   const dpr = A.cv.width / W; const zoom = A.z !== 1 || A.ox !== 0 || A.oy !== 0;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); A.alvos = []; ctx.clearRect(0, 0, W, H);
   if (zoom) ctx.setTransform(dpr * A.z, 0, 0, dpr * A.z, dpr * A.ox, dpr * A.oy); // a cena inteira é ampliada; os alvos ficam em coordenadas da cena
+  if (A.g) { gboPinta(A, t, dt); if (zoom || A.sel) abCardPos(); return; }
   const camada = (nome, fn) => { if (zoom) fn(ctx); else ctx.drawImage(abCamada(nome, fn), 0, 0, W, H); }; // com zoom, desenha direto (camada pronta perderia nitidez)
   ctx.globalCompositeOperation = 'source-over';
   // no escuro, estrelas; no claro, confete nas cores da carteira
@@ -524,7 +528,7 @@ function abFixo(id, x, y, z) {
   if (g && g.id === id) { A.voo.set(id, { ox: g.x - r[0], oy: g.y - r[1], vx: g.vx, vy: g.vy }); A.arrasto = null; }
   const v = A.voo.get(id); if (v) r = [r[0] + v.ox, r[1] + v.oy, r[2]];
   // o item escolhido treme de leve (o detalhe desconta o tremor em abCardPos para não tremer junto)
-  if (A.sel && A.sel.id === id && !A.calmo && A.sel.tipo !== 'gasto') { const t = A.tc / 1000; A.trem = [Math.sin(t * 57) * 0.6, Math.cos(t * 43) * 0.5]; r = [r[0] + A.trem[0], r[1] + A.trem[1], r[2]]; }
+  if (A.sel && A.sel.id === id && !A.calmo && !A.g && A.sel.tipo !== 'gasto') { const t = A.tc / 1000; A.trem = [Math.sin(t * 57) * 0.6, Math.cos(t * 43) * 0.5]; r = [r[0] + A.trem[0], r[1] + A.trem[1], r[2]]; }
   return r;
 }
 // mola de volta para a rota: devagar e com um pequeno balanço
@@ -635,22 +639,23 @@ const abAlvo = (pt) => { const A = AB; let melhor = null; let dmin = 1e9; A.alvo
 // tocar num item abre o detalhe e deixa só ele preso até fechar; tocar no vazio solta
 function abTocar(a) { AB.sel = a || null; abCard(a); }
 function abCard(a) {
-  const A = AB; const el = A.el.querySelector('.ab-card'); if (!a) { el.hidden = true; A.sel = null; return; }
+  const A = AB; const el = A.el.querySelector('.ab-card'); A.el.classList.toggle('ab-vendo', !!a); if (!a) { el.hidden = true; A.sel = null; return; }
   const d = a.d; const mes = (i) => MES_LONGO[i].replace(/^./, (c) => c.toUpperCase()); const T = A.T; let cor = T.acc; let h = '';
   if (a.tipo === 'classe') { cor = T.cls[d.k]; h = `<small>Investimento</small><b>${esc(d.nome)}</b><span class="ab-v">${abR(d.valor)}</span><span>${pct(d.pct)} da carteira${d.alvo != null ? ` · alvo ${pct(d.alvo)}` : ''}</span>`; }
   else if (a.tipo === 'aporte') { cor = T.pos; h = `<small>◆ Aporte de ${esc(MES_LONGO[d.mes])}</small><b class="ab-v">${abR(d.valor)}</b>${d.ativo ? `<span>Principal destino: ${esc(d.ativo)}</span>` : ''}${A.D.meta > 0 ? `<span>${d.valor + d.prov >= A.D.meta - 0.5 ? 'Na meta mensal' : 'Meta mensal de ' + abR(A.D.meta)}</span>` : ''}`; }
   else if (a.tipo === 'div') { cor = T.ouro; h = `<small>● Dividendo</small><b class="ab-v">${abR(d.valor)}</b><span>${esc(d.ativo)} · ${esc(mes(d.mes))}</span>`; }
   else if (a.tipo === 'gasto') { h = `<small>✦ Gasto · ${esc(d.area)}</small><b>${esc(d.nome)}</b><span class="ab-v">${abR(d.valor)}</span><span>${d.i + 1}º maior gasto ${A.D.ano === NOW_Y ? 'do ano até agora' : 'de ' + A.D.ano}</span>`; }
+  else if (a.tipo === 'info' && A.g) { h = `<small>O que você está vendo</small><ul class="ab-leg">${A.D.op.classes ? '<li><i class="o"></i>Esferas: cada tipo de investimento, do tamanho da parte dele na carteira.</li><li><i class="r"></i>Linhas de luz: o seu dinheiro chegando a cada um.</li>' : ''}${A.D.gastos.length ? '<li><i class="g"></i>Luzes douradas na terra: os seus maiores gastos do ano.</li>' : ''}${A.D.apo.length ? '<li><i class="a"></i>Bolinhas em órbita: os aportes de cada mês.</li>' : ''}${A.D.div.length ? '<li><i class="d"></i>Pontinhos dourados em volta: cada dividendo recebido.</li>' : ''}</ul><span>Arraste para girar. Toque para ver o detalhe. Dois dedos ou dois toques aproximam.</span>`; }
   else if (a.tipo === 'info') { h = `<small>O que você está vendo</small><ul class="ab-leg"><li><i style="background:var(--c1)"></i>O globo é o seu patrimônio; as cores são as classes da carteira.</li>${A.D.op.classes ? '<li><i class="o"></i>Orbs que pulsam: cada classe, do tamanho da proporção.</li>' : ''}${A.D.apo.length ? '<li><i class="l"></i>Losangos verdes: os aportes de cada mês.</li>' : ''}${A.D.div.length ? '<li><i style="background:var(--c4)"></i>Pontinhos dourados: cada dividendo recebido.</li>' : ''}${A.km && A.D.gastos.length ? '<li><i class="o"></i>Luzes no mapa: os seus maiores gastos do ano; quanto mais brilha, maior foi.</li>' : ''}</ul><span>Arraste para girar. Toque em qualquer ponto para ver o detalhe. Para aproximar, use a roda do mouse, dois dedos, dois toques ou os botões + e −; com zoom, arrastar move a vista.</span>`; }
   const perto = A.zA > 1.9; const zb = a.tipo === 'info' ? '' : `<button class="ab-zbtn" type="button">${perto ? 'Ver tudo' : 'Aproximar'}</button>`;
   A.selCor = cor; A.trem = null; el.style.setProperty('--ab-cor', abRgba(cor, 1)); el.innerHTML = `<button class="ab-x" type="button" aria-label="Fechar">×</button>${h}${zb}`; el.hidden = false;
   el.querySelector('.ab-x').addEventListener('click', () => abCard(null));
-  const btn = el.querySelector('.ab-zbtn'); if (btn) btn.addEventListener('click', () => { if (perto) abZoomEm(1, 0, 0, 0, 0); else abZoomEm(2.4, a.x, a.y, A.W * (A.estreito ? 0.5 : 0.6), A.H * (A.estreito ? 0.36 : 0.45)); abCard(a); });
+  if (A.g && a.tipo === 'classe') el.insertAdjacentHTML('beforeend', `<em class="ab-q">${pct(d.pct, 0)}</em>`); const btn = el.querySelector('.ab-zbtn'); if (btn) btn.addEventListener('click', () => { if (perto) abZoomEm(1, 0, 0, 0, 0); else abZoomEm(2.4, a.x, a.y, A.W * (A.estreito ? 0.5 : 0.6), A.H * (A.estreito ? 0.36 : 0.45)); abCard(a); });
   A.cardPos = null; abCardPos();
 }
 // o detalhe fica ao lado do item, na posição dele na tela (que muda com o zoom)
 function abCardPos() {
-  const A = AB; const el = A.el.querySelector('.ab-card'); if (el.hidden || !A.sel) return;
+  const A = AB; const el = A.el.querySelector('.ab-card'); if (el.hidden || !A.sel) return; if (A.g && A.estreito) { el.style.left = el.style.top = ''; return; } // no celular, o cartão mora embaixo
   const a = A.alvos.find((x) => x.id === A.sel.id) || A.sel; const tr = A.trem || [0, 0]; const X = (a.x - tr[0]) * A.z + A.ox, Y = (a.y - tr[1]) * A.z + A.oy, r = a.r * A.z;
   const chave = [Math.round(X), Math.round(Y), el.offsetWidth].join(); if (chave === A.cardPos) return; A.cardPos = chave;
   const w = el.offsetWidth, hh = el.offsetHeight; let x = X + r + 10, y = Y - hh / 2; if (x + w > A.W - 16) x = X - r - 10 - w; x = Math.max(16, Math.min(A.W - w - 16, x)); y = Math.max(16, Math.min(A.H - hh - 90, y));
@@ -691,10 +696,10 @@ function abVivo() {
 const AB_CAMADAS = [
   ['titulo', 'Título', 'Frases sobre o seu momento, digitadas na hora.'],
   ['vivo', 'Ao vivo', 'Quanto o patrimônio rende hoje no horário comercial (dias úteis, 9h às 18h), numa estimativa.'],
-  ['classes', 'Investimentos', 'Orbs que pulsam, uma por classe da carteira, do tamanho da proporção.'],
-  ['aportes', 'Aportes', 'Losangos verdes, um por mês com aporte.'],
+  ['classes', 'Investimentos', 'Esferas, uma por classe da carteira, do tamanho da proporção, com as rotas de luz até elas.'],
+  ['aportes', 'Aportes', 'Bolinhas em órbita, uma por mês com aporte.'],
   ['dividendos', 'Dividendos', 'Pontinhos dourados, um por dividendo recebido.'],
-  ['info', 'Ajuda (i)', 'O "i" que sobrevoa o globo e explica cada símbolo.'],
+  ['info', 'Ajuda (i)', 'O "i" que explica cada símbolo do globo.'],
 ];
 function aberturaAdmHtml() {
   const op = abOpcoes(); const pode = aberturaPode();
@@ -704,7 +709,7 @@ function aberturaAdmHtml() {
     <div class="ab-adm"><label class="ap-auto"><span><b>Abrir ao entrar</b><small>${pode ? 'Antes da Visão geral.' : 'Quando houver patrimônio registrado.'}</small></span><span class="wg-sw"><input type="checkbox" data-abf="ligada" ${op.ligada ? 'checked' : ''} aria-label="Abrir o globo ao entrar"><span></span></span></label>
     <div class="ap-custom"><div class="ap-linha"><span>Quando</span>${seg('ab-quando', 'quando', [['sessao', 'Sempre'], ['dia', '1× por dia']], 'Quando o globo abre')}</div>
       <div class="ap-linha"><span title="Olhinho: abre como o olho do painel estiver">Valores</span>${seg('ab-valores', 'valores', [['olho', 'Olhinho'], ['mostrar', 'Visíveis'], ['ocultar', 'Ocultos']], 'Valores ao abrir o globo')}</div>
-      <div class="ap-linha"><span title="Mapa: continentes em pontos e aro de luz. Clássico: malha e pontos nas cores da carteira">Visual</span>${seg('ab-estilo', 'estilo', [['mapa', 'Mapa'], ['classico', 'Clássico']], 'Visual do globo')}</div>
+      <div class="ap-linha"><span title="Mapa: esmalte azul, continentes em pontos e uma esfera por investimento. Clássico: malha e pontos nas cores da carteira">Visual</span>${seg('ab-estilo', 'estilo', [['mapa', 'Mapa'], ['classico', 'Clássico']], 'Visual do globo')}</div>
       <div class="ap-linha"><span title="A completa vira a simples sozinha se o aparelho não der conta">Versão</span>${seg('ab-globo', 'globo', [['auto', 'Completa'], ['simples', 'Simples']], 'Versão do globo')}</div></div>
     <div class="ab-fichas" role="group" aria-label="O que aparece no globo">${AB_CAMADAS.map(([k, l, d]) => `<label class="ab-ficha" title="${esc(d)}"><input type="checkbox" data-abf="${k}" ${op[k] ? 'checked' : ''}><span>${l}</span></label>`).join('')}</div>
     <button class="btn" data-act="ab-ver" ${pode ? '' : 'disabled'}>Ver o globo agora</button></div></section>`;
