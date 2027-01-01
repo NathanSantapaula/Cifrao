@@ -44,7 +44,7 @@ vec4 ponto(vec3 q,out vec3 c){float la=asin(clamp(q.y,-1.,1.)),li=floor(la/PI*FI
 float eu(vec3 x){if(uCa.z<.5)return 9.;vec2 w=x.xy-uCp.xy;w=vec2(uCa.x*w.x+uCa.y*w.y,-uCa.y*w.x+uCa.x*w.y);vec2 b=w*uCs-vec2(0.,.37),k=max(abs(b)-.5,0.);float z=abs(x.z-uCp.z)/uCa.w;
   float d=textureLod(tS,clamp(b,-.5,.5)+.5,0.).r-.5;return (length(vec2(max(.165-d,0.),z*1.25))-.165+length(k))*uCa.w*.8;}
 void main(){
-  vec2 f=vec2(gl_FragCoord.x,uRes.y*uD-gl_FragCoord.y)/uD,p=(f-uC)/uR;p.y=-p.y;float r=length(p),px=1./(uR*uD);vec3 k=r>1.-px?ceu(f,p,r):vec3(0.);
+  vec2 f=vec2(gl_FragCoord.x,uRes.y*uD-gl_FragCoord.y)/uD,p=(f-uC)/uR;p.y=-p.y;float r=length(p),px=1./(uR*uD);vec4 gt=vec4(0.);float gh=0.;vec3 k=r>1.-px?ceu(f,p,r):vec3(0.);
   // qual esfera está aqui (a da frente); o acabamento dela é feito uma vez só, no fim
   int ib=-1;float zb=-9.;for(int i=0;i<uN;i++){vec2 d=p-uBo[i].xy;float R=uBo[i].w+px,l2=dot(d,d);if(l2<R*R&&R>.004){float zz=uBo[i].z+sqrt(max(R*R-l2,0.));if(zz>zb&&!(r<1.&&uBo[i].z<-.02)){zb=zz;ib=i;}}}
   if(r<1.+px){
@@ -70,10 +70,10 @@ void main(){
     es+=vec3(.03,.12,.75)*gs(length(n.xy-vec2(.34,-.50)),.50)*.24;es*=mix(vec3(1.),vec3(.20,.23,.58),so*.85);es*=mix(vec3(1.),vec3(.34,.37,.72),som*.75);es*=mix(vec3(.26,.29,.72),vec3(1.),oc);es*=mix(vec3(.24,.27,.66),vec3(1.),cont);
     es+=R*(.17+.72*fre)*(1.-so*.45);/* sem ponto de luz no planeta: o clarão da janela foi recusado pelo Nathan; só as esferas têm brilho */
     // gasto: a mesma bolinha do mapa, acesa por dentro, com um halo justo em volta (tG = a distância até a bolinha de gasto mais perto)
-    float ha=textureLod(tG,oct(normalize(q)),0.).r,ac=smoothstep(.62,.86,textureLod(tG,oct(c),0.).r);if(uOnda<6.){float na=smoothstep(0.,1.,uOnda-1.2);ha*=na;ac*=na;}es+=vec3(.17,.40,1.)*ha*1.35;
+    float ha=textureLod(tG,oct(normalize(q)),0.).r,ac=smoothstep(.62,.86,textureLod(tG,oct(c),0.).r);if(uOnda<6.){float na=smoothstep(0.,1.,uOnda-1.2);ha*=na;ac*=na;}
     // porcelana dos pontos
     float wr=dot(nd,L)*.5+.5;vec3 po=mix(vec3(.33,.37,.87),vec3(.985,.988,1.),smoothstep(.16,.92,wr));po*=mix(vec3(1.),vec3(.32,.35,.84),so*.86);po*=mix(vec3(.46,.49,.92),vec3(1.),oc);po*=mix(vec3(.34,.38,.84),vec3(1.),cont);
-    po*=vec3(.90,.915,.97);po+=vec3(1.)*pow(max(dot(nd,h),0.),110.)*.5*(1.-so)*(1.-lod);po=mix(po,po*vec3(.52,.60,1.),uFoco*.8);po*=mix(vec3(1.),vec3(.50,.66,1.06),ha*1.6*(1.-ac));po=mix(po,mix(vec3(.80,.89,1.),vec3(1.25),smoothstep(.95,.25,D.y)),ac);
+    po*=vec3(.90,.915,.97);po+=vec3(1.)*pow(max(dot(nd,h),0.),110.)*.5*(1.-so)*(1.-lod);po=mix(po,po*vec3(.52,.60,1.),uFoco*.8);po*=mix(vec3(1.),vec3(.50,.66,1.06),ha*1.6*(1.-ac));/* coral, a cor só deles (ouro é dividendo, verde é aporte); entra depois da cor do tema, para não mudar com ela */gt=vec4(mix(vec3(.86,.10,.27),vec3(1.,.47,.53),smoothstep(.15,.95,wr))+vec3(1.,.45,.45)*smoothstep(.9,.1,D.y)*.22+vec3(1.)*pow(max(dot(nd,h),0.),110.)*.7,ac*m*cob);gh=ha*(1.-ac*m)*cob;
     vec3 g=mix(es,po,m);g*=mix(vec3(1.),vec3(.16,.20,.72),noite*(1.-.6*uClaro)*(1.-ac*m));g+=vec3(.62,.78,1.)*m*noite*.60*(1.-uClaro); // do lado da noite, os pontos viram luzes
     g+=vec3(.45,.66,1.)*D.w*(m*.35+.16);
     g+=vec3(.38,.55,1.)*pow(1.-clamp(n.z,0.,1.),3.6)*.62*smoothstep(-.80,.75,dot(n.xy,vec2(-.552,.834)));
@@ -91,8 +91,8 @@ void main(){
       vec3 pl=mix(vec3(.010,.022,.28),vec3(.05,.13,.92),smoothstep(-.3,1.,l5));pl=mix(pl,mix(vec3(.30,.34,.85),vec3(1.),smoothstep(-.2,.8,l5)),D5.x>.0008?smoothstep(1.+a5,1.-min(a5,.9),D5.y):0.);am=mix(am,pl,smoothstep(0.,.05,q4));}
     e+=am*(.13+.87*fre)*mix(.95,.55,cl)*(.35+.65*s);
     e+=vec3(1.)*(pow(max(dot(n,h),0.),900.)*1.4+pow(max(dot(n,h),0.),90.)*.16)*s;e+=vec3(.42,.62,1.)*pow(bo,3.2)*.50*smoothstep(-.9,.5,dot(n.xy,vec2(.55,-.83)));
-    e=mix(e,e*vec3(.40,.48,1.),uFoco*(1.-up)*.8);k=mix(k,e,smoothstep(R+px,R-px,l));}
-  if(r<1.||ib>=0){vec3 x=max(k-.80,0.)/.20;k=min(k,.80)+.20*x/(.35+x)*1.05;k=min(k,1.);}O=vec4(matiz(k)+(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uT))-.5)/190.,1.);}`;
+    e=mix(e,e*vec3(.40,.48,1.),uFoco*(1.-up)*.8);float cb=smoothstep(R+px,R-px,l);k=mix(k,e,cb);gt.a*=1.-cb;gh*=1.-cb;}
+  if(r<1.||ib>=0){vec3 x=max(k-.80,0.)/.20;k=min(k,.80)+.20*x/(.35+x)*1.05;k=min(k,1.);}O=vec4(mix(matiz(k)+vec3(1.,.22,.38)*gh*.62,min(gt.rgb,1.),gt.a)+(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uT))-.5)/190.,1.);}`;
 // rotas: uma fita por esfera, do pé do Cifrão (uPv) até ela; somem atrás do planeta
 const GBO_RV = `#version 300 es
 ${GBO_COMUM}
@@ -237,8 +237,8 @@ function gboPorCima(A, t, frente, sel) {
   A.div.forEach((d, i) => { const q = abProj(abRot([Math.cos(d.fase + t * d.vel) * d.rr, 0, Math.sin(d.fase + t * d.vel) * d.rr], d.inc, d.gir)), p = abFixo('d' + i, q[0], q[1], q[2]); if (!mata(p, 1) || tapa(p)) return; conta(gboDourada(), 'd' + i, 'div', d.d, p, 1.5 + .6 * p[2], 10); });
   // gastos: a bolinha acesa é do próprio planeta (shader); aqui, só a faísca fina que cintila nela, uma de cada vez, e o lugar do toque
   G.luz.forEach((v, i) => { if (!v) return; const p = abProj(v), es = A.sel && A.sel.id === 'g' + i; if (p[2] < .08 || tapa(p)) return; const r = A.R * .0132, longe = gboS(2.4, 1, A.z), br = es ? 1 : Math.max(.55 * longe, A.calmo ? .5 : Math.max(0, Math.sin(t * .8 + i * 2.4)) ** 5), l = r * (1.6 + 2.2 * br + 1.6 * longe); /* de longe a faísca fica sempre acesa: é ela que mostra onde estão os gastos */
-    if (longe > .01) { const R = r * 3.6, g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R); g.addColorStop(0, '#fff'); g.addColorStop(.30, '#fff'); g.addColorStop(.42, 'rgba(150,195,255,.62)'); g.addColorStop(1, 'rgba(90,150,255,0)'); ctx.globalAlpha = k * longe * gboS(.08, .3, p[2]); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], R, 0, 7); ctx.fill(); }
+    if (longe > .01) { const R = r * 3.6, g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], R); g.addColorStop(0, '#FFC4C9'); g.addColorStop(.16, '#FF7A8C'); g.addColorStop(.32, '#FF5470'); g.addColorStop(.42, 'rgba(255,70,105,.55)'); g.addColorStop(1, 'rgba(255,60,100,0)'); ctx.globalAlpha = k * longe * gboS(.08, .3, p[2]); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p[0], p[1], R, 0, 7); ctx.fill(); }
     if (br > .03) { ctx.globalAlpha = k * br * gboS(.08, .3, p[2]); ctx.drawImage(gboFaisca(), p[0] - l, p[1] - l, 2 * l, 2 * l); } A.alvos.push({ id: 'g' + i, x: p[0], y: p[1], r: 16 / Math.max(1, A.z * .7), v: r, tipo: 'gasto', d: Object.assign({ i }, A.D.gastos[i]) }); });
   // o que foi tocado pulsa: ondas finas na cor dele
-  const a = A.sel && A.sel.tipo !== 'info' && A.alvos.find((x) => x.id === A.sel.id); if (a) { const r0 = a.v || a.r / 1.25, cor = a.tipo === 'aporte' ? [70, 214, 156] : a.tipo === 'div' ? [255, 190, 70] : [255, 255, 255]; for (let j = 0; j < 2; j++) { const f = A.calmo ? .25 + j * .3 : (t * .62 + j * .5) % 1; ctx.globalAlpha = k * (1 - f) ** 1.5; ctx.strokeStyle = abRgba(cor, 1); ctx.lineWidth = (2.6 - 1.6 * f) * um; ctx.beginPath(); ctx.arc(a.x, a.y, r0 * 1.12 + f * (r0 * .9 + 16 * um), 0, 7); ctx.stroke(); } } ctx.globalAlpha = 1;
+  const a = A.sel && A.sel.tipo !== 'info' && A.alvos.find((x) => x.id === A.sel.id); if (a) { const r0 = a.v || a.r / 1.25, cor = a.tipo === 'aporte' ? [70, 214, 156] : a.tipo === 'div' ? [255, 190, 70] : a.tipo === 'gasto' ? [255, 116, 138] : [255, 255, 255]; for (let j = 0; j < 2; j++) { const f = A.calmo ? .25 + j * .3 : (t * .62 + j * .5) % 1; ctx.globalAlpha = k * (1 - f) ** 1.5; ctx.strokeStyle = abRgba(cor, 1); ctx.lineWidth = (2.6 - 1.6 * f) * um; ctx.beginPath(); ctx.arc(a.x, a.y, r0 * 1.12 + f * (r0 * .9 + 16 * um), 0, 7); ctx.stroke(); } } ctx.globalAlpha = 1;
 }

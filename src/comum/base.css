@@ -4150,7 +4150,7 @@ html[data-grande] .pp-li, html[data-grande] .bas-cf-li { min-height: 78px; } htm
 .ab-leg i.r { height: 3px; margin-top: 7px; border-radius: 3px; background: linear-gradient(90deg, transparent, #7FA6FF 40%, #fff); }
 .ab-det { display: grid; gap: 7px; margin: 9px 0 0; padding: 10px 0 0; list-style: none; border-top: 1px solid color-mix(in srgb, var(--ab-ink) 14%, transparent); font-size: 14px; }
 .ab-det li { display: flex; justify-content: space-between; gap: 18px; } .ab-det span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ab-card .ab-det b { flex: none; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.ab-leg i.g { background: radial-gradient(circle at 35% 30%, #fff 35%, #B9C4F6); box-shadow: 0 0 0 2px #1a35d8; } .ab-leg i.a { background: radial-gradient(circle at 35% 30%, #fff, #7CE7BE 60%); } .ab-leg i.d { width: 6px; height: 6px; margin: 5px 2px 0; background: #FFC65C; }
+.ab-leg i.g { background: radial-gradient(circle at 35% 30%, #FFC4C9, #FF5470 60%); } .ab-leg i.a { background: radial-gradient(circle at 35% 30%, #fff, #7CE7BE 60%); } .ab-leg i.d { width: 6px; height: 6px; margin: 5px 2px 0; background: #FFC65C; }
 @media (max-width: 759px) {
   .ab-pat { left: 12px; right: 12px; top: calc(max(20px, env(safe-area-inset-top)) + clamp(56px, 10.6vh, 92px)); }
   .ab-pat b { font-size: min(52px, calc((100vw - 40px) / var(--n, 12) * 1.78)); }
