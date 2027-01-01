@@ -9,7 +9,7 @@ const GBO_PE = .34; // ele fica em pé no polo, um passo à frente do horizonte 
 const GBO_COR = [[.985, .985, 1], [.40, .62, 1], [.93, .95, 1], [.58, .54, 1], [.66, .82, 1], [.30, .74, 1]];
 const GBO_L = [-.42, .62, .66].map((v) => v / Math.hypot(.42, .62, .66));
 const GBO_LA = [.05, -.30, .34, -.20, .28, -.38];
-const GBO_MAX = 12;
+const GBO_MAX = 12, GBO_GASTOS = 24;
 const gboS = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 const GBO_COMUM = `precision highp float;uniform vec2 uC,uRes;uniform float uR,uT,uD,uClaro,uFoco,uSat;uniform mat3 uM,uHue;uniform vec4 uBo[12];uniform vec3 uBc[12];uniform float uUp[12];uniform int uN;
@@ -22,7 +22,7 @@ precision highp float;out vec4 O;uniform vec2 uRes;uniform float uD;float h1(vec
 void main(){vec2 f=gl_FragCoord.xy/uD;vec3 c=vec3(0.);for(int k=0;k<2;k++){float s=k==0?27.:61.;vec2 i=floor(f/s),o=vec2(h1(i+float(k)*7.),h1(i+13.7+float(k)))*.8+.1;float h=h1(i+91.3);if(h>.62){float di=length(f-(i+o)*s),m=pow((h-.62)/.38,3.),ra=.45+.75*m,a=smoothstep(ra+.6,ra-.3,di)*(.16+.75*m);if(a>c.r)c=vec3(a,fract(h*9.),m);}}O=vec4(c,1.);}`;
 const GBO_FS = `#version 300 es
 ${GBO_COMUM}
-out vec4 O;uniform sampler2D tH,tS,tE,tG;uniform float uOnda,uTq;uniform vec3 uPe,uTp;uniform vec4 uCa,uCp;uniform vec2 uCs;
+out vec4 O;uniform sampler2D tH,tS,tE;uniform float uOnda,uTq,uAb;uniform vec3 uPe,uTp;uniform vec4 uCa,uCp;uniform vec2 uCs;
 // o estúdio que o esmalte reflete: uma janela grande no alto, uma faixa à direita e o azul do chão
 vec3 estudio(vec3 r,float w){float a=atan(r.x,r.z),e=asin(clamp(r.y,-1.,1.));vec3 c=mix(vec3(.01,.02,.14),vec3(.05,.10,.42),smoothstep(-.6,1.1,e));
   float j=smoothstep(.85,.30,abs(a+.55))*smoothstep(.20,.72,e)*smoothstep(1.35,.95,e);j*=.72+.28*smoothstep(.3,1.1,e);c+=vec3(.93,.96,1.)*j*1.5*w;
@@ -37,14 +37,14 @@ vec2 oct(vec3 q){vec3 a=q/(abs(q.x)+abs(q.y)+abs(q.z));return (a.z<0.?(1.-abs(a.
 #define FI 100.
 // o ponto mais perto: c = centro, x raio, y distância em raios, z terra, w onda
 vec4 ponto(vec3 q,out vec3 c){float la=asin(clamp(q.y,-1.,1.)),li=floor(la/PI*FI+.5),lc=li*PI/FI,M=max(1.,floor(2.*FI*cos(lc)+.5)),m=.5*mod(li,2.),lo=atan(q.z,q.x)/(2.*PI)*M+m,co=(floor(lo)+.5-m)/M*2.*PI;
-  c=vec3(cos(lc)*cos(co),sin(lc),cos(lc)*sin(co));float t=textureLod(tH,oct(c),0.).r,b=0.,na=1.;if(uOnda<6.){float d=acos(clamp(dot(c,uPe),-1.,1.));b=gs(d-uOnda,.13)*exp(-d*.5);na=smoothstep(0.,1.,(uOnda-d)/.5);}
+  c=vec3(cos(lc)*cos(co),sin(lc),cos(lc)*sin(co));vec2 tt=textureLod(tH,oct(c),0.).rg;float t=mix(tt.r,tt.g,uAb),b=0.,na=1.;if(uOnda<6.){float d=acos(clamp(dot(c,uPe),-1.,1.));b=gs(d-uOnda,.13)*exp(-d*.5);na=smoothstep(0.,1.,(uOnda-d)/.5);}
   if(uTq>0.&&uTq<2.4)b+=gs(acos(clamp(dot(c,uTp),-1.,1.))-uTq*1.15,.10)*exp(-uTq*1.5)*.9;
   float ra=.0132*pow(smoothstep(.02,1.,t),.8)*na*(1.+.14*b)+.0056*b*(1.-t);return vec4(ra,length(q-c)/max(ra,1e-4),t*na,b);}
 // a silhueta do Cifrão: uCa = (cos, sin, existe, tamanho no mundo), uCp = pé, uCs = 1 / tamanho nos dois eixos
 float eu(vec3 x){if(uCa.z<.5)return 9.;vec2 w=x.xy-uCp.xy;w=vec2(uCa.x*w.x+uCa.y*w.y,-uCa.y*w.x+uCa.x*w.y);vec2 b=w*uCs-vec2(0.,.37),k=max(abs(b)-.5,0.);float z=abs(x.z-uCp.z)/uCa.w;
   float d=textureLod(tS,clamp(b,-.5,.5)+.5,0.).r-.5;return (length(vec2(max(.165-d,0.),z*1.25))-.165+length(k))*uCa.w*.8;}
 void main(){
-  vec2 f=vec2(gl_FragCoord.x,uRes.y*uD-gl_FragCoord.y)/uD,p=(f-uC)/uR;p.y=-p.y;float r=length(p),px=1./(uR*uD);vec4 gt=vec4(0.);vec3 k=r>1.-px?ceu(f,p,r):vec3(0.);
+  vec2 f=vec2(gl_FragCoord.x,uRes.y*uD-gl_FragCoord.y)/uD,p=(f-uC)/uR;p.y=-p.y;float r=length(p),px=1./(uR*uD);vec3 k=r>1.-px?ceu(f,p,r):vec3(0.);
   // qual esfera está aqui (a da frente); o acabamento dela é feito uma vez só, no fim
   int ib=-1;float zb=-9.;for(int i=0;i<uN;i++){vec2 d=p-uBo[i].xy;float R=uBo[i].w+px,l2=dot(d,d);if(l2<R*R&&R>.004){float zz=uBo[i].z+sqrt(max(R*R-l2,0.));if(zz>zb&&!(r<1.&&uBo[i].z<-.02)){zb=zz;ib=i;}}}
   if(r<1.+px){
@@ -69,12 +69,10 @@ void main(){
     es=mix(es,es*1.20+vec3(.010,.040,.15),smoothstep(0.,1.,textureLod(tH,oct(normalize(q)),0.).r)*.85*(uOnda<6.?D.z:1.)); /* lido no pixel, e não no ponto: assim o fundo não vira quadradinhos de perto */es+=vec3(.16,.34,1.)*.30*(1.-D.z)*smoothstep(.0030+px,.0016,length(q-c))*smoothstep(-.5,.7,ld)*(1.-lod)*(uOnda>6.?1.:smoothstep(0.,1.,uOnda-1.));
     es+=vec3(.03,.12,.75)*gs(length(n.xy-vec2(.34,-.50)),.50)*.24;es*=mix(vec3(1.),vec3(.20,.23,.58),so*.85);es*=mix(vec3(1.),vec3(.34,.37,.72),som*.75);es*=mix(vec3(.26,.29,.72),vec3(1.),oc);es*=mix(vec3(.24,.27,.66),vec3(1.),cont);
     es+=R*(.17+.72*fre)*(1.-so*.45);/* sem ponto de luz no planeta: o clarão da janela foi recusado pelo Nathan; só as esferas têm brilho */
-    // gasto: a mesma bolinha do mapa, só que coral. Limpa: halo, faísca e clarão em volta foram recusados
-    float ac=smoothstep(.62,.86,textureLod(tG,oct(c),0.).r);if(uOnda<6.)ac*=smoothstep(0.,1.,uOnda-1.2);
     // porcelana dos pontos
     float wr=dot(nd,L)*.5+.5;vec3 po=mix(vec3(.33,.37,.87),vec3(.985,.988,1.),smoothstep(.16,.92,wr));po*=mix(vec3(1.),vec3(.32,.35,.84),so*.86);po*=mix(vec3(.46,.49,.92),vec3(1.),oc);po*=mix(vec3(.34,.38,.84),vec3(1.),cont);
-    po*=vec3(.90,.915,.97);po+=vec3(1.)*pow(max(dot(nd,h),0.),110.)*.5*(1.-so)*(1.-lod);po=mix(po,po*vec3(.52,.60,1.),uFoco*.8);/* coral, a cor só deles (ouro é dividendo, verde é aporte); entra depois da cor do tema, para não mudar com ela */gt=vec4(mix(vec3(.62,.05,.24),vec3(1.,.40,.47),smoothstep(.15,.92,wr))*mix(vec3(1.),vec3(.45,.40,.62),so*.8)+vec3(1.)*pow(max(dot(nd,h),0.),110.)*.55*(1.-so),ac*m*cob);
-    vec3 g=mix(es,po,m);g*=mix(vec3(1.),vec3(.16,.20,.72),noite*(1.-.6*uClaro)*(1.-ac*m));g+=vec3(.62,.78,1.)*m*noite*.60*(1.-uClaro); // do lado da noite, os pontos viram luzes
+    po*=vec3(.90,.915,.97);po+=vec3(1.)*pow(max(dot(nd,h),0.),110.)*.5*(1.-so)*(1.-lod);po=mix(po,po*vec3(.52,.60,1.),uFoco*.8);
+    vec3 g=mix(es,po,m);g*=mix(vec3(1.),vec3(.16,.20,.72),noite*(1.-.6*uClaro));g+=vec3(.62,.78,1.)*m*noite*.60*(1.-uClaro); // do lado da noite, os pontos viram luzes
     g+=vec3(.45,.66,1.)*D.w*(m*.35+.16);
     g+=vec3(.38,.55,1.)*pow(1.-clamp(n.z,0.,1.),3.6)*.62*smoothstep(-.80,.75,dot(n.xy,vec2(-.552,.834)));
     // ainda apagado, só um azul noturno; a luz corre do pé dele, com a crista acesa
@@ -91,8 +89,8 @@ void main(){
       vec3 pl=mix(vec3(.010,.022,.28),vec3(.05,.13,.92),smoothstep(-.3,1.,l5));pl=mix(pl,mix(vec3(.30,.34,.85),vec3(1.),smoothstep(-.2,.8,l5)),D5.x>.0008?smoothstep(1.+a5,1.-min(a5,.9),D5.y):0.);am=mix(am,pl,smoothstep(0.,.05,q4));}
     e+=am*(.13+.87*fre)*mix(.95,.55,cl)*(.35+.65*s);
     e+=vec3(1.)*(pow(max(dot(n,h),0.),900.)*1.4+pow(max(dot(n,h),0.),90.)*.16)*s;e+=vec3(.42,.62,1.)*pow(bo,3.2)*.50*smoothstep(-.9,.5,dot(n.xy,vec2(.55,-.83)));
-    e=mix(e,e*vec3(.40,.48,1.),uFoco*(1.-up)*.8);float cb=smoothstep(R+px,R-px,l);k=mix(k,e,cb);gt.a*=1.-cb;}
-  if(r<1.||ib>=0){vec3 x=max(k-.80,0.)/.20;k=min(k,.80)+.20*x/(.35+x)*1.05;k=min(k,1.);}O=vec4(mix(matiz(k),min(gt.rgb,1.),gt.a)+(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uT))-.5)/190.,1.);}`;
+    e=mix(e,e*vec3(.40,.48,1.),uFoco*(1.-up)*.8);float cb=smoothstep(R+px,R-px,l);k=mix(k,e,cb);}
+  if(r<1.||ib>=0){vec3 x=max(k-.80,0.)/.20;k=min(k,.80)+.20*x/(.35+x)*1.05;k=min(k,1.);}O=vec4(matiz(k)+(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uT))-.5)/190.,1.);}`;
 // rotas: uma fita por esfera, do pé do Cifrão (uPv) até ela; somem atrás do planeta
 const GBO_RV = `#version 300 es
 ${GBO_COMUM}
@@ -102,9 +100,9 @@ void main(){int j=int(a.z+.5);vec3 q=curva(a.x,j),q2=curva(min(a.x+.02,1.02),j);
   vU=vec2(a.x,a.y*7.);vP=vec3(w,q.z);vI=j;vL=uRt[j];vec2 s=(uC+vec2(w.x,-w.y)*uR)/uRes*2.-1.;gl_Position=vec4(s.x,-s.y,0.,1.);}`;
 const GBO_RF = `#version 300 es
 ${GBO_COMUM}
-in vec2 vU;in vec3 vP;flat in int vI;in float vL;out vec4 O;
+in vec2 vU;in vec3 vP;flat in int vI;in float vL;uniform float uFio;out vec4 O;
 void main(){if(vL<=0.)discard;float r2=dot(vP.xy,vP.xy),zs=r2<1.?sqrt(1.-r2):-9.,u=vU.x,vis=smoothstep(-.03,.05,vP.z-zs)*smoothstep(vL,vL-.06,u)*smoothstep(0.,.10,u);if(vis<=.002)discard;
-  vis*=smoothstep(uBo[vI].w*.97,uBo[vI].w*1.03,length(vP.xy-uBo[vI].xy));
+  vis*=smoothstep(uFio-.10,uFio,vU.x+.001);vis*=smoothstep(uBo[vI].w*.97,uBo[vI].w*1.03,length(vP.xy-uBo[vI].xy));
   float w=fwidth(vU.y),li=smoothstep(1.+w*.7,1.-w*.7,abs(vU.y)),pu=fract(uT*.27+float(vI)*.23),ca=pu-u,br=vL>=1.02?smoothstep(.26,0.,ca)*smoothstep(-.004,.014,ca):smoothstep(.30,0.,vL-u),fo=(1.-.75*uFoco*(1.-clamp(uUp[vI],0.,1.)))*vis;
   vec3 c=mix(uClaro>.5&&r2>1.?vec3(.16,.34,.95):vec3(.38,.58,1.),uClaro>.5&&r2>1.?vec3(.05,.16,.85):vec3(1.),br);float a=li*(.42+.58*br)*fo,gl=exp(-vU.y*vU.y/9.)*(.10+.42*br)*fo*(uClaro>.5&&r2>1.?.25:1.);O=vec4(matiz(c)*a+matiz(vec3(.20,.42,1.))*gl,a);}`;
 
@@ -119,9 +117,9 @@ const gboTerra = (() => {
 })();
 let GBO_MAPA = null; // o mapa fica pronto de uma abertura para a outra
 function gboMapa() {
-  if (GBO_MAPA) return GBO_MAPA; const K = 320, d = new Uint8Array(K * K);
-  for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { let x = (i + .5) / K * 2 - 1, y = (j + .5) / K * 2 - 1; const z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) { const a = x; x = (1 - Math.abs(y)) * (a < 0 ? -1 : 1); y = (1 - Math.abs(a)) * (y < 0 ? -1 : 1); } const l = Math.hypot(x, y, z); d[j * K + i] = 255 * gboTerra(x / l, y / l, z / l); }
-  return GBO_MAPA = { K, d };
+  if (GBO_MAPA) return GBO_MAPA; const K = 320, d = new Uint8Array(K * K), o = new Float32Array(K * K * 3);
+  for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { let x = (i + .5) / K * 2 - 1, y = (j + .5) / K * 2 - 1; const z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) { const a = x; x = (1 - Math.abs(y)) * (a < 0 ? -1 : 1); y = (1 - Math.abs(a)) * (y < 0 ? -1 : 1); } const l = Math.hypot(x, y, z); d[j * K + i] = 255 * gboTerra(x / l, y / l, z / l); o.set([x / l, y / l, z / l], (j * K + i) * 3); }
+  return GBO_MAPA = { K, d, v: o };
 }
 // a distância até a borda do corpo dele, na caixa de 1000 × 1000 do desenho
 function gboSilhueta(d) {
@@ -148,16 +146,25 @@ function gboSai(A) { const G = A.g; if (!G) return; A.g = null; G.cv.remove(); G
 // os dados da pessoa na cena: uma esfera por classe, as luzes dos gastos sobre a terra
 function gboDados(A) {
   const G = A.g, L = A.D.op.classes ? A.D.classes.slice(0, GBO_MAX) : [], n = L.length; G.bolas = L.map((c, i) => ({ c, lo: 1.52 - i * (n > 6 ? 2.4 : 2 * Math.PI / Math.max(n, 1)), la: -GBO_LA[i % 6], ra: .046 + .175 * Math.min(.6, c.pct), up: 0 }));
-  const T = []; for (let i = 0; i < 900 && T.length < 90; i++) { const y = 1 - 2 * (i + .5) / 900, r = Math.sqrt(1 - y * y), t = i * 2.39996, x = Math.cos(t) * r, z = Math.sin(t) * r; if (Math.abs(y) < .8 && gboTerra(x, y, z) > .95) T.push([x, -y, z]); }
-  const P = [], usado = new Set(); T.forEach((v) => { const p = gboPonto(v), k = p.map((c) => c.toFixed(3)).join(); if (!usado.has(k)) { usado.add(k); P.push(p); } }); G.luz = A.D.gastos.map((g, i) => P.splice(Math.floor((i * .618034 + .31) % 1 * P.length), 1)[0]); G.w = A.calmo ? 99 : 0; gboPat(A);
-  // o mapa do brilho dos gastos, na mesma projeção do mapa dos continentes
-  const K = 512, d = new Uint8Array(K * K), gl = G.gl; G.luz.forEach((v) => { if (!v) return; const q = [v[0], -v[1], v[2]], l = Math.abs(q[0]) + Math.abs(q[1]) + Math.abs(q[2]); let X = q[0] / l, Y = q[1] / l; if (q[2] < 0) { const a = X; X = (1 - Math.abs(Y)) * (a < 0 ? -1 : 1); Y = (1 - Math.abs(a)) * (Y < 0 ? -1 : 1); } const I = Math.floor((X * .5 + .5) * K), J = Math.floor((Y * .5 + .5) * K);
-    for (let j = Math.max(0, J - 14); j <= Math.min(K - 1, J + 14); j++) for (let i = Math.max(0, I - 14); i <= Math.min(K - 1, I + 14); i++) { let x = (i + .5) / K * 2 - 1, y = (j + .5) / K * 2 - 1; const z = 1 - Math.abs(x) - Math.abs(y); if (z < 0) { const a = x; x = (1 - Math.abs(y)) * (a < 0 ? -1 : 1); y = (1 - Math.abs(a)) * (y < 0 ? -1 : 1); } const m = Math.hypot(x, y, z), e = Math.hypot(x / m - q[0], y / m - q[1], z / m - q[2]) / .023; d[j * K + i] = Math.max(d[j * K + i], 255 * Math.exp(-e * e)); } });
-  gl.activeTexture(gl.TEXTURE4); if (!G.gT) G.gT = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, G.gT); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, K, K, 0, gl.RED, gl.UNSIGNED_BYTE, d); [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+  // os maiores gastos, espalhados pela terra e longe das esferas; o tamanho segue o valor, e a menor é do tamanho de um ponto do mapa
+  const g = A.D.gastos.slice(0, GBO_GASTOS), mg = g.length ? g[0].valor || 1 : 1; G.luz = gboEspalha(g.length, G.bolas.map((b) => [Math.cos(b.la) * Math.cos(b.lo), Math.sin(b.la), Math.cos(b.la) * Math.sin(b.lo)])).map((v, i) => ({ v, r: .0135 + .0235 * Math.sqrt(g[i].valor / mg) }));
+  // dividendos: um por ativo, numa órbita só
+  const q = new Map(); A.D.div.forEach((d) => { const x = q.get(d.ativo) || { ativo: d.ativo, valor: 0, meses: [] }; x.valor += d.valor; x.meses.push({ mes: d.mes, valor: d.valor }); q.set(d.ativo, x); }); G.div = [...q.values()].sort((a, b) => b.valor - a.valor).slice(0, 14);
+  G.w = A.calmo ? 99 : 0; gboPat(A);
+  // os pontos do mapa dão lugar às bolas coral: em volta de cada uma fica o esmalte
+  const M = gboMapa(), K = M.K, d = M.d.slice(), gl = G.gl, rg = new Uint8Array(K * K * 2); G.luz.forEach((l) => { const c = [l.v[0], -l.v[1], l.v[2]]; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const o = M.v, n = (j * K + i) * 3, e = o[n] * c[0] + o[n + 1] * c[1] + o[n + 2] * c[2]; if (e > .99) d[j * K + i] *= gboS(l.r + .008, l.r + .022, Math.acos(Math.min(1, e))); } });
+  for (let i = 0; i < K * K; i++) { rg[2 * i] = M.d[i]; rg[2 * i + 1] = d[i]; } // vermelho: o mapa inteiro (capa); verde: com os lugares dos gastos abertos
+  gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, K, K, 0, gl.RG, gl.UNSIGNED_BYTE, rg);
 }
 // o centro do ponto do mapa mais perto de v, na mesma grade do shader (ponto): cada gasto é uma bolinha do próprio continente
 function gboPonto(v) { const P = Math.PI, l = Math.round(Math.asin(-v[1]) / P * 100), la = l * P / 100, M = Math.max(1, Math.floor(200 * Math.cos(la) + .5)), m = .5 * (((l % 2) + 2) % 2), co = (Math.floor(Math.atan2(v[2], v[0]) / (2 * P) * M + m) + .5 - m) / M * 2 * P; return [Math.cos(la) * Math.cos(co), -Math.sin(la), Math.cos(la) * Math.sin(co)]; }
-// as contas de porcelana, jade e ouro: uma esfera polida com a janela do estúdio refletida, desenhada uma vez por cor
+// n lugares na terra, um longe do outro: cada novo é o mais distante dos que já estão lá (e das esferas)
+function gboEspalha(n, fora = []) {
+  const C = [], L = []; for (let i = 0; i < 2600; i++) { const y = 1 - 2 * (i + .5) / 2600, r = Math.sqrt(1 - y * y), t = i * 2.39996, x = Math.cos(t) * r, z = Math.sin(t) * r; if (Math.abs(y) < .9 && gboTerra(x, y, z) > .9) C.push({ p: gboPonto([x, -y, z]), d: 9 }); }
+  const perto = (q, k) => C.forEach((c) => { c.d = Math.min(c.d, k * Math.hypot(c.p[0] - q[0], c.p[1] - q[1], c.p[2] - q[2])); }); fora.forEach((q) => perto(q, 1.3));
+  while (L.length < n && C.length) { const m = C.reduce((a, b) => (b.d > a.d ? b : a)); L.push(m.p); perto(m.p, 1); } return L;
+}
+// as contas de porcelana, coral e ouro: uma esfera polida com a janela do estúdio refletida, desenhada uma vez por cor
 const GBO_CONTAS = {};
 function gboConta(nome, cor, fundo) {
   if (GBO_CONTAS[nome]) return GBO_CONTAS[nome]; const n = 200, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), I = x.createImageData(n, n), L = GBO_L, h = [L[0], L[1], L[2] + 1], hl = Math.hypot(...h);
@@ -165,7 +172,7 @@ function gboConta(nome, cor, fundo) {
     const jan = gboS(.80, .42, Math.abs(a + .55)) * gboS(.25, .55, el) * gboS(1.35, 1.05, el), luz = Math.exp(-(((X - .40) ** 2 + (Y + .46) ** 2) / .20)) * .30, br = Math.pow(1 - Z, 3) * .34, k = (j * n + i) * 4; for (let q = 0; q < 3; q++) I.data[k + q] = Math.min(255, fundo[q] + (cor[q] - fundo[q]) * w + 255 * (jan * .55 + Math.pow(e, 260) * .7 + br * (q === 2 ? 1 : .7)) + cor[q] * luz); I.data[k + 3] = 255 * gboS(1.005, .975, r); }
   x.putImageData(I, 0, 0); return GBO_CONTAS[nome] = c;
 }
-const gboCoral = () => gboConta('coral', [255, 92, 116], [150, 16, 62]), gboJade = () => gboConta('jade', [96, 232, 176], [4, 92, 74]), gboDourada = () => gboConta('ouro', [255, 206, 104], [150, 78, 8]);
+const gboCoral = () => gboConta('coral', [255, 92, 116], [150, 16, 62]), gboDourada = () => gboConta('ouro', [255, 206, 104], [150, 78, 8]), gboJade = () => gboConta('jade', [96, 232, 176], [4, 92, 74]);
 // o patrimônio, grande, no alto
 function gboPat(A) {
   const G = A.g; if (!G) return; const D = A.D, c = D.cresc, v = A.oc ? abR(D.patr) : brl(D.patr), m = v.match(/^(.*)(,\d\d)$/);
@@ -182,11 +189,11 @@ function gboCor(A) {
 }
 // traz para a frente o que foi tocado no planeta (esfera ou gasto)
 function gboGira(A, dt) {
-  const s = A.sel; if (!s || A.arr || !A.segue) return false; let b = null; if (s.tipo === 'classe') b = A.g.bolas.find((x) => x.c.k === s.d.k); else if (s.tipo === 'gasto') { const v = A.g.luz[s.d.i]; if (v) b = { lo: Math.atan2(v[2], v[0]), la: Math.asin(v[1]) }; } if (!b) return s.tipo !== 'info';
+  const s = A.sel; if (!s || A.arr || !A.segue) return false; let b = null; if (s.tipo === 'classe') b = A.g.bolas.find((x) => x.c.k === s.d.k); else if (s.tipo === 'gasto') { const v = (A.g.luz[s.d.i] || {}).v; if (v) b = { lo: Math.atan2(v[2], v[0]), la: Math.asin(v[1]) }; } if (!b) return s.tipo !== 'info';
   const k = A.calmo ? 1 : 1 - Math.exp(-4.2 * dt), dy = Math.PI / 2 - b.lo - A.rotY; A.rotY += Math.atan2(Math.sin(dy), Math.cos(dy)) * k; A.rotX += (b.la + .10 - A.rotX) * k; A.vX = A.vY = 0; return true;
 }
 // a vista vai junto: o item tocado fica no meio da tela, acima do cartão
-const GBO_PERTO = { classe: 2.3, aporte: 3, div: 3.4, gasto: 4 };
+const GBO_PERTO = { classe: 2.3, aporte: 2.5, div: 3.2, gasto: 3.4 };
 function gboVai(A, a) {
   if (!a) { if (A.deToque) { A.deToque = false; abZoomEm(1, 0, 0, 0, 0); } return; } if (a.tipo === 'info') return;
   if (A.zA <= 1.001) A.deToque = true; A.segue = true; A.zA = Math.max(A.zA, GBO_PERTO[a.tipo] || 2); abZoomUi();
@@ -216,10 +223,12 @@ function gboPinta(A, t, dt, corre = true) {
   if (G.ceu !== W + 'x' + H) { G.ceu = W + 'x' + H; if (G.ceuT) gl.deleteTexture(G.ceuT); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.ceuT = gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); const q = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, q); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, G.ceuT, 0);
     gl.useProgram(G.C.P); gl.uniform1f(gl.getUniformLocation(G.C.P, 'uD'), W / A.W); gl.disable(gl.BLEND); gl.bindVertexArray(G.tela); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(q); }
   const usa = (Q) => { gl.useProgram(Q.P); const U = (n) => (n in Q.u ? Q.u[n] : Q.u[n] = gl.getUniformLocation(Q.P, n)); gl.uniform2f(U('uC'), cx, cy); gl.uniform2f(U('uRes'), A.W, A.H); gl.uniform1f(U('uR'), R); gl.uniform1f(U('uT'), t); gl.uniform1f(U('uD'), W / A.W); gl.uniform1f(U('uClaro'), A.T.escuro || A.T.noite ? 0 : 1); gl.uniform1f(U('uFoco'), G.foco); gl.uniform1f(U('uSat'), G.sat); gl.uniformMatrix3fv(U('uM'), false, M); gl.uniformMatrix3fv(U('uHue'), false, G.hue); gl.uniform4fv(U('uBo'), G.bo); gl.uniform3fv(U('uBc'), G.bc); gl.uniform1fv(U('uUp'), G.up); gl.uniform1i(U('uN'), G.bolas.length); return U; };
-  let U; if (!pronta) { if (G.fb) gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); U = usa(G.A); gl.disable(gl.BLEND); gl.bindVertexArray(G.tela); gl.uniform1i(U('tH'), 0); gl.uniform1i(U('tS'), 1); gl.uniform1i(U('tE'), 2); gl.uniform1i(U('tG'), 4); gl.uniform1f(U('uOnda'), G.w > 5 ? 9 : G.w - .02); gl.uniform1f(U('uTq'), G.tq); gl.uniform3fv(U('uTp'), G.tp); gl.uniform3f(U('uPe'), 0, 1, 0);
+  let U; if (!pronta) { if (G.fb) gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); U = usa(G.A); gl.disable(gl.BLEND); gl.bindVertexArray(G.tela); gl.uniform1i(U('tH'), 0); gl.uniform1i(U('tS'), 1); gl.uniform1i(U('tE'), 2); gl.uniform1f(U('uAb'), gboS(.62, 0, A.kc)); gl.uniform1f(U('uOnda'), G.w > 5 ? 9 : G.w - .02); gl.uniform1f(U('uTq'), G.tq); gl.uniform3fv(U('uTp'), G.tp); gl.uniform3f(U('uPe'), 0, 1, 0);
   gl.uniform4f(U('uCa'), Math.cos(a), Math.sin(a), ps ? 1 : 0, tm); gl.uniform4f(U('uCp'), ps ? (ps.x - cx) / R : 0, wy, ps ? pv[2] + (ps.longe || 0) : 0, 0); gl.uniform2f(U('uCs'), 1 / sz[0], 1 / sz[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   if (G.fb) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(G.D.P); gl.uniform1i(gl.getUniformLocation(G.D.P, 'tF'), 3); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, G.fbT); gl.bindVertexArray(G.tela); gl.drawArrays(gl.TRIANGLES, 0, 3); } // com desenho, e não blitFramebuffer, que deixava a tela preta
-  if (G.w > .9 && G.bolas.length) { U = usa(G.B); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(G.fita); gl.uniform3fv(U('uPv'), pv); gl.uniform1fv(U('uRt'), G.rt); gl.drawArrays(gl.TRIANGLES, 0, G.porFita * G.bolas.length); }
+  // quem alimenta os investimentos é ele: enquanto está no planeta, a luz corre; quando sai, os fios se soltam do polo e entram nas esferas
+  if (A.kcA > .5) G.fio = 0; else G.fio = G.fio == null || A.calmo ? 1.2 : Math.min(1.2, G.fio + dt * 1.3);
+  if (G.w > .9 && G.fio < 1.1 && G.bolas.length) { U = usa(G.B); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.bindVertexArray(G.fita); gl.uniform3fv(U('uPv'), pv); gl.uniform1fv(U('uRt'), G.rt); gl.uniform1f(U('uFio'), G.fio); gl.drawArrays(gl.TRIANGLES, 0, G.porFita * G.bolas.length); }
   gboPorCima(A, t, frente, sel);
 }
 // por cima, no canvas 2D: gastos, aportes e proventos, só nos detalhes
@@ -230,12 +239,14 @@ function gboPorCima(A, t, frente, sel) {
   // uma conta polida, com o lugar de toque; a escolhida respira
   const conta = (img, id, tipo, d, p, r, toque, al = 1, es = A.sel && A.sel.id === id) => { const q = es && !A.calmo ? r * (1.12 + .10 * Math.sin(t * 4.2)) : r; ctx.globalAlpha = k * al; ctx.drawImage(img, p[0] - q, p[1] - q, 2 * q, 2 * q); A.alvos.push({ id, x: p[0], y: p[1], r: Math.max(toque / Math.max(1, A.z * .7), r * 1.5), v: r, tipo, d }); };
   const um = 1 / A.z, mata = (q, p) => q[2] > 0 || Math.hypot(q[0] - A.cx, q[1] - A.cy) > A.R * p;
-  const apo = A.D.apo; if (apo.length) { const em = (an) => abProj(abRot([Math.cos(an) * 1.3, 0, Math.sin(an) * 1.3], .95, .4)); ctx.lineWidth = um; for (let i = 0, an = null; i <= 90; i++) { const p = em(i / 45 * Math.PI); if (an && mata(p, 1)) { ctx.strokeStyle = abRgba(T.acc2, (.10 + .22 * Math.max(0, p[2])) * k); ctx.beginPath(); ctx.moveTo(an[0], an[1]); ctx.lineTo(p[0], p[1]); ctx.stroke(); } an = p; }
-    apo.forEach((a, i) => { const q = em(i / apo.length * Math.PI * 2 + t * .12), p = abFixo('a' + a.mes, q[0], q[1], q[2]); if (!mata(p, 1) || tapa(p)) return; conta(gboJade(), 'a' + a.mes, 'aporte', a, p, (2.6 + 3.4 * Math.sqrt(a.valor / A.apoMax)) * (.8 + .2 * p[2]), 15); }); }
-  A.div.forEach((d, i) => { const q = abProj(abRot([Math.cos(d.fase + t * d.vel) * d.rr, 0, Math.sin(d.fase + t * d.vel) * d.rr], d.inc, d.gir)), p = abFixo('d' + i, q[0], q[1], q[2]); if (!mata(p, 1) || tapa(p)) return; conta(gboDourada(), 'd' + i, 'div', d.d, p, 1.5 + .6 * p[2], 10); });
-  // gastos: a bolinha coral é do próprio planeta (shader). Aqui, o lugar do toque e, de longe, onde ela teria dois pixels, um ponto nítido por cima
-  const longe = gboS(2.2, 1.2, A.z); G.luz.forEach((v, i) => { if (!v) return; const p = abProj(v), r = A.R * .0132; if (p[2] < .08 || tapa(p)) return;
-    if (longe > .01) { ctx.globalAlpha = k * longe * gboS(.08, .3, p[2]); const R = r * 1.45; ctx.drawImage(gboCoral(), p[0] - R, p[1] - R, 2 * R, 2 * R); } A.alvos.push({ id: 'g' + i, x: p[0], y: p[1], r: 16 / Math.max(1, A.z * .7), v: r, tipo: 'gasto', d: Object.assign({ i }, A.D.gastos[i]) }); });
+  const cx = (v) => Math.sqrt(Math.max(0, v)), apo = A.D.apo, em = (a, raio, x, z) => abProj(abRot([Math.cos(a) * raio, 0, Math.sin(a) * raio], x, z)), mv = G.div.length ? G.div[0].valor || 1 : 1;
+  // dividendos: contas de ouro, todas na mesma órbita, por dentro da dos aportes
+  G.div.forEach((d, i) => { const q = em(i / G.div.length * Math.PI * 2 - t * .07, 1.07, -.62, .5), p = abFixo('d' + i, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboDourada(), 'd' + i, 'div', d, p, A.R * (.012 + .016 * cx(d.valor / mv)), 14); });
+  // gastos: bolas coral pousadas no mapa, do mesmo tamanho de longe e de perto
+  G.luz.forEach((l, i) => { const q = abProj(l.v), r = l.r * A.R, k1 = 1 + .45 * l.r, p = [A.cx + (q[0] - A.cx) * k1, A.cy + (q[1] - A.cy) * k1, q[2]]; if (q[2] < .06 || tapa(p)) return; const al = gboS(.06, .2, q[2]);
+    ctx.globalAlpha = k * al * .8; const x = p[0] + r * .30, y = p[1] + r * .46, s = ctx.createRadialGradient(x, y, r * .5, x, y, r * 1.5); s.addColorStop(0, 'rgba(2,5,60,.9)'); s.addColorStop(1, 'rgba(2,5,60,0)'); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, 7); ctx.fill(); conta(gboCoral(), 'g' + i, 'gasto', Object.assign({ i }, A.D.gastos[i]), p, r, 16, al); });
+  // aportes: bolas de jade, uma por mês, do tamanho do valor (cristal, moeda, anel e mini Cifrão foram recusados)
+  apo.forEach((a, i) => { const q = em(i / apo.length * Math.PI * 2 + t * .1, 1.175, .95, .4), p = abFixo('a' + a.mes, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboJade(), 'a' + a.mes, 'aporte', a, p, A.R * (.028 + .047 * (a.valor / A.apoMax) ** .7) * (.9 + .1 * p[2]), 16); });
   // o que foi tocado pulsa: ondas finas na cor dele
   const a = A.sel && A.sel.tipo !== 'info' && A.alvos.find((x) => x.id === A.sel.id); if (a) { const r0 = a.v || a.r / 1.25, cor = a.tipo === 'aporte' ? [70, 214, 156] : a.tipo === 'div' ? [255, 190, 70] : a.tipo === 'gasto' ? [255, 116, 138] : [255, 255, 255]; for (let j = 0; j < 2; j++) { const f = A.calmo ? .25 + j * .3 : (t * .62 + j * .5) % 1; ctx.globalAlpha = k * (1 - f) ** 1.5; ctx.strokeStyle = abRgba(cor, 1); ctx.lineWidth = (2.6 - 1.6 * f) * um; ctx.beginPath(); ctx.arc(a.x, a.y, r0 * 1.12 + f * (r0 * .9 + 16 * um), 0, 7); ctx.stroke(); } } ctx.globalAlpha = 1;
 }
