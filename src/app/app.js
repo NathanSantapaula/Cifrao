@@ -2413,7 +2413,7 @@ function basTransicao(dir, fn) {
   // abrir Seus cartões ou um cartão por View Transitions derruba a página no Safari: a entrada delas é desenhada aqui (ccrEntra, em cartoes.js)
   const topo = basPilha()[basPilha().length - 1];
   if (dir !== 'cc' && topo && (topo.t === 'cartoes' || topo.t === 'cartao')) { const de = calmo ? null : ccrDe(topo); fn(); if (de) ccrEntra(topo, de); return; }
-  if (!document.startViewTransition || BAS_VT.cai || calmo) { fn(); if (!calmo) $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
+  if (!document.startViewTransition || BAS_VT.cai || calmo || (topo && topo.t === 'cartao-estilo')) { fn(); if (!calmo) $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
   // com a lente de vidro, a barra precisa seguir viva: a transição de tela a congelaria num print
   if (dir === 'aba' && $('#tabbar')._lente && !basPilha().length) { fn(); $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); return; }
   // garantia: se o navegador não desenhar o próximo quadro (aba em segundo plano, aparelho ocupado), a tela troca sem animação

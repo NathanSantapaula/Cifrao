@@ -7,7 +7,7 @@
 
 const CCR_MAT = [['mate', 'Fosco'], ['aco', 'Metal'], ['perola', 'Perolado'], ['cristal', 'Transparente'], ['luz', 'Luz viva']]; // só acabamentos que existem num cartão de verdade
 const CCR_CORES = [['#0A46F5', 'Azul-real'], ['#0B7F5A', 'Esmeralda'], ['#5A2FD6', 'Violeta'], ['#BF3A5E', 'Framboesa'], ['#E2582B', 'Laranja'], ['#0F1F4D', 'Azul-noite'], ['#5A1226', 'Vinho'], ['#C9A255', 'Ouro'], ['#101114', 'Preto'], ['#BFC4CB', 'Prata'], ['#ECEEF2', 'Branco'], ['#3B3F47', 'Grafite']]; // as 10 primeiras; as 2 do fim são reserva
-const CCR_ARTE = [['simbolo', 'Símbolo do banco'], ['liso', 'Liso'], ['curvas', 'Curvas'], ['facetas', 'Lapidado', 'c-facetas']];
+const CCR_ARTE = [['simbolo', 'Símbolo do banco'], ['liso', 'Liso'], ['prisma', 'Prisma'], ['curvas', 'Curvas'], ['facetas', 'Lapidado', 'c-facetas']];
 const CCR_CHIP = [['prata', 'Prata'], ['ouro', 'Dourado'], ['preto', 'Preto']];
 const CCR_ANTIGO = { black: ['mate', '#101114', 'simbolo'], metal: ['aco', '#BFC4CB', 'liso'], carbono: ['mate', '#101114', 'curvas'], vidro: ['cristal'], holo: ['perola', '#ECEEF2', 'curvas'],
   fosco: ['mate', '#101114', 'liso'], ouro: ['aco', '#C9A255', 'liso'], platina: ['aco', '#ECEEF2', 'liso'], aurora: ['perola', '#3B3F47', 'simbolo'] };
@@ -118,7 +118,7 @@ async function ccrPinta(st, W, logo, impr, base) {
   const D = await ccrNoOutro({ W, H, mt: st.mt, cor: ccrRgb(st.c), lum: ccrLum(st.c), a: st.a, pal: ccrPal(st.c), impr, cru: ccrArte(st, W, H, logo, sigla), F: st.a === 'facetas' ? ccrFacetas(W, H) : null });
   const im = x.createImageData(W, H); im.data.set(D);
   if (!(impr && st.mt !== 'luz')) x.putImageData(im, 0, 0);
-  if (base) return c; if (!impr && ccrTemRisco(st)) x.drawImage(ccrRisco(st, W, H), 0, 0);
+  if (base) return c; if (!impr && ccrTemRisco(st)) x.drawImage(ccrRisco(st, W, H), 0, 0); if (!impr && st.a === 'prisma') prsPinta(x, W, st, PRS_F0, PRS_I0, PRS_A0);
 
   const ink = st.ink, esInk = ink === '#FFFFFF' || ccrLum(ink) > .6;
   // o que é impresso ganha 1 px de sombra ou de luz embaixo, como tinta com relevo
@@ -193,7 +193,7 @@ function ccrViva() {
   const em = document.querySelector('#modal[open] [data-ccr-palco] .ccr-frente, [data-ccr-palco] .ccr-frente, .bas-ct2-c.on .bas-cr-in'), st = em && basCcEstilo(em.dataset.ccrK), velho = CCR.gl && CCR.gl.em;
   const tira = (x) => { if (x) x.querySelectorAll('.ccr-impr, .ccr-viva, .ccr-base, .ccr-risco').forEach((e) => e.remove()); };
   if (CCR.liso && CCR.liso !== em) { tira(CCR.liso); CCR.liso = null; }
-  if (!em || st.mt !== 'luz') { if (velho) { tira(velho); CCR.gl.em = null; } if (em) ccrLiso(em, st, tira); return; } if (CCR.liso) { tira(em); CCR.liso = null; }
+  if (!em || st.mt !== 'luz' || st.a === 'prisma') { if (velho) { tira(velho); CCR.gl.em = null; } if (em) ccrLiso(em, st, tira); return; } if (CCR.liso) { tira(em); CCR.liso = null; }
   const falta = (window.calmaVidro || 0) - performance.now(); if (falta > 0) { clearTimeout(CCR.vt); CCR.vt = setTimeout(ccrViva, falta + 60); return; } // pôr um elemento refaz o estilo da página: espera o gesto acabar
   const q = ccrChave(st, 'i'), u = CCR.img.get(q); if (!u) { ccrPede(q, st, 'i'); return; } // o que vai por cima ainda está sendo pintado; a pintura chama de volta
   const L = ccrGl(); if (!L) return; const novo = L.em !== em; if (novo) tira(velho);
@@ -203,11 +203,11 @@ function ccrViva() {
 }
 // o cartão liso à vista: base, risco e o que é impresso em três camadas; o risco anda por transform (animação e inclinação ficam no CSS)
 function ccrLiso(em, st, tira) {
-  if (!ccrTemRisco(st)) { tira(em); CCR.liso = null; return; }
+  const pr = st.a === 'prisma'; if (!pr && !ccrTemRisco(st)) { tira(em); CCR.liso = null; return; }
   const falta = (window.calmaVidro || 0) - performance.now(); if (falta > 0) { clearTimeout(CCR.vt); CCR.vt = setTimeout(ccrViva, falta + 60); return; }
   const qs = ['b', 'i'].map((t) => ccrChave(st, t)), us = qs.map((q) => CCR.img.get(q)); if (us.includes(undefined)) { us.forEach((u, i) => { if (!u) ccrPede(qs[i], st, 'bi'[i]); }); return; }
-  const q = qs.join(); if (CCR.liso === em && em.dataset.ccrL === q && em.querySelector('.ccr-risco')) return; tira(em); CCR.liso = em; em.dataset.ccrL = q;
-  const f = (cl, u) => { const i = document.createElement('i'); i.className = cl; if (u) i.style.backgroundImage = `url(${u})`; return i; }, r = f('ccr-risco'), W = 880, c = ccrTela(W, 555); c.getContext('2d').drawImage(ccrRisco(st, W, 555), 0, 0); r.append(c); em.append(f('ccr-base', us[0]), r, f('ccr-impr', us[1]));
+  const q = qs.join(); if (CCR.liso === em && em.dataset.ccrL === q && em.querySelector('.ccr-risco, .ccr-viva')) return; tira(em); CCR.liso = em; em.dataset.ccrL = q;
+  const f = (cl, u) => { const i = document.createElement('i'); i.className = cl; if (u) i.style.backgroundImage = `url(${u})`; return i; }; if (pr) { em.append(f('ccr-base', us[0]), prsCamada(em, st), f('ccr-impr', us[1])); return; } const r = f('ccr-risco'), W = 880, c = ccrTela(W, 555); c.getContext('2d').drawImage(ccrRisco(st, W, 555), 0, 0); r.append(c); em.append(f('ccr-base', us[0]), r, f('ccr-impr', us[1]));
 }
 setInterval(() => { const L = CCR.gl; if (L && L.em && L.em.isConnected && !L.raf && !document.hidden && performance.now() > (window.calmaVidro || 0) && Date.now() - (L.mexeu || 0) > 3500) ccrVolta(); }, 7000);
 // o dedo no cartão de personalizar: as faixas passam por baixo dele
@@ -216,7 +216,7 @@ document.addEventListener('pointermove', (e) => { const L = CCR.gl; if (!L || !L
 
 /* ---- personalizar: o cartão inteiro à vista, que inclina com o dedo, e quatro abas embaixo ---- */
 const CCR_ABAS = [['prontos', 'Prontos'], ['material', 'Material'], ['arte', 'Relevo'], ['detalhes', 'Detalhes']];
-const ccrProntos = (k) => { const c = (instDe(k) || [])[2], esc1 = ccrLum(c) < .12; return [['Original', { mt: 'mate', c, a: 'simbolo' }], ['Luz azul', { mt: 'luz', c: '#0A46F5', a: 'liso' }], ['Luz rosa', { mt: 'luz', c: '#BF3A5E', a: 'liso' }], ['Luz prata', { mt: 'luz', c: '#666877', a: 'liso' }], ['Noite', { mt: 'mate', c: esc1 ? '#0F1F4D' : '#101114', a: 'simbolo' }], ['Aço', { mt: 'aco', c: '#BFC4CB', a: 'simbolo' }], ['Cristal', { mt: 'cristal', c, a: 'simbolo' }],
+const ccrProntos = (k) => { const c = (instDe(k) || [])[2], esc1 = ccrLum(c) < .12; return [['Original', { mt: 'mate', c, a: 'simbolo' }], ['Prisma', { mt: 'mate', c: '#101114', a: 'prisma' }], ['Luz azul', { mt: 'luz', c: '#0A46F5', a: 'liso' }], ['Luz rosa', { mt: 'luz', c: '#BF3A5E', a: 'liso' }], ['Luz prata', { mt: 'luz', c: '#666877', a: 'liso' }], ['Noite', { mt: 'mate', c: esc1 ? '#0F1F4D' : '#101114', a: 'simbolo' }], ['Aço', { mt: 'aco', c: '#BFC4CB', a: 'simbolo' }], ['Cristal', { mt: 'cristal', c, a: 'simbolo' }],
   ['Pérola', { mt: 'perola', c: '#ECEEF2', a: 'curvas' }], ['Ouro', { mt: 'aco', c: '#C9A255', a: 'simbolo', h: 'ouro' }]]; };
 const ccrCom = (st, o) => { const c = o.c || st.c, n = Object.assign({}, st, o); n.ink = c.toLowerCase() === st.banco.toLowerCase() && instDe(st.k) && Math.abs(ccrLum(instDe(st.k)[3].length === 7 ? instDe(st.k)[3] : '#FFFFFF') - ccrLum(c)) > .3 && instDe(st.k)[3].length === 7 ? instDe(st.k)[3] : ccrTinta(c); if (!o.h) n.h = ccrQuente(c) ? 'ouro' : o.c ? 'prata' : st.h; return n; };
 const ccrIgual = (st, o) => Object.keys(o).every((x) => String(st[x]).toLowerCase() === String(o[x]).toLowerCase());
