@@ -154,8 +154,6 @@ function gboDados(A) {
   const G = A.g, L = A.D.op.classes ? A.D.classes.slice(0, GBO_MAX) : [], n = L.length; G.bolas = L.map((c, i) => ({ c, lo: 1.52 - i * (n > 6 ? 2.4 : 2 * Math.PI / Math.max(n, 1)), la: -GBO_LA[i % 6], ra: .046 + .175 * Math.min(.6, c.pct), up: 0 }));
   // os maiores gastos, espalhados pela terra e longe das esferas: cada um é uma bolinha do mapa
   const g = A.D.gastos.slice(0, GBO_GASTOS); G.luz = gboEspalha(g.length, G.bolas.map((b) => [Math.cos(b.la) * Math.cos(b.lo), Math.sin(b.la), Math.cos(b.la) * Math.sin(b.lo)]));
-  // dividendos: um por ativo, numa órbita só
-  const q = new Map(); A.D.div.forEach((d) => { const x = q.get(d.ativo) || { ativo: d.ativo, valor: 0, meses: [] }; x.valor += d.valor; x.meses.push({ mes: d.mes, valor: d.valor }); q.set(d.ativo, x); }); G.div = [...q.values()].sort((a, b) => b.valor - a.valor).slice(0, 14);
   G.w = A.calmo ? 99 : 0; gboPat(A);
   // vermelho: a terra; verde: quão perto cada lugar está da bolinha de um gasto (1 no centro, 0 na bolinha vizinha)
   const M = gboMapa(), K = M.K, o = M.v, gl = G.gl, rg = new Uint8Array(K * K * 2); for (let i = 0; i < K * K; i++) { rg[2 * i] = M.d[i]; let m = .99; G.luz.forEach((v) => { m = Math.max(m, o[3 * i] * v[0] - o[3 * i + 1] * v[1] + o[3 * i + 2] * v[2]); }); if (m > .99) rg[2 * i + 1] = 255 * Math.max(0, 1 - Math.acos(Math.min(1, m)) / .031); }
@@ -247,9 +245,9 @@ function gboPorCima(A, t, frente, sel) {
   // uma conta polida, com o lugar de toque; a escolhida respira
   const conta = (img, id, tipo, d, p, r, toque, al = 1, es = A.sel && A.sel.id === id) => { const q = es && !A.calmo ? r * (1.12 + .10 * Math.sin(t * 4.2)) : r; ctx.globalAlpha = k * al; ctx.drawImage(img, p[0] - q, p[1] - q, 2 * q, 2 * q); A.alvos.push({ id, x: p[0], y: p[1], r: Math.max(toque / Math.max(1, A.z * .7), r * 1.5), v: r, tipo, d }); };
   const um = 1 / A.z, mata = (q, p) => q[2] > 0 || Math.hypot(q[0] - A.cx, q[1] - A.cy) > A.R * p;
-  ctx.imageSmoothingQuality = 'high'; const cx = (v) => Math.sqrt(Math.max(0, v)), apo = A.D.apo, em = (a, raio, x, z) => abProj(abRot([Math.cos(a) * raio, 0, Math.sin(a) * raio], x, z)), mv = G.div.length ? G.div[0].valor || 1 : 1;
-  // dividendos: contas de ouro, todas na mesma órbita, por dentro da dos aportes
-  G.div.forEach((d, i) => { const q = em(i / G.div.length * Math.PI * 2 - t * .07, 1.07, -.62, .5), p = abFixo('d' + i, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboDourada(), 'd' + i, 'div', d, p, A.R * (.012 + .016 * cx(d.valor / mv)), 14); });
+  ctx.imageSmoothingQuality = 'high'; const apo = A.D.apo, em = (a, raio, x, z) => abProj(abRot([Math.cos(a) * raio, 0, Math.sin(a) * raio], x, z));
+  // dividendos: uma conta de ouro por pagamento, cada uma na sua órbita em volta do planeta (juntar por ativo foi recusado: "estavam bonitos todos separados")
+  A.div.forEach((d, i) => { const q = abProj(abRot([Math.cos(d.fase + t * d.vel) * d.rr, 0, Math.sin(d.fase + t * d.vel) * d.rr], d.inc, d.gir)), p = abFixo('d' + i, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboDourada(), 'd' + i, 'div', d.d, p, A.R * (.0112 + .0038 * p[2]), 10); });
   // gastos: a bolinha é do próprio planeta (shader); aqui, só o lugar do toque
   G.luz.forEach((v, i) => { const p = abProj(v); if (p[2] > .08 && !tapa(p)) A.alvos.push({ id: 'g' + i, x: p[0], y: p[1], r: 16 / Math.max(1, A.z * .7), v: A.R * .0132, tipo: 'gasto', d: Object.assign({ i }, A.D.gastos[i]) }); });
   // aportes: bolas de jade, uma por mês, do tamanho do valor: um pouco maiores que as dos dividendos e sempre menores que a menor esfera da carteira (cristal, moeda, anel e mini Cifrão foram recusados)
