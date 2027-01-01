@@ -138,7 +138,7 @@ const VGM = (() => {
   // vindo de uma cena por cima do app (a abertura): o Cifrão da tela (`alvo`) nasce como o de lá (`h0`) e pula até o lugar dele
   // com `veste`, ele dá uma volta no ar e, de costas, chama veste(): é quando a roupa aparece nele
   function de(h0, alvo, veste) {
-    if (V || menos() || !visto(alvo) || !alvo.cifrao || !h0.cifrao) return false; const v = parte(alvo, { g: geo(h0), a: h0.cifrao, corte: null, mais: veste ? 240 : 0 }); v.w.style.zIndex = 401;
+    if (V || menos() || !visto(alvo) || !alvo.cifrao || !h0.cifrao) return false; const v = parte(alvo, { g: geo(h0), a: h0.cifrao, corte: null, mais: veste ? 480 : 200 }); v.w.style.zIndex = 401;
     if (veste) { const j = v.junta; v.junta = v.a.junta = (p) => { const q = j(p), g = sv((v.t() / v.D - .16) / .6); if (g > .42 && veste) { veste(); veste = null; } return { ...q, volta: g > 0 && g < 1, yaw: q.yaw + (v.dx < 0 ? -2 : 2) * PI * (g < 1 ? g : 0) }; }; }
     return true;
   }

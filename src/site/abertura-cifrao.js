@@ -12,7 +12,8 @@
    Um toque pula. Com "reduzir movimento", ele já está em pé. */
 'use strict';
 const ABC_T = { sobe: .34, pisca: 1.12, abre: 1.98, junta: 2.08, salta: 2.26, pousa: 3.04, titulo: 3.75, fim: 4.45 }; // segundos. De pisca a abre ele segura a piscada, com um brilho e um plim (pedido do Nathan)
-const ABC_Q = { sai: .12, topo: .34, fora: .72 }; // a saída, caindo
+const ABC_L = 1.4; // a cena inteira anda 1,4 vez mais devagar, com os mesmos movimentos (pedido do Nathan: "tá muito rápido"). Para mudar o ritmo, só este número
+const ABC_Q = { sai: .16, topo: .46, fora: .98 }; // a saída, caindo
 const ABC_PE = .87; // onde fica o pé dele na caixa do desenho
 const abcL = (t, a, b) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 const abcS = (k) => { k = Math.max(0, Math.min(1, k)); return k * k * (3 - 2 * k); };
@@ -33,7 +34,7 @@ function abCifMonta(intro) {
   el.innerHTML = `${intro ? `<div class="abc-v"></div><div class="abc-f"><i class="abc-n"></i><i class="abc-p"><b></b></i><i class="abc-q"><b></b></i></div><div class="abc-o"><i></i><i></i></div><div class="abc-s">${'<svg viewBox="0 0 40 40"><path d="M20 0C21.4 13 27 18.6 40 20 27 21.4 21.4 27 20 40 18.6 27 13 21.4 0 20 13 18.6 18.6 13 20 0Z"/></svg>'.repeat(2)}</div>` : ''}<div class="abc-j"><div class="abc-k"><div class="abc-c"><span class="cifrao" data-frente data-sem-giro data-sem-aviso data-gravata="" data-chapeu="" data-orbita="" data-pecas=""${intro ? ' data-scroll-suspended data-nitidez-fixa' : ''}></span></div></div></div>`;
   A.el.insertBefore(el, A.cv.nextSibling); const q = (s) => el.querySelector(s); A.comCif = true; A.cena = { el, janela: q('.abc-k'), corpo: q('.abc-c'), cif: q('.cifrao'), t: intro ? 0 : ABC_T.fim, t0: intro, pulo: -9 };
   if (intro) { if (typeof basSomPrepara === 'function') basSomPrepara(['mi-plim']); window.soCena = el; window.calmaVidro = performance.now() + 15e3; document.body.classList.add('abc-so'); }
-  el.addEventListener('click', () => { const c = A.cena; if (!c) return; if (c.t0) { if (c.L && c.t < ABC_T.titulo) c.L.forEach((a) => { a.currentTime = ABC_T.titulo * 1e3; }); } else if (c.t - c.pulo > .6) { c.pulo = c.t; if (typeof basSom === 'function') basSom('cifrao'); } });
+  el.addEventListener('click', () => { const c = A.cena; if (!c) return; if (c.t0) { if (c.L && c.t < ABC_T.titulo) c.L.forEach((a) => { a.currentTime = ABC_T.titulo * ABC_L * 1e3; }); } else if (c.t - c.pulo > .6) { c.pulo = c.t; if (typeof basSom === 'function') basSom('cifrao'); } });
   if (window.Cifrao) Cifrao.montar();
 }
 // acabou a cena: o resto do app volta a trabalhar
@@ -60,7 +61,7 @@ function abCifAnima() {
   const icone = (t) => { const m = 1 - (1 - abcL(t, 0, .62)) ** 4, v = Math.exp(-4.3 * t), b = abcBate(t - ABC_T.sobe - .05, 13, 6.5), j = abcS(abcL(t, junta, S - .02)) * (1 - abcL(t, S - .02, S + .05));
     return `perspective(800px) translate3d(${X(-10 * b)}px, ${X((1 - m) * H * .34 + 5 * j)}px, 0) rotateX(${X(42 * v * Math.cos(7.5 * t) - 11 * b + 9 * j)}deg) rotateY(${X(-112 * v * Math.cos(7.2 * t) + 15 * b)}deg) rotateZ(${X(-16 * v * Math.cos(6.5 * t) - 7 * b)}deg) scale(${X(.5 + .5 * m)})`; };
   const cresce = (t) => { const k = abcL(t, S - .02, P - .1); return k < .5 ? 4 * k ** 3 : 1 - Math.pow(2 - 2 * k, 3) / 2; }, raio = (t) => abcMix(l / 2, G.R, cresce(t)), cai = (t) => abcMix(H / 2, G.cy, cresce(t));
-  const faz = (e, fn) => { const K = []; for (let i = 0; i <= N; i++) K.push(fn(i / 60)); const a = e.animate(K, { duration: F * 1e3, fill: 'both' }); a.pause(); c.L.push(a); };
+  const faz = (e, fn) => { const K = []; for (let i = 0; i <= N; i++) K.push(fn(i / 60)); const a = e.animate(K, { duration: F * ABC_L * 1e3, fill: 'both' }); a.pause(); c.L.push(a); };
   faz(c.corpo, (t) => { const ps = abCifCorpo(t), k = ps.tam / c.B; return { transform: `translate(${X(ps.x - c.B / 2)}px, ${X(ps.y - c.B * ABC_PE)}px) rotate(${X(ps.rot)}deg) scale(${(k * (1 + ps.q * .7)).toFixed(4)}, ${(k * (1 - ps.q)).toFixed(4)})` }; });
   faz(q('.abc-j'), (t) => ({ transform: icone(Math.min(t, S)) }));
   faz(cxa, (t) => ({ transform: t < S ? icone(t) : `perspective(800px) translate3d(0px, ${X(cai(t) - H / 2)}px, 0) rotateX(0deg) rotateY(0deg) rotateZ(0deg) scale(${X(2 * raio(t) / l)})`, opacity: abcL(t, 0, .05) * (1 - abcL(t, S + .16, S + .28)) }));
@@ -130,8 +131,8 @@ function abCifQuadro(agora) {
     c.desde = c.desde || agora; c.n = (c.n || 0) + 1; A.t0 = agora - 1800; const pronto = c.cif.classList.contains('tres') && c.cif.querySelector('canvas'), espera = agora - c.desde; c.bons = pronto && dt > 0 && dt < .045 ? (c.bons || 0) + 1 : 0;
     if ((c.bons > 8 || pronto && espera > 1800 || espera > 3000) && c.n > 5 && !document.querySelector('.cif-trava')) { c.anda = true; c.base = Object.assign(document.createElement('canvas'), { width: A.cv.width, height: A.cv.height }); c.base.getContext('2d').drawImage(A.cv, 0, 0); abCifAnima(); const ja = document.timeline.currentTime; c.L.forEach((a) => { a.startTime = ja; }); }
     else { if (!c.L) c.corpo.style.opacity = 0; c.cif.dispatchEvent(new CustomEvent('cifrao:scroll-pose', { detail: abCifPose(0, 0).pose })); return c.n > 5; } c.corpo.style.opacity = ''; }
-  if (c.t0) c.t = (c.L[0].currentTime || 0) / 1e3; else c.t += dt;
-  if (c.t0 && c.t >= T.fim) { c.t0 = false; c.t = T.fim; c.L.forEach((a) => a.cancel()); c.L = c.base = null; c.el.querySelectorAll('.abc-v, .abc-f, .abc-o').forEach((e) => e.remove()); c.janela.style.clipPath = c.janela.style.webkitClipPath = 'none'; c.cif.removeAttribute('data-scroll-suspended'); c.el.hidden = !c.cabe; A.quadroSig = null; A.t0 = agora - 1800; if (window.Cifrao) Cifrao.expressao(c.cif, 'feliz'); setTimeout(abCifSolta, 1300); }
+  if (c.t0) c.t = (c.L[0].currentTime || 0) / 1e3 / ABC_L; else c.t += dt;
+  if (c.t0 && c.t > T.fim - .001) { /* com folga: a divisão por ABC_L podia dar 4,4499 e a cena nunca acabava */ c.t0 = false; c.t = T.fim; c.L.forEach((a) => a.cancel()); c.L = c.base = null; c.el.querySelectorAll('.abc-v, .abc-f, .abc-o').forEach((e) => e.remove()); c.janela.style.clipPath = c.janela.style.webkitClipPath = 'none'; c.cif.removeAttribute('data-scroll-suspended'); c.el.hidden = !c.cabe; A.quadroSig = null; A.t0 = agora - 1800; if (window.Cifrao) Cifrao.expressao(c.cif, 'feliz'); setTimeout(abCifSolta, 1300); }
   if (c.queda != null && c.t - c.queda > ABC_Q.fora) { abCifTira(); return false; } // saiu, não volta
   const t = c.t, cena = c.t0, topo = A.cy - A.R, d = t - T.pousa;
   const ps = cena ? abCifCorpo(t) : c.queda != null ? abCifQueda(t - c.queda) : { x: A.cx, y: topo, tam: c.tam, rot: 0, q: 0 }, p = abcL(t, c.pulo, c.pulo + .42), k = ps.tam / c.B, chao = c.cabe && !cena && c.queda == null;
