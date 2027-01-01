@@ -3984,10 +3984,10 @@ function basSairConfirma() {
   const volta = (esq) => (esq ? `${trava ? 'A conta e o bloqueio do app saem daqui.' : 'A conta sai deste aparelho.'} Na volta, pedimos e-mail e senha.` : `A conta fica guardada aqui. ${trava ? `Na volta, você entra com ${travaCom()}.` : 'Na volta, é só digitar a sua senha.'}`);
   w.innerHTML = `<div class="bas-sx-f" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="bas-sx-t" aria-describedby="bas-sx-d"><i class="bas-sx-alca" aria-hidden="true"></i>
     <div class="bas-sx-ele" aria-hidden="true"><span class="cifrao" data-sem-giro></span></div><div class="bas-sx-c"><b id="bas-sx-t">${nome ? `Já vai, ${esc(nome)}?` : 'Já vai?'}</b><p id="bas-sx-d" aria-live="polite">${guarda ? volta(false) : 'Seus dados continuam seguros.'}</p>
-    ${guarda ? `<div class="bas-sx-op"><strong id="bas-sx-e">Esquecer este aparelho</strong><button type="button" class="bas-cf-sw" role="switch" aria-checked="false" aria-labelledby="bas-sx-e" aria-describedby="bas-sx-d"><i>${I_CF.ok}</i></button></div>` : ''}
+    ${guarda ? `<button type="button" class="bas-sx-op" role="switch" aria-checked="false" aria-describedby="bas-sx-d" data-glass-skip><i aria-hidden="true">${icn('check')}</i>Esquecer este aparelho</button>` : ''}
     <div class="bas-sx-bt sgr-pilha">${sgrBt('Segure para sair', 'Até logo', '', 'prata')}<button type="button" data-sx="ficar">Ficar</button></div></div></div>`;
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
-  const f = w.querySelector('.bas-sx-f'), sw = w.querySelector('.bas-cf-sw'), h = () => w.querySelector('.cifrao'), C = window.Cifrao || {}; let foi = false;
+  const f = w.querySelector('.bas-sx-f'), sw = w.querySelector('.bas-sx-op'), h = () => w.querySelector('.cifrao'), C = window.Cifrao || {}; let foi = false;
   const tri = (v) => { try { C.tristeza(h(), v); } catch (e) { /* sem mascote */ } }, ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
   setTimeout(() => { if (!foi) tri(.4); }, 450);
   const fecha = (dep) => { foi = true; removeEventListener('keydown', esc_); setTimeout(() => { w.classList.remove('on'); f.style.transform = ''; setTimeout(() => w.remove(), 420); }, dep || 0); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);

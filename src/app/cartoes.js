@@ -264,7 +264,7 @@ addEventListener('scroll', () => { const p = document.querySelector('[data-ccr-p
 const ccrTilt = { p: null, x: 0, y: 0, a: 0, b: 0, raf: 0, t: 0 };
 function ccrTiltAnda() {
   const T = ccrTilt, p = T.p; T.raf = 0; if (!p || !p.isConnected) { T.p = null; return; } T.a += (T.x - T.a) * .28; T.b += (T.y - T.b) * .28;
-  const c = p.querySelector('.ccr-3d'), l = p.querySelector('.ccr-brilho'), r = p.querySelector('.ccr-risco canvas'); c.style.transform = `rotateX(${(-T.b * 26).toFixed(2)}deg) rotateY(${(T.a * 34).toFixed(2)}deg)`;
+  const c = p.querySelector('.ccr-3d'), l = p.querySelector('.ccr-brilho'), r = p.querySelector('.ccr-risco canvas'); if (c) c.style.transform = `rotateX(${(-T.b * 26).toFixed(2)}deg) rotateY(${(T.a * 34).toFixed(2)}deg)`;
   if (l) l.style.transform = `translate(${(T.a * 60).toFixed(1)}%, ${(T.b * 60).toFixed(1)}%)`; if (r) r.style.transform = `translateX(${(T.a * 48).toFixed(1)}%)`;
   if (Math.abs(T.x - T.a) + Math.abs(T.y - T.b) > .004) T.raf = requestAnimationFrame(ccrTiltAnda);
 }

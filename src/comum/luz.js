@@ -13,8 +13,9 @@ function luzPano(cv, frag, op) {
   g.linkProgram(P); if (!g.getProgramParameter(P, g.LINK_STATUS)) { console.warn('luz', g.getProgramInfoLog(P), g.getAttachedShaders(P).map((x) => g.getShaderInfoLog(x)).join('')); return null; }
   g.useProgram(P); g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW); const a = g.getAttribLocation(P, 'a'); g.enableVertexAttribArray(a); g.vertexAttribPointer(a, 2, g.FLOAT, false, 0, 0);
   const lugar = {}, D = Math.min(2, window.devicePixelRatio || 1); let w = 0, h = 0;
-  return { mede(x, y) { if (x === w && y === h) return; w = x; h = y; cv.width = Math.round(x * D); cv.height = Math.round(y * D); },
-    pinta(u) { if (g.isContextLost()) return false; g.viewport(0, 0, cv.width, cv.height); for (const [k, v] of Object.entries(Object.assign({ R: [w, h], D }, u))) { const l = k in lugar ? lugar[k] : (lugar[k] = g.getUniformLocation(P, k)); if (l) v instanceof Float32Array ? g.uniform4fv(l, v) : Array.isArray(v) ? g[`uniform${v.length}fv`](l, v) : g.uniform1f(l, v); } g.drawArrays(g.TRIANGLES, 0, 3); return true; },
+  return { foto(im) { g.bindTexture(g.TEXTURE_2D, g.createTexture()); g.texImage2D(g.TEXTURE_2D, 0, g.RGB, g.RGB, g.UNSIGNED_BYTE, im); for (const [k, v] of [[g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE], [g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE], [g.TEXTURE_MIN_FILTER, g.LINEAR]]) g.texParameteri(g.TEXTURE_2D, k, v); }, // uma só, na unidade 0 (sampler2D foto)
+    mede(x, y) { if (x === w && y === h) return; w = x; h = y; cv.width = Math.round(x * D); cv.height = Math.round(y * D); },
+    pinta(u) { if (g.isContextLost()) return false; g.viewport(0, 0, cv.width, cv.height); for (const [k, v] of Object.entries(Object.assign({ R: [w, h], D }, u))) { const l = k in lugar ? lugar[k] : (lugar[k] = g.getUniformLocation(P, k)); if (l) Array.isArray(v) ? g[`uniform${v.length}fv`](l, v) : g.uniform1f(l, v); } g.drawArrays(g.TRIANGLES, 0, 3); return true; },
     fim() { g.getExtension('WEBGL_lose_context')?.loseContext(); } }; // o iPhone aceita poucos ao mesmo tempo: quem sai da tela devolve o seu
 }
 const luzCor = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
