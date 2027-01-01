@@ -1932,15 +1932,6 @@ html[data-vt="cc"]::view-transition-group(bas-cc-oficial) { animation-duration: 
 @keyframes bas-gp-imprime { 0% { transform: translateY(-108%); } 22% { transform: translateY(-78%); } 26% { transform: translateY(-76%); } 48% { transform: translateY(-46%); } 52% { transform: translateY(-44%); } 76% { transform: translateY(-14%); } 80% { transform: translateY(-12%); } 100% { transform: none; } }
 .bas-gp-papel ul { margin-bottom: 4px; }
 @media (prefers-reduced-motion: reduce) { .bas-gp-papel { transform: none; } }
-/* ===== Novo cartão: fichas dos bancos rolando de lado no alto; o resto é a tela de edição ===== */
-.bas-ccn-k { margin: 4px 4px 8px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
-.bas-ccn-bancos { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; }
-.bas-ccn-bancos::-webkit-scrollbar { display: none; }
-.bas-ccn-b { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; scroll-snap-align: start;
-  background: var(--surface); box-shadow: 0 6px 16px -12px rgba(20, 30, 80, .35), inset 0 0 0 .5px var(--line); transition: transform 160ms var(--ease-out); }
-.bas-ccn-b .inst-ic { width: 32px; height: 32px; border-radius: 50%; }
-.bas-ccn-b.on { color: #fff; background: var(--accent); box-shadow: 0 10px 22px -12px var(--accent); }
-.bas-ccn-b:active { transform: scale(.95); }
 /* o cartão "+" é opaco: o cartão do lado não aparece borrado através dele */
 .bas-rc-novo { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* pontos de Seus cartões no jeito do iPhone: o ponto atual vira uma pílula azul e o anterior encolhe junto, sem nada por cima */
@@ -1994,8 +1985,6 @@ html[data-vt="cc"]::view-transition-group(bas-cc-oficial) { animation-duration: 
 .bas-pt-bg > .bas-ev { --ev-cor: var(--bas-ciano-1); } :root:is(:not([data-topo]), [data-topo=""], [data-topo="azul"], [data-topo="tema"]) .bas-pt-bg > .bas-ev { --ev-cor: var(--ev-0, var(--bas-ciano-1)); }
 :root .bas-pt-bg > .bas-ev .bas-ev-p { background: var(--bas-azul-3) !important; }
 :root[data-theme="light"] .bas-pt-bg > .bas-ev .bas-ev-p { background: #fff !important; }
-/* fichas de banco: espaço para a sombra (não é cortada) e a primeira não encosta na borda ao alinhar */
-.bas-ccn-bancos { padding: 6px 16px 22px; margin-bottom: -14px; scroll-padding-inline: 16px; }
 /* espaço no fim de cada tela: só quando a barra de abas aparece (e do tamanho dela); sem a barra (Novo cartão, Personalizar,
    formulários, Dúvidas, Avisos, cartões), sobra apenas o respiro da borda do iPhone */
 body[data-ui="basico"] .main { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }
@@ -5238,10 +5227,10 @@ html:not([data-theme="light"]) .bas-pg2-card:not(.bravo) .bas-pg2-cif { --cif-bo
 /* ele é grande e o corpo some numa névoa antes do texto (pedido do Nathan; um cartão por dentro da folha foi recusado); com a chave ligada, ele se abaixa */
 .bas-sx-ele { position: relative; height: clamp(120px, 23vh, 196px); margin-top: 18px; overflow: hidden; -webkit-mask: linear-gradient(#000 62%, transparent 97%); mask: linear-gradient(#000 62%, transparent 97%); }
 .bas-sx-ele .cifrao { position: absolute; left: 50%; top: 0; display: block; height: 152%; aspect-ratio: 1; margin: 0; --cif-body: #fff; --cif-eyes: #000; transform: translate(-50%, 70%); transition: transform .72s cubic-bezier(.3, 1.25, .4, 1) .12s; } .bas-sx.on .bas-sx-ele .cifrao { transform: translate(-50%, -7%); } .bas-sx.on.esquece .bas-sx-ele .cifrao { transform: translate(-50%, 3%) rotate(-6deg); transition-delay: 0s; }
-.bas-sx-c { position: relative; margin-top: -4px; padding: 0 8px 8px; } :root[data-theme="light"] :is(.bas-sx-op, .bas-sx-bt button:not(.sai)) { background: rgba(255, 255, 255, .84); }
+.bas-sx-c { position: relative; margin-top: -4px; padding: 0 8px 8px; } :root[data-theme="light"] .bas-sx-bt:not(.sgr-pilha) button:not(.sai) { background: rgba(255, 255, 255, .84); }
 .bas-sx-c > b { display: block; font-size: 28px; line-height: 33px; font-weight: 700; letter-spacing: -.024em; } .bas-sx-c > p { margin: 7px 10px 0; font-size: 16px; line-height: 22px; color: var(--ink-2); text-wrap: balance; }
-.bas-sx-op { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 18px 0 0; min-height: 60px; padding: 0 14px 0 20px; border-radius: 30px; text-align: left; background: color-mix(in srgb, var(--ink) 6%, transparent); } .bas-sx-op strong { font-size: 16.5px; line-height: 20px; font-weight: 600; letter-spacing: -.012em; }
-@media (max-height: 640px) { .bas-sx-op { margin-top: 14px; } }
+/* uma escolha discreta, em linha: a única pílula da folha é a de segurar */
+.bas-sx-op { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; margin: 12px 0 0; padding: 0 12px; border: 0; background: none; color: var(--ink-2); font: 560 15px/1 var(--font); letter-spacing: -.012em; cursor: pointer; } .bas-sx-op i { display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; box-shadow: inset 0 0 0 1.6px color-mix(in srgb, var(--ink) 34%, transparent); transition: background .2s, box-shadow .2s; } .bas-sx-op svg { width: 13px; height: 13px; color: var(--bg); opacity: 0; transform: scale(.4); transition: opacity .15s, transform .3s cubic-bezier(.3, 1.7, .5, 1); } .bas-sx-op[aria-checked="true"] { color: var(--ink); } .bas-sx-op[aria-checked="true"] i { background: var(--ink); box-shadow: none; } .bas-sx-op[aria-checked="true"] svg { opacity: 1; transform: none; } .bas-sx-op:focus-visible { outline: 2px solid var(--accent); border-radius: 99px; }
 .bas-sx-bt { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0 0; } .bas-sx-bt button { height: 56px; border: 0; border-radius: 999px; font: 600 17px/1 var(--font); letter-spacing: -.012em; color: var(--ink); background: color-mix(in srgb, var(--ink) 9%, transparent); cursor: pointer; transition: transform 160ms; } 
 .bas-sx-c > p + .bas-sx-bt { margin-top: 22px; } .bas-sx-bt .sai { color: var(--bg); background: var(--ink); box-shadow: 0 12px 24px -14px color-mix(in srgb, var(--ink) 80%, transparent); } .bas-sx-bt button:active { transform: scale(.97); } .bas-sx-bt button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 @media (min-width: 700px) { .bas-sx { align-items: center; } .bas-sx-f { max-width: 400px; opacity: 0; transform: translateY(30px); transition: transform 420ms cubic-bezier(.2, 1.05, .3, 1), opacity 240ms; } .bas-sx.on .bas-sx-f { opacity: 1; } .bas-sx-alca { display: none; } }
@@ -5833,60 +5822,6 @@ body[data-ui="basico"] :is(.bas-pop-c, .bas-gp, .bas-pp) :is(ul, ol) { list-styl
 .bas-gf-vin.fai-on input { -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, .25) 14%, rgba(0, 0, 0, .7) 30%, #000 46%); mask-image: linear-gradient(180deg, rgba(0, 0, 0, .25) 14%, rgba(0, 0, 0, .7) 30%, #000 46%); }
 .bas-fai { position: absolute; left: 0; pointer-events: none; z-index: 2; }
 
-/* ===== Cartão novo: "Preparando seu cartão" (basCartaoPronto). O rascunho em traços e pontinhos se monta da esquerda
-   para a direita (--p de 0 a 1), depois o cartão de verdade acende com halo na cor dele, brilho que passa e inclinação. ===== */
-.bas-ccp .bas-gp-f { color: var(--ink); text-align: center; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); overflow-x: hidden; }
-.bas-ccp-x { position: absolute; top: 14px; right: 14px; width: 34px; height: 34px; border: 0; border-radius: 50%; display: grid; place-items: center; color: var(--ink-2);
-  background: color-mix(in srgb, var(--ink) 8%, transparent); cursor: pointer; opacity: 0; pointer-events: none; transition: opacity 300ms ease 300ms; }
-.bas-ccp-x svg { width: 14px; height: 14px; }
-.bas-ccp-t { display: grid; margin: 10px 0 0; font-size: 19px; font-weight: 650; letter-spacing: -.01em; }
-.bas-ccp-t span { grid-area: 1 / 1; transition: opacity 360ms ease, transform 460ms cubic-bezier(.2, .9, .2, 1), filter 360ms ease; }
-.bas-ccp-t span:first-child { color: var(--ink-2); }
-.bas-ccp-t span + span { opacity: 0; transform: translateY(8px); filter: blur(4px); }
-.bas-ccp-palco { position: relative; display: grid; place-items: center; height: clamp(200px, 56vw, 236px); margin: 6px -18px 0; perspective: 900px; }
-.bas-ccp-c { --p: 0; position: relative; width: min(300px, 74vw); aspect-ratio: 316 / 200; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transform-style: preserve-3d; transition: transform 500ms cubic-bezier(.2, .9, .2, 1); }
-.bas-ccp-real { position: absolute; left: 50%; top: 50%; width: 63.3%; transform: translate(-50%, -50%) rotate(-90deg); opacity: 0; filter: blur(6px) saturate(.4) brightness(1.6);
-  transition: opacity 520ms ease, filter 700ms cubic-bezier(.2, .9, .2, 1); }
-/* o rascunho: pontinhos (como gravura) e traços finos, revelados por um corte que anda com --p */
-.bas-ccp-r { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--ink-3); clip-path: inset(-2px calc((1 - var(--p)) * 100%) -2px -2px);
-  transition: opacity 420ms ease, filter 420ms ease; }
-.bas-ccp-pt { fill: url(#ccp-pt); } .bas-ccp-r pattern circle { fill: currentColor; opacity: .75; }
-.bas-ccp-arc circle { fill: none; stroke: currentColor; stroke-width: .7; opacity: .35; }
-.bas-ccp-tr { fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linecap: round; opacity: .9; }
-.bas-ccp-tr > rect:first-child { fill: color-mix(in srgb, var(--surface) 40%, transparent); }
-/* a borda de luz que anda na frente do corte, como o fio que imprime */
-.bas-ccp-luz { position: absolute; top: -6%; bottom: -6%; left: calc(var(--p) * 100%); width: 2px; margin-left: -1px; border-radius: 2px; pointer-events: none;
-  background: linear-gradient(transparent, var(--cb) 20%, color-mix(in srgb, var(--cb) 40%, #fff) 50%, var(--cb) 80%, transparent);
-  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--cb) 60%, transparent); opacity: calc(min(1, var(--p) * 12) * min(1, (1 - var(--p)) * 30)); }
-.bas-ccp-halo { position: absolute; left: 50%; top: 50%; width: min(300px, 74vw); aspect-ratio: 316 / 200; border-radius: 26px; transform: translate(-50%, -50%) scale(.9); opacity: 0; pointer-events: none;
-  background: color-mix(in srgb, var(--cb) 70%, #fff); filter: blur(26px); }
-.bas-ccp-p { margin: 4px 0 0; font-size: 14px; color: var(--ink-3); font-variant-numeric: tabular-nums; transition: opacity 260ms ease; }
-.bas-ccp-p b { color: var(--ink); font-weight: 700; }
-.bas-ccp-n { display: flex; align-items: center; justify-content: center; gap: 8px; margin: -18px 0 0; font-size: 14px; color: var(--ink-2); opacity: 0; transform: translateY(6px);
-  transition: opacity 400ms ease 260ms, transform 500ms cubic-bezier(.2, .9, .2, 1) 260ms; }
-.bas-ccp-n .inst-ic { width: 22px; height: 22px; border-radius: 7px; }
-.bas-ccp-ok { width: 100%; margin-top: 22px; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity 420ms ease 420ms, transform 520ms cubic-bezier(.2, .9, .2, 1) 420ms; }
-/* pronto */
-.bas-ccp.pronto .bas-ccp-t span:first-child { opacity: 0; transform: translateY(-8px); filter: blur(4px); }
-.bas-ccp.pronto .bas-ccp-t span + span { opacity: 1; transform: none; filter: none; }
-.bas-ccp.pronto .bas-ccp-r { opacity: 0; filter: blur(3px); }
-.bas-ccp.pronto .bas-ccp-real { opacity: 1; filter: none; }
-.bas-ccp.pronto .bas-ccp-halo { animation: bas-ccp-halo 1.6s cubic-bezier(.2, .8, .2, 1) forwards, bas-ccp-respira 3.2s ease-in-out 1.6s infinite; }
-.bas-ccp.pronto .bas-ccp-c { animation: bas-ccp-pousa 900ms cubic-bezier(.2, .9, .25, 1.15); }
-.bas-ccp.pronto .bas-ccp-real::after { content: ""; position: absolute; inset: 0; border-radius: var(--rv); pointer-events: none; mix-blend-mode: soft-light;
-  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .85) 48%, transparent 60%) no-repeat; background-size: 250% 100%; animation: bas-ccp-brilho 1.3s ease 450ms both; }
-.bas-ccp.pronto .bas-ccp-p { opacity: 0; }
-.bas-ccp.pronto .bas-ccp-n, .bas-ccp.pronto .bas-ccp-ok { opacity: 1; transform: none; pointer-events: auto; }
-.bas-ccp.pronto .bas-ccp-x { opacity: 1; pointer-events: auto; }
-@keyframes bas-ccp-halo { 0% { opacity: 0; transform: translate(-50%, -50%) scale(.85); } 30% { opacity: .9; transform: translate(-50%, -50%) scale(1.14); } 100% { opacity: .5; transform: translate(-50%, -50%) scale(1.04); } }
-@keyframes bas-ccp-respira { 50% { opacity: .32; transform: translate(-50%, -50%) scale(1.0); } }
-@keyframes bas-ccp-pousa { 0% { transform: scale(.97); } 35% { transform: scale(1.03) rotateX(6deg) rotateY(-8deg); } 100% { transform: none; } }
-@keyframes bas-ccp-brilho { from { background-position: 120% 0; } to { background-position: -40% 0; } }
-:root[data-theme="oled"] .bas-ccp-halo { background: var(--cb); filter: blur(30px); }
-@media (prefers-reduced-motion: reduce) {
-  .bas-ccp *, .bas-ccp.pronto .bas-ccp-halo, .bas-ccp.pronto .bas-ccp-c { animation: none !important; transition: none !important; }
-  .bas-ccp.pronto .bas-ccp-halo { opacity: .45; transform: translate(-50%, -50%) scale(1.04); }
-}
 /* Excluir cartão (Personalizar cartão): botão discreto em vermelho embaixo do Pronto; a confirmação é a folha basPerigo */
 .bas-cce-del { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 44px; margin-top: 6px; border: 0; background: none; color: var(--neg); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
 .bas-cce-del svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }

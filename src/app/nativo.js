@@ -210,7 +210,7 @@ function nativoTrava(volta) { // volta(ok): quem saiu com a conta guardada e est
     try { localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } S.pfTravaOk = true; P.travaLiberada().catch(() => {}); if (ao) ao(true); setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); };
   const pedir = () => { if (bt) bt.disabled = true; P.desbloquear().then((r) => { if (bt) bt.disabled = false; if (r && r.ok) feliz(); else if (!pin) nervoso(); }).catch(() => { if (bt) bt.disabled = false; }); };
   w._nervoso = () => nervoso();
-  const esqueceu = () => { if (nativoPl()) return pedir(); if (ao) { w.remove(); return ao(false); } if (!confirm('Para entrar sem a senha, você sai da conta e entra de novo com o seu e-mail. Continuar?')) return; travaSalvar(Object.assign(travaCfg(), { modo: 'off', pin: null, senha: null })); w.remove(); if (typeof sair === 'function') sair(true); };
+  const esqueceu = () => { if (nativoPl()) return pedir(); if (ao) { w.remove(); return ao(false); } segurar({ ic: PF_IC.sair, t: 'Sair da conta?', sub: 'Para entrar sem a senha, você sai da conta e entra de novo com o seu e-mail.', seg: 'Segure para sair', fim: 'Até logo', tom: 'prata', fn: () => { travaSalvar(Object.assign(travaCfg(), { modo: 'off', pin: null, senha: null })); w.remove(); if (typeof sair === 'function') sair(true); } }); };
   if (ao) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cif-tv-lnk'; b.textContent = 'Voltar'; b.onclick = () => { w.classList.add('sai'); setTimeout(() => w.remove(), 500); }; w.append(b); }
   if (senha) {
     const f = w.querySelector('.cif-tv-sf'); const inp = f.querySelector('input'); setTimeout(() => inp.focus(), 700);

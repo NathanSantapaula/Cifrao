@@ -215,8 +215,8 @@ function objAcao(act, ds) {
     }
     case 'objetivo-del': {
       const l = L(); const i = l.findIndex((g) => g.id === ds.id); if (i < 0) return true; const g = l[i]; const foco = S.profile.objetivoFoco;
-      l.splice(i, 1); if (foco === g.id) S.profile.objetivoFoco = l[0] ? l[0].id : null; objSalvar(); renderAdmin(); renderLater();
-      toastAcao(`Objetivo "${objNomeDe(g)}" excluído.`, 'Desfazer', () => { objLista().splice(i, 0, g); S.profile.objetivoFoco = foco; objSalvar(); if (S.adminOpen) renderAdmin(); render(); });
+      segurar({ t: 'Apagar este sonho?', sub: `Tem certeza que deseja apagar “${objNomeDe(g)}”?`, fn: () => { l.splice(i, 1); if (foco === g.id) S.profile.objetivoFoco = l[0] ? l[0].id : null; objSalvar(); renderAdmin(); renderLater();
+      toastAcao(`Objetivo "${objNomeDe(g)}" excluído.`, 'Desfazer', () => { objLista().splice(i, 0, g); S.profile.objetivoFoco = foco; objSalvar(); if (S.adminOpen) renderAdmin(); render(); }); } });
       return true;
     }
     case 'objetivo-dividir': {

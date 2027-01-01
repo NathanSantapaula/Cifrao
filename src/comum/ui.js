@@ -225,6 +225,8 @@ function openModal(o) {
 }
 const closeModal = () => { const d = $('#modal'); if (d.open) d.close(); };
 function confirmBox(title, msg, okLabel, onYes) { openModal({ title, body: `<p class="mmsg">${esc(msg)}</p>`, ok: okLabel, onOk: () => { onYes(); } }); }
+// apagar: a caixinha de segurar por cima da janela aberta; cancelou, a janela continua como estava
+const apagaBox = (t, sub, fn) => segurar({ t, sub, fn: () => { closeModal(); fn(); } });
 function infoBox(title, body) { openModal({ title, body, ok: 'Fechar', noCancel: true, onOk: () => true }); }
 const commit = () => { touch('plan'); render(); };
 const sel = (name, opts, cur) => `<select name="${name}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;

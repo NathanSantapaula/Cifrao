@@ -1217,7 +1217,7 @@ function basDesenhar() {
   basSelBarraSync();
   const st = document.getElementById('bas-o3');
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }
-  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) n.dataset.sobe = '1'; /* entra girando (numSync, rola.js) */ const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); ccrViva(); basHsLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar();
+  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) n.dataset.sobe = '1'; /* entra girando (numSync, rola.js) */ const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); cnvLigar(); ccrViva(); basHsLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar();
   rvLigar(); rvPostal(); // retrospectivas (retro.js)
   basSeqLigar(); wdSonhoLigar();
   basSurpresas();
@@ -1694,10 +1694,9 @@ function basSelAcao(act, ds, el) {
     basFolha(`Pago com (${qt})`, `<div class="bas-sel-ops">${ops.map((v) => `<button class="bas-gf-b" data-act="bas-sel-inst-ok" data-v="${v}"><span>${v ? instIcone(v) + esc(instDe(v)[1]) : 'Sem banco'}</span></button>`).join('')}</div>`, 'bas-sel-pp'); return; }
   if (act === 'bas-sel-cat') { const areas = [...new Set(BAS_AREAS.concat(p.despesas.map((x) => x.area), p.lancamentos.map((x) => x.area)).filter(Boolean))];
     basFolha(`Categoria (${qt})`, `<div class="bas-sel-ops">${areas.map((a) => `<button class="bas-gf-c" data-act="bas-sel-cat-ok" data-v="${esc(a)}"><span><i aria-hidden="true">${basCatIc(a)}</i>${esc(a)}</span></button>`).join('')}</div>`, 'bas-sel-pp'); return; }
-  if (act === 'bas-sel-apagar') { basFolha('Apagar?', `<p class="bas-ex-p">Você vai apagar ${qt}. Isso não pode ser desfeito.</p><div class="bas-ex-bts"><button class="bas-ex-n" data-act="bas-pp-fechar">Cancelar</button><button class="bas-ex-s" data-act="bas-sel-apagar-ok">Sim, apagar</button></div>`, 'bas-ex'); return; }
+  if (act === 'bas-sel-apagar') { segurar({ t: k === 1 ? 'Apagar este gasto?' : `Apagar ${k} gastos?`, sub: 'Tem certeza? Não dá para desfazer.', fn: () => { const ls = marcados(); ls.forEach((l) => desfazerBaixa(l)); p.lancamentos = p.lancamentos.filter((l) => !ls.includes(l)); feito(k === 1 ? 'Gasto apagado.' : `${qt} apagados.`, 'apaga'); } }); return; }
   if (act === 'bas-sel-inst-ok') { marcados().forEach((l) => { l.inst = ds.v || ''; }); feito(`${qt} ${ds.v ? `agora em ${instDe(ds.v)[1]}` : 'sem banco'}.`); return; }
   if (act === 'bas-sel-cat-ok') { marcados().forEach((l) => { l.area = ds.v; }); feito(`${qt} em ${ds.v}.`); return; }
-  if (act === 'bas-sel-apagar-ok') { const ls = marcados(); ls.forEach((l) => desfazerBaixa(l)); p.lancamentos = p.lancamentos.filter((l) => !ls.includes(l)); feito(k === 1 ? 'Gasto apagado.' : `${qt} apagados.`, 'apaga'); }
 }
 // segurar um gasto numa lista com seleção entra no modo seleção já com ele marcado (o clique que vem depois é engolido)
 (function basSelSegurar() {
@@ -2414,7 +2413,7 @@ function basTransicao(dir, fn) {
   // abrir Seus cartões ou um cartão por View Transitions derruba a página no Safari: a entrada delas é desenhada aqui (ccrEntra, em cartoes.js)
   const topo = basPilha()[basPilha().length - 1];
   if (dir !== 'cc' && topo && (topo.t === 'cartoes' || topo.t === 'cartao')) { const de = calmo ? null : ccrDe(topo); fn(); if (de) ccrEntra(topo, de); return; }
-  if (!document.startViewTransition || BAS_VT.cai || calmo) { fn(); if (!calmo) $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
+  if (!document.startViewTransition || BAS_VT.cai || calmo || document.querySelector('#view .cnv') || topo && topo.t === 'cartao-novo' /* a tela de cartão novo (WebGL) também derruba o Safari, ao abrir e ao voltar */) { fn(); if (!calmo) $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
   // com a lente de vidro, a barra precisa seguir viva: a transição de tela a congelaria num print
   if (dir === 'aba' && $('#tabbar')._lente && !basPilha().length) { fn(); $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); return; }
   // garantia: se o navegador não desenhar o próximo quadro (aba em segundo plano, aparelho ocupado), a tela troca sem animação
@@ -2957,62 +2956,13 @@ function basSn2Ligar() {
     setTimeout(() => { if (S.basSn2 && S.basSn2.p === 3) { S.basSn2.p = 4; render(); if (typeof basVibra === 'function') basVibra(30); } }, rm ? 300 : 1900); }
 }
 // cada cartão: os gastos daquele banco no período, por categoria, e a lista
-// Novo cartão: escolhe o banco (fichas com a logo), e o cartão inclinado no alto já mostra o banco; modelo, cor e bandeira como na edição
-function basTelaCartaoNovo() {
-  const livres = INSTITUICOES.filter((x) => x[0] !== 'dinheiro' && !instMinhas().includes(x[0]));
-  if (!livres.length) return basDet('Novo cartão', basCard(basVazio('Todos os bancos já estão nos seus cartões.')));
-  if (!livres.some((x) => x[0] === S.basCcNovo)) S.basCcNovo = livres[0][0];
-  const k = S.basCcNovo;
-  const bancos = `<div class="bas-ccn-bancos" role="group" aria-label="Banco do cartão">${livres.map((x) => `<button class="bas-ccn-b${x[0] === k ? ' on' : ''}" data-act="bas-ccn-banco" data-v="${esc(x[0])}" aria-pressed="${x[0] === k}">${instIcone(x[0])}<span>${esc(x[1])}</span></button>`).join('')}</div>`;
-  return basTelaCartaoEstilo({ id: k, novo: bancos });
-}
-// Cartão novo: folha "Preparando seu cartão" (o desenho em traços e pontinhos se monta da esquerda para a direita com a
-// porcentagem subindo), depois "Seu cartão está pronto" com o cartão de verdade, halo na cor dele, brilho e inclinação.
-// Reduzir movimento: abre direto no cartão pronto.
-function basCartaoPronto(k) {
-  const i = instDe(k); if (!i) return; document.querySelector('.bas-ccp')?.remove();
-  const st = basCcEstilo(k); const nome = CCR_MAT.find((x) => x[0] === st.mt)[1]; const menos = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const arcos = [34, 46, 58, 70, 82, 94, 106].map((r) => `<circle cx="48" cy="97" r="${r}"/>`).join('');
-  const rascunho = `<svg class="bas-ccp-r" viewBox="0 0 316 200" aria-hidden="true"><defs><pattern id="ccp-pt" width="3" height="3" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r=".7"/></pattern>
-    <clipPath id="ccp-cl"><rect x="1" y="1" width="314" height="198" rx="18"/></clipPath></defs>
-    <rect class="bas-ccp-pt" x="1" y="1" width="314" height="198" rx="18" fill="url(#ccp-pt)"/>
-    <g clip-path="url(#ccp-cl)" class="bas-ccp-arc">${arcos}</g>
-    <g class="bas-ccp-tr"><rect x="1" y="1" width="314" height="198" rx="18"/><rect x="19" y="18" width="25" height="25" rx="7"/><rect x="25" y="74" width="47" height="46" rx="8"/><path d="M25 88h14M25 106h14M58 88h14M58 106h14M42 74v46M55 74v46"/><path d="M86 84a9 9 0 0 1 0 13M91 80a15 15 0 0 1 0 21M96 76a21 21 0 0 1 0 29"/><rect x="232" y="158" width="64" height="24" rx="6"/><path d="M214 24h82M244 36h52"/></g></svg>`;
-  const w = document.createElement('div'); w.className = 'bas-gp bas-gp-cp bas-ccp'; w.setAttribute('role', 'dialog'); w.setAttribute('aria-modal', 'true'); w.setAttribute('aria-label', 'Preparando seu cartão');
-  w.innerHTML = `<button class="bas-gp-fundo" data-act="bas-gp-fechar" aria-label="Fechar"></button>
-    <div class="bas-gp-f"><i class="bas-gp-alca" aria-hidden="true"></i><button class="bas-ccp-x" data-act="bas-gp-fechar" aria-label="Fechar">${I.x}</button>
-      <h2 class="bas-ccp-t"><span>Preparando seu cartão</span><span>Seu cartão está pronto</span></h2>
-      <div class="bas-ccp-palco" style="--cb:${st.c}"><i class="bas-ccp-halo" aria-hidden="true"></i>
-        <div class="bas-ccp-c"><div class="bas-ccp-real">${basCartaoFace(k)}</div>${rascunho}<i class="bas-ccp-luz" aria-hidden="true"></i></div></div>
-      <p class="bas-ccp-p" aria-live="polite">Montando <b>0%</b></p>
-      <p class="bas-ccp-n">${instIcone(k)}<span>${esc(i[1])}${nome ? ` · ${esc(nome)}` : ''}</span></p>
-      <button class="btn primary lg bas-cta bas-ccp-ok" data-act="bas-gp-fechar">Continuar</button>
-    </div>`;
-  document.body.appendChild(w); basGpArrastar(w);
-  const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
-  const palco = w.querySelector('.bas-ccp-palco'); const c = w.querySelector('.bas-ccp-c'); const pct = w.querySelector('.bas-ccp-p b');
-  palco.addEventListener('pointermove', (e) => { if (!w.classList.contains('pronto')) return; const r = c.getBoundingClientRect();
-    c.style.setProperty('--ry', (((e.clientX - r.left) / r.width - 0.5) * 16).toFixed(1) + 'deg'); c.style.setProperty('--rx', (-((e.clientY - r.top) / r.height - 0.5) * 12).toFixed(1) + 'deg'); });
-  palco.addEventListener('pointerleave', () => { c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
-  const pronto = () => { if (!w.isConnected) return; w.classList.add('pronto'); w.setAttribute('aria-label', 'Seu cartão está pronto'); pct.textContent = '100%'; basRetorno('ok'); };
-  requestAnimationFrame(() => w.classList.add('on'));
-  if (menos) { c.style.setProperty('--p', 1); pronto(); return; }
-  // ritmo do vídeo de referência: sobe rápido, segura um pouco em alguns pontos e acelera no fim
-  const P = [[0, 0], [350, .07], [800, .28], [1150, .45], [1650, .64], [2050, .85], [2500, .95], [2750, 1]]; const DUR = 2750; let t0 = 0, ult = 0;
-  const passo = (t) => { if (!w.isConnected) return; t0 = t0 || t; const d = t - t0 + 0; let j = 1; while (j < P.length - 1 && P[j][0] < d) j++;
-    const [a, b] = [P[j - 1], P[j]]; const f = Math.min(1, Math.max(0, (d - a[0]) / (b[0] - a[0]))); const p = a[1] + (b[1] - a[1]) * (f * f * (3 - 2 * f));
-    c.style.setProperty('--p', p.toFixed(4)); const n = Math.round(p * 100); pct.textContent = n + '%'; if (n >= ult + 25 && n < 100) { ult = n - n % 25; basSom('toque'); }
-    if (d < DUR) requestAnimationFrame(passo); else setTimeout(pronto, 220); };
-  setTimeout(() => requestAnimationFrame(passo), 380);
-}
 // Excluir um cartão: sai dos seus cartões e perde o visual; os gastos ficam todos, só sem o cartão (o campo inst é limpo em
 // todos os anos, senão o cartão voltaria pelo gasto). Rendas de benefício (soGasto) não são mexidas.
 function basCartaoExcluir(k) {
   const i = instDe(k); if (!i) return; const anos = Object.keys(S.plans || {});
   const usa = (x) => (x.inst || '') === k; const n = anos.reduce((t, y) => t + (S.plans[y].lancamentos || []).filter(usa).length + (S.plans[y].despesas || []).filter(usa).length, 0);
-  basPerigo({ t: 'Excluir cartão', alvo: `Cartão ${i[1]}`, sub: n ? `${n} ${n === 1 ? 'gasto continua' : 'gastos continuam'} anotado${n === 1 ? '' : 's'}, só sem o cartão.` : 'Nenhum gasto usa este cartão.', ok: 'Excluir cartão', suave: true,
-    itens: [`Entendo que o cartão ${i[1]} sai dos meus cartões, com o modelo e a cor que escolhi.`, n ? 'Entendo que os gastos feitos com ele continuam no app, mas ficam sem cartão.' : 'Entendo que posso adicionar o cartão de novo quando quiser.'],
-    onOk: () => { for (const y of anos) { const pl = S.plans[y]; let mudou = false; ['lancamentos', 'despesas'].forEach((c) => (pl[c] || []).forEach((x) => { if (usa(x)) { delete x.inst; mudou = true; } }));
+  segurar({ ic: icn('cartao'), t: `Apagar o cartão ${i[1]}?`, sub: n ? `${n} ${n === 1 ? 'gasto continua' : 'gastos continuam'} anotado${n === 1 ? '' : 's'}, só sem o cartão.` : 'Nenhum gasto usa este cartão.',
+    fn: () => { for (const y of anos) { const pl = S.plans[y]; let mudou = false; ['lancamentos', 'despesas'].forEach((c) => (pl[c] || []).forEach((x) => { if (usa(x)) { delete x.inst; mudou = true; } }));
         if (mudou && pl !== S.plan) savePlanNow(+y).catch(() => {}); }
       touch('plan'); instMinhaAlternar(k, false); const est = Object.assign({}, S.profile.cartaoEstilo || {}); delete est[k]; S.profile.cartaoEstilo = est; touch('profile');
       basRetorno('apaga'); basLimpar(); render(); toast(`Cartão ${i[1]} excluído.`); } });
@@ -4003,14 +3953,14 @@ function basPerigo(o) {
     <div class="bas-pg2-voo"><div class="bas-pg2-card${o.suave ? ' suave' : ''}"><span class="bas-pg2-au" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b>${esc(o.alvo || o.t)}</b><small id="bas-pg2-d">${esc(o.sub || 'Não dá para desfazer.')}</small><span class="bas-pg2-cif${o.foto ? ' foto' : ''}" aria-hidden="true">${o.foto ? `<img src="${esc(o.foto)}" alt="">` : `<span class="cifrao"${o.forma ? ` data-forma="${esc(o.forma)}"` : ''} data-sem-giro></span>`}</span></div></div>
     ${o.itens.length ? '' : '<!--'}<ul class="bas-pg2-ls">${o.itens.map((x) => `<li><label><input type="checkbox" data-pg2="i"><i aria-hidden="true"></i><span>${esc(x)}</span></label></li>`).join('')}
       ${o.suave ? '' : '<li class="ag"><label><input type="checkbox" data-pg2="ag" disabled><i aria-hidden="true"></i><span>Li e concordo com tudo acima</span></label></li>'}</ul>${o.itens.length ? '' : '-->'}${o.palavra ? `<label class="bas-pg2-w" hidden><span>Digite <b translate="no">${esc(o.palavra)}</b> para confirmar</span><input name="w" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="12" enterkeyhint="done" translate="no"></label><p class="bas-pg2-er" role="alert"></p>` : ''}
-    <div class="bas-pg2-bt"><button type="button" class="bas-pg2-v" data-pg2="x">${o.semRisco ? 'Sair' : 'Voltar'}</button><button type="button" class="bas-pg2-ok${o.semRisco ? ' bom' : ''}" data-pg2="ok" ${o.itens.length ? 'disabled' : ''}>${o.semRisco ? '' : I_LIXO}<span>${esc(o.ok || 'Excluir')}</span></button></div></div>`;
+    <div class="bas-pg2-bt${o.seg ? ' sgr-pilha' : ''}">${o.seg ? sgrBt(o.seg[0], o.seg[1], ` data-pg2="ok"${o.itens.length ? ' disabled' : ''}`, o.seg[2]) : ''}<button type="button" class="bas-pg2-v" data-pg2="x">${o.semRisco ? 'Sair' : 'Voltar'}</button>${o.seg ? '' : `<button type="button" class="bas-pg2-ok${o.semRisco ? ' bom' : ''}" data-pg2="ok" ${o.itens.length ? 'disabled' : ''}>${o.semRisco ? '' : I_LIXO}<span>${esc(o.ok || 'Excluir')}</span></button>`}</div></div>`;
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on')); const host = () => w.querySelector('.bas-pg2-cif .cifrao'); const cif = (n) => { try { window.Cifrao.expressao(host(), n); } catch (e) { /* sem mascote */ } };
   /* cada caixinha marcada deixa o Cifrão mais triste e as luzes vermelhas mais fortes */
   const triste = (v) => { w.querySelector('.bas-pg2-card').style.setProperty('--nv', v.toFixed(2)); try { window.Cifrao.tristeza(host(), o.semRisco ? 0 : v); } catch (e) { /* sem mascote */ } };
   setTimeout(() => triste(o.semRisco ? 0 : .2), 500); const q = (k) => [...w.querySelectorAll(`[data-pg2="${k}"]`)];
   const vv = window.visualViewport, teclado = () => { w.style.paddingBottom = innerHeight - vv.height > 120 ? `${innerHeight - vv.height - vv.offsetTop + 10}px` : ''; }; if (o.palavra && vv) vv.addEventListener('resize', teclado);
   const fecha = () => { removeEventListener('keydown', esc_); if (vv) vv.removeEventListener('resize', teclado); w.classList.remove('on'); setTimeout(() => w.remove(), 280); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
-  const ag = q('ag')[0] || {}; const ok = q('ok')[0];
+  const ag = q('ag')[0] || {}; const ok = q('ok')[0]; if (o.seg) sgrLiga(ok, () => { fecha(); o.onOk(); });
   // segundo passo: as caixinhas dão lugar à palavra; o botão só acende com ela certa
   const pal = w.querySelector('.bas-pg2-w input'), er = w.querySelector('.bas-pg2-er'), certa = () => pal.value.trim().toUpperCase() === o.palavra; let indo = false;
   const digita = () => { w.querySelector('.bas-pg2-ls').hidden = true; pal.parentElement.hidden = false; w.querySelector('.bas-pg2-f').classList.replace('pronto', 'digita'); ok.disabled = true; basSom('serio'); pal.focus({ preventScroll: true }); };
@@ -4034,10 +3984,10 @@ function basSairConfirma() {
   const volta = (esq) => (esq ? `${trava ? 'A conta e o bloqueio do app saem daqui.' : 'A conta sai deste aparelho.'} Na volta, pedimos e-mail e senha.` : `A conta fica guardada aqui. ${trava ? `Na volta, você entra com ${travaCom()}.` : 'Na volta, é só digitar a sua senha.'}`);
   w.innerHTML = `<div class="bas-sx-f" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="bas-sx-t" aria-describedby="bas-sx-d"><i class="bas-sx-alca" aria-hidden="true"></i>
     <div class="bas-sx-ele" aria-hidden="true"><span class="cifrao" data-sem-giro></span></div><div class="bas-sx-c"><b id="bas-sx-t">${nome ? `Já vai, ${esc(nome)}?` : 'Já vai?'}</b><p id="bas-sx-d" aria-live="polite">${guarda ? volta(false) : 'Seus dados continuam seguros.'}</p>
-    ${guarda ? `<div class="bas-sx-op"><strong id="bas-sx-e">Esquecer este aparelho</strong><button type="button" class="bas-cf-sw" role="switch" aria-checked="false" aria-labelledby="bas-sx-e" aria-describedby="bas-sx-d"><i>${I_CF.ok}</i></button></div>` : ''}
-    <div class="bas-sx-bt"><button type="button" data-sx="ficar">Ficar</button><button type="button" class="sai" data-sx="sair">Sair</button></div></div></div>`;
+    ${guarda ? `<button type="button" class="bas-sx-op" role="switch" aria-checked="false" aria-describedby="bas-sx-d" data-glass-skip><i aria-hidden="true">${icn('check')}</i>Esquecer este aparelho</button>` : ''}
+    <div class="bas-sx-bt sgr-pilha">${sgrBt('Segure para sair', 'Até logo', '', 'prata')}<button type="button" data-sx="ficar">Ficar</button></div></div></div>`;
   document.body.appendChild(w); requestAnimationFrame(() => w.classList.add('on'));
-  const f = w.querySelector('.bas-sx-f'), sw = w.querySelector('.bas-cf-sw'), h = () => w.querySelector('.cifrao'), C = window.Cifrao || {}; let foi = false;
+  const f = w.querySelector('.bas-sx-f'), sw = w.querySelector('.bas-sx-op'), h = () => w.querySelector('.cifrao'), C = window.Cifrao || {}; let foi = false;
   const tri = (v) => { try { C.tristeza(h(), v); } catch (e) { /* sem mascote */ } }, ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
   setTimeout(() => { if (!foi) tri(.4); }, 450);
   const fecha = (dep) => { foi = true; removeEventListener('keydown', esc_); setTimeout(() => { w.classList.remove('on'); f.style.transform = ''; setTimeout(() => w.remove(), 420); }, dep || 0); }; const esc_ = (e) => { if (e.key === 'Escape') fecha(); }; addEventListener('keydown', esc_);
@@ -4047,8 +3997,8 @@ function basSairConfirma() {
   f.addEventListener('pointermove', (e) => { if (y0 == null) return; dy = e.clientY - y0; f.style.transform = `translateY(${dy > 0 ? dy : dy * .12}px)`; });
   const larga = () => { if (y0 == null) return; y0 = null; f.style.transition = ''; if (dy > 90) fecha(); else f.style.transform = ''; }; f.addEventListener('pointerup', larga); f.addEventListener('pointercancel', larga);
   w.addEventListener('click', (e) => { if (foi) return; const b = e.target.closest('[data-sx]'); if (e.target === w) return fecha(); if (!b) return;
-    if (b.dataset.sx === 'ficar') { tri(0); ex('comemorando'); basSom('ok'); return fecha(700); }
-    foi = true; tri(0); ex('tchau'); w.classList.add('vai'); setTimeout(() => { fecha(); basLimpar(); sair(guarda && sw.getAttribute('aria-checked') !== 'true'); }, 900); });
+    if (b.dataset.sx === 'ficar') { tri(0); ex('comemorando'); basSom('ok'); return fecha(700); } });
+  sgrLiga(w.querySelector('.sgr-b'), () => { if (foi) return; foi = true; tri(0); ex('tchau'); w.classList.add('vai'); setTimeout(() => { fecha(); basLimpar(); sair(guarda && sw.getAttribute('aria-checked') !== 'true'); }, 900); }, { ao: (on) => { if (!foi) tri(on ? 1 : sw && sw.getAttribute('aria-checked') === 'true' ? .7 : .4); } });
   setTimeout(() => f.focus({ preventScroll: true }), 60);
 }
 // excluir a conta no Perfil do App: as caixinhas do que some e, no fim, a palavra digitada (pedido do Nathan, 26/12/2026). A folha azul de excluir.js fica só no botão da pessoa, na oferta, e no computador
@@ -4071,11 +4021,13 @@ function basExclusaoPendente() {
   basPerigo({ t: 'Exclusão marcada', alvo: `Faltam ${falta} ${falta === 1 ? 'dia' : 'dias'}`, sub: `Sua conta será apagada em ${dataBR(String(x.em).slice(0, 10))}.`, ok: 'Manter conta', semRisco: true,
     itens: [], onX: () => sair(), onOk: () => { delete S.profile.exclusao; touch('profile'); toast('Exclusão cancelada. Que bom ter você de volta. Conecte seus bancos de novo em Contas conectadas.'); } });
 }
-let basExcluirAlvo = null;
-function basExcluir(el) {
-  // confirmação visível numa folha (o antigo "toque de novo" ficava escondido para quem não conhece o gesto)
-  if (!el.dataset.ok) { const t0 = basTopoPilha(); const nome = { gasto: 'este gasto', conta: 'esta conta', entrada: 'esta entrada', 'ativo-ed': 'este ativo', lembrete: 'este lembrete' }[t0 && t0.t] || 'este item';
-    basExcluirAlvo = el; basFolha('Excluir?', `<p class="bas-ex-p">Você vai apagar ${nome}. Isso não pode ser desfeito.</p><div class="bas-ex-bts"><button class="bas-ex-n" data-act="bas-pp-fechar">Cancelar</button><button class="bas-ex-s" data-act="bas-excluir-ok">Sim, excluir</button></div>`, 'bas-ex'); return; }
+const BAS_APAGA = { gasto: ['Apagar este gasto?', 'lancamentos'], conta: ['Apagar este gasto?', 'despesas', 'Ele sai de todos os meses.'], entrada: ['Apagar esta entrada?', 'rendas', 'Ela sai de todos os meses.'], 'ativo-ed': ['Apagar este ativo?', 'ativos', 'Os aportes e os proventos dele saem junto.'],
+  aporte: ['Apagar este investimento?', 'ativos'], provento: ['Apagar este provento?', 'ativos'], limite: ['Apagar este limite?'], lembrete: ['Apagar este lembrete?'], objetivo: ['Apagar este sonho?'] };
+function basExcluir() {
+  const t = basTopoPilha(), x = BAS_APAGA[t.t] || ['Apagar este item?'], i = x[1] && (S.plan[x[1]] || []).find((y) => y.id === t.id), nome = i && (i.desc || i.nome);
+  segurar({ t: x[0], sub: nome ? `Tem certeza que deseja apagar “${nome}”? ${x[2] || 'Não dá para desfazer.'}` : 'Tem certeza? Não dá para desfazer.', fn: () => { if (basTopoPilha() === t) basExcluirJa(); } });
+}
+function basExcluirJa() {
   const t = basTopoPilha(); const p = S.plan; const m = S.mes;
   if (t.t === 'gasto') { const l = p.lancamentos.find((x) => x.id === t.id); if (l) { desfazerBaixa(l); p.lancamentos = p.lancamentos.filter((x) => x !== l); }
     // a tela do gasto (embaixo da edição) sai junto: ao fechar, volta direto para a lista
@@ -4137,15 +4089,15 @@ function basAcao(act, ds, el) {
     case 'ccr-aba': case 'ccr-usa': return ccrAcao(act, ds);
     case 'bas-cat-ed': basUltPop('bas-catic-tpl', 'Ícone da categoria', 'Escolha como ela aparece'); return true;
     case 'bas-cat-ic': basCatIcGrava(ds.area, ds.v); basSom('toque'); render(); return true;
-    case 'bas-ccn-banco': if (instDe(ds.v)) { S.basCcNovo = ds.v; basSom('toque'); render(); } return true;
-    case 'bas-ccn-ok': if (instDe(ds.id)) { instMinhaAlternar(ds.id, true); S.basCcNovo = null; basFechar(); basCartaoPronto(ds.id); } return true;
+    case 'bas-ccn-banco': cnvBanco(ds.v); return true;
+    case 'bas-ccn-ok': cnvCria(ds.id); return true;
     case 'bas-gp-fechar': basGastoFechar(); return true;
     case 'bas-cc-excluir': basCartaoExcluir(ds.id); return true;
     case 'bas-icone': if (!tntTrava('icone')) basIconePop(); return true;
     case 'bas-icone-sel': S.basIconeSel = el.dataset.v || ''; basSom('toque'); document.querySelectorAll('.bas-ico-c').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === S.basIconeSel))); return true;
     case 'bas-icone-ok': basIconeSalvar(); return true;
     case 'bas-gfoto-tira': { const g = { ...(S.profile.gastoFotos || {}) }; delete g[ds.k]; S.profile.gastoFotos = g; touch('profile'); basSom('toque'); basGfTroca(el.closest('.bas-gp-ic'), '', ds.k); render(); return true; }
-    case 'bas-sel': case 'bas-sel-t': case 'bas-sel-todos': case 'bas-sel-inst': case 'bas-sel-cat': case 'bas-sel-apagar': case 'bas-sel-inst-ok': case 'bas-sel-cat-ok': case 'bas-sel-apagar-ok': basSelAcao(act, ds, el); return true;
+    case 'bas-sel': case 'bas-sel-t': case 'bas-sel-todos': case 'bas-sel-inst': case 'bas-sel-cat': case 'bas-sel-apagar': case 'bas-sel-inst-ok': case 'bas-sel-cat-ok': basSelAcao(act, ds, el); return true;
     case 'bas-cat-mes': case 'bas-cat-inst': { const t = basPilha()[basPilha().length - 1]; if (t) { if (act === 'bas-cat-mes') t.m = +ds.m; else t.inst = ds.v; } basSom('toque'); render(); return true; }
     case 'bas-gm-pop': S.basGmAno = null; S.basGmMes = ds.m != null ? +ds.m : null; basGmPop(); return true;
     case 'bas-gm-mes': S.basGmMes = +ds.m; basSom('toque'); basGmPop(); return true;
@@ -4164,9 +4116,9 @@ function basAcao(act, ds, el) {
     case 'bas-sn2-criar': basSn2Criar(); return true;
     case 'bas-sne-tipo': { const st = S.basSn2; if (!st || !OBJETIVOS.some((x) => x[0] === ds.v)) return true; st.tipo = ds.v; st.modelo = ''; basSom('toque'); basVibra(6); render(); return true; }
     case 'bas-sne-mod': { const st = S.basSn2; if (!st || typeof O3_VARIA === 'undefined' || !(O3_VARIA[st.tipo] || []).some((x) => x[0] === ds.v)) return true; st.modelo = ds.v; basSom('toque'); basVibra(6); render(); return true; }
-    case 'bas-sn2-del': { const st = S.basSn2; if (!st || !st.ed) return true; if (!el.dataset.ok) { el.dataset.ok = '1'; el.textContent = 'Toque de novo para excluir'; return true; }
+    case 'bas-sn2-del': { const st = S.basSn2; if (!st || !st.ed) return true; segurar({ t: 'Apagar este sonho?', sub: 'Tem certeza? Não dá para desfazer.', fn: () => {
       const pr = S.profile; pr.objetivos = objLista().filter((x) => x.id !== st.ed); if (pr.objetivoFoco === st.ed) pr.objetivoFoco = pr.objetivos[0] ? pr.objetivos[0].id : null; objSalvar();
-      const pl = basPilha(); const ant = pl[pl.length - 2]; if (ant && ant.t === 'sonho-det') pl.splice(pl.length - 2, 1); basRetorno('apaga'); basFechar(); toast('Sonho excluído.'); return true; }
+      const pl = basPilha(); const ant = pl[pl.length - 2]; if (ant && ant.t === 'sonho-det') pl.splice(pl.length - 2, 1); basRetorno('apaga'); basFechar(); toast('Sonho excluído.'); } }); return true; }
     case 'bas-sn2-ver': { const id = ds.id; basFechar(); setTimeout(() => basAbrir('sonho-det', { id }), 380); return true; }
     case 'bas-ah-mes': S.basAhMes = S.basAhMes === +ds.m ? null : +ds.m; basSom('vidrinho', 0, { h: +ds.m / 11 }); render(); return true;
     case 'bas-ah-ano': { const t = basTopoPilha(); if (t && t.t === 'ano-hist') { t.id = String(ds.y); S.basAhMes = null; basSom('toque'); render(); } return true; }
@@ -4207,7 +4159,6 @@ function basAcao(act, ds, el) {
     case 'bas-virar': S.basVirado = !S.basVirado; el.classList.toggle('virado', S.basVirado); basSom('vira'); return true;
     case 'bas-partilhar': basSom('toque'); basPartilhar(ds.m != null ? +ds.m : undefined); return true;
     case 'bas-rec-aplicar': basRecAplicar(el); return true;
-    case 'bas-excluir-ok': { const al = basExcluirAlvo; basExcluirAlvo = null; basPeriodoFechar(); if (al && al.isConnected) { al.dataset.ok = '1'; basExcluir(al); } return true; }
     case 'nativo-protecao': nativoProtecao(); return true;
     case 'nativo-nota': basLimpar(); setTimeout(nativoNota, 350); return true;
     case 'bas-sons': sonsFolha(); return true;
@@ -4254,7 +4205,7 @@ function basAcao(act, ds, el) {
       if (c.acao === 'ingest') { basAbrir('gasto', {}); return true; }
       basLimpar(); S.basAba = c.acao === 'nav' ? ({ despesas: 'gastos', inv: 'investir', pro: 'investir', cart: 'investir' }[c.view] || 'inicio') : 'inicio'; if (c.mes != null) S.mes = +c.mes; render(); window.scrollTo(0, 0); return true; }
     case 'ia-comecar': if (!modoBasico()) return false; S.iaComecou = true; render(); { const i = document.querySelector('.bas-ia .ia-f input'); if (i) i.focus({ preventScroll: true }); } return true;
-    case 'bas-excluir': basExcluir(el); return true;
+    case 'bas-excluir': basExcluir(); return true;
     case 'bas-excluir-conta': basExcluirConta(); return true;
     case 'bas-pagar': basPagar(); return true;
     case 'bas-ano': { const y = +ds.y; const filt = !!document.querySelector('.bas-filt'); if (!filt && !basPilha().every((t) => BAS_ANO_FICA.includes(t.t))) basLimpar(); /* telas que valem em qualquer ano ficam abertas (cartão, categoria...); as de um registro voltam ao início */ if (S.plans[y]) { if (y !== S.year) switchYear(y); else render(); } else createPlan(y, S.plan); if (filt) [60, 400].forEach((t) => setTimeout(() => { if (document.querySelector('.bas-filt')) basFiltroRepinta(); }, t)); return true; }

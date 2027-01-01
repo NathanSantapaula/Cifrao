@@ -6,7 +6,7 @@
 'use strict';
 
 const CCR_MAT = [['mate', 'Fosco'], ['aco', 'Metal'], ['perola', 'Perolado'], ['cristal', 'Transparente'], ['luz', 'Luz viva']]; // só acabamentos que existem num cartão de verdade
-const CCR_CORES = [['#101114', 'Preto'], ['#3B3F47', 'Grafite'], ['#0F1F4D', 'Azul-noite'], ['#0E3B2E', 'Verde-garrafa'], ['#5A1226', 'Vinho'], ['#C9A255', 'Ouro'], ['#D3A08F', 'Rosé'], ['#CBBB9F', 'Areia'], ['#BFC4CB', 'Prata'], ['#ECEEF2', 'Branco']];
+const CCR_CORES = [['#0A46F5', 'Azul-real'], ['#0B7F5A', 'Esmeralda'], ['#5A2FD6', 'Violeta'], ['#BF3A5E', 'Framboesa'], ['#E2582B', 'Laranja'], ['#0F1F4D', 'Azul-noite'], ['#5A1226', 'Vinho'], ['#C9A255', 'Ouro'], ['#101114', 'Preto'], ['#BFC4CB', 'Prata'], ['#ECEEF2', 'Branco'], ['#3B3F47', 'Grafite']]; // as 10 primeiras; as 2 do fim são reserva
 const CCR_ARTE = [['simbolo', 'Símbolo do banco'], ['liso', 'Liso'], ['curvas', 'Curvas'], ['facetas', 'Lapidado', 'c-facetas']];
 const CCR_CHIP = [['prata', 'Prata'], ['ouro', 'Dourado'], ['preto', 'Preto']];
 const CCR_ANTIGO = { black: ['mate', '#101114', 'simbolo'], metal: ['aco', '#BFC4CB', 'liso'], carbono: ['mate', '#101114', 'curvas'], vidro: ['cristal'], holo: ['perola', '#ECEEF2', 'curvas'],
@@ -221,12 +221,16 @@ const ccrProntos = (k) => { const c = (instDe(k) || [])[2], esc1 = ccrLum(c) < .
 const ccrCom = (st, o) => { const c = o.c || st.c, n = Object.assign({}, st, o); n.ink = c.toLowerCase() === st.banco.toLowerCase() && instDe(st.k) && Math.abs(ccrLum(instDe(st.k)[3].length === 7 ? instDe(st.k)[3] : '#FFFFFF') - ccrLum(c)) > .3 && instDe(st.k)[3].length === 7 ? instDe(st.k)[3] : ccrTinta(c); if (!o.h) n.h = ccrQuente(c) ? 'ouro' : o.c ? 'prata' : st.h; return n; };
 const ccrIgual = (st, o) => Object.keys(o).every((x) => String(st[x]).toLowerCase() === String(o[x]).toLowerCase());
 const ccrBt = (st, o, nome, on, prem) => `<button type="button" class="ccr-bt${on ? ' on' : ''}${prem && !prem.ok ? ' trava' : ''}" data-act="ccr-usa" data-id="${esc(st.k)}" data-o="${esc(JSON.stringify(o))}"${prem ? ` data-prem="${prem.id}"` : ''} aria-pressed="${on}" aria-label="${esc(nome)}${prem && !prem.ok ? `. ${esc(prem.como)}, ${esc(premFalta(prem))}` : ''}"><i ${ccrAttr(ccrCom(st, o), 'm', 0)}></i><small>${esc(nome)}</small>${prem && !prem.ok ? `<em>${I_CADEADO_CCR}${esc(prem.como)}</em>` : ''}</button>`;
+// as cores que se escolhem, sempre em duas linhas (pedido do Nathan): a do banco, dez da lista e a livre. Cor quase igual à do banco dá a vez a uma reserva. Cada amostra mostra a cor no material de agora
+const ccrLista = (i) => { const b = ccrRgb(i[2]); return [[i[2], `Cor do ${i[1]}`]].concat(CCR_CORES.filter((x) => ccrRgb(x[0]).reduce((s, v, n) => s + Math.abs(v - b[n]), 0) > .14).slice(0, 10)); };
+const ccrCorNome = (st, i) => (ccrLista(i).find((x) => x[0].toLowerCase() === st.c.toLowerCase()) || ['', 'Outra cor'])[1];
+const ccrAmostra = (c, mt) => `--c:${c}${mt === 'luz' ? ccrPal(c).map((p, n) => `;--p${n}:rgb(${p.map((v) => Math.round(v * 255))})`).join('') : ''}`;
 const I_CADEADO_CCR = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2a3 3 0 0 1 2 3v5a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3v-5a3 3 0 0 1 2-3Zm2.3 0h5.4V8a2.7 2.7 0 0 0-5.4 0Z"/></svg>';
 function ccrAbaHtml(k) {
   const st = basCcEstilo(k), P = premTodos(), i = instDe(k), t = CCR.aba;
-  if (t === 'material') return `<div class="ccr-gr">${CCR_MAT.map(([m, n]) => ccrBt(st, { mt: m }, n, st.mt === m)).join('')}</div><h3>Cor</h3>
-    <div class="ccr-cores" role="group" aria-label="Cor do cartão">${[[i[2], `Cor do ${i[1]}`]].concat(CCR_CORES.filter((x) => x[0].toLowerCase() !== i[2].toLowerCase())).map(([c, n]) => `<button type="button" style="--c:${c}" data-act="ccr-usa" data-id="${esc(k)}" data-o="${esc(JSON.stringify({ c }))}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${c.toLowerCase() === st.c.toLowerCase()}"></button>`).join('')}
-      <label class="ccr-livre${[i[2]].concat(CCR_CORES.map((x) => x[0])).some((c) => c.toLowerCase() === st.c.toLowerCase()) ? '' : ' on'}" title="Outra cor"><input type="color" value="${esc(st.c)}" data-ccr-cor="${esc(k)}" aria-label="Outra cor"></label></div>`;
+  if (t === 'material') return `<div class="ccr-gr">${CCR_MAT.map(([m, n]) => ccrBt(st, { mt: m }, n, st.mt === m)).join('')}</div><h3 class="ccr-ct">Cor <b>${esc(ccrCorNome(st, i))}</b></h3>
+    <div class="ccr-cores" data-mt="${st.mt}" role="group" aria-label="Cor do cartão">${ccrLista(i).map(([c, n]) => `<button type="button" style="${ccrAmostra(c, st.mt)}" data-act="ccr-usa" data-id="${esc(k)}" data-o="${esc(JSON.stringify({ c }))}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${c.toLowerCase() === st.c.toLowerCase()}"></button>`).join('')}
+      <label class="ccr-livre${ccrCorNome(st, i) === 'Outra cor' ? ' on' : ''}" title="Outra cor"><input type="color" value="${esc(st.c)}" data-ccr-cor="${esc(k)}" aria-label="Outra cor"></label></div>`;
   if (t === 'arte') return `<div class="ccr-gr">${CCR_ARTE.map(([a, n, pr]) => ccrBt(st, { a }, n, st.a === a, pr ? P[pr] : null)).join('')}</div>`;
   if (t === 'detalhes') return `<label class="ccr-nome"><span>Nome gravado</span><input type="text" maxlength="22" value="${esc(st.n)}" placeholder="Ex.: Viagens" data-ccr-n="${esc(k)}" autocomplete="off" enterkeyhint="done"></label>
     <h3>Chip</h3><div class="ccr-op" role="group" aria-label="Cor do chip">${CCR_CHIP.map(([h, n]) => `<button type="button" class="chip-${h}${st.h === h ? ' on' : ''}" data-act="ccr-usa" data-id="${esc(k)}" data-o="${esc(JSON.stringify({ h }))}" aria-pressed="${st.h === h}"><i></i>${n}</button>`).join('')}</div>
@@ -237,8 +241,8 @@ const ccrEditorHtml = (k) => `<div class="ccr-ed" data-ccr-ed="${esc(k)}"><div c
 const ccrPalcoHtml = (k) => `<div class="ccr-palco" style="--cb:${basCcEstilo(k).c}" data-ccr-palco><div class="ccr-3d"><span class="ccr-frente" role="img" aria-label="Seu cartão ${esc(instDe(k)[1])}" ${ccrAttr(basCcEstilo(k), 'c')}><i class="ccr-brilho"></i></span></div></div>`;
 function basTelaCartaoEstilo(o) {
   if (!instDe(o.id)) return basSumiu();
-  return basDet(o.novo ? 'Novo cartão' : 'Personalizar cartão', `<div class="ccr-pg">${o.novo || ''}${ccrPalcoHtml(o.id)}${ccrEditorHtml(o.id)}
-    ${o.novo ? `<button class="btn primary lg bas-cta" data-act="bas-ccn-ok" data-id="${esc(o.id)}">Adicionar cartão</button>` : `<button class="btn primary lg bas-cta" data-act="bas-voltar">Pronto</button><button class="bas-cce-del" data-act="bas-cc-excluir" data-id="${esc(o.id)}">${I_LIXO}Excluir cartão</button>`}</div>`).replace(olhoHtml(), '');
+  return basDet('Personalizar cartão', `<div class="ccr-pg">${ccrPalcoHtml(o.id)}${ccrEditorHtml(o.id)}
+    <button class="btn primary lg bas-cta" data-act="bas-voltar">Pronto</button><button class="bas-cce-del" data-act="bas-cc-excluir" data-id="${esc(o.id)}">${I_LIXO}Excluir cartão</button></div>`).replace(olhoHtml(), '');
 }
 // grava a escolha e troca só as imagens e as marcas, sem redesenhar a tela
 function ccrUsa(k, o, calado) {
@@ -256,7 +260,8 @@ function ccrAcao(a, ds) {
   let o = {}; try { o = JSON.parse(ds.o); } catch (e) { return true; } ccrUsa(ds.id, o); return true;
 }
 document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset) return;
-  if (t.dataset.ccrCor) { clearTimeout(CCR.t); CCR.t = setTimeout(() => ccrUsa(t.dataset.ccrCor, { c: t.value }, true), 90); }
+  if (t.dataset.ccrCor) { clearTimeout(CCR.t); CCR.t = setTimeout(() => { const k = t.dataset.ccrCor; ccrUsa(k, { c: t.value }, true); const pn = t.closest('.ccr-pn'); if (!pn) return; // com o seletor aberto a aba não é refeita: só as marcas
+    const n = ccrCorNome(basCcEstilo(k), instDe(k)); pn.querySelector('.ccr-ct b').textContent = n; pn.querySelectorAll('.ccr-cores button').forEach((b) => b.setAttribute('aria-pressed', b.title === n)); t.parentNode.classList.toggle('on', n === 'Outra cor'); }, 90); }
   else if (t.dataset.ccrN) { clearTimeout(CCR.t); CCR.t = setTimeout(() => ccrUsa(t.dataset.ccrN, { n: t.value.trim() }, true), 160); } });
 // colado no alto ao rolar: só então o véu esconde o que passa por baixo
 addEventListener('scroll', () => { const p = document.querySelector('[data-ccr-palco]'); if (p) p.classList.toggle('cola', p.getBoundingClientRect().top < 2); }, { passive: true });
@@ -264,7 +269,7 @@ addEventListener('scroll', () => { const p = document.querySelector('[data-ccr-p
 const ccrTilt = { p: null, x: 0, y: 0, a: 0, b: 0, raf: 0, t: 0 };
 function ccrTiltAnda() {
   const T = ccrTilt, p = T.p; T.raf = 0; if (!p || !p.isConnected) { T.p = null; return; } T.a += (T.x - T.a) * .28; T.b += (T.y - T.b) * .28;
-  const c = p.querySelector('.ccr-3d'), l = p.querySelector('.ccr-brilho'), r = p.querySelector('.ccr-risco canvas'); c.style.transform = `rotateX(${(-T.b * 26).toFixed(2)}deg) rotateY(${(T.a * 34).toFixed(2)}deg)`;
+  const c = p.querySelector('.ccr-3d'), l = p.querySelector('.ccr-brilho'), r = p.querySelector('.ccr-risco canvas'); if (c) c.style.transform = `rotateX(${(-T.b * 26).toFixed(2)}deg) rotateY(${(T.a * 34).toFixed(2)}deg)`;
   if (l) l.style.transform = `translate(${(T.a * 60).toFixed(1)}%, ${(T.b * 60).toFixed(1)}%)`; if (r) r.style.transform = `translateX(${(T.a * 48).toFixed(1)}%)`;
   if (Math.abs(T.x - T.a) + Math.abs(T.y - T.b) > .004) T.raf = requestAnimationFrame(ccrTiltAnda);
 }

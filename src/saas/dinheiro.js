@@ -408,7 +408,7 @@ function openItem(kind, id, preset) {
     ${isD ? dlist('dl-area', p.despesas.map((x) => x.area)) + dlist('dl-sub', p.despesas.map((x) => x.sub)) : ''}`;
   const f = openModal({
     title: it ? (isD ? 'Editar gasto previsto' : 'Editar renda') : (isD ? 'Gasto previsto ou parcelado' : 'Nova entrada'), body, danger: it ? 'Excluir' : null,
-    onDanger: () => { confirmBox(isD ? 'Excluir este gasto?' : 'Excluir esta renda?', `“${it.nome}” e seus valores serão removidos.`, 'Excluir', () => { const l = isD ? 'despesas' : 'rendas'; p[l] = p[l].filter((x) => x.id !== it.id); commit(); }); return false; },
+    onDanger: () => { apagaBox(isD ? 'Apagar este gasto?' : 'Apagar esta entrada?', `“${it.nome}” e seus valores serão removidos.`, () => { const l = isD ? 'despesas' : 'rendas'; p[l] = p[l].filter((x) => x.id !== it.id); commit(); }); return false; },
     onOk: (d, err) => {
       const nome = (d.nome || '').trim(); if (!nome) return bad(err, 'Informe o nome.');
       const area = (d.area || '').trim(); if (isD && !area) return bad(err, 'Informe a área do gasto (ex.: Moradia).');
@@ -468,7 +468,7 @@ function catAction(act, id, nome) {
   else if (act === 'cat-del' && i >= 0) {
     const items = (isD ? p.despesas : p.rendas).filter((x) => x.cat === id);
     const ok = () => { p[isD ? 'despesas' : 'rendas'] = p[isD ? 'despesas' : 'rendas'].filter((x) => x.cat !== id); cats.splice(cats.findIndex((c) => c.id === id), 1); touch('plan'); render(); setTimeout(() => openCats(S.catKind), 0); };
-    if (items.length) { confirmBox('Excluir categoria?', `“${cats[i].nome}” e ${items.length} ${items.length === 1 ? 'item' : 'itens'} serão removidos.`, 'Excluir', ok); return; }
+    if (items.length) { apagaBox('Apagar esta categoria?', `“${cats[i].nome}” e ${items.length} ${items.length === 1 ? 'item' : 'itens'} serão removidos.`, ok); return; }
     cats.splice(i, 1);
   } else return;
   touch('plan'); render(); setTimeout(() => openCats(S.catKind), 0);
@@ -497,7 +497,7 @@ function gLimite(area) {
     body: `<label class="fld"><span>Área</span><input name="area" list="dl-lim" value="${esc(area)}" autocomplete="off" ${area ? 'readonly' : ''} placeholder="Ex.: Alimentação"></label>${dlist('dl-lim', areas)}
       <label class="fld"><span>Limite por mês (${esc(mSim)})</span><input name="valor" inputmode="decimal" value="${atual ? esc(String(atual).replace('.', ',')) : ''}" placeholder="0,00" autocomplete="off"></label>
       <p class="cap keep">Avisamos quando os gastos da área chegarem a 80% do limite e quando passarem dele.</p>`,
-    onDanger: () => { delete lim[area]; touch('plan'); render(); },
+    onDanger: () => { apagaBox('Apagar este limite?', 'Tem certeza? Não dá para desfazer.', () => { delete lim[area]; touch('plan'); render(); }); return false; },
     onOk: (d, err) => { const a = String(d.area || '').trim(); if (!a) { err('Informe a área.'); return false; }
       const v = d.valor && String(d.valor).trim() ? parseReais(d.valor) : 0; if (Number.isNaN(v) || v < 0) { err('Informe um valor válido.'); return false; }
       const k = Object.keys(lim).find((x) => E.norm(x) === E.norm(a)) || a; if (v > 0) lim[k] = E.r2(v); else delete lim[k]; touch('plan'); render(); } });
@@ -601,8 +601,8 @@ function openLanc(id, preset) {
       ${aprender ? '<label class="chk"><input type="checkbox" name="lembrar" checked><span><b>Lembrar para lançamentos parecidos</b><small>Nas próximas importações, este estabelecimento já entra com esta categoria.</small></span></label>' : ''}
       ${dlist('dl-area', p.despesas.map((x) => x.area).concat(p.lancamentos.map((x) => x.area)))}${dlist('dl-sub', p.despesas.map((x) => x.sub).concat(p.lancamentos.map((x) => x.sub)))}`,
     onDanger: () => {
-      if (it) confirmBox('Excluir este gasto?', `“${it.nome}” e seus valores serão removidos.`, 'Excluir', () => { p.despesas = p.despesas.filter((x) => x.id !== it.id); commit(); });
-      else confirmBox('Excluir este lançamento?', `“${l.desc}” será removido.`, 'Excluir', () => { desfazerBaixa(l); p.lancamentos = p.lancamentos.filter((x) => x.id !== l.id); commit(); });
+      if (it) apagaBox('Apagar este gasto?', `“${it.nome}” e seus valores serão removidos.`, () => { p.despesas = p.despesas.filter((x) => x.id !== it.id); commit(); });
+      else apagaBox('Apagar este gasto?', `“${l.desc}” será removido.`, () => { desfazerBaixa(l); p.lancamentos = p.lancamentos.filter((x) => x.id !== l.id); commit(); });
       return false;
     },
     onOk: (d, err) => {
