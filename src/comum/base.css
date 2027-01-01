@@ -2625,11 +2625,10 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 /* abertura do app (abertura-cifrao.js): o canvas do céu e da luz e, por cima, o Cifrão; depois da cena ele fica em pé na capa */
 .abc { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; -webkit-tap-highlight-color: transparent; } .ab-intro-on .abc { z-index: 6; pointer-events: auto; }
 .abc-cv, .abc-j { position: absolute; inset: 0; width: 100%; height: 100%; } .abc [hidden], .abc[hidden] { display: none; }
-.abc-im { position: absolute; inset: 0; margin: auto; }
 .abc-c { position: absolute; left: 0; top: 0; transform-origin: 50% 87%; will-change: transform; pointer-events: auto; cursor: pointer; }
 .abc-c .cifrao { display: block; width: 100%; height: 100%; --cif-body: #FFFFFF; --cif-eyes: #06122A; } .abc-c .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
-/* carregando, no app das lojas: a mesma imagem da tela do sistema, para a abertura continuar dela sem corte */
-.nativo body[data-screen="boot"]::before { content: ""; position: fixed; inset: 0; z-index: 999; background: url("../../assets/img/abertura.png") 50% 50% / min(180px, max(13.18vw, 13.18vh)) no-repeat, linear-gradient(#02040f, #050a36 30%, #0e1c96 72%, #1c3cf0); }
+/* carregando, no app das lojas: o mesmo degradê da tela do sistema, para a abertura continuar dela sem corte */
+.nativo body[data-screen="boot"]::before { content: ""; position: fixed; inset: 0; z-index: 999; background: linear-gradient(#02040f, #050a36 30%, #0e1c96 72%, #1c3cf0); }
 
 /* ---------- cadastro em cartão dividido (auth.js, S.authMode === 'signup'): a arte cobre o cartão inteiro e o formulário é sólido por cima ---------- */
 .auth.as { max-width: 1120px; }

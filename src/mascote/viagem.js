@@ -64,7 +64,7 @@ const VGM = (() => {
     const vars = VARS.map((k) => [k, cs.getPropertyValue(k)]).filter((x) => x[1].trim()), filtro = cs.filter, W = cs.width, H = cs.height, P = cs.padding, giro = host.hasAttribute('data-sem-giro');
     host.replaceWith(vaga); vars.forEach(([k, x]) => host.style.setProperty(k, x)); Object.assign(host.style, { width: W, height: H, padding: P, margin: '0', filter: filtro, display: 'block', position: 'absolute', left: '0', top: '0', inset: '0 auto auto 0', rotate: 'none', transform: 'none', opacity: '1', transition: 'none', boxSizing: cs.boxSizing || 'border-box' }); host.removeAttribute('data-sem-giro');
     c.style.width = c.style.height = `${box}px`; c.append(host); document.body.append(w); if (raiz) raiz.classList.add('vgm-espera');
-    const a = host.cifrao, B = { x: g.x, y: g.y, r: g.r, s: g.k }, S = { x: A.g.x, y: A.g.y, r: A.g.r, s: A.g.l / l0 }, dx = B.x - S.x, dy = B.y - S.y, d = hypot(dx, dy) || 1, D = lim(600 + d * .22, 620, 780);
+    const a = host.cifrao, B = { x: g.x, y: g.y, r: g.r, s: g.k }, S = { x: A.g.x, y: A.g.y, r: A.g.r, s: A.g.l / l0 }, dx = B.x - S.x, dy = B.y - S.y, d = hypot(dx, dy) || 1, D = lim(600 + d * .22, 620, 780) + (A.mais || 0);
     const an = c.animate(caminho(S, B, box, D), { duration: D, fill: 'both' }), v = V = { w, c, host, vaga, raiz, a, an, D, dx, dy, d, giro, vivo: true, t: () => an.currentTime || 0 };
     if (A.corte || corteB) { const [a0, a1] = A.corte || [ABERTO, ABERTO], [b0, b1] = corteB || [ABERTO, ABERTO]; // sai de trás da folha (ou da bolinha) e entra atrás dela
       w.animate([{ clipPath: a0, offset: 0 }, { clipPath: a0, offset: .14 }, { clipPath: a1, offset: .32 }, { clipPath: ABERTO, offset: .33 }, { clipPath: ABERTO, offset: .54 }, { clipPath: b1, offset: .55 }, { clipPath: b0, offset: .78 }, { clipPath: b0, offset: 1 }], { duration: D, fill: 'both' }); }
@@ -136,6 +136,11 @@ const VGM = (() => {
     G.f.animate([{ opacity: 1 }, { opacity: 1, offset: .5 }, { opacity: 0 }], { duration: meio ? 200 : 420, fill: 'both', easing: 'ease-in-out' }); some(); return true;
   }
   // vindo de uma cena por cima do app (a abertura): o Cifrão da tela (`alvo`) nasce como o de lá (`h0`) e pula até o lugar dele
-  function de(h0, alvo) { if (V || menos() || !visto(alvo) || !alvo.cifrao || !h0.cifrao) return false; parte(alvo, { g: geo(h0), a: h0.cifrao, corte: null }).w.style.zIndex = 401; return true; }
+  // com `veste`, ele dá uma volta no ar e, de costas, chama veste(): é quando a roupa aparece nele
+  function de(h0, alvo, veste) {
+    if (V || menos() || !visto(alvo) || !alvo.cifrao || !h0.cifrao) return false; const v = parte(alvo, { g: geo(h0), a: h0.cifrao, corte: null, mais: veste ? 240 : 0 }); v.w.style.zIndex = 401;
+    if (veste) { const j = v.junta; v.junta = v.a.junta = (p) => { const q = j(p), g = sv((v.t() / v.D - .16) / .6); if (g > .42 && veste) { veste(); veste = null; } return { ...q, volta: g > 0 && g < 1, yaw: q.yaw + (v.dx < 0 ? -2 : 2) * PI * (g < 1 ? g : 0) }; }; }
+    return true;
+  }
   return { troca, de, get viva() { return !!V; } };
 })();

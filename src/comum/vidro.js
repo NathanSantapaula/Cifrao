@@ -10,10 +10,12 @@
   const TOPO = ':is(.bas-gt-bg, .bas-noite) :is(.bas-ev-pct, .bas-gt-chip, .bas-var-p):not([data-at] *)';
   // os balões e os cartões do Cifrão na conversa: o mesmo vidro dos botões, com a luz colorida nos lados (escolha.css)
   const FALA = '.bas-iax-log > .ia-m.ia:not(.ia-pensa), .bas-iax-log > .vv';
-  const BOTAO = FALA + ', button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  // o globo: ano, olho e os botões de entrar e de ver o planeta (vidro.css, fim)
+  const GLOBO = '.ab :is(.ab-ano, .ab-olho, .ab-entrar, .ab-capa-entrar, .ab-capa-ver)';
+  const BOTAO = FALA + ', .ab-ano, button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // no computador: os botões do cartão do patrimônio e do assistente, e o principal do título; na página clara, os outros ficam no vidro do CSS (a lente saía cinza)
   const SAAS = '.hero-card .hc-acts button, .sx-ia-s button, #view .page-h .btn.primary';
-  const PILULA = SAAS + ', .bas-iax-mod, .bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  const PILULA = SAAS + ', ' + GLOBO + ', .bas-iax-mod, .bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // seletores cuja escolha viaja como lente (o de Tema, .bas-ap-seg, já tem a sua peça que desliza)
   const ABAS = '.seg:not(.bas-filt .seg), .per-seg, .bas-rl-seg, .bas-at-seg, .bas-gf-seg, .bas-rs-seg';
   // redondos que têm desenho próprio: aba da barra (tem a sua lente, basLenteLigar), o Cifrão, as bolas de arrastar do envio, tirar widget (balança) e amostras de cor
@@ -38,6 +40,8 @@
     // restHeight: a borda entorta como a de um botão, em qualquer altura de balão; o fundo é só a luz da tela, então a cópia sai barata
     if (el.matches(FALA)) { if (!el.offsetWidth) return null; const cl = getComputedStyle(document.body).colorScheme === 'light' || document.documentElement.dataset.theme === 'light'; el.style.setProperty('--glass-tint', cl ? '#fff' : getComputedStyle(el).outlineColor); /* atrás do olhinho há o azul do topo; aqui há preto ou branco: a borda leva a cor do tema (outline-color em escolha.css) */ return { tint: cl ? 0.75 : 0.22, backdrop: '.bas-iax', except: '.bas-iax > :not(.bas-iax-brilho):not(.bas-iax-log), .bas-iax-log > *', /* só a luz: o Cifrão aparece de verdade, pelo canto aberto (escolha.css) */ optics: { mirror: 0 } /* o mesmo vidro do olhinho do Início (pedido do Nathan) */, restHeight: 44, swell: false, pull: false, parado: true }; }
     if (!redondo(el)) return null;
+    // no globo, só o céu fica atrás (o planeta se mexe sem parar): a borda leva a cor do tema, que vem em outline-color, e o miolo é aberto
+    if (el.matches(GLOBO)) { const cl = document.documentElement.dataset.theme === 'light', azul = el.matches('.ab-entrar, .ab-capa-entrar'); el.style.setProperty('--glass-tint', cl && !azul ? '#fff' : getComputedStyle(el).outlineColor); return { tint: azul ? 0.9 : cl ? 0.75 : 0.4, backdrop: '.ab', except: '.ab > *', optics: { mirror: 0 }, restHeight: 44, swell: false, pull: false, parado: true }; }
     // botão cheio (o de voz do assistente): a cor de destaque também pode vir no fim de um degradê
     const c = getComputedStyle(el), cor = el.matches('.bas-pf-pen') ? c.backgroundColor : corViva(c.backgroundColor) || corViva((c.backgroundImage.match(/(?:rgba?|color)\([^)]*\)/g) || []).pop() || '');
     // o + da família no tema claro: metade no azul, metade na folha branca, com o ícone branco; o tom do meio deixa o ícone legível nos dois
