@@ -89,7 +89,7 @@ document.addEventListener('click', (e) => {
   const k = b.dataset.aju, q = (t.q || '').trim(), i = r.querySelector('[data-aju-q]');
   if (k === 'x') { i.value = ''; i.dispatchEvent(new Event('input')); i.focus(); return; }
   if (k === 'na') { pfAbrirUrl(waLink(baseMsg(`Tenho uma dúvida sobre o app: ${q}`))); return; }
-  if (k === 'pb') { S.pfFb = { tipo: 'problema', nota: 0 }; basAbrir('pf-feedback'); return; }
+  if (k === 'pb') { return basAbrir('pf-feedback', { pb: true }); }
   i.blur(); S.iaComecou = true; S.basIaAba = 'conversa'; basAbrir('ia'); if (q) iaModeloTrocar('advisor', q); // a conversa pede a permissão da IA, se faltar
 });
 Object.assign(BAS_TELAS, { duvidas: basTelaAjuda });

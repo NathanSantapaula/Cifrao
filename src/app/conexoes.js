@@ -11,6 +11,7 @@ const CX_APPS = [
   ['drive', 'Drive', 'Uma cópia completa dos seus dados numa pasta sua', ['Backup de todos os anos num arquivo só', 'Volta para o Cifrão em Restaurar backup', 'Você guarda e apaga quando quiser'], 'Salvar no Drive'],
   ['planilhas', 'Planilhas', 'Os seus números numa planilha', ['Entradas, gastos, sobra e aportes mês a mês', 'Os gastos do mês linha a linha', 'Abre no Planilhas Google e no Excel'], 'Criar a planilha'],
   ['docs', 'Docs', 'O resumo do mês num documento seu', ['Quanto entrou, saiu e sobrou', 'Para onde foi o dinheiro, por área', 'As contas do mês e o que falta pagar'], 'Criar o documento'],
+  ['gmail', 'Gmail', 'O resumo do mês no seu Gmail', ['Quanto entrou, saiu e sobrou', 'As contas que ainda faltam pagar', 'Abre escrito no Gmail: é só enviar'], 'Abrir no Gmail'],
   ['chatgpt', 'ChatGPT', 'Pergunte sobre o seu dinheiro no ChatGPT', ['O resumo do mês vai copiado, sem nome nem conta', 'Você cola e pergunta o que quiser', 'Nada é enviado sem o seu toque'], 'Levar para o ChatGPT'],
   ['claude', 'Claude', 'Pergunte sobre o seu dinheiro no Claude', ['O resumo do mês vai copiado, sem nome nem conta', 'Você cola e pergunta o que quiser', 'Nada é enviado sem o seu toque'], 'Levar para o Claude'],
 ];
@@ -40,10 +41,10 @@ function cxPe(id) {
   const dia = (S.profile.prefs && S.profile.prefs.diaContas) || 10;
   const extra = k === 'agenda' ? `<label class="card cx-dia"><span><b>Dia das contas</b><small>Em que dia do mês elas vencem</small></span><input type="number" inputmode="numeric" min="1" max="28" value="${dia}" data-cx-dia aria-label="Dia das contas"></label>` : '';
   const ia = { chatgpt: ['ChatGPT', 'https://chatgpt.com/'], claude: ['Claude', 'https://claude.ai/new'] }[k];
-  const nota = ia ? `O resumo é copiado e o ${ia[0]} abre. Cole na conversa e pergunte. Vai sem o seu nome e sem dados de conta.`
+  const nota = k === 'gmail' ? 'O Gmail abre com o texto pronto. Nada vai sem você tocar em enviar.' : ia ? `O resumo é copiado e o ${ia[0]} abre. Cole na conversa e pergunte. Vai sem o seu nome e sem dados de conta.`
     : 'Na tela de compartilhar, escolha ' + ({ agenda: 'Agenda ou Google Agenda', drive: 'Drive', planilhas: 'Planilhas ou Drive', docs: 'Docs ou Drive' }[k]) + '. O arquivo só sai quando você escolhe.';
   return `<h2 class="cx-t">${nome} + Cifrão</h2><p class="cx-s">${sub}.</p>${lista}${extra}
-    <p class="cx-nota">${nota}</p><button class="cx-cta" data-cx="fazer" data-id="${k}">${acao}</button><button class="cx-link" data-cx="ir">Escolher outro app</button>`;
+    <p class="cx-nota">${nota}</p><button class="cx-cta" data-cx="fazer" data-id="${k}">${acao}</button>${k === 'gmail' ? '<button class="cx-link" data-cnx-outro>Usar outro app de e-mail</button>' : ''}<button class="cx-link" data-cx="ir">Escolher outro app</button>`;
 }
 function basTelaConexoes() {
   const sel = S.cxSel || '';
@@ -125,6 +126,7 @@ async function cxFazer(k, b) {
       ok = await cxEnviar(new Blob([r.txt], { type: 'text/calendar' }), 'contas-cifrao.ics', 'Contas do Cifrão'); }
     else if (k === 'drive') { const planos = {}; Object.keys(S.plans).forEach((y) => { planos[y] = clone(S.plans[y]); });
       ok = await cxEnviar(new Blob([JSON.stringify(E.makeBackup(clone(S.profile), planos), null, 2)], { type: 'application/json' }), `financial-planning-backup-${cxHoje()}.json`, 'Backup do Cifrão'); }
+    else if (k === 'gmail') ok = cnxGmail();
     else if (k === 'planilhas') ok = await cxEnviar(await cxPlanilha(), `cifrao-${S.year}.xlsx`, 'Planilha do Cifrão');
     else if (k === 'docs') ok = await cxEnviar(cxDoc(), `resumo-${nm}.doc`, 'Resumo do mês');
     else if (k === 'chatgpt' || k === 'claude') { const [n, url] = k === 'claude' ? ['Claude', 'https://claude.ai/new'] : ['ChatGPT', 'https://chatgpt.com/'];
@@ -132,6 +134,7 @@ async function cxFazer(k, b) {
   } catch (e) { toast(k === 'chatgpt' || k === 'claude' ? 'Não deu para copiar. Tente de novo.' : 'Não deu para montar o arquivo. Tente de novo.'); }
   finally { b.disabled = false; }
   if (ok) { cxUsos()[k] = cxHoje(); touch('profile'); if (typeof basRetorno === 'function') basRetorno('ok'); }
+  return ok;
 }
 
 document.addEventListener('click', (e) => {

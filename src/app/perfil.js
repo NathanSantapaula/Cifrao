@@ -266,26 +266,6 @@ function pfGerenciar(cancelar) {
   if (url) pfAbrirUrl(url); else toast(`Fale com o ${primeiroNome()} para mudar a assinatura.`);
 }
 
-/* ---------- 4. feedback ---------- */
-const PF_FB_TIPOS = [['sugestao', 'Sugestão'], ['problema', 'Problema'], ['elogio', 'Elogio']];
-const PF_FB_NOTAS = ['Muito ruim', 'Ruim', 'Ok', 'Bom', 'Ótimo'];
-function basTelaFeedback() {
-  const f = S.pfFb || (S.pfFb = { tipo: 'sugestao', nota: 0 });
-  return pfDet('Enviar feedback', `<section class="pp-g"><h2 class="pp-gh">Como está o app para você?</h2><div class="pp-fb-notas" role="radiogroup" aria-label="Nota">${PF_FB_NOTAS.map((n, i) => `<button type="button" role="radio" aria-checked="${f.nota === i + 1}" aria-label="${n}" data-act="pf-fb" data-k="nota" data-v="${i + 1}"><span class="pp-fb-cara" data-n="${i + 1}" aria-hidden="true"><i></i><i></i><s></s></span><small>${n}</small></button>`).join('')}</div></section>
-    <section class="pp-g"><h2 class="pp-gh">É sobre</h2><div class="pp-chips" role="radiogroup" aria-label="Tipo">${PF_FB_TIPOS.map(([v, n]) => `<button type="button" role="radio" aria-checked="${f.tipo === v}" data-act="pf-fb" data-k="tipo" data-v="${v}">${n}</button>`).join('')}</div></section>
-    <section class="pp-g"><h2 class="pp-gh">Conte para a gente</h2><textarea class="pp-fb-tx" data-pf-fb maxlength="1000" rows="5" placeholder="${f.tipo === 'problema' ? 'O que aconteceu e em qual tela?' : f.tipo === 'elogio' ? 'O que você mais gosta?' : 'O que faria o app melhor para você?'}">${esc(f.texto || '')}</textarea></section>
-    <div class="pp-pe"><button type="button" class="pp-bt" data-act="pf-fb-enviar">Enviar</button></div><p class="pp-nota">Vai para o ${esc(primeiroNome())} pelo WhatsApp, junto com a versão do app (${esc(pfVersao())}).</p>`);
-}
-function pfFbEnviar() {
-  const f = S.pfFb || {}; const tx = (document.querySelector('[data-pf-fb]') || {}).value || f.texto || '';
-  if (!tx.trim() && !f.nota) { toast('Escreva algo ou escolha uma nota.'); return; }
-  const tipo = (PF_FB_TIPOS.find((x) => x[0] === f.tipo) || PF_FB_TIPOS[0])[1];
-  S.profile.feedbacks = (S.profile.feedbacks || []).concat({ em: new Date().toISOString(), tipo: f.tipo, nota: f.nota || null, texto: tx.trim().slice(0, 1000), versao: pfVersao() }).slice(-20); touch('profile');
-  const url = waLink(baseMsg(`Feedback do app (${tipo}${f.nota ? `, nota ${f.nota} de 5` : ''}): ${tx.trim()} [versão ${pfVersao()}]`));
-  S.pfFb = null; basSom('ok'); toast('Obrigado! Seu feedback ajuda muito.'); basFechar();
-  if (url) setTimeout(() => pfAbrirUrl(url), 350);
-}
-
 /* ---------- 5. segurança, backup e exportar transações ---------- */
 // cartão azul do alto: o Cifrão (ou outra forma dele), uma frase e, se houver, o botão da tela
 const pfAzul = (forma, t, s, bt) => `<section class="pp-az" data-glass-skip><span class="cf" aria-hidden="true">${bvCif(forma, '#FFFFFF')}</span><h2>${t}</h2><p>${s}</p>${bt || ''}</section>`;
@@ -478,7 +458,7 @@ function basTelaInst() {
 }
 document.addEventListener('input', (e) => { const inp = e.target; if (!inp.matches) return;
   if (inp.matches('[data-pf-inst-q]')) { const q = basSemAcento(inp.value.trim().toLowerCase()); S.pfInstQ = inp.value; let vis = 0; document.querySelectorAll('[data-pf-inst-g]').forEach((g) => { let n = 0; g.querySelectorAll('[data-q]').forEach((l) => { const ok = !q || l.dataset.q.includes(q); l.hidden = !ok; n += ok; }); g.hidden = !n; vis += n; }); const nd = document.querySelector('[data-pf-inst-nada]'); if (nd) nd.hidden = !!vis; }
-  if (inp.matches('[data-pf-fb]')) { S.pfFb = Object.assign(S.pfFb || {}, { texto: inp.value }); } });
+  });
 document.addEventListener('change', (e) => { if (e.target.matches && e.target.matches('[data-pf-ex-cat]')) { S.pfEx.cat = e.target.value; render(); } });
 
 /* ---------- ações ---------- */
@@ -501,8 +481,6 @@ function pfAcao(a, el) {
     case 'pf-cancelar-ok': if (S.pfMotivo) { S.profile.cancelamento = { motivo: S.pfMotivo, em: new Date().toISOString() }; touch('profile'); } pfGerenciar(true); return true;
     case 'pf-doc': openTerms(ds.v === 'termos' ? 'termos' : 'privacidade'); return true;
     case 'pf-url': pfAbrirUrl(ds.v); return true;
-    case 'pf-fb': { const f = S.pfFb || (S.pfFb = { tipo: 'sugestao', nota: 0 }); const tx = document.querySelector('[data-pf-fb]'); if (tx) f.texto = tx.value; f[ds.k] = ds.k === 'nota' ? +ds.v : ds.v; basSom('toque'); render(); return true; }
-    case 'pf-fb-enviar': pfFbEnviar(); return true;
     case 'pf-ex': { const o = S.pfEx; if (ds.k === 'tipos') { o.tipos = o.tipos.includes(ds.v) ? o.tipos.filter((x) => x !== ds.v) : o.tipos.concat(ds.v); } else o[ds.k] = ds.v; basSom('toque'); render(); return true; }
     case 'pf-ex-baixar': pfExBaixar(); return true;
     case 'pf-pz-veste': { if (tntTrava('cif')) return true; const o = S.profile.prefs.cif = cifOpcoes(), tira = o[ds.k] === ds.v; o[ds.k] = tira ? '' : ds.v; premVisto(ds.v); touch('profile'); cifAplicar(); basSom('cor'); el.setAttribute('aria-pressed', String(!tira));
@@ -607,5 +585,5 @@ function moFolha(c) {
     const nova = E.trocaMoeda(de, c, taxa(), conv), troca = (m) => { E.alinhaMoeda(S.profile, m); touch('profile'); render(); }; indo = true; w.classList.add('indo'); basSom('moeda'); basVibra(10); CE.funde(() => { fecha(); troca(nova); toastAcao(`Moeda do app: ${nm}`, 'Desfazer', () => troca(de)); });
   });
 }
-Object.assign(BAS_TELAS, { 'pf-moeda': basTelaMoeda, 'pf-acessos': basTelaAcessos, 'config-id': basTelaPaisIdioma, 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-planos': basTelaPlanos, 'pf-cancelar': basTelaCancelar, 'pf-seg': basTelaSeg, 'pf-backup': basTelaBackup, 'pf-feedback': basTelaFeedback, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });
-BAS_SEM_OLHO.push('pf-moeda', 'pf-acessos', 'pf-perso', 'pf-conexoes', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-planos', 'pf-cancelar', 'pf-seg', 'pf-backup', 'pf-feedback', 'pf-exportar', 'pf-indicar', 'pf-parceiro');
+Object.assign(BAS_TELAS, { 'pf-moeda': basTelaMoeda, 'pf-acessos': basTelaAcessos, 'config-id': basTelaPaisIdioma, 'pf-perso': basTelaPerso, 'pf-conexoes': basTelaConexoesPf, perfil: basTelaDados, 'perfil-inv': basTelaPerfilInvPf, planejamento: basTelaPlanejamentoPf, 'pf-inst': basTelaInst, 'pf-trava': basTelaTrava, 'pf-2fa': basTela2fa, 'pf-plano': basTelaPlanoPf, 'pf-planos': basTelaPlanos, 'pf-cancelar': basTelaCancelar, 'pf-seg': basTelaSeg, 'pf-backup': basTelaBackup, 'pf-exportar': basTelaExportar, 'pf-indicar': basTelaIndicar, 'pf-parceiro': basTelaParceiro });
+BAS_SEM_OLHO.push('pf-moeda', 'pf-acessos', 'pf-perso', 'pf-conexoes', 'pf-inst', 'pf-trava', 'pf-2fa', 'pf-plano', 'pf-planos', 'pf-cancelar', 'pf-seg', 'pf-backup', 'pf-exportar', 'pf-indicar', 'pf-parceiro');

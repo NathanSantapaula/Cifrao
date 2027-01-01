@@ -54,6 +54,7 @@ function trilhaSync() {
 addEventListener('scroll', () => { const el = document.getElementById('trj-pilula'); if (el && !el.classList.contains('pc')) el.classList.toggle('mini', scrollY > 90); }, { passive: true });
 
 function trilhaComemora(completa) {
+  if (completa && !S.profile.globoEm && gboNasce()) return; // terminou: o planeta dela nasce
   try { if (typeof basSom === 'function') basSom(completa ? 'conquista' : 'sonho-ok'); if (typeof basRetorno === 'function') basRetorno('ok'); } catch (e) { /* sem som */ }
   const s = !completa && modoBasico() && document.querySelector('#trj-pilula small'); // no App, a própria pílula conta: nada de balão por cima dela
   if (s) { const t = s.textContent; s.textContent = 'Mais um passo feito'; setTimeout(() => { if (s.isConnected) s.textContent = t; }, 2600); } else toast(completa ? 'Jornada completa. O app agora é todo seu!' : 'Passo concluído. Mais perto de ter o app com a sua cara.');

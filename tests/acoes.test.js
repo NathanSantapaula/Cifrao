@@ -35,3 +35,12 @@ assert.strictEqual(ruim, 0); console.log(`✓ o assistente separa pedido de conv
   assert.strictEqual(p({ d: '2026-12-30', h: '20:00', rep: 'sem' }, '2026-12-30T21:00'), '1/6 20h'); assert.strictEqual(p({ d: '2026-12-01', h: '08:00', rep: 'dia' }, '2026-12-30T07:00'), '12/30 8h');
   console.log(`✓ lembretes pela conversa (${Object.keys(C).length} frases)`);
 }
+
+// conectar outros apps pela conversa (src/assistente/conecta.js)
+{ const { cnxEntende: c } = require('../src/assistente/conecta.js'), C = {
+  agenda: ['Conectar a minha agenda', 'Quero ver minhas contas na agenda', 'Coloca minhas contas no calendário', 'Sincronizar com o Google Calendar', 'dá pra por as contas no Google Agenda?', 'mostra no calendário do celular', 'Connect my calendar', 'conecta mi agenda', 'Connecter mon agenda'],
+  gmail: ['Quero receber pelo Gmail', 'conecta o gmail', 'Quero receber por e-mail', 'me manda o resumo no meu email', 'Envia um e-mail com minhas contas', 'conectar meu e-mail', 'connect Gmail', 'send me the summary by email', 'envíame el resumen por correo', 'connecter Gmail'],
+  avisos: ['Ligar os avisos do celular', 'quero receber notificações', 'ativar notificações', 'turn on notifications', 'activar las notificaciones'],
+  varios: ['Conectar outros aplicativos', 'quais apps posso conectar?', 'quero integrar com outros apps', 'connect other apps', 'conectar otras apps', 'connecter d’autres apps'],
+  null: ['Mostra o calendário de gastos', 'Calendário de proventos', 'Mudar meu e-mail', 'Qual é o meu e-mail?', 'Conectar meu banco', 'Conectar o Nubank', 'Quanto gastei este mês?', 'Tenho algum aviso?', 'Quais avisos eu tenho?', 'Passei do limite de mercado', 'gastei 45 no mercado', 'quero investir 500', 'Como foi a minha semana?'] };
+  Object.entries(C).forEach(([k, L]) => L.forEach((q) => assert.strictEqual(String(c(q)), k, q))); console.log(`✓ conexões pela conversa (${Object.values(C).flat().length} frases)`); }

@@ -157,5 +157,5 @@
       pinta(x, t, e, G) { const { W, H } = G, y = this.chao(G); palco(x, t, G, cor(G.t2, NAVY, .35), G.t2, NAVY); brilha(x, '#cdd9ff', W * .57, y, W * .5, 30, .7 * p(t, 1.4, 2)); brilha(x, '#8fb0ff', W * .57, y - H * .14, W * .6, 0, .45 * p(t, 1.4, 2)); calPinta(x, e, this.xs(t, G), y, G, n, 1, t + .4); },
       eu(t, e, G) { const { W } = G, y = this.chao(G), T = this.tam(G), s = .92 * Math.max(.8, G.f), mv = t < 1.72; if (mv) return { x: this.xs(t, G) + T * .5, y: y - 5 * Math.abs(Math.sin(t * 11)), s, r: -.16, sx: 1, sy: 1 }; const top = y - (e.cal.base - e.cal.topo) + T * .05; return anda(t, { x: W * .57 + T * .5, y, s }, [{ a: 1.9, b: 2.6, x: W * .57, y: top, s, h: 110, giro: -1 }]); },
       fatos: [[.3, () => { som('rio', { d: 1.3 }); cara('determinado'); }], [1.7, (G) => { som('baque', { f: 140, v: .05 }); chegou(G); }], [2.6, (G) => { som('pop', { f: 500 }); chegou(G); cara(pode ? 'festa' : 'sim'); som('brilho', { b: pode ? 84 : 76 }); }], [6, () => cara('piscadela')]] }; };
-  window.RV.semB = (W0, LV, ab, aTot) => [colunas(W0), areas(W0), ...(W0.maior ? [maior(W0)] : []), passos(W0, LV, ab, aTot)];
+  window.RV.semB = (W0, LV, ab, aTot) => [window.RV.mala(W0), colunas(W0), areas(W0), ...(W0.maior ? [maior(W0)] : []), passos(W0, LV, ab, aTot)];
 })();

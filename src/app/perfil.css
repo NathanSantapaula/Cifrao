@@ -143,20 +143,6 @@ html body .pp-sf-c input { flex: 1; min-width: 0; height: 100%; margin: 0; paddi
 .pp-ex-n { font-size: 46px; font-weight: 800; letter-spacing: -.03em; color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* feedback: cinco carinhas desenhadas */
-.pp-fb-notas { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-.pp-fb-notas > button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 0 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--pp-card); font: inherit; color: var(--ink-3); cursor: pointer; }
-.pp-fb-notas small { font-size: 11.5px; }
-.pp-fb-cara { position: relative; width: 38px; height: 38px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 10%, transparent); transition: background .2s, transform .2s; }
-.pp-fb-cara i { position: absolute; top: 13px; width: 5px; height: 6px; border-radius: 3px; background: var(--ink-2); } .pp-fb-cara i:first-child { left: 11px; } .pp-fb-cara i:nth-child(2) { right: 11px; }
-.pp-fb-cara s { position: absolute; left: 11px; right: 11px; height: 8px; border: 2.5px solid var(--ink-2); }
-.pp-fb-cara[data-n="1"] s, .pp-fb-cara[data-n="2"] s { top: 23px; border-bottom: 0; border-radius: 10px 10px 0 0; } .pp-fb-cara[data-n="2"] s { left: 13px; right: 13px; }
-.pp-fb-cara[data-n="3"] s { top: 25px; height: 0; border-width: 2.5px 0 0; }
-.pp-fb-cara[data-n="4"] s, .pp-fb-cara[data-n="5"] s { top: 20px; border-top: 0; border-radius: 0 0 12px 12px; } .pp-fb-cara[data-n="5"] s { height: 10px; background: var(--ink-2); }
-.pp-fb-notas > [aria-checked="true"] { border-color: var(--pp-ac); color: var(--pp-ac); background: color-mix(in srgb, var(--pp-ac) 8%, var(--pp-card)); }
-.pp-fb-notas > [aria-checked="true"] .pp-fb-cara { background: var(--pp-ac); transform: scale(1.12); } .pp-fb-notas > [aria-checked="true"] :is(i, s) { background: #fff; border-color: #fff; }
-.pp-fb-notas > [aria-checked="true"] .pp-fb-cara:not([data-n="5"]) s { background: none; }
-.pp-fb-tx { width: 100%; padding: 16px 18px; border: 1px solid var(--line); border-radius: 20px; background: var(--pp-card); font: inherit; font-size: 16px; line-height: 1.45; color: var(--ink); resize: vertical; outline: none; }
-.pp-fb-tx:focus { border-color: var(--pp-ac); }
 
 html[data-cantos="reto"] .pp { --pp-r: 8px; } html[data-cantos="reto"] .pp :is(.pp-ic, .pp-bt, .pp-sai button) { border-radius: 6px; }
 html[data-cantos="suave"] .pp { --pp-r: 16px; }
@@ -331,7 +317,7 @@ html body .pp .apz .bas-cf-modo { width: 100%; height: 64px; margin: 20px 0 0; p
 .ap-ct button:active i { transform: scale(.94); } :is(.ap-ct, .cor-seg) button:focus-visible { outline: 2px solid var(--pp-ac); outline-offset: 2px; border-radius: 18px; }
 
 /* Cor do topo: a página é a prévia. Os celulares afundam na folha, onde ficam as cores */
-.cor-pg { --ph: min(49vh, 420px); } .cor-pg > .bas-gt-bg { padding-bottom: calc(var(--ph) + 14px); } /* os celulares ficam por cima do topo, fora dele: ali dentro o texto da tela pequena herdaria o branco */ .cor-pg .bas-pf-h { justify-content: flex-start; gap: 14px; } #view .cor-pg .bas-pf-h h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.035em; color: #fff; }
+.cor-pg { --ph: min(43vh, 380px); } .cor-pg > .bas-gt-bg { padding-bottom: calc(var(--ph) + 14px); } /* os celulares ficam por cima do topo, fora dele: ali dentro o texto da tela pequena herdaria o branco */ .cor-pg .bas-pf-h { justify-content: flex-start; gap: 14px; } #view .cor-pg .bas-pf-h h1 { margin: 0; font-size: 21px; font-weight: 700; letter-spacing: -.035em; color: #fff; }
 .cor-ph { position: relative; z-index: 1; display: flex; gap: 16px; height: var(--ph); margin: calc(0px - var(--ph)) -16px 0; padding: 6px calc(50% - 119px) 0; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; } .cor-ph::-webkit-scrollbar { display: none; }
 .cor-cel { flex: none; position: relative; width: 238px; height: 520px; padding: 6px; border: 0; border-radius: 40px; background: #0B0C10; box-shadow: 0 0 0 1px rgba(255, 255, 255, .3), 0 26px 44px -22px rgba(0, 0, 30, .75); scroll-snap-align: center; cursor: pointer; transform: scale(.9); transform-origin: 50% 30%; transition: transform .45s cubic-bezier(.3, 1.2, .4, 1); }
 .cor-cel[aria-selected="true"] { transform: none; } .cor-cel:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }

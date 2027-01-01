@@ -66,7 +66,7 @@ const ppgDia = () => { try { return JSON.parse(sessionStorage.getItem('fp:ppgF')
 function ppgTalvez() {
   PPG_T = 0; const id = ppgAlvo(); if (!id || S.screen !== 'app' || E.diasDeConta(S.profile.criadoEm) < 1) return; const v = ppgDia();
   if (v.n && (PPG_TELAS < 7 || Date.now() - v.em < 48e4)) return; if (typeof chegaLivre !== 'function' /* rede lenta: o resto do app ainda está chegando */ || !chegaLivre() || document.querySelector('.trj, .ofr-tela, .tst, .bas-gp, .tour')) return void (PPG_T = setTimeout(ppgTalvez, 2500));
-  PPG_TELAS = 0; try { sessionStorage.setItem('fp:ppgF', JSON.stringify({ n: v.n + 1, em: Date.now() })); } catch (e) { return; } PPG_N++; try { localStorage.setItem('fp:ppg', PPG_N); } catch (e) { /* ok */ } ppgFilme(ppgVez(ppgLista(id))[0]);
+  S.ppgFoi = true; PPG_TELAS = 0; try { sessionStorage.setItem('fp:ppgF', JSON.stringify({ n: v.n + 1, em: Date.now() })); } catch (e) { return; } PPG_N++; try { localStorage.setItem('fp:ppg', PPG_N); } catch (e) { /* ok */ } ppgFilme(ppgVez(ppgLista(id))[0]);
 }
 // o filme: três tempos sozinhos; tocar de um lado ou do outro muda, segurar para
 function ppgFilme(q) {

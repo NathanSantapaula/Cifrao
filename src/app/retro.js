@@ -2,7 +2,8 @@
    Mês (kind "mes"): um dia inteiro, do amanhecer ao próximo; entre as cenas a luz cruza a tela na diagonal.
    Semana (kind "sem"): um plano-sequência; a câmera anda de lado pelo mesmo estúdio.
    Tudo é função do tempo da cena (t, em segundos): pausar é parar o relógio, e com "reduzir movimento" cada cena aparece já pronta.
-   Cena: { k, d (duração), html (texto), monta: async (G) => estado, pinta(x, t, e, G), eu(t, e, G) => { x, y (chão), s, r, sx, sy }, frente(x, t, e, G), fatos: [[s, fn(G, e)]] } */
+   Cena: { k, d (duração), html (texto), monta: async (G) => estado, pinta(x, t, e, G), eu(t, e, G) => { x, y (chão), s, r, sx, sy }, frente(x, t, e, G), fatos: [[s, fn(G, e)]],
+   espera (é um convite: sem barrinha, não passa sozinha nem com o toque na tela; só o botão dela, data-rv="prox", segue, e ninguém volta para ela) } */
 (() => {
   const quieto = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
   /* ---------- tempo ---------- */
@@ -117,7 +118,7 @@
   }
   function fim() { if (!G) return; const g = G; G = null; g.solta && g.solta(); if (window.basRtMudo) window.basRtMudo(); [g.tr, g.fr, g.velho, g.mk].forEach((c) => { if (c) c.width = c.height = 1; }); guarda.forEach((v, k) => { if (/^(ceu|luz)/.test(k)) guarda.delete(k); }); }
   function entra(i, ja) {
-    const n = G.C.length; if (i >= n) { basFechar(); return; } i = Math.max(0, i); const ant = G.i; if (!ja && i === ant && G.t < .2) return;
+    const n = G.C.length; if (i >= n) { basFechar(); return; } i = Math.max(0, i); if (!ja && G.C[i].espera) i++; const ant = G.i; if (!ja && i === ant && G.t < .2) return;
     if (!ja && i !== ant && !quieto()) { G.ps = { t: 0, lado: i > ant ? 1 : -1, de: ant }; if (G.passa !== 'anda') { const p0 = G.pos || {}; G.ps.x = p0.x ?? G.W / 2; G.ps.y = (p0.y ?? G.H / 2) - 60 * (p0.s || 1); const x = G.velho.getContext('2d'); x.drawImage(G.tr, 0, 0); if (G.fr.style.display !== 'none') x.drawImage(G.fr, 0, 0); } }
     G.i = i; if (!ja) G.t = 0; G.w.dataset.i = i; G.de = G.pos ? Object.assign({}, G.pos) : null; G.dt = 0; G.fez = G.C[i].fatos ? G.C[i].fatos.filter((f) => f[0] < G.t).length : 0;
     [...G.w.querySelectorAll('.rv-t')].forEach((e, k) => { e.classList.toggle('on', k === i); e.classList.toggle('foi', k !== i && k === ant && !ja); e.inert = k !== i; });
@@ -150,7 +151,7 @@
   function quadro(dt) {
     const g = G, c = g.C[g.i], e = g.E[g.i]; if (g.pausa || g.segura || document.hidden) { if (g.sujo) { g.sujo = 0; desenha(0); } return; }
     g.dt += dt; if (e && e.pronto) g.t += dt; const L = c.fatos || []; while (g.fez < L.length && L[g.fez][0] <= g.t) { const f = L[g.fez++]; if (!quieto()) try { f[1](g, e); } catch (x) { /* um gesto a menos */ } }
-    if (quieto()) { if (g._q !== g.i || g.sujo) { g._q = g.i; g.sujo = 0; desenha(0); } } else desenha(dt); veste(); numeros(g.i, g.t); barras(); if (g.t >= c.d && g.i < g.C.length - 1) entra(g.i + 1);
+    if (quieto()) { if (g._q !== g.i || g.sujo) { g._q = g.i; g.sujo = 0; desenha(0); } } else desenha(dt); veste(); numeros(g.i, g.t); barras(); if (!c.espera && g.t >= c.d && g.i < g.C.length - 1) entra(g.i + 1);
   }
 
   /* ---------- rosto, forma e som ---------- */
@@ -166,7 +167,7 @@
     const g = G; let seg = 0, foi = 0; const bt = () => { const b = w.querySelector('[data-rv="pausa"]'); b.classList.toggle('on', g.pausa); b.setAttribute('aria-label', g.pausa ? 'Continuar' : 'Pausar'); w.classList.toggle('parado', !!(g.pausa || g.segura)); if (window.basRtCala) window.basRtCala(!!(g.pausa || g.segura)); };
     const sb = () => { const b = w.querySelector('[data-rv="som"]'), on = !(S.profile.prefs && S.profile.prefs.sons === false); b.classList.toggle('on', !on); b.setAttribute('aria-label', on ? 'Tirar o som' : 'Ligar o som'); }; bt(); sb();
     const pausa = (v) => { g.pausa = v; g.sujo = 1; bt(); };
-    w.addEventListener('pointerdown', (e) => { if (e.target.closest('button, a')) return; clearTimeout(seg); foi = performance.now(); seg = setTimeout(() => { g.segura = true; bt(); }, 220); });
+    w.addEventListener('pointerdown', (e) => { if (e.target.closest('button, a') || g.C[g.i].espera) return; clearTimeout(seg); foi = performance.now(); seg = setTimeout(() => { g.segura = true; bt(); }, 220); });
     const solta = (e) => { if (!foi) return; clearTimeout(seg); const d = performance.now() - foi; foi = 0; if (g.segura) { g.segura = false; bt(); return; } if (e.type !== 'pointerup' || d > 400) return; const b = w.getBoundingClientRect(); if (g.pausa) pausa(false); entra(g.i + (e.clientX - b.left < b.width * .32 ? -1 : 1)); basVibra(6); };
     w.addEventListener('pointerup', solta); w.addEventListener('pointercancel', solta); w.addEventListener('contextmenu', (e) => e.preventDefault());
     w.addEventListener('click', (e) => { const b = e.target.closest('[data-rv]'); if (!b) return; const q = b.dataset.rv; if (q === 'pausa') pausa(!g.pausa); else if (q === 'volta0') { pausa(false); entra(0); } else if (q === 'som') { const P = S.profile.prefs || (S.profile.prefs = {}); P.sons = P.sons === false; touch('profile'); if (!P.sons && window.basRtMudo) window.basRtMudo(); sb(); if (P.sons) basSom('ok'); } else if (q === 'ante') entra(g.i - 1); else if (q === 'prox') entra(g.i + 1); });
@@ -182,7 +183,7 @@
     return `<section class="bas-wr rv ${kind}" data-kind="${kind}" data-passa="${passa}" data-id="${esc(id)}" data-glass-skip role="dialog" aria-modal="true" aria-label="${kind === 'mes' ? 'Retrospectiva do mês' : 'Fechamento da semana'}"><canvas class="rv-tr" aria-hidden="true"></canvas><i class="rv-grao" aria-hidden="true"></i>
       ${C.map((c, i) => `<div class="rv-t ${c.cl || ''}${i ? '' : ' on'}" data-k="${c.k}">${c.html}</div>`).join('')}
       <span class="rv-cif" aria-hidden="true"><span class="cifrao" data-sem-giro data-frente></span></span><canvas class="rv-fr" aria-hidden="true"></canvas>
-      <div class="rv-bar" aria-hidden="true">${C.map(() => '<span><i></i></span>').join('')}</div>
+      <div class="rv-bar" aria-hidden="true">${C.map((c) => `<span${c.espera ? ' hidden' : ''}><i></i></span>`).join('')}</div>
       <div class="rv-ctl"><button type="button" data-rv="som" data-glass-skip aria-label="Tirar o som">${IC.som}</button><button type="button" data-rv="pausa" data-glass-skip aria-label="Pausar">${IC.pausa}</button><button type="button" data-act="bas-voltar" data-glass-skip aria-label="Fechar">${I.x}</button></div>
       <button type="button" class="rv-so" data-rv="ante">Anterior</button><button type="button" class="rv-so" data-rv="prox">Próxima</button></section>`; }
   // chamado a cada desenho do App (basDesenhar)
