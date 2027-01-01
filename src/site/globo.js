@@ -9,6 +9,8 @@ const GBO_PE = .34; // ele fica em pé no polo, um passo à frente do horizonte 
 const GBO_COR = [[.985, .985, 1], [.40, .62, 1], [.93, .95, 1], [.58, .54, 1], [.66, .82, 1], [.30, .74, 1]];
 const GBO_L = [-.42, .62, .66].map((v) => v / Math.hypot(.42, .62, .66));
 const GBO_LA = [.05, -.30, .34, -.20, .28, -.38];
+// ampliado e parado, cada quadro desenha o planeta deslocado uma fração de pixel e soma com os anteriores: bordas lisas, sem perder nitidez
+const GBO_AM = [[-.125, -.375], [.375, -.125], [-.375, .125], [.125, .375], [0, -.0625], [-.3125, -.1875], [.1875, .3125], [.3125, -.3125]];
 const GBO_MAX = 12, GBO_GASTOS = 24;
 const gboS = (a, b, x) => { x = Math.max(0, Math.min(1, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
 
@@ -22,7 +24,7 @@ precision highp float;out vec4 O;uniform vec2 uRes;uniform float uD;float h1(vec
 void main(){vec2 f=gl_FragCoord.xy/uD;vec3 c=vec3(0.);for(int k=0;k<2;k++){float s=k==0?27.:61.;vec2 i=floor(f/s),o=vec2(h1(i+float(k)*7.),h1(i+13.7+float(k)))*.8+.1;float h=h1(i+91.3);if(h>.62){float di=length(f-(i+o)*s),m=pow((h-.62)/.38,3.),ra=.45+.75*m,a=smoothstep(ra+.6,ra-.3,di)*(.16+.75*m);if(a>c.r)c=vec3(a,fract(h*9.),m);}}O=vec4(c,1.);}`;
 const GBO_FS = `#version 300 es
 ${GBO_COMUM}
-out vec4 O;uniform sampler2D tH,tS,tE;uniform float uOnda,uTq,uAb;uniform vec3 uPe,uTp;uniform vec4 uCa,uCp;uniform vec2 uCs;
+out vec4 O;uniform sampler2D tH,tS,tE;uniform float uOnda,uTq,uAb,uFz;uniform vec3 uPe,uTp;uniform vec4 uCa,uCp;uniform vec2 uCs;
 // o estúdio que o esmalte reflete: uma janela grande no alto, uma faixa à direita e o azul do chão
 vec3 estudio(vec3 r,float w){float a=atan(r.x,r.z),e=asin(clamp(r.y,-1.,1.));vec3 c=mix(vec3(.01,.02,.14),vec3(.05,.10,.42),smoothstep(-.6,1.1,e));
   float j=smoothstep(.85,.30,abs(a+.55))*smoothstep(.20,.72,e)*smoothstep(1.35,.95,e);j*=.72+.28*smoothstep(.3,1.1,e);c+=vec3(.93,.96,1.)*j*1.5*w;
@@ -44,7 +46,7 @@ vec4 ponto(vec3 q,out vec3 c){float la=asin(clamp(q.y,-1.,1.)),li=floor(la/PI*FI
 float eu(vec3 x){if(uCa.z<.5)return 9.;vec2 w=x.xy-uCp.xy;w=vec2(uCa.x*w.x+uCa.y*w.y,-uCa.y*w.x+uCa.x*w.y);vec2 b=w*uCs-vec2(0.,.37),k=max(abs(b)-.5,0.);float z=abs(x.z-uCp.z)/uCa.w;
   float d=textureLod(tS,clamp(b,-.5,.5)+.5,0.).r-.5;return (length(vec2(max(.165-d,0.),z*1.25))-.165+length(k))*uCa.w*.8;}
 void main(){
-  vec2 f=vec2(gl_FragCoord.x,uRes.y*uD-gl_FragCoord.y)/uD,p=(f-uC)/uR;p.y=-p.y;float r=length(p),px=1./(uR*uD);vec3 k=r>1.-px?ceu(f,p,r):vec3(0.);
+  vec2 f=vec2(gl_FragCoord.x,uRes.y*uD-gl_FragCoord.y)/uD,p=(f-uC)/uR;p.y=-p.y;float r=length(p),px=uFz/(uR*uD);vec3 k=r>1.-px?ceu(f,p,r):vec3(0.);
   // qual esfera está aqui (a da frente); o acabamento dela é feito uma vez só, no fim
   int ib=-1;float zb=-9.;for(int i=0;i<uN;i++){vec2 d=p-uBo[i].xy;float R=uBo[i].w+px,l2=dot(d,d);if(l2<R*R&&R>.004){float zz=uBo[i].z+sqrt(max(R*R-l2,0.));if(zz>zb&&!(r<1.&&uBo[i].z<-.02)){zb=zz;ib=i;}}}
   if(r<1.+px){
@@ -54,9 +56,9 @@ void main(){
     float sp=PI/FI,fp=px/nz/sp,lod=smoothstep(.30,.95,fp),aa=px/max(D.x,1e-4)/mix(nz,1.,.45);
     float m=D.x>.0008?smoothstep(1.+aa,1.-aa,D.y):0.;m=mix(m,min(1.,3.1*D.x*D.x/(sp*sp)),lod);
     vec3 dr=(q-c)*uM;dr-=n*dot(dr,n);float e=min(D.y,1.);vec3 nd=normalize(n*sqrt(max(1.-e*e*.86,.02))+dr/max(length(dr),1e-5)*e*.93*(1.-lod));
-    vec3 lp=uM*L,qs=normalize(q+(lp-q*dot(lp,q))*.0125),c2;float som=0.;if(lod<.98){vec4 Ds=ponto(qs,c2);som=Ds.x>.0008?smoothstep(1.35,.75,Ds.y)*(1.-lod):0.;}
+    vec3 lp=uM*L,qs=normalize(q+(lp-q*dot(lp,q))*.0125),c2;float som=0.;if(lod<.98&&D.z>.02){vec4 Ds=ponto(qs,c2);som=Ds.x>.0008?smoothstep(1.35,.75,Ds.y)*(1.-lod):0.;}
     // esferas: sombra e chão
-    float s=1.,oc=1.;for(int i=0;i<uN;i++){vec3 w=uBo[i].xyz-n;float R=uBo[i].w,b=dot(w,L),dd=dot(w,w);if(R<.003)continue;if(b>0.){float h=length(w-L*b);s*=mix(1.,smoothstep(R*(.72-.5*b),R*(1.10+.9*b),h),.92);}float dl=sqrt(dd);oc*=1.-.80*clamp(dot(n,w)/dl*.6+.4,0.,1.)*min(1.,pow(R/dl,3.));}
+    float s=1.,oc=1.;for(int i=0;i<uN;i++){vec3 w=uBo[i].xyz-n;float R=uBo[i].w,b=dot(w,L),dd=dot(w,w);if(R<.003||dot(n,uBo[i].xyz)<.15)continue;if(b>0.){float h=length(w-L*b);s*=mix(1.,smoothstep(R*(.72-.5*b),R*(1.10+.9*b),h),.92);}float dl=sqrt(dd);oc*=1.-.80*clamp(dot(n,w)/dl*.6+.4,0.,1.)*min(1.,pow(R/dl,3.));}
     vec3 v=vec3(0,0,1);float ld=dot(n,L),fre=pow(1.-clamp(n.z,0.,1.),5.);vec3 rf=reflect(-v,n),h=normalize(L+v);
     float cont=1.;vec3 R=estudio(rf,0.);
     if(uCa.z>.5){float de=eu(n);if(de<uCa.w){cont=smoothstep(-.03*uCa.w,.17*uCa.w,de);
@@ -86,7 +88,7 @@ void main(){
     e+=cl*(.5+.5*cos(6.2832*(vec3(0.,.33,.67)+bo*1.6+.15))-.5)*vec3(.16,.12,.14)*smoothstep(.05,.6,bo); // a pérola muda de tom na borda
     float s=1.;for(int j=0;j<uN;j++){if(j==i)continue;vec3 w=uBo[j].xyz-x;float b=dot(w,L);if(b>0.)s*=mix(1.,smoothstep(uBo[j].w*.7,uBo[j].w*1.2,length(w-L*b)),.8);}e*=mix(vec3(.36,.39,.86),vec3(1.),s);
     vec3 am=estudio(rf,1.);float B=dot(x,rf),q4=B*B-dot(x,x)+1.;if(q4>0.&&B<0.){vec3 hp=x+rf*(-B-sqrt(q4)),c5;vec4 D5=ponto(normalize(uM*hp),c5);float l5=dot(hp,L),a5=max(px*3./max(D5.x,1e-4),.25)/max(n.z,.2);
-      vec3 pl=mix(vec3(.010,.022,.28),vec3(.05,.13,.92),smoothstep(-.3,1.,l5));pl=mix(pl,mix(vec3(.30,.34,.85),vec3(1.),smoothstep(-.2,.8,l5)),D5.x>.0008?smoothstep(1.+a5,1.-min(a5,.9),D5.y):0.);am=mix(am,pl,smoothstep(0.,.05,q4));}
+      vec3 pl=mix(vec3(.010,.022,.28),vec3(.05,.13,.92),smoothstep(-.3,1.,l5));pl=mix(pl,mix(vec3(.30,.34,.85),vec3(1.),smoothstep(-.2,.8,l5)),mix(D5.x>.0008?smoothstep(1.+a5,1.-min(a5,.9),D5.y):0.,min(1.,2400.*D5.x*D5.x),smoothstep(.55,.25,n.z)));am=mix(am,pl,smoothstep(0.,.05,q4));}
     e+=am*(.13+.87*fre)*mix(.95,.55,cl)*(.35+.65*s);
     e+=vec3(1.)*(pow(max(dot(n,h),0.),900.)*1.4+pow(max(dot(n,h),0.),90.)*.16)*s;e+=vec3(.42,.62,1.)*pow(bo,3.2)*.50*smoothstep(-.9,.5,dot(n.xy,vec2(.55,-.83)));
     e=mix(e,e*vec3(.40,.48,1.),uFoco*(1.-up)*.8);float cb=smoothstep(R+px,R-px,l);k=mix(k,e,cb);}
@@ -146,13 +148,13 @@ function gboSai(A) { const G = A.g; if (!G) return; A.g = null; G.cv.remove(); G
 // os dados da pessoa na cena: uma esfera por classe, as luzes dos gastos sobre a terra
 function gboDados(A) {
   const G = A.g, L = A.D.op.classes ? A.D.classes.slice(0, GBO_MAX) : [], n = L.length; G.bolas = L.map((c, i) => ({ c, lo: 1.52 - i * (n > 6 ? 2.4 : 2 * Math.PI / Math.max(n, 1)), la: -GBO_LA[i % 6], ra: .046 + .175 * Math.min(.6, c.pct), up: 0 }));
-  // os maiores gastos, espalhados pela terra e longe das esferas; o tamanho segue o valor, e a menor é do tamanho de um ponto do mapa
-  const g = A.D.gastos.slice(0, GBO_GASTOS), mg = g.length ? g[0].valor || 1 : 1; G.luz = gboEspalha(g.length, G.bolas.map((b) => [Math.cos(b.la) * Math.cos(b.lo), Math.sin(b.la), Math.cos(b.la) * Math.sin(b.lo)])).map((v, i) => ({ v, r: .0135 + .0235 * Math.sqrt(g[i].valor / mg) }));
+  // os maiores gastos, espalhados pela terra e longe das esferas; o tamanho segue o valor, da bolinha do mapa (.0132) até uma vez e meia ela: maior que isso, de longe destoava (pedido do Nathan)
+  const g = A.D.gastos.slice(0, GBO_GASTOS), mg = g.length ? g[0].valor || 1 : 1; G.luz = gboEspalha(g.length, G.bolas.map((b) => [Math.cos(b.la) * Math.cos(b.lo), Math.sin(b.la), Math.cos(b.la) * Math.sin(b.lo)])).map((v, i) => ({ v, r: .0132 + .0062 * (g[i].valor / mg) ** .8 }));
   // dividendos: um por ativo, numa órbita só
   const q = new Map(); A.D.div.forEach((d) => { const x = q.get(d.ativo) || { ativo: d.ativo, valor: 0, meses: [] }; x.valor += d.valor; x.meses.push({ mes: d.mes, valor: d.valor }); q.set(d.ativo, x); }); G.div = [...q.values()].sort((a, b) => b.valor - a.valor).slice(0, 14);
   G.w = A.calmo ? 99 : 0; gboPat(A);
   // os pontos do mapa dão lugar às bolas coral: em volta de cada uma fica o esmalte
-  const M = gboMapa(), K = M.K, d = M.d.slice(), gl = G.gl, rg = new Uint8Array(K * K * 2); G.luz.forEach((l) => { const c = [l.v[0], -l.v[1], l.v[2]]; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const o = M.v, n = (j * K + i) * 3, e = o[n] * c[0] + o[n + 1] * c[1] + o[n + 2] * c[2]; if (e > .99) d[j * K + i] *= gboS(l.r + .008, l.r + .022, Math.acos(Math.min(1, e))); } });
+  const M = gboMapa(), K = M.K, d = M.d.slice(), gl = G.gl, rg = new Uint8Array(K * K * 2); G.luz.forEach((l) => { const c = [l.v[0], -l.v[1], l.v[2]]; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const o = M.v, n = (j * K + i) * 3, e = o[n] * c[0] + o[n + 1] * c[1] + o[n + 2] * c[2]; if (e > .99) d[j * K + i] *= gboS(l.r + .004, l.r + .015, Math.acos(Math.min(1, e))); } });
   for (let i = 0; i < K * K; i++) { rg[2 * i] = M.d[i]; rg[2 * i + 1] = d[i]; } // vermelho: o mapa inteiro (capa); verde: com os lugares dos gastos abertos
   gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, K, K, 0, gl.RG, gl.UNSIGNED_BYTE, rg);
 }
@@ -190,18 +192,18 @@ function gboCor(A) {
 // traz para a frente o que foi tocado no planeta (esfera ou gasto)
 function gboGira(A, dt) {
   const s = A.sel; if (!s || A.arr || !A.segue) return false; let b = null; if (s.tipo === 'classe') b = A.g.bolas.find((x) => x.c.k === s.d.k); else if (s.tipo === 'gasto') { const v = (A.g.luz[s.d.i] || {}).v; if (v) b = { lo: Math.atan2(v[2], v[0]), la: Math.asin(v[1]) }; } if (!b) return s.tipo !== 'info';
-  const k = A.calmo ? 1 : 1 - Math.exp(-4.2 * dt), dy = Math.PI / 2 - b.lo - A.rotY; A.rotY += Math.atan2(Math.sin(dy), Math.cos(dy)) * k; A.rotX += (b.la + .10 - A.rotX) * k; A.vX = A.vY = 0; return true;
+  const k = A.calmo ? 1 : 1 - Math.exp(-5 * dt), dy = Math.PI / 2 - b.lo - A.rotY; const d1 = Math.atan2(Math.sin(dy), Math.cos(dy)), d2 = b.la + .10 - A.rotX, fim = Math.hypot(d1, d2) < .0025; A.rotY += fim ? d1 : d1 * k; A.rotX += fim ? d2 : d2 * k; A.vX = A.vY = 0; return true;
 }
 // a vista vai junto: o item tocado fica no meio da tela, acima do cartão
-const GBO_PERTO = { classe: 2.3, aporte: 2.5, div: 3.2, gasto: 3.4 };
+const GBO_PERTO = { classe: [58, 2.2, 4], aporte: [30, 3, 5], div: [26, 3, 5], gasto: [28, 3, 5] }; // raio que o item deve ter na tela (px) e os limites do zoom
 function gboVai(A, a) {
   if (!a) { if (A.deToque) { A.deToque = false; abZoomEm(1, 0, 0, 0, 0); } return; } if (a.tipo === 'info') return;
-  if (A.zA <= 1.001) A.deToque = true; A.segue = true; A.zA = Math.max(A.zA, GBO_PERTO[a.tipo] || 2); abZoomUi();
+  if (A.zA <= 1.001) A.deToque = true; A.segue = true; const [px, lo, hi] = GBO_PERTO[a.tipo]; A.zA = Math.max(A.zA, Math.min(hi, Math.max(lo, px / (a.v || a.r / 1.25)))); abZoomUi();
 }
 function gboSegue(A) { if (!A.sel || !A.segue || A.zA <= 1.001) return; const a = A.alvos.find((x) => x.id === A.sel.id) || A.sel; A.oxA = A.W * (A.estreito ? .5 : .62) - a.x * A.zA; A.oyA = A.H * (A.estreito ? .34 : .46) - a.y * A.zA; }
 // um quadro. onda: se não vier, ela corre sozinha a partir do pé dele
 function gboPinta(A, t, dt, corre = true) {
-  const G = A.g, gl = G.gl; if (!G.pronto) { for (const k of ['A', 'B', 'C', 'D']) { const x = gl.getExtension('KHR_parallel_shader_compile'); if (x && !gl.getProgramParameter(G[k].P, x.COMPLETION_STATUS_KHR)) return; } for (const k of ['A', 'B', 'C', 'D']) if (!gl.getProgramParameter(G[k].P, gl.LINK_STATUS)) { console.warn('globo:', gl.getProgramInfoLog(G[k].P)); gboSai(A); return; } G.pronto = true; G.cv.classList.add('on'); }
+  const G = A.g, gl = G.gl; if (!G.pronto) { for (const k of ['A', 'B', 'C', 'D']) { const x = gl.getExtension('KHR_parallel_shader_compile'); if (x && !gl.getProgramParameter(G[k].P, x.COMPLETION_STATUS_KHR)) return; } for (const k of ['A', 'B', 'C', 'D']) if (!gl.getProgramParameter(G[k].P, gl.LINK_STATUS)) { console.warn('globo:', gl.getProgramInfoLog(G[k].P), ...gl.getAttachedShaders(G[k].P).map((h) => gl.getShaderInfoLog(h))); gboSai(A); return; } G.pronto = true; G.cv.classList.add('on'); }
   if (G.corDe !== A.T) gboCor(A); if (corre) G.w += dt * 1.7;
   const cY = Math.cos(A.rotY), sY = Math.sin(A.rotY), cX = Math.cos(A.rotX), sX = Math.sin(A.rotX), M = [cY, 0, -sY, sY * sX, cX, cY * sX, sY * cX, -sX, cY * cX], z = A.z, R = A.R * z, cx = A.cx * z + A.ox, cy = A.cy * z + A.oy; // tela (y para cima) -> planeta, por coluna
   if (z < 1.01) G.tb = (G.tb || 0) + dt; else G.tb = G.tb || 0; // ampliado, as esferas param de flutuar
@@ -211,19 +213,21 @@ function gboPinta(A, t, dt, corre = true) {
     const nasce = gboS(.2, 1, G.w - 1), ra = b.ra * (1 + .22 * b.up) * nasce, cl = Math.cos(b.la), p = [cl * Math.cos(b.lo), Math.sin(b.la), cl * Math.sin(b.lo)], al = 1 + ra * .97 + .085 * b.up + (A.calmo ? 0 : .004 * Math.sin(G.tb * 1.2 + i * 2)), q = abProj(p), f = abFixo('c' + b.c.k, A.cx + (q[0] - A.cx) * al, A.cy + (q[1] - A.cy) * al, q[2] * al);
     const X = (f[0] - A.cx) / A.R, Y = (A.cy - f[1]) / A.R; G.bo.set([X, Y, f[2], ra], i * 4); G.bc.set(GBO_COR[i % 6], i * 3); G.up[i] = b.up; G.rt[i] = Math.max(0, Math.min(1.1, (G.w / 1.7 - .55 - i * .16) / .9));
     if (b.c.k === G.toca) { const w = [X, Y, f[2]], l = Math.hypot(...w) || 1; G.tp = [0, 1, 2].map((c) => (M[c] * w[0] + M[3 + c] * w[1] + M[6 + c] * w[2]) / l); }
-    if (f[2] > -.02 || Math.hypot(X, Y) > 1) A.alvos.push({ id: 'c' + b.c.k, x: f[0], y: f[1], r: Math.max(22 / A.z, ra * A.R * 1.25), tipo: 'classe', d: b.c }); if (f[2] > .5 && (!frente || f[2] > frente.z)) frente = { z: f[2], x: f[0], y: f[1] + ra * A.R, b }; });
+    if (f[2] > -.02 || Math.hypot(X, Y) > 1) A.alvos.push({ id: 'c' + b.c.k, x: f[0], y: f[1], r: Math.max(22 / A.z, ra * A.R * 1.25), v: ra * A.R / (1 + .22 * b.up), tipo: 'classe', d: b.c }); if (f[2] > .5 && (!frente || f[2] > frente.z)) frente = { z: f[2], x: f[0], y: f[1] + ra * A.R, b }; });
   // ele: o pé, o giro e o tamanho que abertura-cifrao.js deu neste quadro
   const c = A.cena, ps = c && c.ps && !c.el.hidden ? c.ps : null, wy = ps ? (cy - ps.y) / R : 0, a = ps ? -ps.rot * Math.PI / 180 : 0, tm = ps ? ps.tam / R : 1, sz = [tm * (1 + (ps ? ps.q || 0 : 0) * .7), tm * (1 - (ps ? ps.q || 0 : 0))], pv = [M[1], M[4], M[7]]; // o polo, visto da tela
   // ampliado e parado: o planeta é desenhado uma vez na resolução inteira e guardado; só as rotas e o que fica por cima continuam andando
   const chave = [A.rotX, A.rotY, z, cx / 99, cy / 99, A.kc].map((v) => v.toFixed(4)).join() + sel + '|' + A.W + A.H, firme = z > 1.01 && !ps && G.w > 5 && G.tq < 0 && !A.arr && !A.voo.size && chave === G.chave && Math.abs(G.foco - (sel == null ? 0 : 1)) < .01 && G.bolas.every((b) => Math.abs(b.v) < .01); G.chave = chave; G.quieto = firme ? (G.quieto || 0) + dt : 0;
-  const pronta = G.fino && firme && G.fb; if (!pronta) { if (G.quieto > .09) { if (!G.fino) gboTamanho(A, true); } else if (G.fino) gboTamanho(A); }
+  const pronta = G.fino && firme && G.fb && G.am >= GBO_AM.length; if (!pronta) { if (G.quieto > .09) { if (!G.fino) gboTamanho(A, true); } else if (G.fino) gboTamanho(A); }
   const H = G.cv.height, W = G.cv.width; gl.viewport(0, 0, W, H);
-  if (G.fino && !pronta) { if (G.fb) { gl.deleteFramebuffer(G.fb); gl.deleteTexture(G.fbT); } gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, G.fbT = gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); G.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, G.fbT, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  if (!G.fino || !firme) G.am = 0;
+  if (G.fino && !pronta && !(G.am > 0)) { G.am = 0; if (G.fb) { gl.deleteFramebuffer(G.fb); gl.deleteTexture(G.fbT); } gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, G.fbT = gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST); G.fb = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, G.fbT, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
   if (!G.fino && G.fb) { gl.deleteFramebuffer(G.fb); gl.deleteTexture(G.fbT); G.fb = null; }
   if (G.ceu !== W + 'x' + H) { G.ceu = W + 'x' + H; if (G.ceuT) gl.deleteTexture(G.ceuT); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, G.ceuT = gl.createTexture()); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); const q = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, q); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, G.ceuT, 0);
     gl.useProgram(G.C.P); gl.uniform1f(gl.getUniformLocation(G.C.P, 'uD'), W / A.W); gl.disable(gl.BLEND); gl.bindVertexArray(G.tela); gl.drawArrays(gl.TRIANGLES, 0, 3); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.deleteFramebuffer(q); }
   const usa = (Q) => { gl.useProgram(Q.P); const U = (n) => (n in Q.u ? Q.u[n] : Q.u[n] = gl.getUniformLocation(Q.P, n)); gl.uniform2f(U('uC'), cx, cy); gl.uniform2f(U('uRes'), A.W, A.H); gl.uniform1f(U('uR'), R); gl.uniform1f(U('uT'), t); gl.uniform1f(U('uD'), W / A.W); gl.uniform1f(U('uClaro'), A.T.escuro || A.T.noite ? 0 : 1); gl.uniform1f(U('uFoco'), G.foco); gl.uniform1f(U('uSat'), G.sat); gl.uniformMatrix3fv(U('uM'), false, M); gl.uniformMatrix3fv(U('uHue'), false, G.hue); gl.uniform4fv(U('uBo'), G.bo); gl.uniform3fv(U('uBc'), G.bc); gl.uniform1fv(U('uUp'), G.up); gl.uniform1i(U('uN'), G.bolas.length); return U; };
-  let U; if (!pronta) { if (G.fb) gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); U = usa(G.A); gl.disable(gl.BLEND); gl.bindVertexArray(G.tela); gl.uniform1i(U('tH'), 0); gl.uniform1i(U('tS'), 1); gl.uniform1i(U('tE'), 2); gl.uniform1f(U('uAb'), gboS(.62, 0, A.kc)); gl.uniform1f(U('uOnda'), G.w > 5 ? 9 : G.w - .02); gl.uniform1f(U('uTq'), G.tq); gl.uniform3fv(U('uTp'), G.tp); gl.uniform3f(U('uPe'), 0, 1, 0);
+  let U; if (!pronta) { if (G.fb) gl.bindFramebuffer(gl.FRAMEBUFFER, G.fb); U = usa(G.A); const j = G.fb ? GBO_AM[G.am] : [0, 0], D = W / A.W; gl.uniform2f(U('uC'), cx + j[0] / D, cy + j[1] / D); gl.uniform1f(U('uFz'), G.fb ? .62 : 1);
+    if (G.fb && G.am) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / (G.am + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); } else gl.disable(gl.BLEND); if (G.fb) G.am++; gl.bindVertexArray(G.tela); gl.uniform1i(U('tH'), 0); gl.uniform1i(U('tS'), 1); gl.uniform1i(U('tE'), 2); gl.uniform1f(U('uAb'), gboS(.62, 0, A.kc)); gl.uniform1f(U('uOnda'), G.w > 5 ? 9 : G.w - .02); gl.uniform1f(U('uTq'), G.tq); gl.uniform3fv(U('uTp'), G.tp); gl.uniform3f(U('uPe'), 0, 1, 0);
   gl.uniform4f(U('uCa'), Math.cos(a), Math.sin(a), ps ? 1 : 0, tm); gl.uniform4f(U('uCp'), ps ? (ps.x - cx) / R : 0, wy, ps ? pv[2] + (ps.longe || 0) : 0, 0); gl.uniform2f(U('uCs'), 1 / sz[0], 1 / sz[1]); gl.drawArrays(gl.TRIANGLES, 0, 3); }
   if (G.fb) { gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.useProgram(G.D.P); gl.uniform1i(gl.getUniformLocation(G.D.P, 'tF'), 3); gl.disable(gl.BLEND); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, G.fbT); gl.bindVertexArray(G.tela); gl.drawArrays(gl.TRIANGLES, 0, 3); } // com desenho, e não blitFramebuffer, que deixava a tela preta
   // quem alimenta os investimentos é ele: enquanto está no planeta, a luz corre; quando sai, os fios se soltam do polo e entram nas esferas
@@ -239,14 +243,14 @@ function gboPorCima(A, t, frente, sel) {
   // uma conta polida, com o lugar de toque; a escolhida respira
   const conta = (img, id, tipo, d, p, r, toque, al = 1, es = A.sel && A.sel.id === id) => { const q = es && !A.calmo ? r * (1.12 + .10 * Math.sin(t * 4.2)) : r; ctx.globalAlpha = k * al; ctx.drawImage(img, p[0] - q, p[1] - q, 2 * q, 2 * q); A.alvos.push({ id, x: p[0], y: p[1], r: Math.max(toque / Math.max(1, A.z * .7), r * 1.5), v: r, tipo, d }); };
   const um = 1 / A.z, mata = (q, p) => q[2] > 0 || Math.hypot(q[0] - A.cx, q[1] - A.cy) > A.R * p;
-  const cx = (v) => Math.sqrt(Math.max(0, v)), apo = A.D.apo, em = (a, raio, x, z) => abProj(abRot([Math.cos(a) * raio, 0, Math.sin(a) * raio], x, z)), mv = G.div.length ? G.div[0].valor || 1 : 1;
+  ctx.imageSmoothingQuality = 'high'; const cx = (v) => Math.sqrt(Math.max(0, v)), apo = A.D.apo, em = (a, raio, x, z) => abProj(abRot([Math.cos(a) * raio, 0, Math.sin(a) * raio], x, z)), mv = G.div.length ? G.div[0].valor || 1 : 1;
   // dividendos: contas de ouro, todas na mesma órbita, por dentro da dos aportes
   G.div.forEach((d, i) => { const q = em(i / G.div.length * Math.PI * 2 - t * .07, 1.07, -.62, .5), p = abFixo('d' + i, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboDourada(), 'd' + i, 'div', d, p, A.R * (.012 + .016 * cx(d.valor / mv)), 14); });
   // gastos: bolas coral pousadas no mapa, do mesmo tamanho de longe e de perto
   G.luz.forEach((l, i) => { const q = abProj(l.v), r = l.r * A.R, k1 = 1 + .45 * l.r, p = [A.cx + (q[0] - A.cx) * k1, A.cy + (q[1] - A.cy) * k1, q[2]]; if (q[2] < .06 || tapa(p)) return; const al = gboS(.06, .2, q[2]);
     ctx.globalAlpha = k * al * .8; const x = p[0] + r * .30, y = p[1] + r * .46, s = ctx.createRadialGradient(x, y, r * .5, x, y, r * 1.5); s.addColorStop(0, 'rgba(2,5,60,.9)'); s.addColorStop(1, 'rgba(2,5,60,0)'); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, 7); ctx.fill(); conta(gboCoral(), 'g' + i, 'gasto', Object.assign({ i }, A.D.gastos[i]), p, r, 16, al); });
-  // aportes: bolas de jade, uma por mês, do tamanho do valor (cristal, moeda, anel e mini Cifrão foram recusados)
-  apo.forEach((a, i) => { const q = em(i / apo.length * Math.PI * 2 + t * .1, 1.175, .95, .4), p = abFixo('a' + a.mes, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboJade(), 'a' + a.mes, 'aporte', a, p, A.R * (.028 + .047 * (a.valor / A.apoMax) ** .7) * (.9 + .1 * p[2]), 16); });
+  // aportes: bolas de jade, uma por mês, do tamanho do valor: um pouco maiores que as dos dividendos e sempre menores que a menor esfera da carteira (cristal, moeda, anel e mini Cifrão foram recusados)
+  apo.forEach((a, i) => { const q = em(i / apo.length * Math.PI * 2 + t * .1, 1.175, .95, .4), p = abFixo('a' + a.mes, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboJade(), 'a' + a.mes, 'aporte', a, p, A.R * (.021 + .015 * (a.valor / A.apoMax) ** .7), 16); });
   // o que foi tocado pulsa: ondas finas na cor dele
-  const a = A.sel && A.sel.tipo !== 'info' && A.alvos.find((x) => x.id === A.sel.id); if (a) { const r0 = a.v || a.r / 1.25, cor = a.tipo === 'aporte' ? [70, 214, 156] : a.tipo === 'div' ? [255, 190, 70] : a.tipo === 'gasto' ? [255, 116, 138] : [255, 255, 255]; for (let j = 0; j < 2; j++) { const f = A.calmo ? .25 + j * .3 : (t * .62 + j * .5) % 1; ctx.globalAlpha = k * (1 - f) ** 1.5; ctx.strokeStyle = abRgba(cor, 1); ctx.lineWidth = (2.6 - 1.6 * f) * um; ctx.beginPath(); ctx.arc(a.x, a.y, r0 * 1.12 + f * (r0 * .9 + 16 * um), 0, 7); ctx.stroke(); } } ctx.globalAlpha = 1;
+  const a = A.sel && A.sel.tipo !== 'info' && A.alvos.find((x) => x.id === A.sel.id); if (a) { const r0 = a.v || a.r / 1.25, cor = a.tipo === 'aporte' ? [70, 214, 156] : a.tipo === 'div' ? [255, 190, 70] : a.tipo === 'gasto' ? [255, 116, 138] : [255, 255, 255]; for (let j = 0; j < 2; j++) { const f = A.calmo ? .25 + j * .3 : (t * .62 + j * .5) % 1; ctx.globalAlpha = k * (1 - f) ** 1.5; ctx.strokeStyle = abRgba(cor, 1); ctx.lineWidth = (2.6 - 1.6 * f) * um; ctx.beginPath(); ctx.arc(a.x, a.y, r0 * 1.26 + 2 * um + f * (r0 * .8 + 16 * um), 0, 7); ctx.stroke(); } } ctx.globalAlpha = 1;
 }

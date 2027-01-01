@@ -4148,8 +4148,9 @@ html[data-grande] .pp-li, html[data-grande] .bas-cf-li { min-height: 78px; } htm
 .ab-n .ab-card { padding: 16px 50px 17px 20px; } .ab-n .ab-card .ab-zbtn { display: none; }
 .ab-n .ab-card { align-items: start; } .ab-n .ab-card .ab-v { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; } .ab-n .ab-card .ab-q { font-style: normal; font-size: 21px; font-weight: 740; letter-spacing: -.02em; color: var(--ab-ink); }
 .ab-leg i.r { height: 3px; margin-top: 7px; border-radius: 3px; background: linear-gradient(90deg, transparent, #7FA6FF 40%, #fff); }
-.ab-det { display: grid; gap: 7px; margin: 9px 0 0; padding: 10px 0 0; list-style: none; border-top: 1px solid color-mix(in srgb, var(--ab-ink) 14%, transparent); font-size: 14px; }
-.ab-det li { display: flex; justify-content: space-between; gap: 18px; } .ab-det span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ab-card .ab-det b { flex: none; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.ab-n .ab-card { grid-template-columns: minmax(0, 1fr); }
+.ab-det { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin: 9px 0 0; padding: 10px 0 0; list-style: none; border-top: 1px solid color-mix(in srgb, var(--ab-ink) 14%, transparent); font-size: 14px; }
+.ab-det li { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; min-width: 0; } .ab-card .ab-det small { display: block; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; font-size: 12px; font-weight: 500; color: var(--ab-ink-2) !important; opacity: .8; } .ab-det span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ab-card .ab-det b { flex: none; font-size: 14px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .ab-leg i.g { background: radial-gradient(circle at 35% 30%, #FFC4C9, #FF5470 60%); } .ab-leg i.a { background: radial-gradient(circle at 35% 30%, #fff, #7CE7BE 60%); } .ab-leg i.d { width: 6px; height: 6px; margin: 5px 2px 0; background: #FFC65C; }
 @media (max-width: 759px) {
   .ab-pat { left: 12px; right: 12px; top: calc(max(20px, env(safe-area-inset-top)) + clamp(56px, 10.6vh, 92px)); }
