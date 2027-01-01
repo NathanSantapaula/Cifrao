@@ -577,7 +577,7 @@ function ofAuto() {
   ofItens().filter((it) => !it.ultima || Date.now() - it.ultima > OF_AUTO_MIN * 6e4).forEach((it) => ofSincronizar(it.id, false));
 }
 setTimeout(ofAuto, 4000); setInterval(ofAuto, 6e4); document.addEventListener('visibilitychange', ofAuto);
-const ofRemover = (id) => segurar({ ic: icn('conexao'), t: 'Desconectar este banco?', sub: 'O que já entrou continua no seu planejamento.', seg: 'Segure para desconectar', fim: 'Desconectado', fn: () => ofRemoverJa(id) });
+const ofRemover = (id) => segurar({ ic: icn('conexao'), t: 'Desconectar este banco?', sub: 'O que já entrou continua no seu planejamento.', seg: 'Segure para desconectar', fim: 'Desconectado', tom: 'prata', fn: () => ofRemoverJa(id) });
 async function ofRemoverJa(id) {
   try { await Store.pluggy({ acao: 'remover', itemId: id }); } catch (e) { toast(e && e.amigavel ? e.message : 'Não foi possível desconectar agora.'); return; }
   S.profile.pluggyItens = ofItens().filter((x) => x.id !== id); S.profile.pluggyRemovidos = (S.profile.pluggyRemovidos || []).concat(id).slice(-50); touch('profile'); toast('Instituição desconectada. O que já foi importado continua no seu planejamento.'); ofRepinta();

@@ -310,7 +310,7 @@ function basTelaAcessos() {
 }
 async function acLe() { S.acessos = { lendo: true }; let L = null; try { L = await Store.acessos(); } catch (e) { /* sem resposta */ } S.acessos = L ? { lista: L } : { erro: Store.mode === 'cloud' }; if (document.querySelector('.ac-cena')) render(); }
 function acSai(id, b) {
-  segurar({ ic: PF_IC.sair, t: id ? 'Sair deste aparelho?' : 'Sair dos outros aparelhos?', sub: 'Para voltar, será preciso o e-mail e a senha.', seg: 'Segure para sair', fim: 'Até logo', fn: () => acSaiJa(id, b) });
+  segurar({ ic: PF_IC.sair, t: id ? 'Sair deste aparelho?' : 'Sair dos outros aparelhos?', sub: 'Para voltar, será preciso o e-mail e a senha.', seg: 'Segure para sair', fim: 'Até logo', tom: 'prata', fn: () => acSaiJa(id, b) });
 }
 async function acSaiJa(id, b) {
   b.disabled = true; try { await Store.acessoSai(id); basVibra(8); basSom('cadeado'); toast(id ? 'Aparelho removido.' : 'Saiu dos outros aparelhos.'); } catch (e) { toast('Não deu para sair agora. Tente de novo.'); } await acLe();
@@ -328,7 +328,7 @@ function pfBkLer() {
     const f = i.files[0]; i.remove(); if (!f) return; let r;
     try { r = E.parseBackup(JSON.parse(await f.text()), uid); } catch (e) { r = { ok: false, erro: 'Esse arquivo não é uma cópia do app. Escolha o que termina em .json.' }; }
     if (!r.ok) { toast(r.erro); return; } const anos = Object.keys(r.planos).sort();
-    basPerigo({ t: 'Restaurar uma cópia', alvo: anos.length > 1 ? `${anos[0]} a ${anos[anos.length - 1]}` : anos[0], sub: 'O que está no arquivo entra no lugar do que está no app.', ok: 'Restaurar', seg: ['Segure para restaurar', 'Restaurando'], itens: ['Entendo que os planejamentos de hoje são trocados pelos do arquivo.', 'Entendo que não dá para desfazer. Se quiser, antes baixo os meus dados.'],
+    basPerigo({ t: 'Restaurar uma cópia', alvo: anos.length > 1 ? `${anos[0]} a ${anos[anos.length - 1]}` : anos[0], sub: 'O que está no arquivo entra no lugar do que está no app.', ok: 'Restaurar', seg: ['Segure para restaurar', 'Restaurando', 'prata'], itens: ['Entendo que os planejamentos de hoje são trocados pelos do arquivo.', 'Entendo que não dá para desfazer. Se quiser, antes baixo os meus dados.'],
       onOk: async () => { S.bk = { parsed: r }; await aplicarBackup(); basLimpar(); render(); } });
   };
   i.click();

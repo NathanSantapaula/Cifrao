@@ -337,7 +337,7 @@ function famAdmHtml() {
 // tirar alguém: a tela de confirmação do excluir conta, com a foto da pessoa ou a forma dela no lugar do Cifrão (sem caixinhas e sem prazo)
 function famConfirmaTirar(m, o, ok) {
   const a = famAvDe(m); const foto = a.tipo === 'foto' && FOTO_OK.test(a.data || '') ? a.data : '';
-  basPerigo({ t: o.t, alvo: m.nome || 'Esta pessoa', sub: o.sub, ok: o.ok, itens: o.itens || [], suave: true, seg: o.ok === 'Sair' ? ['Segure para sair', 'Até logo'] : ['Segure para tirar', 'Pronto'], foto: foto || '', forma: a.tipo === 'cif' ? a.forma : '', onOk: ok });
+  basPerigo({ t: o.t, alvo: m.nome || 'Esta pessoa', sub: o.sub, ok: o.ok, itens: o.itens || [], suave: true, seg: o.ok === 'Sair' ? ['Segure para sair', 'Até logo', 'prata'] : ['Segure para tirar', 'Pronto', 'prata'], foto: foto || '', forma: a.tipo === 'cif' ? a.forma : '', onOk: ok });
 }
 function famAcao(act, ds) {
   if (!/^fam-/.test(act)) return false;

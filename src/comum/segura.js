@@ -1,6 +1,6 @@
 /* Segurar para confirmar (31/12/2026, fiel ao vídeo que o Nathan mandou): apagar alguma coisa ou sair da conta abre uma caixinha,
    e só vale segurando o botão até a luz encher. Soltou antes, a luz volta e nada acontece.
-   segurar({ ic, t, sub, seg, fim, fn })  a caixinha inteira
+   segurar({ ic, t, sub, seg, fim, tom, fn })  a caixinha inteira; tom 'prata' (branco e cinza) para o que não apaga nada
    sgrBt(seg, fim) + sgrLiga(botao, fn, op)  só o botão, para quem já tem a própria folha (sair, recomeçar do zero, família)
    Leitor de tela e controle por voz mandam um clique sem o dedo: aí o botão enche sozinho. */
 'use strict';
@@ -35,9 +35,11 @@ void main() {
   gl_FragColor = vec4(cor + (sorte(gl_FragCoord.xy) - .5) / 200. * al, al);
 }`;
 const SGR_TOM = { // [fundo, luz do pé 1 e 2, miolo, meio, beirada, cheio, canto do cheio]
-  noite: ['#1D1B1D', '#C42C55', '#CF2B27', '#FFE9F0', '#FFB0BE', '#FF6F7C', '#FFFFFF', '#FFD3DB'], dia: ['#F2F1F3', '#FF9DB2', '#FF9A90', '#FF2C42', '#FF4759', '#FF8B95', '#F0283C', '#FF5C6B'] };
+  noite: ['#1D1B1D', '#C42C55', '#CF2B27', '#FFE9F0', '#FFB0BE', '#FF6F7C', '#FFFFFF', '#FFD3DB'], dia: ['#F2F1F3', '#FF9DB2', '#FF9A90', '#FF2C42', '#FF4759', '#FF8B95', '#F0283C', '#FF5C6B'],
+  // prata: o que não apaga nada (sair, desconectar, restaurar). Vermelho é só para apagar
+  noitePrata: ['#1E1E21', '#50545F', '#5D616B', '#FFFFFF', '#DFE2EA', '#9AA0AF', '#FFFFFF', '#D9DCE5'], diaPrata: ['#DADCE3', '#F4F5F8', '#EDEEF2', '#FFFFFF', '#FAFAFC', '#A9AFBE', '#ECEEF3', '#D3D7E1'] };
 const SGR_M = 46; // quanto o canvas passa do botão, para a luz vazar
-const sgrBt = (seg, fim, attrs) => `<button type="button" class="sgr-b" data-glass-skip aria-label="${esc(seg)}"${attrs || ''}><span class="sgr-v" aria-hidden="true"><i class="sgr-g"></i><i class="sgr-l"></i><i class="sgr-r"></i><i class="sgr-w"></i></span><canvas class="sgr-c" aria-hidden="true"></canvas><span class="sgr-p" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
+const sgrBt = (seg, fim, attrs, tom) => `<button type="button" class="sgr-b${tom ? ' ' + tom : ''}" data-glass-skip aria-label="${esc(seg)}"${attrs || ''}><span class="sgr-v" aria-hidden="true"><i class="sgr-g"></i><i class="sgr-l"></i><i class="sgr-r"></i><i class="sgr-w"></i></span><canvas class="sgr-c" aria-hidden="true"></canvas><span class="sgr-p" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></span>
   <span class="sgr-t" aria-hidden="true"><b>${esc(seg)}</b><b>Continue segurando…</b><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.6l4.6 4.5L19 7.2" stroke-dasharray="22"/></svg><span>${esc(fim)}</span></b></span><span class="sgr-t sgr-t2" aria-hidden="true"><b>Continue segurando…</b></span></button>`;
 function sgrLiga(b, fn, op) {
   const o = op || {}, q = (s) => b.querySelector(s), som = (n, x) => { if (typeof basSom === 'function') basSom(n, 0, x); }, vib = (n) => { if (window.basHaptico2) basHaptico2(n); };
@@ -47,7 +49,7 @@ function sgrLiga(b, fn, op) {
   if (f) anda.push(leva(f.querySelector('.sgr-au'), [{ opacity: 0 }, { opacity: 1 }]));
   if (tampa && !calmo) { anda.push(leva(tampa, [{ transform: 'none' }, { transform: 'translate(.6px, -1.6px) rotate(13deg)', offset: .35 }, { transform: 'translate(1.4px, -3px) rotate(27deg)' }]));
     anda.push(leva(tampa.ownerSVGElement, [0, 0, 0, 0, 0, -1.5, 1.5, -2, 2, -2.6, 2.6, -3, 3, -3, 0].map((x) => ({ transform: `rotate(${x}deg)` })))); } // perto do fim ela treme
-  const cv = q('.sgr-c'), L = luzPano(cv, SGR_FS), tom = (SGR_TOM[document.documentElement.dataset.theme === 'light' ? 'dia' : 'noite']).map(luzCor); let fOn = 0, tOk = 0, t0 = performance.now();
+  const cv = q('.sgr-c'), L = luzPano(cv, SGR_FS), tom = (SGR_TOM[(document.documentElement.dataset.theme === 'light' ? 'dia' : 'noite') + (b.classList.contains('prata') ? 'Prata' : '')]).map(luzCor); let fOn = 0, tOk = 0, t0 = performance.now();
   const luz = () => { if (!b.isConnected || !L) { if (L) L.fim(); return; } requestAnimationFrame(luz); const w = b.offsetWidth, h = b.offsetHeight, t = performance.now(); if (!w) return; L.mede(w + 2 * SGR_M, h + 2 * SGR_M); fOn += ((on ? 1 : 0) - fOn) * .16;
     const [F, G1, G2, L1, L2, L3, K1, K2] = tom, x = tOk ? Math.min(1, (t - tOk) / 620) : 0;
     b.classList.toggle('sgr-gl', L.pinta({ B: [w, h], p: (+A.currentTime || 0) / SGR_MS, t: calmo ? 0 : (t - t0) / 1e3 % 600, on: fOn, ok: 1 - (1 - x) ** 3, cl: F[0] < .5 ? 1 : 0, F, G1, G2, L1, L2, L3, K1, K2 })); };
@@ -70,8 +72,8 @@ function sgrLiga(b, fn, op) {
   b.addEventListener('click', (e) => { e.stopPropagation(); if (!dedo) comeca(4); dedo = false; });
 }
 function segurar(o) {
-  document.querySelector('.sgr')?.remove(); const d = document.createElement('dialog'); d.className = d.id = 'sgr'; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'sgr-t'); d.setAttribute('aria-describedby', 'sgr-d');
-  d.innerHTML = `<div class="sgr-f" tabindex="-1" autofocus><i class="sgr-au" aria-hidden="true"></i><i class="sgr-alca" aria-hidden="true"></i><span class="sgr-ic" aria-hidden="true">${o.ic || icn('lixo').replace('<path fill-opacity', '<path class="tampa" fill-opacity')}</span><h2 id="sgr-t">${esc(o.t)}</h2><p id="sgr-d">${esc(o.sub || 'Não dá para desfazer.')}</p>${sgrBt(o.seg || 'Segure para apagar', o.fim || 'Apagado')}<button type="button" class="sgr-n" data-glass-skip>Cancelar</button></div>`;
+  document.querySelector('.sgr')?.remove(); const d = document.createElement('dialog'); d.id = 'sgr'; d.className = `sgr${o.tom ? ' ' + o.tom : ''}`; d.setAttribute('role', 'alertdialog'); d.setAttribute('aria-labelledby', 'sgr-t'); d.setAttribute('aria-describedby', 'sgr-d');
+  d.innerHTML = `<div class="sgr-f" tabindex="-1" autofocus><i class="sgr-au" aria-hidden="true"></i><i class="sgr-alca" aria-hidden="true"></i><span class="sgr-ic" aria-hidden="true">${o.ic || icn('lixo').replace('<path fill-opacity', '<path class="tampa" fill-opacity')}</span><h2 id="sgr-t">${esc(o.t)}</h2><p id="sgr-d">${esc(o.sub || 'Não dá para desfazer.')}</p>${sgrBt(o.seg || 'Segure para apagar', o.fim || 'Apagado', '', o.tom)}<button type="button" class="sgr-n" data-glass-skip>Cancelar</button></div>`;
   document.body.append(d); d.showModal(); if (typeof basSom === 'function') basSom('abre'); requestAnimationFrame(() => d.classList.add('on'));
   const f = d.querySelector('.sgr-f'); let foi = false;
   const fecha = (dep) => { if (foi) return; foi = true; removeEventListener('popstate', volta); f.style.transform = ''; d.classList.remove('on'); setTimeout(() => { d.close(); d.remove(); if (dep) dep(); }, 320); }, volta = () => fecha();
