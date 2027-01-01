@@ -231,7 +231,7 @@ function onClick(e) {
       case 'cot-foco': document.querySelector('.cot-qtd input')?.focus(); break;
     case 'trilha-abrir': trilhaAbrir(); break;
       case 'trilha-fechar': trilhaFechar(); break;
-      case 'trilha-globo': trilhaFechar(); if (typeof aberturaAbrir === 'function') aberturaAbrir(); break;
+      case 'trilha-globo': trilhaFechar(); if (S.profile.globoEm || !gboNasce()) aberturaAbrir(); break;
       case 'entrar-com': socEntrar(ds.v); break;
       case 'mfa-ligar': case 'mfa-confirmar': case 'mfa-desligar': case 'mfa-cancelar': case 'mfa-copiar': case 'mfa-sair': case 'mfa-modo': case 'mfa-cods-novos': case 'mfa-cods-copiar': case 'mfa-cods-baixar': case 'mfa-cods-ok-ck': case 'mfa-cods-fim': mfaAcao(act, ds, el); break;
       case 'conta-excluir': closeAdmin(); excluirFolha(); break;

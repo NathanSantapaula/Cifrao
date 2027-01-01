@@ -265,6 +265,7 @@ function basAbrir(t, o) {
   if (tntTrava(TNT_TELAS[t])) return; // personalizar é do Investidor para cima (tinta.js)
   if (semPlano() && !ofrLivre(t) && t !== 'ia') return tstBloqueio(); // sem plano: o convite no lugar da tela (teste.js)
   if (t === 'periodo') { basPeriodoPop(); return; }
+  if (t === 'pf-feedback') return fbkAbrir(o && o.pb ? 'problema' : '');
   if (t === 'gasto-ver' && o && o.id) { basGastoPop(o.id, o.op === 'conta', o.modo); return; }
   if (document.querySelector('.bas-gp')) { document.querySelector('.bas-gp').remove(); }
   basPilha().push(Object.assign({ t, volta: window.scrollY }, o)); history.pushState({ bas: basPilha().length }, ''); basSom(t === 'ia' || t === 'voz' ? 'ia-abre' : 'toque');
@@ -3673,7 +3674,10 @@ function basCorTela(k) {
   if (p.matches('.bas-noite') && p.querySelector('.bas-fr') && !p.querySelector('.bas-fr-cif')) p.insertAdjacentHTML('beforeend', '<span class="bas-fr-cif" aria-hidden="true"><span class="cifrao"></span></span>'); // o Cifrão do Início entra depois do desenho (basCifTopo)
   return `${abre}${d.innerHTML}</div>`;
 }
-const basCorDe = (k) => { const c = basCf(); return (c.topoAba || {})[k] || c.topo; };
+// as cores tocadas ficam num rascunho (S.corRasc): só as telas pequenas mudam. O OK grava e o app renasce nas cores novas (basCorOk)
+const basCorR = () => S.corRasc || basCf();
+const basCorDe = (k) => { const c = basCorR(); return (c.topoAba || {})[k] || c.topo; };
+const basCorMudou = () => !!S.corRasc && BAS_COR_TELAS().some(([k]) => { const c = basCf(); return basCorDe(k) !== ((c.topoAba || {})[k] || c.topo); });
 function basTelaCorTopo() {
   const T = BAS_COR_TELAS(); if (!T.some((x) => x[0] === S.corVer)) S.corVer = 'inicio';
   return `<div class="bas-pg cor-pg"><div class="bas-gt-bg bas-pf-bg"><header class="bas-pf-h"><button type="button" class="bas-circ bas-pf-volta" data-act="bas-voltar" aria-label="Voltar">${I_VOLTA}</button><h1>Cor do topo</h1></header>
@@ -3681,12 +3685,12 @@ function basTelaCorTopo() {
     <div class="cor-ph" data-glass-skip role="tablist" aria-label="Telas do app">${T.map(([k, n]) => `<button type="button" role="tab" class="cor-cel" data-act="cor-tela" data-k="${k}" aria-label="${n}"><span class="cor-in" aria-hidden="true" inert><i class="bas-ap-cor"></i></span></button>`).join('')}</div>
     <div class="bas-gt-folha pp"><div class="cor-seg" role="radiogroup" aria-label="Onde pintar"><button type="button" role="radio" data-act="cor-onde" data-v="todas">Todas as telas</button><button type="button" role="radio" data-act="cor-onde" data-v="uma"></button></div>
       <div class="bas-tpc-cores" role="radiogroup" aria-label="Cor">${BAS_TOPOS.map(([v, , n]) => basTpcBola(v, false, `data-act="cor-pinta" data-v="${v}"`, n)).join('')}</div>
-      <p class="cor-nota"></p></div></div>`;
+      <p class="cor-nota"></p><div class="cor-pe"><button type="button" class="cor-ok" data-act="cor-ok" data-glass-skip>OK, usar estas cores</button></div></div></div>`;
 }
 // acerta tudo o que muda ao passar de tela ou trocar a cor, sem render(): a lista de celulares não perde o lugar
 function basCorSync() {
-  const r = document.querySelector('.cor-pg'); if (!r) return; const c = basCf(), ta = c.topoAba || {}, T = BAS_COR_TELAS(), k = S.corVer, n = (T.find((x) => x[0] === k) || T[0])[1], v = basCorDe(k), uma = S.corOnde === 'uma', prop = basTpcProprias(c);
-  basTopoAplicar();
+  const r = document.querySelector('.cor-pg'); if (!r) return; const c = basCorR(), ta = c.topoAba || {}, T = BAS_COR_TELAS(), k = S.corVer, n = (T.find((x) => x[0] === k) || T[0])[1], v = basCorDe(k), uma = S.corOnde === 'uma', prop = basTpcProprias(c);
+  basTopoAplicar(); r.classList.toggle('mudou', basCorMudou()); r.querySelector('.cor-ok').tabIndex = basCorMudou() ? 0 : -1;
   r.querySelectorAll('.cor-cel').forEach((b) => { const on = b.dataset.k === k; b.setAttribute('aria-selected', String(on)); b.querySelector('.bas-ap-cor').dataset.c = basCorDe(b.dataset.k);
     const i = b.querySelector('.cor-in'), t = i.querySelector('.cor-tl');
     if (on && !t) { i.insertAdjacentHTML('beforeend', `<span class="cor-tl">${basCorTela(k)}</span>`);
@@ -3700,16 +3704,27 @@ function basCorSync() {
   nt.innerHTML = uma ? (ta[k] ? `<button type="button" data-act="cor-igual">Voltar à cor das outras telas</button>` : `A cor que você tocar fica só em ${n}.`) : prop.length ? `${L} ${prop.length === 1 ? 'tem' : 'têm'} cor própria. Escolher aqui pinta todas.` : '';
 }
 function basCorLigar() { // fim do render(), por pfSync
-  const l = document.querySelector('.cor-ph'); if (!l || l.dataset.lig) return; l.dataset.lig = '1';
+  const l = document.querySelector('.cor-ph'); if (!l && S.corRasc) { const m = basCorMudou(); S.corRasc = null; basTopoAplicar(); if (m) toast('As cores continuam as de antes. Para trocar, toque em OK.'); } if (!l || l.dataset.lig) return; l.dataset.lig = '1';
   const vai = (b, suave) => l.scrollTo({ left: b.offsetLeft - (l.clientWidth - b.offsetWidth) / 2, behavior: suave ? 'smooth' : 'auto' }); l._vai = vai;
   basCorSync(); vai(l.querySelector('[aria-selected="true"]'));
   let q = 0; const perto = () => { q = 0; const m = l.scrollLeft + l.clientWidth / 2; const b = [...l.children].reduce((a, x) => (Math.abs(x.offsetLeft + x.offsetWidth / 2 - m) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - m) ? x : a)); if (b.dataset.k !== S.corVer) { S.corVer = b.dataset.k; basSom('toque'); basCorSync(); } };
   l.addEventListener('scroll', () => { clearTimeout(q); q = setTimeout(perto, 90); }, { passive: true });
 }
 function basCorPinta(v, el) { // v = '' devolve a tela à cor das outras
-  const k = S.corVer; if (v && v === basCorDe(k) && (S.corOnde === 'uma' || !basTpcProprias(basCf()).length)) return;
-  const troca = () => { const c = basCf(); /* sempre o de agora: basCf devolve um objeto novo a cada chamada */ if (S.corOnde === 'uma') { const ta = Object.assign({}, c.topoAba); if (v && v !== c.topo) ta[k] = v; else delete ta[k]; c.topoAba = ta; } else { c.topo = v; c.topoAba = {}; } touch('profile'); basCorSync(); };
+  const k = S.corVer; if (v && v === basCorDe(k) && (S.corOnde === 'uma' || !basTpcProprias(basCorR()).length)) return;
+  const troca = () => { const c = S.corRasc || (S.corRasc = { topo: basCf().topo, topoAba: Object.assign({}, basCf().topoAba) }); if (S.corOnde === 'uma') { const ta = Object.assign({}, c.topoAba); if (v && v !== c.topo) ta[k] = v; else delete ta[k]; c.topoAba = ta; } else { c.topo = v; c.topoAba = {}; } basCorSync(); };
   basSom('cor'); if (!basOndaCor(el.getBoundingClientRect(), troca, document.querySelector('.cor-ph'))) troca(); // os celulares ficam vivos; a página ondula em volta
+}
+// OK (referência do Nathan: o Pocket da Revolut): a tela sai de lado, tudo apaga e, de longe, o app surge já nas cores novas, com uma luz que o
+// descobre na diagonal; ele respira e cresce até ocupar a tela. É o app de verdade (View Transitions); sem elas, troca direto
+function basCorOk() {
+  const R = S.corRasc; if (!R || !basCorMudou()) { S.corRasc = null; return basFechar(); }
+  const troca = () => { const c = basCf(); c.topo = R.topo; c.topoAba = R.topoAba; S.corRasc = null; touch('profile'); S.basAba = 'inicio'; basLimpar(); render(); window.scrollTo(0, 0); };
+  const h = document.documentElement, calmo = matchMedia('(prefers-reduced-motion: reduce)').matches || h.hasAttribute('data-facil'); basVibraSeguro([8, 30, 12]);
+  if (!document.startViewTransition || BAS_VT.cai || calmo) { basSom('ok'); troca(); return; }
+  let feito = false; const uma = () => { if (!feito) { feito = true; troca(); } }, fim = () => { if (h.dataset.vt === 'pinta') delete h.dataset.vt; basVtMarca(''); };
+  basSom('globo'); h.dataset.vt = 'pinta'; basVtMarca('x'); const vt = document.startViewTransition(uma); vt.ready.then(() => { setTimeout(() => { basSom('encaixa'); basVibraSeguro(14); }, 2450); }).catch(() => {}); vt.updateCallbackDone.catch(() => {}); vt.finished.finally(fim).catch(() => {});
+  setTimeout(() => { if (!feito) { try { vt.skipTransition(); } catch (e) { /* ignora */ } uma(); fim(); } }, 1600);
 }
 // chave do Modo escuro também se arrasta: o sol/lua segue o dedo e, ao soltar, fica do lado mais perto (se mudou de lado, é como tocar)
 (function basModoArrasta() {
@@ -4218,6 +4233,7 @@ function basAcao(act, ds, el) {
     case 'cor-onde': S.corOnde = ds.v; basSom('toque'); basCorSync(); return true;
     case 'cor-pinta': basCorPinta(ds.v, el); return true;
     case 'cor-igual': basCorPinta('', el); return true;
+    case 'cor-ok': basCorOk(); return true;
     case 'bas-barra': { const b = basBarraCf();
       if (ds.k === 'aba') { const on = b.abas.includes(ds.v); if (on) b.abas = b.abas.filter((x) => x !== ds.v); else if (basAbas().length < 5) b.abas = b.abas.concat(ds.v); }
       else if (ds.k === 'mover') { const i = b.abas.indexOf(ds.v); const j = i + (+ds.d); if (i >= 0 && j >= 0 && j < b.abas.length) { const a = b.abas.slice(); [a[i], a[j]] = [a[j], a[i]]; b.abas = a; } }

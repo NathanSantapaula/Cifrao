@@ -111,7 +111,7 @@ function abAnos() {
 function aberturaTalvez() {
   // no App (celular), entra no Início sem tela empilhada; no SaaS, na Visão geral
   if (AB || semPlano() || S.screen !== 'app' || (modoBasico() ? basAba() !== 'inicio' || (S.basPilha || []).length : S.view !== 'geral') || !aberturaPode()) return;
-  if (E.diasDeConta(S.profile && S.profile.criadoEm) < 30) return; // o globo abre sozinho só depois do 1º mês: é recompensa, não susto
+  if (globoPreso() || E.diasDeConta(S.profile && S.profile.criadoEm) < 30) return; // o globo abre sozinho só depois do 1º mês: é recompensa, não susto
   const op = abOpcoes(); if (!op.ligada) return;
   // "sessao": uma vez cada vez que o site é aberto; "dia": só na primeira entrada do dia
   const hoje = new Date().toDateString();
@@ -373,6 +373,7 @@ const abRot = (v, ax, ay) => { let [x, y, z] = v; const c1 = Math.cos(ax), s1 = 
 function abBalde(estilo) { let b = AB.baldes.get(estilo); if (!b) { b = []; AB.baldes.set(estilo, b); } return b; }
 function abDespejar(ctx) { AB.baldes.forEach((b, estilo) => { if (!b.length) return; ctx.fillStyle = estilo; for (let j = 0; j < b.length; j += 3) ctx.fillRect(b[j], b[j + 1], b[j + 2], b[j + 2]); b.length = 0; }); }
 function abQuadro(agora) {
+  if (AB.nasce) nasAnda(AB, agora); // o planeta nascendo (globo-nasce.js) comanda a câmera
   if (AB.kc !== AB.kcA) { AB.kc += (AB.kcA - AB.kc) * (1 - Math.pow(0.93, Math.max(0, Math.min(6, (agora - AB.ult) / 16.7)))); /* pelo tempo, não por quadro: ele cai no globo na mesma hora em qualquer aparelho */ if (Math.abs(AB.kcA - AB.kc) < 0.002) AB.kc = AB.kcA; abGeo(); }
   const A = AB; const ctx = A.ctx; const T = A.T; const W = A.W, H = A.H, cx = A.cx, cy = A.cy, R = A.R;
   if (!(W > 0 && H > 0 && A.cv.width > 0)) return; // tela ainda sem tamanho (aba oculta): nada a desenhar
@@ -717,7 +718,7 @@ function aberturaAdmHtml() {
 // botão do globo no topo das telas do painel (ao lado do olho e do sino)
 const I_GLOBO = ic('<g fill="currentColor" stroke="none" fill-rule="evenodd"><path d="M18.4 9l-.7-1.2-.7-.8-.8-.7-1-.6-1-.5-1.1-.2-1.1-.1-1.1 .1-1.1 .2-1 .5-1 .6-.8 .7-.7 .8-.6 1-.5 1-.2 1.1-.1 1.1 .1 1.1 .3 1.2 1.1-.2 2-.6 2.4-.9 2.5-1 2.3-1 1.9-1zM8.8 18.3l1 .5 1.1 .2 1.1 .1 1.1-.1 1.1-.2 1-.5 1-.6 .8-.7 .7-.8 .6-1 .5-1 .1-.5-2 1.1-1.5 .8-1.7 .7-1.6 .6-1.7 .5-2.2 .6z"/><path fill-opacity=".42" d="M19.6 6.7l-1.3 .1 .4 .5 .7 1.2 .5 .1 .2 .1-.1 .3-.2 .3-.4 .3-1.4 .9-3.1 1.6-3.7 1.6-3.6 1.2-1 .2-1.6 .3-.5 .1-.4-.1-.2-.1 .1-.3 .3-.3-.4-1.3-.1-.8-1 .9-.6 .8-.5 .7-.2 .6 .1 .6 .3 .5 .6 .3-.4-.2 .4 .2 .8 .2 1.1 .1 1.2 0 1.4-.2 1.5-.3 1.5-.4 1.7-.5 1.6-.7 1.6-.7 1.6-.7 1.4-.8 1.3-.8 1.1-.9 .9-.8 .6-.8 .5-.7 .2-.6-.1-.6-.3-.5-.6-.3-.8-.2z"/></g>'); // globo do patrimônio: planeta com anel em dois tons, no estilo dos outros ícones
 function aberturaBtnHtml() { return aberturaPode() ? `<button class="ab-ir" data-act="ab-abrir" aria-label="Abrir o globo do patrimônio" title="Abrir o globo">${I_GLOBO}</button>` : ''; }
-function aberturaAbrir() { if (AB && !(AB.el && AB.el.isConnected)) abFechar(); /* a tela saiu sem fechar: sem isso o globo nunca mais abria */ if (!AB && aberturaPode()) abAbrir(true, true); } // pelo botão do globo (SaaS e App): a tela inicial, a capa; os detalhes ficam a um toque
+function aberturaAbrir() { if (globoPreso()) return trilhaAbrir(); /* conta nova: ele é a recompensa dos primeiros passos */ if (AB && !(AB.el && AB.el.isConnected)) abFechar(); /* a tela saiu sem fechar: sem isso o globo nunca mais abria */ if (!AB && aberturaPode()) abAbrir(true, true); } // pelo botão do globo (SaaS e App): a tela inicial, a capa; os detalhes ficam a um toque
 function aberturaCampo(t) { S.profile.abertura = Object.assign(abOpcoes(), { [t.dataset.abf]: t.checked }); touch('profile'); }
 function aberturaQuando(v, btn) {
   S.profile.abertura = Object.assign(abOpcoes(), { quando: v === 'dia' ? 'dia' : 'sessao' }); touch('profile');
