@@ -3,7 +3,7 @@
    No claro a onda é escura com a borda na cor do banco; no escuro é luz na cor do banco. Trocar de banco solta uma onda nova.
    O vidro é calculado (CNV_FS, por luzPano): refrata a onda na beirada, tem espessura, reflexo e se inclina com o dedo; sem WebGL fica o CSS.
    Adicionar não troca de tela (cnvCria): bolinhas surgem no vidro, pegam a cor do cartão de verdade e crescem
-   até virar ele, que se deita em Luz viva com o relevo da marca, para a pessoa mexer. Recusados: rascunho em traços, círculos, linha de luz e faíscas.
+   até virar ele (o pixelado, escolhido pelo Nathan; a fita de poeira foi descartada); em volta, os mesmos pontos acompanham de leve. Ele se deita em Luz viva com o relevo da marca, para a pessoa mexer. Recusados: rascunho em traços, círculos, linha de luz e faíscas.
    O visual (material, cor, relevo) fica para depois de criado, em "Personalizar". */
 'use strict';
 const cnvLivres = () => INSTITUICOES.filter((x) => x[0] !== 'dinheiro' && !instMinhas().includes(x[0]));
@@ -25,6 +25,10 @@ void main() {
   float d = 1100., ca = cos(a.x), sa = sin(a.x), cy = cos(a.y), sy = sin(a.y); float A = d * cy - X.x * sy * ca, B = X.x * sa, E = d * sy * sa - X.y * sy * ca, F = d * ca + X.y * sa, dt = A * F - B * E; vec2 p = vec2(X.x * d * F - B * X.y * d, A * X.y * d - E * X.x * d) / dt;
   float sd = sdr(p, S, rd), px = .7;
   float so = sdr(p - vec2(-a.y * 60., 26. + a.x * 50.), S - 8., rd); float sm = smoothstep(46., -46., so); c *= 1. - v * cl * .34 * sm * sm; // sombra
+  if (pr > .001 && pr < 1. && sd > 0.) { // em volta, os mesmos pontos: acendem só na altura em que o cartão se forma e somem antes de ele se deitar
+    float L = S.x / 15.5; vec2 id = floor(p / L), m0 = (id + .5) * L; float s0 = sdr(m0, S, rd), al = (S.y - m0.y) / (2. * S.y) + .11 * (1. - min(1., pow(m0.x / S.x, 2.)));
+    float fr = exp(-pow((al - pr * 1.5 + .22) / .2, 2.)) * exp(-max(s0, 0.) / (S.x * .3)) * smoothstep(0., .12, pr) * (1. - smoothstep(.86, 1., pr));
+    float f = clamp(fr * .85 * (.55 + .45 * sorte(id + 3.)), 0., 1.), r = L * (.08 + .34 * f); c = mix(c, mix(mix(cb, vec3(1.), .3 * f), cb, cl), smoothstep(r + .7, r - .7, length(p - m0)) * smoothstep(.02, .5, f) * .9); }
   if (sd < 2. && v > .001) {
     vec2 n = normalize(vec2(sdr(p + vec2(1., 0.), S, rd) - sdr(p - vec2(1., 0.), S, rd), sdr(p + vec2(0., 1.), S, rd) - sdr(p - vec2(0., 1.), S, rd)) + 1e-4); float f = max(-sd, 0.), b = 1. - smoothstep(0., 24., f); b *= b;
     vec2 r = C + p * .95 + vec2(a.y, -a.x) * 46., k = n * b; vec3 g = vec3(vidro(r - k * 60.).r, vidro(r - k * 52.).g, vidro(r - k * 43.).b);
@@ -109,8 +113,8 @@ function cnvCria(k) {
     if (t < 900 || E1.foto || espera > 5000 || !w.classList.contains('gl')) t += dt; else espera += dt; // as bolinhas precisam das cores do cartão, que é pintado em segundo plano
     E1.m = m0 * (1 - pos(t, 0, 420)); c.style.opacity = 1 - pos(t, 100, 480); E1.k = 1 + .07 * pos(t, 100, 1400) - .07 * pos(t, FIM, FIM + 800); E1.sk = pos(t, 250, 1250); E1.hl = pos(t, 700, FIM);
     const x = Math.max(0, Math.min(1, (t - 900) / (FIM - 950))); E1.pr = x < .5 ? 1.7 * x * x + .15 * x : 1 - (1 - x) * (1 - x) * 1.7 - .15 * (1 - x); if (!E1.foto && t > 900) { E1.sk = 0; r.style.opacity = pos(t, 900, 1700); E1.v = 1 - pos(t, 900, 1700); }
-    const n = Math.round(E1.pr * 100); if (num.textContent !== String(n)) num.textContent = n; const sn = Math.floor(E1.pr * 11); if (sn > som) { som = sn; basSom('bolha', 0, { h: E1.pr }); if (window.basHaptico2) basHaptico2('leve'); }
-    if (t > FIM) { r.style.opacity = 1; E1.v = 0; if (!virou) { virou = true; vel = 1; w.removeEventListener('pointerdown', apressa); basRetorno('ok'); fim(); r.animate([{ transform: `rotate(90deg) scale(${esc0})`, easing: 'cubic-bezier(.5, 0, .2, 1)' }, { transform: 'perspective(900px) rotate(-5deg) rotateY(9deg) scale(1.05)', offset: .56, easing: 'ease-in-out' }, { transform: 'perspective(900px) rotate(1.4deg) rotateY(-3deg) scale(.995)', offset: .8, easing: 'ease-in-out' }, { transform: 'none' }], { duration: 1150, fill: 'forwards' }); } }
+    const n = Math.round(100 * pos(t, 500, FIM)); if (num.textContent !== String(n)) num.textContent = n; const sn = Math.floor(E1.pr * 11); if (sn > som) { som = sn; basSom('bolha', 0, { h: E1.pr }); if (window.basHaptico2) basHaptico2('leve'); }
+    if (t > FIM) { r.style.opacity = 1; E1.v = 0; if (!virou) { virou = true; vel = 1; w.removeEventListener('pointerdown', apressa); basRetorno('ok'); fim(); r.animate(Array.from({ length: 25 }, (_, n) => { const e = cnvMacio(cnvMacio(n / 24) * .55 + n / 24 * .45); return { transform: `rotate(${90 * (1 - e)}deg) scale(${esc0 + (1 - esc0) * e - .2 * Math.sin(e * Math.PI)})` }; }), { duration: 950, fill: 'forwards' }); /* deita num movimento só, encolhendo no meio para caber na tela */ } }
     if (t < FIM + 1200) requestAnimationFrame(passo); else { r.style.transform = r.style.opacity = ''; r.getAnimations().forEach((y) => y.cancel()); ccrViva(); } }; // assentou: a luz passa a ser viva
   requestAnimationFrame(passo);
 }
