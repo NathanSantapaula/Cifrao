@@ -11,8 +11,8 @@
   // os balões e os cartões do Cifrão na conversa: o mesmo vidro dos botões, com a luz colorida nos lados (escolha.css)
   const FALA = '.bas-iax-log > .ia-m.ia:not(.ia-pensa), .bas-iax-log > .vv';
   // o globo: ano, olho e os botões de entrar e de ver o planeta (vidro.css, fim)
-  const GLOBO = '.ab :is(.ab-ano, .ab-olho, .ab-entrar, .ab-capa-entrar, .ab-capa-ver)';
-  const BOTAO = FALA + ', .ab-ano, button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
+  const GLOBO = '.ab :is(.ab-zoom, .ab-vivo, .ab-ano, .ab-olho, .ab-entrar, .ab-capa-entrar, .ab-capa-ver)';
+  const BOTAO = FALA + ', .ab-ano, .ab-zoom, .ab-vivo, button, a, label, [role="button"], [data-act], .bas-eu-m .eu-f.vd, .fam-mini-add > .fam-av, .bas-pf-pen, .bas-iax-pl, .bas-rl-knob, ' + TOPO;
   // no computador: os botões do cartão do patrimônio e do assistente, e o principal do título; na página clara, os outros ficam no vidro do CSS (a lente saía cinza)
   const SAAS = '.hero-card .hc-acts button, .sx-ia-s button, #view .page-h .btn.primary';
   const PILULA = SAAS + ', ' + GLOBO + ', .bas-iax-mod, .bas-addw, .bas-voltar, .bas-av3-volta, .bas-iax-pl, .bas-rl-knob, ' + TOPO;

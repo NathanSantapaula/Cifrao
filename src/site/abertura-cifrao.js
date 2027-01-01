@@ -138,12 +138,14 @@ function abCifQuadro(agora) {
   if (c.t0) c.t = (c.L[0].currentTime || 0) / 1e3 / ABC_L; else c.t += dt;
   if (c.t0 && c.t > T.fim - .001) { /* com folga: a divisão por ABC_L podia dar 4,4499 e a cena nunca acabava */ c.t0 = false; c.t = T.fim; c.L.forEach((a) => a.cancel()); c.L = c.base = null; c.el.querySelectorAll('.abc-v, .abc-f, .abc-o').forEach((e) => e.remove()); c.janela.style.clipPath = c.janela.style.webkitClipPath = 'none'; c.cif.removeAttribute('data-scroll-suspended'); c.el.hidden = !c.cabe; A.quadroSig = null; A.t0 = agora - 1800; if (window.Cifrao) Cifrao.expressao(c.cif, 'feliz'); setTimeout(abCifSolta, 1300); }
   if (c.queda != null && c.t - c.queda > ABC_Q.fora) { abCifTira(); return false; } // saiu, não volta
-  const t = c.t, cena = c.t0, topo = A.cy - A.R * (A.g ? Math.cos(A.rotX) : 1), d = t - T.pousa;
-  const ps = cena ? abCifCorpo(t) : c.queda != null ? abCifQueda(t - c.queda) : { x: A.cx, y: topo, tam: c.tam, rot: 0, q: 0 }, p = abcL(t, c.pulo, c.pulo + .42), k = ps.tam / c.B, chao = c.cabe && !cena && c.queda == null;
+  const t = c.t, cena = c.t0, zo = cena ? 1 : A.z, sx = cena ? 0 : A.ox, sy = cena ? 0 : A.oy, topo = sy + (A.cy - A.R * (A.g ? Math.cos(A.rotX) : 1)) * zo, d = t - T.pousa; // o lugar dele é o polo, já na tela: gira e amplia junto com o planeta
+  const ps = cena ? abCifCorpo(t) : c.queda != null ? abCifQueda(t - c.queda) : { x: sx + A.cx * zo, y: topo, tam: c.tam * zo, rot: 0, q: 0 }, p = abcL(t, c.pulo, c.pulo + .42), k = ps.tam / c.B, chao = c.cabe && !cena && c.queda == null;
   if (chao && !A.calmo) { const e = abcL(t, T.fim, T.fim + 1); ps.rot += e * (1.7 * Math.sin(t * .9) + .9 * Math.sin(t * 1.5 + 1)); }
   if (p > 0 && p < 1) { ps.y -= .29 * ps.tam * 4 * p * (1 - p); ps.q = -.07 * Math.sin(Math.PI * p); } else if (p >= 1 && !cena) ps.q = .14 * abcBate(t - c.pulo - .42, 18, 9);
   // o pé vai junto com a superfície: na covinha, um nada à frente do horizonte
-  c.D = c.cabe ? abCifCede(t) : 0; c.agora = ps.tam; c.T = A.T; c.ar = cena ? ps.ar : c.queda != null && t - c.queda > ABC_Q.topo ? 999 : Math.max(0, (c.queda == null ? topo : A.oy + topo * A.z) - ps.y); c.pe = ps.pe || { x: ps.x, y: ps.y }; if (!cena) ps.y += (A.g ? ABC_CHAO : Math.max(0, c.D) + 6) * ps.tam / 100 * (1 - Math.min(1, c.ar / 14));
+  c.D = c.cabe ? abCifCede(t) : 0; c.agora = ps.tam; c.T = A.T; c.ar = cena ? ps.ar : c.queda != null && t - c.queda > ABC_Q.topo ? 999 : Math.max(0, topo - ps.y); c.pe = ps.pe || { x: ps.x, y: ps.y }; if (!cena) ps.y += (A.g ? ABC_CHAO * (c.queda == null ? gboS(0, .2, -Math.sin(A.rotX)) : 1) : Math.max(0, c.D) + 6) * ps.tam / 100 * (1 - Math.min(1, c.ar / 14));
+  // girou até o polo passar para trás do horizonte: ele vai junto, e o planeta cobre o que ficou atrás
+  const R = A.R * zo, n1 = (v) => v.toFixed(1), corta = A.g && !cena && c.queda == null && A.rotX > 0 ? `path(evenodd, "M0 0H${n1(A.W)}V${n1(A.H)}H0ZM${n1(sx + A.cx * zo - R)} ${n1(sy + A.cy * zo)}a${n1(R)} ${n1(R)} 0 1 0 ${n1(2 * R)} 0a${n1(R)} ${n1(R)} 0 1 0 ${n1(-2 * R)} 0Z")` : ''; if ((c.corta || '') !== corta) c.el.style.webkitClipPath = c.el.style.clipPath = c.corta = corta;
   c.luz = t < T.pousa ? 0 : abcS(abcL(d, .02, .5)); c.penumbra = cena && (A.T.escuro || A.T.noite || d < .3) ? (A.g ? .1 : .34) * abcS(abcL(t, T.salta, T.pousa - .2)) * (1 - abcS(abcL(d, 0, .45))) : 0; if (c.cif.cifrao && !c.tinta) c.cif.cifrao.tinge = c.tinta = abCifLuz(c);
   c.ps = { x: ps.x, y: ps.y, tam: ps.tam, rot: ps.rot, q: ps.q, longe: c.queda != null ? 3 * Math.max(0, t - c.queda - ABC_Q.sai) : 0 };
   if (!cena) c.corpo.style.transform = `translate(${(ps.x - c.B / 2).toFixed(2)}px, ${(ps.y - c.B * ABC_PE).toFixed(2)}px) rotate(${ps.rot.toFixed(2)}deg) scale(${(k * (1 + ps.q * .7)).toFixed(4)}, ${(k * (1 - ps.q)).toFixed(4)})`;
@@ -155,10 +157,10 @@ function abCifQuadro(agora) {
   return cena;
 }
 // "Ver meu planeta": agacha, dá um pulinho e cai para baixo, na frente do planeta e perto de quem olha, até sair da tela
-function abCifCai() { const c = AB && AB.cena; if (!c) return; if (AB.calmo) { abCifTira(); return; } if (c.queda == null) { c.queda = c.t; c.deY = c.pe ? c.pe.y : 0; c.pulo = -9; if (window.Cifrao) Cifrao.expressao(c.cif, 'surpreso'); } }
+function abCifCai() { const c = AB && AB.cena; if (!c) return; if (AB.calmo) { abCifTira(); return; } if (c.queda == null) { c.queda = c.t; c.deY = c.pe ? c.pe.y : 0; c.deX = c.pe ? c.pe.x : AB.W / 2; c.deT = c.agora || c.tam; c.pulo = -9; if (window.Cifrao) Cifrao.expressao(c.cif, 'surpreso'); } }
 function abCifQueda(u) {
-  const A = AB, c = A.cena, { sai, topo: cume, fora } = ABC_Q, s = abcL(u, sai, cume), b = abcL(u, cume, fora);
-  return { x: A.W / 2 + 26 * b, y: b > 0 ? abcMix(c.deY - c.tam * .75, A.H + c.tam * 1.7, b ** 2) : c.deY - c.tam * .75 * (1 - (1 - s) ** 2), tam: c.tam * (1 + .14 * s + .5 * b), rot: -7 * s + 34 * b ** 1.4, q: .17 * abcS(abcL(u, 0, sai - .02)) * (1 - abcL(u, sai - .02, sai + .06)) - .1 * (b > 0 ? b : (1 - s) * (s > 0 ? 1 : 0)) };
+  const A = AB, c = A.cena, tam = c.deT, { sai, topo: cume, fora } = ABC_Q, s = abcL(u, sai, cume), b = abcL(u, cume, fora);
+  return { x: c.deX + 26 * b, y: b > 0 ? abcMix(c.deY - tam * .75, A.H + tam * 1.7, b ** 2) : c.deY - tam * .75 * (1 - (1 - s) ** 2), tam: tam * (1 + .14 * s + .5 * b), rot: -7 * s + 34 * b ** 1.4, q: .17 * abcS(abcL(u, 0, sai - .02)) * (1 - abcL(u, sai - .02, sai + .06)) - .1 * (b > 0 ? b : (1 - s) * (s > 0 ? 1 : 0)) };
 }
 // "Acessar app": ele pula do planeta para o lugar dele no alto do Início. Sem esse lugar na tela (computador, outra aba), salta para fora
 function abCifVai(A) {
