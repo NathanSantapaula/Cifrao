@@ -645,6 +645,7 @@ struct CifraoAtalhos: AppShortcutsProvider {
         AppShortcut(intent: AnotarGastoIntent(), phrases: ["Anotar gasto no \(.applicationName)", "Novo gasto no \(.applicationName)", "Gastei no \(.applicationName)"])
         AppShortcut(intent: NovaEntradaIntent(), phrases: ["Anotar entrada no \(.applicationName)", "Nova entrada no \(.applicationName)"])
         AppShortcut(intent: InvestirIntent(), phrases: ["Investir no \(.applicationName)", "Registrar investimento no \(.applicationName)"])
+        AppShortcut(intent: PossoGastarIntent(), phrases: ["Posso gastar no \(.applicationName)", "Posso comprar no \(.applicationName)"])
         AppShortcut(intent: AssistenteIntent(), phrases: ["Abrir assistente do \(.applicationName)", "Falar com o \(.applicationName)"])
     }
 }

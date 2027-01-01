@@ -1386,7 +1386,8 @@
       case 'posso_gastar': { // livreHoje: orçamento (ou renda menos a meta) menos o já gasto, pelos dias que faltam
         const L = livreHoje({ C, hoje: { ano: d.ano || 2001, mes: m, dia: d.dia || 1 } });
         if (!(L.restante > 0)) return r('ia_livre_zero', { valor: -L.restante }, nav('Ver gastos', 'despesas'), ['gastos', 'dicas']);
-        return r('ia_livre_hoje', { porDia: L.porDia, restante: L.restante, dias: L.diasRestantes }, nav('Ver gastos', 'despesas'), ['orcamento', 'previsao']);
+        const H = d.cabeHoje; if (H && H.resta < 0) return r('ia_livre_passou', { valor: -H.resta, amanha: H.amanha || 0 }, nav('Ver gastos', 'despesas'), ['gastos', 'previsao']); // a mesma conta do tanque do dia (hojeCabe)
+        return r('ia_livre_hoje', { porDia: H ? H.resta : L.porDia, media: L.porDia, restante: L.restante, dias: L.diasRestantes }, nav('Ver gastos', 'despesas'), ['orcamento', 'previsao']);
       }
       case 'orcamento': {
         const o = +C.orcamento[m] || 0; if (!(o > 0)) return r('ia_orc_sem', { gasto }, nav('Definir orçamento', 'despesas'), ['gastos', 'dicas']);
@@ -1490,6 +1491,22 @@
     // contas fixas e parcelas do mês já estão inteiras em C.despesas: as não pagas (o.contas = contasMes) já ficam reservadas no restante
     return { base, limite: r2(limite), rendaBase: r2(rendaMes), restante, contasAPagar: o.contas ? o.contas.falta : null, diasRestantes: dias, porDia: restante > 0 ? r2(Math.floor(restante / dias * 100) / 100) : 0 };
   }
+  // "posso gastar R$ 200?" com o que resta do mês (L = livreHoje): o preço em dias e quanto fica por dia a partir de amanhã, como na resposta da conversa (ia_compra_*). nivel: hoje, folga, cabe, aperta ou nao
+  function possoGastar(valor, L) {
+    const v = +valor || 0, d = L.diasRestantes, r = L.restante; if (!(v > 0)) return null;
+    const x = r > 0 ? v / (r / d) : Infinity, fica = r2(Math.max(0, r - v) / Math.max(1, d - 1));
+    const nivel = v > r ? 'nao' : x <= 1 ? 'hoje' : x <= d * .25 ? 'folga' : v <= r / 2 || d <= 3 ? 'cabe' : 'aperta';
+    return { nivel, dias: d, custa: nivel === 'nao' ? d : Math.min(d, Math.max(1, Math.round(x))), fica, passa: nivel === 'nao' ? r2(v - Math.max(0, r)) : 0 };
+  }
+  // o tanque do dia: a parte de hoje no que resta do limite do mês (refeita a cada dia: o que não saiu num dia aumenta a dos próximos), menos o que já saiu hoje.
+  // As contas do mês já estão reservadas no limite; gasto visto no celular e ainda não confirmado conta. Sem limite do mês, null. normal = o limite em partes iguais
+  function hojeCabe(C, hoje, iso, lancs, caps) {
+    const L = livreHoje({ C, hoje }); if (L.base !== 'orcamento') return null;
+    const A = (lancs || []).filter((l) => l.data === iso && !l.itemId && !l.estorno && +l.valor > 0), K = (caps || []).filter((c) => c.data === iso && +c.valor > 0), so = (x) => x.reduce((s, y) => s + +y.valor, 0);
+    const d = L.diasRestantes, dia = r2(Math.max(0, L.restante + so(A)) / d), gasto = r2(so(A) + so(K)), fim = L.restante - so(K), o = { dia, gasto, resta: r2(dia - gasto), normal: r2(L.limite / diasNoMes(hoje.ano, hoje.mes)), amanha: d > 1 ? r2(Math.max(0, fim) / (d - 1)) : null, passouMes: fim < 0 };
+    o.k = nivelDia(o); o.itens = A.map((l) => ({ id: l.id, nome: l.desc || l.area, valor: +l.valor })).concat(K.map((c) => ({ id: c.id, nome: c.loja, valor: +c.valor }))); return o;
+  }
+  const nivelDia = (o) => (o.dia > 0 ? Math.max(0, Math.min(1, o.resta / o.dia)) : 0);
   // gastos que se repetem nos lançamentos (mesmo estabelecimento em minMeses meses ou mais); assinatura = valor quase igual (até 10%); jaFixo = já existe gasto fixo com esse nome
   function detectarRecorrentes(o) {
     const min = o.minMeses || 3; const g = {};
@@ -1882,6 +1899,6 @@
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, transferencia, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
-    previsaoMes, livreHoje, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
+    previsaoMes, livreHoje, possoGastar, hojeCabe, nivelDia, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -369,7 +369,7 @@ function ivEspecial(r) {
       return { tipo: 'iv_cat', titulo: `Gastos por categoria · ${v.mes || ''}`.replace(/ · $/, ''), itens: top, total: it.reduce((s, x) => s + x.valor, 0) }; }
   }
   if (id === 'orcamento' && C() && +C().orcamento[m()] > 0) return { tipo: 'iv_medidor', titulo: `Orçamento de ${v.mes || 'mês'}`, gasto: +C().despesas[m()] || 0, limite: +C().orcamento[m()], porDia: v.porDia, mes: m() };
-  if (ch === 'ia_livre_hoje') return { tipo: 'iv_dia', titulo: 'Para gastar até o fim do mês', porDia: v.porDia, restante: v.restante, dias: v.dias };
+  if (ch === 'ia_livre_hoje') return { tipo: 'iv_dia', titulo: 'Para gastar até o fim do mês', porDia: v.media || v.porDia, restante: v.restante, dias: v.dias };
   if (id === 'previsao' && C() && v.projecao != null) return { tipo: 'iv_medidor', titulo: 'Como o mês deve fechar', gasto: +v.projecao, limite: +C().receita[m()] || 0, rotuloLimite: 'Entradas', rotuloGasto: 'Gasto previsto', porDia: v.porDia, mes: m(), previsto: true };
   if (['compra', 'investir', 'produto'].includes(id) && v.valor > 0) {
     if (v.n && v.parcela) return { tipo: 'iv_cabe', titulo: `${v.n}x de ${ivR(v.parcela)}`, custa: +v.parcela, tem: +v.sobra || 0, rotuloCusta: 'Parcela', rotuloTem: 'Sobra por mês', n: v.n };

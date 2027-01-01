@@ -82,6 +82,7 @@ function renderTela(opts) {
   window.scrollTo(window.scrollX, same ? y : 0); S.lastKey = key;
   drawAll(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
+  if (scr === 'app' && typeof noiSync === 'function') noiSync(); // o tanque do dia (tanque.js)
   if (scr === 'app' && typeof chegaSync === 'function') chegaSync(); // aviso no alto do App, pouco depois de entrar
   if (typeof trilhaSync === 'function') trilhaSync(); premSync(); cotAtualizar(); acessoAplicar(); /* acessibilidade: vale no App e no computador */
   if (typeof sxConvites === 'function') sxConvites(); // Investidor no computador: os convites da Assessoria

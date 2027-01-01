@@ -4,6 +4,7 @@
    guardou = uma nota rasgada onde o mês cortou; fluxo = um rio que se divide; onde mais gastou = bolhas; maior gasto = um cupom; mês dia a dia = bolinhas do tamanho do gasto;
    sonho = o objeto que ganha cor; investir = o vazio do molde é o botão; meta = um alvo; proventos = pilhas de moedas; patrimônio = morros; cartões = os cartões saindo do bolso;
    sem parar = o relógio dos 12 meses; marco = o próprio número que se enche.
+   para gastar hoje = um tanque em que ele boia.
    Tamanhos: p (metade), m (largura toda) e g (alto). Entram em basSecsInicio por basWidgetsNovos(secs); nomes, grupos e tamanhos ficam em BAS_SECS e BAS_WG (app.js). */
 'use strict';
 
@@ -135,6 +136,9 @@ function basWidgetsNovos(secs) {
   const uso = orc > 0 ? sai / orc : 0;
   secs.limiteuso = orc > 0 ? wd('limiteuso', `lu${passou ? ' ruim' : uso > .85 ? ' meio' : ''}`, basIr('limite'), `${wdTopo(passou ? 'Passou do limite' : 'Ainda cabem', wdVal(Math.abs(cabe)), P('limiteuso') ? '' : `${brl0(sai)} de ${brl0(orc)}`)}<span class="wd-bat" aria-hidden="true">${Array.from({ length: 10 }, (_, k) => `<i class="${passou || uso * 10 > k + .02 ? 'on' : ''}" style="--k:${k}"></i>`).join('')}</span>${P('limiteuso') ? `<span class="wd-pe"><span>${passou ? 'Limite' : `${Math.round(uso * 100)}% usado`}</span><span>${brl0(orc)}</span></span>` : ''}`)
     : convite('limiteuso', basIr('limite'), 'Limite do mês', 'Definir', 'Quanto gastar no máximo');
+
+  const hc = typeof noiHoje === 'function' ? noiHoje() : null; // o tanque do dia (tanque.js)
+  secs.hoje = hc ? wd('hoje', 'no', gastos, noiWd(P('hoje'), hc)) : convite('hoje', basIr('limite'), 'Para gastar hoje', 'Definir o limite', 'E eu divido o mês em dias');
 
   const gu = en > 0 ? (en - sai) / en : null, gp = Math.round((gu || 0) * 100);
   secs.poupanca = wd('poupanca', 'gu', gastos, `${wdNota(gu)}${wdTopo(`Guardou ${quando}`, wdVal(Math.max(0, en - sai)), P('poupanca') ? '' : gu == null ? 'Sem entradas no mês' : gu < 0 ? 'Saiu mais do que entrou' : oculto() ? `Ficaram ${gp}% do que entrou` : `De cada R$\u00a0100, ficaram ${gp}`)}`);

@@ -597,6 +597,16 @@ ok(E.interfaceDe('gratis', 'completo') === 'basico' && E.interfaceDe('organizaca
   ok(Math.abs(ps.ano.saldoFim - (900 + 2 * 4000)) < 0.01, 'previsaoMes: fim do ano soma a sobra prevista dos meses seguintes');
   const gd = E.livreHoje({ C: CN, hoje });
   ok(gd.base === 'orcamento' && Math.abs(gd.restante - 1000) < 0.01 && gd.diasRestantes === 22 && Math.abs(gd.porDia - 45.45) < 0.01, 'livreHoje: o que resta do orçamento dividido pelos dias que faltam');
+  const po = (v, r, d) => E.possoGastar(v, { restante: r, diasRestantes: d });
+  ok(po(200, 1068, 14).nivel === 'folga' && po(200, 1068, 14).custa === 3 && po(200, 1006, 14).fica === 62, 'possoGastar: o jantar custa 3 dos 14 dias e ficam 62 por dia a partir de amanhã');
+  ok(po(40, 1000, 10).nivel === 'hoje' && po(500, 1000, 10).nivel === 'cabe' && po(900, 1000, 10).nivel === 'aperta' && po(1000, 1000, 10).fica === 0 && po(30, 100, 1).fica === 70, 'possoGastar: cabe hoje, cabe no mês e aperta');
+  ok(po(1200, 1000, 10).nivel === 'nao' && po(1200, 1000, 10).passa === 200 && po(50, -80, 10).nivel === 'nao' && po(50, -80, 10).passa === 50 && po(0, 10, 5) === null, 'possoGastar: o que passa do mês, também com o mês já estourado');
+  { const C = (d) => ({ orcamento: Array(12).fill(3100), despesas: Array(12).fill(d), receita: [], metaAporteMes: [] }), H = (d, dia, L, K) => E.hojeCabe(C(d), { ano: 2027, mes: 0, dia }, `2027-01-${String(dia).padStart(2, '0')}`, L, K);
+    const a = H(0, 1), b = H(40, 1, [{ id: 'x', data: '2027-01-01', valor: 40, desc: 'Bar' }]), c = H(40, 2), d = H(40, 2, [], [{ id: 'k', data: '2027-01-02', valor: 110, loja: 'Loja' }]);
+    ok(a.dia === 100 && a.resta === 100 && a.k === 1 && a.amanha === 103.33, 'hojeCabe: o limite em partes iguais, e economizar hoje aumenta amanhã');
+    ok(b.dia === 100 && b.resta === 60 && b.k === 0.6 && b.amanha === 102 && c.dia === 102 && c.k === 1 && c.dia > c.normal, 'hojeCabe: o gasto baixa o dia de hoje, e o dia seguinte começa cheio com a parte nova');
+    ok(d.resta === -8 && d.k === 0 && d.itens[0].nome === 'Loja' && !d.passouMes, 'hojeCabe: compra ainda não confirmada já conta, e passar do dia não é passar do mês');
+    ok(H(3200, 31).passouMes && H(3200, 31).amanha === null && H(60, 1, [{ id: 'f', data: '2027-01-01', valor: 60, itemId: 'i' }]).gasto === 0 && E.hojeCabe({ orcamento: [], despesas: [0], receita: [0], metaAporteMes: [] }, { ano: 2027, mes: 0, dia: 1 }, '2027-01-01') === null, 'hojeCabe: mês estourado, conta fixa fora do dia e sem limite, nada'); }
   const gd2 = E.livreHoje({ C: Object.assign({}, CN, { despesas: CN.despesas.map(() => 5000) }), hoje });
   ok(gd2.porDia === 0 && gd2.restante < 0, 'livreHoje: orçamento estourado dá zero por dia');
   { const z12 = () => Array(12).fill(0); const CV = { receita: [3000, 9000, 0, 6000, 1000, 0, 0, 0, 0, 0, 0, 0], despesas: z12(), orcamento: z12(), metaAporteMes: z12() };
@@ -639,6 +649,7 @@ const NV = (() => { const pl = { v: 2, year: 2026, settings: { orcPadrao: 4000, 
   ok(np && np.id === 'prev:2026-10:negativo' && Math.abs(np.vars.valor - 2100) < 0.01, 'notificações: no ritmo de hoje o mês fecha no vermelho'); }
 { const ri = E.iaResponder(E.iaIntencao('Quanto posso gastar hoje?'), { C: NV.C, mes: 9, dia: 10, ano: 2026, recursos: {} });
   ok(ri.chave === 'ia_livre_hoje' && Math.abs(ri.vars.porDia - 45.45) < 0.01 && ri.vars.dias === 22, 'assistente: posso_gastar responde com o livre de hoje'); }
+  { const h = { ano: 2026, mes: 9, dia: 10 }, x = (v) => { const H = E.hojeCabe(NV.C, h, '2026-10-10', [{ id: 'a', data: '2026-10-10', valor: v, desc: 'Bar' }]); return [H, E.iaResponder('posso_gastar', Object.assign({ C: NV.C, recursos: {}, cabeHoje: H }, h))]; }, [a, r] = x(1), [b, q] = x(5000); ok(a && r.vars.porDia === a.resta && q.chave === 'ia_livre_passou' && q.vars.valor === -b.resta, 'assistente: o valor de hoje é o mesmo do tanque'); }
 { const lc = E.livreHoje({ C: NV.C, hoje: NV.hoje, contas: E.contasMes({ ano: 2026, mes: 9, despesas: NV.pl.despesas }) });
   ok(lc.contasAPagar === 2000 && Math.abs(lc.restante - 1000) < 0.01, 'livreHoje: contas não pagas já reservadas no restante');
   const sp = [0, 4, 8].map((mm, i) => ({ id: 's' + i, data: `2026-0${mm + 1}-03`, desc: 'Seguro', valor: 100 }));

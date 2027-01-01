@@ -1,0 +1,52 @@
+/* Os desenhos que saem da Ilha Dinâmica (ilha.js), o Cifrão ouvindo e o tanque do dia (tanque.js). O preto é o da ilha, igual nos três temas; a cor é a do tema (--bas-tom-1 e --bas-tom-2). */
+.ilp { --ma: #fff; --mb: #b9c3f5; position: relative; display: block; height: var(--alt); color: #fff; text-align: left; }
+.ilp small, .ilp b { display: block; font-weight: inherit; } .ilp-tx { position: absolute; display: grid; gap: 2px; min-width: 0; }
+.chega:not(.ilha) .ilp { border-top: 24px solid #000; background: #000; clip-path: inset(0 round 34px); } .chega:not(.ilha) .chega-c:has(.ilp) { border-radius: 34px; box-shadow: 0 18px 40px -12px rgba(0, 0, 0, .55); }
+/* chegam em ondas, depois que a ilha abriu */
+.ilp > * { opacity: 0; } .ilp.vai > * { animation: ilp-vem .5s cubic-bezier(.2, 1.1, .3, 1) .2s both; } .ilp.vai > :nth-child(3) { animation-delay: .3s; } .ilp.vai > :nth-child(4) { animation-delay: .42s; }
+@keyframes ilp-vem { from { opacity: 0; transform: translateY(14px) scale(.96); } to { opacity: 1; transform: none; } }
+
+/* o sonho */
+.ilh-anel { position: fixed; inset: 0; z-index: 909; pointer-events: none; } .ilh-anel svg { width: 100%; height: 100%; overflow: visible; }
+.ilh-anel .t { stroke: rgba(255, 255, 255, .2); stroke-width: 3; } .ilh-anel .l, .ilh-anel .f { stroke: color-mix(in srgb, var(--bas-tom-1, #3b6cff) 22%, #fff); stroke-width: 3.2; } .ilh-anel .h { stroke: var(--bas-tom-1, #6f9bff); stroke-width: 9; filter: blur(5px); }
+.ilp-so .ilp-ceu { position: absolute; inset: -50px -8px -16px; background: linear-gradient(180deg, transparent 22%, color-mix(in srgb, var(--bas-tom-2, #1428f5) 55%, #000) 62%, var(--bas-tom-1, #4f7bff)); } .ilp-so.vai .ilp-ceu { animation: ilp-luz .5s ease-out .1s both; }
+@keyframes ilp-luz { from { opacity: 0; } to { opacity: 1; } }
+.ilp-so img { position: absolute; right: 14px; top: -42px; width: 168px; height: 168px; object-fit: contain; }
+.ilp-so.voa.vai img { animation: ilp-voa 1.5s cubic-bezier(.16, .8, .24, 1) .15s both; } .ilp-so.nasce.vai img { animation: ilp-nasce .9s cubic-bezier(.2, 1.25, .35, 1) .2s both; }
+@keyframes ilp-voa { from { opacity: 0; transform: translate(-330px, 52px) rotate(-9deg); } 18% { opacity: 1; } to { opacity: 1; transform: none; } } @keyframes ilp-nasce { from { opacity: 0; transform: translateY(96px) scale(.8); } 35% { opacity: 1; } to { opacity: 1; transform: none; } }
+.ilp-so .ilp-tx { left: 24px; bottom: 20px; right: 186px; } .ilp-so.vai .ilp-tx { animation-delay: .6s; } .ilp-so small { font-size: 14px; line-height: 1.25; color: rgba(255, 255, 255, .84); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; } .ilp-so .ilp-g { font-size: 33px; font-weight: 720; letter-spacing: -.03em; line-height: 1.1; }
+
+/* Posso? */
+.ilp-po .ilp-cif { position: absolute; left: 18px; top: -14px; width: 62px; height: 62px; } .ilp-po .cifrao { display: block; width: 100%; height: 100%; --cif-body: #fff; --cif-eyes: #06122a; }
+.ilp-po .ilp-tx { left: 92px; right: 18px; top: 4px; } .ilp-po .ilp-tx b { font-size: 20px; font-weight: 720; letter-spacing: -.02em; line-height: 1.15; } .ilp-po small { font-size: 14px; line-height: 1.3; color: #a9b4d6; }
+.ilp-dias { position: absolute; left: 24px; right: 24px; top: 66px; height: 18px; display: flex; align-items: center; justify-content: space-between; } .ilp-po.vai .ilp-dias { animation: ilp-luz .3s ease-out .3s both; }
+.ilp-dias.duas { display: grid; grid-template-columns: repeat(var(--n), 1fr); justify-items: center; align-content: center; gap: 5px 0; top: 60px; height: 34px; } .ilp-dias.duas i { width: min(15px, 86%); }
+.ilp-dias i { position: relative; flex: none; width: min(18px, calc(74% / var(--n))); aspect-ratio: 1; border-radius: 50%; background: #14172a; box-shadow: inset 0 1.5px 2px #000, inset 0 -1px 0 rgba(255, 255, 255, .1); }
+.ilp-dias i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle at 36% 28%, var(--ma) 0 20%, var(--mb) 84%, color-mix(in srgb, var(--mb) 78%, #000)); }
+.ilp-po.vai .ilp-dias i::after { animation: ilp-conta .45s cubic-bezier(.3, 1.5, .5, 1) calc(.35s + var(--k, var(--i)) * 18ms) backwards, ilp-onda .5s ease-in-out calc(2.1s + var(--k) * 32ms); } .ilp-po.vai .ilp-dias i.vai::after { animation: ilp-cai .62s cubic-bezier(.45, 0, .9, .6) calc(1.35s + min(var(--i) * 110ms, 1.1s)) both; }
+@keyframes ilp-conta { from { transform: scale(0); } } @keyframes ilp-onda { 50% { transform: translateY(-4px); } } @keyframes ilp-cai { 0% { transform: none; opacity: 1; } 22% { transform: translateY(-7px); opacity: 1; } 100% { transform: translateY(58px) scale(.8); opacity: 0; } }
+.ilp-pe { position: absolute; left: 24px; right: 24px; bottom: 16px; } .ilp-pe b { display: inline; font-weight: 650; color: #fff; } .ilp-po.vai .ilp-pe { animation-delay: 1.9s; } .ilp-po.nao.vai .ilp-pe { animation-delay: 1.5s; }
+.ilp-po.nao { --ma: #ffd9d9; --mb: #ff8f8f; }
+
+/* ele ouvindo: a mesma composição do Início (o azul da pessoa, a frase à esquerda e o Cifrão grande saindo de baixo), com a corda de luz tocada pela voz */
+.ilp-ou .ilp-ceu { position: absolute; inset: -50px -8px -16px; background: linear-gradient(180deg, transparent 20%, color-mix(in srgb, var(--bas-tom-2, #1428f5) 50%, #000) 52%, var(--bas-tom-2, #1428f5) 82%, var(--bas-tom-1, #4f7bff)); } .ilp-ou.vai .ilp-ceu { animation: ilp-luz .5s ease-out .1s both; }
+.ilp-ou canvas { position: absolute; left: -8px; right: -8px; bottom: -12px; width: calc(100% + 16px); height: 74px; } .ilp-ou.vai canvas { animation: ilp-luz .5s ease-out .3s both; }
+.ilp-ou .ilp-cif { position: absolute; right: 6px; bottom: -52px; width: 158px; height: 158px; } .ilp-ou .cifrao { display: block; width: 100%; height: 100%; --cif-body: #fff; --cif-eyes: #06122a; }
+.ilp-ou.vai .ilp-cif { animation: ilp-sobe .62s cubic-bezier(.2, 1.3, .36, 1) .14s both; } @keyframes ilp-sobe { from { opacity: 0; transform: translateY(110px) scale(.8); } 30% { opacity: 1; } to { opacity: 1; transform: none; } }
+.ilp-ou .ilp-tx { left: 24px; right: 150px; top: -14px; height: 84px; align-content: end; overflow: hidden; } .ilp-ou .ilp-tx b { font-size: 23px; font-weight: 720; letter-spacing: -.022em; line-height: 28px; } .ilp-ou .ilp-tx b span { display: inline-block; animation: ilp-pal .34s cubic-bezier(.2, 1.2, .3, 1) both; }
+@keyframes ilp-pal { from { opacity: 0; transform: translateY(8px) scale(.94); } }
+
+/* o tanque do dia: quanto ainda cabe hoje, com o Cifrão boiando. A água (tanque.js, NOI_FS) passa por cima dele; sem WebGL, um degradê parado */
+.noi-t { position: relative; display: block; overflow: hidden; isolation: isolate; color: #fff; }
+.noi-t canvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; } .noi-t .noi-c { position: absolute; left: var(--nx, 50%); top: 0; width: var(--nc, 84px); height: var(--nc, 84px); will-change: transform; } .noi-t .cifrao { display: block; width: 100%; height: 100%; --cif-body: #fff; --cif-eyes: #06122a; }
+.ilp-no .noi-t { position: absolute; inset: -46px -8px -16px; --nx: 24px; --nc: 78px; } .chega:not(.ilha) .ilp-no .noi-t { inset: -24px 0 0; } .noi .noi-t::before { content: ""; position: absolute; inset: 0 0 45%; background: radial-gradient(circle, #fff 0 .9px, transparent 1.4px) 22px 34px / 131px 97px, radial-gradient(circle, #fff 0 .7px, transparent 1.2px) 84px 70px / 89px 121px, radial-gradient(circle, #fff 0 .6px, transparent 1.1px) 50px 12px / 61px 73px; opacity: .42; -webkit-mask: linear-gradient(#000, transparent); mask: linear-gradient(#000, transparent); }
+.ilp-no .ilp-tx { z-index: 2; left: 130px; right: 20px; bottom: 16px; } .ilp-no .ilp-tx { text-shadow: 0 1px 10px rgba(2, 6, 50, .6); } .ilp-no small { font-size: 14px; font-weight: 560; line-height: 1.3; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .ilp-no b { font-size: 36px; font-weight: 740; letter-spacing: -.035em; line-height: 1.1; }
+
+.noi-t:not(.lig)::after { content: ""; position: absolute; inset: 0; top: calc(78% - var(--k, .3) * 60%); background: linear-gradient(180deg, color-mix(in srgb, var(--bas-tom-1, #4f7bff) 80%, #fff), var(--bas-tom-2, #1428f5) 60%); opacity: .88; } .noi-t:not(.lig) .noi-c { top: calc(78% - var(--k, .3) * 60% - var(--nc, 84px) * .7); }
+.vv-tanque .noi-t, .wd.no .noi-t { background: radial-gradient(circle, rgba(255, 255, 255, .5) 0 .8px, transparent 1.3px) 22px 24px / 131px 97px, radial-gradient(circle, rgba(255, 255, 255, .36) 0 .7px, transparent 1.2px) 84px 50px / 89px 121px, linear-gradient(180deg, #02040f, color-mix(in srgb, var(--bas-tom-2, #1428f5) 34%, #02040f)); }
+.vv-tanque { padding: 10px; } .vv-tanque .noi-t { --bas-tom-1: var(--s1); height: 250px; border-radius: 22px; --nc: 104px; --nx: calc(100% - 118px); } :root[data-custom] .wd.no .noi-t { --bas-tom-1: color-mix(in srgb, var(--u-fill, var(--accent)) 76%, #fff); --bas-tom-2: var(--u-fill, var(--accent)); }
+.noi-tx { position: absolute; z-index: 2; left: 20px; right: 20px; bottom: 20px; display: grid; justify-items: start; gap: 2px; text-align: left; text-shadow: 0 1px 14px rgba(2, 6, 50, .6); } .noi-tx > small { font-size: 15px; font-weight: 560; color: #fff; } .noi-tx > b { font-size: 48px; font-weight: 760; letter-spacing: -.045em; line-height: 1.04; font-variant-numeric: tabular-nums; }
+.wd.no { --wk: #fff; --w2: rgba(255, 255, 255, .84); position: relative; overflow: hidden; min-height: 178px; color: #fff; isolation: isolate; } .wd.no .noi-t { position: absolute; inset: 0; z-index: -1; border-radius: inherit; --nc: 84px; --nx: calc(100% - 112px); } .wd-p.no .noi-t { --nc: 66px; --nx: calc(100% - 78px); } .wd.no .wd-t { text-shadow: 0 1px 12px rgba(2, 6, 50, .5); }
+@media (prefers-reduced-motion: reduce) { .ilp-ou .ilp-tx b span { animation: none; } }
+
+@media (prefers-reduced-motion: reduce) { .ilp.vai > *, .ilp.vai img, .ilp-po.vai .ilp-dias i::after { animation: none !important; opacity: 1; } .ilp-po.vai .ilp-dias i.vai::after { opacity: 0; animation: none !important; } }

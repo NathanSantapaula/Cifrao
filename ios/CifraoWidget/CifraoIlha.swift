@@ -33,23 +33,45 @@ enum Compras {
         return fim.count == 3 ? Double(so(t[...])) : Double("\(so(t[..<i])).\(fim)")
     }
 
-    // quanto ainda cabe hoje: a parte do dia no que resta do mês, menos o que já saiu hoje (o que o app anotou e o que está na fila)
-    static func cabeHoje(_ agora: Date = Date()) -> Double? {
+    // o que resta do mês (sem o que já saiu hoje), quantos dias faltam contando hoje e quanto já saiu hoje: o que o app anotou e o que está na fila
+    private static func mes(_ agora: Date) -> (resta: Double, dias: Int, hoje: Double)? {
         guard let d = lerWidget(), d["ok"] as? Bool == true else { return nil }
         func num(_ k: String) -> Double { (d[k] as? NSNumber)?.doubleValue ?? 0 }
         let cal = Calendar.current, h = cal.dateComponents([.year, .month, .day], from: agora)
         guard num("limite") > 0, h.year == Int(num("ano")), h.month == Int(num("mes")) + 1, let dia = h.day else { return nil }
         let dias = (cal.range(of: .day, in: .month, for: agora)?.count ?? 30) - dia + 1
         var hoje = Int(num("dia")) == dia ? num("hoje") : 0
-        let base = num("restante") + hoje
-        var antes = 0.0
+        var resta = num("restante") + hoje
         for c in ler() {
             let v = (c["valor"] as? NSNumber)?.doubleValue ?? 0
             guard let em = (c["em"] as? NSNumber)?.doubleValue else { continue }
             let quando = Date(timeIntervalSince1970: em / 1000)
-            if cal.isDate(quando, inSameDayAs: agora) { hoje += v } else if cal.isDate(quando, equalTo: agora, toGranularity: .month) { antes += v }
+            if cal.isDate(quando, inSameDayAs: agora) { hoje += v } else if cal.isDate(quando, equalTo: agora, toGranularity: .month) { resta -= v }
         }
-        return ((base - antes) / Double(dias) - hoje).rounded(.down)
+        return (resta, dias, hoje)
+    }
+
+    // quanto ainda cabe hoje: a parte do dia no que resta do mês, menos o que já saiu hoje
+    static func cabeHoje(_ agora: Date = Date()) -> Double? { hoje(agora).map { $0.cabe.rounded(.down) } }
+
+    // o tanque do dia, a mesma conta de E.hojeCabe (engine.js, testada): a parte de hoje, o que ainda cabe dela e como fica amanhã
+    struct Hoje { let dia: Double; let cabe: Double; let gasto: Double; let amanha: Double?; var nivel: Double { dia > 0 ? min(1, max(0, cabe / dia)) : 0 } }
+    static func hoje(_ agora: Date = Date()) -> Hoje? {
+        guard let m = mes(agora) else { return nil }
+        let dia = max(0, m.resta) / Double(m.dias)
+        return Hoje(dia: dia, cabe: dia - m.hoje, gasto: m.hoje, amanha: m.dias > 1 ? max(0, m.resta - m.hoje) / Double(m.dias - 1) : nil)
+    }
+
+    // a mesma conta de E.possoGastar (engine.js, testada): o preço em dias e quanto fica por dia a partir de amanhã
+    struct Posso { let titulo: String; let sub: String; let pe: String; let dias: Int; let custa: Int; let nao: Bool }
+    static func posso(_ v: Double, _ agora: Date = Date()) -> Posso? {
+        guard v > 0, let m = mes(agora) else { return nil }
+        let r = m.resta - m.hoje, d = m.dias
+        if v > r { return Posso(titulo: "Passa do limite do mês.", sub: "São \(reais(v - max(0, r))) a mais do que resta", pe: "Os dias que faltam ficariam sem nada", dias: d, custa: d, nao: true) }
+        let x = v / (r / Double(d)), custa = min(d, max(1, Int(x.rounded()))), fica = reais((r - v) / Double(max(1, d - 1)))
+        let titulo = x <= 1 ? "Pode. Cabe no dia de hoje." : x <= Double(d) * 0.25 ? "Pode, com folga." : v <= r / 2 || d <= 3 ? "Pode. Cabe no mês." : "Pode, mas aperta."
+        return Posso(titulo: titulo, sub: x <= 1 ? "Não mexe nos outros dias" : "Custa \(custa) dos \(d) dias que faltam",
+                     pe: d == 1 ? "Ainda ficam \(fica) hoje" : "Ficam \(fica) por dia a partir de amanhã", dias: d, custa: x <= 1 ? 0 : custa, nao: false)
     }
 }
 
@@ -64,6 +86,7 @@ func reaisCentavos(_ v: Double) -> String {
 struct CompraAtividade: ActivityAttributes {
     struct ContentState: Codable, Hashable {
         var cabe: Double?
+        var nivel: Double? // a água do tanque, de 0 a 1 (sem limite do mês, não há tanque)
         var confirmada = false
     }
     let id: String
@@ -119,21 +142,22 @@ struct ConfirmarCompraIntent: LiveActivityIntent {
 @available(iOS 17.0, *)
 enum CompraNaIlha {
     static func nova(valor: Double, loja: String, cartao: String) async {
-        let id = UUID().uuidString, antes = Compras.cabeHoje()
+        let id = UUID().uuidString, antes = Compras.hoje()
         Compras.juntar(["id": id, "valor": valor, "loja": String(loja.prefix(60)), "cartao": String(cartao.prefix(60)), "em": Date().timeIntervalSince1970 * 1000])
+        WidgetCenter.shared.reloadTimelines(ofKind: "CifraoHoje") // o tanque da tela inicial baixa junto
         guard ActivityAuthorizationInfo().areActivitiesEnabled else { return } // a pessoa desligou: a compra espera no app, em A confirmar
         await encerrar() // uma por vez: a anterior continua na fila
         let a = CompraAtividade(id: id, valor: valor, loja: loja, oculto: ocultoAgora())
-        guard let viva = try? Activity.request(attributes: a, content: .init(state: .init(cabe: antes), staleDate: nil), pushType: nil) else { return }
+        guard let viva = try? Activity.request(attributes: a, content: .init(state: .init(cabe: antes?.cabe.rounded(.down), nivel: antes?.nivel), staleDate: nil), pushType: nil) else { return }
         try? await Task.sleep(for: .seconds(1)) // chega pequena; depois abre, e o número desce do que cabia para o que cabe agora
         let quanto = a.oculto ? "Compra" : reaisCentavos(valor)
         let aviso = AlertConfiguration(title: "\(quanto) em \(loja)", body: "Toque em Confirmar para anotar.", sound: .default)
-        await viva.update(.init(state: .init(cabe: Compras.cabeHoje()), staleDate: nil), alertConfiguration: aviso)
+        await viva.update(.init(state: .init(cabe: Compras.cabeHoje(), nivel: Compras.hoje()?.nivel), staleDate: nil), alertConfiguration: aviso)
     }
 
     static func confirmada(_ id: String) async {
         for viva in Activity<CompraAtividade>.activities where viva.attributes.id == id {
-            let pronta = ActivityContent(state: CompraAtividade.ContentState(cabe: viva.content.state.cabe, confirmada: true), staleDate: nil)
+            let pronta = ActivityContent(state: CompraAtividade.ContentState(cabe: viva.content.state.cabe, nivel: viva.content.state.nivel, confirmada: true), staleDate: nil)
             await viva.update(pronta)
             try? await Task.sleep(for: .seconds(2))
             await viva.end(pronta, dismissalPolicy: .immediate)
@@ -230,16 +254,16 @@ struct CompraNaIlhaWidget: Widget {
                 Confirmar(id: c.attributes.id, pronta: c.state.confirmada)
             }
             .padding(16)
-            .background(Marca.fundo)
-            .activityBackgroundTint(Marca.c2)
+            .background(Mar(nivel: c.state.nivel))
+            .activityBackgroundTint(Marca.c1)
             .activitySystemActionForegroundColor(.white)
             .widgetURL(URL(string: "cifrao://abrir/confirmar"))
         } dynamicIsland: { c in
             DynamicIsland {
-                DynamicIslandExpandedRegion(.leading) { Rosto(feliz: c.state.confirmada, lado: 52).padding(.leading, 4) }
+                DynamicIslandExpandedRegion(.leading) { Rosto(feliz: c.state.confirmada, lado: 52).padding(.leading, 18) }
                 DynamicIslandExpandedRegion(.trailing) {
                     Text(c.attributes.valorTexto).font(.system(size: 23, weight: .bold)).foregroundStyle(.white).lineLimit(1).minimumScaleFactor(0.6)
-                        .frame(maxHeight: .infinity).padding(.trailing, 4)
+                        .frame(maxHeight: .infinity).padding(.trailing, 20)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     HStack(spacing: 10) {
@@ -247,7 +271,8 @@ struct CompraNaIlhaWidget: Widget {
                         Spacer(minLength: 4)
                         Confirmar(id: c.attributes.id, pronta: c.state.confirmada)
                     }
-                    .padding(.horizontal, 4).padding(.top, 6)
+                    .padding(.horizontal, 20).padding(.top, 10).padding(.bottom, 16)
+                    .background(alignment: .bottom) { Mar(nivel: c.state.nivel, ceu: false).frame(height: 96).mask(LinearGradient(colors: [.clear, .black], startPoint: .top, endPoint: UnitPoint(x: 0.5, y: 0.3))) }
                 }
             } compactLeading: {
                 Rosto(feliz: c.state.confirmada, lado: 25)
@@ -260,8 +285,155 @@ struct CompraNaIlhaWidget: Widget {
             } minimal: {
                 Rosto(feliz: c.state.confirmada, lado: 24)
             }
+            .contentMargins([.leading, .trailing, .bottom], 0, for: .expanded)
             .keylineTint(Marca.c4)
             .widgetURL(URL(string: "cifrao://abrir/confirmar"))
         }
+    }
+}
+
+// MARK: - Posso? ("Posso gastar no Cifrão?" na Siri, no Atalhos ou no Botão de Ação): a resposta vem no cartão do próprio iPhone, sem abrir o app
+
+@available(iOS 16.0, *)
+struct PossoGastarIntent: AppIntent {
+    static var title: LocalizedStringResource = "Posso gastar?"
+    static var description = IntentDescription("Diz se a compra cabe no mês e quantos dias ela custa.")
+
+    @Parameter(title: "Valor", requestValueDialog: "Quanto você quer gastar?") var valor: Double
+
+    func perform() async throws -> some IntentResult & ProvidesDialog & ShowsSnippetView {
+        guard let p = Compras.posso(valor) else {
+            return .result(dialog: "Defina o limite do mês no Cifrão para eu responder.", view: PossoCartao(p: nil))
+        }
+        return .result(dialog: ocultoAgora() ? "\(p.titulo)" : "\(p.titulo) \(p.sub).", view: PossoCartao(p: p))
+    }
+}
+
+@available(iOS 16.0, *)
+private struct PossoCartao: View {
+    let p: Compras.Posso?
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 12) {
+                Image("CifIlha").resizable().scaledToFit().frame(width: 52, height: 52).accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(p?.titulo ?? "Falta o limite do mês.").font(.system(size: 20, weight: .bold)).foregroundColor(.white)
+                    Text(ocultoAgora() ? "Valores escondidos" : p?.sub ?? "Abra o Cifrão e escolha quanto quer gastar").font(.system(size: 14)).foregroundColor(Marca.suave)
+                }
+            }
+            if let p = p {
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 4), count: p.dias > 16 ? (p.dias + 1) / 2 : p.dias), spacing: 5) {
+                    ForEach(0..<p.dias, id: \.self) { i in
+                        let foi = i >= p.dias - p.custa
+                        Circle().fill(foi ? AnyShapeStyle(Color.white.opacity(0.12)) : AnyShapeStyle(LinearGradient(colors: [.white, Color(red: 0.73, green: 0.77, blue: 0.96)], startPoint: .topLeading, endPoint: .bottomTrailing))).frame(maxWidth: 17, maxHeight: 17).aspectRatio(1, contentMode: .fit)
+                    }
+                }
+                .accessibilityHidden(true)
+                Text(ocultoAgora() ? " " : p.pe).font(.system(size: 14, weight: .medium)).foregroundColor(.white)
+            }
+        }
+        .padding(18).frame(maxWidth: .infinity, alignment: .leading).background(Marca.fundo)
+    }
+}
+
+// MARK: - O tanque do dia: quanto ainda cabe hoje no limite do mês, com o Cifrão boiando. Na ilha, atrás da compra; na tela inicial, o widget CifraoHoje
+
+// a superfície da água; `nivel` e `fase` mudam juntos, e o sistema anima de um ao outro
+private struct Agua: Shape {
+    var nivel: Double
+    var fase: Double
+    var animatableData: AnimatablePair<Double, Double> {
+        get { .init(nivel, fase) }
+        set { nivel = newValue.first; fase = newValue.second }
+    }
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let y = r.maxY - r.height * nivel
+        p.move(to: CGPoint(x: r.minX, y: r.maxY))
+        for i in 0...48 {
+            let k = Double(i) / 48
+            p.addLine(to: CGPoint(x: r.minX + r.width * k, y: y + 4 * (sin(k * 8 + fase) * 0.65 + sin(k * 17 - fase * 1.4) * 0.35)))
+        }
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+        p.closeSubpath()
+        return p
+    }
+}
+
+// nivel nil = sem limite do mês: fica o fundo da marca. Com `boia`, ele flutua à direita; `teto` é até onde a água sobe (0 a 1)
+struct Mar: View {
+    let nivel: Double?
+    var boia = false
+    var ceu = true
+    var teto = 0.62
+    var body: some View {
+        if let v = nivel {
+            GeometryReader { g in
+                let n = 0.1 + v * (teto - 0.1), fase = v * 9, lado = min(74, g.size.height * 0.46)
+                ZStack(alignment: .topLeading) {
+                    if ceu { LinearGradient(colors: [Marca.c1, Marca.c2], startPoint: .top, endPoint: .bottom) }
+                    Agua(nivel: n + 0.05, fase: fase + 2).fill(Marca.c4.opacity(0.4))
+                    if boia {
+                        Image("CifIlha").resizable().scaledToFit().frame(width: lado, height: lado).rotationEffect(.degrees(sin(fase) * 7))
+                            .offset(x: g.size.width - lado - 14, y: g.size.height * (1 - n) - lado * 0.72).accessibilityHidden(true)
+                    }
+                    Agua(nivel: n, fase: fase).fill(LinearGradient(colors: [Color(red: 0.25, green: 0.41, blue: 1).opacity(0.74), Color(red: 0.08, green: 0.16, blue: 0.96).opacity(0.94), Color(red: 0.03, green: 0.07, blue: 0.5)], startPoint: UnitPoint(x: 0.5, y: 1 - n), endPoint: .bottom))
+                    Agua(nivel: n, fase: fase).stroke(Color.white.opacity(0.5), lineWidth: 1)
+                }
+            }
+        } else if ceu { Marca.fundo }
+    }
+}
+
+struct HojeEntrada: TimelineEntry {
+    let date: Date
+    let hoje: Compras.Hoje?
+    let oculto: Bool
+}
+
+struct HojeProvedor: TimelineProvider {
+    private func entrada(_ d: Date) -> HojeEntrada { HojeEntrada(date: d, hoje: Compras.hoje(d), oculto: ocultoAgora()) }
+    func placeholder(in context: Context) -> HojeEntrada { HojeEntrada(date: Date(), hoje: .init(dia: 120, cabe: 84, gasto: 36, amanha: 122), oculto: false) }
+    func getSnapshot(in context: Context, completion: @escaping (HojeEntrada) -> Void) { completion(context.isPreview ? placeholder(in: context) : entrada(Date())) }
+    // agora e as próximas três meias-noites: o tanque enche de novo sozinho, com a parte nova do dia, mesmo sem abrir o app
+    func getTimeline(in context: Context, completion: @escaping (Timeline<HojeEntrada>) -> Void) {
+        let agora = Date(), cal = Calendar.current, zero = cal.startOfDay(for: agora)
+        completion(Timeline(entries: [entrada(agora)] + (1...3).compactMap { cal.date(byAdding: .day, value: $0, to: zero) }.map { entrada($0) }, policy: .atEnd))
+    }
+}
+
+struct HojeVista: View {
+    @Environment(\.widgetFamily) private var familia
+    let e: HojeEntrada
+    private var titulo: String { guard let h = e.hoje else { return "Para gastar hoje" }; return h.cabe < 0 ? "Passou do dia" : "Para gastar hoje" }
+    private var valor: String { guard let h = e.hoje else { return "Abra o Cifrão" }; return e.oculto ? "R$ ••••" : reais(abs(h.cabe).rounded(.down)) }
+    private var pe: String {
+        guard let h = e.hoje else { return "Defina o limite do mês para ver o seu dia" }
+        guard let a = h.amanha else { return "É o último dia do mês" }
+        return e.oculto ? "Dentro do limite do mês" : "Parando aqui, amanhã são \(reais(a.rounded(.down)))"
+    }
+    var body: some View {
+        let texto = VStack(alignment: .leading, spacing: 1) {
+            Text(titulo).font(.system(size: 13, weight: .semibold)).foregroundColor(.white.opacity(0.88)).lineLimit(1).minimumScaleFactor(0.8)
+            Text(valor).font(.system(size: familia == .systemSmall ? 28 : 34, weight: .bold)).foregroundColor(.white).lineLimit(1).minimumScaleFactor(0.5)
+            if familia != .systemSmall || e.hoje == nil { Text(pe).font(.system(size: 13, weight: .medium)).foregroundColor(.white.opacity(0.88)).lineLimit(2) }
+            Spacer(minLength: 0)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .widgetURL(URL(string: "cifrao://abrir/inicio"))
+        if #available(iOS 17.0, *) {
+            texto.containerBackground(for: .widget) { Mar(nivel: e.hoje?.nivel, boia: true, teto: 0.5) }
+        } else {
+            texto.padding(16).background(Mar(nivel: e.hoje?.nivel, boia: true, teto: 0.5))
+        }
+    }
+}
+
+struct CifraoHoje: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "CifraoHoje", provider: HojeProvedor()) { HojeVista(e: $0) }
+            .configurationDisplayName("Tanque do dia")
+            .description("O limite do mês, um dia de cada vez: a água baixa a cada gasto e enche de novo à meia-noite.")
+            .supportedFamilies([.systemSmall, .systemMedium])
     }
 }

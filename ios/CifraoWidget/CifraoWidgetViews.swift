@@ -64,7 +64,7 @@ func montar(_ d: [String: Any]?, oculto: Bool, agora: Date = Date()) -> Dados {
     r.pct = limite > 0 ? min(1, max(0, gasto / limite)) : 0
     r.valor = oculto ? "R$ ••••" : reais(restante > 0 ? (restante / Double(dias)).rounded(.down) : 0)
     r.sub = dias == 1 ? "último dia de \(nome)" : "por dia · faltam \(dias) dias"
-    r.curto = r.alerta ? "Limite de \(nome) passou" : "\(r.valor) para hoje"
+    r.curto = r.alerta ? "Limite de \(nome) passou" : "\(oculto ? "R$ ••••" : reais(max(0, (Compras.hoje(agora)?.cabe ?? restante / Double(dias)).rounded(.down)))) para hoje"
     if r.alerta {
         r.detalhe = oculto ? "O limite de \(nome) já foi" : "Passou \(reais(-restante)) do limite"
     } else {

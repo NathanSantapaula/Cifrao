@@ -363,7 +363,7 @@ function basPeriodoCorpo(semFam) {
 
 /* ---- blocos que o cliente organiza (ordem e quais aparecem), salvos no perfil ---- */
 const BAS_SECS = {
-  inicio: [['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Convide um amigo', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['ceu', 'Seu céu', 0], ['medalhas', 'Suas medalhas', 0], ['marco', 'Próximo marco', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Quanto por dia', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
+  inicio: [['familia', 'Família'], ['sonho', 'Meu sonho'], ['disp', 'Dá para investir'], ['calendario', 'Mês dia a dia'], ['resumo', 'Resumo do mês'], ['indique', 'Convide um amigo', 0], ['gastomes', 'Gasto este mês', 0], ['entrou', 'Entrou este mês', 0], ['cartao', 'Cartão', 0], ['proximas', 'Próximas contas', 0], ['fluxo', 'Fluxo do mês', 0], ['poupanca', 'Guardou este mês', 0], ['limiteuso', 'Limite usado', 0], ['categorias', 'Onde mais gastou', 0], ['seqinv', 'Investindo sem parar', 0], ['ceu', 'Seu céu', 0], ['medalhas', 'Suas medalhas', 0], ['marco', 'Próximo marco', 0], ['saude', 'Saúde financeira', 0], ['historico', 'Patrimônio ano a ano', 0], ['aviso', 'O que o assistente notou', 0], ['maior', 'Maior gasto', 0], ['globo', 'Seu universo', 0], ['contas', 'Contas do mês', 0], ['limite', 'Quanto por dia', 0], ['hoje', 'Para gastar hoje', 0], ['meta', 'Meta de investimento', 0], ['cartoes', 'Seus cartões', 0], ['proventos', 'Proventos', 0]],
   gastos: [['onde', 'Para onde foi o dinheiro'], ['ultimos', 'Últimos gastos']],
   investir: [['patr', 'Evolução do patrimônio'], ['meta', 'Meta e disponível'], ['comp', 'Como está dividido'], ['rec', 'Recomendação do consultor'], ['feitos', 'Investido no período']],
 };
@@ -378,7 +378,7 @@ const basOculto = (aba, id) => { if (basIndFixo(id)) return false; if (((S.profi
 const BAS_GRUPOS = [['mes', 'Dinheiro do mês'], ['sonhos', 'Sonhos'], ['inv', 'Investimentos'], ['cart', 'Cartões'], ['cifrao', 'Do Cifrão'], ['mais', 'Para acompanhar'], ['ganhos', 'Você ganha usando']];
 const BAS_WG = { gastomes: ['mes', 'pmg'], entrou: ['mes', 'pm'], proximas: ['mes', 'mp'], resumo: ['mes', 'm'], calendario: ['mes', 'm'], limite: ['mes', 'm'], contas: ['mes', 'm'], maior: ['mes', 'm'],
   sonho: ['sonhos', 'mp'], disp: ['inv', 'mp'], meta: ['inv', 'm'], historico: ['inv', 'm'], proventos: ['inv', 'm'], cartao: ['cart', 'pm'], cartoes: ['cart', 'm'], indique: ['cifrao', 'mg'],
-  saude: ['mais', 'm'], familia: ['mais', 'mp'], aviso: ['mais', 'm'], globo: ['mais', 'm'], seqinv: ['inv', 'pm'], ceu: ['ganhos', 'mp'], medalhas: ['ganhos', 'mp'], marco: ['ganhos', 'mp'], poupanca: ['mes', 'pm'], limiteuso: ['mes', 'pm'], fluxo: ['mes', 'mp'], categorias: ['mes', 'mp'] };
+  saude: ['mais', 'm'], familia: ['mais', 'mp'], aviso: ['mais', 'm'], globo: ['mais', 'm'], seqinv: ['inv', 'pm'], ceu: ['ganhos', 'mp'], medalhas: ['ganhos', 'mp'], marco: ['ganhos', 'mp'], poupanca: ['mes', 'pm'], limiteuso: ['mes', 'pm'], fluxo: ['mes', 'mp'], categorias: ['mes', 'mp'], hoje: ['mes', 'mp'] };
 const BAS_TAM_N = { p: 'Pequeno', m: 'Médio', g: 'Grande' };
 const basTamDe = (aba, id) => { if (aba !== 'inicio') return 'm'; const t = (BAS_WG[id] || [, 'm'])[1]; const v = (S.galTam && S.galTam[id]) || ((S.profile.basTam || {})[aba] || {})[id]; return v && t.includes(v) ? v : t[0]; };
 function basOrdenar(aba, html) {
@@ -2313,7 +2313,7 @@ function basGastoFeito({ valor, nome, inst, area, data, quem, nota, msg, tipo, l
   let pushed = false; let fechado = false;
   const onPop = () => fecha(true);
   const onKey = (e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); fecha(); } };
-  function fecha(doPop) { if (fechado) return; fechado = true; clearInterval(tOnda); removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true); if (window.basRenderPend) window.basRenderPend(); // a tela de baixo fica pronta antes de aparecer
+  function fecha(doPop) { if (fechado) return; fechado = true; if (tipo === 'inv') { const a = S.sonhoAntes; S.sonhoAntes = null; setTimeout(ilhaSonho, 420, a); } /* o sonho acende a ilha (ilha.js) */ clearInterval(tOnda); removeEventListener('popstate', onPop); removeEventListener('keydown', onKey, true); if (window.basRenderPend) window.basRenderPend(); // a tela de baixo fica pronta antes de aparecer
     if (pushed && !doPop && history.state && history.state.basFe) history.back();
     el.classList.add('sai'); setTimeout(() => el.remove(), menos ? 0 : 320); }
   el.querySelector('.bas-fe-bt').addEventListener('click', () => { basSom('toque'); fecha(); });
@@ -3905,7 +3905,7 @@ function basSalvar(f) {
     }
     case 'aporte': {
       if (!temRecurso('aporte_simples')) return false;
-      const v = val('valor'); if (!(v > 0)) return basErro(f, 'Informe o valor, como 500,00.'); const sinal = d.op === '-1' ? -1 : 1;
+      const v = val('valor'); if (!(v > 0)) return basErro(f, 'Informe o valor, como 500,00.'); const sinal = d.op === '-1' ? -1 : 1; S.sonhoAntes = (objFoco() || {}).progresso;
       let a = t.id ? p.ativos.find((x) => x.id === t.id) : null;
       const ondeG = (a0, mm0) => { if (d.inst && instDe(d.inst)) a0.apInst = Object.assign({}, a0.apInst, { [mm0]: d.inst }); else if (a0.apInst) delete a0.apInst[mm0]; };
       const posG = (a0, mm0, dl) => { if (S.year === NOW_Y && mm0 === NOW_M && typeof cartAnotarMov === 'function') cartAnotarMov(a0, dl); }; /* movimento deste mês num ativo do banco: a posição muda na hora (mês passado o banco já contou no saldo) */
