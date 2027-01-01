@@ -5,6 +5,8 @@ html:root body button.sgr-b { position: relative; display: block; width: 100%; h
 html:root body button.sgr-b.sgr-on { transform: scale(.95); } html:root body button.sgr-b.sgr-ok { pointer-events: none; }
 html:root body button.sgr-b:disabled { opacity: .4; cursor: not-allowed; }
 html:root body button.sgr-b:focus-visible { outline: 2.5px solid var(--ink); outline-offset: 3px; }
+/* a luz em WebGL cobre o desenho em CSS, que fica de reserva */
+.sgr-c { position: absolute; left: -46px; top: -46px; width: calc(100% + 92px); height: calc(100% + 92px); pointer-events: none; opacity: 0; } .sgr-gl .sgr-c { opacity: 1; } .sgr-gl :is(.sgr-v, .sgr-p) { visibility: hidden; }
 .sgr-v { position: absolute; inset: 0; overflow: hidden; border-radius: inherit; background: var(--sg-f); isolation: isolate; transform: translateZ(0); }
 .sgr-v::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--sg-fio); }
 .sgr-v i { position: absolute; display: block; }
@@ -20,17 +22,21 @@ html:root body button.sgr-b:focus-visible { outline: 2.5px solid var(--ink); out
 @keyframes sgr-fa { 0% { opacity: 0; transform: none; } 30% { opacity: .9; } 100% { opacity: 0; transform: translate(var(--x), var(--y)); } }
 .sgr-t { position: absolute; inset: 0; display: grid; place-items: center; }
 .sgr-t b { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 9px; font-weight: inherit; white-space: nowrap; transition: opacity .24s, filter .24s, color .3s; }
-.sgr-t b svg { width: 16px; height: 16px; } .sgr-t b:nth-child(n + 2) { opacity: 0; filter: blur(5px); }
-:is(.sgr-on, .sgr-ok) .sgr-t b:first-child { opacity: 0; filter: blur(5px); } .sgr-on .sgr-t b:nth-child(2) { opacity: 1; filter: none; } .sgr-esc .sgr-t b:nth-child(2) { color: var(--sg-tx2); }
+.sgr-t b svg { width: 19px; height: 19px; } .sgr-t path { stroke-dashoffset: 22; } .sgr-ok .sgr-t path { stroke-dashoffset: 0; transition: stroke-dashoffset .34s cubic-bezier(.5, 0, .2, 1) .16s; } .sgr-t b:nth-child(n + 2), .sgr-t2 b { opacity: 0; filter: blur(5px); } .sgr-t2 { color: var(--sg-tx2); }
+:is(.sgr-on, .sgr-ok) .sgr-t:not(.sgr-t2) b:first-child { opacity: 0; filter: blur(5px); } .sgr-on :is(.sgr-t b:nth-child(2), .sgr-t2 b) { opacity: 1; filter: none; }
 .sgr-ok .sgr-t b:nth-child(3) { opacity: 1; filter: none; color: var(--sg-tx3); }
 
 html:root body dialog#sgr#sgr { position: fixed; inset: 0; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0 10px max(10px, env(safe-area-inset-bottom, 0px)); border: 0; border-radius: 0; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: rgba(2, 3, 10, 0) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; box-shadow: none !important; animation: none; overscroll-behavior: contain; transition: background .3s; }
 html:root body dialog#sgr#sgr::backdrop { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 html:root body dialog#sgr#sgr.on { background: rgba(2, 3, 10, .58) !important; }
-.sgr-f { position: relative; box-sizing: border-box; width: 100%; max-width: 430px; padding: 52px 20px 14px; border-radius: 42px; text-align: center; color: #fff; outline: 0; touch-action: none; -webkit-user-select: none; user-select: none; background: radial-gradient(92% 64% at 50% 0, rgba(190, 38, 68, .74), rgba(120, 26, 48, .34) 46%, transparent), #151415; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 30px 70px -20px rgba(0, 0, 0, .7); transform: translateY(calc(100% + 30px)); transition: transform .3s cubic-bezier(.5, 0, .8, .5); }
+.sgr-f { position: relative; box-sizing: border-box; width: 100%; max-width: 430px; padding: 52px 20px 14px; border-radius: 42px; text-align: center; color: #fff; outline: 0; touch-action: none; overflow: hidden; -webkit-user-select: none; user-select: none; background: radial-gradient(92% 64% at 50% 0, rgba(190, 38, 68, .74), rgba(120, 26, 48, .34) 46%, transparent), #151415; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), 0 30px 70px -20px rgba(0, 0, 0, .7); transform: translateY(calc(100% + 30px)); transition: transform .3s cubic-bezier(.5, 0, .8, .5); }
 .sgr.on .sgr-f { transform: none; transition: transform .5s cubic-bezier(.22, 1.12, .36, 1); }
 :root[data-theme="light"] .sgr-f { color: #17171A; background: radial-gradient(92% 64% at 50% 0, rgba(255, 74, 92, .42), rgba(255, 120, 132, .16) 50%, transparent), #fff; box-shadow: 0 30px 70px -20px rgba(40, 0, 10, .4); }
-.sgr-alca { position: absolute; left: 50%; top: 10px; width: 52px; height: 4px; margin-left: -26px; border-radius: 9px; background: currentColor; opacity: .16; }
+/* a folha responde: a luz do alto esquenta enquanto enche e a caixinha cede sob o dedo */
+.sgr-f > * { position: relative; } .sgr-au { position: absolute !important; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; background: radial-gradient(80% 46% at 50% 100%, rgba(255, 92, 112, .2), transparent), radial-gradient(110% 74% at 50% 0, rgba(255, 52, 84, .5), rgba(190, 30, 60, .2) 55%, transparent); }
+:root[data-theme="light"] .sgr-au { background: radial-gradient(80% 46% at 50% 100%, rgba(255, 70, 90, .12), transparent), radial-gradient(110% 76% at 50% 0, rgba(255, 64, 92, .46), rgba(255, 120, 138, .2) 55%, rgba(255, 150, 165, 0)); }
+.sgr-ic svg { overflow: visible; } .sgr-ic .tampa { transform-box: view-box; transform-origin: 19px 7px; fill-opacity: .62; }
+.sgr-f > .sgr-alca { position: absolute; left: 50%; top: 10px; width: 52px; height: 4px; margin-left: -26px; border-radius: 9px; background: currentColor; opacity: .16; }
 .sgr-ic { display: grid; place-items: center; width: 68px; height: 68px; margin: 0 auto; border-radius: 50%; color: #FF3B58; box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, .1); } .sgr-ic svg { width: 32px; height: 32px; fill: currentColor; }
 :root[data-theme="light"] .sgr-ic { color: #E8203A; box-shadow: inset 0 0 0 1.5px rgba(200, 20, 50, .16); }
 .sgr-f h2 { margin: 34px 0 0; font-size: 22px; font-weight: 680; line-height: 1.15; letter-spacing: -.03em; text-wrap: balance; }
