@@ -39,14 +39,14 @@ vec2 oct(vec3 q){vec3 a=q/(abs(q.x)+abs(q.y)+abs(q.z));return (a.z<0.?(1.-abs(a.
 #define FI 100.
 // o ponto mais perto: c = centro, x raio, y distância em raios, z terra, w onda
 vec4 ponto(vec3 q,out vec3 c){float la=asin(clamp(q.y,-1.,1.)),li=floor(la/PI*FI+.5),lc=li*PI/FI,M=max(1.,floor(2.*FI*cos(lc)+.5)),m=.5*mod(li,2.),lo=atan(q.z,q.x)/(2.*PI)*M+m,co=(floor(lo)+.5-m)/M*2.*PI;
-  c=vec3(cos(lc)*cos(co),sin(lc),cos(lc)*sin(co));vec2 tt=textureLod(tH,oct(c),0.).rg;float t=mix(tt.r,tt.g,uAb),b=0.,na=1.;if(uOnda<6.){float d=acos(clamp(dot(c,uPe),-1.,1.));b=gs(d-uOnda,.13)*exp(-d*.5);na=smoothstep(0.,1.,(uOnda-d)/.5);}
+  c=vec3(cos(lc)*cos(co),sin(lc),cos(lc)*sin(co));float t=textureLod(tH,oct(c),0.).r,b=0.,na=1.;if(uOnda<6.){float d=acos(clamp(dot(c,uPe),-1.,1.));b=gs(d-uOnda,.13)*exp(-d*.5);na=smoothstep(0.,1.,(uOnda-d)/.5);}
   if(uTq>0.&&uTq<2.4)b+=gs(acos(clamp(dot(c,uTp),-1.,1.))-uTq*1.15,.10)*exp(-uTq*1.5)*.9;
   float ra=.0132*pow(smoothstep(.02,1.,t),.8)*na*(1.+.14*b)+.0056*b*(1.-t);return vec4(ra,length(q-c)/max(ra,1e-4),t*na,b);}
 // a silhueta do Cifrão: uCa = (cos, sin, existe, tamanho no mundo), uCp = pé, uCs = 1 / tamanho nos dois eixos
 float eu(vec3 x){if(uCa.z<.5)return 9.;vec2 w=x.xy-uCp.xy;w=vec2(uCa.x*w.x+uCa.y*w.y,-uCa.y*w.x+uCa.x*w.y);vec2 b=w*uCs-vec2(0.,.37),k=max(abs(b)-.5,0.);float z=abs(x.z-uCp.z)/uCa.w;
   float d=textureLod(tS,clamp(b,-.5,.5)+.5,0.).r-.5;return (length(vec2(max(.165-d,0.),z*1.25))-.165+length(k))*uCa.w*.8;}
 void main(){
-  vec2 f=vec2(gl_FragCoord.x,uRes.y*uD-gl_FragCoord.y)/uD,p=(f-uC)/uR;p.y=-p.y;float r=length(p),px=uFz/(uR*uD);vec3 k=r>1.-px?ceu(f,p,r):vec3(0.);
+  vec2 f=vec2(gl_FragCoord.x,uRes.y*uD-gl_FragCoord.y)/uD,p=(f-uC)/uR;p.y=-p.y;float r=length(p),px=uFz/(uR*uD);vec4 gt=vec4(0.);vec3 k=r>1.-px?ceu(f,p,r):vec3(0.);
   // qual esfera está aqui (a da frente); o acabamento dela é feito uma vez só, no fim
   int ib=-1;float zb=-9.;for(int i=0;i<uN;i++){vec2 d=p-uBo[i].xy;float R=uBo[i].w+px,l2=dot(d,d);if(l2<R*R&&R>.004){float zz=uBo[i].z+sqrt(max(R*R-l2,0.));if(zz>zb&&!(r<1.&&uBo[i].z<-.02)){zb=zz;ib=i;}}}
   if(r<1.+px){
@@ -71,9 +71,13 @@ void main(){
     es=mix(es,es*1.20+vec3(.010,.040,.15),smoothstep(0.,1.,textureLod(tH,oct(normalize(q)),0.).r)*.85*(uOnda<6.?D.z:1.)); /* lido no pixel, e não no ponto: assim o fundo não vira quadradinhos de perto */es+=vec3(.16,.34,1.)*.30*(1.-D.z)*smoothstep(.0030+px,.0016,length(q-c))*smoothstep(-.5,.7,ld)*(1.-lod)*(uOnda>6.?1.:smoothstep(0.,1.,uOnda-1.));
     es+=vec3(.03,.12,.75)*gs(length(n.xy-vec2(.34,-.50)),.50)*.24;es*=mix(vec3(1.),vec3(.20,.23,.58),so*.85);es*=mix(vec3(1.),vec3(.34,.37,.72),som*.75);es*=mix(vec3(.26,.29,.72),vec3(1.),oc);es*=mix(vec3(.24,.27,.66),vec3(1.),cont);
     es+=R*(.17+.72*fre)*(1.-so*.45);/* sem ponto de luz no planeta: o clarão da janela foi recusado pelo Nathan; só as esferas têm brilho */
+    // gasto: a própria bolinha do mapa pintada de coral (canal verde do mapa); mesma forma, mesmo tamanho, mesma luz
+    float ac=smoothstep(.45,.60,textureLod(tH,oct(c),0.).g)*uAb;
     // porcelana dos pontos
     float wr=dot(nd,L)*.5+.5;vec3 po=mix(vec3(.33,.37,.87),vec3(.985,.988,1.),smoothstep(.16,.92,wr));po*=mix(vec3(1.),vec3(.32,.35,.84),so*.86);po*=mix(vec3(.46,.49,.92),vec3(1.),oc);po*=mix(vec3(.34,.38,.84),vec3(1.),cont);
     po*=vec3(.90,.915,.97);po+=vec3(1.)*pow(max(dot(nd,h),0.),110.)*.5*(1.-so)*(1.-lod);po=mix(po,po*vec3(.52,.60,1.),uFoco*.8);
+    // a cor entra depois da cor do tema, para não mudar com ela
+    gt=vec4(mix(vec3(.62,.05,.24),vec3(1.,.40,.47),smoothstep(.15,.92,wr))*mix(vec3(1.),vec3(.45,.40,.62),so*.8)+vec3(1.)*pow(max(dot(nd,h),0.),110.)*.55*(1.-so),ac*m*cob);
     vec3 g=mix(es,po,m);g*=mix(vec3(1.),vec3(.16,.20,.72),noite*(1.-.6*uClaro));g+=vec3(.62,.78,1.)*m*noite*.60*(1.-uClaro); // do lado da noite, os pontos viram luzes
     g+=vec3(.45,.66,1.)*D.w*(m*.35+.16);
     g+=vec3(.38,.55,1.)*pow(1.-clamp(n.z,0.,1.),3.6)*.62*smoothstep(-.80,.75,dot(n.xy,vec2(-.552,.834)));
@@ -91,8 +95,8 @@ void main(){
       vec3 pl=mix(vec3(.010,.022,.28),vec3(.05,.13,.92),smoothstep(-.3,1.,l5));pl=mix(pl,mix(vec3(.30,.34,.85),vec3(1.),smoothstep(-.2,.8,l5)),mix(D5.x>.0008?smoothstep(1.+a5,1.-min(a5,.9),D5.y):0.,min(1.,2400.*D5.x*D5.x),smoothstep(.55,.25,n.z)));am=mix(am,pl,smoothstep(0.,.05,q4));}
     e+=am*(.13+.87*fre)*mix(.95,.55,cl)*(.35+.65*s);
     e+=vec3(1.)*(pow(max(dot(n,h),0.),900.)*1.4+pow(max(dot(n,h),0.),90.)*.16)*s;e+=vec3(.42,.62,1.)*pow(bo,3.2)*.50*smoothstep(-.9,.5,dot(n.xy,vec2(.55,-.83)));
-    e=mix(e,e*vec3(.40,.48,1.),uFoco*(1.-up)*.8);float cb=smoothstep(R+px,R-px,l);k=mix(k,e,cb);}
-  if(r<1.||ib>=0){vec3 x=max(k-.80,0.)/.20;k=min(k,.80)+.20*x/(.35+x)*1.05;k=min(k,1.);}O=vec4(matiz(k)+(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uT))-.5)/190.,1.);}`;
+    e=mix(e,e*vec3(.40,.48,1.),uFoco*(1.-up)*.8);float cb=smoothstep(R+px,R-px,l);k=mix(k,e,cb);gt.a*=1.-cb;}
+  if(r<1.||ib>=0){vec3 x=max(k-.80,0.)/.20;k=min(k,.80)+.20*x/(.35+x)*1.05;k=min(k,1.);}O=vec4(mix(matiz(k),min(gt.rgb,1.),gt.a)+(fract(52.9829*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))+uT))-.5)/190.,1.);}`;
 // rotas: uma fita por esfera, do pé do Cifrão (uPv) até ela; somem atrás do planeta
 const GBO_RV = `#version 300 es
 ${GBO_COMUM}
@@ -148,14 +152,13 @@ function gboSai(A) { const G = A.g; if (!G) return; A.g = null; G.cv.remove(); G
 // os dados da pessoa na cena: uma esfera por classe, as luzes dos gastos sobre a terra
 function gboDados(A) {
   const G = A.g, L = A.D.op.classes ? A.D.classes.slice(0, GBO_MAX) : [], n = L.length; G.bolas = L.map((c, i) => ({ c, lo: 1.52 - i * (n > 6 ? 2.4 : 2 * Math.PI / Math.max(n, 1)), la: -GBO_LA[i % 6], ra: .046 + .175 * Math.min(.6, c.pct), up: 0 }));
-  // os maiores gastos, espalhados pela terra e longe das esferas; o tamanho segue o valor, da bolinha do mapa (.0132) até uma vez e meia ela: maior que isso, de longe destoava (pedido do Nathan)
-  const g = A.D.gastos.slice(0, GBO_GASTOS), mg = g.length ? g[0].valor || 1 : 1; G.luz = gboEspalha(g.length, G.bolas.map((b) => [Math.cos(b.la) * Math.cos(b.lo), Math.sin(b.la), Math.cos(b.la) * Math.sin(b.lo)])).map((v, i) => ({ v, r: .0132 + .0062 * (g[i].valor / mg) ** .8 }));
+  // os maiores gastos, espalhados pela terra e longe das esferas: cada um é uma bolinha do mapa
+  const g = A.D.gastos.slice(0, GBO_GASTOS); G.luz = gboEspalha(g.length, G.bolas.map((b) => [Math.cos(b.la) * Math.cos(b.lo), Math.sin(b.la), Math.cos(b.la) * Math.sin(b.lo)]));
   // dividendos: um por ativo, numa órbita só
   const q = new Map(); A.D.div.forEach((d) => { const x = q.get(d.ativo) || { ativo: d.ativo, valor: 0, meses: [] }; x.valor += d.valor; x.meses.push({ mes: d.mes, valor: d.valor }); q.set(d.ativo, x); }); G.div = [...q.values()].sort((a, b) => b.valor - a.valor).slice(0, 14);
   G.w = A.calmo ? 99 : 0; gboPat(A);
-  // os pontos do mapa dão lugar às bolas coral: em volta de cada uma fica o esmalte
-  const M = gboMapa(), K = M.K, d = M.d.slice(), gl = G.gl, rg = new Uint8Array(K * K * 2); G.luz.forEach((l) => { const c = [l.v[0], -l.v[1], l.v[2]]; for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) { const o = M.v, n = (j * K + i) * 3, e = o[n] * c[0] + o[n + 1] * c[1] + o[n + 2] * c[2]; if (e > .99) d[j * K + i] *= gboS(l.r + .004, l.r + .015, Math.acos(Math.min(1, e))); } });
-  for (let i = 0; i < K * K; i++) { rg[2 * i] = M.d[i]; rg[2 * i + 1] = d[i]; } // vermelho: o mapa inteiro (capa); verde: com os lugares dos gastos abertos
+  // vermelho: a terra; verde: quão perto cada lugar está da bolinha de um gasto (1 no centro, 0 na bolinha vizinha)
+  const M = gboMapa(), K = M.K, o = M.v, gl = G.gl, rg = new Uint8Array(K * K * 2); for (let i = 0; i < K * K; i++) { rg[2 * i] = M.d[i]; let m = .99; G.luz.forEach((v) => { m = Math.max(m, o[3 * i] * v[0] - o[3 * i + 1] * v[1] + o[3 * i + 2] * v[2]); }); if (m > .99) rg[2 * i + 1] = 255 * Math.max(0, 1 - Math.acos(Math.min(1, m)) / .031); }
   gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, K, K, 0, gl.RG, gl.UNSIGNED_BYTE, rg);
 }
 // o centro do ponto do mapa mais perto de v, na mesma grade do shader (ponto): cada gasto é uma bolinha do próprio continente
@@ -166,7 +169,7 @@ function gboEspalha(n, fora = []) {
   const perto = (q, k) => C.forEach((c) => { c.d = Math.min(c.d, k * Math.hypot(c.p[0] - q[0], c.p[1] - q[1], c.p[2] - q[2])); }); fora.forEach((q) => perto(q, 1.3));
   while (L.length < n && C.length) { const m = C.reduce((a, b) => (b.d > a.d ? b : a)); L.push(m.p); perto(m.p, 1); } return L;
 }
-// as contas de porcelana, coral e ouro: uma esfera polida com a janela do estúdio refletida, desenhada uma vez por cor
+// as contas de jade e ouro: uma esfera polida com a janela do estúdio refletida, desenhada uma vez por cor
 const GBO_CONTAS = {};
 function gboConta(nome, cor, fundo) {
   if (GBO_CONTAS[nome]) return GBO_CONTAS[nome]; const n = 200, c = document.createElement('canvas'); c.width = c.height = n; const x = c.getContext('2d'), I = x.createImageData(n, n), L = GBO_L, h = [L[0], L[1], L[2] + 1], hl = Math.hypot(...h);
@@ -174,7 +177,7 @@ function gboConta(nome, cor, fundo) {
     const jan = gboS(.80, .42, Math.abs(a + .55)) * gboS(.25, .55, el) * gboS(1.35, 1.05, el), luz = Math.exp(-(((X - .40) ** 2 + (Y + .46) ** 2) / .20)) * .30, br = Math.pow(1 - Z, 3) * .34, k = (j * n + i) * 4; for (let q = 0; q < 3; q++) I.data[k + q] = Math.min(255, fundo[q] + (cor[q] - fundo[q]) * w + 255 * (jan * .55 + Math.pow(e, 260) * .7 + br * (q === 2 ? 1 : .7)) + cor[q] * luz); I.data[k + 3] = 255 * gboS(1.005, .975, r); }
   x.putImageData(I, 0, 0); return GBO_CONTAS[nome] = c;
 }
-const gboCoral = () => gboConta('coral', [255, 92, 116], [150, 16, 62]), gboDourada = () => gboConta('ouro', [255, 206, 104], [150, 78, 8]), gboJade = () => gboConta('jade', [96, 232, 176], [4, 92, 74]);
+const gboDourada = () => gboConta('ouro', [255, 206, 104], [150, 78, 8]), gboJade = () => gboConta('jade', [96, 232, 176], [4, 92, 74]);
 // o patrimônio, grande, no alto
 function gboPat(A) {
   const G = A.g; if (!G) return; const D = A.D, c = D.cresc, v = A.oc ? abR(D.patr) : brl(D.patr), m = v.match(/^(.*)(,\d\d)$/);
@@ -191,7 +194,7 @@ function gboCor(A) {
 }
 // traz para a frente o que foi tocado no planeta (esfera ou gasto)
 function gboGira(A, dt) {
-  const s = A.sel; if (!s || A.arr || !A.segue) return false; let b = null; if (s.tipo === 'classe') b = A.g.bolas.find((x) => x.c.k === s.d.k); else if (s.tipo === 'gasto') { const v = (A.g.luz[s.d.i] || {}).v; if (v) b = { lo: Math.atan2(v[2], v[0]), la: Math.asin(v[1]) }; } if (!b) return s.tipo !== 'info';
+  const s = A.sel; if (!s || A.arr || !A.segue) return false; let b = null; if (s.tipo === 'classe') b = A.g.bolas.find((x) => x.c.k === s.d.k); else if (s.tipo === 'gasto') { const v = A.g.luz[s.d.i]; if (v) b = { lo: Math.atan2(v[2], v[0]), la: Math.asin(v[1]) }; } if (!b) return s.tipo !== 'info';
   const k = A.calmo ? 1 : 1 - Math.exp(-5 * dt), dy = Math.PI / 2 - b.lo - A.rotY; const d1 = Math.atan2(Math.sin(dy), Math.cos(dy)), d2 = b.la + .10 - A.rotX, fim = Math.hypot(d1, d2) < .0025; A.rotY += fim ? d1 : d1 * k; A.rotX += fim ? d2 : d2 * k; A.vX = A.vY = 0; return true;
 }
 // a vista vai junto: o item tocado fica no meio da tela, acima do cartão
@@ -246,9 +249,8 @@ function gboPorCima(A, t, frente, sel) {
   ctx.imageSmoothingQuality = 'high'; const cx = (v) => Math.sqrt(Math.max(0, v)), apo = A.D.apo, em = (a, raio, x, z) => abProj(abRot([Math.cos(a) * raio, 0, Math.sin(a) * raio], x, z)), mv = G.div.length ? G.div[0].valor || 1 : 1;
   // dividendos: contas de ouro, todas na mesma órbita, por dentro da dos aportes
   G.div.forEach((d, i) => { const q = em(i / G.div.length * Math.PI * 2 - t * .07, 1.07, -.62, .5), p = abFixo('d' + i, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboDourada(), 'd' + i, 'div', d, p, A.R * (.012 + .016 * cx(d.valor / mv)), 14); });
-  // gastos: bolas coral pousadas no mapa, do mesmo tamanho de longe e de perto
-  G.luz.forEach((l, i) => { const q = abProj(l.v), r = l.r * A.R, k1 = 1 + .45 * l.r, p = [A.cx + (q[0] - A.cx) * k1, A.cy + (q[1] - A.cy) * k1, q[2]]; if (q[2] < .06 || tapa(p)) return; const al = gboS(.06, .2, q[2]);
-    ctx.globalAlpha = k * al * .8; const x = p[0] + r * .30, y = p[1] + r * .46, s = ctx.createRadialGradient(x, y, r * .5, x, y, r * 1.5); s.addColorStop(0, 'rgba(2,5,60,.9)'); s.addColorStop(1, 'rgba(2,5,60,0)'); ctx.fillStyle = s; ctx.beginPath(); ctx.arc(x, y, r * 1.5, 0, 7); ctx.fill(); conta(gboCoral(), 'g' + i, 'gasto', Object.assign({ i }, A.D.gastos[i]), p, r, 16, al); });
+  // gastos: a bolinha é do próprio planeta (shader); aqui, só o lugar do toque
+  G.luz.forEach((v, i) => { const p = abProj(v); if (p[2] > .08 && !tapa(p)) A.alvos.push({ id: 'g' + i, x: p[0], y: p[1], r: 16 / Math.max(1, A.z * .7), v: A.R * .0132, tipo: 'gasto', d: Object.assign({ i }, A.D.gastos[i]) }); });
   // aportes: bolas de jade, uma por mês, do tamanho do valor: um pouco maiores que as dos dividendos e sempre menores que a menor esfera da carteira (cristal, moeda, anel e mini Cifrão foram recusados)
   apo.forEach((a, i) => { const q = em(i / apo.length * Math.PI * 2 + t * .1, 1.175, .95, .4), p = abFixo('a' + a.mes, q[0], q[1], q[2]); if (mata(p, 1) && !tapa(p)) conta(gboJade(), 'a' + a.mes, 'aporte', a, p, A.R * (.021 + .015 * (a.valor / A.apoMax) ** .7), 16); });
   // o que foi tocado pulsa: ondas finas na cor dele
