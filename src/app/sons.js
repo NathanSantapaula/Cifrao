@@ -25,14 +25,14 @@
   /* movimentos pequenos (arquivos mi-*): [variações, intervalo mínimo em ms, altura varia sozinha (0 a 1)]. A nota do gráfico segue o valor */
   const MI = { vidrinho: [1, 45, 0], dente: [3, 34, 1], carta: [3, 70, 1], vira: [1, 200, 0.4], cor: [1, 140, 0], dia: [1, 1500, 0], noite: [1, 1500, 0], 'ia-abre': [1, 900, 0], 'ia-pensa': [1, 700, 1], 'ia-fala': [3, 300, 0], 'ia-ouve': [1, 500, 0],
     serio: [1, 500, 0], bom: [1, 500, 0], nova: [1, 900, 0], recado: [1, 400, 0], abre: [1, 160, 1], fecha: [1, 160, 1], esconde: [1, 200, 0], mostra: [1, 200, 0], liga: [1, 90, 0], desliga: [1, 90, 0], globo: [1, 1500, 0], estrela: [1, 160, 0.4],
-    pega: [1, 120, 0.4], encaixa: [1, 120, 0.6], cifrao: [3, 120, 1], bolha: [3, 110, 0.6], 'moeda-gira': [1, 1500, 0], erro: [1, 400, 0],
+    pega: [1, 120, 0.4], encaixa: [1, 120, 0.6], cifrao: [3, 120, 1], bolha: [3, 110, 0.6], 'moeda-gira': [1, 1500, 0], erro: [1, 400, 0], plim: [1, 400, 0], /* a piscada da abertura do app */
     aba: [1, 120, 0.3], volta: [1, 160, 0.3], num: [3, 58, 0.5] }; // só no nível Completo
   const miArq = (t) => { const n = t === 'moeda-gira' ? 'moeda' : t; return MI[t][0] > 1 ? Array.from({ length: MI[t][0] }, (_, i) => `mi-${n}_${i + 1}`) : [`mi-${n}`]; };
   DO_APP.push(...Object.keys(MI).flatMap(miArq));
   const DA_ABERTURA = ['ab-sobe', 'ab-surge', 'ab-salta', 'ab-pousa', 'ab-f0', 'ab-f1', 'ab-f2', 'ab-f3', 'ab-f4', 'ab-f5', 'ab-marca', ...miArq('bolha'), ...miArq('cifrao')];
   const abre = () => { if (AC) Object.keys(BRUTO).forEach((n) => { const p = BRUTO[n]; delete BRUTO[n]; p.then((d) => d && AC.decodeAudioData(d, (b) => { const c = b.getChannelData(0); let i = 0; while (i < c.length && Math.abs(c[i]) < 0.0006) i++; PRONTO[n] = { b, ini: Math.max(0, i / b.sampleRate - 0.002) }; }, () => {})); }); };
   const busca = (L) => { if (!ligado()) return; L.forEach((n) => { if (BRUTO[n] || PRONTO[n]) return; BRUTO[n] = fetch(BASE + n + '.mp3').then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null); }); abre(); };
-  window.basSomPrepara = (onde) => busca(onde === 'abertura' ? DA_ABERTURA : DO_APP);
+  window.basSomPrepara = (onde) => Array.isArray(onde) ? (ligado() && ctx(), busca(onde)) : busca(onde === 'abertura' ? DA_ABERTURA : DO_APP);
   function arquivo(n, em, out, alt) { const s = AC.createBufferSource(); s.buffer = PRONTO[n].b; if (alt) s.playbackRate.value = Math.pow(2, alt / 12); if (!ALTO) { ALTO = AC.createGain(); ALTO.gain.value = 0.9; ALTO.connect(AC.destination); } s.connect(out || ALTO); s.start(AC.currentTime + em, PRONTO[n].ini); }
 
   // O iPhone só libera o áudio num toque parado: arrastar não vale (WebKit 248265). Tenta a cada gesto até soar; se a abertura passou muda, a assinatura toca aí

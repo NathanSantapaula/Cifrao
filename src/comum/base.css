@@ -2622,9 +2622,15 @@ html.side-mini .nav-g { height: 1px; margin: 10px 14px; font-size: 0; background
 .ab-capa-logo { color: var(--ab-ink); margin-bottom: 14px; } .ab-capa-logo .marca { display: inline-block; } .ab-capa-logo .marca-w { display: block; height: 26px; margin: 0 auto; overflow: visible; }
 .ab.ab-capa .ab-marca { display: none; }
 .ab.ab-intro-on .ab-capa-c { visibility: hidden; } .ab.ab-capa.ab-intro-on .ab-capa-c > * { animation: none; }
-/* abertura do app (abertura-cifrao.js): o canvas do céu e da luz e, por cima, o Cifrão; depois da cena ele fica em pé na capa */
+/* abertura do app (abertura-cifrao.js): o céu, o ícone que vira planeta, as faixas de escuro e a onda de luz e, por cima, o Cifrão. Tudo se move por animações prontas (abCifAnima); depois da cena ele fica em pé na capa */
 .abc { position: absolute; inset: 0; z-index: 3; overflow: hidden; pointer-events: none; -webkit-tap-highlight-color: transparent; } .ab-intro-on .abc { z-index: 6; pointer-events: auto; }
-.abc-cv, .abc-j { position: absolute; inset: 0; width: 100%; height: 100%; } .abc [hidden], .abc[hidden] { display: none; }
+.abc :is(.abc-v, .abc-f, .abc-n, .abc-j, .abc-k, .abc-v canvas) { position: absolute; inset: 0; width: 100%; height: 100%; } .abc-so > :is(#app, #tabbar) { visibility: hidden !important; } .ab-intro-on .ab-capa-c { will-change: opacity; }
+.abc-f { background: linear-gradient(#02040f, #050a36 30%, #0e1c96 72%, #1c3cf0); } .abc-n { background: #02040f; opacity: 0; } .abc-j { transform-style: flat; }
+.abc :is(.abc-f, .abc-n, .abc-p, .abc-p b, .abc-q, .abc-j, .abc-v canvas, .abc-o i) { will-change: transform, opacity; }
+.abc-q { position: absolute; opacity: 0; } .abc-q b { position: absolute; inset: 0; border-radius: 23%; background: radial-gradient(90% 60% at 24% 0%, rgba(255, 255, 255, .34), transparent 70%), linear-gradient(150deg, #2a93ff, #0f52ff 55%, #0a36e6); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .45), inset 0 -6px 14px -6px rgba(2, 8, 80, .55), 0 26px 44px -18px rgba(0, 2, 30, .75); }
+.abc-p, .abc-p b { position: absolute; border-radius: 50%; } .abc-p { opacity: 0; background: linear-gradient(#0b1a5c, #050b2c 35%, #02040f); box-shadow: inset 0 0 0 1px rgba(120, 160, 255, .2); } .abc-p b { inset: 0; background: linear-gradient(160deg, #2a93ff, #0f52ff 30%, #0a36e6 70%); }
+.abc-s svg { position: absolute; will-change: transform; transform: scale(0); fill: #fff; filter: drop-shadow(0 0 7px rgba(150, 195, 255, .9)); }
+.abc-o { position: absolute; border-radius: 50%; overflow: hidden; isolation: isolate; } .abc-o i { position: absolute; left: 50%; top: -120px; width: 240px; height: 240px; margin-left: -120px; opacity: 0; background: radial-gradient(closest-side, transparent 74%, color-mix(in srgb, var(--accent) 55%, transparent) 91%, rgba(235, 243, 255, .9) 96.5%, transparent); } .abc [hidden], .abc[hidden] { display: none; }
 .abc-c { position: absolute; left: 0; top: 0; transform-origin: 50% 87%; will-change: transform; pointer-events: auto; cursor: pointer; }
 .abc-c .cifrao { display: block; width: 100%; height: 100%; --cif-body: #FFFFFF; --cif-eyes: #06122A; } .abc-c .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* carregando, no app das lojas: o mesmo degradê da tela do sistema, para a abertura continuar dela sem corte */

@@ -112,7 +112,7 @@ function chegaLivre() {
 // cada aviso não lido aparece no alto uma vez por dia neste aparelho
 const chegaVistos = () => { try { const v = JSON.parse(localStorage.getItem('fp:chega') || '{}'); return v.dia === hojeISO() ? v.ids : []; } catch (e) { return []; } };
 let chegaT = 0, chegaEntrou = null; // chegaEntrou: avisos que já existiam ao entrar (destes, só um aparece por vez que o app é aberto)
-function chegaSync() { if (!chegaT && S.screen === 'app' && modoBasico()) { if (!chegaEntrou) basOnda.aquece(true); chegaT = setTimeout(chegaVez, chegaEntrou ? 1500 : 2800); } }
+function chegaSync() { if (!chegaT && S.screen === 'app' && modoBasico()) { if (!chegaEntrou && !window.soCena) basOnda.aquece(true); chegaT = setTimeout(chegaVez, chegaEntrou ? 1500 : 2800); } }
 function chegaVez() {
   chegaT = 0; if (S.screen !== 'app' || !modoBasico()) return;
   if (!chegaLivre()) { chegaT = setTimeout(chegaVez, 1500); return; }

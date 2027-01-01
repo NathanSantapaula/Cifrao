@@ -133,3 +133,4 @@ m = Mesa(.36); m.poe(massa(hz(MI - 24), hz(MI - 25), .08), 0, .55, .04).poe(felt
 m = Mesa(.36); m.poe(feltro(MI - 12, .13), 0, .45, .1, .1).poe(feltro(SI - 12, .24), .055, .65, .14, -.1).poe(massa(hz(SI - 24), hz(SI - 26), .08), .055, .4, .04); grava('mi-volta', m, -29.5, .12)
 for i, (g, n) in enumerate([(420, 82), (380, 84), (460, 87)], 1):  # o tambor do contador: um dente por algarismo
     m = Mesa(.11); m.poe(clique(.0016, 2200, 6500), 0, .5, .03).poe(massa(g, g * .72, .028), 0, .6, .02).poe(vidro(n - 12, .07, .3), 0, .2, .05); grava(f'mi-num_{i}', m, -32, .04)
+m = Mesa(1.5); m.poe(bolha(900, 2100, .05), 0, .3, .1).poe(vidro(94, 1.1, .9), .03, .8, .5, .1).poe(vidro(99, .9, .8), .1, .55, .55, -.15).poe(vidro(106, .6, .6), .16, .22, .6, .25); grava('mi-plim', m, -23, .4)  # a piscada na abertura do app: um brilho de vidro

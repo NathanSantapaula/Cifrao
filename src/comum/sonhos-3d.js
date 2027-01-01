@@ -1363,7 +1363,7 @@ function o3Quadro(agora) {
 }
 function o3Rodar() {
   if (!O3) return; const deve = O3.host && O3.visivel && !document.hidden && !o3Calmo();
-  if (deve && !O3.raf) { const laco = (a) => { o3Quadro(a); O3.raf = requestAnimationFrame(laco); }; O3.raf = requestAnimationFrame(laco); }
+  if (deve && !O3.raf) { const laco = (a) => { if (!window.soCena) o3Quadro(a); O3.raf = requestAnimationFrame(laco); }; O3.raf = requestAnimationFrame(laco); }
   else if (!deve && O3.raf) { cancelAnimationFrame(O3.raf); O3.raf = 0; }
 }
 // gesto no palco: arrastar gira (Y e um pouco X) com inércia; pinça com dois dedos ou roda do mouse ampliam até 1,5x; ao soltar volta ao repouso

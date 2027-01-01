@@ -1161,7 +1161,7 @@ function quadro(t) {
   const dt = Math.max(0, Math.min(prev ? t - prev : 16.67, 40)) * LENTO;
   prev = t; RELOGIO += dt;
   requestAnimationFrame(quadro); // agendado antes: um erro num ator não congela todos os Cifrões
-  if (!document.hidden) for (const a of atores) { try { passoAtor(a, dt); } catch (er) { pararRoteiro(a); a.seq = null; a.aperto = false; a.atual = { ...REPOUSO }; a.origem = { ...REPOUSO }; } }
+  const so = window.soCena; /* a abertura do app está rodando: só o Cifrão dela se mexe */ if (!document.hidden) for (const a of atores) { if (so && !so.contains(a.host)) continue; try { passoAtor(a, dt); } catch (er) { pararRoteiro(a); a.seq = null; a.aperto = false; a.atual = { ...REPOUSO }; a.origem = { ...REPOUSO }; } }
   if (window.Cif3D) try { Cif3D.pinta(t); } catch (er) { /* a pele 3D nunca para o motor */ }
 }
 /* Massinha tem inércia: cada arranque, freada e queda faz o corpo passar um pouco do ponto e balançar até parar. Vale para todo gesto, por cima da pose. */

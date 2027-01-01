@@ -7,7 +7,7 @@ ok(snsNivel(null) === 2 && snsNivel({}) === 2 && snsNivel({ sons: true }) === 2,
 ok(snsNivel({ sons: false }) === 0 && snsNivel({ sons: false, somNivel: 3 }) === 0 && snsNivel({ sons: true, somNivel: 3 }) === 3 && snsNivel({ somNivel: 9 }) === 2, 'desligado vence o nível guardado, e valor estranho volta ao padrão');
 const MI = Function(`return ${s.match(/const MI = (\{[\s\S]*?\});/)[1].replace(/\\r/g, '')}`)(), DO_APP = JSON.parse(s.match(/const DO_APP = (\[.*?\]);/)[1].replace(/'/g, '"'));
 ok(['ok', 'pago', 'gasto', 'invest', 'conquista', 'aviso', 'serio', 'recado', 'erro', 'ia-fala'].every((t) => snsMin(t) === 1), 'Essencial: salvar, investir, conquistar, avisos e o assistente');
-ok(['vidrinho', 'dente', 'carta', 'liga', 'cor', 'cifrao', 'ab-marca'].every((t) => snsMin(t) === 2), 'Movimentos: gráficos, cartões, chaves, tema e o Cifrão');
+ok(['vidrinho', 'dente', 'carta', 'liga', 'cor', 'cifrao', 'plim', 'ab-marca'].every((t) => snsMin(t) === 2), 'Movimentos: gráficos, cartões, chaves, tema e o Cifrão');
 ok(['aba', 'volta', 'num', 'toque'].every((t) => snsMin(t) === 3), 'Completo: abas, voltar e números');
 const T = [...DO_APP, ...Object.keys(MI)]; ok(T.every((t) => !snsToca(t, 0) && snsToca(t, 3) && [1, 2].every((n) => !snsToca(t, n) || snsToca(t, n + 1))), 'no Desligado nada toca, no Completo toca tudo, e subir nunca cala um som');
 const falta = [...DO_APP, ...Object.entries(MI).flatMap(([t, [n]]) => { const b = `mi-${t === 'moeda-gira' ? 'moeda' : t}`; return n > 1 ? Array.from({ length: n }, (_, i) => `${b}_${i + 1}`) : [b]; })].filter((f) => !fs.existsSync(path.join(R, `assets/sons/${f}.mp3`)));

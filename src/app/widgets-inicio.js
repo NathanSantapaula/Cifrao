@@ -69,7 +69,7 @@ function wdSonhoLigar() {
   const vai = () => { try { if (!O3) { o3Criar(); O3.t0 = performance.now(); } } catch (e) { WDS.ok = false; return; }
     WDS.io = WDS.io || new IntersectionObserver((es) => { es.forEach((e) => WDS.ver[e.isIntersecting ? 'add' : 'delete'](e.target)); wdSonhoRoda(); });
     L.forEach((h) => { if (!h.isConnected || h.dataset.gl) return; h.dataset.gl = '1'; h.insertAdjacentHTML('beforeend', '<canvas class="s"></canvas><canvas></canvas>'); WDS.io.observe(h); if (O3 && !O3.raf) wdSonhoPinta([h], performance.now()); }); };
-  if (WDS.t0 && window.THREE) vai(); else setTimeout(() => o3Biblioteca().then(() => (window.requestIdleCallback || ((f) => f()))(vai)).catch(() => {}), 900); // a primeira montagem espera a tela assentar
+  if (WDS.t0 && window.THREE) vai(); else setTimeout(function pede() { if (window.soCena) return void setTimeout(pede, 400); o3Biblioteca().then(() => (window.requestIdleCallback || ((f) => f()))(vai)).catch(() => {}); }, 900); // a primeira montagem espera a tela assentar
 }
 function wdSonhoRoda() {
   if (WDS.raf || !WDS.ver.size) return;

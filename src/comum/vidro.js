@@ -57,6 +57,7 @@
   }
   // com WebGL2 os interruptores são de vidro (chave.ts): o desenho do CSS some já, e não só quando o vidro fica pronto; senão ele piscava a cada tela refeita (a troca de tema)
   try { if (window.LiquidGlass && document.createElement('canvas').getContext('webgl2')) document.documentElement.classList.add('lg-chave'); } catch (e) { /* sem WebGL2: fica o CSS */ }
+  window.calmaVidro = Math.max(window.calmaVidro || 0, performance.now() + 2500); // montar o motor na hora em que o app abre fazia a abertura engasgar (abertura-cifrao.js)
   if (window.LiquidGlass) addEventListener('DOMContentLoaded', () => LiquidGlass.iniciar(BOTAO, opcoes, ABAS, '.bas-cf-sw, .wg-sw, .bas-cf-modo .bas-cf-ceu'));
 
   // O Cifrão espia por trás do canto do balão: naquele balão a lente se abre no canto e ele aparece como é, sem distorção (pedido do Nathan)
