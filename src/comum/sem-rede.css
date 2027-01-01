@@ -1,0 +1,23 @@
+/* Sem conexão (src/comum/sem-rede.js): o escuro é o canvas; aqui, só o lugar das coisas. Escuro nos dois temas, porque a luz pede escuro */
+/* o id dobrado e o !important vencem o vidro que vidro.css e saas.css põem em toda janela: aqui ele borraria o que a luz mostra */
+html:root body dialog#srd#srd { position: fixed; inset: 0; width: calc(100% + 1px); height: calc(100% + 1px); /* +1: em tela de densidade fracionada sobrava um fio do app na borda */ max-width: none; max-height: none; margin: 0; padding: 0; border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; overflow: hidden; color: #fff; animation: none; touch-action: none; -webkit-user-select: none; user-select: none; --lz: var(--bas-tom-1, #3b6cff); }
+html:root[data-custom] body dialog#srd#srd { --lz: var(--accent); }
+html:root body dialog#srd#srd::backdrop { background: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.srd-n { position: absolute; inset: 0; width: 100%; height: 100%; color: var(--lz); } .srd.sem-gl .srd-n { background: linear-gradient(170deg, color-mix(in srgb, var(--lz) 30%, #04061a), #04061a 60%); }
+.srd-r { position: absolute; left: -25%; top: 89.8%; width: 150%; height: 45%; pointer-events: none; } /* o canvas do Cifrão tem um quarto de folga de cada lado: o reflexo usa a mesma medida */
+.srd-b { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; padding: 0 28px calc(max(30px, 5vh) + env(safe-area-inset-bottom, 0px)); text-align: center; pointer-events: none; }
+.srd-b > * { transition: opacity .22s ease-out; } .srd-b button { pointer-events: auto; }
+.srd-c { --cif-size: clamp(112px, 18vh, 176px); --cif-body: #fff; --cif-eyes: #06122A; --cif-luz: var(--lz); position: relative; width: var(--cif-size); height: var(--cif-size); margin-bottom: clamp(26px, 5vh, 48px); }
+.srd-c .cifrao { display: block; width: 100%; height: 100%; } .srd-c .cifrao > svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.srd h2 { margin: 0; outline: none; font-size: 32px; line-height: 1.08; font-weight: 700; letter-spacing: -.03em; color: #fff; }
+.srd p { margin: 10px 0 0; max-width: 31ch; min-height: 2.9em; font-size: 16px; line-height: 1.45; color: rgba(255, 255, 255, .72); text-wrap: balance; }
+.srd-ok { margin-top: 24px; min-width: 200px; min-height: 54px; padding: 0 30px; border: 0; border-radius: 99px; background: #fff; color: #05070f; font: inherit; font-size: 17px; font-weight: 650; transition: transform .16s ease-out, opacity .2s; } .srd-ok:active { transform: scale(.97); } .srd-ok:disabled { opacity: .6; }
+.srd-x { margin-top: 6px; min-height: 46px; padding: 0 18px; border: 0; background: none; color: rgba(255, 255, 255, .78); font: inherit; font-size: 15px; font-weight: 550; } .srd-x[hidden] { display: none; }
+.srd button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.srd.achou :is(p, .srd-ok, .srd-x) { opacity: 0; pointer-events: none; }
+.srd.sai .srd-b > :not(.srd-c) { opacity: 0; pointer-events: none; }
+/* volta a ser o Cifrão, dá um pulinho e cai para fora da tela */
+.srd.sai .srd-c { animation: srd-cai .86s linear forwards; } @keyframes srd-cai { 0% { transform: none; animation-timing-function: cubic-bezier(.2, .7, .4, 1); } 34% { transform: translateY(-46px); animation-timing-function: cubic-bezier(.55, 0, .9, .5); } 100% { transform: translateY(90vh); } }
+@media (min-width: 900px) { .srd h2 { font-size: 38px; } .srd p { font-size: 17px; min-height: 0; max-width: 44ch; } .srd-c { --cif-size: clamp(130px, 20vh, 200px); } }
+@media (max-height: 560px) { .srd p { min-height: 0; } .srd-ok { margin-top: 14px; min-height: 46px; } .srd-c { --cif-size: 84px; margin-bottom: 8px; } .srd h2 { font-size: 24px; } }
+@media (prefers-reduced-motion: reduce) { .srd.sai { opacity: 0; transition: opacity .25s; } .srd.sai .srd-c { animation: none; } }

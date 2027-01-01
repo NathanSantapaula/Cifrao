@@ -1,12 +1,12 @@
 /* Voz Acolhedor: objeto 3D de verdade (WebGL) no card do objetivo, um por tipo de objetivo (visualAtual() === '3d').
-   Three.js r128 vem do cdnjs só quando essa voz está escolhida, com verificação de integridade (SRI).
+   Three.js r128 só é carregado quando algo em 3D vai aparecer.
    Um único renderizador é reaproveitado: a cada desenho da tela o canvas muda para o card novo (o3Ligar).
    Estúdio: reflexos de softbox gerados na hora (PMREM), luz principal, contraluz azul, tom ACES e sombra de contato suave.
    Os objetos são modelados aqui com geometria (sem arquivos); cada um tem a sua animação de entrada (userData.entra).
    Arrastar gira o objeto, pinça/roda amplia até 1,5x; ao soltar volta devagar ao repouso.
    Sem WebGL, ou se a biblioteca não carregar, o card volta a mostrar a foto do objetivo. Com "reduzir movimento", o objeto fica parado. */
 'use strict';
-const O3_LIB = { src: 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js', sri: 'sha384-CI3ELBVUz9XQO+97x6nwMDPosPR5XvsxW2ua7N1Xeygeh1IxtgqtCkGfQY9WWdHu' };
+const O3_LIB = 'assets/3d/three-r128.min.js'; // o mesmo arquivo do cdnjs, dentro do app: sem internet o Cifrão continua em 3D
 let O3 = null; let o3Carga = null;
 const o3Calmo = () => matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.hasAttribute('data-facil');
 const o3Suporta = () => { try { const c = document.createElement('canvas'); return !!(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl'))); } catch (e) { return false; } };
@@ -14,7 +14,7 @@ function o3Biblioteca() {
   if (window.THREE) return Promise.resolve(window.THREE);
   if (!o3Carga) {
     o3Carga = new Promise((ok, falha) => {
-      const s = document.createElement('script'); s.src = O3_LIB.src; s.integrity = O3_LIB.sri; s.crossOrigin = 'anonymous'; s.referrerPolicy = 'no-referrer';
+      const s = document.createElement('script'); s.src = O3_LIB;
       s.onload = () => (window.THREE ? ok(window.THREE) : falha(new Error('three'))); s.onerror = () => falha(new Error('three')); document.head.appendChild(s);
     });
     o3Carga.catch(() => { o3Carga = null; });

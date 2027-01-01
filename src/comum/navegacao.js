@@ -76,7 +76,7 @@ function renderTela(opts) {
   else {
     $('#side').innerHTML = ''; $('#tabbar').innerHTML = '';
     const h = { landing: () => (bvMostra() ? bvHtml() : landingHtml()), auth: authHtml, onboarding: onboardingHtml, checkout: checkoutHtml }[scr];
-    $('#view').innerHTML = h ? h() : scr === 'erro' ? `<div class="empty-state"><h2>Sem conexão</h2><p>${esc(S.fatal)}</p><button class="btn primary" data-act="recarregar">Tentar de novo</button></div>` : '<div class="loading">Carregando…</div>';
+    $('#view').innerHTML = h ? h() : scr === 'erro' ? S.semRede ? '' : `<div class="empty-state"><h2>Sem conexão</h2><p>${esc(S.fatal)}</p><button class="btn primary" data-act="recarregar">Tentar de novo</button></div>` : '<div class="loading">Carregando…</div>';
   }
   const tw2 = $('.tablewrap'); if (tw2 && tws && same) { tw2.scrollLeft = tws[0]; tw2.scrollTop = tws[1]; }
   window.scrollTo(window.scrollX, same ? y : 0); S.lastKey = key;

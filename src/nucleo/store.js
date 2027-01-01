@@ -113,7 +113,7 @@ const Store = (() => {
       if (!(window.supabase && window.supabase.createClient)) await loadScript(SUPABASE_JS, SUPABASE_SRI);
       const nativo = !!(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
       // no app das lojas o login com Google/Apple volta por cifrao://auth?code=... (PKCE); no site segue o fluxo de sempre
-      sb = window.supabase.createClient(CFG.supabase.url, CFG.supabase.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !nativo, flowType: nativo ? 'pkce' : 'implicit' } });
+      sb = sb || window.supabase.createClient(CFG.supabase.url, CFG.supabase.anonKey, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: !nativo, flowType: nativo ? 'pkce' : 'implicit' } });
       const { data } = await sb.auth.getSession();
       return U(data && data.session && data.session.user);
     },

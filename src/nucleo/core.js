@@ -142,18 +142,19 @@ async function flush(kind, alvo) {
   try {
     if (kind === 'plan') planoJuntado(snap, await Store.savePlan(snap.year, snap, S.user)); else perfilJuntado(snap, await Store.saveProfile(snap, S.user));
     if (kind === 'plan' && obj !== S.plan && S.plan) sv.dirty = true; // gravou o ano anterior: o que está na tela também pode ter mudado
-  } catch (e) { sv.failed = true; sv.dirty = true; setStatus('error'); sv.timer = setTimeout(() => flush(kind, obj), 5000); }
+  } catch (e) { sv.failed = true; sv.dirty = true; setStatus('error'); sv.timer = setTimeout(() => flush(kind, obj), 5000); srdDesconfia(); }
   finally { sv.saving = false; acabou(); if (!anyBusy()) setStatus('saved'); if (!sv.failed && sv.dirty) sv.timer = setTimeout(() => flush(kind), 250); }
 }
 
 /* ---------- sessão ---------- */
 async function boot() {
   try {
+    if (Store.mode === 'cloud' && navigator.onLine === false && !(await srdRede())) throw new Error('sem internet');
     let user = await Store.init(); if (user && contaPresa(user.id)) user = null; // saiu com a conta guardada: só volta pela trava (contaGuarda)
-    Store.onAuth(onAuthEvent);
+    if (!boot.ouve) { boot.ouve = true; Store.onAuth(onAuthEvent); } // boot roda de novo quando a internet volta (sem-rede.js)
     if (user) await entrarSeguro(user); else S.screen = 'landing';
-  } catch (e) { console.error(e); S.screen = 'erro'; S.fatal = 'Não foi possível conectar ao servidor. Verifique sua internet e a configuração do Supabase em src/nucleo/config.js.'; }
-  render();
+  } catch (e) { console.error(e); S.screen = 'erro'; S.fatal = 'Não foi possível conectar ao servidor. Verifique sua internet e a configuração do Supabase em src/nucleo/config.js.'; S.semRede = !(await srdRede()); }
+  render(); if (S.screen === 'erro' && S.semRede) srdAbre();
 }
 // conta com verificação em duas etapas: antes de carregar qualquer dado, pede o código do app autenticador (tela 'mfa' do login)
 async function entrarSeguro(user) {
