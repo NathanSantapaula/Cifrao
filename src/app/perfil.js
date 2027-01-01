@@ -309,8 +309,10 @@ function basTelaAcessos() {
     ${n > 1 ? pfG('', [pfLi('data-act="pf-ac-todos"', PF_IC.sair, 'Sair dos outros aparelhos', '', null, 'pp-cancela')]) : ''}<p class="pp-nota">${n > 1 ? 'Não reconhece algum? Saia dele e troque a sua senha. Ele pode levar até 1 hora para fechar.' : 'Quando a conta abrir em outro lugar, ele aparece aqui.'}</p>`);
 }
 async function acLe() { S.acessos = { lendo: true }; let L = null; try { L = await Store.acessos(); } catch (e) { /* sem resposta */ } S.acessos = L ? { lista: L } : { erro: Store.mode === 'cloud' }; if (document.querySelector('.ac-cena')) render(); }
-async function acSai(id, b) {
-  if (!b.dataset.certo) { b.dataset.certo = 1; b.dataset.antes = b.innerHTML; const alvo = b.querySelector('.pp-nm b') || b; alvo.textContent = id ? 'Confirmar' : 'Toque de novo para sair de todos'; b.classList.add('certo'); setTimeout(() => { if (b.isConnected && b.dataset.certo) { b.innerHTML = b.dataset.antes; delete b.dataset.certo; b.classList.remove('certo'); } }, 4000); return; }
+function acSai(id, b) {
+  segurar({ ic: PF_IC.sair, t: id ? 'Sair deste aparelho?' : 'Sair dos outros aparelhos?', sub: 'Para voltar, será preciso o e-mail e a senha.', seg: 'Segure para sair', fim: 'Até logo', fn: () => acSaiJa(id, b) });
+}
+async function acSaiJa(id, b) {
   b.disabled = true; try { await Store.acessoSai(id); basVibra(8); basSom('cadeado'); toast(id ? 'Aparelho removido.' : 'Saiu dos outros aparelhos.'); } catch (e) { toast('Não deu para sair agora. Tente de novo.'); } await acLe();
 }
 function basTelaBackup() {
@@ -326,7 +328,7 @@ function pfBkLer() {
     const f = i.files[0]; i.remove(); if (!f) return; let r;
     try { r = E.parseBackup(JSON.parse(await f.text()), uid); } catch (e) { r = { ok: false, erro: 'Esse arquivo não é uma cópia do app. Escolha o que termina em .json.' }; }
     if (!r.ok) { toast(r.erro); return; } const anos = Object.keys(r.planos).sort();
-    basPerigo({ t: 'Restaurar uma cópia', alvo: anos.length > 1 ? `${anos[0]} a ${anos[anos.length - 1]}` : anos[0], sub: 'O que está no arquivo entra no lugar do que está no app.', ok: 'Restaurar', itens: ['Entendo que os planejamentos de hoje são trocados pelos do arquivo.', 'Entendo que não dá para desfazer. Se quiser, antes baixo os meus dados.'],
+    basPerigo({ t: 'Restaurar uma cópia', alvo: anos.length > 1 ? `${anos[0]} a ${anos[anos.length - 1]}` : anos[0], sub: 'O que está no arquivo entra no lugar do que está no app.', ok: 'Restaurar', seg: ['Segure para restaurar', 'Restaurando'], itens: ['Entendo que os planejamentos de hoje são trocados pelos do arquivo.', 'Entendo que não dá para desfazer. Se quiser, antes baixo os meus dados.'],
       onOk: async () => { S.bk = { parsed: r }; await aplicarBackup(); basLimpar(); render(); } });
   };
   i.click();
@@ -377,7 +379,7 @@ async function pfExBaixar() {
 
 /* ---------- 6. recomeçar do zero ---------- */
 function pfRecomecar() {
-  basPerigo({ t: 'Recomeçar do zero', alvo: 'Todos os seus números', sub: 'A conta, o plano e as suas preferências continuam. O resto volta a ficar em branco.', ok: 'Recomeçar',
+  basPerigo({ t: 'Recomeçar do zero', alvo: 'Todos os seus números', sub: 'A conta, o plano e as suas preferências continuam. O resto volta a ficar em branco.', ok: 'Recomeçar', seg: ['Segure para recomeçar', 'Tudo em branco'],
     itens: ['Entendo que todos os anos de planejamento, gastos, entradas e investimentos são apagados.', 'Entendo que os meus sonhos e a carteira também são apagados.', 'Entendo que não dá para desfazer. Se quiser, antes baixo os meus dados.'],
     onOk: async () => {
       const anos = Object.keys(S.plans).map(Number);

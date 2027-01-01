@@ -533,7 +533,7 @@ function openAtivo(id) {
       <p class="mmsg small">Em renda fixa, os valores de Proventos contam como rentabilidade; nos demais tipos, como dividendos.</p>
       <datalist id="dl-tipo"></datalist><datalist id="dl-classe"></datalist><datalist id="dl-grupo"></datalist><datalist id="dl-sub2"></datalist>`,
     danger: a0 ? 'Excluir' : null,
-    onDanger: () => { confirmBox('Excluir ativo?', `“${a0.nome}” e seus valores de investimentos e proventos serão removidos.`, 'Excluir', () => { p.ativos = p.ativos.filter((x) => x.id !== a0.id); commit(); }); return false; },
+    onDanger: () => { apagaBox('Apagar este ativo?', `“${a0.nome}” e seus valores de investimentos e proventos serão removidos.`, () => { p.ativos = p.ativos.filter((x) => x.id !== a0.id); commit(); }); return false; },
     onOk: (d, err) => {
       const tipo = matchCase(d.tipo, suggest('tipo', {})).toUpperCase(); const a = { tipo };
       a.classe = matchCase(d.classe, suggest('classe', a)); a.grupo = d.grupo && d.grupo.trim() ? matchCase(d.grupo, suggest('grupo', a)) : null;

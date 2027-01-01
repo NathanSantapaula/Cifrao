@@ -265,8 +265,8 @@ function onClick(e) {
       case 'imp-apply': aplicarPlanilha(); break;
       case 'imp-cancel': S.imp = { state: 'idle', mode: S.imp.mode }; renderAdmin(); break;
       case 'refazer-perfil': refazerPerfil(); break;
-      case 'del-year': confirmBox(`Excluir o planejamento de ${ds.year}?`, 'Todos os valores deste ano serão apagados. Esta ação não pode ser desfeita. Faça um backup antes, se precisar.', 'Excluir', () => deletePlan(+ds.year)); break;
-      case 'sair': closeAdmin(); sair(); break;
+      case 'del-year': apagaBox(`Apagar o planejamento de ${ds.year}?`, 'Todos os valores deste ano serão apagados. Esta ação não pode ser desfeita. Faça um backup antes, se precisar.', () => deletePlan(+ds.year)); break;
+      case 'sair': segurar({ ic: PF_IC.sair, t: 'Sair da conta?', sub: 'Seus dados continuam seguros.', seg: 'Segure para sair', fim: 'Até logo', fn: () => { closeAdmin(); sair(); } }); break;
       case 'privado': alternarPrivado(); break;
       default: if (!famAcao(act, ds) && !basAcao(act, ds, el) && !notifAcao(act, ds) && !iaAcao(act, ds) && !simAcao(act, ds) && !histAcao(act, ds) && !objAcao(act, ds) && !painelAcao(act, ds)) wgAcao(act, ds); break;
     }
