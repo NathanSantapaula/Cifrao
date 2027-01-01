@@ -221,7 +221,7 @@ function abSimplesTxt() {
   A.el.querySelector('.abs-txt').innerHTML = `<small>${esc(D.rotulo)}</small><b>${abR(D.patr)}</b>${Math.abs(c) >= 1 ? `<em class="${c > 0 ? 'sobe' : 'desce'}">${c > 0 ? '+' : '−'} ${abR(Math.abs(c))} em ${D.ano}</em>` : ''}`;
 }
 function abFechar() {
-  if (!AB) return; const A = AB; abCifVai(A); AB = null; if (typeof basTopoAplicar === 'function') basTopoAplicar(); /* volta a cor da aba */ cancelAnimationFrame(A.raf); clearTimeout(A.tT); clearInterval(A.tV); if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect();
+  if (!AB) return; const A = AB; abCifVai(A); AB = null; S.abSaiu = performance.now(); if (typeof basTopoAplicar === 'function') basTopoAplicar(); /* volta a cor da aba */ cancelAnimationFrame(A.raf); clearTimeout(A.tT); clearInterval(A.tV); if (A.ro) A.ro.disconnect(); if (A.mo) A.mo.disconnect();
   document.removeEventListener('keydown', A.tecla, true);
   A.el.classList.add('saindo'); document.documentElement.classList.remove('sem-rolagem');
   setTimeout(() => { A.el.remove(); if (typeof tourTalvez === 'function') tourTalvez(); if (modoBasico() && typeof basSurpresas === 'function') basSurpresas(); }, abCalmo() ? 0 : 520);
@@ -556,7 +556,7 @@ function abLosango(a, frente) { const A = AB; const ctx = A.ctx; const T = A.T; 
   ctx.restore();
   if (frente) A.alvos.push({ id: 'a' + a.a.mes, x: a.p[0], y: a.p[1], r: Math.max(13, h * 1.7), tipo: 'aporte', d: a.a }); }
 // "i" sobrevoando o globo
-function abInfo(t, lente) { const A = AB; const ctx = A.ctx; const T = A.T; const ang = A.cena ? -2.45 + 0.3 * Math.sin(t * 0.25) : -2.25 + t * 0.18; /* com o Cifrão em pé no alto, o "i" fica ao lado dele */ const raio = A.R * 1.22;
+function abInfo(t, lente) { const A = AB; const ctx = A.ctx; const T = A.T; const ang = A.comCif ? -2.45 + 0.3 * Math.sin(t * 0.25) : -2.25 + t * 0.18; /* com o Cifrão em pé no alto, o "i" fica ao lado dele */ const raio = A.R * 1.22;
   const x0 = A.cx + Math.cos(ang) * raio, y0 = A.cy + Math.sin(ang) * raio; const [x, y] = abFixo('i', x0, y0, 0); const dx = x - x0, dy = y - y0; // a cauda acompanha o "i" quando ele está preso
   ctx.globalAlpha = lente ? lente(x, y) : 1;
   for (let k = 1; k <= 14; k++) { const a = ang - k * 0.035; ctx.fillStyle = abRgba(T.acc, 0.5 - k * 0.033); ctx.beginPath(); ctx.arc(A.cx + Math.cos(a) * raio + dx, A.cy + Math.sin(a) * raio + dy, 2.4 - k * 0.12, 0, 7); ctx.fill(); }

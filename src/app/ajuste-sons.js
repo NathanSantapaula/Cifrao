@@ -10,7 +10,7 @@ const SNS_NIVEIS = [['Desligado', 'Nenhum som no app.'], ['Essencial', 'Quando v
   ['Movimentos', 'Mais os gráficos, os cartões, as chaves e o Cifrão.'], ['Completo', 'Tudo tem som, até as abas e cada número que gira.']];
 const SNS_PADRAO = 2;
 const SNS_MIN = [[3, /^(aba|volta|num|toque)$/],
-  [2, /^(vidrinho|dente|carta|vira|cor|dia|noite|abre|fecha|esconde|mostra|liga|desliga|globo|estrela|pega|encaixa|cifrao|bolha|moeda-gira|ab-.+)$/]];
+  [2, /^(vidrinho|dente|carta|vira|cor|dia|noite|abre|fecha|esconde|mostra|liga|desliga|globo|estrela|pega|encaixa|cifrao|plim|bolha|moeda-gira|ab-.+)$/]];
 const snsMin = (tipo) => (SNS_MIN.find((x) => x[1].test(tipo)) || [1])[0]; // o resto são os momentos (salvar, investir, conquistar, errar), os avisos e o assistente
 const snsNivel = (prefs) => (!prefs ? SNS_PADRAO : prefs.sons === false ? 0 : [1, 2, 3].includes(prefs.somNivel) ? prefs.somNivel : SNS_PADRAO);
 const snsToca = (tipo, nivel) => nivel >= snsMin(tipo);

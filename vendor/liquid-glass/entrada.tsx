@@ -219,7 +219,7 @@ function iniciar(sel: string, opcoes: (el: HTMLElement) => Opcoes | null, selAba
   }).observe(document.body, { childList: true, subtree: true })
   // um controle que estava escondido ou entrando animado (a caixa de inserir da barra) só tem tamanho depois da animação
   addEventListener('animationend', pedir, { capture: true })
-  passar()
+  falta() ? pedir() : passar() // a abertura do app pode estar rodando
   for (const ms of [1200, 3000, 6000]) setTimeout(reavivar, ms)
   addEventListener('scroll', assentar, { passive: true, capture: true })
   // O topo azul clareia e escurece devagar o tempo todo: o vidro que mora nele refaz a cópia uns 10 quadros por segundo

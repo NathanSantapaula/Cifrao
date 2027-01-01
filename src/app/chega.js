@@ -106,13 +106,13 @@ function chegaNova(n) {
 /* ---------- quando chega ---------- */
 // O aviso espera a tela ficar calma: App aberto numa aba, sem tela empilhada, folha, globo, tour ou trava por cima.
 function chegaLivre() {
-  if (S.chegou || S.screen !== 'app' || !S.profile || !modoBasico() || document.hidden || /* na primeira visita, nada interrompe */ (S.basPilha || []).length || S.wgEdit || document.querySelector('.chega, .chega-n, .bas-onda, dialog[open], .toast.on')) return false;
+  if (S.chegou || S.screen !== 'app' || !S.profile || !modoBasico() || document.hidden || /* na primeira visita, nada interrompe */ (S.basPilha || []).length || S.wgEdit || performance.now() - (S.abSaiu || -9e3) < 2600 /* o Cifrão ainda está pulando do planeta para cá: a onda do aviso fotografava ele no ar */ || document.querySelector('.chega, .chega-n, .bas-onda, dialog[open], .toast.on')) return false;
   const p = document.elementFromPoint(innerWidth / 2, innerHeight * 0.4), q = document.elementFromPoint(innerWidth / 2, 40); return !!(p && q && p.closest('#app') && q.closest('#app'));
 }
 // cada aviso não lido aparece no alto uma vez por dia neste aparelho
 const chegaVistos = () => { try { const v = JSON.parse(localStorage.getItem('fp:chega') || '{}'); return v.dia === hojeISO() ? v.ids : []; } catch (e) { return []; } };
 let chegaT = 0, chegaEntrou = null; // chegaEntrou: avisos que já existiam ao entrar (destes, só um aparece por vez que o app é aberto)
-function chegaSync() { if (!chegaT && S.screen === 'app' && modoBasico()) { if (!chegaEntrou) basOnda.aquece(true); chegaT = setTimeout(chegaVez, chegaEntrou ? 1500 : 2800); } }
+function chegaSync() { if (!chegaT && S.screen === 'app' && modoBasico()) { if (!chegaEntrou && !window.soCena) basOnda.aquece(true); chegaT = setTimeout(chegaVez, chegaEntrou ? 1500 : 2800); } }
 function chegaVez() {
   chegaT = 0; if (S.screen !== 'app' || !modoBasico()) return;
   if (!chegaLivre()) { chegaT = setTimeout(chegaVez, 1500); return; }

@@ -201,7 +201,7 @@ function basLenteLigar(tb, bar) {
   // o fundo que aparece dentro da lente: o tom do vidro da barra
   const fundo = (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); (claro() ? ['#FFFFFF', '#FAFAFA', '#FAFAFA'] : ['#232325', '#1C1C1E', '#1C1C1E']).forEach((c, i) => g.addColorStop(i / 2, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); };
   const monta = () => {
-    clearTimeout(t); if (tb._lente || !bar.isConnected) return; const st = window.OndaLib && typeof barraLente === 'function' ? OndaLib.glassEngineState() : 'building'; if (st === 'building') { t = setTimeout(monta, 250); return; } bar.removeEventListener('pointerdown', monta, true); if (st === 'none') return; // montando: até lá vale a lente em CSS
+    clearTimeout(t); if (tb._lente || !bar.isConnected) return; if (window.soCena) { t = setTimeout(monta, 500); return; } const st = window.OndaLib && typeof barraLente === 'function' ? OndaLib.glassEngineState() : 'building'; if (st === 'building') { t = setTimeout(monta, 250); return; } bar.removeEventListener('pointerdown', monta, true); if (st === 'none') return; // montando: até lá vale a lente em CSS
     const L = barraLente(tb, bar, { escolhido: () => bar.querySelector('button[aria-current]'), marca: (b) => (nome() ? b : bar.querySelector('.bas-tab-lente')), fundo, pode: () => !document.body.classList.contains('bas-nav-mini'),
       cores: () => ({ cor: getComputedStyle(bar.querySelector('.bas-tab-lente')).backgroundColor, pista: claro() ? '#FAFAFA' : '#1C1C1E', tons: [...bar.querySelectorAll('button')].map((b) => getComputedStyle(b).caretColor) }),
       chegou: () => { if (tb._espera) setTimeout(() => { if (tb._lente !== L) return; L.para(); basNavMiniLigar(); basNbForma(); }, 0); } });
@@ -2413,7 +2413,7 @@ function basTransicao(dir, fn) {
   // abrir Seus cartões ou um cartão por View Transitions derruba a página no Safari: a entrada delas é desenhada aqui (ccrEntra, em cartoes.js)
   const topo = basPilha()[basPilha().length - 1];
   if (dir !== 'cc' && topo && (topo.t === 'cartoes' || topo.t === 'cartao')) { const de = calmo ? null : ccrDe(topo); fn(); if (de) ccrEntra(topo, de); return; }
-  if (!document.startViewTransition || BAS_VT.cai || calmo || (topo && topo.t === 'cartao-estilo')) { fn(); if (!calmo) $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
+  if (!document.startViewTransition || BAS_VT.cai || calmo || document.querySelector('#view .cnv') || topo && (topo.t === 'cartao-novo' || topo.t === 'cartao-estilo') /* a tela de cartão novo (WebGL) e a de personalizar também derrubam o Safari, ao abrir e ao voltar */) { fn(); if (!calmo) $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, easing: 'ease-out' }); return; }
   // com a lente de vidro, a barra precisa seguir viva: a transição de tela a congelaria num print
   if (dir === 'aba' && $('#tabbar')._lente && !basPilha().length) { fn(); $('#view').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200, easing: 'ease-out' }); return; }
   // garantia: se o navegador não desenhar o próximo quadro (aba em segundo plano, aparelho ocupado), a tela troca sem animação

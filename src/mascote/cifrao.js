@@ -988,7 +988,7 @@ function desenhar(a, act) {
   if (a.host.hasAttribute('data-sem-giro')) act = { ...act, rotation: lim(act.rotation, .05), yaw: lim(act.yaw, .18), pitch: lim(act.pitch, .12), skew: 0 };
   // a lâmpada vira só até onde os dois olhos continuam inteiros no vidro: um giro completo vira um vaivém, sem salto
   if (a.forma === 'lampada' && a.pele) act = { ...act, yaw: .33 * Math.tanh(2.2 * Math.sin(act.yaw)), pitch: .22 * Math.tanh(2.4 * Math.sin(act.pitch)), gazeX: act.gazeX * .75 };
-  if (a.forma === 'cifrao' && (a.pele || a.host.hasAttribute('data-frente'))) act = { ...act, yaw: lim(act.yaw, .34), pitch: lim(act.pitch, .16), skew: lim(act.skew || 0, .12) }; // rosto sempre para a frente, mas livre para inclinar e dar cambalhota
+  if (a.forma === 'cifrao' && (a.pele || a.host.hasAttribute('data-frente'))) act = { ...act, yaw: act.volta ? act.yaw /* a volta em que a roupa aparece (viagem.js) */ : lim(act.yaw, .34), pitch: lim(act.pitch, .16), skew: lim(act.skew || 0, .12) }; // rosto sempre para a frente, mas livre para inclinar e dar cambalhota
   const cy = Math.cos(act.yaw), cp = Math.cos(act.pitch), sy = Math.sin(act.yaw), sp = Math.sin(act.pitch), dot = act.dot || 0;
   if (a.mt < 1) { const m = molda(a.mt), r = a.solto = 1 - m.reto; a.ida = m.ida; a.etapa = a.mt < TROCA_DE ? 'antes' : a.mt < TROCA_ATE ? 'meio' : 'depois'; act = { ...act, y: act.y + m.y, scaleX: act.scaleX * m.sx, scaleY: act.scaleY * m.sy, yaw: act.yaw * r, pitch: act.pitch * r, leftWink: Math.max(act.leftWink, m.pisca), rightWink: Math.max(act.rightWink, m.pisca), leftEyeSmile: act.leftEyeSmile * r, rightEyeSmile: act.rightEyeSmile * r }; } else a.ida = 1;
   const f = estadoForma(a);
@@ -1161,7 +1161,7 @@ function quadro(t) {
   const dt = Math.max(0, Math.min(prev ? t - prev : 16.67, 40)) * LENTO;
   prev = t; RELOGIO += dt;
   requestAnimationFrame(quadro); // agendado antes: um erro num ator não congela todos os Cifrões
-  if (!document.hidden) for (const a of atores) { try { passoAtor(a, dt); } catch (er) { pararRoteiro(a); a.seq = null; a.aperto = false; a.atual = { ...REPOUSO }; a.origem = { ...REPOUSO }; } }
+  const so = window.soCena; /* a abertura do app está rodando: só o Cifrão dela se mexe */ if (!document.hidden) for (const a of atores) { if (so && !so.contains(a.host)) continue; try { passoAtor(a, dt); } catch (er) { pararRoteiro(a); a.seq = null; a.aperto = false; a.atual = { ...REPOUSO }; a.origem = { ...REPOUSO }; } }
   if (window.Cif3D) try { Cif3D.pinta(t); } catch (er) { /* a pele 3D nunca para o motor */ }
 }
 /* Massinha tem inércia: cada arranque, freada e queda faz o corpo passar um pouco do ponto e balançar até parar. Vale para todo gesto, por cima da pose. */
