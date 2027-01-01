@@ -1,7 +1,7 @@
 /* O cartão de banco, refeito (25/12/2026, pedido do Nathan: o padrão bonito de verdade e só acabamentos que existem).
    A frente inteira é pintada num canvas com luz calculada ponto a ponto (ccrPinta): material, relevo da arte, chip, logo, bandeira e nome;
    vira uma imagem guardada por visual (CCR.img) e usada em todo lugar por data-ccr. Assim o Safari não perde máscara nenhuma quando o cartão gira.
-   O que a pessoa escolhe fica em S.profile.cartaoEstilo[banco] = { mt: material, c: cor, a: arte, h: chip, b: bandeira, n: nome gravado }.
+   O que a pessoa escolhe fica em S.profile.cartaoEstilo[banco] = { mt: material, c: cor, a: arte, h: chip, b: bandeira, n: nome gravado, p: as quatro cores do Prisma }.
    O m antigo (black, holo, carbono...) é lido como o visual novo mais parecido (CCR_ANTIGO). */
 'use strict';
 
@@ -13,7 +13,7 @@ const CCR_ANTIGO = { black: ['mate', '#101114', 'simbolo'], metal: ['aco', '#BFC
   fosco: ['mate', '#101114', 'liso'], ouro: ['aco', '#C9A255', 'liso'], platina: ['aco', '#ECEEF2', 'liso'], aurora: ['perola', '#3B3F47', 'simbolo'] };
 // usado também na tela do Open Finance (importar.js)
 const CC_CHIP = '<svg class="bas-cr-chip" viewBox="0 0 40 30" aria-hidden="true"><path d="M0 9.5h12M0 20.5h12M28 9.5h12M28 20.5h12M20 0v6M20 24v6M12 6h16v18H12z"/></svg>';
-const CCR_GUARDA = 'cifrao-cartoes-10'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
+const CCR_GUARDA = 'cifrao-cartoes-11'; // imagens prontas guardadas no aparelho; mudou o desenho, mude o número
 const CCR = { img: new Map(), logo: new Map(), fila: [], roda: false, aba: 'prontos' };
 
 const ccrRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -27,10 +27,11 @@ function basCcEstilo(k) {
   const c = hex(e.c) && (e.mt || !v[1]) ? e.c : v[1] || i[2], h = tem(CCR_CHIP, e.h, ccrQuente(c) ? 'ouro' : 'prata');
   // na cor do próprio banco, a logo usa a cor dela (o BB é azul no amarelo); em outra cor, branca ou escura, a que dá leitura
   const ink = c.toLowerCase() === i[2].toLowerCase() && hex(i[3]) && Math.abs(ccrLum(i[3]) - ccrLum(c)) > .3 ? i[3] : ccrTinta(c);
-  const st = { k, mt: tem(CCR_MAT, e.mt || v[0], 'mate'), c, a: tem(CCR_ARTE, e.a || v[2], 'simbolo'), h, b: basBand(k), n: String(e.n || '').slice(0, 22), ink, banco: i[2] };
+  const st = { k, mt: tem(CCR_MAT, e.mt || v[0], 'mate'), c, a: tem(CCR_ARTE, e.a || v[2], 'simbolo'), h, b: basBand(k), p: prsLe(e.p), n: String(e.n || '').slice(0, 22), ink, banco: i[2] };
   return st;
 }
-const ccrChave = (st, tipo) => [tipo, st.k, st.mt, st.c, st.a, st.h, st.b, st.n].join('|');
+const ccrChave = (st, tipo) => [tipo, st.k, st.mt, st.c, st.a, st.h, st.b, st.n, st.a === 'prisma' && 'cm'.includes(tipo) ? st.p : ''].join('|'); // as cores do Prisma não estão no fundo nem no impresso: trocá-las não repinta os dois
+const ccrNomeY = (st) => st.k === 'xp' ? 196 : 176; // no Prisma, o nome fica embaixo da logo
 // atributos de quem mostra o cartão: tipo 'c' = completo, 'm' = miniatura
 function ccrAttr(st, tipo, vivo = 1) {
   const q = ccrChave(st, tipo), u = CCR.img.get(q); if (!u) ccrPede(q, st, tipo);
@@ -125,10 +126,10 @@ async function ccrPinta(st, W, logo, impr, base) {
   const dupla = (f) => { if (st.mt === 'luz') { x.save(); x.shadowColor = `rgba(${ccrRgb(st.c).map((v) => Math.round(v * (esInk ? 150 : 255))).join()},${esInk ? .75 : .5})`; x.shadowBlur = 15 * u; x.shadowOffsetY = 1.5 * u; f(ink); f(ink); x.restore(); } // sombra macia: a faixa clara passa por baixo das letras
     x.save(); x.globalAlpha = esInk ? .28 : .35; x.translate(0, 1.4 * u); f(esInk ? '#000000' : '#ffffff'); x.restore(); x.save(); x.globalAlpha = .96; f(ink); x.restore(); };
   if (i0[0] && st.k !== 'outra') { const pr = logo ? logo.naturalWidth / logo.naturalHeight : 2, lh = (st.k === 'xp' ? 92 : pr < 1.25 ? 76 : 62) * u, lw = logo ? Math.min(210 * u, lh * pr) : 150 * u; dupla((cor) => ccrMarca(x, logo, sigla, 58 * u + lw / 2, 52 * u + lh / 2, lw, lh, cor)); } // a marca da XP é o quadrado inteiro, com as letras vazadas
-  ccrChip(x, 58 * u, 208 * u, 104 * u, 78 * u, st.h, u);
-  dupla((cor) => { x.strokeStyle = cor; x.lineCap = 'round'; x.lineWidth = 4.4 * u; [13, 23, 33, 43].forEach((r) => { x.beginPath(); x.arc(178 * u, 247 * u, r * u, -.62, .62); x.stroke(); }); });
-  if (st.n) dupla((cor) => { x.fillStyle = cor; x.font = `500 ${27 * u}px Inter, -apple-system, sans-serif`; if ('letterSpacing' in x) x.letterSpacing = `${1.6 * u}px`; x.textBaseline = 'alphabetic'; x.fillText(st.n, 58 * u, H - 56 * u); });
-  ccrBandeira(x, st.b, W - 56 * u, H - 52 * u, u, ink, dupla);
+  const prisma = st.a === 'prisma'; if (!prisma) ccrChip(x, 58 * u, 208 * u, 104 * u, 78 * u, st.h, u);
+  if (!prisma) dupla((cor) => { x.strokeStyle = cor; x.lineCap = 'round'; x.lineWidth = 4.4 * u; [13, 23, 33, 43].forEach((r) => { x.beginPath(); x.arc(178 * u, 247 * u, r * u, -.62, .62); x.stroke(); }); });
+  if (st.n) dupla((cor) => { x.fillStyle = cor; x.font = `500 ${27 * u}px Inter, -apple-system, sans-serif`; if ('letterSpacing' in x) x.letterSpacing = `${1.6 * u}px`; x.textBaseline = 'alphabetic'; x.fillText(st.n, 58 * u, prisma ? ccrNomeY(st) * u : H - 56 * u); });
+  ccrBandeira(x, st.b, W - 56 * u, prisma ? (st.b === 'master' ? 116 : 104) * u : H - 52 * u, u, ink, dupla);
   return c;
 }
 // chip com os contatos: metal liso, chanfro e ranhuras de verdade (uma linha escura e uma clara)
@@ -206,7 +207,7 @@ function ccrLiso(em, st, tira) {
   const pr = st.a === 'prisma'; if (!pr && !ccrTemRisco(st)) { tira(em); CCR.liso = null; return; }
   const falta = (window.calmaVidro || 0) - performance.now(); if (falta > 0) { clearTimeout(CCR.vt); CCR.vt = setTimeout(ccrViva, falta + 60); return; }
   const qs = ['b', 'i'].map((t) => ccrChave(st, t)), us = qs.map((q) => CCR.img.get(q)); if (us.includes(undefined)) { us.forEach((u, i) => { if (!u) ccrPede(qs[i], st, 'bi'[i]); }); return; }
-  const q = qs.join(); if (CCR.liso === em && em.dataset.ccrL === q && em.querySelector('.ccr-risco, .ccr-viva')) return; tira(em); CCR.liso = em; em.dataset.ccrL = q;
+  const q = qs.join(); if (CCR.liso === em && em.dataset.ccrL === q && em.querySelector('.ccr-risco, .ccr-viva')) { if (pr) prsTroca(st); return; } tira(em); CCR.liso = em; em.dataset.ccrL = q;
   const f = (cl, u) => { const i = document.createElement('i'); i.className = cl; if (u) i.style.backgroundImage = `url(${u})`; return i; }; if (pr) { em.append(f('ccr-base', us[0]), prsCamada(em, st), f('ccr-impr', us[1])); return; } const r = f('ccr-risco'), W = 880, c = ccrTela(W, 555); c.getContext('2d').drawImage(ccrRisco(st, W, 555), 0, 0); r.append(c); em.append(f('ccr-base', us[0]), r, f('ccr-impr', us[1]));
 }
 setInterval(() => { const L = CCR.gl; if (L && L.em && L.em.isConnected && !L.raf && !document.hidden && performance.now() > (window.calmaVidro || 0) && Date.now() - (L.mexeu || 0) > 3500) ccrVolta(); }, 7000);
@@ -231,9 +232,9 @@ function ccrAbaHtml(k) {
   if (t === 'material') return `<div class="ccr-gr">${CCR_MAT.map(([m, n]) => ccrBt(st, { mt: m }, n, st.mt === m)).join('')}</div><h3 class="ccr-ct">Cor <b>${esc(ccrCorNome(st, i))}</b></h3>
     <div class="ccr-cores" data-mt="${st.mt}" role="group" aria-label="Cor do cartão">${ccrLista(i).map(([c, n]) => `<button type="button" style="${ccrAmostra(c, st.mt)}" data-act="ccr-usa" data-id="${esc(k)}" data-o="${esc(JSON.stringify({ c }))}" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${c.toLowerCase() === st.c.toLowerCase()}"></button>`).join('')}
       <label class="ccr-livre${ccrCorNome(st, i) === 'Outra cor' ? ' on' : ''}" title="Outra cor"><input type="color" value="${esc(st.c)}" data-ccr-cor="${esc(k)}" aria-label="Outra cor"></label></div>`;
-  if (t === 'arte') return `<div class="ccr-gr">${CCR_ARTE.map(([a, n, pr]) => ccrBt(st, { a }, n, st.a === a, pr ? P[pr] : null)).join('')}</div>`;
+  if (t === 'arte') return `${st.a === 'prisma' ? prsCoresHtml(k, st) + '<h3>Relevo</h3>' : ''}<div class="ccr-gr">${CCR_ARTE.map(([a, n, pr]) => ccrBt(st, { a }, n, st.a === a, pr ? P[pr] : null)).join('')}</div>`;
   if (t === 'detalhes') return `<label class="ccr-nome"><span>Nome gravado</span><input type="text" maxlength="22" value="${esc(st.n)}" placeholder="Ex.: Viagens" data-ccr-n="${esc(k)}" autocomplete="off" enterkeyhint="done"></label>
-    <h3>Chip</h3><div class="ccr-op" role="group" aria-label="Cor do chip">${CCR_CHIP.map(([h, n]) => `<button type="button" class="chip-${h}${st.h === h ? ' on' : ''}" data-act="ccr-usa" data-id="${esc(k)}" data-o="${esc(JSON.stringify({ h }))}" aria-pressed="${st.h === h}"><i></i>${n}</button>`).join('')}</div>
+    ${st.a === 'prisma' ? '' : `<h3>Chip</h3><div class="ccr-op" role="group" aria-label="Cor do chip">${CCR_CHIP.map(([h, n]) => `<button type="button" class="chip-${h}${st.h === h ? ' on' : ''}" data-act="ccr-usa" data-id="${esc(k)}" data-o="${esc(JSON.stringify({ h }))}" aria-pressed="${st.h === h}"><i></i>${n}</button>`).join('')}</div>`}
     <h3>Bandeira</h3><div class="ccr-op band" role="group" aria-label="Bandeira do cartão">${[['visa', 'Visa'], ['master', 'Mastercard'], ['elo', 'Elo']].map(([b, n]) => `<button type="button" class="${b}${st.b === b ? ' on' : ''}" data-act="ccr-usa" data-id="${esc(k)}" data-o="${esc(JSON.stringify({ b }))}" aria-pressed="${st.b === b}" aria-label="${n}">${CC_BAND[b]}</button>`).join('')}</div>`;
   return `<div class="ccr-gr">${ccrProntos(k).map(([n, o]) => ccrBt(st, o, n, ccrIgual(st, o))).join('')}</div>`;
 }
@@ -262,7 +263,9 @@ function ccrAcao(a, ds) {
 document.addEventListener('input', (e) => { const t = e.target; if (!t.dataset) return;
   if (t.dataset.ccrCor) { clearTimeout(CCR.t); CCR.t = setTimeout(() => { const k = t.dataset.ccrCor; ccrUsa(k, { c: t.value }, true); const pn = t.closest('.ccr-pn'); if (!pn) return; // com o seletor aberto a aba não é refeita: só as marcas
     const n = ccrCorNome(basCcEstilo(k), instDe(k)); pn.querySelector('.ccr-ct b').textContent = n; pn.querySelectorAll('.ccr-cores button').forEach((b) => b.setAttribute('aria-pressed', b.title === n)); t.parentNode.classList.toggle('on', n === 'Outra cor'); }, 90); }
+  else if (t.dataset.prsCor) { const k = t.dataset.prsCor, pn = t.closest('.ccr-pn'), p = [...pn.querySelectorAll('[data-prs-cor]')].map((x) => x.value); clearTimeout(CCR.t); t.parentNode.style.setProperty('--c', t.value); prsMarca(pn, prsNome(p)); prsTroca(Object.assign(basCcEstilo(k), { p })); CCR.t = setTimeout(() => ccrUsa(k, { p }, true), 220); } // o cartão muda junto com o dedo; gravar e repintar a imagem parada, só quando ele para
   else if (t.dataset.ccrN) { clearTimeout(CCR.t); CCR.t = setTimeout(() => ccrUsa(t.dataset.ccrN, { n: t.value.trim() }, true), 160); } });
+document.addEventListener('change', (e) => { const k = e.target.dataset && e.target.dataset.prsCor, pn = k && e.target.closest('.ccr-pn'); if (pn) { clearTimeout(CCR.t); ccrUsa(k, { p: [...pn.querySelectorAll('[data-prs-cor]')].map((x) => x.value) }); } }); // fechou o seletor: a miniatura também muda
 // colado no alto ao rolar: só então o véu esconde o que passa por baixo
 addEventListener('scroll', () => { const p = document.querySelector('[data-ccr-palco]'); if (p) p.classList.toggle('cola', p.getBoundingClientRect().top < 2); }, { passive: true });
 // inclina com o dedo ou o mouse, e o brilho corre junto. Só as peças que se mexem recebem estilo, uma vez por quadro: variáveis no palco refaziam o estilo de tudo e pesavam no iPhone
