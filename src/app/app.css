@@ -1932,15 +1932,6 @@ html[data-vt="cc"]::view-transition-group(bas-cc-oficial) { animation-duration: 
 @keyframes bas-gp-imprime { 0% { transform: translateY(-108%); } 22% { transform: translateY(-78%); } 26% { transform: translateY(-76%); } 48% { transform: translateY(-46%); } 52% { transform: translateY(-44%); } 76% { transform: translateY(-14%); } 80% { transform: translateY(-12%); } 100% { transform: none; } }
 .bas-gp-papel ul { margin-bottom: 4px; }
 @media (prefers-reduced-motion: reduce) { .bas-gp-papel { transform: none; } }
-/* ===== Novo cartão: fichas dos bancos rolando de lado no alto; o resto é a tela de edição ===== */
-.bas-ccn-k { margin: 4px 4px 8px; font-size: 13px; font-weight: 600; color: var(--ink-3); }
-.bas-ccn-bancos { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px; padding: 2px 16px 6px; scrollbar-width: none; scroll-snap-type: x proximity; }
-.bas-ccn-bancos::-webkit-scrollbar { display: none; }
-.bas-ccn-b { flex: none; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px 0 6px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 600; color: var(--ink); cursor: pointer; scroll-snap-align: start;
-  background: var(--surface); box-shadow: 0 6px 16px -12px rgba(20, 30, 80, .35), inset 0 0 0 .5px var(--line); transition: transform 160ms var(--ease-out); }
-.bas-ccn-b .inst-ic { width: 32px; height: 32px; border-radius: 50%; }
-.bas-ccn-b.on { color: #fff; background: var(--accent); box-shadow: 0 10px 22px -12px var(--accent); }
-.bas-ccn-b:active { transform: scale(.95); }
 /* o cartão "+" é opaco: o cartão do lado não aparece borrado através dele */
 .bas-rc-novo { background: var(--bg) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
 /* pontos de Seus cartões no jeito do iPhone: o ponto atual vira uma pílula azul e o anterior encolhe junto, sem nada por cima */
@@ -1994,8 +1985,6 @@ html[data-vt="cc"]::view-transition-group(bas-cc-oficial) { animation-duration: 
 .bas-pt-bg > .bas-ev { --ev-cor: var(--bas-ciano-1); } :root:is(:not([data-topo]), [data-topo=""], [data-topo="azul"], [data-topo="tema"]) .bas-pt-bg > .bas-ev { --ev-cor: var(--ev-0, var(--bas-ciano-1)); }
 :root .bas-pt-bg > .bas-ev .bas-ev-p { background: var(--bas-azul-3) !important; }
 :root[data-theme="light"] .bas-pt-bg > .bas-ev .bas-ev-p { background: #fff !important; }
-/* fichas de banco: espaço para a sombra (não é cortada) e a primeira não encosta na borda ao alinhar */
-.bas-ccn-bancos { padding: 6px 16px 22px; margin-bottom: -14px; scroll-padding-inline: 16px; }
 /* espaço no fim de cada tela: só quando a barra de abas aparece (e do tamanho dela); sem a barra (Novo cartão, Personalizar,
    formulários, Dúvidas, Avisos, cartões), sobra apenas o respiro da borda do iPhone */
 body[data-ui="basico"] .main { padding-bottom: calc(118px + env(safe-area-inset-bottom, 0px)); }

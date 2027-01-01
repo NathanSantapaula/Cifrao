@@ -60,7 +60,6 @@ html body .bas-rol-f { border-radius: var(--rd); }
 .ccr-op button.on { box-shadow: inset 0 0 0 2.5px var(--accent); }
 .ccr-op i { width: 22px; height: 17px; border-radius: 4px; background: linear-gradient(135deg, #f4f6f9, #b3b9c2 45%, #dde1e7 60%, #8f96a1); } .ccr-op .chip-ouro i { background: linear-gradient(135deg, #fbeec4, #d3ac5b 45%, #f0d99a 60%, #a97f33); } .ccr-op .chip-preto i { background: linear-gradient(135deg, #5a5e67, #26282e 45%, #43464e 60%, #131418); }
 .ccr-op .bas-band { width: 54px; height: 20px; color: var(--ink) !important; } .ccr-op .master .bas-band { width: 36px; height: 23px; }
-.ccr-pg .bas-ccn-bancos { margin-bottom: 0; }
 .ccr-pg > .bas-cta { width: 100%; justify-content: center; margin-top: 8px; }
 /* o cartão voa da tela do cartão até aqui */
 .bas-ct2-c.on .bas-cr { view-transition-name: bas-cc-oficial; }

@@ -1217,7 +1217,7 @@ function basDesenhar() {
   basSelBarraSync();
   const st = document.getElementById('bas-o3');
   if (st) { const falhou = () => st.classList.add('sem-3d'); if (typeof o3Ligar === 'function') o3Ligar(st, st.dataset.tipo, falhou); else falhou(); }
-  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) n.dataset.sobe = '1'; /* entra girando (numSync, rola.js) */ const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); ccrViva(); basHsLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar();
+  { const a = basAba(); if (S.basNumAba !== a && !basPilha().length) { S.basNumAba = a; const raiz = document.querySelector('.bas[data-aba]'); if (raiz) raiz.classList.add('bas-entra'); const n = document.querySelector('.bas-pg > .bas-gt-bg :is(.bas-gt-v, .bas-ev-v)'); if (n) n.dataset.sobe = '1'; /* entra girando (numSync, rola.js) */ const g = document.querySelector('.bas-pt-bg > .bas-ev'); if (g && n && !oculto()) basEvEntra(g); } } basRlLigar(); basArLigar(); basFraseSobe(); basAhLigar(); basSn2Ligar(); basVozLigar(); basSeuCifLigar(); basIaxLigar(); basIaxPulo(); basCifVe(); basGfLigar(); basPeriodoRepinta(); { const f = document.querySelector('.bas-form'); if (f && f.querySelector('[name="areaIc"]') && !f.dataset.ic) { f.dataset.ic = '1'; f.addEventListener('change', (e) => { if (e.target.name !== 'area') return; const r = f.querySelector(`[name="areaIc"][value="${basCatIcId(e.target.value)}"]`); if (r) r.checked = true; }); } } { const on = document.querySelector('.bas-cce-m.on'); const col = on && on.parentElement; if (col && !col.dataset.vis) { col.dataset.vis = '1'; col.scrollTop = on.offsetTop - col.clientHeight / 2 + on.offsetHeight / 2; } } basEvLigar(); basRcLigar(); basCtLigar(); cnvLigar(); ccrViva(); basHsLigar(); basAlSoma(); basHlLigar(); basAtLigar(); basEfLigar(); basCtwLigar(); basOiLigar(); basInvLigar(); basIgLigar(); basGfPickLigar(); basContar(); basCartoes3d(); basMedalhaLigar();
   rvLigar(); rvPostal(); // retrospectivas (retro.js)
   basSeqLigar(); wdSonhoLigar();
   basSurpresas();
@@ -2956,15 +2956,6 @@ function basSn2Ligar() {
     setTimeout(() => { if (S.basSn2 && S.basSn2.p === 3) { S.basSn2.p = 4; render(); if (typeof basVibra === 'function') basVibra(30); } }, rm ? 300 : 1900); }
 }
 // cada cartão: os gastos daquele banco no período, por categoria, e a lista
-// Novo cartão: escolhe o banco (fichas com a logo), e o cartão inclinado no alto já mostra o banco; modelo, cor e bandeira como na edição
-function basTelaCartaoNovo() {
-  const livres = INSTITUICOES.filter((x) => x[0] !== 'dinheiro' && !instMinhas().includes(x[0]));
-  if (!livres.length) return basDet('Novo cartão', basCard(basVazio('Todos os bancos já estão nos seus cartões.')));
-  if (!livres.some((x) => x[0] === S.basCcNovo)) S.basCcNovo = livres[0][0];
-  const k = S.basCcNovo;
-  const bancos = `<div class="bas-ccn-bancos" role="group" aria-label="Banco do cartão">${livres.map((x) => `<button class="bas-ccn-b${x[0] === k ? ' on' : ''}" data-act="bas-ccn-banco" data-v="${esc(x[0])}" aria-pressed="${x[0] === k}">${instIcone(x[0])}<span>${esc(x[1])}</span></button>`).join('')}</div>`;
-  return basTelaCartaoEstilo({ id: k, novo: bancos });
-}
 // Cartão novo: folha "Preparando seu cartão" (o desenho em traços e pontinhos se monta da esquerda para a direita com a
 // porcentagem subindo), depois "Seu cartão está pronto" com o cartão de verdade, halo na cor dele, brilho e inclinação.
 // Reduzir movimento: abre direto no cartão pronto.
@@ -2985,7 +2976,7 @@ function basCartaoPronto(k) {
         <div class="bas-ccp-c"><div class="bas-ccp-real">${basCartaoFace(k)}</div>${rascunho}<i class="bas-ccp-luz" aria-hidden="true"></i></div></div>
       <p class="bas-ccp-p" aria-live="polite">Montando <b>0%</b></p>
       <p class="bas-ccp-n">${instIcone(k)}<span>${esc(i[1])}${nome ? ` · ${esc(nome)}` : ''}</span></p>
-      <button class="btn primary lg bas-cta bas-ccp-ok" data-act="bas-gp-fechar">Continuar</button>
+      <button class="btn primary lg bas-cta bas-ccp-ok" data-act="bas-gp-fechar">Continuar</button><button type="button" class="bas-ccp-pz" data-act="bas-ccn-estilo" data-id="${esc(k)}">Personalizar</button>
     </div>`;
   document.body.appendChild(w); basGpArrastar(w);
   const esc0 = (e) => { if (e.key === 'Escape') basGastoFechar(); }; w._esc = esc0; addEventListener('keydown', esc0);
@@ -4137,7 +4128,8 @@ function basAcao(act, ds, el) {
     case 'ccr-aba': case 'ccr-usa': return ccrAcao(act, ds);
     case 'bas-cat-ed': basUltPop('bas-catic-tpl', 'Ícone da categoria', 'Escolha como ela aparece'); return true;
     case 'bas-cat-ic': basCatIcGrava(ds.area, ds.v); basSom('toque'); render(); return true;
-    case 'bas-ccn-banco': if (instDe(ds.v)) { S.basCcNovo = ds.v; basSom('toque'); render(); } return true;
+    case 'bas-ccn-banco': cnvBanco(ds.v); return true;
+    case 'bas-ccn-estilo': basGastoFechar(); basAbrir('cartao-estilo', { id: ds.id }); return true;
     case 'bas-ccn-ok': if (instDe(ds.id)) { instMinhaAlternar(ds.id, true); S.basCcNovo = null; basFechar(); basCartaoPronto(ds.id); } return true;
     case 'bas-gp-fechar': basGastoFechar(); return true;
     case 'bas-cc-excluir': basCartaoExcluir(ds.id); return true;

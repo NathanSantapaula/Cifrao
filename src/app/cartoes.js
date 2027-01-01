@@ -237,8 +237,8 @@ const ccrEditorHtml = (k) => `<div class="ccr-ed" data-ccr-ed="${esc(k)}"><div c
 const ccrPalcoHtml = (k) => `<div class="ccr-palco" style="--cb:${basCcEstilo(k).c}" data-ccr-palco><div class="ccr-3d"><span class="ccr-frente" role="img" aria-label="Seu cartão ${esc(instDe(k)[1])}" ${ccrAttr(basCcEstilo(k), 'c')}><i class="ccr-brilho"></i></span></div></div>`;
 function basTelaCartaoEstilo(o) {
   if (!instDe(o.id)) return basSumiu();
-  return basDet(o.novo ? 'Novo cartão' : 'Personalizar cartão', `<div class="ccr-pg">${o.novo || ''}${ccrPalcoHtml(o.id)}${ccrEditorHtml(o.id)}
-    ${o.novo ? `<button class="btn primary lg bas-cta" data-act="bas-ccn-ok" data-id="${esc(o.id)}">Adicionar cartão</button>` : `<button class="btn primary lg bas-cta" data-act="bas-voltar">Pronto</button><button class="bas-cce-del" data-act="bas-cc-excluir" data-id="${esc(o.id)}">${I_LIXO}Excluir cartão</button>`}</div>`).replace(olhoHtml(), '');
+  return basDet('Personalizar cartão', `<div class="ccr-pg">${ccrPalcoHtml(o.id)}${ccrEditorHtml(o.id)}
+    <button class="btn primary lg bas-cta" data-act="bas-voltar">Pronto</button><button class="bas-cce-del" data-act="bas-cc-excluir" data-id="${esc(o.id)}">${I_LIXO}Excluir cartão</button></div>`).replace(olhoHtml(), '');
 }
 // grava a escolha e troca só as imagens e as marcas, sem redesenhar a tela
 function ccrUsa(k, o, calado) {
