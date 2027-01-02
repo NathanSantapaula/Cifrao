@@ -11,15 +11,15 @@ function chegaAviso(n) {
   if (document.querySelector('.gui, .ppf, .tour, .avl')) return void setTimeout(chegaAviso, 1500, n); // nada interrompe o primeiro uso nem o guia: espera acabar
   document.querySelectorAll('.chega').forEach((x) => x.remove());
   const el = document.createElement('div'); el.className = 'chega'; el.setAttribute('role', 'status');
-  const naIlha = ilhaTem(); const miolo = n.html || avCartao(n); el.innerHTML = `<button type="button" class="chega-c">${naIlha ? `<span class="chega-i">${miolo}</span>` : miolo}</button>`; // a cena do aviso (aviso-cenas.js)
+  const naIlha = ilhaTem(); const miolo = n.html || avCartao(n); const tg = n.bt ? 'div' : 'button'; el.innerHTML = `<${tg}${n.bt ? '' : ' type="button"'} class="chega-c">${naIlha ? `<span class="chega-i">${miolo}</span>` : miolo}</${tg}>`; /* n.bt: a cena tem os próprios botões (.ilp-b), e n.bt(i, { el, sai, conta }) responde ao toque */ // a cena do aviso (aviso-cenas.js)
   const b = el.firstElementChild; document.body.appendChild(el); const ilha = naIlha && ilhaAviso(el, b); // com Ilha Dinâmica, ele nasce dela (ilha.js)
   let t = 0, y0 = 0, x0 = 0, preso = false, moveu = false, fora = false;
   const sai = () => { if (fora) return; fora = true; clearTimeout(t); removeEventListener('keydown', tecla); el.classList.add('sai'); if (ilha) ilha.fecha(() => el.remove()); else setTimeout(() => el.remove(), 300); };
   const conta = () => { clearTimeout(t); if (!acLigado('tempo')) t = setTimeout(sai, n.dur || 7000); }; // "Avisos sem pressa": fica até a pessoa tocar ou arrastar
   const tecla = (e) => { if (e.key === 'Escape') sai(); }; addEventListener('keydown', tecla);
-  b.addEventListener('click', () => { if (moveu || fora) return; sai(); basSom('toque'); if (n.ir) n.ir(); });
+  b.addEventListener('click', (e) => { if (moveu || fora) return; if (n.bt) { const q = e.target.closest('.ilp-b'); if (q) { basSom('toque'); clearTimeout(t); n.bt(q.dataset.b, { el, sai, conta }); } return; } sai(); basSom('toque'); if (n.ir) n.ir(); });
   // arrastar para cima (ou para o lado) dispensa; enquanto o dedo está nele, não some
-  b.addEventListener('pointerdown', (e) => { preso = true; moveu = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); try { b.setPointerCapture(e.pointerId); } catch (er) { /* segue sem prender */ } });
+  b.addEventListener('pointerdown', (e) => { if (e.target.closest('.ilp-b')) { moveu = false; return; } preso = true; moveu = false; x0 = e.clientX; y0 = e.clientY; clearTimeout(t); try { b.setPointerCapture(e.pointerId); } catch (er) { /* segue sem prender */ } });
   b.addEventListener('pointermove', (e) => { if (!preso) return; const dx = e.clientX - x0, dy = e.clientY - y0; if (Math.abs(dx) + Math.abs(dy) > 8) moveu = true; if (moveu) b.style.translate = `${dx}px ${dy > 0 ? dy / 4 : dy}px`; });
   const solta = (e) => { if (!preso) return; preso = false; if (moveu && (e.clientY - y0 < -28 || Math.abs(e.clientX - x0) > 90)) return sai(); b.style.translate = ''; conta(); };
   b.addEventListener('pointerup', solta); b.addEventListener('pointercancel', solta); b.addEventListener('focus', () => clearTimeout(t)); b.addEventListener('blur', conta);
@@ -111,6 +111,7 @@ function chegaLivre() {
 }
 // cada aviso não lido aparece no alto uma vez por dia neste aparelho
 const chegaVistos = () => { try { const v = JSON.parse(localStorage.getItem('fp:chega') || '{}'); return v.dia === hojeISO() ? v.ids : []; } catch (e) { return []; } };
+function chegaVisto(id) { const v = chegaVistos(); if (!v.includes(id)) try { localStorage.setItem('fp:chega', JSON.stringify({ dia: hojeISO(), ids: v.concat(id) })); } catch (e) { /* sem armazenamento: pode repetir */ } }
 let chegaT = 0, chegaEntrou = null; // chegaEntrou: avisos que já existiam ao entrar (destes, só um aparece por vez que o app é aberto)
 function chegaSync() { if (!chegaT && S.screen === 'app' && modoBasico()) { if (!chegaEntrou && !window.soCena) basOnda.aquece(true); chegaT = setTimeout(chegaVez, chegaEntrou ? 1500 : 2800); } }
 function chegaVez() {
@@ -119,10 +120,10 @@ function chegaVez() {
   const tg = tgAviso(); if (tg) { chegaAviso(tg); chegaSync(); return; } if (semPlano()) return; if (cbrChama()) { chegaSync(); return; }
   const nova = CHEGA_NOVAS[0]; const p = S.profile;
   if (nova && p.novaVista !== nova.id) { p.novaVista = nova.id; touch('profile'); if (String(p.criadoEm || '').slice(0, 10) < nova.em) { chegaNova(nova); chegaSync(); return; } }
-  const dd = lbDoDia() || avDoDia(); if (dd) { chegaAviso(dd); chegaSync(); return; }
+  const ps = ilmPensaVez(); if (ps) { chegaSync(); return; } const dd = lbDoDia() || avDoDia(); if (dd) { chegaAviso(dd); chegaSync(); return; }
   const vistos = chegaVistos(); const L = notifLista().filter((n) => !n.lida && !vistos.includes(n.id));
   const n = chegaEntrou ? L.find((x) => !chegaEntrou.has(x.id)) : L[0]; if (!chegaEntrou) chegaEntrou = new Set(L.map((x) => x.id)); if (!n) return void (avalTalvez() || fbkTalvez());
-  chegaEntrou.add(n.id); try { localStorage.setItem('fp:chega', JSON.stringify({ dia: hojeISO(), ids: vistos.concat(n.id) })); } catch (e) { /* sem armazenamento: pode repetir */ }
+  chegaEntrou.add(n.id); chegaVisto(n.id); if (/^n_proventos/.test(n.chave)) return ilmProv(n.vars.valor); // o dividendo tem a cena dele (ilha-mais.js)
   chegaAviso(Object.assign({}, n, { ir: () => chegaIr(n.id) }));
 }
 // o toque leva à tela de avisos, com este em destaque

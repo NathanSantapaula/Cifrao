@@ -314,7 +314,7 @@ if (nativoPl()) {
   const abre = (u) => { const m = /^cifrao:\/\/abrir\/(\w+)(?:\?(.*))?/.exec(u || ''); if (m) nativoAbrir(m[1], +(new URLSearchParams(m[2] || '').get('valor') || '').replace(',', '.') || 0); };
   const A = window.Capacitor.Plugins.App; if (A) { A.addListener('appUrlOpen', (e) => abre(e && e.url)); A.getLaunchUrl().then((r) => abre(r && r.url)).catch(() => {}); }
   P.addListener('atalho', (e) => nativoAbrir(e && e.acao)); if (P.atalhoPendente) P.atalhoPendente().then((r) => { if (r && r.acao) nativoAbrir(r.acao); }).catch(() => {});
-  P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
+  if (nativoIos()) P.addListener('print', () => setTimeout(ilmPrint, 900)); /* depois que a miniatura do sistema encolhe (ilha-mais.js) */ P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
   let rolou = 0; let rolou2 = 0; const barras = () => { clearTimeout(rolou); clearTimeout(rolou2); rolou = setTimeout(nativoBarras, 120); rolou2 = setTimeout(nativoBarras, 900); }; // de novo depois das animações de entrada
   addEventListener('scroll', barras, { passive: true }); // o topo muda ao rolar
   new MutationObserver(barras).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-theme', 'data-screen', 'class'] }); // boas-vindas e login não passam pelo renderSide

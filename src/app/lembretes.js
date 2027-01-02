@@ -64,6 +64,7 @@ function avAgenda(agora) {
   if (a.semana) for (let k = 0; k < 14; k++) { const d = em(k, 19); if (d.getDay() === 0) poe(`semana-${d.getMonth()}-${d.getDate()}`, d, 'A sua semana fechou', 'Veja quanto saiu e o que mais pesou.', 'inicio'); }
   if (a.resumo) { const d = new Date(agora.getFullYear(), agora.getMonth() + 1, 1, 9, 0), ant = MES_LONGO[(d.getMonth() + 11) % 12]; poe(`resumo-${d.getMonth()}`, d, `${cap(ant)} fechou`, 'Veja quanto entrou, saiu e sobrou.', 'inicio'); }
   lbLista().forEach((l) => { for (let k = 0, d = agora; k < (l.rep === 'dia' ? 7 : l.rep ? 3 : 1) && (d = E.proximoLembrete(l, d)); k++) poe(`lembrete-${l.id}-${k}`, d, l.t, 'Você pediu para eu lembrar.', 'inicio'); });
+  (S.profile.pensa || []).forEach((x) => { if (!(x.n > 0)) poe(`pensa-${x.id}`, new Date(x.volta), ilmQuer(x), 'Ontem você resolveu pensar. Me conta o que decidiu.', 'inicio'); });
   return out.sort((x, y) => x.quando - y.quando).slice(0, 50); // o iPhone guarda no máximo 64
 }
 // quanto cabe num dia, pelo limite do mês e pelo que já está anotado; sem limite definido, null

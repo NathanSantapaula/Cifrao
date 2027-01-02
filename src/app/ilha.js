@@ -67,7 +67,8 @@ function ilhaPosso(valor) {
 }
 
 /* Esconder os valores: os algarismos que estão na tela voam para dentro da ilha, ela se alarga e o cadeado fecha; ao mostrar, eles caem de volta no lugar.
-   Ela não cresce para baixo (não cobre o olho nem o nome), não recebe toque e dura o mesmo que a mensagem (3,2 s). Tocar de novo só troca o estado. */
+   Ela não cresce para baixo (não cobre o olho nem o nome), não recebe toque e a parte dos valores dura o mesmo que a mensagem (3,2 s).
+   Com os valores escondidos o cadeado fica na ilha (pedido do Nathan); um aviso que chega por ela o cobre e ele volta depois. Tocar de novo só troca o estado. */
 let ilhaCadT = 0;
 // os maiores valores em reais à vista (os pequenos, voando, viravam ciscos): cada algarismo com o lugar dele (até 20)
 function ilhaNumeros() {
@@ -92,16 +93,27 @@ function ilhaVoa(L, entra) {
   if (!entra) new Set(L.map((x) => x.e)).forEach((e) => { const ult = Math.max(...L.map((x, i) => (x.e === e ? i : 0))), t = d + ult * passo; e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: t }); setTimeout(() => { [...c.children].forEach((el, i) => { if (L[i].e === e) el.remove(); }); }, t); });
   setTimeout(() => c.remove(), fim + 40); return fim;
 }
+// a ilha alargada: cheia (cadeado de um lado, valores do outro), so (fica só o cadeado, enquanto os valores estiverem escondidos) ou fora (do tamanho da câmera)
+const ILHA_LADO = 46, ILHA_ABAS = { fora: `inset(0 ${ILHA_LADO}px round 99px)`, cheia: 'inset(0 0 round 99px)', so: `inset(0 ${ILHA_LADO}px 0 6px round 99px)` };
+function ilhaPoe(fechou, forma) {
+  const I = S.ilha, w = document.createElement('div'); w.className = `ilh-cad ${fechou ? 'fechado' : 'aberto'}`; w.setAttribute('role', 'status');
+  w.style.cssText = `top:${I.y}px;left:${innerWidth / 2 - I.l / 2 - ILHA_LADO}px;width:${I.l + ILHA_LADO * 2}px;height:${I.a}px;--ld:${ILHA_LADO}px;clip-path:${ILHA_ABAS[forma]}`;
+  w.innerHTML = '<span class="ilc-lz" aria-hidden="true"><i></i></span><svg class="ilc-cd" viewBox="0 0 24 26" aria-hidden="true"><path class="ilc-al" d="M7 13V8.2a5 5 0 0 1 10 0V13"/><rect x="3.6" y="11.4" width="16.8" height="12.8" rx="4.4"/><path class="ilc-fe" d="M12 16.4v2.6"/></svg><span class="ilc-vl" aria-hidden="true"><b>R$</b><em><i></i><i></i><i></i></em></span><span class="ilc-sr"></span>';
+  document.body.append(w); return w;
+}
+// no fim de cada desenho: com os valores escondidos, o cadeado mora na ilha (também ao abrir o app assim)
+function ilhaTrava() {
+  const w = document.querySelector('.ilh-cad'), pode = S.screen === 'app' && ilhaTem() && !document.documentElement.dataset.foto;
+  if (!pode || (!S.privado && !ilhaCadT)) { if (w) w.remove(); return; }
+  if (S.privado && !w) ilhaPoe(true, 'so').querySelector('.ilc-sr').textContent = 'Valores ocultos';
+}
 function ilhaCadeado(fechou) {
-  const I = S.ilha, calmo = chegaCalmo(), lado = 46, f = `inset(0 ${lado}px round 99px)`, tx = fechou ? 'Valores ocultos' : 'Valores visíveis'; clearTimeout(ilhaCadT);
-  const nums = fechou && !calmo ? ilhaNumeros() : []; let w = document.querySelector('.ilh-cad:not(.sai)'); document.querySelectorAll('.ilh-cad.sai').forEach((x) => x.remove());
-  if (!w) { w = document.createElement('div'); w.className = `ilh-cad ${fechou ? 'aberto' : 'fechado'}`; w.setAttribute('role', 'status'); w.style.cssText = `top:${I.y}px;left:${innerWidth / 2 - I.l / 2 - lado}px;width:${I.l + lado * 2}px;height:${I.a}px;--ld:${lado}px`;
-    w.innerHTML = '<span class="ilc-lz" aria-hidden="true"><i></i></span><svg class="ilc-cd" viewBox="0 0 24 26" aria-hidden="true"><path class="ilc-al" d="M7 13V8.2a5 5 0 0 1 10 0V13"/><rect x="3.6" y="11.4" width="16.8" height="12.8" rx="4.4"/><path class="ilc-fe" d="M12 16.4v2.6"/></svg><span class="ilc-vl" aria-hidden="true"><b>R$</b><em><i></i><i></i><i></i></em></span><span class="ilc-sr"></span>'; document.body.append(w);
-    if (!calmo) w.animate([{ clipPath: f }, { clipPath: 'inset(0 0 round 99px)' }], { duration: 420, easing: 'cubic-bezier(.2, 1.2, .3, 1)', fill: 'backwards' }); }
-  w.querySelector('.ilc-sr').textContent = tx; const vez = (w._vez = (w._vez || 0) + 1), troca = () => { if (w._vez !== vez) return; w.classList.toggle('fechado', fechou); w.classList.toggle('aberto', !fechou); if (calmo) return; basSom('cadeado'); // fecha quando os números já entraram: o anel de luz dá uma volta só e a ilha sente o encaixe
+  const calmo = chegaCalmo(), nums = fechou && !calmo ? ilhaNumeros() : []; clearTimeout(ilhaCadT);
+  let w = document.querySelector('.ilh-cad'); if (!w) { w = ilhaPoe(!fechou, 'fora'); w.getBoundingClientRect(); } w.style.clipPath = ILHA_ABAS.cheia;
+  w.querySelector('.ilc-sr').textContent = fechou ? 'Valores ocultos' : 'Valores visíveis'; const vez = (w._vez = (w._vez || 0) + 1), troca = () => { if (w._vez !== vez) return; w.classList.toggle('fechado', fechou); w.classList.toggle('aberto', !fechou); if (calmo) return; basSom('cadeado'); // fecha quando os números já entraram: o anel de luz dá uma volta só e a ilha sente o encaixe
     w.animate([{ scale: '1' }, { scale: '1.035 1.1', offset: .35 }, { scale: '.99 .97', offset: .7 }, { scale: '1' }], { duration: 380, easing: 'ease-out' }); w.querySelector('.ilc-lz').animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 900 }); w.querySelector('.ilc-lz i').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 900, easing: 'ease-in-out' }); };
   const t = ilhaVoa(nums, true); if (calmo) troca(); else setTimeout(troca, fechou ? Math.max(200, t - 260) : 180);
-  ilhaCadT = setTimeout(() => { w.classList.add('sai'); if (calmo) return w.remove(); w.animate([{ clipPath: 'inset(0 0 round 99px)' }, { clipPath: f }], { duration: 300, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).onfinish = () => w.remove(); }, acLigado('tempo') ? 10000 : 3200);
+  ilhaCadT = setTimeout(() => { ilhaCadT = 0; if (fechou) return void (w.style.clipPath = ILHA_ABAS.so); w.style.clipPath = ILHA_ABAS.fora; setTimeout(() => { if (w._vez === vez) w.remove(); }, calmo ? 0 : 340); }, acLigado('tempo') ? 10000 : 3200);
 }
 
 /* Desfazer: o que foi apagado entra na ilha e fica ali por 6 s; tocar traz de volta. comDesfazer(o que é, valor, apaga, ids) guarda o antes e o depois, e

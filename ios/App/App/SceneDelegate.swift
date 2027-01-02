@@ -130,11 +130,23 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
         let nome = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? withUnsafeBytes(of: &s.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         return cameras.first { $0.0.split(separator: " ").contains { nome == "iPhone\($0)" } }
     }()
-    // onde a Ilha Dinâmica está (de cima, largura, altura), para o aviso do app nascer dela (src/app/ilha.js); sem ilha, ou com o zoom da tela ligado, nada
+    // onde a Ilha Dinâmica está (de cima, largura, altura), para as cenas do app nascerem dela (src/app/ilha.js). Com o zoom da tela ligado, a mesma ilha em outra escala;
+    // iPhone que ainda não está na tabela: a ilha fica 48 pontos acima do fim da área segura em todos os modelos até hoje. Sem ilha, nada
     func ilha() -> [String: Any] {
-        guard let (_, tela, y, l, a, _) = NativoViewController.camera, y > 0, view.bounds.width == tela, view.bounds.height > tela else { return [:] }
-        return ["y": y, "l": l, "a": a]
+        let v = view.bounds; guard v.height > v.width else { return [:] }
+        if let (_, tela, y, l, a, _) = NativoViewController.camera { guard y > 0 else { return [:] }; let k = v.width / tela; return ["y": y * k, "l": l * k, "a": a * k] }
+        let alto = view.safeAreaInsets.top; guard UIDevice.current.userInterfaceIdiom == .phone, alto >= 59 else { return [:] }
+        return ["y": alto - 48, "l": 125, "a": 36.667]
     }
+
+    // o print sem valores (src/app/ilha-mais.js): uma cópia parada da tela fica por cima enquanto a página é refeita com os valores escondidos e fotografada
+    private var gelo: UIView?
+    func congela() {
+        degela(); guard let g = view.snapshotView(afterScreenUpdates: false) else { return }
+        g.frame = view.bounds; view.addSubview(g); gelo = g
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self, weak g] in if let g = g, self?.gelo === g { self?.degela() } } // se a página travar, a tela não fica presa
+    }
+    func degela() { gelo?.removeFromSuperview(); gelo = nil }
     private let marca = UIImageView()
     private var marcaCores: [CGColor]? // cor do tema de quem usa (nativo.js); nil = o azul oficial, que já vem pronto na imagem
 
@@ -280,6 +292,9 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "travaPronta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "marca", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "ilha", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "congela", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "degela", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fotografa", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "compras", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaLiberada", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaConfig", returnType: CAPPluginReturnPromise),
@@ -390,6 +405,19 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
             var r = self.tela?.ilha() ?? [:]
             if #available(iOS 17.0, *) { r["compra"] = true }
             call.resolve(r)
+        }
+    }
+
+    // a pessoa tirou um print: o app oferece a mesma tela sem os valores (o sistema avisa, mas a foto dela não chega aqui)
+    override func load() {
+        NotificationCenter.default.addObserver(forName: UIApplication.userDidTakeScreenshotNotification, object: nil, queue: .main) { [weak self] _ in self?.notifyListeners("print", data: [:]) }
+    }
+    @objc func congela(_ call: CAPPluginCall) { DispatchQueue.main.async { self.tela?.congela(); call.resolve() } }
+    @objc func degela(_ call: CAPPluginCall) { DispatchQueue.main.async { self.tela?.degela(); call.resolve() } }
+    @objc func fotografa(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let w = self.bridge?.webView else { return call.resolve() }
+            w.takeSnapshot(with: nil) { img, _ in call.resolve(["img": img?.pngData()?.base64EncodedString() ?? ""]) }
         }
     }
 

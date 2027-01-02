@@ -1516,6 +1516,22 @@
     const d = L.diasRestantes, dia = r2(Math.max(0, L.restante + so(A)) / d), gasto = r2(so(A) + so(K)), fim = L.restante - so(K), o = { dia, gasto, resta: r2(dia - gasto), normal: r2(L.limite / diasNoMes(hoje.ano, hoje.mes)), amanha: d > 1 ? r2(Math.max(0, fim) / (d - 1)) : null, passouMes: fim < 0 };
     o.k = nivelDia(o); o.itens = A.map((l) => ({ id: l.id, nome: l.desc || l.area, valor: +l.valor })).concat(K.map((c) => ({ id: c.id, nome: c.loja, valor: +c.valor }))); return o;
   }
+  // uma entrada que caiu, no que já tem dono: o que falta pagar das contas do mês, o que falta da meta de investir e o que fica livre.
+  // folga = o que já havia entrado no mês e ainda não saiu: ela cobre as contas antes
+  function divideEntrada(o) {
+    const v = r2(Math.max(0, +o.v || 0)), p = (x) => Math.max(0, +x || 0), contas = r2(Math.min(v, Math.max(0, p(o.contas) - p(o.folga)))), sonhos = r2(Math.min(v - contas, Math.max(0, p(o.meta) - Math.max(0, p(o.folga) - p(o.contas)))));
+    return { v, contas, sonhos, livre: r2(v - contas - sonhos) };
+  }
+  // "posso comprar um tênis de 899?" -> { nome: 'tênis', art: 'o' }; sem nome claro, null
+  function iaCoisa(q) {
+    const s = String(q || '').replace(/[?!.]+\s*$/, ''), fim = '(?=\\s+(?:de|por|que|custando|custa|no valor|a|em|hoje|amanh[ãa]|agora|esse|este|nesse|neste|parcelad[oa])(?:\\s|$)|\\s+(?:r\\$|\\d)|[,;]|$)';
+    const acha = (re) => { const m = re.exec(s); return m && m[2].trim().length > 1 && m[2].trim().length < 32 && !/^(r\$|\d)/i.test(m[2].trim()) && !/^(reais|dinheiro|valor|isso|hoje|m[êe]s|cart[ãa]o)$/i.test(m[2].trim()) ? m : null; };
+    const m = acha(new RegExp(`\\b(?:comprar|pegar|levar|trocar de|fazer|assinar)\\s+(?:(uma|umas|uns|um|os|as|o|a|esse|essa|este|esta)\\s+)?([^\\d,;]+?)${fim}`, 'i')) || acha(new RegExp(`(?:\\d|reais)\\s+(numa|num|nos|nas|no|na|em uma|em um)\\s+([^\\d,;]+?)${fim}`, 'i'));
+    if (!m) return null; const a = (m[1] || '').toLowerCase(); return { nome: m[2].trim(), art: /s$/.test(a) ? '' : /^(uma|a|essa|esta|numa|na|em uma)$/.test(a) ? 'a' : a ? 'o' : '' };
+  }
+  // pensar até amanhã: a pergunta volta no dia seguinte, às 9h; esquecida por 7 dias, some. Devolve a que já pode voltar
+  const pensaVolta = (agora) => new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1, 9, 0).getTime();
+  const pensaVez = (L, agora) => (Array.isArray(L) ? L : []).find((x) => +agora >= x.volta && +agora - x.volta < 7 * 864e5 && (x.n || 0) < 3) || null;
   const nivelDia = (o) => (o.dia > 0 ? Math.max(0, Math.min(1, o.resta / o.dia)) : 0);
   // gastos que se repetem nos lançamentos (mesmo estabelecimento em minMeses meses ou mais); assinatura = valor quase igual (até 10%); jaFixo = já existe gasto fixo com esse nome
   function detectarRecorrentes(o) {
@@ -1676,7 +1692,7 @@
     (x.rendas || []).concat(x.despesas || []).forEach((i) => { todos(i.valores); cp(i.parcel, ['total']); });
     (x.ativos || []).forEach((a) => { todos(a.ap); todos(a.pr); [a.prPartes, a.apPartes].forEach((p) => Object.values(p || {}).forEach(todos)); cp(a.of, ['orig', 'saldo']); });
     (x.lancamentos || []).forEach((l) => { cp(l, ['valor']); cp(l.estorno, ['valor']); });
-    cp(x, ['patrimonioInicial', 'rendaMensal']); cp(x.objetivo, ['valor']); (x.objetivos || []).concat(x.capturados || []).forEach((o) => cp(o, ['valor']));
+    cp(x, ['patrimonioInicial', 'rendaMensal']); cp(x.objetivo, ['valor']); (x.objetivos || []).concat(x.capturados || [], x.pensa || []).forEach((o) => cp(o, ['valor']));
     (x.carteira || []).forEach((e) => { cp(e, ['valor', 'preco']); todos(e.porItem); });
     (x.pluggyItens || []).forEach((it) => (it.contas || []).forEach((c) => converteConta(c, n, cp)));
     return x;
@@ -1909,6 +1925,6 @@
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, transferencia, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
-    previsaoMes, livreHoje, possoGastar, desfaz, hojeCabe, nivelDia, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
+    previsaoMes, livreHoje, possoGastar, desfaz, divideEntrada, iaCoisa, pensaVolta, pensaVez, hojeCabe, nivelDia, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);
