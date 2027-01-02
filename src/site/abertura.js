@@ -108,7 +108,8 @@ function abAnos() {
 }
 
 // chamada a cada desenho do app: abre só uma vez por sessão, para quem tem patrimônio
-function aberturaTalvez() {
+function aberturaTalvez(passou) { // passou: a senha acabou de ser aceita (o globo abre por baixo da tela de bloqueio, e ele cai dela no planeta)
+  if (!passou && travaNoCaminho()) return;
   // no App (celular), entra no Início sem tela empilhada; no SaaS, na Visão geral
   if (AB || semPlano() || S.screen !== 'app' || (modoBasico() ? basAba() !== 'inicio' || (S.basPilha || []).length : S.view !== 'geral') || !aberturaPode()) return;
   if (globoPreso() || E.diasDeConta(S.profile && S.profile.criadoEm) < 30) return; // o globo abre sozinho só depois do 1º mês: é recompensa, não susto
@@ -117,7 +118,7 @@ function aberturaTalvez() {
   const hoje = new Date().toDateString();
   try { if (sessionStorage.getItem('fp:abertura') || (op.quando === 'dia' && localStorage.getItem('fp:aberturaDia') === hoje)) return; } catch (e) { return; }
   try { sessionStorage.setItem('fp:abertura', '1'); localStorage.setItem('fp:aberturaDia', hoje); } catch (e) { /* ignora */ }
-  abAbrir(true);
+  abAbrir(true, travaIntro && !passou); // quem viu a abertura na tela de senha não vê de novo: dali ele já salta para o planeta (abCifDaTrava)
 }
 
 /* ---------- dados do cliente para a cena ---------- */

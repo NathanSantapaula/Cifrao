@@ -29,11 +29,11 @@ function ccrRampa(P, l) { const q = 1 - l, a = q * q * q, b = 3 * q * q * l / 6,
 const ccrTabela = (P) => { const t = new Float32Array(3075); for (let i = 0; i <= 1024; i++) t.set(ccrRampa(P, i / 1024), i * 3); return t; };
 const ccrSorte = (s) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
 function ccrLuz({ W, H, mt, cor: B, lum, a, cru, F, pal, impr }) {
-  const u = W / 880, D = new Uint8ClampedArray(W * H * 4), metal = mt === 'aco', cristal = mt === 'cristal', perola = mt === 'perola', escuro = lum < .16, claro = lum > .7, quente = B[0] > .75 && B[1] > .65 && B[2] < .5, onda = mt === 'luz';
+  const u = W / 880, D = new Uint8ClampedArray(W * H * 4), metal = mt === 'aco', perola = mt === 'perola', escuro = lum < .16, claro = lum > .7, quente = B[0] > .75 && B[1] > .65 && B[2] < .5, onda = mt === 'luz';
   const r6 = Math.round(6 * u), fino = ccrBorra(cru, W, H, Math.max(1, Math.round(1.3 * u))), lg = ccrBorra(ccrBorra(cru, W, H, r6), W, H, r6), R = ccrSorte(4711), alt = new Float32Array(W * H); for (let i = 0; i < alt.length; i++) alt[i] = fino[i] * .55 + lg[i] * .75;
   // riscos do metal escovado: cada linha tem o seu tom, que muda devagar ao longo dela
   const e1 = new Float32Array(H), e2 = new Float32Array(H); for (let y = 0; y < H; y++) { e1[y] = R() - .5; e2[y] = R() * 6.28; } const ruido = new Float32Array(4096); for (let i = 0; i < 4096; i++) ruido[i] = R() - .5;
-  const raio = 54.1 * u, bz = 3.4 * u, tab = onda ? ccrTabela(pal) : null, ganho = (metal ? 5.2 : cristal ? 6 : 4.4) * u; let rn = 0; const reto = (a === 'liso' || a === 'prisma') && !onda; // sem relevo: a base é calma e a luz é um risco em curva por cima (ccrRisco, em cartoes.js)
+  const raio = 54.1 * u, bz = 3.4 * u, tab = onda ? ccrTabela(pal) : null, ganho = (metal ? 5.2 : 4.4) * u; let rn = 0; const reto = (a === 'liso' || a === 'prisma') && !onda; // sem relevo: a base é calma e a luz é um risco em curva por cima (ccrRisco, em cartoes.js)
   for (let y = 0, p = 0; y < H; y++) for (let z = 0; z < W; z++, p++) {
     const U = z / W, V = y / H, h = alt[p], hx = z < W - 1 ? alt[p + 1] - h : 0, hy = y < H - 1 ? alt[p + W] - h : 0; if (!(z & 1023)) rn = (R() * 4096) | 0; const gr = ruido[(p * 7 + rn) & 4095];
     let nx = -hx * ganho, ny = -hy * ganho; if (F && !onda) { nx += (F[p * 4] - 128) / 256; ny += (F[p * 4 + 1] - 128) / 256; }
@@ -60,7 +60,6 @@ function ccrLuz({ W, H, mt, cor: B, lum, a, cru, F, pal, impr }) {
     if (quente && luz < 1) g *= 1 - (1 - luz) * .34; // amarelo na sombra vai para o laranja, não para o verde
     if (dif > 0) sp += dif * dif * (metal ? .5 : .28);
     r = r * luz + sp; g = g * luz + sp; b = b * luz + sp; const q = p * 4; D[q + 3] = 255;
-    if (cristal) { const br = Math.exp(-dd / (15 * u)); D[q + 3] = (.5 + br * .3 + Math.abs(dif) * .55 + h * .18 + sp * 1.4 - macro * .07) * 255; r += .1 + br * .22; g += .1 + br * .22; b += .1 + br * .22; }
     D[q] = r * 255; D[q + 1] = g * 255; D[q + 2] = b * 255;
   }
   return D;

@@ -670,19 +670,20 @@ function basInvestir() {
   const ultAno = S.year === NOW_Y ? NOW_M : 11; const comPer = !!S.basPer; const jan = 12;
   const ult = Math.min(j.ate, ultAno); const ini = comPer && j.n > 1 ? Math.max(0, Math.min(ult, j.de)) : 0; /* um mês escolhido (ex.: outubro): mostra do início do ano até ele */ const PAT = basFiltrosOn() ? basPatFiltrado() : C.patrimonio; const serie = PAT.slice(ini, ult + 1); const mn = Math.min(...serie); const mx = Math.max(...serie); const W = 320; const H = 170; const P = 16;
   const TETO = 42; // a curva nunca passa daqui: o gráfico sobe 22px por baixo da pílula da variação, e a bolinha (15px de raio) cabe inteira abaixo dela
-  const xs = (i) => (serie.length > 1 ? P + (i / (serie.length - 1)) * (W - 2 * P) : W / 2); const ys = (v) => (mx > mn ? H - 26 - ((v - mn) / (mx - mn)) * (H - 26 - TETO) : H * 0.4);
+  const xs = (i) => (serie.length > 1 ? P + (i / (serie.length - 1)) * (W - 2 * P) : W - P); const nada = !basFiltrosOn() && serie.every((v) => Math.abs(v) < .005); const ys = (v) => (mx > mn ? H - 26 - ((v - mn) / (mx - mn)) * (H - 26 - TETO) : nada ? H * 0.62 : H * 0.4);
   const pts = serie.map((v, i) => [xs(i), ys(v)]);
   // curva suave (Catmull-Rom para Bézier), a área com degradê e a faixa do período escolhido
-  const curva = basCurva([[0, pts[0][1]], ...pts, [W, pts[pts.length - 1][1]]]); // a linha entra e sai pelas bordas, como no gráfico de referência
+  // com um mês só, ou sem nada, é o mesmo gráfico em versão simples: a corda chega até a bola, no lugar de sempre (um ponto no meio da tela virava meio bloco). Sem dados, ela fica apagada (.nada)
+  const um = serie.length === 1; const curva = basCurva([...(um && !nada ? [[0, H - 34], [W * .34, H - 48], [W * .68, H - 80]] : [[0, pts[0][1]]]), ...pts, [W, pts[pts.length - 1][1] - (um && !nada ? 4 : 0)]]); // a linha entra e sai pelas bordas, como no gráfico de referência
   const fai = '';
   const dados = serie.map((v, i) => [MES_LONGO[ini + i], brl(v)]); const sel = serie.length - 1;
   const area = `${curva} L${W} ${H} L0 ${H} Z`;
   const masc = `url("data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${W} ${H}' preserveAspectRatio='none'><path d='${area}'/></svg>`)}")`;
   const vF = PAT[ult]; const vI = ini > 0 ? PAT[ini - 1] : serie[0]; const dif = vF - vI; const va = vI ? dif / Math.abs(vI) : 0; const up = dif >= 0;
   const janTxt = comPer && j.n > 1 ? basJanFrase() : ult < ultAno ? `até ${MES_LONGO[ult].toLowerCase()}` : ''; // o ano inteiro não precisa de rótulo (o ano já está na tela)
-  secs.patr = `<section class="bas-ev" data-pts='${esc(JSON.stringify(pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1)])))}' data-d='${esc(JSON.stringify(dados))}' data-w="${W}" data-h="${H}">
+  secs.patr = `<section class="bas-ev${nada ? ' nada' : ''}" data-pts='${esc(JSON.stringify(pts.map((p) => [+p[0].toFixed(1), +p[1].toFixed(1)])))}' data-d='${esc(JSON.stringify(dados))}' data-w="${W}" data-h="${H}">
     <div class="bas-ev-h"><small class="bas-ev-k" data-ev="k">Patrimônio em ${MES_LONGO[ini + sel]}</small><b class="bas-ev-v" data-ev="v" data-conta="${serie[sel]}">${basCent(serie[sel])}</b>
-      <p class="bas-ev-var">${Math.abs(dif) < .005 ? '<span class="bas-ev-pct">Seu ponto de partida</span></p></div>' : `<span class="bas-ev-pct${up ? '' : ' neg'}">${up ? '↑' : '↓'} ${pct(Math.abs(va), 2)}</span><span>${up ? '+' : '−'}${brl(Math.abs(dif))}${janTxt ? ` ${esc(janTxt)}` : ''}</span></p></div>`}
+      <p class="bas-ev-var">${Math.abs(dif) < .005 ? `<span class="bas-ev-pct">${nada ? 'Comece com qualquer valor' : 'Seu ponto de partida'}</span></p></div>` : `<span class="bas-ev-pct${up ? '' : ' neg'}">${up ? '↑' : '↓'} ${pct(Math.abs(va), 2)}</span><span>${up ? '+' : '−'}${brl(Math.abs(dif))}${janTxt ? ` ${esc(janTxt)}` : ''}</span></p></div>`}
     <div class="bas-ev-g" role="img" aria-label="Evolução do patrimônio em ${S.year}. Arraste o dedo para ver cada mês."><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bas-ev-ar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--accent)" stop-opacity=".45"/><stop offset="1" stop-color="var(--accent)" stop-opacity="0"/></linearGradient><linearGradient id="bas-ev-ln" gradientUnits="userSpaceOnUse" spreadMethod="reflect" x1="0" y1="0" x2="${W}" y2="0"><stop offset="0"/><stop offset=".6"/><stop offset="1"/><animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="${2 * W} 0" dur="4s" repeatCount="indefinite"/></linearGradient></defs>
       <path class="bas-ev-a" d="${area}"/><path class="bas-ev-l" d="${curva}"/></svg>
       <span class="bas-ev-pts" aria-hidden="true" style="--m:${esc(masc)}"></span><svg class="bas-ev-sobre" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><path class="bas-ev-l bas-ev-l2" d="${curva}"/></svg>

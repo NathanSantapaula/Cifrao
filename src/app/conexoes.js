@@ -15,14 +15,14 @@ const CX_APPS = [
   ['chatgpt', 'ChatGPT', 'Pergunte sobre o seu dinheiro no ChatGPT', ['O resumo do mês vai copiado, sem nome nem conta', 'Você cola e pergunta o que quiser', 'Nada é enviado sem o seu toque'], 'Levar para o ChatGPT'],
   ['claude', 'Claude', 'Pergunte sobre o seu dinheiro no Claude', ['O resumo do mês vai copiado, sem nome nem conta', 'Você cola e pergunta o que quiser', 'Nada é enviado sem o seu toque'], 'Levar para o Claude'],
 ];
-const CX_POS = ['claude', 'chatgpt', 'drive', 'planilhas', 'agenda', 'docs']; // lugar de cada logo no topo (t0 maior e nítido)
+const CX_POS = ['claude', 'chatgpt', 'drive', 'planilhas', 'agenda', 'docs', 'gmail']; // lugar de cada logo no topo (t0 maior e nítido)
 const cxSvg = (d) => `<svg viewBox="0 0 48 48" aria-hidden="true">${d}</svg>`; // ícone da linha Conexões em Configurações (app.js)
 const cxLogo = (k) => `<img src="assets/img/apps/${k}.svg" alt="" draggable="false">`;
 // a placa de vidro com espessura da tela de entrar (.bvm-ic): lados atrás, a frente e o logo em relevo, solto do vidro
 const cxLados = () => [4, 3, 2, 1].map((z) => `<span class="cxv-l" style="--z:${z}"></span>`).join('');
 const cxIcone = (src) => { const [a, b] = /preto/.test(src) ? ['#3A404E', '#0B0D13'] : /branco/.test(src) ? ['#EEF1FA', '#A9B3CF'] : ['#2F7BFF', '#0A25A8'];
   return `${[7, 6, 5, 4, 3, 2, 1].map((z) => `<span class="cxv-e" style="--z:${z};--la:${a};--lb:${b}"></span>`).join('')}<span class="cxv-c"><img src="${esc(src)}" alt="" draggable="false"><span class="cx-bri"></span></span>`; }; // o ícone do Cifrão não leva vidro: é ele mesmo, com a lateral lisa numa cor só (a imagem esticada na lateral foi recusada)
-const cxVidro = (k) => `${cxLados()}<span class="cxv-f"></span>${['sb', 'md', 'tp'].map((c) => `<span class="cxv-i ${c}">${cxLogo(k)}</span>`).join('')}`;
+const cxVidro = (k) => `${cxLados()}<span class="cxv-f"></span><span class="cxv-i md"><img src="assets/img/apps/relevo/${k}.svg" alt="" draggable="false"></span><span class="cxv-i tp">${cxLogo(k)}</span>`; // a espessura e a sombra já vêm prontas na imagem (scripts/apps-relevo.py): filtro do CSS em camada 3D borra e risca de roxo no iPhone
 const cxQuero = () => (S.profile.conexoesQuero = S.profile.conexoesQuero || {});
 const cxUsos = () => (S.profile.conexoes = S.profile.conexoes || {});
 const cxApp = (id) => CX_APPS.find((a) => a[0] === id);
