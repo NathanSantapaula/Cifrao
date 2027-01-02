@@ -1,5 +1,5 @@
 // o sensor de inclinação (src/comum/inclina.js): a conta pela gravidade e a tabela das camadas
-const assert = require('assert'), { INC_CAMADAS, INC_FIO, INC_GUME, INC_VARRE, INC_BOLA, incTipo, incAngulo, incMede } = require('../src/comum/inclina.js');
+const assert = require('assert'), { INC_CAMADAS, INC_FIO, INC_GUME, incAngulo, incMede } = require('../src/comum/inclina.js');
 const perto = (a, b, t) => assert.ok(Math.abs(a - b) < .5, `✗ ${t}: ${a} (esperado ${b})`);
 perto(incAngulo(0, 20)[0], 20, 'deitado, vira para a direita'); perto(incAngulo(50, 0)[1], 50, 'na mão, inclinado 50 graus');
 // em pé, beta passa de 90 e gamma troca de sinal de uma vez: o ângulo não pode saltar
@@ -10,7 +10,6 @@ perto(incAngulo(0, 20)[0], 20, 'deitado, vira para a direita'); perto(incAngulo(
 const s = INC_CAMADAS.map((c) => c[0] + (c[3] || '')); assert.strictEqual(new Set(s).size, s.length, '✗ seletor repetido');
 // só luz, sombra e ícone pequeno andam: nenhuma figura, objeto, foto ou cartão (pedido do Nathan)
 s.forEach((q) => assert.ok(!/fr-cif|cifrao|\.cf\b|wd-ob|sn2|pf-av|\.dv\b|\.ele|tv-cif|bas-gt-c/.test(q), `✗ figura grande se mexendo: ${q}`));
-// o reflexo de cada forma: cartão, botão, ícone redondo, plaquinha, barra; texto e o que não tem fundo ficam de fora
-const d = (w, h, r, x) => incTipo({ w, h, r, fundo: true, ...x });
-assert.deepStrictEqual([d(361, 200, 24), d(300, 54, 27, { botao: true, cheio: true }), d(160, 40, 20, { botao: true }), d(42, 42, 21), d(34, 34, 10), d(120, 6, 3, { corta: true }), d(120, 6, 3), d(361, 200, 0), d(40, 20, 10), d(20, 20, 10), incTipo({ w: 361, h: 200, r: 24 })], ['fio', 'varre', 'fio', 'bola', 'varre', 'varre', '', '', '', '', '']);
-console.log(`✓ luz que acompanha o celular: ${s.length} camadas e ${[INC_FIO, INC_GUME, INC_VARRE, INC_BOLA].join().split(',').length} reflexos`);
+// botão, ícone, ficha e barra ficam sem luz (pedido do Nathan)
+INC_FIO.split(',').concat(INC_GUME.split(','), s).forEach((q) => assert.ok(!/btn|svg|pp-ic|catic|-ok\b|chip|bas-per|tabbar|inst-ic/.test(q), `✗ luz onde não deve: ${q}`));
+console.log(`✓ luz que acompanha o celular: ${s.length} camadas e a borda de ${INC_FIO.split(',').length} tipos de cartão`);

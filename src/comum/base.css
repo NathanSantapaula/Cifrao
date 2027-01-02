@@ -4164,16 +4164,11 @@ html[data-grande] .pp-li, html[data-grande] .bas-cf-li { min-height: 78px; } htm
 :root[data-theme="light"] body:is([data-ui="basico"], [data-ui="completo"]) .ab.ab-n .ab-card { background: linear-gradient(160deg, rgba(255, 255, 255, .88), rgba(255, 255, 255, .66)) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .9), 0 16px 36px -14px rgba(30, 60, 180, .34) !important; }
 .ab-n.ab-ampliado .ab-pat { opacity: 0 !important; pointer-events: none; }
 
-/* ===== A luz acompanha a inclinação do celular (inclina.js, 02/01/2027). Parado ou no computador, nada disto aparece =====
-   Cor: --inc-l (o fio), --inc-b (o brilho por dentro) e --inc-v (o reflexo que atravessa). A altura do fio é limitada: num cartão comprido, a camada dele pesaria na memória do iPhone */
-:where(.inc-fio, .inc-gume, .inc-varre, .inc-bola) { position: relative; }
-:is(.inc-fio, .inc-gume)::before, :is(.inc-fio, .inc-gume)::after { content: ''; position: absolute; z-index: 2; inset: 0 0 auto; height: min(100%, 168px); box-sizing: border-box; border: 1.25px solid var(--inc-l, rgba(222, 234, 255, .94)); border-radius: inherit; opacity: 0; pointer-events: none; will-change: opacity;
-  background: radial-gradient(78% 120px at 0 0, var(--inc-b, rgba(190, 212, 255, .15)), transparent); -webkit-mask: radial-gradient(74% 156px at 0 0, #000 12%, rgba(0, 0, 0, .55) 42%, transparent); mask: radial-gradient(74% 156px at 0 0, #000 12%, rgba(0, 0, 0, .55) 42%, transparent); }
+/* ===== A luz acompanha a inclinação do celular (inclina.js, 02/01/2027): só um fio discreto na borda. Parado ou no computador, nada disto aparece =====
+   A altura é limitada: num cartão comprido, a camada do fio pesaria na memória do iPhone */
+:where(.inc-fio, .inc-gume) { position: relative; }
+:is(.inc-fio, .inc-gume)::before, :is(.inc-fio, .inc-gume)::after { content: ''; position: absolute; z-index: 2; inset: 0 0 auto; height: min(100%, 130px); box-sizing: border-box; border: 1px solid var(--inc-l, rgba(222, 234, 255, .5)); border-radius: inherit; opacity: 0; pointer-events: none; will-change: opacity; -webkit-mask: radial-gradient(64% 120px at 0 0, #000, transparent); mask: radial-gradient(64% 120px at 0 0, #000, transparent); }
 .inc-fio::after, .inc-gume::after { scale: -1 1; }
-.card.inc-fio::before, .card.inc-fio::after { inset: -1px -1px auto; height: min(100% + 2px, 168px); }
-.inc-gume::before, .inc-gume::after { height: 46px; background: none; -webkit-mask-image: radial-gradient(76% 40px at 14px 0, #000 24%, transparent); mask-image: radial-gradient(76% 40px at 14px 0, #000 24%, transparent); }
-:root[data-theme="light"] .inc-fio:is(.card, .wd, .cx-op, .bas-pj-i, .bas-sn2-t, .bas-iax-ch) { --inc-l: color-mix(in srgb, var(--accent) 64%, #fff); --inc-b: color-mix(in srgb, var(--accent) 10%, transparent); }
-.inc-varre.inc-a::after, .inc-varre.inc-b::before { content: ''; position: absolute; z-index: 1; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(104deg, transparent 41%, color-mix(in srgb, var(--inc-v, #fff) 11%, transparent) 46%, color-mix(in srgb, var(--inc-v, #fff) 27%, transparent) 50%, color-mix(in srgb, var(--inc-v, #fff) 8%, transparent) 52%, color-mix(in srgb, var(--inc-v, #fff) 14%, transparent) 54%, transparent 57%) 64% 0 / 300% 100% no-repeat; }
-.inc-varre.inc-mini::after, .inc-varre.inc-mini::before { opacity: .55; } /* plaquinha de ícone: o reflexo é só um toque */
-.inc-varre:is(.sqc-bt, .go, .ok, .w, .bas-cf-modo) { --inc-v: #7ea2ff; } /* botão branco: o reflexo é azulado, senão some */
-.inc-bola.inc-a::after, .inc-bola.inc-b::before { content: ''; position: absolute; left: 20%; top: 12%; width: 60%; height: 60%; border-radius: 50%; pointer-events: none; background: radial-gradient(closest-side, rgba(255, 255, 255, .38), rgba(255, 255, 255, .11) 55%, transparent); }
+.card.inc-fio::before, .card.inc-fio::after { inset: -1px -1px auto; height: min(100% + 2px, 130px); }
+.inc-gume::before, .inc-gume::after { height: 46px; -webkit-mask-image: radial-gradient(70% 40px at 14px 0, #000, transparent); mask-image: radial-gradient(70% 40px at 14px 0, #000, transparent); }
+:root[data-theme="light"] .inc-fio:is(.card, .wd) { --inc-l: color-mix(in srgb, var(--accent) 38%, transparent); }
