@@ -130,6 +130,23 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
         let nome = ProcessInfo.processInfo.environment["SIMULATOR_MODEL_IDENTIFIER"] ?? withUnsafeBytes(of: &s.machine) { String(decoding: $0.prefix { $0 != 0 }, as: UTF8.self) }
         return cameras.first { $0.0.split(separator: " ").contains { nome == "iPhone\($0)" } }
     }()
+    // onde a Ilha Dinâmica está (de cima, largura, altura), para as cenas do app nascerem dela (src/app/ilha.js). Com o zoom da tela ligado, a mesma ilha em outra escala;
+    // iPhone que ainda não está na tabela: a ilha fica 48 pontos acima do fim da área segura em todos os modelos até hoje. Sem ilha, nada
+    func ilha() -> [String: Any] {
+        let v = view.bounds; guard v.height > v.width else { return [:] }
+        if let (_, tela, y, l, a, _) = NativoViewController.camera { guard y > 0 else { return [:] }; let k = v.width / tela; return ["y": y * k, "l": l * k, "a": a * k] }
+        let alto = view.safeAreaInsets.top; guard UIDevice.current.userInterfaceIdiom == .phone, alto >= 59 else { return [:] }
+        return ["y": alto - 48, "l": 125, "a": 36.667]
+    }
+
+    // o print sem valores (src/app/ilha-mais.js): uma cópia parada da tela fica por cima enquanto a página é refeita com os valores escondidos e fotografada
+    private var gelo: UIView?
+    func congela() {
+        degela(); guard let g = view.snapshotView(afterScreenUpdates: false) else { return }
+        g.frame = view.bounds; view.addSubview(g); gelo = g
+        DispatchQueue.main.asyncAfter(deadline: .now() + 6) { [weak self, weak g] in if let g = g, self?.gelo === g { self?.degela() } } // se a página travar, a tela não fica presa
+    }
+    func degela() { gelo?.removeFromSuperview(); gelo = nil }
     private let marca = UIImageView()
     private var marcaCores: [CGColor]? // cor do tema de quem usa (nativo.js); nil = o azul oficial, que já vem pronto na imagem
 
@@ -190,6 +207,22 @@ class NativoViewController: CAPBridgeViewController, UITabBarDelegate {
         if Nativo.travaLigada { Nativo.travado = true; mostraCapa() } // abriu com a trava: a capa cobre até o Cifrão desenhar a senha ou a digital
         #if DEBUG
         // só no build de teste: "-vitrineWidget" mostra os tamanhos do widget com dados de exemplo (prints do CI)
+        // "-compraTeste" põe uma compra na Ilha Dinâmica, como faz a automação Transação
+        if #available(iOS 17.0, *), ProcessInfo.processInfo.arguments.contains("-compraTeste") {
+            Task {
+                try? await Task.sleep(for: .seconds(4))
+                await CompraNaIlha.nova(valor: 18.9, loja: "Padaria Real", cartao: "Nubank")
+                if #available(iOS 18.0, *) { // e, depois, a conversa por voz com uma fala de mentira
+                    try? await Task.sleep(for: .seconds(6))
+                    await CompraNaIlha.encerrar()
+                    VozPonte.ouvir = { sai in
+                        for (i, t) in ["Posso", "Posso gastar R$ 200", "Posso gastar R$ 200 no jantar?"].enumerated() { DispatchQueue.main.asyncAfter(deadline: .now() + Double(i + 1)) { sai(["tipo": "texto", "texto": t]); if i == 2 { sai(["tipo": "fim"]) } } }
+                        return nil
+                    }
+                    await VozNaIlha.comeca()
+                }
+            }
+        }
         if ProcessInfo.processInfo.arguments.contains("-vitrineWidget") {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1) {
                 let h = UIHostingController(rootView: VitrineWidget())
@@ -258,6 +291,11 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "travaEstado", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaPronta", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "marca", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "ilha", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "congela", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "degela", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "fotografa", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "compras", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaLiberada", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "travaConfig", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "desbloquear", returnType: CAPPluginReturnPromise),
@@ -361,6 +399,37 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
         DispatchQueue.main.async { self.tela?.corDaMarca(cores); call.resolve() }
     }
 
+    // Ilha Dinâmica: o lugar dela na tela e se este iPhone mostra a compra nela (iOS 17)
+    @objc func ilha(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            var r = self.tela?.ilha() ?? [:]
+            if #available(iOS 17.0, *) { r["compra"] = true }
+            call.resolve(r)
+        }
+    }
+
+    // a pessoa tirou um print: o app oferece a mesma tela sem os valores (o sistema avisa, mas a foto dela não chega aqui)
+    override func load() {
+        NotificationCenter.default.addObserver(forName: UIApplication.userDidTakeScreenshotNotification, object: nil, queue: .main) { [weak self] _ in self?.notifyListeners("print", data: [:]) }
+    }
+    @objc func congela(_ call: CAPPluginCall) { DispatchQueue.main.async { self.tela?.congela(); call.resolve() } }
+    @objc func degela(_ call: CAPPluginCall) { DispatchQueue.main.async { self.tela?.degela(); call.resolve() } }
+    @objc func fotografa(_ call: CAPPluginCall) {
+        DispatchQueue.main.async {
+            guard let w = self.bridge?.webView else { return call.resolve() }
+            w.takeSnapshot(with: nil) { img, _ in call.resolve(["img": img?.pngData()?.base64EncodedString() ?? ""]) }
+        }
+    }
+
+    // compras vistas pela automação Transação com o app fechado (CifraoIlha.swift): entrega a fila e tira a compra da ilha, porque agora ela está no app
+    @objc func compras(_ call: CAPPluginCall) {
+        let itens = Compras.tirar()
+        if #available(iOS 17.0, *), !itens.isEmpty { Task { await CompraNaIlha.encerrar() } }
+        var r: [String: Any] = ["itens": itens]
+        if call.getBool("pergunta") == true { r["pergunta"] = Compras.pergunta() ?? "" } // a pergunta falada fora do app, quando a pessoa toca na resposta
+        call.resolve(r)
+    }
+
     @objc func travaPronta(_ call: CAPPluginCall) {
         DispatchQueue.main.async { self.tela?.tiraCapa(); call.resolve() }
     }
@@ -450,6 +519,20 @@ class NativoPlugin: CAPPlugin, CAPBridgedPlugin {
 
 // MARK: - Fala para texto com o reconhecimento da Apple (o WebView do iPhone recusa o SpeechRecognition). Uma instância por fala, sempre na thread principal.
 // Conta ao app pelo evento "voz": inicio, som, texto (final ou não) e, por último, fim ou erro, com os nomes de erro do navegador. O som não é gravado.
+extension Fala {
+    private static var fora: Fala?
+    // ligada pelo AppDelegate: a fala que começa fora do app (VozNaIlha, em CifraoIlha.swift)
+    @MainActor static func ligaFora() {
+        VozPonte.ouvir = { sai in
+            guard estado()["estado"] as? String == "granted" else { return "not-allowed" }
+            let f = Fala(id: -1, sai: sai)
+            fora = f
+            return f.comeca("pt-BR")
+        }
+        VozPonte.parar = { fora?.para() }
+    }
+}
+
 final class Fala {
     let id: Int
     private let sai: ([String: Any]) -> Void
@@ -615,6 +698,7 @@ struct CifraoAtalhos: AppShortcutsProvider {
         AppShortcut(intent: AnotarGastoIntent(), phrases: ["Anotar gasto no \(.applicationName)", "Novo gasto no \(.applicationName)", "Gastei no \(.applicationName)"])
         AppShortcut(intent: NovaEntradaIntent(), phrases: ["Anotar entrada no \(.applicationName)", "Nova entrada no \(.applicationName)"])
         AppShortcut(intent: InvestirIntent(), phrases: ["Investir no \(.applicationName)", "Registrar investimento no \(.applicationName)"])
+        AppShortcut(intent: PossoGastarIntent(), phrases: ["Posso gastar no \(.applicationName)", "Posso comprar no \(.applicationName)"])
         AppShortcut(intent: AssistenteIntent(), phrases: ["Abrir assistente do \(.applicationName)", "Falar com o \(.applicationName)"])
     }
 }

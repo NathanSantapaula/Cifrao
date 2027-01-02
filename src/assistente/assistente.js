@@ -24,6 +24,7 @@ const IA_VOZ = {
     ia_orc_sem: '{Mes} ainda não tem orçamento. Com um limite definido, eu mostro quanto ainda cabe no mês.',
     ia_orc_passou: 'O orçamento de {mes} passou em {valor} ({pct} usado). Vale ver o que dá para segurar até o fim do mês.',
     ia_orc_ok: 'Você usou {pct} do orçamento de {mes}. Ainda restam {restante}, cerca de {porDia} por dia até o fim do mês.',
+    ia_livre_passou: 'Hoje já saíram {valor} a mais do que cabia. Parando aqui, amanhã cabem {amanha}.',
     ia_livre_hoje: 'Hoje você pode gastar até {porDia}. Restam {restante} para os {dias} dias que faltam de {mes}, já contando as contas do mês.',
     ia_livre_zero: 'O planejado de {mes} já foi usado: passou {valor}. O ideal agora é segurar os gastos que podem esperar.',
     ia_gastos_vazio: 'Não há gastos em {mes} ainda. Importe o extrato e eu separo tudo por categoria.',
@@ -82,6 +83,7 @@ const IA_VOZ = {
     ia_orc_sem: '{Mes} sem orçamento. Defina um.',
     ia_orc_passou: 'Orçamento estourado em {valor} ({pct}).',
     ia_orc_ok: '{pct} usado. Restam {restante} ({porDia} por dia).',
+    ia_livre_passou: 'Passou {valor} do dia. Amanhã cabem {amanha}.',
     ia_livre_hoje: 'Hoje: até {porDia}. Restam {restante} em {dias} dias.',
     ia_livre_zero: 'Passou {valor} do planejado de {mes}. Segure o que puder esperar.',
     ia_gastos_vazio: 'Sem gastos em {mes}.',
@@ -140,6 +142,7 @@ const IA_VOZ = {
     ia_orc_sem: '{Mes} ainda está sem orçamento. Que tal definir um? Assim eu mostro quanto ainda cabe no mês.',
     ia_orc_passou: 'O orçamento de {mes} passou um pouquinho: {valor} além ({pct} usado). Acontece! Vamos ajustar até o fim do mês?',
     ia_orc_ok: 'Tudo certo: você usou {pct} do orçamento de {mes} e ainda tem {restante}, cerca de {porDia} por dia.',
+    ia_livre_passou: 'Hoje passou {valor} do que cabia, e dá para ajustar: amanhã cabem {amanha}.',
     ia_livre_hoje: 'Pode ficar tranquilo: hoje cabem até {porDia}. Ainda há {restante} para os {dias} dias que faltam de {mes}.',
     ia_livre_zero: 'Sem susto: o planejado de {mes} passou {valor}. Segurando o que pode esperar, o mês se ajeita.',
     ia_gastos_vazio: '{Mes} ainda está em branco. Importe o extrato e eu organizo tudo para você.',
@@ -196,6 +199,7 @@ const IA_VOZ = {
     ia_orc_sem: '{Mes} ainda tá sem orçamento. Define um limite que eu te falo quanto ainda cabe.',
     ia_orc_passou: 'O orçamento de {mes} estourou {valor} ({pct} usado). Bora segurar o que dá até o fim do mês?',
     ia_orc_ok: 'Você usou {pct} do orçamento de {mes}. Ainda tem {restante}, uns {porDia} por dia até o fim do mês. Tá suave.',
+    ia_livre_passou: 'Hoje passou {valor} do que cabia. Segurando agora, amanhã cabem {amanha}.',
     ia_livre_hoje: 'Hoje dá pra gastar até {porDia}. Sobram {restante} pros {dias} dias que faltam de {mes}, já com as contas.',
     ia_livre_zero: 'O planejado de {mes} já foi: passou {valor}. Agora é segurar o que pode esperar.',
     ia_gastos_vazio: 'Nenhum gasto em {mes} ainda. Importa o extrato que eu separo tudo por categoria.',
@@ -383,7 +387,7 @@ const IA_PRODUTO = {
   exterior: ['investimentos no exterior', 'Investir no exterior (ETFs, BDRs ou dólar) diversifica a carteira, mas traz o risco do câmbio.'],
 };
 
-const IA_MOEDA = ['receita', 'gasto', 'sobra', 'valor', 'restante', 'porDia', 'aportado', 'meta', 'falta', 'areaValor', 'noAno', 'alvo', 'ate', 'media', 'extra', 'aporte', 'livre', 'restaria', 'excesso', 'parcela', 'projecao'];
+const IA_MOEDA = ['receita', 'gasto', 'sobra', 'valor', 'restante', 'porDia', 'amanha', 'aportado', 'meta', 'falta', 'areaValor', 'noAno', 'alvo', 'ate', 'media', 'extra', 'aporte', 'livre', 'restaria', 'excesso', 'parcela', 'projecao'];
 const IA_PCT = ['pct', 'pctArea'];
 // símbolo do assistente: uma constelação que sobe até uma estrela (o dinheiro crescendo no "universo financeiro"); a linha se desenha e a estrela acende
 // selo do assistente: a onda da tela inicial em miniatura (6 camadas, mais larga no meio, como a grande)
@@ -428,7 +432,7 @@ function iaDados() {
   const hoje = new Date(); const m = hoje.getMonth(); const ctx = notifContexto();
   const d = { ano: hoje.getFullYear(), mes: m, dia: hoje.getDate(), meses: m + 1, recursos: ctx ? ctx.recursos : {}, avisos: (S.notifs || []).filter((n) => !n.lida).length };
   if (!ctx) return d;
-  const C = ctx.C; d.C = C; d.disp = E.disponivelAporte({ C, mes: m, metaMes: C.metaAporteMes }); d.areas = E.gastosAreaMes(ctx.plan, ctx.carry, m);
+  const C = ctx.C; d.C = C; if (typeof noiHoje === 'function') d.cabeHoje = noiHoje(); d.disp = E.disponivelAporte({ C, mes: m, metaMes: C.metaAporteMes }); d.areas = E.gastosAreaMes(ctx.plan, ctx.carry, m);
   if (ctx.recursos.carteira && (ctx.plan.ativos || []).length) {
     try { const M = cartModel({ plan: ctx.plan, C, mes: m, aporte: d.disp.disponivel });
       d.cart = E.analiseCarteira({ aporte: M.aporte, itens: M.items.map((i) => ({ nome: i.a.nome, classe: i.a.classe, tipo: i.a.tipo, alvo: i.alvo, valor: i.valor, preco: i.preco })) }); } catch (e) { d.cart = null; }
@@ -478,8 +482,9 @@ function iaEnviar(q) {
     if (g) { st.pend = false; st.msgs.push({ de: 'ia', guia: g.id, t: g.t }); iaRefresh(); return; }
     const dd = iaDados(), cx = !lb && typeof cnxResp === 'function' ? cnxResp(q) : null; /* conectar agenda, e-mail, avisos (conecta.js) */ const sug = !!(S.iaSugK && S.iaSugK[q]), an = lb || cx || sug || typeof anResp !== 'function' ? null : anResp(q, dd, fio), vv = an || lb ? null : typeof vvEntende === 'function' ? vvEntende(q, dd, sug) : null; /* dividir, cortar, quanto foi para... (viva.js) */ const id = vv ? vv.id : (S.iaSugK && S.iaSugK[q]) || E.iaIntencao(q); const r = vv || E.iaResponder(id, Object.assign(dd, { texto: q })); r.v = Math.random();
     if (id === 'avisos') r.avisos = (S.notifs || []).filter((n) => !n.lida).slice(0, 3).map((n) => n.id);
-    const sup = cx || an || vv || E.iaSimula(q); const fim = (m) => { if (typeof vvPoe === 'function') vvPoe(m, q, dd); const falta = 4000 - (Date.now() - t0); if (falta > 0 && !iaRapido()) { setTimeout(() => fim(m), falta); return; } st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
+    const sup = cx || an || vv || E.iaSimula(q); const fim = (m) => { if (typeof vvPoe === 'function') vvPoe(m, q, dd); const falta = 4000 - (Date.now() - t0); if (falta > 0 && !iaRapido()) { setTimeout(() => fim(m), falta); return; } st.pend = false; st.pendTxt = ''; st.msgs.push(m); if (m.r && /^ia_compra_(cabe|aperta|sobra|acabou|nao)$/.test(m.r.chave) && /\b(posso|podemos|consigo|da pra|da para)\b/.test(E.norm(q))) ilhaPosso(m.r.vars.valor); /* o preço em dias, na Ilha Dinâmica (ilha.js) */ if (typeof ilmCompra === 'function') ilmCompra(m, q); if (st.msgs.length > 40) st.msgs.splice(0, st.msgs.length - 40); iaHistGuardar(); iaRefresh(); };
     if (lb) { Object.assign(r, { id: 'lembrete', cta: null, sug: [], vars: {} }); fim({ de: 'ia', r, ai: lb.texto, acoes: [lb.acao] }); return; }
+    const ps = typeof ilmPensaResp === 'function' ? ilmPensaResp(q) : null; if (ps) { Object.assign(r, { id: 'pensa', cta: null, sug: [], vars: {} }); fim({ de: 'ia', r, ai: ps }); return; } // "pensar até amanhã", depois de perguntar se pode comprar (ilha-mais.js)
     if (cx) { Object.assign(r, { id: 'conecta', cta: null, sug: [], vars: {} }); fim(Object.assign({ de: 'ia', r }, cx)); return; }
     if (an) { Object.assign(r, { id: 'analise', cta: null, sug: [], vars: {} }); fim(Object.assign({ de: 'ia', r }, an)); return; } // conta exata com os números da pessoa (analista.js)
     // sem nuvem (ou se ela falhar), um pedido simples como "gastei 45 no mercado" vira uma ação para confirmar (src/assistente/acoes.js)
@@ -602,7 +607,7 @@ function iaFichasHtml() {
   const st = iaEstado(); const ult = st.msgs.slice().reverse().find((m) => m.de === 'ia' && m.r); const rec = { investimentos: temRecurso('investimentos'), carteira: temRecurso('carteira') };
   const pode = (id) => (!['aporte', 'meta', 'proventos', 'patrimonio'].includes(id) || rec.investimentos) && (id !== 'carteira' || rec.carteira);
   const ficha = (id) => `<button class="np-chip ia-ficha" data-act="ia-perg" data-q="${esc(E.IA_FICHAS[id])}">${esc(E.IA_FICHAS[id])}</button>`;
-  const segue = typeof vvSegue === 'function' ? vvSegue(st.msgs[st.msgs.length - 1]).map((q) => `<button class="np-chip ia-ficha" data-act="ia-perg" data-q="${esc(q)}">${esc(q)}</button>`).join('') : ''; // o que nasce da resposta viva vem primeiro
+  const segue = typeof vvSegue === 'function' ? vvSegue(st.msgs[st.msgs.length - 1]).concat(typeof ilmSegue === 'function' ? ilmSegue(st.msgs[st.msgs.length - 1]) : []).map((q) => `<button class="np-chip ia-ficha" data-act="ia-perg" data-q="${esc(q)}">${esc(q)}</button>`).join('') : ''; // o que nasce da resposta viva vem primeiro
   const inv = iaInvFichas(); if (inv) return segue + inv.map((q) => `<button class="np-chip ia-ficha" data-act="ia-perg" data-q="${esc(q)}">${esc(q)}</button>`).join('');
   if (S.iaMais) return Object.keys(E.IA_FICHAS).filter(pode).map(ficha).join('') + '<button class="np-chip ia-ficha ia-mais" data-act="ia-mais" aria-expanded="true">Menos</button>';
   const ids = ult && ult.r.sug.length ? ult.r.sug : ['resumo', 'compra', 'investir', 'orcamento'].filter(pode);
@@ -696,7 +701,7 @@ function iaRefresh() {
   const depois = typeof voqAntes === 'function' ? voqAntes() : null; // a pergunta que voa e a resposta que cresce (voa.js)
   document.querySelectorAll('[data-ia-log]').forEach(iaLogPoe);
   const fi = iaFichasHtml(); document.querySelectorAll('[data-ia-fichas]').forEach((el) => { if (el._h !== fi) { el.innerHTML = fi; el._h = fi; } });
-  iaRolar(); if (depois) depois();
+  iaRolar(); if (depois) depois(); if (typeof noiLiga === 'function') noiLiga(); // o tanque do dia (tanque.js)
   if (typeof basCifConversa === 'function') basCifConversa();
 }
 // Mensagem nova: a resposta aparece a partir do Cifrão (ele, o balão e o que couber embaixo), para ser lida do começo; se cabe inteira, a conversa fica no fim.

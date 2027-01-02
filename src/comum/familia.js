@@ -124,8 +124,9 @@ async function famLigCarregar() {
   S.famLig = await Promise.all(ls.map(async (l, i) => { const eu = l.dono === me; const uid = eu ? l.membro : l.dono; const nome = (eu ? l.nome_membro : l.nome_dono) || 'Conta junta';
     const o = { id: l.id, dono: eu, membro: l.membro, uid, expira: l.expira_em, desde: l.aceito_em, m: { id: 'u:' + uid, nome, cor: cores[i % Math.max(1, cores.length)] || FAM_CORES[(i + 2) % 8], lig: true, avatar: { tipo: 'cif', forma: 'coracao', pose: 'perto' } } };
     if (uid) { try { const ps = await Store.familiaPlanos(uid); o.plans = {}; Object.keys(ps).forEach((y) => { o.plans[y] = hydratePlan(ps[y]); }); } catch (e) { o.plans = null; } }
-    return o; }));
+    return o; })); S.famEm = Date.now(); if (typeof ilmFamilia === 'function') ilmFamilia(); // alguém anotou um gasto desde a última vez (ilha-mais.js)
 }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && S.screen === 'app' && famLigOk().length && Date.now() - (S.famEm || 0) > 6e5) { S.famEm = Date.now(); famLigCarregar().catch(() => {}); } }); // ao voltar ao app, no máximo a cada 10 min
 /* preço de família: 1/3 do plano de quem convidou (na loja, o preço do produto de família) */
 const FAM_FRACAO = 1 / 3;
 const famPrecoTxt = (pl) => { pl = pl === 'investidor' ? 'investidor' : 'completo'; return naLoja() && lojaPacotesFam[pl] ? lojaPacotesFam[pl].product.priceString : precoPlano(pl) > 0 ? brlP(Math.round(precoPlano(pl) * FAM_FRACAO * 100) / 100) : 'Sob consulta'; };

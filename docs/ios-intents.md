@@ -2,6 +2,7 @@
 
 - **Siri/Atalhos**: `AnotarGastoIntent` + `CifraoAtalhos` no fim de `ios/App/App/SceneDelegate.swift` (iOS 16+). Frases: "Anotar gasto no Cifrão", "Novo gasto no Cifrão". Abre o app e chama `Nativo.atalho("gasto")`, o mesmo do atalho do ícone.
 - **Central de Controle / botão de Ação**: `NovoGastoControle` em `ios/CifraoWidget/CifraoWidget.swift` (iOS 18+), abre `cifrao://abrir/gasto`.
+- **Registrar compra** (iOS 17+): `RegistrarCompraIntent` em `ios/CifraoWidget/CifraoIlha.swift`, para a automação Transação; veja `docs/captura.md`.
 
 ## Testar no Mac
 1. `npm run app:sync` e abra `ios/App/App.xcworkspace` no Xcode 16+.

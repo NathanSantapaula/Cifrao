@@ -58,7 +58,7 @@ struct CifraoPainel: Widget {
         StaticConfiguration(kind: kind, provider: Provedor()) { entrada in
             VistaFamilia(e: entrada)
         }
-        .configurationDisplayName("Pode gastar hoje")
+        .configurationDisplayName("Por dia até o fim do mês")
         .description("Quanto cabe por dia no seu mês, com atalho para anotar um gasto.")
         .supportedFamilies(familias)
     }
@@ -82,8 +82,14 @@ struct NovoGastoControle: ControlWidget {
 struct CifraoWidgetBundle: WidgetBundle {
     var body: some Widget {
         CifraoPainel()
+        CifraoHoje()
+        if #available(iOSApplicationExtension 17.0, *) {
+            CompraNaIlhaWidget()
+        }
         if #available(iOSApplicationExtension 18.0, *) {
             NovoGastoControle()
+            FalarControle()
+            VozNaIlhaWidget()
         }
     }
 }

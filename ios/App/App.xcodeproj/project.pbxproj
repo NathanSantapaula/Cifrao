@@ -22,6 +22,10 @@
 		87A05D03DA68E79709E44B7B /* CifraoShare.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 99C113436208F3CA1C0D8CAB /* CifraoShare.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, CodeSignOnCopy, ); }; };
 		081623D35D9AB286AC308EB4 /* CifraoWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A021A898F5344AD0A1E581DB /* CifraoWidgetViews.swift */; };
 		EB0BE5FCA338E041BDF21EF7 /* CifraoWidgetViews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A021A898F5344AD0A1E581DB /* CifraoWidgetViews.swift */; };
+		1A5C1F2A0000000000000002 /* CifraoIlha.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5C1F2A0000000000000001 /* CifraoIlha.swift */; };
+		1A5C1F2A0000000000000003 /* CifraoIlha.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A5C1F2A0000000000000001 /* CifraoIlha.swift */; };
+		1A5C1F2A0000000000000005 /* Ilha.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A5C1F2A0000000000000004 /* Ilha.xcassets */; };
+		1A5C1F2A0000000000000006 /* Ilha.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 1A5C1F2A0000000000000004 /* Ilha.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -46,6 +50,8 @@
 		99C113436208F3CA1C0D8CAB /* CifraoShare.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = CifraoShare.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9F0512E9F5C2C9D02743BC99 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		A021A898F5344AD0A1E581DB /* CifraoWidgetViews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CifraoWidgetViews.swift; sourceTree = "<group>"; };
+		1A5C1F2A0000000000000001 /* CifraoIlha.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CifraoIlha.swift; sourceTree = "<group>"; };
+		1A5C1F2A0000000000000004 /* Ilha.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Ilha.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXContainerItemProxy section */
@@ -137,6 +143,8 @@
 			children = (
 				6A3CB80191A121A932710E68 /* CifraoWidget.swift */,
 				A021A898F5344AD0A1E581DB /* CifraoWidgetViews.swift */,
+				1A5C1F2A0000000000000001 /* CifraoIlha.swift */,
+				1A5C1F2A0000000000000004 /* Ilha.xcassets */,
 				54F81902447F666E38A9DFFC /* Info.plist */,
 				53807CA513C59C89DADCA6A0 /* CifraoWidget.entitlements */,
 			);
@@ -185,6 +193,7 @@
 			buildPhases = (
 				C11D3C7B494658D41235A6A1 /* Sources */,
 				197C65BC7E65A86A92A2A609 /* Frameworks */,
+				1A5C1F2A0000000000000007 /* Resources */,
 			);
 			buildRules = (
 			);
@@ -258,9 +267,18 @@
 				504EC3121FED79650016851F /* LaunchScreen.storyboard in Resources */,
 				50B271D11FEDC1A000F3C39B /* public in Resources */,
 				504EC30F1FED79650016851F /* Assets.xcassets in Resources */,
+				1A5C1F2A0000000000000005 /* Ilha.xcassets in Resources */,
 				50379B232058CBB4000EE86E /* capacitor.config.json in Resources */,
 				504EC30D1FED79650016851F /* Main.storyboard in Resources */,
 				2FAD9763203C412B000D30F8 /* config.xml in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1A5C1F2A0000000000000007 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				1A5C1F2A0000000000000006 /* Ilha.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -274,6 +292,7 @@
 				504EC3081FED79650016851F /* AppDelegate.swift in Sources */,
 				9582B6832FE993A70072D4E8 /* SceneDelegate.swift in Sources */,
 				EB0BE5FCA338E041BDF21EF7 /* CifraoWidgetViews.swift in Sources */,
+				1A5C1F2A0000000000000002 /* CifraoIlha.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -283,6 +302,7 @@
 			files = (
 				72BD3C3C2044C1FA64E0C2F3 /* CifraoWidget.swift in Sources */,
 				081623D35D9AB286AC308EB4 /* CifraoWidgetViews.swift in Sources */,
+				1A5C1F2A0000000000000003 /* CifraoIlha.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

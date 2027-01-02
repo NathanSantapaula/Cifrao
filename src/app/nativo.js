@@ -17,7 +17,8 @@ let nativoSob = null;
 function nativoSync() {
   const P = nativoPl(); if (!P) return;
   setTimeout(() => {
-    if (!nativoUlt && nativoIos()) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {}); }
+    if (!nativoUlt && nativoIos()) { nativoUlt = '1'; P.estado({ barra: false, abas: [], sel: '', meio: false, botoes: [] }).catch(() => {});
+      P.ilha().then((r) => { S.ilha = r.a ? { y: r.y, l: r.l, a: r.a } : null; S.ilhaCompra = !!r.compra; capQuando(nativoCompras); }).catch(() => {}); /* versão antiga do app: sem ilha */ }
     nativoLembretes(); nativoWidget(); nativoBarras(); nativoMarca();
     if (nativoPl() && S.profile && S.screen === 'app' && !S.nativoDigital) { S.nativoDigital = true; if (!travaCfg().perguntou) setTimeout(() => nativoProtecao(true), 4000); } // convite uma vez, depois de entrar, sem atropelar a abertura
   }, 0);
@@ -33,7 +34,8 @@ function nativoWidget() {
     const ab = K.itens.filter((i) => !i.pago).sort((a, b) => (+b.valor || 0) - (+a.valor || 0));
     d = { ok: true, ano: NOW_Y, mes: m, restante: LV.restante, limite: LV.limite, gasto: +S.C.despesas[m] || 0, contas: ab.length };
     d.contas = { abertas: ab.length, pagas: K.itens.length - ab.length, falta: ab.reduce((t, i) => t + (+i.valor || 0), 0), itens: ab.slice(0, 4).map((i) => ({ nome: String(i.nome || 'Conta').slice(0, 40), valor: +i.valor || 0 })) };
-    d.contasN = ab.length;
+    d.contasN = ab.length; const hj = capHoje(); d.dia = +hj.slice(8); // o que já saiu hoje (sem as contas do mês, que já estão reservadas): a compra na Ilha Dinâmica desconta daqui (CifraoIlha.swift)
+    d.hoje = (S.plan.lancamentos || []).reduce((t, l) => (l.data === hj && !l.itemId ? t + (+l.valor || 0) : t), 0);
     try { const g = typeof objFoco === 'function' ? objFoco() : null; // sonho em foco
       if (g) d.sonho = Object.assign({ nome: String(g.nome || (typeof objTitulo === 'function' ? objTitulo(g) : 'Meu sonho')).slice(0, 40), tipo: g.tipo || 'outro', pct: g.progresso || 0, falta: g.falta || 0 }, g.previsto ? { prevMes: g.previsto.mes, prevAno: g.previsto.ano } : {});
     } catch (e) { /* sem sonho */ }
@@ -44,6 +46,15 @@ function nativoWidget() {
   const j = d && JSON.stringify(d); if (!j || j === nativoWidUlt) return; nativoWidUlt = j;
   P.widget(d).catch(() => {});
 }
+
+// compras que a automação Transação registrou com o app fechado (ação "Registrar compra", CifraoIlha.swift): vão para A confirmar; as confirmadas na Ilha Dinâmica entram direto
+async function nativoCompras(perg) { // perg: a pessoa tocou na resposta da ilha, e a pergunta falada fora do app segue para a conversa
+  const P = nativoIos(); if (!P || !S.ilhaCompra || !S.profile || !S.plan) return;
+  try { const fila = await P.compras({ pergunta: !!perg }); (fila.itens || []).forEach((it) => { const c = capRegistrar({ valor: (+it.valor || 0).toFixed(2).replace('.', ','), loja: it.loja, cartao: it.cartao, data: it.em ? capData(it.em) : '', origem: 'atalho', confirmar: it.confirmar }); if (c && it.confirmar) capConfirmar(c.id); });
+    if (fila.pergunta) { S.basIaAba = 'conversa'; S.iaComecou = true; if (!document.querySelector('.bas-iax-log')) basAbrir('ia'); setTimeout(iaEnviar, 500, fila.pergunta); }
+  } catch (e) { /* plugin ausente numa versão antiga do app */ }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) nativoCompras(); });
 
 // cor de fundo que está no ponto (x, y) da tela: sobe pelos elementos até achar fundo sólido (ou a primeira cor de um degradê)
 function nativoCorEm(x, y, fim) { // fim: a cor do fim do degradê (a barra de baixo)
@@ -102,7 +113,7 @@ function nativoLembretes() {
   P.lembretes({ itens: itens.map((i) => ({ id: i.id, quando: i.quando, titulo: trd(i.titulo), corpo: trd(i.corpo) })) }).catch(() => {});
   // o iPhone não mostra o lembrete com o app aberto: nessa hora ele chega no alto do App
   clearTimeout(nativoLembT); const p = itens[0]; if (!p || !nativoIos() || p.quando - Date.now() > 864e5) return;
-  nativoLembT = setTimeout(() => { if (Date.now() - p.quando < 60e3 && !document.hidden && modoBasico() && S.screen === 'app') chegaAviso({ titulo: p.titulo, texto: p.corpo, grupo: 'lembrete', cena: 'agenda', ir: () => (p.ir === 'contas' ? nativoAbrir('contas') : basLimpar()) }); }, p.quando - Date.now());
+  nativoLembT = setTimeout(() => { if (Date.now() - p.quando < 60e3 && !document.hidden && modoBasico() && S.screen === 'app') chegaAviso({ id: p.id, peso: 3, titulo: p.titulo, texto: p.corpo, grupo: 'lembrete', cena: 'agenda', ir: () => (p.ir === 'contas' ? nativoAbrir('contas') : basLimpar()) }); }, p.quando - Date.now());
 }
 
 // atalho do ícone, do painel rápido ou do widget: cifrao://abrir/<gasto|entrada|investir|assistente|inicio>
@@ -118,6 +129,7 @@ function nativoAbrir(acao, valor) {
       if (acao === 'gasto' || acao === 'entrada') basAbrir(acao, valor > 0 ? { valor } : undefined);
       else if (acao === 'nota') nativoNota();
       else if (acao === 'confirmar') basAbrir('anotar'); // toque no aviso "Gasto para anotar"
+      else if (acao === 'perguntar') nativoCompras(true);
       else if (acao === 'sonho') basAbrir('sonhos');
       else if (acao === 'sequencia') basAbrir('sequencia');
       else if (acao === 'contas') { const b = document.querySelector('#tabbar [data-act="bas-aba"][data-v="gastos"]'); if (b) b.click(); }
@@ -308,7 +320,7 @@ if (nativoPl()) {
   const abre = (u) => { const m = /^cifrao:\/\/abrir\/(\w+)(?:\?(.*))?/.exec(u || ''); if (m) nativoAbrir(m[1], +(new URLSearchParams(m[2] || '').get('valor') || '').replace(',', '.') || 0); };
   const A = window.Capacitor.Plugins.App; if (A) { A.addListener('appUrlOpen', (e) => abre(e && e.url)); A.getLaunchUrl().then((r) => abre(r && r.url)).catch(() => {}); }
   P.addListener('atalho', (e) => nativoAbrir(e && e.acao)); if (P.atalhoPendente) P.atalhoPendente().then((r) => { if (r && r.acao) nativoAbrir(r.acao); }).catch(() => {});
-  P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
+  if (nativoIos()) P.addListener('print', () => setTimeout(ilmPrint, 900)); /* depois que a miniatura do sistema encolhe (ilha-mais.js) */ P.addListener('compartilhou', nativoRecebeu); P.compartilhado().then(nativoRecebeu).catch(() => {});
   let rolou = 0; let rolou2 = 0; const barras = () => { clearTimeout(rolou); clearTimeout(rolou2); rolou = setTimeout(nativoBarras, 120); rolou2 = setTimeout(nativoBarras, 900); }; // de novo depois das animações de entrada
   addEventListener('scroll', barras, { passive: true }); // o topo muda ao rolar
   new MutationObserver(barras).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-theme', 'data-screen', 'class'] }); // boas-vindas e login não passam pelo renderSide

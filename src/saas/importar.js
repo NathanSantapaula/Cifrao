@@ -407,7 +407,8 @@ function capRegistrar(o) {
   if (plan && (plan.lancamentos || []).some((l) => (l.origem === 'pluggy' || l.origem === 'captura') && capCasa(c, l.data, l.valor, l.inst))) return null;
   if (c.origem === 'atalho') S.profile.capAtalho = true; // o atalho do iPhone funcionou: a tela Anotar gastos sozinho mostra ligado
   S.profile.capturados = capLista().concat(c); touch('profile'); ofRepinta(); if (typeof anRepinta === 'function') anRepinta();
-  if (modoBasico() && typeof chegaAviso === 'function') chegaAviso({ titulo: 'Gasto para confirmar', texto: `${brl(c.valor)} em ${c.loja}. Toque para conferir.`, grupo: 'orcamento', cena: 'confirmar', ir: () => basAbrir('anotar') });
+  if (o.confirmar) return c; // já confirmado no aviso ou na Ilha Dinâmica: quem chama confirma em seguida
+  if (modoBasico() && typeof ilfSync === 'function') ilfSync(); // o papel sai da ilha (ilha-papel.js)
   else toastAcao(`Gasto de ${brl(c.valor)} em ${c.loja} para confirmar.`, 'Ver', () => (modoBasico() ? basAbrir('anotar') : ofAbrir())); return c;
 }
 window.cifraoCapturar = capRegistrar; // o plugin nativo do Android chama esta função com o texto da notificação
@@ -454,7 +455,7 @@ async function capLerFila() {
   const p = capPlugin(); if (!p || !S.profile || !S.plan) return;
   try { const est = await p.estado(); if (S.capAtiva !== est.ativa) { S.capAtiva = est.ativa; ofRepinta(); }
     if (est.ativa && typeof nativoAndroid === 'function' && nativoAndroid()) nativoAndroid().pedirAvisos().catch(() => {}); // o aviso "Anotar / Ignorar" precisa da permissão
-    const r = await p.pendentes(); (r.itens || []).forEach((it) => { const c = capRegistrar({ texto: it.texto, cartao: capInstDoApp(it.app, it.texto), data: it.em ? capData(it.em) : '', origem: 'notificacao' }); if (c && it.confirmar) capConfirmar(c.id); }); // "Anotar" tocado na notificação
+    const r = await p.pendentes(); (r.itens || []).forEach((it) => { const c = capRegistrar({ texto: it.texto, cartao: capInstDoApp(it.app, it.texto), data: it.em ? capData(it.em) : '', origem: 'notificacao', confirmar: it.confirmar }); if (c && it.confirmar) capConfirmar(c.id); }); // "Anotar" tocado na notificação
   } catch (e) { /* plugin ausente numa versão antiga do app: segue sem captura */ }
 }
 const capData = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };

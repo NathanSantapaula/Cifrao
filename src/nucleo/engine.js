@@ -1386,7 +1386,8 @@
       case 'posso_gastar': { // livreHoje: orçamento (ou renda menos a meta) menos o já gasto, pelos dias que faltam
         const L = livreHoje({ C, hoje: { ano: d.ano || 2001, mes: m, dia: d.dia || 1 } });
         if (!(L.restante > 0)) return r('ia_livre_zero', { valor: -L.restante }, nav('Ver gastos', 'despesas'), ['gastos', 'dicas']);
-        return r('ia_livre_hoje', { porDia: L.porDia, restante: L.restante, dias: L.diasRestantes }, nav('Ver gastos', 'despesas'), ['orcamento', 'previsao']);
+        const H = d.cabeHoje; if (H && H.resta < 0) return r('ia_livre_passou', { valor: -H.resta, amanha: H.amanha || 0 }, nav('Ver gastos', 'despesas'), ['gastos', 'previsao']); // a mesma conta do tanque do dia (hojeCabe)
+        return r('ia_livre_hoje', { porDia: H ? H.resta : L.porDia, media: L.porDia, restante: L.restante, dias: L.diasRestantes }, nav('Ver gastos', 'despesas'), ['orcamento', 'previsao']);
       }
       case 'orcamento': {
         const o = +C.orcamento[m] || 0; if (!(o > 0)) return r('ia_orc_sem', { gasto }, nav('Definir orçamento', 'despesas'), ['gastos', 'dicas']);
@@ -1490,6 +1491,56 @@
     // contas fixas e parcelas do mês já estão inteiras em C.despesas: as não pagas (o.contas = contasMes) já ficam reservadas no restante
     return { base, limite: r2(limite), rendaBase: r2(rendaMes), restante, contasAPagar: o.contas ? o.contas.falta : null, diasRestantes: dias, porDia: restante > 0 ? r2(Math.floor(restante / dias * 100) / 100) : 0 };
   }
+  // "posso gastar R$ 200?" com o que resta do mês (L = livreHoje): o preço em dias e quanto fica por dia a partir de amanhã, como na resposta da conversa (ia_compra_*). nivel: hoje, folga, cabe, aperta ou nao
+  function possoGastar(valor, L) {
+    const v = +valor || 0, d = L.diasRestantes, r = L.restante; if (!(v > 0)) return null;
+    const x = r > 0 ? v / (r / d) : Infinity, fica = r2(Math.max(0, r - v) / Math.max(1, d - 1));
+    const nivel = v > r ? 'nao' : x <= 1 ? 'hoje' : x <= d * .25 ? 'folga' : v <= r / 2 || d <= 3 ? 'cabe' : 'aperta';
+    return { nivel, dias: d, custa: nivel === 'nao' ? d : Math.min(d, Math.max(1, Math.round(x))), fica, passa: nivel === 'nao' ? r2(v - Math.max(0, r)) : 0 };
+  }
+  // desfazer uma exclusão: o = o objeto vivo, a = como estava antes, d = como ficou logo depois. Só volta o que mudou de a para d; o que mudou depois disso em outro lugar fica
+  function desfaz(o, a, d) {
+    const J = JSON.stringify, c = (x) => JSON.parse(J(x)), ob = (x) => !!x && typeof x === 'object' && !Array.isArray(x), li = (x) => Array.isArray(x) && x.every((y) => ob(y) && y.id != null);
+    if (li(a) && li(d)) {
+      const em = (L, x) => L.find((y) => y.id === x.id); a.forEach((x, i) => { const y = em(d, x), z = em(o, x); if (!y) { if (!z) o.splice(Math.min(i, o.length), 0, c(x)); } else if (z && J(x) !== J(y)) desfaz(z, x, y); });
+      d.forEach((x) => { const i = em(a, x) ? -1 : o.findIndex((y) => y.id === x.id); if (i >= 0) o.splice(i, 1); }); return o;
+    }
+    new Set(Object.keys(a).concat(Object.keys(d))).forEach((k) => { if (J(a[k]) === J(d[k])) return; if (o[k] && ((ob(a[k]) && ob(d[k]) && ob(o[k])) || (li(a[k]) && li(d[k]) && a[k].length + d[k].length > 0 && Array.isArray(o[k])))) desfaz(o[k], a[k], d[k]); else if (a[k] === undefined) delete o[k]; else o[k] = c(a[k]); });
+    return o;
+  }
+  // o tanque do dia: a parte de hoje no que resta do limite do mês (refeita a cada dia: o que não saiu num dia aumenta a dos próximos), menos o que já saiu hoje.
+  // As contas do mês já estão reservadas no limite; gasto visto no celular e ainda não confirmado conta. Sem limite do mês, null. normal = o limite em partes iguais
+  function hojeCabe(C, hoje, iso, lancs, caps) {
+    const L = livreHoje({ C, hoje }); if (L.base !== 'orcamento') return null;
+    const A = (lancs || []).filter((l) => l.data === iso && !l.itemId && !l.estorno && +l.valor > 0), K = (caps || []).filter((c) => c.data === iso && +c.valor > 0), so = (x) => x.reduce((s, y) => s + +y.valor, 0);
+    const d = L.diasRestantes, dia = r2(Math.max(0, L.restante + so(A)) / d), gasto = r2(so(A) + so(K)), fim = L.restante - so(K), o = { dia, gasto, resta: r2(dia - gasto), normal: r2(L.limite / diasNoMes(hoje.ano, hoje.mes)), amanha: d > 1 ? r2(Math.max(0, fim) / (d - 1)) : null, passouMes: fim < 0 };
+    o.k = nivelDia(o); o.itens = A.map((l) => ({ id: l.id, nome: l.desc || l.area, valor: +l.valor })).concat(K.map((c) => ({ id: c.id, nome: c.loja, valor: +c.valor }))); return o;
+  }
+  // uma entrada que caiu, no que já tem dono: o que falta pagar das contas do mês, o que falta da meta de investir e o que fica livre.
+  // folga = o que já havia entrado no mês e ainda não saiu: ela cobre as contas antes
+  function divideEntrada(o) {
+    const v = r2(Math.max(0, +o.v || 0)), p = (x) => Math.max(0, +x || 0), contas = r2(Math.min(v, Math.max(0, p(o.contas) - p(o.folga)))), sonhos = r2(Math.min(v - contas, Math.max(0, p(o.meta) - Math.max(0, p(o.folga) - p(o.contas)))));
+    return { v, contas, sonhos, livre: r2(v - contas - sonhos) };
+  }
+  // "posso comprar um tênis de 899?" -> { nome: 'tênis', art: 'o' }; sem nome claro, null
+  function iaCoisa(q) {
+    const s = String(q || '').replace(/[?!.]+\s*$/, ''), fim = '(?=\\s+(?:de|por|que|custando|custa|no valor|a|em|hoje|amanh[ãa]|agora|esse|este|nesse|neste|parcelad[oa])(?:\\s|$)|\\s+(?:r\\$|\\d)|[,;]|$)';
+    const acha = (re) => { const m = re.exec(s); return m && m[2].trim().length > 1 && m[2].trim().length < 32 && !/^(r\$|\d)/i.test(m[2].trim()) && !/^(reais|dinheiro|valor|isso|hoje|m[êe]s|cart[ãa]o)$/i.test(m[2].trim()) ? m : null; };
+    const m = acha(new RegExp(`\\b(?:comprar|pegar|levar|trocar de|fazer|assinar)\\s+(?:(uma|umas|uns|um|os|as|o|a|esse|essa|este|esta)\\s+)?([^\\d,;]+?)${fim}`, 'i')) || acha(new RegExp(`(?:\\d|reais)\\s+(numa|num|nos|nas|no|na|em uma|em um)\\s+([^\\d,;]+?)${fim}`, 'i'));
+    if (!m) return null; const a = (m[1] || '').toLowerCase(); return { nome: m[2].trim(), art: /s$/.test(a) ? '' : /^(uma|a|essa|esta|numa|na|em uma)$/.test(a) ? 'a' : a ? 'o' : '' };
+  }
+  // a previsão do mês: no ritmo dos gastos do dia a dia, até que dia o que resta do limite dura. porDia[i] = o que saiu no dia i + 1, sem as contas (já reservadas no limite).
+  // Sem uma semana de dados, null. sol: dura o mês; nuvem: acaba antes (segura = quanto cortar por dia para durar); chuva: já acabou
+  function tempoMes(o) {
+    const g = (o.porDia || []).slice(0, o.dia), n = g.filter((v) => v > 0).length, falta = o.diasMes - o.dia; if (o.dia < 6 || n < 4 || falta < 2) return null;
+    const ritmo = r2(sum(g) / o.dia), resta = +o.restante || 0; if (resta <= 0) return { tipo: 'chuva', ate: o.dia, ritmo };
+    const ate = Math.min(o.diasMes, o.dia + Math.floor(resta / ritmo)); if (ate >= o.diasMes) return { tipo: 'sol', ate: o.diasMes, ritmo, sobra: r2(Math.max(0, resta - ritmo * falta)) };
+    const cabe = r2(resta / falta); return { tipo: 'nuvem', ate, ritmo, cabe, segura: r2(ritmo - cabe) };
+  }
+  // pensar até amanhã: a pergunta volta no dia seguinte, às 9h; esquecida por 7 dias, some. Devolve a que já pode voltar
+  const pensaVolta = (agora) => new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1, 9, 0).getTime();
+  const pensaVez = (L, agora) => (Array.isArray(L) ? L : []).find((x) => +agora >= x.volta && +agora - x.volta < 7 * 864e5 && (x.n || 0) < 3) || null;
+  const nivelDia = (o) => (o.dia > 0 ? Math.max(0, Math.min(1, o.resta / o.dia)) : 0);
   // gastos que se repetem nos lançamentos (mesmo estabelecimento em minMeses meses ou mais); assinatura = valor quase igual (até 10%); jaFixo = já existe gasto fixo com esse nome
   function detectarRecorrentes(o) {
     const min = o.minMeses || 3; const g = {};
@@ -1649,7 +1700,7 @@
     (x.rendas || []).concat(x.despesas || []).forEach((i) => { todos(i.valores); cp(i.parcel, ['total']); });
     (x.ativos || []).forEach((a) => { todos(a.ap); todos(a.pr); [a.prPartes, a.apPartes].forEach((p) => Object.values(p || {}).forEach(todos)); cp(a.of, ['orig', 'saldo']); });
     (x.lancamentos || []).forEach((l) => { cp(l, ['valor']); cp(l.estorno, ['valor']); });
-    cp(x, ['patrimonioInicial', 'rendaMensal']); cp(x.objetivo, ['valor']); (x.objetivos || []).concat(x.capturados || []).forEach((o) => cp(o, ['valor']));
+    cp(x, ['patrimonioInicial', 'rendaMensal']); cp(x.objetivo, ['valor']); (x.objetivos || []).concat(x.capturados || [], x.pensa || []).forEach((o) => cp(o, ['valor']));
     (x.carteira || []).forEach((e) => { cp(e, ['valor', 'preco']); todos(e.porItem); });
     (x.pluggyItens || []).forEach((it) => (it.contas || []).forEach((c) => converteConta(c, n, cp)));
     return x;
@@ -1882,6 +1933,6 @@
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, transferencia, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
-    previsaoMes, livreHoje, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
+    previsaoMes, livreHoje, possoGastar, desfaz, divideEntrada, tempoMes, iaCoisa, pensaVolta, pensaVez, hojeCabe, nivelDia, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -223,7 +223,7 @@ document.addEventListener('pointerdown', (e) => {
 VV.pote = {
   nome: 'O pote de hoje',
   leva(r, q, d) {
-    if (!['ia_livre_hoje', 'ia_orc_ok'].includes(r.chave) || !d.C) return null; const L = E.livreHoje({ C: d.C, hoje: { ano: d.ano, mes: d.mes, dia: d.dia } }), cap = Math.floor(L.porDia); if (!(cap >= 10)) return null; const G = {}, h = Date.now();
+    if (!['ia_livre_hoje', 'ia_orc_ok'].includes(r.chave) || !d.C) return null; const L = E.livreHoje({ C: d.C, hoje: { ano: d.ano, mes: d.mes, dia: d.dia } }), cap = Math.floor(d.cabeHoje ? d.cabeHoje.resta : L.porDia); if (!(cap >= 10)) return null; const G = {}, h = Date.now();
     Object.values(S.plans || {}).forEach((p) => (p.lancamentos || []).forEach((l) => { const t = Date.parse(l.data); if (!l.desc || !(+l.valor > 0) || !(h - t < 120 * 864e5)) return; const k = E.norm(l.desc), g = G[k] || (G[k] = { n: l.desc, q: 0, t: 0, a: l.area }); g.q++; g.t += +l.valor; })); // o que a pessoa costuma gastar, com o valor médio dela
     const op = Object.values(G).map((g) => [g.n, Math.round(g.t / g.q), g.a || '', g.q]).filter((x) => x[1] >= cap * 0.05 && x[1] <= cap * 0.8).sort((a, b) => b[3] - a[3]).slice(0, 5).map((x) => x.slice(0, 3)); return op.length < 3 ? null : { cap, op, d: [] };
   },
