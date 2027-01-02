@@ -1529,6 +1529,14 @@
     const m = acha(new RegExp(`\\b(?:comprar|pegar|levar|trocar de|fazer|assinar)\\s+(?:(uma|umas|uns|um|os|as|o|a|esse|essa|este|esta)\\s+)?([^\\d,;]+?)${fim}`, 'i')) || acha(new RegExp(`(?:\\d|reais)\\s+(numa|num|nos|nas|no|na|em uma|em um)\\s+([^\\d,;]+?)${fim}`, 'i'));
     if (!m) return null; const a = (m[1] || '').toLowerCase(); return { nome: m[2].trim(), art: /s$/.test(a) ? '' : /^(uma|a|essa|esta|numa|na|em uma)$/.test(a) ? 'a' : a ? 'o' : '' };
   }
+  // a previsão do mês: no ritmo dos gastos do dia a dia, até que dia o que resta do limite dura. porDia[i] = o que saiu no dia i + 1, sem as contas (já reservadas no limite).
+  // Sem uma semana de dados, null. sol: dura o mês; nuvem: acaba antes (segura = quanto cortar por dia para durar); chuva: já acabou
+  function tempoMes(o) {
+    const g = (o.porDia || []).slice(0, o.dia), n = g.filter((v) => v > 0).length, falta = o.diasMes - o.dia; if (o.dia < 6 || n < 4 || falta < 2) return null;
+    const ritmo = r2(sum(g) / o.dia), resta = +o.restante || 0; if (resta <= 0) return { tipo: 'chuva', ate: o.dia, ritmo };
+    const ate = Math.min(o.diasMes, o.dia + Math.floor(resta / ritmo)); if (ate >= o.diasMes) return { tipo: 'sol', ate: o.diasMes, ritmo, sobra: r2(Math.max(0, resta - ritmo * falta)) };
+    const cabe = r2(resta / falta); return { tipo: 'nuvem', ate, ritmo, cabe, segura: r2(ritmo - cabe) };
+  }
   // pensar até amanhã: a pergunta volta no dia seguinte, às 9h; esquecida por 7 dias, some. Devolve a que já pode voltar
   const pensaVolta = (agora) => new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1, 9, 0).getTime();
   const pensaVez = (L, agora) => (Array.isArray(L) ? L : []).find((x) => +agora >= x.volta && +agora - x.volta < 7 * 864e5 && (x.n || 0) < 3) || null;
@@ -1925,6 +1933,6 @@
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, transferencia, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
-    previsaoMes, livreHoje, possoGastar, desfaz, divideEntrada, iaCoisa, pensaVolta, pensaVez, hojeCabe, nivelDia, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
+    previsaoMes, livreHoje, possoGastar, desfaz, divideEntrada, tempoMes, iaCoisa, pensaVolta, pensaVez, hojeCabe, nivelDia, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

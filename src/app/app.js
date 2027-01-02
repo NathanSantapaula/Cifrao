@@ -4064,11 +4064,15 @@ function basExcluirJa() {
   touch('plan'); basRetorno('apaga'); basFechar(); toast('Excluído.');
 }
 // conta paga: um gasto real do mês, ligado à conta (baixa), como no Completo
+// grava o pagamento de uma conta do mês (o lançamento e a baixa); também pelo papel da ilha (ilha-papel.js)
+function basContaPaga(it, x, m) {
+  const l = { id: uid(), origem: 'manual', data: basDataMes(m), desc: it.nome, valor: x.valor, cat: it.cat, area: it.area || 'Outros', sub: it.sub || '', inst: it.inst || '', forma: it.forma || '', itemId: it.id };
+  S.plan.lancamentos.push(l); it.baixas = Object.assign({}, it.baixas, { [S.year + '-' + m]: l.id }); touch('plan'); return l;
+}
 function basPagar() {
   const t = basTopoPilha(); const p = S.plan; const m = S.mes; const it = p.despesas.find((x) => x.id === t.id); if (!it) return;
   const x = basContas(m).itens.find((i) => i.id === it.id); if (!x || x.pago) return;
-  const l = { id: uid(), origem: 'manual', data: basDataMes(m), desc: it.nome, valor: x.valor, cat: it.cat, area: it.area || 'Outros', sub: it.sub || '', inst: it.inst || '', forma: it.forma || '', itemId: it.id };
-  p.lancamentos.push(l); it.baixas = Object.assign({}, it.baixas, { [S.year + '-' + m]: l.id }); touch('plan'); basRetorno('pago'); render(); toast('Conta marcada como paga.');
+  basContaPaga(it, x, m); basRetorno('pago'); render(); toast('Conta marcada como paga.');
 }
 
 // escolha da versão no painel administrativo (Personalizar o painel) e no fim do diagnóstico

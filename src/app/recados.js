@@ -6,7 +6,7 @@ const rcdVi = (id) => { try { const L = JSON.parse(localStorage.getItem('fp:rcd'
 const rcdNome = (id) => { const c = (S.clients || []).find((x) => x.id === id); return ((c && (c.nome || c.email)) || 'Cliente').trim(); };
 function rcdAvisa(id, titulo, texto, ir) { // uma vez por mensagem, neste aparelho
   if (document.hidden || rcdVi(id)) return; const pd = E.lerPedido(texto); if (pd) texto = `Pedido: ${pd.assunto}`; const t = texto.length > 90 ? texto.slice(0, 88).trim() + '…' : texto;
-  if (modoBasico()) chegaAviso({ id, titulo, texto: t, cena: 'recado', ir }); else toast(`${titulo}: ${t}`);
+  if (modoBasico()) chegaAviso({ id, peso: 2, titulo, texto: t, cena: 'recado', ir }); else toast(`${titulo}: ${t}`);
 }
 async function rcdRonda(ja) {
   const eu = S.user && S.user.id; if (!eu || S.screen !== 'app' || Store.mode !== 'cloud' || document.hidden || (!ja && RCD_DE === eu && Date.now() - RCD_EM < RCD_MIN)) return; RCD_DE = eu; RCD_EM = Date.now();

@@ -113,7 +113,7 @@ function nativoLembretes() {
   P.lembretes({ itens: itens.map((i) => ({ id: i.id, quando: i.quando, titulo: trd(i.titulo), corpo: trd(i.corpo) })) }).catch(() => {});
   // o iPhone não mostra o lembrete com o app aberto: nessa hora ele chega no alto do App
   clearTimeout(nativoLembT); const p = itens[0]; if (!p || !nativoIos() || p.quando - Date.now() > 864e5) return;
-  nativoLembT = setTimeout(() => { if (Date.now() - p.quando < 60e3 && !document.hidden && modoBasico() && S.screen === 'app') chegaAviso({ titulo: p.titulo, texto: p.corpo, grupo: 'lembrete', cena: 'agenda', ir: () => (p.ir === 'contas' ? nativoAbrir('contas') : basLimpar()) }); }, p.quando - Date.now());
+  nativoLembT = setTimeout(() => { if (Date.now() - p.quando < 60e3 && !document.hidden && modoBasico() && S.screen === 'app') chegaAviso({ id: p.id, peso: 3, titulo: p.titulo, texto: p.corpo, grupo: 'lembrete', cena: 'agenda', ir: () => (p.ir === 'contas' ? nativoAbrir('contas') : basLimpar()) }); }, p.quando - Date.now());
 }
 
 // atalho do ícone, do painel rápido ou do widget: cifrao://abrir/<gasto|entrada|investir|assistente|inicio>

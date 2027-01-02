@@ -46,10 +46,9 @@ function ilhaAnel(pct, fim) {
 function ilhaSonho(antes) {
   const g = typeof objFoco === 'function' && S.profile && modoBasico() ? objFoco() : null; if (!g || !(g.progresso >= 0)) return;
   const p = Math.min(1, g.progresso), de = Math.floor(Math.min(p, antes == null ? p : antes) * 100), ate = Math.floor(p * 100), nome = objNomeDe(g), tipo = obj3dDe(g);
-  const abre = () => ilhaPalco({ classe: `ilp-so ${ILHA_VOA.test(tipo) ? 'voa' : 'nasce'}`, alt: 104, dur: 5200, som: 'sonho', ir: () => basAbrir('sonho-det', { id: g.id }),
+  ilhaPalco({ classe: `ilp-so ${ILHA_VOA.test(tipo) ? 'voa' : 'nasce'}`, peso: 3, antes: ilhaTem() ? (abre) => ilhaAnel(p, abre) : null, alt: 104, dur: 5200, som: 'sonho', ir: () => basAbrir('sonho-det', { id: g.id }),
     html: `<i class="ilp-ceu"></i><img src="assets/img/o3/${esc(tipo)}.webp?v=7" alt="" onerror="this.remove()"><span class="ilp-tx"><small>${esc(nome)}</small><b class="ilp-g">${de}%</b></span>`,
     entrou: (el) => { if (ate > de) setTimeout(() => numRola(el.querySelector('.ilp-g'), `${ate}%`), 900); } });
-  if (ilhaTem() && !chegaCalmo()) ilhaAnel(p, abre); else abre();
 }
 
 /* Posso?: o preço em dias. Cada bolinha é um dia que falta no mês; as que a compra leva caem. */
@@ -59,7 +58,7 @@ function ilhaPosso(valor) {
   const nao = P.nivel === 'nao';
   const sub = nao ? `São ${brl0(P.passa)} a mais do que resta` : P.nivel === 'hoje' ? 'Não mexe nos outros dias' : P.dias === 1 ? 'É o último dia do mês' : `Custa ${P.custa} dos ${P.dias} dias que faltam`, pe = nao ? 'Os dias que faltam ficariam sem nada' : P.dias === 1 ? `Ainda ficam <b>${brl0(P.fica)}</b> hoje` : `Ficam <b>${brl0(P.fica)} por dia</b> a partir de amanhã`;
   const some = P.nivel === 'hoje' ? 0 : P.custa, n = P.dias;
-  ilhaPalco({ classe: `ilp-po${nao ? ' nao' : ''}`, alt: n > 16 ? 146 : 132, dur: 9000, som: nao ? 'serio' : 'bom', ir: () => { const b = document.querySelector('#tabbar [data-act="bas-aba"][data-v="gastos"]'); if (b) { if (basPilha().length) basLimpar(); setTimeout(() => b.click(), 350); } },
+  ilhaPalco({ ja: true, classe: `ilp-po${nao ? ' nao' : ''}`, alt: n > 16 ? 146 : 132, dur: 9000, som: nao ? 'serio' : 'bom', ir: () => { const b = document.querySelector('#tabbar [data-act="bas-aba"][data-v="gastos"]'); if (b) { if (basPilha().length) basLimpar(); setTimeout(() => b.click(), 350); } },
     html: `<span class="ilp-cif"><span class="cifrao" data-sem-mimo data-sem-aviso data-frente></span></span><span class="ilp-tx"><b>${ILHA_POSSO[P.nivel]}</b><small>${sub}</small></span>
       <span class="ilp-dias${n > 16 ? ' duas' : ''}" style="--n:${n > 16 ? Math.ceil(n / 2) : n}">${Array.from({ length: n }, (_, i) => `<i${i >= n - some ? ` class="vai" style="--i:${i - (n - some)}"` : ` style="--k:${i}"`}></i>`).join('')}</span><small class="ilp-pe">${pe}</small>`,
     entrou: (el) => { const c = el.querySelector('.cifrao'); setTimeout(() => { if (window.Cifrao && c.isConnected) Cifrao.expressao(c, nao ? 'nao' : 'sim'); }, 700); } });
@@ -124,7 +123,7 @@ function comDesfazer(nome, valor, apaga, ids) {
   const p = S.plan, pf = S.profile, c = (x) => JSON.parse(JSON.stringify(x)), a = [c(p), c(pf)]; apaga(); const d = [c(p), c(pf)], ano = Object.keys(S.plans).find((y) => S.plans[y] === p);
   const volta = () => { const g = document.querySelector('.ilp-de .gr'); if (g && !chegaCalmo()) g.animate([{ rotate: '0deg', scale: '1' }, { rotate: '-540deg', scale: '1.15' }], { duration: 420, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }); if (S.profile !== pf) return; S.noiV = null; E.desfaz(p, a[0], d[0]); E.desfaz(pf, a[1], d[1]); touch('profile'); if (p === S.plan) touch('plan'); else if (ano) savePlanNow(+ano).catch(() => toast('Não foi possível salvar. Confira a internet.')); nativoLembretes(); basRetorno('volta'); render(); if (!chegaCalmo()) ilhaDevolve(ids || []); };
   if (!modoBasico()) return toastAcao(`${nome}: apagado.`, 'Desfazer', volta);
-  const ms = 6000, v = valor ? brl0(valor) : '', cena = () => ilhaPalco({ classe: 'ilp-de', alt: 58, dur: ms, som: 'abre', ir: volta, html: `<span class="ilp-cif"><span class="gr"><span class="cifrao" data-forma="estrela" data-olhos="liso" data-sem-mimo data-sem-aviso data-frente style="--cif-eyes:#fff;--cif-body:${ilhaCor()}"></span></span></span><span class="ilp-tx"><b>${esc(nome)}</b><small>${v ? `${v}, apagado` : 'Apagado'}</small></span><span class="ilp-bt"><svg aria-hidden="true"><rect x="1.5" y="1.5" rx="21" pathLength="1"/>${acLigado('tempo') ? '' : `<rect class="an" style="animation-duration:${ms}ms" x="1.5" y="1.5" rx="21" pathLength="1"/>`}</svg>Desfazer</span>`,
+  const ms = 6000, v = valor ? brl0(valor) : '', cena = () => ilhaPalco({ ja: true, classe: 'ilp-de', alt: 58, dur: ms, som: 'abre', ir: volta, html: `<span class="ilp-cif"><span class="gr"><span class="cifrao" data-forma="estrela" data-olhos="liso" data-sem-mimo data-sem-aviso data-frente style="--cif-eyes:#fff;--cif-body:${ilhaCor()}"></span></span></span><span class="ilp-tx"><b>${esc(nome)}</b><small>${v ? `${v}, apagado` : 'Apagado'}</small></span><span class="ilp-bt"><svg aria-hidden="true"><rect x="1.5" y="1.5" rx="21" pathLength="1"/>${acLigado('tempo') ? '' : `<rect class="an" style="animation-duration:${ms}ms" x="1.5" y="1.5" rx="21" pathLength="1"/>`}</svg>Desfazer</span>`,
     entrou: (el) => { const g = el.querySelector('.gr'), x = g.firstElementChild; if (chegaCalmo()) return; // a estrela do app, na cor da pessoa, girando para trás como quem volta no tempo: entra rolando e dá uma volta a cada 2 s
       g.animate([{ rotate: '0deg', easing: 'cubic-bezier(.3, .8, .3, 1)' }, { rotate: '-360deg', offset: .5 }, { rotate: '-360deg' }], { duration: 2000, delay: 900, iterations: 3 }); setTimeout(() => { if (window.Cifrao && x.isConnected) Cifrao.expressao(x, 'feliz'); }, 1700); } });
   if (!ilhaTem() || chegaCalmo()) return void setTimeout(cena, 420);

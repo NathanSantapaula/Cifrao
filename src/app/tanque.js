@@ -38,7 +38,8 @@ function noiSync() {
   if (document.querySelector('.bas-fe, .bas-lan, .bas-gp, .bas-ok') || window.soCena) { noiT = setTimeout(noiSync, 700); return; } // espera a tela final do gasto sair
   const V = S.noiV && S.noiV.dia === dia ? S.noiV : null; S.noiV = { dia, g: H.gasto, ids: H.itens.map((x) => x.id) }; if (!V || V.g === H.gasto) return; noiRepinta();
   if (H.gasto < V.g || document.querySelector('.vv-tanque')) return; const u = H.itens.filter((x) => !V.ids.includes(x.id)), antes = Object.assign({}, H, { resta: E.r2(H.resta + H.gasto - V.g) });
-  ilhaPalco({ classe: 'ilp-no', alt: 112, dur: 5200, som: H.resta < 0 ? 'serio' : 'gasto', ir: () => { S.basIaAba = 'conversa'; S.iaComecou = true; if (!document.querySelector('.bas-iax-log')) basAbrir('ia'); setTimeout(iaEnviar, 500, 'Quanto posso gastar hoje?'); },
+  if (u.length && u.every((x) => ilfMostrou(x.id))) return; /* o papel desse gasto já disse quanto cabe hoje (ilha-papel.js) */
+  ilhaPalco({ classe: 'ilp-no', peso: 3, alt: 112, dur: 5200, som: H.resta < 0 ? 'serio' : 'gasto', ir: () => { S.basIaAba = 'conversa'; S.iaComecou = true; if (!document.querySelector('.bas-iax-log')) basAbrir('ia'); setTimeout(iaEnviar, 500, 'Quanto posso gastar hoje?'); },
     html: `<span class="noi-t">${NOI_CIF}</span><span class="ilp-tx"><small>${u.length === 1 ? `${esc(u[0].nome)}, ${brl0(u[0].valor)}` : 'Para gastar hoje'}</small><b>${noiV(antes)}</b><small>${H.resta < 0 ? 'do que cabia hoje' : 'ainda cabem hoje'}</small></span>`,
     entrou: (el) => { const cx = el.querySelector('.noi-t'), q = noiTanque(cx, E.nivelDia(antes)); setTimeout(() => { q.vai(H.k); numRola(el.querySelector('b'), noiV(H)); noiSente(cx, H.resta < 0 ? 'nao' : 'surpreso'); }, 1000); if (H.resta >= 0) setTimeout(noiSente, 2900, cx, 'wink'); } });
 }

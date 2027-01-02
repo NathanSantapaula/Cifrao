@@ -408,7 +408,7 @@ function capRegistrar(o) {
   if (c.origem === 'atalho') S.profile.capAtalho = true; // o atalho do iPhone funcionou: a tela Anotar gastos sozinho mostra ligado
   S.profile.capturados = capLista().concat(c); touch('profile'); ofRepinta(); if (typeof anRepinta === 'function') anRepinta();
   if (o.confirmar) return c; // já confirmado no aviso ou na Ilha Dinâmica: quem chama confirma em seguida
-  if (modoBasico() && typeof chegaAviso === 'function') chegaAviso({ titulo: 'Gasto para confirmar', texto: `${brl(c.valor)} em ${c.loja}. Toque para conferir.`, grupo: 'orcamento', cena: 'confirmar', ir: () => basAbrir('anotar') });
+  if (modoBasico() && typeof ilfSync === 'function') ilfSync(); // o papel sai da ilha (ilha-papel.js)
   else toastAcao(`Gasto de ${brl(c.valor)} em ${c.loja} para confirmar.`, 'Ver', () => (modoBasico() ? basAbrir('anotar') : ofAbrir())); return c;
 }
 window.cifraoCapturar = capRegistrar; // o plugin nativo do Android chama esta função com o texto da notificação

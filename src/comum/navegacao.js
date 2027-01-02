@@ -82,6 +82,7 @@ function renderTela(opts) {
   window.scrollTo(window.scrollX, same ? y : 0); S.lastKey = key;
   drawAll(); if (typeof iaDvLigar === 'function') iaDvLigar();
   if (scr === 'app' && typeof aberturaTalvez === 'function') aberturaTalvez();
+  if (typeof ilfSync === 'function') ilfSync(); // o papel do gasto novo vem antes do tanque (ilha-papel.js)
   if (scr === 'app' && typeof noiSync === 'function') noiSync(); // o tanque do dia (tanque.js)
   if (typeof ilhaTrava === 'function') { ilhaTrava(); ilmCaiu(); ilmProvSync(); } // o cadeado dos valores na ilha e a entrada ou o dividendo que acabou de cair (ilha.js, ilha-mais.js)
   if (scr === 'app' && typeof chegaSync === 'function') chegaSync(); // aviso no alto do App, pouco depois de entrar
