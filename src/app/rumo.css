@@ -15,3 +15,5 @@
 .trj-pil:not(.pc) .trj-pil-t { max-width: 190px; overflow: hidden; white-space: nowrap; transition: max-width 360ms cubic-bezier(.2, .9, .3, 1), opacity 180ms ease; }
 .trj-pil.mini:not(.pc) { left: 16px; translate: 0 0; gap: 0; padding: 7px; } .trj-pil.mini:not(.pc) .trj-pil-t { max-width: 0; opacity: 0; }
 @media (prefers-reduced-motion: reduce) { .trj-pil:not(.pc), .trj-pil:not(.pc) .trj-pil-t { transition: none; } }
+/* Patrimônio sem dados: o gráfico de sempre, com a corda apagada, esperando o primeiro valor */
+.bas-ev.nada :is(.bas-ev-g > svg, .bas-ev-pts) { opacity: .5; } .bas-ev.nada .bas-ev-guia { display: none; }

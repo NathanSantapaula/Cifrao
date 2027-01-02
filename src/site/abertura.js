@@ -108,7 +108,8 @@ function abAnos() {
 }
 
 // chamada a cada desenho do app: abre só uma vez por sessão, para quem tem patrimônio
-function aberturaTalvez() {
+function aberturaTalvez(passou) { // passou: a senha acabou de ser aceita (o globo abre por baixo da tela de bloqueio, e ele cai dela no planeta)
+  if (!passou && travaNoCaminho()) return;
   // no App (celular), entra no Início sem tela empilhada; no SaaS, na Visão geral
   if (AB || semPlano() || S.screen !== 'app' || (modoBasico() ? basAba() !== 'inicio' || (S.basPilha || []).length : S.view !== 'geral') || !aberturaPode()) return;
   if (globoPreso() || E.diasDeConta(S.profile && S.profile.criadoEm) < 30) return; // o globo abre sozinho só depois do 1º mês: é recompensa, não susto
@@ -117,7 +118,7 @@ function aberturaTalvez() {
   const hoje = new Date().toDateString();
   try { if (sessionStorage.getItem('fp:abertura') || (op.quando === 'dia' && localStorage.getItem('fp:aberturaDia') === hoje)) return; } catch (e) { return; }
   try { sessionStorage.setItem('fp:abertura', '1'); localStorage.setItem('fp:aberturaDia', hoje); } catch (e) { /* ignora */ }
-  abAbrir(true);
+  abAbrir(true, travaIntro && !passou); // quem viu a abertura na tela de senha não vê de novo: dali ele já salta para o planeta (abCifDaTrava)
 }
 
 /* ---------- dados do cliente para a cena ---------- */
@@ -125,22 +126,22 @@ function abDados() {
   const C = S.C; const p = S.plan; const m = abMesDe(p.year); const pr = S.profile;
   let classes = [];
   try {
-    if (temRecurso('carteira') && p.ativos.length) { const K = cartAnalise().K; if (K.total > 0) classes = K.classes.filter((c) => c.valor > 0).map((c) => ({ nome: c.classe, valor: c.valor, pct: c.atual / 100, alvo: K.somaAlvo > 0 ? c.alvo / 100 : null })); }
+    if (temRecurso('carteira') && p.ativos.length) { const K = cartAnalise().K; if (K.total > 0) classes = K.classes.filter((c) => c.valor > 0).map((c) => ({ nome: c.classe, valor: c.valor, pct: c.atual / 100, alvo: K.somaAlvo > 0 ? c.alvo / 100 : null, itens: K.itens.filter((i) => i.classe === c.classe && i.tipo === c.tipo && i.v > 0).map((i) => ({ nome: i.nome, valor: i.v })).sort((a, b) => b.valor - a.valor) })); }
     if (!classes.length) { const comp = composicao(); const tot = comp.reduce((a, b) => a + b.value, 0); classes = comp.map((c) => ({ nome: c.label, valor: c.value, pct: tot > 0 ? c.value / tot : 0, alvo: null })); }
   } catch (e) { classes = []; }
   classes = classes.map((c, i) => Object.assign(c, { k: i })); // todas as classes (as cores passam de 6 em abTema)
   const div = []; const apo = [];
   (p.ativos || []).forEach((a) => (a.pr || []).forEach((v, i) => { if (+v > 0) div.push({ ativo: a.nome, mes: i, valor: +v }); }));
-  for (let i = 0; i < 12; i++) { const v = +C.aplicado[i] || 0; if (v > 0) { const top = (p.ativos || []).reduce((b, a) => ((+(a.ap || [])[i] || 0) > (b ? +(b.ap || [])[i] || 0 : 0) ? a : b), null); apo.push({ mes: i, valor: v, prov: (p.ativos || []).reduce((s, a) => s + (+(a.pr || [])[i] || 0), 0), ativo: top ? top.nome : '' }); } }
+  for (let i = 0; i < 12; i++) { const v = +C.aplicado[i] || 0; if (v > 0) { const top = (p.ativos || []).reduce((b, a) => ((+(a.ap || [])[i] || 0) > (b ? +(b.ap || [])[i] || 0 : 0) ? a : b), null); apo.push({ mes: i, valor: v, prov: (p.ativos || []).reduce((s, a) => s + (+(a.pr || [])[i] || 0), 0), ativo: top ? top.nome : '', itens: (p.ativos || []).map((a) => ({ nome: a.nome, valor: +(a.ap || [])[i] || 0 })).filter((x) => x.valor > 0).sort((a, b) => b.valor - a.valor) }); } }
   // gastos do ano até o mês mostrado, somados por nome (previstos, parcelas e lançamentos, como em areasDe2): no globo de mapa, cada um é uma luz
-  let gastos = []; try { const gm = new Map(); const add = (nome, area, v) => { if (!(v > 0)) return; const k = String(nome || area || 'Gasto').trim(); const g = gm.get(k.toLowerCase()) || { nome: k, area: area || 'Outros', valor: 0 }; g.valor += v; gm.set(k.toLowerCase(), g); };
-    p.despesas.concat(planCtx().carry).forEach((it) => add(it.nome, it.area, E.sum(E.itemValores(it, p.year).slice(0, m + 1))));
-    (p.lancamentos || []).forEach((l) => { const d = E.parseDataISO(l.data); if (d && d.ano === p.year && d.mes <= m) add(l.desc, l.area, +l.valor); });
+  let gastos = [], gastoAno = 0; try { const gm = new Map(); const add = (nome, area, v, n = 1, ult = null) => { if (!(v > 0)) return; gastoAno += v; const k = String(nome || area || 'Gasto').trim(); const g = gm.get(k.toLowerCase()) || { nome: k, area: area || 'Outros', valor: 0, vezes: 0 }; g.valor += v; g.vezes += n; if (ult && (!g.ult || ult.mes * 40 + ult.dia > g.ult.mes * 40 + g.ult.dia)) g.ult = ult; gm.set(k.toLowerCase(), g); };
+    p.despesas.concat(planCtx().carry).forEach((it) => { const v = E.itemValores(it, p.year).slice(0, m + 1); add(it.nome, it.area, E.sum(v), v.filter((x) => x > 0).length); });
+    (p.lancamentos || []).forEach((l) => { const d = E.parseDataISO(l.data); if (d && d.ano === p.year && d.mes <= m) add(l.desc, l.area, +l.valor, 1, { dia: d.dia, mes: d.mes }); });
     gastos = [...gm.values()].sort((a, b) => b.valor - a.valor).slice(0, 40); } catch (e) { gastos = []; }
   const nome = (pr.apelido || (pr.nome || '').split(' ')[0] || '').trim();
   const op = abOpcoes();
   const rotulo = p.year === NOW_Y ? 'Seu patrimônio' : p.year < NOW_Y ? `Patrimônio em dez. de ${p.year}` : `Previsto para dez. de ${p.year}`;
-  return { op, rotulo, vivo: op.vivo && p.year === NOW_Y, patr: C.patrimonio[m], cresc: C.patrimonio[m] - C.patrimonioBase, ano: p.year, classes, div: op.dividendos ? div.slice(0, 140) : [], apo: op.aportes ? apo : [], gastos, nome, meta: metaDoAporte() };
+  return { op, rotulo, vivo: op.vivo && p.year === NOW_Y, patr: C.patrimonio[m], cresc: C.patrimonio[m] - C.patrimonioBase, ano: p.year, classes, div: op.dividendos ? div.slice(0, 140) : [], apo: op.aportes ? apo : [], gastos, gastoAno, nome, meta: metaDoAporte() };
 }
 
 /* ---------- montagem ---------- */
@@ -162,7 +163,7 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
       <div class="ab-vivo"><span class="ab-pill"><i></i>Ao vivo</span><small class="ab-desde"></small><b class="ab-rend">R$ 0,00</b></div></div>
     <div class="ab-ferr"><div class="ab-ano" role="group" aria-label="Ano do globo" hidden><button type="button" data-ano="-1" aria-label="Ano anterior">${AB_SETA_E}</button><b aria-live="polite"></b><button type="button" data-ano="1" aria-label="Próximo ano">${AB_SETA_D}</button></div>
       <button class="ab-olho" type="button"></button>
-      <div class="ab-zoom" role="group" aria-label="Zoom"><button type="button" data-z="mais" aria-label="Aproximar">+</button><button type="button" data-z="menos" aria-label="Afastar">−</button><button type="button" data-z="tudo" aria-label="Ver tudo" hidden>⤢</button></div></div>
+      <div class="ab-zoom" role="group" aria-label="Zoom"><button type="button" data-z="mais" aria-label="Aproximar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button type="button" data-z="menos" aria-label="Afastar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button><button type="button" data-z="tudo" aria-label="Ver tudo" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5l-6 6M10 19H5v-5M5 19l6-6"/></svg></button></div></div>
     <div class="ab-card" hidden role="status"></div>
     <button class="ab-entrar" type="button"><i class="ab-bi" aria-hidden="true">${AB_IC_APP}</i><span class="ab-bt">Acessar app</span><i class="ab-ba" aria-hidden="true">${AB_IC_IR}</i></button>
     <div class="ab-capa-c"><div class="ab-capa-logo">${logoMarca()}</div><h1 class="ab-capa-t">Seu planeta<br>financeiro</h1>
@@ -193,7 +194,7 @@ function abAbrir(capa, semIntro) { // capa: primeiro nível (globo grande embaix
 // mede o ritmo dos quadros por 2,5 s logo depois da entrada (só com a aba visível): abaixo de 12 por segundo, vai para a versão simples
 function abVigia(agora) {
   const A = AB; if (A.calmo || A.vigiado) return; if (document.hidden || (A.cena && A.cena.t0)) { A.vg = null; return; } // só mede o globo, sem a abertura do Cifrão por cima
-  if (A.g) { const G = A.g; if (!G.pronto) return; const v = G.vg || (G.vg = { t: agora, n: 0 }); v.n++; if (agora - v.t > 1100) { const q = v.n * 1000 / (agora - v.t); G.vg = null; if (q < 46 && G.d > 1) { G.dpr = Math.max(1, G.d * .78); gboTamanho(A); A.quadroSig = null; } /* nunca volta ao globo antigo por lentidão: ele pesa mais */ } return; }
+  if (A.g) { const G = A.g; if (!G.pronto) return; if (G.fino || G.quieto) { G.vg = null; return; } const v = G.vg || (G.vg = { t: agora, n: 0 }); v.n++; if (agora - v.t > 1100) { const q = v.n * 1000 / (agora - v.t); G.vg = null; const piso = Math.min(window.devicePixelRatio || 1, 1.75); /* abaixo disso o planeta fica borrado */ if (q < 46 && G.d > piso) { G.dpr = Math.max(piso, G.d * .78); gboTamanho(A); A.quadroSig = null; } /* nunca volta ao globo antigo por lentidão: ele pesa mais */ } return; }
   if (!A.vg) { if (agora - A.t0 > 600) A.vg = { t: agora, n: 0 }; return; } A.vg.n++;
   if (agora - A.vg.t >= 2500) { const lento = A.vg.n / ((agora - A.vg.t) / 1000) < 12;
     if (lento && !A.dprMax) { A.dprMax = 1; A.t0 = agora; A.vg = null; abTamanho(); return; } // primeiro tenta em resolução menor (4× menos pixels), sem perder nada
@@ -252,7 +253,7 @@ function abOlho() {
 // posição do globo entre a capa (kc = 1) e os detalhes (kc = 0), com suavização nas pontas
 function abGeo() { const A = AB; if (!A.gd) return; const k = A.kc * A.kc * (3 - 2 * A.kc); ['cx', 'cy', 'R'].forEach((p) => { A[p] = A.gd[p] + (A.gc[p] - A.gd[p]) * k; }); }
 // da capa para os detalhes: o globo sobe para o lugar dele e a tela de detalhes aparece
-function abDetalhes() { const A = AB; if (!A) return; A.kcA = 0; abCifCai(); if (A.calmo || A.leve) { A.kc = 0; abGeo(); } A.el.classList.remove('ab-capa'); setTimeout(() => { const b = A.el.querySelector('.ab-entrar'); if (b) b.focus({ preventScroll: true }); }, 60); }
+function abDetalhes() { const A = AB; if (!A) return; if (A.zA > 1.001) abZoomEm(1, 0, 0, 0, 0); A.kcA = 0; abCifCai(); if (A.calmo || A.leve) { A.kc = 0; abGeo(); } A.el.classList.remove('ab-capa'); setTimeout(() => { const b = A.el.querySelector('.ab-entrar'); if (b) b.focus({ preventScroll: true }); }, 60); }
 // frase da capa: o patrimônio e quanto cresceu, respeitando o olho do globo
 // capa: uma frase só, com o número que importa em destaque (o percentual do ano, que aparece mesmo com o olho fechado) e contando até ele
 function abCapaTxt() { const A = AB; const s = A && A.el.querySelector('.ab-capa-s'); if (!s) return; const D = A.D; const c = D.cresc; const base = D.patr - c;
@@ -263,7 +264,7 @@ function abCapaTxt() { const A = AB; const s = A && A.el.querySelector('.ab-capa
   if (A.capaContou || matchMedia('(prefers-reduced-motion: reduce)').matches) return; A.capaContou = true;
   const t0 = performance.now(); const passo = (t) => { const k = Math.min(1, (t - t0) / 1100); b.textContent = fmt(p * 100 * (1 - Math.pow(1 - k, 3))); if (k < 1 && b.isConnected) requestAnimationFrame(passo); }; requestAnimationFrame(passo); }
 function abTamanho() {
-  if (!AB || AB.leve) return; AB.quadroSig = null; /* mudar o tamanho apaga o canvas: com "reduzir movimento" o planeta sumia */ const r = AB.el.getBoundingClientRect(); const dpr = Math.min(window.devicePixelRatio || 1, AB.dprMax || 2);
+  if (!AB || AB.leve) return; AB.quadroSig = null; /* mudar o tamanho apaga o canvas: com "reduzir movimento" o planeta sumia */ const r = AB.el.getBoundingClientRect(); const dpr = AB.g ? Math.max(1.5, Math.min(window.devicePixelRatio || 1, 3)) : Math.min(window.devicePixelRatio || 1, AB.dprMax || 2);
   AB.W = r.width; AB.H = r.height; AB.cv.width = AB.W * dpr; AB.cv.height = AB.H * dpr; AB.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   const estreito = AB.W < 760; AB.estreito = estreito;
   const gd = { cx: estreito ? AB.W * 0.5 : AB.W * 0.665, cy: AB.H * 0.47, R: Math.min(AB.W, AB.H) * (estreito ? 0.31 : 0.3) };
@@ -382,15 +383,15 @@ function abQuadro(agora) {
   const dt = Math.min(50, agora - A.ult) / 1000; if (!A.calmo) A.tc += dt * 1000; A.ult = agora; const t = A.tc / 1000; abVoo(dt);
   const entra = A.calmo ? 1 : Math.max(0, Math.min(1, (agora - A.t0) / 1800)); const e = 1 - Math.pow(1 - entra, 3);
   // giro: sozinho devagar, arraste com inércia (a inércia some de vez quando fica imperceptível)
-  const parado = (A.sel && A.sel.tipo === 'gasto') || (A.g && gboGira(A, dt)); // luz de gasto escolhida: o globo para
-  if (!A.arr && !parado) { A.rotY += (A.calmo ? 0 : 0.0018) + A.vY; A.rotX = Math.max(-1.1, Math.min(1.1, A.rotX + A.vX)); if (A.g && A.kc > .5) A.rotX += (-GBO_PE - A.rotX) * .12; /* na capa ele está em pé no polo */ A.vY *= 0.95; A.vX *= 0.95; if (Math.abs(A.vY) < 1e-6) A.vY = 0; if (Math.abs(A.vX) < 1e-6) A.vX = 0; }
+  const parado = A.g ? gboGira(A, dt) : A.sel && A.sel.tipo === 'gasto', lim = A.g && A.kc < .5 ? 1.4 : 1.1; // luz de gasto escolhida: o globo para
+  if (!A.arr && !parado) { A.rotY += (A.calmo || (A.g && A.zA > 1.001) ? 0 : 0.0018) + A.vY; A.rotX = Math.max(-lim, Math.min(lim, A.rotX + A.vX)); if (A.g && A.kc > .5) A.rotX += (-GBO_PE - A.rotX) * .12; /* na capa ele está em pé no polo */ A.vY *= 0.95; A.vX *= 0.95; if (Math.abs(A.vY) < 1e-6) A.vY = 0; if (Math.abs(A.vX) < 1e-6) A.vX = 0; }
   // item preso: o escolhido, o que está sob o dedo ou sob o mouse; ao trocar, o anterior volta deslizando
   // o item arrastado ou em voo não fica preso pelo mouse em cima (só um toque o prende)
   const sobre = A.sobre && !A.voo.has(A.sobre.id) && !(A.arrasto && A.arrasto.id === A.sobre.id) ? A.sobre : null;
-  const alvo = A.sel || A.segura || sobre; const id = alvo && !(A.g && A.sel && alvo.tipo === 'classe') ? alvo.id : null;
+  const alvo = A.sel || A.segura || sobre; const id = alvo && !(A.g && A.sel && (alvo.tipo === 'classe' || alvo.tipo === 'gasto')) ? alvo.id : null;
   if ((A.fix ? A.fix.id : null) !== id) { if (A.fix && A.fix.p) A.solta = { id: A.fix.id, p: A.fix.p, t: agora }; A.fix = id ? { id } : null; }
   // zoom: aproxima dos alvos com suavidade (sem suavidade com "reduzir movimento")
-  const kz = A.calmo ? 1 : 0.22; A.z += (A.zA - A.z) * kz; A.ox += (A.oxA - A.ox) * kz; A.oy += (A.oyA - A.oy) * kz;
+  if (A.g) gboSegue(A); if (A.g && A.segue && Math.abs(A.zA - A.z) < .004 && Math.hypot(A.oxA - A.ox, A.oyA - A.oy) < .6) { A.z = A.zA; A.ox = A.oxA; A.oy = A.oyA; } const kz = A.calmo ? 1 : A.g && A.segue && A.sel ? 1 - Math.exp(-6 * dt) : 0.22; A.z += (A.zA - A.z) * kz; A.ox += (A.oxA - A.ox) * kz; A.oy += (A.oyA - A.oy) * kz;
   if (Math.abs(A.zA - A.z) < 1e-4 && Math.abs(A.oxA - A.ox) < 0.05 && Math.abs(A.oyA - A.oy) < 0.05) { A.z = A.zA; A.ox = A.oxA; A.oy = A.oyA; }
   // nada mudou desde o último quadro (cena parada pelo "reduzir movimento"): não redesenha
   const sig = [A.kc, A.tc, A.rotY, A.rotX, e, A.sel && A.sel.id, id, A.solta && A.solta.id, W, H, A.ver, A.mouse && A.mouse.join(), abOc(), A.z, A.ox, A.oy, A.g && (A.g.pronto ? A.g.w + ',' + A.g.d + ',' + (A.cena && A.cena.ps ? Math.round(A.cena.ps.y) : 0) : agora)].join('|'); // enquanto o globo novo não está pronto, todo quadro conta
@@ -570,17 +571,18 @@ function abInfo(t, lente) { const A = AB; const ctx = A.ctx; const T = A.T; cons
   A.alvos.push({ id: 'i', x, y, r: 22, tipo: 'info' }); }
 
 /* ---------- zoom ---------- */
-const AB_ZMAX = 3;
+const AB_ZMAX = 5;
 const abCena = (sx, sy) => [(sx - AB.ox) / AB.z, (sy - AB.oy) / AB.z]; // da tela para a cena
 // mantém a cena cobrindo a tela (sem bordas vazias) e volta ao centro quando o zoom é 1
-function abLimita(z, ox, oy) { const A = AB; return [Math.min(0, Math.max(A.W - A.W * z, ox)), Math.min(0, Math.max(A.H - A.H * z, oy))]; }
+function abLimita(z, ox, oy) { const A = AB; if (A.g) { if (z <= 1.001) return [0, 0]; if (A.kc > .5 && A.cena && A.cena.cabe) return [A.W / 2 - A.cx * z, (z - 1) * (ABC_PE * A.cena.tam - A.cy + A.R * Math.cos(GBO_PE))]; /* na capa a câmera chega perto do Cifrão, com a cabeça sempre abaixo dos botões */ const f = (o, c, m) => Math.max(m - c * z - 1.25 * A.R * z, Math.min(m - c * z + 1.25 * A.R * z, o)); return [f(ox, A.cx, A.W / 2), f(oy, A.cy, A.H / 2)]; } // o globo novo pinta o céu na tela inteira: basta ele não sumir
+  return [Math.min(0, Math.max(A.W - A.W * z, ox)), Math.min(0, Math.max(A.H - A.H * z, oy))]; }
 // zoom ao redor de um ponto da tela (o ponto sob o dedo ou o mouse fica parado)
 function abZoom(z, fx, fy) {
-  const A = AB; z = Math.max(1, Math.min(AB_ZMAX, z)); const sx = (fx - A.oxA) / A.zA, sy = (fy - A.oyA) / A.zA;
+  const A = AB; A.segue = A.deToque = false; z = Math.max(1, Math.min(AB_ZMAX, z)); const sx = (fx - A.oxA) / A.zA, sy = (fy - A.oyA) / A.zA;
   [A.oxA, A.oyA] = abLimita(z, fx - sx * z, fy - sy * z); A.zA = z; abZoomUi();
 }
 // leva um ponto da cena para um ponto da tela com o zoom pedido ("Aproximar" no detalhe)
-function abZoomEm(z, px, py, tx, ty) { const A = AB; z = Math.max(1, Math.min(AB_ZMAX, z)); [A.oxA, A.oyA] = abLimita(z, tx - px * z, ty - py * z); A.zA = z; abZoomUi(); }
+function abZoomEm(z, px, py, tx, ty) { const A = AB; A.segue = A.deToque = false; z = Math.max(1, Math.min(AB_ZMAX, z)); [A.oxA, A.oyA] = abLimita(z, tx - px * z, ty - py * z); A.zA = z; abZoomUi(); }
 function abZoomUi() { const A = AB; const q = (s) => A.el.querySelector(s); q('[data-z="mais"]').disabled = A.zA >= AB_ZMAX - 0.01; q('[data-z="menos"]').disabled = A.zA <= 1.001; q('[data-z="tudo"]').hidden = A.zA <= 1.001;
   A.el.classList.toggle('ab-ampliado', A.zA > 1.001); }
 
@@ -599,14 +601,17 @@ function abEventos() {
     const p = local(e); if (dedos.has(e.pointerId)) dedos.set(e.pointerId, p); A.mouse = abCena(p[0], p[1]);
     if (pinca && dedos.size === 2) { const [a, b] = [...dedos.values()]; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
       const z = Math.max(1, Math.min(AB_ZMAX, pinca.z0 * Math.hypot(a[0] - b[0], a[1] - b[1]) / pinca.d0));
-      const [ox, oy] = abLimita(z, m[0] - pinca.s[0] * z, m[1] - pinca.s[1] * z); A.z = A.zA = z; A.ox = A.oxA = ox; A.oy = A.oyA = oy; abZoomUi(); return; }
+      const [ox, oy] = abLimita(z, m[0] - pinca.s[0] * z, m[1] - pinca.s[1] * z); A.z = A.zA = z; A.ox = A.oxA = ox; A.oy = A.oyA = oy; A.segue = A.deToque = false; abZoomUi(); return; }
     if (A.arr) { const dx = e.clientX - A.arr[0], dy = e.clientY - A.arr[1]; andou += Math.abs(dx) + Math.abs(dy);
       // segurou um item e arrastou: ele vem junto com o dedo (e pode ser arremessado ao soltar)
-      if (andou >= 6 && A.segura && !A.calmo && !A.arrasto) { const s = A.segura; A.arrasto = { id: s.id, x: s.x, y: s.y, vx: 0, vy: 0, t: performance.now() }; A.voo.delete(s.id); A.fix = A.solta = null; }
+      if (andou >= 6 && A.segura && !A.calmo && !A.arrasto && !(A.g && (A.zA > 1.001 || A.segura.tipo === 'classe' || A.segura.tipo === 'gasto'))) { const s = A.segura; A.arrasto = { id: s.id, x: s.x, y: s.y, vx: 0, vy: 0, t: performance.now() }; A.voo.delete(s.id); A.fix = A.solta = null; }
       if (A.arrasto) { const g = A.arrasto; const q = abCena(p[0], p[1]); const agora = performance.now(); const d = Math.max(0.008, (agora - g.t) / 1000);
         g.vx = g.vx * 0.5 + ((q[0] - g.x) / d) * 0.5; g.vy = g.vy * 0.5 + ((q[1] - g.y) / d) * 0.5; g.x = q[0]; g.y = q[1]; g.t = agora; A.segura = null; if (A.sel) abCard(null); A.arr = [e.clientX, e.clientY]; return; }
       if (andou >= 6) { A.segura = null; if (A.sel) abCard(null); } /* virou arraste: solta */
-      if (A.zA > 1.001) { [A.ox, A.oy] = abLimita(A.z, A.ox + dx, A.oy + dy); A.oxA = A.ox; A.oyA = A.oy; } // com zoom, arrastar move a vista
+      if (A.g) { // o planeta anda com o dedo, também ampliado; a vista volta aos poucos para o meio dele
+        const k = 1 / (A.R * A.z), lim = A.kc > .5 ? 1.1 : 1.4; if (andou >= 6) A.segue = A.deToque = false; A.rotY -= dx * k; A.rotX = Math.max(-lim, Math.min(lim, A.rotX - dy * k)); A.vY = -dx * k * .27; A.vX = -dy * k * .27;
+        if (A.zA > 1.001 && A.kc < .5) { const q = Math.min(.25, Math.hypot(dx, dy) * .006); A.oxA += (A.W / 2 - A.cx * A.zA - A.oxA) * q; A.oyA += (A.H * .47 - A.cy * A.zA - A.oyA) * q; } }
+      else if (A.zA > 1.001) { [A.ox, A.oy] = abLimita(A.z, A.ox + dx, A.oy + dy); A.oxA = A.ox; A.oyA = A.oy; } // com zoom, arrastar move a vista
       else { A.rotY += dx * 0.006; A.rotX = Math.max(-1.1, Math.min(1.1, A.rotX + dy * 0.004)); A.vY = dx * 0.0016; A.vX = dy * 0.001; }
       A.arr = [e.clientX, e.clientY]; }
     else { A.sobre = e.pointerType === 'mouse' ? abAlvo(A.mouse) : null; cv.style.cursor = A.sobre ? 'pointer' : 'grab'; }
@@ -632,27 +637,37 @@ function abEventos() {
   A.el.querySelector('.ab-ano').addEventListener('click', (e) => { const b = e.target.closest('[data-ano]'); if (b && !b.disabled) abAno(+b.dataset.ano); });
   A.el.querySelector('.ab-olho').addEventListener('click', abOlho);
   A.tecla = (e) => { if (!AB) return; const k = e.key; if (A.leve && k !== 'Escape') return; const gx = A.cx * A.zA + A.oxA, gy = A.cy * A.zA + A.oyA;
-    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!A.el.querySelector('.ab-card').hidden) abCard(null); else if (A.zA > 1.001) abZoomEm(1, 0, 0, 0, 0); else abFechar(); }
+    if (k === 'Escape') { e.preventDefault(); e.stopPropagation(); if (!A.el.querySelector('.ab-card').hidden) abTocar(null); else if (A.zA > 1.001) abZoomEm(1, 0, 0, 0, 0); else abFechar(); }
     else if (k === '+' || k === '=') { e.preventDefault(); abZoom(A.zA * 1.5, gx, gy); } else if (k === '-') { e.preventDefault(); abZoom(A.zA / 1.5, gx, gy); } else if (k === '0') { e.preventDefault(); abZoomEm(1, 0, 0, 0, 0); } };
   document.addEventListener('keydown', A.tecla, true);
 }
 const abAlvo = (pt) => { const A = AB; let melhor = null; let dmin = 1e9; A.alvos.forEach((a) => { const d = Math.hypot(a.x - pt[0], a.y - pt[1]); if (d <= a.r && d < dmin) { dmin = d; melhor = a; } }); return melhor; };
 // tocar num item abre o detalhe e deixa só ele preso até fechar; tocar no vazio solta
-function abTocar(a) { AB.sel = a || null; abCard(a); }
+function abTocar(a) { AB.sel = a || null; abCard(a); if (AB.g) gboVai(AB, a); }
 function abCard(a) {
   const A = AB; const el = A.el.querySelector('.ab-card'); A.el.classList.toggle('ab-vendo', !!a); if (!a) { el.hidden = true; A.sel = null; return; }
   const d = a.d; const mes = (i) => MES_LONGO[i].replace(/^./, (c) => c.toUpperCase()); const T = A.T; let cor = T.acc; let h = '';
-  if (a.tipo === 'classe') { cor = T.cls[d.k]; h = `<small>Investimento</small><b>${esc(d.nome)}</b><span class="ab-v">${abR(d.valor)}</span><span>${pct(d.pct)} da carteira${d.alvo != null ? ` · alvo ${pct(d.alvo)}` : ''}</span>`; }
+  if (A.g && a.tipo !== 'info') { h = abCardG(a); cor = { classe: [120, 160, 255], aporte: T.pos, div: T.ouro, gasto: [255, 84, 112] }[a.tipo]; }
+  else if (a.tipo === 'classe') { cor = T.cls[d.k]; h = `<small>Investimento</small><b>${esc(d.nome)}</b><span class="ab-v">${abR(d.valor)}</span><span>${pct(d.pct)} da carteira${d.alvo != null ? ` · alvo ${pct(d.alvo)}` : ''}</span>`; }
   else if (a.tipo === 'aporte') { cor = T.pos; h = `<small>◆ Aporte de ${esc(MES_LONGO[d.mes])}</small><b class="ab-v">${abR(d.valor)}</b>${d.ativo ? `<span>Principal destino: ${esc(d.ativo)}</span>` : ''}${A.D.meta > 0 ? `<span>${d.valor + d.prov >= A.D.meta - 0.5 ? 'Na meta mensal' : 'Meta mensal de ' + abR(A.D.meta)}</span>` : ''}`; }
   else if (a.tipo === 'div') { cor = T.ouro; h = `<small>● Dividendo</small><b class="ab-v">${abR(d.valor)}</b><span>${esc(d.ativo)} · ${esc(mes(d.mes))}</span>`; }
   else if (a.tipo === 'gasto') { h = `<small>✦ Gasto · ${esc(d.area)}</small><b>${esc(d.nome)}</b><span class="ab-v">${abR(d.valor)}</span><span>${d.i + 1}º maior gasto ${A.D.ano === NOW_Y ? 'do ano até agora' : 'de ' + A.D.ano}</span>`; }
-  else if (a.tipo === 'info' && A.g) { h = `<small>O que você está vendo</small><ul class="ab-leg">${A.D.op.classes ? '<li><i class="o"></i>Esferas: cada tipo de investimento, do tamanho da parte dele na carteira.</li><li><i class="r"></i>Linhas de luz: o seu dinheiro chegando a cada um.</li>' : ''}${A.D.gastos.length ? '<li><i class="g"></i>Luzes douradas na terra: os seus maiores gastos do ano.</li>' : ''}${A.D.apo.length ? '<li><i class="a"></i>Bolinhas em órbita: os aportes de cada mês.</li>' : ''}${A.D.div.length ? '<li><i class="d"></i>Pontinhos dourados em volta: cada dividendo recebido.</li>' : ''}</ul><span>Arraste para girar. Toque para ver o detalhe. Dois dedos ou dois toques aproximam.</span>`; }
+  else if (a.tipo === 'info' && A.g) { h = `<small>O que você está vendo</small><ul class="ab-leg">${A.D.op.classes ? '<li><i class="o"></i>Esferas: cada tipo de investimento, do tamanho da parte dele na carteira.</li>' : ''}${A.D.gastos.length ? '<li><i class="g"></i>Bolinhas coral no mapa: os seus maiores gastos do ano.</li>' : ''}${A.D.apo.length ? '<li><i class="a"></i>Bolas verdes em órbita: o que você aportou em cada mês. Quanto maior, mais aportou.</li>' : ''}${A.D.div.length ? '<li><i class="d"></i>Pontinhos dourados em volta: cada dividendo recebido.</li>' : ''}</ul><span>Arraste para girar, também de perto. Toque em qualquer item para ir até ele e ver o detalhe.</span>`; }
   else if (a.tipo === 'info') { h = `<small>O que você está vendo</small><ul class="ab-leg"><li><i style="background:var(--c1)"></i>O globo é o seu patrimônio; as cores são as classes da carteira.</li>${A.D.op.classes ? '<li><i class="o"></i>Orbs que pulsam: cada classe, do tamanho da proporção.</li>' : ''}${A.D.apo.length ? '<li><i class="l"></i>Losangos verdes: os aportes de cada mês.</li>' : ''}${A.D.div.length ? '<li><i style="background:var(--c4)"></i>Pontinhos dourados: cada dividendo recebido.</li>' : ''}${A.km && A.D.gastos.length ? '<li><i class="o"></i>Luzes no mapa: os seus maiores gastos do ano; quanto mais brilha, maior foi.</li>' : ''}</ul><span>Arraste para girar. Toque em qualquer ponto para ver o detalhe. Para aproximar, use a roda do mouse, dois dedos, dois toques ou os botões + e −; com zoom, arrastar move a vista.</span>`; }
   const perto = A.zA > 1.9; const zb = a.tipo === 'info' ? '' : `<button class="ab-zbtn" type="button">${perto ? 'Ver tudo' : 'Aproximar'}</button>`;
   A.selCor = cor; A.trem = null; el.style.setProperty('--ab-cor', abRgba(cor, 1)); el.innerHTML = `<button class="ab-x" type="button" aria-label="Fechar">×</button>${h}${zb}`; el.hidden = false;
-  el.querySelector('.ab-x').addEventListener('click', () => abCard(null));
-  if (A.g && a.tipo === 'classe') el.insertAdjacentHTML('beforeend', `<em class="ab-q">${pct(d.pct, 0)}</em>`); const btn = el.querySelector('.ab-zbtn'); if (btn) btn.addEventListener('click', () => { if (perto) abZoomEm(1, 0, 0, 0, 0); else abZoomEm(2.4, a.x, a.y, A.W * (A.estreito ? 0.5 : 0.6), A.H * (A.estreito ? 0.36 : 0.45)); abCard(a); });
+  el.querySelector('.ab-x').addEventListener('click', () => abTocar(null));
+  const btn = el.querySelector('.ab-zbtn'); if (btn) btn.addEventListener('click', () => { if (perto) abZoomEm(1, 0, 0, 0, 0); else abZoomEm(2.4, a.x, a.y, A.W * (A.estreito ? 0.5 : 0.6), A.H * (A.estreito ? 0.36 : 0.45)); abCard(a); });
   A.cardPos = null; abCardPos();
+}
+// globo novo: o cartão conta mais de cada item, em linhas curtas
+function abCardG(a) {
+  const d = a.d, D = AB.D, nome = (n) => { const [p, ...q] = String(n).replace(/(\d)\.(\d)/g, '$1,$2').split(' · '); return esc(p.replace(/\s*-\s*$/, '')) + (q.length ? `<small>${esc(q.join(' · '))}</small>` : ''); }, L = (t, v) => `<li><span>${t}</span><b>${v}</b></li>`, topo = (k, n, v, q) => `<small>${k}</small>${n ? `<b>${n}</b>` : ''}<span class="ab-v">${abR(v)}${q ? `<em class="ab-q">${q}</em>` : ''}</span>`, lista = (x) => { const l = x.filter(Boolean); return l.length ? `<ul class="ab-det">${l.join('')}</ul>` : ''; }, mes = (i) => MES_LONGO[i], soma = (l) => l.reduce((s, x) => s + x.valor, 0);
+  if (a.tipo === 'classe') return topo('Investimento', esc(d.nome), d.valor, pct(d.pct, 0)) + lista([...(d.itens || []).slice(0, 3).map((i) => L(nome(i.nome), abR(i.valor))), (d.itens || []).length > 3 && L(`Mais ${d.itens.length - 3} ${d.itens.length === 4 ? 'ativo' : 'ativos'}`, abR(soma(d.itens.slice(3)))), d.alvo != null && L('Alvo na carteira', pct(d.alvo))]);
+  if (a.tipo === 'aporte') return topo(`Aporte de ${esc(mes(d.mes))}`, '', d.valor) + lista([...(d.itens || []).slice(0, 3).map((i) => L(nome(i.nome), abR(i.valor))), (d.itens || []).length > 3 && L(`Mais ${d.itens.length - 3}`, abR(soma(d.itens.slice(3)))), D.meta > 0 && L('Da meta do mês', pct((d.valor + d.prov) / D.meta, 0))]);
+  if (a.tipo === 'div') { const t = D.div.filter((x) => x.ativo === d.ativo); return topo(`Dividendo de ${esc(mes(d.mes))}`, esc(d.ativo), d.valor) + lista([t.length > 1 && L(`Recebido em ${D.ano}`, abR(soma(t))), t.length > 1 && L('Meses com pagamento', t.length)]); }
+  if (a.tipo === 'gasto') return topo(`Gasto · ${esc(d.area)}`, esc(d.nome), d.valor) + lista([d.vezes > 1 && L(`Vezes em ${D.ano}`, d.vezes), d.vezes > 1 && L('Média por vez', abR(d.valor / d.vezes)), d.ult && L(d.vezes > 1 ? 'Última vez' : 'Quando', `${d.ult.dia} de ${mes(d.ult.mes)}`), D.gastoAno > 0 && L('Parte dos seus gastos', pct(d.valor / D.gastoAno, d.valor / D.gastoAno < .1 ? 1 : 0))]);
+  return '';
 }
 // o detalhe fica ao lado do item, na posição dele na tela (que muda com o zoom)
 function abCardPos() {
@@ -697,8 +712,8 @@ function abVivo() {
 const AB_CAMADAS = [
   ['titulo', 'Título', 'Frases sobre o seu momento, digitadas na hora.'],
   ['vivo', 'Ao vivo', 'Quanto o patrimônio rende hoje no horário comercial (dias úteis, 9h às 18h), numa estimativa.'],
-  ['classes', 'Investimentos', 'Esferas, uma por classe da carteira, do tamanho da proporção, com as rotas de luz até elas.'],
-  ['aportes', 'Aportes', 'Bolinhas em órbita, uma por mês com aporte.'],
+  ['classes', 'Investimentos', 'Esferas, uma por classe da carteira, do tamanho da proporção.'],
+  ['aportes', 'Aportes', 'Bolas verdes em órbita, uma por mês com aporte, do tamanho do valor.'],
   ['dividendos', 'Dividendos', 'Pontinhos dourados, um por dividendo recebido.'],
   ['info', 'Ajuda (i)', 'O "i" que explica cada símbolo do globo.'],
 ];

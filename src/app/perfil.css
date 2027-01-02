@@ -225,7 +225,7 @@ body[data-ui="basico"] .bas:has(> .pp > .pz) { position: relative; isolation: is
 @media (prefers-reduced-motion: reduce) { .pp-cx-pulso { animation: none; } }
 
 /* a logo do ChatGPT é preta: no escuro, clara */
-:root:not([data-theme="light"]) :is(.pp-cx-o, .pp-cx-apps) img[src*="chatgpt"] { filter: invert(1); }
+:root:not([data-theme="light"]) .pp-cx-apps img[src*="chatgpt"] { filter: invert(1); }
 /* País e idioma (28/12/2026): a tela inteira no azul de "Oi de novo", a bandeira no disco de vidro, o país e a saudação em cada língua */
 .pp-az .pid-d { display: grid; place-items: center; perspective: 760px; } .pid-d .dv { width: 126px; height: 126px; margin: 0; cursor: grab; } .pid-d .dv .dv-l:first-child { box-shadow: 0 18px 24px -14px rgba(2, 4, 40, .5); }
 .pid-s { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; padding: 10px 10px 10px 20px; font-size: 16px; line-height: 21px; } .pid-s[hidden] { display: none; } .pp .pid-s button { flex: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: 99px; font: 640 16px/1 var(--font); color: var(--bg); background: var(--ink); cursor: pointer; }

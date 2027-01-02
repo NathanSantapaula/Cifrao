@@ -162,6 +162,9 @@ const TRAVA_ROSTO_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 
 const TRAVA_PIN_IC = '<svg viewBox="0 0 24 24" aria-hidden="true"><g fill="currentColor"><circle cx="6" cy="5" r="1.9"/><circle cx="12" cy="5" r="1.9"/><circle cx="18" cy="5" r="1.9"/><circle cx="6" cy="11" r="1.9"/><circle cx="12" cy="11" r="1.9"/><circle cx="18" cy="11" r="1.9"/><circle cx="6" cy="17" r="1.9"/><circle cx="12" cy="17" r="1.9"/><circle cx="18" cy="17" r="1.9"/><circle cx="12" cy="22" r="1.6"/></g></svg>';
 const TRAVA_OFF_IC = icn('aberto');
 const basVibraSeguro = (ms) => { try { if (navigator.vibrate) navigator.vibrate(ms); } catch (e) { /* sem vibração (iPhone) */ } }; // no iPhone navigator.vibrate não existe: chamar direto travava o teclado da senha
+// a abertura do app toca também antes da senha, só quando o app acabou de abrir (voltar do segundo plano vai direto à senha); depois dela o globo abre sem repetir a cena
+const travaT0 = performance.now(); let travaPrimeira = true; let travaIntro = false; let travaEspera = !!nativoPl(); // travaEspera: o sistema ainda não disse se está travado
+const travaNoCaminho = () => travaEspera || !!document.querySelector('.cif-trava') || (!nativoPl() && !S.pfTravaOk && travaCfg().modo !== 'off');
 const TRAVA_ERROS = 5; // erros de senha seguidos antes de esperar
 const travaChave = () => { let u = S.user && S.user.id; if (!u) try { u = localStorage.getItem('fp:travaDe') || (contaLida() || {}).id; } catch (e) { /* sem armazenamento */ } return `fp:trava:${u || ''}`; }; // sem sessão carregada ainda (o app abrindo), vale a de quem estava dentro
 const travaCfg = () => { try { const c = JSON.parse(localStorage.getItem(travaChave()) || '{}'); return { modo: c.modo || 'off', pin: c.pin || null, senha: c.senha || null, apos: +c.apos || 0, perguntou: !!c.perguntou, rosto: !!c.rosto }; } catch (e) { return { modo: 'off', pin: null, senha: null, apos: 0, perguntou: false, rosto: false }; } };
@@ -214,18 +217,18 @@ function nativoTrava(volta) { // volta(ok): quem saiu com a conta guardada e est
     <b id="cif-tv-t">${nome ? `Oi de novo, ${esc(nome)}` : 'Cifrão protegido'}</b><p id="cif-tv-d">${subIni}</p>
     ${pin ? `${travaTecladoHtml('pares')}<button type="button" class="cif-tv-lnk" data-esqueci>Esqueci o código</button>` : senha ? `<form class="cif-tv-sf" novalidate><input type="password" autocomplete="current-password" maxlength="64" aria-label="Senha" placeholder="Senha"><button type="submit" aria-label="Entrar">${icn('seta_d')}</button></form><button type="button" class="cif-tv-lnk" data-esqueci>Esqueci a senha</button>` : `<button type="button" class="cif-tv-bt">${rosto ? TRAVA_ROSTO_IC : TRAVA_DIGITAL_IC}Desbloquear</button>`}`;
   document.body.appendChild(w);
-  const h = () => w.querySelector('.cifrao'); const C = window.Cifrao || {}; const ex = (n) => { try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
+  const h = () => w.querySelector('.cifrao'); const C = window.Cifrao || {}; let fimIntro = null; const ex = (n) => { if (fimIntro) fimIntro(); try { C.expressao(h(), n); } catch (e) { /* sem mascote */ } };
   const tit = w.querySelector('#cif-tv-t'); const sub = w.querySelector('#cif-tv-d'); const bt = w.querySelector('.cif-tv-bt');
   const nervoso = (msg) => { w.classList.remove('erro'); void w.offsetWidth; w.classList.add('erro'); try { C.bravo(h(), true); } catch (e) { /* sem mascote */ } ex('nervoso'); basVibraSeguro(40); basSom('erro');
     tit.textContent = pin ? 'Código errado' : senha ? 'Senha errada' : 'Hmm, não reconheci'; sub.textContent = msg || (pin ? 'Confira os números e tente de novo.' : senha ? 'Confira e tente de novo.' : rosto ? 'Tente de novo com o Face ID ou o código do iPhone.' : 'Tente de novo com a digital ou a senha do celular.'); };
   const feliz = () => { w.classList.remove('erro'); w.classList.add('ok'); try { C.bravo(h(), false); } catch (e) { /* sem mascote */ } ex('feliz'); tit.textContent = nome ? `Tudo certo, ${nome}!` : 'Tudo certo!'; sub.textContent = 'Seus números estão aqui.'; basSom('cadeado');
-    try { localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } S.pfTravaOk = true; P.travaLiberada().catch(() => {}); if (ao) ao(true); setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => w.remove(), 1400); };
+    try { localStorage.removeItem('fp:travaErros'); } catch (e) { /* ok */ } S.pfTravaOk = true; P.travaLiberada().catch(() => {}); if (ao) ao(true); else { aberturaTalvez(true); if (abCifDaTrava(w)) return; } setTimeout(() => w.classList.add('sai'), 750); setTimeout(() => { w.remove(); if (!ao) aberturaTalvez(); }, 1400); };
   const pedir = () => { if (bt) bt.disabled = true; P.desbloquear().then((r) => { if (bt) bt.disabled = false; if (r && r.ok) feliz(); else if (!pin) nervoso(); }).catch(() => { if (bt) bt.disabled = false; }); };
   w._nervoso = () => nervoso();
   const esqueceu = () => { if (nativoPl()) return pedir(); if (ao) { w.remove(); return ao(false); } segurar({ ic: PF_IC.sair, t: 'Sair da conta?', sub: 'Para entrar sem a senha, você sai da conta e entra de novo com o seu e-mail.', seg: 'Segure para sair', fim: 'Até logo', tom: 'prata', fn: () => { travaSalvar(Object.assign(travaCfg(), { modo: 'off', pin: null, senha: null })); w.remove(); if (typeof sair === 'function') sair(true); } }); };
   if (ao) { const b = document.createElement('button'); b.type = 'button'; b.className = 'cif-tv-lnk'; b.textContent = 'Voltar'; b.onclick = () => { w.classList.add('sai'); setTimeout(() => w.remove(), 500); }; w.append(b); }
   if (senha) {
-    const f = w.querySelector('.cif-tv-sf'); const inp = f.querySelector('input'); setTimeout(() => inp.focus(), 700);
+    const f = w.querySelector('.cif-tv-sf'); const inp = f.querySelector('input');
     f.addEventListener('submit', async (e) => { e.preventDefault(); if (await pfSenhaConfere(inp.value)) { feliz(); return; }
       let x = {}; try { x = JSON.parse(localStorage.getItem('fp:travaErros') || '{}'); } catch (er) { /* ok */ } x.n = (x.n || 0) + 1; if (x.n >= TRAVA_ERROS) { x.n = 0; x.ate = Date.now() + 30000; }
       try { localStorage.setItem('fp:travaErros', JSON.stringify(x)); } catch (er) { /* ok */ } inp.value = ''; nervoso(x.ate > Date.now() ? 'Muitas tentativas. Espere 30 segundos.' : ''); if (x.ate > Date.now()) { inp.disabled = true; setTimeout(() => { inp.disabled = false; }, x.ate - Date.now()); } });
@@ -245,7 +248,10 @@ function nativoTrava(volta) { // volta(ok): quem saiu com a conta guardada e est
     w.querySelector('[data-esqueci]').addEventListener('click', esqueceu); // esqueceu: no celular, a digital ou a senha do celular; no site, sair e entrar de novo
     espera();
   }
-  requestAnimationFrame(() => { w.classList.add('on'); setTimeout(() => P.travaPronta().catch(() => {}), 120); setTimeout(() => { ex('curioso'); if (!pin && !senha) pedir(); }, 650); });
+  const chegou = () => { const i = w.querySelector('.cif-tv-sf input'); if (i) i.focus(); if (!pin && !senha) pedir(); };
+  const intro = !ao && travaPrimeira && performance.now() - travaT0 < 15e3 && !abCalmo(); travaPrimeira = false;
+  if (intro) { travaIntro = true; fimIntro = abCifTrava(w, () => setTimeout(chegou, 350)); setTimeout(() => P.travaPronta().catch(() => {}), 120); return; }
+  requestAnimationFrame(() => { w.classList.add('on'); setTimeout(() => P.travaPronta().catch(() => {}), 120); setTimeout(() => { ex('curioso'); chegou(); }, 650); });
 }
 
 // escolher a proteção (Perfil › Proteção ao abrir e o convite depois de entrar): digital, senha de 4 números ou nenhuma
@@ -318,6 +324,6 @@ if (nativoPl()) {
   let rolou = 0; let rolou2 = 0; const barras = () => { clearTimeout(rolou); clearTimeout(rolou2); rolou = setTimeout(nativoBarras, 120); rolou2 = setTimeout(nativoBarras, 900); }; // de novo depois das animações de entrada
   addEventListener('scroll', barras, { passive: true }); // o topo muda ao rolar
   new MutationObserver(barras).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-theme', 'data-screen', 'class'] }); // boas-vindas e login não passam pelo renderSide
-  P.addListener('travar', nativoTrava); P.travaEstado().then((r) => { if (r && r.travado) nativoTrava(); }).catch(() => {});
+  P.addListener('travar', nativoTrava); P.travaEstado().then((r) => { travaEspera = false; if (r && r.travado) nativoTrava(); else aberturaTalvez(); }).catch(() => { travaEspera = false; aberturaTalvez(); });
   P.addListener('travaFalhou', () => { const w = document.querySelector('.cif-trava'); if (w && w._nervoso) w._nervoso(); }); // cada dedo errado, na hora
 }

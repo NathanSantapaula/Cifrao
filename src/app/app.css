@@ -5586,6 +5586,9 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
 @keyframes cif-tv-resp { 50% { opacity: .72; } }
 @keyframes cif-tv-pe { 50% { translate: 0 -5px; } }
 .cif-tv-chao { display: none; }
+/* a abertura do app dentro da tela de bloqueio (abCifTrava) */
+.cif-trava > .abc { z-index: 2; pointer-events: auto; } .cif-trava .abc-q b { margin: 0; opacity: 1; transform: none; transition: none; }
+.cif-trava :is(.cif-tc, .cif-tc-pts, .cif-tv-lnk, .cif-tv-sf) { transition: opacity 360ms 220ms, transform 520ms 220ms cubic-bezier(.2, 1.2, .3, 1); } .cif-trava.intro :is(.cif-tc, .cif-tc-pts, .cif-tv-lnk, .cif-tv-sf) { opacity: 0; transform: translateY(16px); }
 @keyframes cif-tv-som { 50% { transform: scaleX(.85); opacity: .7; } }
 .cif-trava b { margin-top: 10px; font-size: clamp(22px, 6.4vw, 26px); font-weight: 740; line-height: 1.08; letter-spacing: -.045em; text-wrap: balance; }
 .cif-trava p { max-width: 310px; min-height: 22px; margin: 5px 0 0; font-size: 15px; line-height: 1.4; color: rgba(255, 255, 255, .8); text-wrap: balance; }
