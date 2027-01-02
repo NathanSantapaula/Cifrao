@@ -3930,6 +3930,8 @@ html[data-topo="tema"] .bas-vivo { --vv-a: var(--bas-azul-1); --vv-b: var(--bas-
 }
 @keyframes vv-deriva { from { translate: 0 0; } to { translate: var(--dx) var(--dy); } }
 @media (prefers-reduced-motion: reduce) { .bas-vivo i { animation: none; } }
+/* o clarão que segue a inclinação do celular (inclina.js): só acende com o sensor, num tom claro da própria cor */
+.bas-vivo > b { --q: color-mix(in srgb, var(--vv-a) 74%, #d2e0f0); position: absolute; left: 50%; top: 26%; width: 380px; height: 380px; margin: -190px; border-radius: 50%; opacity: 0; transition: opacity 1.2s; background: radial-gradient(closest-side, color-mix(in srgb, var(--q) 74%, transparent), color-mix(in srgb, var(--q) 40%, transparent) 42%, color-mix(in srgb, var(--q) 11%, transparent) 74%, transparent); /* a transparência mora no degradê: somada à opacidade, o azul estourava e virava pontinhos verdes */ } .inc-on .bas-vivo > b { opacity: 1; }
 /* sol e lua em camadas separadas (degradê não transiciona): o sol apaga e a lua crescente acende no meio do caminho, nos dois sentidos */
 .bas-cf-ceu .astro, .bas-cf-ceu.noite .astro { background: none; box-shadow: none; }
 .bas-cf-ceu .astro::before, .bas-cf-ceu .astro::after { content: ""; position: absolute; inset: 0; border-radius: 50%; transition: opacity 320ms ease 180ms; }
@@ -5577,7 +5579,7 @@ body[data-ui="basico"][data-screen="app"]:not([data-bas-folha="1"]):not([data-ba
   --tv: 91 128 255; background: linear-gradient(180deg, #02040f, #050a36 24%, #0b1a8f 56%, #1c3cf0 88%, #2f50ff); transition: opacity 520ms ease, transform 620ms cubic-bezier(.4, 0, .2, 1); }
 .cif-trava.sai { opacity: 0; transform: scale(1.06); pointer-events: none; }
 @keyframes cif-tv-resp { 50% { transform: scale(1.18); opacity: .7; } }
-.cif-tv-luz { position: absolute; left: 0; right: 0; top: 0; height: 74svh; z-index: -1; pointer-events: none; background: radial-gradient(min(86vw, 420px) 30svh at 50% 50%, rgb(var(--tv) / .6), rgb(var(--tv) / .2) 55%, transparent); animation: cif-tv-resp 5s ease-in-out infinite; } .cif-tv-luz i { display: none; }
+.cif-tv-luz { position: absolute; left: -24px; right: -24px; /* sobra para os lados: anda com o celular (inclina.js) */ top: 0; height: 74svh; z-index: -1; pointer-events: none; background: radial-gradient(min(86vw, 420px) 30svh at 50% 50%, rgb(var(--tv) / .6), rgb(var(--tv) / .2) 55%, transparent); animation: cif-tv-resp 5s ease-in-out infinite; } .cif-tv-luz i { display: none; }
 /* a mesma posição e a mesma névoa da folha de sair (pedido do Nathan): ele grande, com o corpo sumindo antes do texto, numa curva macia em vez de reta (tufos e ruído viram sombra no corpo: recusados); nunca encolhe ao digitar */
 .cif-tv-cif { position: relative; flex: none; align-self: stretch; height: clamp(130px, 100svh - 420px, 268px); margin: auto -20px 0; overflow: hidden; -webkit-mask: radial-gradient(130% 100% at 46% 0, #000 74%, rgba(0, 0, 0, .94) 78%, rgba(0, 0, 0, .74) 83%, rgba(0, 0, 0, .42) 88%, rgba(0, 0, 0, .15) 93%, rgba(0, 0, 0, .03) 97%, transparent 99.5%); mask: radial-gradient(130% 100% at 46% 0, #000 74%, rgba(0, 0, 0, .94) 78%, rgba(0, 0, 0, .74) 83%, rgba(0, 0, 0, .42) 88%, rgba(0, 0, 0, .15) 93%, rgba(0, 0, 0, .03) 97%, transparent 99.5%); opacity: 0; transition: opacity 300ms; }
 .cif-trava.on .cif-tv-cif { opacity: 1; }
