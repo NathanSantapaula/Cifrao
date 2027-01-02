@@ -12003,5 +12003,8 @@
 "Hoje já saíram {0} a mais do que cabia. Parando aqui, amanhã cabem {1}.",
 "Passou {0} do dia. Amanhã cabem {1}.",
 "Hoje passou {0} do que cabia, e dá para ajustar: amanhã cabem {1}.",
-"Hoje passou {0} do que cabia. Segurando agora, amanhã cabem {1}."
+"Hoje passou {0} do que cabia. Segurando agora, amanhã cabem {1}.",
+"{0}, apagado",
+"Logo depois, ainda dá para desfazer.",
+"Tem certeza que deseja apagar “{0}”? Logo depois, ainda dá para desfazer."
 ]

@@ -1165,7 +1165,7 @@ function basCifVe() {
     else if ((alvo = q('.bas-gt-chip'))) tipo = 'tranquilo';
     else { alvo = q('#view h1, .bas-noite-v, .bas-gt-v'); tipo = BAS_CIF_VE[topo || S.basAba] ? topo || S.basAba : 'olhar'; }
     if (alvo) h.dispatchEvent(new CustomEvent('cifrao:olhar', { detail: (() => { const r = alvo.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, corpo: .6 }; })() }));
-    if (tipo) { const na = fab && fab.contains(h), ops = BAS_CIF_VE[tipo].filter((o) => !na || !/^(ve-|chat-|privado-)/.test(o)), n = ops.length ? ops[basCifVeN % ops.length] : 'olha-baixo'; setTimeout(() => { if (na) fab._reage && fab._reage(n); else if (h.cifrao && !h.cifrao.mao) h.cifrao.tocar(n); }, 300); } // na bolinha, recortado, sem trocar de forma
+    if (tipo) { const na = fab && fab.contains(h), ops = BAS_CIF_VE[tipo].filter((o) => (!na || !/^(ve-|chat-|privado-)/.test(o)) && !(typeof ilhaTem === 'function' && ilhaTem() && /^privado-/.test(o))), /* na ilha, o cadeado já está lá */ n = ops.length ? ops[basCifVeN % ops.length] : 'olha-baixo'; setTimeout(() => { if (na) fab._reage && fab._reage(n); else if (h.cifrao && !h.cifrao.mao) h.cifrao.tocar(n); }, 300); } // na bolinha, recortado, sem trocar de forma
     basCifVeN++;
   }, 650);
 }
@@ -1684,7 +1684,7 @@ function basSelBarraSync() {
 function basSelAcao(act, ds, el) {
   const p = S.plan; const sel = basSelIds();
   const marcados = () => p.lancamentos.filter((l) => (sel || []).includes(l.id));
-  const feito = (msg, som = 'ok') => { touch('plan'); document.querySelector('.bas-pp')?.remove(); S.basSel = null; basRetorno(som); render(); toast(msg); };
+  const feito = (msg, som = 'ok') => { touch('plan'); document.querySelector('.bas-pp')?.remove(); S.basSel = null; basRetorno(som); render(); if (msg) toast(msg); };
   if (act === 'bas-sel') { S.basSel = sel ? null : { k: basSelK(), ids: [] }; basSom('toque'); render(); return; }
   if (!sel) return;
   if (act === 'bas-sel-t') { const on = !sel.includes(ds.id); S.basSel.ids = on ? sel.concat(ds.id) : sel.filter((x) => x !== ds.id); el.setAttribute('aria-pressed', on); basSelBarra(); basSom('toque'); return; }
@@ -1695,7 +1695,7 @@ function basSelAcao(act, ds, el) {
     basFolha(`Pago com (${qt})`, `<div class="bas-sel-ops">${ops.map((v) => `<button class="bas-gf-b" data-act="bas-sel-inst-ok" data-v="${v}"><span>${v ? instIcone(v) + esc(instDe(v)[1]) : 'Sem banco'}</span></button>`).join('')}</div>`, 'bas-sel-pp'); return; }
   if (act === 'bas-sel-cat') { const areas = [...new Set(BAS_AREAS.concat(p.despesas.map((x) => x.area), p.lancamentos.map((x) => x.area)).filter(Boolean))];
     basFolha(`Categoria (${qt})`, `<div class="bas-sel-ops">${areas.map((a) => `<button class="bas-gf-c" data-act="bas-sel-cat-ok" data-v="${esc(a)}"><span><i aria-hidden="true">${basCatIc(a)}</i>${esc(a)}</span></button>`).join('')}</div>`, 'bas-sel-pp'); return; }
-  if (act === 'bas-sel-apagar') { segurar({ t: k === 1 ? 'Apagar este gasto?' : `Apagar ${k} gastos?`, sub: 'Tem certeza? Não dá para desfazer.', fn: () => { const ls = marcados(); ls.forEach((l) => desfazerBaixa(l)); p.lancamentos = p.lancamentos.filter((l) => !ls.includes(l)); feito(k === 1 ? 'Gasto apagado.' : `${qt} apagados.`, 'apaga'); } }); return; }
+  if (act === 'bas-sel-apagar') { segurar({ t: k === 1 ? 'Apagar este gasto?' : `Apagar ${k} gastos?`, sub: 'Logo depois, ainda dá para desfazer.', fn: () => { const ls = marcados(); comDesfazer(k === 1 ? ls[0].desc || ls[0].area : qt, ls.reduce((s, l) => s + (+l.valor || 0), 0), () => { ls.forEach((l) => desfazerBaixa(l)); p.lancamentos = p.lancamentos.filter((l) => !ls.includes(l)); feito('', 'apaga'); }, ls.map((l) => l.id)); } }); return; }
   if (act === 'bas-sel-inst-ok') { marcados().forEach((l) => { l.inst = ds.v || ''; }); feito(`${qt} ${ds.v ? `agora em ${instDe(ds.v)[1]}` : 'sem banco'}.`); return; }
   if (act === 'bas-sel-cat-ok') { marcados().forEach((l) => { l.area = ds.v; }); feito(`${qt} em ${ds.v}.`); return; }
 }
@@ -4040,7 +4040,12 @@ const BAS_APAGA = { gasto: ['Apagar este gasto?', 'lancamentos'], conta: ['Apaga
   aporte: ['Apagar este investimento?', 'ativos'], provento: ['Apagar este provento?', 'ativos'], limite: ['Apagar este limite?'], lembrete: ['Apagar este lembrete?'], objetivo: ['Apagar este sonho?'] };
 function basExcluir() {
   const t = basTopoPilha(), x = BAS_APAGA[t.t] || ['Apagar este item?'], i = x[1] && (S.plan[x[1]] || []).find((y) => y.id === t.id), nome = i && (i.desc || i.nome);
-  segurar({ t: x[0], sub: nome ? `Tem certeza que deseja apagar “${nome}”? ${x[2] || 'Não dá para desfazer.'}` : 'Tem certeza? Não dá para desfazer.', fn: () => { if (basTopoPilha() === t) basExcluirJa(); } });
+  segurar({ t: x[0], sub: nome ? `Tem certeza que deseja apagar “${nome}”? ${x[2] || 'Logo depois, ainda dá para desfazer.'}` : 'Logo depois, ainda dá para desfazer.', fn: () => { if (basTopoPilha() === t) comDesfazer(...basApagaO(t, i), basExcluirJa, [t.id]); } });
+}
+// o nome e o valor do que vai ser apagado, para o Desfazer (ilha.js)
+function basApagaO(t, i) {
+  const mm = t.mes != null && t.mes !== '' ? +t.mes : S.mes, L = { limite: () => [t.area ? `Limite de ${t.area}` : 'Limite do mês'], lembrete: () => [(lbLista().find((x) => x.id === t.id) || {}).t], objetivo: () => [objNomeDe(objLista().find((x) => x.id === t.id) || {})], gasto: () => [i.desc || i.area, +i.valor], aporte: () => [i.nome, Math.abs(+i.ap[mm] || 0)], provento: () => [i.nome, +i.pr[S.mes]], entrada: () => [i.nome, +(i.valores || [])[S.mes]], conta: () => [i.nome, +(i.valores || [])[S.mes]] }[t.t];
+  let r = null; try { r = L ? L() : [i && i.nome]; } catch (e) { r = null; } return [String((r && r[0]) || 'Item').slice(0, 60), (r && r[1]) || 0];
 }
 function basExcluirJa() {
   const t = basTopoPilha(); const p = S.plan; const m = S.mes;
@@ -4131,9 +4136,9 @@ function basAcao(act, ds, el) {
     case 'bas-sn2-criar': basSn2Criar(); return true;
     case 'bas-sne-tipo': { const st = S.basSn2; if (!st || !OBJETIVOS.some((x) => x[0] === ds.v)) return true; st.tipo = ds.v; st.modelo = ''; basSom('toque'); basVibra(6); render(); return true; }
     case 'bas-sne-mod': { const st = S.basSn2; if (!st || typeof O3_VARIA === 'undefined' || !(O3_VARIA[st.tipo] || []).some((x) => x[0] === ds.v)) return true; st.modelo = ds.v; basSom('toque'); basVibra(6); render(); return true; }
-    case 'bas-sn2-del': { const st = S.basSn2; if (!st || !st.ed) return true; segurar({ t: 'Apagar este sonho?', sub: 'Tem certeza? Não dá para desfazer.', fn: () => {
+    case 'bas-sn2-del': { const st = S.basSn2; if (!st || !st.ed) return true; segurar({ t: 'Apagar este sonho?', sub: 'Logo depois, ainda dá para desfazer.', fn: () => comDesfazer(objNomeDe(objLista().find((x) => x.id === st.ed) || {}), 0, () => {
       const pr = S.profile; pr.objetivos = objLista().filter((x) => x.id !== st.ed); if (pr.objetivoFoco === st.ed) pr.objetivoFoco = pr.objetivos[0] ? pr.objetivos[0].id : null; objSalvar();
-      const pl = basPilha(); const ant = pl[pl.length - 2]; if (ant && ant.t === 'sonho-det') pl.splice(pl.length - 2, 1); basRetorno('apaga'); basFechar(); toast('Sonho excluído.'); } }); return true; }
+      const pl = basPilha(); const ant = pl[pl.length - 2]; if (ant && ant.t === 'sonho-det') pl.splice(pl.length - 2, 1); basRetorno('apaga'); basFechar(); toast('Sonho excluído.'); }) }); return true; }
     case 'bas-sn2-ver': { const id = ds.id; basFechar(); setTimeout(() => basAbrir('sonho-det', { id }), 380); return true; }
     case 'bas-ah-mes': S.basAhMes = S.basAhMes === +ds.m ? null : +ds.m; basSom('vidrinho', 0, { h: +ds.m / 11 }); render(); return true;
     case 'bas-ah-ano': { const t = basTopoPilha(); if (t && t.t === 'ano-hist') { t.id = String(ds.y); S.basAhMes = null; basSom('toque'); render(); } return true; }

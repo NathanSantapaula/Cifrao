@@ -1498,6 +1498,16 @@
     const nivel = v > r ? 'nao' : x <= 1 ? 'hoje' : x <= d * .25 ? 'folga' : v <= r / 2 || d <= 3 ? 'cabe' : 'aperta';
     return { nivel, dias: d, custa: nivel === 'nao' ? d : Math.min(d, Math.max(1, Math.round(x))), fica, passa: nivel === 'nao' ? r2(v - Math.max(0, r)) : 0 };
   }
+  // desfazer uma exclusão: o = o objeto vivo, a = como estava antes, d = como ficou logo depois. Só volta o que mudou de a para d; o que mudou depois disso em outro lugar fica
+  function desfaz(o, a, d) {
+    const J = JSON.stringify, c = (x) => JSON.parse(J(x)), ob = (x) => !!x && typeof x === 'object' && !Array.isArray(x), li = (x) => Array.isArray(x) && x.every((y) => ob(y) && y.id != null);
+    if (li(a) && li(d)) {
+      const em = (L, x) => L.find((y) => y.id === x.id); a.forEach((x, i) => { const y = em(d, x), z = em(o, x); if (!y) { if (!z) o.splice(Math.min(i, o.length), 0, c(x)); } else if (z && J(x) !== J(y)) desfaz(z, x, y); });
+      d.forEach((x) => { const i = em(a, x) ? -1 : o.findIndex((y) => y.id === x.id); if (i >= 0) o.splice(i, 1); }); return o;
+    }
+    new Set(Object.keys(a).concat(Object.keys(d))).forEach((k) => { if (J(a[k]) === J(d[k])) return; if (o[k] && ((ob(a[k]) && ob(d[k]) && ob(o[k])) || (li(a[k]) && li(d[k]) && a[k].length + d[k].length > 0 && Array.isArray(o[k])))) desfaz(o[k], a[k], d[k]); else if (a[k] === undefined) delete o[k]; else o[k] = c(a[k]); });
+    return o;
+  }
   // o tanque do dia: a parte de hoje no que resta do limite do mês (refeita a cada dia: o que não saiu num dia aumenta a dos próximos), menos o que já saiu hoje.
   // As contas do mês já estão reservadas no limite; gasto visto no celular e ainda não confirmado conta. Sem limite do mês, null. normal = o limite em partes iguais
   function hojeCabe(C, hoje, iso, lancs, caps) {
@@ -1899,6 +1909,6 @@
     z, add, sub, sum, r2, norm, monthIndex, parseValor, distribuir, parcelaMeses, parcelaFim, parcelaIndice, itemValores, carryItems,
     diaCotacao, ativoKey, buildAssetTree, rebalance, ajusteCarteira, aplicaCarteira, partidaDe, contasMes, gastosPorInst, variacao, janelaAnterior, analiseInvest, jurosCompostos, sequenciaMeses, PREMIOS, premios, marcoPatrimonio, disponivelAporte, analiseRenda, analiseGastos, analiseCarteira, nomeEstab, historico, ctxAno, OBJ_TIPOS, normObjetivos, analiseObjetivos, sugerirDivisao, aporteNecessario, notificacoes, scorePerfil, projetar, mesesAteMeta, simularObjetivo, migratePlan, compute, makeBackup, parseBackup,
     templateSheets, parseImport, applyImport, gastosAreaMes, gastosAreaPeriodo, saudeFinanceira, analiseLimites, saidasLimite, transferencia, repetirValores, seguiaMensal, rendaMensal, acharFixo, feriadoBR, diaUtilBR, IA_INTENCOES, IA_FICHAS, IA_PRODUTOS, iaIntencao, iaProduto, iaValor, iaSimula, iaViva, aportePara, simulaDe, simulaAnos, iaParcelas, iaResponder,
-    previsaoMes, livreHoje, possoGastar, hojeCabe, nivelDia, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
+    previsaoMes, livreHoje, possoGastar, desfaz, hojeCabe, nivelDia, proximoLembrete, detectarRecorrentes, cobrancas, horaDeRever, planoDoMes, raioXMes, etapasObjetivo, metaReserva, faixaHistorica, saldoDiario, previsaoAno };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.FPEngine = api;
 })(typeof window !== 'undefined' ? window : globalThis);

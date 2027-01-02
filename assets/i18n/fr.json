@@ -12003,5 +12003,8 @@
 "Aujourd'hui, {0} de plus que prévu. En t'arrêtant là, demain : {1}.",
 "{0} de trop aujourd'hui. Demain : {1}.",
 "Aujourd'hui, {0} de trop, mais ça se rattrape : demain, {1}.",
-"Aujourd'hui, {0} de trop. En freinant maintenant, demain : {1}."
+"Aujourd'hui, {0} de trop. En freinant maintenant, demain : {1}.",
+"{0}, supprimé",
+"Juste après, vous pourrez encore annuler.",
+"Voulez-vous vraiment supprimer « {0} » ? Juste après, vous pourrez encore annuler."
 ]

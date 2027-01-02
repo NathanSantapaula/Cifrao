@@ -181,11 +181,15 @@ function olhoHtml() {
   const on = !!S.privado; const r = on ? 'Mostrar valores' : 'Ocultar valores';
   return `<button class="olho" data-act="privado" aria-pressed="${on}" aria-label="${r}" title="${r}">${on ? I_OLHO_OFF : I_OLHO}</button>`;
 }
+let olhoT = 0;
 function alternarPrivado() {
   S.privado = !S.privado; try { localStorage.setItem('fp:privado', S.privado ? '1' : '0'); } catch (e) { /* ignora */ }
   document.documentElement.dataset.privado = S.privado ? '1' : '0';
-  const y = window.scrollY; render(); window.scrollTo(window.scrollX, y);
-  const b = document.querySelector('.olho'); if (b) b.focus();
+  const refaz = () => { const y = window.scrollY; render(); window.scrollTo(window.scrollX, y); const b = document.querySelector('.olho'); if (b) b.focus(); };
+  if (typeof ilhaCadeado === 'function' && ilhaTem()) { // na Ilha Dinâmica, o cadeado no lugar da mensagem (ilha.js): ele e o botão respondem na hora, e a tela é refeita logo em seguida (uma vez só, se a pessoa tocar várias)
+    document.querySelectorAll('.olho').forEach((b) => { b.outerHTML = olhoHtml(); }); ilhaCadeado(S.privado); clearTimeout(olhoT); olhoT = setTimeout(() => { refaz(); if (!S.privado && !chegaCalmo()) ilhaVoa(ilhaNumeros(), false); }, 50); return;
+  }
+  refaz();
   toast(S.privado ? 'Valores ocultos' : 'Valores visíveis', S.privado ? I_OLHO_OFF : I_OLHO);
 }
 const PER_TELAS = ['geral', 'inv', 'pro', 'rendas', 'despesas'];

@@ -12003,5 +12003,8 @@
 "Heute gingen {0} mehr raus als passte. Jetzt Schluss, dann passen morgen {1}.",
 "{0} über dem Tag. Morgen passen {1}.",
 "Heute {0} zu viel, das lässt sich ausgleichen: morgen passen {1}.",
-"Heute {0} zu viel. Jetzt bremsen, dann passen morgen {1}."
+"Heute {0} zu viel. Jetzt bremsen, dann passen morgen {1}.",
+"{0}, gelöscht",
+"Direkt danach kannst du es noch rückgängig machen.",
+"Möchtest du „{0}“ wirklich löschen? Direkt danach kannst du es noch rückgängig machen."
 ]

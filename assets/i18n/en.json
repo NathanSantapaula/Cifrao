@@ -12003,5 +12003,8 @@
 "Today you spent {0} more than fit. Stop here and tomorrow fits {1}.",
 "{0} over for today. Tomorrow fits {1}.",
 "Today went {0} over, and you can adjust: tomorrow fits {1}.",
-"Today went {0} over. Hold on now and tomorrow fits {1}."
+"Today went {0} over. Hold on now and tomorrow fits {1}.",
+"{0}, deleted",
+"You can still undo it right after.",
+"Are you sure you want to delete “{0}”? You can still undo it right after."
 ]

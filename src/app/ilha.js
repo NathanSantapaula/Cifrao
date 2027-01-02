@@ -65,3 +65,62 @@ function ilhaPosso(valor) {
     entrou: (el) => { const c = el.querySelector('.cifrao'); setTimeout(() => { if (window.Cifrao && c.isConnected) Cifrao.expressao(c, nao ? 'nao' : 'sim'); }, 700); } });
   return P;
 }
+
+/* Esconder os valores: os algarismos que estão na tela voam para dentro da ilha, ela se alarga e o cadeado fecha; ao mostrar, eles caem de volta no lugar.
+   Ela não cresce para baixo (não cobre o olho nem o nome), não recebe toque e dura o mesmo que a mensagem (3,2 s). Tocar de novo só troca o estado. */
+let ilhaCadT = 0;
+// os valores em reais à vista, do maior para o menor: cada algarismo com o lugar dele (até 20)
+function ilhaNumeros() {
+  const g = [], w = document.createTreeWalker(document.getElementById('view'), NodeFilter.SHOW_TEXT); let n;
+  while ((n = w.nextNode())) { const e = n.parentElement; if (!/\d/.test(n.data) || !/R\$/.test(n.data + (e.parentElement ? e.parentElement.textContent.slice(0, 40) : '')) || e.closest('svg, [aria-hidden="true"]')) continue;
+    const r = e.getBoundingClientRect(); if (!r.width || r.top < 60 || r.bottom > innerHeight - 90 || r.left < 0 || r.right > innerWidth || (e.checkVisibility && !e.checkVisibility({ opacityProperty: true, visibilityProperty: true }))) continue;
+    const c = getComputedStyle(e); g.push({ n, e, f: parseFloat(c.fontSize), c: c.color, p: c.fontWeight, o: +c.opacity * (e.parentElement ? +getComputedStyle(e.parentElement).opacity : 1) }); }
+  const L = []; g.sort((a, b) => b.f - a.f).slice(0, 5).forEach((x) => { const q = document.createRange(); [...x.n.data].forEach((t, i) => { if (!/\d/.test(t) || L.length >= 20) return; q.setStart(x.n, i); q.setEnd(x.n, i + 1); const r = q.getBoundingClientRect(); L.push({ t, x: r.left + r.width / 2, y: r.top + r.height / 2, f: x.f, c: x.c, p: x.p, o: x.o, e: x.e }); }); });
+  return L;
+}
+function ilhaVoa(L, entra) {
+  document.querySelectorAll('.ilh-num').forEach((x) => x.remove()); if (!L.length) return 0;
+  const I = S.ilha, c = document.createElement('div'), tx = innerWidth / 2 + I.l / 2 + 14, ty = I.y + I.a / 2, d = entra ? 560 : 620, passo = Math.min(26, 420 / L.length); c.className = 'ilh-num'; c.setAttribute('aria-hidden', 'true');
+  c.innerHTML = L.map((x) => `<i style="left:${x.x}px;top:${x.y}px;font-size:${x.f}px;font-weight:${x.p};color:${x.c}">${x.t}</i>`).join(''); document.body.append(c);
+  [...c.children].forEach((el, i) => { const x = L[i], dx = tx - x.x, dy = ty - x.y, delay = i * passo, o = { duration: d, delay, fill: 'both' };
+    // o lado e a altura andam em ritmos diferentes: por isso cada um faz uma curva, e não uma reta
+    if (entra) { el.animate([{ translate: '-50% -50%', easing: 'ease-out' }, { translate: 'calc(-50%) calc(-50% + 9px)', offset: .2, easing: 'cubic-bezier(.6, 0, .9, .5)' }, { translate: `-50% calc(-50% + ${dy}px)` }], o);
+      el.animate([{ transform: 'none' }, { transform: 'scale(1.1, .9)', offset: .2 }, { transform: `translateX(${dx * .8}px) scale(.7, 1.25)`, offset: .8 }, { transform: `translateX(${dx}px) scale(.16)` }], o); el.animate([{ opacity: x.o }, { opacity: 1, offset: .4 }, { opacity: 1, offset: .9 }, { opacity: 0 }], o);
+    } else { el.animate([{ translate: `-50% calc(-50% + ${dy}px)`, easing: 'cubic-bezier(.45, 0, .85, .6)' }, { translate: '-50% -50%', offset: .66, easing: 'ease-out' }, { translate: '-50% calc(-50% - 7px)', offset: .8, easing: 'ease-in' }, { translate: '-50% -50%' }], o);
+      el.animate([{ transform: `translateX(${dx}px) scale(.16)` }, { transform: 'scale(.9, 1.15)', offset: .58 }, { transform: 'scale(1.14, .84)', offset: .68 }, { transform: 'none', offset: .84 }, { transform: 'none' }], o); el.animate([{ opacity: 0 }, { opacity: 1, offset: .08 }, { opacity: 1, offset: .6 }, { opacity: x.o }], o); } });
+  const fim = d + passo * (L.length - 1);
+  if (!entra) new Set(L.map((x) => x.e)).forEach((e) => { const ult = Math.max(...L.map((x, i) => (x.e === e ? i : 0))), t = d + ult * passo; e.animate([{ opacity: 0 }, { opacity: 0 }], { duration: t }); setTimeout(() => { [...c.children].forEach((el, i) => { if (L[i].e === e) el.remove(); }); }, t); });
+  setTimeout(() => c.remove(), fim + 40); return fim;
+}
+function ilhaCadeado(fechou) {
+  const I = S.ilha, calmo = chegaCalmo(), lado = 46, f = `inset(0 ${lado}px round 99px)`, tx = fechou ? 'Valores ocultos' : 'Valores visíveis'; clearTimeout(ilhaCadT);
+  const nums = fechou && !calmo ? ilhaNumeros() : []; let w = document.querySelector('.ilh-cad:not(.sai)'); document.querySelectorAll('.ilh-cad.sai').forEach((x) => x.remove());
+  if (!w) { w = document.createElement('div'); w.className = `ilh-cad ${fechou ? 'aberto' : 'fechado'}`; w.setAttribute('role', 'status'); w.style.cssText = `top:${I.y}px;left:${innerWidth / 2 - I.l / 2 - lado}px;width:${I.l + lado * 2}px;height:${I.a}px;--ld:${lado}px`;
+    w.innerHTML = '<span class="ilc-lz" aria-hidden="true"><i></i></span><svg class="ilc-cd" viewBox="0 0 24 26" aria-hidden="true"><path class="ilc-al" d="M7 13V8.2a5 5 0 0 1 10 0V13"/><rect x="3.6" y="11.4" width="16.8" height="12.8" rx="4.4"/><path class="ilc-fe" d="M12 16.4v2.6"/></svg><span class="ilc-vl" aria-hidden="true"><b>R$</b><em><i></i><i></i><i></i></em></span><span class="ilc-sr"></span>'; document.body.append(w);
+    if (!calmo) w.animate([{ clipPath: f }, { clipPath: 'inset(0 0 round 99px)' }], { duration: 420, easing: 'cubic-bezier(.2, 1.2, .3, 1)', fill: 'backwards' }); }
+  w.querySelector('.ilc-sr').textContent = tx; const vez = (w._vez = (w._vez || 0) + 1), troca = () => { if (w._vez !== vez) return; w.classList.toggle('fechado', fechou); w.classList.toggle('aberto', !fechou); if (calmo) return; basSom('cadeado'); // fecha quando os números já entraram: o anel de luz dá uma volta só e a ilha sente o encaixe
+    w.animate([{ scale: '1' }, { scale: '1.035 1.1', offset: .35 }, { scale: '.99 .97', offset: .7 }, { scale: '1' }], { duration: 380, easing: 'ease-out' }); w.querySelector('.ilc-lz').animate([{ opacity: 0 }, { opacity: 1, offset: .2 }, { opacity: 1, offset: .7 }, { opacity: 0 }], { duration: 900 }); w.querySelector('.ilc-lz i').animate([{ rotate: '0deg' }, { rotate: '360deg' }], { duration: 900, easing: 'ease-in-out' }); };
+  const t = ilhaVoa(nums, true); if (calmo) troca(); else setTimeout(troca, fechou ? Math.max(260, t - 160) : 180);
+  ilhaCadT = setTimeout(() => { w.classList.add('sai'); if (calmo) return w.remove(); w.animate([{ clipPath: 'inset(0 0 round 99px)' }, { clipPath: f }], { duration: 300, easing: 'cubic-bezier(.5, 0, .3, 1)', fill: 'forwards' }).onfinish = () => w.remove(); }, acLigado('tempo') ? 10000 : 3200);
+}
+
+/* Desfazer: o que foi apagado entra na ilha e fica ali por 6 s; tocar traz de volta. comDesfazer(o que é, valor, apaga, ids) guarda o antes e o depois, e
+   E.desfaz (testado) devolve só o que mudou: o que chegou nesse meio tempo (banco, outro gasto) continua. Sem ilha, a cena desce do alto; no computador, é a pílula. */
+// a cor do topo de agora num tom que aparece no preto da ilha, já em texto simples (a pele 3D não resolve var() dentro de color-mix)
+const ilhaCor = () => { const e = document.createElement('i'); e.style.color = 'color-mix(in srgb, var(--bas-tom-1, #3b6cff) 82%, #fff)'; document.body.append(e); const c = getComputedStyle(e).color; e.remove(); const n = c.match(/[\d.]+/g).slice(0, 3).map((v) => Math.round(/^color/.test(c) ? v * 255 : +v)); return `#${n.map((v) => v.toString(16).padStart(2, '0')).join('')}`; };
+function comDesfazer(nome, valor, apaga, ids) {
+  const p = S.plan, pf = S.profile, c = (x) => JSON.parse(JSON.stringify(x)), a = [c(p), c(pf)]; apaga(); const d = [c(p), c(pf)], ano = Object.keys(S.plans).find((y) => S.plans[y] === p);
+  const volta = () => { const g = document.querySelector('.ilp-de .gr'); if (g && !chegaCalmo()) g.animate([{ rotate: '0deg', scale: '1' }, { rotate: '-540deg', scale: '1.15' }], { duration: 420, easing: 'cubic-bezier(.4, 0, .2, 1)', fill: 'forwards' }); if (S.profile !== pf) return; S.noiV = null; E.desfaz(p, a[0], d[0]); E.desfaz(pf, a[1], d[1]); touch('profile'); if (p === S.plan) touch('plan'); else if (ano) savePlanNow(+ano).catch(() => toast('Não foi possível salvar. Confira a internet.')); nativoLembretes(); basRetorno('volta'); render(); if (!chegaCalmo()) ilhaDevolve(ids || []); };
+  if (!modoBasico()) return toastAcao(`${nome}: apagado.`, 'Desfazer', volta);
+  const ms = 6000, v = valor ? brl0(valor) : '', cena = () => ilhaPalco({ classe: 'ilp-de', alt: 58, dur: ms, som: 'abre', ir: volta, html: `<span class="ilp-cif"><span class="gr"><span class="cifrao" data-forma="estrela" data-olhos="liso" data-sem-mimo data-sem-aviso data-frente style="--cif-eyes:#fff;--cif-body:${ilhaCor()}"></span></span></span><span class="ilp-tx"><b>${esc(nome)}</b><small>${v ? `${v}, apagado` : 'Apagado'}</small></span><span class="ilp-bt"><svg aria-hidden="true"><rect x="1.5" y="1.5" rx="21" pathLength="1"/>${acLigado('tempo') ? '' : `<rect class="an" style="animation-duration:${ms}ms" x="1.5" y="1.5" rx="21" pathLength="1"/>`}</svg>Desfazer</span>`,
+    entrou: (el) => { const g = el.querySelector('.gr'), x = g.firstElementChild; if (chegaCalmo()) return; // a estrela do app, na cor da pessoa, girando para trás como quem volta no tempo: entra rolando e dá uma volta a cada 2 s
+      g.animate([{ rotate: '0deg', easing: 'cubic-bezier(.3, .8, .3, 1)' }, { rotate: '-360deg', offset: .5 }, { rotate: '-360deg' }], { duration: 2000, delay: 900, iterations: 3 }); setTimeout(() => { if (window.Cifrao && x.isConnected) Cifrao.expressao(x, 'feliz'); }, 1700); } });
+  if (!ilhaTem() || chegaCalmo()) return void setTimeout(cena, 420);
+  const I = S.ilha, g = document.createElement('div'), y = innerHeight * .6, dy = I.y + I.a / 2 - y; g.className = 'ilh-leva'; g.setAttribute('aria-hidden', 'true'); g.style.top = `${y}px`; g.innerHTML = `<span>${esc(nome)}</span>${v ? `<b>${v}</b>` : ''}`; document.body.append(g); // a linha vira uma gota e sobe até a câmera
+  g.animate([{ translate: '-50% -50%', scale: '.9', opacity: 0 }, { translate: '-50% -54%', scale: '1', opacity: 1, offset: .24, easing: 'cubic-bezier(.55, 0, .75, .4)' }, { translate: `-50% calc(-50% + ${dy * .72}px)`, scale: '.5 .62', opacity: 1, offset: .8, easing: 'ease-out' }, { translate: `-50% calc(-50% + ${dy}px)`, scale: '.16 .3', opacity: 1 }], { duration: 640, delay: 240, fill: 'both' }).onfinish = () => { g.remove(); cena(); };
+}
+// o que voltou desce da ilha até o lugar dele na lista
+function ilhaDevolve(ids) {
+  const y0 = S.ilha ? S.ilha.y + S.ilha.a / 2 : 60; ids.forEach((id, i) => { const el = document.querySelector(`#view [data-lanc="${CSS.escape(id)}"]`), r = el && el.getBoundingClientRect(); if (!r || r.top > innerHeight || r.bottom < 0) return;
+    el.animate([{ translate: `0 ${y0 - r.top - r.height / 2}px`, scale: '.2 .3', opacity: 0 }, { opacity: 1, offset: .3 }, { translate: '0 7px', scale: '1.015 .97', offset: .72 }, { translate: '0 0', scale: '1', opacity: 1 }], { duration: 560, delay: i * 50, easing: 'cubic-bezier(.3, .7, .3, 1)', fill: 'backwards' }); });
+}

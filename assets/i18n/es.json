@@ -12003,5 +12003,8 @@
 "Hoy salieron {0} más de lo que cabía. Si paras aquí, mañana caben {1}.",
 "Pasaste {0} hoy. Mañana caben {1}.",
 "Hoy te pasaste {0}, y se puede ajustar: mañana caben {1}.",
-"Hoy te pasaste {0}. Si aguantas ahora, mañana caben {1}."
+"Hoy te pasaste {0}. Si aguantas ahora, mañana caben {1}.",
+"{0}, eliminado",
+"Justo después, todavía puedes deshacerlo.",
+"¿Seguro que quieres borrar “{0}”? Justo después, todavía puedes deshacerlo."
 ]

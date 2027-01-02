@@ -12003,5 +12003,8 @@
 "Oggi sono usciti {0} in più del previsto. Fermandoti qui, domani ci stanno {1}.",
 "{0} oltre oggi. Domani ci stanno {1}.",
 "Oggi {0} di troppo, ma si recupera: domani ci stanno {1}.",
-"Oggi {0} di troppo. Frenando ora, domani ci stanno {1}."
+"Oggi {0} di troppo. Frenando ora, domani ci stanno {1}.",
+"{0}, eliminato",
+"Subito dopo puoi ancora annullare.",
+"Vuoi davvero eliminare “{0}”? Subito dopo puoi ancora annullare."
 ]
